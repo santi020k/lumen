@@ -32,6 +32,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -47,7 +48,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -56,6 +59,23 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogWindowProvider
+
+// Capture these in the caller's composition. A dialog window installs its own Android
+// locals, including resources that may use the device language. Keep its view and insets.
+@Composable
+internal fun lumenLocalizedOverlayContent(content: @Composable () -> Unit): @Composable () -> Unit {
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val resources = LocalResources.current
+    return {
+        CompositionLocalProvider(
+            LocalContext provides context,
+            LocalConfiguration provides configuration,
+            LocalResources provides resources,
+            content = content
+        )
+    }
+}
 
 /** The light-scheme scrim tint: the web backdrop's hsl(240 16% 8%), an ink-tinted near black. */
 internal val LumenScrimInk: Color = Color(0xFF111118)
@@ -170,15 +190,15 @@ fun LumenAlertDialog(
         AlertDialog(
             onDismissRequest = onDismiss,
             modifier = modifier,
-            title = {
+            title = lumenLocalizedOverlayContent {
                 LumenDialogScrim()
                 Row(verticalAlignment = Alignment.Top) {
                     Text(title, modifier = Modifier.weight(1f), style = titleStyle)
                     closeLabel?.let { LumenDismissButton(it, onDismiss) }
                 }
             },
-            text = description?.let { value -> { Text(value, style = descriptionStyle) } },
-            confirmButton = {
+            text = description?.let { value -> lumenLocalizedOverlayContent { Text(value, style = descriptionStyle) } },
+            confirmButton = lumenLocalizedOverlayContent {
                 LumenButton(
                     onClick = onConfirm,
                     intent = if (destructive) LumenButtonIntent.Danger else LumenButtonIntent.Primary,
@@ -189,7 +209,7 @@ fun LumenAlertDialog(
                     Text(confirmLabel)
                 }
             },
-            dismissButton = {
+            dismissButton = lumenLocalizedOverlayContent {
                 LumenButton(onClick = onDismiss, intent = LumenButtonIntent.Quiet) {
                     Text(cancelLabel)
                 }
@@ -260,6 +280,8 @@ fun LumenSheet(
     val hasHeader = title != null || description != null || showClose
 
     LumenOverlayScope {
+        val localizedContent = lumenLocalizedOverlayContent(content)
+        val localizedActions = lumenLocalizedOverlayContent(actions)
         ModalBottomSheet(
             onDismissRequest = dismiss,
             modifier = modifier,
@@ -306,16 +328,16 @@ fun LumenSheet(
                                     offset = sectionGap / 2
                                 )
                                 .verticalScroll(contentScrollState)
-                        ) { content() }
+                        ) { localizedContent() }
                     } else {
-                        content()
+                        localizedContent()
                     }
 
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.End)
                     ) {
-                        actions()
+                        localizedActions()
                     }
                 }
             }

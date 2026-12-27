@@ -1,3 +1,4 @@
+// cspell:words Duración Alta
 import Foundation
 import SwiftUI
 import Testing
@@ -180,4 +181,20 @@ private func series(_ id: String, _ values: [(String, Double?)], tone: LumenChar
     _ = LumenScatterChart(label: "Scatter", series: [reliability], heading: "Scatter", description: "Points").body
     _ = LumenRangeChart(label: "Range", data: range, heading: "Range", description: "Daily").body
     _ = LumenComboChart(label: "Combo", series: [deployments, reliability], heading: "Combo", description: "Mixed").body
+}
+
+@Test func lineBoundsKeepReadingsAndReferenceVisible() {
+    let values: [Double?] = [41, nil, .nan, 60]
+    func axis(_ range: ClosedRange<Double>?) -> LumenChartValueAxis {
+        LumenChartValueAxis(values: values, includeZero: false, yRange: range, locale: englishUS)
+    }
+    #expect(axis(0...72).domain == LumenChartAxisDomain(lower: 0, upper: 72))
+    #expect(axis(0...72).baseline == 0)
+    for invalid in [0.0...59, 42...72, 1...1, 0...Double.infinity] {
+        #expect(axis(invalid).domain == axis(nil).domain)
+    }
+    let point = LumenChartDatum(id: "a", x: .category("A"), y: 41, toneLabel: "Alta", pointColor: .orange)
+    let readings = LumenChartSeries(id: "s", label: "Duración", data: [point])
+    #expect(point.pointColor == .orange)
+    #expect(lumenChartDataLabel(series: readings, datum: point).contains("Alta"))
 }
