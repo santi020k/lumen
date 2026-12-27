@@ -16,6 +16,24 @@ const preview = {
 
 export const qualityObservations: readonly QualityObservation[] = [
   {
+    component: 'DotSurface',
+    dimension: 'keyboard',
+    environment: 'Local Chromium, Firefox and WebKit fixtures at 390 and 1280 CSS pixels',
+    revision: '44aa003ac',
+    summary: 'Focus skipped the hidden button until the content was ready, including without canvas support.',
+    path: preview.path,
+    excerpt: 'Focus skipped the button while pending and after failure.'
+  },
+  {
+    component: 'SeatMap',
+    dimension: 'keyboard',
+    environment: 'Local Astro preview in Chromium, Firefox and WebKit at 390 CSS pixels',
+    revision: '44aa003ac',
+    summary: 'The fifth selection showed the limit and kept focus on B6. Reset cleared all seats and kept focus on B5.',
+    path: preview.path,
+    excerpt: 'After deselecting B5, a form reset cleared the selection and kept focus on B5.'
+  },
+  {
     component: 'Sidebar',
     dimension: 'keyboard',
     environment: 'Local Chrome preview of Astro, React and Elements at 390 and 900 CSS pixels',
