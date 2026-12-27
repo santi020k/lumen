@@ -146,7 +146,7 @@ export function loadConfig(raw, graph) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Configuration must be an object.')
   rejectUnknownKeys(
     raw,
-    ['$schema', 'impact', 'workflow', 'jobs', 'shared', 'ignore', 'fullLabels', 'maxRuns'],
+    ['$schema', 'impact', 'workflow', 'jobs', 'shared', 'ignore', 'fullLabels', 'maxRuns', 'requiredSteps'],
     'Configuration'
   )
   if (typeof raw.workflow !== 'string' || !/^[\w.-]+\.ya?ml$/u.test(raw.workflow)) {
@@ -175,10 +175,18 @@ export function loadConfig(raw, graph) {
       ...(selection && { inputs: [...selection.inputs] })
     }
   }
+  const requiredSteps = raw.requiredSteps ?? {}
+  if (typeof requiredSteps !== 'object' || Array.isArray(requiredSteps)) throw new Error('Invalid requiredSteps.')
+  const names = new Set(Object.values(jobs).flatMap(job => job.names))
+  for (const [name, step] of Object.entries(requiredSteps)) {
+    if (!names.has(name) || typeof step !== 'string' || !step.trim())
+      throw new Error(`Invalid required step for ${name}.`)
+  }
   const maxRuns = raw.maxRuns ?? 30
   if (!Number.isSafeInteger(maxRuns) || maxRuns < 1 || maxRuns > 100) throw new Error('maxRuns must be 1 to 100.')
   return {
     workflow: raw.workflow,
+    requiredSteps,
     ...(impact && { impactShared: impact.shared, impactIgnore: impact.ignore }),
     jobs,
     shared: globList(raw.shared, 'shared'),
@@ -245,6 +253,15 @@ function samePullRequest(run, context, workflowPath) {
   )
 }
 
+// Lumen's required Apple checks report success even on a Linux-only scope check.
+// Walk past explicit placeholders, but never past missing or ambiguous step evidence.
+function verifiedJob(job, requiredSteps, head) {
+  if (job.conclusion !== 'success' || !Object.hasOwn(requiredSteps, job.name)) return job
+  const steps = Array.isArray(job.steps) ? job.steps.filter(step => step.name === requiredSteps[job.name]) : []
+  if (job.head_sha !== head || steps.length !== 1) return { ...job, conclusion: 'unknown' }
+  return { ...job, conclusion: steps[0].conclusion }
+}
+
 function succeeded(jobs, names, headSha) {
   return names.every(name => {
     const matching = jobs.filter(job => job?.name === name)
@@ -303,18 +320,19 @@ async function selectJobs({ config, context, api, inputs }) {
     const result = await api(`${prefix}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`)
     if (!Array.isArray(result?.jobs) || result.total_count > result.jobs.length)
       throw new Error(`the jobs of run ${run.id} are unreadable`)
+    const evidence = result.jobs.map(job => verifiedJob(job, config.requiredSteps, run.head_sha))
     for (const id of pending) {
-      if (succeeded(result.jobs, config.jobs[id].names, run.head_sha)) {
+      if (succeeded(evidence, config.jobs[id].names, run.head_sha)) {
         baselines.set(id, { sha: run.head_sha, runId: run.id })
         pending.delete(id)
       } else {
         const names = config.jobs[id].names
-        const matches = result.jobs.filter(job => names.includes(job.name))
+        const matches = evidence.filter(job => names.includes(job.name))
         // GitHub can report a skipped matrix once, without expanded lane names.
         const skippedMatrix =
           names.length > 1 &&
           matches.length === 0 &&
-          result.jobs.some(
+          evidence.some(
             job =>
               job.conclusion === 'skipped' && (job.name === id || names.every(name => name.startsWith(`${job.name} (`)))
           )

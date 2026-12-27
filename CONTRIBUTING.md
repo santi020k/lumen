@@ -303,7 +303,10 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 ### Reusing pull request checks
 
 CI and Apple native checks run Quality 4.7.0’s standalone planner in their existing classification
-jobs. Keep `scripts/incremental-ci.mjs` in sync with the pinned Quality source. The initial path
+jobs. When syncing `scripts/incremental-ci.mjs` with Quality, retain Lumen’s `requiredSteps`
+extension. It checks the Actions API for a successful test step in each Apple job that can
+report success without running the suite. Explicit skips look back to the last real execution.
+Missing or ambiguous evidence requires a fresh run. The initial path
 classifier still decides which checks apply. On follow-ups the planner looks back up to four hours
 for successful lanes on the same PR, workflow and base. It compares the last successful ancestor
 with the new head. Missing evidence, a failed lane or an uncertain comparison triggers a retry.
@@ -315,6 +318,13 @@ change invalidates reuse. Keep `scripts/incremental-ci.json` aligned with matrix
 Apple uses the Swift and capture nodes of `quality-impact.json` through `scripts/incremental-apple.json`.
 The capture build, all four shards and comparison must pass together. Full Apple qualification,
 release canaries, preflight, workspace validation and publication still use their existing gates.
+
+Dioxus, GPUI and Figma each plan once per PR run before scheduling their independent checks.
+The Rust crate jobs still regenerate and package on every run. Compatibility checks, examples
+and platform builds can reuse results. Changes to mirrored GPUI sources also select GPUI CE.
+Figma packages the current revision only after the gate verifies both native exports. Pushes and
+manual runs require fresh exports. Lighthouse supplies revision-specific readiness evidence and
+runs whenever selected. Security checks keep their existing triggers.
 
 Run `pnpm run test:release-workflows` for local replay fixtures. See
 [release readiness](docs/release-readiness.md) for parity and evidence checks and

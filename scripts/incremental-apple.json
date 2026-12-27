@@ -1,19 +1,17 @@
 {
   "workflow": "apple-native.yml",
   "impact": "quality-impact.json",
-  "shared": ["**/package.json", ".quality-version", ".node-version", ".nvmrc", "fonts/**", "apps/store-assets/**"],
-  "ignore": [
-    "packages/mcp/**",
-    "skills/**",
-    "plugins/**",
-    ".changeset/*.md",
-    "packages/compose/**",
-    "apps/playground-android/**",
-    "packages/dioxus/**",
-    "packages/gpui/**",
-    "apps/docs/src/pages/**",
-    "docs/**"
+  "shared": [
+    "**/package.json",
+    ".quality-version",
+    ".node-version",
+    ".nvmrc",
+    "fonts/**",
+    "apps/store-assets/**",
+    "apps/playground-apple/scripts/check-app-store-toolchain.sh",
+    "apps/playground-apple/ci_scripts/**"
   ],
+  "ignore": ["packages/mcp/**", "skills/**", "plugins/**", ".changeset/*.md"],
   "jobs": {
     "swift-checks": {
       "node": "swift",
@@ -29,6 +27,37 @@
         "Apple capture group 3",
         "Apple captures"
       ]
+    },
+    "react-native": {
+      "node": "react-native",
+      "name": "Apple react-native"
+    },
+    "visual": {
+      "node": "visual",
+      "name": "Apple visual",
+      "paths": [
+        "packages/compose/**",
+        "apps/playground-android/**",
+        "apps/playground-apple/Store/**",
+        "packages/dioxus/**",
+        "packages/gpui*/**",
+        "packages/swift/**",
+        "packages/arkui/**",
+        "apps/templates/**",
+        "apps/figma-plugin/**",
+        "figma/**"
+      ]
+    },
+    "framework-visual": {
+      "node": "framework-visual",
+      "name": "Apple framework-visual",
+      "paths": ["apps/templates/**", "apps/figma-plugin/**", "figma/**"]
     }
+  },
+  "requiredSteps": {
+    "Apple captures": "Compare the complete native catalog",
+    "Apple react-native": "Run equivalent Apple gate",
+    "Apple visual": "Run equivalent Apple gate",
+    "Apple framework-visual": "Run equivalent Apple gate"
   }
 }

@@ -1,0 +1,54 @@
+{
+  "workflow": "figma-plugin.yml",
+  "shared": [
+    ".quality-version",
+    "**/package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "turbo.json",
+    "quality.yml",
+    ".node-version",
+    ".nvmrc",
+    "apps/figma-plugin/**",
+    "packages/core/**",
+    "tokens/**",
+    "registry/**",
+    "fonts/**",
+    "icons/**",
+    "packages/react/**",
+    "packages/elements/**"
+  ],
+  "ignore": [
+    "docs/**",
+    ".changeset/*.md",
+    "apps/docs/src/pages/**",
+    "tests/a11y/**",
+    "tests/editorial/**",
+    "tests/product-workflows/**",
+    "tests/visual/**",
+    "tests/figma/**",
+    "playwright.figma.config.ts",
+    "packages/astro/**",
+    "packages/dioxus/**",
+    "packages/gpui*/**"
+  ],
+  "jobs": {
+    "apple-exports": {
+      "paths": [
+        "Package.swift",
+        "Package.resolved",
+        "packages/swift/**",
+        "packages/swift-widget/**",
+        "apps/playground-apple/**"
+      ]
+    },
+    "mobile-exports": {
+      "paths": [
+        "apps/playground-android/**",
+        "apps/playground-react-native/**",
+        "packages/react-native/**",
+        "packages/compose/**"
+      ]
+    }
+  }
+}

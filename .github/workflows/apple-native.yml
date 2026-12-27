@@ -26,10 +26,10 @@ jobs:
     timeout-minutes: 10
     outputs:
       swift: ${{ steps.scope.outputs.swift == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-swift-checks != 'false') }}
-      react-native: ${{ steps.scope.outputs.react-native }}
+      react-native: ${{ steps.scope.outputs.react-native == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-react-native != 'false') }}
       captures: ${{ steps.scope.outputs.captures == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-captures != 'false') }}
-      visual: ${{ steps.scope.outputs.visual }}
-      framework-visual: ${{ steps.scope.outputs.framework-visual }}
+      visual: ${{ steps.scope.outputs.visual == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-visual != 'false') }}
+      framework-visual: ${{ steps.scope.outputs.framework-visual == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-framework-visual != 'false') }}
       full: ${{ steps.scope.outputs.full }}
       reason: ${{ steps.scope.outputs.reason }}
     steps:
@@ -57,9 +57,9 @@ jobs:
           --base "$BASE_SHA" --head "$HEAD_SHA" --output "$GITHUB_OUTPUT"
 
       # Only actual macOS lanes count. Linux placeholders cannot establish a baseline.
-      - name: Check previous Swift and capture results
+      - name: Check previous Apple results
         id: incremental
-        if: steps.scope.outputs.full == 'false' && (steps.scope.outputs.swift == 'true' || steps.scope.outputs.captures == 'true')
+        if: steps.scope.outputs.full == 'false' && steps.scope.outputs.reason != 'draft-release'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/incremental-ci.mjs plan --config scripts/incremental-apple.json
