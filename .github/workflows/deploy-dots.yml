@@ -23,6 +23,7 @@ env:
   DOTS_DIST_DIR: apps/dots/dist
   NODE_VERSION: 22.x
   PUBLIC_DOTS_URL: https://dots.santi020k.com
+  PUBLIC_DOTS_ANALYTICS_ENDPOINT: ${{ vars.PUBLIC_DOTS_ANALYTICS_ENDPOINT }}
 
 jobs:
   deploy:
@@ -93,5 +94,13 @@ jobs:
             --commit-hash="$REVISION" \
             --commit-dirty=false
 
+      # Read-only GET requests to the custom domain and the Pages project domain only: availability,
+      # internal links, social images, a 404 probe and a matching release.json on both domains.
       - name: Verify the public site serves this build
-        run: node apps/dots/scripts/verify-deploy.mjs --origin "$PUBLIC_DOTS_URL" --dist "$DOTS_DIST_DIR"
+        timeout-minutes: 10
+        run: |
+          node apps/dots/scripts/verify-deploy.mjs \
+            --origin "$PUBLIC_DOTS_URL" \
+            --dist "$DOTS_DIST_DIR" \
+            --pages-project "$CLOUDFLARE_PAGES_PROJECT_NAME" \
+            --max-requests 800

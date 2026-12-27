@@ -32,8 +32,12 @@ const sample = wordmark(sampleWord, 0)
 </section>
 
 <script>
-  import { composition } from '../lib/composition'
   import { palettes, wordmark } from '../lib/wordmark'
+
+  // The composition encoder pulls in the Studio document format. Load it on
+  // first intent instead of during the page's first paint.
+  let composer: Promise<typeof import('../lib/composition')> | undefined
+  const loadComposer = () => (composer ??= import('../lib/composition'))
 
   document.addEventListener('astro:page-load', () => {
     const input = document.querySelector<HTMLInputElement>('#sample-word')
@@ -47,7 +51,15 @@ const sample = wordmark(sampleWord, 0)
     let index = 0
     const swatches = document.querySelectorAll<HTMLButtonElement>('#playground [data-palette]')
     let palette = 0
-    const compose = () => {
+    const warm = () => {
+      void loadComposer()
+    }
+    for (const section of [input.closest('section'), shape.closest('section')]) {
+      section?.addEventListener('pointerover', warm, { once: true })
+      section?.addEventListener('focusin', warm, { once: true })
+    }
+    const compose = async () => {
+      const { composition } = await loadComposer()
       const project = composition(input.value, palette, index)
       if (shape.dataset.config !== project.shape) shape.dataset.config = project.shape
       finale.dataset.config = project.config
@@ -57,14 +69,14 @@ const sample = wordmark(sampleWord, 0)
       option.addEventListener('click', () => {
         index = Number(option.dataset.shapeIndex)
         for (const item of options) item.setAttribute('aria-pressed', String(item === option))
-        compose()
+        void compose()
       })
     }
     const update = () => {
       const { config, href } = wordmark(input.value, palette)
       preview.dataset.config = config
       edit.href = href
-      compose()
+      void compose()
     }
     for (const swatch of swatches) {
       swatch.addEventListener('click', () => {

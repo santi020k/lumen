@@ -28,6 +28,7 @@
     "@santi020k/og": "catalog:",
     "@santi020k/site": "catalog:",
     "@types/node": "catalog:",
+    "jsdom": "catalog:",
     "sharp": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

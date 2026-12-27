@@ -55,12 +55,23 @@ from the shared editor.
 
 The build reads the final HTML to generate 1200 × 630 WebP cards, icons and a route manifest
 in `dist`. Run `pnpm --dir apps/dots audit:seo` to repeat the metadata and sitemap audit.
-The generator uses the Dots portrait, the site mark and the same Inter files as the Lumen docs.
+The generator uses the site mark and the same Inter files as the Lumen docs. Component guides have
+individual dotted illustrations. Add a drawing to [component art](scripts/component-art.mjs) for
+each new component. Other cards use the Dots portrait. The generated `/llms.txt` lists the guides,
+Studio and the component catalog.
 The shared layout sets canonical URLs, social tags and structured data. Redirects, the error
 page and both artwork embeds stay out of the sitemap.
 
 Run `pnpm --dir apps/dots doctor` for Astro Doctor. After building, `pnpm run check:dots-performance`
 measures the home page, Studio, Explore and Docs with the workspace Lighthouse runner.
+
+## Optional usage counts
+
+Leave the repository variable `PUBLIC_DOTS_ANALYTICS_ENDPOINT` empty to disable counting.
+To enable it, provide a same-origin receiver and set the variable to its path before building.
+The static site does not provide a receiver. It sends JSON by POST for Studio visits, component
+visits with a registry slug and completed export preparation with a format. It omits cookies,
+referrers, scene data and identifiers. Global Privacy Control and Do Not Track disable reporting.
 
 ## Deploy
 
@@ -76,5 +87,12 @@ reference this build's bundles. The revision, a sample asset, the sitemap index,
 two social images must match byte for byte. The workflow creates the revision file before upload.
 Configure the Pages project with `main` as its production branch, attach the custom domain and
 require reviewers on the production environment before the first deployment.
+
+After deployment, the workflow checks the custom domain and Pages revision, local link targets,
+social images and the 404 response. Once these pass, set the `PUBLIC_DOTS_URL` repository variable
+to `https://dots.santi020k.com` and run Deploy Docs on main. The workflow checks the destination
+before switching. Clearing the variable and running Deploy Docs restores the embedded Studio.
+The docs sitemap lists `/dots` only when it hosts Studio. Submit the Dots sitemap at
+`https://dots.santi020k.com/sitemap-index.xml` in the verified Search Console property.
 
 The workspace Vitest projects are `dots-site` and `dots`. The normal push validation covers both.

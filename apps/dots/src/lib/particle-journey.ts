@@ -130,7 +130,10 @@ const titleCloud = (heading: HTMLElement) => {
     if (rect.width && stale(rect)) sample(rect)
   }
   const draw = (ctx: CanvasRenderingContext2D, rect: DOMRect, amount: number, frame: DotScrollFrame) => {
-    if (amount >= 1 || frame.reduced) {
+    // Keep headings outside the viewport at full strength. They dim only as
+    // they enter the viewport during a transition.
+    const away = rect.bottom <= 0 || rect.top >= frame.height + 64
+    if (amount >= 1 || frame.reduced || away) {
       fade(null)
       return
     }

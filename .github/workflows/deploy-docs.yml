@@ -27,6 +27,10 @@ env:
   DOCS_DIST_DIR: apps/docs/cloudflare/dist
   NODE_VERSION: 22.x
   PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://lumen.santi020k.com' }}
+  # Empty keeps the docs' own /dots page. Set the repository variable to the Dots origin only after
+  # Deploy Dots succeeded: /dots then forwards legacy links, hashes included, and leaves the sitemap.
+  # The build refuses to switch until the destination answers, and changing the variable redeploys.
+  PUBLIC_DOTS_URL: ${{ vars.PUBLIC_DOTS_URL || '' }}
 
 jobs:
   plan:
@@ -38,7 +42,7 @@ jobs:
       contents: read
       deployments: read
     outputs:
-      deploy: ${{ steps.plan.outputs.any }}
+      deploy: ${{ steps.plan.outputs.any == 'true' || steps.dots.outputs.changed == 'true' }}
     steps:
       # Quality's reusable deploy plan downloads every old file version, which takes about 100 seconds
       # here. The plan compares commits, so this job fetches the history without them.
@@ -63,6 +67,12 @@ jobs:
             args+=(--force)
           fi
           quality deploy plan "${args[@]}"
+
+      # The plan compares commits only. Redeploy when the live /dots page disagrees with
+      # PUBLIC_DOTS_URL, so setting or clearing the variable reaches the site without a commit.
+      - name: Compare the live Dots switch with PUBLIC_DOTS_URL
+        id: dots
+        run: node .github/scripts/docs-dots-switch.mjs plan "$PUBLIC_SITE_URL"
 
   build:
     needs: plan
@@ -103,6 +113,10 @@ jobs:
 
       - name: Prepare native previews
         run: pnpm --filter @santi020k/lumen-docs run prepare:native-live-previews
+
+      # A forwarding /dots page must never point at a site that is not deployed yet.
+      - name: Verify the Dots destination before switching
+        run: node .github/scripts/docs-dots-switch.mjs verify
 
       - name: Render fresh docs
         run: pnpm --filter @santi020k/lumen-docs exec astro build
@@ -213,6 +227,15 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           quality deploy run --target docs --skip-build --force
+
+      - name: Confirm the live /dots page follows PUBLIC_DOTS_URL
+        run: |
+          for attempt in 1 2 3; do
+            echo "Checking Dots navigation (attempt $attempt of 3)"
+            node .github/scripts/docs-dots-switch.mjs check "$PUBLIC_SITE_URL" && exit 0
+            sleep 10
+          done
+          exit 1
 
       # Inspects the social and search metadata of the live home page and the first pages of its
       # sitemap. The deployment is already recorded, so a failure here reports the live site and

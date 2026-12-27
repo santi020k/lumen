@@ -101,8 +101,9 @@ const trail: Breadcrumb[] = breadcrumbs ?? [
   @media(max-width:56rem){
     .handbook {grid-template-columns:minmax(0,1fr)}
     .directory {position:static;gap:.75rem;max-height:none;grid-template-rows:auto auto}
-    .guide-list {display:flex;flex-wrap:wrap}
-    .directory :global(a) {padding:.35rem .5rem;font-size:.9rem;min-height:2.5rem}
+    .guide-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media(max-width:23rem){.guide-list {grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .directory :global(a) {padding:.35rem .25rem;font-size:.875rem;min-height:2.5rem}
     #guide-links {max-height:40dvh}
     .empty:empty {display:none}
   }

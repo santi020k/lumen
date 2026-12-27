@@ -123,6 +123,7 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
     </div>
     <Segmented aria-label="Inspector" name="inspector" value="source" options={options(['Source','Style','Motion'])} visualSize="sm" />
     <div class="inspector-scroll">
+     <h2><VisuallyHidden>Scene settings</VisuallyHidden></h2>
      <div data-tab="source">
       <div class="setting" data-options="field">
        <Label for="studio-pattern">Pattern</Label>
@@ -269,7 +270,7 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
   <div class="studio-code">
    <div class="studio-row">
     <Segmented aria-label="Code target" name="target" options={options(['Astro','React','Elements','Embed'])} visualSize="sm" value="astro" />
-    <CopyButton label="Copy component code" size="sm" target="#studio-code code" recoveryLabel="Copy the component code">
+    <CopyButton label="Copy code" size="sm" target="#studio-code code" recoveryLabel="Copy the component code">
      <Icon decorative name="copy" size="sm"/> Copy code<Fragment slot="copied">Copied</Fragment>
     </CopyButton>
    </div>

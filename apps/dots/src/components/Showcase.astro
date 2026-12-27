@@ -4,6 +4,7 @@ import { imagePalettes, originalPalette } from '../../../docs/src/lib/studio-pho
 import { afterglowImageStyle } from '../../../docs/src/lib/studio-presets'
 import still from '../assets/afterglow.png'
 import { galleryPresets, studies } from '../data/art'
+import PortraitScene from './PortraitScene.astro'
 
 const portrait = galleryPresets.find(item => item.name === 'Afterglow')
 if (!portrait) throw new Error('Missing Afterglow preset')
@@ -24,10 +25,10 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
       </div>
       <div class="field">
         <ImageComparison class="portrait" data-portrait ratio={1} value={100} beforeLabel="Photo" afterLabel="Dots" label="Compare the photo with Afterglow">
-          <Image slot="before" src="/afterglow-source.webp" width={1254} height={1254} loading="eager" alt="A woman in profile lit from the left. AI-generated sample photo." />
+          <Image slot="before" src="/afterglow-source.webp" width={1254} height={1254} loading="lazy" alt="A woman in profile lit from the left. AI-generated sample photo." />
           <div slot="after" class="lights" role="img" aria-label="The same profile drawn in 20,000 dots. Move over the portrait or tap it to swirl the light.">
-            <Image src={still} width={930} format="webp" loading="eager" alt="" />
-            <DotScene config={portrait.config} data-afterglow />
+            <Image src={still} width={930} format="webp" loading="lazy" alt="" />
+            <PortraitScene config={portrait.config} />
           </div>
           <div class="swatches" role="group" aria-label="Afterglow palette">
             {grades.map(({id, grade, label}) => (
@@ -207,7 +208,8 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
   }
   .lights{position:absolute;inset:0;background:var(--night)}
   .lights :global([data-afterglow]){position:absolute;inset:0}
-  .lights:has([data-dots="live"]) :global(img){display:none}
+  .lights :global([data-afterglow][data-loading]){visibility:hidden}
+  .lights:has([data-dots="live"]:not([data-loading])) :global(img){display:none}
   .field :global(.ui-image-comparison__labels){display:none}
   .field :global(.ui-image-comparison__caption){
     position:absolute;
