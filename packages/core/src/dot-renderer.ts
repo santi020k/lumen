@@ -7,7 +7,7 @@ import {
 } from './dot-composition.js'
 import { clampDot, easeDot, rampDot } from './dot-model.js'
 import { maxPictureDots } from './dot-picture.js'
-import { type DotParticle, projectDot, sampleDotParticles } from './dot-points.js'
+import { createDotProjector, type DotParticle, type DotPoint, sampleDotParticles } from './dot-points.js'
 
 export interface DotInk {
   x: number
@@ -47,8 +47,20 @@ const gradient = (colors: string[]) => {
   })
 }
 
-const draw = (ctx: CanvasRenderingContext2D, ink: DotInk) => {
-  const { x, y, radius: r, shape, alpha, paint } = ink
+const star = Array.from({ length: 10 }, (_, i) => {
+  const angle = (i * tau) / 10 - Math.PI / 2
+  return { cos: Math.cos(angle), sin: Math.sin(angle), scale: i % 2 ? 0.56 : 1.35 }
+})
+
+const draw = (
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  shape: DotInk['shape'],
+  alpha: number,
+  paint: string
+) => {
   ctx.globalAlpha = alpha
   ctx.fillStyle = paint
   if (shape === 'square') {
@@ -65,10 +77,9 @@ const draw = (ctx: CanvasRenderingContext2D, ink: DotInk) => {
     ctx.rect(x - r, y - r * 0.33, r * 2, r * 0.66)
     ctx.rect(x - r * 0.33, y - r, r * 0.66, r * 2)
   } else if (shape === 'star') {
-    for (let i = 0; i < 10; i++) {
-      const a = (i * tau) / 10 - Math.PI / 2,
-        s = i % 2 ? 0.56 * r : 1.35 * r
-      ctx.lineTo(x + s * Math.cos(a), y + s * Math.sin(a))
+    for (const point of star) {
+      const s = point.scale * r
+      ctx.lineTo(x + s * point.cos, y + s * point.sin)
     }
   } else {
     ctx.arc(x, y, r, 0, tau)
@@ -157,11 +168,16 @@ const lightImage = (
 
 /** A canvas, SVG snapshot and exported animation all sample the same scene clock. */
 export const createDotRenderer = (project: DotProject, limit = maxPictureDots) => {
-  const samples = new Map<DotComposition, { points: DotParticle[]; palette: string[] }>()
+  const samples = new Map<
+    DotComposition,
+    { points: DotParticle[]; palette: string[]; flares: Float64Array | undefined }
+  >()
   // Reuse a still particle layer behind live effects. Keep a single surface per renderer.
   let surface: HTMLCanvasElement | undefined
   let halo: HTMLCanvasElement | undefined
   let still: { art: DotComposition; x: number | undefined; y: number | undefined } | undefined
+  // A transition always samples its target at time zero. Only keep the latest destination.
+  let incoming: { samples: DotParticle[]; key: string; points: DotPoint[] } | undefined
   const length = dotProjectDuration(project)
   const capacity = (item: DotComposition) =>
     Math.min(
@@ -174,7 +190,10 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
     const existing = samples.get(art)
     if (existing && existing.points.length === n) return existing
     const palette = gradient(art.colors)
-    const entry = { points: sampleDotParticles(art, n, palette), palette }
+    const points = sampleDotParticles(art, n, palette)
+    // The spark strength depends on the seeded sample, even while the ribbon folds.
+    const flares = art.pattern === 'ribbon' ? Float64Array.from(points, point => point.c ** 36) : undefined
+    const entry = { points, palette, flares }
     samples.set(art, entry)
     return entry
   }
@@ -277,11 +296,36 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
       }
       const age = Math.max(0, pointer?.age ?? 0)
       const response = Math.exp(-age * (1 + 4 * a.friction)) * (1 + a.elasticity * Math.sin(age * 16))
-      for (const [i, p] of layer.points.entries()) {
-        if (p.a * n > density) continue
+      const projectCurrent = createDotProjector(a, n, now, aspect)
+      let destination: DotPoint[] | undefined
+      if (fraction > 0) {
+        // The sample array changes when a picture or ribbon changes capacity.
+        const key = [
+          aspect,
+          n,
+          b.pattern,
+          b.scale,
+          b.amplitude,
+          b.gravity,
+          b.turbulence,
+          b.pattern === 'audio' ? b.levels : ''
+        ].join('|')
+        if (incoming?.samples !== target.points || incoming.key !== key) {
+          const projectTarget = createDotProjector(b, n, 0, aspect)
+          incoming = { samples: target.points, key, points: target.points.map(projectTarget) }
+        }
+        destination = incoming.points
+      }
+      const coverage = Math.sqrt(Math.max(1, a.density / n))
+      const gatherAlpha = assembly < 1 ? rampDot(0, 0.48, assembly) : 1
+      const bead = Math.min(size * 1.65, 0.67)
+      let particleIndex = 0
+      for (const p of layer.points) {
+        const i = particleIndex++
+        if (p.a * n > density || (!fraction && p.radius === 0)) continue
         const q = target.points[i] ?? p
-        const old = projectDot(a, p, i, n, now, aspect)
-        const next = fraction > 0 ? projectDot(b, q, i, n, 0, aspect) : old
+        const old = projectCurrent(p, i)
+        const next = destination?.[i] ?? old
         const f = fraction ? morph(b, p, fraction) : 0
         const scatter = Math.sin(Math.PI * f) * b.scatter
         let x = width * 0.5 + unit * (old.x + (next.x - old.x) * f + scatter * (p.b - 0.5) * 3)
@@ -305,7 +349,7 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
           const path = (p.a - 0.5) * 7 + spread * 4
           x += width * spread * (0.19 * Math.cos(path) + (p.b - 0.5) * 0.69)
           y += height * spread * (0.3 * Math.sin(path) + (p.c - 0.27) * 0.95)
-          alpha *= rampDot(0, 0.48, assembly) * (0.52 + 0.48 * gather)
+          alpha *= gatherAlpha * (0.52 + 0.48 * gather)
         }
         if (z <= -1.99 || alpha < 0.01) continue
         const radius =
@@ -313,15 +357,13 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
             ? Math.max(0.15, size * (0.82 + p.c * 0.29 + z * 0.32))
             : Math.max(
                 0.22,
-                ((point.radius * unit * (a.scale + (b.scale - a.scale) * f)) / 511.5) *
-                  (size / pixels / 1.8) *
-                  Math.sqrt(Math.max(1, a.density / n))
+                ((point.radius * unit * (a.scale + (b.scale - a.scale) * f)) / 511.5) * (size / pixels / 1.8) * coverage
               )
         if (pointer) {
           const dx = x - pointer.x * width,
             dy = y - pointer.y * height,
             d = Math.hypot(dx, dy) || 1
-          const near = Math.exp(-((d / unit) ** 2) * 3)
+          const near = a.gesture === 'ripple' ? 0 : Math.exp(-((d / unit) ** 2) * 3)
           if (detailed && a.gesture === 'swirl') {
             // Rotate about the pointer without punching a hole through the image.
             const angle = 1.85 * near * near * near * response
@@ -341,7 +383,7 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
           }
         }
         const source = f > p.b ? target : layer
-        const color =
+        let color =
           point.color ??
           source.palette[
             Math.round(
@@ -355,19 +397,23 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
             )
           ] ??
           '#ffffff'
-        const ink: DotInk = { x, y, radius, alpha, paint: color, shape: f > 0.5 ? b.shape : a.shape }
+        const shape = f > 0.5 ? b.shape : a.shape
+        let drawnRadius = radius
         if (ribbon) {
           // Preserve fine strands at phone sizes. A few larger beads catch the light.
-          const flare = p.c ** 36
-          const coverage = Math.sqrt(Math.max(1, a.density / n))
-          ink.radius = Math.max(radius, Math.min(size * 1.65, 0.67)) * (1 + flare * 0.95) * coverage
-          if (flare > 0.85) ink.paint = '#fff2dc'
+          const flare = layer.flares?.[i] ?? p.c ** 36
+          drawnRadius = Math.max(radius, bead) * (1 + flare * 0.95) * coverage
+          if (flare > 0.85) color = '#fff2dc'
         }
-        if (sampleOnly) {
+        const ink: DotInk | undefined =
+          collect || (isNetwork && nodes.length < 100)
+            ? { x, y, radius: drawnRadius, alpha, paint: color, shape }
+            : undefined
+        if (sampleOnly && ink) {
           inks.push(ink)
           continue
         }
-        if (collect) {
+        if (collect && ink) {
           if (lighting) ink.lighting = lighting
           const wave = point.wave
           if (waves && wave) {
@@ -383,21 +429,18 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
           }
           inks.push(ink)
         }
-        if (isNetwork && nodes.length < 100) nodes.push(ink)
-        draw(pen, ink)
+        if (isNetwork && ink && nodes.length < 100) nodes.push(ink)
+        draw(pen, x, y, drawnRadius, shape, alpha, color)
         // A small luminous center stays attached to its dot during swirls and
         // transitions. Collect the same highlight when exporting vector art.
-        if (point.glint && ink.shape === 'circle' && radius >= 0.45) {
-          const gleam = {
-            ...ink,
-            x: x - radius * 0.12,
-            y: y - radius * 0.15,
-            radius: radius * (0.32 + 0.36 * point.glint),
-            paint: a.saturation === 0 ? '#ffffff' : '#fffaf3',
-            alpha: point.glint * alpha
-          }
-          if (collect) inks.push(gleam)
-          draw(pen, gleam)
+        if (point.glint && shape === 'circle' && radius >= 0.45) {
+          const gx = x - radius * 0.12
+          const gy = y - radius * 0.15
+          const gr = radius * (0.32 + 0.36 * point.glint)
+          const paint = a.saturation === 0 ? '#ffffff' : '#fffaf3'
+          const opacity = point.glint * alpha
+          if (collect && ink) inks.push({ ...ink, x: gx, y: gy, radius: gr, paint, alpha: opacity })
+          draw(pen, gx, gy, gr, shape, opacity, paint)
         }
       }
       if (sampleOnly) return
@@ -406,10 +449,16 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         context.strokeStyle = a.colors[0] ?? '#9281ff'
         context.lineWidth = pixels
         context.beginPath()
+        const reach = unit * 0.42
         for (const [i, node] of nodes.entries())
           for (let j = 0; j < i; j++) {
             const other = nodes[j]
-            if (other && Math.hypot(other.x - node.x, other.y - node.y) < unit * 0.42) {
+            if (
+              other &&
+              Math.abs(other.x - node.x) < reach &&
+              Math.abs(other.y - node.y) < reach &&
+              Math.hypot(other.x - node.x, other.y - node.y) < reach
+            ) {
               context.moveTo(node.x, node.y)
               context.lineTo(other.x, other.y)
             }
