@@ -134,6 +134,8 @@
 
   An `aria-invalid` the page sets on one of these elements, such as after a server error, now stays and reaches the native control, so screen readers announce it.
 
+- Let Backspace delete digits across `lumen-phone-input` formatting, and clear the submitted value every time `value` is set to empty. Static search reuses the index download as you type.
+
 - Updated dependency: @santi020k/lumen-core@7.1.0
 
 ## 7.0.0
