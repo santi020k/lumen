@@ -18,6 +18,7 @@ import {
   VisuallyHidden
 } from '@santi020k/lumen-astro'
 import CodeBlock from '../../components/CodeBlock.astro'
+import { backupExample, layoutSetup, sectionSetup } from '../../data/snippets/dots'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 import { studioHref } from '../../lib/dots-site'
 
@@ -26,12 +27,11 @@ const albums = [
   { name: 'City walks', count: 35, icon: 'building' },
   { name: 'Pacific coast', count: 23, icon: 'sailboat' }
 ] as const
-const setup = `import '@santi020k/lumen-astro/styles/themes/dots.css'`
 ---
 
 <DocsLayout
   title="Dots theme in light and dark - Lumen UI"
-  description="Switch a photo library between light and dark, fill a cloud with dots and reveal the albums behind dotted loading placeholders."
+  description="Try the Dots theme in light and dark, scope it to a page or section in Astro, and build a photo backup card with DotProgress and DotStatus."
   breadcrumbLabel="Dots theme"
 >
   <Stack gap="section">
@@ -89,23 +89,41 @@ const setup = `import '@santi020k/lumen-astro/styles/themes/dots.css'`
     </section>
 
     <Stack gap="related">
-      <h2>Try the Dots theme</h2>
+      <h2>Try the preview</h2>
       <p>Drag the slider to fill the cloud. At 100 photos, the scanning dots turn into a checkmark.
-        Show the albums to see how the loading pattern gives way to the names and photo counts.</p>
-      <p>Use <Link href="/docs/components/dot-text">DotText</Link> for short titles,{' '}
-        <Link href="/docs/components/dot-progress">DotProgress</Link> for quantities and{' '}
-        <Link href="/docs/components/dot-status">DotStatus</Link> for feedback.
-        Explore more patterns in <Link href={studioHref()}>Dot Studio</Link>.</p>
+        Show the albums to see the dotted placeholders give way to names and photo counts.</p>
     </Stack>
     <Stack gap="related">
-      <h2>Use Dots in your app</h2>
-      <p>Import the theme from your web adapter. Put the preset on the document for a faint grid across the page,
-        or on a section to keep its own background.</p>
-      <CodeBlock code={setup} lang="js" title="Astro" />
-      <CodeBlock code={'<section data-lumen-preset="dots" data-lumen-scheme="dark">…</section>'} lang="html" title="Dark section" />
-      <p>Set the scheme to <code>light</code> or omit it to inherit the surrounding appearance.
-        Standard cards get a fading edge and <Link href="/docs/components/skeleton">Skeleton</Link> uses dots by default.
-        Set <code>pattern="solid"</code> for a continuous fill.</p>
+      <h2>Choose the preset or individual components</h2>
+      <p>Use the Dots preset to give existing components a new look. It pairs Geist with pill-shaped buttons,
+        a fading dot pattern on raised cards and dotted <Link href="/docs/components/skeleton">Skeleton</Link> placeholders.
+        Set <code>pattern="solid"</code> on a Skeleton for a continuous fill.</p>
+      <p>For a single effect, keep your current theme. Use <Link href="/docs/components/dot-text">DotText</Link> for
+        short titles, <Link href="/docs/components/dot-progress">DotProgress</Link> for amounts and{' '}
+        <Link href="/docs/components/dot-status">DotStatus</Link> for feedback.
+        Try different patterns in <Link href={studioHref()}>Dot Studio</Link>.</p>
+    </Stack>
+    <Stack gap="related">
+      <h2>Set up the theme in Astro</h2>
+      <p>Import the theme in your layout and put the preset on <code>&lt;html&gt;</code> for a faint grid across the page.
+        Include <code>UIPrimitives</code> once per page to animate components like DotProgress.</p>
+      <CodeBlock code={layoutSetup} lang="astro" title="src/layouts/Layout.astro" />
+      <p>To theme one region instead, put the preset on a section. It keeps the background of its host.
+        Set <code>data-lumen-scheme</code> to <code>light</code> or <code>dark</code>,
+        or omit it to follow the surrounding <code>data-theme</code>.</p>
+      <CodeBlock code={sectionSetup} lang="html" title="Dark section" />
+    </Stack>
+    <Stack gap="related">
+      <h2>Show photo backup progress</h2>
+      <p>Pass <code>saved</code> and <code>total</code> to this card to render a snapshot of the backup.
+        The SVG path gives the dots their cloud shape. The visible count and the progress bar’s
+        <code>valueLabel</code> use the same text so screen readers announce the number of photos.</p>
+      <CodeBlock code={backupExample} lang="astro" title="BackupCard.astro" />
+      <p>Try <code>&lt;BackupCard saved=&#123;100&#125; total=&#123;100&#125; /&gt;</code> to see the checkmark.
+        Give DotStatus a <code>label</code> when it conveys information. Omit it when nearby text already describes the status.</p>
+      <p>For a moving background like the wave behind the title, use{' '}
+        <Link href="/docs/components/dot-field">DotField</Link> and offer a{' '}
+        <Link href="/docs/components/motion-toggle">MotionToggle</Link> so readers can pause it.</p>
     </Stack>
   </Stack>
 </DocsLayout>

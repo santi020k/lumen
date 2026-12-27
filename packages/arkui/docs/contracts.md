@@ -1,6 +1,6 @@
 # ArkUI component contracts
 
-ArkUI has source implementations for all 129 phone/tablet components in the Lumen 7 native
+ArkUI has source implementations for 132 phone and tablet components in the Lumen 7 native
 catalog. [Install the published pilot with ohpm](../README.md#install) or use a pinned source
 checkout for Lumen 7. It remains a pilot until the final release revision passes native
 builds plus phone rendering and accessibility verification, and later releases ship through an

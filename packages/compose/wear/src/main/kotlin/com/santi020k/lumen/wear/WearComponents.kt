@@ -16,11 +16,13 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -33,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -194,7 +197,7 @@ fun LumenWearProgressRing(
     val metrics = LumenWearActionMetrics.resolve(120.dp, lineWidth)
 
     Box(
-        modifier = modifier.semantics(mergeDescendants = true) {
+        modifier = modifier.defaultMinSize(48.dp, 48.dp).semantics(mergeDescendants = true) {
             progressBarRangeInfo = ProgressBarRangeInfo(progress.value, 0f..progress.maximum)
         },
         contentAlignment = Alignment.Center
@@ -234,11 +237,13 @@ fun LumenWearStatus(
         colors.surfaceMuted,
         if (tone == LumenWearTone.Neutral) colors.inkSoft else lumenWearColor(colors, tone)
     )
+    // A tall, wrapped label needs room at the corners of the first and last lines.
+    val shape = if (LocalDensity.current.fontScale > 1f) RoundedCornerShape(LumenSpacing.Md) else CircleShape
     Row(
         modifier = modifier
-            .clip(CircleShape)
+            .clip(shape)
             .background(colors.surfaceMuted)
-            .border(1.dp, colors.line, CircleShape)
+            .border(1.dp, colors.line, shape)
             // Merge before padding so the focus outline and explore-by-touch target cover the pill.
             .semantics(mergeDescendants = true) {}
             .padding(horizontal = LumenSpacing.Sm, vertical = LumenSpacing.Xs),

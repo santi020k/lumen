@@ -19,8 +19,10 @@ public final class com/santi020k/lumen/AdditionalComponentsKt {
 	public static final fun LumenChip (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenFieldGroup (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenGauge (Ljava/lang/String;FLandroidx/compose/ui/Modifier;FLjava/lang/String;Lcom/santi020k/lumen/LumenMetricTone;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenGauge (Ljava/lang/String;FLcom/santi020k/lumen/LumenGaugeSize;Ljava/lang/String;ZLandroidx/compose/ui/Modifier;FLjava/lang/String;Lcom/santi020k/lumen/LumenMetricTone;Ljava/lang/Integer;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 	public static final fun LumenPicker (Ljava/lang/String;Ljava/lang/Object;Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
 	public static final fun LumenSlider (Ljava/lang/String;FLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;ILjava/lang/String;ZLcom/santi020k/lumen/LumenMetricTone;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun LumenSlider-0jEh-g8 (Ljava/lang/String;FLkotlin/jvm/functions/Function1;Lcom/santi020k/lumen/LumenSliderPrecision;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;ILjava/lang/String;ZLcom/santi020k/lumen/LumenMetricTone;ZLandroidx/compose/ui/graphics/Color;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 	public static final fun LumenSlider-dbPd8LY (Ljava/lang/String;FLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;ILjava/lang/String;ZLcom/santi020k/lumen/LumenMetricTone;ZLandroidx/compose/ui/graphics/Color;Landroidx/compose/runtime/Composer;III)V
 	public static final fun LumenTextarea (Landroidx/compose/foundation/text/input/TextFieldState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZZLjava/lang/String;Landroidx/compose/foundation/text/input/InputTransformation;Landroidx/compose/foundation/text/input/OutputTransformation;Landroidx/compose/foundation/text/input/TextFieldLineLimits$MultiLine;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/input/KeyboardActionHandler;Landroidx/compose/runtime/Composer;III)V
 	public static final fun LumenTextarea (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZIILjava/lang/String;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/text/KeyboardActions;Landroidx/compose/runtime/Composer;III)V
@@ -115,6 +117,7 @@ public final class com/santi020k/lumen/ComparisonChartComponentsKt {
 
 public final class com/santi020k/lumen/ComparisonComponentsKt {
 	public static final fun LumenImageComparison (Ljava/lang/String;Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/graphics/painter/Painter;FLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;FLcom/santi020k/lumen/LumenImageFit;Ljava/util/Locale;ZLcom/santi020k/lumen/LumenImageComparisonMode;Landroidx/compose/runtime/Composer;III)V
+	public static final fun LumenImageComparison (Ljava/lang/String;Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/graphics/painter/Painter;FLkotlin/jvm/functions/Function1;Lcom/santi020k/lumen/LumenImageComparisonStage;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;FLcom/santi020k/lumen/LumenImageFit;Ljava/util/Locale;ZLcom/santi020k/lumen/LumenImageComparisonMode;Lcom/santi020k/lumen/LumenImageComparisonLabelPlacement;Lcom/santi020k/lumen/LumenImageComparisonHandle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/santi020k/lumen/ComposableSingletons$KanbanBoardComponentsKt {
@@ -1668,6 +1671,15 @@ public final class com/santi020k/lumen/LumenFunnelDatum {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/santi020k/lumen/LumenGaugeSize : java/lang/Enum {
+	public static final field Compact Lcom/santi020k/lumen/LumenGaugeSize;
+	public static final field Large Lcom/santi020k/lumen/LumenGaugeSize;
+	public static final field Standard Lcom/santi020k/lumen/LumenGaugeSize;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenGaugeSize;
+	public static fun values ()[Lcom/santi020k/lumen/LumenGaugeSize;
+}
+
 public final class com/santi020k/lumen/LumenGraphicSize : java/lang/Enum {
 	public static final field Lg Lcom/santi020k/lumen/LumenGraphicSize;
 	public static final field Md Lcom/santi020k/lumen/LumenGraphicSize;
@@ -1878,6 +1890,22 @@ public final class com/santi020k/lumen/LumenIllustrationVariant : java/lang/Enum
 	public static fun values ()[Lcom/santi020k/lumen/LumenIllustrationVariant;
 }
 
+public final class com/santi020k/lumen/LumenImageComparisonHandle : java/lang/Enum {
+	public static final field Decorative Lcom/santi020k/lumen/LumenImageComparisonHandle;
+	public static final field Interactive Lcom/santi020k/lumen/LumenImageComparisonHandle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenImageComparisonHandle;
+	public static fun values ()[Lcom/santi020k/lumen/LumenImageComparisonHandle;
+}
+
+public final class com/santi020k/lumen/LumenImageComparisonLabelPlacement : java/lang/Enum {
+	public static final field Below Lcom/santi020k/lumen/LumenImageComparisonLabelPlacement;
+	public static final field Overlay Lcom/santi020k/lumen/LumenImageComparisonLabelPlacement;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenImageComparisonLabelPlacement;
+	public static fun values ()[Lcom/santi020k/lumen/LumenImageComparisonLabelPlacement;
+}
+
 public final class com/santi020k/lumen/LumenImageComparisonMode : java/lang/Enum {
 	public static final field After Lcom/santi020k/lumen/LumenImageComparisonMode;
 	public static final field Before Lcom/santi020k/lumen/LumenImageComparisonMode;
@@ -1886,6 +1914,14 @@ public final class com/santi020k/lumen/LumenImageComparisonMode : java/lang/Enum
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenImageComparisonMode;
 	public static fun values ()[Lcom/santi020k/lumen/LumenImageComparisonMode;
+}
+
+public final class com/santi020k/lumen/LumenImageComparisonStage : java/lang/Enum {
+	public static final field Framed Lcom/santi020k/lumen/LumenImageComparisonStage;
+	public static final field FullBleed Lcom/santi020k/lumen/LumenImageComparisonStage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenImageComparisonStage;
+	public static fun values ()[Lcom/santi020k/lumen/LumenImageComparisonStage;
 }
 
 public final class com/santi020k/lumen/LumenImageFit : java/lang/Enum {
@@ -2050,6 +2086,37 @@ public final class com/santi020k/lumen/LumenMaterialColorOverrides {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/santi020k/lumen/LumenMediaThumbnailAction {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/santi020k/lumen/LumenIconResource;ZZLkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/santi020k/lumen/LumenIconResource;ZZLkotlin/jvm/functions/Function0;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDestructive ()Z
+	public final fun getEnabled ()Z
+	public final fun getIcon-AjaRz1Q ()Lcom/santi020k/lumen/LumenIconResource;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getOnClick ()Lkotlin/jvm/functions/Function0;
+}
+
+public final class com/santi020k/lumen/LumenMediaThumbnailScore {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/santi020k/lumen/LumenBadgeTone;Lcom/santi020k/lumen/LumenBadgeVariant;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/santi020k/lumen/LumenBadgeTone;Lcom/santi020k/lumen/LumenBadgeVariant;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/santi020k/lumen/LumenBadgeTone;
+	public final fun component4 ()Lcom/santi020k/lumen/LumenBadgeVariant;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/santi020k/lumen/LumenBadgeTone;Lcom/santi020k/lumen/LumenBadgeVariant;)Lcom/santi020k/lumen/LumenMediaThumbnailScore;
+	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenMediaThumbnailScore;Ljava/lang/String;Ljava/lang/String;Lcom/santi020k/lumen/LumenBadgeTone;Lcom/santi020k/lumen/LumenBadgeVariant;ILjava/lang/Object;)Lcom/santi020k/lumen/LumenMediaThumbnailScore;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAccessibilityLabel ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getTone ()Lcom/santi020k/lumen/LumenBadgeTone;
+	public final fun getVariant ()Lcom/santi020k/lumen/LumenBadgeVariant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/santi020k/lumen/LumenMediaThumbnailState : java/lang/Enum {
 	public static final field Error Lcom/santi020k/lumen/LumenMediaThumbnailState;
 	public static final field Loading Lcom/santi020k/lumen/LumenMediaThumbnailState;
@@ -2070,6 +2137,17 @@ public final class com/santi020k/lumen/LumenMediaViewportAction : java/lang/Enum
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenMediaViewportAction;
 	public static fun values ()[Lcom/santi020k/lumen/LumenMediaViewportAction;
+}
+
+public final class com/santi020k/lumen/LumenMediaViewportGrid : java/lang/Enum {
+	public static final field Golden Lcom/santi020k/lumen/LumenMediaViewportGrid;
+	public static final field None Lcom/santi020k/lumen/LumenMediaViewportGrid;
+	public static final field Quarters Lcom/santi020k/lumen/LumenMediaViewportGrid;
+	public static final field Thirds Lcom/santi020k/lumen/LumenMediaViewportGrid;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getFractions ()Ljava/util/List;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenMediaViewportGrid;
+	public static fun values ()[Lcom/santi020k/lumen/LumenMediaViewportGrid;
 }
 
 public final class com/santi020k/lumen/LumenMediaViewportLabels {
@@ -2121,6 +2199,8 @@ public final class com/santi020k/lumen/LumenMediaViewportValue {
 	public final fun panning (FFFFF)Lcom/santi020k/lumen/LumenMediaViewportValue;
 	public static synthetic fun panning$default (Lcom/santi020k/lumen/LumenMediaViewportValue;FFFFFILjava/lang/Object;)Lcom/santi020k/lumen/LumenMediaViewportValue;
 	public fun toString ()Ljava/lang/String;
+	public final fun togglingZoom (FFFFFF)Lcom/santi020k/lumen/LumenMediaViewportValue;
+	public static synthetic fun togglingZoom$default (Lcom/santi020k/lumen/LumenMediaViewportValue;FFFFFFILjava/lang/Object;)Lcom/santi020k/lumen/LumenMediaViewportValue;
 }
 
 public final class com/santi020k/lumen/LumenMentionOption {
@@ -2865,6 +2945,28 @@ public final class com/santi020k/lumen/LumenSkeletonShape : java/lang/Enum {
 	public static fun values ()[Lcom/santi020k/lumen/LumenSkeletonShape;
 }
 
+public final class com/santi020k/lumen/LumenSliderPrecision {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Float;ZLjava/lang/Float;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/Float;ZLjava/lang/Float;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/Float;
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/lang/Float;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/Float;ZLjava/lang/Float;Ljava/lang/String;Ljava/util/List;)Lcom/santi020k/lumen/LumenSliderPrecision;
+	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenSliderPrecision;Ljava/lang/Float;ZLjava/lang/Float;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lcom/santi020k/lumen/LumenSliderPrecision;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHapticDetents ()Ljava/util/List;
+	public final fun getNeutralValue ()Ljava/lang/Float;
+	public final fun getResetLabel ()Ljava/lang/String;
+	public final fun getResetValue ()Ljava/lang/Float;
+	public final fun getResettable ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/santi020k/lumen/LumenSpacing {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/santi020k/lumen/LumenSpacing;
@@ -3555,6 +3657,27 @@ public final class com/santi020k/lumen/LumenToggleOption {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/santi020k/lumen/LumenToolPaletteItem {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;IZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;IZZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3-6MrFB3M ()I
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun copy-79dd_A0 (Ljava/lang/String;Ljava/lang/String;IZZ)Lcom/santi020k/lumen/LumenToolPaletteItem;
+	public static synthetic fun copy-79dd_A0$default (Lcom/santi020k/lumen/LumenToolPaletteItem;Ljava/lang/String;Ljava/lang/String;IZZILjava/lang/Object;)Lcom/santi020k/lumen/LumenToolPaletteItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnabled ()Z
+	public final fun getIcon-6MrFB3M ()I
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getModified ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/santi020k/lumen/LumenToolStatus : java/lang/Enum {
 	public static final field Canceled Lcom/santi020k/lumen/LumenToolStatus;
 	public static final field Error Lcom/santi020k/lumen/LumenToolStatus;
@@ -3899,8 +4022,11 @@ public final class com/santi020k/lumen/MediaComponentsKt {
 
 public final class com/santi020k/lumen/MediaWorkspaceComponentsKt {
 	public static final fun LumenMediaFilmstrip (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenMediaThumbnail (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/Integer;ZLcom/santi020k/lumen/LumenMediaThumbnailState;Ljava/lang/String;Lcom/santi020k/lumen/LumenMediaThumbnailScore;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 	public static final fun LumenMediaThumbnail (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/Integer;ZLcom/santi020k/lumen/LumenMediaThumbnailState;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenMediaViewport (Ljava/lang/String;Lcom/santi020k/lumen/LumenMediaViewportValue;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;FFZLcom/santi020k/lumen/LumenMediaViewportLabels;Ljava/util/Locale;Lcom/santi020k/lumen/LumenMediaViewportGrid;FLjava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 	public static final fun LumenMediaViewport (Ljava/lang/String;Lcom/santi020k/lumen/LumenMediaViewportValue;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;FFZLcom/santi020k/lumen/LumenMediaViewportLabels;Ljava/util/Locale;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenToolPalette (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/santi020k/lumen/MentionsComponentsKt {
@@ -3989,6 +4115,8 @@ public final class com/santi020k/lumen/R$string {
 	public static field lumen_loading_tour I
 	public static field lumen_message I
 	public static field lumen_message_actions I
+	public static field lumen_modified I
+	public static field lumen_more_actions I
 	public static field lumen_next I
 	public static field lumen_no_results I
 	public static field lumen_no_tour_steps I
@@ -3997,6 +4125,7 @@ public final class com/santi020k/lumen/R$string {
 	public static field lumen_progress I
 	public static field lumen_reject I
 	public static field lumen_remove I
+	public static field lumen_reset I
 	public static field lumen_retry I
 	public static field lumen_save I
 	public static field lumen_saving I
@@ -4009,6 +4138,7 @@ public final class com/santi020k/lumen/R$string {
 	public static field lumen_suggested_prompts I
 	public static field lumen_target_unavailable I
 	public static field lumen_today I
+	public static field lumen_toggle_zoom I
 	public static field lumen_tour_step_unavailable I
 }
 

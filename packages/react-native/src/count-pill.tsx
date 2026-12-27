@@ -22,7 +22,10 @@ export const LumenCountPill = ({ children, decorative = false }: LumenCountPillP
       importantForAccessibility={decorative ? 'no-hide-descendants' : 'auto'}
       style={style.container}
     >
-      <LumenText style={style.label}>{children}</LumenText>
+      {/* One line, like the web pill and the SwiftUI and Compose ports: a long count never doubles its height. */}
+      <LumenText numberOfLines={1} style={style.label}>
+        {children}
+      </LumenText>
     </View>
   )
 }
