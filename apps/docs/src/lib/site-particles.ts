@@ -176,7 +176,13 @@ export const initSiteArt = () => {
     },
     { signal }
   )
-  signal.addEventListener('abort', () => { observer.disconnect(); }, { once: true })
+  signal.addEventListener(
+    'abort',
+    () => {
+      observer.disconnect()
+    },
+    { once: true }
+  )
   const origin = start
   start = undefined
   const title = document.querySelector('main [data-route-word],main h1')

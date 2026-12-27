@@ -295,7 +295,13 @@ export const StarterApp = () => {
               </h1>
               <div className="starter-app__filters">
                 <Field label="Search products">
-                  <Input onChange={event => { setQuery(event.currentTarget.value); }} type="search" value={query} />
+                  <Input
+                    onChange={event => {
+                      setQuery(event.currentTarget.value)
+                    }}
+                    type="search"
+                    value={query}
+                  />
                 </Field>
                 <Field label="Category">
                   <Select onValueChange={setCategory} options={categoryOptions} value={category} />
@@ -334,7 +340,9 @@ export const StarterApp = () => {
                             <strong>{formatCents(product.price)}</strong>
                             <Field label="Option">
                               <Select
-                                onValueChange={value => { setSelected(current => ({ ...current, [product.id]: value })); }}
+                                onValueChange={value => {
+                                  setSelected(current => ({ ...current, [product.id]: value }))
+                                }}
                                 options={product.variants.map(item => ({
                                   label: item.stock > 0 ? item.label : `${item.label} (sold out)`,
                                   value: item.id
@@ -347,7 +355,12 @@ export const StarterApp = () => {
                             )}
                           </CardContent>
                           <CardFooter>
-                            <Button disabled={!variant || variant.stock === 0} onClick={() => { addToCart(product); }}>
+                            <Button
+                              disabled={!variant || variant.stock === 0}
+                              onClick={() => {
+                                addToCart(product)
+                              }}
+                            >
                               {variant && variant.stock > 0 ? 'Add to cart' : 'Sold out'}
                             </Button>
                           </CardFooter>
@@ -382,7 +395,9 @@ export const StarterApp = () => {
                           <span className="starter-app__stepper">
                             <Button
                               aria-label={`Decrease ${name}`}
-                              onClick={() => { setQuantity(line.variantId, line.quantity - 1); }}
+                              onClick={() => {
+                                setQuantity(line.variantId, line.quantity - 1)
+                              }}
                               size="icon"
                               variant="outline"
                             >
@@ -391,7 +406,9 @@ export const StarterApp = () => {
                             <output aria-label={`${name} quantity`}>{line.quantity}</output>
                             <Button
                               aria-label={`Increase ${name}`}
-                              onClick={() => { setQuantity(line.variantId, line.quantity + 1); }}
+                              onClick={() => {
+                                setQuantity(line.variantId, line.quantity + 1)
+                              }}
                               size="icon"
                               variant="outline"
                             >
@@ -399,7 +416,9 @@ export const StarterApp = () => {
                             </Button>
                             <Button
                               aria-label={`Remove ${name}`}
-                              onClick={() => { setQuantity(line.variantId, 0); }}
+                              onClick={() => {
+                                setQuantity(line.variantId, 0)
+                              }}
                               size="sm"
                               variant="ghost"
                             >
@@ -501,7 +520,9 @@ export const StarterApp = () => {
                   <input
                     checked={shipping === option.id}
                     name="shipping"
-                    onChange={() => { setShipping(option.id); }}
+                    onChange={() => {
+                      setShipping(option.id)
+                    }}
                     type="radio"
                     value={option.id}
                   />

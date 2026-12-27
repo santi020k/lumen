@@ -50,7 +50,7 @@ its description.
 
 The repository plugin starts its exact MCP package version locally through `npx`. Read
 [`plugins/lumen-ui/.mcp.json`](../plugins/lumen-ui/.mcp.json) for the current pin. Node.js 20.20 or
-newer is required. The local plugin pins `@santi020k/lumen-mcp@7.1.0`. Confirm the pinned version
+newer is required. The local plugin pins `@santi020k/lumen-mcp@7.2.0`. Confirm the pinned version
 is available on npm before distributing the plugin. The marketplace, directory and hosted server
 can update at different times.
 

@@ -57,7 +57,7 @@ pub fn apply_lumen_theme(preset: LumenPreset, scheme: LumenScheme, cx: &mut App)
   which needs a checkout of the Lumen repository to run). On macOS, `gpui-ce` 0.3.0 deadlocks when the `run`
   callback opens a window directly; open it from
   `cx.spawn(async |cx| cx.update(open_window)).detach()`.
-- For `gpui-kit` apps, pair `lumen-gpui = "7.1"` with `gpui-kit = "1.0"`.
+- For `gpui-kit` apps, pair `lumen-gpui = "7.2"` with `gpui-kit = "1.0"`.
   Await the task returned by `gpui_kit::open_window`, or import `gpui_kit::TaskExt` and
   call `.detach_and_log_err(cx)`. Dropping a pending task cancels the window request.
   `lumen_gpui::init_with(LumenGpuiOptions::new(preset), cx)` replaces the manual font, ThemeSet,
@@ -81,7 +81,7 @@ workbench widgets as `lumen-gpui`, drawn with `gpui-ce`'s own elements. It needs
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = "7.1"
+lumen-gpui-ce = "7.2"
 ```
 
 - Call `lumen_gpui_ce::init_with(LumenGpuiOptions::new(preset), cx)` first in `run`, pass

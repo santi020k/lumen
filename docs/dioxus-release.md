@@ -10,7 +10,7 @@ Consumers depend on it as:
 
 ```toml
 [dependencies]
-lumen-dioxus = "7.1"
+lumen-dioxus = "7.2"
 ```
 
 ## Versioning

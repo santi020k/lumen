@@ -1,5 +1,51 @@
 # @santi020k/lumen
 
+## 7.2.0
+
+### Minor Changes
+
+- Adapt native banners and statistics to larger text, handle pasted international phone numbers and share Spanish phone labels. Improve wearable progress and status readability.
+
+- Add a tablet navigation rail to the dashboard recipe and generate missing Tauri window icons in the desktop starter.
+
+- Add scroll-driven section curves to ViewProgress and seven heading effects to SplitText. Show one-time reveals immediately after fast scrolling and anchor jumps.
+
+- Add segmented progress and rounded avatars across native and web components, animate native step changes with reduced motion support, and add a status dot to GPUI CE badges.
+
+- Add ten opt-in motion scenes for scrolling, previews, media, introductions and decorative effects.
+
+- Add visual upgrade comparisons, Button API guidance, responsive overlay placement and editable React records.
+
+- Animate expanding panels, interrupted list moves and control feedback across adapters. Web disclosures now resize by default in supporting browsers. Motion preferences apply during active transitions.
+
+- Compare photos by dragging, fine-tune adjustments and browse scored thumbnails in SwiftUI and Compose. Add zoom shortcuts, composition guides, editing palettes and resizable gauges.
+
+- Create six working React applications with local data and settings starters for React Native, SwiftUI and Compose.
+
+- Inspect components, preview upgrades, import themes, find unused code and apply safe integration fixes from the CLI.
+
+- Keep the app language in Compose sheets and dialogs. Set line chart bounds, point colors and slider colors in Compose and SwiftUI.
+
+- Round existing section edges without changing spacing, combine link transitions with reveals, let presses pass through SplitText masks and trigger a DotField ripple from a button.
+
+- Show capped badge counts, numbered steps and before-and-after changes in ArkUI. Find all three components in the HarmonyOS playground and MCP catalog.
+
+### Patch Changes
+
+- Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
+
+- Keep anchored dialogs within short windows when neither side of the trigger has room.
+
+- Keep dashboard search drafts and keyboard focus when resizing between the phone sheet, rail and full sidebar.
+
+- Polish modal transitions, glass lighting and title icons. Fade scroll edges in dialogs with persistent actions.
+
+- Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
+
+- Skip unrelated suggestions when a `lumen add` query is shorter than three characters.
+
+- Updated dependency: @santi020k/lumen-core@7.2.0
+
 ## 7.1.0
 
 ### Minor Changes

@@ -90,7 +90,13 @@ export const initComponentLibrary = () => {
   const controller = new AbortController()
   const { signal } = controller
 
-  document.addEventListener('astro:before-swap', () => { controller.abort(); }, { once: true })
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      controller.abort()
+    },
+    { once: true }
+  )
   window.addEventListener('storage', refresh, { signal })
   window.addEventListener('pageshow', refresh, { signal })
   document.addEventListener(

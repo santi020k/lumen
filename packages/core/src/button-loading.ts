@@ -317,7 +317,10 @@ export const createLumenAsyncButton = <T>(options: LumenAsyncButtonOptions<T>): 
 
     const { announce: announcer } = options
 
-    if (announcer) guard(() => { announcer(message, kind); })
+    if (announcer)
+      guard(() => {
+        announcer(message, kind)
+      })
   }
 
   const enterLoading = (): ButtonSnapshot | undefined => {
@@ -328,7 +331,9 @@ export const createLumenAsyncButton = <T>(options: LumenAsyncButtonOptions<T>): 
     const hadFocus = button.ownerDocument.activeElement === button
     let content: ButtonSnapshot['content']
 
-    guard(() => { applyLoading(button, true); })
+    guard(() => {
+      applyLoading(button, true)
+    })
 
     if (labels.busy) {
       const element = button.querySelector(':scope > .ui-button__content')
@@ -346,12 +351,16 @@ export const createLumenAsyncButton = <T>(options: LumenAsyncButtonOptions<T>): 
   const exitLoading = (snapshot: ButtonSnapshot | undefined): void => {
     if (!button || !snapshot) return
 
-    guard(() => { applyLoading(button, false); })
+    guard(() => {
+      applyLoading(button, false)
+    })
 
     if (snapshot.content) {
       const { element, nodes } = snapshot.content
 
-      guard(() => { element.replaceChildren(...nodes); })
+      guard(() => {
+        element.replaceChildren(...nodes)
+      })
     }
 
     if (restoreDisabled) {
@@ -365,7 +374,9 @@ export const createLumenAsyncButton = <T>(options: LumenAsyncButtonOptions<T>): 
 
     // Only return focus that was lost with the page, never take it from where someone moved it.
     if (snapshot.hadFocus && button.isConnected && (!active || active === button.ownerDocument.body)) {
-      guard(() => { button.focus({ preventScroll: true }); })
+      guard(() => {
+        button.focus({ preventScroll: true })
+      })
     }
   }
 
@@ -446,7 +457,10 @@ export const createLumenAsyncButton = <T>(options: LumenAsyncButtonOptions<T>): 
 
       const { onSuccess } = options
 
-      if (onSuccess) guard(() => { onSuccess(result.value); })
+      if (onSuccess)
+        guard(() => {
+          onSuccess(result.value)
+        })
     } else if (result.status === 'error') {
       const message = label(labels.error, defaultLabels.error, result.error)
 
@@ -456,7 +470,10 @@ export const createLumenAsyncButton = <T>(options: LumenAsyncButtonOptions<T>): 
 
       const { onError } = options
 
-      if (onError) guard(() => { onError(result.error); })
+      if (onError)
+        guard(() => {
+          onError(result.error)
+        })
     } else {
       const message = label(labels.aborted, defaultLabels.aborted)
 

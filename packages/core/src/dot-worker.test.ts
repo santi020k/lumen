@@ -60,7 +60,9 @@ test('limits active workers, drops queued frames and releases late images on cle
   expect(startDotWorker(project, undefined, present)).toBeUndefined()
   second?.stop()
   try {
-    await vi.waitFor(() => { expect(sent).toHaveBeenCalledTimes(1); })
+    await vi.waitFor(() => {
+      expect(sent).toHaveBeenCalledTimes(1)
+    })
     const frame = { width: 400, height: 300, time: 0, touch: undefined }
     expect(worker?.draw(frame)).toBe(true)
     expect(worker?.draw(frame)).toBe(true)

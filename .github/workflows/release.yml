@@ -166,6 +166,17 @@ jobs:
             fi
           fi
 
+          # Other releases audit packages that are new or changed since the first parent on main.
+          # Initial major and after-major audits ignore this manifest.
+          previous_release_manifest="$RUNNER_TEMP/lumen-previous-release-manifest.json"
+          if git rev-parse --verify --quiet "${GITHUB_SHA}^1" >/dev/null &&
+            [[ -n "$(git ls-tree --name-only "${GITHUB_SHA}^1" -- registry/release-manifest.json)" ]]; then
+            git show "${GITHUB_SHA}^1:registry/release-manifest.json" >"$previous_release_manifest"
+          else
+            echo '{}' >"$previous_release_manifest"
+          fi
+          audit_args+=(--previous-release-manifest "$previous_release_manifest")
+
           # Initial publication and retries at the release revision audit the full family.
           audit_packages="$(node scripts/check-published-package-family.mjs --audit-packages "${audit_args[@]}")"
           if [[ "$audit_packages" == "[]" ]]; then

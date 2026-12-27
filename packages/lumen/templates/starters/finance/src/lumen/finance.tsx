@@ -221,7 +221,9 @@ export const StarterApp = () => {
       link.href = url
       link.download = `transactions-${filter === 'all' ? 'all' : filter.toLowerCase()}.csv`
       link.click()
-      window.setTimeout(() => { URL.revokeObjectURL(url); }, 0)
+      window.setTimeout(() => {
+        URL.revokeObjectURL(url)
+      }, 0)
       setStatus(`Exported ${visible.length} transactions as CSV.`)
     } catch {
       setExportError('The browser blocked the download. Allow downloads for this page and try again.')
@@ -279,14 +281,18 @@ export const StarterApp = () => {
               <Input
                 id="finance-description"
                 maxLength={80}
-                onChange={event => { setDraft({ ...draft, description: event.currentTarget.value }); }}
+                onChange={event => {
+                  setDraft({ ...draft, description: event.currentTarget.value })
+                }}
                 value={draft.description}
               />
             </Field>
             <Field error={errors.category} label="Category" required>
               <Select
                 id="finance-category"
-                onValueChange={category => { setDraft({ ...draft, category }); }}
+                onValueChange={category => {
+                  setDraft({ ...draft, category })
+                }}
                 options={categoryOptions}
                 placeholder="Choose a category"
                 value={draft.category}
@@ -296,7 +302,9 @@ export const StarterApp = () => {
               <Input
                 id="finance-date"
                 max={today}
-                onChange={event => { setDraft({ ...draft, date: event.currentTarget.value }); }}
+                onChange={event => {
+                  setDraft({ ...draft, date: event.currentTarget.value })
+                }}
                 type="date"
                 value={draft.date}
               />
@@ -307,7 +315,9 @@ export const StarterApp = () => {
                 id="finance-amount"
                 locale={locale}
                 max={maxAmount}
-                onValueChange={amount => { setDraft(current => ({ ...current, amount })); }}
+                onValueChange={amount => {
+                  setDraft(current => ({ ...current, amount }))
+                }}
                 value={draft.amount}
               />
             </Field>
@@ -318,7 +328,9 @@ export const StarterApp = () => {
                   <input
                     checked={draft.kind === kind}
                     name="kind"
-                    onChange={() => { setDraft({ ...draft, kind }); }}
+                    onChange={() => {
+                      setDraft({ ...draft, kind })
+                    }}
                     type="radio"
                     value={kind}
                   />
@@ -358,7 +370,12 @@ export const StarterApp = () => {
             <Empty>
               <h3>No transactions</h3>
               <p>Nothing matches this category yet.</p>
-              <Button onClick={() => { setFilter('all'); }} variant="outline">
+              <Button
+                onClick={() => {
+                  setFilter('all')
+                }}
+                variant="outline"
+              >
                 Show all categories
               </Button>
             </Empty>
@@ -392,7 +409,9 @@ export const StarterApp = () => {
                       <TableCell record="actions">
                         <Button
                           aria-label={`Delete ${item.description}`}
-                          onClick={() => { removeTransaction(item.id); }}
+                          onClick={() => {
+                            removeTransaction(item.id)
+                          }}
                           size="sm"
                           variant="ghost"
                         >
