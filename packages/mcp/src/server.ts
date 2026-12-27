@@ -746,6 +746,14 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
           detail: z.enum(componentListDetails).optional().meta({
             description: 'names, the default without a query, is about 2 KB per platform; descriptions about 40 KB.'
           }),
+          ...(nativeDefault
+            ? {}
+            : {
+                missingOn: z.enum(platforms).optional().meta({
+                  description:
+                    'Exclude components implemented on this platform. Combine with platform to compare two adapters.'
+                })
+              }),
           platform: z
             .enum(platforms)
             .optional()

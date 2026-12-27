@@ -1116,8 +1116,56 @@ LumenImageComparison(
 )
 ```
 
-Comparison artwork is decorative; visible before/after labels and the adjustable slider carry the
-accessible description, without duplicate image nodes.
+By default the framed preview is decorative and the slider carries the accessible description.
+For direct manipulation, switch to the interactive handle. It replaces the separate slider.
+Pass the same crop and aspect ratio to both images. The fraction measures the edited image from
+the leading edge, including in right-to-left layouts.
+
+```kotlin
+LumenImageComparison(
+    "Compare edits", beforePainter, afterPainter, position,
+    onValueChange = { position = it },
+    stage = LumenImageComparisonStage.FullBleed,
+    aspectRatio = photoRatio,
+    labelPlacement = LumenImageComparisonLabelPlacement.Overlay,
+    handle = LumenImageComparisonHandle.Interactive
+)
+```
+
+### Photo editing controls
+
+Use `LumenMediaViewport` with `grid = LumenMediaViewportGrid.Thirds`, `Quarters` or `Golden`
+to keep guides fixed while panning and pinching. Double-tap to zoom around a point or return to
+fit. Set `doubleTapZoom` to override the default 2× zoom.
+
+In a `LumenMediaFilmstrip`, pass a `LumenMediaThumbnailScore` with a short value and spoken label
+to each scored `LumenMediaThumbnail`. Use `LumenMediaThumbnailState.Loading` and a localized
+`stateLabel` during processing. Supply a list of `LumenMediaThumbnailAction` for the actions menu.
+
+```kotlin
+LumenToolPalette(
+    label = "Adjustments",
+    tools = listOf(
+        LumenToolPaletteItem("light", "Exposure", LumenIcons.Sun, modified = exposure != 0f),
+        LumenToolPaletteItem("crop", "Crop", LumenIcons.Crop)
+    ),
+    selectedId = tool,
+    onSelectedChange = { tool = it }
+)
+
+LumenSlider(
+    "Exposure", exposure, { exposure = it },
+    precision = LumenSliderPrecision(
+        neutralValue = 0f, resettable = true, hapticDetents = listOf(0f)
+    ),
+    valueRange = -2f..2f,
+    onEditingCompleted = { initial, final -> recordExposureChange(initial, final) }
+)
+```
+
+Apply preview updates in `onValueChange`. Record undo history in `onEditingCompleted` to group
+a continuous adjustment into a single change. Double-tap a resettable slider to restore its
+neutral value, or supply an explicit `resetValue`. TalkBack offers the same reset action.
 
 Password visibility is temporary, resets on focus loss or disabled/read-only state, and is never
 saved. `newPassword` selects the native new-password autofill hint. `onSubmit` handles the IME Done
@@ -1814,6 +1862,19 @@ no animation. This is UI feedback, not a guaranteed background alarm or task sch
 draws a quota ring. Counts from 2 through 24 match web Meter; other counts preserve the continuous
 ring. Partial values remain proportional. Keep the host-localized `valueLabel` meaningful for the
 single accessible measurement.
+
+For a decimal score, pass the numeric value for the ring and a localized string for the center.
+A non-null loading label replaces the score with a spinner and gives screen readers the current
+status. Compact, standard and large rings measure 72, 108 and 144 dp respectively. Existing calls
+keep the standard size. Value animation is opt-in and respects reduced motion.
+
+```kotlin
+LumenGauge(
+    label = "Score", value = 8.5f, max = 10f, valueLabel = "8.5",
+    size = LumenGaugeSize.Compact, loadingLabel = if (pending) "Analyzing" else null,
+    animated = true
+)
+```
 
 Both Kanban board and column accept `onMove`, called after the controlled-state callback for valid
 drag and accessible-control requests. `LumenKanbanMoveDetail` has the shape every Lumen platform

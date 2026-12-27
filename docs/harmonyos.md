@@ -135,7 +135,7 @@ ohpm install @santi020k/lumen-arkui@6.0.0
 
 This installs the [published ArkUI pilot](https://ohpm.openharmony.cn/ohpm/@santi020k/lumen-arkui).
 For Lumen 7 APIs, follow the [pinned source instructions](../packages/arkui/README.md#lumen-7-from-source)
-until ohpm lists 7.0.0. The ArkUI package has no React Native dependency. It covers the 129
+until ohpm lists 7.0.0. The ArkUI package has no React Native dependency. It covers 132
 phone and tablet components, shared icons, and bundled Inter, Manrope, Bricolage Grotesque,
 Montserrat and Geist fonts. Wearables are outside its declared scope.
 
