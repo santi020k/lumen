@@ -267,8 +267,7 @@ pub(crate) fn chart_data_table(
         .collect();
 
     rsx! {
-        details { class: "ui-chart__data",
-            summary { "{labels.view_data}" }
+        ChartDisclosure { label: labels.view_data.clone(),
             div { aria_label: "{labels.chart_data}", role: "group", tabindex: "0",
                 table {
                     thead {
@@ -295,6 +294,59 @@ pub(crate) fn chart_data_table(
     }
 }
 
+/// Blitz does not toggle details, hide closed content or synthesize keyboard clicks.
+#[component]
+pub(crate) fn ChartDisclosure(
+    label: String,
+    #[props(default)] actions: bool,
+    children: Element,
+) -> Element {
+    let native = crate::inputs::number_field_host::use_scripting() == Some(false);
+    let mut expanded = use_signal(|| false);
+    let class = if actions {
+        "ui-chart__actions"
+    } else {
+        "ui-chart__data"
+    };
+    let marker = actions.then_some("true");
+
+    if !native {
+        return rsx! {
+            details { class, "data-ui-chart-actions": marker,
+                summary { "{label}" }
+                {children}
+            }
+        };
+    }
+    rsx! {
+        details { class, "data-ui-chart-actions": marker, open: expanded(),
+            summary {
+                role: "button",
+                tabindex: "0",
+                aria_expanded: expanded().to_string(),
+                onclick: move |event| {
+                    event.prevent_default();
+                    expanded.toggle();
+                },
+                onkeydown: move |event| {
+                    if event.key() == Key::Enter || matches!(event.key(), Key::Character(key) if key == " ") {
+                        event.prevent_default();
+                        if !event.is_auto_repeating() {
+                            expanded.toggle();
+                        }
+                    }
+                },
+                "{label}"
+            }
+            if actions {
+                div { hidden: !expanded(), {children} }
+            } else if expanded() {
+                {children}
+            }
+        }
+    }
+}
+
 /// The collapsible `ui-chart__actions` menu: one keyboard-reachable button per clickable mark.
 pub(crate) fn datum_actions(
     actions: &[Option<DatumAction>],
@@ -308,24 +360,43 @@ pub(crate) fn datum_actions(
     }
 
     rsx! {
-        details { class: "ui-chart__actions", "data-ui-chart-actions": "true",
-            summary { "{label}" }
+        ChartDisclosure { label: label.to_string(), actions: true,
             ul {
                 for action in available {
                     li { key: "{action.serialized}",
-                        Button {
-                            variant: ButtonVariant::Ghost,
-                            "data-ui-chart-datum": action.serialized.clone(),
-                            onclick: move |_| {
-                                if let Some(handler) = on_activate {
-                                    handler.call(action.detail.clone());
-                                }
-                            },
-                            "{action.label}"
-                        }
+                        ChartAction { action, on_activate }
                     }
                 }
             }
+        }
+    }
+}
+
+#[component]
+fn ChartAction(
+    action: DatumAction,
+    on_activate: Option<EventHandler<ChartDatumActivation>>,
+) -> Element {
+    let native = crate::inputs::number_field_host::use_scripting() == Some(false);
+    let activate = use_callback(move |()| {
+        if let Some(handler) = on_activate {
+            handler.call(action.detail.clone());
+        }
+    });
+    rsx! {
+        Button {
+            variant: ButtonVariant::Ghost,
+            "data-ui-chart-datum": action.serialized,
+            onclick: move |_| activate.call(()),
+            onkeydown: move |event: KeyboardEvent| {
+                if native && (event.key() == Key::Enter || matches!(event.key(), Key::Character(key) if key == " ")) {
+                    event.prevent_default();
+                    if !event.is_auto_repeating() {
+                        activate.call(());
+                    }
+                }
+            },
+            "{action.label}"
         }
     }
 }

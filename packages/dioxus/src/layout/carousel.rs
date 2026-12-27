@@ -18,6 +18,7 @@ use super::headers::has_content;
 use super::structure::use_direction;
 use super::util::directional_key;
 use crate::class::{Glass, compose};
+use crate::inputs::number_field_host::use_scripting;
 use crate::{Button, ButtonSize, ButtonVariant};
 
 #[derive(Clone, Copy)]
@@ -26,8 +27,9 @@ struct CarouselContext {
     index: Signal<usize>,
     /// Render-order counter for items.
     next_order: CopyValue<usize>,
-    /// Mounted item count.
-    count: CopyValue<usize>,
+    /// Mount keys in paging order. Removing a slide must not leave an empty page.
+    items: Signal<Vec<usize>>,
+    native: CopyValue<bool>,
     viewport: Signal<Option<Rc<MountedData>>>,
     right_to_left: Signal<bool>,
     /// Set by a [`CarouselItem`] while a carousel key bubbles out of the slide's content.
@@ -64,7 +66,7 @@ pub(crate) fn carousel_page(current: usize, count: usize, movement: CarouselMove
 
     match movement {
         CarouselMove::Previous => current.saturating_sub(1).min(last),
-        CarouselMove::Next => (current + 1).min(last),
+        CarouselMove::Next => current.saturating_add(1).min(last),
         CarouselMove::First => 0,
         CarouselMove::Last => last,
     }
@@ -72,11 +74,15 @@ pub(crate) fn carousel_page(current: usize, count: usize, movement: CarouselMove
 
 impl CarouselContext {
     fn go(&self, movement: CarouselMove) {
-        let viewport = self.viewport.peek().clone();
+        let viewport = if *self.native.peek() {
+            None
+        } else {
+            self.viewport.peek().clone()
+        };
 
         let Some(viewport) = viewport else {
             let mut index = self.index;
-            let next = carousel_page(*index.peek(), *self.count.peek(), movement);
+            let next = carousel_page(*index.peek(), self.items.peek().len(), movement);
             index.set(next);
             return;
         };
@@ -140,15 +146,18 @@ pub struct CarouselProps {
 pub fn Carousel(props: CarouselProps) -> Element {
     let right_to_left = use_direction().is_rtl();
     let mut direction = use_signal(|| right_to_left);
-    let carousel = use_context_provider(|| CarouselContext {
+    let native = use_scripting() == Some(false);
+    let mut carousel = use_context_provider(|| CarouselContext {
         index: Signal::new(0),
         next_order: CopyValue::new(0),
-        count: CopyValue::new(0),
+        items: Signal::new(Vec::new()),
+        native: CopyValue::new(native),
         viewport: Signal::new(None),
         right_to_left: direction,
         key_from_slide: CopyValue::new(false),
     });
 
+    carousel.native.set(native);
     if *direction.peek() != right_to_left {
         direction.set(right_to_left);
     }
@@ -236,20 +245,31 @@ pub fn CarouselItem(props: CarouselItemProps) -> Element {
     let carousel = use_carousel("CarouselItem");
     let order = use_hook(|| {
         let mut next_order = carousel.next_order;
-        let mut count = carousel.count;
+        let mut items = carousel.items;
         let order = *next_order.peek();
-        let mounted = *count.peek();
         next_order.set(order + 1);
-        count.set(mounted + 1);
+        items.write().push(order);
         order
     });
     use_drop(move || {
-        let mut count = carousel.count;
-        let next = count.peek().saturating_sub(1);
-        count.set(next);
+        let mut items = carousel.items;
+        let mut index = carousel.index;
+        let mut mounted = items.write();
+        mounted.retain(|key| *key != order);
+        let last = mounted.len().saturating_sub(1);
+        if *index.peek() > last {
+            index.set(last);
+        }
     });
 
-    let hidden = order < (carousel.index)();
+    let index = (carousel.index)();
+    let hidden = index > 0
+        && carousel
+            .items
+            .read()
+            .iter()
+            .take(index)
+            .any(|key| *key == order);
 
     rsx! {
         article {
@@ -303,8 +323,35 @@ fn carousel_button(props: CarouselButtonProps, movement: CarouselMove) -> Elemen
     } else {
         ("data-ui-carousel-next", "Next")
     };
+    // Blitz pages by index. Web scrolling can show several slides and has its own bounds.
+    let native = use_scripting() == Some(false);
+    let disabled = if native {
+        let index = (carousel.index)();
+        let count = carousel.items.read().len();
+        carousel_page(index, count, movement) == index
+    } else {
+        false
+    };
     let mut attributes = vec![Attribute::new(marker, "true", None, false)];
     attributes.extend(props.attributes);
+    if native {
+        // Keep keyboard focus on a button when it reaches the end of the list.
+        if disabled {
+            attributes.push(Attribute::new("aria-disabled", "true", None, false));
+        }
+        attributes.push(dioxus::html::events::onkeydown(
+            move |event: KeyboardEvent| {
+                if event.key() == Key::Enter
+                    || matches!(event.key(), Key::Character(key) if key == " ")
+                {
+                    event.prevent_default();
+                    if !disabled && !event.is_auto_repeating() {
+                        carousel.go(movement);
+                    }
+                }
+            },
+        ));
+    }
     let label = if has_content(&props.children) {
         props.children
     } else {
@@ -314,7 +361,11 @@ fn carousel_button(props: CarouselButtonProps, movement: CarouselMove) -> Elemen
     rsx! {
         Button {
             class: props.class,
-            onclick: move |_| carousel.go(movement),
+            onclick: move |_| {
+                if !disabled {
+                    carousel.go(movement);
+                }
+            },
             size: props.size,
             variant: props.variant,
             attributes,

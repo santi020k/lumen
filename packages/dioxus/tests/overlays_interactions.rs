@@ -9,6 +9,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use dioxus::dioxus_core::{ElementId, Event, Mutation};
+use dioxus::document::{Document, NoOpDocument};
 use dioxus::html::geometry::{ClientPoint, ElementPoint, PagePoint, ScreenPoint};
 use dioxus::html::input_data::{MouseButton, MouseButtonSet};
 use dioxus::html::point_interaction::{
@@ -213,6 +214,7 @@ impl Harness {
         dioxus::html::set_event_converter(Box::new(TestConverter));
 
         let mut dom = VirtualDom::new(app);
+        dom.provide_root_context(Rc::new(NoOpDocument) as Rc<dyn Document>);
         let mutations = dom.rebuild_to_vec();
         let mut harness = Self {
             dom,
@@ -261,6 +263,27 @@ impl Harness {
     fn html(&self) -> String {
         dioxus_ssr::render(&self.dom)
     }
+}
+
+#[test]
+fn native_tooltip_toggles_without_hover_and_closes_on_escape() {
+    let mut app = Harness::new(|| {
+        rsx! {
+            Tooltip {
+                button { "Info" }
+                TooltipContent { "More information" }
+            }
+        }
+    });
+    assert!(!app.html().contains("aria-describedby"));
+    app.click(0);
+    assert!(app.html().contains("aria-describedby"));
+    app.click(0);
+    assert!(!app.html().contains("aria-describedby"));
+    app.fire("keydown", 0, Box::new(TestKey(Key::F1)));
+    assert!(app.html().contains("aria-describedby"));
+    app.fire("keydown", 0, Box::new(TestKey(Key::Escape)));
+    assert!(!app.html().contains("aria-describedby"));
 }
 
 /// `data-state` of every toast.

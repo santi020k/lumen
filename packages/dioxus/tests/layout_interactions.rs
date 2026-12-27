@@ -14,6 +14,7 @@ use std::any::Any;
 use std::rc::Rc;
 
 use dioxus::core::{ElementId, Event, Mutation, Mutations, VirtualDom};
+use dioxus::document::{Document, NoOpDocument};
 use dioxus::html::point_interaction::ModifiersInteraction;
 use dioxus::html::{
     AnimationData, CancelData, ClipboardData, Code, CompositionData, DragData, FocusData, FormData,
@@ -170,6 +171,7 @@ impl Harness {
         set_event_converter(Box::new(TestConverter));
 
         let mut dom = VirtualDom::new(app);
+        dom.provide_root_context(Rc::new(NoOpDocument) as Rc<dyn Document>);
         let mut mutations = Mutations::default();
         dom.rebuild(&mut mutations);
 
@@ -242,6 +244,25 @@ fn hidden_slides(harness: &Harness) -> Vec<bool> {
         .collect()
 }
 
+#[test]
+fn native_chart_data_expands_and_closes_from_the_keyboard() {
+    let mut harness = Harness::new(|| {
+        rsx! {
+            PieChart {
+                show_table: true,
+                series: ChartSeries::new("sales", "Sales", [ChartDatum::new("Jan", 42.0)]),
+            }
+        }
+    });
+    let expanded =
+        |app: &Harness| attribute(&opening_tags(&app.html(), "summary")[0], "aria-expanded");
+    assert_eq!(expanded(&harness).as_deref(), Some("false"));
+    assert!(harness.key_down("keydown", Key::Enter));
+    assert_eq!(expanded(&harness).as_deref(), Some("true"));
+    assert!(harness.key_down("keydown", Key::Character(" ".to_string())));
+    assert_eq!(expanded(&harness).as_deref(), Some("false"));
+}
+
 /// A carousel whose slides hold editable controls. Each control has one listener with a unique
 /// name, so the harness can target it.
 #[component]
@@ -263,6 +284,22 @@ fn FormCarousel() -> Element {
             CarouselNext {}
         }
     }
+}
+
+#[test]
+fn native_carousel_disables_only_the_unreachable_direction() {
+    let mut harness = Harness::new(FormCarousel);
+    let disabled = |harness: &Harness| {
+        opening_tags(&harness.html(), "button")
+            .iter()
+            .map(|button| attribute(button, "aria-disabled").as_deref() == Some("true"))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(disabled(&harness), [true, false]);
+    assert!(harness.key_down("mounted", Key::ArrowRight));
+    assert_eq!(disabled(&harness), [false, false]);
+    assert!(harness.key_down("mounted", Key::End));
+    assert_eq!(disabled(&harness), [false, true]);
 }
 
 #[test]

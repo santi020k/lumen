@@ -1,5 +1,6 @@
 //! [`ScatterChart`]: points and bubbles on two numeric axes.
 
+use crate::charts::frame::ChartDisclosure;
 use dioxus::prelude::*;
 
 use super::activation::{ChartDatumActivation, DatumAction};
@@ -359,8 +360,7 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
             }
         }
         if props.show_table && has_data {
-            details { class: "ui-chart__data",
-                summary { "{labels.view_data}" }
+            ChartDisclosure { label: labels.view_data.clone(),
                 div { aria_label: "{labels.chart_data}", role: "group", tabindex: "0",
                     table {
                         thead {

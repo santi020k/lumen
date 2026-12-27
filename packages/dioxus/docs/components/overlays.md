@@ -1116,8 +1116,8 @@ rsx! {
 Renderer notes: focus opens it immediately and hover after `delay`; leaving, blur, or Escape closes
 it. While open, the root carries `aria-describedby` pointing at the `tooltip` element, like
 lumen-react. `TooltipContent` has no class by default, like lumen-react; the `ui-tooltip` root
-styles it. Dioxus Native reports no hover or focus events, so a tooltip stays closed there unless
-`open` is controlled.
+styles it. On Dioxus Native, click the trigger or press F1 to toggle the tooltip. Escape dismisses it.
+A controlled tooltip reports the requested change through `on_open_change`.
 
 ## Popconfirm
 

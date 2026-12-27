@@ -1,6 +1,7 @@
 //! [`LollipopChart`] and [`DumbbellChart`]: horizontal rankings and paired before/after values on
 //! one zero-inclusive scale.
 
+use crate::charts::frame::ChartDisclosure;
 use std::collections::HashSet;
 
 use dioxus::prelude::*;
@@ -396,8 +397,7 @@ fn comparison_table(
     rows: &[RowView],
 ) -> Element {
     rsx! {
-        details { class: "ui-chart__data",
-            summary { "{labels.view_data}" }
+        ChartDisclosure { label: labels.view_data.clone(),
             div { role: "group", tabindex: "0", aria_label: "{labels.chart_data}",
                 table {
                     thead {
