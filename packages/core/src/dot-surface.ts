@@ -39,6 +39,7 @@ const readRadius = (root: HTMLElement, content: HTMLElement | null): number => {
  */
 export const bindLumenDotSurface = (root: HTMLElement): (() => void) => {
   const content = root.querySelector<HTMLElement>(':scope > .ui-dot-surface__content')
+  const interactive = content?.hasAttribute('inert') ? null : content
   const readStatus = (): LumenDotSurfaceStatus => normalizeLumenDotSurfaceStatus(root.dataset.status)
   let status = readStatus()
   let scatter = dotSurfaceScatter[status]
@@ -59,7 +60,8 @@ export const bindLumenDotSurface = (root: HTMLElement): (() => void) => {
   const { failureRate, looseRate, settledScatter, settleRate } = dotSurfaceMotion
 
   const settle = (settled: boolean): void => {
-    markDots(root, settled ? 'settled' : 'live')
+    interactive?.toggleAttribute('inert', !settled)
+    if (layer) markDots(root, settled ? 'settled' : 'live')
   }
 
   const scene: DotScene = {
@@ -137,9 +139,8 @@ export const bindLumenDotSurface = (root: HTMLElement): (() => void) => {
 
   const layer = createDotLayer(root, scene, { bleed: 0.2 })
 
-  if (!layer) return () => undefined
-
   if (status === 'ready') settle(true)
+  else interactive?.setAttribute('inert', '')
 
   const observer = new MutationObserver(() => {
     const next = readStatus()
@@ -148,14 +149,14 @@ export const bindLumenDotSurface = (root: HTMLElement): (() => void) => {
       status = next
 
       // Content that arrived with the result has its colors read before the dots settle on them.
-      if (status === 'ready') readColors()
+      if (layer && status === 'ready') readColors()
 
       showsContent = status === 'ready' || (showsContent && status === 'pending')
 
-      settle(false)
+      settle(!layer && status === 'ready')
     }
 
-    layer.wake()
+    layer?.wake()
   })
 
   observer.observe(root, { attributeFilter: ['data-status', 'data-tone'], attributes: true })
@@ -163,7 +164,8 @@ export const bindLumenDotSurface = (root: HTMLElement): (() => void) => {
   return () => {
     observer.disconnect()
 
-    layer.destroy()
+    interactive?.removeAttribute('inert')
+    layer?.destroy()
 
     delete root.dataset.dots
   }

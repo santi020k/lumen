@@ -375,15 +375,36 @@ describe('dot layers', () => {
     expect(path.bezierCurveTo).toHaveBeenNthCalledWith(2, 9, 6, 15, 6, 15, 8)
   })
 
-  it('leaves the fallback in place without a canvas', () => {
+  it('keeps fallback content inert until ready without a canvas', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
 
     const root = mount(surfaceHtml('pending'))
 
-    bindLumenDots(root)
+    const content = root.firstElementChild
+    const cleanup = bindLumenDots(root)
 
     expect(root.dataset.dots).toBeUndefined()
     expect(root.querySelector('canvas')).toBeNull()
+    expect(content?.hasAttribute('inert')).toBe(true)
+    root.dataset.status = 'ready'
+    await Promise.resolve()
+    expect(content?.hasAttribute('inert')).toBe(false)
+    expect(root.dataset.dots).toBeUndefined()
+    root.dataset.status = 'error'
+    await Promise.resolve()
+    expect(content?.hasAttribute('inert')).toBe(true)
+    cleanup()
+    expect(content?.hasAttribute('inert')).toBe(false)
+  })
+
+  it('preserves inert content supplied by the author', () => {
+    const root = mount(surfaceHtml('ready'))
+    const content = root.firstElementChild
+    content?.setAttribute('inert', '')
+    const cleanup = bindLumenDots(root)
+    expect(content?.hasAttribute('inert')).toBe(true)
+    cleanup()
+    expect(content?.hasAttribute('inert')).toBe(true)
   })
 
   it('settles a pending surface into its content and then rests', async () => {
@@ -394,13 +415,17 @@ describe('dot layers', () => {
 
     expect(run(1)).toBeGreaterThan(20)
     expect(root.dataset.dots).toBe('live')
+    const content = root.querySelector('.ui-dot-surface__content')
+    expect(content?.hasAttribute('inert')).toBe(true)
 
     root.dataset.status = 'ready'
 
     await Promise.resolve()
 
+    expect(content?.hasAttribute('inert')).toBe(true)
     run(10)
 
+    expect(content?.hasAttribute('inert')).toBe(false)
     expect(root.dataset.dots).toBe('settled')
     expect(frames).toHaveLength(0)
 
