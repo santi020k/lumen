@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use gpui_kit::base::A11yDisabledExt as _;
+use gpui_kit::base::{A11yDisabledExt as _, LayoutDirection, LogicalStyledExt as _};
 use gpui_kit::component::{ActiveTheme as _, Icon, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
@@ -245,6 +245,8 @@ struct Navigation {
     focus: Vec<Option<FocusHandle>>,
     levels: Vec<usize>,
     actions: Actions,
+    /// Right-to-left layouts open branches with Left and close them with Right.
+    rtl: bool,
 }
 
 impl Navigation {
@@ -267,6 +269,11 @@ impl Navigation {
             open,
         } = *target;
         let end = self.focus.len();
+        let key = match key {
+            "left" if self.rtl => "right",
+            "right" if self.rtl => "left",
+            key => key,
+        };
         match key {
             "up" => self.move_focus((0..index).rev(), window, cx),
             "down" => self.move_focus(index + 1..end, window, cx),
@@ -292,11 +299,15 @@ impl RenderOnce for Tree {
             visible_rows(self.nodes, &self.actions.expanded, window, cx)
         });
         let entry = tab_entry(&rows, self.selected.as_ref(), window);
+        let rtl = LayoutDirection::global(cx).is_rtl();
         let nav = Rc::new(Navigation {
             levels: rows.iter().map(|r| r.level).collect(),
             focus: rows.iter().map(|r| r.focus.clone()).collect(),
             actions: self.actions,
+            rtl,
         });
+        // A collapsed branch points toward the reading direction.
+        let collapsed = if rtl { "◂" } else { "▸" };
         let theme = cx.theme();
         let (accent, ring) = (theme.sidebar_accent, theme.ring);
         let mut tree = v_flex()
@@ -327,10 +338,17 @@ impl RenderOnce for Tree {
                 .aria_level(level)
                 .aria_selected(selected)
                 .when_some(open, StatefulInteractiveElement::aria_expanded)
+                .flex_row_dir(cx)
                 .w_full()
                 .min_w_0()
-                .pl(px(indent))
-                .pr(px(6.))
+                .map(|row| {
+                    // Indent from the inline start edge.
+                    if rtl {
+                        row.pr(px(indent)).pl(px(6.))
+                    } else {
+                        row.pl(px(indent)).pr(px(6.))
+                    }
+                })
                 .py(px(4.))
                 .gap(px(6.))
                 .text_sm()
@@ -372,7 +390,7 @@ impl RenderOnce for Tree {
                 })
                 .child(div().w(px(12.)).child(match open {
                     Some(true) => "▾",
-                    Some(false) => "▸",
+                    Some(false) => collapsed,
                     None => "",
                 }))
                 .when_some(node.icon, |row, icon| row.child(icon.small().flex_none()))

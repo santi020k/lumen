@@ -66,14 +66,15 @@ export interface LumenStepAppearance {
 /**
  * Marker, title and connector colors for one step. Upcoming steps sit on the surface with a line
  * edge, the current step fills with the soft brand inside a faint brand ring, and complete steps
- * fill with the brand and show a check (styles.css `.ui-stepper__step[data-state]`).
+ * fill with the solid brand and show a check (styles.css `.ui-stepper__step[data-state]`). The
+ * solid brand keeps the onBrand check legible where `brand` is too light behind it (Classic dark).
  */
 export const resolveLumenStepAppearance = (theme: LumenTheme, state: LumenStepState): LumenStepAppearance => {
   const { colors } = theme
 
   if (state === 'complete') {
     return {
-      marker: { backgroundColor: colors.brand, borderColor: colors.brand, boxShadow: [] },
+      marker: { backgroundColor: colors.brandSolid, borderColor: colors.brandSolid, boxShadow: [] },
       numberColor: colors.onBrand,
       showCheck: true,
       checkColor: colors.onBrand,

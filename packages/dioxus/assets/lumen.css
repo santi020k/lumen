@@ -15174,7 +15174,7 @@ lumen-sidebar-trigger {
   }
 
 .ui-reorderable-list__handle[aria-pressed="true"] {
-    background: hsl(var(--brand));
+    background: hsl(var(--brand-solid));
     color: hsl(var(--on-brand));
   }
 
@@ -21470,9 +21470,9 @@ html[data-ui-theme-dots]::view-transition-new(root) {
   .ui-pill__count {
     flex: none;
     white-space: nowrap;
-    margin-left: 0.5rem;
-    padding-left: 0.5rem;
-    border-left: var(--ui-border-width, 1px) solid hsl(var(--line));
+    margin-inline-start: 0.5rem;
+    padding-inline-start: 0.5rem;
+    border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
     font-size: var(--ui-text-caption);
     line-height: 1;
     color: inherit;
@@ -21624,7 +21624,7 @@ html[data-ui-theme-dots]::view-transition-new(root) {
     color: hsl(var(--ink-muted));
   }
   .ui-stepper__step:last-child {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
   }
   .ui-stepper--vertical .ui-stepper__step {
     position: relative;
@@ -21647,18 +21647,30 @@ html[data-ui-theme-dots]::view-transition-new(root) {
     font-size: var(--ui-text-label);
     font-weight: 700;
     line-height: 1;
-    transition:
-      border-color var(--ui-duration) var(--ui-ease),
-      background-color var(--ui-duration) var(--ui-ease),
-      box-shadow var(--ui-duration) var(--ui-ease),
-      color var(--ui-duration) var(--ui-ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-stepper__marker:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+      transition:
+        border-color var(--ui-duration) var(--ui-ease),
+        background-color var(--ui-duration) var(--ui-ease),
+        box-shadow var(--ui-duration) var(--ui-ease),
+        color var(--ui-duration) var(--ui-ease);
+    }
+    .ui-stepper__step:not(:last-child, [data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::after {
+      transition: background-color var(--ui-duration) var(--ui-ease);
+    }
+    .ui-stepper__title:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+      transition: color var(--ui-duration) var(--ui-ease);
+    }
   }
   .ui-stepper__content {
     display: flex;
     flex-direction: column;
     min-width: 0;
     gap: 0.1875rem;
-    padding: 0.0625rem 0 0 0.5rem;
+    padding-block-start: 0.0625rem;
+    padding-inline-start: 0.5rem;
+    overflow-wrap: anywhere;
   }
   .ui-stepper__title {
     color: hsl(var(--ink-muted));
@@ -21686,8 +21698,8 @@ html[data-ui-theme-dots]::view-transition-new(root) {
   /* Progress uses one accent: completed steps fill with the brand and show a check. The numeral
      stays in the DOM for assistive technology and is only hidden visually. */
   .ui-stepper__step[data-state="complete"] .ui-stepper__marker {
-    border-color: hsl(var(--brand));
-    background: hsl(var(--brand));
+    border-color: hsl(var(--brand-solid));
+    background: hsl(var(--brand-solid));
     color: hsl(var(--on-brand));
     font-size: 0;
   }
@@ -21725,7 +21737,7 @@ html[data-ui-theme-dots]::view-transition-new(root) {
     position: absolute;
     top: calc(var(--ui-stepper-marker-size) + 0.375rem);
     bottom: 0.375rem;
-    left: calc(var(--ui-stepper-marker-size) / 2 - 1px);
+    inset-inline-start: calc(var(--ui-stepper-marker-size) / 2 - 1px);
     display: block;
     width: 2px;
     height: auto;
@@ -21749,7 +21761,7 @@ html[data-ui-theme-dots]::view-transition-new(root) {
       position: absolute;
       top: calc(var(--ui-stepper-marker-size) + 0.375rem);
       bottom: 0.375rem;
-      left: calc(var(--ui-stepper-marker-size) / 2 - 1px);
+      inset-inline-start: calc(var(--ui-stepper-marker-size) / 2 - 1px);
       display: block;
       width: 2px;
       height: auto;
@@ -21929,7 +21941,7 @@ html[data-ui-theme-dots]::view-transition-new(root) {
 
   /* Anchor / ScrollSpy */
   .ui-anchor {
-    border-left: 2px solid var(--_ui-surface-line);
+    border-inline-start: 2px solid var(--_ui-surface-line);
   }
   .ui-anchor ol,
   .ui-anchor ul {
@@ -21942,14 +21954,16 @@ html[data-ui-theme-dots]::view-transition-new(root) {
     align-items: start;
     gap: 0.5rem;
     padding: 0.25rem 0.75rem;
-    margin-left: -2px;
-    border-left: 2px solid transparent;
+    margin-inline-start: -2px;
+    border-inline-start: 2px solid transparent;
     color: hsl(var(--ink-soft));
     text-decoration: none;
     font-size: var(--ui-text-body-sm);
   }
   .ui-anchor__content {
     display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
     gap: 0.125rem;
   }
   .ui-anchor__index,
@@ -21971,13 +21985,20 @@ html[data-ui-theme-dots]::view-transition-new(root) {
     padding-inline-start: 2.25rem;
     font-size: var(--ui-text-label);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-anchor a:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+      transition:
+        border-inline-start-color var(--ui-duration-fast) var(--ui-ease),
+        color var(--ui-duration-fast) var(--ui-ease);
+    }
+  }
   .ui-anchor a:hover {
     color: hsl(var(--ink));
   }
   .ui-anchor a[data-active="true"],
   .ui-anchor a[aria-current="location"] {
     color: hsl(var(--brand));
-    border-left-color: hsl(var(--brand));
+    border-inline-start-color: hsl(var(--brand));
     font-weight: 600;
   }
 
@@ -22606,12 +22627,14 @@ html[data-ui-theme-dots]::view-transition-new(root) {
     justify-content: space-between;
     gap: 0.5rem;
     width: 100%;
-    padding: 0.375rem 0.5rem;
+    min-height: var(--ui-density-target-min, 0);
+    padding: var(--ui-density-menu-padding, 0.375rem 0.5rem);
     border: none;
     border-radius: 0.375rem;
     background: transparent;
     color: hsl(var(--ink));
-    text-align: left;
+    text-align: start;
+    overflow-wrap: anywhere;
     cursor: pointer;
   }
 
@@ -22658,12 +22681,14 @@ html[data-ui-theme-dots]::view-transition-new(root) {
 .ui-mentions__option {
     display: block;
     width: 100%;
-    padding: 0.375rem 0.5rem;
+    min-height: var(--ui-density-target-min, 0);
+    padding: var(--ui-density-menu-padding, 0.375rem 0.5rem);
     border: none;
     border-radius: 0.375rem;
     background: transparent;
     color: hsl(var(--ink));
-    text-align: left;
+    text-align: start;
+    overflow-wrap: anywhere;
     cursor: pointer;
   }
 
@@ -23000,13 +23025,15 @@ html[data-ui-theme-dots]::view-transition-new(root) {
 .ui-tree-select__option {
     display: block;
     width: 100%;
-    padding: 0.375rem 0.5rem;
-    padding-left: calc(0.5rem + var(--ui-tree-depth, 0) * 1rem);
+    min-height: var(--ui-density-target-min, 0);
+    padding: var(--ui-density-menu-padding, 0.375rem 0.5rem);
+    padding-inline-start: calc(var(--ui-density-control-padding, 0.5rem) + min(7rem, var(--ui-tree-depth, 0) * 1rem));
     border: none;
     border-radius: 0.375rem;
     background: transparent;
     color: hsl(var(--ink));
-    text-align: left;
+    text-align: start;
+    overflow-wrap: break-word;
     cursor: pointer;
   }
 
