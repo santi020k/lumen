@@ -55,7 +55,16 @@ export const checkCliWorkflows = async ({ consumerDirectory, temporaryRoot, icon
     consumerDirectory
   )
 
-  const add = ['add', 'dashboard', 'operational-records', 'adaptive-overlay', 'Button', '--target', 'react']
+  const add = [
+    'add',
+    'dashboard',
+    'operational-records',
+    'adaptive-overlay',
+    'workspace-panels',
+    'Button',
+    '--target',
+    'react'
+  ]
   const preview = cli(app, [...add, '--dry-run'])
   await assert.rejects(access(join(app, 'src')), { code: 'ENOENT' })
   const installed = cli(app, add)
@@ -63,9 +72,18 @@ export const checkCliWorkflows = async ({ consumerDirectory, temporaryRoot, icon
     installed.items.map(item => item.files),
     preview.items.map(item => item.files)
   )
-  for (const name of ['dashboard-shell', 'operational-records', 'records-workspace', 'adaptive-overlay', 'button']) {
+  for (const name of [
+    'dashboard-shell',
+    'operational-records',
+    'records-workspace',
+    'adaptive-overlay',
+    'workspace-panels',
+    'button'
+  ]) {
     await access(join(app, 'src/lumen', `${name}.tsx`))
   }
+
+  await access(join(app, 'src/lumen/workspace-panels.css'))
 
   await writeFile(join(app, 'brand.json'), JSON.stringify({ name: 'Acme Smoke', primary: '#4f46e5' }))
   const theme = ['theme', 'import', 'brand.json']

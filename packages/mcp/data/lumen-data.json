@@ -19,7 +19,7 @@
       "BarChart": "3d3545c9c5272fcd8c6022aec3b3e0db55890f97ae22406d9beed44f7d75dfde",
       "Breadcrumb": "05d0dbd86e5248bef8210e64ffed0b7f2f026fc90f0438fc53a1de5674c2e60d",
       "Bubble": "396ce7a13b2aeff530c374235693e81de1cc654e4a9e13902daf9bd3142de625",
-      "Button": "4aa9d0b3f41ca215ba524a364752d6b3d8bff0da0c43aff26f609337c9d09be6",
+      "Button": "a71dc0f9cbf6be0e09a3c9fd16d41852f8c5f174b6c656a8ceaec8103770f3f2",
       "ButtonGroup": "bd4ac2db88ba628f0dc0a077692b3b506895b5d6d279614933485b7ba800e29c",
       "Calendar": "e3708b05bdf69605c2f329a146cfe82f864f76b96ce625ee7a71c48d0f4dcb05",
       "Callout": "f7c2ace32f1dcf29a220074e0d2a2e9ccc9b7a06333b328101028c9fe17249f9",
@@ -117,10 +117,10 @@
       "RadioCard": "cfc03e04eb18e09c8d5b1d77b36b619b7f7ad3bfbb3adf79bc2f31bd4a98b684",
       "RadioGroup": "24efa1ca8d8bad4612880faaa17aa2dd3ddc7eb378a080b441dc5db39073f8b6",
       "ReorderableList": "502effe294a8da85b083758594c1546f0c78faf9897567a8b9f69d6d44b8d80e",
-      "Resizable": "98e1f876c539a4da9440396c5caf0d44a4e5572b27ec9446e2e0d21bf170486b",
+      "Resizable": "e70881af4ee3846edc8b29cc1b40521baa56b10bddf0e6514f50d038297eef81",
       "RichTextEditor": "3cb56a1d6502aff82918683d030ac8364ad93a97ca083d0b315b1648765f7cd6",
       "RouteProgress": "9836363cce072994a2498c4624758a1f9db0f07e3b87c26eeea3d9a1ca271baf",
-      "ScrollArea": "c6ab51c22fff5f2e0fde663e1e9e1b5e1652c8186982e158e0229e3759a2a0ef",
+      "ScrollArea": "a74e607c72c74d033b501dcf6b9d7147fb2d6e8ee6ab50a6edc283164915e56b",
       "ScrollProgress": "0b72f0b095daef1bc3fd6ed1adcc5270a4d129373d0bc06d2ff970e65f6f008b",
       "Schedule": "d859e7faa8c4bed1c064d84d5f8db45b00852e1fbc91c20bbad71ce145b33a1d",
       "SearchDialog": "fd3ea809e2ab6a2a93c18061e6f8d6828d38b52272227a699d71ed19f76f7b0e",
@@ -295,7 +295,7 @@
       "Reasoning": "0857f700d972f025a2409928c55cb6572c2ea25ca49c4bf94b5b2a94be31724d",
       "MessageActions": "195705fd44fcee65c2aeedbfb3743697e62b1f4fd88c6e69f62dd7756e695db8",
       "PromptSuggestions": "06fbb0340d2d4030f7b3eed638c4846507972b480de37ce0bbf8a1a214e54f9f",
-      "WorkspacePanel": "6a7cdd7f76663a3e7169cda7cfcbd091344b2bf44782489a2b838a88cac94ee3"
+      "WorkspacePanel": "27c7ae0658dbf11089a3a8653cd756f33ecd8b4fa91d04f6657fc715ef53c6bf"
     },
     "nativeComponents": {
       "Sparkline": "53d04e65400cf0481acdcca5be924e0dac7f4063e466d272053eb3be061609a3",
@@ -525,6 +525,7 @@
       "captcha-field": "4b87c2fb413e55f21303f65c3b655602b179c7f933601504554c22a95fa0a05b",
       "question-form": "860a8f19a9214f20b8ccf04eb783139b18c19c44eb9520a0c7b99a89ab725d78",
       "sentence-form": "7466c8c38044185d1b569929034bcd34b2b710047278ef4758905a2e6491bbfa",
+      "workspace-panels": "f6fb78326117833cf53ef30a01a3faf17f3d9e5b6bff46d692ee55dfd41a6c91",
       "operational-records": "cb69b98999b10f756caf22531c707b096b39fab03db6657352c8fe7523c212f3",
       "review-workflow": "ead1a0cb492fffbacdd6902db56c10c63a72fdb44728474351741c26d7c62849",
       "import-review": "a1e5f179db20c62af7acc25dffbd0461b9980faa6aa99a0fe7f00d7614d4f8c7",
@@ -5920,6 +5921,10 @@
         },
         {
           "name": "sentence-form",
+          "type": "recipe"
+        },
+        {
+          "name": "workspace-panels",
           "type": "recipe"
         },
         {
@@ -39850,7 +39855,12 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'div'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "workspace-panels",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -40714,7 +40724,12 @@
         }
       ],
       "propsExtends": "HTMLAttributes<'div'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "workspace-panels",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -98093,7 +98108,12 @@
         }
       ],
       "propsExtends": "Omit<HTMLAttributes<'section'>, 'title'>",
-      "recipes": [],
+      "recipes": [
+        {
+          "name": "workspace-panels",
+          "type": "recipe"
+        }
+      ],
       "runtimeEvents": [],
       "dioxus": {
         "available": true,
@@ -101594,7 +101614,7 @@
     }
   },
   "meta": {
-    "catalogHash": "8bc937efa150205eb2b3bea3f15824b3c73dc2a32a70d09bb4a784e2c0f6248d",
+    "catalogHash": "6cdcab0d0b07202845cf08cae88a1d86ae97039f8a7b6e4ffc8c65bb954f36e0",
     "componentCount": 295,
     "nativeComponentCount": 186,
     "packages": [
@@ -139707,6 +139727,35 @@
         "astro": "lumen add sentence-form --target astro",
         "elements": "lumen add sentence-form --target elements",
         "react": "lumen add sentence-form --target react"
+      }
+    },
+    {
+      "name": "workspace-panels",
+      "description": "Resizable workspace with independent scrolling, collapsible details and saved widths",
+      "type": "recipe",
+      "components": [
+        "WorkspacePanel",
+        "Resizable",
+        "ScrollArea",
+        "Button"
+      ],
+      "files": [
+        "docs/consumer-ui-recipes.md"
+      ],
+      "categories": [
+        "Actions",
+        "Layout"
+      ],
+      "examples": {
+        "react": "'use client'\n\nimport './workspace-panels.css'\n\nimport { Button, ScrollArea, useResizable, WorkspacePanel } from '@santi020k/lumen-react'\nimport { type ReactNode, useEffect, useId, useRef, useState } from 'react'\n\nexport interface WorkspacePanelsProps {\n  /** Use a different key for each workspace and account. Omit for an in-memory layout. */\n  storageKey?: string\n  primary: ReactNode\n  secondary: ReactNode\n  primaryTitle: string\n  secondaryTitle: string\n  labels: { hide: string; show: string; resize: string; reset: string }\n}\n\nconst initial = { width: 60, collapsed: false }\n\nfunction readLayout(key: string | undefined) {\n  if (!key) return initial\n  try {\n    const raw = localStorage.getItem(key)\n    if (!raw || raw.length > 128) return initial\n    const value: unknown = JSON.parse(raw)\n    if (value && typeof value === 'object' && 'width' in value && 'collapsed' in value &&\n      typeof value.width === 'number' && value.width >= 25 && value.width <= 75 &&\n      typeof value.collapsed === 'boolean') {\n      return { width: value.width, collapsed: value.collapsed }\n    }\n  } catch {\n    // Storage can be disabled or hold a layout from an older version.\n  }\n  return initial\n}\n\nfunction PanelLayout({ storageKey, primary, secondary, primaryTitle, secondaryTitle, labels }: WorkspacePanelsProps) {\n  const id = useId()\n  const [layout, setLayout] = useState<typeof initial>()\n  useEffect(() => {\n    setLayout(readLayout(storageKey))\n  }, [storageKey])\n\n  const split = useResizable({\n    defaultSizes: [layout?.width ?? initial.width, 100 - (layout?.width ?? initial.width)],\n    minSize: 25,\n    maxSize: 75,\n    panelCount: 2,\n    resetOnDoubleClick: false\n  })\n  const width = split.sizes[0] ?? initial.width\n  const { collapsed } = layout ?? initial\n\n  const pending = useRef<(() => void) | undefined>(undefined)\n  useEffect(() => {\n    const flush = () => pending.current?.()\n    window.addEventListener('pagehide', flush)\n    return () => {\n      window.removeEventListener('pagehide', flush)\n      flush()\n    }\n  }, [])\n\n  useEffect(() => {\n    if (!storageKey || !layout) return\n    const save = () => {\n      pending.current = undefined\n      try {\n        localStorage.setItem(storageKey, JSON.stringify({ width, collapsed }))\n      } catch {\n        // The in-memory layout still works if storage is full.\n      }\n    }\n    pending.current = save\n    const timer = window.setTimeout(save, 150)\n    return () => window.clearTimeout(timer)\n  }, [storageKey, width, collapsed, layout])\n\n  function reset() {\n    split.resizePair(0, initial.width)\n    setLayout(initial)\n  }\n\n  return (\n    <div className=\"workspace-panels\">\n      <div className=\"workspace-panels-actions\">\n        <Button type=\"button\" variant=\"secondary\" aria-expanded={!collapsed} aria-controls={id}\n          onClick={() => setLayout({ width, collapsed: !collapsed })}>\n          {collapsed ? labels.show : labels.hide}\n        </Button>\n        <Button type=\"button\" variant=\"ghost\" onClick={reset}>{labels.reset}</Button>\n      </div>\n      <div {...split.rootProps} data-collapsed={collapsed}>\n        <ScrollArea {...split.getPanelProps(0)} role=\"group\" tabIndex={0} aria-label={primaryTitle} id={`${id}-primary`}>\n          <WorkspacePanel title={primaryTitle} padded>{primary}</WorkspacePanel>\n        </ScrollArea>\n        <button {...split.getHandleProps(0, {\n          'aria-controls': `${id}-primary`,\n          'aria-label': labels.resize,\n          onDoubleClick: reset\n        })} type=\"button\" hidden={collapsed} />\n        <ScrollArea {...split.getPanelProps(1)} role=\"group\" tabIndex={0} aria-label={secondaryTitle} id={id} hidden={collapsed}>\n          <WorkspacePanel title={secondaryTitle} padded>{secondary}</WorkspacePanel>\n        </ScrollArea>\n      </div>\n    </div>\n  )\n}\n\nexport const WorkspacePanels = (props: WorkspacePanelsProps) => <PanelLayout key={props.storageKey} {...props} />\n"
+      },
+      "frameworks": [
+        "react"
+      ],
+      "install": {
+        "astro": "lumen add workspace-panels --target astro",
+        "elements": "lumen add workspace-panels --target elements",
+        "react": "lumen add workspace-panels --target react"
       }
     },
     {

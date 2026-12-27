@@ -32,6 +32,36 @@ static bundle retaining most of the registry. The initial local measurement was 
 196,922 raw bytes and 197,790 versus 61,803 gzip bytes. This is fixture evidence, not a measurement
 of any production application. The older Next.js benchmark remains a separate scenario.
 
+## Resizable workspace panels
+
+Run `lumen add workspace-panels --target react` and import the React foundation once in your app.
+The recipe keeps both panels mounted, so hiding details preserves edits. Give each account and
+workspace a distinct storage key to remember the split and visibility. Omit the key for a temporary
+layout. The recipe stores only the width and collapsed state.
+
+```tsx
+import { WorkspacePanels } from './lumen/workspace-panels'
+
+;<WorkspacePanels
+  primaryTitle="Orders"
+  primary={orders}
+  secondaryTitle="Order details"
+  secondary={editor}
+  storageKey="orders-layout"
+  labels={{
+    hide: 'Hide details',
+    show: 'Show details',
+    reset: 'Reset layout',
+    resize: 'Resize orders'
+  }}
+/>
+```
+
+Drag the divider or focus it and use the arrow keys. Hold Shift for larger steps. Home and End
+move to the 25% and 75% limits. Double-click the divider or use Reset layout to return to 60%.
+Below 48rem of available width the panels stack. Each scrolls independently. Set
+`--workspace-height` on a parent to change the default height of 65dvh.
+
 ## Responsive record tables
 
 `Table layout="records"` is opt-in in Astro and React; use `<lumen-table layout="records">` in

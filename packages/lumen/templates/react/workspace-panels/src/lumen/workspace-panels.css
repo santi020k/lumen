@@ -1,0 +1,70 @@
+@import "@santi020k/lumen-react/styles/components/button.css";
+@import "@santi020k/lumen-react/styles/components/resizable.css";
+@import "@santi020k/lumen-react/styles/components/scroll-area.css";
+@import "@santi020k/lumen-react/styles/components/workspace-panel.css";
+
+.workspace-panels {
+  container: workspace-panels / inline-size;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.workspace-panels-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 0.75rem;
+}
+
+.workspace-panels > [data-ui-resizable] {
+  min-inline-size: 0;
+  block-size: var(--workspace-height, 65dvh);
+}
+
+.workspace-panels > [data-ui-resizable] > [data-ui-resizable-panel] {
+  box-sizing: border-box;
+  flex-shrink: 1;
+  max-height: none;
+  border: 0;
+  padding: 0.5rem;
+  scrollbar-gutter: stable;
+}
+
+.workspace-panels > [data-ui-resizable] > [data-ui-resizable-handle] {
+  flex-basis: 1.5rem;
+}
+
+.workspace-panels > [data-collapsed="true"] > [hidden] {
+  display: none;
+}
+
+.workspace-panels > [data-collapsed="true"] > [data-ui-resizable-panel] {
+  flex-basis: 100%;
+}
+
+.workspace-panels-actions > button {
+  white-space: normal;
+  block-size: auto;
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+}
+
+.workspace-panels > [data-ui-resizable] > [data-ui-resizable-panel]:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: -3px;
+}
+
+@container workspace-panels (width < 48rem) {
+  .workspace-panels > [data-ui-resizable] {
+    display: block;
+    block-size: auto;
+  }
+
+  .workspace-panels > [data-ui-resizable] > [data-ui-resizable-panel] {
+    max-block-size: var(--workspace-height, 65dvh);
+  }
+
+  .workspace-panels > [data-ui-resizable] > [data-ui-resizable-handle] {
+    display: none;
+  }
+}

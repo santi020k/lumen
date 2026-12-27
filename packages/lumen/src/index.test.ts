@@ -121,6 +121,7 @@ describe('@santi020k/lumen umbrella package', () => {
       'captcha-field',
       'question-form',
       'sentence-form',
+      'workspace-panels',
       'operational-records',
       'review-workflow',
       'import-review',

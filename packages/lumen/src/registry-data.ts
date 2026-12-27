@@ -1014,6 +1014,13 @@ export const lumenRegistry = {
       }
     },
     {
+      name: 'workspace-panels',
+      description: 'Resizable workspace with independent scrolling, collapsible details and saved widths',
+      type: 'recipe',
+      components: ['WorkspacePanel', 'Resizable', 'ScrollArea', 'Button'],
+      files: ['docs/consumer-ui-recipes.md']
+    },
+    {
       name: 'operational-records',
       description: 'Responsive records table and edit dialog, with filters, paste and undo in React',
       type: 'recipe',
