@@ -164,7 +164,7 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
 - **P2: Figma designs.** Add the dot components, `MotionToggle`, `SeatMap` and the 13 new Studio components
   to the Lumen UI Library. Record their keys in the [plugin catalog](../apps/figma-plugin/src/library-catalog.ts)
   and mark the Particles asset as deprecated.
-- **P2: Native `DotVeil`.** Port it to SwiftUI, Compose, ArkUI and GPUI, with covered
+- **P2: Native `DotVeil`.** Port it to SwiftUI, Compose and GPUI, with covered
   content out of reach of the platform's screen reader.
 - **P3: Native dot drawings.** Port `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and
   `DotWave` to the native packages once an app needs one. Share the models in `packages/core/src`.
@@ -237,7 +237,7 @@ Follow the [recipe or component rule](../CONTRIBUTING.md#recipe-or-component) fo
 
 Review every component and animation in each adapter that ships it. Start with the
 [December source inventory](archive/component-motion-2026-12.md) and refresh it for 7.2.
-Cover Astro, React, Elements, Dioxus, React Native, SwiftUI, Compose, ArkUI and both GPUI
+Cover Astro, React, Elements, Dioxus, React Native, SwiftUI, Compose and both GPUI
 editions. Include standalone effects and the new 7.2 work above.
 
 The [first implementation pass](archive/component-motion-7.2.md) records component coverage and
@@ -271,9 +271,7 @@ for captured browser/native evidence and its limits.
 - **P1: Complete native host coverage.** SwiftUI and Compose have current-source simulator
   captures for tone/hierarchy, light/dark, disabled/loading, and enlarged text from before the
   new default palette/font. Refresh that matrix against the new foundation. React Native's
-  current source compiles, but the available Expo Go host remains blocked at its opening prompt;
-  ArkUI has an SDK 24 compile probe and a repository consumer harness, but no phone runtime
-  evidence. Complete those captures on accessible hosts, and verify icon-only
+  current source compiles, but the available Expo Go host remains blocked at its opening prompt. Complete those captures on accessible hosts, and verify icon-only
   labels with platform assistive technology. Screenshot inspection is not screen-reader acceptance.
 - **P2: Broaden native visual themes.** The initial native tone matrix uses Lumen's light/dark
   palette. Extend it to Paper, Voltage, Signal, Studio, Aura and consumer overrides before claiming visual
@@ -297,19 +295,11 @@ composition when needed. Toast can disable its own announcement for a host-owned
 
 ### ArkUI graduation
 
-The ArkUI pilot has source coverage for 132 phone and tablet components, the shared icon
-catalog, six bundled font families, paired named palettes, and generated examples shared by documentation and the
-[native consumer harness](../apps/playground-arkui/README.md). The
-[6.0.0 pilot](../packages/arkui/README.md#install) is available on ohpm. Keep pilot maturity until the
-[HarmonyOS graduation requirements](harmonyos.md#native-arkui-adapter-pilot) are met:
-
-- **P1: Verify the final integrated revision natively and on a phone.** Retain HAR/HAP build evidence,
-  then record rendering, interaction, screen-reader, font-scale and light/dark results. The official
-  phone-image installer is region-blocked on the current machine; no runtime pass is claimed.
-- **P1: Provision ArkUI delivery.** On December 20, the public 6.0.0 HAR matched the registry
-  digest. Configure the licensed SDK and publisher runners and protected environments for the
-  [manual workflow](../apps/playground-arkui/README.md#release-a-pilot-har), then verify the first
-  approved release and its clean install.
+**Paused.** The [experimental HarmonyOS policy](harmonyos.md) covers the ArkUI adapter and both
+playgrounds. Keep the [ohpm pilot](../packages/arkui/README.md#install) and
+[native playground](../apps/playground-arkui/README.md) available. Revisit testing and distribution
+outside mainland China every three months. Device verification, new component ports and delivery
+infrastructure are deferred until development resumes. They do not gate Lumen releases.
 
 ### Docs site content
 
@@ -349,7 +339,7 @@ Renderer-independent number localization is included in the
 
 - **P2: Qualify styled QR codes on devices.** [Native QR designs](native-parity/qrcode.md)
   now share web path fixtures. Scan the six shapes with custom markers, gradients and local
-  logos on physical Apple, Android and HarmonyOS devices at the smallest supported display sizes.
+  logos on physical Apple and Android devices at the smallest supported display sizes.
 
 Carried from the [native consumer backlog](archive/native-consumer-backlog-v4.md). Items marked
 Recipe need examples and interaction tests, not a new primitive.
@@ -499,14 +489,14 @@ Remaining adoption work:
 - **P1: SiteHeader and SiteFooter adoption.** Migrate the sibling sites as they adopt Lumen 7.
   The survey counted 24 custom headers and 25 custom footers. Add `Banner` and
   `SiteFooterGroup` assets to the Lumen UI Library for the Figma plugin.
-- **P2: Workspace panels.** Capture the SwiftUI, Compose, React Native and ArkUI versions on devices
+- **P2: Workspace panels.** Capture the SwiftUI, Compose and React Native versions on devices
   before native catalog registration. Verify the [three new library assets](../apps/figma-plugin/library-v7/README.md)
   in Figma and record their observed keys. Trial the component in Fenix before migrating its 59 panels.
 - **P2: Page recipes.**
   - The 7.0.0 draft adds `ErrorState kind="not-found"` in Astro, React and Dioxus, with
     default copy, an icon and a `homeHref` link. Elements adds styling for the same kind.
     Move the 14 hand-built 404 pages to it. Add the
-    kind to SwiftUI, Compose, React Native and ArkUI when an app needs it, and decide whether
+    kind to SwiftUI, Compose and React Native when an app needs it, and decide whether
     `lumen-error-state` should generate the default copy as well as the styling.
 - **P2: Verify help and feedback.** Try the [feedback recipe](form-recipes.md#support-feedback)
   against an application endpoint. Reject the first POST, edit the preserved draft and retry.
@@ -630,7 +620,7 @@ spacing steps. The [styling contract](styling-contract.md#type-and-rhythm) docum
 and the sizing constraints for controls, glyphs and headings.
 
 - **P2: Verify heading and body pairing on native.** Capture headings with a custom family, missing
-  font fallback and large text in SwiftUI, Compose, React Native and ArkUI.
+  font fallback and large text in SwiftUI, Compose and React Native.
 
 ## Component appearance improvements
 

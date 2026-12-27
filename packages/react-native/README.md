@@ -128,7 +128,7 @@ If you added a native dependency to a custom build, rebuild the app before tryin
 
 ### HarmonyOS NEXT (preview)
 
-The adapter targets HarmonyOS NEXT as a preview through React Native for OpenHarmony 0.86, which is
+HarmonyOS development is paused. The experimental adapter targets HarmonyOS NEXT through React Native for OpenHarmony 0.86, which is
 still a release candidate. Its JavaScript bundle builds for HarmonyOS; native builds and devices are
 not verified yet. Add the SVG port beside `react-native-svg`, and the date picker port if the
 application uses date fields. See

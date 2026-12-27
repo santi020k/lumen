@@ -29,7 +29,7 @@ ordinary phone app updates continue through the existing store workflows.
 
 ## HarmonyOS preparation
 
-The native [ArkUI playground](../apps/playground-arkui/README.md) targets Huawei AppGallery.
+AppGallery work on the native [ArkUI playground](../apps/playground-arkui/README.md) is [paused](harmonyos.md).
 Its [listing drafts and review checklist](../apps/playground-arkui/Store/README.md) cover English,
 Spanish and Simplified Chinese. Device verification and store submission remain pending.
 

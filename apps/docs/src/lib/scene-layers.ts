@@ -129,7 +129,7 @@ export const insertIndex = (key: string): number => {
 
 export const isBuiltinLayer = (key: string): key is BuiltinLayer => builtinLayers.some(id => id === key)
 
-export const layerKeys = (state: Pick<LayerState, 'inserts'>): string[] => [
+export const layerKeys = (state: { readonly inserts: readonly string[] }): string[] => [
   ...builtinLayers,
   ...state.inserts.map((_, index) => insertKey(index))
 ]
@@ -280,10 +280,21 @@ export const setInsertHidden = (state: LayerState, key: string, hidden: boolean)
 
 const isEmptyMotion = (motion: LayerMotion): boolean => Object.values(motion).every(value => value === undefined)
 
-export const setLayerMotion = (state: LayerState, key: string, patch: LayerMotion): LayerState => {
+/** A motion edit. An `undefined` field clears the override so it follows the global motion again. */
+type LayerMotionPatch = { [Field in keyof LayerMotion]?: LayerMotion[Field] | undefined }
+
+export const setLayerMotion = (state: LayerState, key: string, patch: LayerMotionPatch): LayerState => {
   if (!hasLayer(state, key)) return state
 
-  const next: LayerMotion = { ...state.motion[key], ...patch }
+  const merged = { ...state.motion[key], ...patch }
+  const next: LayerMotion = {
+    ...(merged.animation === undefined ? {} : { animation: merged.animation }),
+    ...(merged.delay === undefined ? {} : { delay: merged.delay }),
+    ...(merged.duration === undefined ? {} : { duration: merged.duration }),
+    ...(merged.easing === undefined ? {} : { easing: merged.easing }),
+    ...(merged.loop === undefined ? {} : { loop: merged.loop }),
+    ...(merged.trigger === undefined ? {} : { trigger: merged.trigger })
+  }
   const others = Object.fromEntries(Object.entries(state.motion).filter(([item]) => item !== key))
   const motion = isEmptyMotion(next) ? others : { ...others, [key]: next }
 

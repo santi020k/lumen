@@ -3,8 +3,6 @@
 set -euo pipefail
 export CI=1
 
-pnpm run check:harmony-bundle
-
 # The CI canary replaces workspace links with packed archives. Run that script
 # inside a disposable copy so local development always keeps its original links.
 mkdir -p .cache

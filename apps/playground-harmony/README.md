@@ -2,6 +2,10 @@
 
 <!-- cspell:words DEVECO hvigorw openharmony rawfile rport -->
 
+**Experimental · development paused.** These instructions preserve the existing project for
+future testing. No build, device check or store submission is due for a Lumen release.
+See the [HarmonyOS policy](../../docs/harmonyos.md).
+
 A HarmonyOS NEXT host for the [React Native playground](../playground-react-native/README.md), built
 with React Native for OpenHarmony (RNOH) 0.86. It renders the same screens from
 `apps/playground-react-native/src`. Read [HarmonyOS NEXT (preview)](../../docs/harmonyos.md) for

@@ -243,7 +243,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   ])
 
   const reactNativeCaptures = matchesAny(paths, [
-    /^apps\/playground-(?:harmony|react-native)\//u,
+    /^apps\/playground-react-native\//u,
     /^packages\/(core|react-native|tokens)\//u,
     /^tokens\//u,
     nativeCaptureInput,
@@ -255,7 +255,6 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   const nativeContracts = matchesAny(paths, [
     /^apps\/playground-(android|apple|react-native)\//u,
     /^packages\/(arkui|compose|core|react-native|swift|swift-widget|tokens)\//u,
-    /^apps\/playground-arkui\//u,
     /^tokens\//u,
     swiftApiBaseline,
     swiftApiTools,
