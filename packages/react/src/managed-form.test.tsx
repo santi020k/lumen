@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
-import { Button, ErrorSummary, Field, FieldError, Form, type FormProps, Input } from './index.js'
+import { Button, ErrorSummary, Field, FieldError, Form, type FormProps, Input, Rating } from './index.js'
 
 let container: HTMLDivElement
 let root: Root
@@ -356,6 +356,46 @@ describe('Form with validate', () => {
     await edit('end', '6')
 
     expect(summary().hidden).toBe(true)
+  })
+
+  it('settles its messages and success when a Rating changes', async () => {
+    const rateMessage = 'Rate the visit.'
+
+    await render(
+      <Form
+        submit={() => Promise.resolve(undefined)}
+        validate={values => ({ form: values.get('score') ? [] : [rateMessage] })}
+      >
+        <ErrorSummary />
+        <Rating aria-label="Visit" name="score" />
+        <Button type="submit">Send</Button>
+      </Form>
+    )
+
+    const form = query('form', HTMLFormElement)
+    const star = (index: number): HTMLButtonElement =>
+      query(`[role="radio"]:nth-child(${index + 1})`, HTMLButtonElement)
+
+    expect((await submit()).defaultPrevented).toBe(true)
+    expect(entries()).toEqual([rateMessage])
+
+    act(() => {
+      star(2).click()
+    })
+    await nextTask()
+
+    expect(summary().hidden).toBe(true)
+
+    await submit()
+
+    expect(form.dataset.status).toBe('success')
+
+    act(() => {
+      star(3).click()
+    })
+    await nextTask()
+
+    expect(form.dataset.status).not.toBe('success')
   })
 
   it('waits until a field is left before it shows the error', async () => {

@@ -1066,7 +1066,7 @@ async fn a_managed_form_validates_submits_and_shows_returned_errors() {
     let input = email_input(&html);
 
     assert_eq!(form_status(&html).as_deref(), Some("idle"));
-    assert!(attribute(&first(&html, "form"), "novalidate").is_some());
+    assert!(attribute(&first(&html, "form"), "novalidate").is_none());
     assert_eq!(attribute(&input, "name").as_deref(), Some("email"));
     assert_eq!(
         attribute(&input, "aria-describedby").as_deref(),
@@ -1431,7 +1431,7 @@ fn errors_from_the_page_render_with_the_form() {
         }
     });
 
-    assert!(html.contains("novalidate"));
+    assert!(!html.contains("novalidate"));
     assert!(html.contains("data-status=\"error\""));
     assert!(html.contains("href=\"#name\""));
     assert_eq!(html.matches("That name is taken.").count(), 2);
@@ -1451,4 +1451,28 @@ fn a_plain_form_keeps_native_validation() {
     assert!(!html.contains("novalidate"));
     assert!(html.contains("data-status=\"idle\""));
     assert!(html.contains("required=\"true\""));
+}
+
+#[test]
+fn a_managed_form_keeps_native_constraints_unless_it_opts_out() {
+    let kept = dioxus_ssr::render_element(rsx! {
+        Form { validate: move |_: FormValues| FormErrors::default(),
+            Field { control_id: "email", label: "Email", name: "email", required: true,
+                Input { r#type: "email" }
+            }
+        }
+    });
+
+    assert!(!kept.contains("novalidate"));
+    assert!(kept.contains("type=\"email\""));
+
+    let opted_out = dioxus_ssr::render_element(rsx! {
+        Form { validate: move |_: FormValues| FormErrors::default(), novalidate: true,
+            Field { control_id: "email", label: "Email", name: "email", required: true,
+                Input { r#type: "email" }
+            }
+        }
+    });
+
+    assert_eq!(opted_out.matches("novalidate").count(), 1);
 }

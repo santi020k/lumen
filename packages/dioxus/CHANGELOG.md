@@ -89,6 +89,8 @@ published Lumen package.
 
 ### Fixed
 
+- Uncontrolled inputs and textareas keep their edits when you disable and re-enable the control or its field group.
+
 - A `CheckboxGroup` inside a disabled `CheckboxGroup` now stays disabled, as a nested `<fieldset>` does
   in browsers.
 

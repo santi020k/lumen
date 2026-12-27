@@ -273,6 +273,64 @@ test('Rating selects a star by click and key, submits it and resets', async () =
   expect([score(), checked()]).toEqual(['2', 2])
 })
 
+test('Rating notifies its form only when the user changes the score', async () => {
+  const seen: string[] = []
+  const render = (value?: number) => {
+    root.render(
+      <form>
+        <Rating aria-label="Rate" defaultValue={2} name="score" />
+        <Rating aria-label="Fixed" name="fixed" onValueChange={() => undefined} value={value ?? 1} />
+      </form>
+    )
+  }
+
+  await run(() => {
+    render()
+  })
+
+  const form = query('form', HTMLFormElement)
+
+  for (const type of ['input', 'change']) {
+    form.addEventListener(type, () => {
+      const score = new FormData(form).get('score')
+
+      if (typeof score !== 'string') throw new Error('Expected a rating value')
+
+      seen.push(`${type}:${score}`)
+    })
+  }
+
+  const stars = [...container.querySelectorAll<HTMLButtonElement>('[aria-label="Rate"] [role="radio"]')]
+
+  expect(seen).toEqual([])
+
+  await run(() => stars[3]?.click())
+  expect(seen).toEqual(['input:4', 'change:4'])
+
+  // The same star again, a reset and a new controlled value are not edits.
+  await run(() => stars[3]?.click())
+  await run(() => {
+    form.reset()
+  })
+  await run(() => {
+    render(3)
+  })
+  expect(seen).toEqual(['input:4', 'change:4'])
+
+  await run(() => {
+    stars[1]?.focus()
+    stars[1]?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowRight' }))
+  })
+  expect(seen).toEqual(['input:4', 'change:4', 'input:3', 'change:3'])
+
+  // A controlled Rating whose value the app keeps stays silent.
+  await run(() => container.querySelectorAll<HTMLButtonElement>('[aria-label="Fixed"] [role="radio"]')[4]?.click())
+  await run(() => {
+    render(5)
+  })
+  expect(seen).toEqual(['input:4', 'change:4', 'input:3', 'change:3'])
+})
+
 test('Rating keeps a controlled score and presents a read-only one as an image', async () => {
   await run(() => {
     root.render(<Rating value={3} />)
