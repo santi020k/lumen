@@ -73,10 +73,16 @@ const isUnsafeUrl = (value: string): boolean => {
   return unsafeSchemes.some(scheme => compact.startsWith(scheme))
 }
 
-const isSensitive = (input: HTMLInputElement): boolean => {
+const sensitiveFields = '[data-ui-password-field], lumen-password-field, [data-ui-input-otp], lumen-input-otp'
+
+const isSensitive = (input: HTMLInputElement | HTMLTextAreaElement): boolean => {
   const autocomplete = (input.getAttribute('autocomplete') ?? '').toLowerCase()
 
-  return sensitiveTypes.has(input.type) || sensitiveAutocomplete.some(token => autocomplete.includes(token))
+  return (
+    sensitiveTypes.has(input.type) ||
+    input.closest(sensitiveFields) !== null ||
+    sensitiveAutocomplete.some(token => autocomplete.includes(token))
+  )
 }
 
 const allowsScripts = (frame: HTMLIFrameElement): boolean => {
@@ -124,7 +130,9 @@ const syncControlState = (source: Element, clone: Element): void => {
         copy.removeAttribute('value')
       } else if (live.type !== 'checkbox' && live.type !== 'radio') copy.setAttribute('value', live.value)
     } else if (live instanceof HTMLTextAreaElement) {
-      copy.textContent = live.value
+      const value = isSensitive(live) ? '' : live.value
+      copy.textContent = value
+      Reflect.set(copy, 'value', value)
     } else if (live instanceof HTMLOptionElement) {
       copy.toggleAttribute('selected', live.selected)
     }
@@ -178,6 +186,19 @@ export const pinPreview = (source: HTMLElement, frame: HTMLIFrameElement): boole
   const clone = frameDocument.importNode(source, true)
 
   syncControlState(source, clone)
+
+  // Enhanced controls can mirror sensitive input outside the native field.
+  for (const field of clone.querySelectorAll(sensitiveFields)) field.removeAttribute('value')
+  for (const digit of clone.querySelectorAll('[data-ui-input-otp-char]')) digit.textContent = '\u00a0'
+  for (const secret of clone.querySelectorAll('[data-ui-secret-value], lumen-secret-value')) {
+    secret.setAttribute('data-state', 'hidden')
+    secret.removeAttribute('value')
+    for (const node of secret.querySelectorAll('[data-slot="secret-value-source"], [data-slot="secret-value-text"]')) {
+      node.remove()
+    }
+    secret.querySelector('[data-slot="secret-value-mask"]')?.removeAttribute('hidden')
+    secret.querySelector('[data-slot="secret-value-actions"]')?.setAttribute('hidden', '')
+  }
 
   for (const name of contextAttributes) {
     const holder = source.closest(`[${name}]`)

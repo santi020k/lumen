@@ -194,6 +194,36 @@ describe('pinPreview', () => {
     expect(frameDocument.body.textContent).not.toContain('csrf-token')
   })
 
+  it('redacts revealed and mirrored values without changing live controls', () => {
+    const password = element('input', { type: 'text', value: 'sample-password' })
+    const notes = element('textarea', { autocomplete: 'cc-number' })
+    notes.value = 'sample-card'
+    const source = element('div', {}, [
+      element('div', { 'data-ui-password-field': '' }, [password]),
+      element('div', { 'data-ui-input-otp': '', value: '123456' }, [
+        element('input', { type: 'text', value: '123456' }),
+        element('span', { 'data-ui-input-otp-char': '' }, [document.createTextNode('123456')])
+      ]),
+      element('div', { 'data-ui-secret-value': '', 'data-state': 'revealed' }, [
+        element('span', { 'data-slot': 'secret-value-mask', hidden: '' }),
+        element('span', { 'data-slot': 'secret-value-text' }, [document.createTextNode('sample-secret')]),
+        element('template', { 'data-slot': 'secret-value-source' })
+      ]),
+      notes
+    ])
+    document.body.append(source)
+    const frame = mountFrame()
+    expect(pinPreview(source, frame)).toBe(true)
+    const body = required(frame.contentDocument).body
+    expect(body.innerHTML).not.toMatch(/sample-password|sample-secret|123456|sample-card/u)
+    expect(body.querySelector('[data-slot="secret-value-source"]')).toBeNull()
+    expect(required(body.querySelector('[data-slot="secret-value-mask"]')).hasAttribute('hidden')).toBe(false)
+    for (const field of body.querySelectorAll('input, textarea')) expect(Reflect.get(field, 'value')).toBe('')
+    expect(password.value).toBe('sample-password')
+    expect(notes.value).toBe('sample-card')
+    expect(source.textContent).toContain('sample-secret')
+  })
+
   it('leaves the live preview untouched', () => {
     const { source } = buildSource()
 

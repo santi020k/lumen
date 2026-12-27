@@ -349,8 +349,9 @@ const ProjectRequest = ({
     (enabled = autosave) => {
       const form = formRef.current
 
-      // Never overwrite a draft that is still waiting for Restore or Discard.
-      if (!form || !enabled || offeredDraft) return
+      // Never overwrite a draft that is still waiting for Restore or Discard. While a send runs the
+      // fields are disabled, FormData reads them as empty, and a save would erase the draft.
+      if (!form || !enabled || offeredDraft || busy.current) return
 
       const now = Date.now()
       const values = readDraftValues(form, allowlist)
@@ -370,7 +371,9 @@ const ProjectRequest = ({
       saveDraftNow()
     }
     window.addEventListener('pagehide', flush)
-    return () => { window.removeEventListener('pagehide', flush); }
+    return () => {
+      window.removeEventListener('pagehide', flush)
+    }
   }, [hydrated, autosave, offeredDraft, submitted, saveDraftNow])
 
   const scheduleDraftSave = () => {
@@ -503,6 +506,11 @@ const ProjectRequest = ({
 
       return
     }
+
+    // Keep the latest answers in the draft before the fields lock, so a failed send can be recovered.
+    clearTimeout(autosaveTimer.current)
+
+    saveDraftNow()
 
     const request = submitGuard.current.begin()
 
