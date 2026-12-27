@@ -305,3 +305,33 @@ private `ui-*` classes, which breaks the rule to always use the public component
 
 - `Code` copy buttons are 2rem. doppel `pages/guide.astro` raises them to 44px for touch.
 - website `atoms/ThemeToggle.astro` corrects an icon offset in `ThemeToggle`.
+
+## 7.2 follow-up
+
+A read-only scan of 31 sibling Git checkouts found direct Astro or React imports in 30.
+The set differs from the original survey. Count each repository once per import, including
+subpaths. Scan tracked Astro, TS, TSX and JSX files up to 500,000 bytes, skipping tests, specs,
+fixtures, vendor, dist, generated and node_modules directories. This misses indirect imports
+through wrappers and does not establish which pages are deployed.
+
+| Direct import            | Repositories | Examples                                              |
+| ------------------------ | -----------: | ----------------------------------------------------- |
+| SiteHeader               |            6 | auth, commitprompt, edge, react-js-colombia, site     |
+| SiteFooter               |            3 | commitprompt, react-js-colombia                       |
+| SearchDialog             |            3 | astro-doctor, commitprompt, quality                   |
+| DialogForm or InlineEdit |            0 | Check re-exports before drawing adoption conclusions. |
+| Particles                |            2 | aaronmgz, website                                     |
+| DotField                 |            1 | website                                               |
+
+The local manifests in `auth/integrations/auth-lumen-astro`, `fenix/packages/ui` and
+`site/packages/site` declare `^6.1.0 || ^7.0.0`, `7.0.0` and `>=6.0.0 <8` respectively.
+
+Three local implementations give concrete comparisons for the shared controls.
+
+- `fenix/packages/ui/src/money-input.ts` displays whole pesos with period separators, submits
+  plain digits, limits input to 15 digits and restores the caret by counting digits.
+- `fenix/packages/ui/src/searchable-select.tsx` keeps a native select reference, accepts controlled
+  and initial values and distinguishes an empty list from a search with no matches.
+- `website/src/components/search/SearchDialog.astro` composes Dialog and SearchField. Its
+  sibling SiteSearch owns the keyboard trigger and recovery UI. Compare against the shared
+  trigger and controller in `astro-doctor/apps/docs/src/components/Nav.astro`.
