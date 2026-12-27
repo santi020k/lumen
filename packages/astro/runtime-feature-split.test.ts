@@ -44,6 +44,11 @@ describe('visual and AI controllers load in separate chunks', () => {
   })
 
   it.each([
+    ['<div class="ui-field"></div>', 'fields'],
+    ['<div data-ui-field></div>', 'fields'],
+    ['<form data-ui-form></form>', 'forms'],
+    ['<button data-ui-media-thumbnail></button>', 'media-selection'],
+    ['<div data-ui-media-viewport></div>', 'media-viewport'],
     ['<button data-ui-liquid data-ui-liquid-button></button>', 'liquid-button'],
     ['<div data-ui-tab-indicator></div>', 'tab-indicator'],
     ['<div data-ui-chart-motion></div>', 'motion-groups'],
