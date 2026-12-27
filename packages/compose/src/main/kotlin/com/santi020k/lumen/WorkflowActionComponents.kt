@@ -1,6 +1,7 @@
 // cspell:words tnum Animatable measurables
 package com.santi020k.lumen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -334,8 +335,8 @@ fun LumenSpeedDial(
     expanded: Boolean? = null,
     onExpandedChange: ((Boolean) -> Unit)? = null,
     direction: LumenSpeedDialDirection = LumenSpeedDialDirection.Up,
-    expandedLabel: String = "Expanded",
-    collapsedLabel: String = "Collapsed"
+    expandedLabel: String = stringResource(R.string.lumen_expanded),
+    collapsedLabel: String = stringResource(R.string.lumen_collapsed)
 ) {
     // Repeated values would be ambiguous to onAction; keep the first rather than fail the screen.
     val uniqueActions = lumenUniqueSpeedDialActions(actions)

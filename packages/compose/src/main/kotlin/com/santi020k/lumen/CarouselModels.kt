@@ -9,7 +9,7 @@ sealed interface LumenCarouselState {
 fun resolveLumenCarousel(slides: List<LumenCarouselSlide>, index: Int): LumenCarouselState {
     if (slides.isEmpty()) return LumenCarouselState.Empty
     val ids = mutableSetOf<String>()
-    if (index !in slides.indices || slides.any { it.id.isEmpty() || !ids.add(it.id) }) return LumenCarouselState.Invalid
+    if (index !in slides.indices || slides.any { it.id.isBlank() || !ids.add(it.id) }) return LumenCarouselState.Invalid
     return LumenCarouselState.Ready(index, slides.size)
 }
 fun lumenCarouselTarget(state: LumenCarouselState, requested: Int): Int? =

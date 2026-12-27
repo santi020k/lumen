@@ -1228,6 +1228,12 @@
             "state": "translated",
             "value": "Invalid carousel selection"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selección del carrusel no válida"
+          }
         }
       }
     },
@@ -1421,6 +1427,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loading slides"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando diapositivas"
           }
         }
       }
@@ -1732,6 +1744,12 @@
             "state": "translated",
             "value": "Next slide"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diapositiva siguiente"
+          }
         }
       }
     },
@@ -1913,6 +1931,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No slides"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay diapositivas"
           }
         }
       }
@@ -2211,6 +2235,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Previous slide"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diapositiva anterior"
           }
         }
       }
@@ -3128,6 +3158,12 @@
             "state": "translated",
             "value": "Unable to load slides"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar las diapositivas"
+          }
         }
       }
     },
@@ -3358,6 +3394,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zoom out"
+          }
+        }
+      }
+    },
+    "slide {index} of {count}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slide {index} of {count}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diapositiva {index} de {count}"
           }
         }
       }

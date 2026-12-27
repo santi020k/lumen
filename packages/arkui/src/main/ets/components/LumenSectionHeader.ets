@@ -1,3 +1,4 @@
+import { lumenNativeLabel } from './NativeLabel'
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
 import { LumenBadge } from './LumenBadge'
@@ -16,9 +17,9 @@ export struct LumenSectionHeader {
   @Prop helpLabel: string = ''
   @Prop helpMessage: string = ''
   @Prop inlineHelp: boolean = false
-  @Prop expandedLabel: string = 'Expanded'
-  @Prop collapsedLabel: string = 'Collapsed'
-  @Prop closeLabel: string = 'Close'
+  @Prop expandedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_expanded'), 'Expanded')
+  @Prop collapsedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_collapsed'), 'Collapsed')
+  @Prop closeLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_close'), 'Close')
   @State private helpOpen: boolean = false
   @State private needsInline: boolean = false
   @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)

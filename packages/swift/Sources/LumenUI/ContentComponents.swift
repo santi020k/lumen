@@ -693,7 +693,7 @@ public struct LumenDisclosure<Content: View>: View {
                 .frame(maxWidth: .infinity, minHeight: LumenDisclosureMetrics.headerMinHeight, alignment: .leading)
             }
             .buttonStyle(LumenDisclosureHeaderStyle())
-            .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+            .accessibilityValue(expanded ? Text("Expanded") : Text("Collapsed"))
 
             if expanded {
                 content

@@ -10,7 +10,7 @@ public enum LumenCarouselState: Equatable, Sendable {
     public init(slides: [LumenCarouselSlide], index: Int) {
         guard !slides.isEmpty else { self = .empty; return }
         var ids = Set<String>()
-        guard slides.allSatisfy({ !$0.id.isEmpty && ids.insert($0.id).inserted }), slides.indices.contains(index) else { self = .invalid; return }
+        guard slides.allSatisfy({ !$0.id.allSatisfy({ $0.isWhitespace }) && ids.insert($0.id).inserted }), slides.indices.contains(index) else { self = .invalid; return }
         self = .ready(index: index, count: slides.count)
     }
     public func target(_ requested: Int) -> Int? {

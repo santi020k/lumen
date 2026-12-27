@@ -161,7 +161,7 @@ public struct LumenSecretValue: View {
             .focused($focus, equals: .toggle)
             .accessibilityFocused($accessibilityFocus, equals: .toggle)
             .accessibilityLabel(Text(verbatim: LumenSecretValueRules.toggleLabel(labels, label: label, expanded: expanded)))
-            .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+            .accessibilityValue(expanded ? Text("Expanded") : Text("Collapsed"))
             .lumenPointerHelp(LumenSecretValueRules.toggleLabel(labels, label: label, expanded: expanded))
             #if os(iOS) || os(macOS) || os(visionOS)
             if copy, let secret {

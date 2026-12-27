@@ -28,6 +28,20 @@ export interface LumenCarouselSlide {
   id: string
   label: string
 }
+export function lumenCarouselPosition(
+  slide: LumenCarouselSlide,
+  index: number,
+  count: number,
+  template: string
+): string {
+  const suffix = template
+    .split('{index}')
+    .join(String(index + 1))
+    .split('{count}')
+    .join(String(count))
+  return `${slide.label}, ${suffix}`
+}
+
 export interface LumenCarouselState {
   valid: boolean
   count: number
@@ -110,9 +124,17 @@ export const lumenMediaRatio = (value: number): number =>
 export const lumenMediaOrder = (order: number): number => (Number.isSafeInteger(order) && order > 0 ? order : 0)
 export const lumenMediaThumbnailDisabled = (disabled: boolean, state: LumenMediaState): boolean =>
   disabled || state !== LumenMediaState.Ready
-export const lumenCarouselState = (slides: LumenCarouselSlide[], index: number): LumenCarouselState => {
+export const lumenCarouselHeightValid = (height: number): boolean =>
+  Number.isFinite(height) && height > 0 && height <= 4096
+
+export const lumenCarouselState = (slides: LumenCarouselSlide[], index: number, height = 200): LumenCarouselState => {
   const ids = new Set<string>()
-  let valid = slides.length > 0 && Number.isInteger(index) && index >= 0 && index < slides.length
+  let valid =
+    lumenCarouselHeightValid(height) &&
+    slides.length > 0 &&
+    Number.isInteger(index) &&
+    index >= 0 &&
+    index < slides.length
   for (const slide of slides) {
     if (slide.id.trim().length === 0 || ids.has(slide.id)) valid = false
     ids.add(slide.id)
