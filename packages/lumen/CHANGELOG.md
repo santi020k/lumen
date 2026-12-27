@@ -46,7 +46,13 @@
 
 - Polish modal transitions, glass lighting and title icons. Fade scroll edges in dialogs with persistent actions.
 
+- Protect saved notes during recovery, keep keyboard focus after removing items, and fix team invitations, local dates and typing shortcuts in the React starters.
+
 - Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
+
+- Resolve sibling TypeScript modules when installing React recipes such as recoverable-form in Next.js projects.
+
+- Restore unsaved Compose profile edits after activity recreation and explain setup and local storage in generated native settings projects.
 
 - Skip unrelated suggestions when a `lumen add` query is shorter than three characters.
 

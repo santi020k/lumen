@@ -18,6 +18,8 @@
 
 - Build particle scenes on load and scroll with bindDotScroll and shape up to 20,000 dots into a flowing ribbon.
 
+- Expose the dot effect runtime through a dedicated import for pages that only need effects.
+
 - Move particles between live scenes on scroll and limit the number of dots in mobile previews.
 
 - Pause and seek DotScene and DotSequence across scenes and layers. Astro and React also accept typed Studio projects directly.
@@ -44,7 +46,11 @@
 
 - Keep background layers in sync with the dot timeline when scrubbing, reversing and exporting keyframes.
 
+- Keep controls inside a pending or failed DotSurface out of the keyboard focus order until its content is ready.
+
 - Keep dashboard search drafts and keyboard focus when resizing between the phone sheet, rail and full sidebar.
+
+- Keep dot canvases visible through same-size layout refreshes and reuse latitude calculations when creating globe dots.
 
 - Keep keyboard focus on the sidebar link or its menu trigger as the viewport changes.
 
@@ -59,6 +65,8 @@
 - Reduce per-frame work in Dot Studio animations and adaptive Dot Field patterns while preserving dot density and drawing order.
 
 - Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
+
+- Settle AnimatedNumber counts at the formatted value when motion is paused or the system switches to reduced motion.
 
 - Shape Afterglow portrait highlights around facial contours and draw flowing sparks from shadows in the photo.
 

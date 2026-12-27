@@ -24,11 +24,17 @@
 
 - Keep calendar navigation, Gregorian labels and date range limits consistent. Refresh mention suggestions when the caret moves.
 
+- Keep React form validation and repeatable rows working in local previews without randomUUID.
+
 - Keep the caret beside the edited digits when deleting formatting in a phone number.
+
+- Load dot effects directly when they mount so they skip the general dots loader.
 
 - Polish modal transitions, glass lighting and title icons. Fade scroll edges in dialogs with persistent actions.
 
 - Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
+
+- Settle AnimatedNumber counts at the formatted value when motion is paused or the system switches to reduced motion.
 
 - Updated dependency: @santi020k/lumen-core@7.2.0
 

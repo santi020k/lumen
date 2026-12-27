@@ -26,6 +26,8 @@
 
 - Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
 
+- Settle AnimatedNumber counts at the formatted value when motion is paused or the system switches to reduced motion.
+
 - Updated dependency: @santi020k/lumen-core@7.2.0
 
 ## 7.1.0
