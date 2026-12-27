@@ -344,6 +344,11 @@ then unmounts it when the animation ends. Interactive `LumenCard` surfaces compr
 and spring back on release. `LumenProgress` eases to each new value while reporting the target
 immediately to assistive technology. Reduced motion skips all three effects.
 
+Set `pressMotion="spring"` on `LumenButton` or `LumenIconButton` to compress the whole action
+on press and spring back on release. The theme sets the depth and spring. A custom pressed
+translation still applies. Supplying a scale, matrix or string transform takes precedence over
+the spring. Loading, disabled and reduced-motion actions skip the spring. The default is `"none"`.
+
 `mixLumenColors(first, second, weight)` mixes two `#RRGGBB` colors like CSS
 `color-mix(in srgb, first weight, second)`, for product surfaces that match these tones.
 `lumenColorMix`, `lumenControlHeights` and `lumenControlMetrics` expose the weights, control heights
@@ -478,6 +483,10 @@ tablets (`maxContentWidth={null}` opts out), and pinned header and footer slots.
 fades and rises content once with React Native `Animated`, staggers lists through `index`, and renders
 the final state immediately when reduce motion is on. Static web exports stay visible through
 hydration. Content mounted later on the client can still animate.
+
+For a score badge, use `<LumenEntrance distance={0} fromScale={0.88}>` to fade and grow in
+place. The starting scale is clamped to 0–1 and defaults to 1. Scale, rise and opacity share
+the same delay, duration and stagger.
 `LumenFieldGroup.requiredLabel` and `LumenTabs.panelAccessibilityLabel` accept translated spoken
 text. A tab panel otherwise uses its selected tab's visible label without an English suffix.
 Text fields inherit the field group's label only when no explicit native or ARIA label is supplied.

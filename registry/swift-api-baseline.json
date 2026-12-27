@@ -423,6 +423,15 @@
           "precise": "s:7LumenUI0A10ChartDatumV"
         },
         {
+          "declaration": "let pointColor: Color?",
+          "kind": "swift.property",
+          "path": [
+            "LumenChartDatum",
+            "pointColor"
+          ],
+          "precise": "s:7LumenUI0A10ChartDatumV10pointColor05SwiftB00F0VSgvp"
+        },
+        {
           "declaration": "let x: LumenChartX",
           "kind": "swift.property",
           "path": [
@@ -439,6 +448,15 @@
             "y"
           ],
           "precise": "s:7LumenUI0A10ChartDatumV1ySdSgvp"
+        },
+        {
+          "declaration": "init(id: String, x: LumenChartX, y: Double?, label: String? = nil, size: Double? = nil, tone: LumenChartTone? = nil, toneLabel: String? = nil, pointColor: Color?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenChartDatum",
+            "init(id:x:y:label:size:tone:toneLabel:pointColor:)"
+          ],
+          "precise": "s:7LumenUI0A10ChartDatumV2id1x1y5label4size4tone0H5Label10pointColorACSS_AA0aC1XOSdSgSSSgAnA0aC4ToneOSgAO05SwiftB00K0VSgtcfc"
         },
         {
           "declaration": "init(id: String, x: LumenChartX, y: Double?, label: String? = nil, size: Double? = nil, tone: LumenChartTone? = nil, toneLabel: String? = nil)",
@@ -14154,6 +14172,15 @@
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
         },
         {
+          "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, activeColor: Color?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:activeColor:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone11activeColor16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AL7BindingVyxGSNyxGxSgSSSgSbAA0A10MetricToneOAL0K0VSgySbctcSBRzlufc"
+        },
+        {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
           "kind": "swift.init",
           "path": [
@@ -16454,6 +16481,15 @@
           "precise": "s:7LumenUI0A9LineChartV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor init(label: String, series: [LumenChartSeries], heading: String? = nil, description: String? = nil, summary: String? = nil, labels: LumenChartLabels = .english, area: Bool = false, reference: LumenChartReference? = nil, showData: Bool = true, selection: Binding<LumenChartSelection?>? = nil, bare: Bool = false, height: CGFloat = 220, yRange: ClosedRange<Double>?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenLineChart",
+            "init(label:series:heading:description:summary:labels:area:reference:showData:selection:bare:height:yRange:)"
+          ],
+          "precise": "s:7LumenUI0A9LineChartV5label6series7heading11description7summary6labels4area9reference8showData9selection4bare6height6yRangeACSS_SayAA0aD6SeriesVGSSSgA2tA0aD6LabelsVSbAA0aD9ReferenceVSgSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgSb14CoreFoundation7CGFloatVSNySdGSgtcfc"
+        },
+        {
           "declaration": "@MainActor init(label: String, series: [LumenChartSeries], heading: String? = nil, description: String? = nil, summary: String? = nil, labels: LumenChartLabels = .english, area: Bool = false, reference: LumenChartReference? = nil, showData: Bool = true, selection: Binding<LumenChartSelection?>? = nil, bare: Bool = false, height: CGFloat = 220)",
           "kind": "swift.init",
           "path": [
@@ -17784,6 +17820,15 @@
           "precise": "s:7LumenUI0A10ChartDatumV"
         },
         {
+          "declaration": "let pointColor: Color?",
+          "kind": "swift.property",
+          "path": [
+            "LumenChartDatum",
+            "pointColor"
+          ],
+          "precise": "s:7LumenUI0A10ChartDatumV10pointColor05SwiftB00F0VSgvp"
+        },
+        {
           "declaration": "let x: LumenChartX",
           "kind": "swift.property",
           "path": [
@@ -17800,6 +17845,15 @@
             "y"
           ],
           "precise": "s:7LumenUI0A10ChartDatumV1ySdSgvp"
+        },
+        {
+          "declaration": "init(id: String, x: LumenChartX, y: Double?, label: String? = nil, size: Double? = nil, tone: LumenChartTone? = nil, toneLabel: String? = nil, pointColor: Color?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenChartDatum",
+            "init(id:x:y:label:size:tone:toneLabel:pointColor:)"
+          ],
+          "precise": "s:7LumenUI0A10ChartDatumV2id1x1y5label4size4tone0H5Label10pointColorACSS_AA0aC1XOSdSgSSSgAnA0aC4ToneOSgAO05SwiftB00K0VSgtcfc"
         },
         {
           "declaration": "init(id: String, x: LumenChartX, y: Double?, label: String? = nil, size: Double? = nil, tone: LumenChartTone? = nil, toneLabel: String? = nil)",
@@ -31507,6 +31561,15 @@
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
         },
         {
+          "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, activeColor: Color?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:activeColor:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone11activeColor16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AL7BindingVyxGSNyxGxSgSSSgSbAA0A10MetricToneOAL0K0VSgySbctcSBRzlufc"
+        },
+        {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
           "kind": "swift.init",
           "path": [
@@ -33769,6 +33832,15 @@
             "body"
           ],
           "precise": "s:7LumenUI0A9LineChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, series: [LumenChartSeries], heading: String? = nil, description: String? = nil, summary: String? = nil, labels: LumenChartLabels = .english, area: Bool = false, reference: LumenChartReference? = nil, showData: Bool = true, selection: Binding<LumenChartSelection?>? = nil, bare: Bool = false, height: CGFloat = 220, yRange: ClosedRange<Double>?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenLineChart",
+            "init(label:series:heading:description:summary:labels:area:reference:showData:selection:bare:height:yRange:)"
+          ],
+          "precise": "s:7LumenUI0A9LineChartV5label6series7heading11description7summary6labels4area9reference8showData9selection4bare6height6yRangeACSS_SayAA0aD6SeriesVGSSSgA2tA0aD6LabelsVSbAA0aD9ReferenceVSgSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgSb14CoreFoundation7CGFloatVSNySdGSgtcfc"
         },
         {
           "declaration": "@MainActor init(label: String, series: [LumenChartSeries], heading: String? = nil, description: String? = nil, summary: String? = nil, labels: LumenChartLabels = .english, area: Bool = false, reference: LumenChartReference? = nil, showData: Bool = true, selection: Binding<LumenChartSelection?>? = nil, bare: Bool = false, height: CGFloat = 220)",
@@ -35075,6 +35147,15 @@
           "precise": "s:7LumenUI0A10ChartDatumV"
         },
         {
+          "declaration": "let pointColor: Color?",
+          "kind": "swift.property",
+          "path": [
+            "LumenChartDatum",
+            "pointColor"
+          ],
+          "precise": "s:7LumenUI0A10ChartDatumV10pointColor05SwiftB00F0VSgvp"
+        },
+        {
           "declaration": "let x: LumenChartX",
           "kind": "swift.property",
           "path": [
@@ -35091,6 +35172,15 @@
             "y"
           ],
           "precise": "s:7LumenUI0A10ChartDatumV1ySdSgvp"
+        },
+        {
+          "declaration": "init(id: String, x: LumenChartX, y: Double?, label: String? = nil, size: Double? = nil, tone: LumenChartTone? = nil, toneLabel: String? = nil, pointColor: Color?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenChartDatum",
+            "init(id:x:y:label:size:tone:toneLabel:pointColor:)"
+          ],
+          "precise": "s:7LumenUI0A10ChartDatumV2id1x1y5label4size4tone0H5Label10pointColorACSS_AA0aC1XOSdSgSSSgAnA0aC4ToneOSgAO05SwiftB00K0VSgtcfc"
         },
         {
           "declaration": "init(id: String, x: LumenChartX, y: Double?, label: String? = nil, size: Double? = nil, tone: LumenChartTone? = nil, toneLabel: String? = nil)",
@@ -45980,6 +46070,15 @@
           "precise": "s:7LumenUI0A9LineChartV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor init(label: String, series: [LumenChartSeries], heading: String? = nil, description: String? = nil, summary: String? = nil, labels: LumenChartLabels = .english, area: Bool = false, reference: LumenChartReference? = nil, showData: Bool = true, selection: Binding<LumenChartSelection?>? = nil, bare: Bool = false, height: CGFloat = 220, yRange: ClosedRange<Double>?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenLineChart",
+            "init(label:series:heading:description:summary:labels:area:reference:showData:selection:bare:height:yRange:)"
+          ],
+          "precise": "s:7LumenUI0A9LineChartV5label6series7heading11description7summary6labels4area9reference8showData9selection4bare6height6yRangeACSS_SayAA0aD6SeriesVGSSSgA2tA0aD6LabelsVSbAA0aD9ReferenceVSgSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgSb14CoreFoundation7CGFloatVSNySdGSgtcfc"
+        },
+        {
           "declaration": "@MainActor init(label: String, series: [LumenChartSeries], heading: String? = nil, description: String? = nil, summary: String? = nil, labels: LumenChartLabels = .english, area: Bool = false, reference: LumenChartReference? = nil, showData: Bool = true, selection: Binding<LumenChartSelection?>? = nil, bare: Bool = false, height: CGFloat = 220)",
           "kind": "swift.init",
           "path": [
@@ -47065,6 +47164,15 @@
           "precise": "s:7LumenUI0A10ChartDatumV"
         },
         {
+          "declaration": "let pointColor: Color?",
+          "kind": "swift.property",
+          "path": [
+            "LumenChartDatum",
+            "pointColor"
+          ],
+          "precise": "s:7LumenUI0A10ChartDatumV10pointColor05SwiftB00F0VSgvp"
+        },
+        {
           "declaration": "let x: LumenChartX",
           "kind": "swift.property",
           "path": [
@@ -47081,6 +47189,15 @@
             "y"
           ],
           "precise": "s:7LumenUI0A10ChartDatumV1ySdSgvp"
+        },
+        {
+          "declaration": "init(id: String, x: LumenChartX, y: Double?, label: String? = nil, size: Double? = nil, tone: LumenChartTone? = nil, toneLabel: String? = nil, pointColor: Color?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenChartDatum",
+            "init(id:x:y:label:size:tone:toneLabel:pointColor:)"
+          ],
+          "precise": "s:7LumenUI0A10ChartDatumV2id1x1y5label4size4tone0H5Label10pointColorACSS_AA0aC1XOSdSgSSSgAnA0aC4ToneOSgAO05SwiftB00K0VSgtcfc"
         },
         {
           "declaration": "init(id: String, x: LumenChartX, y: Double?, label: String? = nil, size: Double? = nil, tone: LumenChartTone? = nil, toneLabel: String? = nil)",
@@ -60788,6 +60905,15 @@
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
         },
         {
+          "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, activeColor: Color?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:activeColor:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone11activeColor16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AL7BindingVyxGSNyxGxSgSSSgSbAA0A10MetricToneOAL0K0VSgySbctcSBRzlufc"
+        },
+        {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
           "kind": "swift.init",
           "path": [
@@ -63052,6 +63178,15 @@
           "precise": "s:7LumenUI0A9LineChartV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor init(label: String, series: [LumenChartSeries], heading: String? = nil, description: String? = nil, summary: String? = nil, labels: LumenChartLabels = .english, area: Bool = false, reference: LumenChartReference? = nil, showData: Bool = true, selection: Binding<LumenChartSelection?>? = nil, bare: Bool = false, height: CGFloat = 220, yRange: ClosedRange<Double>?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenLineChart",
+            "init(label:series:heading:description:summary:labels:area:reference:showData:selection:bare:height:yRange:)"
+          ],
+          "precise": "s:7LumenUI0A9LineChartV5label6series7heading11description7summary6labels4area9reference8showData9selection4bare6height6yRangeACSS_SayAA0aD6SeriesVGSSSgA2tA0aD6LabelsVSbAA0aD9ReferenceVSgSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgSb14CoreFoundation7CGFloatVSNySdGSgtcfc"
+        },
+        {
           "declaration": "@MainActor init(label: String, series: [LumenChartSeries], heading: String? = nil, description: String? = nil, summary: String? = nil, labels: LumenChartLabels = .english, area: Bool = false, reference: LumenChartReference? = nil, showData: Bool = true, selection: Binding<LumenChartSelection?>? = nil, bare: Bool = false, height: CGFloat = 220)",
           "kind": "swift.init",
           "path": [
@@ -64356,6 +64491,15 @@
           "precise": "s:7LumenUI0A10ChartDatumV"
         },
         {
+          "declaration": "let pointColor: Color?",
+          "kind": "swift.property",
+          "path": [
+            "LumenChartDatum",
+            "pointColor"
+          ],
+          "precise": "s:7LumenUI0A10ChartDatumV10pointColor05SwiftB00F0VSgvp"
+        },
+        {
           "declaration": "let x: LumenChartX",
           "kind": "swift.property",
           "path": [
@@ -64372,6 +64516,15 @@
             "y"
           ],
           "precise": "s:7LumenUI0A10ChartDatumV1ySdSgvp"
+        },
+        {
+          "declaration": "init(id: String, x: LumenChartX, y: Double?, label: String? = nil, size: Double? = nil, tone: LumenChartTone? = nil, toneLabel: String? = nil, pointColor: Color?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenChartDatum",
+            "init(id:x:y:label:size:tone:toneLabel:pointColor:)"
+          ],
+          "precise": "s:7LumenUI0A10ChartDatumV2id1x1y5label4size4tone0H5Label10pointColorACSS_AA0aC1XOSdSgSSSgAnA0aC4ToneOSgAO05SwiftB00K0VSgtcfc"
         },
         {
           "declaration": "init(id: String, x: LumenChartX, y: Double?, label: String? = nil, size: Double? = nil, tone: LumenChartTone? = nil, toneLabel: String? = nil)",
@@ -74672,6 +74825,15 @@
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
         },
         {
+          "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, activeColor: Color?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:activeColor:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone11activeColor16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AL7BindingVyxGSNyxGxSgSSSgSbAA0A10MetricToneOAL0K0VSgySbctcSBRzlufc"
+        },
+        {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
           "kind": "swift.init",
           "path": [
@@ -76104,6 +76266,15 @@
             "body"
           ],
           "precise": "s:7LumenUI0A9LineChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, series: [LumenChartSeries], heading: String? = nil, description: String? = nil, summary: String? = nil, labels: LumenChartLabels = .english, area: Bool = false, reference: LumenChartReference? = nil, showData: Bool = true, selection: Binding<LumenChartSelection?>? = nil, bare: Bool = false, height: CGFloat = 220, yRange: ClosedRange<Double>?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenLineChart",
+            "init(label:series:heading:description:summary:labels:area:reference:showData:selection:bare:height:yRange:)"
+          ],
+          "precise": "s:7LumenUI0A9LineChartV5label6series7heading11description7summary6labels4area9reference8showData9selection4bare6height6yRangeACSS_SayAA0aD6SeriesVGSSSgA2tA0aD6LabelsVSbAA0aD9ReferenceVSgSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgSb14CoreFoundation7CGFloatVSNySdGSgtcfc"
         },
         {
           "declaration": "@MainActor init(label: String, series: [LumenChartSeries], heading: String? = nil, description: String? = nil, summary: String? = nil, labels: LumenChartLabels = .english, area: Bool = false, reference: LumenChartReference? = nil, showData: Bool = true, selection: Binding<LumenChartSelection?>? = nil, bare: Bool = false, height: CGFloat = 220)",

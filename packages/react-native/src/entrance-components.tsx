@@ -12,6 +12,8 @@ export interface LumenEntranceProps extends Omit<ViewProps, 'children'> {
   distance?: number
   /** Animation length in milliseconds. Defaults to the theme's slow duration. */
   duration?: number
+  /** Starting scale from 0 to 1. Defaults to 1 for a fade and rise without zoom. */
+  fromScale?: number
   /** Position within a staggered group; each step adds `stagger` milliseconds of delay. */
   index?: number
   ref?: LumenViewRef
@@ -50,6 +52,7 @@ export const LumenEntrance = ({
   delay,
   distance,
   duration,
+  fromScale,
   index,
   stagger,
   style,
@@ -64,6 +67,7 @@ export const LumenEntrance = ({
   const [progress] = useState(() => new Animated.Value(startsVisible ? 1 : 0))
   const startDelay = resolveEntranceDelay({ delay, index, stagger })
   const animationDuration = nonNegative(duration, theme.durations.slow)
+  const scale = Math.min(1, nonNegative(fromScale, 1))
   const rise = nonNegative(distance, theme.spacing.md)
 
   useEffect(() => {
@@ -139,7 +143,10 @@ export const LumenEntrance = ({
         style,
         {
           opacity: progress,
-          transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [rise, 0] }) }]
+          transform: [
+            { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [rise, 0] }) },
+            ...(scale < 1 ? [{ scale: progress.interpolate({ inputRange: [0, 1], outputRange: [scale, 1] }) }] : [])
+          ]
         }
       ]}
     >

@@ -149,10 +149,22 @@ test('fades and rises content into place with theme motion tokens', async () => 
   expect(JSON.stringify((view(root).props as Record<string, unknown>).style)).toContain('[12,0]')
 })
 
+test('scales in place on the same timeline as the fade', async () => {
+  const root = await render({ distance: 0, fromScale: 0.88, index: 2 })
+
+  expect(view(root).props).toMatchObject({
+    style: [
+      undefined,
+      { transform: [{ translateY: { interpolated: [0, 0] } }, { scale: { interpolated: [0.88, 1] } }] }
+    ]
+  })
+  expect(timingConfigs()).toEqual([expect.objectContaining({ delay: 80 })])
+})
+
 test('renders the final state immediately when reduced motion is enabled', async () => {
   motion.reduced = Promise.resolve(true)
 
-  await render()
+  await render({ fromScale: 0.88 })
 
   expect(motion.timing).not.toHaveBeenCalled()
   expect(motion.values[0]?.value).toBe(1)
