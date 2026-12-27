@@ -7,91 +7,113 @@ call `mountDots` or `bindDotScroll`.
 It runs the same renderer as Lumen's dot components. Keep your existing Lumen imports if you
 already use an adapter. Native apps continue to use Lumen's platform packages.
 
-## Install
+## Quick start
 
-```sh
-pnpm add @santi020k/lumen-dots
-```
+1. Install the package in a project with a bundler that resolves npm imports.
 
-## Use
+   ```sh
+   pnpm add @santi020k/lumen-dots
+   ```
 
-Use a bundler that resolves npm imports. Give the host element a height, then mount the scene
-after the element exists.
+2. Give the host element a height. The animation fills it and follows it when it resizes.
 
-```html
-<section id="hero" style="height: 24rem">
-  <h1>Hello</h1>
-</section>
+   ```html
+   <section id="hero" style="height: 24rem">
+     <h1>Hello</h1>
+   </section>
+   ```
 
-<script type="module">
-  import { mountDots } from '@santi020k/lumen-dots'
+3. Mount a scene after the element exists, for example in your browser entry file.
 
-  const stop = mountDots(document.getElementById('hero'), { pattern: 'galaxy' })
-  // Later, when the section is removed
-  // stop()
-</script>
-```
+   ```js
+   import { mountDots } from '@santi020k/lumen-dots'
 
-`mountDots(element, config)` adds a canvas behind the element's content and returns a function that
-removes it. The element keeps its children and its event listeners. The canvas ignores the pointer, so
-links, buttons and text inside the element still work.
+   const stop = mountDots(document.getElementById('hero'), { pattern: 'galaxy' })
+   ```
 
-Give the element a size. The animation fills it and follows it when it resizes.
+You should see swirling dots behind the heading. The canvas ignores the pointer, so links, buttons and
+text inside the element keep working, and the element keeps its children and event listeners.
+
+## Use your Studio artwork
+
+1. In [Dot Studio](https://dots.santi020k.com/studio), show the layers you want to include and select **Share**.
+2. Paste the entire link into the [web guide](https://dots.santi020k.com/docs#web) and select **Preview scene**.
+3. Select **Copy JavaScript** and use that code in place of step 3 above. It targets the same `#hero` element.
+
+Pass the generated configuration to `mountDots`. A share URL and a **Save project** file each use a
+different format from the configuration. Keep the project file to reopen your work in Studio with
+hidden layers, names and lock states intact.
+
+Anyone with the full share link can read the scene, including sampled images and drawings. Keep
+sensitive work in a local project file.
 
 ## Config
 
-Choose a scene or a project.
+`mountDots(element, config)` accepts a single scene, a project, or either one encoded as JSON.
 
-- A single scene, such as `{ pattern: 'text', text: 'Lumen', colors: ['#9281ff', '#60efe4'] }`.
-- A Studio project with up to six `scenes` played in turn, up to three background `layers` and a
-  `playback` of `loop`, `reverse`, `ping-pong` or `once`.
-- Either one encoded as JSON. The Studio project file uses its own format. Paste a share link into the [web guide](https://dots.santi020k.com/docs#web) to get a ready-to-use example.
+To try a sequence, replace the galaxy call in the quick start with this project. It plays up to
+six scenes over up to three background layers.
 
 ```js
-mountDots(element, {
+const stop = mountDots(document.getElementById('hero'), {
   scenes: [{ pattern: 'text', text: 'Hi' }, { pattern: 'heart' }],
   layers: [{ pattern: 'starfield', opacity: 0.4 }],
   playback: 'ping-pong'
 })
 ```
 
-Image scenes made in Studio carry up to 20,000 colored dots in `pixels`. Change `exposure` (0.25–3)
-or `contrast` (0.5–2) to adjust their colors. Set `saturation` (0–2, default 1) to 0 for gray dots
-or above 1 for deeper colors. Raise `cutoff` (0–1) to
-hide dark dots. Increase `tint` (0–1) to mix in the scene palette. Use `backdrop` (0–1) to fade
-similar colors connected to the edges of a plain background and `dispersion` (0–1) to scatter dots
-in the flow direction. `flowDirection` sets that direction in degrees, clockwise from 0 (right) to
-360. `flow` (0–1) sends a gentle wave through the dots in the same direction and completes each
-loop where it started. Both default to 0. They are separate from `direction`, which only steers scene
-transitions. Use `brilliance` (0–1) to brighten the centers of round dots. Increase `bloom`
-(0–1) to surround the brightest areas with light. Both default to zero. `bloomTint` (0–1, default 1)
-controls how the light blends. At 0 it follows local colors. At 1 it uses the last palette color.
+- Choose `loop` (default), `reverse`, `ping-pong` or `once` for `playback`.
+- Every field is optional. Lumen supplies defaults and clamps numeric values to their ranges.
+- `colors` takes up to six `#rrggbb` values.
+- `ribbon` accepts a `density` of up to 20,000 dots. Other generated patterns stop at 4,000.
+- Config text longer than 1,800,000 characters, or an object that can't become JSON, draws the
+  default scene.
+- The TypeScript types `DotsScene`, `DotsProject`, `DotsConfig` and the option unions list every field.
+
+### Image settings
+
+Image scenes made in Studio carry up to 20,000 colored dots in `pixels`. These settings change how
+those dots look and leave the sampled colors and positions intact.
+
+| Field           | Range                | Default | Effect                                                                                      |
+| --------------- | -------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| `exposure`      | 0.25–3               | 1       | Brightness                                                                                  |
+| `contrast`      | 0.5–2                | 1       | Contrast                                                                                    |
+| `saturation`    | 0–2                  | 1       | 0 is gray, above 1 deepens colors                                                           |
+| `cutoff`        | 0–1                  | 0       | Hides dots darker than this                                                                 |
+| `tint`          | 0–1                  | 0       | Mixes in the scene palette                                                                  |
+| `backdrop`      | 0–1                  | 0       | Fades similar colors connected to the edges of a plain background                           |
+| `dispersion`    | 0–1                  | 0       | Scatters dots in the flow direction                                                         |
+| `flow`          | 0–1                  | 0       | Sends a looping wave through the dots in the flow direction                                 |
+| `flowDirection` | 0–360                | 0       | Degrees clockwise from 0 (right). Separate from `direction`, which steers scene transitions |
+| `brilliance`    | 0–1                  | 0       | Brightens the centers of round dots                                                         |
+| `bloom`         | 0–1                  | 0       | Surrounds the brightest areas with light                                                    |
+| `bloomTint`     | 0–1                  | 1       | 0 follows local colors and 1 uses the last palette color                                    |
+| `imageStyle`    | `photo`, `afterglow` | —       | Studio's choice for the next import. Changing it alone leaves the artwork intact            |
+
 For a monochrome image layer, set `saturation`, `bloomTint` and `brilliance` to 0.
-These adjustments leave the sampled colors and positions intact.
 
-Choose **Image → Afterglow** in Studio before choosing your photo. Portraits with side lighting
-and a plain wall work well. Landscapes, rooms and other photos keep their full frame, including a
-varied background. Afterglow starts with a subtle rightward flow of 22%. The project stores the
-finished dots and remembers `imageStyle` (`photo` or `afterglow`) for the next import. Changing
-that field alone leaves the artwork intact.
+In Studio, choose **Image → Afterglow** before choosing a photo. Portraits with side lighting and a
+plain wall work well. Other photos keep their full frame. Afterglow starts with a subtle rightward
+flow of 22%. The **Image palette** menu (Original, Gold, Ultraviolet, Monochrome, Custom) only sets
+`colors`, `tint`, `saturation` and `bloomTint`, so every value stays editable. Choose Original to restore the import look.
 
-The Studio **Image palette** menu offers Original, Gold, Ultraviolet, Monochrome and Custom. Each choice
-only sets `colors`, `tint`, `saturation` and `bloomTint`, so every value stays editable. Any edit
-shows as Custom, and Original restores the import look.
+## Lifecycle
 
-Every field is optional. Lumen supplies defaults and clamps numeric values to their ranges.
-Config text longer than 1,800,000 characters, or an object that
-can't become JSON, draws the default scene. The TypeScript types (`DotsScene`, `DotsProject`,
-`DotsConfig` and the option unions) list every field.
+| To                   | Do                                                                            |
+| -------------------- | ----------------------------------------------------------------------------- |
+| Change the scene     | Call `mountDots` again on the same element. It replaces the earlier animation |
+| Hold a still frame   | Set a `data-paused` attribute on the element. Remove it to resume             |
+| Remove the animation | Call `stop()` before removing the element. Calling it again does nothing      |
 
-Calling `mountDots` again on the same element replaces the earlier animation.
+The cleanup removes the canvas and its listeners and restores the inline styles and attributes
+`mountDots` changed. In a component framework, mount after the element renders and call the cleanup
+on unmount.
 
-## Motion and pausing
-
-- The animation stops while the element is off screen or the tab is hidden.
-- It holds a still frame when the visitor asks for reduced motion, when the element or an ancestor
-  has `data-ui-motion="reduce"`, or while the element has a `data-paused` attribute.
-- Pointer movement and taps disturb the dots unless motion is reduced. Taps never block scrolling.
+The animation also stops by itself while the element is off screen or the tab is hidden. It holds a
+still frame when the visitor asks for reduced motion or the element or an ancestor has
+`data-ui-motion="reduce"`. Pointer movement and taps disturb the dots unless motion is reduced. Taps
+never block scrolling.
 
 ## Assembly and scroll timing
 
@@ -99,14 +121,18 @@ A mounted element reads its `data-assembly` attribute on every frame. The value 
 the dots are scattered or hidden, to 1, where the artwork is fully formed. Without the attribute the
 artwork is fully formed. Under reduced motion it stays at 1 whatever the attribute says.
 
-`bindDotScroll(root, update)` reports a load intro and the reader's progress through sections. It
-draws nothing and returns a cleanup function. Together they let a ribbon gather as the page loads.
+`bindDotScroll(root, update)` reports a load intro and the reader's progress through the
+`[data-dot-stop]` sections inside `root`. It draws nothing and returns a cleanup function.
+
+The ribbon gathers on load and scatters as you scroll from Details to the final section.
+Scroll back to bring it together again. With reduced motion it stays fully formed.
 
 ```html
 <main id="story">
   <div id="stage" style="position: fixed; inset: 0; z-index: -1"></div>
-  <section data-dot-stop>Intro</section>
-  <section data-dot-stop>Details</section>
+  <section data-dot-stop style="min-height: 100vh">Intro</section>
+  <section data-dot-stop style="min-height: 100vh">Details</section>
+  <section data-dot-stop style="min-height: 100vh">End</section>
 </main>
 
 <script type="module">
@@ -115,43 +141,39 @@ draws nothing and returns a cleanup function. Together they let a ribbon gather 
   const stage = document.getElementById('stage')
   const stopDots = mountDots(stage, { pattern: 'ribbon', density: 16800, size: 0.58, glow: 4 })
 
-  const stopScroll = bindDotScroll(document.getElementById('story'), ({ intro, reduced }) => {
-    // Ease the linear intro. Reduced motion reports an intro of 1.
-    const assembly = reduced ? 1 : 1 - (1 - intro) ** 3
-
-    stage.dataset.assembly = assembly.toFixed(3)
+  const stopScroll = bindDotScroll(document.getElementById('story'), ({ intro, progress, reduced }) => {
+    // Progress reaches 1 at Details and 2 at End.
+    const remaining = Math.min(1, 2 - progress)
+    const gathered = 1 - (1 - intro) ** 3
+    stage.dataset.assembly = String(reduced ? 1 : gathered * remaining)
   })
 
-  // Later, when the page is torn down
-  // stopScroll()
-  // stopDots()
 </script>
 ```
 
-The ribbon pattern accepts a `density` of up to 20,000 dots, the same budget as an image scene.
-Other generated patterns stop at 4,000. Higher values are clamped.
+Call `stopScroll()` and `stopDots()` when removing the story.
 
-- `progress` is a whole number `i` when the top of the `i`th `[data-dot-stop]` inside the root
-  meets the top of the viewport. It interpolates between stops, stays at 0 above the first, at the
-  last index below the last, and is 0 without stops. `width` and `height` are the viewport size.
+The update function receives `{ intro, progress, reduced, width, height }`.
+
+- `progress` is a whole number `i` when the top of the `i`th `[data-dot-stop]` (from 0) meets the
+  top of the viewport. It interpolates between stops, stays at 0 above the first and at the last
+  index below the last, and is 0 without stops. `width` and `height` are the viewport size.
 - `intro` rises linearly from 0 to 1 over about 1.4 seconds while the root is on screen and the tab
-  is visible, so ease it yourself. It finishes within 240 ms once the reader scrolls or when the
-  page opens partway down, and never plays again.
+  is visible. It finishes within 240 ms once the reader scrolls or when the page opens partway down,
+  and never plays again.
 - Under reduced motion `intro` is 1 and `reduced` is true. That covers the system setting and
   `data-ui-motion="reduce"` on the root or an ancestor, as set by Lumen's motion toggle. Progress
-  still follows the scroll, so show the final state directly. Turning motion back on doesn't replay
-  the intro.
+  still follows the scroll. Turning motion back on doesn't replay the intro.
 - `update` runs in an animation frame and only when a value changed. Scrolling never forces layout.
   Stops are measured when the window, the root, the page or a stop resizes, or when stops are added
   or removed. Nothing runs while the root is off screen or the tab is hidden.
 - It reads the window's scroll position and never scrolls or blocks scrolling. It doesn't follow
   scroll containers, `scroll-margin` or sticky headers, so offset those in your renderer.
 
-## Styling
+## Styling and accessibility
 
 You don't need any CSS. While mounted, `mountDots` sets `position: relative` on a static element and
-`isolation: isolate` on the element so the canvas can sit behind the content. The cleanup function
-puts back the inline styles and attributes it changed.
+`isolation: isolate` on the element so the canvas can sit behind the content.
 
 The canvas has `aria-hidden="true"`. Describe any meaning the animation carries in the page itself.
 
