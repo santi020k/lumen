@@ -89,20 +89,47 @@ const bindMentions = (root: HTMLElement): void => {
     input.dispatchEvent(new Event('input', { bubbles: true }))
   }
 
+  const hasMentionAtCaret = (): boolean => Boolean(matchLumenMention(input.value, input.selectionStart, trigger))
+
   const insertOption = (option: HTMLButtonElement | undefined): void => {
     if (!option || option.matches(':disabled, [aria-disabled="true"]') || option.closest('[hidden], [inert]')) return
 
     if (input.matches(':disabled, [readonly], [aria-disabled="true"]')) return
+
+    // The caret may have left the mention since the list was filtered.
+    if (!hasMentionAtCaret()) {
+      close()
+
+      return
+    }
 
     insert(option.dataset.value ?? '')
   }
 
   input.addEventListener('input', filter)
 
-  input.addEventListener('keydown', event => {
-    const visibleOptions = navigableOptions()
+  // Moving the caret without typing changes which mention, if any, the list belongs to.
+  input.addEventListener('click', filter)
 
+  input.addEventListener('selectionchange', () => {
+    if (input.ownerDocument.activeElement === input && !list.hidden) filter()
+  })
+
+  input.addEventListener('keyup', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') filter()
+    else if (['Home', 'End', 'PageUp', 'PageDown'].includes(event.key) && list.hidden) filter()
+  })
+
+  input.addEventListener('keydown', event => {
     if (shouldIgnoreKeydown(event)) return
+
+    if (event.key === 'Enter' && !list.hidden && !hasMentionAtCaret()) {
+      close()
+
+      return
+    }
+
+    const visibleOptions = navigableOptions()
 
     if (event.key === 'Escape' && !list.hidden) {
       event.preventDefault()

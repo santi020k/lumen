@@ -170,6 +170,7 @@ describe('calendar day appearance', () => {
 describe('calendar headings', () => {
   it('formats the localized month and year instead of the ISO month key', () => {
     expect(formatLumenCalendarMonth({ year: 2026, month: 7, day: 1 }, 'en-US')).toBe('July 2026')
+    expect(formatLumenCalendarMonth({ year: 2026, month: 7, day: 1 }, 'en-US-u-ca-persian')).toBe('July 2026')
     expect(formatLumenCalendarMonth({ year: 2026, month: 7, day: 31 }, 'es')).toBe('julio de 2026')
     // Month boundaries stay in their month in every runtime timezone.
     expect(formatLumenCalendarMonth({ year: 2026, month: 1, day: 1 }, 'en-US')).toBe('January 2026')

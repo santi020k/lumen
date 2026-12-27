@@ -44,10 +44,10 @@ export const lumenCalendarDayKey = (day: LumenCalendarDay): string =>
 
 const calendarDateFormat = (locale: string | undefined, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
   try {
-    return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
+    return new Intl.DateTimeFormat(locale, { ...options, calendar: 'gregory', timeZone: 'UTC' })
   } catch {
     // An invalid locale tag falls back to the runtime locale instead of breaking the header.
-    return new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' })
+    return new Intl.DateTimeFormat(undefined, { ...options, calendar: 'gregory', timeZone: 'UTC' })
   }
 }
 

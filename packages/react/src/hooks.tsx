@@ -1736,7 +1736,15 @@ export const useCalendar = ({
 
   const [visibleMonthValue, setVisibleMonthValue] = useState(() => formatCalendarMonth(initialMonth))
 
-  const visibleMonth = parseCalendarMonth(month ?? visibleMonthValue) ?? initialMonth
+  const [previousMonthProp, setPreviousMonthProp] = useState(month)
+
+  // A new initial month repositions the grid. Navigation owns it between prop changes.
+  if (month !== previousMonthProp) {
+    setPreviousMonthProp(month)
+    setVisibleMonthValue(formatCalendarMonth(initialMonth))
+  }
+
+  const visibleMonth = parseCalendarMonth(visibleMonthValue) ?? initialMonth
 
   const [focusValue, setFocusValue] = useState<string | null>(null)
   const restoreFocusRef = useRef(false)
@@ -1831,6 +1839,7 @@ export const useCalendar = ({
     () =>
       new Intl.DateTimeFormat(currentLocale, {
         month: 'long',
+        calendar: 'gregory',
         timeZone: 'UTC',
         year: 'numeric'
       }),
@@ -1842,6 +1851,7 @@ export const useCalendar = ({
       new Intl.DateTimeFormat(currentLocale, {
         day: 'numeric',
         month: 'long',
+        calendar: 'gregory',
         timeZone: 'UTC',
         weekday: 'long',
         year: 'numeric'
@@ -1852,6 +1862,7 @@ export const useCalendar = ({
   const weekdayFormatter = useMemo(
     () =>
       new Intl.DateTimeFormat(currentLocale, {
+        calendar: 'gregory',
         timeZone: 'UTC',
         weekday: 'short'
       }),
