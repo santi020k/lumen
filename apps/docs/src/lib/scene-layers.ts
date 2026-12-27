@@ -21,8 +21,8 @@ export const builtinSlugs: Record<BuiltinLayer, string> = {
 }
 
 export const maxInserts = 5
-export const staggerStepMs = 75
-export const loopRestMs = 900
+const staggerStepMs = 75
+const loopRestMs = 900
 
 export const easings = [
   ['ease', 'Ease', 'cubic-bezier(.2,.8,.25,1)'],
@@ -40,7 +40,7 @@ export type LayerEffect = (typeof layerEffects)[number]
  * pointer or focus is on the target, `click` on each click, and `visibility` each time the target
  * scrolls into view.
  */
-export const triggers = ['entrance', 'hover', 'click', 'visibility'] as const
+const triggers = ['entrance', 'hover', 'click', 'visibility'] as const
 export type Trigger = (typeof triggers)[number]
 
 export const durationRange = { min: 200, max: 1800, step: 100 } as const
@@ -129,7 +129,7 @@ export const insertIndex = (key: string): number => {
 
 export const isBuiltinLayer = (key: string): key is BuiltinLayer => builtinLayers.some(id => id === key)
 
-export const layerKeys = (state: { readonly inserts: readonly string[] }): string[] => [
+const layerKeys = (state: { readonly inserts: readonly string[] }): string[] => [
   ...builtinLayers,
   ...state.inserts.map((_, index) => insertKey(index))
 ]
@@ -321,7 +321,7 @@ export const resolveMotion = (global: GlobalMotion, motion: LayerMotion = {}): R
   trigger: motion.trigger ?? global.trigger ?? 'entrance'
 })
 
-export const easingValue = (easing: string): string => easings.find(([id]) => id === easing)?.[2] ?? easings[0][2]
+const easingValue = (easing: string): string => easings.find(([id]) => id === easing)?.[2] ?? easings[0][2]
 
 /**
  * Inline `order` values for the layers and the card title. The title sits after the first two

@@ -3,7 +3,7 @@ import { parityMatrix } from './parity-matrix'
 import { type QualityDashboardRow, type QualityEvidenceStatus, qualityDashboard } from './quality-dashboard'
 import { qualityObservations } from './quality-observations'
 
-export interface ComponentSizeEntry {
+interface ComponentSizeEntry {
   gzip: number
   previousCssGzip?: number
   previousGzip?: number

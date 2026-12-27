@@ -6,7 +6,7 @@ import { getLumenRegistryEntries, getLumenRegistryItem, type LumenRegistry, lume
 export type LumenWebFramework = 'astro' | 'elements' | 'react'
 
 /** Short names people type for a recipe, mapped to the registry entry they mean. */
-export const lumenAddAliases: Readonly<Record<string, string>> = {
+const lumenAddAliases: Readonly<Record<string, string>> = {
   admin: 'dashboard-shell',
   dashboard: 'dashboard-shell',
   'app-shell': 'dashboard-shell',

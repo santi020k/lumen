@@ -83,7 +83,7 @@ export const nearestNames = (name: string, candidates: Iterable<string>, limit =
  * HTML and framework attributes any component accepts. A near miss of one of these, such as `tittle`,
  * is a typo the browser handles, not an invented Lumen prop, so the prop check leaves them alone.
  */
-export const passThroughAttributes = new Set([
+const passThroughAttributes = new Set([
   'accept',
   'action',
   'alt',

@@ -7,15 +7,15 @@ import type { LumenDiagnosticFinding, LumenDiagnosticReport } from './integratio
 import { getMarkupStart } from './source-parsing.js'
 import { terminalLine } from './terminal-output.js'
 
-export type LumenDoctorFixKind = 'duplicate-stylesheet-import' | 'duplicate-runtime-mount' | 'particles-stylesheet'
+type LumenDoctorFixKind = 'duplicate-stylesheet-import' | 'duplicate-runtime-mount' | 'particles-stylesheet'
 
-export interface LumenDoctorFixChange {
+interface LumenDoctorFixChange {
   line: number
   before: string
   after?: string
 }
 
-export interface LumenDoctorFix {
+interface LumenDoctorFix {
   file: string
   kind: LumenDoctorFixKind
   rule: string

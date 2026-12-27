@@ -36,9 +36,9 @@ export interface StudioScene {
  */
 const isPackedClaim = (pixels: string) => /^p\d_/u.test(pixels)
 /** Decoded `design` JSON limits. Only packed images may use the larger one. */
-export const maxDesignChars = 52000
+const maxDesignChars = 52000
 /** Fits 20000 `p2_` records plus 36 keyframes and the editable image fields. */
-export const maxImageDesignChars = 190000
+const maxImageDesignChars = 190000
 /** Encoded scene or layer limits. Only packed images may use the larger one. */
 export const maxSceneChars = 85000
 export const maxImageSceneChars = 200000

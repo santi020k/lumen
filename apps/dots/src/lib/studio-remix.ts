@@ -1,7 +1,7 @@
 import { remixScenes } from '../../../docs/src/lib/component-studio-presets.js'
 
 /** The Dots site's editor. Only public presets travel in the query. */
-export const studioPath = '/studio'
+const studioPath = '/studio'
 
 /** The names of the components that open in Studio. */
 export const studioComponents = (): string[] => Object.keys(remixScenes)

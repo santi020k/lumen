@@ -18,7 +18,9 @@ const syncPreview = () => {
 }
 
 if (compare) {
-  compare.addEventListener('click', () => { chooseStarterTheme(readStarterTheme().family === 'dots' ? 'harbor' : 'dots'); })
+  compare.addEventListener('click', () => {
+    chooseStarterTheme(readStarterTheme().family === 'dots' ? 'harbor' : 'dots')
+  })
   compare.hidden = false
 }
 

@@ -42,10 +42,10 @@ try {
   await page.goto('http://dots.test/')
   process.stdout.write(`${browser.version()} baseline ${base}\n`)
   const metrics = await page.evaluate(async () => {
-    const { readDotProject } = await import('/after/dot-composition.js')
-    const { encodePicture } = await import('/after/dot-picture.js')
-    const { createDotRenderer } = await import('/before/dot-renderer.js')
-    const { startDotWorker } = await import('/after/dot-worker.js')
+    const { readDotProject } = await import(new URL('/after/dot-composition.js', location.origin).href)
+    const { encodePicture } = await import(new URL('/after/dot-picture.js', location.origin).href)
+    const { createDotRenderer } = await import(new URL('/before/dot-renderer.js', location.origin).href)
+    const { startDotWorker } = await import(new URL('/after/dot-worker.js', location.origin).href)
     const picture = {
       pattern: 'image',
       density: 20000,
@@ -219,7 +219,7 @@ try {
     for (const mode of ['normal', 'blocked', 'unavailable']) {
       await page.goto('http://dots.test/')
       const metrics = await page.evaluate(async mode => {
-        const { bindDotComposition, readDotFrame } = await import('/after/dot-studio.js')
+        const { bindDotComposition, readDotFrame } = await import(new URL('/after/dot-studio.js', location.origin).href)
         const root = document.createElement('div')
         root.innerHTML = '<button>Play the particle animation from the beginning</button>'
         root.style.height = '360px'

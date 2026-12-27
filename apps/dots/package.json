@@ -19,7 +19,6 @@
     "@santi020k/lumen-astro": "workspace:^",
     "@santi020k/lumen-core": "workspace:^",
     "@santi020k/lumen-dots": "workspace:^",
-    "@santi020k/lumen-icons-brand": "workspace:^",
     "astro": "catalog:"
   },
   "devDependencies": {

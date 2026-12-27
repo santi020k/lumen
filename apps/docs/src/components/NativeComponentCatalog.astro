@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets'
 import { Badge, Card, Collapsible, Icon, Input, Link } from '@santi020k/lumen-astro'
 
 import { getNativeComponentCapture } from '../data/native-component-captures'
@@ -116,7 +117,7 @@ const categories = nativeComponentCategories.filter(category =>
                   </div>
                 </div>
                 <Link class="native-thumb" href={`${guide.href}/components/${component.slug}`} aria-label={`Open ${component.name} example`}>
-                  <img alt="" loading="lazy" decoding="async" src={capture.src} width={capture.width} height={capture.height} />
+                  <Image alt="" loading="lazy" decoding="async" src={capture.src} width={capture.width} height={capture.height} />
                 </Link>
                 <div>
                   <h3>

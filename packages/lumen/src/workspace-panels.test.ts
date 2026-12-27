@@ -24,7 +24,9 @@ test('restores the split, preserves edits while collapsed and saves the keyboard
   const container = document.createElement('div')
   const root = createRoot(container)
   localStorage.setItem(props.storageKey, JSON.stringify({ width: 50, collapsed: false }))
-  act(() => { root.render(createElement(WorkspacePanels, props)); })
+  act(() => {
+    root.render(createElement(WorkspacePanels, props))
+  })
   const handle = container.querySelector('button[role="separator"]')
   const toggle = container.querySelector('button[aria-expanded]')
   const input = container.querySelector('input')
@@ -34,12 +36,18 @@ test('restores the split, preserves edits while collapsed and saves the keyboard
   act(() => {
     handle.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowRight' }))
   })
-  act(() => { toggle.click(); })
+  act(() => {
+    toggle.click()
+  })
   expect(toggle.getAttribute('aria-expanded')).toBe('false')
   expect(handle.hasAttribute('hidden')).toBe(true)
-  act(() => { toggle.click(); })
+  act(() => {
+    toggle.click()
+  })
   expect(container.querySelector('input')?.value).toBe('In progress')
-  act(() => { root.unmount(); })
+  act(() => {
+    root.unmount()
+  })
   expect(localStorage.getItem(props.storageKey)).toBe(JSON.stringify({ width: 52, collapsed: false }))
 })
 
@@ -48,7 +56,11 @@ test.each(['{', '{"width":95,"collapsed":true}', 'x'.repeat(100_000)])('ignores 
   const container = document.createElement('div')
   const root = createRoot(container)
   localStorage.setItem(props.storageKey, raw)
-  act(() => { root.render(createElement(WorkspacePanels, props)); })
+  act(() => {
+    root.render(createElement(WorkspacePanels, props))
+  })
   expect(container.querySelector('[role="separator"]')?.getAttribute('aria-valuenow')).toBe('60')
-  act(() => { root.unmount(); })
+  act(() => {
+    root.unmount()
+  })
 })

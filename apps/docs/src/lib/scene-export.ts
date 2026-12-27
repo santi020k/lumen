@@ -40,7 +40,7 @@ export const exportFrameworks = [
   { id: 'gpui', label: 'GPUI' }
 ] as const satisfies readonly { id: string; label: string }[]
 
-export type SceneFrameworkId = (typeof exportFrameworks)[number]['id']
+type SceneFrameworkId = (typeof exportFrameworks)[number]['id']
 
 /** The copyable docs examples of one component, keyed by framework. */
 export interface SceneExportSource {

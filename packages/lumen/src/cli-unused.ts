@@ -11,30 +11,30 @@ import { terminalLine } from './terminal-output.js'
 
 type Framework = 'astro' | 'elements' | 'react'
 
-export interface LumenUsedComponent {
+interface LumenUsedComponent {
   name: string
   framework: Framework
   files: string[]
 }
 
-export interface LumenUnusedWrapper {
+interface LumenUnusedWrapper {
   file: string
   component: string
 }
 
-export interface LumenUnusedPackage {
+interface LumenUnusedPackage {
   file: string
   packageName: string
 }
 
-export interface LumenRedundantComponent {
+interface LumenRedundantComponent {
   file: string
   component: string
   /** The Lumen component that covers the same role. */
   suggestion: string
 }
 
-export interface LumenBundleAsset {
+interface LumenBundleAsset {
   path: string
   /** Size on disk when the build output was found next to the report. */
   bytes?: number
@@ -42,7 +42,7 @@ export interface LumenBundleAsset {
   sharedBy: number
 }
 
-export interface LumenBundleComponent {
+interface LumenBundleComponent {
   name: string
   assets: LumenBundleAsset[]
   /** The asset bytes divided between the components that share each asset; undefined without build output. */

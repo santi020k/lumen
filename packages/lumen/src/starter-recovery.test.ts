@@ -34,10 +34,14 @@ const mount = (app: typeof Notebook) => {
     click(label: string) {
       const button = [...container.querySelectorAll('button')].find(item => item.textContent?.trim() === label)
       if (!button) throw new Error(`Missing ${label}`)
-      act(() => { button.click(); })
+      act(() => {
+        button.click()
+      })
     },
     unmount() {
-      act(() => { root.unmount(); })
+      act(() => {
+        root.unmount()
+      })
     }
   }
 }

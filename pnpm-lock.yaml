@@ -829,9 +829,6 @@ importers:
       '@santi020k/lumen-dots':
         specifier: workspace:^
         version: link:../../packages/dots
-      '@santi020k/lumen-icons-brand':
-        specifier: workspace:^
-        version: link:../../packages/icons-brand
       astro:
         specifier: 'catalog:'
         version: 7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)

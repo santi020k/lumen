@@ -51,7 +51,7 @@ import {
 } from './studio-model'
 import { ThemeSwatchPicker } from './ThemeSwatchPicker'
 
-export type PlaygroundSchemePreference = PlaygroundColorScheme | 'system'
+type PlaygroundSchemePreference = PlaygroundColorScheme | 'system'
 
 type DotTone = NonNullable<LumenDotFieldProps['tone']>
 type DotDensity = NonNullable<LumenDotFieldProps['density']>

@@ -289,7 +289,9 @@ describe('saved filters', () => {
     expect(findLumenSavedFilter(loadLumenSavedFilters(storage, 'views'), filter)?.name).toBe('Long')
     const previous = text
     const tooLarge = Array.from({ length: 100 }, () => saved).flat()
-    expect(() => { storeLumenSavedFilters(storage, 'views', tooLarge); }).toThrow(RangeError)
+    expect(() => {
+      storeLumenSavedFilters(storage, 'views', tooLarge)
+    }).toThrow(RangeError)
     expect(text).toBe(previous)
   })
 

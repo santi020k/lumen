@@ -7,11 +7,11 @@ import { setLumenButtonLoading } from '@santi020k/lumen-core'
  * component sources in `packages/astro/components/`.
  */
 
-export type LabValue = boolean | number | string
+type LabValue = boolean | number | string
 
 export type LabValues = Record<string, LabValue>
 
-export type LabControl =
+type LabControl =
   | { kind: 'choice'; label: string; name: string; options: [string, ...string[]]; value: string }
   | { kind: 'number'; label: string; max: number; min: number; name: string; step?: number; value: number }
   | { kind: 'text'; label: string; maxLength?: number; name: string; value: string }
@@ -96,7 +96,7 @@ const progressNumbers = (values: LabValues) => {
   return { max, percentage: (value / max) * 100, value }
 }
 
-export const componentLabs: Record<string, LabDefinition> = {
+const componentLabs: Record<string, LabDefinition> = {
   Alert: {
     apply: (preview, values) => {
       const alert = target(preview, 'component')

@@ -7,7 +7,7 @@
  * (`Owner.prop`), so one control updates every framework at once. No code is evaluated.
  */
 
-export type PlaygroundControlKind = 'choice' | 'number' | 'text' | 'toggle'
+type PlaygroundControlKind = 'choice' | 'number' | 'text' | 'toggle'
 
 export interface PlaygroundExample {
   code: string
@@ -238,7 +238,7 @@ const escapeMap = (value: string, map: Readonly<Record<string, string>>): string
 }
 
 /** Escapes sanitized text for one literal context with a single linear pass. */
-export const escapePlaygroundText = (value: string, context: TextContext, quote: '"' | "'" = '"'): string => {
+const escapePlaygroundText = (value: string, context: TextContext, quote: '"' | "'" = '"'): string => {
   switch (context) {
     case 'html-text':
       return escapeMap(value, { '&': '&amp;', '<': '&lt;', '>': '&gt;', '{': '&#123;', '}': '&#125;' })
