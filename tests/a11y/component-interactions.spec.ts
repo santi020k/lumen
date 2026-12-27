@@ -1685,6 +1685,31 @@ behaviorTest(
   }
 )
 
+test('DotSurface only exposes controls when the content is ready', async ({ page }) => {
+  await openPreview(page, 'dot-surface')
+  const root = page.locator('.component-doc-preview [data-slot="dot-surface"]').first()
+  const content = root.locator('[data-slot="dot-surface-content"]')
+  await content.evaluate(element => {
+    const button = document.createElement('button')
+    button.style.visibility = 'visible'
+    button.textContent = 'Edit card'
+    element.append(button)
+  })
+  const action = content.locator('button').last()
+  await expect(content).toHaveAttribute('inert', '')
+  await action.focus()
+  await expect(action).not.toBeFocused()
+  await page.locator('[data-dot-surface-status="ready"]').first().click()
+  await expect(content).not.toHaveAttribute('inert', '')
+  await action.focus()
+  await expect(action).toBeFocused()
+  await page.locator('[data-dot-surface-status="error"]').first().click()
+  await expect(content).toHaveAttribute('inert', '')
+  await action.focus()
+  await expect(action).not.toBeFocused()
+  await expect(root.getByRole('status')).toHaveCount(1)
+})
+
 behaviorTest(
   ['DotVeil'],
   'DotVeil keeps its content out of reach until someone opens it, and covers it again',

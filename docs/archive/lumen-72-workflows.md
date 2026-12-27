@@ -112,3 +112,17 @@ three distinct row IDs including the initial row. Continuing with a blank projec
 focused the invalid field and set `aria-invalid`. After reload, restoring the draft at
 390 CSS pixels recovered the project name without horizontal page overflow.
 Firefox also restored the layout and draft with the same fixture over HTTPS.
+
+## DotSurface and SeatMap keyboard review at `44aa003ac`
+
+Local Chromium, Firefox and WebKit previews used synthetic data. The 390 CSS pixel
+viewport used reduced motion. Screen reader speech and physical devices remain unchecked.
+
+- The DotSurface fixture included a button that overrides inherited visibility.
+  Focus skipped the button while pending and after failure. Once ready, the button
+  received focus. This worked with a canvas at 1280 CSS pixels and without one at
+  390 CSS pixels. The Astro preview exposed one status region on failure.
+- In the Astro SeatMap preview, arrow keys skipped the occupied B3 seat.
+  With four seats selected, trying B6 kept focus there and showed the limit.
+  After deselecting B5, a form reset cleared the selection and kept focus on B5.
+  One seat remained in the tab order.

@@ -163,9 +163,10 @@ const copyStylesheets = (sourceDocument: Document, source: HTMLElement, head: HT
 
       if (url.origin !== origin || (url.protocol !== 'https:' && url.protocol !== 'http:')) continue
 
-      copy = frameDocument.createElement('link')
-      copy.rel = 'stylesheet'
-      copy.href = url.href
+      const link = frameDocument.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = url.href
+      copy = link
     }
 
     if (media) copy.setAttribute('media', media)

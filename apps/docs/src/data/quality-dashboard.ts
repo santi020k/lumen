@@ -349,6 +349,7 @@ export const qualityAutomatedChecks: readonly QualityAutomatedCheck[] = [
   keyboardCheck(['SeatMap'], 'SeatMap moves by the drawn plan and refuses seats past the maximum'),
   keyboardCheck(['Mentions'], 'Mentions filters suggestions and inserts the selected value'),
   keyboardCheck(['Toolbar'], 'Toolbar provides roving keyboard focus to its controls'),
+  keyboardCheck(['DotSurface'], 'DotSurface only exposes controls when the content is ready'),
   keyboardCheck(['DotVeil'], 'DotVeil keeps its content out of reach until someone opens it, and covers it again'),
   keyboardCheck(
     ['InlineEdit'],
