@@ -101,6 +101,7 @@ export const bindDotComposition = (root: HTMLElement) => {
       ].includes(scene.pattern) &&
       !scene.keyframes.length &&
       !scene.turbulence &&
+      !scene.flow &&
       !scene.gravity
     rest =
       still ||

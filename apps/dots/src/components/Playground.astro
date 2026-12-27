@@ -6,12 +6,14 @@ const sample = wordmark(sampleWord, 0)
 ---
 <section id="playground" class="playground" aria-labelledby="playground-title">
   <div class="intro">
-    <h2 id="playground-title">Your words, <em>in motion.</em></h2>
-    <p>Type a word and pick a palette. Open Studio to layer effects, add scenes, or export a loop.</p>
+    <span class="kicker">Type playground</span>
+    <h2 id="playground-title">Words with <em>gravity.</em></h2>
+    <p>Type your name and choose a palette.<span class="motion-hint"> Move across the letters to pull the dots along.</span></p>
   </div>
   <div class="screen">
     <DotScene config={sample.config} data-lettering />
-    <span class="hint"><Icon name="mouse-pointer-2" decorative size="sm" /> Touch the letters</span>
+    <span class="readout"><Icon name="magnet" decorative size="sm" /> Magnet</span>
+    <span class="count">3,000 dots</span>
   </div>
   <div class="settings">
     <div class="entry">
@@ -61,40 +63,44 @@ const sample = wordmark(sampleWord, 0)
 <style>
   .playground {
     display:grid;
-    grid-template-columns:minmax(0, 40fr) minmax(0, 55fr);
-    column-gap:5%;
+    grid-template-columns:minmax(0, 56fr) minmax(0, 38fr);
+    column-gap:6%;
     row-gap:2rem;
     align-items:center;
     padding-block:clamp(4.25rem,8vw,8.5rem);
   }
   .intro {align-self:end}
+  .kicker {display:block;margin-bottom:1.25rem}
   h2 em {display:block}
   p {max-width:22em;margin-top:1.5rem}
   .screen {
     --ui-dot-height: 100%;
     position:relative;
-    grid-area:1/2/3;
+    grid-area:1/1/3;
     align-self:stretch;
     min-height:clamp(23rem,34vw,34rem);
-    background:radial-gradient(circle,#ffffff22 .7px,transparent 1px) center / 21px 21px, var(--night);
+    background:radial-gradient(circle,#ffffff1f 1px,transparent 1.2px) center / 24px 24px, var(--night);
     overflow:clip;
-    border-radius:1rem;
+    border-radius:1.35rem;
     cursor:crosshair;
   }
   .screen :global([data-lettering]) {position:absolute;inset:0}
-  .hint {
+  :global([data-ui-motion="reduce"]) .motion-hint{display:none}
+  @media(prefers-reduced-motion:reduce){.motion-hint{display:none}}
+  .readout,.count {
     position:absolute;
-    inset:auto 0 1.5rem;
+    top:1.55rem;
     display:flex;
     align-items:center;
-    justify-content:center;
-    gap:.55rem;
-    color:#cbc8c7;
-    font:500 .75rem var(--mono);
+    gap:.6rem;
+    color:#dbd7d5;
+    font:500 .75rem/1.4 var(--mono);
+    text-transform:uppercase;
+    letter-spacing:.06em;
     pointer-events:none;
   }
-  :global([data-ui-motion="reduce"]) .hint {display:none}
-  @media(prefers-reduced-motion:reduce) {.hint {display:none}}
+  .readout {left:1.55rem}
+  .count {right:1.55rem}
   .settings {display:grid;gap:1.6rem;align-self:start;justify-items:start}
   .entry {display:flex;flex-wrap:wrap;gap:1.1rem;align-items:end;width:100%}
   .word {display:grid;gap:.6rem;width:min(100%,14rem)}
@@ -143,11 +149,18 @@ const sample = wordmark(sampleWord, 0)
     .screen {grid-area:auto;min-height:0;aspect-ratio:1.75}
     .entry {gap:1rem}
     .word {width:auto;flex:1 1 9rem}
-    .hint {bottom:1rem}
+    .readout,.count {top:.9rem;font-size:.64rem}
+    .readout {left:1rem}
+    .count {right:1rem}
+    .kicker{margin-bottom:.85rem}
   }
   @media(max-width:26rem) {
     .entry {gap:.75rem}
-    .word {flex-basis:100%}
+    .word {min-width:0;flex:1}
+    .entry {gap:.44rem}
+    .colors {gap:0}
+    .colors :global(button){width:2.35rem;height:2.35rem}
+    .colors span {width:1.6rem;height:1.6rem}
     .settings :global(.edit) {width:100%}
   }
 </style>

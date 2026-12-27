@@ -30,8 +30,20 @@ import {
 } from './studio-document.js'
 import { importMark, sampleAudio, samplePhoto, samplePicture } from './studio-input.js'
 import { bindStudioLayers } from './studio-layers.js'
-import { photoControls } from './studio-photo-controls.js'
-import { photoImport, readImageStyle, storedImageStyle } from './studio-photo-import.js'
+import {
+  imagePalette,
+  matchImagePalette,
+  photoControls,
+  photoControlText,
+  readImagePalette
+} from './studio-photo-controls.js'
+import {
+  photoImport,
+  readImageStyle,
+  readUploadIntent,
+  storedImageStyle,
+  withoutUploadIntent
+} from './studio-photo-import.js'
 import {
   initialScene,
   presetProject,
@@ -319,16 +331,24 @@ export const initDotStudio = () => {
       styleScene = scene
       pick('import-style', storedImageStyle(art))
     }
-    const density = control('#art-density', HTMLInputElement)
-    density.min = String(detail ? Math.min(detail, 80) : 80)
-    density.max = String(detail || dotFrameRanges.density[1])
-    density.step = detail ? '1' : '10'
+    // Image › Detail mirrors Style › Density with the same picture-specific range.
+    for (const id of ['art-density', 'image-density']) {
+      const density = control(`#${id}`, HTMLInputElement)
+      density.min = String(detail ? Math.min(detail, 80) : 80)
+      density.max = String(detail || dotFrameRanges.density[1])
+      density.step = detail ? '1' : '10'
+    }
     control('#art-scale', HTMLInputElement).step = detail ? '0.01' : '0.05'
     if (detail) {
-      for (const { key, initial } of photoControls) {
-        const value = art[key] ?? initial
-        set(`studio-${key}`, value)
-        output(`studio-${key}`, key === 'exposure' || key === 'contrast' ? `${value}×` : `${Math.round(value * 100)}%`)
+      for (const item of photoControls) {
+        const value = art[item.key] ?? item.initial
+        set(`studio-${item.key}`, value)
+        output(`studio-${item.key}`, photoControlText(item, value))
+      }
+      set('studio-palette', matchImagePalette(art))
+      for (const key of ['density', 'glow'] as const) {
+        set(`image-${key}`, art[key])
+        output(`image-${key}`, String(art[key]))
       }
     }
     const colorInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-color]'))
@@ -610,6 +630,14 @@ export const initDotStudio = () => {
       return
     }
     previous(el.type === 'range' || id === 'studio-text' || id === 'studio-signature' ? id : '')
+    // Color edits should be visible even when starting from Original or Monochrome.
+    if (
+      (name === 'tone' || el.hasAttribute('data-color')) &&
+      art.pattern === 'image' &&
+      pictureCount(art.pixels) &&
+      !art.tint
+    )
+      Object.assign(art, imagePalette(art, 'custom'))
     const property = dotProperties.find(item => item === el.dataset.property)
     if (property) art[property] = Number(value)
     else if (name === 'tone') {
@@ -625,6 +653,7 @@ export const initDotStudio = () => {
     } else if (name === 'align') art.align = normalizeDotComposition({ align: value }).align
     else if (el.hasAttribute('data-color'))
       art.colors = Array.from(root.querySelectorAll<HTMLInputElement>('[data-color]')).map(item => item.value)
+    else if (id === 'studio-palette') Object.assign(art, imagePalette(art, readImagePalette(value)))
     else if (id === 'studio-text' || id === 'studio-signature') {
       scene.word = value
       art.text = value
@@ -1093,4 +1122,21 @@ export const initDotStudio = () => {
     void exportArt('Social')
   })
   readHash()
+  // `?upload=1` brings the image picker into view and focuses it once. It never opens the
+  // system picker or a dialog; the preset's settings and layers stay as loaded.
+  if (!host.initialScenes && readUploadIntent(new URL(location.href))) {
+    history.replaceState(history.state, '', withoutUploadIntent(new URL(location.href)))
+    if (current().mode === 'image') {
+      pick('inspector', 'source')
+      tab()
+      const picker = control('#studio-image', HTMLInputElement)
+      requestAnimationFrame(() => {
+        ;(picker.closest('label') ?? picker).scrollIntoView({
+          block: 'center',
+          behavior: still() ? 'instant' : 'smooth'
+        })
+        picker.focus({ preventScroll: true })
+      })
+    }
+  }
 }

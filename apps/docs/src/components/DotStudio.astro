@@ -39,7 +39,7 @@ import { interfaceCatalog } from '../data/icon-catalogs'
 import '../styles/studio.css'
 import { maxStudioScenes } from '../lib/dot-studio-scenes'
 import type { StudioHost } from '../lib/studio-document'
-import { photoControls } from '../lib/studio-photo-controls'
+import { photoControls, photoControlText, photoGroups } from '../lib/studio-photo-controls'
 import { presets } from '../lib/studio-presets'
 import StudioLayers from './StudioLayers.astro'
 
@@ -59,6 +59,11 @@ const symbols = [
   'signature'
 ] as const
 const brushes: DotProperty[] = ['size', 'density', 'opacity', 'glow', 'scale']
+/** Shortcuts under Image to the Style sliders people reach for most with photos. */
+const imageBrushes = [
+  { key: 'density', label: 'Detail' },
+  { key: 'glow', label: 'Glow' }
+] as const
 const motion: DotProperty[] = ['gravity', 'turbulence', 'friction', 'elasticity', 'rotation', 'amplitude']
 const exportSizes = ['1200×630', '1080×1080', '1080×1920', '1920×1080', '2560×1440']
 const formats = ['PNG', 'SVG', 'Animated SVG', 'GIF', 'Video', 'HTML']
@@ -144,11 +149,30 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
        <FileUpload id="studio-image" accept="image/jpeg,image/png,image/webp" label="Choose an image" hint="JPEG, PNG or WebP · up to 8 MB" />
        <p data-photo-tip>Turn an image into up to 20,000 dots. Only sampled dots are saved.</p>
        <div class="setting" data-photo-grading hidden>
-        {photoControls.map(({ key, label, min, max, initial }) => (
+        <h3>Detail and glow</h3>
+        {imageBrushes.map(({ key, label }) => (
           <div class="setting">
-           <div class="studio-row"><Label for={`studio-${key}`}>{label}</Label><output for={`studio-${key}`}>{initial}</output></div>
-           <Slider id={`studio-${key}`} min={min} max={max} step={0.01} value={initial} />
+           <div class="studio-row"><Label for={`image-${key}`}>{label}</Label><output for={`image-${key}`}></output></div>
+           <Slider id={`image-${key}`} data-property={key} min={dotFrameRanges[key][0]} max={dotFrameRanges[key][1]} value={dotFrameRanges[key][2]} step={key==='density'?1:.05} />
           </div>
+        ))}
+        {photoGroups.map(group => (
+          <Fragment>
+           <h3>{group.title}</h3>
+           {group.id === 'palette' && (
+             <div class="setting">
+              <Label for="studio-palette">Image palette</Label>
+              <Select id="studio-palette" aria-describedby="studio-palette-hint" options={options(['Original','Gold','Ultraviolet','Monochrome','Custom'])} value="original" />
+              <p id="studio-palette-hint">Original keeps the imported look. Custom uses the three Color stops below. Every value stays editable.</p>
+             </div>
+           )}
+           {photoControls.filter(item => item.group === group.id).map(item => (
+             <div class="setting">
+              <div class="studio-row"><Label for={`studio-${item.key}`}>{item.label}</Label><output for={`studio-${item.key}`}>{photoControlText(item, item.initial)}</output></div>
+              <Slider id={`studio-${item.key}`} min={item.min} max={item.max} step={item.step} value={item.initial} />
+             </div>
+           ))}
+          </Fragment>
         ))}
        </div>
       </div>

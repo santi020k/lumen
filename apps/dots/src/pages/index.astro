@@ -8,7 +8,7 @@ import SiteLayout from '../layouts/SiteLayout.astro'
 import { dotsCatalog } from '../lib/dots-catalog'
 
 const artwork = [...galleryPresets, ...studies]
-const picks = ['Northern Lights', 'Neural Core', 'Deep Space', 'Ocean waves', 'Digital Garden', 'Trefoil'].flatMap(
+const picks = ['Northern Lights', 'Neural Core', 'Deep Space', 'Ocean waves', 'Digital Garden'].flatMap(
   name => artwork.find(item => item.name === name) ?? []
 )
 const resources = [
@@ -30,20 +30,26 @@ const wave = {
   gesture: 'ripple' as const
 }
 ---
-<SiteLayout title="Lumen Dots · Interactive dot art for the web" description="Turn text, images, and sound into interactive dot art. Try a live wordmark, remix a preset, and export stills, video, or code from Dot Studio.">
+<SiteLayout title="Lumen Dots · Interactive dot art for the web" description="Turn a photo into 20,000 interactive dots with Afterglow. Try a live wordmark, remix an artwork, or export stills, video and code from Dot Studio.">
   <Showcase />
   <div class="shell collection">
     <Playground />
     <section class="picks" aria-labelledby="picks">
       <div class="section-title">
-        <h2 id="picks">Pick a <em>preset.</em></h2>
+        <div>
+          <span class="kicker">Featured presets</span>
+          <h2 id="picks">Find your <em>starting point.</em></h2>
+        </div>
         <Link href="/explore" variant="inherit">Explore all {artwork.length} presets <Icon name="arrow-right" decorative /></Link>
       </div>
-      <ArtGrid items={picks} />
+      <ArtGrid items={picks} featured />
     </section>
     <section aria-label="Learn Lumen Dots" class="resources">
       {resources.map(({ name, href, note }) => (
-        <Link variant="inherit" href={href}><h2>{name} <Icon name="arrow-up-right" decorative /></h2><p>{note}</p></Link>
+        <Link variant="inherit" href={href}>
+          <h2>{name}</h2><p>{note}</p>
+          <Icon name="arrow-up-right" decorative />
+        </Link>
       ))}
     </section>
   </div>
@@ -61,7 +67,7 @@ const wave = {
 
 <style>
   .collection :global(h2), .closing h2 {
-    font-size:clamp(3rem,5.45vw,5.4rem);
+    font-size:clamp(2.9rem,5.1vw,5.2rem);
     font-weight:550;
     line-height:1;
     letter-spacing:-.058em;word-spacing:.025em;
@@ -79,14 +85,23 @@ const wave = {
     text-wrap:pretty;
   }
   .picks {border-top:1px solid hsl(var(--line));padding-block:clamp(3.6rem,6vw,6rem)}
-  .section-title {margin-bottom:clamp(1.65rem,3vw,3.2rem)}
-  .section-title :global(a) {gap:.6rem;text-decoration:none;letter-spacing:-.02em;font-weight:550}
+  .section-title .kicker {display:block;margin-bottom:1.15rem}
+  .section-title {align-items:end;margin-bottom:clamp(1.65rem,3vw,3.2rem)}
+  .section-title :global(a) {gap:.6rem;text-decoration:none;letter-spacing:-.02em;font-weight:550;min-height:3rem}
   .section-title :global(a:hover) {text-decoration:underline;text-underline-offset:.24em}
-  .resources {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.15rem,2vw,2rem);padding-bottom:clamp(4rem,7vw,7.5rem)}
-  .resources :global(a) {text-decoration:none;padding-top:1.7rem;border-top:1px solid hsl(var(--line))}
+  .resources {padding:0 0 clamp(4rem,7vw,7.5rem)}
+  .resources :global(a) {
+    display:grid;
+    grid-template-columns:1fr 1.4fr 2rem;
+    align-items:center;
+    gap:1.5rem;
+    text-decoration:none;
+    padding-block:clamp(1.6rem,3vw,2.6rem);
+    border-top:1px solid hsl(var(--line));
+  }
   .resources h2 {display:flex;align-items:center;justify-content:space-between;font-size:clamp(1.4rem,2vw,2rem);font-weight:560;letter-spacing:-.045em}
-  .resources :global(a:hover) h2 {text-decoration:underline;text-underline-offset:.16em}
-  .resources p {font-size:1.09rem;margin-top:.95rem;max-width:19em}
+  .resources :global(a:hover){color:hsl(var(--brand))}
+  .resources p {font-size:1.09rem}
   .closing {background:var(--coral);color:var(--night);overflow:clip}
   .closing .shell {position:relative}
   .invitation {position:relative;z-index:1;max-width:50%;padding-block:clamp(4.5rem,7vw,7rem)}
@@ -95,8 +110,9 @@ const wave = {
   .closing :global(a:hover) {background:white;color:var(--night)}
   .closing :global(.ripple) {position:absolute;inset:-5% -8% -5% 49%;--ui-dot-height:110%}
   @media(max-width:48rem) {
-    .resources {grid-template-columns:1fr;gap:1.6rem}
-    .resources p {max-width:30em;margin-top:.65rem}
+    .resources :global(a){grid-template-columns:1fr auto;gap:.5rem}
+    .resources p {grid-area:2/1;max-width:30em;font-size:1rem}
+    .section-title h2 em{display:block}
     .section-title {display:block}
     .section-title :global(a) {margin-top:.5rem}
     .invitation {max-width:none;padding:3.75rem 0 0}

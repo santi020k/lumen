@@ -120,8 +120,12 @@ export interface DotsScene {
   bloomTint?: number
   /** Color tolerance for fading a plain background connected to the image edges (0–1). */
   backdrop?: number
-  /** Disperse samples toward the right edge, from 0 (still) to 1 (full spread). */
+  /** Scatter detailed image dots in the flow direction, from 0 to 1. */
   dispersion?: number
+  /** Clockwise angle in degrees for dispersion and flow (0–360, default 0 points right). */
+  flowDirection?: number
+  /** Strength of the traveling wave on a detailed image (0–1, default 0). */
+  flow?: number
   levels?: number[]
   /** How long the scene plays before the next one, in seconds. */
   seconds?: number

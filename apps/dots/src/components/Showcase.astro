@@ -1,64 +1,108 @@
 ---
-import { Button, ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
+import { Button, ButtonLink, DotScene, Icon, Image, ImageComparison } from '@santi020k/lumen-astro'
+import { imagePalettes, originalPalette } from '../../../docs/src/lib/studio-photo-controls'
+import { afterglowImageStyle } from '../../../docs/src/lib/studio-presets'
+import still from '../assets/afterglow.png'
 import { galleryPresets, studies } from '../data/art'
 
 const portrait = galleryPresets.find(item => item.name === 'Afterglow')
 if (!portrait) throw new Error('Missing Afterglow preset')
 const exhibits = [portrait, ...studies]
+const grades = Object.entries({ original: originalPalette(afterglowImageStyle), ...imagePalettes }).map(
+  ([id, grade]) => ({ id, grade, label: id.charAt(0).toUpperCase() + id.slice(1) })
+)
 ---
 <section class="showcase" aria-labelledby="headline" data-exhibit>
-  <div class="shell stage">
-    <div class="copy">
-      <h1 id="headline">Make dots <em>move<span>.</span></em></h1>
-      <p>Turn text, images, and sound into interactive dot art. Free to use, right in your browser.</p>
-      <div class="hero-actions">
-        <ButtonLink href="/studio" class="start">Open Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
-        <ButtonLink href="/explore" variant="outline" class="browse"><Icon name="layout-grid" decorative /> Explore presets</ButtonLink>
-      </div>
-    </div>
-    <figure class="exhibit">
-      <div class="field">
-        <div class="portrait" data-portrait role="img" aria-label="A face sculpted from glowing coral and violet dots, dissolving into the dark.">
-          <DotScene config={portrait.config} />
+  <div class="shell">
+    <div class="stage">
+      <div class="title">
+        <div class="eyebrow" aria-live="polite" aria-atomic="true">
+          <span>Live in Dot Studio</span>
+          <span data-name>{portrait.name}</span>
         </div>
+        <h1 id="headline">Every image <br />has a thousand <em>possibilities.</em></h1>
+      </div>
+      <div class="field">
+        <ImageComparison class="portrait" data-portrait ratio={1} value={100} beforeLabel="Photo" afterLabel="Dots" label="Compare the photo with Afterglow">
+          <Image slot="before" src="/afterglow-source.webp" width={1254} height={1254} loading="eager" alt="A woman in profile lit from the left. AI-generated sample photo." />
+          <div slot="after" class="lights" role="img" aria-label="The same profile drawn in 20,000 dots. Move over the portrait or tap it to swirl the light.">
+            <Image src={still} width={930} format="webp" loading="eager" alt="" />
+            <DotScene config={portrait.config} data-afterglow />
+          </div>
+          <div class="swatches" role="group" aria-label="Afterglow palette">
+            {grades.map(({id, grade, label}) => (
+              <Button size="icon" variant="ghost" aria-label={label} title={label} aria-pressed={id === 'original'} data-grade={JSON.stringify(grade)} data-href={id === 'original' ? portrait.href : `${portrait.href}&palette=${id}`}>
+                <span style={{background:`linear-gradient(45deg,${grade.colors.join(',')})`}}></span>
+              </Button>
+            ))}
+          </div>
+        </ImageComparison>
         <div class="sculpture" data-sculpture hidden>
           <DotScene config={studies[0].config} data-work />
         </div>
       </div>
-      <figcaption>
-        <div aria-live="polite" aria-atomic="true">
-          {exhibits.map((item, index) => (
-            <Link href={item.href} data-study={index ? item.config : ''} hidden={index !== 0} variant="inherit" aria-label={`Remix ${item.name} in Studio`} title={`Remix ${item.name} in Studio`}>
-              <span class="counter">0{index + 1} <span>/ 0{exhibits.length}</span></span>
-              Remix {item.name} <Icon name="arrow-up-right" size="sm" decorative />
-            </Link>
-          ))}
+      <div class="copy">
+        <p>Turn photos, words and sound into interactive dot art. Create and export right in your browser.</p>
+        <div class="hero-actions">
+          <ButtonLink href={portrait.href} class="start" data-remix>Remix in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+          <ButtonLink href={`${portrait.href}&upload=1`} variant="outline" class="browse"><Icon name="image" decorative /> Try your photo</ButtonLink>
         </div>
-        <Button size="icon" variant="outline" data-step="-1" aria-label="Previous artwork"><Icon name="arrow-left" decorative /></Button>
-        <Button size="icon" variant="outline" data-step="1" aria-label="Next artwork"><Icon name="arrow-right" decorative /></Button>
-      </figcaption>
-    </figure>
-    <Link variant="inherit" class="jump" href="#playground"><Icon name="arrow-down" decorative /> Try it live</Link>
+      </div>
+    </div>
+    <div class="reel" role="group" aria-label="Preview an artwork">
+      {exhibits.map((item, index) => (
+        <div class="sample">
+          <Button variant="ghost" aria-pressed={index === 0} data-study={index ? item.config : ''} data-href={item.href} data-title={item.name}>{item.name}</Button>
+          <div class="thumb" aria-hidden="true">
+            {index === 0 ? <Image src={still} width={180} format="webp" alt="" /> : <DotScene config={item.config} data-paused="" />}
+          </div>
+        </div>
+      ))}
+    </div>
   </div>
 </section>
 
 <script>
   document.addEventListener('astro:page-load', () => {
     const exhibit = document.querySelector('[data-exhibit]')
-    const portrait = exhibit?.querySelector<HTMLElement>('[data-portrait]')
-    const sculpture = exhibit?.querySelector<HTMLElement>('[data-sculpture]')
-    const scene = sculpture?.querySelector<HTMLElement>('[data-work]')
-    if (!exhibit || !portrait || !sculpture || !scene) return
-    const links = Array.from(exhibit.querySelectorAll<HTMLElement>('[data-study]'))
-    let index = 0
-    for (const button of exhibit.querySelectorAll<HTMLButtonElement>('[data-step]')) {
-      button.addEventListener('click', () => {
-        index = (index + Number(button.dataset.step) + links.length) % links.length
-        const config = links[index]?.dataset.study
+    if (!exhibit) return
+    const portrait = exhibit.querySelector<HTMLElement>('[data-portrait]')
+    const art = exhibit.querySelector<HTMLElement>('[data-afterglow]')
+    const sculpture = exhibit.querySelector<HTMLElement>('[data-sculpture]')
+    const scene = exhibit.querySelector<HTMLElement>('[data-work]')
+    const remix = exhibit.querySelector<HTMLAnchorElement>('[data-remix]')
+    const upload = exhibit.querySelector<HTMLAnchorElement>('.browse')
+    const title = exhibit.querySelector<HTMLElement>('[data-name]')
+    if (!portrait || !art || !sculpture || !scene || !remix || !upload || !title) return
+    const works = exhibit.querySelectorAll<HTMLButtonElement>('[data-study]')
+    const palettes = exhibit.querySelectorAll<HTMLButtonElement>('[data-grade]')
+    let href = remix.href
+    for (const swatch of palettes) {
+      swatch.addEventListener('click', () => {
+        if (!art.dataset.config || !swatch.dataset.grade || !swatch.dataset.href) return
+        const project = JSON.parse(art.dataset.config)
+        Object.assign(project.scenes[0], JSON.parse(swatch.dataset.grade))
+        art.dataset.config = JSON.stringify(project)
+        for (const item of palettes) item.setAttribute('aria-pressed', String(item === swatch))
+        href = swatch.dataset.href
+        remix.href = href
+        upload.href = `${href}&upload=1`
+        const slider = portrait.querySelector<HTMLInputElement>('[data-ui-image-comparison-input]')
+        if (slider?.value === '0') {
+          slider.value = '100'
+          slider.dispatchEvent(new Event('input', { bubbles: true }))
+        }
+      })
+    }
+    for (const work of works) {
+      work.addEventListener('click', () => {
+        const config = work.dataset.study
         portrait.hidden = Boolean(config)
         sculpture.hidden = !config
         if (config) scene.dataset.config = config
-        for (const [i, link] of links.entries()) link.hidden = i !== index
+        remix.href = config && work.dataset.href ? work.dataset.href : href
+        title.textContent = work.dataset.title ?? ''
+        for (const item of works) item.setAttribute('aria-pressed', String(item === work))
       })
     }
   })
@@ -66,165 +110,224 @@ const exhibits = [portrait, ...studies]
 
 <style>
   .showcase {
-    --ui-dot-height: 100%;
-    overflow: clip;
-    background: var(--night);
-    color: white;
+    --ui-dot-height:100%;
+    overflow:clip;
+    color:white;
+    padding-bottom:clamp(2rem,4vw,4rem);
   }
   .stage {
-    position: relative;
-    display: grid;
-    grid-template-columns: 47% 53%;
-    grid-template-rows: 1fr auto;
-    min-height: clamp(40rem, 53vw, 53rem);
-    padding-bottom: clamp(1.75rem, 3vw, 3rem);
+    position:relative;
+    display:grid;
+    grid-template-columns:47% 53%;
+    grid-template-rows:1fr auto;
+    align-content:center;
+    padding-block:clamp(3rem,5vw,5rem) clamp(4rem,6vw,6rem);
+    min-height:clamp(36rem,48vw,46rem);
   }
-  .copy {
-    position: relative;
-    z-index: 1;
-    align-self: center;
-    padding-block: 4rem;
+  .title,.copy {position:relative;z-index:1;grid-column:1}
+  .title {align-self:end}
+  .eyebrow {
+    display:flex;
+    gap:.8rem;
+    align-items:center;
+    text-transform:uppercase;
+    letter-spacing:.095em;
+    color:#d1cdcc;
+    font:500 .74rem/1.4 var(--mono);
+    margin-bottom:clamp(1.35rem,2.2vw,2.3rem);
   }
+  .eyebrow::before {
+    content:"";width:.52rem;height:.52rem;
+    background:var(--coral);border-radius:50%;box-shadow:0 0 12px #ff673f99;
+  }
+  [data-name] {color:#ff916b;display:flex;align-items:center;gap:.8rem}
+  [data-name]::before {content:"";width:2rem;height:1px;background:#ffffff4d}
   h1 {
-    margin-left: -.045em;
-    font-size: clamp(4.3rem, 8.55vw, 8.2rem);
-    font-weight: 550;
-    letter-spacing: -.06em;
-    word-spacing: .018em;
-    line-height: .9;
-    white-space: nowrap;
+    margin-left:-.045em;
+    font-size:clamp(2.7rem,5.65vw,5.45rem);
+    font-weight:550;
+    letter-spacing:-.065em;
+    line-height:.98;
+    white-space:nowrap;
   }
   em {
-    display: block;
-    font: italic 400 1.29em/.75 "Times New Roman", Times, serif;
-    letter-spacing: -.053em;
+    display:block;
+    width:max-content;
+    margin:-.04em -.16em -.11em;
+    padding:.08em .16em .14em;
+    font:italic 400 1.32em/.89 "Times New Roman",Times,serif;
+    letter-spacing:-.062em;
+    color:#ff9877;
+    background:linear-gradient(104deg,#ffbd89 6%,#ff764b 45%,#ff6880 75%,#df84ff);
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
   }
-  em span {
-    display: inline-block;
-    margin-left: .055em;
-    width: .135em;
-    height: .135em;
-    border-radius: 50%;
-    overflow: hidden;
-    color: transparent;
-    background: var(--coral);
-  }
+  @media(forced-colors:active){em {-webkit-text-fill-color:currentColor}}
   .copy p {
-    max-width: 21.5em;
-    margin: clamp(1.8rem, 2.5vw, 2.5rem) 0 clamp(2rem, 2.7vw, 2.75rem);
-    color: #c5c2c2;
-    font-size: clamp(1.12rem, 1.55vw, 1.48rem);
-    line-height: 1.46;
-    letter-spacing: -.027em;
-    text-wrap: balance;
+    margin:clamp(1.35rem,2.2vw,2.35rem) 0 clamp(1.6rem,2.55vw,2.7rem);
+    max-width:22em;
+    color:#c2bebf;
+    font-size:clamp(1.05rem,1.49vw,1.4rem);
+    letter-spacing:-.023em;
+    line-height:1.48;
+    text-wrap:balance;
   }
-  .hero-actions {display:flex;flex-wrap:wrap;gap:.85rem}
+  .hero-actions {display:flex;gap:.75rem;flex-wrap:wrap}
   .hero-actions :global(a) {
-    min-height: 3.6rem;
-    padding-inline: 1.6rem;
-    gap: .7rem;
-    font-size: 1.05rem;
-    font-weight: 570;
-    letter-spacing: -.023em;
+    min-height:clamp(3rem,4.1vw,3.75rem);
+    padding-inline:clamp(.95rem,1.8vw,1.8rem);
+    gap:.6rem;font-size:clamp(.9rem,1.2vw,1.08rem);font-weight:570;letter-spacing:-.025em;
   }
-  .hero-actions :global(.start) {background:var(--coral);color:var(--night);border-color:transparent}
-  .hero-actions :global(.start:hover) {background:#ff956a}
-  .hero-actions :global(.browse), figcaption :global(button) {
-    background: transparent;
-    color: white;
-    border: 1px solid #ffffff50;
-    box-shadow: none;
+  .hero-actions :global(.start){background:var(--coral);color:var(--night);border-color:transparent}
+  .hero-actions :global(.start:hover){background:#ffa07b}
+  .hero-actions :global(.browse){
+    background:transparent;
+    color:white;
+    border:1px solid #ffffff50;
+    box-shadow:none;
   }
-  .hero-actions :global(.browse:hover), figcaption :global(button:hover) {
-    background: #ffffff19;
-    border-color: #ffffff90;
-  }
-  .exhibit {display:contents}
+  .hero-actions :global(.browse:hover){background:#ffffff19;border-color:#ffffff90}
   .field {
-    position: absolute;
-    inset: 0 -7% 0 47%;
-    isolation: isolate;
-    background: var(--night);
-    cursor: crosshair;
+    position:absolute;
+    inset:0 -7% 0 47%;
+    isolation:isolate;
+    cursor:crosshair;
   }
-  .portrait {
-    position: absolute;
-    inset: 0 0 auto;
-    aspect-ratio: 1;
-    mix-blend-mode: screen;
-    mask-image: linear-gradient(black 66%, transparent 100%);
+  .field :global(.portrait){position:absolute;inset:0;display:block;color-scheme:dark}
+  .field :global(.portrait[hidden]){display:none}
+  .field :global(.ui-image-comparison__frame){
+    position:absolute;
+    width:100%;
+    top:0;
+    background:var(--night);
+    mask-image:linear-gradient(black 56%,transparent 90%);
+    border:0;
+    border-radius:0;
+    outline:none;
   }
-  .portrait :global([data-slot="dot-scene"]) {position:absolute;inset:0}
-  .sculpture {position:absolute;inset:0 4% 12% -3%}
-  figcaption, figcaption :global(a), .stage :global(.jump) {
-    display:flex;
+  .field :global(.ui-image-comparison__before img) {
+    mask-image:radial-gradient(ellipse 58% 68% at 45% 47%,black 46%,transparent 99%);
+  }
+  .lights{position:absolute;inset:0;background:var(--night)}
+  .lights :global([data-afterglow]){position:absolute;inset:0}
+  .lights:has([data-dots="live"]) :global(img){display:none}
+  .field :global(.ui-image-comparison__labels){display:none}
+  .field :global(.ui-image-comparison__caption){
+    position:absolute;
+    bottom:6%;
+    left:43%;
+    transform:translateX(-50%);
+    display:flex;align-items:center;gap:1rem;
+    width:min(94%,26rem);
+    padding:.32rem .65rem .32rem 1.3rem;
+    color:white;
+    background:#191619cf;
+    backdrop-filter:blur(18px);
+    border:1px solid #ffffff35;
+    border-radius:3rem;
+    box-shadow:0 4px 34px #0007;
+    cursor:auto;
+  }
+  .field :global(.ui-image-comparison__control){
+    flex:1;
+    grid-template-columns:auto minmax(3.5rem,1fr) auto;
+    gap:.7rem;
     align-items:center;
-    text-decoration:none;
+    color:#f9f6f5;font-size:.85rem;font-weight:500;
   }
-  figcaption {
+  .field :global(.ui-image-comparison__control span){position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  .field :global(.ui-image-comparison__control::before){content:'Photo'}
+  .field :global(.ui-image-comparison__control::after){content:'Dots'}
+  .field :global(.ui-image-comparison__range){accent-color:#ff805f}
+  .field :global(.ui-image-comparison__range:focus-visible){outline:2px solid var(--coral);outline-offset:3px;border-radius:.35rem}
+  .field :global(.ui-image-comparison__divider){background:#fffe;width:1px}
+  .field :global(.ui-image-comparison__divider::after),
+  .field :global(.ui-image-comparison__divider::before){display:none}
+  .swatches {display:flex;align-items:center}
+  .swatches::before {content:"";margin-right:.7rem;width:1px;height:1.35rem;background:#ffffff40}
+  .swatches :global(button){width:2.35rem;min-width:0;height:2.75rem;box-shadow:none;background:none;padding:0}
+  .swatches span {width:1.42rem;height:1.42rem;border-radius:50%;display:block}
+  .swatches :global(button:hover) span {outline:1px solid #fff8;outline-offset:3px}
+  .swatches :global(button[aria-pressed=true]) span {outline:1.5px solid white;outline-offset:3px}
+  .sculpture {position:absolute;inset:0 6% 4% -1%}
+  .reel {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:clamp(.6rem,1.2vw,1.15rem);
     position:relative;
-    grid-area:2/2;
-    justify-self:end;
-    gap:.6rem;
   }
-  figcaption :global(a) {
-    gap:.45rem;
-    min-height:2.8rem;
-    padding-right:1.1rem;
-    font-size:.98rem;
+  .sample {position:relative}
+  .reel :global(button){
+    width:100%;
+    color:#c8c5c4;
+    border:1px solid #ffffff24;
+    border-radius:1.1rem;
+    background:#131214;
+    box-shadow:none;
+    height:clamp(4.5rem,6.2vw,6rem);
+    font-size:clamp(.9rem,1.2vw,1.15rem);
+    letter-spacing:-.02em;
     font-weight:520;
-    letter-spacing:-.02em;
+    justify-content:start;
+    padding-left:45%;
   }
-  .counter {
-    font: 500 .76rem var(--mono);
-    letter-spacing: .01em;
-    margin-right: .9rem;
+  .reel :global(button:hover){border-color:#ffffff63;background:#201e20;color:white}
+  .reel :global(button[aria-pressed=true]){border-color:#ff805b;color:white;background:#241616}
+  .thumb {position:absolute;inset:0 auto 0 0;width:43%;overflow:clip;display:block;pointer-events:none;border-radius:1.1rem}
+  .thumb :global(img),.thumb :global([data-slot]){
+    width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;
+    mask-image:radial-gradient(ellipse,black 30%,transparent 73%);
   }
-  .counter span {color:#a9a6ab}
-  figcaption :global(button) {width:2.9rem;height:2.9rem;border-radius:50%}
-  .stage :global(.jump) {
-    grid-area:2/1;
-    justify-self:start;
-    gap:.65rem;
-    color:#ccc8c8;
-    font-size:.95rem;
-    font-weight:500;
-    min-height:2.8rem;
-    letter-spacing:-.02em;
+  @media(min-width:95rem){
+    .field :global(.ui-image-comparison__frame){mask-image:linear-gradient(black 60%,transparent 94%),linear-gradient(to left,transparent,black 14%);mask-composite:intersect}
   }
-  figcaption :global(a:hover), .stage :global(.jump:hover) {color:var(--coral)}
-  @media(min-width:100rem) {
-    .field {right:-12%;mask-image:linear-gradient(to left,transparent,black 10%)}
+  @media(min-width:65.01rem) and (max-height:49rem) {
+    .stage{min-height:0;padding-block:3.5vw 4vw}
+    .field :global(.ui-image-comparison__frame){top:-6%;mask-image:linear-gradient(black 47%,transparent 80%)}
+    .field :global(.ui-image-comparison__caption){bottom:4%}
   }
-  @media(max-width:65rem) {
-    .hero-actions :global(a) {min-height:3.3rem;padding-inline:1.2rem;font-size:.98rem;gap:.5rem}
-    .stage {min-height:36rem}
-    .copy p {max-width:21em}
-    .field {right:-8%}
+  @media(max-width:65rem){
+    .stage{padding-block:3.2rem;min-height:32rem}
+    .field :global(.ui-image-comparison__caption){left:45%;bottom:5%}
+    .hero-actions {gap:.5rem}
+    .hero-actions :global(a){font-size:.9rem;padding-inline:.85rem}
   }
-  @media(max-width:56rem) {
-    .hero-actions {gap:.55rem}
-    .hero-actions :global(a) {min-height:3rem;padding-inline:.95rem;font-size:.91rem}
-    .copy p {font-size:1.05rem;max-width:18em}
-    .stage {min-height:31rem}
+  @media(max-width:56rem){
+    .copy p{max-width:18em}
+    .hero-actions :global(a){font-size:.84rem;padding-inline:.76rem;gap:.4rem}
+    .field :global(.ui-image-comparison__caption){width:88%;gap:.7rem;bottom:6%}
+    .swatches :global(button){width:2.05rem}
+    .reel :global(button){padding-left:42%}
+    .thumb{width:40%}
+    .eyebrow{font-size:.65rem}
   }
-  @media(max-width:48rem) {
-    .stage {display:block;padding-bottom:1.4rem}
-    .stage :global(.jump) {display:none}
-    .copy {padding:2.5rem 0 0 1vw}
-    h1 {font-size:clamp(3.65rem,17vw,6.5rem)}
-    .copy p {font-size:clamp(1.025rem,4.2vw,1.18rem);max-width:24em;margin:1.35rem 0}
-    .field {position:relative;inset:auto;margin:.65rem -12% 0 3%;aspect-ratio:1.2}
-    .portrait {mask-image:linear-gradient(transparent,black 16%,black 57%,transparent 92%)}
-    .sculpture {inset:0 8% 0 -4%}
-    figcaption {width:100%;justify-self:auto}
-    figcaption > div {margin-right:auto}
-    figcaption :global(a) {padding-right:0;font-size:.92rem}
-    .counter {font-size:.71rem;margin-right:.35rem}
-    figcaption :global(button) {height:2.75rem;width:2.75rem}
+  @media(max-width:48rem){
+    .stage{display:flex;flex-direction:column;text-align:center;padding:2rem 0}
+    .eyebrow{margin-bottom:1rem}
+    .title{align-self:center}
+    .eyebrow,.hero-actions{justify-content:center}
+    h1{font-size:clamp(2.35rem,10.95vw,4.3rem)}
+    em{margin-inline:auto}
+    .field {position:relative;inset:auto;width:min(101vw,33rem);margin-top:.65rem;align-self:center;aspect-ratio:1.11}
+    .field :global(.ui-image-comparison__frame){top:0;left:3%;mask-image:linear-gradient(transparent,black 12%,black 60%,transparent 92%)}
+    .field :global(.ui-image-comparison__caption){width:min(90%,24rem);bottom:0;left:50%;padding:.15rem .52rem .15rem 1rem}
+    .field :global(.ui-image-comparison__control){gap:.5rem;font-size:.78rem}
+    .swatches::before{margin-right:.45rem}
+    .swatches span{width:1.22rem;height:1.22rem}
+    .sculpture {inset:0 5%}
+    .copy p{max-width:24em;margin:1.25rem auto;font-size:1rem}
+    .hero-actions :global(a){font-size:.94rem;padding-inline:1.1rem}
+    .reel{gap:.44rem}
+    .reel :global(button){border-radius:.85rem;justify-content:center;align-items:end;height:clamp(5rem,24vw,7.5rem);padding:0 0 .65rem;font-size:clamp(.71rem,2.84vw,.91rem)}
+    .thumb{width:100%;height:73%}
   }
-  @media(max-width:23rem) {
-    .counter {display:none}
-    .hero-actions :global(a) {padding-inline:.75rem;font-size:.84rem;gap:.3rem}
+  @media(max-width:23rem){
+    .hero-actions :global(a){font-size:.83rem;padding-inline:.68rem}
+    .field :global(.ui-image-comparison__caption){gap:.42rem;padding-left:.72rem;width:91%}
+    .field :global(.ui-image-comparison__control){gap:.38rem;font-size:.74rem}
+    .swatches :global(button){width:1.8rem}
+    .reel{gap:.26rem}
+    .reel :global(button){font-size:.64rem}
+    .eyebrow{gap:.6rem}
   }
 </style>

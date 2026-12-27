@@ -86,7 +86,8 @@ const subject = (data: Uint8ClampedArray, scale: number) => {
     b = channel(blue)
   const difference = (i: number) =>
     Math.max(Math.abs((red[i] ?? 0) - r), Math.abs((green[i] ?? 0) - g), Math.abs((blue[i] ?? 0) - b))
-  const tolerance = Math.min(65, Math.max(24, median(edges.map(difference)) * 3 + 10))
+  const deviation = median(edges.map(difference))
+  const tolerance = Math.min(65, Math.max(24, deviation * 3 + 10))
   const foreground = mask.slice()
   const queue: number[] = []
   const visit = (i: number) => {
@@ -101,7 +102,11 @@ const subject = (data: Uint8ClampedArray, scale: number) => {
   // A padded rectangle is still a photo. A transparent cutout already has
   // an accurate silhouette, so do not key out its edge colors.
   const visible = mask.reduce((sum, v) => sum + v, 0)
-  if (edges.length && visible >= (maxX - minX + 1) * (maxY - minY + 1) * 0.98) {
+  const bounds = (maxX - minX + 1) * (maxY - minY + 1)
+  const cutout = visible < bounds * 0.98
+  // A bright sky or a desk is part of the composition. Only key out a
+  // reasonably uniform edge when it encloses a distinct foreground.
+  if (edges.length && !cutout && deviation <= 20) {
     for (const i of edges) visit(i)
     for (const i of queue) {
       if (i % side) visit(i - 1)
@@ -110,7 +115,8 @@ const subject = (data: Uint8ClampedArray, scale: number) => {
       visit(i + side)
     }
   }
-  const active = queue.length > visible * 0.95 ? mask : foreground
+  const isolated = cutout || (queue.length > visible * 0.14 && queue.length < visible * 0.95)
+  const active = isolated ? foreground : mask
   // Preserve red accents that a luminance-only map would treat as shadow.
   const warmth = field()
   const levels: number[] = []
@@ -118,7 +124,7 @@ const subject = (data: Uint8ClampedArray, scale: number) => {
   for (let i = 0; i < area; i++)
     if (active[i]) {
       count++
-      if (i < area * 0.7) levels.push(light[i] ?? 0)
+      levels.push(light[i] ?? 0)
     }
   levels.sort((a, b) => a - b)
   const low = levels[Math.floor(levels.length * 0.02)] ?? 0
@@ -129,12 +135,12 @@ const subject = (data: Uint8ClampedArray, scale: number) => {
     warmth[i] = clampDot((chroma - 14) / 52) * clampDot(1 - ((green[i] ?? 0) - (blue[i] ?? 0)) / 28)
     light[i] = active[i] ? clampDot((value - low) / Math.max(0.16, high - low)) : 0
   }
-  return { light, active, count, warmth, range: high - low }
+  return { light, active, count, warmth, isolated, range: high - low }
 }
 
 // Frame a single subject when the upper silhouette is separate from the
 // background. Leave full-bleed or off-center photos in their original frame.
-const framing = (active: Uint8Array) => {
+const framing = (active: Uint8Array, isolated: boolean) => {
   const rows = Array.from({ length: side }, (_, y) => {
     let left = side,
       right = -1
@@ -153,11 +159,11 @@ const framing = (active: Uint8Array) => {
   const left = median(band.map(row => row.left))
   const right = median(band.map(row => row.right))
   const width = (right - left) / side
-  const frame = width > 0.28 && width < 0.75 && left > 4 && right < side - 4
+  const frame = isolated && width > 0.28 && width < 0.75 && left > 4 && right < side - 4
   const zoom = frame ? Math.min(1.42, 0.89 / width) : 1
   const offsetX = frame ? Math.max(0.46, (width * zoom) / 2 + 0.035) * side - ((left + right) * zoom) / 2 : 0
   const offsetY = frame ? side * 0.027 - top * zoom : 0
-  return { zoom, offsetX, offsetY }
+  return { zoom, offsetX, offsetY, isolated }
 }
 
 // Average double angles so opposing gradients agree on the tangent to an
@@ -210,17 +216,22 @@ const contours = (light: Float32Array, active: Uint8Array, frame: ReturnType<typ
     const shade = base ** 1.63 * 0.73 + relief * 0.42 + (value - smooth) * 0.58
     const fiber = clampDot((smooth - mid) / Math.max(0.05, mid))
     const edge = 0.093 + Math.min(0.31, ridge * 0.35) + fiber * 0.48
-    const face = Math.max(shade, highlight, edge)
+    const diffuse = Math.max(shade, highlight, edge)
     // Limit reflected light to the remaining headroom so bright areas
     // retain their gradients instead of clipping to a single color.
     const glancing = clampDot((0.6 * diff(fine, i, side) + 0.4 * diff(fine, i, 1)) * 2.8)
     const sculpt = clampDot((smooth - mid) * 4.2)
     const specular = clampDot((mid - ambient) * 4.7 + facing * 1.45)
     const lit =
-      face +
+      diffuse +
       wrap * (key * 0.52 - 0.14) * base +
       rim * (0.11 + key * 0.27) +
-      (1 - face) * (glancing * 0.43 + sculpt * 0.47 + specular * 0.3)
+      (1 - diffuse) * (glancing * 0.43 + sculpt * 0.47 + specular * 0.3)
+    if (!frame.isolated) {
+      // In a full scene preserve the complete tonal range and all four edges.
+      tone[i] = clampDot(0.08 + base * 0.76 + (value - smooth) * 0.46 + relief * 0.36 + Math.min(0.18, ridge * 0.32))
+      continue
+    }
     const fade = 1 - clampDot((height - 0.83) / 0.17) ** 1.7
     const falloff = 1 - 0.98 * clampDot((across - 0.51) / 0.3) ** 1.25
     tone[i] = clampDot((lit - clampDot((mid - value) * 2.7) * 0.21 * (1 - rim)) * fade * falloff)
@@ -290,14 +301,25 @@ const sparks = (
   const rows = createDotRandom(7019)
   const { zoom, offsetX, offsetY } = frame
   const trails: PictureSample[] = []
-  for (let v = 0.041; v < 0.66; v += 0.054 + 0.028 * rows()) {
+  for (let v = 0.041; v < 0.92; v += 0.054 + 0.028 * rows()) {
     const random = createDotRandom(Math.round(v * 65536))
-    // Move the start outwards below the crown to keep eyes and noses clear.
-    const origin = 0.21 + clampDot((v - 0.08) / 0.3) * 0.34
+    // Follow the center of light on this scan line. Start each trail on
+    // a nearby shadow ridge rather than at a predetermined height or column.
+    const row = Math.floor((v * side - offsetY) / zoom)
+    if (row < 0 || row >= side) continue
+    let mass = 0,
+      moment = 0
+    for (let x = 0; x < side; x++) {
+      const i = row * side + x
+      if (!active[i]) continue
+      const weight = (flow.soft[i] ?? 0) ** 2 + 0.005
+      mass += weight
+      moment += x * weight
+    }
+    if (!mass) continue
+    const from = Math.floor(moment / mass)
     let root = -1,
       best = 0
-    const row = Math.floor((v * side - offsetY) / zoom)
-    const from = Math.max(0, Math.floor((origin * side - offsetX) / zoom))
     for (let y = Math.max(row - 4, 0); y <= row + 4 && y < side; y++) {
       for (let x = from; x < side; x++) {
         const i = y * side + x
@@ -321,7 +343,7 @@ const sparks = (
     const arc = 0.055 + 0.17 * v
     const frequency = 8.3 + random() * 3
     const length = (1 - start) * (0.94 + random() * 0.27) * clampDot(0.5 + v * 3.6)
-    const count = 5 + Math.floor(random() * 3)
+    const count = frame.isolated ? 5 + Math.floor(random() * 3) : 2
     for (let j = 0; j < count; j++) {
       const offset = (j % 2 ? 1 : -1) * j
       const span = length * (1 - 0.24 * random() + (j === 0 ? 0.09 : 0))
@@ -361,9 +383,9 @@ const sparks = (
 
 export const portraitDots = (data: Uint8ClampedArray, imageSide: number) => {
   const scale = imageSide / side
-  const { light, active, count, range, warmth } = subject(data, scale)
+  const { light, active, count, range, warmth, isolated } = subject(data, scale)
   if (count < 256 || range < 0.03) return []
-  const frame = framing(active)
+  const frame = framing(active, isolated)
   const { zoom, offsetX, offsetY } = frame
   const flow = contours(light, active, frame)
   const { dx, dy, tone, detail } = flow

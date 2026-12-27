@@ -1,5 +1,7 @@
-import { pictureCount } from '@santi020k/lumen-core/dot-studio'
+import { pictureCount, readDotProject } from '@santi020k/lumen-core/dot-studio'
 import { expect, test } from 'vitest'
+import { imagePalettes } from '../../../docs/src/lib/studio-photo-controls.js'
+import { galleryPresets } from '../data/art.js'
 import { readSharedProject, webExample } from './web-example.js'
 
 test('pasted projects keep private scenes ahead of public presets and retain the sequence', () => {
@@ -35,4 +37,22 @@ test('previews the same layers and scenes as Studio for both gallery and shared 
   expect(custom?.scenes[0]?.text).toBe('Hi')
   expect(custom?.layers.map(layer => layer.pattern)).toEqual(['knot'])
   expect(readSharedProject('/studio?preset=missing')).toBeUndefined()
+})
+
+test('the homepage Afterglow matches the Studio preset, including its subtle rightward flow', () => {
+  const portrait = galleryPresets.find(item => item.name === 'Afterglow')
+  if (!portrait) throw new Error('Missing Afterglow preset')
+  expect(portrait.href).toBe('/studio?preset=afterglow')
+  const studio = readSharedProject(portrait.href)
+  const home = readDotProject(portrait.config)
+  expect(home).toEqual(studio)
+  expect(home.scenes[0]).toMatchObject({ imageStyle: 'afterglow', flowDirection: 0, flow: 0.22 })
+  expect(home.layers.map(layer => layer.pattern)).toEqual(['fireflies', 'starfield'])
+  for (const [key, palette] of Object.entries(imagePalettes)) {
+    const link = `${portrait.href}&palette=${key}`
+    const preview = readSharedProject(link)
+    expect(preview).toEqual({ ...home, scenes: [{ ...home.scenes[0], ...palette }] })
+    expect(readSharedProject(`${link}&upload=1`)).toEqual(preview)
+  }
+  expect(readSharedProject(`${portrait.href}&palette=unknown`)).toEqual(home)
 })

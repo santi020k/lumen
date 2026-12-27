@@ -16,6 +16,8 @@ export interface DotInk {
   alpha: number
   paint: string
   shape: DotComposition['shape']
+  /** Translation in canvas pixels relative to the first frame of an image loop. */
+  drift?: (seconds: number) => { x: number; y: number }
   /** Shared by every glyph of a lit image layer, including bright centers. */
   lighting?: { span: number; glow: number; bloom: number; tint: number; color: number }
 }
@@ -214,6 +216,10 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
       const continuous = !background && project.scenes.length === 1 && head === undefined && project.playback === 'loop'
       const now = continuous ? time : at
       const nodes: DotInk[] = []
+      const waves =
+        collect && a.flow && project.scenes.length === 1 && !background
+          ? new Map<NonNullable<DotParticle['wave']>, NonNullable<DotInk['drift']>>()
+          : undefined
       const detailed = layer.points[0]?.radius !== undefined
       const pointer = a.gesture === 'none' ? undefined : touch
       const reusable =
@@ -221,6 +227,7 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         !fraction &&
         !collect &&
         !a.keyframes.length &&
+        !a.flow &&
         !a.gravity &&
         !a.turbulence &&
         (!pointer || pointer.age < 0) &&
@@ -328,6 +335,18 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         const ink: DotInk = { x, y, radius, alpha, paint: color, shape: f > 0.5 ? b.shape : a.shape }
         if (collect) {
           if (lighting) ink.lighting = lighting
+          const wave = point.wave
+          if (waves && wave) {
+            let drift = waves.get(wave)
+            if (!drift) {
+              drift = (seconds: number) => {
+                const shift = wave(dotPlaybackPosition(seconds, length, project.playback) * length)
+                return { x: shift.x * unit * a.scale, y: shift.y * unit * a.scale }
+              }
+              waves.set(wave, drift)
+            }
+            ink.drift = drift
+          }
           inks.push(ink)
         }
         if (isNetwork && nodes.length < 100) nodes.push(ink)
@@ -340,7 +359,7 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
             x: x - radius * 0.12,
             y: y - radius * 0.15,
             radius: radius * (0.32 + 0.36 * point.glint),
-            paint: '#fffaf3',
+            paint: a.saturation === 0 ? '#ffffff' : '#fffaf3',
             alpha: point.glint * alpha
           }
           if (collect) inks.push(gleam)

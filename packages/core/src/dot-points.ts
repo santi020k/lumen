@@ -9,6 +9,7 @@ export interface DotPoint {
   color?: string
   radius?: number
   glint?: number
+  wave?: (seconds: number) => { x: number; y: number }
 }
 export interface DotParticle extends DotPoint {
   fit: number
@@ -82,10 +83,36 @@ const saturate = (red: number, green: number, blue: number, amount: number) => {
   return (channel(red) << 16) + (channel(green) << 8) + channel(blue)
 }
 
+// Nearby samples share a wave. The same bands can move together in SVG
+// without duplicating thousands of paths for every animation frame.
+const imageWind = (art: DotComposition) => {
+  const angle = (((art.flowDirection ?? 0) % 360) / 360) * tau
+  const dx = cos(angle),
+    dy = sin(angle)
+  const strength = art.flow ?? 0
+  const rate = (tau * Math.max(1, Math.round((art.seconds * art.speed) / 4))) / art.seconds
+  const bands = Array.from({ length: strength ? 97 : 0 }, (_, i) => {
+    const depth = i / 96
+    const phase = 9 * depth
+    const amplitude = strength * depth ** 2 * 0.16
+    const forward = amplitude * 0.42
+    const lateral = amplitude * (0.78 + 0.22 * cos(phase))
+    const x = dx * forward - dy * lateral
+    const y = dy * forward + dx * lateral
+    const start = sin(phase)
+    return (seconds: number) => {
+      const shift = sin(phase - seconds * rate) - start
+      return { x: x * shift, y: y * shift }
+    }
+  })
+  return { dx, dy, bands }
+}
+
 const picturePoint = (
   art: DotComposition,
   index: number,
   palette: string[],
+  wind: ReturnType<typeof imageWind>,
   matte?: ReturnType<typeof pictureMatte>
 ): DotPoint => {
   const { x, y, radius, rgb, glint } = pictureSample(art.pixels, index)
@@ -94,7 +121,10 @@ const picturePoint = (
     blue = rgb & 255
   const light = Math.max(red, green, blue) / 255
   const tint = art.tint ?? 0
-  const mapping = palette[Math.round(light * 100)] ?? '#ffffff'
+  // Warm and violet Afterglow samples can both have a full color channel.
+  // Their packed highlights preserve detail across the whole palette.
+  const tone = art.imageStyle === 'afterglow' && glint !== undefined ? 0.76 * glint + 0.24 * light : light
+  const mapping = palette[Math.round(tone * 100)] ?? '#ffffff'
   const grade = (v: number, offset: number) => {
     const target = tint ? Number.parseInt(mapping.slice(offset, offset + 2), 16) * light : 0
     const value = (v * (1 - tint) + target * tint) / 255
@@ -103,16 +133,20 @@ const picturePoint = (
   const color = saturate(grade(red, 1), grade(green, 3), grade(blue, 5), art.saturation ?? 1)
   const mask = light < (art.cutoff ?? 0) ? 0 : (matte?.(x, y, red, green, blue) ?? 1)
   // The same sample keeps its position as density changes. Most dots stay
-  // close to the image and a few trail off along the right-hand contour.
+  // close to the image and a few trail off downwind.
+  const { dx, dy, bands } = wind
+  const along = 511.5 + (x - 511.5) * dx + (y - 511.5) * dy
+  const wave = bands[Math.round(clampDot((along - 145) / 878) * 96)]
   let spread = 0
   if (art.dispersion) {
     const drift = ((Math.imul(index + 1, 2654435761) >>> 0) / 4294967296) ** 6
-    spread = art.dispersion ** 2 * drift * clampDot((x - 380) / 420) ** 2
+    spread = art.dispersion ** 2 * drift * clampDot((along - 380) / 420) ** 2
   }
   const rise = spread ? spread * (Math.sin(index * 37) * 0.22 - 0.14) : 0
   return {
-    x: x / 511.5 - 1 + spread,
-    y: y / 511.5 - 1 + rise,
+    x: x / 511.5 - 1 + dx * spread - dy * rise,
+    y: y / 511.5 - 1 + dy * spread + dx * rise,
+    ...(wave ? { wave } : {}),
     z: 0,
     radius: radius * mask * (1 - 0.65 * spread),
     glint: (glint ?? light) * (art.brilliance ?? 0),
@@ -124,6 +158,7 @@ export const sampleDotParticles = (art: DotComposition, count: number, palette: 
   const random = createDotRandom(7567)
   let source: DotPoint[] = []
   const detail = art.pattern === 'image' ? pictureCount(art.pixels) : 0
+  const wind = detail ? imageWind(art) : undefined
   const matte = detail && art.backdrop ? pictureMatte(art.pixels, detail, art.backdrop) : undefined
   if (!detail && (art.pattern === 'image' || art.pattern === 'icon' || art.pattern === 'signature')) {
     for (let j = 0; j < art.pixels.length; j += 10) {
@@ -153,8 +188,8 @@ export const sampleDotParticles = (art: DotComposition, count: number, palette: 
       a = random(),
       b = random(),
       c = random()
-    const original = detail
-      ? picturePoint(art, Math.floor(((i + a) * detail) / count), palette, matte)
+    const original = wind
+      ? picturePoint(art, Math.floor(((i + a) * detail) / count), palette, wind, matte)
       : source[Math.floor(((i + a) * source.length) / count)]
     return { x: 0, y: 0, z: 0, ...original, fit: 1 / height, u, a, b, c }
   })
@@ -169,13 +204,17 @@ export const projectDot = (
   time: number,
   aspect: number
 ): DotPoint => {
-  if (p.radius !== undefined && !art.turbulence && !art.gravity) return { x: art.scale * p.x, y: art.scale * p.y, z: 0 }
+  const drift = p.wave?.(time)
+  const startX = p.x + (drift?.x ?? 0),
+    startY = p.y + (drift?.y ?? 0)
+  if (p.radius !== undefined && !art.turbulence && !art.gravity)
+    return { x: art.scale * startX, y: art.scale * startY, z: 0 }
   const { a, b, c, u } = p
   const t = time * art.speed,
     angle = t * art.rotation
   const phi = tau * u
-  let x = p.x,
-    y = p.y,
+  let x = startX,
+    y = startY,
     z = 0
   const wave = art.amplitude
   switch (art.pattern) {

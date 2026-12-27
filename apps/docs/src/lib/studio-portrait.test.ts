@@ -31,8 +31,16 @@ import {
   studioLinks
 } from './studio-document.js'
 import { exportBackground, stillPortrait, svgLayers } from './studio-export.js'
-import { photoControls } from './studio-photo-controls.js'
-import { photoImport, readImageStyle } from './studio-photo-import.js'
+import {
+  flowDirectionKey,
+  imagePalette,
+  imagePalettes,
+  matchImagePalette,
+  photoControls,
+  photoControlText,
+  readImagePalette
+} from './studio-photo-controls.js'
+import { photoImport, readImageStyle, readUploadIntent, withoutUploadIntent } from './studio-photo-import.js'
 import { afterglowImageStyle, presetProject, presets, type StudioLayer, studioArt } from './studio-presets.js'
 
 const origin = 'https://docs.example'
@@ -117,6 +125,40 @@ test('vector lighting stays on its layer and reuses one definition across animat
   svgLayers([{ ...dot, lighting: { ...lighting, bloom: 0 } }], filters)
   expect(filters.size).toBe(2)
   expect([...filters.keys()][1]).not.toContain('feColorMatrix')
+})
+
+test('animated SVG writes each flowing dot once and moves shared drift bands together', () => {
+  const dot: DotInk = { x: 10, y: 20, radius: 2, alpha: 1, paint: '#ff6633', shape: 'circle' }
+  const drift = (seconds: number) => ({ x: seconds * 2, y: -seconds })
+  const lift = (seconds: number) => ({ x: 0, y: seconds })
+  const dots = [{ ...dot, drift }, dot, { ...dot, x: 30, drift }, { ...dot, drift: lift }]
+  const count = (text: string, part: string) => text.split(part).length - 1
+  const moving = svgLayers(dots, new Map(), 2)
+  expect(count(moving, '<circle')).toBe(dots.length)
+  expect(count(moving, '<animateTransform')).toBe(2)
+  expect(count(moving, 'dur="2s"')).toBe(2)
+  const values = [...moving.matchAll(/values="([^"]*)"/gu)].map(match => match[1]?.split(';') ?? [])
+  expect(values.map(list => list.length)).toEqual([31, 31])
+  expect(values[0]?.[0]).toBe('0.00 0.00')
+  expect(values[0]?.at(-1)).toBe('4.00 -2.00')
+  expect(values[1]?.at(-1)).toBe('0.00 2.00')
+  // Without a duration, the same marks stay still and in their original order.
+  const still = svgLayers([dot, dot, { ...dot, x: 30 }, dot], new Map())
+  expect(svgLayers(dots, new Map())).toBe(still)
+  expect(count(still, '<animateTransform')).toBe(0)
+  const lighting = { span: 4, glow: 0.25, bloom: 0.8, tint: 0.5, color: 0xff9900 }
+  const filters = new Map<string, string>()
+  const lit = svgLayers(
+    [
+      { ...dot, lighting, drift },
+      { ...dot, lighting, drift }
+    ],
+    filters,
+    2
+  )
+  expect(lit.startsWith('<g filter="url(#light-0)"><g><animateTransform')).toBe(true)
+  expect(count(lit, '<animateTransform')).toBe(1)
+  expect(filters.size).toBe(1)
 })
 
 test('image import keeps isolated highlights, ignores transparency and bounds full photos', () => {
@@ -223,6 +265,104 @@ test('standard imports keep the old defaults and return to neutral grading after
   expect(design).toMatchObject({ ...defaults, keyframes: studioArt(glowing).keyframes })
   expect(studioArt({ ...glowing, design })).toMatchObject({ effect: 'fade', duration: 0.6 })
   for (const { key, initial } of photoControls) expect(design[key]).toBe(key === 'brilliance' ? 0.5 : initial)
+})
+
+test('image controls offer Direction in degrees, Flow and Dispersion with neutral defaults', () => {
+  const control = (key: string) => photoControls.find(item => item.key === key)
+  expect(control(flowDirectionKey)).toMatchObject({ label: 'Direction', min: 0, max: 360, step: 1, initial: 0 })
+  expect(control('flow')).toMatchObject({ label: 'Flow', min: 0, max: 1, initial: 0 })
+  expect(control('dispersion')).toMatchObject({ label: 'Dispersion', min: 0, max: 1, initial: 0 })
+  expect(new Set(photoControls.map(item => item.key)).size).toBe(photoControls.length)
+  expect(photoControls.map(item => item.label)).not.toContain('Disperse right')
+  expect(photoControlText({ unit: '°' }, 89.6)).toBe('90°')
+  expect(photoControlText({ unit: '%' }, 0.22)).toBe('22%')
+  expect(photoControlText({ unit: '×' }, 1.5)).toBe('1.5×')
+})
+
+test('Afterglow starts with subtle rightward flow while photo imports and older images stay still', () => {
+  expect(afterglowImageStyle).toMatchObject({ [flowDirectionKey]: 0, flow: 0.22 })
+  expect(importInto(imageScene(''), 'afterglow')).toMatchObject({ [flowDirectionKey]: 0, flow: 0.22 })
+  const glowing = imageScene(packed2(500), 'image', { ...afterglowImageStyle, [flowDirectionKey]: 135, flow: 0.6 })
+  expect(importInto(glowing, 'afterglow')).toMatchObject({ [flowDirectionKey]: 135, flow: 0.6 })
+  expect(importInto(glowing, 'photo')).toMatchObject({ [flowDirectionKey]: 0, flow: 0 })
+  expect(imageScene(packed(10)).design).toMatchObject({ [flowDirectionKey]: 0, flow: 0 })
+  const layers = [imageLayer(0, packed2(200, 'Layer0_-9'), false, { [flowDirectionKey]: 270, flow: 0.4 })]
+  const project = { scenes: [glowing], layers, selected: 0, activeLayer: -1 }
+  expect(readStudioFile(saveStudioFile(project))).toEqual(project)
+  expect(decodeStudioProject(encodeStudioProject(project))).toEqual({ scenes: [glowing], layers })
+})
+
+test('image palettes only set grading fields, stay editable and Original restores the import look', () => {
+  const afterglow = studioArt(imageScene(packed2(500), 'image', { ...afterglowImageStyle, exposure: 1.4 }))
+  expect(matchImagePalette(afterglow)).toBe('original')
+  for (const id of ['gold', 'ultraviolet', 'monochrome'] as const) {
+    const graded = normalizeDotComposition({ ...afterglow, ...imagePalette(afterglow, id) })
+    expect(graded).toMatchObject({ ...imagePalettes[id], exposure: 1.4, flow: 0.22, pixels: afterglow.pixels })
+    expect(matchImagePalette(graded)).toBe(id)
+    // Any edit after applying a palette reads as Custom.
+    expect(matchImagePalette({ ...graded, saturation: 0.5 })).toBe('custom')
+    const restored = normalizeDotComposition({ ...graded, ...imagePalette(graded, 'original') })
+    expect(restored).toEqual(afterglow)
+  }
+  const custom = { ...afterglow, colors: ['#112233', '#445566', '#778899'] }
+  expect(imagePalette(custom, 'custom')).toEqual({ colors: custom.colors, tint: 0.6 })
+  expect(imagePalette({ ...custom, tint: 0.9 }, 'custom').tint).toBe(0.9)
+
+  const photo = importInto(imageScene(''), 'photo')
+  expect(matchImagePalette(photo)).toBe('original')
+  const gold = normalizeDotComposition({ ...photo, ...imagePalette(photo, 'gold') })
+  expect(normalizeDotComposition({ ...gold, ...imagePalette(gold, 'original') })).toMatchObject({
+    tint: 0,
+    saturation: 1,
+    bloomTint: 1
+  })
+  const gray = normalizeDotComposition({ ...photo, ...imagePalette(photo, 'monochrome') })
+  const original = normalizeDotComposition({ ...gray, ...imagePalette(gray, 'original') })
+  expect(matchImagePalette(original)).toBe('original')
+  expect(imagePalette(original, 'custom').colors).not.toEqual(gray.colors)
+  expect(readImagePalette('Gold')).toBe('original')
+  expect(readImagePalette('ultraviolet')).toBe('ultraviolet')
+})
+
+test('Custom stays selected after each preset, restores color after Monochrome and keeps custom edits', () => {
+  const choose = (art: ReturnType<typeof studioArt>, id: Parameters<typeof imagePalette>[1]) =>
+    normalizeDotComposition({ ...art, ...imagePalette(art, id) })
+  for (const style of ['afterglow', 'photo'] as const) {
+    const art = importInto(imageScene(''), style)
+    for (const id of ['gold', 'ultraviolet', 'monochrome'] as const) {
+      const custom = choose(choose(art, id), 'custom')
+      expect(matchImagePalette(custom)).toBe('custom')
+      expect(custom).toMatchObject({ saturation: 1, bloomTint: 1, flow: art.flow, pixels: art.pixels })
+      expect(custom.tint).toBeGreaterThanOrEqual(0.6)
+      expect(custom.colors).toEqual(id === 'monochrome' ? afterglowImageStyle.colors : imagePalettes[id].colors)
+      // Choosing Custom again leaves the result alone.
+      expect(choose(custom, 'custom')).toEqual(custom)
+    }
+  }
+  const edited = {
+    ...choose(importInto(imageScene(''), 'afterglow'), 'custom'),
+    colors: ['#102030', '#405060', '#708090'],
+    saturation: 1.4,
+    bloomTint: 0.3,
+    tint: 0.8
+  }
+  expect(matchImagePalette(edited)).toBe('custom')
+  expect(choose(edited, 'custom')).toEqual(edited)
+  // Even edits that start from preset stops stay put.
+  const goldEdit = { ...choose(importInto(imageScene(''), 'photo'), 'gold'), saturation: 0.4 }
+  expect(choose(goldEdit, 'custom')).toMatchObject({ colors: imagePalettes.gold.colors, saturation: 0.4, tint: 0.7 })
+})
+
+test('the Try your photo link focuses the picker once and keeps the preset address', () => {
+  const url = new URL(`${origin}/studio?preset=afterglow&upload=1#top`)
+  expect(readUploadIntent(url)).toBe(true)
+  expect(withoutUploadIntent(url)).toBe('/studio?preset=afterglow#top')
+  for (const value of ['0', 'true', ''])
+    expect(readUploadIntent(new URL(`${origin}/studio?upload=${value}`))).toBe(false)
+  const opened = openStudioProject({ studioUrl: '/studio' }, url)
+  expect(opened.layers).toHaveLength(2)
+  expect(opened.scenes[0]?.design).toMatchObject({ imageStyle: 'afterglow', flow: 0.22 })
+  expect(opened).toEqual(openStudioProject({ studioUrl: '/studio' }, new URL(`${origin}/studio?preset=afterglow`)))
 })
 
 test('the Afterglow preset uses the shared style and the style marker round trips through links and files', () => {

@@ -1034,8 +1034,8 @@ const portrait = readDotProject({ pattern: 'image', pixels, density, brilliance:
 
 Use `sampleDotImage(data, 'afterglow')` to trace a portrait's contours and add warm highlights
 and violet trails. Try a side-lit subject against a plain background. The sampler frames a distinct
-silhouette, preserves existing fields of isolated lights and falls back to regular sampling on
-flat images. Only the dots are saved. Set `imageStyle: 'afterglow'` on the scene to remember the
+silhouette, keeps the full frame of other photos when their edges vary, preserves existing fields
+of isolated lights and falls back to regular sampling on flat images. Only the dots are saved. Set `imageStyle: 'afterglow'` on the scene to remember the
 choice for future imports in Studio. Changing it alone does not resample existing dots.
 
 To supply your own points, `encodePicture(samples)` packs up to `maxPictureDots` samples into `pixels`.
@@ -1048,6 +1048,12 @@ Detailed image scenes also accept `saturation` (0–2, default 1) and `bloomTint
 Saturation 0 produces gray dots and values above 1 deepen colors. Bloom tint 0 follows local
 colors and 1 uses the last palette color. For a monochrome image layer, set `saturation`,
 `bloomTint` and `brilliance` to 0. Earlier scenes keep their original colors by default.
+
+They also accept `flowDirection` (0–360 degrees clockwise, 0 points right) and `flow` (0–1). Both
+default to 0. `dispersion` scatters dots toward `flowDirection`, and `flow` moves nearby dots
+together in a wave that returns to its start at the end of each loop. `direction` still controls
+scene transitions only. When the renderer collects vector dots from a single flowing image scene,
+dots in the same band share one `drift` function, so an animated SVG can move each band once.
 
 See [Dot Studio and particle animations](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations).
 

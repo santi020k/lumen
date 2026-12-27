@@ -7,6 +7,16 @@ export type StudioImageStyle = NonNullable<DotComposition['imageStyle']>
 /** Reads the Import style choice. Anything unexpected falls back to Photo. */
 export const readImageStyle = (value: unknown): StudioImageStyle => (value === 'afterglow' ? 'afterglow' : 'photo')
 
+/** `?upload=1` (the homepage “Try your photo” link) moves focus to the image picker once. */
+export const readUploadIntent = (url: URL) => url.searchParams.get('upload') === '1'
+
+/** The same address without the upload request, so reloads and shared links don't repeat it. */
+export const withoutUploadIntent = (url: URL) => {
+  const next = new URL(url)
+  next.searchParams.delete('upload')
+  return `${next.pathname}${next.search}${next.hash}`
+}
+
 /** Images saved before import styles existed were sampled as photos. */
 export const storedImageStyle = (art: Pick<DotComposition, 'imageStyle'>): StudioImageStyle =>
   readImageStyle(art.imageStyle)

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { normalizeDotComposition, readDotProject } from './dot-composition.js'
 import { encodePicture, maxPictureDots, type PictureSample, pictureCount, pictureSample } from './dot-picture.js'
-import { sampleDotParticles } from './dot-points.js'
+import { projectDot, sampleDotParticles } from './dot-points.js'
 import { dotImageSide, sampleDotImage } from './dot-sampling.js'
 
 const samples = [
@@ -113,6 +113,100 @@ test('Afterglow keeps a lit cutout in its silhouette and trails warm and cool sp
   expect(sparks.some(p => p.rgb >>> 16 > (p.rgb & 255))).toBe(true)
   expect(sparks.some(p => p.rgb >>> 16 < (p.rgb & 255))).toBe(true)
   expect(new Set(sparks.map(p => p.glint)).size).toBeGreaterThan(2)
+})
+
+test('Afterglow keeps every edge of a full-frame photo whose border is not a plain backdrop', () => {
+  const frame = new Uint8ClampedArray(dotImageSide ** 2 * 4)
+  // Smooth color ramps along each edge and a darker center. No pinpoint lights.
+  for (let y = 0; y < dotImageSide; y++) {
+    for (let x = 0; x < dotImageSide; x++) {
+      const out = Math.hypot(x - 512, y - 512) / 724
+      const red = 90 + (130 * x) / 1023
+      const blue = 200 - (110 * y) / 1023
+      frame.set([red, 100 + 90 * out, blue, 255], 4 * (y * dotImageSide + x))
+    }
+  }
+  const image = sampleDotImage(frame, 'afterglow')
+  expect(image.pixels).not.toBe(sampleDotImage(frame).pixels)
+  expect(image.density).toBeGreaterThan(1000)
+  const points = Array.from({ length: image.density }, (_, i) => pictureSample(image.pixels, i))
+  const near = (cx: number, cy: number) => points.some(p => Math.abs(p.x - cx) < 64 && Math.abs(p.y - cy) < 64)
+  for (const [cx, cy] of [
+    [0, 0],
+    [1023, 0],
+    [0, 1023],
+    [1023, 1023]
+  ] as const)
+    expect(near(cx, cy)).toBe(true)
+})
+
+/** A horizontal row of dots across the whole width, so every flow band has samples. */
+const row = encodePicture(Array.from({ length: 52 }, (_, i) => ({ x: i * 20, y: 512, radius: 2, rgb: 0xff8040 })))
+
+test('detailed image flow direction clamps and stays separate from the scene transition direction', () => {
+  const base = { pattern: 'image', pixels: row, flow: 1 }
+  for (const [input, expected] of [
+    [-20, 0],
+    [400, 360],
+    [Number.NaN, 0],
+    ['90', 0],
+    [135, 135]
+  ] as const)
+    expect(normalizeDotComposition({ ...base, flowDirection: input }).flowDirection).toBe(expected)
+  expect(normalizeDotComposition({ ...base, flow: 3 }).flow).toBe(1)
+  expect(normalizeDotComposition({ ...base, flow: -1 }).flow).toBe(0)
+  for (const design of [
+    { ...base, pixels: '00ff102030' },
+    { ...base, pattern: 'icon' }
+  ]) {
+    const art = normalizeDotComposition({ ...design, flowDirection: 90 })
+    expect(art.flowDirection).toBeUndefined()
+    expect(art.flow).toBeUndefined()
+  }
+  const motion = (input: Record<string, unknown>) => {
+    const art = normalizeDotComposition({ ...base, ...input })
+    return sampleDotParticles(art, 52).map(p => ({
+      x: p.x,
+      y: p.y,
+      radius: p.radius,
+      color: p.color,
+      at: p.wave?.(0.7)
+    }))
+  }
+  const right = normalizeDotComposition({ ...base, flowDirection: 90, direction: 'right' })
+  expect(right).toMatchObject({ flowDirection: 90, direction: 'right' })
+  expect(normalizeDotComposition({ ...base, direction: 'center' })).toMatchObject({
+    flowDirection: 0,
+    direction: 'center'
+  })
+  expect(motion({ direction: 'right' })).toEqual(motion({ direction: 'left' }))
+  expect(motion({ flowDirection: 360 })).toEqual(motion({ flowDirection: 0 }))
+  expect(motion({ flowDirection: 90 })).not.toEqual(motion({ flowDirection: 0 }))
+})
+
+test('flowing image dots start in place, move mid loop and return at the end of each loop', () => {
+  for (const [seconds, speed] of [
+    [4, 1],
+    [3, 1.5],
+    [10, 0.3]
+  ] as const) {
+    const art = normalizeDotComposition({ pattern: 'image', pixels: row, flow: 1, seconds, speed })
+    const particles = sampleDotParticles(art, 52)
+    expect(particles.every(p => p.wave)).toBe(true)
+    let moved = 0
+    for (const [i, p] of particles.entries()) {
+      const start = projectDot(art, p, i, 52, 0, 1)
+      expect(start).toEqual({ x: art.scale * p.x, y: art.scale * p.y, z: 0 })
+      const end = projectDot(art, p, i, 52, art.seconds, 1)
+      expect(end.x).toBeCloseTo(start.x, 9)
+      expect(end.y).toBeCloseTo(start.y, 9)
+      const middle = projectDot(art, p, i, 52, art.seconds / 2, 1)
+      if (Math.hypot(middle.x - start.x, middle.y - start.y) > 1e-4) moved++
+    }
+    expect(moved).toBeGreaterThan(10)
+  }
+  const still = normalizeDotComposition({ pattern: 'image', pixels: row })
+  expect(sampleDotParticles(still, 52).some(p => p.wave)).toBe(false)
 })
 
 test('keeps saturated rims around white peaks and leaves purely colored lights free of white centers', () => {

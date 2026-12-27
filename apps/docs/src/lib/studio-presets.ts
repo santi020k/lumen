@@ -43,7 +43,9 @@ export const afterglowImageStyle = {
   brilliance: 0.74,
   bloom: 0.94,
   bloomTint: 0.68,
-  glow: 2.4
+  glow: 2.4,
+  flowDirection: 0,
+  flow: 0.22
 } satisfies Partial<DotComposition>
 
 export const presets: StudioPreset[] = [

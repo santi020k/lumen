@@ -60,15 +60,24 @@ or `contrast` (0.5–2) to adjust their colors. Set `saturation` (0–2, default
 or above 1 for deeper colors. Raise `cutoff` (0–1) to
 hide dark dots. Increase `tint` (0–1) to mix in the scene palette. Use `backdrop` (0–1) to fade
 similar colors connected to the edges of a plain background and `dispersion` (0–1) to scatter dots
-toward the right. Use `brilliance` (0–1) to brighten the centers of round dots. Increase `bloom`
+in the flow direction. `flowDirection` sets that direction in degrees, clockwise from 0 (right) to
+360. `flow` (0–1) sends a gentle wave through the dots in the same direction and completes each
+loop where it started. Both default to 0. They are separate from `direction`, which only steers scene
+transitions. Use `brilliance` (0–1) to brighten the centers of round dots. Increase `bloom`
 (0–1) to surround the brightest areas with light. Both default to zero. `bloomTint` (0–1, default 1)
 controls how the light blends. At 0 it follows local colors. At 1 it uses the last palette color.
 For a monochrome image layer, set `saturation`, `bloomTint` and `brilliance` to 0.
 These adjustments leave the sampled colors and positions intact.
 
-For a portrait, choose **Image → Afterglow** in Studio before choosing your photo. Side lighting
-and a plain wall work well. The project stores the finished dots and remembers `imageStyle`
-(`photo` or `afterglow`) for the next import. Changing that field alone leaves the artwork intact.
+Choose **Image → Afterglow** in Studio before choosing your photo. Portraits with side lighting
+and a plain wall work well. Landscapes, rooms and other photos keep their full frame, including a
+varied background. Afterglow starts with a subtle rightward flow of 22%. The project stores the
+finished dots and remembers `imageStyle` (`photo` or `afterglow`) for the next import. Changing
+that field alone leaves the artwork intact.
+
+The Studio **Image palette** menu offers Original, Gold, Ultraviolet, Monochrome and Custom. Each choice
+only sets `colors`, `tint`, `saturation` and `bloomTint`, so every value stays editable. Any edit
+shows as Custom, and Original restores the import look.
 
 Every field is optional. Lumen supplies defaults and clamps numeric values to their ranges.
 Config text longer than 1,800,000 characters, or an object that

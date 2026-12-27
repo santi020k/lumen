@@ -87,7 +87,12 @@ export interface DotComposition extends DotParameters {
   /** Detailed images only: 0 blooms in each dot's color, 1 in the last palette color. */
   bloomTint?: number
   backdrop?: number
+  /** Scatter detailed image dots in the flow direction, from 0 to 1. */
   dispersion?: number
+  /** Clockwise angle in degrees for dispersion and flow (0–360, default 0 points right). */
+  flowDirection?: number
+  /** Strength of the traveling wave on a detailed image (0–1, default 0). */
+  flow?: number
   levels: number[]
   seconds: number
   keyframes: DotKeyframe[]
@@ -175,7 +180,9 @@ export const normalizeDotComposition = (value: unknown): DotComposition => {
           bloom: bounded(obj.bloom, 0, 1, 0),
           bloomTint: bounded(obj.bloomTint, 0, 1, 1),
           backdrop: bounded(obj.backdrop, 0, 1, 0),
-          dispersion: bounded(obj.dispersion, 0, 1, 0)
+          dispersion: bounded(obj.dispersion, 0, 1, 0),
+          flowDirection: bounded(obj.flowDirection, 0, 360, 0),
+          flow: bounded(obj.flow, 0, 1, 0)
         }
       : {}),
     cells: cells.length % 2 === 0 && /^[a-z0-9]+$/u.test(cells) ? cells : '',

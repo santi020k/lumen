@@ -10,6 +10,7 @@ import {
   readStudioScene,
   type StudioScene
 } from './dot-studio-scenes.js'
+import { imagePalette, readImagePalette } from './studio-photo-controls.js'
 import { initialScene, presetProject, presets, type StudioLayer, type StudioProject } from './studio-presets.js'
 
 export const maxStudioLayers = 3
@@ -104,7 +105,14 @@ export const initialProject = (host: StudioHost, url: URL): StudioProject => {
   const route = studioRoute(host, url.origin)
   if (route.origin === url.origin && path(route) === path(url) && url.search.length <= maxLegacyFragmentChars) {
     const preset = presets.find(item => item.id && item.id === url.searchParams.get('preset'))
-    if (preset) return presetProject(preset)
+    if (preset) {
+      const project = presetProject(preset)
+      const design = project.scenes[0]?.design
+      const palette = readImagePalette(url.searchParams.get('palette'))
+      if (preset.id === 'afterglow' && design && palette !== 'original' && palette !== 'custom')
+        Object.assign(design, imagePalette(design, palette))
+      return project
+    }
     if (url.searchParams.has('mode')) return decodeStudioProject(url.search)
   }
   return { scenes: [initialScene()], layers: [] }

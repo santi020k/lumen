@@ -68,14 +68,38 @@ const svgLight = ({ span, glow, bloom, tint, color }: NonNullable<DotInk['lighti
   )
 }
 
-export const svgLayers = (dots: DotInk[], filters: Map<string, string>) => {
+// Animate each band once. The vector export uses the same wave and clock
+// as the live canvas, including reverse and ping-pong playback.
+const movingMarks = (dots: DotInk[], seconds: number) => {
+  const bands = new Map<DotInk['drift'], string[]>()
+  for (const dot of dots) {
+    let marks = bands.get(dot.drift)
+    if (!marks) {
+      marks = []
+      bands.set(dot.drift, marks)
+    }
+    marks.push(glyph(dot))
+  }
+  const steps = Math.ceil(seconds * 15)
+  return Array.from(bands, ([drift, marks]) => {
+    if (!drift) return marks.join('')
+    const values = Array.from({ length: steps + 1 }, (_, i) => {
+      const { x, y } = drift((i * seconds) / steps)
+      return `${x.toFixed(2)} ${y.toFixed(2)}`
+    }).join(';')
+    return `<g><animateTransform attributeName="transform" type="translate" values="${values}" dur="${seconds}s" repeatCount="indefinite"/>${marks.join('')}</g>`
+  }).join('')
+}
+
+export const svgLayers = (dots: DotInk[], filters: Map<string, string>, seconds = 0) => {
   const groups: string[] = []
   let start = 0
   while (start < dots.length) {
     const light = dots[start]?.lighting
     let end = start + 1
     while (end < dots.length && dots[end]?.lighting === light) end++
-    const marks = dots.slice(start, end).map(glyph).join('')
+    const layer = dots.slice(start, end)
+    const marks = seconds && layer.some(dot => dot.drift) ? movingMarks(layer, seconds) : layer.map(glyph).join('')
     if (light) {
       const filter = svgLight(light)
       const id = filters.get(filter) ?? `light-${filters.size}`
@@ -129,8 +153,8 @@ const video = async (
     for (const track of stream.getTracks()) track.stop()
   }
 }
-// A stationary foreground needs just one set of paths, even if the layers
-// behind it animate. Keep moving portraits within the per-frame budget.
+// A still or flowing foreground needs just one set of paths. Keep more
+// complex motion and transitions within the per-frame preview budget.
 export const stillPortrait = (project: DotProject) => {
   const [scene] = project.scenes
   if (project.scenes.length !== 1 || scene?.pattern !== 'image' || !pictureCount(scene.pixels)) return
@@ -214,7 +238,7 @@ export const downloadArt = async (
   }
   if (portrait) {
     const foreground = createDotRenderer({ ...project, layers: [] })
-    groups.push(svgLayers(foreground(canvas, 0, undefined, true), filters))
+    groups.push(svgLayers(foreground(canvas, 0, undefined, true), filters, seconds))
   }
   const defs = Array.from(
     filters,
