@@ -5,7 +5,9 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
+import { checkCliWorkflows } from './consumer-cli-workflows.mjs'
 import { checkHookFormConsumer } from './react-hook-form-consumer.mjs'
+import { checkStarterConsumer } from './starter-consumer.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const temporaryRoot = await mkdtemp(join(tmpdir(), 'lumen-consumer-packages-'))
@@ -535,7 +537,13 @@ export default function Page() {
 `
   )
 
-  if (testCli) await checkEditedButton()
+  if (testCli) {
+    await checkEditedButton()
+
+    // Fixtures go under temporaryRoot, outside the consumer that Astro and Next.js build below.
+    const icon = await checkStarterConsumer({ archives, publishedPackageSpecs, consumerDirectory, temporaryRoot, run })
+    await checkCliWorkflows({ consumerDirectory, temporaryRoot, icon, run })
+  }
 
   run(process.execPath, ['smoke.mjs'], consumerDirectory)
 

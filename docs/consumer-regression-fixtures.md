@@ -13,6 +13,13 @@ The local applications deliberately cover the four architectures found in siblin
 The generated benchmark fixtures are created under their owning app, use only workspace packages,
 and are deleted after each run. CI never clones sibling repositories.
 
+When the umbrella package is packed locally, `pnpm run check:consumer-packages` also exercises
+the installed CLI. The [starter fixture](../scripts/starter-consumer.mjs) compares Create previews
+with the files written for six React applications and three native settings projects. It builds
+the React applications using their generated dependency versions and checks for the desktop
+icons. The native checks cover file delivery only. Running the Tauri shell, Expo, SwiftUI and
+Compose still requires the matching platform tools.
+
 Run the narrow fixture checks with:
 
 ```bash

@@ -10,6 +10,8 @@ const dependencyFiles =
 const swiftApiBaseline = /^registry\/swift-(?:(?:fonts|icons|phone|tokens|widget)-)?api-baseline\.json$/u
 const swiftApiTools =
   /^scripts\/(?:check-swift-api-baseline|swift-api-products(?:\.test)?|smoke-swift-package-candidate)\.mjs$/u
+const packedConsumer =
+  /^scripts\/(?:smoke-consumer-packages|react-hook-form-consumer|starter-consumer|consumer-cli-workflows)\.mjs$/u
 const astroStarter = /^examples\/astro-starter\//u
 
 const publicPackageNames = new Map([
@@ -162,7 +164,8 @@ export const classifyChangedNpmPackages = paths => {
     /^package\.json$/u,
     /^pnpm-workspace\.yaml$/u,
     /^turbo\.json$/u,
-    /^scripts\/(check-bundle-size(?:\.test)?|smoke-consumer-packages|react-hook-form-consumer)\.mjs$/u,
+    packedConsumer,
+    /^scripts\/check-bundle-size(?:\.test)?\.mjs$/u,
     /^scripts\/lib\/bundle-size\.mjs$/u,
     /^scripts\/(check-publish-dry-run|sync-registry|validate-registry)\.mjs$/u,
     /^\.github\/workflows\/ci\.yml$/u
@@ -186,7 +189,8 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^packages\/(astro|core|dots|elements|icons-brand|lumen|mcp|react|react-hook-form|templates|tokens)\//u,
     /^registry\//u,
     /^scripts\/lib\/bundle-size\.mjs$/u,
-    /^scripts\/(check-bundle-size(?:\.test)?|check-framework-contracts|check-publish-dry-run|smoke-consumer-packages|react-hook-form-consumer|sync-registry|validate-registry)\.mjs$/u,
+    packedConsumer,
+    /^scripts\/(check-bundle-size(?:\.test)?|check-framework-contracts|check-publish-dry-run|sync-registry|validate-registry)\.mjs$/u,
     /^(?:eslint\.config\.js|pawl\.config\.ts|biome\.json)$/u,
     /^tsconfig[^/]*\.json$/u,
     /^vitest\.config\.ts$/u,
@@ -294,7 +298,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
 
   const consumerPackages = matchesAny(paths, [
     /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form)\//u,
-    /^scripts\/smoke-consumer-packages\.mjs$/u,
+    packedConsumer,
     sharedConfiguration
   ])
 
@@ -357,7 +361,8 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^docs\/(native-compatibility|native-device-validation|playgrounds|web-consumer-validation)\.md$/u,
     swiftApiBaseline,
     /^registry\/(compose-api-classification|lumen-[67]-contract|native-api-baseline|release-manifest|wear-api-classification|web-api-baseline|web-consumer-evidence)\.json$/u,
-    /^scripts\/(check-approved-release-revision(?:\.test)?|check-coordinated-release-revision(?:\.test)?|check-release-contract(?:\.test)?|contract-approval|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-npm-release-provenance(?:\.test)?|check-published-package-family(?:\.test)?|check-package-majors(?:\.test)?|check-playground-eas-version(?:\.test)?|check-react-native-peer-docs(?:\.test)?|check-release-workflows\.test|check-web-api-baseline(?:\.test)?|check-web-consumer-evidence(?:\.test)?|generate-release-manifest(?:\.test)?|smoke-consumer-packages|smoke-react-native-native-package)\.mjs$/u,
+    packedConsumer,
+    /^scripts\/(check-approved-release-revision(?:\.test)?|check-coordinated-release-revision(?:\.test)?|check-release-contract(?:\.test)?|contract-approval|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-npm-release-provenance(?:\.test)?|check-published-package-family(?:\.test)?|check-package-majors(?:\.test)?|check-playground-eas-version(?:\.test)?|check-react-native-peer-docs(?:\.test)?|check-release-workflows\.test|check-web-api-baseline(?:\.test)?|check-web-consumer-evidence(?:\.test)?|generate-release-manifest(?:\.test)?|smoke-react-native-native-package)\.mjs$/u,
     /^scripts\/prepare-packed-react-native-canary\.mjs$/u,
     /^\.github\/workflows\/(publish-compose|publish-dioxus|publish-gpui|publish-gpui-ce|publish-gpui-fonts|publish-gpui-theme|release|release-canary|verify-native-release)\.yml$/u,
     sharedConfiguration
@@ -404,7 +409,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
 
   const consumerPackages = matchesAny(paths, [
     /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form)\//u,
-    /^scripts\/smoke-consumer-packages\.mjs$/u,
+    packedConsumer,
     sharedConfiguration
   ])
 

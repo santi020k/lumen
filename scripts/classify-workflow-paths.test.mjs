@@ -707,6 +707,19 @@ test('publish dry runs target only changed packages unless shared tooling change
   }
 })
 
+test('packed consumer helpers select the same release and CI gates as their runner', () => {
+  const runner = ['scripts/smoke-consumer-packages.mjs']
+  for (const path of [
+    'scripts/consumer-cli-workflows.mjs',
+    'scripts/starter-consumer.mjs',
+    'scripts/react-hook-form-consumer.mjs'
+  ]) {
+    assert.deepEqual(classifyCiPaths([path]), classifyCiPaths(runner), path)
+    assert.deepEqual(classifyCanaryPaths([path]), classifyCanaryPaths(runner), path)
+    assert.deepEqual(classifyChangedNpmPackages([path]), classifyChangedNpmPackages(runner), path)
+  }
+})
+
 test('MCP changes skip unrelated bundle, browser, and packed UI consumer gates', () => {
   const ci = classifyCiPaths(['packages/mcp/src/index.ts'])
   const canary = classifyCanaryPaths(['packages/mcp/src/index.ts'])
