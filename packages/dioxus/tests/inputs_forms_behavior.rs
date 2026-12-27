@@ -1455,24 +1455,33 @@ fn a_plain_form_keeps_native_validation() {
 
 #[test]
 fn a_managed_form_keeps_native_constraints_unless_it_opts_out() {
-    let kept = dioxus_ssr::render_element(rsx! {
-        Form { validate: move |_: FormValues| FormErrors::default(),
-            Field { control_id: "email", label: "Email", name: "email", required: true,
-                Input { r#type: "email" }
+    // The validate closure needs a live Dioxus runtime, so each form renders inside a component.
+    fn kept_app() -> Element {
+        rsx! {
+            Form { validate: move |_: FormValues| FormErrors::default(),
+                Field { control_id: "email", label: "Email", name: "email", required: true,
+                    Input { r#type: "email" }
+                }
             }
         }
-    });
+    }
+
+    fn opted_out_app() -> Element {
+        rsx! {
+            Form { validate: move |_: FormValues| FormErrors::default(), novalidate: true,
+                Field { control_id: "email", label: "Email", name: "email", required: true,
+                    Input { r#type: "email" }
+                }
+            }
+        }
+    }
+
+    let kept = Harness::new(kept_app).html();
 
     assert!(!kept.contains("novalidate"));
     assert!(kept.contains("type=\"email\""));
 
-    let opted_out = dioxus_ssr::render_element(rsx! {
-        Form { validate: move |_: FormValues| FormErrors::default(), novalidate: true,
-            Field { control_id: "email", label: "Email", name: "email", required: true,
-                Input { r#type: "email" }
-            }
-        }
-    });
+    let opted_out = Harness::new(opted_out_app).html();
 
     assert_eq!(opted_out.matches("novalidate").count(), 1);
 }
