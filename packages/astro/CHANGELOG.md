@@ -18,6 +18,10 @@
 
 - Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
 
+- Keep date labels aligned with the Gregorian grid when the locale uses another calendar. Refresh mention suggestions when the caret moves and keep other runtime controllers working when one fails to load or initialize. Use a 32-pixel scroll threshold when the message scroller receives an invalid value.
+
+- Load field descriptions without form validation on standalone fields and load thumbnail selection separately from zoom controls.
+
 - Polish modal transitions, glass lighting and title icons. Fade scroll edges in dialogs with persistent actions.
 
 - Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.

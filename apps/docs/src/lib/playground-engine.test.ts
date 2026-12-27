@@ -105,7 +105,9 @@ describe('createPlayground', () => {
       'Button.text': `Hi" onload="x" ${dollar}{y} \\(z) {w} <b> & it's`
     })
 
-    expect(astro?.code).toContain(`>Hi" onload="x" ${dollar}{y} \\(z) &#123;w&#125; &lt;b&gt; &amp; it's</Button>`)
+    expect(astro?.code).toContain(
+      `>Hi" onload="x" ${dollar}&#123;y&#125; \\(z) &#123;w&#125; &lt;b&gt; &amp; it's</Button>`
+    )
     expect(react?.code).toContain('&#123;w&#125; &lt;b&gt;')
     expect(elements?.code).toContain('&lt;b&gt; &amp; it')
     expect(dioxus?.code).toContain(`"Hi\\" onload=\\"x\\" ${dollar}{{y}} \\\\(z) {{w}} <b> & it's"`)

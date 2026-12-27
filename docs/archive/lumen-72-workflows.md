@@ -102,3 +102,13 @@ Widening to 900 pixels from either button focused Overview. The same held after 
 Tabbing through Close and Overview to Projects before widening kept focus on Projects.
 The header search kept its query, focus and selected text while resizing through 390, 320,
 480 and 1440 pixels. These checks used the local templates and workspace sources.
+
+## React recipe playback at `35594f956`
+
+With local HTTP fixtures in Chromium, Firefox and WebKit, Shift and Right Arrow moved
+the workspace split from 60% to 70%. Collapsing and reopening the second panel kept
+its notes. Reloading restored the split. Two additions in a single event produced
+three distinct row IDs including the initial row. Continuing with a blank project name
+focused the invalid field and set `aria-invalid`. After reload, restoring the draft at
+390 CSS pixels recovered the project name without horizontal page overflow.
+Firefox also restored the layout and draft with the same fixture over HTTPS.

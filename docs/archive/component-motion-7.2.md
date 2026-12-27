@@ -167,3 +167,14 @@ scroll tracking and CSS transitions without a keyframe name are separate from th
   `ui-route-leave-end`, `ui-route-arrive-end`, `ui-route-arrive-start`, `ui-route-recede`,
   `ui-route-rise`, `ui-route-drop`, `ui-route-surface`
 - **styles/world-map.css (2)** `ui-map-enter`, `ui-map-pulse`
+
+## AnimatedNumber playback at `35594f956`
+
+Verified the count variant in Astro, React and Elements with local browser fixtures in
+Chromium, Firefox and WebKit. Each fixture counted from zero to 12,345 over five seconds
+using Spanish formatting. At 390 CSS pixels in dark mode, setting an ancestor to
+`data-ui-motion="reduce"` during playback settled all three outputs at `12.345` by the
+next observation 130 ms later. At 1280 pixels in light mode, switching the system
+preference to reduced motion had the same result. Before the fix, all three counts
+continued at both widths. These were desktop browser viewports. Device timing and
+screen reader announcements remain unverified.

@@ -22,6 +22,8 @@
 
 - Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
 
+- Keep calendar navigation, Gregorian labels and date range limits consistent. Refresh mention suggestions when the caret moves.
+
 - Keep the caret beside the edited digits when deleting formatting in a phone number.
 
 - Polish modal transitions, glass lighting and title icons. Fade scroll edges in dialogs with persistent actions.

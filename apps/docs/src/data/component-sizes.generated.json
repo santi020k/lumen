@@ -1,5 +1,5 @@
 {
-  "revision": "3d7b325ed",
+  "revision": "35594f956",
   "baseline": "v7.1.0",
   "esbuild": "0.28.2",
   "components": {
@@ -52,8 +52,8 @@
       "previousCssGzip": 536
     },
     "AnimatedNumber": {
-      "raw": 10961,
-      "gzip": 4656,
+      "raw": 11908,
+      "gzip": 5008,
       "previousGzip": 3956,
       "previousCssGzip": 738
     },
@@ -299,7 +299,7 @@
     },
     "CheckboxGroup": {
       "raw": 3948,
-      "gzip": 1764,
+      "gzip": 1765,
       "previousGzip": 1765,
       "previousCssGzip": 382
     },
@@ -311,7 +311,7 @@
     },
     "Code": {
       "raw": 19785,
-      "gzip": 7705,
+      "gzip": 7704,
       "previousGzip": 7704,
       "previousCssGzip": 5408
     },
@@ -383,7 +383,7 @@
     },
     "DataTable": {
       "raw": 32362,
-      "gzip": 12197,
+      "gzip": 12196,
       "previousGzip": 11815,
       "previousCssGzip": 10033
     },
@@ -791,7 +791,7 @@
     },
     "FilterBar": {
       "raw": 14153,
-      "gzip": 5550,
+      "gzip": 5551,
       "previousGzip": 5552,
       "previousCssGzip": 1239
     },
@@ -869,7 +869,7 @@
     },
     "Heatmap": {
       "raw": 21040,
-      "gzip": 8286,
+      "gzip": 8287,
       "previousGzip": 8283,
       "previousCssGzip": 6836
     },
@@ -893,7 +893,7 @@
     },
     "Icon": {
       "raw": 931181,
-      "gzip": 226972,
+      "gzip": 226980,
       "previousGzip": 226980,
       "previousCssGzip": 1669
     },
@@ -1055,7 +1055,7 @@
     },
     "Menubar": {
       "raw": 8261,
-      "gzip": 3482,
+      "gzip": 3483,
       "previousGzip": 3483,
       "previousCssGzip": 517
     },
@@ -1157,7 +1157,7 @@
     },
     "PhoneInput": {
       "raw": 557485,
-      "gzip": 268415,
+      "gzip": 268414,
       "previousGzip": 268314,
       "previousCssGzip": 4961
     },
@@ -1265,7 +1265,7 @@
     },
     "RevealGroup": {
       "raw": 9270,
-      "gzip": 3989,
+      "gzip": 3988,
       "previousGzip": 3275,
       "previousCssGzip": 847
     },
@@ -1307,7 +1307,7 @@
     },
     "ScrollReveal": {
       "raw": 9095,
-      "gzip": 3900,
+      "gzip": 3899,
       "previousGzip": 3184,
       "previousCssGzip": 822
     },
@@ -1355,7 +1355,7 @@
     },
     "Select": {
       "raw": 14568,
-      "gzip": 5760,
+      "gzip": 5759,
       "previousGzip": 5758,
       "previousCssGzip": 3077
     },
@@ -1469,7 +1469,7 @@
     },
     "SplitText": {
       "raw": 12141,
-      "gzip": 5109,
+      "gzip": 5110,
       "previousGzip": 4403,
       "previousCssGzip": 667
     },
@@ -1613,7 +1613,7 @@
     },
     "ThemeToggle": {
       "raw": 9990,
-      "gzip": 3995,
+      "gzip": 3993,
       "previousGzip": 3993,
       "previousCssGzip": 3044
     },
@@ -1661,19 +1661,19 @@
     },
     "ToggleGroup": {
       "raw": 8074,
-      "gzip": 3386,
+      "gzip": 3387,
       "previousGzip": 3387,
       "previousCssGzip": 369
     },
     "ToolActivity": {
       "raw": 4739,
-      "gzip": 2022,
+      "gzip": 2021,
       "previousGzip": 2022,
       "previousCssGzip": 1963
     },
     "Toolbar": {
       "raw": 8224,
-      "gzip": 3455,
+      "gzip": 3454,
       "previousGzip": 3456,
       "previousCssGzip": 1063
     },
@@ -1685,13 +1685,13 @@
     },
     "Tour": {
       "raw": 8440,
-      "gzip": 3608,
+      "gzip": 3609,
       "previousGzip": 3606,
       "previousCssGzip": 4049
     },
     "Transfer": {
       "raw": 16939,
-      "gzip": 6560,
+      "gzip": 6561,
       "previousGzip": 6562,
       "previousCssGzip": 6225
     },
