@@ -160,6 +160,33 @@ describe('CLI option validation', () => {
     })
   })
 
+  it('parses the developer workflow flags without treating their values as names', () => {
+    expect(parseCliOptions(['doctor', '--fix', '--dry-run'])).toMatchObject({ dryRun: true, fix: true })
+    expect(parseCliOptions(['upgrade', '--preview', '--version', '7.1.0'])).toMatchObject({
+      preview: true,
+      versionValue: '7.1.0'
+    })
+
+    const theme = parseCliOptions(['theme', 'import', 'brand.json', '--out', 'src/brand.css', '--force'])
+
+    expect(theme).toMatchObject({ force: true, names: ['import', 'brand.json'], outPath: 'src/brand.css' })
+
+    const unused = parseCliOptions(['audit-unused', '--build-report', 'r.json', '--build-dir', 'out'])
+
+    expect(unused).toMatchObject({ buildDir: 'out', buildReportPath: 'r.json', names: [] })
+    expect(parseCliOptions(['inspect', 'Button', '--json'])).toMatchObject({ json: true, name: 'Button' })
+  })
+
+  it.each([
+    [['upgrade', '--preview', '--apply'], 'lumen upgrade only previews'],
+    [['doctor', '--apply'], 'Use lumen doctor --fix'],
+    [['theme', 'import', 'brand.json', '--out'], 'Provide a path after --out.'],
+    [['audit-unused', '--build-report', '--json'], 'Provide a path after --build-report.'],
+    [['audit-unused', '--build-dir'], 'Provide a path after --build-dir.']
+  ])('rejects unsafe or incomplete workflow arguments %j', (argv, expected) => {
+    expect(() => parseCliOptions(argv)).toThrow(expected)
+  })
+
   it('does not echo registry token values on validation errors', () => {
     const secret = 'secret-lumen-token-value'
 
@@ -238,6 +265,55 @@ describe('CLI option validation', () => {
     },
     // Two CLI processes start here; on a loaded machine, such as a parallel pre-push run, each can take
     // more than the default five seconds allows.
+    30_000
+  )
+
+  it.skipIf(!existsSync(distCliPath))(
+    'runs inspect, init detection and add dashboard end to end',
+    async () => {
+      const root = await mkdtemp(join(tmpdir(), 'lumen-cli-workflows-'))
+
+      try {
+        const help = await execFileAsync(process.execPath, [binPath, 'help'])
+
+        for (const command of [
+          'lumen inspect',
+          'lumen audit-unused',
+          'lumen doctor --fix',
+          'lumen upgrade --preview',
+          'lumen theme import'
+        ])
+          expect(help.stdout).toContain(command)
+
+        const inspect = await execFileAsync(process.execPath, [binPath, 'inspect', 'Button', '--json'])
+
+        expect(JSON.parse(inspect.stdout)).toMatchObject({ name: 'Button', styling: { rootSlot: 'button' } })
+
+        await writeFile(join(root, 'package.json'), JSON.stringify({ dependencies: { react: '^19.0.0' } }))
+
+        const init = await execFileAsync(process.execPath, [binPath, 'init', '--cwd', root, '--json'])
+
+        expect(JSON.parse(init.stdout)).toMatchObject({ detected: true, framework: 'react', writesFiles: false })
+
+        const add = await execFileAsync(process.execPath, [
+          binPath,
+          'add',
+          'dashboard',
+          '--target',
+          'react',
+          '--dry-run',
+          '--cwd',
+          root,
+          '--json'
+        ])
+
+        expect(JSON.parse(add.stdout)).toMatchObject({ dryRun: true, items: [{ name: 'dashboard-shell' }] })
+        expect(existsSync(join(root, 'src'))).toBe(false)
+      } finally {
+        await rm(root, { force: true, recursive: true })
+      }
+    },
+    // Four CLI processes start here; on a loaded machine each can take more than a second.
     30_000
   )
 

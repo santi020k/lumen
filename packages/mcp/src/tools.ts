@@ -27,6 +27,15 @@ import {
 import { mergeImportStatements, resolveImportStatements } from './imports.js'
 import { nativeIconSetup } from './native-icons.js'
 import { normalize } from './normalize.js'
+import {
+  type BatchTask,
+  batchTask,
+  formatBatchTask,
+  type LumenTaskRecipe,
+  resolveTaskRecipe,
+  taskComponents,
+  unknownTaskMessage
+} from './tasks.js'
 import { type LumenThemeSummary, resolveTheme, themeSummary } from './themes.js'
 import { scanMarkup } from './validation-scan.js'
 import { webBatchSetup } from './web-setup.js'
@@ -1953,6 +1962,8 @@ interface BatchSummary {
   sharedApiReference?: ApiReferenceRow[]
   styleNote?: string
   styles: string[]
+  /** The task recipe the call asked for, resolved for its framework. */
+  task?: BatchTask
   /** React: each Lumen type the listed components, parts and hooks name, once. */
   types?: Record<string, string>
 }
@@ -2309,6 +2320,7 @@ const formatBatchText = (
     '```',
     ...(summary.styleNote ? [summary.styleNote] : []),
     ...formatBatchIcons(summary),
+    ...(summary.task ? formatBatchTask(summary.task) : []),
     ...(summary.recipes.length > 0
       ? [
           '',
@@ -2341,22 +2353,30 @@ const jsonLength = (value: unknown): number => JSON.stringify(value).length
  * shared attribute row and Dioxus group note once; and recipes that already compose the set. React
  * usage also lists the related parts nobody requested, such as DialogTitle, and each Lumen type the
  * contracts name, once. Components past `maxBatchCharacters` are named in `deferred` for a second call.
+ * A `task`, such as "editable-customer-dashboard", adds that screen's components after the requested
+ * names, and its composition steps, invalid compositions to avoid, icons and starter recipes.
  */
 export const getComponents = (
   args: {
     detail?: BatchDetailLevel | undefined
     framework?: ComponentFrameworkFilter | undefined
     includeSetup?: boolean | undefined
-    names: readonly string[]
+    names?: readonly string[] | undefined
+    task?: string | undefined
   },
   data: LumenData = loadLumenData(),
   options: { structured?: boolean | undefined } = {}
 ): LumenToolResult<BatchSummary & { components: BatchComponent[]; framework: ComponentFrameworkFilter }> => {
   const framework = args.framework ?? 'astro'
+  const task: LumenTaskRecipe | undefined = args.task === undefined ? undefined : resolveTaskRecipe(args.task)
+  const taskMissing =
+    args.task !== undefined && !task ? [{ message: unknownTaskMessage(args.task), name: args.task }] : []
+  // Requested names come first, so a task never pushes a component the agent named into deferred.
+  const requestedNames = [...(args.names ?? []), ...(task ? taskComponents(task, framework, data).available : [])]
   const detail = args.detail ?? 'usage'
   const combined = framework !== 'dioxus' && args.includeSetup === true
   const concise = combined && detail === 'usage'
-  const missing: { message: string; name: string; suggestions?: string[] }[] = []
+  const missing: { message: string; name: string; suggestions?: string[] }[] = [...taskMissing]
   const deferred: string[] = []
   const resolved = new Set<string>()
   const renamed: { name: string; requested: string }[] = []
@@ -2377,7 +2397,7 @@ export const getComponents = (
   // Repeated names and aliases share a contract. Resolve each spelling once before
   // allocating slots so duplicates cannot push a requested component into another call.
   const distinct = new Map<string, { name: string; found: FoundComponent | undefined }>()
-  for (const name of new Set(args.names.slice(0, maxRequestedComponents))) {
+  for (const name of new Set(requestedNames.slice(0, maxRequestedComponents))) {
     const found = findComponent(name, data)
     const key = found?.component.name ?? name
     if (!distinct.has(key)) distinct.set(key, { name, found })
@@ -2585,6 +2605,7 @@ export const getComponents = (
     ...(setup ? { setup } : {}),
     ...(shared.sharedApiReference.length > 0 ? { sharedApiReference: shared.sharedApiReference } : {}),
     ...batchStyles(framework, styleImports, data),
+    ...(task ? { task: batchTask(task, framework, data) } : {}),
     ...(types.size > 0 ? { types: Object.fromEntries(types) } : {})
   }
 

@@ -105,7 +105,6 @@ export const LumenCarousel = ({
     previous.current = { ids, index, ready, settled, width }
     paging.current =
       ready &&
-      width > 0 &&
       last.ready &&
       !disabled &&
       !reduced &&

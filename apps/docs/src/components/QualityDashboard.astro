@@ -1,0 +1,94 @@
+---
+import { Badge, Button, Combobox, Stack } from '@santi020k/lumen-astro'
+
+import { qualityDashboard } from '../data/quality-dashboard'
+import { qualityReport } from '../data/quality-report'
+
+const { rows, summary } = qualityDashboard
+const initial = rows.find(row => row.name === 'SearchDialog')
+if (!initial) throw new Error('SearchDialog is missing from the quality dashboard.')
+const report = qualityReport(initial)
+---
+
+<section aria-labelledby="quality-dashboard" data-quality-dashboard>
+  <h2 id="quality-dashboard">Component quality</h2>
+  <p>
+    Explore evidence for {summary.componentCount} components. A listed test shows what the suite
+    covers. Only a recorded run can tell you whether it passed on a specific revision.
+  </p>
+  <Stack gap="md">
+    <div class="lookup">
+      <Combobox id="quality-component" label="Find a component" list="quality-names"
+        options={rows.map(row => row.name)} value={report.name}
+        emptyMessage="No matching component" />
+      <Button data-quality-submit>View evidence</Button>
+    </div>
+    <div>
+      <h3 data-quality-name>{report.name}</h3>
+      <p data-quality-platforms>{report.platforms}</p>
+      <span role="status" data-quality-status></span>
+    </div>
+    <dl>
+      {report.checks.map(check => (
+        <div data-quality-check>
+          <dt>{check.label}</dt>
+          <dd>
+            <Badge variant="outline" data-quality-label>{check.status}</Badge>
+            <span data-quality-summary>{check.summary}</span>
+            <small data-quality-source>{check.source}</small>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </Stack>
+</section>
+
+<script>
+  import { initializeQualityDashboard } from '../lib/quality-lookup'
+
+  initializeQualityDashboard()
+  document.addEventListener('astro:page-load', initializeQualityDashboard)
+</script>
+
+<style>
+  .lookup {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: var(--ui-space-related);
+  }
+  .lookup > :first-child {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+  }
+  dl, dd, h3, p {
+    margin: 0;
+  }
+  dl {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+  dl > div {
+    display: grid;
+    gap: var(--ui-space-related);
+    padding-block: var(--ui-space-md);
+    border-block-start: 1px solid hsl(var(--line));
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    display: grid;
+    justify-items: start;
+    gap: var(--ui-space-xs);
+  }
+  small {
+    color: hsl(var(--ink-soft));
+  }
+  @container (min-width: 32rem) {
+    dl > div {
+      grid-template-columns: 28% minmax(0, 1fr);
+    }
+  }
+</style>

@@ -109,6 +109,35 @@ This section is the single list of open work. Add new items here instead of crea
 top-level backlog file. Each item links to the archived record that holds its original evidence
 and acceptance criteria. Remove an item once its acceptance work has landed.
 
+### Lumen 7.2 application workflows
+
+Track the full set against 7.2. Count a workflow as covered when a consumer can install it,
+exercise it with local data and recover from an error. Prefer existing components and recipes.
+
+- **Interaction and typography.** Check interrupted transitions between overlays, lists and routes,
+  press and focus feedback, pending states, responsive headings, spacing and numeric alignment.
+  Preview typography, density, shape, colors and motion together on a working application.
+- **Adaptive layouts.** Keep focus and edits across popover, dialog and sheet layouts. Switch
+  records between table and cards and navigation between sidebar, rail and mobile layouts.
+- **Application controls.** Cover retry and duplicate submission, editable grid paste and undo,
+  nested saved filters with URL state, localized currency, file previews and upload progress,
+  expandable activity groups and nested keyboard commands with recent actions.
+- **Consumer adoption.** Use the [7.2 survey](archive/lumen-7-consumer-survey.md#72-follow-up)
+  to compare form submission, caret behavior, search recovery and keyboard paths before migration.
+- **Agents.** Return a compact framework-specific setup, imports, props, examples, styles, icons and
+  task recipes in one call. Suggest corrections for invalid API use. Report rendered overflow,
+  spacing, accessibility and theme issues. Track time, tokens, errors and visual quality over runs.
+- **Developer tools.** Cover `init`, `add dashboard`, `theme import brand.json`, `doctor --fix`,
+  `audit-unused`, `upgrade --preview` and `inspect Button`. Show bundle contributions, alternatives
+  for local controls and visual migration differences.
+- **Application starters.** Exercise SaaS accounts, teams and billing, finance transactions and
+  exports, productivity boards and calendars, commerce checkout, streaming AI conversations with
+  attachments, adaptive native settings and forms, and desktop panels, inspectors and menus.
+- **Quality dashboard.** Connect catalog entries to accessibility, keyboard, screen reader, JS and
+  CSS size, device performance, platform differences, translation, RTL and adoption evidence.
+  Distinguish missing evidence from passing checks. Carry forward outstanding 7.1 device and
+  asset work below.
+
 ### Lumen 7.1 dots
 
 Lumen 7.1 adds `DotTypography`, `DotScramble`, `DotTicker`, `DotCounter`, `DotMagnet`, `DotReveal`,
@@ -392,12 +421,10 @@ component.
   implementations; see [platform gap reductions](releases/v6.0.0.md#platform-gap-reductions).
 - **P2: Check adoption of the components promoted from recipes.** On 2026-12-04 a survey of the
   local santi020k consumer projects found five that hand-build a site header with a modal mobile
-  menu, which `SiteHeader collapse="sheet"` now covers. `SearchDialog` (no consumer outside Lumen's
-  docs), `DialogForm` (one) and `InlineEdit` (none) were promoted on a maintainer
-  decision before reaching the three-consumer bar in the
-  [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component). Move those consumers to the
-  components and recount before the next minor release.
-  The 7.0.0 draft maps SearchDialog, DialogForm and InlineEdit to SwiftUI, Compose and React Native.
+  menu, which `SiteHeader collapse="sheet"` now covers. The
+  [7.2 survey](archive/lumen-7-consumer-survey.md#72-follow-up) found three direct consumers
+  of `SearchDialog`. Recheck indirect use of `DialogForm` and `InlineEdit` against the
+  [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component).
   The docs site's inline and global search now share the Astro SearchDialog controller. Include
   the listbox, slash commands, clearing, query hints and keyboard toggle in web acceptance.
 
@@ -475,12 +502,9 @@ SearchableSelect in the [published consumer checks](migrating-v6-to-v7.md#publis
 
 Remaining adoption work:
 
-- **P1: Consumer compatibility.** The auth integration declares `^6.1.0`, the fenix UI package
-  pins `6.1.0` and site declares `>=6.0.0 <7`. Exercise their published package installs before
-  updating the dependency ranges. Fenix uses [the phone entry](migrating-v6-to-v7.md#core-phone-helpers)
-  shared by 6.1.0 and 7. When upgrading, remove the 6.1.0 React patch for
-  `styles/workspace-panel.css`. Lumen 7 exports that stylesheet. Review the rail layout at
-  narrow widths because Lumen sizes it against its container.
+- **P1: Consumer compatibility.** The local auth and site packages now accept v7 and Fenix
+  pins 7.0.0. Verify published installs independently. Review the Fenix rail layout at narrow
+  widths because Lumen sizes it against its container.
 - **P1: SiteHeader and SiteFooter adoption.** Migrate the sibling sites as they adopt Lumen 7.
   The survey counted 24 custom headers and 25 custom footers. Add `Banner` and
   `SiteFooterGroup` assets to the Lumen UI Library for the Figma plugin.

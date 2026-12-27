@@ -16,12 +16,12 @@ export interface DotInk {
   alpha: number
   paint: string
   shape: DotComposition['shape']
+  /** The layer's connecting stroke follows its last dot in vector exports. */
+  network?: { segments: [number, number, number, number][]; paint: string; alpha: number; width: number }
   /** Translation in canvas pixels relative to the first frame of an image loop. */
   drift?: (seconds: number) => { x: number; y: number }
   /** Shared by every glyph of a lit image layer, including bright centers. */
   lighting?: { span: number; glow: number; bloom: number; tint: number; color: number }
-  /** The layer's connecting stroke follows its last dot in vector exports. */
-  network?: { segments: [number, number, number, number][]; paint: string; alpha: number; width: number }
 }
 interface Touch {
   x: number
@@ -219,8 +219,8 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
     const sampleOnly = collect === 'particles'
     if (!sampleOnly) context.clearRect(0, 0, width, height)
     const progress = head === undefined ? dotPlaybackPosition(time, length, project.playback) : clampDot(head)
-    const elapsed = progress * length
-    let local = elapsed
+    const timeline = progress * length
+    let local = timeline
     let index = 0
     for (const scene of project.scenes) {
       if (local < scene.seconds || index + 1 >= project.scenes.length) break
@@ -245,7 +245,7 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
       const density = Math.min(n, a.density + (b.density - a.density) * fraction)
       const isNetwork = a.pattern === 'network'
       const continuous = !background && project.scenes.length === 1 && head === undefined && project.playback === 'loop'
-      // Looping background layers pass their own continuous clock.
+      // Looping layers pass their own continuous clock so they don't jump at the project boundary.
       const now = motion ?? (continuous ? time : at)
       const nodes: DotInk[] = []
       const waves =
@@ -303,7 +303,6 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
       const projectCurrent = createDotProjector(a, n, now, aspect)
       let destination: DotPoint[] | undefined
       if (fraction > 0) {
-        // At time zero only these projection inputs can change, including live audio samples.
         // The sample array changes when a picture or ribbon changes capacity.
         const key = [
           aspect,
@@ -368,20 +367,24 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
           const dx = x - pointer.x * width,
             dy = y - pointer.y * height,
             d = Math.hypot(dx, dy) || 1
-          const near = a.gesture === 'ripple' ? 0 : Math.exp(-((d / unit) ** 2) * 3)
           if (detailed && a.gesture === 'swirl') {
             // Rotate about the pointer without punching a hole through the image.
+            const near = Math.exp(-((d / unit) ** 2) * 3)
             const angle = 1.85 * near * near * near * response
             const cos = Math.cos(angle)
             const sin = Math.sin(angle)
             x += dx * (cos - 1) - dy * sin
             y += dx * sin + dy * (cos - 1)
           } else {
-            let force = near * 0.32 * unit
+            let force: number
             if (a.gesture === 'ripple') force = unit * 0.13 * Math.exp(-(((d / unit - age * 1.85) * 7) ** 2))
-            if (a.gesture === 'magnet') force = -Math.min(force, d * 0.85)
-            if (a.gesture === 'attract') force = -near * d * 1.12
-            if (a.gesture === 'explode') force = near * unit * 1.65 * (0.6 + p.a)
+            else {
+              const near = Math.exp(-((d / unit) ** 2) * 3)
+              force = near * 0.32 * unit
+              if (a.gesture === 'magnet') force = -Math.min(force, d * 0.85)
+              if (a.gesture === 'attract') force = -near * d * 1.12
+              if (a.gesture === 'explode') force = near * unit * 1.65 * (0.6 + p.a)
+            }
             const magnitude = (force * response) / d
             x += (a.gesture === 'swirl' ? -dy : dx) * magnitude
             y += (a.gesture === 'swirl' ? dx : dy) * magnitude
@@ -410,7 +413,6 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
           drawnRadius = Math.max(radius, bead) * (1 + flare * 0.95) * coverage
           if (flare > 0.85) color = '#fff2dc'
         }
-        // Allocate a per-dot object only when it is collected or joins the network.
         const ink: DotInk | undefined =
           collect || (isNetwork && nodes.length < 100)
             ? { x, y, radius: drawnRadius, alpha, paint: color, shape }
@@ -440,14 +442,13 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         // A small luminous center stays attached to its dot during swirls and
         // transitions. Collect the same highlight when exporting vector art.
         if (point.glint && shape === 'circle' && radius >= 0.45) {
-          const gleamX = x - radius * 0.12
-          const gleamY = y - radius * 0.15
-          const gleamRadius = radius * (0.32 + 0.36 * point.glint)
-          const gleamPaint = a.saturation === 0 ? '#ffffff' : '#fffaf3'
-          const gleamAlpha = point.glint * alpha
-          if (collect && ink)
-            inks.push({ ...ink, x: gleamX, y: gleamY, radius: gleamRadius, paint: gleamPaint, alpha: gleamAlpha })
-          draw(pen, gleamX, gleamY, gleamRadius, shape, gleamAlpha, gleamPaint)
+          const gx = x - radius * 0.12
+          const gy = y - radius * 0.15
+          const gr = radius * (0.32 + 0.36 * point.glint)
+          const paint = a.saturation === 0 ? '#ffffff' : '#fffaf3'
+          const opacity = point.glint * alpha
+          if (collect && ink) inks.push({ ...ink, x: gx, y: gy, radius: gr, paint, alpha: opacity })
+          draw(pen, gx, gy, gr, shape, opacity, paint)
         }
       }
       if (sampleOnly) return
@@ -489,14 +490,14 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
     // A manual seek, reverse playback and exported frames all use the same project time.
     // Looping layers keep moving across scene boundaries and resume from the selected time.
     const loop = project.playback === 'loop'
-    const layerClock = loop && head === undefined ? Math.max(0, time) : elapsed
-    for (const { art, capacity } of backgrounds) {
+    const layerClock = loop && head === undefined ? Math.max(0, time) : timeline
+    for (const { art, capacity: budget } of backgrounds) {
       const at = layerClock % art.seconds
       paint(
         art,
         undefined,
         !loop && progress === 1 && at === 0 ? art.seconds : at,
-        capacity,
+        budget,
         true,
         loop ? layerClock : undefined
       )

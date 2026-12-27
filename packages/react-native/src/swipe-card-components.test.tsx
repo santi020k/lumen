@@ -3,7 +3,7 @@ import { act, createElement, Fragment, type ReactElement } from 'react'
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { LumenSwipeCard, type LumenSwipeCardProps } from './swipe-card-components.js'
+import { LumenSwipeCard, type LumenSwipeCardProps, LumenSwipeCardStack } from './swipe-card-components.js'
 
 interface Gesture {
   dx: number
@@ -504,4 +504,86 @@ test('creates the pan responder once and reads the latest width and props from i
   expect(swipe).not.toHaveBeenCalled()
   expect(native.announcements.at(-1)).toBe('Keep')
   expect(responder().onMoveShouldSetPanResponder(null, { dx: 30, dy: 0, vx: 0 })).toBe(false)
+})
+
+const renderStack = async (): Rendered => {
+  const root = createRoot()
+  const swipe = vi.fn()
+  roots.push(root)
+  await act(async () => {
+    root.render(
+      <LumenSwipeCardStack
+        endAction={{ label: 'Save' }}
+        startAction={{ label: 'Skip' }}
+        items={['a', 'b', 'c', 'd'].map(id => ({
+          id,
+          content: createElement('Text', null, id),
+          accessibilityLabel: id
+        }))}
+        testID="swipe"
+        onSwipe={swipe}
+      />
+    )
+    await Promise.resolve()
+  })
+  call(cardOf(root), 'onLayout', { nativeEvent: { layout: { width: 300 } } })
+  return { root, swipe }
+}
+
+test('only the top card accepts input and both previews advance with the drag', async () => {
+  const { root } = await renderStack()
+  const layers = root.container.queryAll(
+    node => node.type === 'AnimatedView' && String(read(node, 'testID')).startsWith('swipe-layer-')
+  )
+  expect(layers.map(layer => read(layer, 'testID'))).toEqual(['swipe-layer-2', 'swipe-layer-1'])
+  for (const layer of layers) {
+    expect(read(layer, 'pointerEvents')).toBe('none')
+    expect(read(layer, 'aria-hidden')).toBe(true)
+    expect(read(layer, 'importantForAccessibility')).toBe('no-hide-descendants')
+  }
+  expect(layers[1]?.props).toMatchObject({
+    style: { transform: [{ translateY: { outputRange: [0, 8, 0] } }, { scale: { outputRange: [1, 0.96, 1] } }] }
+  })
+  expect(read(cardOf(root), 'accessibilityLabel')).toBe('a')
+})
+
+test('a stack commits once after the exit even when two buttons fire', async () => {
+  const { root, swipe } = await renderStack()
+  call(button(root, 'end'), 'onPress')
+  call(button(root, 'start'), 'onPress')
+  expect(swipe).not.toHaveBeenCalled()
+  expect(native.timings).toEqual([450])
+  act(() => {
+    for (const finish of native.completions) finish()
+  })
+  expect(swipe).toHaveBeenCalledTimes(1)
+  expect(swipe).toHaveBeenCalledWith('a', 'end')
+})
+
+test('reduced motion mid-exit delivers a pending stack choice exactly once', async () => {
+  const { swipe } = await renderStack()
+  release({ dx: -150, dy: 0, vx: 0 })
+  act(() => {
+    native.reduceMotionListener?.(true)
+  })
+  expect(swipe).toHaveBeenCalledWith('a', 'start')
+  act(() => {
+    for (const finish of native.completions) finish()
+  })
+  expect(swipe).toHaveBeenCalledTimes(1)
+})
+
+test('replacing a stack during the exit cancels the old callback', async () => {
+  const { root, swipe } = await renderStack()
+  call(button(root, 'start'), 'onPress')
+  act(() => {
+    root.render(
+      <LumenSwipeCardStack startAction={{ label: 'Skip' }} endAction={{ label: 'Save' }} onSwipe={swipe} items={[]} />
+    )
+  })
+  act(() => {
+    for (const finish of native.completions) finish()
+  })
+  expect(swipe).not.toHaveBeenCalled()
+  expect(root.container.queryAll(node => node.type === 'Button')).toHaveLength(0)
 })

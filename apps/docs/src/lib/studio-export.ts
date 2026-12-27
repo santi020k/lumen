@@ -54,7 +54,6 @@ const glyph = (ink: DotInk) => {
     .join('')
   return `${dot}<path d="${path}" fill="none" stroke="${stroke.paint}" stroke-width="${stroke.width}" opacity="${stroke.alpha}"/>`
 }
-
 // Filters operate on a whole image layer in sRGB. Keep the vector geometry
 // selectable and avoid filtering unrelated layers behind the portrait.
 const svgLight = ({ span, glow, bloom, tint, color }: NonNullable<DotInk['lighting']>) => {
