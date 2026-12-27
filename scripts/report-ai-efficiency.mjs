@@ -3,7 +3,7 @@ import { readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { createPublicEfficiencyReport } from './lib/ai-efficiency-report.mjs'
+import { createPublicEfficiencyReport, validRunIdentity } from './lib/ai-efficiency-report.mjs'
 import { compareEfficiencyTrend, createTrendSnapshot, formatTrendMarkdown } from './lib/ai-efficiency-trend.mjs'
 
 const { values } = parseArgs({
@@ -25,10 +25,19 @@ const loadSnapshot = async path => {
   const report = await readJson(join(location, 'results.json'))
   const screenshots = new Map()
 
+  // Only inspect actual run directories in this evidence folder. A missing directory carries no evidence.
+  const directories = new Set(
+    (await readdir(location, { withFileTypes: true })).filter(entry => entry.isDirectory()).map(entry => entry.name)
+  )
   for (const run of report.runs ?? []) {
-    const files = await readdir(join(location, `${run.case}-${run.mode}-${run.repetition}`)).catch(() => [])
-
-    screenshots.set(`${run.case}/${run.mode}/${run.repetition}`, files.filter(file => file.endsWith('.png')).length)
+    assert.ok(validRunIdentity(run), 'Invalid run identity.')
+    const directory = `${run.case}-${run.mode}-${run.repetition}`
+    if (!directories.has(directory)) continue
+    const files = await readdir(join(location, directory), { withFileTypes: true })
+    screenshots.set(
+      `${run.case}/${run.mode}/${run.repetition}`,
+      files.filter(file => file.isFile() && file.name.endsWith('.png')).length
+    )
   }
 
   const review = await readJson(join(location, 'visual-review.json')).catch(error => {

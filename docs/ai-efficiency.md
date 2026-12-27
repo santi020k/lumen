@@ -130,16 +130,27 @@ pnpm run report:ai-efficiency --compare /path/to/older-evidence --compare /path/
   --output /path/to/new-trend.md
 ```
 
-Pass two or more saved reports, oldest first: an evidence directory, a raw `results.json` or a
-public export. Nothing is rerun or fetched. Each report is compared with the one before it, per
-task and approach, on pass count, failed runs, failed attempts, repairs, median duration, median
-total tokens, screenshots and an optional blind visual score. An evidence directory counts the
-screenshots in each run folder and reads an optional `visual-review.json`
-(`{ "runs": [{ "case", "mode", "repetition", "score" }] }`, scores 0–10). A metric gets a delta only
-when every run in both groups measured it; otherwise the row says `missing` or `partial`. Groups
-with a different schema, model, effort, repair allowance, verifier or scenario hash, or prompt are
-marked not comparable, and a task or approach present on one side only is unmatched. An output
-ending in `.md` is a Markdown table; anything else is JSON. Existing files are never overwritten.
+Pass two or more saved reports, oldest first. Each input can be an evidence directory, a raw
+`results.json` or a public export. The command compares consecutive reports for each task and
+approach without rerunning or fetching anything. It reports passes, failed runs, failed attempts,
+successful repairs, median duration, median total tokens, screenshot coverage and optional blind
+visual scores. Only a passing retry counts as a repair.
+
+For directory inputs the command counts runs with PNG files. An optional `visual-review.json`
+can record scores from 0 to 10. Each score must identify one recorded run, as in this example.
+
+```json
+{ "runs": [{ "case": "profile-dialog", "mode": "docs", "repetition": 1, "score": 8 }] }
+```
+
+The report rejects duplicate scores and totals that omit a failed attempt. A metric gets a
+delta only when every run in both groups measured it. Other rows show `missing` or `partial`.
+
+Each comparison needs complete repetitions and matching schema, model, effort, CLI version,
+repair allowance, harness, verifier, metrics, framework and prompt. Schema 2 also requires
+matching scenario hashes. Missing provenance or a mismatch marks a group as not comparable.
+A task or approach present on one side only is unmatched. Choose a new output path ending in
+`.md` for Markdown or `.json` for JSON. Existing files are never overwritten.
 
 The October 4 comparison also publishes a source archive alongside its JSON report. It preserves
 the measured harness, verifier, token parser, stylesheet, and MCP catalog with their original hashes,

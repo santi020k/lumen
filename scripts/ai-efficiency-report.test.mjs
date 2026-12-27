@@ -203,11 +203,107 @@ test('trend refuses deltas across protocols, prompts, or unmatched groups', () =
   assert.throws(() => compareEfficiencyTrend([createTrendSnapshot(fixture(), 'only')]), /at least two/)
 })
 
+const statuses = (before, after) =>
+  compareEfficiencyTrend([createTrendSnapshot(before, 'a'), createTrendSnapshot(after, 'b')]).steps[0].groups.map(
+    item => item.status
+  )
+
+const expanded = () => Object.assign(fixture(), { schemaVersion: 2 })
+
+test('trend needs shared model, effort, verifier, metrics and schema 2 scenario provenance', () => {
+  for (const strip of [r => delete r.model, r => delete r.effort, r => delete r.hashes.verifier]) {
+    const [before, after] = [fixture(), fixture()]
+
+    strip(before)
+
+    strip(after)
+
+    assert.ok(statuses(before, after).every(status => status === 'not-comparable'))
+  }
+
+  assert.ok(statuses(expanded(), expanded()).every(status => status === 'not-comparable'))
+
+  assert.ok(statuses(fixture(), fixture()).every(status => status === 'compared'))
+
+  const metrics = fixture()
+
+  metrics.hashes.metrics = 'f'.repeat(64)
+
+  assert.ok(statuses(fixture(), metrics).every(status => status === 'not-comparable'))
+})
+
+test('trend withholds deltas for an incomplete group or two missing prompts', () => {
+  const partial = fixture()
+  partial.runs.shift()
+  const step = compareEfficiencyTrend([createTrendSnapshot(fixture(), 'a'), createTrendSnapshot(partial, 'b')]).steps[0]
+  assert.equal(group(step, 'profile-dialog', 'scratch').status, 'not-comparable')
+  assert.equal(group(step, 'profile-dialog', 'docs').status, 'compared')
+
+  const empty = fixture()
+  empty.scenarios[0].prompt = ''
+  assert.ok(statuses(empty, empty).includes('not-comparable'))
+})
+
+test('trend rejects inconsistent review, scenario, attempt, token and screenshot evidence', () => {
+  const entry = { case: 'profile-dialog', mode: 'docs', repetition: 1, score: 8 }
+
+  assert.throws(() => createTrendSnapshot(fixture(), 'x', { review: { runs: [entry, entry] } }))
+
+  assert.throws(() => createTrendSnapshot(fixture(), 'x', { review: { runs: [{ ...entry, repetition: 9 }] } }))
+
+  const scenarios = fixture()
+
+  scenarios.scenarios[1].id = scenarios.scenarios[0].id
+
+  assert.throws(() => createTrendSnapshot(scenarios, 'x'))
+
+  const status = fixture()
+
+  status.runs[0].status = 'passed'
+
+  assert.throws(() => createTrendSnapshot(status, 'x'))
+
+  const tokens = fixture()
+
+  tokens.runs[0].usage = { ...tokens.runs[0].usage, totalTokens: 200 }
+
+  assert.throws(() => createTrendSnapshot(tokens, 'x'))
+
+  for (const screenshots of [-1, 1.5, '2']) {
+    const visual = fixture()
+
+    visual.runs[0].visual = { screenshots }
+
+    assert.throws(() => createTrendSnapshot(visual, 'x'))
+  }
+})
+
+test('trend accepts public exports beside raw reports and does not count failed retries as repaired', () => {
+  const raw = fixture()
+  const half = { inputTokens: 50, cachedInputTokens: 25, outputTokens: 10, totalTokens: 60 }
+
+  raw.runs[0].attempts = [
+    { attempt: 1, usage: { ...half, toolCalls: 1 }, diagnostic: 'First failure.' },
+    { attempt: 2, usage: { ...half, toolCalls: 0 }, diagnostic: 'Retry failure.' }
+  ]
+
+  const exported = createPublicEfficiencyReport(raw)
+
+  assert.ok(statuses(raw, exported).every(item => item === 'compared'))
+
+  for (const report of [raw, exported]) {
+    const errors = createTrendSnapshot(report, 'r').groups['profile-dialog/scratch'].errors
+
+    assert.deepEqual(errors, { failedRuns: 3, failedAttempts: 4, repairedRuns: 0 })
+  }
+})
+
 test('trend Markdown labels compared, missing and diagnostic-free rows', () => {
   const markdown = formatTrendMarkdown(
     compareEfficiencyTrend([createTrendSnapshot(fixture(), 'baseline'), createTrendSnapshot(improved(), 'candidate')])
   )
 
+  assert.match(markdown, /Failed attempts .*Successful repairs/u)
   assert.match(markdown, /## baseline → candidate/)
 
   assert.match(markdown, /\| profile-dialog \| docs \| 0\/3 → 3\/3 \| 3 → 0 \| 1000 → 500 \(-500, -50%\)/)

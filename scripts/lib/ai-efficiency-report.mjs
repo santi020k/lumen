@@ -20,10 +20,18 @@ const usageFor = value => {
   return Object.fromEntries(fields.map(key => [key, value[key]]))
 }
 
-const publicRun = (run, repetitions, cases) => {
-  assert.ok(record(run) && cases.includes(run.case) && modes.includes(run.mode), 'Unknown experiment group.')
+export const validRunIdentity = run =>
+  record(run) &&
+  typeof run.case === 'string' &&
+  /^[a-z0-9][a-z0-9-]*$/u.test(run.case) &&
+  modes.includes(run.mode) &&
+  count(run.repetition) &&
+  run.repetition > 0
 
-  assert.ok(count(run.repetition) && run.repetition >= 1 && run.repetition <= repetitions, 'Invalid repetition.')
+export const normalizeEfficiencyRun = (run, repetitions, { allowPublished = false } = {}) => {
+  assert.ok(validRunIdentity(run), 'Unknown experiment group.')
+
+  assert.ok(run.repetition <= repetitions, 'Invalid repetition.')
 
   assert.ok(['passed', 'failed'].includes(run.status) && count(run.durationMs), 'Invalid run outcome.')
 
@@ -35,13 +43,15 @@ const publicRun = (run, repetitions, cases) => {
   const attempts = run.attempts.map((attempt, index) => {
     assert.ok(record(attempt) && attempt.attempt === index + 1, 'Attempt order is inconsistent.')
 
-    assert.ok(attempt.diagnostic === null || typeof attempt.diagnostic === 'string', 'Missing verification outcome.')
+    const raw = attempt.diagnostic === null || typeof attempt.diagnostic === 'string'
+    assert.ok(raw || (allowPublished && ['passed', 'failed'].includes(attempt.status)), 'Missing verification outcome.')
 
-    return {
-      attempt: attempt.attempt,
-      usage: usageFor(attempt.usage),
-      status: attempt.diagnostic === null ? 'passed' : 'failed'
-    }
+    let status = attempt.status
+    if (raw) status = attempt.diagnostic === null ? 'passed' : 'failed'
+    if (attempt.status !== undefined) assert.equal(attempt.status, status, 'Inconsistent attempt status.')
+    if (index < run.attempts.length - 1) assert.equal(status, 'failed', 'Cannot retry a passed attempt.')
+
+    return { attempt: attempt.attempt, usage: usageFor(attempt.usage), status }
   })
 
   const usage = usageFor(run.usage)
@@ -117,7 +127,10 @@ export const createPublicEfficiencyReport = report => {
     'Publish the complete matrix, including failures.'
   )
 
-  const runs = report.runs.map(run => publicRun(run, report.repetitions, cases))
+  const runs = report.runs.map(run => {
+    assert.ok(record(run) && cases.includes(run.case), 'Unknown experiment group.')
+    return normalizeEfficiencyRun(run, report.repetitions)
+  })
 
   assert.equal(
     new Set(runs.map(run => `${run.case}/${run.mode}/${run.repetition}`)).size,

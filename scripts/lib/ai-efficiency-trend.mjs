@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict'
 
 import { median } from './ai-efficiency-metrics.mjs'
+import { normalizeEfficiencyRun, validRunIdentity } from './ai-efficiency-report.mjs'
 
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const count = value => Number.isSafeInteger(value) && value >= 0
-const modes = ['scratch', 'docs', 'skill-mcp']
 const runKey = run => `${run.case}/${run.mode}/${run.repetition}`
 
 /** Fields that must match before two snapshots measure the same thing. */
-const provenance = ['schemaVersion', 'model', 'effort', 'maxAttempts']
-const protocolHashes = ['verifier', 'scenarios']
+const provenance = ['schemaVersion', 'model', 'effort', 'cli', 'maxAttempts', 'repetitions']
+const protocolHashes = ['harness', 'metrics', 'verifier', 'scenarios']
 
 const visualScore = value => (typeof value === 'number' && value >= 0 && value <= 10 ? value : null)
 
@@ -21,8 +21,9 @@ const reviewMap = review => {
   assert.ok(record(review) && Array.isArray(review.runs), 'Visual review needs a runs array.')
 
   for (const entry of review.runs) {
-    assert.ok(record(entry) && visualScore(entry.score) !== null, 'Visual review scores are 0–10.')
+    assert.ok(validRunIdentity(entry) && visualScore(entry.score) !== null, 'Visual review scores are 0–10.')
 
+    assert.ok(!scores.has(runKey(entry)), 'Duplicate visual review score.')
     scores.set(runKey(entry), entry.score)
   }
 
@@ -41,44 +42,48 @@ export const createTrendSnapshot = (report, label, evidence = {}) => {
 
   assert.ok(Array.isArray(report.runs) && Array.isArray(report.scenarios), `${label}: missing runs or scenarios.`)
 
+  assert.ok(report.runs.length > 0, `${label}: no recorded runs.`)
   const scores = reviewMap(evidence.review)
   const screenshots = evidence.screenshots ?? new Map()
   const seen = new Set()
 
-  const runs = report.runs.map(run => {
-    assert.ok(
-      record(run) && typeof run.case === 'string' && modes.includes(run.mode) && count(run.repetition),
-      `${label}: unknown run.`
-    )
+  const prompts = new Map()
+  for (const scenario of report.scenarios) {
+    assert.ok(record(scenario) && typeof scenario.id === 'string', 'Invalid scenario.')
+    assert.ok(!prompts.has(scenario.id), 'Duplicate scenario ID.')
+    prompts.set(scenario.id, { prompt: scenario.prompt, framework: scenario.framework ?? 'react' })
+  }
 
-    assert.ok(['passed', 'failed'].includes(run.status) && count(run.durationMs), `${label}: invalid outcome.`)
+  const runs = report.runs.map(source => {
+    // Trends accept incomplete groups, but each recorded attempt still needs consistent usage.
+    const run = normalizeEfficiencyRun(source, report.repetitions ?? 10, { allowPublished: true })
+    const key = runKey(run)
+    assert.ok(!seen.has(key), `${label}: duplicate run ${key}.`)
+    seen.add(key)
 
-    assert.ok(Array.isArray(run.attempts) && run.attempts.length >= 1, `${label}: missing attempts.`)
-
-    assert.ok(!seen.has(runKey(run)), `${label}: duplicate run ${runKey(run)}.`)
-
-    seen.add(runKey(run))
-
-    const totalTokens = run.usage === null || run.usage === undefined ? null : run.usage.totalTokens
-
-    assert.ok(totalTokens === null || count(totalTokens), `${label}: invalid token total.`)
+    if (count(report.maxAttempts)) assert.ok(run.attempts.length <= report.maxAttempts, 'Retry limit exceeded.')
+    const visual = source.visual ?? {}
+    assert.ok(record(visual), 'Invalid visual evidence.')
+    const score = visual.score ?? scores.get(key) ?? null
+    const images = visual.screenshots ?? screenshots.get(key) ?? null
+    assert.ok(score === null || visualScore(score) !== null, 'Invalid visual score.')
+    assert.ok(images === null || count(images), 'Invalid screenshot count.')
+    if (scores.has(key)) assert.equal(scores.get(key), score, 'Conflicting visual scores.')
 
     return {
       case: run.case,
       mode: run.mode,
       status: run.status,
       durationMs: run.durationMs,
-      totalTokens,
-      failedAttempts: run.attempts.filter(
-        attempt => attempt.status === 'failed' || (typeof attempt.diagnostic === 'string' && attempt.diagnostic)
-      ).length,
-      repaired: run.attempts.length > 1,
-      visualScore: visualScore(run.visual?.score) ?? scores.get(runKey(run)) ?? null,
-      screenshots: run.visual?.screenshots ?? screenshots.get(runKey(run)) ?? null
+      totalTokens: run.usage?.totalTokens ?? null,
+      failedAttempts: run.attempts.filter(attempt => attempt.status === 'failed').length,
+      repaired: run.attempts.length > 1 && run.status === 'passed',
+      visualScore: score,
+      screenshots: images
     }
   })
 
-  const prompts = Object.fromEntries(report.scenarios.map(scenario => [scenario.id, scenario.prompt]))
+  for (const key of scores.keys()) assert.ok(seen.has(key), 'Visual review references an unknown run.')
 
   return {
     label,
@@ -86,7 +91,7 @@ export const createTrendSnapshot = (report, label, evidence = {}) => {
     revision: report.revision ?? null,
     ...Object.fromEntries(provenance.map(key => [key, report[key] ?? null])),
     hashes: Object.fromEntries(protocolHashes.map(key => [key, report.hashes?.[key] ?? null])),
-    prompts,
+    prompts: Object.fromEntries(prompts),
     groups: summarizeTrendGroups(runs)
   }
 }
@@ -113,7 +118,8 @@ export const summarizeTrendGroups = runs => {
   for (const run of runs) {
     const key = `${run.case}/${run.mode}`
 
-    groups.set(key, [...(groups.get(key) ?? []), run])
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(run)
   }
 
   return Object.fromEntries(
@@ -143,13 +149,26 @@ export const summarizeTrendGroups = runs => {
 const comparability = (before, after, scenario) => {
   const reasons = []
 
-  for (const key of provenance)
-    if (before[key] !== after[key]) reasons.push(`${key} differs (${before[key]} → ${after[key]})`)
+  for (const key of provenance) {
+    const valid = ['model', 'effort', 'cli'].includes(key)
+      ? typeof before[key] === 'string' && before[key].trim().length > 0
+      : count(before[key]) && before[key] > 0
+    if (!valid || before[key] !== after[key]) reasons.push(`${key} differs or is missing`)
+  }
 
-  for (const key of protocolHashes)
-    if (before.hashes[key] !== after.hashes[key]) reasons.push(`${key} hash differs or is missing`)
+  for (const key of protocolHashes) {
+    // The original two-case experiment predates the separate scenarios module.
+    if (key === 'scenarios' && before.schemaVersion === 1 && after.schemaVersion === 1) continue
+    const hash = before.hashes[key]
+    if (typeof hash !== 'string' || !/^[a-f0-9]{64}$/u.test(hash) || hash !== after.hashes[key])
+      reasons.push(`${key} hash differs or is missing`)
+  }
 
-  if (before.prompts[scenario] !== after.prompts[scenario]) reasons.push('scenario prompt differs')
+  const left = Object.hasOwn(before.prompts, scenario) ? before.prompts[scenario] : undefined
+  const right = Object.hasOwn(after.prompts, scenario) ? after.prompts[scenario] : undefined
+  if (typeof left?.prompt !== 'string' || !left.prompt.trim() || left.prompt !== right?.prompt)
+    reasons.push('scenario prompt differs or is missing')
+  if (left?.framework !== right?.framework) reasons.push('scenario framework differs')
 
   return reasons
 }
@@ -189,6 +208,8 @@ export const compareEfficiencyTrend = snapshots => {
           return { case: scenario, mode, status: 'unmatched', missingIn: left ? after.label : before.label }
 
         const reasons = comparability(before, after, scenario)
+
+        if (left.runs !== before.repetitions || right.runs !== after.repetitions) reasons.push('incomplete repetitions')
 
         if (reasons.length > 0) return { case: scenario, mode, status: 'not-comparable', reasons }
 
@@ -240,25 +261,25 @@ export const formatTrendMarkdown = trend => {
       '',
       `## ${step.from} → ${step.to}`,
       '',
-      '| Case | Approach | Passed | Failed runs | Median ms | Median tokens | Visual score | Screenshots |',
-      '| --- | --- | --- | --- | --- | --- | --- | --- |'
+      '| Case | Approach | Passed | Failed runs | Median ms | Median tokens | Visual score | Runs with screenshots | Failed attempts | Successful repairs |',
+      '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'
     )
 
     for (const group of step.groups) {
       if (group.status === 'unmatched') {
-        lines.push(`| ${group.case} | ${group.mode} | unmatched: absent in ${group.missingIn} | | | | | |`)
+        lines.push(`| ${group.case} | ${group.mode} | unmatched: absent in ${group.missingIn} | | | | | | | |`)
 
         continue
       }
 
       if (group.status === 'not-comparable') {
-        lines.push(`| ${group.case} | ${group.mode} | not comparable: ${group.reasons.join('; ')} | | | | | |`)
+        lines.push(`| ${group.case} | ${group.mode} | not comparable: ${group.reasons.join('; ')} | | | | | | | |`)
 
         continue
       }
 
       lines.push(
-        `| ${group.case} | ${group.mode} | ${group.passed.before}/${group.runs.before} → ${group.passed.after}/${group.runs.after} | ${group.errors.before.failedRuns} → ${group.errors.after.failedRuns} | ${cell(group.durationMs)} | ${cell(group.totalTokens)} | ${cell(group.visualScore)} | ${group.screenshots.before} → ${group.screenshots.after} runs |`
+        `| ${group.case} | ${group.mode} | ${group.passed.before}/${group.runs.before} → ${group.passed.after}/${group.runs.after} | ${group.errors.before.failedRuns} → ${group.errors.after.failedRuns} | ${cell(group.durationMs)} | ${cell(group.totalTokens)} | ${cell(group.visualScore)} | ${group.screenshots.before} → ${group.screenshots.after} | ${group.errors.before.failedAttempts} → ${group.errors.after.failedAttempts} | ${group.errors.before.repairedRuns} → ${group.errors.after.repairedRuns} |`
       )
     }
   }
