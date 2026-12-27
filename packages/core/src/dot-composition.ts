@@ -1,11 +1,12 @@
 import { clampDot } from './dot-model.js'
-import { maxDotConfigLength, pictureCount } from './dot-picture.js'
+import { maxDotConfigLength, maxPictureDots, pictureCount } from './dot-picture.js'
 
 export const dotArtPatterns = [
   'spectrum',
   'knot',
   'orbit',
   'wave',
+  'ribbon',
   'sphere',
   'torus',
   'galaxy',
@@ -121,12 +122,19 @@ export const dotProperties = Object.keys(dotFrameRanges).filter((key): key is Do
   Object.hasOwn(dotFrameRanges, key)
 )
 export const dotFonts = ['system-ui', 'Georgia', 'monospace', 'Arial', 'cursive', 'serif'] as const
+/** Dense sheets and packed pictures can use the full particle budget. */
+export const dotDensityLimit = (pattern: unknown, pixels: string) => {
+  if (pattern === 'ribbon') return maxPictureDots
+  return (pattern === 'image' && pictureCount(pixels)) || dotFrameRanges.density[1]
+}
 export const normalizeDotComposition = (value: unknown): DotComposition => {
   const obj = record(value)
   const pixels = typeof obj.pixels === 'string' ? obj.pixels : ''
   const detail = obj.pattern === 'image' ? pictureCount(pixels) : 0
   const scalar = (key: DotProperty, value: unknown) => {
     if (key === 'density' && detail) return bounded(value, Math.min(80, detail), detail, detail)
+    if (key === 'density' && obj.pattern === 'ribbon')
+      return bounded(value, dotFrameRanges.density[0], maxPictureDots, dotFrameRanges.density[2])
     const [lo, hi, initial] = dotFrameRanges[key]
     return bounded(value, lo, hi, initial)
   }

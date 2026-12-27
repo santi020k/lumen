@@ -57,6 +57,25 @@ import { exampleScene, maxSharedLinkChars, webExample } from '../lib/web-example
           </div>
           <p><code>mountDots(element, config)</code> accepts a scene, a project with scenes and layers, or the same data as JSON. It returns a function that removes the canvas and its listeners. Calling it again on the same element replaces the previous animation.</p>
           <p>Use <code>data-paused</code> on the container to hold a frame. The renderer respects reduced motion and pauses offscreen. Put any meaningful text in HTML so people can read it with assistive technology.</p>
+          <h3 id="scroll">Build a scene on scroll</h3>
+          <p>Remix <Link href="/studio?preset=solar-tide">Solar Tide</Link> to shape the ribbon on the homepage. In Studio, change the amplitude to deepen the folds or adjust the density up to 20,000 dots.</p>
+          <p>Mark two sections with <code>data-dot-stop</code>. The example below assembles the ribbon on load and scatters it as the second section reaches the top. Scroll back to draw it again. Reduced motion keeps the ribbon intact.</p>
+          <Code variant="block" label="HTML" copy wrap code={`<main id="story">
+  <section data-dot-stop id="tide" style="height: 100vh"></section>
+  <section data-dot-stop style="min-height: 100vh">Next section</section>
+</main>`} />
+          <Code variant="block" label="JavaScript" copy wrap code={`import { bindDotScroll, mountDots } from '@santi020k/lumen-dots'
+
+const story = document.getElementById('story')
+const tide = document.getElementById('tide')
+const stopArt = mountDots(tide, {
+  pattern: 'ribbon', density: 16800, size: 0.58, glow: 4,
+  colors: ['#ffb449', '#ff405a', '#9969ff'], gesture: 'swirl'
+})
+const stopScroll = bindDotScroll(story, ({ intro, progress, reduced }) => {
+  tide.dataset.assembly = String(reduced ? 1 : intro * (1 - progress))
+})`} />
+          <p>Call <code>stopScroll()</code> and <code>stopArt()</code> when the page unmounts. For longer pages, progress increases by one at each section.</p>
         </section>
         <section id="lumen">
           <h2>Already using Lumen?</h2>

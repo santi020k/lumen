@@ -16,14 +16,19 @@ const bind = vi.hoisted(() =>
   })
 )
 
-vi.mock('@santi020k/lumen-core/dot-studio', () => ({ bindDotComposition: bind }))
+// The scroll binding is covered by the core suite. Here it only has to be forwarded.
+const scrollCleanup = vi.hoisted(() => vi.fn())
+const bindScroll = vi.hoisted(() => vi.fn((_root: HTMLElement, _update: unknown) => scrollCleanup))
 
-const { mountDots } = await import('./index.js')
+vi.mock('@santi020k/lumen-core/dot-studio', () => ({ bindDotComposition: bind, bindDotScroll: bindScroll }))
+
+const { bindDotScroll, mountDots } = await import('./index.js')
 
 let host: HTMLElement
 
 beforeEach(() => {
   bind.mockClear()
+  bindScroll.mockClear()
   host = document.createElement('section')
   host.innerHTML = '<h1>Hello</h1><button type="button">Start</button>'
   document.body.append(host)
@@ -34,9 +39,17 @@ afterEach(() => {
 })
 
 describe('mountDots', () => {
-  it('exports only the mount function and binds nothing on import', async () => {
-    expect(Object.keys(await import('./index.js'))).toEqual(['mountDots'])
+  it('exports only the mount and scroll functions and binds nothing on import', async () => {
+    expect(Object.keys(await import('./index.js'))).toEqual(['bindDotScroll', 'mountDots'])
     expect(bind).not.toHaveBeenCalled()
+    expect(bindScroll).not.toHaveBeenCalled()
+  })
+
+  it('forwards bindDotScroll to the core binding and returns its cleanup', () => {
+    const update = () => undefined
+
+    expect(bindDotScroll(host, update)).toBe(scrollCleanup)
+    expect(bindScroll).toHaveBeenCalledWith(host, update)
   })
 
   it('passes a single scene to the core binding as data-config', () => {

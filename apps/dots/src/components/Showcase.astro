@@ -12,15 +12,15 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
   ([id, grade]) => ({ id, grade, label: id.charAt(0).toUpperCase() + id.slice(1) })
 )
 ---
-<section class="showcase" aria-labelledby="headline" data-exhibit>
+<section id="afterglow" class="showcase" aria-labelledby="portrait-heading" data-exhibit data-dot-stop>
   <div class="shell">
     <div class="stage">
       <div class="title">
         <div class="eyebrow" aria-live="polite" aria-atomic="true">
-          <span>Live in Dot Studio</span>
+          <span>02</span>
           <span data-name>{portrait.name}</span>
         </div>
-        <h1 id="headline">Every image <br />has a thousand <em>possibilities.</em></h1>
+        <h2 id="portrait-heading">Every image <br />has a thousand <em>possibilities.</em></h2>
       </div>
       <div class="field">
         <ImageComparison class="portrait" data-portrait ratio={1} value={100} beforeLabel="Photo" afterLabel="Dots" label="Compare the photo with Afterglow">
@@ -42,7 +42,7 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
         </div>
       </div>
       <div class="copy">
-        <p>Turn photos, words and sound into interactive dot art. Create and export right in your browser.</p>
+        <p>Drag the slider to see the source photo. Pick a palette, then try it on your own image.</p>
         <div class="hero-actions">
           <ButtonLink href={portrait.href} class="start" data-remix>Remix in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
           <ButtonLink href={`${portrait.href}&upload=1`} variant="outline" class="browse"><Icon name="image" decorative /> Try your photo</ButtonLink>
@@ -113,7 +113,7 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     --ui-dot-height:100%;
     overflow:clip;
     color:white;
-    padding-bottom:clamp(2rem,4vw,4rem);
+    padding-block:clamp(2.25rem,5vw,5.75rem);
   }
   .stage {
     position:relative;
@@ -136,13 +136,10 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     font:500 .74rem/1.4 var(--mono);
     margin-bottom:clamp(1.35rem,2.2vw,2.3rem);
   }
-  .eyebrow::before {
-    content:"";width:.52rem;height:.52rem;
-    background:var(--coral);border-radius:50%;box-shadow:0 0 12px #ff673f99;
-  }
-  [data-name] {color:#ff916b;display:flex;align-items:center;gap:.8rem}
+  .eyebrow > span:first-child{color:var(--coral)}
+  [data-name] {color:#e3dfe3;display:flex;align-items:center;gap:.8rem}
   [data-name]::before {content:"";width:2rem;height:1px;background:#ffffff4d}
-  h1 {
+  h2 {
     margin-left:-.045em;
     font-size:clamp(2.7rem,5.65vw,5.45rem);
     font-weight:550;
@@ -200,7 +197,7 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     width:100%;
     top:0;
     background:var(--night);
-    mask-image:linear-gradient(black 56%,transparent 90%);
+    mask-image:linear-gradient(transparent, black 10%,black 56%,transparent 90%);
     border:0;
     border-radius:0;
     outline:none;
@@ -279,11 +276,11 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     mask-image:radial-gradient(ellipse,black 30%,transparent 73%);
   }
   @media(min-width:95rem){
-    .field :global(.ui-image-comparison__frame){mask-image:linear-gradient(black 60%,transparent 94%),linear-gradient(to left,transparent,black 14%);mask-composite:intersect}
+    .field :global(.ui-image-comparison__frame){mask-image:linear-gradient(transparent,black 10%,black 60%,transparent 94%),linear-gradient(to left,transparent,black 14%);mask-composite:intersect}
   }
   @media(min-width:65.01rem) and (max-height:49rem) {
     .stage{min-height:0;padding-block:3.5vw 4vw}
-    .field :global(.ui-image-comparison__frame){top:-6%;mask-image:linear-gradient(black 47%,transparent 80%)}
+    .field :global(.ui-image-comparison__frame){top:-6%;mask-image:linear-gradient(transparent,black 10%,black 47%,transparent 80%)}
     .field :global(.ui-image-comparison__caption){bottom:4%}
   }
   @media(max-width:65rem){
@@ -306,7 +303,7 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     .eyebrow{margin-bottom:1rem}
     .title{align-self:center}
     .eyebrow,.hero-actions{justify-content:center}
-    h1{font-size:clamp(2.35rem,10.95vw,4.3rem)}
+    h2{font-size:clamp(2.35rem,10.95vw,4.3rem)}
     em{margin-inline:auto}
     .field {position:relative;inset:auto;width:min(101vw,33rem);margin-top:.65rem;align-self:center;aspect-ratio:1.11}
     .field :global(.ui-image-comparison__frame){top:0;left:3%;mask-image:linear-gradient(transparent,black 12%,black 60%,transparent 92%)}

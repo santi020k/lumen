@@ -1,0 +1,147 @@
+---
+import { ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
+import { galleryPresets } from '../data/art'
+
+const tide = galleryPresets.find(item => item.name === 'Solar Tide')
+if (!tide) throw new Error('Missing Solar Tide preset')
+---
+<section class="overture" data-dot-stop aria-labelledby="headline">
+  <DotScene config={tide.config} class="tide" data-tide />
+  <div class="lead">
+    <h1 id="headline">Made of <span class="signature"><em>dots.</em><span data-letter-dust aria-hidden="true"></span></span></h1>
+    <p>Turn images, type and sound into interactive particle art.</p>
+    <div class="hero-actions">
+      <ButtonLink href={tide.href}>Remix in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+      <Link href="#picks" variant="inherit">Explore presets <Icon name="arrow-down" decorative /></Link>
+    </div>
+  </div>
+  <div class="shell caption">
+    <Link href="#afterglow" variant="inherit"><Icon name="arrow-down" decorative /> Scroll to transform</Link>
+    <Link href={tide.href} variant="inherit"><span>01</span> Solar Tide <Icon name="arrow-up-right" decorative /></Link>
+  </div>
+</section>
+<style>
+  .overture {
+    position:relative;
+    display:grid;
+    min-height:max(42rem,100svh);
+    isolation:isolate;
+    overflow:clip;
+  }
+  .overture :global(.tide) {
+    position:absolute;
+    inset:36% 0 0;
+    height:auto;
+    width:auto;
+    z-index:-1;
+    mask-image:linear-gradient(transparent,black 18%,black 77%,transparent 97%),radial-gradient(ellipse 33% 41% at 50% 0%,transparent 47%,black);
+    mask-composite:intersect;
+  }
+  .lead {
+    align-self:start;
+    padding:clamp(9rem,17svh,16rem) 1.1rem 8rem;
+    text-align:center;
+    pointer-events:none;
+  }
+  h1 {
+    font-size:clamp(6rem,min(11.8vw,19svh),15rem);
+    font-weight:560;
+    line-height:.97;
+    letter-spacing:-.064em;word-spacing:.052em;
+    white-space:nowrap;
+  }
+  .signature {position:relative;display:inline-block}
+  [data-letter-dust] {
+    position:absolute;pointer-events:none;
+    top:50%;left:-21%;
+    width:182%;aspect-ratio:1;
+    transform:translateY(-50%);
+  }
+  .signature:has([data-dots=live]) em {
+    mask-image:linear-gradient(to right, black 24%, #000a 63%,#0004 98%);
+  }
+  @media(forced-colors:active){
+    .signature:has([data-dots=live]) em {mask-image:none}
+    [data-letter-dust]{display:none}
+  }
+  @media(scripting:enabled) and (prefers-reduced-motion:no-preference) {
+    :global([data-journey]:not([data-ready])) .lead,
+    :global([data-journey]:not([data-ready])) .caption,
+    :global([data-journey]:not([data-ready])) :global(.tide) {
+      animation:wait-for-dots .9s both;
+    }
+    @keyframes wait-for-dots {0%,65%{opacity:0}100%{opacity:1}}
+  }
+  em {
+    display:inline-block;
+    font:italic 400 1.18em/.92 "Times New Roman",Times,serif;
+    letter-spacing:-.064em;
+    color:#ff9b76;
+  }
+  .lead p,.hero-actions,.caption {opacity:var(--arrival,1)}
+  .lead:focus-within .hero-actions,.caption:focus-within {opacity:1}
+  .lead p {
+    font-size:clamp(1.1rem,1.52vw,1.6rem);
+    color:#ccc8cc;
+    text-wrap:balance;
+    letter-spacing:-.025em;
+    margin:clamp(1.35rem,2.45svh,2.25rem) auto 1.9rem;
+  }
+  .hero-actions,.caption,.caption :global(a) {display:flex;align-items:center}
+  .hero-actions {justify-content:center;gap:clamp(1.35rem,2vw,2.35rem)}
+  .hero-actions :global(a) {
+    pointer-events:auto;
+    display:inline-flex;
+    align-items:center;
+    min-height:3.4rem;
+    gap:.55rem;
+    font-weight:560;
+    font-size:1.03rem;
+    text-decoration:none;
+    letter-spacing:-.023em;
+  }
+  .hero-actions :global(a:first-child) {background:var(--coral);border:0;color:var(--night);padding:0 1.6rem}
+  .hero-actions :global(a:first-child:hover) {background:#ff976c}
+  .caption {
+    position:absolute;
+    bottom:clamp(1rem,3svh,2.5rem);
+    inset-inline:0;
+    justify-content:space-between;
+  }
+  .caption :global(a) {
+    gap:.78rem;
+    text-decoration:none;
+    font:500 .71rem/1.5 var(--mono);
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    min-height:2.75rem;
+    color:#dfdbdd;
+  }
+  .caption :global(a){text-shadow:0 1px 5px #000}
+  .caption span {color:var(--coral);display:inline-flex;align-items:center;gap:.85rem}
+  .caption span::after {content:'';height:1px;width:2.75rem;background:#ffffff68}
+  .caption :global(a:hover),.hero-actions :global(a+a:hover){color:#ff936f}
+  @media(max-width:56rem) {
+    .overture {min-height:max(44rem,100svh)}
+    .lead {padding-top:max(10.3rem,20svh)}
+    h1 {font-size:15.1vw}
+    .lead p {max-width:24em}
+    .overture :global(.tide){inset:37% -8% 0}
+  }
+  @media(max-width:38rem){
+    .lead {padding: max(9.6rem,19svh) .9rem 5.5rem}
+    .lead p {font-size:1.07rem;max-width:20em;margin-block:1.25rem}
+    .hero-actions{gap:1.1rem}
+    .hero-actions :global(a){font-size:.91rem;min-height:3rem;gap:.35rem}
+    .hero-actions :global(a:first-child){padding-inline:.9rem}
+    .caption :global(a) {gap:.42rem;font-size:.64rem;letter-spacing:.045em}
+    .caption span{gap:.5rem}
+    .caption span::after{width:1rem}
+    .overture :global(.tide){inset:40% -4% 1%;mask-image:linear-gradient(transparent,black 22%,black 82%,transparent)}
+  }
+  @media(max-width:23rem){
+    .hero-actions{gap:.72rem}
+    .hero-actions :global(a){font-size:.82rem}
+    .hero-actions :global(a:first-child){padding-inline:.72rem}
+  }
+</style>

@@ -39,6 +39,14 @@ test('previews the same layers and scenes as Studio for both gallery and shared 
   expect(readSharedProject('/studio?preset=missing')).toBeUndefined()
 })
 
+test('Solar Tide opens the same full-density ribbon in Studio', () => {
+  const tide = galleryPresets.find(item => item.href === '/studio?preset=solar-tide')
+  if (!tide) throw new Error('Missing Solar Tide preset')
+  const config = readDotProject(tide.config)
+  expect(config).toEqual(readSharedProject(tide.href))
+  expect(config.scenes[0]).toMatchObject({ pattern: 'ribbon', density: 16800, gesture: 'swirl' })
+})
+
 test('the homepage Afterglow matches the Studio preset, including its subtle rightward flow', () => {
   const portrait = galleryPresets.find(item => item.name === 'Afterglow')
   if (!portrait) throw new Error('Missing Afterglow preset')

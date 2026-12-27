@@ -288,6 +288,24 @@ export const projectDot = (
       z = sin(turn)
       break
     }
+    case 'ribbon': {
+      // Traverse the folds in rows, with a slower traveling wave across the width.
+      // Outer strands shed individual sparks instead of ending in a hard edge.
+      const cols = Math.max(2, Math.round(Math.sqrt(n * aspect * 3.45)))
+      const v = Math.floor(index / cols) / Math.max(1, Math.ceil(n / cols) - 1)
+      const edge = Math.abs(v * 2 - 1)
+      const spray = edge ** 12 * (0.22 + p.c * 1.6)
+      const s = (index % cols) / (cols - 1) + (a - 0.5) * (0.001 + spray * 0.15)
+      const turn = 6.6 * s + 1.85 * v + 0.34 * sin(t * 0.8)
+      const fold = 11 * s - 4.1 * v + 1.12 + 0.85 * sin(angle)
+      x = (s - 0.5) * 2.62 * aspect
+      y =
+        wave * (0.5 * sin(turn - 2.42) + 0.26 * sin(fold - 0.6) + 0.13 * cos(3 * turn - 3.8 * v + t)) +
+        (v - 0.5) * 1.21 +
+        (b - 0.5) * (0.008 + spray * 1.95)
+      z = 0.48 * cos(turn - 2.42) - 0.49 * cos(fold) + 0.32 * sin(v * tau * 3 + t) - spray * 0.44
+      break
+    }
     case 'terrain':
     case 'spectrum':
     case 'wave':

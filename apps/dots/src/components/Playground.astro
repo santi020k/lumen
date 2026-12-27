@@ -4,16 +4,14 @@ import { palettes, sampleWord, wordmark } from '../lib/wordmark'
 
 const sample = wordmark(sampleWord, 0)
 ---
-<section id="playground" class="playground" aria-labelledby="playground-title">
+<section data-dot-stop id="playground" class="playground" aria-labelledby="playground-title">
   <div class="intro">
-    <span class="kicker">Type playground</span>
+    <span class="label"><span>03</span> Magnetic type</span>
     <h2 id="playground-title">Words with <em>gravity.</em></h2>
     <p>Type your name and choose a palette.<span class="motion-hint"> Move across the letters to pull the dots along.</span></p>
   </div>
   <div class="screen">
     <DotScene config={sample.config} data-lettering />
-    <span class="readout"><Icon name="magnet" decorative size="sm" /> Magnet</span>
-    <span class="count">3,000 dots</span>
   </div>
   <div class="settings">
     <div class="entry">
@@ -62,105 +60,90 @@ const sample = wordmark(sampleWord, 0)
 
 <style>
   .playground {
+    --ink:0 0% 100%;
+    --ink-soft:0 0% 80%;
+    --canvas:0 0% 4%;
+    --brand:13 100% 69%;
+    background:var(--night);
+    color:white;
     display:grid;
-    grid-template-columns:minmax(0, 56fr) minmax(0, 38fr);
-    column-gap:6%;
-    row-gap:2rem;
-    align-items:center;
-    padding-block:clamp(4.25rem,8vw,8.5rem);
-  }
-  .intro {align-self:end}
-  .kicker {display:block;margin-bottom:1.25rem}
-  h2 em {display:block}
-  p {max-width:22em;margin-top:1.5rem}
-  .screen {
-    --ui-dot-height: 100%;
-    position:relative;
-    grid-area:1/1/3;
-    align-self:stretch;
-    min-height:clamp(23rem,34vw,34rem);
-    background:radial-gradient(circle,#ffffff1f 1px,transparent 1.2px) center / 24px 24px, var(--night);
+    justify-items:center;
+    text-align:center;
+    padding-block:clamp(4rem,6vw,6.5rem) clamp(5rem,8vw,9rem);
     overflow:clip;
-    border-radius:1.35rem;
+  }
+  .intro {width:min(92%,60rem)}
+  .label {
+    display:flex;
+    justify-content:center;align-items:center;gap:.8rem;
+    font:500 .74rem/1.4 var(--mono);letter-spacing:.095em;
+    text-transform:uppercase;
+    margin-bottom:1.55rem;
+  }
+  .label span {display:inline-flex;align-items:center;gap:.8rem;color:var(--coral)}
+  .label span::after {content:"";width:2.5rem;height:1px;background:#ffffff59}
+  em {color:#ff9b76}
+  p {margin:1.45rem auto 0;text-wrap:balance}
+  .screen {
+    position:relative;
+    width:min(100%,78rem);
+    height:clamp(13rem,32vw,29rem);
+    --ui-dot-height:100%;
     cursor:crosshair;
   }
   .screen :global([data-lettering]) {position:absolute;inset:0}
   :global([data-ui-motion="reduce"]) .motion-hint{display:none}
-  @media(prefers-reduced-motion:reduce){.motion-hint{display:none}}
-  .readout,.count {
-    position:absolute;
-    top:1.55rem;
-    display:flex;
-    align-items:center;
-    gap:.6rem;
-    color:#dbd7d5;
-    font:500 .75rem/1.4 var(--mono);
-    text-transform:uppercase;
-    letter-spacing:.06em;
-    pointer-events:none;
+  @media(prefers-reduced-motion:reduce) {.motion-hint{display:none}}
+  .settings,.entry {display:flex;gap:1.5rem;align-items:center;justify-content:center}
+  .settings {
+    max-width:92%;
+    flex-wrap:wrap;
+    border:1px solid #ffffff30;
+    border-radius:4rem;
+    background:#161517;
+    padding:.62rem;
   }
-  .readout {left:1.55rem}
-  .count {right:1.55rem}
-  .settings {display:grid;gap:1.6rem;align-self:start;justify-items:start}
-  .entry {display:flex;flex-wrap:wrap;gap:1.1rem;align-items:end;width:100%}
-  .word {display:grid;gap:.6rem;width:min(100%,14rem)}
-  .word :global(label) {font-size:.94rem}
-  .word :global(input) {
-    width:100%;
-    background:transparent;
-    border:1px solid hsl(var(--ink) / .35);
-    border-radius:.65rem;
-    height:3.1rem;
-    padding-inline:1rem;
-    font-size:1.1rem;
+  .word {position:relative}
+  .word :global(label){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .word :global(input){
+    width:13rem;
+    height:3.2rem;
+    padding-inline:1.25rem;
+    font-size:1.09rem;
+    background:#060606;
+    color:white;
+    border:1px solid #ffffff30;
+    border-radius:3rem;
   }
-  .colors {display:flex;gap:.25rem;height:3.1rem;align-items:center}
+  .colors {display:flex;align-items:center}
   .colors :global(button) {
-    width:2.75rem;
-    height:2.75rem;
-    padding:.25rem;
-    border:2px solid transparent;
+    width:2.65rem;height:2.75rem;
+    padding:0;
+    background:transparent;
+    border:0;box-shadow:none;
     border-radius:50%;
-    box-shadow:none;
   }
-  .colors :global(button:hover) {border-color:hsl(var(--ink) / .35)}
-  .colors :global(button[aria-pressed=true]) {border-color:hsl(var(--ink))}
-  .colors span {display:block;width:2rem;height:2rem;border-radius:50%}
+  .colors span {display:block;width:1.67rem;height:1.67rem;border-radius:50%}
+  .colors :global(button:hover) span {outline:1px solid #ffffff80;outline-offset:3px}
+  .colors :global(button[aria-pressed=true]) span {outline:1.5px solid white;outline-offset:3px}
   .settings :global(.edit) {
-    background:hsl(var(--ink));
+    background:white;color:var(--night);
     border-color:transparent;
-    color:hsl(var(--canvas));
-    min-height:3.35rem;
+    min-height:3.2rem;
     padding-inline:1.5rem;
     border-radius:3rem;
     letter-spacing:-.02em;
     gap:.8rem;
   }
-  .settings :global(.edit:hover) {background:var(--coral);color:var(--night)}
-  @media(max-width:75rem) {
-    .word {width:100%}
-    .entry {gap:.6rem}
-    .playground,.settings {row-gap:1.3rem}
-  }
+  .settings :global(.edit:hover) {background:var(--coral)}
   @media(max-width:48rem) {
-    .playground {grid-template-columns:100%;padding-block:3.65rem}
-    h2 em {display:inline}
-    p {max-width:30em;margin-top:.8rem}
-    .screen {grid-area:auto;min-height:0;aspect-ratio:1.75}
-    .entry {gap:1rem}
-    .word {width:auto;flex:1 1 9rem}
-    .readout,.count {top:.9rem;font-size:.64rem}
-    .readout {left:1rem}
-    .count {right:1rem}
-    .kicker{margin-bottom:.85rem}
-  }
-  @media(max-width:26rem) {
-    .entry {gap:.75rem}
-    .word {min-width:0;flex:1}
-    .entry {gap:.44rem}
-    .colors {gap:0}
-    .colors :global(button){width:2.35rem;height:2.35rem}
-    .colors span {width:1.6rem;height:1.6rem}
-    .settings :global(.edit) {width:100%}
+    .settings {gap:.65rem;flex-direction:column;border-radius:1.85rem}
+    .entry {gap:.5rem;width:100%}
+    .word {flex:1;min-width:0}
+    .word :global(input) {width:100%;padding-inline:1rem;font-size:1rem}
+    .colors :global(button){width:2.35rem}
+    .colors span {width:1.38rem;height:1.38rem}
+    .settings :global(.edit){width:100%}
+    .intro p{max-width:25em}
   }
 </style>

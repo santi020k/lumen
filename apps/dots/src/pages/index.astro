@@ -1,6 +1,7 @@
 ---
 import { ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
 import ArtGrid from '../components/ArtGrid.astro'
+import Overture from '../components/Overture.astro'
 import Playground from '../components/Playground.astro'
 import Showcase from '../components/Showcase.astro'
 import { galleryPresets, openArt, studies } from '../data/art'
@@ -30,11 +31,15 @@ const wave = {
   gesture: 'ripple' as const
 }
 ---
-<SiteLayout title="Lumen Dots · Interactive dot art for the web" description="Turn a photo into 20,000 interactive dots with Afterglow. Try a live wordmark, remix an artwork, or export stills, video and code from Dot Studio.">
+<SiteLayout title="Lumen Dots · Interactive dot art for the web" description="Shape a ribbon of light or turn a photo into 20,000 interactive dots. Try a live wordmark, remix an artwork, or export stills, video and code from Dot Studio.">
+  <div class="journey" data-journey>
+  <canvas class="particle-path" data-particle-path aria-hidden="true"></canvas>
+  <Overture />
   <Showcase />
-  <div class="shell collection">
+  <div class="collection">
     <Playground />
-    <section class="picks" aria-labelledby="picks">
+    <div class="shell">
+    <section data-dot-stop class="picks" aria-labelledby="picks">
       <div class="section-title">
         <div>
           <span class="kicker">Featured presets</span>
@@ -52,8 +57,9 @@ const wave = {
         </Link>
       ))}
     </section>
+    </div>
   </div>
-  <section class="closing" aria-labelledby="create">
+  <section data-dot-stop class="closing" aria-labelledby="create">
     <div class="shell">
       <div class="invitation">
         <h2 id="create">Make it <em>yours.</em></h2>
@@ -63,9 +69,21 @@ const wave = {
       <DotScene config={JSON.stringify(wave)} class="ripple" />
     </div>
   </section>
+  </div>
 </SiteLayout>
 
+<script>
+  import { bindParticleJourney } from '../lib/particle-journey'
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-journey]')
+    if (root) bindParticleJourney(root)
+  })
+</script>
+
 <style>
+  @media print{.journey :global(:is(h1,h2)){opacity:1}.journey .particle-path {display:none}}
+  .particle-path {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  .journey {position:relative;isolation:isolate}
   .collection :global(h2), .closing h2 {
     font-size:clamp(2.9rem,5.1vw,5.2rem);
     font-weight:550;
@@ -84,7 +102,7 @@ const wave = {
     color:hsl(var(--ink-soft));
     text-wrap:pretty;
   }
-  .picks {border-top:1px solid hsl(var(--line));padding-block:clamp(3.6rem,6vw,6rem)}
+  .picks {padding-block:clamp(3.6rem,6vw,6rem)}
   .section-title .kicker {display:block;margin-bottom:1.15rem}
   .section-title {align-items:end;margin-bottom:clamp(1.65rem,3vw,3.2rem)}
   .section-title :global(a) {gap:.6rem;text-decoration:none;letter-spacing:-.02em;font-weight:550;min-height:3rem}

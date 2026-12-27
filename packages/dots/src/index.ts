@@ -1,7 +1,8 @@
-import { bindDotComposition } from '@santi020k/lumen-core/dot-studio'
-import type { DotsCleanup, DotsConfig } from './types.js'
+import { bindDotScroll as bindCoreScroll, bindDotComposition } from '@santi020k/lumen-core/dot-studio'
+import type { DotScrollFrame, DotsCleanup, DotsConfig } from './types.js'
 
 export type {
+  DotScrollFrame,
   DotsCleanup,
   DotsConfig,
   DotsGesture,
@@ -85,3 +86,12 @@ export const mountDots = (element: HTMLElement, config: DotsConfig = {}): DotsCl
   mounted.set(element, cleanup)
   return cleanup
 }
+
+/**
+ * Report a load intro and the reader's progress through the `[data-dot-stop]` sections inside
+ * `root`. It draws nothing and only reads layout and scroll position.
+ *
+ * @returns A function that removes every listener and observer.
+ */
+export const bindDotScroll = (root: HTMLElement, update: (frame: DotScrollFrame) => void): DotsCleanup =>
+  bindCoreScroll(root, update)

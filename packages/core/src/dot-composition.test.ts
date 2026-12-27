@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import {
+  dotDensityLimit,
   dotFrameAt,
   dotPlaybackPosition,
   dotProjectDuration,
@@ -44,6 +45,26 @@ test('animation properties interpolate independently and reverse and bounce at t
   expect(dotPlaybackPosition(6, 4, 'loop')).toBe(0.5)
   expect(dotPlaybackPosition(8, 4, 'once')).toBe(1)
 })
+test('the ribbon accepts dense scenes and keyframes without changing existing geometry limits', () => {
+  const scene = normalizeDotComposition({
+    pattern: 'ribbon',
+    density: 16800,
+    keyframes: [{ property: 'density', at: 1, value: 999999 }]
+  })
+  expect(scene.density).toBe(16800)
+  expect(dotDensityLimit(scene.pattern, scene.pixels)).toBe(20000)
+  expect(dotFrameAt(scene, 1).density).toBe(20000)
+  expect(normalizeDotComposition({ pattern: 'wave', density: 16800 }).density).toBe(4000)
+  for (const count of [80, 550, scene.density]) {
+    const points = sampleDotParticles(scene, count)
+    const start = points.map((dot, i) => projectDot(scene, dot, i, count, 0, 2))
+    expect(start.every(p => [p.x, p.y, p.z].every(Number.isFinite))).toBe(true)
+    expect(start.some(p => p.x < -2)).toBe(true)
+    expect(start.some(p => p.x > 2)).toBe(true)
+    expect(points.some((dot, i) => projectDot(scene, dot, i, count, 1, 2).y !== start[i]?.y)).toBe(true)
+  }
+})
+
 test('the same particle keeps its identity when changing geometry and depth', () => {
   const sphere = normalizeDotComposition({ pattern: 'sphere' })
   const ring = normalizeDotComposition({ pattern: 'torus' })

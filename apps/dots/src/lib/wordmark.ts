@@ -17,8 +17,8 @@ export const wordmark = (value: string, palette: number) => {
     gesture: 'magnet',
     colors: palettes[palette]?.colors ?? ember.colors,
     weight: 850,
-    density: 3000,
-    size: Math.min(2.1, 15 / Array.from(word).length),
+    density: 3900,
+    size: Math.min(1.48, 12 / Array.from(word).length),
     elasticity: 0.85,
     text: word
   } satisfies DotsScene)

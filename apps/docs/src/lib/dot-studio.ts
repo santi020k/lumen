@@ -8,6 +8,7 @@ import {
   type DotComposition,
   type DotProject,
   type DotProperty,
+  dotDensityLimit,
   dotFrameRanges,
   dotPlaybackPosition,
   dotProjectDuration,
@@ -210,7 +211,7 @@ export const initDotStudio = () => {
     const [lo, hi] = dotFrameRanges[prop]
     const count = prop === 'density' ? pictureCount(art.pixels) : 0
     slider.min = String(count ? Math.min(lo, count) : lo)
-    slider.max = String(count || hi)
+    slider.max = String(prop === 'density' ? dotDensityLimit(art.pattern, art.pixels) : hi)
     const densityStep = count ? '1' : '10'
     slider.step = prop === 'density' ? densityStep : '.05'
     slider.value = String(art[prop])
@@ -335,7 +336,7 @@ export const initDotStudio = () => {
     for (const id of ['art-density', 'image-density']) {
       const density = control(`#${id}`, HTMLInputElement)
       density.min = String(detail ? Math.min(detail, 80) : 80)
-      density.max = String(detail || dotFrameRanges.density[1])
+      density.max = String(dotDensityLimit(art.pattern, art.pixels))
       density.step = detail ? '1' : '10'
     }
     control('#art-scale', HTMLInputElement).step = detail ? '0.01' : '0.05'

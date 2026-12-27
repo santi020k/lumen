@@ -2,7 +2,7 @@
 
 Put a Lumen Dot Studio animation behind any element on a web page with one function. The package is a
 single ES module with no dependencies and no stylesheet, and importing it changes nothing until you
-call `mountDots`.
+call `mountDots` or `bindDotScroll`.
 
 It runs the same renderer as Lumen's dot components. Keep your existing Lumen imports if you
 already use an adapter. Native apps continue to use Lumen's platform packages.
@@ -93,6 +93,60 @@ Calling `mountDots` again on the same element replaces the earlier animation.
   has `data-ui-motion="reduce"`, or while the element has a `data-paused` attribute.
 - Pointer movement and taps disturb the dots unless motion is reduced. Taps never block scrolling.
 
+## Assembly and scroll timing
+
+A mounted element reads its `data-assembly` attribute on every frame. The value runs from 0, where
+the dots are scattered or hidden, to 1, where the artwork is fully formed. Without the attribute the
+artwork is fully formed. Under reduced motion it stays at 1 whatever the attribute says.
+
+`bindDotScroll(root, update)` reports a load intro and the reader's progress through sections. It
+draws nothing and returns a cleanup function. Together they let a ribbon gather as the page loads.
+
+```html
+<main id="story">
+  <div id="stage" style="position: fixed; inset: 0; z-index: -1"></div>
+  <section data-dot-stop>Intro</section>
+  <section data-dot-stop>Details</section>
+</main>
+
+<script type="module">
+  import { bindDotScroll, mountDots } from '@santi020k/lumen-dots'
+
+  const stage = document.getElementById('stage')
+  const stopDots = mountDots(stage, { pattern: 'ribbon', density: 16800, size: 0.58, glow: 4 })
+
+  const stopScroll = bindDotScroll(document.getElementById('story'), ({ intro, reduced }) => {
+    // Ease the linear intro. Reduced motion reports an intro of 1.
+    const assembly = reduced ? 1 : 1 - (1 - intro) ** 3
+
+    stage.dataset.assembly = assembly.toFixed(3)
+  })
+
+  // Later, when the page is torn down
+  // stopScroll()
+  // stopDots()
+</script>
+```
+
+The ribbon pattern accepts a `density` of up to 20,000 dots, the same budget as an image scene.
+Other generated patterns stop at 4,000. Higher values are clamped.
+
+- `progress` is a whole number `i` when the top of the `i`th `[data-dot-stop]` inside the root
+  meets the top of the viewport. It interpolates between stops, stays at 0 above the first, at the
+  last index below the last, and is 0 without stops. `width` and `height` are the viewport size.
+- `intro` rises linearly from 0 to 1 over about 1.4 seconds while the root is on screen and the tab
+  is visible, so ease it yourself. It finishes within 240 ms once the reader scrolls or when the
+  page opens partway down, and never plays again.
+- Under reduced motion `intro` is 1 and `reduced` is true. That covers the system setting and
+  `data-ui-motion="reduce"` on the root or an ancestor, as set by Lumen's motion toggle. Progress
+  still follows the scroll, so show the final state directly. Turning motion back on doesn't replay
+  the intro.
+- `update` runs in an animation frame and only when a value changed. Scrolling never forces layout.
+  Stops are measured when the window, the root, the page or a stop resizes, or when stops are added
+  or removed. Nothing runs while the root is off screen or the tab is hidden.
+- It reads the window's scroll position and never scrolls or blocks scrolling. It doesn't follow
+  scroll containers, `scroll-margin` or sticky headers, so offset those in your renderer.
+
 ## Styling
 
 You don't need any CSS. While mounted, `mountDots` sets `position: relative` on a static element and
@@ -108,6 +162,8 @@ that slot changes how the dots behave.
 
 Any browser with `ResizeObserver` and `IntersectionObserver`. Where those are missing, or on the
 server, `mountDots` draws nothing and returns a cleanup function that does nothing.
+On the server `bindDotScroll` also returns a cleanup that does nothing. Without the observers it
+still follows scroll and window resizes, but treats the root as always on screen.
 
 ## License
 

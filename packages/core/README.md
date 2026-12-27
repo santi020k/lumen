@@ -1055,6 +1055,13 @@ together in a wave that returns to its start at the end of each loop. `direction
 scene transitions only. When the renderer collects vector dots from a single flowing image scene,
 dots in the same band share one `drift` function, so an animated SVG can move each band once.
 
+Use `pattern: 'ribbon'` for a moving sheet of up to 20,000 dots. The rotation and amplitude
+controls change the folds. The web binding reads `data-assembly` on the host, from 0 (scattered
+out of view) through 1 (fully assembled). Omit the attribute to show the finished scene.
+`bindDotScroll(root, update)` reports the opening animation and progress between
+`[data-dot-stop]` sections. Call the function it returns when you remove the page.
+Reduced motion shows the complete artwork immediately.
+
 See [Dot Studio and particle animations](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations).
 
 ## Dots and paused motion

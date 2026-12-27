@@ -7,6 +7,7 @@ export type DotsPattern =
   | 'knot'
   | 'orbit'
   | 'wave'
+  | 'ribbon'
   | 'sphere'
   | 'torus'
   | 'galaxy'
@@ -151,3 +152,17 @@ export type DotsConfig = DotsScene | DotsProject | string
 
 /** Stops the animation and restores the element. Calling it again does nothing. */
 export type DotsCleanup = () => void
+
+/** One reading that `bindDotScroll` sends to its update function. */
+export interface DotScrollFrame {
+  /** Linear load intro from 0 to 1. Always 1 under reduced motion. */
+  intro: number
+  /** Interpolated index of the `[data-dot-stop]` at the top of the viewport, clamped to the stops. */
+  progress: number
+  /** Whether the visitor or the page asks for reduced motion. */
+  reduced: boolean
+  /** Viewport width in CSS pixels. */
+  width: number
+  /** Viewport height in CSS pixels. */
+  height: number
+}

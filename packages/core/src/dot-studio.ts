@@ -9,6 +9,7 @@ export * from './dot-composition.js'
 export { encodePicture, maxPictureDots, type PictureSample, pictureCount } from './dot-picture.js'
 export { createDotRenderer, type DotInk } from './dot-renderer.js'
 export { dotImageSide, sampleDotImage } from './dot-sampling.js'
+export { bindDotScroll, type DotScrollFrame } from './dot-scroll.js'
 
 const defaults: Record<string, DotCompositionInput> = {
   'dot-geometry': { pattern: 'torus' },
@@ -74,12 +75,14 @@ export const bindDotComposition = (root: HTMLElement) => {
     }
     const position = Number(root.dataset.position)
     const manual = Number.isFinite(position)
+    const assembly = Number(root.dataset.assembly)
     render(
       canvas,
       still && !manual ? 0 : clock,
       still ? undefined : touch,
       false,
-      manual ? clampDot(position) : undefined
+      manual ? clampDot(position) : undefined,
+      Number.isFinite(assembly) && (!still || !isLumenWorkflowMotionReduced(root)) ? clampDot(assembly) : 1
     )
     root.dataset.dots = 'live'
     const scene = project.scenes[0]
@@ -142,7 +145,9 @@ export const bindDotComposition = (root: HTMLElement) => {
     }
     wake()
   })
-  observer.observe(root, { attributeFilter: ['data-config', 'data-paused', 'data-position', 'data-ui-motion'] })
+  observer.observe(root, {
+    attributeFilter: ['data-config', 'data-paused', 'data-position', 'data-assembly', 'data-ui-motion']
+  })
   for (let node = root.parentElement; node; node = node.parentElement)
     observer.observe(node, { attributeFilter: ['data-ui-motion'] })
   resize.observe(root)

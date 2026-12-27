@@ -242,6 +242,22 @@ export const presets: StudioPreset[] = [
       }
     ]
   },
+  {
+    id: 'solar-tide',
+    name: 'Solar Tide',
+    art: {
+      pattern: 'ribbon',
+      colors: ['#ffb449', '#ff405a', '#9969ff'],
+      gesture: 'swirl',
+      density: 16800,
+      glow: 4,
+      size: 0.58,
+      speed: 0.5,
+      amplitude: 1.06,
+      rotation: 0.84,
+      seconds: 8
+    }
+  },
   { name: 'Aurora', art: { pattern: 'aurora', colors: ['#2ccaff', '#55f4ad', '#bc8aff'], amplitude: 1.35 } },
   {
     name: 'Black hole',

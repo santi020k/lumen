@@ -5,7 +5,7 @@ import {
   dotPlaybackPosition,
   dotProjectDuration
 } from './dot-composition.js'
-import { clampDot, easeDot } from './dot-model.js'
+import { clampDot, easeDot, rampDot } from './dot-model.js'
 import { maxPictureDots } from './dot-picture.js'
 import { type DotParticle, projectDot, sampleDotParticles } from './dot-points.js'
 
@@ -178,7 +178,7 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
     samples.set(art, entry)
     return entry
   }
-  return (canvas: HTMLCanvasElement, time: number, touch?: Touch, collect = false, head?: number) => {
+  return (canvas: HTMLCanvasElement, time: number, touch?: Touch, collect = false, head?: number, assembly = 1) => {
     const context = canvas.getContext('2d')
     const inks: DotInk[] = []
     if (!context) return inks
@@ -227,6 +227,7 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         !fraction &&
         !collect &&
         !a.keyframes.length &&
+        assembly === 1 &&
         !a.flow &&
         !a.gravity &&
         !a.turbulence &&
@@ -244,7 +245,9 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         return
       }
       const glow = a.glow * pixels
-      const lighting = detailed && (a.glow || a.bloom) ? imageLighting(a, Math.min(width, height)) : undefined
+      const ribbon = a.pattern === 'ribbon'
+      const lighting =
+        (detailed || ribbon) && (a.glow || a.bloom) ? imageLighting(a, Math.min(width, height)) : undefined
       let pen = context
       if (reusable || (lighting && !collect)) {
         surface ??= canvas.ownerDocument.createElement('canvas')
@@ -258,7 +261,8 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         still = reusable && layerContext ? { art: first, x: pointer?.x, y: pointer?.y } : undefined
       }
       pen.save()
-      if (glow && !detailed) {
+      if (ribbon) pen.globalCompositeOperation = 'lighter'
+      if (glow && !lighting) {
         pen.shadowBlur = glow
         pen.shadowColor = a.colors[0] ?? '#9281ff'
       }
@@ -284,6 +288,16 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         }
         if (fraction && b.effect === 'fade') alpha *= Math.abs(2 * fraction - 1)
         if (fraction && b.effect === 'wipe') alpha *= clampDot(Math.abs(fraction - p.u) * 9)
+        if (assembly < 1) {
+          // The same particle follows the same arc when the user reverses a scroll.
+          const delay = clampDot(x / width) * 0.24 + p.c * 0.32
+          const gather = rampDot(delay, delay + 0.44, assembly)
+          const spread = 1 - gather
+          const path = (p.a - 0.5) * 7 + spread * 4
+          x += width * spread * (0.19 * Math.cos(path) + (p.b - 0.5) * 0.69)
+          y += height * spread * (0.3 * Math.sin(path) + (p.c - 0.27) * 0.95)
+          alpha *= rampDot(0, 0.48, assembly) * (0.52 + 0.48 * gather)
+        }
         if (z <= -1.99 || alpha < 0.01) continue
         const radius =
           point.radius === undefined
@@ -333,6 +347,12 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
           ] ??
           '#ffffff'
         const ink: DotInk = { x, y, radius, alpha, paint: color, shape: f > 0.5 ? b.shape : a.shape }
+        if (ribbon) {
+          // Preserve fine strands at phone sizes. A few larger beads catch the light.
+          const flare = p.c ** 36
+          ink.radius = Math.max(radius, Math.min(size * 1.65, 0.67)) * (1 + flare * 0.95)
+          if (flare > 0.85) ink.paint = '#fff2dc'
+        }
         if (collect) {
           if (lighting) ink.lighting = lighting
           const wave = point.wave
