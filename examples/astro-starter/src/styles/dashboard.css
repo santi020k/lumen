@@ -233,11 +233,84 @@
   color: hsl(var(--ink-soft));
 }
 
+/* Dots command center. DotFlow and DotChart pause offscreen and follow the motion setting themselves. */
+.starter-revenue {
+  container: starter-revenue / inline-size;
+  position: relative;
+  overflow: hidden;
+}
+
+.starter-revenue__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.starter-revenue__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid hsl(var(--line));
+  border-radius: 999px;
+  color: hsl(var(--ink-soft));
+  font-size: var(--ui-text-caption);
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+}
+
+.starter-revenue__grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@container starter-revenue (width >= 44rem) {
+  .starter-revenue__grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* A faint scan line crosses the card while it is on screen, on fine pointers with motion allowed. */
+.starter-revenue::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 30%;
+  background: linear-gradient(90deg, transparent, hsl(var(--brand) / 0.07), transparent);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-100%);
+}
+
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  :root:not([data-ui-motion="reduce"]) .starter-revenue[data-starter-visible]::after {
+    animation: starter-revenue-sweep 9s ease-in-out infinite;
+    opacity: 1;
+  }
+}
+
+@keyframes starter-revenue-sweep {
+  to {
+    transform: translateX(440%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .starter-activity-state .ui-dot-status path {
+  .starter-activity-state .ui-dot-status path,
+  .starter-revenue__status .ui-dot-status path {
     animation: none;
     transition: none;
   }
+}
+
+:root[data-ui-motion="reduce"] .starter-activity-state .ui-dot-status path,
+:root[data-ui-motion="reduce"] .starter-revenue__status .ui-dot-status path {
+  animation: none;
+  transition: none;
 }
 
 @media (width >= 48rem) {

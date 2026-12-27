@@ -33,10 +33,9 @@ when prompted. If dependency installation is skipped, run `npm install` (or `pnp
 inside the generated project before starting the dev server.
 
 The generator fetches the starter from the `main` branch of the Lumen repository. It installs
-`@santi020k/lumen-astro` and `@santi020k/lumen-core` from npm. The lockfile uses 7.1, the first version with all thirteen families.
-With Lumen 7.2, the same markup also enables scroll-driven curves, dotted heading reveals,
-segmented goal bars and improved dialog scrolling. To upgrade after publication, run
-`pnpm update @santi020k/lumen-astro @santi020k/lumen-core` in the starter directory.
+`@santi020k/lumen-astro` and `@santi020k/lumen-core` from npm. The starter lockfile records the released versions.
+Lumen 7.2 adds scroll-driven curves, dotted heading reveals, segmented goal bars and improved
+dialog scrolling. The release workflow refreshes both dependencies together after npm verification.
 
 To preview the starter inside a Lumen checkout with its workspace dependencies installed, run
 `pnpm --filter @santi020k/lumen-docs exec astro dev` from the repository root and open
@@ -181,12 +180,12 @@ Choose **Try Dots** below the lighthouse. The button changes the whole site and 
 to Harbor on the next press. Use **Pause motion** in the header to keep the artwork still.
 The starter remembers this preference separately from the color mode.
 
-- Edit the starfield in `src/components/landing/Lighthouse.astro` to change the beam. The
+- Move the pointer over the print to steer the light. Scroll in light mode to see dusk in browsers that support scroll timelines. Edit the starfield in `src/components/landing/Lighthouse.astro` to change the beam. The
   illustration uses the same palette as the page and keeps a static SVG without JavaScript.
-- Open a product from the store grid and add it to the bag to see the burst of dots.
-- Change the dashboard period to update the order counter. The goals and activity list pair
+- Move across the featured lamp to change its lighting. Open a product from the store grid and add it to the bag to see the burst of dots.
+- Change the dashboard period to update the order counter, revenue streams and order groups. The goals and activity list pair
   graphics with readable values and status labels.
-- Filter the portfolio to see the project artwork, then scroll to the curved services section.
+- Hover over a portfolio project or focus its contact link to animate the artwork. Scroll to the curved services section.
 - Open a blog post to see the cover and reading indicator. The post determines its cover seed.
 
 ## Search, brand colors, and motion

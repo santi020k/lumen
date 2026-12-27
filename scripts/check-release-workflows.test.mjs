@@ -1685,3 +1685,18 @@ test('Compose instrumentation prepares an awake unlocked emulator before real Ba
 
   assert.ok(ciWorkflow.includes(`\${{ runner.temp }}/lumen-emulator-power.log`))
 })
+
+test('the starter refresh follows npm verification and proposes only a reviewed update', async () => {
+  const workflow = await readWorkflow('astro-starter.yml')
+  const verification = npmWorkflow.indexOf('Verify published npm package family')
+  const dispatch = npmWorkflow.indexOf('gh workflow run astro-starter.yml')
+
+  assert.ok(verification >= 0 && dispatch > verification)
+  assert.match(npmWorkflow.slice(verification, dispatch), /if: steps\.publish\.outcome == 'success'/u)
+  assert.match(workflow, /github\.ref == 'refs\/heads\/main'/u)
+  assert.match(workflow, /registry\/release-manifest\.json/u)
+  assert.match(workflow, /npm view --prefer-online/u)
+  assert.match(workflow, /pnpm install --frozen-lockfile[\s\S]+pnpm run check[\s\S]+pnpm run build/u)
+  assert.match(workflow, /capture-astro-starter\.mjs[\s\S]+actions\/upload-artifact@[\s\S]+gh pr create --base main/u)
+  assert.doesNotMatch(workflow, /gh pr merge|git push origin main|prepare-astro-listing/u)
+})

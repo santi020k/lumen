@@ -10,6 +10,8 @@ import CardFooter from '@santi020k/lumen-astro/components/CardFooter'
 import CardHeader from '@santi020k/lumen-astro/components/CardHeader'
 import CardTitle from '@santi020k/lumen-astro/components/CardTitle'
 import Container from '@santi020k/lumen-astro/components/Container'
+import DotCounter from '@santi020k/lumen-astro/components/DotCounter'
+import DotMorph from '@santi020k/lumen-astro/components/DotMorph'
 import Empty from '@santi020k/lumen-astro/components/Empty'
 import FormattedNumber from '@santi020k/lumen-astro/components/FormattedNumber'
 import Hero from '@santi020k/lumen-astro/components/Hero'
@@ -34,6 +36,10 @@ import QuickView from './store/QuickView.astro'
 
 const featured = products.find(product => product.id === 'arc')
 
+// The lamp's outline on the ProductArt canvas. In the Dots theme, DotMorph gathers dots into it over the drawing.
+const lampSilhouette =
+  'M88 188c0-48 32-80 72-80s72 32 72 80zM88 188a72 8 0 0 0 144 0zM156 197h8v118h-8zM114 323a46 8 0 1 0 92 0a46 8 0 1 0-92 0z'
+
 const services = [
   {
     icon: 'truck',
@@ -48,10 +54,11 @@ const services = [
 <Container size="lg">
   <div class="starter-store-bar">
     <p class="starter-store-brand">form<span> / everyday objects</span></p>
-    <ButtonLink href="#bag" variant="secondary">
+    <ButtonLink class="starter-bag-link" data-store-bag href="#bag" variant="secondary">
       <Icon name="shopping-bag" />
       Your bag
-      <Badge data-cart-count variant="secondary">0</Badge>
+      <Badge class="starter-bag-count" data-cart-count variant="secondary">0</Badge>
+      <DotCounter aria-hidden="true" class="starter-bag-dots" data-store-bag-dots value={0} />
       <VisuallyHidden>items</VisuallyHidden>
     </ButtonLink>
   </div>
@@ -67,11 +74,31 @@ const services = [
     <div slot="aside" class="starter-hero-gallery">
       {featured && (
         <figure class="starter-hero-feature">
-          <ProductArt
-            kind={featured.art}
-            finish={featured.finish}
-            label={`Illustration of the ${featured.name.toLowerCase()}`}
-          />
+          <div class="starter-hero-stage" data-store-stage>
+            <ProductArt
+              kind={featured.art}
+              finish={featured.finish}
+              label={`Illustration of the ${featured.name.toLowerCase()}`}
+            />
+            {/* Dots theme only: a light that follows the pointer, and dots that rise into the lamp. */}
+            <div class="starter-hero-light" aria-hidden="true"></div>
+            {featured.art === 'lamp' && (
+              <DotMorph
+                aria-hidden="true"
+                class="starter-hero-morph"
+                count={900}
+                data-dot-reveal="rise"
+                data-store-morph
+                label={featured.name}
+                path={lampSilhouette}
+                viewBox="0 0 320 400"
+              />
+            )}
+            <p class="starter-hero-index" aria-hidden="true">
+              <span>No. 02</span>
+              <span>{featured.category}</span>
+            </p>
+          </div>
           <figcaption>
             <Card class="starter-hero-caption" density="compact">
               <span class="starter-hero-caption-copy">
@@ -238,6 +265,7 @@ const services = [
 <ToastViewport aria-label="Bag updates" placement="bottom-right" />
 <script>
   import '../scripts/cart'
+  import '../scripts/storefront-hero'
 </script>
 <script>
   // Category filter: show the matching products and say how many are visible.
