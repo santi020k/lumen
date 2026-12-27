@@ -77,7 +77,11 @@
     "./styles/themes/classic.css": "./styles/themes/classic.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
     "./styles/effects/glass.css": "./styles/effects/glass.css",
-    "./styles/components/*.css": "./styles/components/*.css"
+    "./styles/components/*.css": "./styles/components/*.css",
+    "./scenes": {
+      "types": "./scenes.ts",
+      "import": "./scenes.ts"
+    }
   },
   "types": "./index.ts",
   "files": [
@@ -92,7 +96,9 @@
     "markdown.ts",
     "AGENTS.md",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "scenes",
+    "scenes.ts"
   ],
   "scripts": {
     "build": "astro sync && tsc -p tsconfig.json --noEmit",

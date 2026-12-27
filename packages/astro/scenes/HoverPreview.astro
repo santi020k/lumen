@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '@santi020k/lumen-core/styles/scenes.css'
+
+type Props = HTMLAttributes<'div'>
+---
+<lumen-hover-preview {...Astro.props}><slot /><div aria-hidden="true" inert><slot name="preview" /></div></lumen-hover-preview>
+
+<script>
+  import { defineLumenScenes } from '@santi020k/lumen-core/scenes'
+
+  defineLumenScenes(['HoverPreview'])
+</script>
