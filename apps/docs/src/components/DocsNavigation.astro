@@ -1,5 +1,6 @@
 ---
 import { Badge, Icon, Link } from '@santi020k/lumen-astro'
+import type { LumenIconName } from '@santi020k/lumen-core'
 
 import { chartTopics } from '../data/chart-topics'
 import { componentCategories, componentDocs } from '../data/docs'
@@ -19,6 +20,22 @@ interface Props {
 const { currentPath, platform } = Astro.props
 const platformLinks = productPlatformGuides.map(guide => [guide.label, guide.href] as const)
 const sharedLinks = sharedDocumentationLinks
+
+const sharedLinkIcons: Record<(typeof sharedDocumentationLinks)[number]['href'], LumenIconName> = {
+  '/docs': 'house',
+  '/docs/foundations': 'layers',
+  '/docs/whats-new': 'sparkles',
+  '/docs/fonts': 'type',
+  '/docs/classic': 'swatch-book',
+  '/docs/packages': 'package',
+  '/docs/wearables': 'watch',
+  '/docs/figma': 'frame',
+  '/docs/lu': 'lamp',
+  '/docs/ai-skill': 'wand-sparkles',
+  '/docs/mcp': 'server',
+  '/docs/migrations': 'git-compare-arrows',
+  '/changelog': 'newspaper'
+}
 
 const webLinks = [
   ['Web overview', '/docs/web'],
@@ -115,7 +132,10 @@ const isWebCategoryCurrent = (category: string) =>
         class:list={{ 'docs-sidebar__link': true, 'is-current': isCurrent(href) }}
         href={href}
       >
-        <span>{label}</span>
+        <span class="docs-sidebar__destination">
+          <Icon decorative name={sharedLinkIcons[href]} size="sm" />
+          <span>{label}</span>
+        </span>
         {isCurrent(href) && <Icon decorative name="arrow-right" size="sm" />}
       </Link>
     ))}
