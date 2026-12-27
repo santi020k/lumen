@@ -74,6 +74,7 @@ const appleScopeRules = [
     pattern: nativeCaptureInput,
     checks: ['captures', 'visual']
   },
+  { pattern: /^docs\/(?:native-components|playgrounds|ai-usage)\.md$/u, checks: ['swift'] },
   { pattern: /^(?:apps\/docs\/|docs\/|[A-Z][A-Z_]*\.md$)/u, checks: ['visual'] },
   { pattern: /^apps\/next-smoke\//u, checks: ['framework-visual'] },
   {
@@ -207,19 +208,21 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^(skills|plugins|\.claude-plugin)\//u,
     /^scripts\/(?:generate-plugin-package|check-plugin-package|plugin-contract\.test|evaluate-ai-agents(?:\.test)?)\.mjs$/u,
     /^scripts\/(?:lib\/plugin-(?:archive|contract)\.mjs|schemas\/agent-[^/]+\.json)$/u,
-    /^docs\/(?:agent-benchmarks|ai-usage|claude-code-plugin)\.md$/u,
+    /^docs\/(?:agent-benchmarks|ai-usage|claude-code-plugin|harmonyos)\.md$/u,
     /^registry\/lumen-[67]-contract\.json$/u,
     /^packages\/(astro|core|elements|lumen|mcp|react|tokens)\//u,
     // The MCP snapshot bundles native adapter sources, brand icons, and lumen-dioxus contracts from the
     // crate reference, README, manifest, sources, and stylesheet.
-    /^packages\/(?:arkui|compose|icons-brand|react-native|swift)\//u,
+    /^packages\/(?:arkui|compose|icons-brand|react-native|swift|swift-widget)\//u,
     /^Package\.swift$/u,
     /^packages\/dioxus\/(?:Cargo\.toml|README\.md|docs\/components\/[^/]+\.md|src\/|assets\/)/u,
     /^packages\/gpui-theme\/(?:Cargo\.toml|README\.md|themes\/|src\/)/u,
     /^scripts\/(?:lib\/dioxus-catalog\.mjs|sync-dioxus-version\.mjs|sync-gpui-version\.mjs)$/u,
     /^(?:fonts|icons|tokens)\//u,
     /^registry\/(?:lumen\.registry|native-components|release-manifest)\.json$/u,
-    /^apps\/docs\/src\/data\/site-themes\.ts$/u,
+    /^apps\/docs\/src\/data\/(?:site-themes|docs|native-components|arkui-components\.generated)\.ts$/u,
+    /^apps\/playground-harmony\/README\.md$/u,
+    /^packages\/gpui\/(?:README\.md|src\/lib\.rs)$/u,
     /^llms\.txt$/u,
     /^tsconfig[^/]*\.json$/u,
     /^vitest\.config\.ts$/u,

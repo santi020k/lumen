@@ -805,8 +805,9 @@ test('lumen-gpui-theme reference sources select the MCP snapshot checks', () => 
 
   assert.equal(classifyCiPaths(['packages/gpui-theme/tests/themes.rs']).mcp, false)
 
-  // The MCP snapshot reads lumen-gpui-theme, not the lumen-gpui crate that depends on it.
-  assert.equal(classifyCiPaths(['packages/gpui/src/lib.rs']).mcp, false)
+  // The generated installation guide reads the public crate entry and README.
+  assert.equal(classifyCiPaths(['packages/gpui/src/lib.rs']).mcp, true)
+  assert.equal(classifyCiPaths(['packages/gpui/src/form/state.rs']).mcp, false)
 })
 
 test('crate publication workflows select the web release canary without native jobs', () => {

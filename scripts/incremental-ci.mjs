@@ -239,17 +239,14 @@ export async function plan({ config, context, api, inputs = [] }) {
   }
 }
 
-function samePullRequest(run, context, workflowPath) {
+function sameBranch(run, context, workflowPath) {
   return (
     Number.isSafeInteger(run?.id) &&
     run.id < context.runId &&
     run.event === 'pull_request' &&
     run.path === workflowPath &&
-    commitPattern.test(run.head_sha ?? '') &&
     run.head_branch === context.headRef &&
-    run.head_repository?.full_name === context.headRepo &&
-    Array.isArray(run.pull_requests) &&
-    run.pull_requests.some(pr => pr?.number === context.number)
+    run.head_repository?.full_name === context.headRepo
   )
 }
 
@@ -292,7 +289,7 @@ async function selectJobs({ config, context, api, inputs }) {
   )
   if (!Array.isArray(listed?.workflow_runs)) throw new Error('the workflow run list is unreadable')
   const runs = listed.workflow_runs
-    .filter(run => samePullRequest(run, context, workflowPath))
+    .filter(run => sameBranch(run, context, workflowPath))
     .sort((left, right) => right.id - left.id)
     .slice(0, config.maxRuns)
 
@@ -313,10 +310,20 @@ async function selectJobs({ config, context, api, inputs }) {
   async function inspectRun(index) {
     const run = runs[index]
     if (!run || pending.size === 0) return
-    const pr = run.pull_requests.find(item => item?.number === number)
-    // A PR workflow tests the synthetic merge. A different base invalidates every remaining baseline.
+    // GitHub refreshes pull_requests[].head/base on old runs. Bind the event base
+    // to the run title and the tested head to run.head_sha plus every job's SHA.
+    // Stop at ambiguous history so a missing PR link cannot hide a newer failure.
+    const pr = Array.isArray(run.pull_requests) && run.pull_requests.length === 1 ? run.pull_requests[0] : undefined
     const age = Date.now() - Date.parse(run.created_at)
-    if (pr.base?.sha !== baseSha || pr.head?.sha !== run.head_sha || !(age >= 0 && age < 4 * 60 * 60 * 1000)) return
+    if (
+      pr?.number !== number ||
+      pr.base?.sha !== baseSha ||
+      (pr.head?.sha !== run.head_sha && pr.head?.sha !== headSha) ||
+      !commitPattern.test(run.head_sha ?? '') ||
+      run.display_title !== `PR #${number} · base ${baseSha}` ||
+      !(age >= 0 && age < 4 * 60 * 60 * 1000)
+    )
+      return
     const result = await api(`${prefix}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`)
     if (!Array.isArray(result?.jobs) || result.total_count > result.jobs.length)
       throw new Error(`the jobs of run ${run.id} are unreadable`)

@@ -38,7 +38,25 @@
     "packages/lumen/**",
     "packages/mcp/**",
     "apps/next-smoke/**",
-    "apps/figma-plugin/**"
+    "apps/figma-plugin/**",
+    "scripts/check-docs-performance.mjs",
+    "scripts/check-release-workflows.test.mjs",
+    "tests/frameworks/**",
+    "apps/docs/src/styles/**",
+    ".github/workflows/dioxus-visual.yml",
+    "packages/core/src/**",
+    "packages/core/CHANGELOG.md",
+    "apps/docs/src/components/**",
+    "apps/docs/src/layouts/**",
+    "apps/docs/src/lib/**",
+    "examples/astro-starter/src/**",
+    "scripts/check-framework-contracts.mjs",
+    "scripts/workflow-scope.test.mjs",
+    "tilde.toml",
+    "registry/lumen-7-contract.json",
+    "scripts/smoke-swift-package-candidate.mjs",
+    "scripts/swift-api-products.mjs",
+    "scripts/swift-api-products.test.mjs"
   ],
   "jobs": {
     "msrv": {

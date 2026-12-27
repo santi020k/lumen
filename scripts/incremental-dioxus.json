@@ -42,7 +42,12 @@
     "packages/lumen/**",
     "packages/mcp/**",
     "apps/next-smoke/**",
-    "apps/figma-plugin/**"
+    "apps/figma-plugin/**",
+    "scripts/check-docs-performance.mjs",
+    "scripts/check-release-workflows.test.mjs",
+    "tests/frameworks/**",
+    "apps/docs/src/styles/**",
+    ".github/workflows/dioxus-visual.yml"
   ],
   "jobs": {
     "compatibility": {
