@@ -8117,7 +8117,12 @@
     border-radius: inherit;
     background-color: hsl(var(--brand-solid));
     background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
-    transition: width 260ms ease;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-progress:not([data-ui-liquid], [data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar {
+      transition: width var(--ui-duration-slow) var(--ui-ease);
+    }
   }
 
   /* With a value, the root lays out the track and its label on one line. */
@@ -8139,6 +8144,17 @@
     overflow: hidden;
     border-radius: 999px;
     background: hsl(var(--surface-strong));
+  }
+
+  /* Mask the track and fill together. One extra gap in the tile calculation
+     puts the final gap beyond the track, leaving both outside edges intact. */
+  .ui-progress[data-ui-segmented="true"]:where(:not([data-ui-liquid], .ui-progress--with-value)),
+  .ui-progress[data-ui-segmented="true"]:where(:not([data-ui-liquid])) > .ui-progress__track {
+    --_ui-progress-cells: clamp(1, var(--ui-progress-segments, 8), 24);
+    --_ui-progress-gap: min(2px, 100% / (2 * var(--_ui-progress-cells) - 1));
+    mask-image: linear-gradient(to right, black max(50%, 100% - 2px), transparent 0);
+    mask-size: calc((100% + var(--_ui-progress-gap)) / var(--_ui-progress-cells)) 100%;
+    mask-repeat: repeat-x;
   }
 
   /* A square track turns the existing measured width into a level from the bottom up.
@@ -14299,6 +14315,10 @@
     font-size: max(0.75rem, calc(var(--ui-avatar-size, 2.5rem) * 0.35));
     font-weight: 700;
     vertical-align: middle;
+  }
+
+  .ui-avatar[data-ui-rounded="true"] {
+    border-radius: min(25%, var(--ui-radius-lg));
   }
 
   .ui-avatar--sm {

@@ -24,6 +24,7 @@ accessibility tree, and `gpui_ce_elements`'s text area instead.
   read the `LumenTheme` global through `cx.theme()`.
 - `LumenAssets` serves the Lucide catalog, and `LumenIcon` draws an icon from it.
 - `Button`, `Badge`, and `Spinner` are the primitives the widgets share, ready for your own views.
+  Use `Badge::new("Online").dot(true)` for a leading status dot. An explicit icon takes priority.
 - `LumenThemePicker` switches the ten presets and light or dark mode.
 - `Reasoning`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, `PromptComposer`, and `Stat`
   follow the same contracts as Lumen's web, Dioxus, `lumen-gpui`, and native components.

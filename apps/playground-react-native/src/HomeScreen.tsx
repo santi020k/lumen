@@ -302,7 +302,7 @@ const ProjectPreview = ({
             {formatStudioCopy(copy.preview.steps, { count: completedSteps })}
           </LumenText>
         </View>
-        <LumenProgress label={copy.preview.progress} max={2} value={completedSteps} />
+        <LumenProgress label={copy.preview.progress} max={2} segments={2} value={completedSteps} />
       </View>
       <LumenButton intent="secondary" onPress={onOpenExample}>
         {copy.preview.open}

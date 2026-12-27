@@ -1,7 +1,11 @@
 package com.santi020k.lumen
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Transition
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,16 +19,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -103,6 +110,18 @@ internal fun lumenStepTitleColor(colors: LumenColorPalette, state: LumenStepStat
 internal fun lumenStepConnectorColor(colors: LumenColorPalette, precedingState: LumenStepState): Color =
     if (precedingState == LumenStepState.Complete) colors.brand else colors.line
 
+/**
+ * Milliseconds a step takes to follow a controlled `currentStep` change: the standard duration scaled
+ * by the motion intensity, or zero when the user removed animations.
+ */
+internal fun lumenStepperMotionMillis(reducedMotion: Boolean, intensity: LumenMotionIntensity): Int =
+    if (reducedMotion) 0 else intensity.millis(LumenMotionDuration.Standard)
+
+private fun <T> lumenStepSpec(millis: Int): FiniteAnimationSpec<T> = if (millis <= 0) snap() else lumenTween(millis)
+
+/** The scale a check grows from as its step completes. */
+private const val LumenStepCheckEnterScale = 0.5f
+
 @Composable
 fun LumenStepper(
     label: String,
@@ -120,10 +139,15 @@ fun LumenStepper(
     }
 ) {
     val colors = LocalLumenTheme.current.colors
+    // Read once for the whole stepper, so long lists don't repeat the lookup per step.
+    val motionMillis = lumenStepperMotionMillis(lumenReducedMotion(), LocalLumenMotionIntensity.current)
     val content: @Composable () -> Unit = {
         steps.forEachIndexed { index, step ->
             androidx.compose.runtime.key(step.id) {
                 val state = resolveLumenStepState(index, currentStep, steps.size)
+                // Only the drawing follows this transition; semantics below read the target state at once.
+                // It starts at the first state, so nothing plays on entrance.
+                val transition = updateTransition(state, label = "step state")
                 val last = index == steps.lastIndex
                 // The state is announced, not shown: the marker carries it visually.
                 val semantics = Modifier.clearAndSetSemantics {
@@ -133,9 +157,9 @@ fun LumenStepper(
                     selected = state == LumenStepState.Current
                 }
                 if (horizontal) {
-                    LumenHorizontalStep(index, step, state, last, colors, semantics)
+                    LumenHorizontalStep(index, step, transition, motionMillis, last, colors, semantics)
                 } else {
-                    LumenVerticalStep(index, step, state, last, colors, semantics)
+                    LumenVerticalStep(index, step, transition, motionMillis, last, colors, semantics)
                 }
             }
         }
@@ -162,12 +186,16 @@ fun LumenStepper(
 private fun LumenVerticalStep(
     index: Int,
     step: LumenStepItem,
-    state: LumenStepState,
+    transition: Transition<LumenStepState>,
+    motionMillis: Int,
     last: Boolean,
     colors: LumenColorPalette,
     modifier: Modifier
 ) {
-    val connector = lumenStepConnectorColor(colors, state)
+    // Read in the draw phase only, so the rail recolors without recomposing the row.
+    val connector = transition.animateColor({ lumenStepSpec(motionMillis) }, label = "step connector") {
+        lumenStepConnectorColor(colors, it)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -181,7 +209,7 @@ private fun LumenVerticalStep(
                     val top = LumenStepperMetrics.MarkerSize.toPx() + LumenStepperMetrics.VerticalConnectorInset.toPx()
                     val bottom = size.height - LumenStepperMetrics.VerticalConnectorInset.toPx()
                     if (bottom > top) {
-                        drawLine(connector, Offset(x, top), Offset(x, bottom), width, StrokeCap.Round)
+                        drawLine(connector.value, Offset(x, top), Offset(x, bottom), width, StrokeCap.Round)
                     }
                 }
             }
@@ -189,8 +217,8 @@ private fun LumenVerticalStep(
             .padding(bottom = LumenStepperMetrics.VerticalStepPadding),
         verticalAlignment = Alignment.Top
     ) {
-        LumenStepMarker(index, state, colors)
-        LumenStepText(step, state, colors, Modifier.weight(1f))
+        LumenStepMarker(index, transition, motionMillis, colors)
+        LumenStepText(step, transition, motionMillis, colors, Modifier.weight(1f))
     }
 }
 
@@ -198,11 +226,15 @@ private fun LumenVerticalStep(
 private fun LumenHorizontalStep(
     index: Int,
     step: LumenStepItem,
-    state: LumenStepState,
+    transition: Transition<LumenStepState>,
+    motionMillis: Int,
     last: Boolean,
     colors: LumenColorPalette,
     modifier: Modifier
 ) {
+    val connector = transition.animateColor({ lumenStepSpec(motionMillis) }, label = "step connector") {
+        lumenStepConnectorColor(colors, it)
+    }
     val metrics = LumenStepperMetrics
     // Each step but the last is a fixed column whose connector fills the space after its text.
     val textMax = metrics.HorizontalStepWidth - metrics.MarkerSize - metrics.ConnectorMinLength - metrics.ConnectorMargin * 2
@@ -211,10 +243,11 @@ private fun LumenHorizontalStep(
             .then(modifier),
         verticalAlignment = Alignment.Top
     ) {
-        LumenStepMarker(index, state, colors)
+        LumenStepMarker(index, transition, motionMillis, colors)
         LumenStepText(
             step,
-            state,
+            transition,
+            motionMillis,
             colors,
             if (last) Modifier.weight(1f, fill = false) else Modifier.widthIn(max = textMax)
         )
@@ -228,48 +261,94 @@ private fun LumenHorizontalStep(
                         top = metrics.MarkerSize / 2 - metrics.ConnectorWidth / 2
                     )
                     .height(metrics.ConnectorWidth)
-                    .background(lumenStepConnectorColor(colors, state), CircleShape)
+                    .drawBehind {
+                        drawRoundRect(connector.value, cornerRadius = CornerRadius(size.height / 2))
+                    }
             )
         }
     }
 }
 
 @Composable
-private fun LumenStepMarker(index: Int, state: LumenStepState, colors: LumenColorPalette) {
-    val style = lumenStepMarkerStyle(colors, state)
+private fun LumenStepMarker(
+    index: Int,
+    transition: Transition<LumenStepState>,
+    motionMillis: Int,
+    colors: LumenColorPalette
+) {
+    // Fill, border and halo are read only while drawing, inside the fixed marker size, so a state
+    // change recolors the marker without layout or recomposition.
+    val fill = transition.animateColor({ lumenStepSpec(motionMillis) }, label = "step fill") {
+        lumenStepMarkerStyle(colors, it).fill
+    }
+    val border = transition.animateColor({ lumenStepSpec(motionMillis) }, label = "step border") {
+        lumenStepMarkerStyle(colors, it).border
+    }
+    // A step without a halo fades it to transparent brand rather than popping it away.
+    val ring = transition.animateColor({ lumenStepSpec(motionMillis) }, label = "step ring") {
+        lumenStepMarkerStyle(colors, it).ring ?: colors.brand.copy(alpha = 0f)
+    }
+    val content by transition.animateColor({ lumenStepSpec(motionMillis) }, label = "step content") {
+        lumenStepMarkerStyle(colors, it).content
+    }
+    val check by transition.animateFloat({ lumenStepSpec(motionMillis) }, label = "step check") {
+        if (lumenStepMarkerStyle(colors, it).showsCheck) 1f else 0f
+    }
     Box(
         modifier = Modifier
             .size(LumenStepperMetrics.MarkerSize)
             .drawBehind {
-                style.ring?.let { ring ->
-                    drawCircle(ring, radius = size.minDimension / 2 + LumenStepperMetrics.CurrentRing.toPx())
-                }
-            }
-            .background(style.fill, CircleShape)
-            .border(LumenStepperMetrics.MarkerBorder, style.border, CircleShape),
+                val radius = size.minDimension / 2
+                val stroke = LumenStepperMetrics.MarkerBorder.toPx()
+                drawCircle(ring.value, radius = radius + LumenStepperMetrics.CurrentRing.toPx())
+                drawCircle(fill.value, radius = radius)
+                drawCircle(border.value, radius = radius - stroke / 2, style = Stroke(stroke))
+            },
         contentAlignment = Alignment.Center
     ) {
-        if (style.showsCheck) {
-            LumenGlyph(LumenChromeIcons.Check, LumenStepperMetrics.CheckSize, style.content)
-        } else {
+        // The number fades out as the check grows in; at rest only one of them is composed.
+        if (check < 1f) {
             Text(
                 text = "${index + 1}",
-                color = style.content,
-                style = lumenTextStyle(13.sp, LumenTypography.BoldWeight, 13.sp)
+                color = content,
+                style = lumenTextStyle(13.sp, LumenTypography.BoldWeight, 13.sp),
+                modifier = Modifier.graphicsLayer { alpha = 1f - check }
+            )
+        }
+        if (check > 0f) {
+            LumenGlyph(
+                LumenChromeIcons.Check,
+                LumenStepperMetrics.CheckSize,
+                content,
+                Modifier.graphicsLayer {
+                    val scale = LumenStepCheckEnterScale + (1f - LumenStepCheckEnterScale) * check
+                    alpha = check
+                    scaleX = scale
+                    scaleY = scale
+                }
             )
         }
     }
 }
 
 @Composable
-private fun LumenStepText(step: LumenStepItem, state: LumenStepState, colors: LumenColorPalette, modifier: Modifier) {
+private fun LumenStepText(
+    step: LumenStepItem,
+    transition: Transition<LumenStepState>,
+    motionMillis: Int,
+    colors: LumenColorPalette,
+    modifier: Modifier
+) {
+    val title by transition.animateColor({ lumenStepSpec(motionMillis) }, label = "step title") {
+        lumenStepTitleColor(colors, it)
+    }
     Column(
         modifier = modifier.padding(start = LumenStepperMetrics.ContentGap, top = 1.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         Text(
             text = step.title,
-            color = lumenStepTitleColor(colors, state),
+            color = title,
             style = lumenTextStyle(15.sp, LumenTypography.SemiboldWeight, 24.sp)
         )
         step.description?.let {

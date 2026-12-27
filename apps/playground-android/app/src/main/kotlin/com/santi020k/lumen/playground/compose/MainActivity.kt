@@ -1535,7 +1535,7 @@ private fun FeedbackExample(
                 AlertExample(LumenAlertVariant.Destructive, "Publishing failed", "The store rejected the build. Check the signing key.")
             }
         }
-        if (visibleName == null || visibleName == "Progress") LumenProgress(value = 86f, label = "Documentation coverage")
+        if (visibleName == null || visibleName == "Progress") LumenProgress(value = 86f, label = "Documentation coverage", segments = 8)
         if ((visibleName == null || visibleName == "Banner") && showBanner) {
             LumenBanner(
                 title = "Native structured feedback",
@@ -1663,8 +1663,8 @@ private fun DataExample(saved: Boolean, onToggleSaved: () -> Unit, visibleName: 
             val portrait = remember(colors) { AvatarArtPainter(colors.brandSoft, colors.brand, colors.surface) }
             Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalAlignment = Alignment.CenterVertically) {
                 LumenAvatar(painter = portrait, size = LumenAvatarSize.Lg, label = "Ana Ruiz")
-                LumenAvatar(fallback = "LU", size = LumenAvatarSize.Lg, label = "Lumen UI")
-                LumenAvatar(painter = portrait, size = LumenAvatarSize.Md, label = "Ana Ruiz")
+                LumenAvatar(fallback = "LU", size = LumenAvatarSize.Lg, label = "Lumen UI", rounded = true)
+                LumenAvatar(painter = portrait, size = LumenAvatarSize.Md, label = "Ana Ruiz", rounded = true)
                 LumenAvatar(fallback = "SM", size = LumenAvatarSize.Md, label = "Santiago Molina")
                 LumenAvatar(fallback = "JD", size = LumenAvatarSize.Sm, label = "Jordan Diaz")
             }

@@ -489,7 +489,7 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
   },
   "avatar": {
     "exportName": "LumenAvatar",
-    "code": "import { LumenAvatar, LumenAvatarSize } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIAvatarExample {\n\n  build() {\n    Column({ space: 16 }) {\n      Row({space:16}) {\n        LumenAvatar({source:$rawfile('lumen-sample.svg'),fallback:'LM',label:'Lumen team',avatarSize:LumenAvatarSize.Lg})\n        LumenAvatar({fallback:'SM',label:'Santiago Molina'})\n      }\n    }.width('100%')\n  }\n}\n",
+    "code": "import { LumenAvatar, LumenAvatarSize } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIAvatarExample {\n\n  build() {\n    Column({ space: 16 }) {\n      Row({space:16}) {\n        LumenAvatar({source:$rawfile('lumen-sample.svg'),fallback:'LM',label:'Lumen team',avatarSize:LumenAvatarSize.Lg})\n        LumenAvatar({fallback:'SM',label:'Santiago Molina',rounded:true})\n      }\n    }.width('100%')\n  }\n}\n",
     "api": [
       {
         "name": "source",
@@ -513,6 +513,12 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "name": "avatarSize",
         "values": "LumenAvatarSize",
         "defaultValue": "LumenAvatarSize.Md",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "rounded",
+        "values": "boolean",
+        "defaultValue": "false",
         "description": "Native component input. See the usage example and package contract."
       }
     ]
@@ -4808,7 +4814,7 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
   },
   "progress": {
     "exportName": "LumenProgress",
-    "code": "import { LumenProgress } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIProgressExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenProgress({value:65,max:100,label:'Upload progress'})\n    }.width('100%')\n  }\n}\n",
+    "code": "import { LumenProgress } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIProgressExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenProgress({value:65,max:100,label:'Upload progress',segments:8})\n    }.width('100%')\n  }\n}\n",
     "api": [
       {
         "name": "value",
@@ -4826,6 +4832,12 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "name": "label",
         "values": "string",
         "defaultValue": "'Progress'",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "segments",
+        "values": "number",
+        "defaultValue": "1",
         "description": "Native component input. See the usage example and package contract."
       }
     ]

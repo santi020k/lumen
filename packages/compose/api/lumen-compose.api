@@ -4127,6 +4127,11 @@ public final class com/santi020k/lumen/R$string {
 	public static field lumen_next I
 	public static field lumen_no_results I
 	public static field lumen_no_tour_steps I
+	public static field lumen_phone_country_code I
+	public static field lumen_phone_invalid I
+	public static field lumen_phone_number I
+	public static field lumen_phone_search I
+	public static field lumen_phone_select I
 	public static field lumen_previous I
 	public static field lumen_primary_navigation I
 	public static field lumen_progress I
@@ -4197,7 +4202,9 @@ public final class com/santi020k/lumen/SettingsKt {
 public final class com/santi020k/lumen/SharedComponentsKt {
 	public static final fun LumenAlert-RSBSxBE (Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenAlertVariant;Lcom/santi020k/lumen/LumenIconResource;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenAvatar (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/String;Lcom/santi020k/lumen/LumenAvatarSize;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenAvatar (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/String;Lcom/santi020k/lumen/LumenAvatarSize;Ljava/lang/String;ZLandroidx/compose/runtime/Composer;II)V
 	public static final fun LumenCard (Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenCardVariant;Lcom/santi020k/lumen/LumenSurfacePadding;Lcom/santi020k/lumen/LumenSurfaceRadius;Lkotlin/jvm/functions/Function0;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenProgress (FLandroidx/compose/ui/Modifier;FLjava/lang/String;ILandroidx/compose/runtime/Composer;II)V
 	public static final fun LumenProgress (FLandroidx/compose/ui/Modifier;FLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 	public static final fun lumenCardPalette (Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenCardVariant;)Lcom/santi020k/lumen/LumenCardPalette;
 }

@@ -104,6 +104,7 @@ impl Render for Controls {
             .child(
                 Progress::new(12.0)
                     .max(40.0)
+                    .segments(4)
                     .value_label("12 of 40")
                     .aria_label("Captures"),
             )

@@ -26,6 +26,12 @@
 }
 
 @layer lumen.components {
+  .ui-avatar[data-ui-rounded="true"] {
+    border-radius: min(25%, var(--ui-radius-lg));
+  }
+}
+
+@layer lumen.components {
   .ui-avatar--sm {
     --ui-avatar-size: 2rem;
   }

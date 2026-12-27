@@ -1,14 +1,18 @@
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
-import { LumenTypography } from '../tokens/Tokens.generated'
-import { LumenAvatarSize, lumenAvatarFallback, lumenAvatarSize } from './Display'
+import { LumenRadius, LumenTypography } from '../tokens/Tokens.generated'
+import { LumenAvatarSize, lumenAvatarFallback, lumenAvatarRadius, lumenAvatarSize } from './Display'
 
-/** Labeled identity or decorative image with a visible fallback during loading and errors. */
+/**
+ * Labeled identity or decorative image with a visible fallback during loading and errors. Set
+ * `rounded` for a rounded square with the medium radius token instead of a circle.
+ */
 @Component
 export struct LumenAvatar {
   @Prop @Watch('resetImage') source: ResourceStr | undefined = undefined
   @Prop fallback: string = '?'
   @Prop label: string = ''
   @Prop avatarSize: LumenAvatarSize = LumenAvatarSize.Md
+  @Prop rounded: boolean = false
   @State private imageFailed: boolean = false
   @State private imageReady: boolean = false
   @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)
@@ -38,7 +42,7 @@ export struct LumenAvatar {
     .height(lumenAvatarSize(this.avatarSize))
     .backgroundColor(this.lumenTheme.colors.surfaceMuted)
     .border({ width: 1, color: this.lumenTheme.colors.line })
-    .borderRadius(lumenAvatarSize(this.avatarSize) / 2)
+    .borderRadius(lumenAvatarRadius(this.avatarSize, this.rounded, LumenRadius.md))
     .clip(true)
     .accessibilityGroup(true)
     .accessibilityText(this.label)

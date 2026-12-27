@@ -8,7 +8,7 @@ export struct ArkUIAvatarExample {
     Column({ space: 16 }) {
       Row({space:16}) {
         LumenAvatar({source:$rawfile('lumen-sample.svg'),fallback:'LM',label:'Lumen team',avatarSize:LumenAvatarSize.Lg})
-        LumenAvatar({fallback:'SM',label:'Santiago Molina'})
+        LumenAvatar({fallback:'SM',label:'Santiago Molina',rounded:true})
       }
     }.width('100%')
   }

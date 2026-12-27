@@ -254,7 +254,7 @@ struct PlaygroundExamplesView: View {
                         Spacer()
                         LumenText(profileStep == 1 ? "Profile" : "Preferences", variant: .caption, tone: .muted)
                     }
-                    LumenProgress(value: Double(profileStep * 50), label: "Onboarding progress")
+                    LumenProgress(value: Double(profileStep * 50), label: "Onboarding progress", segments: 2)
                     if profileStep == 1 {
                         LumenTextField(
                             "Display name",

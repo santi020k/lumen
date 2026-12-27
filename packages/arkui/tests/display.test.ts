@@ -8,6 +8,7 @@ import {
   LumenImageRadius,
   LumenMetricTone,
   lumenAvatarFallback,
+  lumenAvatarRadius,
   lumenAvatarSize,
   lumenChipRemoveLabel,
   lumenDisclosureDescription,
@@ -64,6 +65,11 @@ describe('native display and feedback contracts', () => {
     expect([LumenAvatarSize.Sm, LumenAvatarSize.Md, LumenAvatarSize.Lg].map(lumenAvatarSize)).toEqual([32, 40, 56])
     expect(lumenAvatarFallback('  ')).toBe('?')
     expect(lumenAvatarFallback('AM')).toBe('AM')
+    expect(lumenAvatarRadius(LumenAvatarSize.Md, false, LumenRadius.md)).toBe(20)
+    expect(lumenAvatarRadius(LumenAvatarSize.Md, true, LumenRadius.md)).toBe(Math.min(10, LumenRadius.md))
+    expect(lumenAvatarRadius(LumenAvatarSize.Sm, true, 40)).toBe(8)
+    expect(lumenAvatarRadius(LumenAvatarSize.Lg, true, -4)).toBe(0)
+    expect(lumenAvatarRadius(LumenAvatarSize.Lg, true, Number.NaN)).toBe(14)
     for (const value of [0, -2, Number.NaN, Number.POSITIVE_INFINITY]) expect(lumenImageAspectRatio(value)).toBe(1)
     expect(lumenImageAspectRatio(16 / 9)).toBe(16 / 9)
     expect(lumenImageRadius(LumenImageRadius.None)).toBe(0)

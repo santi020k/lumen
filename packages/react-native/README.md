@@ -1361,6 +1361,11 @@ The host owns persistence and may reset the controlled value to zero.
 
 ## Progress, history and location
 
+Use `<LumenProgress value={62.5} segments={8} />` and `<LumenAvatar fallback="LU" rounded />`
+for a segmented task bar and a rounded-square identity. The track accepts 1 to 24 cells.
+A fractional value fills part of a cell while assistive technology gets the exact target.
+Existing calls keep the continuous bar and circular avatar. Both image and initials use the same crop.
+
 `LumenStepper` presents controlled complete/current/upcoming steps, stable IDs,
 descriptions and localized state labels. Vertical is the native default; horizontal
 layout scrolls. `LumenTimeline` and `LumenTimelineItem` retain host content and

@@ -476,7 +476,7 @@ internal fun HomeComponentPreview(
                 checked = reviewed,
                 onCheckedChange = onReviewedChange
             )
-            LumenProgress(value = completeSteps.toFloat(), max = 2f, label = tr("Project readiness", "Preparación del proyecto"))
+            LumenProgress(value = completeSteps.toFloat(), max = 2f, segments = 2, label = tr("Project readiness", "Preparación del proyecto"))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),

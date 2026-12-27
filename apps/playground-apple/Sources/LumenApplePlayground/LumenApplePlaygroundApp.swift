@@ -1057,7 +1057,7 @@ struct ComponentsCatalogView: View {
                         }
                     }
                     if matches("Progress") {
-                        LumenProgress(value: progress, label: "Documentation coverage")
+                        LumenProgress(value: progress, label: "Documentation coverage", segments: 8)
                     }
                     if matches("Banner") {
                         if showBanner {
@@ -1349,7 +1349,7 @@ struct ComponentsCatalogView: View {
                     if matches("Avatar", "List row") {
                         LumenCard(variant: .muted) {
                             LumenListRow {
-                                LumenAvatar(fallback: "LU", size: .lg, label: "Lumen UI")
+                                LumenAvatar(fallback: "LU", size: .lg, label: "Lumen UI", rounded: true)
                             } content: {
                                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                                     LumenText("Lumen UI", variant: .label)

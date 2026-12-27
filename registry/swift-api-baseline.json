@@ -14351,6 +14351,15 @@
           "precise": "s:7LumenUI0A6AvatarV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor init(image: Image? = nil, fallback: String = \"?\", size: LumenAvatarSize = .md, label: String? = nil, rounded: Bool)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAvatar",
+            "init(image:fallback:size:label:rounded:)"
+          ],
+          "precise": "s:7LumenUI0A6AvatarV5image8fallback4size5label7roundedAC05SwiftB05ImageVSg_SSAA0aC4SizeOSSSgSbtcfc"
+        },
+        {
           "declaration": "@MainActor init(image: Image? = nil, fallback: String = \"?\", size: LumenAvatarSize = .md, label: String? = nil)",
           "kind": "swift.init",
           "path": [
@@ -15731,6 +15740,24 @@
             "init(value:max:label:formatPercent:)"
           ],
           "precise": "s:7LumenUI0A8ProgressV5value3max5label13formatPercentACSd_SdAA0A11TextContentOSSSd_10Foundation6LocaleVtcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: LumenTextContent, segments: Int, formatPercent: ((Double, Locale) -> String)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgress",
+            "init(value:max:label:segments:formatPercent:)"
+          ],
+          "precise": "s:7LumenUI0A8ProgressV5value3max5label8segments13formatPercentACSd_SdAA0A11TextContentOSiSSSd_10Foundation6LocaleVtcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: String? = nil, segments: Int)",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgress",
+            "init(value:max:label:segments:)"
+          ],
+          "precise": "s:7LumenUI0A8ProgressV5value3max5label8segmentsACSd_SdSSSgSitcfc"
         },
         {
           "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: String? = nil)",
@@ -32279,6 +32306,15 @@
           "precise": "s:7LumenUI0A6AvatarV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor init(image: Image? = nil, fallback: String = \"?\", size: LumenAvatarSize = .md, label: String? = nil, rounded: Bool)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAvatar",
+            "init(image:fallback:size:label:rounded:)"
+          ],
+          "precise": "s:7LumenUI0A6AvatarV5image8fallback4size5label7roundedAC05SwiftB05ImageVSg_SSAA0aC4SizeOSSSgSbtcfc"
+        },
+        {
           "declaration": "@MainActor init(image: Image? = nil, fallback: String = \"?\", size: LumenAvatarSize = .md, label: String? = nil)",
           "kind": "swift.init",
           "path": [
@@ -33685,6 +33721,24 @@
             "init(value:max:label:formatPercent:)"
           ],
           "precise": "s:7LumenUI0A8ProgressV5value3max5label13formatPercentACSd_SdAA0A11TextContentOSSSd_10Foundation6LocaleVtcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: LumenTextContent, segments: Int, formatPercent: ((Double, Locale) -> String)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgress",
+            "init(value:max:label:segments:formatPercent:)"
+          ],
+          "precise": "s:7LumenUI0A8ProgressV5value3max5label8segments13formatPercentACSd_SdAA0A11TextContentOSiSSSd_10Foundation6LocaleVtcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: String? = nil, segments: Int)",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgress",
+            "init(value:max:label:segments:)"
+          ],
+          "precise": "s:7LumenUI0A8ProgressV5value3max5label8segmentsACSd_SdSSSgSitcfc"
         },
         {
           "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: String? = nil)",
@@ -45918,6 +45972,15 @@
           "precise": "s:7LumenUI0A6AvatarV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor init(image: Image? = nil, fallback: String = \"?\", size: LumenAvatarSize = .md, label: String? = nil, rounded: Bool)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAvatar",
+            "init(image:fallback:size:label:rounded:)"
+          ],
+          "precise": "s:7LumenUI0A6AvatarV5image8fallback4size5label7roundedAC05SwiftB05ImageVSg_SSAA0aC4SizeOSSSgSbtcfc"
+        },
+        {
           "declaration": "@MainActor init(image: Image? = nil, fallback: String = \"?\", size: LumenAvatarSize = .md, label: String? = nil)",
           "kind": "swift.init",
           "path": [
@@ -46659,6 +46722,24 @@
             "init(value:max:label:formatPercent:)"
           ],
           "precise": "s:7LumenUI0A8ProgressV5value3max5label13formatPercentACSd_SdAA0A11TextContentOSSSd_10Foundation6LocaleVtcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: LumenTextContent, segments: Int, formatPercent: ((Double, Locale) -> String)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgress",
+            "init(value:max:label:segments:formatPercent:)"
+          ],
+          "precise": "s:7LumenUI0A8ProgressV5value3max5label8segments13formatPercentACSd_SdAA0A11TextContentOSiSSSd_10Foundation6LocaleVtcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: String? = nil, segments: Int)",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgress",
+            "init(value:max:label:segments:)"
+          ],
+          "precise": "s:7LumenUI0A8ProgressV5value3max5label8segmentsACSd_SdSSSgSitcfc"
         },
         {
           "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: String? = nil)",
@@ -62454,6 +62535,15 @@
           "precise": "s:7LumenUI0A6AvatarV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor init(image: Image? = nil, fallback: String = \"?\", size: LumenAvatarSize = .md, label: String? = nil, rounded: Bool)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAvatar",
+            "init(image:fallback:size:label:rounded:)"
+          ],
+          "precise": "s:7LumenUI0A6AvatarV5image8fallback4size5label7roundedAC05SwiftB05ImageVSg_SSAA0aC4SizeOSSSgSbtcfc"
+        },
+        {
           "declaration": "@MainActor init(image: Image? = nil, fallback: String = \"?\", size: LumenAvatarSize = .md, label: String? = nil)",
           "kind": "swift.init",
           "path": [
@@ -63860,6 +63950,24 @@
             "init(value:max:label:formatPercent:)"
           ],
           "precise": "s:7LumenUI0A8ProgressV5value3max5label13formatPercentACSd_SdAA0A11TextContentOSSSd_10Foundation6LocaleVtcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: LumenTextContent, segments: Int, formatPercent: ((Double, Locale) -> String)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgress",
+            "init(value:max:label:segments:formatPercent:)"
+          ],
+          "precise": "s:7LumenUI0A8ProgressV5value3max5label8segments13formatPercentACSd_SdAA0A11TextContentOSiSSSd_10Foundation6LocaleVtcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: String? = nil, segments: Int)",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgress",
+            "init(value:max:label:segments:)"
+          ],
+          "precise": "s:7LumenUI0A8ProgressV5value3max5label8segmentsACSd_SdSSSgSitcfc"
         },
         {
           "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: String? = nil)",
@@ -76763,6 +76871,15 @@
           "precise": "s:7LumenUI0A6AvatarV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor init(image: Image? = nil, fallback: String = \"?\", size: LumenAvatarSize = .md, label: String? = nil, rounded: Bool)",
+          "kind": "swift.init",
+          "path": [
+            "LumenAvatar",
+            "init(image:fallback:size:label:rounded:)"
+          ],
+          "precise": "s:7LumenUI0A6AvatarV5image8fallback4size5label7roundedAC05SwiftB05ImageVSg_SSAA0aC4SizeOSSSgSbtcfc"
+        },
+        {
           "declaration": "@MainActor init(image: Image? = nil, fallback: String = \"?\", size: LumenAvatarSize = .md, label: String? = nil)",
           "kind": "swift.init",
           "path": [
@@ -77724,6 +77841,24 @@
             "init(value:max:label:formatPercent:)"
           ],
           "precise": "s:7LumenUI0A8ProgressV5value3max5label13formatPercentACSd_SdAA0A11TextContentOSSSd_10Foundation6LocaleVtcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: LumenTextContent, segments: Int, formatPercent: ((Double, Locale) -> String)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgress",
+            "init(value:max:label:segments:formatPercent:)"
+          ],
+          "precise": "s:7LumenUI0A8ProgressV5value3max5label8segments13formatPercentACSd_SdAA0A11TextContentOSiSSSd_10Foundation6LocaleVtcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: String? = nil, segments: Int)",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgress",
+            "init(value:max:label:segments:)"
+          ],
+          "precise": "s:7LumenUI0A8ProgressV5value3max5label8segmentsACSd_SdSSSgSitcfc"
         },
         {
           "declaration": "@MainActor init(value: Double = 0, max: Double = 100, label: String? = nil)",

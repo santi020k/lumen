@@ -49,6 +49,19 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain("'aria-label': ariaLabel = 'Breadcrumb'")
   })
 
+  it('keeps segment masks off liquid progress and respects reduced motion for width changes', async () => {
+    const styles = await readFile(sharedStylesUrl, 'utf8')
+
+    expect(styles).toContain(
+      '.ui-progress[data-ui-segmented="true"]:where(:not([data-ui-liquid])) > .ui-progress__track'
+    )
+    expect(styles).toContain('clamp(1, var(--ui-progress-segments, 8), 24)')
+    expect(styles).toContain(
+      '@media (prefers-reduced-motion: no-preference) {\n    .ui-progress:not([data-ui-liquid], [data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar'
+    )
+    expect(styles).toContain('.ui-avatar[data-ui-rounded="true"]')
+  })
+
   it('resets generic table rules inside the calendar grid before its state styles', async () => {
     const styles = await readFile(sharedStylesUrl, 'utf8')
     const reset = styles.indexOf('.ui-calendar__grid :is(thead, tbody, tr, th, td) {')

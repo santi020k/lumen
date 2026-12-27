@@ -152,6 +152,17 @@ export const lumenAvatarSize = (size: LumenAvatarSize): number => {
   return 40
 }
 
+/**
+ * A round avatar uses half its side. A rounded square takes the theme's medium radius, capped so a
+ * large theme radius can't turn it back into a circle.
+ */
+export const lumenAvatarRadius = (size: LumenAvatarSize, rounded: boolean, themeRadius: number): number => {
+  const half = lumenAvatarSize(size) / 2
+  if (!rounded) return half
+  const cap = half / 2
+  return Number.isFinite(themeRadius) ? Math.min(cap, Math.max(0, themeRadius)) : cap
+}
+
 export const lumenAvatarFallback = (fallback: string): string => (fallback.trim().length > 0 ? fallback : '?')
 
 export const lumenImageAspectRatio = (aspectRatio: number): number =>

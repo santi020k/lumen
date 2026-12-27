@@ -297,7 +297,7 @@ build() {
 | `LumenCard`              | Neutral or semantic container with optional native action                                                                          |
 | `LumenAlert`             | Default, destructive, success, and warning variants                                                                                |
 | `LumenToast`             | App-controlled transient feedback with semantic tone, optional action, and dismissal                                               |
-| `LumenProgress`          | Determinate normalized value and maximum                                                                                           |
+| `LumenProgress`          | Determinate normalized value and maximum with a continuous or segmented track                                                      |
 | `LumenSkeleton`          | Text, rectangle, and circle loading placeholders with normalized dimensions                                                        |
 | `LumenGraphic`           | Token-aware glow, grid, and orbit presets around application-provided artwork                                                      |
 | `LumenBackdrop`          | Ambient aurora, dots, grid, and rays behind application content with semantic tones and intensity                                  |
@@ -321,7 +321,7 @@ build() {
 | `LumenRangeChart`        | Ordered low-to-high intervals rendered as a tokenized range band                                                                   |
 | `LumenComboChart`        | Mixed bar, line, and area series on one shared value domain                                                                        |
 | `LumenDisclosure`        | Controlled progressive disclosure with title, supporting text, and native content                                                  |
-| `LumenAvatar`            | Native image, fallback, label, and shared sizes                                                                                    |
+| `LumenAvatar`            | Native image, fallback, label, shared sizes and circular or rounded-square crops                                                   |
 | `LumenEmptyState`        | Title, supporting copy, optional graphic, and recovery actions                                                                     |
 | `LumenErrorState`        | Error or offline context with layouts, safe reference, and recovery actions                                                        |
 | `LumenListRow`           | Leading identity, flexible content, and trailing actions                                                                           |
@@ -465,7 +465,7 @@ LumenSkeleton({ blockWidth: 160, blockHeight: 16, pattern: LumenSkeletonPattern.
 LumenSkeleton({ shape: LumenSkeletonShape.Circle, blockHeight: 40 })
 LumenSkeleton({ label: 'Account details', loadingLabel: 'Loading' })
 LumenSpinner({ label: 'Loading account details', indicatorSize: 24 })
-LumenProgress({ label: 'Uploading photos', value: 3, max: 8 })
+LumenProgress({ label: 'Uploading photos', value: 3, max: 8, segments: 8 })
 ```
 
 Import these components and enums from the package root. Badge text follows native font scaling
@@ -487,7 +487,9 @@ units and clamps `value` to the range from zero through `max`. Nonfinite values 
 Nonpositive or nonfinite maxima default to 100. Its fill and track use the active theme’s
 `brandSolid` and `surfaceStrong` colors.
 
-These `.ets` additions passed SDK 24 compilation; device verification remains pending.
+Set `segments` to a whole number from 1 to 24 to divide a bar into equal cells. The default is one
+continuous track. For a rounded-square portrait or initials, set `rounded: true` on `LumenAvatar`.
+The circular crop remains the default.
 
 ### Dots
 

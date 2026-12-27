@@ -328,7 +328,7 @@ impl Render for Agent {
             )
             .child(SourceCitation::new("reference", "Build log", "log:42").on_open(|_, _, _| {}))
             .child(Stat::new("Pass rate", "98.4%").trend("+2.1%", StatTrendTone::Success))
-            .child(Badge::new("Beta").tone(BadgeTone::Brand))
+            .child(Badge::new("Beta").tone(BadgeTone::Brand).dot(true))
     }
 }
 

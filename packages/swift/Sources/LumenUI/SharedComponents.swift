@@ -297,6 +297,41 @@ public struct LumenProgressValue: Equatable, Sendable {
     }
 }
 
+/// Geometry of a segmented progress track: equal rounded cells split by narrow transparent gaps.
+/// The fill runs continuously through the cells, so a value can end partway through one.
+enum LumenProgressSegments {
+    static let maximum = 24
+    static let preferredGap: CGFloat = 3
+
+    /// One cell draws the plain track; requests are bounded to 1 through 24.
+    static func count(_ requested: Int) -> Int { min(maximum, Swift.max(1, requested)) }
+
+    /// The gap narrows on small tracks so every cell stays at least as wide as a gap.
+    static func gap(width: CGFloat, count: Int) -> CGFloat {
+        let cells = self.count(count)
+        guard cells > 1, width.isFinite, width > 0 else { return 0 }
+        return min(preferredGap, width / CGFloat(2 * cells - 1))
+    }
+
+    static func cellWidth(width: CGFloat, count: Int) -> CGFloat {
+        let cells = self.count(count)
+        guard width.isFinite, width > 0 else { return 0 }
+        return (width - CGFloat(cells - 1) * gap(width: width, count: cells)) / CGFloat(cells)
+    }
+
+    /// Where the fill ends in track space. Whole cells end at a cell's trailing edge, and the
+    /// remainder covers the same share of the next cell.
+    static func fillExtent(fraction: Double, width: CGFloat, count: Int) -> CGFloat {
+        let cells = self.count(count)
+        guard width.isFinite, width > 0 else { return 0 }
+        let safeFraction = fraction.isFinite ? min(1, Swift.max(0, fraction)) : 0
+        let filled = safeFraction * Double(cells)
+        let whole = min(Double(cells - 1), filled.rounded(.down))
+        let extent = CGFloat(filled) * cellWidth(width: width, count: cells) + CGFloat(whole) * gap(width: width, count: cells)
+        return min(width, extent)
+    }
+}
+
 public struct LumenProgress: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.lumenMotionIntensity) private var intensity
@@ -306,13 +341,31 @@ public struct LumenProgress: View {
     private let label: LumenTextContent
     private let formatPercent: ((Double, Locale) -> String)?
     private let progress: LumenProgressValue
+    private let segments: Int
+
+    public init(value: Double = 0, max: Double = 100, label: String? = nil) {
+        self.init(value: value, max: max, label: label, segments: 1)
+    }
 
     public init(
         value: Double = 0,
         max: Double = 100,
-        label: String? = nil
+        label: LumenTextContent,
+        formatPercent: ((Double, Locale) -> String)? = nil
     ) {
-        self.init(value: value, max: max, label: label.map(LumenTextContent.verbatim) ?? .localizedKey("Progress"))
+        self.init(value: value, max: max, label: label, segments: 1, formatPercent: formatPercent)
+    }
+
+    /// - Parameter segments: Splits the track into this many equal cells, from 1 (a plain
+    ///   track) through 24.
+    public init(
+        value: Double = 0,
+        max: Double = 100,
+        label: String? = nil,
+        segments: Int
+    ) {
+        self.init(value: value, max: max, label: label.map(LumenTextContent.verbatim) ?? .localizedKey("Progress"),
+                  segments: segments)
     }
 
     /// VoiceOver reads the supplied name and a localized percentage. Custom formatters
@@ -321,22 +374,43 @@ public struct LumenProgress: View {
         value: Double = 0,
         max: Double = 100,
         label: LumenTextContent,
+        segments: Int,
         formatPercent: ((Double, Locale) -> String)? = nil
     ) {
         progress = LumenProgressValue.resolve(value: value, max: max)
         self.label = label
+        self.segments = LumenProgressSegments.count(segments)
         self.formatPercent = formatPercent
+    }
+
+    private var fillAnimation: Animation? {
+        reduceMotion ? nil : LumenMotion.standardEasing.animation(duration: intensity.seconds(.standard))
     }
 
     public var body: some View {
         GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-                Capsule().fill(theme.colors.surfaceStrong)
-                // The gradient spans the filled bar, as `.ui-progress__bar` sizes its background.
-                LumenBrandFill(shape: Capsule(), solid: theme.colors.brandSolid, gradient: theme.brandGradient)
-                    .frame(width: geometry.size.width * progress.fraction)
-                    .animation(reduceMotion ? nil : LumenMotion.standardEasing.animation(duration: intensity.seconds(.standard)),
-                               value: progress.fraction)
+            if segments > 1 {
+                // Cells mask one continuous track, so the gradient spans the whole filled run.
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(theme.colors.surfaceStrong)
+                    LumenBrandFill(shape: Rectangle(), solid: theme.colors.brandSolid, gradient: theme.brandGradient)
+                        .frame(width: LumenProgressSegments.fillExtent(fraction: progress.fraction,
+                                                                       width: geometry.size.width, count: segments))
+                        .animation(fillAnimation, value: progress.fraction)
+                }
+                .mask(alignment: .leading) {
+                    HStack(spacing: LumenProgressSegments.gap(width: geometry.size.width, count: segments)) {
+                        ForEach(0..<segments, id: \.self) { _ in Capsule() }
+                    }
+                }
+            } else {
+                ZStack(alignment: .leading) {
+                    Capsule().fill(theme.colors.surfaceStrong)
+                    // The gradient spans the filled bar, as `.ui-progress__bar` sizes its background.
+                    LumenBrandFill(shape: Capsule(), solid: theme.colors.brandSolid, gradient: theme.brandGradient)
+                        .frame(width: geometry.size.width * progress.fraction)
+                        .animation(fillAnimation, value: progress.fraction)
+                }
             }
         }
         .frame(height: LumenSpacing.sm)
@@ -368,6 +442,15 @@ public enum LumenAvatarSize: Sendable {
         case .sm: 12
         }
     }
+
+    /// A round avatar uses half its side. A rounded square takes the theme's medium surface
+    /// radius, capped so a large theme radius can't turn it back into a circle's outline.
+    func cornerRadius(rounded: Bool, themeRadius: CGFloat) -> CGFloat {
+        let half = dimension / 2
+        guard rounded else { return half }
+        let cap = dimension / 4
+        return themeRadius.isFinite ? min(cap, Swift.max(0, themeRadius)) : cap
+    }
 }
 
 public struct LumenAvatar: View {
@@ -377,6 +460,7 @@ public struct LumenAvatar: View {
     private let image: Image?
     private let label: String?
     private let size: LumenAvatarSize
+    private let rounded: Bool
 
     public init(
         image: Image? = nil,
@@ -384,15 +468,33 @@ public struct LumenAvatar: View {
         size: LumenAvatarSize = .md,
         label: String? = nil
     ) {
+        self.init(image: image, fallback: fallback, size: size, label: label, rounded: false)
+    }
+
+    /// - Parameter rounded: Draws a rounded square with the theme's medium radius instead of a circle.
+    public init(
+        image: Image? = nil,
+        fallback: String = "?",
+        size: LumenAvatarSize = .md,
+        label: String? = nil,
+        rounded: Bool
+    ) {
         self.image = image
         self.fallback = fallback
         self.size = size
         self.label = label
+        self.rounded = rounded
+    }
+
+    // A corner radius of half the side is an exact circle, so one shape type serves both looks.
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: size.cornerRadius(rounded: rounded, themeRadius: theme.surfaceRadius(.md)),
+                         style: rounded ? .continuous : .circular)
     }
 
     public var body: some View {
         ZStack {
-            Circle().fill(theme.colors.surfaceMuted)
+            shape.fill(theme.colors.surfaceMuted)
 
             if let image {
                 image
@@ -409,9 +511,9 @@ public struct LumenAvatar: View {
             }
         }
         .frame(width: size.dimension, height: size.dimension)
-        .clipShape(Circle())
+        .clipShape(shape)
         .overlay {
-            Circle().strokeBorder(theme.colors.line, lineWidth: theme.appearance.borderWidth)
+            shape.strokeBorder(theme.colors.line, lineWidth: theme.appearance.borderWidth)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityHidden(label == nil)

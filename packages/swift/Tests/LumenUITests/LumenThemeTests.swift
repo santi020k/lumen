@@ -338,6 +338,65 @@ import Testing
     #expect(LumenAvatarSize.lg.dimension == 56)
 }
 
+@MainActor
+@Test func roundedAvatarsUseABoundedThemeRadius() {
+    #expect(LumenAvatarSize.md.cornerRadius(rounded: false, themeRadius: 12) == 20)
+    #expect(LumenAvatarSize.md.cornerRadius(rounded: true, themeRadius: 12) == 10)
+    #expect(LumenAvatarSize.sm.cornerRadius(rounded: true, themeRadius: 40) == 8)
+    #expect(LumenAvatarSize.lg.cornerRadius(rounded: true, themeRadius: -4) == 0)
+    #expect(LumenAvatarSize.lg.cornerRadius(rounded: true, themeRadius: .nan) == 14)
+    #expect(LumenAvatarSize.md.cornerRadius(rounded: true, themeRadius: LumenTheme.light.surfaceRadius(.md)) < 20)
+
+    _ = LumenAvatar(fallback: "LM")
+    _ = LumenAvatar(image: Image(systemName: "person"), fallback: "LM", size: .lg, label: "Lumen", rounded: true)
+}
+
+@MainActor
+@Test func progressSegmentsAreBoundedAndDefaultToAPlainTrack() {
+    #expect(LumenProgressSegments.count(1) == 1)
+    #expect(LumenProgressSegments.count(0) == 1)
+    #expect(LumenProgressSegments.count(-8) == 1)
+    #expect(LumenProgressSegments.count(Int.max) == 24)
+    #expect(LumenProgressSegments.count(Int.min) == 1)
+    #expect(LumenProgressSegments.count(5) == 5)
+    #expect(LumenProgressSegments.gap(width: 200, count: 1) == 0)
+    #expect(LumenProgressSegments.gap(width: 200, count: 5) == 3)
+    // A narrow track shrinks the gap so cells stay at least as wide as it.
+    #expect(LumenProgressSegments.gap(width: 47, count: 24) == 1)
+    #expect(LumenProgressSegments.cellWidth(width: 47, count: 24) == 1)
+    for width in [0, -10, CGFloat.nan, .infinity] as [CGFloat] {
+        #expect(LumenProgressSegments.gap(width: width, count: 4) == 0)
+        #expect(LumenProgressSegments.fillExtent(fraction: 0.5, width: width, count: 4) == 0)
+    }
+
+    _ = LumenProgress(value: 40)
+    _ = LumenProgress(value: 40, max: 100, label: "Upload", segments: 6)
+    _ = LumenProgress(value: 1, max: 3, label: .verbatim("Steps"), segments: 3) { fraction, _ in "\(fraction)" }
+}
+
+@Test func segmentedProgressFillsCellsContinuously() {
+    // Four 47.75-point cells with 3-point gaps on a 200-point track.
+    let width: CGFloat = 200
+    #expect(LumenProgressSegments.cellWidth(width: width, count: 4) == 47.75)
+    #expect(LumenProgressSegments.fillExtent(fraction: 0, width: width, count: 4) == 0)
+    #expect(LumenProgressSegments.fillExtent(fraction: 1, width: width, count: 4) == width)
+    // A whole cell ends where the next cell starts, so no partial cell shows.
+    #expect(LumenProgressSegments.fillExtent(fraction: 0.25, width: width, count: 4) == 50.75)
+    // Half of the third cell.
+    #expect(LumenProgressSegments.fillExtent(fraction: 0.625, width: width, count: 4) == 2 * 50.75 + 47.75 / 2)
+    #expect(LumenProgressSegments.fillExtent(fraction: .nan, width: width, count: 4) == 0)
+    #expect(LumenProgressSegments.fillExtent(fraction: 2, width: width, count: 4) == width)
+    // One segment matches the plain track.
+    #expect(LumenProgressSegments.fillExtent(fraction: 0.4, width: width, count: 1) == 80)
+
+    var previous: CGFloat = -1
+    for step in 0...96 {
+        let extent = LumenProgressSegments.fillExtent(fraction: Double(step) / 96, width: width, count: 4)
+        #expect(extent >= previous)
+        previous = extent
+    }
+}
+
 @Test func navigationBadgesCapVisibleCountsAndRetainAccessibleValues() {
     let badge = LumenNavigationBadge.count(128)
 

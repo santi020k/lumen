@@ -2159,6 +2159,12 @@ empty, settled table shows one full-width row with `emptyLabel` (default “No r
 Inside rows, `Avatar` accepts `size="sm" | "md" | "lg"`, and `Badge` adds the soft brand
 `variant="info"` and `dot` for a leading status dot.
 
+For a rounded-square portrait use `<Avatar fallback="LU" data-ui-rounded="true" />`.
+Split a linear bar into eight cells with `<Progress value={62.5} data-ui-segmented="true" />`.
+Set the CSS property `--ui-progress-segments` to a whole number from 1 to 24 to customize the count.
+The mask leaves the value label intact. Liquid progress keeps its circular shape.
+These attributes also work on the React, Elements and Dioxus web components.
+
 ## Editorial prose
 
 Use `appearance="editorial"` on `Prose` (or `<lumen-prose>`) for long-form reading with

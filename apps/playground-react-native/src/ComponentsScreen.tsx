@@ -1921,7 +1921,7 @@ export const ComponentsScreen = ({
             <LumenText variant="label">Documentation coverage</LumenText>
             <LumenText tone="muted">86%</LumenText>
           </View>
-          <LumenProgress label="Documentation coverage" value={86} />
+          <LumenProgress label="Documentation coverage" segments={8} value={86} />
         </>
       )
     },
@@ -2044,8 +2044,8 @@ export const ComponentsScreen = ({
           <Visibility visible={showExample('Avatar')}>
             <View style={styles.row} testID="component-avatar">
               <LumenAvatar label="Ana Ruiz" size="lg" source={art.portrait} />
-              <LumenAvatar fallback="LU" label="Lumen UI" size="lg" />
-              <LumenAvatar label="Sam Lee" source={art.portrait} />
+              <LumenAvatar fallback="LU" label="Lumen UI" rounded size="lg" />
+              <LumenAvatar label="Sam Lee" rounded source={art.portrait} />
               <LumenAvatar fallback="SM" label="Santiago Molina" />
               <LumenAvatar fallback="AR" label="Ana Ruiz" size="sm" />
             </View>

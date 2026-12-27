@@ -382,7 +382,7 @@
     {
       "id": "progress",
       "tier": "shared",
-      "contract": "Determinate normalized value and maximum",
+      "contract": "Determinate normalized value and maximum with a continuous or segmented track",
       "accessibility": "Exposes native progress range semantics",
       "symbols": {
         "reactNative": "LumenProgress",
@@ -658,7 +658,7 @@
     {
       "id": "avatar",
       "tier": "shared",
-      "contract": "Native image, fallback, label, and shared sizes",
+      "contract": "Native image, fallback, label, shared sizes and circular or rounded-square crops",
       "accessibility": "Decorative unless identity is labeled",
       "symbols": {
         "reactNative": "LumenAvatar",

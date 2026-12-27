@@ -37,6 +37,13 @@ class StepperParityTest {
             assertEquals(state == LumenStepState.Current, lumenStepMarkerStyle(LumenColors.Dark, state).ring != null)
         }
     }
+    @Test fun stateChangesFollowReducedMotionAndIntensity() {
+        for (intensity in LumenMotionIntensity.entries) {
+            assertEquals(0, lumenStepperMotionMillis(reducedMotion = true, intensity = intensity))
+            assertEquals(intensity.millis(LumenMotionDuration.Standard), lumenStepperMotionMillis(reducedMotion = false, intensity = intensity))
+        }
+        assertTrue(lumenStepperMotionMillis(false, LumenMotionIntensity.Calm) < lumenStepperMotionMillis(false, LumenMotionIntensity.Expressive))
+    }
     @Test fun titlesAndConnectorsFollowProgress() {
         val colors = LumenColors.Dark
         assertEquals(colors.inkMuted, lumenStepTitleColor(colors, LumenStepState.Upcoming))

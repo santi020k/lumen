@@ -287,7 +287,7 @@ let mode = Segmented::new("view")
 | `SidebarItem`      | Mark a destination as current and add a description, icon or badge.                                         |
 | `Badge`            | Pair a short label with a variant and an optional dot.                                                      |
 | `Spinner`          | Give it a label to announce progress or leave it decorative beside visible text.                            |
-| `Progress`         | Pass a value, maximum and optional value label.                                                             |
+| `Progress`         | Use `.segments(8)` for equal cells, or keep the continuous bar. Both accept a maximum and value label.      |
 | `StatusDot`        | Set a tone and provide a label if nearby text doesn't name the state.                                       |
 | `Empty`            | Provide a title, description and an optional action.                                                        |
 | `Alert`            | Present a status or error with a title, description and optional icon.                                      |

@@ -38,6 +38,7 @@ pub struct Badge {
     label: SharedString,
     tone: BadgeTone,
     icon: Option<LumenIcon>,
+    dot: bool,
 }
 
 impl Badge {
@@ -47,6 +48,7 @@ impl Badge {
             label: label.into(),
             tone: BadgeTone::Neutral,
             icon: None,
+            dot: false,
         }
     }
 
@@ -54,6 +56,13 @@ impl Badge {
     #[must_use]
     pub const fn tone(mut self, tone: BadgeTone) -> Self {
         self.tone = tone;
+        self
+    }
+
+    /// Lead with a small status dot in the badge tone. A supplied icon takes priority.
+    #[must_use]
+    pub const fn dot(mut self, dot: bool) -> Self {
+        self.dot = dot;
         self
     }
 
@@ -92,6 +101,9 @@ impl RenderOnce for Badge {
             .text_size(size)
             .font_weight(gpui::FontWeight::MEDIUM)
             .whitespace_nowrap()
+            .when(self.dot && self.icon.is_none(), |row| {
+                row.child(div().size(px(6.)).flex_none().rounded_full().bg(tone))
+            })
             .when_some(self.icon, |this, icon| {
                 this.child(icon.size(px(12.)).color(tone))
             })
