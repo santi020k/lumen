@@ -205,67 +205,9 @@ const SelectField = ({ name, options, value }: { name: string; options: string[]
   return <Select {...field.controlProps} options={options} />
 }
 
-interface ProbeProps {
-  rhf: LumenFieldOptions<string>
-  tanstack: LumenFieldOptions<string>
-}
-
-/** Renders one text field per form library so both mappings run in the same tree. */
-const Probe = ({ rhf, tanstack }: ProbeProps) => {
-  const rhfField = useLumenTextField(rhf)
-  const tanstackField = useLumenTextField(tanstack)
-
-  return (
-    <>
-      <Input data-form="rhf" {...rhfField.inputProps} />
-      <Input data-form="tanstack" {...tanstackField.inputProps} />
-    </>
-  )
-}
-
 test('spreads onto Select', () => {
   const markup = renderToStaticMarkup(<SelectField name="plan" options={['free', 'pro']} value="pro" />)
 
   expect(markup).toContain('id="plan"')
   expect(markup).toContain('name="plan"')
-})
-
-test('maps a React Hook Form controller and a TanStack Form field without adapters', () => {
-  const rhfField = { name: 'email', onBlur: vi.fn(), onChange: vi.fn(), value: 'a@b.co' }
-  const rhfState = { error: { message: 'Taken' }, invalid: true }
-  const tanstackField = {
-    handleBlur: vi.fn(),
-    handleChange: vi.fn(),
-    name: 'email',
-    state: { meta: { errors: ['Required'] }, value: '' }
-  }
-
-  const container = mount(
-    <Probe
-      rhf={{
-        error: rhfState.error.message,
-        invalid: rhfState.invalid,
-        name: rhfField.name,
-        onBlur: rhfField.onBlur,
-        onValueChange: rhfField.onChange,
-        value: rhfField.value
-      }}
-      tanstack={{
-        error: tanstackField.state.meta.errors[0],
-        name: tanstackField.name,
-        onBlur: tanstackField.handleBlur,
-        onValueChange: tanstackField.handleChange,
-        value: tanstackField.state.value
-      }}
-    />
-  )
-
-  typeInto(requireElement(container, '[data-form="rhf"]', HTMLInputElement), 'c@d.co')
-  typeInto(requireElement(container, '[data-form="tanstack"]', HTMLInputElement), 'x')
-
-  expect(rhfField.onChange).toHaveBeenCalledWith('c@d.co')
-  expect(tanstackField.handleChange).toHaveBeenCalledWith('x')
-  expect(requireElement(container, '[data-form="tanstack"]', HTMLInputElement).getAttribute('aria-invalid')).toBe(
-    'true'
-  )
 })

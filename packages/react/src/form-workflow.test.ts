@@ -5,6 +5,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 
 import { afterEach, expect, test, vi } from 'vitest'
+import { Field, Form, Input } from './components.js'
 import {
   isLumenFormControl,
   type LumenFormWorkflow,
@@ -100,10 +101,14 @@ test('field props expose the name and first visible error after blur and clear i
     })
 
     return createElement(
-      'form',
+      Form,
       current.formProps,
-      createElement('input', { id: 'email-control', name: 'email', 'aria-label': 'Email' }),
-      createElement('input', { id: 'other-control', name: 'other', 'aria-label': 'Other' })
+      createElement(
+        Field,
+        { label: 'Email', ...current.getFieldProps('email') },
+        createElement(Input, { id: 'email-control' })
+      ),
+      createElement(Field, { label: 'Other', ...current.getFieldProps('other') }, createElement(Input))
     )
   })
   const get = () => {
@@ -112,6 +117,11 @@ test('field props expose the name and first visible error after blur and clear i
     return current
   }
   const field = control(container, '#email-control')
+  const error = container.querySelector<HTMLParagraphElement>('#email-control-error')
+
+  expect(field.name).toBe('email')
+  expect(field.labels?.[0]?.textContent).toBe('Email')
+  expect(error?.hidden).toBe(true)
 
   expect(get().getFieldProps('email')).toEqual({ name: 'email' })
 
@@ -127,8 +137,15 @@ test('field props expose the name and first visible error after blur and clear i
   expect(get().getFieldProps('other')).toEqual({ name: 'other' })
   expect(get().getFieldProps('email')).not.toHaveProperty('id')
   expect(field.id).toBe('email-control')
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  expect(field.getAttribute('aria-describedby')).toBe(error?.id)
+  expect(error?.hidden).toBe(false)
+  expect(error?.textContent).toBe('Enter an email address.')
 
   await input(field, 'ada@example.com')
+
+  expect(field.hasAttribute('aria-invalid')).toBe(false)
+  expect(error?.hidden).toBe(true)
 
   expect(get().getFieldProps('email')).toEqual({ name: 'email' })
 })
