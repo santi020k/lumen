@@ -1023,7 +1023,10 @@ Import `readDotProject`, `dotFrameAt`, `createDotRenderer` and `bindDotCompositi
 `@santi020k/lumen-core/dot-studio`. Pass a project through `readDotProject` to bound its scene
 and layer counts, timings, colors, shape, media samples and keyframes. Call
 `createDotRenderer(project)(canvas, seconds)` to render an individual frame in a browser.
+Use `DotProjectInput` for a partial scene or a project with scenes, layers and playback settings.
 The component adapters handle visibility, reduced motion, pointer interaction and cleanup.
+On a bound element, `data-paused` freezes playback and `data-position` seeks the whole project
+from 0 to 1. Removing the position resumes from that point unless playback is paused.
 See [Dot Studio and particle animations](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations).
 
 ## Dots and paused motion

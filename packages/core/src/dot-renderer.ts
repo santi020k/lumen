@@ -91,14 +91,10 @@ const morph = (art: DotComposition, p: DotParticle, amount: number) => {
 export const createDotRenderer = (project: DotProject, limit = 4000) => {
   const samples = new Map<DotComposition, { points: DotParticle[]; palette: string[] }>()
   const length = dotProjectDuration(project)
-  const count = Math.min(
-    limit,
-    Math.max(
-      ...project.scenes.map(item =>
-        Math.max(item.density, ...item.keyframes.filter(k => k.property === 'density').map(k => k.value))
-      )
-    )
-  )
+  const capacity = (item: DotComposition) =>
+    Math.min(limit, Math.max(item.density, ...item.keyframes.filter(k => k.property === 'density').map(k => k.value)))
+  const count = Math.max(...project.scenes.map(capacity))
+  const layers = project.layers.map(layer => ({ layer, count: capacity(layer) }))
   const cache = (art: DotComposition, n: number) => {
     const existing = samples.get(art)
     if (existing) return existing
@@ -116,8 +112,9 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
     const aspect = width / Math.min(width, height)
     const pixels = clampDot(width / 550, 0.5, 5)
     context.clearRect(0, 0, width, height)
-    const progress = head ?? dotPlaybackPosition(time, length, project.playback)
-    let local = progress * length
+    const progress = head === undefined ? dotPlaybackPosition(time, length, project.playback) : clampDot(head)
+    const timeline = progress * length
+    let local = timeline
     let index = 0
     for (const scene of project.scenes) {
       if (local < scene.seconds || index + 1 >= project.scenes.length) break
@@ -206,7 +203,10 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
       }
       context.restore()
     }
-    for (const layer of project.layers) paint(layer, undefined, time % layer.seconds, Math.min(limit, layer.density))
+    for (const { layer, count } of layers) {
+      const at = timeline % layer.seconds
+      paint(layer, undefined, progress === 1 && at === 0 ? layer.seconds : at, count)
+    }
     const scene = project.scenes[index]
     const next =
       project.scenes[index + 1] ??

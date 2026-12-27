@@ -5,7 +5,17 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { DotCursor, DotMorph, DotText } from './dot-art.js'
-import { DotBurst, DotCounter, DotDrawing, DotPageTransition, DotReveal, DotScroll, DotTrail } from './dot-effects.js'
+import {
+  DotBurst,
+  DotCounter,
+  DotDrawing,
+  DotPageTransition,
+  DotReveal,
+  DotScene,
+  DotScroll,
+  DotSequence,
+  DotTrail
+} from './dot-effects.js'
 import { DotField, DotShape, DotStatus, DotSurface, DotVeil } from './dots.js'
 import { MotionToggle } from './motion-toggle.js'
 import { SecretValue } from './secret-value.js'
@@ -403,4 +413,17 @@ describe('MotionToggle', () => {
     expect(element('button').getAttribute('aria-pressed')).toBe('true')
     expect(element('output').textContent).toBe('true')
   })
+})
+
+test.each([DotScene, DotSequence])('updates project controls without remounting the renderer', async Component => {
+  await render(<Component config={{ scenes: [{ pattern: 'wave' }] }} paused position={0} />)
+  const node = element('[data-config]')
+  expect(node.dataset.config).toBe('{"scenes":[{"pattern":"wave"}]}')
+  expect(node.dataset.position).toBe('0')
+  expect(node.hasAttribute('data-paused')).toBe(true)
+  await render(<Component config='{"pattern":"sphere"}' />)
+  expect(node.dataset.config).toBe('{"pattern":"sphere"}')
+  expect(node.hasAttribute('data-paused')).toBe(false)
+  expect(node.hasAttribute('data-position')).toBe(false)
+  expect(binders.bindLumenDotEffect).toHaveBeenCalledTimes(1)
 })

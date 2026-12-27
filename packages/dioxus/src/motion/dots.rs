@@ -933,6 +933,11 @@ pub struct DotSceneProps {
     /// JSON scene or project settings.
     #[props(into)]
     pub config: Option<String>,
+    /// Freeze playback at the current frame.
+    #[props(default)]
+    pub paused: bool,
+    /// Hold the project at a fraction from zero to one.
+    pub position: Option<f64>,
     /// Extra classes appended after the Lumen class.
     #[props(into)]
     pub class: Option<String>,
@@ -952,6 +957,8 @@ pub fn DotScene(props: DotSceneProps) -> Element {
             "data-slot": "dot-scene",
             aria_hidden: "true",
             "data-config": props.config,
+            "data-paused": props.paused.then_some(""),
+            "data-position": props.position.map(|value| value.to_string()),
             "data-ui-dots-root": canvas,
             ..props.attributes,
 
@@ -965,6 +972,11 @@ pub struct DotSequenceProps {
     /// JSON scene or project settings.
     #[props(into)]
     pub config: Option<String>,
+    /// Freeze playback at the current frame.
+    #[props(default)]
+    pub paused: bool,
+    /// Hold the project at a fraction from zero to one.
+    pub position: Option<f64>,
     /// Extra classes appended after the Lumen class.
     #[props(into)]
     pub class: Option<String>,
@@ -984,6 +996,8 @@ pub fn DotSequence(props: DotSequenceProps) -> Element {
             "data-slot": "dot-sequence",
             aria_hidden: "true",
             "data-config": props.config,
+            "data-paused": props.paused.then_some(""),
+            "data-position": props.position.map(|value| value.to_string()),
             "data-ui-dots-root": canvas,
             ..props.attributes,
 
