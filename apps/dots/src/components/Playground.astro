@@ -81,12 +81,6 @@ const sample = wordmark(sampleWord, 0)
 
 <style>
   .playground {
-    --ink:0 0% 100%;
-    --ink-soft:0 0% 80%;
-    --canvas:0 0% 4%;
-    --brand:13 100% 69%;
-    background:var(--night);
-    color:white;
     display:grid;
     justify-items:center;
     text-align:center;
@@ -102,9 +96,9 @@ const sample = wordmark(sampleWord, 0)
     text-transform:uppercase;
     margin-bottom:1.55rem;
   }
-  .label span {display:inline-flex;align-items:center;gap:.8rem;color:var(--coral)}
-  .label span::after {content:"";width:2.5rem;height:1px;background:#ffffff59}
-  em {color:#ff9b76}
+  .label span {display:inline-flex;align-items:center;gap:.8rem;color:hsl(var(--brand))}
+  .label span::after {content:"";width:2.5rem;height:1px;background:hsl(var(--line))}
+  em {color:hsl(var(--brand))}
   p {margin:1.45rem auto 0;text-wrap:balance}
   .screen {
     position:relative;
@@ -120,9 +114,9 @@ const sample = wordmark(sampleWord, 0)
   .settings {
     max-width:92%;
     flex-wrap:wrap;
-    border:1px solid #ffffff30;
+    border:1px solid hsl(var(--line));
     border-radius:4rem;
-    background:#161517;
+    background:hsl(var(--surface));
     padding:.62rem;
   }
   .word {position:relative}
@@ -132,9 +126,9 @@ const sample = wordmark(sampleWord, 0)
     height:3.2rem;
     padding-inline:1.25rem;
     font-size:1.09rem;
-    background:#060606;
-    color:white;
-    border:1px solid #ffffff30;
+    background:hsl(var(--canvas));
+    color:hsl(var(--ink));
+    border:1px solid hsl(var(--line));
     border-radius:3rem;
   }
   .colors {display:flex;align-items:center}
@@ -146,10 +140,10 @@ const sample = wordmark(sampleWord, 0)
     border-radius:50%;
   }
   .colors span {display:block;width:1.67rem;height:1.67rem;border-radius:50%}
-  .colors :global(button:hover) span {outline:1px solid #ffffff80;outline-offset:3px}
-  .colors :global(button[aria-pressed=true]) span {outline:1.5px solid white;outline-offset:3px}
+  .colors :global(button:hover) span {outline:1px solid hsl(var(--ink));outline-offset:3px}
+  .colors :global(button[aria-pressed=true]) span {outline:1.5px solid hsl(var(--brand));outline-offset:3px}
   .settings :global(.edit) {
-    background:white;color:var(--night);
+    background:hsl(var(--brand-solid));color:hsl(var(--on-brand));
     border-color:transparent;
     min-height:3.2rem;
     padding-inline:1.5rem;
@@ -157,7 +151,7 @@ const sample = wordmark(sampleWord, 0)
     letter-spacing:-.02em;
     gap:.8rem;
   }
-  .settings :global(.edit:hover) {background:var(--coral)}
+  .settings :global(.edit:hover) {background:hsl(var(--ink-soft))}
   @media(max-width:48rem) {
     .settings {gap:.65rem;flex-direction:column;border-radius:1.85rem}
     .entry {gap:.5rem;width:100%}
@@ -167,5 +161,10 @@ const sample = wordmark(sampleWord, 0)
     .colors span {width:1.38rem;height:1.38rem}
     .settings :global(.edit){width:100%}
     .intro p{max-width:25em}
+  }
+  @media(max-width:23rem) {
+    .entry {flex-direction:column}
+    .word {width:100%}
+    .colors :global(button){width:2.75rem}
   }
 </style>

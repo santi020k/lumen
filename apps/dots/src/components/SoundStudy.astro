@@ -1,5 +1,6 @@
 ---
 import { Button, DotScene, FileUpload, Icon } from '@santi020k/lumen-astro'
+import { lumenColors } from '../lib/wordmark'
 
 // Built-in demo: a looping pulse so the chapter moves without any file or microphone.
 const demoLevels = Array.from({ length: 240 }, (_, index) => {
@@ -10,7 +11,7 @@ const demoLevels = Array.from({ length: 240 }, (_, index) => {
 })
 const demo = {
   pattern: 'audio' as const,
-  colors: ['#ff7a59', '#ff76cd', '#9281ff', '#60efe4'],
+  colors: lumenColors,
   density: 3400,
   amplitude: 1.35,
   size: 1.45,
@@ -175,17 +176,6 @@ const demo = {
 
 <style>
   .sound-study {
-    --ink:0 0% 100%;
-    --ink-soft:0 0% 80%;
-    --ink-muted:0 0% 64%;
-    --canvas:0 0% 4%;
-    --surface:0 0% 8%;
-    --line:0 0% 29%;
-    --brand:13 100% 69%;
-    --brand-soft:12 42% 17%;
-    background:var(--night, hsl(0 0% 4%));
-    color:white;
-    color-scheme:dark;
     display:grid;
     align-content:center;min-height:95svh;
     justify-items:center;
@@ -202,9 +192,9 @@ const demo = {
     text-transform:uppercase;
     margin-bottom:1.55rem;
   }
-  .label span {display:inline-flex;align-items:center;gap:.8rem;color:var(--coral, #ff7a59)}
-  .label span::after {content:"";width:2.5rem;height:1px;background:#ffffff59}
-  em {color:#ff9b76}
+  .label span {display:inline-flex;align-items:center;gap:.8rem;color:hsl(var(--brand))}
+  .label span::after {content:"";width:2.5rem;height:1px;background:hsl(var(--line))}
+  em {color:hsl(var(--brand))}
   .intro p {margin:1.45rem auto 0;text-wrap:balance}
   .screen {
     position:relative;
@@ -219,9 +209,9 @@ const demo = {
     justify-items:center;
     width:min(92%,34rem);
   }
-  .controls :global(.ui-file-upload) {width:100%;padding:1rem;background:#141316;border-radius:1.5rem;color:white}
+  .controls :global(.ui-file-upload) {width:100%;padding:1rem;background:hsl(var(--surface));border-radius:1.5rem;color:hsl(var(--ink))}
   .controls :global(.ui-file-upload__icon) {box-sizing:content-box;padding:.48rem;width:1.25rem;height:1.25rem}
-  .controls :global(.ui-file-upload:focus-within) {outline-color:var(--coral)}
+  .controls :global(.ui-file-upload:focus-within) {outline-color:hsl(var(--brand))}
   .controls :global(.ui-file-upload__files),.status {max-width:100%;overflow-wrap:anywhere}
   .controls {grid-template-columns:minmax(0,1fr)}
   .player {width:100%}
