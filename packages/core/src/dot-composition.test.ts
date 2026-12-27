@@ -118,3 +118,21 @@ test('cached transition projections match a fresh render across frames, scenes a
     expect(reused).toEqual(fresh)
   }
 })
+
+test('hidden assembly frames clear the previous drawing and sampling leaves it untouched', () => {
+  const canvas = stubCanvas(300, 200)
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('Missing canvas context')
+  let clears = 0
+  context.clearRect = () => {
+    clears += 1
+  }
+  const render = createDotRenderer(readDotProject({ pattern: 'sphere', density: 80 }))
+  const visible = render(canvas, 0, undefined, true)
+  expect(visible.length).toBeGreaterThan(0)
+  expect(render(canvas, 0, undefined, 'particles', 0, 0)).toEqual([])
+  expect(clears).toBe(1)
+  expect(render(canvas, 0, undefined, true, 0, 0.02)).toEqual([])
+  expect(clears).toBe(2)
+  expect(render(canvas, 0, undefined, true, 0, 1)).toEqual(visible)
+})

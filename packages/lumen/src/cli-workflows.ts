@@ -57,11 +57,15 @@ export const detectLumenFramework = async (directory: string): Promise<LumenWebF
   return undefined
 }
 
+const minSuggestionWordLength = 3
+
 /** Up to five registry names close to an unknown name, for a "did you mean" hint. */
 export const suggestLumenRegistryNames = (name: string, registry: LumenRegistry = lumenRegistry): string[] => {
   const query = name.toLowerCase().replaceAll(/[\s_]+/gu, '-')
-  // Ignore short fragments such as "a" or "to" that appear in most names.
-  const words = query.split('-').filter(word => word.length >= 3)
+  // Ignore short fragments such as "a" or "to" that appear in most names, both as words and as the whole query.
+  const words = query.split('-').filter(word => word.length >= minSuggestionWordLength)
+
+  if (query.length < minSuggestionWordLength) return []
 
   return getLumenRegistryEntries(registry)
     .map(entry => {
