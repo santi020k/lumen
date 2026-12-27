@@ -74,6 +74,8 @@ export interface DotComposition extends DotParameters {
   align: 'left' | 'center' | 'right'
   cells: string
   pixels: string
+  /** Import style for the next photo replacement. The project already contains the finished dots. */
+  imageStyle?: 'photo' | 'afterglow'
   exposure?: number
   contrast?: number
   /** Detailed images only: 0 is grayscale, 1 keeps the sampled colors, 2 deepens them. */
@@ -163,6 +165,7 @@ export const normalizeDotComposition = (value: unknown): DotComposition => {
       detail || (pixels.length <= 24000 && pixels.length % 10 === 0 && /^[a-f0-9]+$/iu.test(pixels)) ? pixels : '',
     ...(detail
       ? {
+          ...(obj.imageStyle === 'afterglow' || obj.imageStyle === 'photo' ? { imageStyle: obj.imageStyle } : {}),
           exposure: bounded(obj.exposure, 0.25, 3, 1),
           contrast: bounded(obj.contrast, 0.5, 2, 1),
           saturation: bounded(obj.saturation, 0, 2, 1),

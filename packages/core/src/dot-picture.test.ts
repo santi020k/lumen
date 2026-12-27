@@ -45,8 +45,34 @@ test('separates nearby lights from black without filling the dark gaps', () => {
   }
   const image = sampleDotImage(frame)
   expect(image.density).toBe(40)
+  expect(sampleDotImage(frame, 'afterglow')).toEqual(image)
   expect(pictureSample(image.pixels, 0)).toMatchObject({ x: 10.5, y: 10, rgb: 0xff8232 })
   expect(pictureSample(image.pixels, 39).x).toBe(205.5)
+})
+
+test('Afterglow follows the lit subject and clears a plain backdrop without a source file', () => {
+  const frame = new Uint8ClampedArray(dotImageSide ** 2 * 4)
+  expect(() => sampleDotImage(frame, 'afterglow')).toThrow('no visible dots')
+  frame.fill(255)
+  expect(sampleDotImage(frame, 'afterglow')).toEqual(sampleDotImage(frame))
+  // A grayscale oval lit from the left, with a dark ridge on the right.
+  for (let y = 0; y < dotImageSide; y++) {
+    for (let x = 0; x < dotImageSide; x++) {
+      if (((x - 512) / 300) ** 2 + ((y - 480) / 410) ** 2 > 1) continue
+      const tone = Math.round(215 - (x - 212) * 0.32)
+      const index = 4 * (y * dotImageSide + x)
+      frame.fill(tone, index, index + 3)
+    }
+  }
+  const image = sampleDotImage(frame, 'afterglow')
+  expect(sampleDotImage(frame, 'afterglow')).toEqual(image)
+  expect(image.pixels).not.toBe(sampleDotImage(frame).pixels)
+  expect(image.density).toBeGreaterThan(1000)
+  expect(image.density).toBeLessThanOrEqual(maxPictureDots)
+  const points = Array.from({ length: image.density }, (_, i) => pictureSample(image.pixels, i))
+  expect(points.some(p => p.x < 120 && p.y < 120)).toBe(false)
+  expect(points.some(p => p.x < 512 && (p.glint ?? 0) > 0.8 && p.rgb >>> 16 > (p.rgb & 255))).toBe(true)
+  expect(points.some(p => p.x > 512 && p.rgb >>> 16 < (p.rgb & 255))).toBe(true)
 })
 
 test('keeps saturated rims around white peaks and leaves purely colored lights free of white centers', () => {

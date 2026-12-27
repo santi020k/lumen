@@ -138,6 +138,9 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
        <FileUpload id="studio-file" accept="image/svg+xml,.svg" label="Choose an SVG" hint="Up to 256 KB · processed locally" />
       </div>
       <div class="setting" data-options="image" hidden>
+       <h3 id="studio-import-style">Import style</h3>
+       <Segmented aria-labelledby="studio-import-style" aria-describedby="studio-import-style-hint" name="import-style" options={options(['Photo','Afterglow'])} value="photo" visualSize="sm" />
+       <p id="studio-import-style-hint">Choose a style, then an image. Afterglow follows contours and adds color to ordinary photos.</p>
        <FileUpload id="studio-image" accept="image/jpeg,image/png,image/webp" label="Choose an image" hint="JPEG, PNG or WebP · up to 8 MB" />
        <p data-photo-tip>Turn an image into up to 20,000 dots. Only sampled dots are saved.</p>
        <div class="setting" data-photo-grading hidden>

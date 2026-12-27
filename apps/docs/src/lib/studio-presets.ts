@@ -29,6 +29,23 @@ interface StudioPreset {
   layers?: { name: string; art: DotCompositionInput }[]
 }
 
+/** Look of the Afterglow portrait, reused when an image is imported in the Afterglow style. */
+export const afterglowImageStyle = {
+  imageStyle: 'afterglow',
+  gesture: 'swirl',
+  colors: ['#5212c6', '#ff2a78', '#ff2f00'],
+  size: 1.65,
+  scale: 1.23,
+  exposure: 0.95,
+  contrast: 1.07,
+  saturation: 1.06,
+  cutoff: 0.15,
+  brilliance: 0.74,
+  bloom: 0.94,
+  bloomTint: 0.68,
+  glow: 2.4
+} satisfies Partial<DotComposition>
+
 export const presets: StudioPreset[] = [
   {
     id: 'cosmic-lumen',
@@ -194,24 +211,7 @@ export const presets: StudioPreset[] = [
   {
     id: 'afterglow',
     name: 'Afterglow',
-    art: {
-      pattern: 'image',
-      pixels: afterglow.pixels,
-      gesture: 'swirl',
-      colors: ['#5212c6', '#ff2a78', '#ff2f00'],
-      size: 1.65,
-      scale: 1.23,
-      exposure: 0.95,
-      contrast: 1.07,
-      saturation: 1.06,
-      cutoff: 0.15,
-      brilliance: 0.59,
-      bloom: 0.83,
-      bloomTint: 0.54,
-      glow: 0.5,
-      effect: 'fade',
-      duration: 0.6
-    },
+    art: { pattern: 'image', pixels: afterglow.pixels, ...afterglowImageStyle, effect: 'fade', duration: 0.6 },
     layers: [
       {
         name: 'Distant sparks',

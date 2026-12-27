@@ -101,6 +101,8 @@ export interface DotsScene {
   cells?: string
   /** Sampled image, icon or signature data from Dot Studio. */
   pixels?: string
+  /** Studio import preference. The packed pixels already contain the sampled artwork. */
+  imageStyle?: 'photo' | 'afterglow'
   /** Detailed images support exposure (0.25–3) and contrast (0.5–2). */
   exposure?: number
   contrast?: number

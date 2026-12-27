@@ -1,6 +1,8 @@
 import { clampDot, createDotRandom } from './dot-model.js'
 import { encodePicture, maxPictureDots, type PictureSample } from './dot-picture.js'
 
+import { portraitDots } from './dot-portrait.js'
+
 export const dotImageSide = 1024
 const side = dotImageSide
 const area = side * side
@@ -191,7 +193,7 @@ const screenPhoto = (data: Uint8ClampedArray, light: Uint16Array, visible: numbe
 }
 
 /** Sample a centered, square RGBA buffer into editable, resolution-independent image dots. */
-export const sampleDotImage = (data: Uint8ClampedArray) => {
+export const sampleDotImage = (data: Uint8ClampedArray, style: 'photo' | 'afterglow' = 'photo') => {
   if (data.length !== area * 4) throw new Error('Invalid image dimensions.')
   const light = new Uint16Array(area)
   let visible = 0
@@ -204,7 +206,12 @@ export const sampleDotImage = (data: Uint8ClampedArray) => {
   }
   if (!visible) throw new Error('This image contains no visible dots.')
   const centers = findLights(light)
-  const points = centers.length ? traceLights(data, light, centers) : screenPhoto(data, light, visible)
+  let points: PictureSample[]
+  if (centers.length) points = traceLights(data, light, centers)
+  else {
+    points = style === 'afterglow' && visible > maxPictureDots ? portraitDots(data, side) : []
+    if (!points.length) points = screenPhoto(data, light, visible)
+  }
   if (!points.length) throw new Error('This image contains no visible dots.')
   if (points.length > maxPictureDots) {
     // Remove any surplus evenly across the image, independent of row order.

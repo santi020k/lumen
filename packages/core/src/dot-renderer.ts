@@ -16,6 +16,8 @@ export interface DotInk {
   alpha: number
   paint: string
   shape: DotComposition['shape']
+  /** Shared by every glyph of a lit image layer, including bright centers. */
+  lighting?: { span: number; glow: number; bloom: number; tint: number; color: number }
 }
 interface Touch {
   x: number
@@ -90,19 +92,26 @@ const morph = (art: DotComposition, p: DotParticle, amount: number) => {
 
 // Share a single downsample across the whole field, even while the pointer
 // is moving. The bloom can follow local color or share a single tint.
+const imageLighting = (art: DotComposition, shortSide: number) => {
+  const strength = art.bloomTint ?? 1
+  const bloom = art.bloom ?? 0
+  // Keep more detail as local color increases so adjacent hues don't bleed
+  // together. Bound the short side of the bloom buffer to 290 pixels.
+  const spread = (shortSide / 145) * Math.max(0.5, strength)
+  return {
+    span: Math.max(2, ((art.glow * shortSide) / 550) * 1.6, bloom ? spread : 0),
+    glow: Math.min(0.95, art.glow * 0.14),
+    bloom,
+    tint: strength,
+    color: Number.parseInt((art.colors.at(-1) ?? '#ff481a').slice(1), 16)
+  }
+}
 const lightImage = (
   pen: CanvasRenderingContext2D,
   halo: HTMLCanvasElement,
-  art: DotComposition,
-  glow: number,
-  bloom: number
+  { span, glow, bloom, tint: strength, color: tint }: NonNullable<DotInk['lighting']>
 ) => {
   const { width, height } = pen.canvas
-  const strength = art.bloomTint ?? 1
-  // Keep more detail as local color increases so adjacent hues don't bleed
-  // together. Bound the short side of the bloom buffer to 290 pixels.
-  const spread = (Math.min(width, height) / 145) * Math.max(0.5, strength)
-  const span = Math.max(2, glow * 1.6, bloom ? spread : 0)
   halo.width = Math.max(1, Math.round(width / span))
   halo.height = Math.max(1, Math.round(height / span))
   const blur = halo.getContext('2d', { willReadFrequently: true })
@@ -112,7 +121,7 @@ const lightImage = (
   if (glow) {
     pen.save()
     pen.globalCompositeOperation = 'lighter'
-    pen.globalAlpha = Math.min(0.95, art.glow * 0.14)
+    pen.globalAlpha = glow
     pen.drawImage(halo, 0, 0, width, height)
     pen.restore()
   }
@@ -120,7 +129,6 @@ const lightImage = (
   // Weight opacity by brightness so dark dots don't light up the shadows.
   const field = blur.getImageData(0, 0, halo.width, halo.height)
   const values = field.data
-  const tint = Number.parseInt((art.colors.at(-1) ?? '#ff481a').slice(1), 16)
   for (let i = 0; i < values.length; i += 4) {
     const red = values[i] ?? 0
     const green = values[i + 1] ?? 0
@@ -228,10 +236,10 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         context.drawImage(surface, 0, 0)
         return
       }
-      const glow = a.glow * (detailed ? Math.min(width, height) / 550 : pixels)
-      const bloom = detailed ? (a.bloom ?? 0) : 0
+      const glow = a.glow * pixels
+      const lighting = detailed && (a.glow || a.bloom) ? imageLighting(a, Math.min(width, height)) : undefined
       let pen = context
-      if (reusable || (detailed && (glow || bloom) && !collect)) {
+      if (reusable || (lighting && !collect)) {
         surface ??= canvas.ownerDocument.createElement('canvas')
         if (surface.width !== width) surface.width = width
         if (surface.height !== height) surface.height = height
@@ -317,8 +325,11 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
             )
           ] ??
           '#ffffff'
-        const ink = { x, y, radius, alpha, paint: color, shape: f > 0.5 ? b.shape : a.shape }
-        if (collect) inks.push(ink)
+        const ink: DotInk = { x, y, radius, alpha, paint: color, shape: f > 0.5 ? b.shape : a.shape }
+        if (collect) {
+          if (lighting) ink.lighting = lighting
+          inks.push(ink)
+        }
         if (isNetwork && nodes.length < 100) nodes.push(ink)
         draw(pen, ink)
         // A small luminous center stays attached to its dot during swirls and
@@ -353,9 +364,9 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
       }
       pen.restore()
       if (surface && pen !== context) {
-        if (glow || bloom) {
+        if (lighting) {
           halo ??= canvas.ownerDocument.createElement('canvas')
-          lightImage(pen, halo, a, glow, bloom)
+          lightImage(pen, halo, lighting)
         }
         context.drawImage(surface, 0, 0)
       }

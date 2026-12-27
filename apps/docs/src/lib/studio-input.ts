@@ -62,7 +62,8 @@ const pictureData = async (source: Blob, side: number) => {
   }
 }
 
-export const samplePhoto = async (source: Blob) => sampleDotImage(await pictureData(source, dotImageSide))
+export const samplePhoto = async (source: Blob, style: 'photo' | 'afterglow' = 'photo') =>
+  sampleDotImage(await pictureData(source, dotImageSide), style)
 
 export const samplePicture = async (source: Blob) => {
   const side = 48

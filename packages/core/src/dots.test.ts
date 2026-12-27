@@ -227,6 +227,10 @@ describe('dot layers', () => {
     expect(center.alpha).toBeCloseTo(dot.alpha * 0.8)
     expect(inks('circle', 0)).toEqual([dot])
     expect(inks('square', 1)).toHaveLength(1)
+    const lit = createDotRenderer(readDotProject({ pattern: 'image', pixels, brilliance: 0.8, glow: 2 }))
+    const [sample, highlight] = lit(canvas, 0, undefined, true)
+    expect(sample?.lighting?.glow).toBeCloseTo(0.28)
+    expect(highlight?.lighting).toBe(sample?.lighting)
   })
 
   it('swirls detailed samples around the pointer without hollowing out the image', () => {

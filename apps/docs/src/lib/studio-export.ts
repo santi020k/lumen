@@ -1,4 +1,10 @@
-import { createDotRenderer, type DotInk, type DotProject, dotProjectDuration } from '@santi020k/lumen-core/dot-studio'
+import {
+  createDotRenderer,
+  type DotInk,
+  type DotProject,
+  dotProjectDuration,
+  pictureCount
+} from '@santi020k/lumen-core/dot-studio'
 import { textAttribute } from './studio-code.js'
 import { studioGif } from './studio-gif.js'
 
@@ -39,6 +45,48 @@ const glyph = (ink: DotInk) => {
   }
   return `<path d="${paths[ink.shape]}" fill-rule="evenodd" transform="translate(${x} ${y}) scale(${r})" ${attrs}/>`
 }
+// Filters operate on a whole image layer in sRGB. Keep the vector geometry
+// selectable and avoid filtering unrelated layers behind the portrait.
+const svgLight = ({ span, glow, bloom, tint, color }: NonNullable<DotInk['lighting']>) => {
+  const blur = `<feGaussianBlur in="SourceGraphic" stdDeviation="${(span * 0.49).toFixed(3)}" result="blur"/>`
+  const add = glow
+    ? `<feComposite operator="arithmetic" in="SourceGraphic" in2="blur" k2="1" k3="${glow}" result="lit"/>`
+    : ''
+  if (!bloom) return blur + add
+  const local = 1 - tint
+  const red = (((color >>> 16) & 255) * tint) / 255
+  const green = (((color >>> 8) & 255) * tint) / 255
+  const blue = ((color & 255) * tint) / 255
+  // Match the squared light energy of the canvas pass. Mask by the original
+  // blur coverage so sparse particles don't illuminate the entire image.
+  const matrix = `${local} 0 0 0 ${red} 0 ${local} 0 0 ${green} 0 0 ${local} 0 ${blue} 0.333333 0.333333 0.333333 0 0`
+  return (
+    blur +
+    add +
+    `<feColorMatrix in="blur" values="${matrix}"/><feComponentTransfer><feFuncA type="gamma" amplitude="${2.2 * bloom}" exponent="2"/></feComponentTransfer>` +
+    `<feComposite operator="in" in2="blur" result="bloom"/><feMerge><feMergeNode in="bloom"/><feMergeNode in="${glow ? 'lit' : 'SourceGraphic'}"/></feMerge>`
+  )
+}
+
+export const svgLayers = (dots: DotInk[], filters: Map<string, string>) => {
+  const groups: string[] = []
+  let start = 0
+  while (start < dots.length) {
+    const light = dots[start]?.lighting
+    let end = start + 1
+    while (end < dots.length && dots[end]?.lighting === light) end++
+    const marks = dots.slice(start, end).map(glyph).join('')
+    if (light) {
+      const filter = svgLight(light)
+      const id = filters.get(filter) ?? `light-${filters.size}`
+      filters.set(filter, id)
+      groups.push(`<g filter="url(#${id})">${marks}</g>`)
+    } else groups.push(marks)
+    start = end
+  }
+  return groups.join('')
+}
+
 const html = (script: string, project: DotProject, color: string) =>
   `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumen artwork</title><style>body{margin:0;background:${color}}main,canvas{display:block;width:100vw;height:100dvh}</style><main data-slot="dot-sequence" data-config="${textAttribute(JSON.stringify(project))}"></main><script>${script.replaceAll('</script', '<\\/script')}\n globalThis.lumenDioxusDots.effect(document.querySelector("main"));</script></html>`
 const video = async (
@@ -81,6 +129,15 @@ const video = async (
     for (const track of stream.getTracks()) track.stop()
   }
 }
+// A stationary foreground needs just one set of paths, even if the layers
+// behind it animate. Keep moving portraits within the per-frame budget.
+export const stillPortrait = (project: DotProject) => {
+  const [scene] = project.scenes
+  if (project.scenes.length !== 1 || scene?.pattern !== 'image' || !pictureCount(scene.pixels)) return
+  if (scene.keyframes.length || scene.gravity || scene.turbulence) return
+  return scene
+}
+
 export const downloadArt = async (
   project: DotProject,
   selected: number,
@@ -105,10 +162,12 @@ export const downloadArt = async (
   canvas.height = Math.round(height * ratio)
   const animated = small || format === 'Video'
   const art = project.scenes[selected]
-  const draw = createDotRenderer(
-    !animated && art ? { ...project, scenes: [art] } : project,
-    format === 'Animated SVG' ? 550 : undefined
-  )
+  const portrait = format === 'Animated SVG' ? stillPortrait(project) : undefined
+  // Retain the same clock for background layers, with a transparent foreground.
+  let source = project
+  if (portrait) source = { ...project, scenes: [{ ...portrait, density: 1, opacity: 0 }] }
+  else if (!animated && art) source = { ...project, scenes: [art] }
+  const draw = createDotRenderer(source, format === 'Animated SVG' ? 550 : undefined)
   const paint = (time: number) => {
     const points = draw(canvas, time, undefined, format.endsWith('SVG'))
     if (color !== 'transparent') background(ctx, color)
@@ -129,9 +188,11 @@ export const downloadArt = async (
     return
   }
   const seconds = Math.min(8, length)
-  const frames = animated ? Math.ceil(seconds * 10) : 1
+  let frames = animated ? Math.ceil(seconds * 10) : 1
+  if (portrait && !project.layers.length) frames = 0
   const gif = format === 'GIF' ? studioGif(canvas.width, canvas.height) : undefined
   const groups: string[] = []
+  const filters = new Map<string, string>()
   for (let i = 0; i < frames; i++) {
     if (signal.aborted) return
     const art = paint((i * seconds) / frames)
@@ -140,7 +201,7 @@ export const downloadArt = async (
       const timing = animated
         ? `<animate attributeName="visibility" values="visible;hidden" keyTimes="0;${1 / frames}" calcMode="discrete" dur="${seconds}s" begin="${(i * seconds) / frames}s" repeatCount="indefinite"/>`
         : ''
-      groups.push(`<g visibility="${animated ? 'hidden' : 'visible'}">${timing}${art.map(glyph).join('')}</g>`)
+      groups.push(`<g visibility="${animated ? 'hidden' : 'visible'}">${timing}${svgLayers(art, filters)}</g>`)
     }
     if (i % 5 === 0)
       await new Promise<void>(resolve => {
@@ -151,6 +212,15 @@ export const downloadArt = async (
     save(gif.finish(), 'animation.gif')
     return
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${canvas.width} ${canvas.height}">${color === 'transparent' ? '' : `<rect width="100%" height="100%" fill="${color}"/>`}${groups.join('')}</svg>`
+  if (portrait) {
+    const foreground = createDotRenderer({ ...project, layers: [] })
+    groups.push(svgLayers(foreground(canvas, 0, undefined, true), filters))
+  }
+  const defs = Array.from(
+    filters,
+    ([filter, id]) =>
+      `<filter id="${id}" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width="${canvas.width}" height="${canvas.height}">${filter}</filter>`
+  ).join('')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${canvas.width} ${canvas.height}">${defs ? `<defs>${defs}</defs>` : ''}${color === 'transparent' ? '' : `<rect width="100%" height="100%" fill="${color}"/>`}${groups.join('')}</svg>`
   save(new Blob([svg], { type: 'image/svg+xml' }), animated ? 'animation.svg' : 'scene.svg')
 }

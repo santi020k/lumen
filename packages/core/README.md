@@ -1032,6 +1032,12 @@ const { pixels, density } = sampleDotImage(context.getImageData(0, 0, dotImageSi
 const portrait = readDotProject({ pattern: 'image', pixels, density, brilliance: 0.7, bloom: 0.8 })
 ```
 
+Use `sampleDotImage(data, 'afterglow')` to trace a portrait's contours and add warm highlights
+and violet trails. Try a side-lit subject against a plain background. The sampler frames a distinct
+silhouette, preserves existing fields of isolated lights and falls back to regular sampling on
+flat images. Only the dots are saved. Set `imageStyle: 'afterglow'` on the scene to remember the
+choice for future imports in Studio. Changing it alone does not resample existing dots.
+
 To supply your own points, `encodePicture(samples)` packs up to `maxPictureDots` samples into `pixels`.
 Each sample has `x` and `y` in the 1024 × 1024 square, a `radius` of 0.5 to 5.5 and a numeric
 `rgb` color from 0 to 0xffffff. Include `glint` (0–1) for highlight intensity, half-pixel positions

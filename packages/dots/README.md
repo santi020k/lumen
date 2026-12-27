@@ -66,6 +66,10 @@ controls how the light blends. At 0 it follows local colors. At 1 it uses the la
 For a monochrome image layer, set `saturation`, `bloomTint` and `brilliance` to 0.
 These adjustments leave the sampled colors and positions intact.
 
+For a portrait, choose **Image → Afterglow** in Studio before choosing your photo. Side lighting
+and a plain wall work well. The project stores the finished dots and remembers `imageStyle`
+(`photo` or `afterglow`) for the next import. Changing that field alone leaves the artwork intact.
+
 Every field is optional. Lumen supplies defaults and clamps numeric values to their ranges.
 Config text longer than 1,800,000 characters, or an object that
 can't become JSON, draws the default scene. The TypeScript types (`DotsScene`, `DotsProject`,

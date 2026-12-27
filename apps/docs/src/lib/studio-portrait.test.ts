@@ -1,8 +1,10 @@
 import {
+  type DotInk,
   dotImageSide,
   maxPictureDots,
   normalizeDotComposition,
   pictureCount,
+  readDotProject,
   sampleDotImage
 } from '@santi020k/lumen-core/dot-studio'
 import { expect, test } from 'vitest'
@@ -28,8 +30,10 @@ import {
   saveStudioFile,
   studioLinks
 } from './studio-document.js'
-import { exportBackground } from './studio-export.js'
-import type { StudioLayer } from './studio-presets.js'
+import { exportBackground, stillPortrait, svgLayers } from './studio-export.js'
+import { photoControls } from './studio-photo-controls.js'
+import { photoImport, readImageStyle } from './studio-photo-import.js'
+import { afterglowImageStyle, presetProject, presets, type StudioLayer, studioArt } from './studio-presets.js'
 
 const origin = 'https://docs.example'
 const legacy = '#mode=text&word=Luz&next=mode%3Dfield%26pattern%3Dknot'
@@ -83,6 +87,38 @@ test('exports only known backgrounds and keeps opaque formats solid', () => {
   }
 })
 
+test('animated SVG can hold a detailed still portrait over moving layers, but keeps motion in the timeline', () => {
+  const art = { pattern: 'image', pixels: packed2(12000), gesture: 'swirl' }
+  const project = readDotProject({ scenes: [art], layers: [{ pattern: 'fireflies' }] })
+  expect(stillPortrait(project)).toBe(project.scenes[0])
+  expect(stillPortrait(readDotProject({ scenes: [art, art] }))).toBeUndefined()
+  expect(stillPortrait(readDotProject({ ...art, gravity: 0.5 }))).toBeUndefined()
+  expect(stillPortrait(readDotProject({ ...art, turbulence: 0.25 }))).toBeUndefined()
+  expect(stillPortrait(readDotProject({ ...art, keyframes }))).toBeUndefined()
+  expect(stillPortrait(readDotProject({ ...art, pixels: '' }))).toBeUndefined()
+})
+
+test('vector lighting stays on its layer and reuses one definition across animation frames', () => {
+  const dot: DotInk = { x: 10, y: 20, radius: 2, alpha: 1, paint: '#ff6633', shape: 'circle' }
+  const lighting = { span: 4, glow: 0.25, bloom: 0.8, tint: 0.5, color: 0xff9900 }
+  const lit = { ...dot, lighting }
+  const filters = new Map<string, string>()
+  const plain = svgLayers([dot], filters)
+  expect(filters.size).toBe(0)
+  const group = svgLayers([lit, lit], filters)
+  expect(group).toBe(`<g filter="url(#light-0)">${plain}${plain}</g>`)
+  expect(svgLayers([dot, lit, lit, dot], filters)).toBe(plain + group + plain)
+  expect(svgLayers([lit, { ...dot, lighting: { ...lighting } }], filters)).toBe(svgLayers([lit], filters).repeat(2))
+  expect(filters.size).toBe(1)
+  const [definition] = filters.keys()
+  expect(definition).toContain('feGaussianBlur')
+  expect(definition).toContain('feColorMatrix')
+  expect(definition).not.toContain('<image')
+  svgLayers([{ ...dot, lighting: { ...lighting, bloom: 0 } }], filters)
+  expect(filters.size).toBe(2)
+  expect([...filters.keys()][1]).not.toContain('feColorMatrix')
+})
+
 test('image import keeps isolated highlights, ignores transparency and bounds full photos', () => {
   const frame = new Uint8ClampedArray(dotImageSide * dotImageSide * 4)
   expect(() => sampleDotImage(frame)).toThrow('no visible dots')
@@ -96,6 +132,119 @@ test('image import keeps isolated highlights, ignores transparency and bounds fu
   expect(full.density).toBeGreaterThan(10000)
   expect(full.density).toBeLessThanOrEqual(maxPictureDots)
   expect(pictureCount(full.pixels)).toBe(full.density)
+})
+
+/** Mirrors Studio's image upload: sample, choose settings, merge over the current design. */
+const importInto = (scene: StudioScene, style: 'photo' | 'afterglow', count = 800) => {
+  const before = studioArt(scene)
+  const data = { pixels: packed2(count, 'Fresh0-_9'), density: count }
+  return normalizeDotComposition({ ...before, ...photoImport(before, data, style) })
+}
+const withMotion = (scene: StudioScene): StudioScene => ({ ...scene, effect: 'fade', duration: 600 })
+const motionKeys = [{ property: 'glow', at: 0.5, value: 3 }]
+
+test('the import style choice falls back to Photo for unknown values', () => {
+  expect(readImageStyle('afterglow')).toBe('afterglow')
+  for (const value of ['photo', 'Afterglow', '', undefined]) expect(readImageStyle(value)).toBe('photo')
+})
+
+test('a first Afterglow import applies the preset look, clears backdrop and dispersion and keeps motion', () => {
+  const empty = withMotion(
+    imageScene('', 'image', { backdrop: 0.4, dispersion: 0.3, keyframes: motionKeys, seconds: 5 })
+  )
+  const design = importInto(empty, 'afterglow')
+  expect(design).toMatchObject({
+    ...afterglowImageStyle,
+    imageStyle: 'afterglow',
+    scale: 1.23,
+    gesture: 'swirl',
+    backdrop: 0,
+    dispersion: 0,
+    density: 800,
+    seconds: 5,
+    keyframes: studioArt(empty).keyframes
+  })
+  expect(design.keyframes).toHaveLength(1)
+  expect(design.pixels).toBe(packed2(800, 'Fresh0-_9'))
+  expect(studioArt({ ...empty, design })).toMatchObject({ effect: 'fade', duration: 0.6 })
+})
+
+test('switching an existing photo to Afterglow on a new upload resets it to the preset look', () => {
+  const photo = imageScene(packed2(500), 'image', {
+    imageStyle: 'photo',
+    exposure: 2,
+    tint: 1,
+    backdrop: 0.5,
+    dispersion: 0.2,
+    density: 250,
+    keyframes: motionKeys
+  })
+  expect(importInto(photo, 'afterglow')).toMatchObject({
+    ...afterglowImageStyle,
+    tint: 0,
+    backdrop: 0,
+    dispersion: 0,
+    density: 800,
+    keyframes: studioArt(photo).keyframes
+  })
+})
+
+test('same-style replacements keep edits and scale density, including customized Afterglow and legacy images', () => {
+  const custom = imageScene(packed2(500), 'image', {
+    ...afterglowImageStyle,
+    exposure: 1.8,
+    backdrop: 0.4,
+    scale: 1.5,
+    density: 250
+  })
+  expect(importInto(custom, 'afterglow')).toMatchObject({
+    imageStyle: 'afterglow',
+    exposure: 1.8,
+    backdrop: 0.4,
+    scale: 1.5,
+    density: 400
+  })
+  // Images saved before import styles existed count as photos.
+  const legacyImage = imageScene(packed(500), 'image', { exposure: 1.4, size: 2.2 })
+  expect(legacyImage.design?.imageStyle).toBeUndefined()
+  expect(importInto(legacyImage, 'photo')).toMatchObject({
+    imageStyle: 'photo',
+    exposure: 1.4,
+    size: 2.2,
+    density: 800
+  })
+})
+
+test('standard imports keep the old defaults and return to neutral grading after Afterglow', () => {
+  const defaults = { imageStyle: 'photo', scale: 1.2, size: 1.5, glow: 2, brilliance: 0.5, gesture: 'swirl' }
+  expect(importInto(imageScene(''), 'photo')).toMatchObject({ ...defaults, density: 800 })
+  const glowing = withMotion(imageScene(packed2(500), 'image', { ...afterglowImageStyle, keyframes: motionKeys }))
+  const design = importInto(glowing, 'photo')
+  expect(design).toMatchObject({ ...defaults, keyframes: studioArt(glowing).keyframes })
+  expect(studioArt({ ...glowing, design })).toMatchObject({ effect: 'fade', duration: 0.6 })
+  for (const { key, initial } of photoControls) expect(design[key]).toBe(key === 'brilliance' ? 0.5 : initial)
+})
+
+test('the Afterglow preset uses the shared style and the style marker round trips through links and files', () => {
+  const preset = presets.find(item => item.id === 'afterglow')
+  if (!preset) throw new Error('Missing Afterglow preset')
+  expect(preset.art).toMatchObject({ ...afterglowImageStyle, effect: 'fade', duration: 0.6 })
+  expect(presetProject(preset).scenes[0]?.design?.imageStyle).toBe('afterglow')
+  expect(imageScene('', 'image', { imageStyle: 'afterglow' }).design?.imageStyle).toBeUndefined()
+
+  const scenes = [
+    imageScene(packed2(300), 'image', { imageStyle: 'afterglow' }),
+    imageScene(packed2(300, 'Second-_9'), 'image', { imageStyle: 'photo' }),
+    imageScene(packed(300))
+  ]
+  const layers = [imageLayer(0, packed2(200, 'Layer0_-9'), false, { imageStyle: 'afterglow' })]
+  const project = { scenes, layers, selected: 0, activeLayer: -1 }
+  expect(scenes.map(scene => scene.design?.imageStyle)).toEqual(['afterglow', 'photo', undefined])
+  expect(decodeStudioProject(encodeStudioProject(project))).toEqual({ scenes, layers })
+  const links = studioLinks({ studioUrl: '/studio/' }, origin, project)
+  expect(openStudioProject({ studioUrl: '/studio/' }, new URL(links.studio))).toEqual({ scenes, layers })
+  expect(decodeStudioProject(new URL(links.embed).hash)).toEqual({ scenes, layers })
+  expect(readStudioFile(saveStudioFile(project))).toEqual(project)
 })
 
 test('six full image scenes and three image layers round trip through links, embeds and files', () => {

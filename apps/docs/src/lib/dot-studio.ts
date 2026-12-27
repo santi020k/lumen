@@ -31,6 +31,7 @@ import {
 import { importMark, sampleAudio, samplePhoto, samplePicture } from './studio-input.js'
 import { bindStudioLayers } from './studio-layers.js'
 import { photoControls } from './studio-photo-controls.js'
+import { photoImport, readImageStyle, storedImageStyle } from './studio-photo-import.js'
 import {
   initialScene,
   presetProject,
@@ -124,6 +125,7 @@ export const initDotStudio = () => {
   let localUrl = ''
   let localLevels = ''
   let pending = ''
+  let styleScene: StudioScene | undefined
   let iconList: IconEntry[] = []
   let visibleIcons: IconEntry[] = []
   const undo: StudioState[] = [],
@@ -311,6 +313,12 @@ export const initDotStudio = () => {
     const detail = mode === 'image' ? pictureCount(art.pixels) : 0
     find('[data-photo-grading]').hidden = !detail
     find('[data-photo-tip]').hidden = Boolean(detail)
+    // Show the stored style when another image comes into view (scene, layer, undo or preset),
+    // but keep a pending choice while the same scene is edited.
+    if (scene !== styleScene) {
+      styleScene = scene
+      pick('import-style', storedImageStyle(art))
+    }
     const density = control('#art-density', HTMLInputElement)
     density.min = String(detail ? Math.min(detail, 80) : 80)
     density.max = String(detail || dotFrameRanges.density[1])
@@ -560,6 +568,7 @@ export const initDotStudio = () => {
       tab()
       return
     }
+    if (name === 'import-style') return
     if (name === 'target') {
       updateCode()
       return
@@ -708,13 +717,10 @@ export const initDotStudio = () => {
     )
   }
   upload('image', async file => {
-    const data = await samplePhoto(file)
-    // Replacing a detailed source preserves edits to its style and motion.
-    const previousImage = studioArt(current())
-    const count = pictureCount(previousImage.pixels)
-    return count
-      ? { ...data, density: Math.round((data.density * previousImage.density) / count) }
-      : { ...data, scale: 1.2, size: 1.5, glow: 2, brilliance: 0.5, gesture: 'swirl' }
+    // The choice applies to this import only. Selecting it alone never edits the scene.
+    const style = readImageStyle(setting('import-style'))
+    const data = await samplePhoto(file, style)
+    return photoImport(studioArt(current()), data, style)
   })
   upload('file', async file => ({ cells: await importMark(file) }))
   upload('audio', sampleAudio)
