@@ -1,5 +1,5 @@
 export interface RunningLayer {
-  frame: (now: number) => boolean
+  frame: (now: number, deadline: number) => boolean
 }
 
 interface DotClock {
@@ -29,7 +29,8 @@ export const dotClock = (view: Window): DotClock => {
   const tick = (now: number): void => {
     isScheduled = false
 
-    for (const layer of layers) if (!layer.frame(now)) layers.delete(layer)
+    const deadline = layers.size > 1 ? view.performance.now() + costBudget : Number.POSITIVE_INFINITY
+    for (const layer of layers) if (!layer.frame(now, deadline)) layers.delete(layer)
 
     schedule()
   }

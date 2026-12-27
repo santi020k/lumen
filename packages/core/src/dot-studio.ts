@@ -3,6 +3,7 @@ import { clampDot } from './dot-model.js'
 import { maxDotConfigLength, maxPictureDots } from './dot-picture.js'
 import { createDotRenderer, type DotInk } from './dot-renderer.js'
 import { watchDotTap } from './dot-tap.js'
+import { canOffload, startDotWorker } from './dot-worker.js'
 import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
 
 export * from './dot-composition.js'
@@ -85,8 +86,36 @@ export const bindDotComposition = (root: HTMLElement) => {
   }
   // Reduced motion shows the first frame unless a position is set; a pause holds the current clock.
   const moment = (head: number | undefined) => (head === undefined && isLumenWorkflowMotionReduced(root) ? 0 : clock)
-  const paint = (still: boolean, head: number | undefined) => {
+  let background: ReturnType<typeof startDotWorker>
+  let eligible = canOffload(project, previewLimit(root))
+  const stopWorker = () => {
+    background?.stop()
+    background = undefined
+  }
+  const present = (bitmap: ImageBitmap) => {
+    if (!visible || document.hidden || reduced() || seek() !== undefined || root.hasAttribute('data-dot-suspended'))
+      return
+    const context = canvas.getContext('2d')
+    if (!context) return
+    context.save()
+    try {
+      context.globalCompositeOperation = 'copy'
+      context.drawImage(bitmap, 0, 0)
+    } finally {
+      context.restore()
+    }
+  }
+  const paint = (still: boolean, head: number | undefined, animate = false) => {
     const assembly = Number(root.dataset.assembly)
+    // First paint and synchronous handoffs always use the original canvas.
+    if (animate && eligible && (!Number.isFinite(assembly) || assembly >= 1) && canvas.width && canvas.height) {
+      background ??= startDotWorker(project, previewLimit(root), present)
+      if (
+        root.dataset.dots === 'live' &&
+        background?.draw({ width: canvas.width, height: canvas.height, time: clock, touch })
+      )
+        return
+    } else stopWorker()
     render(
       canvas,
       moment(head),
@@ -136,7 +165,6 @@ export const bindDotComposition = (root: HTMLElement) => {
       touch.age += elapsed
       if (touch.age > 1.8) touch = undefined
     }
-    paint(still, position)
     const scene = project.scenes[0]
     const fixed =
       scene &&
@@ -163,6 +191,7 @@ export const bindDotComposition = (root: HTMLElement) => {
       manual ||
       (finished && (!touch || touch.age < 0)) ||
       Boolean(fixed && (!touch || touch.age < 0) && project.scenes.length === 1 && !project.layers.length)
+    paint(still, position, !rest)
     if (!rest) frame = requestAnimationFrame(tick)
   }
   const wake = () => {
@@ -180,6 +209,7 @@ export const bindDotComposition = (root: HTMLElement) => {
     const width = Math.round(root.clientWidth * ratio)
     const height = Math.round(root.clientHeight * ratio)
     if (width === canvas.width && height === canvas.height) return
+    stopWorker()
     canvas.width = width
     canvas.height = height
     // Resizing clears the backing store, even when a scroll transition has suspended the scene.
@@ -190,11 +220,13 @@ export const bindDotComposition = (root: HTMLElement) => {
     visible = entries.at(-1)?.isIntersecting ?? false
     if (visible) wake()
     else {
+      stopWorker()
       cancelAnimationFrame(frame)
       frame = 0
     }
   })
   const observer = new MutationObserver(records => {
+    stopWorker()
     if (records.some(record => record.attributeName === 'data-config')) {
       project = settings(root)
       duration = dotProjectDuration(project)
@@ -208,6 +240,7 @@ export const bindDotComposition = (root: HTMLElement) => {
       render = createDotRenderer(project, previewLimit(root))
       delete root.dataset.dots
     }
+    eligible = canOffload(project, previewLimit(root))
     wake()
   })
   observer.observe(root, {
@@ -226,7 +259,14 @@ export const bindDotComposition = (root: HTMLElement) => {
   resize.observe(root)
   visibility.observe(root)
   media.addEventListener('change', wake, { signal })
-  document.addEventListener('visibilitychange', wake, { signal })
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) stopWorker()
+      else wake()
+    },
+    { signal }
+  )
   const point = (event: PointerEvent) => {
     const bounds = canvas.getBoundingClientRect()
     return {
@@ -308,6 +348,7 @@ export const bindDotComposition = (root: HTMLElement) => {
     { signal }
   )
   return () => {
+    stopWorker()
     abort.abort()
     stop()
     cancelAnimationFrame(frame)

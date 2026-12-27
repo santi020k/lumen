@@ -3,6 +3,7 @@
 // component with a dot canvas mounts in a browser or webview.
 //
 // Outputs the dots and liquid bundles in packages/dioxus/assets/. Run with --check to fail when it is stale.
+import './generate-dot-worker.mjs'
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'

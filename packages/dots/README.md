@@ -7,6 +7,10 @@ call `mountDots` or `bindDotScroll`.
 It runs the same renderer as Lumen's dot components. Keep your existing Lumen imports if you
 already use an adapter. Native apps continue to use Lumen's platform packages.
 
+Dense ribbon and image animations without glow or bloom can render in a Web Worker using
+OffscreenCanvas. If the browser lacks support or blocks blob workers, playback continues on the
+main thread. First frames, seeks, and exports still use the synchronous renderer.
+
 ## Quick start
 
 1. Install the package in a project with a bundler that resolves npm imports.
