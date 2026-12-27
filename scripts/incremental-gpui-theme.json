@@ -63,6 +63,7 @@
       "name": "MSRV compatibility"
     },
     "examples": {
+      "lanes": { "showcase": [], "gpui-ce": [] },
       "name": ["GPUI example (showcase)", "GPUI example (gpui-ce)"]
     },
     "gpui": {

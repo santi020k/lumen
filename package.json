@@ -100,6 +100,7 @@
     "generate:arkui-examples": "node scripts/generate-arkui-examples.mjs",
     "generate:arkui-qr-fixtures": "node packages/arkui/scripts/generate-qr-fixtures.mjs",
     "generate:component-css": "node scripts/generate-component-css.mjs",
+    "generate:component-sizes": "node scripts/generate-component-sizes.mjs",
     "generate:critical-web-css": "node scripts/generate-critical-web-css.mjs",
     "generate:dioxus-content-number-data": "node scripts/generate-dioxus-content-number-data.mjs",
     "generate:dioxus-css": "node scripts/generate-dioxus-css.mjs",

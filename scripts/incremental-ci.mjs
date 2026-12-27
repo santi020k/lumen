@@ -142,6 +142,8 @@ function matchesImpact(inputs, file) {
   return inputs?.some(input => (input.endsWith('/') ? file.startsWith(input) : file === input))
 }
 
+const matchesLane = (name, lane) => name.endsWith(`(${lane})`) || name === `Run Apple ${lane}`
+
 export function loadConfig(raw, graph) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Configuration must be an object.')
   rejectUnknownKeys(
@@ -161,15 +163,30 @@ export function loadConfig(raw, graph) {
     if (!jobIdPattern.test(id) || id === planJob || Object.hasOwn(Object.prototype, id))
       throw new Error(`"${id}" is not a selectable job id.`)
     if (!job || typeof job !== 'object' || Array.isArray(job)) throw new Error(`jobs.${id} must be an object.`)
-    rejectUnknownKeys(job, ['name', 'paths', 'fresh', 'node'], `jobs.${id}`)
+    rejectUnknownKeys(job, ['name', 'paths', 'fresh', 'node', 'lanes', 'workspaceStep'], `jobs.${id}`)
     if (job.fresh !== undefined && typeof job.fresh !== 'boolean')
       throw new Error(`jobs.${id}.fresh must be a boolean.`)
     const names = typeof job.name === 'string' ? [job.name] : stringList(job.name, `jobs.${id}.name`, [id])
     if (names.length === 0 || names.some(name => name.length === 0)) throw new Error(`jobs.${id}.name is empty.`)
+    const lanes = job.lanes
+    if (lanes !== undefined) {
+      if (!lanes || typeof lanes !== 'object' || Array.isArray(lanes) || Object.keys(lanes).length !== names.length)
+        throw new Error(`Incomplete matrix for ${id}.`)
+      for (const [lane, paths] of Object.entries(lanes)) {
+        if (!Array.isArray(paths)) throw new Error(`Missing lane inputs for ${lane}.`)
+        if (!jobIdPattern.test(lane) || names.filter(name => matchesLane(name, lane)).length !== 1)
+          throw new Error(`Invalid lane ${lane} for ${id}.`)
+        globList(paths, `jobs.${id}.lanes.${lane}`)
+      }
+    }
+    if (job.workspaceStep !== undefined && (!job.workspaceStep || typeof job.workspaceStep !== 'string' || lanes))
+      throw new Error(`Invalid workspace step for ${id}.`)
     const selection = impact?.selections.get(job.node)
     if (job.node !== undefined && !selection) throw new Error(`Unknown impact node ${job.node} for ${id}.`)
     jobs[id] = {
       names,
+      lanes,
+      workspaceStep: job.workspaceStep,
       paths: globList(job.paths, `jobs.${id}.paths`),
       fresh: job.fresh === true || selection?.fresh === true,
       ...(selection && { inputs: [...selection.inputs] })
@@ -232,7 +249,38 @@ export async function plan({ config, context, api, inputs = [] }) {
   const label = config.fullLabels.find(name => context.labels.includes(name))
   if (label) return everyJob(config, `The ${label} label requests a full run.`, true)
   try {
-    return await selectJobs({ config, context, api, inputs })
+    // Compare each independent lane against its own last success in one history scan.
+    const jobs = {}
+    const matrices = {}
+    const requiredSteps = { ...config.requiredSteps }
+    for (const [id, job] of Object.entries(config.jobs)) {
+      if (job.workspaceStep) {
+        const name = 'Build workspace (22.x)'
+        requiredSteps[name] = job.workspaceStep
+        jobs[`${id}:workspace`] = { ...job, names: [name] }
+      }
+      if (!job.lanes) {
+        jobs[id] = job
+        continue
+      }
+      matrices[id] = Object.keys(job.lanes)
+      for (const [lane, paths] of Object.entries(job.lanes)) {
+        const names = job.names.filter(name => matchesLane(name, lane))
+        jobs[`${id}:${lane}`] = { ...job, names, paths: [...job.paths, ...paths] }
+      }
+    }
+    const result = await selectJobs({ config: { ...config, jobs, requiredSteps }, context, api, inputs })
+    result.matrices = {}
+    for (const [id, lanes] of Object.entries(matrices)) {
+      result.matrices[id] = lanes.filter(lane => result.jobs[`${id}:${lane}`])
+      result.jobs[id] = result.matrices[id].length > 0
+      result.reasons[id] = lanes.map(lane => `${lane}: ${result.reasons[`${id}:${lane}`]}`).join(' ')
+      for (const lane of lanes) {
+        delete result.jobs[`${id}:${lane}`]
+        delete result.reasons[`${id}:${lane}`]
+      }
+    }
+    return result
   } catch (error) {
     const message = error instanceof Error ? error.message : 'unknown error'
     return everyJob(config, `Previous results are unavailable (${message}), so every job runs.`, true)
@@ -262,7 +310,7 @@ function verifiedJob(job, requiredSteps, head) {
 function succeeded(jobs, names, headSha) {
   return names.every(name => {
     const matching = jobs.filter(job => job?.name === name)
-    return matching.length > 0 && matching.every(job => job.conclusion === 'success' && job.head_sha === headSha)
+    return matching.length === 1 && matching.every(job => job.conclusion === 'success' && job.head_sha === headSha)
   })
 }
 
@@ -337,7 +385,7 @@ async function selectJobs({ config, context, api, inputs }) {
         const matches = evidence.filter(job => names.includes(job.name))
         // GitHub can report a skipped matrix once, without expanded lane names.
         const skippedMatrix =
-          names.length > 1 &&
+          (names.length > 1 || config.jobs[id].lanes) &&
           matches.length === 0 &&
           evidence.some(
             job =>
@@ -519,7 +567,10 @@ async function main(argv, env) {
   }
   const result = await plan({ config, context, api, inputs })
   const lines = [`jobs=${JSON.stringify(result.jobs)}`, `full=${result.full}`]
-  for (const [id, selected] of Object.entries(result.jobs)) lines.push(`run-${id}=${selected}`)
+  for (const [id, selected] of Object.entries(result.jobs)) lines.push(`run-${id.replace(':', '-')}=${selected}`)
+  for (const [id, lanes] of Object.entries(result.matrices ?? {})) {
+    if (lanes.length) lines.push(`matrix-${id}=${JSON.stringify(lanes)}`)
+  }
   if (env.GITHUB_OUTPUT) await appendFile(env.GITHUB_OUTPUT, `${lines.join('\n')}\n`)
   const rows = Object.keys(result.jobs).map(
     id => `| ${id} | ${result.jobs[id] ? 'run' : 'reuse'} | ${result.reasons[id].replaceAll('|', '\\|')} |`

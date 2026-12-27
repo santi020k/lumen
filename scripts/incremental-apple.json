@@ -14,6 +14,7 @@
   "ignore": ["packages/mcp/**", "skills/**", "plugins/**", ".changeset/*.md"],
   "jobs": {
     "swift-checks": {
+      "lanes": { "swift-package": [], "watch": [] },
       "node": "swift",
       "name": ["Run Apple swift-package", "Run Apple watch"],
       "paths": ["docs/native-components.md", "docs/playgrounds.md"]

@@ -1060,7 +1060,7 @@ const jsCell = (budgets: readonly QualityJsBudget[]): QualityEvidenceCell => {
       dimension: 'jsSize',
       sources,
       status: 'budgeted',
-      summary: `${plural(budgets.length, 'module limit')}; no measurement recorded.`
+      summary: `${plural(budgets.length, 'module limit')}. No measurement recorded for those limits.`
     }
   }
 

@@ -204,7 +204,7 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     'runs-on: xcode-27',
     `timeout-minutes: \${{ matrix.check == 'swift-package' && 90 || 60 }}`,
     'fail-fast: false',
-    'check: [swift-package, watch]',
+    `check: \${{ fromJSON(needs.classify.outputs.swift-lanes || '["swift-package","watch"]') }}`,
     'apps/playground-apple/scripts/check-app-store-toolchain.sh',
     'xcodebuild -downloadPlatform watchOS',
     "if: matrix.check == 'watch'",
@@ -232,7 +232,7 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     /name: Apple captures[\s\S]*needs: \[classify, capture-build, capture-shards\][\s\S]*if: always\(\)/u
   )
 
-  assert.match(appleWorkflow, /shard: \[0, 1, 2, 3\]/u)
+  assert.match(appleWorkflow, /shard: .*needs\.classify\.outputs\.components && '\[0,1\]' \|\| '\[0,1,2,3\]'/u)
 
   assert.match(appleWorkflow, /capture-shards:[\s\S]*needs: \[classify, capture-build\]/u)
 

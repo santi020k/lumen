@@ -75,6 +75,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       run-msrv: ${{ steps.plan.outputs.run-msrv }}
+      example-lanes: ${{ steps.plan.outputs.matrix-examples }}
       run-examples: ${{ steps.plan.outputs.run-examples }}
       run-gpui: ${{ steps.plan.outputs.run-gpui }}
       run-gpui-ce: ${{ steps.plan.outputs.run-gpui-ce }}
@@ -209,7 +210,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [showcase, gpui-ce]
+        example: ${{ fromJSON(needs.plan.result == 'success' && needs.plan.outputs.example-lanes || '["showcase","gpui-ce"]') }}
     defaults:
       run:
         working-directory: packages/gpui-theme/examples/${{ matrix.example }}

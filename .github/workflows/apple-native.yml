@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
+      swift-lanes: ${{ steps.scope.outputs.swift-tests || steps.incremental.outputs.matrix-swift-checks }}
+      components: ${{ steps.scope.outputs.components }}
       swift: ${{ steps.scope.outputs.swift == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-swift-checks != 'false') }}
       react-native: ${{ steps.scope.outputs.react-native == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-react-native != 'false') }}
       captures: ${{ steps.scope.outputs.captures == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-captures != 'false') }}
@@ -40,9 +42,11 @@ jobs:
         with:
           fetch-depth: 0
           # Path classification reads commit history and this script only: skip file
-          # contents for the history and check out just the classifier.
+          # contents for the history and check out only the classifier and catalog scripts.
           filter: blob:none
-          sparse-checkout: scripts
+          sparse-checkout: |
+            scripts
+            apps/playground-apple/scripts
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -54,6 +58,8 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.head_ref }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          APPLE_PREVIEW: ${{ contains(github.event.pull_request.labels.*.name, 'ci:preview') }}
+          APPLE_FORCE: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') }}
           PULL_REQUEST_DRAFT: ${{ github.event.pull_request.draft }}
         run: >-
           node scripts/classify-workflow-paths.mjs apple
@@ -138,7 +144,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [swift-package, watch]
+        check: ${{ fromJSON(needs.classify.outputs.swift-lanes || '["swift-package","watch"]') }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       LUMEN_NATIVE_SETUP_READY: "1"
@@ -260,7 +266,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: ${{ fromJSON(needs.classify.outputs.components && '[0,1]' || '[0,1,2,3]') }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
@@ -287,10 +293,18 @@ jobs:
           device_id="$(xcrun simctl create 'Lumen CI' com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-27-2)"
           echo "LUMEN_SIMULATOR_UDID=$device_id" >> "$GITHUB_ENV"
       - name: Capture assigned native components
+        id: capture
         env:
+          COMPONENTS: ${{ needs.classify.outputs.components }}
           CAPTURE_SHARD: ${{ matrix.shard }}
         run: |
-          node .github/scripts/apple-capture-shard.mjs "$CAPTURE_SHARD" 4 > "$RUNNER_TEMP/components.txt"
+          count=4
+          if [[ -n "$COMPONENTS" ]]; then count=2; fi
+          if [[ "$count" == 2 && "$CAPTURE_SHARD" == 1 && "$COMPONENTS" != *,* ]]; then
+            echo "navigation-only=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          node .github/scripts/apple-capture-shard.mjs "$CAPTURE_SHARD" "$count" > "$RUNNER_TEMP/components.txt"
           components=()
           while IFS= read -r component; do
             components+=("$component")
@@ -300,12 +314,13 @@ jobs:
       - name: Open Components from Home on iPhone and iPad
         if: matrix.shard == 0 || matrix.shard == 1
         env:
+          NAVIGATION_ONLY: ${{ steps.capture.outputs.navigation-only }}
           CAPTURE_SHARD: ${{ matrix.shard }}
         run: |
           set -o pipefail
           device_id="$LUMEN_SIMULATOR_UDID"
           if [[ "$CAPTURE_SHARD" == 1 ]]; then
-            xcrun simctl shutdown "$device_id"
+            if [[ "$NAVIGATION_ONLY" != true ]]; then xcrun simctl shutdown "$device_id"; fi
             device_id="$(xcrun simctl create 'Lumen iPad CI' com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4 com.apple.CoreSimulator.SimRuntime.iOS-27-2)"
           fi
           # A simulator that xcodebuild boots itself can leave the UI test runner stalled while
@@ -333,6 +348,7 @@ jobs:
             exit "$status"
           fi
       - name: Upload native captures
+        if: steps.capture.outputs.navigation-only != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apple-captures-${{ matrix.shard }}
@@ -392,8 +408,16 @@ jobs:
           pattern: apple-captures-*
           merge-multiple: true
           path: apps/playground-apple/Screenshots
+      - name: Compare changed native references
+        if: needs.classify.outputs.captures == 'true' && needs.classify.outputs.components != ''
+        env:
+          COMPONENTS: ${{ needs.classify.outputs.components }}
+        run: |
+          pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
+            scripts/sync-native-component-captures.mjs \
+            --compare --platform=apple --source=default --tolerance=0.12 --components="$COMPONENTS"
       - name: Compare the complete native catalog
-        if: needs.classify.outputs.captures == 'true'
+        if: needs.classify.outputs.captures == 'true' && needs.classify.outputs.components == ''
         run: |
           pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
             scripts/sync-native-component-captures.mjs \
@@ -402,7 +426,7 @@ jobs:
   qualification:
     name: Apple full qualification
     needs: [classify, checks, swift, captures]
-    if: always() && github.event.repository.private == false && needs.classify.outputs.full == 'true'
+    if: always() && github.event.repository.private == false && needs.classify.outputs.full == 'true' && github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
