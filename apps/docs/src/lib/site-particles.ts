@@ -176,64 +176,7 @@ export const initSiteArt = () => {
     },
     { signal }
   )
-  const preview = document.querySelector<HTMLElement>('.component-doc-page [data-playground-preview]')
-  const shape = document.querySelector<HTMLElement>('.component-silhouette')
-  const play = () => {
-    if (!preview || !shape || paused() || preview.matches(':focus-within')) return
-    const box = preview.getBoundingClientRect()
-    if (!box.width || !box.height) return
-    const from = shape.getBoundingClientRect()
-    const clone = shape.querySelector('canvas')
-    if (!clone?.width) return
-    const overlay = document.createElement('canvas')
-    overlay.width = clone.width
-    overlay.height = clone.height
-    overlay.getContext('2d')?.drawImage(clone, 0, 0)
-    overlay.setAttribute('aria-hidden', 'true')
-    overlay.style.cssText = `position:fixed;pointer-events:none;z-index:12;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;object-fit:contain`
-    document.body.append(overlay)
-    const duration = 720
-    // Focus can cancel the entrance between pointerdown and pointerup. Keep controls in place.
-    const entrance = preview.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 380,
-      delay: 280,
-      fill: 'backwards'
-    })
-    const reveal = overlay.animate(
-      [
-        { opacity: 0.85, transform: 'scale(.5)' },
-        { opacity: 0.9, transform: 'scale(.8)', offset: 0.5 },
-        { opacity: 0, transform: 'scale(1.02)' }
-      ],
-      { duration }
-    )
-    const remove = () => {
-      overlay.remove()
-      entrance.cancel()
-    }
-    signal.addEventListener('abort', remove, { once: true })
-    reveal.addEventListener('finish', remove, { once: true })
-    preview.addEventListener('focusin', remove, { once: true, signal })
-    if (from.width && from.bottom > 0) flight(from.x + from.width / 2, from.y + from.height / 2, preview)
-  }
-  const onView = new IntersectionObserver(
-    entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        onView.disconnect()
-        play()
-      }
-    },
-    { threshold: 0.24 }
-  )
-  if (preview && shape) onView.observe(preview)
-  session.signal.addEventListener(
-    'abort',
-    () => {
-      observer.disconnect()
-      onView.disconnect()
-    },
-    { once: true }
-  )
+  signal.addEventListener('abort', () => { observer.disconnect(); }, { once: true })
   const origin = start
   start = undefined
   const title = document.querySelector('main [data-route-word],main h1')
