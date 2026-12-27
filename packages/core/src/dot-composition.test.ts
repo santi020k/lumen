@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { expect, test } from 'vitest'
 import {
   dotDensityLimit,
@@ -8,6 +9,24 @@ import {
   readDotProject
 } from './dot-composition.js'
 import { projectDot, sampleDotParticles } from './dot-points.js'
+import { createDotRenderer } from './dot-renderer.js'
+
+const noop = () => undefined
+const stubCanvas = (width: number, height: number) => {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = {
+    clearRect: noop,
+    save: noop,
+    restore: noop,
+    beginPath: noop,
+    arc: noop,
+    fill: noop
+  }
+  Object.defineProperty(canvas, 'getContext', { value: () => context })
+  return canvas
+}
 
 test('a project bounds untrusted timing, keys, colors, images and layers', () => {
   const scene = {
@@ -73,4 +92,28 @@ test('the same particle keeps its identity when changing geometry and depth', ()
   const point = points[40]
   if (!point) throw new Error('Missing particle')
   expect(projectDot(sphere, point, 40, 80, 0, 1)).not.toEqual(projectDot(ring, point, 40, 80, 1, 1))
+})
+test('cached transition projections match a fresh render across frames, scenes and aspect changes', () => {
+  const project = readDotProject({
+    playback: 'loop',
+    scenes: [
+      { pattern: 'sphere', density: 120, seconds: 2, duration: 1, gesture: 'none', glow: 0 },
+      { pattern: 'wave', density: 120, seconds: 2, duration: 1, gesture: 'none', glow: 0 }
+    ]
+  })
+  const cached = createDotRenderer(project)
+  const frames: [number, number, number][] = [
+    [200, 100, 1.5],
+    [200, 100, 1.7],
+    [100, 200, 1.7],
+    [100, 200, 3.5],
+    [200, 100, 3.5],
+    [200, 100, 1.5]
+  ]
+  for (const [width, height, time] of frames) {
+    const reused = cached(stubCanvas(width, height), time, undefined, true)
+    const fresh = createDotRenderer(project)(stubCanvas(width, height), time, undefined, true)
+    expect(reused.length).toBeGreaterThan(0)
+    expect(reused).toEqual(fresh)
+  }
 })
