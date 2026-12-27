@@ -97,6 +97,8 @@ class NativeVisualParityTest {
                 LumenMetricTone.Warning to colors.warning, LumenMetricTone.Danger to colors.danger
             )
             for (tone in LumenMetricTone.entries) {
+                assertEquals(Color.Magenta, lumenSliderActiveColor(colors, true, tone, Color.Magenta))
+                assertEquals(colors.inkMuted, lumenSliderActiveColor(colors, false, tone, Color.Magenta))
                 assertEquals(tones.getValue(tone), lumenSliderActiveColor(colors, enabled = true, tone = tone))
                 assertEquals(colors.inkMuted, lumenSliderActiveColor(colors, enabled = false, tone = tone))
             }
