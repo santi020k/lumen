@@ -911,8 +911,9 @@ page with `aria-current="page"`. Update the current entry per route. Astro shell
 collapse the header menu, and show `BackToTop`; the sheet itself opens and closes without script.
 
 - `dashboard-shell`: a sticky `AppHeader` with search and account, a `Sidebar` of `SidebarItem`
-  links, a `PageHeader`, and an `Empty` example. The sidebar uses `collapse="sheet"`: below 48rem it
-  leaves the layout and the **Open navigation** `SidebarTrigger` opens it as a sheet.
+  links, a `PageHeader`, and an `Empty` example. The same navigation appears as a full sidebar from
+  64rem, an icon and label rail between 48rem and 64rem, and a sheet below 48rem. On phones the
+  **Open navigation** trigger opens the sheet. Links keep their labels and active state at every width.
 - `docs-shell`: a `SiteHeader` with `ThemeToggle`, grouped sidebar navigation, `Breadcrumb`,
   `Prose`, `PageNav`, and an "On this page" outline from 80rem. Below 48rem the sidebar collapses
   and **Browse documentation** opens it as a sheet.

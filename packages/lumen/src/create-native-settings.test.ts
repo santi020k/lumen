@@ -321,6 +321,20 @@ describe('native settings starter', () => {
     )
   })
 
+  it('types React Native field refs the way LumenTextField accepts them', async () => {
+    const refTypes = await readFile(join(packagesRoot, 'react-native/src/native-ref-types.ts'), 'utf8')
+    const form = source(settingsFiles('react-native'), 'src/settings/ProfileForm.tsx')
+
+    // React Native exports TextInput as a component value, not a class, so it can't name the instance type.
+    expect(refTypes).toContain('LumenTextInputRef = Ref<ComponentRef<typeof TextInput>>')
+
+    expect(form).toContain("import { type ComponentRef, useRef, useState } from 'react'")
+
+    expect(form.match(/useRef<ComponentRef<typeof TextInput>>\(null\)/gu)?.length).toBe(3)
+
+    expect(form).not.toMatch(/useRef<TextInput>/u)
+  })
+
   it('uses only public SwiftUI Lumen types', async () => {
     const library = await readTree(join(packagesRoot, 'swift/Sources/LumenUI'), '.swift')
     const declared = new Set(

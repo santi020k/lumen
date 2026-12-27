@@ -87,7 +87,12 @@ const viteManifest = (config: LumenCreateConfig, release: LumenStarterRelease): 
     version: '0.0.0',
     private: true,
     type: 'module',
-    scripts: { dev: 'vite', build: 'tsc --noEmit && vite build', preview: 'vite preview' },
+    scripts: {
+      dev: 'vite',
+      // Tauri needs icons/icon.png (Unix) and icons/icon.ico (Windows) before cargo builds the shell.
+      build: `${config.template === 'desktop' ? 'node src-tauri/icons.mjs && ' : ''}tsc --noEmit && vite build`,
+      preview: 'vite preview'
+    },
     dependencies: {
       [`@santi020k/lumen-${config.framework}`]: release.npm[`@santi020k/lumen-${config.framework}`],
       ...(isApplicationTemplate(config.template)

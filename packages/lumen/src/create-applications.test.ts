@@ -1,14 +1,34 @@
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+
+import { promisify } from 'node:util'
 
 import { describe, expect, test as it, test } from 'vitest'
 
 import { applicationTemplates, createLumenConfig, lumenCreateFrameworks } from './create.js'
 import { createLumenProject, planLumenProject } from './create-project.js'
 
+const execute = promisify(execFile)
 const starters = resolve(import.meta.dirname, '../templates/starters')
-const tauriFiles = ['src-tauri/Cargo.toml', 'src-tauri/build.rs', 'src-tauri/tauri.conf.json', 'src-tauri/src/main.rs']
+const tauriFiles = [
+  'src-tauri/Cargo.toml',
+  'src-tauri/build.rs',
+  'src-tauri/icons.mjs',
+  'src-tauri/tauri.conf.json',
+  'src-tauri/src/main.rs'
+]
+
+const buildScript = (plan: Awaited<ReturnType<typeof planLumenProject>>): unknown => {
+  const manifest: unknown = JSON.parse(fileSource(plan, 'package.json'))
+
+  if (typeof manifest !== 'object' || manifest === null || !('scripts' in manifest)) return undefined
+
+  const { scripts } = manifest
+
+  return typeof scripts === 'object' && scripts !== null && 'build' in scripts ? scripts.build : undefined
+}
 const otherFrameworks = lumenCreateFrameworks.filter(framework => framework !== 'react')
 
 const fileSource = (plan: Awaited<ReturnType<typeof planLumenProject>>, path: string): string => {
@@ -71,6 +91,10 @@ describe.each(applicationTemplates)('the %s React application', template => {
     expect(plan.files.some(file => file.path.startsWith('src-tauri/'))).toBe(false)
 
     expect(plan.instructions.join(' ')).not.toContain('Tauri')
+
+    expect(buildScript(plan)).toBe('tsc --noEmit && vite build')
+
+    expect(fileSource(plan, '.gitignore')).not.toContain('src-tauri')
   })
 
   test.each(otherFrameworks)(`rejects the ${template} starter for %s`, framework => {
@@ -86,6 +110,67 @@ describe('the desktop application', () => {
       expect(fileSource(plan, path)).toBe(await readFile(join(starters, 'desktop', path), 'utf8'))
     }
   })
+
+  it('writes the Tauri icons before the web build', async () => {
+    const plan = await planLumenProject(createLumenConfig({ framework: 'react', template: 'desktop' }))
+
+    expect(buildScript(plan)).toBe('node src-tauri/icons.mjs && tsc --noEmit && vite build')
+  })
+
+  it('creates an RGBA window icon and an ICO without replacing custom assets', async () => {
+    const cwd = await mkdtemp(join(tmpdir(), 'lumen-notebook-'))
+
+    try {
+      await createLumenProject({ config: createLumenConfig({ framework: 'react', template: 'desktop' }), cwd })
+
+      const generate = () => execute(process.execPath, ['src-tauri/icons.mjs'], { cwd })
+      const pngPath = join(cwd, 'src-tauri/icons/icon.png')
+      const icoPath = join(cwd, 'src-tauri/icons/icon.ico')
+
+      await generate()
+
+      const png = await readFile(pngPath)
+      const ico = await readFile(icoPath)
+
+      expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
+      expect(png.readUInt32BE(16)).toBe(128)
+      expect(png.readUInt32BE(20)).toBe(128)
+      expect(png[25]).toBe(6)
+      expect(ico.readUInt16LE(2)).toBe(1)
+      expect(ico.readUInt32LE(14)).toBe(png.length)
+      expect(ico.subarray(ico.readUInt32LE(18))).toEqual(png)
+
+      await writeFile(pngPath, 'custom icon')
+      await rm(icoPath)
+      await generate()
+      expect(await readFile(pngPath, 'utf8')).toBe('custom icon')
+      expect(await readFile(icoPath)).toEqual(ico)
+    } finally {
+      await rm(cwd, { recursive: true, force: true })
+    }
+  })
+
+  it('ignores the Rust target and the generated Tauri schemas', async () => {
+    const plan = await planLumenProject(createLumenConfig({ framework: 'react', template: 'desktop' }))
+    const ignored = fileSource(plan, '.gitignore').split('\n')
+
+    expect(ignored).toContain('src-tauri/target/')
+
+    expect(ignored).toContain('src-tauri/gen/schemas/')
+
+    expect(ignored).toContain('node_modules/')
+  })
+
+  it.each(['react', 'astro', 'elements'] as const)(
+    'keeps the %s blank build free of the icon step',
+    async framework => {
+      const plan = await planLumenProject(createLumenConfig({ framework, template: 'blank' }))
+
+      expect(fileSource(plan, 'package.json')).not.toContain('icons.mjs')
+
+      expect(fileSource(plan, '.gitignore')).not.toContain('src-tauri')
+    }
+  )
 
   it('loads the built Vite output with an example identifier and no bundling', async () => {
     const plan = await planLumenProject(createLumenConfig({ framework: 'react', template: 'desktop' }))

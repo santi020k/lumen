@@ -820,7 +820,7 @@ export const lumenRegistry = {
     },
     {
       name: 'dashboard-shell',
-      description: 'App frame with top bar, search, avatar, sidebar navigation drawer on phones and page header',
+      description: 'App frame with sidebar navigation, a tablet rail, a phone drawer, search and a page header',
       type: 'recipe',
       components: [
         'AppHeader',
@@ -1015,8 +1015,7 @@ export const lumenRegistry = {
     },
     {
       name: 'operational-records',
-      description:
-        'Responsive records table with sorting and an edit dialog, plus a React workspace with filters, paste and undo',
+      description: 'Responsive records table and edit dialog, with filters, paste and undo in React',
       type: 'recipe',
       components: ['DataTable', 'DropdownMenu', 'Dialog', 'Button'],
       files: ['docs/consumer-ui-recipes.md']

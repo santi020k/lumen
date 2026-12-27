@@ -115,7 +115,7 @@ export const profileStore = {
 }
 `
 
-const profileFormSource = `import { useRef, useState } from 'react'
+const profileFormSource = `import { type ComponentRef, useRef, useState } from 'react'
 import { type TextInput, View } from 'react-native'
 import {
   LumenAlert,
@@ -209,9 +209,10 @@ interface ProfileFormProps {
 
 export function ProfileForm({ form, offline }: ProfileFormProps) {
   const { dirty, discard, draft, errors, save, saving, submit, submitted, update } = form
-  const displayNameRef = useRef<TextInput>(null)
-  const emailRef = useRef<TextInput>(null)
-  const bioRef = useRef<TextInput>(null)
+  // React Native exports TextInput as a component value, so its instance type comes from ComponentRef.
+  const displayNameRef = useRef<ComponentRef<typeof TextInput>>(null)
+  const emailRef = useRef<ComponentRef<typeof TextInput>>(null)
+  const bioRef = useRef<ComponentRef<typeof TextInput>>(null)
   const refs = { displayName: displayNameRef, email: emailRef, bio: bioRef }
 
   const status = saving

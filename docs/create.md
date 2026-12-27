@@ -82,18 +82,22 @@ processing payments.
 
 ### Desktop setup
 
-The `desktop` template adds `src-tauri/` with `Cargo.toml`, `build.rs`, `tauri.conf.json` and
-`src/main.rs`. Tauri loads the built Vite output from `../dist`; no development URL is configured
-and the Tauri CLI isn't added to `package.json`.
+The `desktop` template adds `src-tauri/` with `Cargo.toml`, `build.rs`, `icons.mjs`,
+`tauri.conf.json` and `src/main.rs`. Tauri loads the built Vite output from `../dist`; no development
+URL is configured and the Tauri CLI isn't added to `package.json`.
+
+Tauri needs `src-tauri/icons/icon.png` to compile on macOS and Linux and `src-tauri/icons/icon.ico` on
+Windows. The desktop `build` script runs `node src-tauri/icons.mjs` first, which writes any of these
+placeholder icons that are missing. It doesn't replace icons you add yourself. The generated
+`.gitignore` also excludes `src-tauri/target/` and the schemas Tauri writes to `src-tauri/gen/schemas/`.
 
 1. Install the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) and a Rust
    toolchain that supports the 2024 edition.
-2. Run `pnpm install` and `pnpm run build`.
+2. Run `pnpm install` and `pnpm run build`. The build writes the placeholder icons before the web app.
 3. Run `cargo run --manifest-path src-tauri/Cargo.toml`. Rebuild the web app after changes.
 4. Replace `com.example.lumen.notebook` with your own identifier before distribution.
 
-Bundling is off and no icons are included. Add icons, turn bundling on, and set up signing
-yourself before you package the app. `pnpm run dev` still runs the same screens in a browser.
+Before distributing the app, replace the sample artwork, enable bundling and configure signing. `pnpm run dev` still runs the same screens in a browser.
 
 ## Native settings starters
 

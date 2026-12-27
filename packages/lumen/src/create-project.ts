@@ -132,7 +132,7 @@ export const planLumenProject = async (input: LumenCreateConfig): Promise<LumenC
     })
 
     if (config.template === 'desktop') {
-      for (const name of ['Cargo.toml', 'build.rs', 'tauri.conf.json', 'src/main.rs']) {
+      for (const name of ['Cargo.toml', 'build.rs', 'icons.mjs', 'tauri.conf.json', 'src/main.rs']) {
         const desktopPath = `src-tauri/${name}`
 
         recipeFiles.push({ path: desktopPath, source: await readFile(new URL(desktopPath, root), 'utf8') })
@@ -187,7 +187,7 @@ export const planLumenProject = async (input: LumenCreateConfig): Promise<LumenC
     { path: 'lumen-create.json', source: `${JSON.stringify({ schemaVersion: 1, ...config }, null, 2)}\n` },
     {
       path: '.gitignore',
-      source: 'node_modules/\ndist/\n.astro/\n.expo/\n.build/\n.gradle/\nbuild/\n.env*\n!.env.example\n'
+      source: `node_modules/\ndist/\n.astro/\n.expo/\n.build/\n.gradle/\nbuild/\n${config.template === 'desktop' ? 'src-tauri/target/\nsrc-tauri/gen/schemas/\n' : ''}.env*\n!.env.example\n`
     },
     {
       path: 'README.md',

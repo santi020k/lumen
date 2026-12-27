@@ -260,7 +260,8 @@ reset on reload; only `desktop` saves notes, to the webview's `localStorage`. Th
 asks for no password and the commerce checkout collects no card details. `desktop` adds a Tauri 2
 shell in `src-tauri/` that loads the built `dist/`: with the Tauri prerequisites installed, run
 `pnpm run build`, then `cargo run --manifest-path src-tauri/Cargo.toml`. Its identifier is an
-example, and bundling, icons and signing are left to you.
+example. The build creates missing PNG and ICO window icons. Replace them with your artwork and
+configure bundling and signing before distribution.
 
 The `settings` template works with React Native, SwiftUI and Compose only. Each version has the
 same profile, notification and privacy screens with validation and pending, saved and offline
@@ -359,7 +360,8 @@ import line, the stylesheets to import (Astro components load their own), a usag
 has a contract, its stable `data-slot` hooks and custom properties, and whether Astro needs
 `<UIPrimitives />`. Recipes list their components. `--json` returns the same report.
 
-`lumen add` also accepts short names: `lumen add dashboard` installs `dashboard-shell`. An exact
+`lumen add` also accepts short names: `lumen add dashboard` installs `dashboard-shell`
+with a wide sidebar, a tablet rail and a phone sheet. An exact
 registry name always wins over a short name, and an unknown name writes nothing and suggests close
 matches.
 

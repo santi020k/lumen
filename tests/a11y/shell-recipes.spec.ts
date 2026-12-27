@@ -73,3 +73,99 @@ for (const framework of frameworks) {
     }
   }
 }
+
+// The dashboard sidebar is a compact icon-over-label rail from 48rem to under 64rem and a full
+// sidebar from 64rem. Both widths reuse the same links, so order, state, badges, and focus match.
+const dashboardLinks = ['Overview', 'Projects', 'Reports', 'Team', 'Settings'] as const
+
+for (const framework of frameworks) {
+  for (const { layout, width } of [
+    { layout: 'rail', width: 768 },
+    { layout: 'rail', width: 1023 },
+    { layout: 'sidebar', width: 1024 },
+    { layout: 'sidebar', width: 1440 }
+  ] as const) {
+    test(`dashboard-shell ${framework} ${layout} navigation at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 600 })
+      await page.goto(`/internal/shell-recipes/${framework}/dashboard-shell`)
+      await page.waitForLoadState('networkidle')
+
+      const navigation = page.getByRole('navigation', { name: 'Workspace', exact: true })
+      const links = navigation.getByRole('link')
+
+      await expect(page.getByRole('button', { name: 'Open navigation', exact: true })).toBeHidden()
+      await expect(links).toHaveCount(dashboardLinks.length)
+
+      for (const [index, label] of dashboardLinks.entries()) {
+        const link = links.nth(index)
+        await expect(link).toBeVisible()
+        await expect(link).toContainText(label)
+        // Labels stay readable in the rail: never clipped to an icon or truncated.
+        const labelText = link.locator('[data-slot="sidebar-item-label"]')
+        await expect(labelText).toBeVisible()
+        expect(await labelText.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true)
+      }
+
+      await expect(links.first()).toHaveAttribute('aria-current', 'page')
+      await expect(navigation.locator('[aria-current="page"]')).toHaveCount(1)
+      const badge = links.nth(1).locator('[data-slot="sidebar-item-badge"]')
+      await expect(badge).toBeVisible()
+      await expect(links.nth(1)).toHaveAccessibleName(/Projects\s*\(\s*12\s*\)/u)
+
+      // The sidebar stays in view while the page scrolls and scrolls on its own when short.
+      const sidebar = page.locator('.lumen-dashboard-shell__sidebar')
+      const placement = await sidebar.evaluate(node => {
+        const style = getComputedStyle(node)
+        return { overflowY: style.overflowY, position: style.position, width: node.getBoundingClientRect().width }
+      })
+      expect(placement.position).toBe('sticky')
+      expect(placement.overflowY).toBe('auto')
+
+      const direction = await links.first().evaluate(node => getComputedStyle(node).flexDirection)
+
+      if (layout === 'rail') {
+        expect(placement.width).toBeLessThanOrEqual(120)
+        expect(direction).toBe('column')
+        // Icon above label.
+        const icon = await links.first().locator('[data-slot="sidebar-item-icon"]').boundingBox()
+        const text = await links.first().locator('[data-slot="sidebar-item-label"]').boundingBox()
+        expect(icon && text && icon.y + icon.height <= text.y + 1).toBe(true)
+      } else {
+        expect(placement.width).toBeGreaterThanOrEqual(240)
+        expect(direction).toBe('row')
+      }
+
+      // Keyboard order is the same at every width: skip link, then the navigation links in order.
+      await page.keyboard.press('Tab')
+      await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused()
+
+      for (const index of dashboardLinks.keys()) {
+        await page.keyboard.press('Tab')
+        await expect(links.nth(index)).toBeFocused()
+        expect(await links.nth(index).evaluate(node => getComputedStyle(node).outlineStyle)).not.toBe('none')
+      }
+    })
+  }
+}
+
+for (const framework of frameworks) {
+  test(`dashboard-shell ${framework} keeps keyboard navigation across breakpoints`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 720 })
+    await page.goto(`/internal/shell-recipes/${framework}/dashboard-shell`)
+    await page.waitForLoadState('networkidle')
+    const menu = page.getByRole('button', { name: 'Open navigation' })
+    const nav = page.getByRole('navigation', { name: 'Workspace', exact: true })
+    const link = nav.getByRole('link', { name: /Projects/u })
+    await link.focus()
+    await page.setViewportSize({ width: 900, height: 720 })
+    await expect(link).toBeFocused()
+    await page.setViewportSize({ width: 390, height: 720 })
+    await expect(nav).toBeHidden()
+    await expect(menu).toBeFocused()
+    await menu.press('Enter')
+    await link.focus()
+    await page.setViewportSize({ width: 900, height: 720 })
+    await expect(link).toBeFocused()
+    await expect(menu).toBeHidden()
+  })
+}

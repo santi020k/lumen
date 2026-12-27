@@ -47,7 +47,8 @@ export interface DashboardShellProps {
 }
 
 /**
- * From 48rem the sidebar sits beside the content; below that, the header menu button opens it as a
+ * From 48rem the sidebar sits beside the content, as an icon-over-label rail until 64rem and a full
+ * sidebar from there, using the same links; below 48rem, the header menu button opens it as a
  * sheet. The Sidebar closes the sheet after a link is chosen, including client-side router links,
  * when focus leaves it, and when the window widens.
  */

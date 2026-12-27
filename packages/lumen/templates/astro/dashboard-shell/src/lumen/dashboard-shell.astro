@@ -53,7 +53,8 @@ const {
 
 const navigationId = `${id}-navigation`
 
-// From 48rem the sidebar sits beside the content; below that, the header menu button opens it as a
+// From 48rem the sidebar sits beside the content, as an icon-over-label rail until 64rem and a full
+// sidebar from there, using the same links; below 48rem, the header menu button opens it as a
 // sheet. Mount UIPrimitives once in your root layout: it closes the sheet after a link is chosen,
 // when focus leaves it, and when the window widens. Without script, the native popover still opens
 // and closes. The header account button is a placeholder; connect it to your account menu.
