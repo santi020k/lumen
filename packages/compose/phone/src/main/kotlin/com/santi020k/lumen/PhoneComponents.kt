@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -140,12 +141,18 @@ fun resolveLumenPhoneNumber(
     return try {
         val parsed = phoneNumberUtil.parse(formattedInput, country.regionCode)
         val parsedRegion = phoneNumberUtil.getRegionCodeForNumber(parsed)
-        val resolvedCountry = if (formattedInput.startsWith('+') && parsedRegion != null) {
+        val isInternational = formattedInput.startsWith('+')
+        val resolvedCountry = if (isInternational && parsedRegion != null) {
             LumenPhoneCountries.forRegion(parsedRegion, locale) ?: country
         } else {
             country
         }
-        val isValid = phoneNumberUtil.isValidNumber(parsed)
+        // Without a plus sign the number stays in the selected country, so an international
+        // dialing prefix such as 00 can't produce another country's E.164.
+        val isValid = phoneNumberUtil.isValidNumber(parsed) && (
+            isInternational ||
+                parsed.countryCode == phoneNumberUtil.getCountryCodeForRegion(country.regionCode)
+            )
         LumenPhoneNumber(
             country = resolvedCountry,
             nationalNumber = if (formattedInput.startsWith('+') && isValid) {
@@ -173,14 +180,12 @@ internal fun resolveLumenPhoneInputValue(
 ): LumenPhoneNumber {
     val resolved = resolveLumenPhoneNumber(country, input, locale)
     val allowedRegionCodes = countries.mapTo(mutableSetOf(), LumenPhoneCountry::regionCode)
-    val normalizedInput = input.trim().filterIndexed { index, character ->
-        character.isDigit() || (character == '+' && index == 0)
-    }
-    if (!normalizedInput.startsWith('+') || resolved.country.regionCode in allowedRegionCodes) {
+    if (!normalizeLumenPhoneInput(input).startsWith('+') || resolved.country.regionCode in allowedRegionCodes) {
         return resolved
     }
 
-    return resolveLumenPhoneNumber(country, resolved.nationalNumber, locale)
+    // A disallowed international paste must not silently become a different local contact.
+    return LumenPhoneNumber(country, resolved.nationalNumber, e164 = null, isValid = false)
 }
 
 internal fun constrainLumenPhoneInputValue(
@@ -201,16 +206,39 @@ private fun formatLumenPhoneInput(
     input: String,
     phoneNumberUtil: PhoneNumberUtil
 ): String {
-    val normalized = buildString {
-        input.trim().forEachIndexed { index, character ->
-            if (character.isDigit() || (character == '+' && index == 0)) append(character)
-        }
-    }
-    if (normalized.isBlank() || normalized == "+") return normalized
+    val normalized = normalizeLumenPhoneInput(input)
+    // Avoid feeding an unbounded paste to the incremental formatter one prefix at a time.
+    if (normalized.isBlank() || normalized == "+" || normalized.length > 32) return normalized
 
     val formatter = phoneNumberUtil.getAsYouTypeFormatter(country.regionCode)
     return normalized.fold("") { _, character -> formatter.inputDigit(character) }
 }
+
+/**
+ * One linear scan that keeps Unicode decimal digits as ASCII and a plus or fullwidth plus before
+ * the first digit. A letter, `#`, `;` or `,` after a digit ends the number, so
+ * `tel:+1-212-555-0123;ext=45` and `+57 601 555 0123 ext. 9` never put extension digits in E.164.
+ */
+internal fun normalizeLumenPhoneInput(input: String): String = buildString {
+    var index = 0
+    var sawDigit = false
+    while (index < input.length) {
+        val codePoint = input.codePointAt(index)
+        index += Character.charCount(codePoint)
+        val digit = Character.digit(codePoint, 10)
+        if (digit >= 0) {
+            append('0' + digit)
+            sawDigit = true
+        } else if ((codePoint == '+'.code || codePoint == FULLWIDTH_PLUS) && isEmpty()) {
+            append('+')
+        } else if (sawDigit && (Character.isLetter(codePoint) || codePoint in EXTENSION_MARKS)) {
+            break
+        }
+    }
+}
+
+private const val FULLWIDTH_PLUS = 0xFF0B
+private val EXTENSION_MARKS = setOf('#'.code, ';'.code, ','.code)
 
 /** Bundled artwork for a country; unsupported codes remain visible as text. */
 @Composable
@@ -284,11 +312,11 @@ fun LumenPhoneInput(
     description: String? = null,
     errorMessage: String? = null,
     showValidationError: Boolean = true,
-    invalidNumberMessage: String = "Enter a complete phone number.",
-    numberLabel: String = "Phone number",
-    countrySelectorLabel: String = "Country code",
-    countryPickerTitle: String = "Select country",
-    countrySearchLabel: String = "Search countries",
+    invalidNumberMessage: String = stringResource(R.string.lumen_phone_invalid),
+    numberLabel: String = stringResource(R.string.lumen_phone_number),
+    countrySelectorLabel: String = stringResource(R.string.lumen_phone_country_code),
+    countryPickerTitle: String = stringResource(R.string.lumen_phone_select),
+    countrySearchLabel: String = stringResource(R.string.lumen_phone_search),
     required: Boolean = false,
     enabled: Boolean = true,
     readOnly: Boolean = false

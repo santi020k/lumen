@@ -97,6 +97,13 @@ import { useSelectNativeLabels } from './select-labels.js'
 export type { DialogController, DialogOptions } from './dialog-controller.js'
 export { useDialog } from './dialog-controller.js'
 export { useToast } from './toast-context.js'
+export type {
+  LumenFieldController,
+  LumenFieldControlProps,
+  LumenFieldInputProps,
+  LumenFieldOptions
+} from './use-field.js'
+export { useLumenField, useLumenTextField } from './use-field.js'
 
 type ToastVariant = 'default' | 'destructive' | 'success' | 'warning'
 

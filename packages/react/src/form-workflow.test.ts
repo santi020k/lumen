@@ -92,6 +92,47 @@ test('validates an unnamed required control on its first blur', async () => {
   expect(current.errors).toEqual([])
 })
 
+test('field props expose the name and first visible error after blur and clear it on correction', async () => {
+  let current: LumenFormWorkflow | undefined
+  const { container } = await mount(() => {
+    current = useLumenFormWorkflow({
+      validateControl: field => (field.value.includes('@') ? '' : 'Enter an email address.')
+    })
+
+    return createElement(
+      'form',
+      current.formProps,
+      createElement('input', { id: 'email-control', name: 'email', 'aria-label': 'Email' }),
+      createElement('input', { id: 'other-control', name: 'other', 'aria-label': 'Other' })
+    )
+  })
+  const get = () => {
+    if (!current) throw new Error('Missing workflow')
+
+    return current
+  }
+  const field = control(container, '#email-control')
+
+  expect(get().getFieldProps('email')).toEqual({ name: 'email' })
+
+  await act(async () => {
+    field.focus()
+
+    field.blur()
+
+    await Promise.resolve()
+  })
+
+  expect(get().getFieldProps('email')).toEqual({ name: 'email', error: 'Enter an email address.' })
+  expect(get().getFieldProps('other')).toEqual({ name: 'other' })
+  expect(get().getFieldProps('email')).not.toHaveProperty('id')
+  expect(field.id).toBe('email-control')
+
+  await input(field, 'ada@example.com')
+
+  expect(get().getFieldProps('email')).toEqual({ name: 'email' })
+})
+
 test('tracks saved values, revalidates dependent fields and drops removed or disabled errors', async () => {
   let current: LumenFormWorkflow | undefined
   const { container, root } = await mount(() => {

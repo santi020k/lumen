@@ -29,6 +29,11 @@
     <string name="lumen_next" formatted="false">Next</string>
     <string name="lumen_no_results" formatted="false">No results found</string>
     <string name="lumen_no_tour_steps" formatted="false">No tour steps</string>
+    <string name="lumen_phone_country_code" formatted="false">Country code</string>
+    <string name="lumen_phone_invalid" formatted="false">Enter a complete phone number.</string>
+    <string name="lumen_phone_number" formatted="false">Phone number</string>
+    <string name="lumen_phone_search" formatted="false">Search countries</string>
+    <string name="lumen_phone_select" formatted="false">Select country</string>
     <string name="lumen_previous" formatted="false">Previous</string>
     <string name="lumen_primary_navigation" formatted="false">Primary navigation</string>
     <string name="lumen_progress" formatted="false">Progress</string>
