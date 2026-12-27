@@ -3,6 +3,7 @@ import { act, createElement, type ReactElement, type ReactNode, type Ref, Strict
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
+import { LumenConfetti } from './confetti.js'
 import { LumenToggleButton, LumenToggleGroup } from './everyday-controls.js'
 import { LumenButton, LumenDivider } from './foundation-primitives.js'
 import { LumenAlertDialog } from './overlay-components.js'
@@ -354,7 +355,69 @@ const keyEvent = (key: string, extra: Record<string, unknown> = {}) => {
   return event
 }
 
+describe('LumenConfetti', () => {
+  it('waits for the preference, runs once and removes the overlay', () => {
+    const root = render(<LumenConfetti />)
+
+    expect(native.timing).not.toHaveBeenCalled()
+    native.motion.value = false
+    rerender(root, <LumenConfetti />)
+    expect(native.timing).toHaveBeenCalledWith(expect.objectContaining({ toValue: 1, useNativeDriver: true }))
+    expect(all(root, 'AnimatedView')).toHaveLength(0)
+    native.timing.mockClear()
+    rerender(root, <LumenConfetti radius={90} />)
+    expect(native.timing).not.toHaveBeenCalled()
+  })
+
+  it('skips the burst entirely if motion is reduced at mount', () => {
+    native.motion.value = true
+    const root = render(<LumenConfetti />)
+
+    native.motion.value = false
+    rerender(root, <LumenConfetti />)
+    expect(native.timing).not.toHaveBeenCalled()
+    expect(all(root, 'AnimatedView')).toHaveLength(0)
+  })
+})
+
 describe('LumenAnimatedNumber', () => {
+  it('replaces the signed change and restarts its lifetime without changing the accessible total', () => {
+    vi.useFakeTimers()
+    native.motion.value = true
+    const number = (value: number): ReactElement => (
+      <LumenAnimatedNumber showDelta locale="en-US" value={value} suffix="%" />
+    )
+    const root = render(number(10))
+
+    expect(textOf(root.container).trim()).toBe('10%')
+    rerender(root, number(15))
+    expect(textOf(root.container)).toContain('+5%')
+    act(() => {
+      vi.advanceTimersByTime(800)
+    })
+    rerender(root, number(12))
+    act(() => {
+      vi.advanceTimersByTime(500)
+    })
+    expect(textOf(root.container)).toContain('−3%')
+    expect(prop(one(where(root, 'accessible', true), 'number'), 'accessibilityLabel')).toBe('12%')
+    expect(native.timing).not.toHaveBeenCalled()
+    act(() => {
+      vi.advanceTimersByTime(750)
+    })
+    expect(textOf(root.container).trim()).toBe('12%')
+  })
+
+  it('uses the previous target while the count is still running and skips rounded zero', () => {
+    native.motion.value = false
+    const root = render(<LumenAnimatedNumber showDelta value={100} />)
+
+    rerender(root, <LumenAnimatedNumber showDelta value={120} />)
+    expect(textOf(root.container)).toContain('+20')
+    rerender(root, <LumenAnimatedNumber showDelta value={120.01} />)
+    expect(textOf(root.container)).not.toContain('+0')
+  })
+
   it('holds the starting value until the motion preference is known, then counts to the value', () => {
     const root = render(<LumenAnimatedNumber from={0} value={100} />)
     const output = one(where(root, 'accessible', true), 'number')
