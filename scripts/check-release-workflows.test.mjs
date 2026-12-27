@@ -5,7 +5,6 @@ import { resolve } from 'node:path'
 import test from 'node:test'
 
 import { classifyCanaryPaths } from './classify-workflow-paths.mjs'
-import { validationSteps } from './run-validation-steps.mjs'
 import { swiftApiBaselines } from './swift-api-products.mjs'
 
 // cspell:words bootstatus mktemp simctl xlarge keyevent keyguard stayon
@@ -668,10 +667,10 @@ test('major release contract changes trigger canaries and are checked before pub
     assertSelectsCanary(path, 'web')
   }
 
-  for (const step of ['check:release-contract', 'test:release-contract']) {
-    assert.ok(validationSteps(packageManifest.scripts['validate:repo']).includes(step), `validation must run ${step}`)
+  for (const command of ['pnpm run check:release-contract', 'pnpm run test:release-contract']) {
+    assert.ok(packageManifest.scripts['validate:repo'].includes(command))
 
-    assert.ok(canaryWorkflow.includes(`pnpm run ${step}`))
+    assert.ok(canaryWorkflow.includes(command))
   }
 
   for (const retired of ['check-lumen-4-contract', 'check:lumen-4-contract', 'v4-migration']) {
@@ -1394,17 +1393,14 @@ test('npm releases launch the lumen-gpui-ce release after the lumen-gpui release
 test('canonical package commands enforce release gates before publication', async () => {
   const packageManifest = JSON.parse(await readFile(resolve(repositoryRoot, 'package.json'), 'utf8'))
 
-  const validation = validationSteps(packageManifest.scripts['validate:repo'])
-
-  for (const step of [
-    'test:approved-release-revision',
-    'test:coordinated-release-revision',
-    'test:maven-release-artifacts',
-    'test:npm-release-provenance',
-    'test:published-package-family',
-    'test:release-workflows'
+  assertOrderedCommands(packageManifest.scripts['validate:repo'], 'validation', [
+    'pnpm run test:approved-release-revision',
+    'pnpm run test:coordinated-release-revision',
+    'pnpm run test:maven-release-artifacts',
+    'pnpm run test:npm-release-provenance',
+    'pnpm run test:published-package-family',
+    'pnpm run test:release-workflows'
   ])
-    assert.ok(validation.includes(step), `validation must run ${step}`)
 
   assertOrderedCommands(packageManifest.scripts.release, 'direct release', [
     'pnpm run validate',
