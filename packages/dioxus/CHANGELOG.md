@@ -65,6 +65,7 @@ published Lumen package.
   `required_message`, `on_success` and `render` with `FormState` complete it, and `FormValues`,
   `FormFailure`, `FormResult` and `FormFuture` type the request. The rules run in Rust, so they work
   on Dioxus Native too, where the submit button calls `FormState::submit`.
+  Disabled `FieldGroup` controls are excluded from validation and submission, including nested controls.
 - `Field` takes `label`, `hint`, `error`, `name`, `required`, `validate` and `value`. With a `label`
   it renders its label, required mark, hint and error and wires them to its control.
 - `Input`, `Textarea`, `NativeSelect`, `PasswordField`, `Checkbox` and `Switch` report their values to

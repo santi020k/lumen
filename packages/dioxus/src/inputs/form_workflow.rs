@@ -558,8 +558,8 @@ impl FormController {
         }
     }
 
-    fn edit(self, key: usize, name: &str, value: Option<String>) {
-        self.set_value(key, name, value, false);
+    fn edit(self, key: usize, name: &str, value: Option<String>, disabled: bool) {
+        self.set_value(key, name, value, disabled);
         self.invalidate_request();
         let mut succeeded = self.succeeded;
 
@@ -825,6 +825,26 @@ pub(crate) fn use_form_controller() -> Option<FormController> {
     try_use_context::<FormController>()
 }
 
+/// Whether an enclosing disabled [`FieldGroup`](crate::FieldGroup) disables the controls in it,
+/// as a disabled `<fieldset>` does. Renderers without a DOM need it to leave them out too.
+#[derive(Clone, Copy)]
+struct InheritedDisabled(Memo<bool>);
+
+/// Shares `disabled`, or a disabled enclosing group, with the controls inside.
+pub(crate) fn use_inherited_disabled_provider(disabled: bool) {
+    let parent = try_use_context::<InheritedDisabled>();
+    let inherited = use_memo(use_reactive((&disabled,), move |(disabled,)| {
+        disabled || parent.is_some_and(|parent| *parent.0.read())
+    }));
+
+    use_context_provider(|| InheritedDisabled(inherited));
+}
+
+/// Whether an enclosing group disables this control. Reading it subscribes the component.
+fn use_inherited_disabled() -> bool {
+    try_use_context::<InheritedDisabled>().is_some_and(|inherited| *inherited.0.read())
+}
+
 /// Reports a control's value to its form under `name`: the starting value once, then each value
 /// the app passes while it is controlled. With `edits`, a later value counts as an edit by the
 /// user, for a [`Field`](crate::Field) `value` that mirrors a control that doesn't report itself.
@@ -836,6 +856,9 @@ pub(crate) fn use_report_value(
     disabled: bool,
 ) -> Callback<Option<String>> {
     let form = form.copied();
+    // Always call the hook, so toggling `disabled` keeps the hook order.
+    let inherited = use_inherited_disabled();
+    let disabled = disabled || inherited;
     let key = use_hook(move || form.map(FormController::next_key));
     let mut last = use_hook(|| CopyValue::new(None::<(String, Option<String>, bool)>));
     let mut mounted = use_hook(|| CopyValue::new(false));
@@ -851,16 +874,19 @@ pub(crate) fn use_report_value(
         if previous != next {
             if let Some((name, value, disabled)) = &next {
                 // A picker may have no value on mount. Its first selection is still an edit.
+                // Disabling or enabling the control alone is not.
                 if edits
                     && *mounted.peek()
-                    && previous.as_ref().is_none_or(|(known, _, _)| known == name)
+                    && previous
+                        .as_ref()
+                        .is_none_or(|(known, known_value, _)| known == name && known_value != value)
                 {
-                    edit = Some((name.clone(), value.clone()));
+                    edit = Some((name.clone(), value.clone(), *disabled));
                 } else {
                     form.set_value(key, name, value.clone(), *disabled);
                 }
             } else if edits && let Some((name, _, _)) = previous {
-                edit = Some((name, None));
+                edit = Some((name, None, disabled));
             } else {
                 form.forget_value(key);
             }
@@ -870,13 +896,13 @@ pub(crate) fn use_report_value(
     }
     // An edit may show or clear errors, which must not happen while rendering.
     use_effect(use_reactive((&edit,), move |(edit,)| {
-        if let (Some(form), Some(key), Some((name, value))) = (form, key, edit) {
-            form.edit(key, &name, value);
+        if let (Some(form), Some(key), Some((name, value, disabled))) = (form, key, edit) {
+            form.edit(key, &name, value, disabled);
         }
     }));
     use_callback(move |value| {
         if !disabled && let (Some(form), Some(key), Some(name)) = (form, key, name.as_deref()) {
-            form.edit(key, name, value);
+            form.edit(key, name, value, disabled);
         }
     })
 }
@@ -913,16 +939,115 @@ pub(crate) fn text_attribute(attributes: &[Attribute], name: &str) -> Option<Str
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
+
     use super::{
-        CheckReason, ErrorState, FormValues, ValueEntry, apply_check, field_message,
-        in_field_order, link_controls, managed_status, merge_checks, merge_values,
+        CheckReason, ErrorState, FormFuture, FormState, FormValues, ValueEntry, apply_check,
+        field_message, in_field_order, link_controls, managed_status, merge_checks, merge_values,
         settle_form_messages,
     };
-    use crate::{FormErrors, FormFieldError, FormStatus};
-    use dioxus::prelude::FormValue;
+    use crate::{Field, FieldGroup, Form, FormErrors, FormFieldError, FormStatus, Input};
+    use dioxus::dioxus_core::NoOpMutations;
+    use dioxus::prelude::*;
 
     fn order() -> Vec<String> {
         vec!["name".to_string(), "email".to_string()]
+    }
+
+    thread_local! {
+        static SUBMITTED: RefCell<Vec<FormValues>> = const { RefCell::new(Vec::new()) };
+        static STATE: RefCell<Option<FormState>> = const { RefCell::new(None) };
+    }
+
+    fn locked_group_form() -> Element {
+        let locked = use_context::<Signal<bool>>();
+
+        rsx! {
+            Form {
+                submit: move |values: FormValues| -> FormFuture {
+                    SUBMITTED.with(|submitted| submitted.borrow_mut().push(values));
+                    Box::pin(async { Ok(FormErrors::default()) })
+                },
+                render: move |state: FormState| {
+                    STATE.with(|stored| *stored.borrow_mut() = Some(state));
+                    rsx! {
+                        FieldGroup { disabled: locked(), legend: "Card",
+                            FieldGroup { legend: "Details",
+                                Field { label: "Code", name: "code", required: true, Input {} }
+                                Input { name: "token", value: "secret" }
+                            }
+                        }
+                        Input { name: "topic", value: "one" }
+                        Input { name: "topic", value: "two" }
+                    }
+                },
+            }
+        }
+    }
+
+    fn latest_state() -> FormState {
+        STATE
+            .with(|stored| stored.borrow().clone())
+            .expect("the form rendered")
+    }
+
+    /// Renders and runs ready tasks until the form settles, as the integration harness does.
+    fn settle(dom: &mut VirtualDom) {
+        for _ in 0..8 {
+            dom.render_immediate(&mut NoOpMutations);
+            dom.process_events();
+        }
+        dom.render_immediate(&mut NoOpMutations);
+    }
+
+    /// Submits the form and returns the fields with errors and the request's values, if it ran.
+    fn submit(dom: &mut VirtualDom) -> (Vec<String>, Option<FormValues>) {
+        let submit = latest_state().submit;
+        dom.in_scope(ScopeId::ROOT, || submit.call(()));
+        settle(dom);
+        let names = latest_state()
+            .errors
+            .fields
+            .into_iter()
+            .map(|error| error.name)
+            .collect();
+        (
+            names,
+            SUBMITTED.with(|submitted| submitted.borrow_mut().pop()),
+        )
+    }
+
+    /// A disabled group skips its nested controls and keeps repeated values outside it.
+    fn assert_locked_submission(dom: &mut VirtualDom) {
+        let (names, values) = submit(dom);
+        let values = values.expect("the request ran");
+        assert_eq!(names, Vec::<String>::new());
+        assert_eq!(values.get("token"), None);
+        assert_eq!(values.get("code"), None);
+        assert_eq!(values.get_all("topic"), ["one", "two"]);
+    }
+
+    #[tokio::test]
+    async fn a_disabled_field_group_leaves_its_controls_out_of_submission_and_validation() {
+        SUBMITTED.with(|submitted| submitted.borrow_mut().clear());
+        let mut dom = VirtualDom::new(locked_group_form);
+        let mut locked = dom.in_scope(ScopeId::ROOT, || Signal::new(true));
+        dom.provide_root_context(locked);
+        dom.rebuild_in_place();
+        settle(&mut dom);
+        assert_locked_submission(&mut dom);
+
+        // Enabled, the nested required field is checked and blocks the request.
+        dom.in_scope(ScopeId::ROOT, || locked.set(false));
+        settle(&mut dom);
+        let (names, values) = submit(&mut dom);
+        assert_eq!(names, ["code"]);
+        assert!(values.is_none());
+
+        // Disabling the outer group again reaches the nested controls without an event.
+        dom.in_scope(ScopeId::ROOT, || locked.set(true));
+        settle(&mut dom);
+        assert_locked_submission(&mut dom);
     }
 
     #[test]
