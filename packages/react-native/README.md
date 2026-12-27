@@ -487,6 +487,13 @@ hydration. Content mounted later on the client can still animate.
 For a score badge, use `<LumenEntrance distance={0} fromScale={0.88}>` to fade and grow in
 place. The starting scale is clamped to 0–1 and defaults to 1. Scale, rise and opacity share
 the same delay, duration and stagger.
+
+For an award, `<LumenEntrance variant="pop">` starts at 55% size with a slight tilt, grows
+past full size and settles upright. It defaults to the theme’s entrance duration.
+Mount `<LumenConfetti key={award.id} />` inside a positioned container to launch paper from
+its center once per award. The overlay takes no touches or layout space and disappears
+after 900 ms. Set `radius` for the horizontal reach in points and `colors` for a custom
+palette. Reduced motion shows the award immediately and skips the paper.
 `LumenFieldGroup.requiredLabel` and `LumenTabs.panelAccessibilityLabel` accept translated spoken
 text. A tab panel otherwise uses its selected tab's visible label without an English suffix.
 Text fields inherit the field group's label only when no explicit native or ARIA label is supplied.
@@ -1873,7 +1880,10 @@ const toast = useToast()
   Later values animate from the displayed one, and odometer reels keep their place value, so 999 to 1,000
   adds a thousands reel. Assistive technology reads only the final formatted value, the number always reads
   left to right, and reduced motion shows the final value at once. The number takes its alignment from the
-  host's layout.
+  host's layout. Enable `showDelta` to reserve a second line for a signed change such as
+  `+25` or `−7` for 1.25 seconds. Each update compares consecutive targets, even during a count.
+  The badge uses the number’s formatting and stays still under reduced motion. Use a new React
+  key when changing the identity of the metric to start without a badge.
 - `LumenChangeSummary` lists host-reported `items` (`{ id, label, before, after, changed }`) under a
   `label` heading and optional `summary`. Changed rows strike the old value; unchanged rows recede. Each
   row reads as one sentence, and repeated items are kept.

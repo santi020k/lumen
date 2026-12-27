@@ -1,5 +1,5 @@
 import { type LumenAnimatedNumberVariant, normalizeLumenAnimatedNumberVariant } from '@santi020k/lumen-core/odometer'
-import { type ReactElement, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, type ReactElement, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Animated,
   Easing,
@@ -15,6 +15,7 @@ import {
 import { LumenText, type LumenTextTone, type LumenTextVariant } from './foundation-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import {
+  mixLumenColors,
   resolveLumenBorderWidth,
   resolveLumenCardBorderColor,
   resolveLumenFontFamilyStyle,
@@ -199,6 +200,84 @@ const OdometerReel = ({ duration, plan, reduced, textStyle, textVariant, tone }:
   )
 }
 
+interface NumberDeltaProps {
+  format: (value: number) => string
+  reduced: boolean | undefined
+  value: number
+}
+
+// Use the last target, never an intermediate counting frame. A new target replaces the
+// previous badge even when two successive changes have the same magnitude.
+const NumberDelta = memo(function NumberDelta({ format, reduced, value }: NumberDeltaProps): ReactElement {
+  const theme = useLumenTheme()
+  const [change, setChange] = useState({ target: value, delta: 0 })
+  const [progress] = useState(() => new Animated.Value(0))
+
+  if (!Object.is(value, change.target)) setChange({ target: value, delta: value - change.target })
+
+  const amount = Math.abs(change.delta)
+  const visible = amount > 0 && Number.isFinite(amount) && format(amount) !== format(0)
+  const positive = change.delta > 0
+  const tone = positive ? theme.colors.success : theme.colors.danger
+  const color = mixLumenColors(tone, theme.colors.ink, 0.8)
+
+  useEffect(() => {
+    if (!visible) return
+
+    const timer = setTimeout(() => {
+      setChange(current => (current === change ? { target: current.target, delta: 0 } : current))
+    }, 1250)
+
+    let animation: Animated.CompositeAnimation | undefined
+
+    if (reduced === false) {
+      progress.setValue(0)
+      animation = Animated.timing(progress, {
+        duration: 1250,
+        easing: t => Easing.linear(t),
+        toValue: 1,
+        useNativeDriver: Platform.OS !== 'web'
+      })
+
+      animation.start()
+    }
+
+    return () => {
+      clearTimeout(timer)
+      animation?.stop()
+    }
+  }, [change, progress, reduced, visible])
+
+  return (
+    <Animated.View
+      {...hiddenFromAssistiveTechnology}
+      pointerEvents="none"
+      style={[
+        {
+          alignSelf: 'flex-start',
+          marginTop: 2,
+          borderRadius: theme.radii.full,
+          paddingHorizontal: theme.spacing.sm,
+          backgroundColor: mixLumenColors(tone, theme.colors.canvas, 0.14),
+          opacity: visible ? 1 : 0
+        },
+        visible &&
+          reduced === false && {
+            opacity: progress.interpolate({ inputRange: [0, 0.08, 0.78, 1], outputRange: [0, 1, 1, 0] }),
+            transform: [
+              { translateY: progress.interpolate({ inputRange: [0, 0.15, 0.78, 1], outputRange: [6, 0, 0, -4] }) },
+              { scale: progress.interpolate({ inputRange: [0, 0.14, 0.24, 1], outputRange: [0.7, 1.1, 1, 1] }) }
+            ]
+          }
+      ]}
+    >
+      <LumenText variant="caption" style={{ color, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+        {visible ? `${positive ? '+' : '−'}${format(amount)}` : ' '}
+      </LumenText>
+    </Animated.View>
+  )
+})
+
 export interface LumenAnimatedNumberProps extends Omit<ViewProps, 'children' | 'style'> {
   /** Fraction digits, floored and clamped to 0–20. */
   decimals?: number
@@ -211,6 +290,8 @@ export interface LumenAnimatedNumberProps extends Omit<ViewProps, 'children' | '
   locale?: string
   prefix?: string
   ref?: LumenViewRef
+  /** Reserve a second line for a temporary signed change after each update. */
+  showDelta?: boolean
   /** Applied to the number's text. */
   style?: StyleProp<TextStyle>
   suffix?: string
@@ -235,6 +316,7 @@ export const LumenAnimatedNumber = ({
   locale,
   prefix = '',
   ref,
+  showDelta = false,
   style,
   suffix = '',
   textVariant = 'body',
@@ -300,6 +382,7 @@ export const LumenAnimatedNumber = ({
           )
         )}
       </View>
+      {showDelta ? <NumberDelta format={format} reduced={reduced} value={value} /> : null}
       {web ? <Text style={visuallyHidden}>{final}</Text> : null}
     </View>
   )
