@@ -240,7 +240,12 @@ the docs screenshots. Shared foundations, workflow tooling, and unmapped paths s
 suite. Every existing named check remains present: unaffected modes verify the successful classification on Linux. Missing
 classification, invalid outputs, and incomplete selected capture shards fail the gate.
 
-Same-repository `release/` pull requests, including Quality's `release/next`, and manual Apple workflow runs
+Keep a release PR in draft while iterating. By default it defers Apple checks. For early feedback,
+add `ci:preview` before the next draft push to run affected Apple checks. Marking it ready runs
+the full suite even if the label remains. Each new ready revision needs fresh qualification.
+Draft results cannot qualify for signing. Return to draft before further development pushes.
+
+Ready same-repository `release/` pull requests, including Quality's `release/next`, and manual Apple runs
 continue to execute every Apple check on macOS. Signing additionally requires `Apple full qualification`,
 which succeeds only after every selected native and visual surface has run; unaffected PR check results
 cannot stand in for full release evidence. The complete release validation and exact-revision
@@ -303,8 +308,12 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 ### Reusing pull request checks
 
 CI and Apple native checks run Quality 4.7.0’s standalone planner in their existing classification
-jobs. When syncing `scripts/incremental-ci.mjs` with Quality, retain Lumen’s `requiredSteps`
-extension. It checks the Actions API for a successful test step in each Apple job that can
+jobs. When syncing `scripts/incremental-ci.mjs` with Quality, retain Lumen’s `lanes`, `workspaceStep`
+and `requiredSteps` extensions. The planner checks browser, Swift and GPUI example lanes independently.
+A framework test edit reruns the framework lane. A missing lane in a partial matrix runs again.
+MCP evaluations share compatibility inputs and require a successful evaluation step in the Node 22
+workspace job. The workspace build, snapshot and security checks retain their existing gates. The planner
+checks the Actions API for a successful test step in each Apple job that can
 report success without running the suite. Explicit skips look back to the last real execution.
 Missing or ambiguous evidence requires a fresh run. The initial path
 classifier still decides which checks apply. On follow-ups the planner looks back up to four hours
@@ -322,8 +331,12 @@ Review the **Incremental CI** summary on the first PR and its next update. A doc
 rerun browser and accessibility checks while retaining successful Android results. A lockfile
 change invalidates reuse. Keep `scripts/incremental-ci.json` aligned with matrix names and inputs.
 Apple uses the Swift and capture nodes of `quality-impact.json` through `scripts/incremental-apple.json`.
-The capture build, all four shards and comparison must pass together. Full Apple qualification,
-release canaries, preflight, workspace validation and publication still use their existing gates.
+Only a successful build, all four shards and a complete comparison establish reusable capture evidence.
+On development PRs, Swift test changes alone select their package, Watch or phone test targets.
+Refreshes of known Apple light WebP references can use two groups with both phone and tablet
+navigation checks. The manifest may change only for those components. Shared Swift source, new
+or unmapped references and unavailable manifest history keep the full catalog. Full qualification,
+release canaries, preflight and publication still use their existing gates.
 
 Dioxus, GPUI and Figma each plan once per PR run before scheduling their independent checks.
 The Rust crate jobs still regenerate and package on every run. Compatibility checks, examples

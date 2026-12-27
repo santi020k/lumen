@@ -516,6 +516,8 @@ if (checkOnly) {
 } else if (compareOnly) {
   action = 'Compared'
 
+  if (selectedPlatform && selectedComponents && comparedCount !== selectedComponents.size)
+    throw new Error('Not every selected component was compared.')
   finalCount = comparedCount
 } else if (metadataOnly) {
   action = 'Refreshed metadata for'
