@@ -1,0 +1,34 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '@santi020k/lumen-core/styles/scenes.css'
+
+import {
+  type LumenMosaicImage,
+  type LumenSceneOptions,
+  lumenMosaicColumns,
+  lumenSceneAttributes
+} from '@santi020k/lumen-core/scenes'
+
+type Props = HTMLAttributes<'div'> & Pick<LumenSceneOptions, 'velocity'> & { images: readonly LumenMosaicImage[] }
+
+const { velocity, images, ...rest } = Astro.props
+---
+<lumen-image-mosaic {...rest} {...lumenSceneAttributes({ velocity })}>
+  {lumenMosaicColumns(images).map(column => (
+    <div>
+      {[false, true].map(copy => (
+        <div aria-hidden={copy ? 'true' : undefined}>
+          {column.map(image => <img src={image.src} alt={copy ? '' : image.alt ?? ''} loading="lazy" />)}
+        </div>
+      ))}
+    </div>
+  ))}
+</lumen-image-mosaic>
+
+<script>
+  import { defineLumenScenes } from '@santi020k/lumen-core/scenes'
+
+  defineLumenScenes(['ImageMosaic'])
+</script>
