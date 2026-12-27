@@ -19,6 +19,14 @@ export const lcpLimits = new Map([
   ['/starters/astro/portfolio', 1203]
 ])
 
+// The dots site has no recorded baseline yet, so its routes use Lighthouse's 2.5 s "good" LCP threshold.
+export const dotsLcpLimits = new Map([
+  ['/', 2500],
+  ['/studio', 2500],
+  ['/docs', 2500],
+  ['/explore', 2500]
+])
+
 // The shared limit is the smallest v6.1 response (/404). For the routes that outgrew
 // their v6.1 limits, see the 7.1 measurements in docs/import-and-icon-performance.md.
 const pageLimits = new Map([

@@ -48,8 +48,14 @@
       ]
     },
     "apps/dots": {
-      "entry": ["src/pages/**/*.{astro,ts}", "src/components/ComponentGuide.astro"],
-      "project": ["src/**/*.{astro,css,ts}"]
+      "entry": [
+        "src/pages/**/*.{astro,ts}",
+        "src/components/ComponentGuide.astro",
+        "scripts/generate-og.mjs",
+        "scripts/verify-deploy.mjs",
+        "og.audit.config.mjs"
+      ],
+      "project": ["src/**/*.{astro,css,ts}", "scripts/*.mjs", "og.audit.config.mjs"]
     },
     "apps/docs": {
       "entry": [

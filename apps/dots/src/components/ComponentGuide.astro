@@ -7,6 +7,7 @@ import { createExampleLookup, type LiveExamples } from '../../../docs/src/lib/ex
 import { buildSnippets } from '../../../docs/src/lib/snippets'
 import DocsLayout from '../layouts/DocsLayout.astro'
 import { dotsComponentsPath, dotsNeighbors, getDotsEntry } from '../lib/dots-catalog'
+import { metaDescription } from '../lib/seo'
 import { studioRemixHref } from '../lib/studio-remix'
 
 import '../styles/guide.css'
@@ -49,7 +50,16 @@ const rest = name.replace(/^Dot/u, '')
 const position = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`
 ---
 
-<DocsLayout title={name} description={entry.description}>
+<DocsLayout
+  title={name}
+  description={metaDescription(entry.description)}
+  breadcrumbs={[
+    { href: '/', label: 'Lumen Dots' },
+    { href: '/docs', label: 'Docs' },
+    { href: dotsComponentsPath, label: 'Components' },
+    { href: entry.dotsPath, label: name }
+  ]}
+>
   <article class="dots-guide" aria-labelledby="guide-title">
     <Breadcrumb
       class="dots-guide__trail"

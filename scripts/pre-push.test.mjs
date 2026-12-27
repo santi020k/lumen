@@ -161,6 +161,7 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
     'pnpm --filter @santi020k/lumen-docs run prepare:cloudflare',
     'node "$artifact" verify',
     'pnpm run check:docs-performance',
+    'pnpm run check:dots-performance',
     'scripts/pre-push-web.sh',
     'scripts/pre-push-web.sh, compatibility',
     'scripts/pre-push-react-native.sh',

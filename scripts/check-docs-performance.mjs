@@ -8,12 +8,16 @@ import { gzipSync } from 'node:zlib'
 
 import { chromium } from '@playwright/test'
 
-import { lcpLimits, measurePageSizes } from './lib/docs-performance.mjs'
+import { dotsLcpLimits, lcpLimits, measurePageSizes } from './lib/docs-performance.mjs'
 import { recordResult } from './quality-test-reporter.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const directory = path.join(root, 'apps/docs/cloudflare/dist')
-const reports = path.join(root, 'apps/docs/.astro/lighthouse')
+// `--dots` audits the built dots site with the same Lighthouse budgets. It has no gzip budgets yet.
+const dots = process.argv.slice(2).includes('--dots')
+const siteName = dots ? 'Dots' : 'Docs'
+const directory = path.join(root, dots ? 'apps/dots/dist' : 'apps/docs/cloudflare/dist')
+const reports = path.join(root, dots ? 'apps/dots/.astro/lighthouse' : 'apps/docs/.astro/lighthouse')
+const routeLimits = dots ? dotsLcpLimits : lcpLimits
 const mime = {
   '.css': 'text/css',
   '.html': 'text/html',
@@ -29,14 +33,18 @@ await stat(path.join(directory, 'index.html'))
 
 await mkdir(reports, { recursive: true })
 
-const pages = await measurePageSizes(directory)
-const regressions = pages.filter(page => page.bytes >= page.limit)
-recordResult('gzip budgets', regressions.length > 0 ? 'failed' : 'passed')
-let failed = regressions.length > 0
+let failed = false
 
-process.stdout.write(`Checked ${pages.length} pages against the docs gzip budgets.\n`)
-for (const { route, bytes, limit } of regressions) {
-  process.stderr.write(`FAIL ${route} HTML and linked CSS total ${bytes} gzip bytes, expected below ${limit}.\n`)
+if (!dots) {
+  const pages = await measurePageSizes(directory)
+  const regressions = pages.filter(page => page.bytes >= page.limit)
+  recordResult('gzip budgets', regressions.length > 0 ? 'failed' : 'passed')
+  failed = regressions.length > 0
+
+  process.stdout.write(`Checked ${pages.length} pages against the docs gzip budgets.\n`)
+  for (const { route, bytes, limit } of regressions) {
+    process.stderr.write(`FAIL ${route} HTML and linked CSS total ${bytes} gzip bytes, expected below ${limit}.\n`)
+  }
 }
 
 const chromePath = process.env.CHROME_PATH ?? chromium.executablePath()
@@ -74,7 +82,7 @@ const server = createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname)
     const servingPath = pathname === '/' ? '/index.html' : pathname
     const filePath = path.extname(servingPath) ? servingPath : `${servingPath}.html`
-    const file = path.resolve(directory, `.${filePath}`)
+    let file = path.resolve(directory, `.${filePath}`)
 
     if (!file.startsWith(`${directory}${path.sep}`)) {
       response.writeHead(403).end()
@@ -82,8 +90,20 @@ const server = createServer(async (request, response) => {
       return
     }
 
+    /** @type {Buffer} */
+    let body
+
+    try {
+      body = await readFile(file)
+    } catch (error) {
+      // Astro's directory build format writes `/route/index.html` instead of `/route.html`.
+      if (path.extname(servingPath)) throw error
+      file = path.resolve(directory, `.${servingPath}`, 'index.html')
+      if (!file.startsWith(`${directory}${path.sep}`)) throw error
+      body = await readFile(file)
+    }
+
     const extension = path.extname(file)
-    const body = await readFile(file)
     const compress = supportsCompression(request, extension)
 
     response.setHeader('Content-Type', mime[extension] ?? 'application/octet-stream')
@@ -130,7 +150,7 @@ const readMetric = (value, keys) => {
 }
 
 try {
-  for (const [route, lcpLimit] of lcpLimits) {
+  for (const [route, lcpLimit] of routeLimits) {
     const reportPath = path.join(reports, `${route === '/' ? 'home' : route.slice(1).replaceAll('/', '-')}.json`)
 
     const args = [
@@ -189,4 +209,4 @@ try {
   })
 }
 
-if (failed) throw new Error(`Docs performance budgets failed. Inspect reports in ${reports}.`)
+if (failed) throw new Error(`${siteName} performance budgets failed. Inspect reports in ${reports}.`)
