@@ -4,6 +4,10 @@ All notable changes to `lumen-gpui` are documented in this file.
 
 `lumen-gpui` shares the Lumen major version and follows semantic versioning within it.
 
+## 7.2.0
+
+- Divide a progress bar into equal cells with `.segments(8)`. Badge dots follow the reading direction.
+
 ## 7.1.0
 
 - Moved the GPUI Kit application backend to examples and tests. The library uses the same

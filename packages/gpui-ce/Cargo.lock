@@ -3288,7 +3288,7 @@ dependencies = [
 
 [[package]]
 name = "lumen-gpui-ce"
-version = "7.1.0"
+version = "7.2.0"
 dependencies = [
  "gpui-ce",
  "gpui_ce_elements",
