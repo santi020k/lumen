@@ -1,13 +1,34 @@
 // @vitest-environment jsdom
-import type { DotScrollFrame } from '@santi020k/lumen-dots'
 import { afterEach, expect, test, vi } from 'vitest'
+import { type DotScrollFrame, DotSequence, type DotSequenceFrame } from '../../../../packages/dots/src/index.js'
 import { createWarmup } from './flight-warmup.js'
-import { flightPosition, sceneFlight, sceneLayers } from './scene-flight.js'
+import { journeyTransitions, sceneFlight, sceneLayers } from './scene-flight.js'
 
 // Record every sample, ranking and first paint the flight asks the scenes for.
 const studio = vi.hoisted(() => ({ reads: [] as string[], primes: [] as string[], tracks: 0 }))
 
+// Sample an initial landing at each position, independent of any preceding flick.
+let reading: DotScrollFrame
+const landed = (progress: number, change: Partial<DotScrollFrame> = {}) => {
+  reading = { intro: 1, progress, reduced: false, width: 390, height: 800, ...change }
+  let result: DotSequenceFrame | undefined
+  const dispose = DotSequence(
+    document.body,
+    frame => {
+      result = frame
+    },
+    { transitions: journeyTransitions }
+  )
+  dispose()
+  if (!result) throw new Error('Missing sequence frame.')
+  return result
+}
+
 vi.mock('@santi020k/lumen-core/dot-studio', () => ({
+  bindDotScroll: (_root: HTMLElement, update: (frame: DotScrollFrame) => void) => {
+    update(reading)
+    return () => undefined
+  },
   readDotFrame: (node: HTMLElement) => {
     studio.reads.push(node.className)
     return {
@@ -111,7 +132,7 @@ const stage = (phone = true) => {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('The stub context is missing.')
   const frame = (progress: number, change: Partial<DotScrollFrame> = {}) => {
-    flight.draw(ctx, { intro: 1, progress, reduced: false, width: phone ? 390 : 1280, height: 800, ...change }, stages)
+    flight.draw(ctx, landed(progress, { width: phone ? 390 : 1280, ...change }), stages)
   }
   const flush = () => {
     for (let turn = 0; slots.length; turn++) {
@@ -200,6 +221,26 @@ test('prepares the next scenes during a swipe and starts the flight from the hel
   expect(draws.length).toBeGreaterThan(0)
   expect(studio.reads).toHaveLength(3)
   expect(studio.tracks).toBe(3)
+})
+
+test('holds a full frame at touch down and lets a keyboard user interrupt a flight', () => {
+  vi.useFakeTimers()
+  const { root, portrait, tide, frame } = stage()
+  frame(0)
+  const touch = new Event('pointerdown', { bubbles: true })
+  Object.defineProperties(touch, { pointerType: { value: 'touch' }, isPrimary: { value: true } })
+  portrait.dispatchEvent(touch)
+  expect(tide.hasAttribute('data-dot-suspended')).toBe(true)
+  frame(1.4)
+  expect(root.dataset.flight).toBe('2')
+  const slider = document.createElement('input')
+  slider.className = 'ui-image-comparison__caption'
+  root.append(slider)
+  slider.focus()
+  frame(1.4)
+  expect(root.dataset.flight).toBeUndefined()
+  frame(1.5)
+  expect(root.dataset.flight).toBe('2')
 })
 
 test('samples the live tide again once it wakes between swipes', () => {
@@ -314,14 +355,14 @@ test('holds painted layers through a swipe and wakes only visible scenes after t
 
 test('hands scenes back to their controls near each section and in the gallery', () => {
   for (const position of [0, 0.08, 0.9, 1, 1.1, 1.9, 2, 2.6, 3]) {
-    expect(flightPosition(position)).toBeUndefined()
+    expect(landed(position).transition).toBeUndefined()
   }
 })
 
 test('maps the same scroll distance to the same particles on either leg and in reverse', () => {
   for (const offset of [0.06, 0.38, 0.67, 0.38, 0.06]) {
-    const first = flightPosition(0.1 + offset)
-    const second = flightPosition(1.12 + offset)
+    const first = landed(0.1 + offset).transition
+    const second = landed(1.12 + offset).transition
     expect(first?.leg).toBe(1)
     expect(second?.leg).toBe(2)
     expect(first?.t).toBeCloseTo(offset / 0.745)

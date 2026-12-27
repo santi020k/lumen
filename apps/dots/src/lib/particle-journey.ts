@@ -1,9 +1,9 @@
 import { createDotRandom, rampDot } from '@santi020k/lumen-core/dot-model'
 import { encodePicture } from '@santi020k/lumen-core/dot-studio'
-import { bindDotScroll, type DotScrollFrame, mountDots } from '@santi020k/lumen-dots'
+import { type DotScrollFrame, DotSequence, type DotSequenceFrame, mountDots } from '@santi020k/lumen-dots'
 
 import { createWarmup } from './flight-warmup'
-import { flightPosition, sceneFlight } from './scene-flight'
+import { journeyTransitions, sceneFlight } from './scene-flight'
 
 const sparks = ['#ffab61', '#ff7644', '#ff6561', '#ff4f89', '#d378f7', '#b690ff']
 const circle = Math.PI * 2
@@ -220,7 +220,7 @@ export const bindParticleJourney = (root: HTMLElement) => {
   const scenes = new Map<HTMLElement, DOMRect>()
   let arrivalValue: string | undefined
   let ready = false
-  let current: DotScrollFrame | undefined
+  let current: DotSequenceFrame | undefined
   let refresh = 0
   // One queue prepares scene anchors first and upcoming headings after them,
   // so the two never compete for the same quiet moment.
@@ -240,7 +240,7 @@ export const bindParticleJourney = (root: HTMLElement) => {
   warmup.add(() => {
     const frame = current
     // Wait for the real typeface, and never take time from a moving flight.
-    if (!frame || frame.reduced || frame.intro < 1 || flightPosition(frame.progress)) return
+    if (!frame || frame.reduced || frame.intro < 1 || frame.transition) return
     const [title] = coming
     if (!title || document.fonts.status !== 'loaded') return
     return () => {
@@ -253,8 +253,8 @@ export const bindParticleJourney = (root: HTMLElement) => {
   const entered = new Map<HTMLElement, number>()
   let animation = 0
   let rest = 0
-  const paint = (frame: DotScrollFrame, settle: number) => {
-    // Between the first three scenes the artwork is locked to the scroll position.
+  const paint = (frame: DotSequenceFrame, settle: number) => {
+    // The artwork follows the sequence. Headings and dust follow the page itself.
     // Once the visible headings have settled there is nothing left to redraw.
     let moving = false
     const arrival = (el: HTMLElement, rect: DOMRect, amount: number) => {
@@ -333,21 +333,26 @@ export const bindParticleJourney = (root: HTMLElement) => {
     cancelAnimationFrame(animation)
     clearTimeout(rest)
   }
-  const dispose = bindDotScroll(root, frame => {
-    cancel()
-    current = frame
-    const moving = paint(frame, 0)
-    if (!moving || frame.intro < 1 || frame.reduced || !frame.progress) return
-    rest = window.setTimeout(() => {
-      const start = performance.now()
-      const tick = (now: number) => {
-        const t = rampDot(0, 420, now - start)
-        const pending = paint(frame, t)
-        if (pending && t < 1 && !document.hidden) animation = requestAnimationFrame(tick)
-      }
-      animation = requestAnimationFrame(tick)
-    }, 125)
-  })
+  const dispose = DotSequence(
+    root,
+    frame => {
+      cancel()
+      current = frame
+      const moving = paint(frame, 0)
+      if (!moving || frame.settling || frame.intro < 1 || frame.reduced || !frame.progress) return
+      rest = window.setTimeout(() => {
+        const start = performance.now()
+        const tick = (now: number) => {
+          const t = rampDot(0, 420, now - start)
+          if (!current || current.settling) return
+          const pending = paint(current, t)
+          if (pending && t < 1 && !document.hidden) animation = requestAnimationFrame(tick)
+        }
+        animation = requestAnimationFrame(tick)
+      }, 125)
+    },
+    { transitions: journeyTransitions }
+  )
   document.addEventListener(
     'astro:before-swap',
     () => {

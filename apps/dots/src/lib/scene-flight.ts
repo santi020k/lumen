@@ -1,6 +1,6 @@
 import { createDotRandom, rampDot } from '@santi020k/lumen-core/dot-model'
 import { createDotTracks, primeDotFrame, readDotFrame } from '@santi020k/lumen-core/dot-studio'
-import type { DotScrollFrame } from '@santi020k/lumen-dots'
+import type { DotScrollFrame, DotSequenceFrame } from '@santi020k/lumen-dots'
 import { flightGPU } from './flight-gpu'
 import { createWarmup, type WarmJob, type Warmup } from './flight-warmup'
 
@@ -42,13 +42,11 @@ const pathSeeds = (count: number) => {
   }))
 }
 
-export const flightPosition = (progress: number) => {
-  const leg = progress < 1 ? 1 : 2
-  const start = leg === 1 ? 0.1 : 1.12
-  const duration = 0.745
-  if (progress <= start || progress >= start + duration) return
-  return { leg, t: (progress - start) / duration }
-}
+// Leave the controls live at each stop. The gallery beyond the wordmark scrolls freely.
+export const journeyTransitions = [
+  { start: 0.1, end: 0.845 },
+  { start: 0.12, end: 0.865 }
+] as const
 
 // The scroll canvas owns the motion during a swipe. Keep the last painted
 // frame through the crossfade, but always let an incoming scene paint once.
@@ -118,7 +116,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
   let leg = 0
   let middle: HTMLElement | undefined
   let centerNode: HTMLElement = portrait
-  let state: DotScrollFrame | undefined
+  let state: DotSequenceFrame | undefined
   let lastProgress = 0
   let interrupted: number | undefined
   let caption: string | undefined
@@ -181,7 +179,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     if (
       !leg ||
       !(event.target instanceof Element) ||
-      !event.target.closest('.settings,.reel,.ui-image-comparison__caption')
+      !event.target.closest('.settings,.reel,.swatches,.ui-image-comparison__caption')
     )
       return
     release()
@@ -199,7 +197,16 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     },
     { passive: true, signal: abort.signal }
   )
-  for (const name of ['pointerdown', 'input', 'click'])
+  // A finger lands before Safari sends its first scroll event. Keep the last
+  // full-resolution frame so a live portrait redraw can't delay the handoff.
+  root.addEventListener(
+    'pointerdown',
+    event => {
+      if (canHold && event.pointerType === 'touch' && event.isPrimary) hold()
+    },
+    { signal: abort.signal, passive: true }
+  )
+  for (const name of ['pointerdown', 'focusin', 'input', 'click'])
     root.addEventListener(name, interrupt, { signal: abort.signal, passive: true })
   for (const node of nodes) {
     resize.observe(node)
@@ -278,7 +285,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
       return () => {
         reseed(count)
       }
-    if (flightPosition(frame.progress)) return
+    if (frame.transition) return
     const phone = frame.width < mobileWidth
     if (phone && gpu && !gpu.prepared(seeds))
       return () => {
@@ -295,7 +302,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     return undefined
   }
   const removeSource = warm.add(nextJob)
-  const draw = (ctx: CanvasRenderingContext2D, frame: DotScrollFrame, stages: Map<HTMLElement, DOMRect>) => {
+  const draw = (ctx: CanvasRenderingContext2D, frame: DotSequenceFrame, stages: Map<HTMLElement, DOMRect>) => {
     const { width, progress } = frame
     if (lastProgress !== progress) {
       // Retry empty reads and first paints once the page has moved.
@@ -305,7 +312,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     lastProgress = progress
     state = frame
     if (interrupted !== undefined && Math.abs(progress - interrupted) > 0.04) interrupted = undefined
-    const route = flightPosition(progress)
+    const route = frame.transition
     const center = stages.get(study)?.width ? study : portrait
     centerNode = center
     const continuing = leg !== 0 && leg === route?.leg && center === middle
@@ -319,13 +326,15 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
       return
     }
     if (!canHold) release()
+    // The sequence may coast for a few frames after native scrolling stops.
+    else if (route && frame.settling) hold()
     if (!leg && seeds.length !== count) reseed(count)
     if (width >= mobileWidth) gpu?.hide()
     else if (route) gpu?.prepare(seeds, frame)
     if (!route) {
       // Only the tide needs a fresh snapshot when its live wave reappears. A
       // sample from the current hold already shows the frozen wave.
-      if (progress <= 0.1) {
+      if (frame.position === 0) {
         if (!heldSample(anchors.get(tide))) anchors.delete(tide)
         if (!heldSample(pending.get(tide))) pending.delete(tide)
       }
@@ -391,7 +400,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
 }
 
 // At mid-scroll neighboring dots stretch into seven braided filaments. The varying
-// travel time makes the outline form in waves. Each frame depends on scroll alone.
+// travel time makes the outline form in waves. Each frame depends on the position shown.
 const paint = (
   ctx: CanvasRenderingContext2D,
   frame: DotScrollFrame,

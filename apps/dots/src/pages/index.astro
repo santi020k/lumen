@@ -89,6 +89,7 @@ const wave = {
   .journey[data-flight] :global(.ui-image-comparison__divider) {opacity:var(--scene-light)}
   .journey[data-flight] :global(.lights img){display:none}
   @media (scripting:enabled) and (prefers-reduced-motion:no-preference) {
+    :global(html:not([data-ui-motion="reduce"]):has([data-journey])) {scroll-behavior:smooth}
     :global(html:not([data-ui-motion="reduce"])) .journey :global(.showcase::after) {
       content:"";display:block;height:clamp(10rem,34svh,23rem)
     }

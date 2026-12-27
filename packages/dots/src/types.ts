@@ -166,3 +166,36 @@ export interface DotScrollFrame {
   /** Viewport height in CSS pixels. */
   height: number
 }
+
+/** Where one transition plays within its interval between two stops, from 0 to 1. */
+export interface DotSequenceWindow {
+  start: number
+  end: number
+}
+
+export interface DotSequenceOptions {
+  /**
+   * One window per interval: the first plays from stop 0 to stop 1, the next from stop 1 to stop 2.
+   * Intervals after the last window have no transition. Without this option every interval is one
+   * whole transition.
+   */
+  transitions?: readonly DotSequenceWindow[]
+}
+
+/** A transition in progress. */
+export interface DotSequenceTransition {
+  /** The transition's number, from 1. */
+  leg: number
+  /** How far it has played, strictly between 0 and 1. */
+  t: number
+}
+
+/** One reading that `DotSequence` sends to its update function. */
+export interface DotSequenceFrame extends DotScrollFrame {
+  /** The transition shown, or `undefined` before, between and after them. */
+  transition: DotSequenceTransition | undefined
+  /** Shown position, from 0 to the number of transitions. Whole numbers are rests between them. */
+  position: number
+  /** Whether the shown position is still catching up with the scroll or completing a release. */
+  settling: boolean
+}

@@ -1601,6 +1601,7 @@ struct PlaygroundWrapLayout: Layout {
             width = max(width, x - spacing)
             y += height + spacing
         }
-        return (frames, CGSize(width: width, height: max(0, y - spacing)))
+        // Pixel rounding during placement must not wrap the last item into an unmeasured row.
+        return (frames, CGSize(width: width.rounded(.up), height: max(0, y - spacing)))
     }
 }

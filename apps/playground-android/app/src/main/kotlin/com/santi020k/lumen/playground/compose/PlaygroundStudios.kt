@@ -1,4 +1,4 @@
-// cspell:words Accesibilidad Ajustar Ancho Animatable Cada Compara Desactivado Detiene Esquema Foto Fotos Indicadores
+// cspell:words Compacto Estándar Accesibilidad Ajustar Ancho Animatable Cada Compara Desactivado Detiene Esquema Foto Fotos Indicadores
 // cspell:words Objetivo Patrones Repite Resultado Temas activadas ajustan ancho animados aparecen aplica aumento
 // cspell:words cada cambiar completa completan componente conservan cortarse cuando decorativo descenso doce edita
 // cspell:words elegido enviar espera esquemas estados formas foto generados gráficos historial inmediato instante
@@ -564,8 +564,7 @@ private class FilteredPainter(private val source: Painter, private val filter: C
 internal fun photoEditMatrix(exposure: Float, saturation: Float, warmth: Float): ColorMatrix {
     val gain = 2f.pow(exposure)
     val shift = warmth * 28f
-    val matrix = ColorMatrix().apply { setToSaturation(saturation) }
-    matrix *= ColorMatrix(
+    val matrix = ColorMatrix(
         floatArrayOf(
             gain, 0f, 0f, 0f, shift,
             0f, gain, 0f, 0f, 0f,
@@ -573,6 +572,8 @@ internal fun photoEditMatrix(exposure: Float, saturation: Float, warmth: Float):
             0f, 0f, 0f, 1f, 0f
         )
     )
+    // `a *= b` stores a · b, which applies b to a color first; saturation must run before the tone.
+    matrix *= ColorMatrix().apply { setToSaturation(saturation) }
     return matrix
 }
 
@@ -695,6 +696,8 @@ private fun PhotosStudio(wide: Boolean) {
                             warmth = 0f
                             history.clear()
                         },
+                        // A reset with nothing to reset would only discard the undo history.
+                        enabled = exposure != 0f || saturation != 1f || warmth != 0f,
                         intent = LumenButtonIntent.Quiet
                     ) { Text(tr("Reset edits", "Restablecer ediciones")) }
                 }
@@ -711,6 +714,7 @@ private fun liveSample(tick: Int): Double = 52.0 + 18.0 * sin(tick * 0.55) + 9.0
 private fun DataStudio(wide: Boolean) {
     val language = LocalPlaygroundLanguage.current
     var value by rememberSaveable { mutableFloatStateOf(64f) }
+    var gaugeSize by rememberSaveable { mutableStateOf(LumenGaugeSize.Standard) }
     var segmented by rememberSaveable { mutableStateOf(false) }
     var loading by rememberSaveable { mutableStateOf(false) }
     var live by rememberSaveable { mutableStateOf(true) }
@@ -734,26 +738,29 @@ private fun DataStudio(wide: Boolean) {
     StudioColumns(
         wide,
         {
-            StudioPanel(tr("Gauge", "Indicador"), tr("Three sizes, tones by threshold, segments and loading.", "Tres tamaños, tonos por umbral, segmentos y carga.")) {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg, Alignment.CenterHorizontally),
-                    verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
-                    itemVerticalAlignment = Alignment.CenterVertically
-                ) {
-                    LumenGaugeSize.entries.forEach { size ->
-                        LumenGauge(
-                            label = gaugeLabel,
-                            value = value,
-                            size = size,
-                            loadingLabel = if (loading) tr("Loading", "Cargando") else null,
-                            animated = !reduced,
-                            valueLabel = percent(value),
-                            tone = tone,
-                            segments = if (segmented) 10 else null
-                        )
-                    }
+            StudioPanel(tr("Gauge", "Indicador")) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    LumenGauge(
+                        label = gaugeLabel,
+                        value = value,
+                        size = gaugeSize,
+                        loadingLabel = if (loading) tr("Loading", "Cargando") else null,
+                        animated = !reduced,
+                        valueLabel = percent(value),
+                        tone = tone,
+                        segments = if (segmented) 10 else null
+                    )
                 }
+                LumenSegmentedControl(
+                    label = tr("Size", "Tamaño"),
+                    options = listOf(
+                        LumenSelectionOption(LumenGaugeSize.Compact.name, tr("Compact", "Compacto")),
+                        LumenSelectionOption(LumenGaugeSize.Standard.name, tr("Standard", "Estándar")),
+                        LumenSelectionOption(LumenGaugeSize.Large.name, tr("Large", "Grande"))
+                    ),
+                    value = gaugeSize.name,
+                    onValueChange = { gaugeSize = LumenGaugeSize.valueOf(it) }
+                )
                 LumenSlider(
                     label = gaugeLabel,
                     value = value,

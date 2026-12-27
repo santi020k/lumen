@@ -66,6 +66,36 @@ const stopScroll = bindDotScroll(story, ({ intro, progress, reduced }) => {
       <p>Call <code>stopScroll()</code> and <code>stopArt()</code> when the page unmounts. For longer pages, progress increases by one at each section. <code>data-assembly</code> runs from 0, scattered, to 1, fully formed. See <Link href="/docs/api#bind-dot-scroll">bindDotScroll</Link> for the timing details.</p>
     </section>
 
+    <section id="sequence" aria-labelledby="sequence-title">
+      <h2 id="sequence-title">Time three scenes with DotSequence</h2>
+      <p>On the <Link href="/">homepage</Link>, the same particles form a ribbon, a portrait and a wordmark. This smaller example uses the same timing to assemble a different pattern in each section. Try scrolling slowly, then flick back to the first scene.</p>
+      <Code variant="block" label="HTML" copy wrap code={`<main id="sequence-demo">
+  <section data-dot-stop style="min-height: 100svh">Ribbon</section>
+  <section data-dot-stop style="min-height: 100svh">Galaxy</section>
+  <section data-dot-stop style="min-height: 100svh">Wave</section>
+</main>`} />
+      <Code variant="block" label="JavaScript" copy wrap code={`import { DotSequence, mountDots } from '@santi020k/lumen-dots'
+
+const root = document.getElementById('sequence-demo')
+const scenes = [...root.querySelectorAll('[data-dot-stop]')]
+const patterns = ['ribbon', 'galaxy', 'wave']
+const cleanups = scenes.map((el, i) => mountDots(el, { pattern: patterns[i] }))
+const stop = DotSequence(root, ({ position, reduced }) => {
+  scenes.forEach((el, i) => {
+    const amount = Math.max(0, 1 - Math.abs(position - i))
+    el.dataset.assembly = String(reduced ? 1 : amount)
+  })
+}, {
+  transitions: [{ start: 0.1, end: 0.845 }, { start: 0.12, end: 0.865 }]
+})
+
+function dispose() {
+  stop()
+  cleanups.forEach(cleanup => cleanup())
+}`} />
+      <p>The first transition starts 10% of the way to the galaxy and finishes at 84.5%. That leaves room to interact with the scene before the next transition starts. Call <code>dispose()</code> when you remove the example. See <Link href="/docs/api#dot-sequence">DotSequence</Link> for the full frame.</p>
+    </section>
+
     <section id="help" aria-labelledby="help-title">
       <h2 id="help-title">Troubleshooting</h2>
       <p><strong>The canvas is blank.</strong> Check that the ID in the HTML matches the selector in the script. Give the container a visible width and height, then run the script after the container is on the page.</p>
