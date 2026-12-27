@@ -369,16 +369,15 @@ pub fn RichTextEditorCommand(props: RichTextEditorCommandProps) -> Element {
     let is_toggle = RICH_TEXT_TOGGLE_COMMANDS.contains(&props.command.as_str());
     let active = if is_toggle {
         context.active.read().contains(&props.command)
-    } else if props.command == "formatBlock" {
-        props.value.as_deref().is_some_and(|value| {
-            value
-                .chars()
-                .filter(|character| *character != '<' && *character != '>')
-                .collect::<String>()
-                .eq_ignore_ascii_case(&context.block.read())
-        })
     } else {
-        false
+        props.command == "formatBlock"
+            && props.value.as_deref().is_some_and(|value| {
+                value
+                    .chars()
+                    .filter(|character| *character != '<' && *character != '>')
+                    .collect::<String>()
+                    .eq_ignore_ascii_case(&context.block.read())
+            })
     };
     let plain = *context.plain.read();
     let class = compose([

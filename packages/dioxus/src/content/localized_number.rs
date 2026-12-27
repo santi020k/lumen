@@ -674,6 +674,135 @@ pub(super) fn currency_is_ambiguous(currency: &CurrencyStyle, locale: &Locale) -
     Some(super::AMBIGUOUS_CURRENCY_SYMBOLS.contains(&symbol.trim()))
 }
 
+/// Record ICU's structured numeric span, including nested grouping parts, while preserving
+/// surrounding text. This avoids guessing where digits, signs, currencies, or bidirectional marks occur.
+#[derive(Default)]
+struct NumericParts {
+    text: String,
+    start: Option<usize>,
+    end: usize,
+}
+
+impl fmt::Write for NumericParts {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        self.text.push_str(text);
+        Ok(())
+    }
+}
+
+impl PartsWrite for NumericParts {
+    type SubPartsWrite = Self;
+    fn with_part(
+        &mut self,
+        part: Part,
+        mut write: impl FnMut(&mut Self) -> fmt::Result,
+    ) -> fmt::Result {
+        let start = self.text.len();
+        write(self)?;
+        if part.category == "decimal"
+            && matches!(part.value, "integer" | "fraction" | "group" | "decimal")
+        {
+            self.start = Some(self.start.map_or(start, |previous| previous.min(start)));
+            self.end = self.end.max(self.text.len());
+        }
+        Ok(())
+    }
+}
+
+fn replace_numeric_parts(formatted: &impl Writeable, number: &str) -> Option<String> {
+    let mut parts = NumericParts::default();
+    formatted.write_to_parts(&mut parts).ok()?;
+    let start = parts.start?;
+    Some(format!(
+        "{}{}{}",
+        parts.text.get(..start)?,
+        number,
+        parts.text.get(parts.end..)?
+    ))
+}
+
+fn width(display: UnitDisplay) -> usize {
+    match display {
+        UnitDisplay::Short => 0,
+        UnitDisplay::Narrow => 1,
+        UnitDisplay::Long => 2,
+    }
+}
+
+fn category(rounded: &Rounded, notation: Notation, locale: &Locale) -> Option<usize> {
+    let (operands, rules) = grammar(rounded, notation, locale)?;
+    Some(match rules.category_for(operands) {
+        PluralCategory::Zero => 0,
+        PluralCategory::One => 1,
+        PluralCategory::Two => 2,
+        PluralCategory::Few => 3,
+        PluralCategory::Many => 4,
+        PluralCategory::Other => 5,
+    })
+}
+
+fn unit(table: &Table, id: &str) -> Option<&'static Unit> {
+    table.units.iter().find(|entry| entry.id == id)
+}
+
+fn pattern(unit: &Unit, width: usize, plural: usize) -> Option<&'static str> {
+    string(*unit.patterns.get(width)?.get(plural)?)
+}
+
+/// CLDR patterns have numbered placeholders, not executable interpolation. Scan every occurrence
+/// without interpreting values inserted by the application or assuming the number is a prefix.
+fn interpolate(pattern: &str, values: &[&str]) -> String {
+    let mut out = String::new();
+    let mut remaining = pattern;
+    while let Some(index) = remaining.find('{') {
+        out.push_str(&remaining[..index]);
+        remaining = &remaining[index..];
+        let placeholder = remaining.get(..3);
+        let value = match placeholder {
+            Some("{0}") => values.first(),
+            Some("{1}") => values.get(1),
+            _ => None,
+        };
+        if let Some(value) = value {
+            out.push_str(value);
+            remaining = &remaining[3..];
+        } else {
+            out.push('{');
+            remaining = &remaining[1..];
+        }
+    }
+    out.push_str(remaining);
+    out
+}
+
+fn format_unit(
+    rounded: &Rounded,
+    notation: Notation,
+    style: &UnitStyle,
+    locale: &Locale,
+    number: &str,
+) -> Option<String> {
+    let table = data::TABLES.get(locale_data(locale)?.table)?;
+    let width = width(style.display);
+    let plural = category(rounded, notation, locale)?;
+    if let Some(unit) = unit(table, &style.id) {
+        return Some(interpolate(pattern(unit, width, plural)?, &[number]));
+    }
+    let (numerator, denominator) = style.id.split_once("-per-")?;
+    let numerator = unit(table, numerator)?;
+    let denominator = unit(table, denominator)?;
+    let number = interpolate(pattern(numerator, width, plural)?, &[number]);
+    let per = string(*denominator.per.get(width)?)?;
+    if !per.is_empty() {
+        return Some(interpolate(per, &[&number]));
+    }
+    let denominator = interpolate(pattern(denominator, width, 1)?, &[""]);
+    Some(interpolate(
+        string(*table.per.get(width)?)?,
+        &[&number, denominator.trim()],
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::{
@@ -961,133 +1090,4 @@ mod tests {
             "{".repeat(100_000)
         );
     }
-}
-
-/// Record ICU's structured numeric span, including nested grouping parts, while preserving
-/// surrounding text. This avoids guessing where digits, signs, currencies, or bidirectional marks occur.
-#[derive(Default)]
-struct NumericParts {
-    text: String,
-    start: Option<usize>,
-    end: usize,
-}
-
-impl fmt::Write for NumericParts {
-    fn write_str(&mut self, text: &str) -> fmt::Result {
-        self.text.push_str(text);
-        Ok(())
-    }
-}
-
-impl PartsWrite for NumericParts {
-    type SubPartsWrite = Self;
-    fn with_part(
-        &mut self,
-        part: Part,
-        mut write: impl FnMut(&mut Self) -> fmt::Result,
-    ) -> fmt::Result {
-        let start = self.text.len();
-        write(self)?;
-        if part.category == "decimal"
-            && matches!(part.value, "integer" | "fraction" | "group" | "decimal")
-        {
-            self.start = Some(self.start.map_or(start, |previous| previous.min(start)));
-            self.end = self.end.max(self.text.len());
-        }
-        Ok(())
-    }
-}
-
-fn replace_numeric_parts(formatted: &impl Writeable, number: &str) -> Option<String> {
-    let mut parts = NumericParts::default();
-    formatted.write_to_parts(&mut parts).ok()?;
-    let start = parts.start?;
-    Some(format!(
-        "{}{}{}",
-        parts.text.get(..start)?,
-        number,
-        parts.text.get(parts.end..)?
-    ))
-}
-
-fn width(display: UnitDisplay) -> usize {
-    match display {
-        UnitDisplay::Short => 0,
-        UnitDisplay::Narrow => 1,
-        UnitDisplay::Long => 2,
-    }
-}
-
-fn category(rounded: &Rounded, notation: Notation, locale: &Locale) -> Option<usize> {
-    let (operands, rules) = grammar(rounded, notation, locale)?;
-    Some(match rules.category_for(operands) {
-        PluralCategory::Zero => 0,
-        PluralCategory::One => 1,
-        PluralCategory::Two => 2,
-        PluralCategory::Few => 3,
-        PluralCategory::Many => 4,
-        PluralCategory::Other => 5,
-    })
-}
-
-fn unit(table: &Table, id: &str) -> Option<&'static Unit> {
-    table.units.iter().find(|entry| entry.id == id)
-}
-
-fn pattern(unit: &Unit, width: usize, plural: usize) -> Option<&'static str> {
-    string(*unit.patterns.get(width)?.get(plural)?)
-}
-
-/// CLDR patterns have numbered placeholders, not executable interpolation. Scan every occurrence
-/// without interpreting values inserted by the application or assuming the number is a prefix.
-fn interpolate(pattern: &str, values: &[&str]) -> String {
-    let mut out = String::new();
-    let mut remaining = pattern;
-    while let Some(index) = remaining.find('{') {
-        out.push_str(&remaining[..index]);
-        remaining = &remaining[index..];
-        let placeholder = remaining.get(..3);
-        let value = match placeholder {
-            Some("{0}") => values.first(),
-            Some("{1}") => values.get(1),
-            _ => None,
-        };
-        if let Some(value) = value {
-            out.push_str(value);
-            remaining = &remaining[3..];
-        } else {
-            out.push('{');
-            remaining = &remaining[1..];
-        }
-    }
-    out.push_str(remaining);
-    out
-}
-
-fn format_unit(
-    rounded: &Rounded,
-    notation: Notation,
-    style: &UnitStyle,
-    locale: &Locale,
-    number: &str,
-) -> Option<String> {
-    let table = data::TABLES.get(locale_data(locale)?.table)?;
-    let width = width(style.display);
-    let plural = category(rounded, notation, locale)?;
-    if let Some(unit) = unit(table, &style.id) {
-        return Some(interpolate(pattern(unit, width, plural)?, &[number]));
-    }
-    let (numerator, denominator) = style.id.split_once("-per-")?;
-    let numerator = unit(table, numerator)?;
-    let denominator = unit(table, denominator)?;
-    let number = interpolate(pattern(numerator, width, plural)?, &[number]);
-    let per = string(*denominator.per.get(width)?)?;
-    if !per.is_empty() {
-        return Some(interpolate(per, &[&number]));
-    }
-    let denominator = interpolate(pattern(denominator, width, 1)?, &[""]);
-    Some(interpolate(
-        string(*table.per.get(width)?)?,
-        &[&number, denominator.trim()],
-    ))
 }
