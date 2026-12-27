@@ -577,7 +577,9 @@ export const initDotStudio = () => {
       if (result.levels && file) {
         if (localUrl) URL.revokeObjectURL(localUrl)
         localLevels = JSON.stringify(result.levels)
-        localUrl = URL.createObjectURL(file)
+        // The sampler has decoded these bytes. Never serve a user-supplied document type from our origin.
+        const type = /^audio\/[a-z0-9.+-]+$/iu.test(file.type) ? file.type : 'application/octet-stream'
+        localUrl = URL.createObjectURL(new Blob([file], { type }))
         audio.src = localUrl
       }
       scene.design = normalizeDotComposition({ ...studioArt(scene), ...result })

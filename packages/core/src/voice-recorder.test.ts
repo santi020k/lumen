@@ -744,4 +744,42 @@ describe('bindLumenVoiceRecorder', () => {
 
     expect(root.querySelector('input')).toBeNull()
   })
+
+  it('names its own file input after the recorder', async () => {
+    document.body.innerHTML = `
+      <span id="voice-title">Voice note</span>
+      <div class="ui-voice-recorder" aria-labelledby="voice-title"><p data-voice-fallback>No</p></div>`
+
+    const root = document.querySelector<HTMLElement>('.ui-voice-recorder')
+
+    if (!root) throw new Error('Missing recorder fixture')
+    const cleanup = bindLumenVoiceRecorder(root)
+    cleanups.add(cleanup)
+    const input = root.querySelector<HTMLInputElement>('input[type="file"]')
+
+    expect(input?.getAttribute('aria-labelledby')).toBe('voice-title')
+    expect(input?.hasAttribute('aria-label')).toBe(false)
+
+    root.removeAttribute('aria-labelledby')
+    root.setAttribute('aria-label', 'Reply')
+    await flush()
+
+    expect(input?.hasAttribute('aria-labelledby')).toBe(false)
+    expect(input?.getAttribute('aria-label')).toBe('Reply')
+
+    root.removeAttribute('aria-label')
+    root.dataset.labels = JSON.stringify({ playback: 'Audio' })
+    await flush()
+
+    expect(input?.getAttribute('aria-label')).toBe('Audio')
+    expect(input?.hidden).toBe(true)
+    expect(input?.tabIndex).toBe(-1)
+  })
+
+  it('leaves the name of a host input alone', () => {
+    const mounted = mount()
+
+    expect(mounted.input.hasAttribute('aria-label')).toBe(false)
+    expect(mounted.input.hasAttribute('aria-labelledby')).toBe(false)
+  })
 })

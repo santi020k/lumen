@@ -427,6 +427,21 @@ export const bindLumenVoiceRecorder = (
     input.setAttribute('aria-hidden', 'true')
   }
 
+  // Only the generated field inherits the recorder's accessible name.
+  const nameGeneratedInput = (): void => {
+    const labelledBy = root.getAttribute('aria-labelledby')?.trim()
+
+    if (labelledBy) {
+      input.setAttribute('aria-labelledby', labelledBy)
+      input.removeAttribute('aria-label')
+
+      return
+    }
+
+    input.removeAttribute('aria-labelledby')
+    input.setAttribute('aria-label', root.getAttribute('aria-label')?.trim() || labels.playback)
+  }
+
   if (!input.name) input.name = root.dataset.name?.trim() || 'voice'
 
   input.accept = 'audio/wav'
@@ -552,7 +567,11 @@ export const bindLumenVoiceRecorder = (
     ])
       control.disabled = disabled
 
-    if (!existingInput) input.name = root.dataset.name?.trim() || 'voice'
+    if (!existingInput) {
+      input.name = root.dataset.name?.trim() || 'voice'
+      nameGeneratedInput()
+    }
+
     input.disabled = disabled || !canAttach || !currentFile
 
     labelButton(recordButton, Mic, labels.record)
@@ -1113,7 +1132,15 @@ export const bindLumenVoiceRecorder = (
   })
 
   observer.observe(root, {
-    attributeFilter: ['data-disabled', 'data-labels', 'data-max-seconds', 'data-name', 'disabled'],
+    attributeFilter: [
+      'aria-label',
+      'aria-labelledby',
+      'data-disabled',
+      'data-labels',
+      'data-max-seconds',
+      'data-name',
+      'disabled'
+    ],
     attributes: true
   })
 
