@@ -66,6 +66,8 @@ for (const entry of entries.sort((a, b) => a.id.localeCompare(b.id))) {
     const split = signature.indexOf(' = ')
     const values = split < 0 ? signature : signature.slice(0, split)
     let defaultValue = split < 0 ? 'Optional' : signature.slice(split + 3)
+    if (defaultValue.startsWith('lumenNativeLabel(')) defaultValue = 'Localized label'
+    if (defaultValue.includes('=> lumenCarouselPosition(')) defaultValue = 'Localized slide position'
     if (line.includes('@Require')) defaultValue = 'Required'
     let description = 'Native component input. See the usage example and package contract.'
     if (name.startsWith('on')) description = 'Host callback; application state and side effects stay in the caller.'

@@ -4,6 +4,13 @@
     <string name="lumen_assistant" formatted="false">Assistant</string>
     <string name="lumen_bad_response" formatted="false">Bad response</string>
     <string name="lumen_cancel" formatted="false">Cancel</string>
+    <string name="lumen_carousel_empty" formatted="false">No slides</string>
+    <string name="lumen_carousel_error" formatted="false">Unable to load slides</string>
+    <string name="lumen_carousel_invalid" formatted="false">Invalid carousel selection</string>
+    <string name="lumen_carousel_loading" formatted="false">Loading slides</string>
+    <string name="lumen_carousel_next" formatted="false">Next slide</string>
+    <string name="lumen_carousel_position" formatted="false">slide {index} of {count}</string>
+    <string name="lumen_carousel_previous" formatted="false">Previous slide</string>
     <string name="lumen_clear_search" formatted="false">Clear search</string>
     <string name="lumen_close" formatted="false">Close</string>
     <string name="lumen_close_tour" formatted="false">Close tour</string>

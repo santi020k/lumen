@@ -115,7 +115,7 @@ public struct LumenAccordion<Content: View>: View {
             .opacity(item.isDisabled || !isEnabled ? 0.6 : 1)
             .accessibilityLabel(Text(verbatim: item.title))
             .accessibilityHint(Text(verbatim: item.description ?? ""))
-            .accessibilityValue(Text(open ? "Expanded" : "Collapsed"))
+            .accessibilityValue(open ? Text("Expanded") : Text("Collapsed"))
             if open {
                 // Default-tone LumenText reads the content color, so both match the web panel's ink-soft.
                 content(item).font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.inkSoft)
@@ -167,7 +167,7 @@ private struct LumenPopoverModifier<Panel: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .accessibilityValue(Text(isPresented ? "Expanded" : "Collapsed"))
+            .accessibilityValue(isPresented ? Text("Expanded") : Text("Collapsed"))
             .accessibilityFocused($anchorFocused)
             .popover(isPresented: $isPresented, attachmentAnchor: .point(point), arrowEdge: top ? .bottom : .top) {
                 LumenPopoverPanel(content: panel)

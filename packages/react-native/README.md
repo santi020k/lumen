@@ -1432,7 +1432,7 @@ Both retain unknown host values and disabled records. See the
 [TreeSelect](https://github.com/santi020k/lumen/blob/main/docs/native-parity/tree-select.md) and [Transfer](https://github.com/santi020k/lumen/blob/main/docs/native-parity/transfer.md)
 contracts for localization, state guards and adapter APIs.
 
-`LumenCarousel` provides controlled native slide paging and localized navigation.
+`LumenCarousel` provides controlled native slide paging and localized navigation. Pass `locale="es"` for Spanish carousel labels and TreeSelect expansion states.
 Malformed decoded slide collections, IDs or labels resolve to the existing invalid state before
 identity and keyboard state derivation. Decoded tree, table, command, transfer, kanban, tour, stepper
 and mentions collections are validated before models, hooks or renderers access their fields.

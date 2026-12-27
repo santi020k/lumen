@@ -888,6 +888,7 @@ words = [
     "Aprobar",
     "Asistente",
     "Buena",
+    "carrusel",
     "Compartir",
     "Contraído",
     "Copiado",
@@ -907,6 +908,7 @@ words = [
     "recorrido",
     "respuesta",
     "sugeridos",
+    "válida",
 ]
 
 [[overrides]]

@@ -10,9 +10,10 @@ import {
   View,
   type ViewProps
 } from 'react-native'
-
 import { type LumenCarouselSlide, lumenCarouselTarget, resolveLumenCarousel } from './carousel-recipes.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
+import { nativeLabels } from './native-labels.generated.js'
+import { nativeLanguage } from './native-language.js'
 import { LumenText } from './primitives.js'
 import { useLumenRadioKeyboard } from './radio-keyboard.js'
 import { LumenChevronLeftIconGraphic } from './static-icons/chevron-left.generated.js'
@@ -38,6 +39,7 @@ export interface LumenCarouselProps extends Omit<ViewProps, 'children'> {
   height?: number
   disabled?: boolean
   status?: 'ready' | 'loading' | 'error'
+  locale?: string
   labels?: Partial<LumenCarouselLabels>
 }
 
@@ -48,15 +50,20 @@ const carouselActiveDotWidth = 20
 // Web `.ui-carousel footer` spaces its actions 0.375rem apart.
 const carouselActionGap = 6
 
-const defaults: LumenCarouselLabels = {
-  previous: 'Previous slide',
-  next: 'Next slide',
-  empty: 'No slides',
-  invalid: 'Invalid carousel selection',
-  loading: 'Loading slides',
-  error: 'Unable to load slides',
-  position: (slide, index, count) => `${slide.label}, slide ${index + 1} of ${count}`
-}
+const defaults = (lang: 'en' | 'es'): LumenCarouselLabels => ({
+  previous: nativeLabels.carousel_previous[lang],
+  next: nativeLabels.carousel_next[lang],
+  empty: nativeLabels.carousel_empty[lang],
+  invalid: nativeLabels.carousel_invalid[lang],
+  loading: nativeLabels.carousel_loading[lang],
+  error: nativeLabels.carousel_error[lang],
+  position: (slide, index, count) => {
+    const suffix = nativeLabels.carousel_position[lang]
+      .replaceAll('{index}', String(index + 1))
+      .replaceAll('{count}', String(count))
+    return `${slide.label}, ${suffix}`
+  }
+})
 
 export const LumenCarousel = ({
   label,
@@ -67,29 +74,31 @@ export const LumenCarousel = ({
   height = 200,
   disabled = false,
   status = 'ready',
+  locale,
   labels,
   style,
   ...props
 }: LumenCarouselProps): ReactElement => {
   const theme = useLumenTheme()
-  const text = { ...defaults, ...labels }
+  const text = { ...defaults(nativeLanguage(locale)), ...labels }
   const state = resolveLumenCarousel(slides, index)
   const [width, setWidth] = useState(0)
   const [settled, setSettled] = useState(0)
   const viewportRef = useRef<ComponentRef<typeof ScrollView>>(null)
-  const validSlides = state.status === 'ready' ? slides : []
-  const ids = JSON.stringify(validSlides.map(slide => slide.id))
   const validHeight = Number.isFinite(height) && height > 0 && height <= 4096
+  const ready = state.status === 'ready' && status === 'ready' && validHeight
+  const validSlides = ready ? slides : []
+  const ids = JSON.stringify(validSlides.map(slide => slide.id))
   // Right-to-left layouts mirror the row, so previous sits on the right and its chevron points right.
   const rtl = I18nManager.isRTL
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: new slides or a settled scroll must snap the viewport back to the index.
   useEffect(() => {
-    if (state.status === 'ready' && width > 0) viewportRef.current?.scrollTo({ x: index * width, animated: false })
-  }, [index, ids, width, settled, state.status])
+    if (ready && width > 0) viewportRef.current?.scrollTo({ x: index * width, animated: false })
+  }, [index, ids, width, settled, ready])
 
   const navigate = (requested: number): void => {
-    if (disabled || status !== 'ready') return
+    if (disabled || !ready) return
 
     const target = lumenCarouselTarget(state, requested)
 

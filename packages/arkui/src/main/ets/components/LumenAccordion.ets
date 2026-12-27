@@ -1,3 +1,4 @@
+import { lumenNativeLabel } from './NativeLabel'
 import { LumenIconName } from '../icons/Icons.generated'
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenRadius, LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
@@ -15,8 +16,8 @@ export struct LumenAccordion {
   @Prop variant: LumenAccordionVariant = LumenAccordionVariant.Default
   @Prop icon: LumenAccordionIcon = LumenAccordionIcon.Chevron
   @Prop isDisabled: boolean = false
-  @Prop expandedLabel: string = 'Expanded'
-  @Prop collapsedLabel: string = 'Collapsed'
+  @Prop expandedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_expanded'), 'Expanded')
+  @Prop collapsedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_collapsed'), 'Collapsed')
   onExpandedChange: (ids: string[]) => void = (_ids: string[]) => {}
   @Builder emptyContent(_item: LumenAccordionItem) {}
   @BuilderParam content: (item: LumenAccordionItem) => void = this.emptyContent
