@@ -1,5 +1,5 @@
 ---
-import { Badge, DotPageTransition, Icon, Link, Tabs } from '@santi020k/lumen-astro'
+import { Badge, Icon, Link, Tabs } from '@santi020k/lumen-astro'
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import FrameworkSetupTabs from '../../components/FrameworkSetupTabs.astro'
@@ -31,7 +31,7 @@ const resources = [
 <DocsLayout description={primaryPageMetadata.docs.description} title={primaryPageMetadata.docs.title}>
   <div class="docs-gateway-page">
     <header class="docs-page-hero docs-start">
-      <h1 id="intro-title"><DotPageTransition class="route-word route-word--docs" data-route-word text="Docs" /></h1>
+      <h1 id="intro-title"><span class="docs-title">Docs</span></h1>
       <div class="actions">
         <DocsActionLink href="/guides/build-ui-with-ai" variant="outline">
           <Icon decorative name="sparkles" size="sm" /> Build with AI

@@ -1,5 +1,5 @@
 ---
-import { Badge, DotIllustration, DotPageTransition, Link } from '@santi020k/lumen-astro'
+import { Badge, DotIllustration, Link } from '@santi020k/lumen-astro'
 import { studioHref } from '../lib/dots-site'
 
 interface Stat {
@@ -11,7 +11,6 @@ interface Props {
   compact?: boolean
   description: string
   eyebrow: string
-  dotTitle?: string
   stats?: Stat[]
   title: string
 }
@@ -25,14 +24,14 @@ const pattern =
     { route: /data/u, art: 'dashboard' },
     { route: /motion/u, art: 'helix' }
   ].find(item => item.route.test(path))?.art ?? 'code'
-const { compact = false, description, eyebrow, dotTitle, stats = [], title } = Astro.props
+const { compact = false, description, eyebrow, stats = [], title } = Astro.props
 ---
 
 <header class:list={['docs-page-hero', { 'docs-page-hero--compact': compact }]}>
   <div class="docs-page-hero__copy">
     <!-- The eyebrow names the topic, so it belongs to the page heading for readers and search. -->
     <h1>
-      {dotTitle ? <DotPageTransition class="route-word route-word--docs" data-route-word text={dotTitle} /> : <Badge variant="outline">{eyebrow}</Badge>}<span class="ui-sr-only">: </span><span>{title}</span>
+      <Badge variant="outline">{eyebrow}</Badge><span class="ui-sr-only">: </span><span>{title}</span>
     </h1>
     <p>{description}</p>
     <div class="docs-page-hero__actions">

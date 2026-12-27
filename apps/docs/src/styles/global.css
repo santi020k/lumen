@@ -337,20 +337,6 @@ body {
 .route-word--long {
   --ui-dot-type-size: clamp(2.25rem, min(12vw, 6.2vw + 1rem), 5.6rem);
 }
-.route-word--docs {
-  justify-self: start;
-  --ui-dot-type-size: clamp(3rem, 7vw, 4.75rem);
-}
-.route-word--catalog {
-  --ui-dot-type-size: clamp(2rem, 4vw, 3.75rem);
-}
-.category-title {
-  --ui-dot-type-size: clamp(2rem, 3vw, 2.75rem);
-  --ui-dot-tone: var(--ink);
-}
-.catalog-total {
-  --ui-dot-type-size: 1.1em;
-}
 .community-names {
   --ui-dot-type-size: clamp(2.8rem, 6vw, 5rem);
   margin-block: 1.5rem;
@@ -1639,12 +1625,6 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   line-height: 1.65;
 }
 
-.component-doc-hero .component-word {
-  --ui-dot-type-size: min(1em, 15cqi);
-  --ui-dot-tone: var(--ink);
-  line-height: inherit;
-  vertical-align: top;
-}
 .component-doc-hero .component-silhouette {
   --ui-dot-shape-size: 3rem;
   margin-left: auto;
@@ -2102,7 +2082,19 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 }
 
 .docs-start h1 {
+  min-width: 0;
   margin: 0;
+}
+
+.docs-title {
+  display: block;
+  color: hsl(var(--ink));
+  font-family: var(--app-font-display);
+  font-size: clamp(1.75rem, 11cqi, 3.75rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.06;
+  overflow-wrap: anywhere;
 }
 
 .docs-section {

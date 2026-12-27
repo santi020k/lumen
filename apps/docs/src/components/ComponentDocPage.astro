@@ -6,7 +6,6 @@ import {
   Callout,
   Code,
   Collapsible,
-  DotPageTransition,
   DotShape,
   Icon,
   Link,
@@ -217,9 +216,7 @@ undefined}
           {component.glass && <Badge variant="outline">Glass surface</Badge>}
         </div>
         <h1 data-long-title={component.name.length >= 12 ? 'true' : undefined}>
-          {component.name.length <= 10 ? (
-            <DotPageTransition text={component.name} class="component-word" tone="neutral" data-route-word />
-          ) : componentNameParts.map((part, index) => (
+          {componentNameParts.map((part, index) => (
             <Fragment>{index > 0 && <wbr />}{part}</Fragment>
           ))}
         </h1>

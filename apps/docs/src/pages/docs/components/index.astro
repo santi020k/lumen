@@ -5,8 +5,6 @@ import {
   Card,
   Collapsible,
   DotIllustration,
-  DotPageTransition,
-  DotTypography,
   Empty,
   Icon,
   Input,
@@ -86,7 +84,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
 >
   <div class="components-page">
     <header class="components-hero docs-start">
-      <h1><DotPageTransition class="route-word route-word--catalog" text="Components" data-route-word /></h1>
+      <h1><span class="docs-title">Components</span></h1>
       <Link href={`${dotsDocs}/components`}>Dots component guides</Link>
       <Link href={universeHref}>Explore the universe <Icon decorative name="arrow-up-right" size="sm" /></Link>
     </header>
@@ -141,7 +139,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
           <div class="components-section__heading">
             <div>
               <p>{components.length} components</p>
-              <h2 id={`${categoryId(category)}-title`}><DotTypography class="category-title" text={category} /></h2>
+              <h2 id={`${categoryId(category)}-title`}>{category}</h2>
             </div>
             <div class="category-remix" data-remix-source>
               <DotIllustration data-small-art data-site-art={art[category]} />
@@ -823,19 +821,21 @@ Try a control or open its playground.
   }
 
   .components-section__heading > div > p {
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.5rem;
     color: hsl(var(--brand));
-    font-size: 0.7rem;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-family: var(--docs-font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
   }
 
   .components-section__heading h2 {
     color: hsl(var(--ink));
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    font-weight: 900;
-    letter-spacing: -0.025em;
+    font-family: var(--app-font-display);
+    font-size: clamp(1.75rem, 7cqi, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
   }
 
   .components-section__heading > p {
@@ -961,8 +961,7 @@ Try a control or open its playground.
 
   @media (min-width: 48rem) {
     .components-live__heading,
-    .components-patterns__heading,
-    .components-section__heading {
+    .components-patterns__heading {
       grid-template-columns: minmax(12rem, 0.8fr) minmax(18rem, 1fr);
       align-items: end;
       justify-content: space-between;
@@ -973,7 +972,7 @@ Try a control or open its playground.
     .components-live-card__meta, .components-card__top { flex-wrap: wrap; }
     .components-live-card__meta a { white-space: normal; }
     .components-live-card__preview, .components-live-card__meta { padding: .5rem; }
-    .components-page :global(.category-title) { --ui-dot-type-size: min(1.5rem, 10vw); }
+    .components-section__heading h2 { font-size: 1.25rem; }
     .category-remix :global(.ui-dot-illustration) { display: none; }
   }
 

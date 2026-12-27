@@ -321,3 +321,20 @@ test('platform tabs pair setup commands with the matching guide and catalog', as
     )
   }
 })
+
+test('catalog and component headings use text alongside dot artwork', async ({ page }) => {
+  await page.goto('/docs/components')
+  const navigation = page.locator('#navigation')
+
+  await expect(navigation.getByRole('heading', { name: 'Navigation' })).toBeVisible()
+  await expect(navigation.locator('.category-remix .ui-dot-illustration')).toBeVisible()
+  await expect(page.locator('main h1, .components-section__heading h2').locator('[data-dot-word], canvas')).toHaveCount(
+    0
+  )
+
+  await page.goto('/docs/components/button')
+  const title = page.getByRole('heading', { level: 1, name: 'Button' })
+
+  await expect(title).toBeVisible()
+  await expect(title.locator('[data-dot-word], canvas')).toHaveCount(0)
+})
