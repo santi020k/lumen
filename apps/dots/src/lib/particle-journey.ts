@@ -99,22 +99,33 @@ const bindSignature = (root: HTMLElement) => {
   }
 }
 
+// Sample incoming text before the frame changes the canvas or heading styles.
 const titleCloud = (heading: HTMLElement) => {
   let samples: ReturnType<typeof sampleHeading> | undefined
   let previousWidth = 0
   let previousHeight = 0
-  return (ctx: CanvasRenderingContext2D, rect: DOMRect, amount: number, frame: DotScrollFrame) => {
-    if (amount >= 1 || frame.reduced) {
-      heading.style.removeProperty('opacity')
-      return
-    }
-    heading.style.opacity = String(0.06 + 0.94 * rampDot(0.57, 1, amount))
-    if (amount <= 0) return
+  let written: string | null | undefined
+  const fade = (value: string | null) => {
+    if (value === written) return
+    written = value
+    if (value === null) heading.style.removeProperty('opacity')
+    else heading.style.opacity = value
+  }
+  const prepare = (rect: DOMRect, amount: number, reduced: boolean) => {
+    if (reduced || amount <= 0 || amount >= 1) return
     if (!samples || rect.width !== previousWidth || rect.height !== previousHeight) {
       samples = sampleHeading(heading, rect)
       previousWidth = rect.width
       previousHeight = rect.height
     }
+  }
+  const draw = (ctx: CanvasRenderingContext2D, rect: DOMRect, amount: number, frame: DotScrollFrame) => {
+    if (amount >= 1 || frame.reduced) {
+      fade(null)
+      return
+    }
+    fade(String(0.06 + 0.94 * rampDot(0.57, 1, amount)))
+    if (amount <= 0 || !samples) return
     const { width, height } = frame
     for (const dot of samples) {
       const settle = rampDot(dot.delay, dot.delay + 0.46, amount)
@@ -130,6 +141,7 @@ const titleCloud = (heading: HTMLElement) => {
       ctx.fill()
     }
   }
+  return { prepare, draw }
 }
 
 const trail = () => {
@@ -181,10 +193,23 @@ export const bindParticleJourney = (root: HTMLElement) => {
   const ctx = canvas?.getContext('2d')
   if (!canvas || !ctx) return
   const sections = Array.from(root.querySelectorAll<HTMLElement>('[data-dot-stop]'))
-  const titles = Array.from(root.querySelectorAll<HTMLElement>('h1,h2'), el => ({ el, draw: titleCloud(el) }))
-  const works = Array.from(root.querySelectorAll<HTMLElement>('[data-slot="dot-scene"]')).filter(
-    el => !el.closest('.thumb')
-  )
+  const titles = Array.from(root.querySelectorAll<HTMLElement>('h1,h2'), el => ({
+    el,
+    lead: el.tagName === 'H1',
+    ...titleCloud(el)
+  }))
+  // Scene roles come from static markup, so resolve them once instead of per frame.
+  const works = Array.from(root.querySelectorAll<HTMLElement>('[data-slot="dot-scene"]'))
+    .filter(el => !el.closest('.thumb'))
+    .map(el => {
+      const tide = el.hasAttribute('data-tide')
+      const lettering = el.hasAttribute('data-lettering')
+      const inFlight = lettering || el.matches('[data-afterglow],[data-work]')
+      return { el, tide, inFlight, leaving: !tide && (!inFlight || lettering) }
+    })
+  const scenes = new Map<HTMLElement, DOMRect>()
+  let arrivalValue: string | undefined
+  let ready = false
   let current: DotScrollFrame | undefined
   let refresh = 0
   const flight = sceneFlight(root, () => {
@@ -216,6 +241,16 @@ export const bindParticleJourney = (root: HTMLElement) => {
       return value
     }
     const { width, height, reduced, intro } = frame
+    const edges = sections.map(el => el.getBoundingClientRect().top)
+    for (const { el } of works) scenes.set(el, el.getBoundingClientRect())
+    const lines = titles.map(({ el }) => el.getBoundingClientRect())
+    const entries = titles.map(({ el, lead, prepare }, i) => {
+      const rect = lines[i]
+      if (!rect) return 0
+      const entry = lead ? rampDot(-0.13, 0.92, intro) : arrival(el, rect, rampDot(1.04, 0.59, rect.top / height))
+      prepare(rect, entry, reduced)
+      return entry
+    })
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2200000 / Math.max(1, width * height)))
     const w = Math.round(width * ratio),
       h = Math.round(height * ratio)
@@ -225,40 +260,39 @@ export const bindParticleJourney = (root: HTMLElement) => {
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
     }
     ctx.clearRect(0, 0, width, height)
-    const edges = sections.map(el => el.getBoundingClientRect().top)
-    const scenes = new Map(works.map(el => [el, el.getBoundingClientRect()]))
-    const lines = titles.map(({ el }) => el.getBoundingClientRect())
     flight?.draw(ctx, frame, scenes)
     if (!reduced && settle < 1) {
       for (const [i, edge] of edges.entries()) {
         if (i > 2 && drawStream(ctx, dust, frame, edge, i % 2 ? 1 : -1, 1 - settle)) moving = true
       }
     }
-    for (const [el, rect] of scenes) {
+    for (const { el, tide, inFlight, leaving } of works) {
+      const rect = scenes.get(el)
+      if (!rect) continue
       if (reduced || !rect.width) {
-        el.removeAttribute('data-assembly')
+        if (el.dataset.assembly !== undefined) el.removeAttribute('data-assembly')
         continue
       }
-      const tide = el.hasAttribute('data-tide')
-      const inFlight = el.matches('[data-afterglow],[data-work],[data-lettering]')
       let entry = 1
       if (tide) entry = intro
       else if (!inFlight) entry = arrival(el, rect, rampDot(1.06, 0.48, rect.top / height))
-      const leaving = !tide && (!inFlight || el.hasAttribute('data-lettering'))
       const exit = leaving ? rampDot(-0.08, 0.52, rect.bottom / Math.min(height, rect.height * 1.4)) : 1
       const amount = (entry * exit).toFixed(3)
       if (el.dataset.assembly !== amount) el.dataset.assembly = amount
     }
-    for (const [i, { draw, el }] of titles.entries()) {
+    for (const [i, { draw }] of titles.entries()) {
       const rect = lines[i]
-      if (!rect) continue
-      const entry =
-        el.tagName === 'H1' ? rampDot(-0.13, 0.92, intro) : arrival(el, rect, rampDot(1.04, 0.59, rect.top / height))
-      draw(ctx, rect, entry, frame)
+      if (rect) draw(ctx, rect, entries[i] ?? 0, frame)
     }
     const opacity = String(rampDot(0.32, 0.83, intro))
-    if (root.style.getPropertyValue('--arrival') !== opacity) root.style.setProperty('--arrival', opacity)
-    if (!root.hasAttribute('data-ready')) root.setAttribute('data-ready', '')
+    if (arrivalValue !== opacity) {
+      arrivalValue = opacity
+      root.style.setProperty('--arrival', opacity)
+    }
+    if (!ready) {
+      ready = true
+      root.setAttribute('data-ready', '')
+    }
     return moving
   }
   const cancel = () => {

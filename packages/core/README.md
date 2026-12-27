@@ -1066,6 +1066,10 @@ To move particles between live scenes, call `readDotFrame(element)` on each moun
 It returns the current width, height and fully assembled particles without clearing the canvas.
 It returns `undefined` for an unmounted host. With a separate renderer, call
 `createDotRenderer(project)(canvas, seconds, undefined, 'particles')` to skip drawing and highlights.
+To avoid painting an expensive scene for the first time during a swipe, call `primeDotFrame(element)`
+in an idle callback after the mounted scene has been sized. It paints the offscreen canvas once
+without starting playback. It skips visible, suspended, already painted and unmounted scenes.
+
 Set `data-dot-suspended` while another canvas draws the transition, then remove it to resume the
 scene. For a smaller preview set `data-dot-limit` to a whole number from 80 to 20,000. This caps
 the particles per layer without changing the saved project.

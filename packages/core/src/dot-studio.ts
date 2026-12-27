@@ -39,10 +39,17 @@ const settings = (root: HTMLElement) => {
   }
   return readDotProject(fallback)
 }
-const snapshots = new WeakMap<HTMLElement, () => { width: number; height: number; particles: DotInk[] }>()
+interface MountedScene {
+  read: () => { width: number; height: number; particles: DotInk[] }
+  prime: () => void
+}
+const snapshots = new WeakMap<HTMLElement, MountedScene>()
 
 /** Read the mounted scene's fully assembled dots at its current clock without repainting the canvas. */
-export const readDotFrame = (root: HTMLElement) => snapshots.get(root)?.()
+export const readDotFrame = (root: HTMLElement) => snapshots.get(root)?.read()
+
+/** Paint the first frame of an offscreen scene once, without starting its animation clock. */
+export const primeDotFrame = (root: HTMLElement) => snapshots.get(root)?.prime()
 
 // A preview can reduce drawing cost without rewriting the saved project or its keyframes.
 const previewLimit = (root: HTMLElement) => {
@@ -70,20 +77,41 @@ export const bindDotComposition = (root: HTMLElement) => {
   let pen: number | undefined
   let path = project.scenes[0]?.pixels ?? ''
   const reduced = () => isLumenWorkflowMotionReduced(root) || root.hasAttribute('data-paused')
-  snapshots.set(root, () => {
+  const paint = (still: boolean) => {
     const position = Number(root.dataset.position)
     const manual = Number.isFinite(position)
-    const still = reduced()
-    return {
-      width: canvas.width,
-      height: canvas.height,
-      particles: render(
-        canvas,
-        still && !manual ? 0 : clock,
-        still ? undefined : touch,
-        'particles',
-        manual ? clampDot(position) : undefined
-      )
+    const assembly = Number(root.dataset.assembly)
+    render(
+      canvas,
+      still && !manual ? 0 : clock,
+      still ? undefined : touch,
+      false,
+      manual ? clampDot(position) : undefined,
+      Number.isFinite(assembly) && (!still || !isLumenWorkflowMotionReduced(root)) ? clampDot(assembly) : 1
+    )
+    root.dataset.dots = 'live'
+    return manual
+  }
+  snapshots.set(root, {
+    prime: () => {
+      if (visible || document.hidden || root.hasAttribute('data-dot-suspended') || root.dataset.dots === 'live') return
+      if (canvas.width && canvas.height) paint(reduced())
+    },
+    read: () => {
+      const position = Number(root.dataset.position)
+      const manual = Number.isFinite(position)
+      const still = reduced()
+      return {
+        width: canvas.width,
+        height: canvas.height,
+        particles: render(
+          canvas,
+          still && !manual ? 0 : clock,
+          still ? undefined : touch,
+          'particles',
+          manual ? clampDot(position) : undefined
+        )
+      }
     }
   })
   const tick = (now: number) => {
@@ -101,18 +129,7 @@ export const bindDotComposition = (root: HTMLElement) => {
       touch.age += elapsed
       if (touch.age > 1.8) touch = undefined
     }
-    const position = Number(root.dataset.position)
-    const manual = Number.isFinite(position)
-    const assembly = Number(root.dataset.assembly)
-    render(
-      canvas,
-      still && !manual ? 0 : clock,
-      still ? undefined : touch,
-      false,
-      manual ? clampDot(position) : undefined,
-      Number.isFinite(assembly) && (!still || !isLumenWorkflowMotionReduced(root)) ? clampDot(assembly) : 1
-    )
-    root.dataset.dots = 'live'
+    const manual = paint(still)
     const scene = project.scenes[0]
     const fixed =
       scene &&
@@ -152,8 +169,13 @@ export const bindDotComposition = (root: HTMLElement) => {
       2,
       Math.sqrt(2000000 / Math.max(1, root.clientWidth * root.clientHeight))
     )
-    canvas.width = Math.round(root.clientWidth * ratio)
-    canvas.height = Math.round(root.clientHeight * ratio)
+    const width = Math.round(root.clientWidth * ratio)
+    const height = Math.round(root.clientHeight * ratio)
+    if (width === canvas.width && height === canvas.height) return
+    canvas.width = width
+    canvas.height = height
+    // Resizing clears the backing store, even when a scroll transition has suspended the scene.
+    delete root.dataset.dots
     wake()
   })
   const visibility = new IntersectionObserver(entries => {
@@ -169,9 +191,11 @@ export const bindDotComposition = (root: HTMLElement) => {
       project = settings(root)
       if (signature) path = project.scenes[0]?.pixels ?? ''
       render = createDotRenderer(project, previewLimit(root))
+      delete root.dataset.dots
       clock = 0
     } else if (records.some(record => record.attributeName === 'data-dot-limit')) {
       render = createDotRenderer(project, previewLimit(root))
+      delete root.dataset.dots
     }
     wake()
   })
