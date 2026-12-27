@@ -2,29 +2,92 @@
 import {
   Badge,
   Button,
+  ButtonGroup,
+  ButtonLink,
   Checkbox,
+  CopyButton,
+  Icon,
   Input,
   Kbd,
   Label,
+  LanguageToggle,
+  MessageActions,
+  MotionToggle,
   Progress,
   Rating,
+  SelectionBar,
   Skeleton,
   Slider,
   Spinner,
+  SwipeCard,
   Switch,
-  Toggle
+  TextRoll,
+  ThemeToggle,
+  Toggle,
+  ToggleGroup
 } from '@santi020k/lumen-astro'
 
 interface Props {
   name: string
 }
 const { name } = Astro.props
+// Keep page-wide preferences and examples that need application state inside the preview dialog.
+const sampleOnly = [
+  'ButtonGroup',
+  'LanguageToggle',
+  'MotionToggle',
+  'SelectionBar',
+  'SwipeCard',
+  'ThemeToggle'
+].includes(name)
 ---
 
-<div class="mini" data-miniature={name}>
+<div class="mini" data-miniature={name} inert={sampleOnly}>
   {name === 'Button' && <Button data-count-clicks>Click me</Button>}
+  {name === 'ButtonGroup' && (
+    <ButtonGroup role="group" aria-label="Publishing actions">
+      <Button variant="secondary">Save draft</Button>
+      <Button>Publish <Icon name="arrow-up-right" size="sm" decorative /></Button>
+    </ButtonGroup>
+  )}
+  {name === 'CopyButton' && (
+    <CopyButton label="Copy link" copiedLabel="Copied" value="https://lumen.santi020k.com">
+      <Icon name="copy" size="sm" decorative /> Copy link
+    </CopyButton>
+  )}
+  {name === 'LanguageToggle' && (
+    <LanguageToggle value="en" locales={[{ label: 'English', value: 'en' }, { label: 'Español', value: 'es' }]} />
+  )}
+  {name === 'MessageActions' && (
+    <MessageActions messageId="catalog-sample" feedback="positive" copyValue="Hello from Lumen" />
+  )}
+  {name === 'MotionToggle' && <MotionToggle />}
+  {name === 'SelectionBar' && (
+    <SelectionBar count={3} clearLabel="Clear">
+      <Button size="sm" variant="outline"><Icon name="download" decorative size="sm" /> Download</Button>
+    </SelectionBar>
+  )}
+  {name === 'SwipeCard' && (
+    <SwipeCard label="Suggested article">
+      <strong>Designing for motion</strong>
+    </SwipeCard>
+  )}
+  {name === 'TextRoll' && (
+    <ButtonLink href="/docs/components/text-roll" variant="secondary">
+      <TextRoll mode="chars" text="Read guide" />
+      <Icon name="arrow-right" size="sm" decorative />
+    </ButtonLink>
+  )}
+  {name === 'ThemeToggle' && <ThemeToggle controlled />}
+  {name === 'ToggleGroup' && (
+    <ToggleGroup aria-label="Interval">
+      <Toggle>Day</Toggle>
+      <Toggle pressed>Week</Toggle>
+      <Toggle>Month</Toggle>
+    </ToggleGroup>
+  )}
   {name === 'Badge' && <><Badge>Default</Badge><Badge dot variant="success">Ready</Badge></>}
-  {name === 'Toggle' && <Toggle>Pin project</Toggle>}
+  {name === 'Toggle' && <Toggle pressed>Pin project</Toggle>}
   {name === 'Switch' && <Label><Switch checked /> Notifications</Label>}
   {name === 'Checkbox' && <Label><Checkbox /> Remember me</Label>}
   {name === 'Slider' && <Slider aria-label="Volume" min="0" max="100" value="60" />}
@@ -58,6 +121,13 @@ const { name } = Astro.props
     aspect-ratio: 16 / 9;
     padding: 1rem;
     background: hsl(var(--surface-muted)) var(--docs-dot-grid) center / 14px 14px;
+  }
+  .mini[inert] { pointer-events: none; }
+  .mini > :global(.ui-swipe-card) { max-width: 18rem; font-size: 0.875rem; }
+  .mini > :global(.ui-swipe-card .ui-swipe-card__action) { flex-basis: 5rem; }
+  .mini > :global(.ui-toggle-group), .mini > :global(.ui-button-group) {
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .mini > :global(label) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
   @container docs-viewport (max-width: 12rem) {

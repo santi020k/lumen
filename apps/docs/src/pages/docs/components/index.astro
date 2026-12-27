@@ -32,7 +32,17 @@ const componentThumbnails = new Set<string>(componentThumbnailSlugs)
 
 const miniatures = new Set([
   'Button',
+  'ButtonGroup',
+  'CopyButton',
+  'LanguageToggle',
+  'MessageActions',
+  'MotionToggle',
+  'SelectionBar',
+  'SwipeCard',
+  'TextRoll',
+  'ThemeToggle',
   'Toggle',
+  'ToggleGroup',
   'Badge',
   'Switch',
   'Checkbox',
@@ -137,10 +147,11 @@ const glassCount = componentDocs.filter(component => component.glass).length
             <p>{categoryDescriptions[category]}</p>
           </div>
 
-          <div class="components-grid">
+          <div class:list={['components-grid', { 'actions-mosaic': category === 'Actions' }]}>
             {components.map(component => (
               <div
                 data-component-card
+                data-catalog-action={category === 'Actions' ? component.name : undefined}
                 data-component-search={`${component.name} ${category} ${component.summary} ${component.guidance?.when ?? ''} ${component.guidance?.distinction ?? ''}`.toLowerCase()}
               >
                 <Card class="components-card" variant="muted">
@@ -164,10 +175,11 @@ const glassCount = componentDocs.filter(component => component.glass).length
                       data-preview-name={component.name}
                       data-ui-dialog-trigger="catalog-preview"
                       aria-label={`Preview ${component.name}`}
-                      size="sm"
+                      title={`Preview ${component.name}`}
+                      size={category === 'Actions' ? 'icon' : 'sm'}
                       variant="outline"
                     >
-                      <Icon decorative name="play" size="sm" /> Preview
+                      <Icon decorative name="play" size="sm" />{category !== 'Actions' && ' Preview'}
                     </Button>
                   </div>
                 </Card>
@@ -852,6 +864,43 @@ Try a control or open its playground.
     gap: 0.85rem;
   }
 
+  #actions {
+    container: actions / inline-size;
+  }
+
+  .actions-mosaic {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  }
+
+  /* Keep keyboard order and visual order together. Filtered cards reflow without gaps. */
+  @container actions (min-width: 39rem) {
+    .actions-mosaic:not(:has([data-component-card][hidden])) {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .actions-mosaic:not(:has([data-component-card][hidden])) > [data-catalog-action] {
+      grid-column: span var(--action-span, 6);
+    }
+
+    [data-catalog-action="Button"], [data-catalog-action="ThemeToggle"], [data-catalog-action="Toggle"] {
+      --action-span: 5;
+    }
+
+    [data-catalog-action="ButtonGroup"], [data-catalog-action="TextRoll"], [data-catalog-action="ToggleGroup"] {
+      --action-span: 7;
+    }
+  }
+
+  @container actions (min-width: 49rem) {
+    [data-catalog-action="CopyButton"], [data-catalog-action="LanguageToggle"], [data-catalog-action="MessageActions"],
+    [data-catalog-action="ThemeToggle"], [data-catalog-action="Toggle"], [data-catalog-action="ToggleGroup"] {
+      --action-span: 4;
+    }
+
+    [data-catalog-action="MotionToggle"], [data-catalog-action="TextRoll"] { --action-span: 5; }
+    [data-catalog-action="SelectionBar"], [data-catalog-action="SwipeCard"] { --action-span: 7; }
+  }
+
   [data-component-card] {
     display: grid;
     min-width: 0;
@@ -892,6 +941,56 @@ Try a control or open its playground.
   .card-actions :global(.components-try) { margin-inline-start: auto; }
   @media (scripting: none) {
     .card-actions :global(.components-try) { display: none; }
+  }
+
+  .actions-mosaic .components-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto;
+  }
+
+  .actions-mosaic :global([data-miniature]) {
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+    min-height: 9.5rem;
+    background: radial-gradient(ellipse, hsl(var(--surface-muted)) 5%, hsl(var(--surface-muted) / 0.55) 95%),
+      var(--docs-dot-grid) center / 14px 14px, hsl(var(--surface-muted));
+    border-bottom: 1px solid hsl(var(--line));
+  }
+
+  .actions-mosaic h3 {
+    font-size: 0.9375rem;
+  }
+
+  .actions-mosaic .components-card__top {
+    min-width: 0;
+    padding: 0.625rem 0.25rem 0.625rem 0.875rem;
+  }
+
+  .actions-mosaic .card-actions {
+    margin: 0;
+    padding: 0.625rem 0.75rem 0.625rem 0;
+  }
+
+  .actions-mosaic :global(.components-try) {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  @container actions (max-width: 14rem) {
+    .actions-mosaic .components-card__top {
+      display: contents;
+    }
+
+    .actions-mosaic h3 {
+      grid-column: 1 / -1;
+      padding: 0.5rem;
+    }
+
+    .actions-mosaic :global(.component-favorite) {
+      align-self: center;
+      margin-inline-start: 0.5rem;
+    }
   }
 
   .components-card__thumb {
