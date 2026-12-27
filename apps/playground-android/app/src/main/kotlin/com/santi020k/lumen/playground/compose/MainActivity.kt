@@ -241,7 +241,7 @@ internal fun LumenAndroidPlayground(
                 catalog = remember {
                     playgroundSections.map { section -> CatalogCategorySummary(section.title, section.names.size) }
                 },
-                components = { category ->
+                components = { category, detail ->
                     PlaygroundComponentSections(
                         darkTheme = darkTheme,
                         onToggleTheme = { scheme = if (darkTheme) PlaygroundScheme.Light else PlaygroundScheme.Dark },
@@ -252,7 +252,8 @@ internal fun LumenAndroidPlayground(
                             initialComponent = "",
                             enhancedDiscovery = true,
                             onToggleTheme = { scheme = if (darkTheme) PlaygroundScheme.Light else PlaygroundScheme.Dark },
-                            initialCategory = category
+                            initialCategory = category,
+                            initialDetail = detail
                         )
                     }
                 }
@@ -267,11 +268,12 @@ private fun PlaygroundContent(
     initialComponent: String,
     enhancedDiscovery: Boolean,
     onToggleTheme: () -> Unit,
-    initialCategory: String? = null
+    initialCategory: String? = null,
+    initialDetail: String? = null
 ) {
     // Demos such as the theme toggle drive the playground's own appearance.
     CompositionLocalProvider(LocalPlaygroundScheme provides PlaygroundSchemeControl(darkTheme, onToggleTheme)) {
-        PlaygroundContentBody(darkTheme, initialComponent, enhancedDiscovery, onToggleTheme, initialCategory)
+        PlaygroundContentBody(darkTheme, initialComponent, enhancedDiscovery, onToggleTheme, initialCategory, initialDetail)
     }
 }
 
@@ -281,7 +283,8 @@ private fun PlaygroundContentBody(
     initialComponent: String,
     enhancedDiscovery: Boolean,
     onToggleTheme: () -> Unit,
-    initialCategory: String?
+    initialCategory: String?,
+    initialDetail: String?
 ) {
     var email by rememberSaveable { mutableStateOf("hello@lumen.dev") }
     var notificationsEnabled by rememberSaveable { mutableStateOf(true) }
@@ -295,7 +298,7 @@ private fun PlaygroundContentBody(
     var selectedCategory by rememberSaveable(enhancedDiscovery, initialCategory) {
         mutableStateOf(resolveCatalogCategory(initialCategory))
     }
-    var focusedComponent by rememberSaveable(initialCategory) { mutableStateOf<String?>(null) }
+    var focusedComponent by rememberSaveable(initialCategory, initialDetail) { mutableStateOf(initialDetail) }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val component = focusedComponent ?: initialComponent

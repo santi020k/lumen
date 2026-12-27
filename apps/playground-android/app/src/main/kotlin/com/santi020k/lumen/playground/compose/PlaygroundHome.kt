@@ -122,6 +122,7 @@ internal fun HomeScreen(
     onThemePresetChange: (PlaygroundThemePreset) -> Unit,
     onOpenComponents: (category: String?) -> Unit,
     onOpenExample: (ExamplePattern) -> Unit,
+    onOpenComponent: (category: String, name: String) -> Unit,
     onOpenStudio: (PlaygroundStudio) -> Unit = {},
     favorites: List<PlaygroundShortcut> = emptyList(),
     recentShortcuts: List<PlaygroundShortcut> = emptyList()
@@ -170,7 +171,7 @@ internal fun HomeScreen(
             )
         }
         if (searching) {
-            item { HomeSearchResults(query.trim(), onOpenStudio, onOpenComponents) }
+            item { HomeSearchResults(query.trim(), onOpenStudio, onOpenComponent) }
         } else {
             if (hasShortcuts) item { ShortcutSection(favorites, recentShortcuts, openShortcut) }
             item { StudioSection(layout.wide, onOpenStudio) }
@@ -287,7 +288,7 @@ private fun HeroWordmark(text: String) {
 private fun HomeSearchResults(
     query: String,
     onOpenStudio: (PlaygroundStudio) -> Unit,
-    onOpenComponents: (category: String?) -> Unit
+    onOpenComponent: (category: String, name: String) -> Unit
 ) {
     val studios = PlaygroundStudio.entries.map { Triple(it, it.title(), it.summary()) }.filter { (studio, title, summary) ->
         title.contains(query, ignoreCase = true) || studio.name.contains(query, ignoreCase = true) ||
@@ -314,9 +315,9 @@ private fun HomeSearchResults(
             if (index > 0 || studios.isNotEmpty()) LumenDivider()
             PlaygroundLinkRow(
                 title = name,
-                description = tr("Opens $category in the catalog", "Abre $category en el catálogo"),
+                description = category,
                 icon = catalogCategoryIcon(category),
-                onClick = { onOpenComponents(category) }
+                onClick = { onOpenComponent(category, name) }
             )
         }
     }

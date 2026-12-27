@@ -126,9 +126,10 @@ internal fun LumenReferenceApplication(
     scheme: PlaygroundScheme,
     onSchemeChange: (PlaygroundScheme) -> Unit,
     catalog: List<CatalogCategorySummary>,
-    components: @Composable (category: String?) -> Unit
+    components: @Composable (category: String?, detail: String?) -> Unit
 ) {
     var destination by rememberSaveable(initialDestination) { mutableStateOf(initialDestination) }
+    var componentDetail by rememberSaveable { mutableStateOf<String?>(null) }
     var componentsCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var examplePattern by rememberSaveable { mutableStateOf(ExamplePattern.Release) }
     var studio by rememberSaveable { mutableStateOf<PlaygroundStudio?>(null) }
@@ -142,6 +143,7 @@ internal fun LumenReferenceApplication(
     val openComponents: (String?) -> Unit = { category ->
         if (category != null) recentShortcuts = PlaygroundShortcuts.pushRecent(recentShortcuts, PlaygroundShortcut.Category(category))
         destinationState.removeState(PlaygroundDestination.Components.name)
+        componentDetail = null
         componentsCategory = category ?: ALL_CATEGORIES
         destination = PlaygroundDestination.Components
     }
@@ -191,6 +193,10 @@ internal fun LumenReferenceApplication(
                                         themePreset = themePreset,
                                         onThemePresetChange = onThemePresetChange,
                                         onOpenComponents = openComponents,
+                                        onOpenComponent = { category, name ->
+                                            openComponents(category)
+                                            componentDetail = name
+                                        },
                                         onOpenExample = { pattern ->
                                             examplePattern = pattern
                                             destination = PlaygroundDestination.Examples
@@ -213,7 +219,7 @@ internal fun LumenReferenceApplication(
                             }
                         }
                         PlaygroundDestination.Examples -> ExamplesScreen(catalog, examplePattern) { examplePattern = it }
-                        PlaygroundDestination.Components -> components(componentsCategory)
+                        PlaygroundDestination.Components -> components(componentsCategory, componentDetail)
                         PlaygroundDestination.Settings -> SettingsScreen(
                             darkTheme,
                             themePreset,

@@ -76,7 +76,9 @@ class PlaygroundStudiosTest {
         // The search field comes before the project card's name field.
         rule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("gauge")
         rule.onNodeWithText("Live gauges and charts").performScrollTo().assertIsDisplayed()
-        rule.onNodeWithText("Gauge", substring = false).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Gauge", substring = false).performScrollTo().performClick()
+        rule.onNodeWithText("Back to components").assertIsDisplayed().performClick()
+        rule.onAllNodes(hasSetTextAction()).onFirst().assertIsDisplayed()
     }
 
     @Test
