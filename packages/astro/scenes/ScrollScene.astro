@@ -1,0 +1,19 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '@santi020k/lumen-core/styles/scenes.css'
+
+import { type LumenSceneOptions, lumenSceneAttributes } from '@santi020k/lumen-core/scenes'
+
+type Props = HTMLAttributes<'div'> & Pick<LumenSceneOptions, 'duration' | 'sticky'>
+
+const { duration, sticky, ...rest } = Astro.props
+---
+<lumen-scroll-scene {...rest} {...lumenSceneAttributes({ duration, sticky })}><slot /></lumen-scroll-scene>
+
+<script>
+  import { defineLumenScenes } from '@santi020k/lumen-core/scenes'
+
+  defineLumenScenes(['ScrollScene'])
+</script>

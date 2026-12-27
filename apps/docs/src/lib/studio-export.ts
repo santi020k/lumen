@@ -30,7 +30,7 @@ const background = (ctx: CanvasRenderingContext2D, color: string) => {
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
   ctx.restore()
 }
-const glyph = (ink: DotInk) => {
+const mark = (ink: DotInk) => {
   const x = ink.x.toFixed(1),
     y = ink.y.toFixed(1),
     r = ink.radius.toFixed(2)
@@ -45,6 +45,16 @@ const glyph = (ink: DotInk) => {
   }
   return `<path d="${paths[ink.shape]}" fill-rule="evenodd" transform="translate(${x} ${y}) scale(${r})" ${attrs}/>`
 }
+const glyph = (ink: DotInk) => {
+  const dot = mark(ink)
+  const stroke = ink.network
+  if (!stroke) return dot
+  const path = stroke.segments
+    .map(([x, y, u, v]) => `M${x.toFixed(1)} ${y.toFixed(1)}L${u.toFixed(1)} ${v.toFixed(1)}`)
+    .join('')
+  return `${dot}<path d="${path}" fill="none" stroke="${stroke.paint}" stroke-width="${stroke.width}" opacity="${stroke.alpha}"/>`
+}
+
 // Filters operate on a whole image layer in sRGB. Keep the vector geometry
 // selectable and avoid filtering unrelated layers behind the portrait.
 const svgLight = ({ span, glow, bloom, tint, color }: NonNullable<DotInk['lighting']>) => {

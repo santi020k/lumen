@@ -1278,3 +1278,10 @@ const { modes } = exportLumenThemePackFigma(pack)
 Each mode carries editable variables and derived text, paint and effect styles. Use `mono` for
 square corners and JetBrains Mono. On the web, import `styles/themes/mono.css` and set
 `data-lumen-preset="mono"` for the complete component treatment, including compact density.
+
+## Motion scenes
+
+The opt-in `@santi020k/lumen-core/scenes` entry provides `defineLumenScenes`, the
+`lumenSceneTags` map, scene attribute helpers and scroll progress math shared by the web
+adapters. Pair it with `@santi020k/lumen-core/styles/scenes.css` and follow the
+[scene markup guide](https://github.com/santi020k/lumen/blob/main/packages/elements/README.md#motion-scenes).

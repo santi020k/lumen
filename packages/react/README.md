@@ -2638,3 +2638,25 @@ function EditAction({ edit }: { edit: () => void }) {
   )
 }
 ```
+
+## Motion scenes
+
+Import `@santi020k/lumen-core/styles/scenes.css` alongside the foundation. Install
+`@santi020k/lumen-core` as a direct dependency when using this stylesheet.
+
+```tsx
+import { ScrollScene, ScrollShrink } from '@santi020k/lumen-react/scenes'
+
+export function Stage() {
+  return (
+    <ScrollScene sticky duration="200vh">
+      <ScrollShrink to={0.65}>Selected work</ScrollShrink>
+    </ScrollScene>
+  )
+}
+```
+
+The same entry exports `HorizontalScroll`, `HoverPreview`, `ImageMosaic`, `ScrollTimeline`,
+`IntroLoader`, `CurvedSection`, `MediaTransition` and `Guidelines`. Use the
+[shared scene options](https://github.com/santi020k/lumen/blob/main/packages/astro/README.md#motion-scenes)
+with React children and pass the preview as a `preview` prop. Include a `MotionToggle` for looping scenes.
