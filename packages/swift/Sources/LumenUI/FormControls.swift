@@ -673,6 +673,7 @@ public struct LumenSlider: View {
     private let valueLabel: String?
     private let showsLabel: Bool
     private let tone: LumenMetricTone
+    private var customActiveColor: Color?
 
     /// Accepts Float and CGFloat bindings without requiring a second piece of view state.
     public init<Value: BinaryFloatingPoint & Sendable>(
@@ -723,6 +724,24 @@ public struct LumenSlider: View {
         self.onEditingChanged = onEditingChanged
     }
 
+    /// Override the enabled thumb and track. Keep the meaning in valueLabel.
+    public init<Value: BinaryFloatingPoint & Sendable>(
+        _ label: LocalizedStringKey,
+        value: Binding<Value>,
+        in bounds: ClosedRange<Value>,
+        step: Value? = nil,
+        valueLabel: String? = nil,
+        showsLabel: Bool = true,
+        tone: LumenMetricTone = .brand,
+        activeColor: Color?,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
+    ) {
+        self.init(label, value: lumenSliderBinding(value), in: Double(bounds.lowerBound)...Double(bounds.upperBound),
+                  step: step.map { lumenSliderStep($0, in: bounds) }, valueLabel: valueLabel, showsLabel: showsLabel, tone: tone,
+                  onEditingChanged: onEditingChanged)
+        customActiveColor = activeColor
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
             if showsLabel {
@@ -753,7 +772,7 @@ public struct LumenSlider: View {
     }
 
     private var activeColor: Color {
-        LumenSliderMetrics.activeColor(theme: theme, tone: tone, enabled: isEnabled)
+        LumenSliderMetrics.activeColor(theme: theme, tone: tone, enabled: isEnabled, overrideColor: customActiveColor)
     }
 
     @ViewBuilder
@@ -826,8 +845,8 @@ enum LumenSliderMetrics {
     /// Movement before a drag commits to an axis, so vertical swipes keep scrolling the page.
     static let dragSlop: CGFloat = 6
 
-    static func activeColor(theme: LumenTheme, tone: LumenMetricTone, enabled: Bool) -> Color {
-        enabled ? metricColor(tone, theme: theme) : theme.colors.inkMuted
+    static func activeColor(theme: LumenTheme, tone: LumenMetricTone, enabled: Bool, overrideColor: Color? = nil) -> Color {
+        enabled ? (overrideColor ?? metricColor(tone, theme: theme)) : theme.colors.inkMuted
     }
 
     /// The whole steps that fit the span, ignoring floating-point noise such as `0.3 / 0.1`.

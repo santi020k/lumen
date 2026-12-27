@@ -825,6 +825,32 @@ test('v7 approval validates the complete production snapshot and preserves other
   }
 })
 
+test('candidate approval identifies a missing final reference after valid batch responses', async () => {
+  const { directory } = await createCandidate(7)
+
+  try {
+    const references = releaseContractReferences(lumen7Contract)
+
+    assert.ok(references.length > 1)
+
+    const missing = references.at(-1)
+
+    await rm(resolve(directory, missing))
+
+    const revision = commit(directory, 'test: remove the last referenced file')
+
+    await approveCandidate(directory, revision, 7)
+
+    const result = runChecker(directory, [], 7)
+
+    assert.notEqual(result.status, 0)
+
+    assert.ok(result.stderr.includes(`Referenced file does not exist: ${missing}.`), result.stderr)
+  } finally {
+    await rm(directory, { force: true, recursive: true })
+  }
+})
+
 for (const major of [6, 7]) {
   test(`major ${major} validates contract and evidence from --candidate-ref when HEAD differs`, async () => {
     const { directory, reviewedRevision } = await createCandidate(major)
