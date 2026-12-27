@@ -42,6 +42,7 @@ describe('quality report component sizes', () => {
     expect(after.summary).toContain('React JS at abc1234: 1200 gzip bytes (3400 raw), -50 B vs 7.1.0 (1250 B).')
     expect(after.summary).toContain('not additive')
     expect(after.summary).toContain('React excluded, gzip level 9')
+    expect(after.summary).toContain('includes lazy imports')
     expect(after.status).toBe('Measured')
     expect(after.source).toContain(componentSizesPath)
   })

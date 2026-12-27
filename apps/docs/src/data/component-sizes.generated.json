@@ -1,5 +1,5 @@
 {
-  "revision": "44aa003ac",
+  "revision": "ce7a08559",
   "baseline": "v7.1.0",
   "esbuild": "0.28.2",
   "components": {
@@ -64,8 +64,8 @@
       "previousCssGzip": 1534
     },
     "AnimationTimeline": {
-      "raw": 162766,
-      "gzip": 66230,
+      "raw": 96839,
+      "gzip": 39698,
       "previousGzip": 46711,
       "previousCssGzip": 302
     },
@@ -208,8 +208,8 @@
       "previousCssGzip": 837
     },
     "CanvasToolbar": {
-      "raw": 162754,
-      "gzip": 66230,
+      "raw": 96827,
+      "gzip": 39697,
       "previousGzip": 46712,
       "previousCssGzip": 228
     },
@@ -478,188 +478,188 @@
       "previousCssGzip": 184
     },
     "DotAudio": {
-      "raw": 162785,
-      "gzip": 66252,
+      "raw": 96858,
+      "gzip": 39712,
       "previousGzip": 46734,
       "previousCssGzip": 279
     },
     "DotBorder": {
-      "raw": 162771,
-      "gzip": 66241,
+      "raw": 96840,
+      "gzip": 39711,
       "previousGzip": 46722,
       "previousCssGzip": 377
     },
     "DotBurst": {
-      "raw": 162768,
-      "gzip": 66241,
+      "raw": 96841,
+      "gzip": 39713,
       "previousGzip": 46722,
       "previousCssGzip": 377
     },
     "DotChart": {
-      "raw": 164429,
-      "gzip": 66804,
+      "raw": 164480,
+      "gzip": 66825,
       "previousGzip": 47335,
       "previousCssGzip": 1211
     },
     "DotConstellation": {
-      "raw": 162792,
-      "gzip": 66241,
+      "raw": 96865,
+      "gzip": 39714,
       "previousGzip": 46723,
       "previousCssGzip": 817
     },
     "DotCounter": {
-      "raw": 162835,
-      "gzip": 66259,
+      "raw": 96908,
+      "gzip": 39740,
       "previousGzip": 46745,
       "previousCssGzip": 520
     },
     "DotCursor": {
-      "raw": 162777,
-      "gzip": 66226,
+      "raw": 162828,
+      "gzip": 66253,
       "previousGzip": 46720,
       "previousCssGzip": 349
     },
     "DotDissolve": {
-      "raw": 162771,
-      "gzip": 66237,
+      "raw": 96844,
+      "gzip": 39706,
       "previousGzip": 46719,
       "previousCssGzip": 211
     },
     "DotDrawing": {
-      "raw": 163247,
-      "gzip": 66421,
+      "raw": 97517,
+      "gzip": 40457,
       "previousGzip": 46925,
       "previousCssGzip": 468
     },
     "DotField": {
-      "raw": 163111,
-      "gzip": 66390,
+      "raw": 163162,
+      "gzip": 66417,
       "previousGzip": 46888,
       "previousCssGzip": 604
     },
     "DotFlow": {
-      "raw": 164908,
-      "gzip": 66947,
+      "raw": 164959,
+      "gzip": 66973,
       "previousGzip": 47469,
       "previousCssGzip": 1045
     },
     "DotGeometry": {
-      "raw": 162794,
-      "gzip": 66252,
+      "raw": 96867,
+      "gzip": 39712,
       "previousGzip": 46733,
       "previousCssGzip": 281
     },
     "DotGlobe": {
-      "raw": 171739,
-      "gzip": 70742,
+      "raw": 171790,
+      "gzip": 70761,
       "previousGzip": 51181,
       "previousCssGzip": 913
     },
     "DotGradient": {
-      "raw": 162794,
-      "gzip": 66252,
+      "raw": 96867,
+      "gzip": 39712,
       "previousGzip": 46733,
       "previousCssGzip": 281
     },
     "DotIllustration": {
-      "raw": 162806,
-      "gzip": 66253,
+      "raw": 96879,
+      "gzip": 39712,
       "previousGzip": 46734,
       "previousCssGzip": 283
     },
     "DotImage": {
-      "raw": 163170,
-      "gzip": 66373,
+      "raw": 163221,
+      "gzip": 66400,
       "previousGzip": 46887,
       "previousCssGzip": 455
     },
     "DotMagnet": {
-      "raw": 162831,
-      "gzip": 66259,
+      "raw": 96904,
+      "gzip": 39738,
       "previousGzip": 46746,
       "previousCssGzip": 562
     },
     "DotMorph": {
-      "raw": 163053,
-      "gzip": 66358,
+      "raw": 163104,
+      "gzip": 66388,
       "previousGzip": 46859,
       "previousCssGzip": 571
     },
     "DotPageTransition": {
-      "raw": 162878,
-      "gzip": 66271,
+      "raw": 96951,
+      "gzip": 39750,
       "previousGzip": 46760,
       "previousCssGzip": 524
     },
     "DotPhysics": {
-      "raw": 162791,
-      "gzip": 66252,
+      "raw": 96864,
+      "gzip": 39711,
       "previousGzip": 46733,
       "previousCssGzip": 280
     },
     "DotPoster": {
-      "raw": 162813,
-      "gzip": 66260,
+      "raw": 96886,
+      "gzip": 39727,
       "previousGzip": 46742,
       "previousCssGzip": 360
     },
     "DotProgress": {
-      "raw": 163356,
-      "gzip": 66466,
+      "raw": 163407,
+      "gzip": 66491,
       "previousGzip": 46973,
       "previousCssGzip": 534
     },
     "DotReadingProgress": {
-      "raw": 162846,
-      "gzip": 66265,
+      "raw": 96919,
+      "gzip": 39732,
       "previousGzip": 46747,
       "previousCssGzip": 377
     },
     "DotReveal": {
-      "raw": 162765,
-      "gzip": 66237,
+      "raw": 96838,
+      "gzip": 39705,
       "previousGzip": 46719,
       "previousCssGzip": 210
     },
     "DotScene": {
-      "raw": 162886,
-      "gzip": 66299,
+      "raw": 96959,
+      "gzip": 39743,
       "previousGzip": 46733,
       "previousCssGzip": 279
     },
     "DotScramble": {
-      "raw": 162837,
-      "gzip": 66259,
+      "raw": 96910,
+      "gzip": 39738,
       "previousGzip": 46745,
       "previousCssGzip": 521
     },
     "DotScroll": {
-      "raw": 162844,
-      "gzip": 66272,
+      "raw": 96917,
+      "gzip": 39735,
       "previousGzip": 46753,
       "previousCssGzip": 354
     },
     "DotSequence": {
-      "raw": 162895,
-      "gzip": 66299,
+      "raw": 96968,
+      "gzip": 39743,
       "previousGzip": 46733,
       "previousCssGzip": 282
     },
     "DotShape": {
-      "raw": 163060,
-      "gzip": 66338,
+      "raw": 163111,
+      "gzip": 66378,
       "previousGzip": 46842,
       "previousCssGzip": 526
     },
     "DotSignature": {
-      "raw": 162844,
-      "gzip": 66272,
+      "raw": 96917,
+      "gzip": 39740,
       "previousGzip": 46753,
       "previousCssGzip": 349
     },
     "DotSpectrum": {
-      "raw": 162821,
-      "gzip": 66260,
+      "raw": 96894,
+      "gzip": 39730,
       "previousGzip": 46741,
       "previousCssGzip": 357
     },
@@ -670,50 +670,50 @@
       "previousCssGzip": 796
     },
     "DotSurface": {
-      "raw": 163063,
-      "gzip": 66322,
+      "raw": 163114,
+      "gzip": 66366,
       "previousGzip": 46828,
       "previousCssGzip": 650
     },
     "DotText": {
-      "raw": 162974,
-      "gzip": 66295,
+      "raw": 163025,
+      "gzip": 66335,
       "previousGzip": 46796,
       "previousCssGzip": 549
     },
     "DotTicker": {
-      "raw": 162854,
-      "gzip": 66270,
+      "raw": 96927,
+      "gzip": 39748,
       "previousGzip": 46758,
       "previousCssGzip": 547
     },
     "DotTrail": {
-      "raw": 162810,
-      "gzip": 66261,
+      "raw": 96883,
+      "gzip": 39728,
       "previousGzip": 46743,
       "previousCssGzip": 352
     },
     "DotTransition": {
-      "raw": 162831,
-      "gzip": 66259,
+      "raw": 96904,
+      "gzip": 39725,
       "previousGzip": 46740,
       "previousCssGzip": 210
     },
     "DotTypography": {
-      "raw": 162843,
-      "gzip": 66260,
+      "raw": 96916,
+      "gzip": 39739,
       "previousGzip": 46746,
       "previousCssGzip": 545
     },
     "DotVeil": {
-      "raw": 167365,
-      "gzip": 67867,
+      "raw": 167416,
+      "gzip": 67896,
       "previousGzip": 48351,
       "previousCssGzip": 4194
     },
     "DotWave": {
-      "raw": 169851,
-      "gzip": 68757,
+      "raw": 169902,
+      "gzip": 68784,
       "previousGzip": 49192,
       "previousCssGzip": 2297
     },
@@ -844,8 +844,8 @@
       "previousCssGzip": 304
     },
     "GradientEditor": {
-      "raw": 162757,
-      "gzip": 66230,
+      "raw": 96830,
+      "gzip": 39697,
       "previousGzip": 46712,
       "previousCssGzip": 329
     },
@@ -970,8 +970,8 @@
       "previousCssGzip": 370
     },
     "KeyframeEditor": {
-      "raw": 162757,
-      "gzip": 66231,
+      "raw": 96830,
+      "gzip": 39697,
       "previousGzip": 46712,
       "previousCssGzip": 324
     },
@@ -1186,8 +1186,8 @@
       "previousCssGzip": 750
     },
     "PresetGallery": {
-      "raw": 162754,
-      "gzip": 66230,
+      "raw": 96827,
+      "gzip": 39697,
       "previousGzip": 46712,
       "previousCssGzip": 244
     },
@@ -1336,8 +1336,8 @@
       "previousCssGzip": 2611
     },
     "SecretValue": {
-      "raw": 175632,
-      "gzip": 70555,
+      "raw": 175683,
+      "gzip": 70584,
       "previousGzip": 51028,
       "previousCssGzip": 6391
     },
@@ -1768,8 +1768,8 @@
       "previousCssGzip": 972
     },
     "WorldMap": {
-      "raw": 186497,
-      "gzip": 74451,
+      "raw": 186548,
+      "gzip": 74476,
       "previousGzip": 54847,
       "previousCssGzip": 8426
     }

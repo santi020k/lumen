@@ -126,3 +126,16 @@ viewport used reduced motion. Screen reader speech and physical devices remain u
   With four seats selected, trying B6 kept focus there and showed the limit.
   After deselecting B5, a form reset cleared the selection and kept focus on B5.
   One seat remained in the tab order.
+
+## React effect loading at `ce7a08559`
+
+A local Chromium fixture rendered CanvasToolbar with two buttons through the React
+package's public source entry. Arrow Right moved focus from the first button to the
+second on both revisions. The general dots entry stopped loading for this fixture.
+
+With esbuild 0.28.2, minified browser ESM and code splitting enabled, the requested
+JavaScript outside the main entry fell from 28,546 gzip bytes at `d51c2844e` to
+18,580 at `ce7a08559`. The main entry grew from 224,439 to 224,487 raw bytes.
+These figures use Node's default gzip on each requested chunk and exclude HTTP headers.
+The quality dashboard bundles each export into a single file including lazy imports,
+so its totals answer a different question.
