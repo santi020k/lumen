@@ -96,6 +96,14 @@ export const nativeLabels = {
     "en": "Message actions",
     "es": "Acciones del mensaje"
   },
+  "modified": {
+    "en": "Modified",
+    "es": "Modificado"
+  },
+  "more_actions": {
+    "en": "More actions",
+    "es": "Más acciones"
+  },
   "next": {
     "en": "Next",
     "es": "Siguiente"
@@ -148,6 +156,10 @@ export const nativeLabels = {
     "en": "Remove",
     "es": "Eliminar"
   },
+  "reset": {
+    "en": "Reset",
+    "es": "Restablecer"
+  },
   "retry": {
     "en": "Retry",
     "es": "Reintentar"
@@ -195,6 +207,10 @@ export const nativeLabels = {
   "today": {
     "en": "Today",
     "es": "Hoy"
+  },
+  "toggle_zoom": {
+    "en": "Toggle zoom",
+    "es": "Alternar zoom"
   },
   "tour_step_unavailable": {
     "en": "Tour step unavailable",

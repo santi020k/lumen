@@ -1609,6 +1609,23 @@
         }
       }
     },
+    "Modified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modified"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modificado"
+          }
+        }
+      }
+    },
     "Mon": {
       "extractionState": "manual",
       "localizations": {
@@ -1616,6 +1633,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mon"
+          }
+        }
+      }
+    },
+    "More actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More actions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más acciones"
           }
         }
       }
@@ -2356,6 +2390,23 @@
         }
       }
     },
+    "Reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer"
+          }
+        }
+      }
+    },
     "Reset filters": {
       "extractionState": "manual",
       "localizations": {
@@ -3030,6 +3081,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toggle color theme"
+          }
+        }
+      }
+    },
+    "Toggle zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle zoom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternar zoom"
           }
         }
       }

@@ -24,6 +24,8 @@
     { "name": "lumen_loading_tour", "value": "Cargando recorrido" },
     { "name": "lumen_message", "value": "Mensaje" },
     { "name": "lumen_message_actions", "value": "Acciones del mensaje" },
+    { "name": "lumen_modified", "value": "Modificado" },
+    { "name": "lumen_more_actions", "value": "Más acciones" },
     { "name": "lumen_next", "value": "Siguiente" },
     { "name": "lumen_no_results", "value": "No se encontraron resultados" },
     { "name": "lumen_no_tour_steps", "value": "El recorrido no tiene pasos" },
@@ -37,6 +39,7 @@
     { "name": "lumen_progress", "value": "Progreso" },
     { "name": "lumen_reject", "value": "Rechazar" },
     { "name": "lumen_remove", "value": "Eliminar" },
+    { "name": "lumen_reset", "value": "Restablecer" },
     { "name": "lumen_retry", "value": "Reintentar" },
     { "name": "lumen_save", "value": "Guardar" },
     { "name": "lumen_saving", "value": "Guardando" },
@@ -49,6 +52,7 @@
     { "name": "lumen_suggested_prompts", "value": "Mensajes sugeridos" },
     { "name": "lumen_target_unavailable", "value": "Elemento no disponible" },
     { "name": "lumen_today", "value": "Hoy" },
+    { "name": "lumen_toggle_zoom", "value": "Alternar zoom" },
     { "name": "lumen_tour_step_unavailable", "value": "Paso del recorrido no disponible" }
   ]
 }

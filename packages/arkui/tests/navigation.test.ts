@@ -1,5 +1,5 @@
 // cspell:words mensajes nuevos
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, it as test } from 'vitest'
 import {
   LumenNavigationBadgeKind,
   LumenStepLabels,
@@ -9,10 +9,33 @@ import {
   lumenNavigationCanActivate,
   lumenNavigationItemsValid,
   lumenStepDescription,
+  lumenStepMarker,
   lumenStepState,
   lumenStepsValid,
   lumenTabIndex
 } from '../src/main/ets/components/Navigation'
+
+import { LumenNamedThemes } from '../src/main/ets/theme/NamedThemes.generated'
+
+test('keeps the completed check legible and distinguishes the current step in Classic dark', () => {
+  const colors = LumenNamedThemes.Classic.dark
+
+  expect(lumenStepMarker(colors, LumenStepState.Complete)).toEqual({
+    fill: colors.brandSolid,
+    border: colors.brandSolid,
+    foreground: colors.onBrand
+  })
+  expect(lumenStepMarker(colors, LumenStepState.Current)).toEqual({
+    fill: colors.brandSoft,
+    border: colors.brand,
+    foreground: colors.brand
+  })
+  expect(lumenStepMarker(colors, LumenStepState.Upcoming)).toEqual({
+    fill: colors.surface,
+    border: colors.line,
+    foreground: colors.inkMuted
+  })
+})
 
 const items = [
   { id: 'home', label: 'Home' },
