@@ -129,9 +129,15 @@ const initialize = (root: HTMLDetailsElement) => {
       if (simulated) {
         const sample = simulated.querySelector('[data-sample]')
         const text = controls
-          .filter(control => control.kind === 'text' || control.kind === 'number')
+          .filter(control => control.kind === 'text')
           .map(control => values[control.key] || control.value)
-        if (sample) sample.textContent = text.slice(0, 3).join(' · ') || values['preview.preset'] || label
+        if (sample) {
+          const caption = sample.closest('button') ? text[0] : text.slice(0, 3).join(' · ')
+          sample.textContent = caption || values['preview.preset'] || label
+        }
+        const spacingControl = controls.find(control => /\.(?:space|spacing)$/u.test(control.key))
+        const gap = spacingControl && Number(values[spacingControl.key] ?? spacingControl.value)
+        simulated.style.gap = gap === undefined ? '' : `${Math.min(64, Math.max(0, gap))}px`
         const field = simulated.querySelector('input')
         if (field && field.type !== 'checkbox') field.placeholder = text[0] ?? name
         if (field?.type === 'checkbox') {
@@ -222,7 +228,9 @@ const initialize = (root: HTMLDetailsElement) => {
     }
     update?.()
   })
-  form.addEventListener('submit', event => { event.preventDefault(); })
+  form.addEventListener('submit', event => {
+    event.preventDefault()
+  })
   form.addEventListener('reset', () => {
     const label = target()
     drafts.clear()
@@ -234,7 +242,9 @@ const initialize = (root: HTMLDetailsElement) => {
       select()
     })
   })
-  form.querySelector('[data-shuffle]')?.addEventListener('click', () => { preset(true); })
+  form.querySelector('[data-shuffle]')?.addEventListener('click', () => {
+    preset(true)
+  })
   form.querySelector('[data-share]')?.addEventListener('click', () => {
     const query = new URLSearchParams({
       target: target(),
@@ -280,7 +290,9 @@ const initialize = (root: HTMLDetailsElement) => {
       example?.querySelector<HTMLElement>(`[data-playground-width="${size}"]`)?.click()
     }
     root.open = true
-    requestAnimationFrame(() => { root.scrollIntoView({ block: 'start' }); })
+    requestAnimationFrame(() => {
+      root.scrollIntoView({ block: 'start' })
+    })
   }
 }
 

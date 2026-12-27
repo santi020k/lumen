@@ -1,3 +1,5 @@
+import { normalizeLumenProgress } from '@santi020k/lumen-core'
+
 import type { PlaygroundControl } from './playground-engine'
 import { toSlug } from './routes'
 
@@ -17,6 +19,18 @@ export const bindPreview = (host: HTMLElement, controls: PlaygroundControl[]) =>
   const updates = controls.map((control): PreviewUpdate | null => {
     const [path = '', index = '1'] = control.key.split('#')
     const [owner = '', prop = ''] = path.split('.')
+    if (control.key === 'Progress.value') {
+      const bar = host.querySelector<HTMLElement>('[role="progressbar"]')
+      const indicator = bar?.querySelector<HTMLElement>('[data-slot="progress-indicator"]')
+      if (bar && indicator) {
+        const max = Number(bar.getAttribute('aria-valuemax') ?? 100)
+        return value => {
+          const progress = normalizeLumenProgress(max, Number(value))
+          bar.setAttribute('aria-valuenow', String(progress.value))
+          indicator.style.width = `${progress.percentage}%`
+        }
+      }
+    }
     const slug = toSlug(owner)
     const candidates = Array.from(
       host.querySelectorAll<HTMLElement>('[data-slot],details,input,button,lumen-button')
@@ -39,7 +53,10 @@ export const bindPreview = (host: HTMLElement, controls: PlaygroundControl[]) =>
       const target = Array.from(host.querySelectorAll(`[${attribute}]`)).find(
         item => item.getAttribute(attribute) === control.value
       )
-      if (target) return (value: string) => { target.setAttribute(attribute, value); }
+      if (target)
+        return (value: string) => {
+          target.setAttribute(attribute, value)
+        }
     }
     const position = nodes.findIndex(node => node.data.trim() === control.value)
     if (position >= 0 && (control.kind === 'text' || control.kind === 'number')) {
