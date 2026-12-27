@@ -3114,6 +3114,7 @@ const formatDatePickerDisplayValue = (
   return new Intl.DateTimeFormat(getCalendarLocale(locale === undefined || locale === '' ? 'en' : locale), {
     day: 'numeric',
     month: 'short',
+    calendar: 'gregory',
     timeZone: 'UTC',
     year: 'numeric'
   }).format(date)
@@ -3177,8 +3178,28 @@ export const DatePicker = ({
   const hasSelectedValue = selectedValue !== ''
   const dateLabels = { ...resolveDateControlLabels(locale === undefined || locale === '' ? 'en' : locale), ...labels }
   const placeholderText = placeholder ?? dateLabels.chooseDate
-  const maxStr = stringifyDatePickerConstraint(max)
-  const minStr = stringifyDatePickerConstraint(min)
+  // DateRangePicker tightens the native limits when the opposite endpoint changes.
+  const subscribeBounds = useCallback(
+    (notify: () => void) => {
+      const input = nativeInputRef.current
+      if (!input || !isOpen) return () => undefined
+
+      const observer = new MutationObserver(notify)
+      observer.observe(input, { attributes: true, attributeFilter: ['min', 'max'] })
+      return () => { observer.disconnect(); }
+    },
+    [isOpen]
+  )
+  const maxStr = useSyncExternalStore(
+    subscribeBounds,
+    () => nativeInputRef.current?.getAttribute('max') ?? stringifyDatePickerConstraint(max),
+    () => stringifyDatePickerConstraint(max)
+  )
+  const minStr = useSyncExternalStore(
+    subscribeBounds,
+    () => nativeInputRef.current?.getAttribute('min') ?? stringifyDatePickerConstraint(min),
+    () => stringifyDatePickerConstraint(min)
+  )
   const accessibleLabel = props['aria-label']
   const consumerInvalid = props['aria-invalid']
   const invalidAttemptedRef = useRef(false)
@@ -3331,6 +3352,9 @@ export const DatePicker = ({
 
   const selectDate = (nextValue: string) => {
     if (disabled || readOnly) return
+
+    const input = nativeInputRef.current
+    if ((input?.min && nextValue < input.min) || (input?.max && nextValue > input.max)) return
 
     const activeBefore = getActiveFocus(rootRef.current)
 
@@ -3523,7 +3547,7 @@ const getDateRangeState = (start: string, end: string): string => {
   return end ? 'complete' : 'selecting-end'
 }
 
-const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start?: string } => {
+const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start?: string } | undefined => {
   const inputs = [...root.querySelectorAll<HTMLInputElement>('[data-ui-date-picker-native]')]
 
   const start = inputs[0]
@@ -3540,6 +3564,9 @@ const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start
   syncLumenDateRangeBounds(start, end)
 
   root.dataset.rangeState = getDateRangeState(start.value, end.value)
+
+  // Editable native inputs can emit out-of-range values before browser validation.
+  if ([start, end].some(input => input.validity.rangeUnderflow || input.validity.rangeOverflow)) return undefined
 
   const range: { end?: string; start?: string } = {}
 
@@ -3584,7 +3611,7 @@ export const DateRangePicker = ({ className, onInput, onRangeChange, ...props }:
 
         const range = syncDateRangePickerElement(event.currentTarget)
 
-        onRangeChange?.(range)
+        if (range) onRangeChange?.(range)
       }}
       ref={rootRef}
       {...props}
@@ -10359,8 +10386,27 @@ export const Mentions = ({
     setActiveIndex(-1)
   }
 
+  // Moving the caret without typing (arrows, Home/End, pointer) changes which mention the list belongs to.
+  const syncQueryToCaret = (input: HTMLTextAreaElement): void => {
+    const match = matchLumenMention(input.value, input.selectionStart, trigger)
+    const nextQuery = match ? match.query.toLowerCase() : null
+
+    if (nextQuery === query) return
+
+    setQuery(nextQuery)
+
+    setActiveIndex(nextQuery === null ? -1 : 0)
+  }
+
   const insertMention = (mention: string): void => {
     const caret = inputRef.current?.selectionStart ?? currentValue.length
+
+    // The caret may have left the mention since the list was filtered.
+    if (!matchLumenMention(currentValue, caret, trigger)) {
+      closeList()
+
+      return
+    }
 
     const next = insertLumenMention(currentValue, caret, trigger, mention)
 
@@ -10399,6 +10445,15 @@ export const Mentions = ({
     }
 
     if (event.key === 'Enter' && activeOption) {
+      const caret = event.currentTarget.selectionStart
+
+      // A stale list must not swallow Enter once the caret is outside every mention.
+      if (!matchLumenMention(event.currentTarget.value, caret, trigger)) {
+        closeList()
+
+        return
+      }
+
       event.preventDefault()
 
       insertMention(activeOption.value)
@@ -10442,6 +10497,9 @@ export const Mentions = ({
           setActiveIndex(nextQuery === null ? -1 : 0)
         }}
         onKeyDown={handleKeyDown}
+        onSelect={event => {
+          syncQueryToCaret(event.currentTarget)
+        }}
         placeholder={placeholder}
         ref={inputRef}
         role="combobox"

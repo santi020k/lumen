@@ -8,7 +8,7 @@ import { expect, test } from 'vitest'
 
 import { LumenAmountFieldController } from './components.js'
 
-const Fixture = ({ saved }: { saved: string[] }) => {
+const Fixture = ({ saved, onBlur }: { saved: string[]; onBlur: () => void }) => {
   const { control, handleSubmit, reset } = useForm<{ amount: string }>({ defaultValues: { amount: '1234.50' } })
 
   return (
@@ -26,6 +26,7 @@ const Fixture = ({ saved }: { saved: string[] }) => {
       <LumenAmountFieldController
         control={control}
         name="amount"
+        onBlur={onBlur}
         locale="es-CO"
         aria-label="Amount COP"
         rules={{ validate: value => /^[0-9]+(?:\.[0-9]+)?$/u.test(value) || 'Enter a complete amount.' }}
@@ -44,6 +45,7 @@ const Fixture = ({ saved }: { saved: string[] }) => {
 
 test('managed amount fields submit exact drafts, focus invalid controls and reset', async () => {
   const saved: string[] = []
+  let blurs = 0
   const container = document.createElement('div')
   const root = createRoot(container)
 
@@ -51,7 +53,14 @@ test('managed amount fields submit exact drafts, focus invalid controls and rese
 
   try {
     await act(async () => {
-      root.render(<Fixture saved={saved} />)
+      root.render(
+        <Fixture
+          saved={saved}
+          onBlur={() => {
+            blurs += 1
+          }}
+        />
+      )
 
       await Promise.resolve()
     })
@@ -85,6 +94,8 @@ test('managed amount fields submit exact drafts, focus invalid controls and rese
 
     expect(saved).toHaveLength(1)
     expect(document.activeElement).toBe(input)
+    act(() => { input.blur(); })
+    expect(blurs).toBe(1)
 
     await act(async () => {
       container.querySelector('button')?.click()

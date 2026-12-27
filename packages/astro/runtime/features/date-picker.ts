@@ -19,6 +19,7 @@ const formatDatePickerValue = (value: string, placeholder: string, locale: strin
   return new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
+    calendar: 'gregory',
     timeZone: 'UTC',
     year: 'numeric'
   }).format(date)

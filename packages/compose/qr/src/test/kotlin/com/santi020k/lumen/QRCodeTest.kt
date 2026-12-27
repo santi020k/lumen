@@ -1,5 +1,6 @@
 package com.santi020k.lumen
 
+import androidx.compose.ui.geometry.Offset
 import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.decoder.Decoder
 import org.junit.Assert.assertEquals
@@ -7,6 +8,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QRCodeTest {
+    @Test fun constrainedMatrixSharesLogoCenter() {
+        assertEquals(Offset(40f, 0f), qrOrigin(240f, 160f))
+        assertEquals(Offset(0f, 40f), qrOrigin(160f, 240f))
+        assertEquals(Offset.Zero, qrOrigin(160f, 160f))
+    }
+
     @Test fun webDrawingParity() {
         val fixture = requireNotNull(javaClass.getResourceAsStream("/qr-drawings.txt"))
         fixture.bufferedReader().useLines { lines ->

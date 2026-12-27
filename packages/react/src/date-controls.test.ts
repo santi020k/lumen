@@ -619,3 +619,13 @@ test('range input stays open when focus falls back to the document during calend
   await click('section:first-child [data-ui-calendar-next]')
   expect(element('[aria-haspopup="dialog"]').getAttribute('aria-expanded')).toBe('true')
 })
+
+test('initial month permits navigation and keeps the Gregorian grid and labels aligned', async () => {
+  await render(createElement(Calendar, { month: '2026-09', locale: 'en-US-u-ca-persian' }))
+  expect(element('[data-ui-calendar-label]').textContent).toBe('September 2026')
+  expect(element('[data-date="2026-09-01"]').getAttribute('aria-label')).toContain('September 1, 2026')
+  await click('[data-ui-calendar-next]')
+  expect(element('[data-ui-calendar-label]').textContent).toBe('October 2026')
+  await render(createElement(Calendar, { month: '2027-01', locale: 'en-US' }))
+  expect(element('[data-ui-calendar-label]').textContent).toBe('January 2027')
+})
