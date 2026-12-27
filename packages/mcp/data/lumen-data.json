@@ -19,7 +19,7 @@
       "BarChart": "3d3545c9c5272fcd8c6022aec3b3e0db55890f97ae22406d9beed44f7d75dfde",
       "Breadcrumb": "05d0dbd86e5248bef8210e64ffed0b7f2f026fc90f0438fc53a1de5674c2e60d",
       "Bubble": "396ce7a13b2aeff530c374235693e81de1cc654e4a9e13902daf9bd3142de625",
-      "Button": "5dc8b2f33ebac483905b57f15f88dda86ebaf0a3759754bb4424922093aa1fa5",
+      "Button": "4aa9d0b3f41ca215ba524a364752d6b3d8bff0da0c43aff26f609337c9d09be6",
       "ButtonGroup": "bd4ac2db88ba628f0dc0a077692b3b506895b5d6d279614933485b7ba800e29c",
       "Calendar": "e3708b05bdf69605c2f329a146cfe82f864f76b96ce625ee7a71c48d0f4dcb05",
       "Callout": "f7c2ace32f1dcf29a220074e0d2a2e9ccc9b7a06333b328101028c9fe17249f9",
@@ -525,7 +525,7 @@
       "captcha-field": "4b87c2fb413e55f21303f65c3b655602b179c7f933601504554c22a95fa0a05b",
       "question-form": "860a8f19a9214f20b8ccf04eb783139b18c19c44eb9520a0c7b99a89ab725d78",
       "sentence-form": "7466c8c38044185d1b569929034bcd34b2b710047278ef4758905a2e6491bbfa",
-      "operational-records": "d9ab3c71a122483beec8b516995dff91ede772be4f4d350bf7ef07ff10764ce5",
+      "operational-records": "525a66924d24d72b497a814f9a2108b25fae9fe6c7d254f29381d4607aaf046a",
       "review-workflow": "ead1a0cb492fffbacdd6902db56c10c63a72fdb44728474351741c26d7c62849",
       "import-review": "a1e5f179db20c62af7acc25dffbd0461b9980faa6aa99a0fe7f00d7614d4f8c7",
       "record-workspace": "80d65cbb7f03064173a9bda7326a8dcdcd0296830f425a8c4de21b8def77b7d3",
@@ -543,7 +543,7 @@
       "records-workbench": "a79240cd11f60adcf4bf76e7a18a3b3eab674c44a1467183353741c84ab81054",
       "ai-workbench": "1e6f320d1b77a049960f9d74d7e744adedf3d28eac4b6a642f37149e2f35ffca",
       "collection-movement": "960759460ae529a1ae61db5210e1fe9edb646dc2c031163d28edd88ecca6eddf",
-      "adaptive-overlay": "f6ae9b72179c55a4b007fb001b0333bcd46b60e3e10d9825c1b493d77f98a120",
+      "adaptive-overlay": "79ab5f17870bffac9a2c5b578005b3c6f234b7c9eef0c87d743ccc75ebd1e620",
       "tauri-ai-workbench": "05bc6b68987682bfef85a8258028f296209d0d3b2d0fe7636d609cd7a2e7bc47",
       "hosted-payment-fields": "af635ac609fe5d32b70f1475745ed977c668463974d5a52c04c3e2422a660e39"
     }
@@ -5510,7 +5510,54 @@
       "collections": [
         "Buttons and actions"
       ],
-      "contract": null,
+      "contract": {
+        "imports": {
+          "astro": "import Button from '@santi020k/lumen-astro/components/Button.astro'",
+          "react": "import { Button } from '@santi020k/lumen-react/components/button'",
+          "elements": "import { defineLumenButton } from '@santi020k/lumen-elements/components/button'"
+        },
+        "usage": {
+          "astro": "<Button type=\"submit\">Save</Button>",
+          "react": "<Button type=\"submit\">Save</Button>",
+          "elements": "<lumen-button>Save</lumen-button>"
+        },
+        "props": [
+          {
+            "name": "variant",
+            "type": "default | destructive | ghost | link | outline | secondary",
+            "default": "default"
+          },
+          {
+            "name": "size",
+            "type": "default | sm | lg | icon",
+            "default": "default"
+          },
+          {
+            "name": "tone",
+            "type": "danger | success"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "liquid",
+            "type": "boolean",
+            "default": "false"
+          }
+        ],
+        "composition": [
+          "Give icon-only buttons an accessible name.",
+          "Register the custom element with defineLumenButton() before use.",
+          "Load UIPrimitives for Astro loading and liquid interactions."
+        ]
+      },
       "dependencies": [
         "styles"
       ],
@@ -101547,7 +101594,7 @@
     }
   },
   "meta": {
-    "catalogHash": "331b30db0725887530594526cf1b2cc761765a8565def75855b74f893f07b233",
+    "catalogHash": "5e02147deec4a9169708586e8668f18ab73ced7385b224036450fb5d0ca32aff",
     "componentCount": 295,
     "nativeComponentCount": 186,
     "packages": [
@@ -139616,7 +139663,7 @@
     },
     {
       "name": "operational-records",
-      "description": "Responsive records table with sort buttons, expandable rows, row action menu and edit dialog",
+      "description": "Responsive records table with sorting and an edit dialog, plus a React workspace with filters, paste and undo",
       "type": "recipe",
       "components": [
         "DataTable",
@@ -140513,9 +140560,9 @@
         "Overlays"
       ],
       "examples": {
-        "astro": "---\nimport './adaptive-overlay.css'\n\nimport { Button, Dialog, DialogBody, DialogClose, DialogHeader, DialogTitle, Link } from '@santi020k/lumen-astro'\n\ninterface Props {\n  id: string\n  title: string\n  triggerLabel: string\n  closeLabel: string\n  fallbackHref: string\n}\n\nconst { id, title, triggerLabel, closeLabel, fallbackHref } = Astro.props\n---\n\n<div class=\"adaptive-overlay-owner\">\n  <Link class=\"adaptive-overlay-fallback\" href={fallbackHref}>{triggerLabel}</Link>\n  <Button class=\"adaptive-overlay-trigger\" data-ui-dialog-trigger={id} aria-haspopup=\"dialog\" aria-controls={id}>{triggerLabel}</Button>\n  <Dialog class=\"adaptive-overlay\" layout=\"responsive\" id={id} aria-labelledby={id + '-title'}>\n    <DialogHeader class=\"adaptive-overlay__heading\">\n      <DialogTitle id={id + '-title'}>{title}</DialogTitle>\n      <DialogClose variant=\"outline\">{closeLabel}</DialogClose>\n    </DialogHeader>\n    <DialogBody class=\"adaptive-overlay__body\"><slot /></DialogBody>\n  </Dialog>\n</div>\n\n<style>\n  .adaptive-overlay-trigger { display: none; }\n  .adaptive-overlay-trigger[data-ui-bound=\"true\"] { display: inline-flex; }\n  .adaptive-overlay-owner:has(.adaptive-overlay-trigger[data-ui-bound=\"true\"]) .adaptive-overlay-fallback { display: none; }\n</style>\n",
-        "react": "'use client'\n\nimport { type ReactNode, useState, useSyncExternalStore } from 'react'\n\nimport '@santi020k/lumen-react/styles/components/button.css'\nimport '@santi020k/lumen-react/styles/components/link.css'\nimport '@santi020k/lumen-react/styles/components/dialog.css'\nimport '@santi020k/lumen-react/styles/components/dialog-header.css'\nimport '@santi020k/lumen-react/styles/components/dialog-title.css'\nimport '@santi020k/lumen-react/styles/components/dialog-body.css'\nimport '@santi020k/lumen-react/styles/components/dialog-close.css'\nimport './adaptive-overlay.css'\n\nimport { Button } from '@santi020k/lumen-react/components/button'\nimport { Dialog, DialogBody, DialogClose, DialogHeader, DialogTitle } from '@santi020k/lumen-react/components/dialog'\nimport { Link } from '@santi020k/lumen-react/components/link'\n\nexport interface AdaptiveOverlayProps {\n  id: string\n  title: string\n  triggerLabel: string\n  closeLabel: string\n  fallbackHref: string\n  children: ReactNode\n}\n\nconst subscribe = () => () => undefined\nconst hydrated = () => true\nconst server = () => false\n\n/** Presentation changes with CSS; content stays mounted and the dialog owns focus. */\nexport const AdaptiveOverlay = ({\n  id,\n  title,\n  triggerLabel,\n  closeLabel,\n  fallbackHref,\n  children\n}: AdaptiveOverlayProps) => {\n  const ready = useSyncExternalStore(subscribe, hydrated, server)\n  const [open, setOpen] = useState(false)\n\n  return (\n    <div>\n      {ready ? (\n        <Button\n          aria-haspopup=\"dialog\"\n          aria-controls={id}\n          onClick={event => {\n            event.currentTarget.focus({ preventScroll: true })\n\n            setOpen(true)\n          }}\n        >\n          {triggerLabel}\n        </Button>\n      ) : (\n        <Link href={fallbackHref}>{triggerLabel}</Link>\n      )}\n      <Dialog\n        className=\"adaptive-overlay\"\n        layout=\"responsive\"\n        id={id}\n        open={open}\n        onOpenChange={setOpen}\n        aria-labelledby={`${id}-title`}\n      >\n        <DialogHeader className=\"adaptive-overlay__heading\">\n          <DialogTitle id={`${id}-title`}>{title}</DialogTitle>\n          <DialogClose variant=\"outline\">{closeLabel}</DialogClose>\n        </DialogHeader>\n        <DialogBody className=\"adaptive-overlay__body\">{children}</DialogBody>\n      </Dialog>\n    </div>\n  )\n}\n",
-        "elements": "<!-- Import adaptive-overlay.ts and the foundation stylesheet once. Edit IDs and fallback route together. -->\n<div class=\"adaptive-elements-owner\">\n  <lumen-link class=\"adaptive-elements-fallback\"><a href=\"/settings/\">Edit preferences</a></lumen-link>\n  <lumen-button class=\"adaptive-elements-trigger\" data-ui-dialog-trigger=\"adaptive-owner\" aria-haspopup=\"dialog\" aria-controls=\"adaptive-dialog\">Edit preferences</lumen-button>\n  <lumen-dialog id=\"adaptive-owner\" layout=\"responsive\">\n    <dialog id=\"adaptive-dialog\" class=\"adaptive-overlay\" aria-labelledby=\"adaptive-title\">\n      <lumen-dialog-header class=\"adaptive-overlay__heading\">\n        <lumen-dialog-title><h2 id=\"adaptive-title\">Preferences</h2></lumen-dialog-title>\n        <lumen-button data-ui-dialog-close>Close preferences</lumen-button>\n      </lumen-dialog-header>\n      <lumen-dialog-body class=\"adaptive-overlay__body\">\n        <lumen-label id=\"adaptive-name-label\">Display name</lumen-label>\n        <lumen-input aria-labelledby=\"adaptive-name-label\" name=\"displayName\" value=\"Example studio\"></lumen-input>\n        <p>Keep one content tree so resizing preserves your draft.</p>\n      </lumen-dialog-body>\n    </dialog>\n  </lumen-dialog>\n</div>\n"
+        "astro": "---\nimport './adaptive-overlay.css'\n\nimport { Button, Dialog, DialogBody, DialogClose, DialogHeader, DialogTitle, Link } from '@santi020k/lumen-astro'\n\ninterface Props {\n  id: string\n  title: string\n  triggerLabel: string\n  closeLabel: string\n  fallbackHref: string\n  /** Wide screens show the dialog next to its trigger where CSS anchor positioning is supported. */\n  anchored?: boolean\n}\n\nconst { id, title, triggerLabel, closeLabel, fallbackHref, anchored = false } = Astro.props\n---\n\n<div class=\"adaptive-overlay-owner\">\n  <Link class=\"adaptive-overlay-fallback\" href={fallbackHref}>{triggerLabel}</Link>\n  <Button class=\"adaptive-overlay-trigger\" data-ui-dialog-trigger={id} aria-haspopup=\"dialog\" aria-controls={id}>{triggerLabel}</Button>\n  <Dialog class:list={['adaptive-overlay', { 'adaptive-overlay--anchored': anchored }]} layout=\"responsive\" id={id} aria-labelledby={id + '-title'}>\n    <DialogHeader class=\"adaptive-overlay__heading\">\n      <DialogTitle id={id + '-title'}>{title}</DialogTitle>\n      <DialogClose variant=\"outline\">{closeLabel}</DialogClose>\n    </DialogHeader>\n    <DialogBody class=\"adaptive-overlay__body\"><slot /></DialogBody>\n  </Dialog>\n</div>\n\n<style>\n  .adaptive-overlay-trigger { display: none; }\n  .adaptive-overlay-trigger[data-ui-bound=\"true\"] { display: inline-flex; }\n  .adaptive-overlay-owner:has(.adaptive-overlay-trigger[data-ui-bound=\"true\"]) .adaptive-overlay-fallback { display: none; }\n</style>\n",
+        "react": "'use client'\n\nimport { type ReactNode, useState, useSyncExternalStore } from 'react'\n\nimport '@santi020k/lumen-react/styles/components/button.css'\nimport '@santi020k/lumen-react/styles/components/link.css'\nimport '@santi020k/lumen-react/styles/components/dialog.css'\nimport '@santi020k/lumen-react/styles/components/dialog-header.css'\nimport '@santi020k/lumen-react/styles/components/dialog-title.css'\nimport '@santi020k/lumen-react/styles/components/dialog-body.css'\nimport '@santi020k/lumen-react/styles/components/dialog-close.css'\nimport './adaptive-overlay.css'\n\nimport { Button } from '@santi020k/lumen-react/components/button'\nimport { Dialog, DialogBody, DialogClose, DialogHeader, DialogTitle } from '@santi020k/lumen-react/components/dialog'\nimport { Link } from '@santi020k/lumen-react/components/link'\n\nexport interface AdaptiveOverlayProps {\n  id: string\n  title: string\n  triggerLabel: string\n  closeLabel: string\n  fallbackHref: string\n  /** Wide screens show the dialog next to its trigger where CSS anchor positioning is supported. */\n  anchored?: boolean\n  children: ReactNode\n}\n\nconst subscribe = () => () => undefined\nconst hydrated = () => true\nconst server = () => false\n\n/** Presentation changes with CSS; content stays mounted and the dialog owns focus. */\nexport const AdaptiveOverlay = ({\n  id,\n  title,\n  triggerLabel,\n  closeLabel,\n  fallbackHref,\n  anchored = false,\n  children\n}: AdaptiveOverlayProps) => {\n  const ready = useSyncExternalStore(subscribe, hydrated, server)\n  const [open, setOpen] = useState(false)\n\n  return (\n    <div className=\"adaptive-overlay-owner\">\n      {ready ? (\n        <Button\n          className=\"adaptive-overlay-trigger\"\n          aria-haspopup=\"dialog\"\n          aria-controls={id}\n          onClick={event => {\n            event.currentTarget.focus({ preventScroll: true })\n\n            setOpen(true)\n          }}\n        >\n          {triggerLabel}\n        </Button>\n      ) : (\n        <Link href={fallbackHref}>{triggerLabel}</Link>\n      )}\n      <Dialog\n        className={anchored ? 'adaptive-overlay adaptive-overlay--anchored' : 'adaptive-overlay'}\n        layout=\"responsive\"\n        id={id}\n        open={open}\n        onOpenChange={setOpen}\n        aria-labelledby={`${id}-title`}\n      >\n        <DialogHeader className=\"adaptive-overlay__heading\">\n          <DialogTitle id={`${id}-title`}>{title}</DialogTitle>\n          <DialogClose variant=\"outline\">{closeLabel}</DialogClose>\n        </DialogHeader>\n        <DialogBody className=\"adaptive-overlay__body\">{children}</DialogBody>\n      </Dialog>\n    </div>\n  )\n}\n",
+        "elements": "<!-- Import adaptive-overlay.ts and the foundation stylesheet once. Edit IDs and fallback route together.\n     For a wide-screen popover beside the trigger, add adaptive-overlay--anchored to the dialog's class. -->\n<div class=\"adaptive-elements-owner adaptive-overlay-owner\">\n  <lumen-link class=\"adaptive-elements-fallback\"><a href=\"/settings/\">Edit preferences</a></lumen-link>\n  <lumen-button class=\"adaptive-elements-trigger adaptive-overlay-trigger\" data-ui-dialog-trigger=\"adaptive-owner\" aria-haspopup=\"dialog\" aria-controls=\"adaptive-dialog\">Edit preferences</lumen-button>\n  <lumen-dialog id=\"adaptive-owner\" layout=\"responsive\">\n    <dialog id=\"adaptive-dialog\" class=\"adaptive-overlay\" aria-labelledby=\"adaptive-title\">\n      <lumen-dialog-header class=\"adaptive-overlay__heading\">\n        <lumen-dialog-title><h2 id=\"adaptive-title\">Preferences</h2></lumen-dialog-title>\n        <lumen-button data-ui-dialog-close>Close preferences</lumen-button>\n      </lumen-dialog-header>\n      <lumen-dialog-body class=\"adaptive-overlay__body\">\n        <lumen-label id=\"adaptive-name-label\">Display name</lumen-label>\n        <lumen-input aria-labelledby=\"adaptive-name-label\" name=\"displayName\" value=\"Example studio\"></lumen-input>\n        <p>Keep one content tree so resizing preserves your draft.</p>\n      </lumen-dialog-body>\n    </dialog>\n  </lumen-dialog>\n</div>\n"
       },
       "frameworks": [
         "astro",

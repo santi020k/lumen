@@ -70,8 +70,10 @@ The recipe composes the public Dialog and its parts with `layout="responsive"`. 
 tree becomes a bottom sheet at 40 rem and narrower and remains a centered dialog above it. CSS
 changes presentation without remounting fields, preserving their draft, selection, focus, and
 scroll position. Modal semantics, Escape, outside dismissal, and trigger focus restoration remain
-owned by the existing Dialog controller. The recipe stylesheet only widens the centered dialog and
-lets its header wrap.
+owned by the existing Dialog controller. Pass `anchored` in Astro or React, or add the
+`adaptive-overlay--anchored` class to the native dialog in Elements, to position the panel beside
+the trigger above 64 rem. Browsers without CSS anchor positioning keep the centered layout.
+The panel stays modal in every layout.
 
 Supply meaningful labels and a real fallback route. Astro and React accept `id`, `title`,
 `triggerLabel`, `closeLabel`, and `fallbackHref`; place your fields in the slot or children.

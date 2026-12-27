@@ -1015,7 +1015,8 @@ export const lumenRegistry = {
     },
     {
       name: 'operational-records',
-      description: 'Responsive records table with sort buttons, expandable rows, row action menu and edit dialog',
+      description:
+        'Responsive records table with sorting and an edit dialog, plus a React workspace with filters, paste and undo',
       type: 'recipe',
       components: ['DataTable', 'DropdownMenu', 'Dialog', 'Button'],
       files: ['docs/consumer-ui-recipes.md']
@@ -1645,6 +1646,54 @@ export const lumenRegistry = {
       type: 'component',
       description: 'Triggers primary, secondary, destructive, and quiet actions.',
       category: 'Actions',
+      contract: {
+        imports: {
+          astro: "import Button from '@santi020k/lumen-astro/components/Button.astro'",
+          react: "import { Button } from '@santi020k/lumen-react/components/button'",
+          elements: "import { defineLumenButton } from '@santi020k/lumen-elements/components/button'"
+        },
+        usage: {
+          astro: '<Button type="submit">Save</Button>',
+          react: '<Button type="submit">Save</Button>',
+          elements: '<lumen-button>Save</lumen-button>'
+        },
+        props: [
+          {
+            name: 'variant',
+            type: 'default | destructive | ghost | link | outline | secondary',
+            default: 'default'
+          },
+          {
+            name: 'size',
+            type: 'default | sm | lg | icon',
+            default: 'default'
+          },
+          {
+            name: 'tone',
+            type: 'danger | success'
+          },
+          {
+            name: 'loading',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'disabled',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'liquid',
+            type: 'boolean',
+            default: 'false'
+          }
+        ],
+        composition: [
+          'Give icon-only buttons an accessible name.',
+          'Register the custom element with defineLumenButton() before use.',
+          'Load UIPrimitives for Astro loading and liquid interactions.'
+        ]
+      },
       files: ['packages/astro/components/Button.astro', 'packages/astro/styles/lumen.css'],
       dependencies: ['styles']
     },

@@ -18,7 +18,9 @@ describe('lumen inspect', () => {
       '@santi020k/lumen-react/styles/foundation.css',
       '@santi020k/lumen-react/styles/components/button.css'
     ])
-    expect(report?.frameworks.elements?.example).toBe('<lumen-button>…</lumen-button>')
+    expect(report?.frameworks.elements?.example).toBe('<lumen-button>Save</lumen-button>')
+    expect(report?.api.props).toContainEqual({ name: 'loading', type: 'boolean', required: false, default: 'false' })
+    expect(report?.frameworks.elements?.import).toContain('defineLumenButton')
     expect(report?.styling).toMatchObject({ rootSlot: 'button', stability: 'stable' })
     expect(report?.styling?.customProperties).toContain('--ui-button-radius')
   })

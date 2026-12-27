@@ -373,13 +373,24 @@ writes through a temporary file, and skips a file that changed after the plan wa
 bindings or media queries and every other finding are listed for a manual change. After applying,
 it exits 1 only if a blocking finding remains.
 
-`lumen upgrade --preview [--version <semver>]` builds on `lumen audit-consumer` and changes nothing.
+`lumen upgrade --preview [--version <semver>]` builds on `lumen audit-consumer` and leaves the project unchanged by default.
 It prints each dependency line that changes as a diff, keeping your range style (`^`, `~`, `>=` or
 an exact pin), then the moved, removed or retired imports to update with their replacements, the
 remaining reviews, and the commands to run next: `lumen rollout <version> <path> --apply` to update
 dependencies, `lumen doctor --fix --dry-run`, and `lumen audit-consumer --version <version>`. Git,
 file, `workspace:` and `catalog:` references are left out of the diff. It exits 1 when a source
 change is required. `lumen upgrade` without `--preview`, or with `--apply`, is an error.
+
+For a visual review, capture the same screen at the same viewport, theme and data state on both
+versions. Pass both local screenshots and a new report path together.
+
+```bash
+lumen upgrade --preview --before old.png --after new.png --out comparison.html
+```
+
+Open the report offline. Use the slider with the arrow keys or view both images side by side.
+The report embeds both screenshots, so treat it as private when they show sensitive content.
+It never overwrites an existing file. You decide whether the visual changes are acceptable.
 
 `lumen theme import <brand.json>` turns brand colors into a Lumen palette stylesheet with
 `createLumenPalette` and checks text contrast in light and dark. The file needs a `brand` color and
