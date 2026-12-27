@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { bindLumenDotChart } from './dot-chart.js'
 import { encodeLumenDotChartData } from './dot-chart-model.js'
@@ -8,6 +8,7 @@ import { bindLumenDotFlow } from './dot-flow.js'
 import { bindLumenDotGlobe } from './dot-globe.js'
 import { bindLumenDotImage, isDarkDotCanvas } from './dot-image.js'
 import { bindLumenDotProgress } from './dot-progress.js'
+import { bindDotComposition, createDotRenderer, readDotProject } from './dot-studio.js'
 import { bindLumenDotWave } from './dot-wave.js'
 import { bindLumenDots } from './dots.js'
 
@@ -29,6 +30,10 @@ const createContext = () => ({
   })),
   globalAlpha: 1,
   lineWidth: 1,
+  moveTo: vi.fn(),
+  lineTo: vi.fn(),
+  save: vi.fn(),
+  restore: vi.fn(),
   measureText: vi.fn(() => ({ fontBoundingBoxAscent: 10, fontBoundingBoxDescent: 2 })),
   rect: vi.fn(),
   roundRect: vi.fn(),
@@ -151,6 +156,33 @@ afterEach(() => {
   document.body.replaceChildren()
 
   vi.unstubAllGlobals()
+})
+
+test('rests after layered one-shot playback and ignores child pointer capture', () => {
+  const root = mount('<div><button type="button">Child</button></div>')
+  root.dataset.config = JSON.stringify({
+    playback: 'once',
+    scenes: [{ pattern: 'orbit', seconds: 0.5, density: 80 }],
+    layers: [{ pattern: 'wave', density: 80 }]
+  })
+  const changed = vi.fn()
+  root.addEventListener('ui:signature-change', changed)
+  const stop = bindDotComposition(root)
+  show(true)
+  expect(run(1)).toBeGreaterThan(10)
+  expect(run(1)).toBe(0)
+  find(root, 'button').dispatchEvent(new Event('lostpointercapture', { bubbles: true }))
+  expect(changed).not.toHaveBeenCalled()
+  stop()
+})
+
+test('collects the same network segments as the canvas for each layer', () => {
+  const scene = { pattern: 'network', density: 100 }
+  const draw = createDotRenderer(readDotProject({ scenes: [scene], layers: [scene] }))
+  const dots = draw(document.createElement('canvas'), 0, undefined, true)
+  const strokes = dots.flatMap(dot => (dot.network ? [dot.network] : []))
+  expect(strokes).toHaveLength(2)
+  expect(strokes.flatMap(stroke => stroke.segments)).toHaveLength(context.lineTo.mock.calls.length)
 })
 
 const guests = [
