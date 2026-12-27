@@ -119,6 +119,11 @@ export interface LumenFormWorkflowOptions {
   dependencies?: Readonly<Record<string, readonly string[]>>
 }
 
+export interface LumenWorkflowFieldProps {
+  name: string
+  error?: string
+}
+
 export interface LumenFormWorkflow {
   formRef: RefObject<HTMLFormElement | null>
   errors: readonly LumenFormIssue[]
@@ -128,6 +133,8 @@ export interface LumenFormWorkflow {
   refresh: (form?: HTMLFormElement | null, changedName?: string) => void
   setErrors: (errors: readonly LumenFormIssue[]) => void
   markSaved: () => void
+  /** Spread onto `Field`: the control name and its first visible error. IDs stay owned by `Field`. */
+  getFieldProps: (name: string) => LumenWorkflowFieldProps
   formProps: {
     ref: RefObject<HTMLFormElement | null>
     noValidate: true
@@ -315,6 +322,12 @@ export const useLumenFormWorkflow = ({
     })
   }
 
+  const getFieldProps = (name: string): LumenWorkflowFieldProps => {
+    const error = errors.find(issue => issue.name === name)?.message
+
+    return error ? { name, error } : { name }
+  }
+
   return {
     formRef,
     errors,
@@ -324,6 +337,7 @@ export const useLumenFormWorkflow = ({
     refresh,
     setErrors,
     markSaved,
+    getFieldProps,
     formProps: {
       ref: formRef,
       noValidate: true,

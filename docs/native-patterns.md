@@ -70,6 +70,85 @@ Form {
 Use `LumenFieldGroup` for validation and help text. Persistence, submission, destructive
 confirmation, and Settings scene ownership stay in the application.
 
+### Adaptive settings with a persistent notice
+
+Keep the selected destination and the draft above both panes. On a phone, Back returns to the
+list without losing edits. A wider window can show the list and editor together. In Compose,
+use a stable route key, let the scaffold handle the layout and cap the editor width.
+
+```kotlin
+var page by rememberSaveable { mutableStateOf<String?>(null) }
+LumenAdaptiveListDetailScaffold(
+    selectedKey = page, onBack = { page = null },
+    listLabel = "Settings", detailLabel = "Preferences",
+    listPane = {
+        LumenScreen {
+            LumenSettingsSection("Preferences", rows = listOf(
+                { LumenSettingsRow("Notifications", onClick = { page = "alerts" }) },
+                { LumenSettingsRow("Language", onClick = { page = "language" }) }
+            ))
+        }
+    },
+    emptyDetail = { LumenEmptyState("Choose a preference") }
+) { key, detailOnly ->
+    BackHandler(enabled = detailOnly) { page = null }
+    LumenScreen(maxWidth = 600.dp) {
+        if (offline) {
+            LumenBanner("Changes saved locally", variant = LumenBannerVariant.Warning,
+                actions = { LumenButton(onClick = retry) { LumenText("Retry") } })
+        }
+        if (key == "alerts") NotificationPreferences() else LanguagePreferences()
+    }
+}
+```
+
+In SwiftUI, use the same selection model with a native split view. The sidebar collapses into
+the navigation stack at compact widths. Keep confirmation for destructive changes in the host.
+The example uses a nullable string selection and application-owned preference views.
+
+```swift
+NavigationSplitView {
+    List(selection: $page) {
+        NavigationLink("Notifications", value: "alerts")
+        NavigationLink("Language", value: "language")
+    }
+    .navigationTitle("Settings")
+} detail: {
+    ScrollView {
+        VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+            if offline {
+                LumenBanner("Changes saved locally", variant: .warning) {
+                    LumenButton("Retry", action: retry)
+                }
+            }
+            switch page {
+            case "alerts": NotificationPreferences()
+            case "language": LanguagePreferences()
+            default: Text("Choose a preference")
+            }
+        }
+        .padding()
+        .frame(maxWidth: 600)
+    }
+}
+```
+
+Leave out `onDismiss` while the condition needs attention. Include severity in the words and
+give each action a clear name. For a short-lived result, update one toast ID per operation
+with `LumenToastQueue` or `LumenToastViewportState`. Use polite announcements for routine
+updates. Avoid announcing the same result through both the banner and the toast. Keep timer
+ticks out of live regions. On a watch, give the ring a localized activity name using
+`accessibilityLabel` or `Modifier.semantics`, and let the ring expose progress.
+
+### Reproduce the accessibility layout
+
+In either native playground, open Settings, choose English or Español in the localization
+section and enable the accessibility gallery. Turn on the narrow preview, retry the simulated
+sync, change language while synced and simulate offline again. The action should stay reachable,
+the new state should survive the language change, and each stat should keep its label and value
+together. Repeat in light and dark appearance with reduced motion and a keyboard or screen reader.
+The preview uses local state and makes no network requests.
+
 ## Pattern: dense identity row
 
 Compose leading identity, two-line metadata, status, and a native action without merging their

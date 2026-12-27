@@ -42,10 +42,6 @@ stackBlitzUrl.searchParams.set(['initial', 'path'].join(''), `/docs/components/$
 
 stackBlitzUrl.searchParams.set('startScript', 'docs:dev')
 
-const adapterFrameworks = new Intl.ListFormat('en', { type: 'conjunction' }).format(
-  snippets.filter(snippet => snippet.label !== 'Astro').map(snippet => snippet.label)
-)
-
 const codeTabItems = snippets.map(snippet => ({
   code: snippet.code,
   label: snippet.label,
@@ -184,13 +180,9 @@ const stressControls = [
     <div>
       <p>Framework usage</p>
       <span>
-        Switch targets to compare the adapter code. This live preview runs the Astro example.
-        Before copying an example, complete the matching framework setup; {adapterFrameworks} use
-        their own behavior APIs.
+        The preview runs Astro. <Link href="/docs/web#installation">Set up your framework</Link> before copying the code.
       </span>
-      <span>
-        Width controls resize the preview container. Resize your browser to test viewport breakpoints.
-      </span>
+      <span>Width controls resize the example. Resize the browser to test breakpoints.</span>
     </div>
     <div class="framework-example__code-actions">
       <CodeTabs

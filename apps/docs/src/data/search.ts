@@ -332,9 +332,12 @@ const recipeItems: DocsSearchItem[] = [
   },
   {
     category: 'Themes',
-    description: 'Preview Dots in light and dark with orange actions, a halftone edge and live progress.',
+    description:
+      'Preview Dots in light and dark, apply the preset to a page or section, and show photo backup progress.',
     href: '/docs/dots',
-    keywords: normalizeKeywords('dots theme dot matrix halftone orange geist pill progress status skeleton loading'),
+    keywords: normalizeKeywords(
+      'dots theme dot matrix halftone orange geist pill progress status skeleton loading preset astro DotProgress DotStatus'
+    ),
     title: 'Dots theme',
     type: 'Recipe'
   },

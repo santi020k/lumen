@@ -1,3 +1,4 @@
+// cspell:words Galería regresiones accesibilidad Previsualizar ancho estrecho texto cambios conexión pendientes sincronizar ediciones permanecen dispositivo hasta vuelva pierde cierras aplicación Reintentar sincronización Todos están sincronizados intento terminó ya guardadas dispositivos Simular Progreso revisión Pantallas revisadas lector pantalla Todavía faltan bienvenida revisar Controles cumplen área táctil mínima Traducciones hablantes nativos
 import LumenIcons
 import LumenUI
 import SwiftUI
@@ -44,6 +45,68 @@ enum PlaygroundRuntimeLocale: String, CaseIterable, Identifiable {
             )
         }
     }
+}
+
+extension PlaygroundRuntimeLocale {
+    var galleryCopy: PlaygroundAccessibilityGalleryCopy {
+        switch self {
+        case .english:
+            PlaygroundAccessibilityGalleryCopy(
+                toggle: "Accessibility regression gallery",
+                stressPreview: "Preview narrow width with accessibility text",
+                pendingTitle: "Offline changes are waiting to sync",
+                pendingDescription: "Edits stay on this device until the connection returns. "
+                    + "Nothing is lost if you close the app.",
+                retry: "Retry sync",
+                syncedTitle: "All changes synced",
+                syncedDescription: { "Sync attempt \($0) finished. Your edits are now saved on every device." },
+                simulateOffline: "Simulate offline",
+                statsLabel: "Accessibility review progress",
+                screensLabel: "Screens reviewed with a screen reader",
+                screensDetail: "Two onboarding screens still need a pass.",
+                targetsLabel: "Controls meeting the minimum touch target",
+                targetsValue: "96%",
+                translationsLabel: "Translations awaiting review by native speakers"
+            )
+        case .spanish:
+            PlaygroundAccessibilityGalleryCopy(
+                toggle: "Galería de regresiones de accesibilidad",
+                stressPreview: "Previsualizar ancho estrecho con texto de accesibilidad",
+                pendingTitle: "Hay cambios sin conexión pendientes de sincronizar",
+                pendingDescription: "Las ediciones permanecen en este dispositivo hasta que vuelva la conexión. "
+                    + "No se pierde nada si cierras la aplicación.",
+                retry: "Reintentar sincronización",
+                syncedTitle: "Todos los cambios están sincronizados",
+                syncedDescription: {
+                    "El intento de sincronización \($0) terminó. Tus ediciones ya están guardadas en todos los dispositivos."
+                },
+                simulateOffline: "Simular sin conexión",
+                statsLabel: "Progreso de la revisión de accesibilidad",
+                screensLabel: "Pantallas revisadas con un lector de pantalla",
+                screensDetail: "Todavía faltan dos pantallas de bienvenida por revisar.",
+                targetsLabel: "Controles que cumplen el área táctil mínima",
+                targetsValue: "96 %",
+                translationsLabel: "Traducciones pendientes de revisión por hablantes nativos"
+            )
+        }
+    }
+}
+
+struct PlaygroundAccessibilityGalleryCopy {
+    let toggle: String
+    let stressPreview: String
+    let pendingTitle: String
+    let pendingDescription: String
+    let retry: String
+    let syncedTitle: String
+    let syncedDescription: (Int) -> String
+    let simulateOffline: String
+    let statsLabel: String
+    let screensLabel: String
+    let screensDetail: String
+    let targetsLabel: String
+    let targetsValue: String
+    let translationsLabel: String
 }
 
 struct PlaygroundLocalizedCopy: Equatable {
@@ -95,6 +158,10 @@ struct PlaygroundSettingsView: View {
     @State private var showNote = false
     @State private var note = ""
     @State private var followApp = false
+    @State private var showsAccessibilityGallery = false
+    @State private var galleryStressPreview = false
+    @State private var gallerySyncAttempts = 0
+    @State private var gallerySynced = false
 
     var body: some View {
         PlaygroundPage(
@@ -273,8 +340,67 @@ struct PlaygroundSettingsView: View {
                     LumenText(.verbatim(copy.success), variant: .label, tone: .success)
                 }
             }
+            LumenDivider()
+            LumenToggle(isOn: $showsAccessibilityGallery) {
+                Text(verbatim: locale.galleryCopy.toggle)
+            }
+            if showsAccessibilityGallery {
+                accessibilityGallery
+            }
         }
         .environment(\.locale, Locale(identifier: locale.rawValue))
+    }
+
+    /// An opt-in regression gallery: a persistent banner and long stat labels in the current
+    /// language, with an optional narrow, accessibility-size text preview.
+    private var accessibilityGallery: some View {
+        let gallery = locale.galleryCopy
+        return VStack(alignment: .leading, spacing: LumenSpacing.md) {
+            LumenToggle(isOn: $galleryStressPreview) {
+                Text(verbatim: gallery.stressPreview)
+            }
+            VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                // Persistent: no dismiss control, only an action that changes the visible state.
+                if gallerySynced {
+                    LumenBanner(
+                        LocalizedStringKey(gallery.syncedTitle),
+                        description: LocalizedStringKey(gallery.syncedDescription(gallerySyncAttempts)),
+                        variant: .success
+                    ) {
+                        LumenButton(intent: .secondary, action: { gallerySynced = false }) {
+                            Text(verbatim: gallery.simulateOffline)
+                        }
+                    }
+                } else {
+                    LumenBanner(
+                        LocalizedStringKey(gallery.pendingTitle),
+                        description: LocalizedStringKey(gallery.pendingDescription),
+                        variant: .warning
+                    ) {
+                        LumenButton(intent: .secondary, action: {
+                            gallerySyncAttempts += 1
+                            gallerySynced = true
+                        }) {
+                            Text(verbatim: gallery.retry)
+                        }
+                    }
+                }
+                LumenStatGroup(gallery.statsLabel) {
+                    LumenStat(
+                        LocalizedStringKey(gallery.screensLabel),
+                        value: "18/20",
+                        detail: LocalizedStringKey(gallery.screensDetail),
+                        density: .compact
+                    )
+                    LumenStat(LocalizedStringKey(gallery.targetsLabel), value: gallery.targetsValue,
+                              density: .compact, tone: .success)
+                    LumenStat(LocalizedStringKey(gallery.translationsLabel), value: "3",
+                              density: .compact, tone: .warning)
+                }
+            }
+            .frame(maxWidth: galleryStressPreview ? 320 : .infinity, alignment: .leading)
+            .dynamicTypeSize(galleryStressPreview ? .accessibility3 : dynamicTypeSize)
+        }
     }
 
     private var resourcesSection: some View {

@@ -184,7 +184,7 @@
 
 @layer lumen.components {
   .ui-reorderable-list__handle[aria-pressed="true"] {
-    background: hsl(var(--brand));
+    background: hsl(var(--brand-solid));
     color: hsl(var(--on-brand));
   }
 }

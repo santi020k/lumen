@@ -4,6 +4,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GaugeTest {
+    @Test fun gaugeSizesAndDecimalValues() {
+        assertEquals(listOf(72, 108, 144), LumenGaugeSize.entries.map { it.diameter })
+        assertEquals(0.85f, lumenGaugeArcs(8.5f / 10f, null).single().filledEnd, 0.0001f)
+    }
+
     @Test fun segmentedGaugesRetainPartialFillAndGaps() {
         val arcs = lumenGaugeArcs(0.5f, 5)
         assertEquals(5, arcs.size)

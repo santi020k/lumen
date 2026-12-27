@@ -504,6 +504,63 @@ test('content reached by a jump of more than one and a half viewports shows at o
   expect(shownAtOnce(root)).toBe(true)
 })
 
+test('a jump that lands with content partly in view, below the threshold, shows it at once', () => {
+  const desktop = reveal()
+  const phone = reveal()
+
+  scrollWindowTo(window.innerHeight * 1.6)
+  desktop.report(0.06)
+  phone.report(0.13)
+
+  expect(shownAtOnce(desktop.root)).toBe(true)
+  expect(shownAtOnce(phone.root)).toBe(true)
+})
+
+test('a jump leaves content that is not intersecting hidden', () => {
+  const { root, report } = reveal()
+
+  scrollWindowTo(window.innerHeight * 1.6)
+  report(0)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+  expect(root.dataset.uiScrollRevealBound).toBe('true')
+})
+
+test('slow scrolling still waits for the threshold before a partly visible entrance', () => {
+  const { root, report } = reveal()
+
+  scrollSteadily(0, 10, 6)
+  report(0.06)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+
+  report(0.15)
+
+  expect(entering(root)).toBe(true)
+})
+
+test('repeating reveals keep waiting for the threshold during a jump', () => {
+  const { root, report } = reveal({ once: false })
+
+  scrollWindowTo(window.innerHeight * 2)
+  report(0.06)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+})
+
+test('catch-up never shows a partly visible pressed target early', () => {
+  const { root, report } = reveal()
+  const matches = Element.prototype.matches
+
+  // A press held on the content without moving focus into it.
+  vi.spyOn(root, 'matches').mockImplementation(selector => selector === ':active' || matches.call(root, selector))
+  scrollWindowTo(window.innerHeight * 2)
+  report(0.06)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+  expect(root.dataset.uiScrollRevealBound).toBe('true')
+})
+
 test('content reached during a fling shows at once, then entrances resume once it settles', () => {
   const flung = reveal()
   const settled = reveal()

@@ -148,13 +148,31 @@ public enum LumenPhoneCountries {
 }
 
 public func sanitizeLumenPhoneInput(_ input: String) -> String {
-    var normalized = ""
+    normalizeLumenPhoneInput(input, stopsAtExtension: false)
+}
 
-    for character in input.trimmingCharacters(in: .whitespacesAndNewlines) {
-        if character.isASCII && character.isNumber {
-            normalized.append(character)
-        } else if character == "+" && normalized.isEmpty {
-            normalized.append(character)
+/// Normalizes pasted input for resolution: an extension or dial-string parameter never reaches E.164.
+func lumenPhoneDialableInput(_ input: String) -> String {
+    normalizeLumenPhoneInput(input, stopsAtExtension: true)
+}
+
+/// One linear scan that keeps Unicode decimal digits as ASCII and a plus sign before the first digit.
+/// With `stopsAtExtension`, a letter, `#`, `;` or `,` after a digit ends the number, so
+/// `tel:+1-212-555-0123;ext=45` and `+57 601 555 0123 ext. 9` keep only the subscriber number.
+private func normalizeLumenPhoneInput(_ input: String, stopsAtExtension: Bool) -> String {
+    var normalized = ""
+    var sawDigit = false
+
+    for scalar in input.unicodeScalars {
+        let properties = scalar.properties
+        if properties.numericType == .decimal, let value = properties.numericValue {
+            normalized.append(String(Int(value)))
+            sawDigit = true
+        } else if (scalar == "+" || scalar == "\u{FF0B}") && normalized.isEmpty {
+            normalized.append("+")
+        } else if stopsAtExtension && sawDigit &&
+            (properties.isAlphabetic || scalar == "#" || scalar == ";" || scalar == ",") {
+            break
         }
     }
 
@@ -300,7 +318,7 @@ public func resolveLumenPhoneNumber(
     input: String,
     locale: Locale = .current
 ) -> LumenPhoneNumber {
-    let normalized = sanitizeLumenPhoneInput(input)
+    let normalized = lumenPhoneDialableInput(input)
 
     guard !normalized.isEmpty, normalized != "+" else {
         return .empty(country: country)
@@ -345,16 +363,13 @@ func resolveLumenPhoneInputValue(
     let resolved = resolveLumenPhoneNumber(country: country, input: input, locale: locale)
     let allowedRegionCodes = Set(countries.map(\.regionCode))
 
-    guard sanitizeLumenPhoneInput(input).hasPrefix("+"),
+    guard lumenPhoneDialableInput(input).hasPrefix("+"),
           !allowedRegionCodes.contains(resolved.country.regionCode) else {
         return resolved
     }
 
-    return resolveLumenPhoneNumber(
-        country: country,
-        input: resolved.nationalNumber,
-        locale: locale
-    )
+    // Keep the digits editable without silently creating a different local contact.
+    return LumenPhoneNumber(country: country, nationalNumber: resolved.nationalNumber, e164: nil, isValid: false)
 }
 
 func constrainLumenPhoneInputValue(
@@ -533,11 +548,8 @@ public struct LumenPhoneInput: View {
         .background(countryHovered && pickerEnabled ? theme.colors.surfaceMuted : Color.clear, in: Rectangle())
         .onHover { countryHovered = $0 }
         .disabled(!pickerEnabled)
-        .accessibilityLabel(countryButtonAccessibilityLabel)
-    }
-
-    private var countryButtonAccessibilityLabel: String {
-        "\(countrySelectorLabel), \(displayValue.country.displayName), \(displayValue.country.callingCode)"
+        .accessibilityLabel(Text(LocalizedStringKey(countrySelectorLabel)))
+        .accessibilityValue(Text(verbatim: "\(displayValue.country.displayName), \(displayValue.country.callingCode)"))
     }
 
     private var effectiveError: String? {
@@ -597,7 +609,7 @@ public struct LumenPhoneInput: View {
 
     @ViewBuilder
     private var phoneTextField: some View {
-        let field = TextField(numberLabel, text: Binding(
+        let field = TextField(LocalizedStringKey(numberLabel), text: Binding(
             get: { displayValue.nationalNumber },
             set: { input in
                 guard isEnabled && !readOnly else { return }
@@ -619,7 +631,7 @@ public struct LumenPhoneInput: View {
         .padding(.leading, LumenSpacing.md)
         .modifier(LumenFieldEdgeInset(.trailing))
         .lumenAccessibilityHint(localizedError ?? localizedDescription)
-        .accessibilityLabel(numberLabel)
+        .accessibilityLabel(Text(LocalizedStringKey(numberLabel)))
 
         #if os(iOS)
         field
@@ -634,11 +646,12 @@ public struct LumenPhoneInput: View {
         NavigationStack {
             VStack(spacing: LumenSpacing.md) {
                 LumenSearchField(
-                    countrySearchLabel,
+                    String(localized: String.LocalizationValue(stringLiteral: countrySearchLabel), locale: locale),
                     text: Binding(
                         get: { countryQuery },
                         set: { if pickerEnabled { countryQuery = $0 } }
-                    )
+                    ),
+                    clearLabel: String(localized: "Clear search", locale: locale)
                 )
                 .disabled(!pickerEnabled)
 
@@ -675,7 +688,7 @@ public struct LumenPhoneInput: View {
                 .listStyle(.plain)
             }
             .padding(.top, LumenSpacing.md)
-            .navigationTitle(countryPickerTitle)
+            .navigationTitle(LocalizedStringKey(countryPickerTitle))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {

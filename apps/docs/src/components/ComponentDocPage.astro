@@ -5,6 +5,7 @@ import {
   Breadcrumb,
   Callout,
   Code,
+  Collapsible,
   DotPageTransition,
   DotShape,
   Icon,
@@ -69,8 +70,6 @@ const starters: Partial<Record<string, string>> = {
   Thread: threadSnippet()
 }
 const snippets = buildSnippets(component.name, starters[component.name] ?? source)
-const snippetFrameworks = snippets.map(snippet => snippet.label)
-const frameworkChoices = new Intl.ListFormat('en', { type: 'disjunction' }).format(snippetFrameworks)
 const registryEntry = getLumenRegistryItem(component.name)
 const customizationContract = registryEntry?.type === 'component' ? registryEntry.contract : undefined
 const styling = Object.entries(lumenStylingContracts).find(([key]) => key === component.name)?.[1]
@@ -224,14 +223,6 @@ undefined}
         <p>{component.summary}</p>
         <dl class="component-doc-hero__facts" aria-label={`${component.name} support`}>
           <div>
-            <dt><Icon decorative name="layers" size="sm" />Frameworks</dt>
-            <dd>{snippetFrameworks.join(' · ')}</dd>
-          </div>
-          <div>
-            <dt><Icon decorative name="package" size="sm" />Registry</dt>
-            <dd><code>{registryCommand}</code></dd>
-          </div>
-          <div>
             <dt><Icon decorative name="shield-check" size="sm" />Interaction</dt>
             <dd>{requiresAstroRuntime ? 'Enhanced runtime' : 'Native markup'}</dd>
           </div>
@@ -258,19 +249,6 @@ undefined}
       </div>
     </header>
 
-    {component.name === 'DotScene' && (
-      <p id="standalone">
-        For a standalone web page, use <code>mountDots</code> from <code>@santi020k/lumen-dots</code>.{' '}
-        <Link href={dotsOrigin ? `${dotsOrigin}/docs#web` : 'https://github.com/santi020k/lumen/tree/main/packages/dots#readme'}>See the JavaScript setup ↗</Link>
-      </p>
-    )}
-    {dotGuide && <p><Link href={dotGuide}>Open the {component.name} guide in Lumen Dots ↗</Link></p>}
-    {studioLink && <p><Link href={studioHref(studioLink)}>Remix in Studio ↗</Link></p>}
-    {['Form', 'Field', 'ChoiceList', 'CheckboxCard', 'RadioCard'].includes(component.name) && (
-      <p><Link href="/playground#forms">Open the form playground</Link> to try field styles, label positions and states on four example forms.</p>
-    )}
-    {component.name === 'DotField' && <p><Link href="/docs/motion-playground#dots">Open the dot playground</Link> to adjust pattern, density, color, speed and pointer interaction.</p>}
-    {component.name === 'WorldMap' && <p>Explore <Link href="/docs/web/world-map">navigation guidance</Link> and <Link href="/docs/web/world-map/destinations">regional destination examples</Link>.</p>}
     {chartGuide && (
       <p class="text-sm text-ink-soft"><Link href="/docs/web/data-visualization"><Icon name="arrow-left" decorative size="sm" /> All chart guides</Link> · <Link href="/docs/web/data-visualization/setup">Framework setup</Link> · <Link href="/docs/web/data-visualization/native">Native counterparts</Link></p>
     )}
@@ -279,15 +257,9 @@ undefined}
       <div class="component-doc-heading">
         <span>01</span>
         <div>
-          <p>See it and copy it</p>
           <h2 id="preview-title">Framework example</h2>
         </div>
       </div>
-      <p class="max-w-2xl text-sm/7 text-ink-soft">
-        {chartGuide ?
-          `Explore the live chart, then open its code for ${frameworkChoices}.` :
-          `Choose ${frameworkChoices} to compare native usage against the shared visual output. Each example assumes the framework-level setup is already complete.`}
-      </p>
       {component.name === 'WorldMap' && <h3>Dotted destinations</h3>}
       <FrameworkExample
         componentName={component.name}
@@ -297,6 +269,19 @@ undefined}
       >
         {component.name === 'VoiceRecorder' ? <VoiceRecorderDemo><Example /></VoiceRecorderDemo> : <Example />}
       </FrameworkExample>
+      {component.name === 'DotScene' && (
+        <p id="standalone">
+          For a standalone web page, use <code>mountDots</code> from <code>@santi020k/lumen-dots</code>.{' '}
+          <Link href={dotsOrigin ? `${dotsOrigin}/docs#web` : 'https://github.com/santi020k/lumen/tree/main/packages/dots#readme'}>See the JavaScript setup ↗</Link>
+        </p>
+      )}
+      {dotGuide && <p><Link href={dotGuide}>Open the {component.name} guide in Lumen Dots ↗</Link></p>}
+      {studioLink && <p><Link href={studioHref(studioLink)}>Remix in Studio ↗</Link></p>}
+      {['Form', 'Field', 'ChoiceList', 'CheckboxCard', 'RadioCard'].includes(component.name) && (
+        <p><Link href="/playground#forms">Open the form playground</Link> to try field styles, label positions and states on four example forms.</p>
+      )}
+      {component.name === 'DotField' && <p><Link href="/docs/motion-playground#dots">Open the dot playground</Link> to adjust pattern, density, color, speed and pointer interaction.</p>}
+      {component.name === 'WorldMap' && <p>Explore <Link href="/docs/web/world-map">navigation guidance</Link> and <Link href="/docs/web/world-map/destinations">regional destination examples</Link>.</p>}
       {component.name === 'DeviceFrame' && <DeviceFrameUsage />}
       {SolidMapExample && solidMapSnippets && (
         <>
@@ -369,93 +354,96 @@ undefined}
           <code>as</code> and forwards its props.
         </p>
 
-        <div class="
-          grid gap-6
-          xl:grid-cols-2
-        "
-        >
-          <article class="
-            space-y-4 rounded-2xl border border-line bg-surface p-5
+        <Collapsible>
+          <summary>Astro and Next.js setup details</summary>
+          <div class="
+            grid gap-6 pt-4
+            xl:grid-cols-2
           "
           >
-            <div class="space-y-2">
-              <h3 class="font-black text-ink">Astro: import local assets</h3>
-              <p class="text-sm/7 text-ink-soft">
-                A static import supplies intrinsic dimensions and enables build-time processing.
-                Choose <code>layout="full-width"</code> for viewport-width media,{' '}
-                <code>"constrained"</code> for fluid media with a maximum width, or{' '}
-                <code>"fixed"</code> for a fixed-size asset. Astro generates the responsive{' '}
-                <code>srcset</code>, <code>sizes</code>, and layout styles.
-              </p>
-            </div>
-            <CodeBlock code={astroImageOptimizationExample} lang="astro" title="HeroImage.astro" />
-            <ul class="list-disc space-y-2 pl-5 text-sm/7 text-ink-soft">
-              <li>
-                Use <code>priority</code> only for the likely LCP image. Astro applies eager
-                loading, high fetch priority, and synchronous decoding.
-              </li>
-              <li>
-                Public-directory and remote string sources need known dimensions. Use{' '}
-                <code>inferSize</code> for an authorized remote source when its dimensions are not
-                available, and configure remote image domains in the Astro app.
-              </li>
-              <li>
-                Override <code>widths</code>, <code>sizes</code>, <code>quality</code>, or{' '}
-                <code>format</code> only when the layout or delivery target calls for it.
-              </li>
-            </ul>
-            <Link
-              class="text-sm"
-              href="https://docs.astro.build/en/reference/modules/astro-assets/"
-              rel="noopener noreferrer"
-              target="_blank"
-            >Astro Image reference
-            </Link>
-          </article>
+            <article class="
+              space-y-4 rounded-2xl border border-line bg-surface p-5
+            "
+            >
+              <div class="space-y-2">
+                <h3 class="font-black text-ink">Astro: import local assets</h3>
+                <p class="text-sm/7 text-ink-soft">
+                  A static import supplies intrinsic dimensions and enables build-time processing.
+                  Choose <code>layout="full-width"</code> for viewport-width media,{' '}
+                  <code>"constrained"</code> for fluid media with a maximum width, or{' '}
+                  <code>"fixed"</code> for a fixed-size asset. Astro generates the responsive{' '}
+                  <code>srcset</code>, <code>sizes</code>, and layout styles.
+                </p>
+              </div>
+              <CodeBlock code={astroImageOptimizationExample} lang="astro" title="HeroImage.astro" />
+              <ul class="list-disc space-y-2 pl-5 text-sm/7 text-ink-soft">
+                <li>
+                  Use <code>priority</code> only for the likely LCP image. Astro applies eager
+                  loading, high fetch priority, and synchronous decoding.
+                </li>
+                <li>
+                  Public-directory and remote string sources need known dimensions. Use{' '}
+                  <code>inferSize</code> for an authorized remote source when its dimensions are not
+                  available, and configure remote image domains in the Astro app.
+                </li>
+                <li>
+                  Override <code>widths</code>, <code>sizes</code>, <code>quality</code>, or{' '}
+                  <code>format</code> only when the layout or delivery target calls for it.
+                </li>
+              </ul>
+              <Link
+                class="text-sm"
+                href="https://docs.astro.build/en/reference/modules/astro-assets/"
+                rel="noopener noreferrer"
+                target="_blank"
+              >Astro Image reference
+              </Link>
+            </article>
 
-          <article class="
-            space-y-4 rounded-2xl border border-line bg-surface p-5
-          "
-          >
-            <div class="space-y-2">
-              <h3 class="font-black text-ink">Next.js: pass next/image through as</h3>
-              <p class="text-sm/7 text-ink-soft">
-                Passing <code>NextImage</code> keeps Next.js in charge of resizing, format
-                negotiation, caching, placeholders, and preloading. With an optimizer supplied,
-                Lumen does not inject its native <code>loading="lazy"</code> default.
-              </p>
-            </div>
-            <CodeBlock code={nextImageOptimizationExample} lang="tsx" title="HeroImage.tsx" />
-            <ul class="list-disc space-y-2 pl-5 text-sm/7 text-ink-soft">
-              <li>
-                Static imports provide dimensions and can provide blur data automatically. String
-                or remote sources need <code>width</code> and <code>height</code>, unless{' '}
-                <code>fill</code> is used.
-              </li>
-              <li>
-                Add an accurate <code>sizes</code> value for responsive or <code>fill</code>{' '}
-                images; without it the browser can select an unnecessarily large candidate.
-              </li>
-              <li>
-                In Next.js 16+, use <code>preload</code> for the one clear LCP image; do not combine
-                it with <code>loading</code> or <code>fetchPriority</code>. Leave below-the-fold
-                images on Next.js defaults.
-              </li>
-              <li>
-                Allow remote sources with narrow <code>images.remotePatterns</code> entries in{' '}
-                <code>next.config</code>. For <code>fill</code>, give the parent a positioned box
-                and a real size.
-              </li>
-            </ul>
-            <Link
-              class="text-sm"
-              href="https://nextjs.org/docs/app/api-reference/components/image"
-              rel="noopener noreferrer"
-              target="_blank"
-            >Next.js Image reference
-            </Link>
-          </article>
-        </div>
+            <article class="
+              space-y-4 rounded-2xl border border-line bg-surface p-5
+            "
+            >
+              <div class="space-y-2">
+                <h3 class="font-black text-ink">Next.js: pass next/image through as</h3>
+                <p class="text-sm/7 text-ink-soft">
+                  Passing <code>NextImage</code> keeps Next.js in charge of resizing, format
+                  negotiation, caching, placeholders, and preloading. With an optimizer supplied,
+                  Lumen does not inject its native <code>loading="lazy"</code> default.
+                </p>
+              </div>
+              <CodeBlock code={nextImageOptimizationExample} lang="tsx" title="HeroImage.tsx" />
+              <ul class="list-disc space-y-2 pl-5 text-sm/7 text-ink-soft">
+                <li>
+                  Static imports provide dimensions and can provide blur data automatically. String
+                  or remote sources need <code>width</code> and <code>height</code>, unless{' '}
+                  <code>fill</code> is used.
+                </li>
+                <li>
+                  Add an accurate <code>sizes</code> value for responsive or <code>fill</code>{' '}
+                  images; without it the browser can select an unnecessarily large candidate.
+                </li>
+                <li>
+                  In Next.js 16+, use <code>preload</code> for the one clear LCP image; do not combine
+                  it with <code>loading</code> or <code>fetchPriority</code>. Leave below-the-fold
+                  images on Next.js defaults.
+                </li>
+                <li>
+                  Allow remote sources with narrow <code>images.remotePatterns</code> entries in{' '}
+                  <code>next.config</code>. For <code>fill</code>, give the parent a positioned box
+                  and a real size.
+                </li>
+              </ul>
+              <Link
+                class="text-sm"
+                href="https://nextjs.org/docs/app/api-reference/components/image"
+                rel="noopener noreferrer"
+                target="_blank"
+              >Next.js Image reference
+              </Link>
+            </article>
+          </div>
+        </Collapsible>
 
         <aside class="
           rounded-2xl border border-line bg-surface-muted p-5 text-sm/7
@@ -475,13 +463,11 @@ undefined}
       <div class="component-doc-heading">
         <span>{isImage ? '03' : '02'}</span>
         <div>
-          <p>Choose your target</p>
           <h2 id="install-title">Add this component</h2>
         </div>
       </div>
       <p class="max-w-2xl text-sm/7 text-ink-soft">
-        Choose the package for your runtime. All adapters share the Lumen stylesheet. Use the
-        matching registry command when you want a local wrapper for that framework.
+        Install the package for your runtime, or add a local wrapper with the registry command.
       </p>
       <Tabs>
         <div role="tablist" aria-label="Package install">
@@ -549,8 +535,8 @@ undefined}
         >API reference
         </h2>
         <p class="max-w-2xl text-sm/7 text-ink-soft">
-          Lumen-specific props and runtime attributes for the Astro primitive. Use the framework differences above and the copyable examples for React composition and
-          Elements attributes; the public adapter types define their supported contracts.
+          Props and runtime attributes for the Astro primitive. Other adapters follow their public
+          types and the framework notes above.
         </p>
       </div>
       <DocsReferenceTable
