@@ -141,6 +141,7 @@ import {
   resolveLumenPhoneBackspace
 } from '@santi020k/lumen-core/phone-loader'
 import {
+  bindLumenNumberCount,
   createLumenRevealController,
   type LumenRevealAnimation,
   type LumenRevealDistance,
@@ -7785,14 +7786,6 @@ type MotionAnimation = LumenRevealAnimation
 
 type MotionDuration = LumenMotionDuration
 
-const parseMotionDuration = (value: string): number => {
-  const parsedDuration = Number.parseFloat(value)
-
-  if (!Number.isFinite(parsedDuration)) return 300
-
-  return value.endsWith('ms') ? parsedDuration : parsedDuration * 1000
-}
-
 export interface ScrollRevealProps extends ComponentPropsWithoutRef<'div'> {
   animation?: MotionAnimation
   delay?: number
@@ -8017,58 +8010,9 @@ export const AnimatedNumber = ({
 
     const format = (current: number) => `${prefix}${formatter.format(current)}${suffix}`
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') {
-      output.textContent = format(value)
-
-      return
-    }
-
-    output.textContent = format(from)
-
     const root = output.parentElement
 
-    if (!root) return
-
-    // Cancel a running count on cleanup, so switching to the odometer never writes into its reels.
-    let frame: number | undefined
-
-    const observer = new IntersectionObserver(
-      entries => {
-        if (!entries.some(entry => entry.isIntersecting)) return
-
-        observer.disconnect()
-
-        const durationValue = getComputedStyle(root).getPropertyValue('--ui-motion-duration').trim()
-
-        const durationMs = parseMotionDuration(durationValue)
-        const startedAt = performance.now()
-
-        const update = (now: number) => {
-          const progress = Math.min(1, (now - startedAt) / Math.max(1, durationMs))
-
-          const eased = 1 - (1 - progress) ** 3
-
-          output.textContent = format(from + (value - from) * eased)
-
-          if (progress < 1) {
-            frame = requestAnimationFrame(update)
-          } else {
-            output.textContent = format(value)
-          }
-        }
-
-        frame = requestAnimationFrame(update)
-      },
-      { threshold: 0.15 }
-    )
-
-    observer.observe(root)
-
-    return () => {
-      observer.disconnect()
-
-      if (frame !== undefined) cancelAnimationFrame(frame)
-    }
+    if (root) return bindLumenNumberCount(root, output, from, value, format)
   }, [formatter, from, prefix, safeVariant, suffix, value])
 
   return (
