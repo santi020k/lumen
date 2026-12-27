@@ -1,6 +1,5 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 
-/* A local preference can reduce motion without changing the operating system setting. */
 [data-ui-motion="reduce"],
 [data-ui-motion="reduce"]::before,
 [data-ui-motion="reduce"]::after,
@@ -9,49 +8,42 @@
 [data-ui-motion="reduce"] *::before,
 [data-ui-motion="reduce"] *::after,
 [data-ui-motion="reduce"] ::backdrop {
-  /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
+  /* biome-ignore-start lint/complexity/noImportantStyles: override component motion */
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
-  /* biome-ignore-end lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
+  /* biome-ignore-end lint/complexity/noImportantStyles: override component motion */
 }
 
-[data-ui-motion="reduce"].ui-scroll-reveal,
-[data-ui-motion="reduce"] .ui-scroll-reveal,
-[data-ui-motion="reduce"].ui-reveal-group > *,
-[data-ui-motion="reduce"] .ui-reveal-group > *,
-[data-ui-motion="reduce"].ui-scroll-reveal-curtain > :is(img, picture, video, svg),
-[data-ui-motion="reduce"] .ui-scroll-reveal-curtain > :is(img, picture, video, svg),
-[data-ui-motion="reduce"].ui-reveal-group-curtain > * > :is(img, picture, video, svg),
-[data-ui-motion="reduce"] .ui-reveal-group-curtain > * > :is(img, picture, video, svg) {
+.ui-scroll-reveal:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+.ui-reveal-group:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) > *,
+.ui-scroll-reveal-curtain:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) > :is(img, picture, video, svg),
+.ui-reveal-group-curtain:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+  > *
+  > :is(img, picture, video, svg) {
   opacity: 1;
   transform: none;
 }
 
-/* Only the masking reveal variants own mask; other consumer masks stay intact. */
-[data-ui-motion="reduce"]:is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule),
-[data-ui-motion="reduce"] :is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule),
-[data-ui-motion="reduce"]:is(.ui-reveal-group-curtain, .ui-reveal-group-rule) > *,
-[data-ui-motion="reduce"] :is(.ui-reveal-group-curtain, .ui-reveal-group-rule) > * {
-  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound reveal mask rules */
+:is(.ui-scroll-reveal-curtain, .ui-scroll-reveal-rule):is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+:is(.ui-reveal-group-curtain, .ui-reveal-group-rule):is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) > * {
+  /* biome-ignore lint/complexity/noImportantStyles: override component motion */
   mask: none !important;
 }
 
-/* Split text hides its glyphs only while bound; a local reduction shows them at rest. */
 [data-ui-motion="reduce"].ui-split-text .ui-split-text__item,
 [data-ui-motion="reduce"] .ui-split-text .ui-split-text__item {
-  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound split text rules */
+  /* biome-ignore lint/complexity/noImportantStyles: override component motion */
   opacity: 1 !important;
-  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound split text rules */
+  /* biome-ignore lint/complexity/noImportantStyles: override component motion */
   transform: none !important;
 }
 
 [data-ui-motion="reduce"] .ui-animated-number__reel {
-  /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound odometer reel rules */
+  /* biome-ignore lint/complexity/noImportantStyles: override component motion */
   translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20) !important;
 }
 
-/* Reading surfaces. Keep scroll progress local to each edge, even for nested sections. */
 @property --ui-curve-progress {
   syntax: "<number>";
   inherits: false;
