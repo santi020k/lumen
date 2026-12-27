@@ -121,7 +121,13 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
       local -= scene.seconds
       index++
     }
-    const paint = (first: DotComposition, second: DotComposition | undefined, at: number, n: number) => {
+    const paint = (
+      first: DotComposition,
+      second: DotComposition | undefined,
+      at: number,
+      n: number,
+      motion?: number
+    ) => {
       const a = dotFrameAt(first, at / first.seconds)
       const b = second ? dotFrameAt(second, 0) : a
       const fraction = second ? clampDot(1 - (a.seconds - at) / Math.min(a.seconds, b.duration)) : 0
@@ -131,7 +137,7 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
       const density = Math.min(n, a.density + (b.density - a.density) * fraction)
       const isNetwork = a.pattern === 'network'
       const continuous = project.scenes.length === 1 && head === undefined && project.playback === 'loop'
-      const now = continuous ? time : at
+      const now = motion ?? (continuous ? time : at)
       const nodes: DotInk[] = []
       context.save()
       const glow = a.glow * pixels
@@ -203,9 +209,18 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
       }
       context.restore()
     }
+    // Keep looping layers moving across scene boundaries and resume from the selected time.
+    const loop = project.playback === 'loop'
+    const layerClock = loop && head === undefined ? Math.max(0, time) : timeline
     for (const { layer, count } of layers) {
-      const at = timeline % layer.seconds
-      paint(layer, undefined, progress === 1 && at === 0 ? layer.seconds : at, count)
+      const at = layerClock % layer.seconds
+      paint(
+        layer,
+        undefined,
+        !loop && progress === 1 && at === 0 ? layer.seconds : at,
+        count,
+        loop ? layerClock : undefined
+      )
     }
     const scene = project.scenes[index]
     const next =

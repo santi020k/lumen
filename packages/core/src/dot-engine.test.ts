@@ -327,9 +327,46 @@ describe('adaptive decorative layers', () => {
     expect(draw(canvas, 0, undefined, true, 0.25)).toEqual(draw(canvas, 10, undefined, true, 0.25))
   })
 
+  it('seeks a looping single scene with a shorter layer to the frame live playback draws', () => {
+    const canvas = document.createElement('canvas')
+    const draw = createDotRenderer(
+      readDotProject({
+        playback: 'loop',
+        scenes: [{ pattern: 'sphere', density: 80, seconds: 4 }],
+        layers: [
+          { pattern: 'wave', density: 80, seconds: 1.5, keyframes: [{ property: 'density', at: 1, value: 200 }] }
+        ]
+      })
+    )
+    // Resuming from a seek continues the clock at the selected second, so both frames must match.
+    expect(draw(canvas, 99, undefined, true, 0.5)).toEqual(draw(canvas, 2, undefined, true))
+    expect(draw(canvas, 0, undefined, true, 0.25)).toEqual(draw(canvas, 1, undefined, true))
+  })
+
+  it('keeps a shorter looping layer continuous across the project loop boundary', () => {
+    const canvas = document.createElement('canvas')
+    const draw = createDotRenderer(
+      readDotProject({
+        playback: 'loop',
+        scenes: [{ pattern: 'sphere', density: 80, seconds: 2 }],
+        layers: [
+          { pattern: 'wave', density: 80, seconds: 1.5, keyframes: [{ property: 'density', at: 1, value: 200 }] }
+        ]
+      })
+    )
+    const before = draw(canvas, 2 - 1e-7, undefined, true)
+    const after = draw(canvas, 2 + 1e-7, undefined, true)
+    expect(after).toHaveLength(before.length)
+    for (const [index, ink] of after.entries()) {
+      expect(ink.x).toBeCloseTo(before[index]?.x ?? Number.NaN, 1)
+      expect(ink.y).toBeCloseTo(before[index]?.y ?? Number.NaN, 1)
+    }
+  })
+
   it('freezes, seeks and resumes a one-shot sequence without scheduling idle frames', async () => {
     const root = mount('<div data-slot="dot-sequence"></div>')
-    root.dataset.config = JSON.stringify({ playback: 'once', scenes: [{ pattern: 'sphere', seconds: 1, density: 80 }] })
+    const config = { playback: 'once', scenes: [{ pattern: 'sphere', seconds: 1, density: 80 }] } as const
+    root.dataset.config = JSON.stringify(config)
     const dispose = bindDotComposition(root)
     show(true)
     run(0.3)
@@ -343,13 +380,22 @@ describe('adaptive decorative layers', () => {
     root.dataset.position = '0.9'
     await Promise.resolve()
     run(1)
-    expect(context.arc.mock.calls.slice(-80)).not.toEqual(before)
+    const selectedFrame = context.arc.mock.calls.slice(-80)
+    expect(selectedFrame).not.toEqual(before)
     expect(frames).toHaveLength(0)
     delete root.dataset.position
     delete root.dataset.paused
     await Promise.resolve()
+    // The first live frame continues from the selected position instead of jumping.
+    run(0.04)
+    expect(context.arc.mock.calls.slice(-80)).toEqual(selectedFrame)
     run(0.25)
     expect(frames).toHaveLength(0)
+    // Playback then ends on the sequence's last frame.
+    const last = context.arc.mock.calls.slice(-80)
+    createDotRenderer(readDotProject(config))(document.createElement('canvas'), 1)
+    expect(last).toEqual(context.arc.mock.calls.slice(-80))
+    expect(last).not.toEqual(selectedFrame)
     root.dataset.config = JSON.stringify({ pattern: 'wave' })
     await Promise.resolve()
     run(0.1)
