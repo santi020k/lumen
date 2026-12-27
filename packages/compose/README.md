@@ -241,7 +241,8 @@ step ticks on the track only when there are ten or fewer intervals. Multi-select
 neutral muted chip, and a chip label stays on one line.
 
 Use `tone` on `LumenSlider` to change both the active track and the thumb. It defaults to
-`LumenMetricTone.Brand`. The disabled state uses muted ink. An app that renders its own heading
+`LumenMetricTone.Brand`. Pass `activeColor` to override the enabled color for a product scale.
+The disabled state uses muted ink. An app that renders its own heading
 can hide the built-in row with `showsLabel = false`. The adjustable control keeps its name and
 formatted value. Include the meaning of the tone in the value.
 
@@ -304,6 +305,20 @@ LumenFormAppearance(LumenFieldVariant.Filled, LumenLabelPlacement.Inside) {
 Use `lumenUsesFormLook()` in your own field to know when a default box would look out of place.
 
 ### Overlays, navigation and status
+
+In 7.2, `LumenSheet` and `LumenAlertDialog` use the caller’s
+`LocalContext`, `LocalConfiguration` and `LocalResources`. Resolve strings inside the form so they
+follow in-app language changes. Keep the draft above the sheet and pass translated button labels,
+including cancel and loading labels, explicitly.
+
+```kotlin
+val draft = rememberTextFieldState()
+LumenSheet(visible, onDismiss, actions = {
+    LumenButton(onClick = onSave) { Text(stringResource(R.string.save)) }
+}) {
+    LumenTextarea(draft, stringResource(R.string.notes), lineLimits = TextFieldLineLimits.MultiLine(2, 6))
+}
+```
 
 Overlays share one scrim: ink-tinted at 48% in light schemes and black at 60% in dark ones.
 `LumenAlertDialog` and `LumenSheet` draw a surface panel with an 18 sp semibold title and a soft
@@ -979,6 +994,12 @@ LumenLineChart(
     reference = LumenChartReference(label = "Target", value = 70.0)
 )
 ```
+
+For a duration trend, use `yRange = 0.0..72.0` and a reference at 60 seconds. Pass
+`pointColor = { colorsById[it.id] }` to override individual marker colors. Return `null` for the
+usual tone or series marker. Set `yRange = null` to use automatic bounds with custom colors.
+Keep the intensity description in each datum’s localized `toneLabel`. A line chart ignores an
+invalid range or one that would hide a reading or reference and scales automatically.
 
 `formatX` and `formatValue` format readable data; `formatValue` also formats the reference value.
 For localized summary sentences, provide `formatSummary` or an explicit chart `summary` as well.

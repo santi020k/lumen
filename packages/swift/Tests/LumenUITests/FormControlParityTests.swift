@@ -81,6 +81,8 @@ private func switchContrast(_ first: Color, _ second: Color) throws -> Double {
         ]
         for (tone, color) in tones {
             #expect(LumenSliderMetrics.activeColor(theme: theme, tone: tone, enabled: true) == color)
+            #expect(LumenSliderMetrics.activeColor(theme: theme, tone: tone, enabled: true, overrideColor: .pink) == .pink)
+            #expect(LumenSliderMetrics.activeColor(theme: theme, tone: tone, enabled: false, overrideColor: .pink) == colors.inkMuted)
             #expect(LumenSliderMetrics.activeColor(theme: theme, tone: tone, enabled: false) == colors.inkMuted)
         }
     }

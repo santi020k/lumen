@@ -513,8 +513,9 @@ Use `LumenSlider(..., onEditingChanged:)` to begin and end an application-owned 
 Use `Float`, `CGFloat` or `Double` for the binding, bounds and step. iOS 16 and watchOS use the
 native slider. iOS 17 and later, macOS and visionOS use the Lumen track with keyboard adjustment.
 Use `tone` to color the thumb and active track with a `LumenMetricTone` from the current palette.
-The default is `.brand`. Disabled sliders use muted ink. Include the meaning in `valueLabel` so
-it remains available without color. Set `showsLabel: false` when a setting has its own heading.
+The default is `.brand`. Pass `activeColor` for a product scale. Disabled sliders use muted ink.
+Include the meaning in `valueLabel` so it remains available without color.
+Set `showsLabel: false` when a setting has its own heading.
 The adjustable control keeps its accessible name and value.
 
 ```swift
@@ -1110,6 +1111,12 @@ LumenCard {
     )
 }
 ```
+
+For a duration trend, use `yRange: 0...72` and a reference at 60 seconds. Set
+`pointColor: colorsByID[id]` on each `LumenChartDatum` to override its line marker color.
+A missing color uses the usual tone or series marker.
+Keep the intensity description in each datum’s localized `toneLabel`. A line chart ignores an
+invalid range or one that would hide a reading or reference and scales automatically.
 
 Use `.time(Date)` for real time coordinates and `.number(Double)` for numeric coordinates. Keep
 `showData` enabled unless equivalent accessible values appear nearby. `bare` and `height` are
