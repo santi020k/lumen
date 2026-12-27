@@ -152,6 +152,30 @@ const stage = (phone = true) => {
   return { root, tide, portrait, flight, frame, flush, slots, scroll, draws, stages }
 }
 
+test('a long browser idle deadline still yields between expensive preparations', () => {
+  const slots: IdleRequestCallback[] = []
+  vi.stubGlobal('requestIdleCallback', (callback: IdleRequestCallback) => slots.push(callback))
+  vi.stubGlobal('cancelIdleCallback', () => slots.pop())
+  const clock = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValue(7)
+  const warmup = createWarmup()
+  let count = 0
+  try {
+    warmup.add(() => {
+      if (count >= 2) return
+      return () => {
+        count++
+      }
+    })
+    warmup.wake()
+    slots.shift()?.({ didTimeout: false, timeRemaining: () => 50 })
+    expect(count).toBe(1)
+    expect(slots).toHaveLength(1)
+  } finally {
+    clock.mockRestore()
+    warmup.dispose()
+  }
+})
+
 test('runs one job per quiet moment, more when time is left, and nothing after disposal', () => {
   const slots: Array<(remaining: () => number) => void> = []
   const warmup = createWarmup(run => {

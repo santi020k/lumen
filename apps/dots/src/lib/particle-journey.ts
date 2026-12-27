@@ -137,7 +137,8 @@ const titleCloud = (heading: HTMLElement) => {
       fade(null)
       return
     }
-    fade(String(0.06 + 0.94 * rampDot(0.57, 1, amount)))
+    // Keep the headline readable from the first paint while the particles assemble.
+    if (heading.tagName !== 'H1') fade(String(0.06 + 0.94 * rampDot(0.57, 1, amount)))
     if (amount <= 0 || !samples) return
     const { width, height } = frame
     for (const dot of samples) {
