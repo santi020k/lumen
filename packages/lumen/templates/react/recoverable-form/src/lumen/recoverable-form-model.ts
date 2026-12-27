@@ -227,7 +227,7 @@ export const getBrowserDraftStorage = (): DraftStorage | undefined => {
   }
 }
 
-export interface LatestRequest {
+interface LatestRequest {
   /** True while no newer request has started and this one has not been cancelled. */
   isCurrent: () => boolean
   signal: AbortSignal

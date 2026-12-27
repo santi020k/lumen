@@ -54,7 +54,7 @@ try {
         }
       }
       const versions = await Promise.all(['before', 'after'].map(load))
-      const { encodePicture } = await import('/before/dot-picture.js')
+      const { encodePicture } = await import(new URL('/before/dot-picture.js', location.origin).href)
       const picture = {
         pattern: 'image',
         imageStyle: 'afterglow',

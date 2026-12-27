@@ -4,8 +4,8 @@ import { type DotScrollFrame, DotSequence, type DotSequenceFrame, mountDots } fr
 
 import { createWarmup } from './flight-warmup'
 import { journeyTransitions, sceneFlight } from './scene-flight'
+import { lumenColors } from './wordmark'
 
-const sparks = ['#ffab61', '#ff7644', '#ff6561', '#ff4f89', '#d378f7', '#b690ff']
 const circle = Math.PI * 2
 
 // Sample the line breaks and font metrics of the real heading. The canvas is
@@ -78,8 +78,8 @@ const bindSignature = (root: HTMLElement) => {
       const row = scale * (bounds.top - frame.top + dot.y)
       const wake = dot.depth ** 5 * 300 * t
       const radius = (0.43 + 0.08 * Math.cos(dot.phase)) * pitch * scale
-      const ember = t < 0.59 ? 0xff9e63 : 0xff676a
-      const rgb = dot.phase < 1.4 ? 0xffdfad : ember
+      const violet = t < 0.59 ? 0x4a2cdd : 0x998ae5
+      const rgb = dot.phase < 1.4 ? 0xaa99ff : violet
       const point = { x: start, y: row, radius, rgb, glint: 0.5 }
       if (wake < 5) return [point]
       return [
@@ -145,7 +145,7 @@ const titleCloud = (heading: HTMLElement) => {
       const y = rect.top + dot.y + flight * (0.14 + 0.42 * Math.cos(arc) + 0.18 * dot.depth) * height
       if (x < 0 || x > width || y < 0 || y > height) continue
       ctx.globalAlpha = (1 - rampDot(0.81, 1, amount)) * (0.72 + settle * 0.28) * rampDot(0, 0.11, amount)
-      ctx.fillStyle = settle > 0.72 ? dot.hue : (sparks[Math.floor(dot.depth * sparks.length)] ?? '#ff7244')
+      ctx.fillStyle = settle > 0.72 ? dot.hue : (lumenColors[Math.floor(dot.depth * lumenColors.length)] ?? '#4a2cdd')
       ctx.beginPath()
       ctx.arc(x, y, dot.size * (0.6 + 0.4 * settle), 0, circle)
       ctx.fill()

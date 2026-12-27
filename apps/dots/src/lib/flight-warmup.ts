@@ -14,7 +14,7 @@ const maxJobs = 12
  * Prefer idle callbacks. Safari has none, so queue a task from an animation frame: it runs once that
  * frame has been rendered and leaves the rest of the frame budget to the work.
  */
-export const quietMoment: WarmSchedule = run => {
+const quietMoment: WarmSchedule = run => {
   if (typeof window.requestIdleCallback === 'function') {
     const id = window.requestIdleCallback(
       deadline => {

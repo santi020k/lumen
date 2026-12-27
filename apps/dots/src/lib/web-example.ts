@@ -10,7 +10,7 @@ export const exampleScene = {
 } satisfies DotsConfig
 
 /** Pasted links may exceed the legacy limit only by packed image data. */
-export const maxLegacySharedLinkChars = 600000
+const maxLegacySharedLinkChars = 600000
 export const maxSharedLinkChars = maxStudioFragmentChars + 4000
 
 /** Decode a pasted share locally. The input URL is never loaded. */

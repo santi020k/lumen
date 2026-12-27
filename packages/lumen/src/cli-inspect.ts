@@ -10,11 +10,11 @@ import { getLumenRegistryItem, type LumenRegistry, type LumenRegistryEntry, lume
 import { getComponentStylesheet } from './style-coverage.js'
 import { terminalLine } from './terminal-output.js'
 
-export type LumenInspectFramework = 'astro' | 'elements' | 'react'
+type LumenInspectFramework = 'astro' | 'elements' | 'react'
 
 const inspectFrameworks: readonly LumenInspectFramework[] = ['astro', 'react', 'elements']
 
-export interface LumenInspectFrameworkReport {
+interface LumenInspectFrameworkReport {
   /** The import statement from the registry contract. */
   import?: string
   /** Stylesheets to import once, in order, when the adapter does not load them automatically. */

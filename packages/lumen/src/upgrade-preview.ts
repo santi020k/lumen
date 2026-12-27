@@ -8,7 +8,7 @@ import type { ConsumerReference } from './consumer-rollout.js'
 import { inspectLumenConsumerUpgradeDetails, type LumenConsumerUpgradeAudit } from './consumer-upgrade-audit.js'
 import { terminalLine } from './terminal-output.js'
 
-export interface LumenUpgradePackageChange {
+interface LumenUpgradePackageChange {
   file: string
   packageName: string
   from: string
@@ -19,7 +19,7 @@ export interface LumenUpgradePackageChange {
   after?: string
 }
 
-export interface LumenUpgradeSourceStep {
+interface LumenUpgradeSourceStep {
   file: string
   rule: string
   message: string

@@ -191,8 +191,16 @@ export const StarterApp = () => {
     const name = `${line.product.name} (${line.variant.label})`
     let message = `${name} quantity is ${next}.`
 
-    if (next === 0) message = `Removed ${name} from the cart.`
-    else if (quantity > line.variant.stock) message = `Only ${line.variant.stock} of ${name} in stock.`
+    if (next === 0) {
+      message = `Removed ${name} from the cart.`
+
+      // The focused line is gone; move to an adjacent line, or to the cart heading when it empties.
+      const index = lines.indexOf(line)
+      const adjacent = lines[index + 1] ?? lines[index - 1]
+      const targetId = adjacent ? `commerce-remove-${adjacent.variantId}` : 'commerce-cart'
+
+      requestAnimationFrame(() => document.getElementById(targetId)?.focus())
+    } else if (quantity > line.variant.stock) message = `Only ${line.variant.stock} of ${name} in stock.`
 
     setStatus(message)
   }
@@ -374,7 +382,7 @@ export const StarterApp = () => {
 
             <Card as="aside" aria-labelledby="commerce-cart" className="starter-app__cart">
               <CardHeader>
-                <CardTitle as="h2" id="commerce-cart">
+                <CardTitle as="h2" id="commerce-cart" tabIndex={-1}>
                   Cart
                 </CardTitle>
               </CardHeader>
@@ -416,6 +424,7 @@ export const StarterApp = () => {
                             </Button>
                             <Button
                               aria-label={`Remove ${name}`}
+                              id={`commerce-remove-${line.variantId}`}
                               onClick={() => {
                                 setQuantity(line.variantId, 0)
                               }}

@@ -42,7 +42,7 @@ export const qualityDimensionIds = [
   'adoption'
 ] as const
 
-export type QualityDimensionId = (typeof qualityDimensionIds)[number]
+type QualityDimensionId = (typeof qualityDimensionIds)[number]
 
 export type QualityEvidenceStatus = 'automated' | 'budgeted' | 'documented' | 'measured' | 'missing' | 'open'
 
@@ -95,13 +95,13 @@ export const qualityEvidenceStatuses: readonly QualityStatusDefinition[] = [
   }
 ]
 
-export interface QualityDimension {
+interface QualityDimension {
   description: string
   id: QualityDimensionId
   label: string
 }
 
-export const qualityDimensions: readonly QualityDimension[] = [
+const qualityDimensions: readonly QualityDimension[] = [
   {
     description: 'Automated keyboard tests, or keyboard interactions documented on the component page.',
     id: 'keyboard',
@@ -145,13 +145,13 @@ export const qualityDimensions: readonly QualityDimension[] = [
   }
 ]
 
-export interface QualityEvidenceSource {
+interface QualityEvidenceSource {
   label: string
   /** Repository-relative path. */
   path: string
 }
 
-export interface QualityEvidenceCell {
+interface QualityEvidenceCell {
   dimension: QualityDimensionId
   /** Empty only when the status is `missing`. */
   sources: readonly QualityEvidenceSource[]
@@ -182,7 +182,7 @@ export interface QualityOpenCheck {
   section: string
 }
 
-export interface QualityJsMeasurement {
+interface QualityJsMeasurement {
   gzip: number
   raw: number
   /** The revision the comment in scripts/check-bundle-size.mjs names, when it names one. */
@@ -219,7 +219,7 @@ export interface QualityAdoptionCount {
   scannedRepositories: number
 }
 
-export interface QualityPlatformCoverage {
+interface QualityPlatformCoverage {
   /** Adapters with a supported implementation. */
   available: readonly ParityAdapterId[]
   /** Parity cells in the order of `parityMatrix.adapters`; web-only components carry only web and Rust cells. */
@@ -254,14 +254,14 @@ export interface QualityCatalogNote {
   summary: string
 }
 
-export interface QualityDimensionSummary {
+interface QualityDimensionSummary {
   counts: Readonly<Record<QualityEvidenceStatus, number>>
   dimension: QualityDimensionId
   /** Rows whose evidence is `automated` or `measured`. */
   verified: number
 }
 
-export interface QualityDashboardSummary {
+interface QualityDashboardSummary {
   componentCount: number
   dimensions: readonly QualityDimensionSummary[]
   nativeOnlyContractCount: number

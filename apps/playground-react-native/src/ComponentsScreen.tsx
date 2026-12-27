@@ -645,7 +645,7 @@ const EmptyStateExample = (): ReactElement => {
 }
 
 /** Saves the open component as a Home shortcut; the app owns the list and its labels. */
-export interface CatalogFavoriteControl {
+interface CatalogFavoriteControl {
   active: boolean
   labels: { add: string; remove: string }
   onToggle: () => void

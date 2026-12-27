@@ -47,7 +47,7 @@ export const imagePalettes = {
   monochrome: { colors: ['#1c1c1f', '#a3a3a8', '#ffffff'], tint: 0, saturation: 0, bloomTint: 0 }
 } satisfies Record<string, Required<PaletteFields>>
 
-export const imagePaletteIds = ['original', 'gold', 'ultraviolet', 'monochrome', 'custom'] as const
+const imagePaletteIds = ['original', 'gold', 'ultraviolet', 'monochrome', 'custom'] as const
 export type ImagePaletteId = (typeof imagePaletteIds)[number]
 
 export const readImagePalette = (value: unknown): ImagePaletteId =>

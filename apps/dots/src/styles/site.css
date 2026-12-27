@@ -8,6 +8,12 @@
   --docs-font-mono: var(--mono);
   --ui-font: "Lumen Geist", system-ui, sans-serif;
   --ui-font-mono: var(--mono);
+  --ui-button-link-radius: 2rem;
+  --ui-button-radius: 2rem;
+}
+
+/* Leave the homepage on the canonical Lumen foundation in both schemes. */
+:root:not(:has([data-dots-page="home"])) {
   --ink: 232 25% 10%;
   --ink-soft: 231 10% 34%;
   --ink-muted: 232 8% 40%;
@@ -19,11 +25,9 @@
   --brand-solid: 244 92% 60%;
   --brand-soft: 243 100% 96%;
   --on-brand: 0 0% 100%;
-  --ui-button-link-radius: 2rem;
-  --ui-button-radius: 2rem;
   color-scheme: light;
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"]:not(:has([data-dots-page="home"])) {
   --ink: 232 25% 97%;
   --ink-soft: 230 12% 79%;
   --ink-muted: 230 12% 68%;
@@ -84,7 +88,7 @@ main [data-preset-name][hidden] {
 .mast {
   border-bottom: 1px solid hsl(var(--line));
 }
-[data-dots-page] {
+[data-dots-page="guide"] {
   --canvas: 42 24% 96%;
   --ink: 0 0% 5%;
   --ink-soft: 12 4% 31%;
@@ -93,7 +97,7 @@ main [data-preset-name][hidden] {
   --brand-solid: 12 83% 40%;
   --brand-soft: 17 92% 93%;
 }
-:root[data-theme="dark"] [data-dots-page] {
+:root[data-theme="dark"] [data-dots-page="guide"] {
   --canvas: 0 0% 7%;
   --ink: 40 20% 96%;
   --ink-soft: 12 4% 76%;
@@ -107,30 +111,14 @@ main [data-preset-name][hidden] {
   z-index: 5;
   width: 100%;
   border: 0;
-}
-[data-dots-page="home"] .mast,
-[data-dots-page="home"] .overture,
-[data-dots-page="home"] .showcase {
-  --brand: 13 100% 69%;
-  --ink: 0 0% 100%;
-  --ink-soft: 0 0% 83%;
-  --canvas: 0 0% 4%;
-  --surface-muted: 0 0% 16%;
-  --brand-solid: 13 100% 62%;
-  --line: 0 0% 14%;
-  background: var(--night);
-  color: white;
-}
-[data-dots-page="home"] .mast {
-  background: transparent;
   padding-top: 1rem;
 }
 [data-dots-page="home"] .mast-row.shell {
   min-height: 4.1rem;
   padding: 0.55rem 0.65rem 0.55rem 1.25rem;
   border-radius: 3rem;
-  background: #141316e8;
-  border: 1px solid #ffffff26;
+  background: hsl(var(--surface) / 0.92);
+  border: 1px solid hsl(var(--line));
 }
 @media (max-width: 56rem) {
   [data-dots-page="home"] .mast-row.shell {
@@ -247,7 +235,11 @@ a.wordmark {
   color: white;
 }
 [data-dots-page="home"] .tools .mast-action:hover {
-  color: var(--night);
+  background: hsl(var(--ink-soft));
+  color: hsl(var(--on-brand));
+}
+[data-dots-page="home"] .symbol {
+  background: hsl(var(--brand));
 }
 .base {
   border-top: 1px solid hsl(var(--line));

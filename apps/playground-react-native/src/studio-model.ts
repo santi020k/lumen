@@ -61,7 +61,7 @@ export const createDataSeries = (week: number): readonly number[] => {
   return Array.from({ length: 7 }, (_, index) => 30 + (((index + offset) * 37) % 50))
 }
 
-export const studioTextScales = { default: 1, large: 1.3, largest: 1.6 } as const
+const studioTextScales = { default: 1, large: 1.3, largest: 1.6 } as const
 
 export type StudioTextScale = keyof typeof studioTextScales
 

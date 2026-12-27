@@ -20,7 +20,7 @@ export const modalFrameworks = [
   'GPUI'
 ] as const
 
-export type ModalFramework = (typeof modalFrameworks)[number]
+type ModalFramework = (typeof modalFrameworks)[number]
 
 export interface ModalOptions {
   flow: string

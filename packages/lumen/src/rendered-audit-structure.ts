@@ -17,9 +17,9 @@ const controlFindingKinds = [
   'click-without-role'
 ] as const
 
-export type ControlFindingKind = (typeof controlFindingKinds)[number]
+type ControlFindingKind = (typeof controlFindingKinds)[number]
 
-export interface ControlFinding {
+interface ControlFinding {
   kind: ControlFindingKind
   path: string
   control: string
@@ -33,7 +33,7 @@ export interface ControlAudit {
   scanLimitReached: boolean
 }
 
-export interface SpacingFinding {
+interface SpacingFinding {
   path: string
   axis: 'row' | 'column'
   expected: string
