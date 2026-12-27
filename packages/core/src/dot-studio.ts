@@ -1,4 +1,4 @@
-import { type DotCompositionInput, readDotProject } from './dot-composition.js'
+import { type DotCompositionInput, dotProjectDuration, readDotProject } from './dot-composition.js'
 import { clampDot } from './dot-model.js'
 import { createDotRenderer } from './dot-renderer.js'
 import { watchDotTap } from './dot-tap.js'
@@ -64,7 +64,8 @@ export const bindDotComposition = (root: HTMLElement) => {
       return
     }
     previous = now
-    if (!still) clock += elapsed
+    const end = project.playback === 'once' ? dotProjectDuration(project) : Number.POSITIVE_INFINITY
+    if (!still) clock = Math.min(end, clock + elapsed)
     if (touch && touch.age >= 0) {
       touch.age += elapsed
       if (touch.age > 1.8) touch = undefined
@@ -102,6 +103,7 @@ export const bindDotComposition = (root: HTMLElement) => {
     rest =
       still ||
       manual ||
+      (clock >= end && (!touch || touch.age < 0)) ||
       Boolean(fixed && (!touch || touch.age < 0) && project.scenes.length === 1 && !project.layers.length)
     if (!rest) frame = requestAnimationFrame(tick)
   }
@@ -205,7 +207,8 @@ export const bindDotComposition = (root: HTMLElement) => {
   )
   root.addEventListener(
     'lostpointercapture',
-    () => {
+    event => {
+      if (!signature || pen === undefined || event.pointerId !== pen) return
       pen = undefined
       root.dispatchEvent(new CustomEvent('ui:signature-change', { bubbles: true, detail: { pixels: path } }))
     },

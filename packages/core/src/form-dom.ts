@@ -60,7 +60,7 @@ export const readControlGroup = (control: NativeFormControl): NativeFormControl[
 }
 
 /** A comparison key for what a control currently submits. Compare it in memory only; never log or store it. */
-const readControlState = (control: NativeFormControl): string => {
+export const readControlState = (control: NativeFormControl): string => {
   if (isSelect(control)) return JSON.stringify(Array.from(control.selectedOptions, option => option.value))
 
   if (!isInput(control)) return control.value

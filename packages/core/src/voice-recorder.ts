@@ -1094,8 +1094,11 @@ export const bindLumenVoiceRecorder = (
 
   form?.addEventListener(
     'reset',
-    () => {
-      discard('')
+    event => {
+      const resetting = session
+      queueMicrotask(() => {
+        if (!event.defaultPrevented && !destroyed && resetting === session) discard('')
+      })
     },
     { signal }
   )

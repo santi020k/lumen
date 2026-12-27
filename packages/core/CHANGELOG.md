@@ -102,6 +102,8 @@
 
 ### Patch Changes
 
+- Ignore stale field errors after edits, keep voice notes when a reset is cancelled, and stop drawing completed one-shot animations. Preserve network lines in SVG exports and limit signature events to the drawing pointer.
+
 - Let React Native bundlers resolve the shared dot model when Metro processes an import as a require.
 
 - Remove the bottom margin under the last block of a `Callout` inside `Prose` and `Typography`, so its padding is even in every stylesheet order.
