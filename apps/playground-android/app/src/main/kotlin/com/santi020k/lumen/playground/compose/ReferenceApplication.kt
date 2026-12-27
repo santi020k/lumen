@@ -1,3 +1,4 @@
+// cspell:words Galería regresiones accesibilidad Previsualizar ancho estrecho texto cambios conexión pendientes sincronizar ediciones permanecen dispositivo hasta vuelva pierde cierras aplicación Reintentar sincronización Todos están sincronizados intento terminó ya guardadas dispositivos Simular Progreso revisión Pantallas revisadas lector pantalla Todavía faltan bienvenida revisar Controles cumplen área táctil mínima Traducciones hablantes nativos
 package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.layout.Arrangement
@@ -11,10 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,8 +27,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenAdaptiveNavigationScaffold
@@ -33,6 +39,7 @@ import com.santi020k.lumen.LumenAlertDialog
 import com.santi020k.lumen.LumenAlertVariant
 import com.santi020k.lumen.LumenBadge
 import com.santi020k.lumen.LumenBadgeTone
+import com.santi020k.lumen.LumenBanner
 import com.santi020k.lumen.LumenBannerVariant
 import com.santi020k.lumen.LumenBarChart
 import com.santi020k.lumen.LumenButton
@@ -65,6 +72,9 @@ import com.santi020k.lumen.LumenSheet
 import com.santi020k.lumen.LumenSkeleton
 import com.santi020k.lumen.LumenSkeletonShape
 import com.santi020k.lumen.LumenSpacing
+import com.santi020k.lumen.LumenStat
+import com.santi020k.lumen.LumenStatDensity
+import com.santi020k.lumen.LumenStatGroup
 import com.santi020k.lumen.LumenStatusBar
 import com.santi020k.lumen.LumenSurface
 import com.santi020k.lumen.LumenSurfacePadding
@@ -602,6 +612,10 @@ private fun SettingsScreen(
     var locale by rememberSaveable { mutableStateOf(PlaygroundLocale.English) }
     var releaseNote by rememberSaveable { mutableStateOf("") }
     var validated by rememberSaveable { mutableStateOf(false) }
+    var showGallery by rememberSaveable { mutableStateOf(false) }
+    var galleryStressPreview by rememberSaveable { mutableStateOf(false) }
+    var gallerySynced by rememberSaveable { mutableStateOf(false) }
+    var gallerySyncAttempts by rememberSaveable { mutableIntStateOf(0) }
     val uriHandler = LocalUriHandler.current
     val appearance: @Composable () -> Unit = {
         AppearanceSettings(
@@ -637,7 +651,22 @@ private fun SettingsScreen(
             locale, { locale = it; validated = false },
             releaseNote, { releaseNote = it; validated = false },
             validated, { validated = true }
-        )
+        ) {
+            AccessibilityRegressionGallery(
+                spanish = locale == PlaygroundLocale.Spanish,
+                visible = showGallery,
+                onVisibleChange = { showGallery = it },
+                stressPreview = galleryStressPreview,
+                onStressPreviewChange = { galleryStressPreview = it },
+                synced = gallerySynced,
+                syncAttempts = gallerySyncAttempts,
+                onRetrySync = {
+                    gallerySyncAttempts += 1
+                    gallerySynced = true
+                },
+                onSimulateOffline = { gallerySynced = false }
+            )
+        }
     }
     PlaygroundPage { layout ->
         item {
@@ -830,7 +859,8 @@ private fun RuntimeLocalizationSettings(
     releaseNote: String,
     onReleaseNoteChange: (String) -> Unit,
     validated: Boolean,
-    onValidate: () -> Unit
+    onValidate: () -> Unit,
+    gallery: @Composable () -> Unit = {}
 ) {
     val spanish = locale == PlaygroundLocale.Spanish
     val errorMessage = if (validated && releaseNote.isBlank()) {
@@ -870,6 +900,126 @@ private fun RuntimeLocalizationSettings(
                         tone = LumenTextTone.Success
                     )
                 }
+            }
+        }
+        LumenDivider()
+        PlaygroundGroupBlock { gallery() }
+    }
+}
+
+/**
+ * An opt-in regression gallery: a persistent banner and long stat labels in the current language,
+ * with an optional narrow, accessibility-size text preview.
+ */
+@Composable
+private fun AccessibilityRegressionGallery(
+    spanish: Boolean,
+    visible: Boolean,
+    onVisibleChange: (Boolean) -> Unit,
+    stressPreview: Boolean,
+    onStressPreviewChange: (Boolean) -> Unit,
+    synced: Boolean,
+    syncAttempts: Int,
+    onRetrySync: () -> Unit,
+    onSimulateOffline: () -> Unit
+) {
+    LumenToggle(
+        label = if (spanish) "Galería de regresiones de accesibilidad" else "Accessibility regression gallery",
+        checked = visible,
+        onCheckedChange = onVisibleChange
+    )
+    if (!visible) return
+    LumenToggle(
+        label = if (spanish) {
+            "Previsualizar ancho estrecho con texto de accesibilidad"
+        } else {
+            "Preview narrow width with accessibility text"
+        },
+        checked = stressPreview,
+        onCheckedChange = onStressPreviewChange
+    )
+    val density = LocalDensity.current
+    val previewDensity = if (stressPreview) Density(density.density, fontScale = 2f) else density
+    CompositionLocalProvider(LocalDensity provides previewDensity) {
+        Column(
+            modifier = if (stressPreview) Modifier.widthIn(max = 320.dp) else Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)
+        ) {
+            // Persistent: no dismiss control, only an action that changes the visible state.
+            if (synced) {
+                LumenBanner(
+                    title = if (spanish) "Todos los cambios están sincronizados" else "All changes synced",
+                    description = if (spanish) {
+                        "El intento de sincronización $syncAttempts terminó. " +
+                            "Tus ediciones ya están guardadas en todos los dispositivos."
+                    } else {
+                        "Sync attempt $syncAttempts finished. Your edits are now saved on every device."
+                    },
+                    variant = LumenBannerVariant.Success,
+                    actions = {
+                        LumenButton(onClick = onSimulateOffline, intent = LumenButtonIntent.Secondary) {
+                            Text(if (spanish) "Simular sin conexión" else "Simulate offline")
+                        }
+                    }
+                )
+            } else {
+                LumenBanner(
+                    title = if (spanish) {
+                        "Hay cambios sin conexión pendientes de sincronizar"
+                    } else {
+                        "Offline changes are waiting to sync"
+                    },
+                    description = if (spanish) {
+                        "Las ediciones permanecen en este dispositivo hasta que vuelva la conexión. " +
+                            "No se pierde nada si cierras la aplicación."
+                    } else {
+                        "Edits stay on this device until the connection returns. Nothing is lost if you close the app."
+                    },
+                    variant = LumenBannerVariant.Warning,
+                    actions = {
+                        LumenButton(onClick = onRetrySync, intent = LumenButtonIntent.Secondary) {
+                            Text(if (spanish) "Reintentar sincronización" else "Retry sync")
+                        }
+                    }
+                )
+            }
+            LumenStatGroup(
+                label = if (spanish) "Progreso de la revisión de accesibilidad" else "Accessibility review progress"
+            ) {
+                LumenStat(
+                    label = if (spanish) {
+                        "Pantallas revisadas con un lector de pantalla"
+                    } else {
+                        "Screens reviewed with a screen reader"
+                    },
+                    value = "18/20",
+                    detail = if (spanish) {
+                        "Todavía faltan dos pantallas de bienvenida por revisar."
+                    } else {
+                        "Two onboarding screens still need a pass."
+                    },
+                    density = LumenStatDensity.Compact
+                )
+                LumenStat(
+                    label = if (spanish) {
+                        "Controles que cumplen el área táctil mínima"
+                    } else {
+                        "Controls meeting the minimum touch target"
+                    },
+                    value = if (spanish) "96 %" else "96%",
+                    density = LumenStatDensity.Compact,
+                    tone = LumenMetricTone.Success
+                )
+                LumenStat(
+                    label = if (spanish) {
+                        "Traducciones pendientes de revisión por hablantes nativos"
+                    } else {
+                        "Translations awaiting review by native speakers"
+                    },
+                    value = "3",
+                    density = LumenStatDensity.Compact,
+                    tone = LumenMetricTone.Warning
+                )
             }
         }
     }

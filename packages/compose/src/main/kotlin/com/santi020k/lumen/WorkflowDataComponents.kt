@@ -352,7 +352,8 @@ fun LumenStatGroup(
             )
     ) { measurables, constraints ->
         val gapPx = gap.roundToPx()
-        val minimumPx = minimumWidth.roundToPx().coerceAtLeast(1)
+        val minimum = minimumWidth.takeIf { it.value.isFinite() && it.value > 0f } ?: 160.dp
+        val minimumPx = (minimum * fontScale.coerceAtLeast(1f)).roundToPx().coerceAtLeast(1)
         val bounded = constraints.hasBoundedWidth
         val columns = lumenStatGroupColumns(if (bounded) constraints.maxWidth else null, measurables.size, minimumPx, gapPx)
         val width = if (bounded) constraints.maxWidth else columns * minimumPx + gapPx * (columns - 1)

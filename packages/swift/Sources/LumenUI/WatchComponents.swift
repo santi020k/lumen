@@ -243,7 +243,7 @@ public struct LumenWatchProgressRing<Content: View>: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Progress"))
-        .accessibilityValue(Text("\(progress.accessibilityPercentage) percent"))
+        .accessibilityValue(Text(Double(progress.accessibilityPercentage) / 100, format: .percent.precision(.fractionLength(0))))
     }
 }
 

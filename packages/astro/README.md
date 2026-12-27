@@ -1199,6 +1199,15 @@ shape and preview `SplitText` effects. Choose `trigger="visible"` for a single e
 </ViewProgress>
 ```
 
+To round an element you already have, import `@santi020k/lumen-core/styles/motion.css` and add
+`data-ui-curve` for the top edge or `data-ui-curve-end` for the bottom edge. They change only the
+border radius, never the padding. Set the depth range with `--ui-curve-flat` and `--ui-curve-deep`,
+and the scroll distance with `--ui-curve-range`. The bottom edge reads `--ui-curve-end-flat`,
+`--ui-curve-end-deep` and a full animation range in `--ui-curve-end-range`. A revealed link can keep its own hover color with
+`transition: color 150ms, var(--ui-reveal-transition, opacity 0s)`. In a section with a `DotField`
+backdrop, mark a button with `data-ui-dot-ripple`. Each activation sends one ripple from
+its center, even with `interactive={false}`. Other clicks still don't ripple a non-interactive field.
+
 ## Route motion
 
 Page changes through `ClientRouter` can read as one connected map. Import the opt-in presets and
@@ -2310,3 +2319,49 @@ Give adjacent fences distinct `tab="Label"` metadata or set `dataTab` on their c
 CodeTabs. The optional `packageManagers` setting also groups adjacent npm, pnpm, yarn and bun
 commands. Use `copy: false` to omit copy controls. Localize `codeLabel`, `tabsLabel`, `tableLabel`,
 `copyLabel`, `copiedLabel` and `errorLabel` as needed.
+
+## Motion scenes
+
+Import these web effects from the opt-in scenes entry point. Astro includes their styles
+and registers their elements automatically. Keep a visible `MotionToggle` near continuous motion.
+
+```astro
+---
+import { ScrollScene, ScrollShrink, HorizontalScroll } from '@santi020k/lumen-astro/scenes'
+---
+
+<ScrollScene sticky duration="200vh">
+  <ScrollShrink from={1} to={0.65}><h2>Selected work</h2></ScrollShrink>
+</ScrollScene>
+<HorizontalScroll progress snap>
+  <article>Research</article>
+  <article>Prototypes</article>
+  <article>Release</article>
+</HorizontalScroll>
+```
+
+- `ScrollScene` exposes `--ui-scene-progress` from 0 to 1. Wrap the entire stage in one child
+  for sticky positioning. Travel defaults to 100vh and accepts 10–1000vh in whole viewport units.
+- `ScrollShrink` scales its content from 1 to 0.65 by default. `CurvedSection` flattens its lower
+  corners as you scroll. Set a background and bottom padding to accommodate `--ui-curve-depth`.
+  Both can follow a parent scene or the viewport.
+- `HorizontalScroll` moves equal-width panels. Set `--ui-panel-width` and `--ui-rail-gap` to
+  adjust spacing. Touch, narrow screens and keyboard focus keep native scrolling.
+- `ScrollTimeline` gives each child an equal share of the scene, marks the active child with
+  `data-current` and fills its underline with `--ui-step-progress`. Wrap it in a sticky scene
+  for a pinned replay.
+- `HoverPreview` takes a focusable link and a decorative sibling with `slot="preview"`.
+  Hover or focus shows the preview. Escape dismisses it.
+- `ImageMosaic` accepts `images={[{ src: '/lake.webp', alt: 'Lake' }]}`. Add `velocity` for a
+  scroll boost. Set `--ui-mosaic-height`, `--ui-mosaic-tile` and `--ui-mosaic-period` to tune it.
+- `IntroLoader` cycles through child spans once per browser session and lifts away after
+  `delay` milliseconds (300–4000, default 1200). Use `storageKey` for independent greetings.
+  Input dismisses the greeting. Keep all essential content outside it.
+- `MediaTransition` takes a direct trigger link or button followed by a labeled `Dialog`.
+  Use a link to the media for a no-script fallback. Include a close button in a
+  `<form method="dialog">` inside the dialog. Closing pauses audio and video.
+- `Guidelines` renders two decorative pointer-responsive guides. Place it outside transformed
+  containers so the guides follow the viewport.
+
+Reduced motion and the page motion toggle disable pinning and decorative animation.
+The preview and media controls stay available.
