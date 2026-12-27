@@ -642,6 +642,12 @@
             "state": "translated",
             "value": "Country code"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de país"
+          }
         }
       }
     },
@@ -868,6 +874,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter a complete phone number."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa un número de teléfono completo."
           }
         }
       }
@@ -2118,6 +2130,12 @@
             "state": "translated",
             "value": "Phone number"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de teléfono"
+          }
         }
       }
     },
@@ -2480,6 +2498,12 @@
             "state": "translated",
             "value": "Search countries"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar países"
+          }
         }
       }
     },
@@ -2568,6 +2592,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Select country"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar país"
           }
         }
       }
