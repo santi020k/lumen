@@ -1,5 +1,5 @@
 ---
-import { Tabs } from '@santi020k/lumen-astro'
+import { Collapsible, Tabs } from '@santi020k/lumen-astro'
 
 import type { FrameworkSetup } from '../data/docs'
 
@@ -7,10 +7,11 @@ import CodeBlock from './CodeBlock.astro'
 import InstallCommandList from './InstallCommandList.astro'
 
 interface Props {
+  installOnly?: boolean
   setups: FrameworkSetup[]
 }
 
-const { setups } = Astro.props
+const { installOnly = false, setups } = Astro.props
 ---
 
 <Tabs>
@@ -34,8 +35,15 @@ const { setups } = Astro.props
       role="tabpanel"
     >
       <InstallCommandList packageName={setup.packageName} subject={setup.label} />
-      <p class="text-sm/7 text-ink-soft">{setup.note}</p>
-      <CodeBlock code={setup.usage} codeLabel={`${setup.label} component usage example`} lang={setup.lang} />
+      {!installOnly && (
+        <>
+          <Collapsible>
+            <summary>{setup.label} setup notes</summary>
+            <p class="text-sm/7 text-ink-soft">{setup.note}</p>
+          </Collapsible>
+          <CodeBlock code={setup.usage} codeLabel={`${setup.label} component usage example`} lang={setup.lang} />
+        </>
+      )}
     </section>
   ))}
 </Tabs>
