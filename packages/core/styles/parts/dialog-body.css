@@ -56,6 +56,50 @@
 }
 
 @layer lumen.components {
+  @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
+    @keyframes ui-dialog-fade-start {
+      from {
+        --_ui-dialog-fade-start: 0px;
+      }
+
+      to {
+        --_ui-dialog-fade-start: 1.25rem;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
+    @keyframes ui-dialog-fade-end {
+      from {
+        --_ui-dialog-fade-end: 1.25rem;
+      }
+
+      to {
+        --_ui-dialog-fade-end: 0px;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @property --_ui-dialog-fade-start {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+}
+
+@layer lumen.components {
+  @property --_ui-dialog-fade-end {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+}
+
+@layer lumen.components {
   @media (forced-colors: active) {
     .ui-dialog-body:not(:last-child) {
       mask-image: none;

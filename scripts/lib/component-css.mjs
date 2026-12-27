@@ -171,6 +171,10 @@ const keyframeFamily = header => {
 
   if (header === '@keyframes ui-dialog-edge-end') return 'dialog'
 
+  if (/^@(?:keyframes ui-|property --_ui-)dialog-fade-(?:start|end)$/u.test(header)) return 'dialog-body'
+
+  if (/^@keyframes ui-dialog-(?:wash-in|icon-in|icon-ring)$/u.test(header)) return 'dialog'
+
   if (header === '@keyframes ui-table-pinned-edge') return 'table'
 
   // Scroll-driven fades register their lengths next to the only component that animates them.

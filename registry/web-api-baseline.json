@@ -103,10 +103,10 @@
     "DotProgress": "be4df8c29138ed395b7bad42785dd351d2a19102d1140dbfb57d619f63a9f4e2",
     "DotReadingProgress": "9fcbc720ba27541e7c028b1134930444c9e7ab4d1c9505aa8b6559810e6e6193",
     "DotReveal": "efca85b239d476a322acd1d1365a958d24936ecb420ca6d4732bfd8a6d5b92ab",
-    "DotScene": "c24d074fb5e581752f1cbac210803b6318f72963b7beaa1dff61504b923a61a4",
+    "DotScene": "f69f0a5fd85eb4d4520bf697ff4f8d6116115f4eeb3e4c480ed2735af3ec2b0e",
     "DotScramble": "04061bf13a469b70f3df78631009f3f7ff05db10124fedde3a766d473f86c90a",
     "DotScroll": "5c2d671bf15ebdbd02155efb2ddb03fa6c54268489193276d92f20369a0f7678",
-    "DotSequence": "922e2cc2ecd0ef154c4f9e570fca62c328f44e1471bb95924cb00b969ed5f032",
+    "DotSequence": "a20b5ec89bad0092c89c730c211c4e6b4d433f3398b2da84211ca1acb2b05c01",
     "DotShape": "08572f6eaa798f2a615e01d23113c87c043a161305066fbbd83ef86f14e9ebcf",
     "DotSignature": "1170aa48030c63b71c27f63104a01bbb2221793178b0d9caaaacf4d802c9b1ba",
     "DotSpectrum": "8acd8085aec40a220b109e81cbf31aa22a9ffd80ef82d2ce474febd45041b9de",
@@ -244,7 +244,7 @@
     "Sparkline": "bffa9a23d3b05c53d7ce51a26c2cbc6edb5916c51272f25e88df61cc2933b772",
     "SpeedDial": "8c59b12984dc3fc9d9655cb8aba0720e6d2c5e60ce041cd2458b10346d41fc4d",
     "Spinner": "1045fe51a9352b7745bd9057c5d38e767f1db3a714e83d5d20584436f86907a7",
-    "SplitText": "bd4d178713150c42e90ae13676052d9404d2624c5932639e581bfea1a5368879",
+    "SplitText": "9392e6309385d41acfd5a8254142798cbc9f745fc2cd060894b06dcb85b4c678",
     "Stack": "1fa4d17268dc075c91b327a702df0b878c502399f1be6c087414c13fc5b841cc",
     "Stat": "5ba4f9ea964f28c9dd96a9aa4bf721e4bf02330eed910e629e3340c5727407df",
     "StatDescription": "da9ba5fee6dfdc1fd4d2d7d01b1354cd0421d1eb04288839141d3337fdcb9a53",
@@ -286,7 +286,7 @@
     "TreeGrid": "eabbd75a017529cdcbb00adda8eac3e6b99973397e893ac66e00dc37ac499db0",
     "TreeSelect": "79029e2089901b07e93252c4f54a86e5082734549e98a5f4106dde9088ee2af3",
     "Typography": "ba29bd8f6f9d685bc246ecdb564a58aed10c92068d1a8ba6cc52a78b47b4c1a1",
-    "ViewProgress": "f7fd276e26015967af98d95cdc529d08aef772ae1e2735fb53fec5122b400516",
+    "ViewProgress": "cdc3676885002ce826c2a2e8621d96077e73f439373d638a7dcb3f5091fd2317",
     "VirtualList": "03ec0475e2e55bb62e320e10d0ac110f0142a5bbc664a272d72e48aa1b29390d",
     "VisualEffect": "80aa8392b04ae58703d7a7ba7a0a8a1034659cb0dd4b1f5656ce2568d1cbab7d",
     "VisuallyHidden": "ea4ee41c8142ce7b450516f43b6380cf84d3d915186564d6149c8a6ffd40b291",
@@ -321,6 +321,10 @@
           "types": "./route-motion.ts"
         },
         "./runtime": "./runtime/UIPrimitives.astro",
+        "./scenes": {
+          "import": "./scenes.ts",
+          "types": "./scenes.ts"
+        },
         "./search-dialog": {
           "import": "./search-dialog.ts",
           "types": "./search-dialog.ts"
@@ -1171,6 +1175,10 @@
           "import": "./dist/rive.js",
           "types": "./dist/rive.d.ts"
         },
+        "./scenes": {
+          "import": "./dist/scenes.js",
+          "types": "./dist/scenes.d.ts"
+        },
         "./schedule": {
           "import": "./dist/schedule.js",
           "types": "./dist/schedule.d.ts"
@@ -1200,6 +1208,7 @@
         "./styles/motion.css": "./styles/motion.css",
         "./styles/page-transitions.css": "./styles/page-transitions.css",
         "./styles/route-motion.css": "./styles/route-motion.css",
+        "./styles/scenes.css": "./styles/scenes.css",
         "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/dots.css": "./styles/themes/dots.css",
@@ -4279,6 +4288,61 @@
       "deprecated": [],
       "unclassified": []
     },
+    "dots": {
+      "entrypoint": "packages/dots/src/index.ts",
+      "packageExports": {
+        ".": {
+          "import": "./dist/index.js",
+          "types": "./dist/index.d.ts"
+        },
+        "./package.json": "./package.json"
+      },
+      "packageJson": "packages/dots/package.json",
+      "packageName": "@santi020k/lumen-dots",
+      "symbols": [
+        "DotScrollFrame",
+        "DotSequence",
+        "DotSequenceFrame",
+        "DotSequenceOptions",
+        "DotSequenceTransition",
+        "DotSequenceWindow",
+        "DotsCleanup",
+        "DotsConfig",
+        "DotsGesture",
+        "DotsKeyframe",
+        "DotsPattern",
+        "DotsPlayback",
+        "DotsProject",
+        "DotsProperty",
+        "DotsScene",
+        "DotsShape",
+        "bindDotScroll",
+        "mountDots"
+      ],
+      "supported": [
+        "DotScrollFrame",
+        "DotSequence",
+        "DotSequenceFrame",
+        "DotSequenceOptions",
+        "DotSequenceTransition",
+        "DotSequenceWindow",
+        "DotsCleanup",
+        "DotsConfig",
+        "DotsGesture",
+        "DotsKeyframe",
+        "DotsPattern",
+        "DotsPlayback",
+        "DotsProject",
+        "DotsProperty",
+        "DotsScene",
+        "DotsShape",
+        "bindDotScroll",
+        "mountDots"
+      ],
+      "experimental": [],
+      "deprecated": [],
+      "unclassified": []
+    },
     "elements": {
       "entrypoint": "packages/elements/src/index.ts",
       "packageExports": {
@@ -4399,6 +4463,10 @@
         "./phone": {
           "import": "./dist/phone-elements.js",
           "types": "./dist/phone-elements.d.ts"
+        },
+        "./scenes": {
+          "import": "./dist/scenes.js",
+          "types": "./dist/scenes.d.ts"
         },
         "./styles.css": "./styles.css",
         "./styles/components/*.css": "./styles/components/*.css",
@@ -5116,6 +5184,7 @@
         "./styles/motion.css": "./styles/motion.css",
         "./styles/page-transitions.css": "./styles/page-transitions.css",
         "./styles/route-motion.css": "./styles/route-motion.css",
+        "./styles/scenes.css": "./styles/scenes.css",
         "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/dots.css": "./styles/themes/dots.css",
@@ -5964,6 +6033,10 @@
           "types": "./dist/motion.d.ts"
         },
         "./package.json": "./package.json",
+        "./scenes": {
+          "import": "./dist/scenes.js",
+          "types": "./dist/scenes.d.ts"
+        },
         "./server": {
           "import": "./dist/server.js",
           "types": "./dist/server.d.ts"
@@ -6413,6 +6486,10 @@
         "LumenComponentName",
         "LumenEditableRecord",
         "LumenFieldArrayItem",
+        "LumenFieldControlProps",
+        "LumenFieldController",
+        "LumenFieldInputProps",
+        "LumenFieldOptions",
         "LumenFormControl",
         "LumenFormIssue",
         "LumenFormWorkflow",
@@ -6430,6 +6507,7 @@
         "LumenTerminalLine",
         "LumenTerminalLineKind",
         "LumenTerminalLineTone",
+        "LumenWorkflowFieldProps",
         "Marker",
         "MarkerProps",
         "Marquee",
@@ -6783,11 +6861,13 @@
         "useLanguageToggle",
         "useLumenAsyncCheck",
         "useLumenBeforeUnload",
+        "useLumenField",
         "useLumenFieldArray",
         "useLumenFormSteps",
         "useLumenFormWorkflow",
         "useLumenRecordEditor",
         "useLumenReviewWorkflow",
+        "useLumenTextField",
         "useMotionToggle",
         "usePopover",
         "useResizable",
@@ -7218,6 +7298,10 @@
         "LumenComponentName",
         "LumenEditableRecord",
         "LumenFieldArrayItem",
+        "LumenFieldControlProps",
+        "LumenFieldController",
+        "LumenFieldInputProps",
+        "LumenFieldOptions",
         "LumenFormControl",
         "LumenFormIssue",
         "LumenFormWorkflow",
@@ -7235,6 +7319,7 @@
         "LumenTerminalLine",
         "LumenTerminalLineKind",
         "LumenTerminalLineTone",
+        "LumenWorkflowFieldProps",
         "Marquee",
         "MarqueeDirection",
         "MarqueeGap",
@@ -7582,11 +7667,13 @@
         "useLanguageToggle",
         "useLumenAsyncCheck",
         "useLumenBeforeUnload",
+        "useLumenField",
         "useLumenFieldArray",
         "useLumenFormSteps",
         "useLumenFormWorkflow",
         "useLumenRecordEditor",
         "useLumenReviewWorkflow",
+        "useLumenTextField",
         "useMotionToggle",
         "usePopover",
         "useResizable",
