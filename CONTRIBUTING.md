@@ -827,3 +827,13 @@ font, is a minor change. Every public type that lists those values must allow it
 
 A new public enum or union of theme values follows the same rule. Removing or renaming a value is
 still a major change.
+
+### Component size comparisons
+
+After committing component changes, run `pnpm run generate:component-sizes` with the
+`v7.1.0` tag available locally. The generator reads committed sources at HEAD and
+the tag, using the same installed dependencies and esbuild for both. Review and
+commit the snapshot for the quality dashboard in the parity docs. Each React
+measurement includes dependencies bundled with one named export, excluding React
+and React DOM. CSS measurements omit the shared foundation. Components can share
+code, so adding their sizes can overestimate a page's cost.
