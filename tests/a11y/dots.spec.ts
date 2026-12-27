@@ -25,6 +25,7 @@ test('home patterns change by keyboard while motion is paused', async ({ page })
   const demo = page.locator('[data-dot-demo]')
   const field = demo.locator('[data-slot="dot-field"]')
   const selector = '[data-dot-demo] [data-slot="dot-field"]'
+  const remix = demo.locator('.dot-demo__link')
 
   await expect(field).toHaveAttribute('data-dots', 'live')
   await demo.getByRole('button', { name: 'Pause motion' }).click()
@@ -34,12 +35,14 @@ test('home patterns change by keyboard while motion is paused', async ({ page })
 
   await demo.getByRole('radio', { name: 'Knot' }).press('ArrowRight')
   await expect(field).toHaveAttribute('data-pattern', 'orbit')
+  await expect(remix).toHaveAttribute('href', /\?mode=field&pattern=orbit$/u)
   await expect.poll(() => canvasPixels(page, selector)).not.toBe(knot)
 
   const orbit = await canvasPixels(page, selector)
 
   await demo.getByRole('radio', { name: 'Orbit' }).press('ArrowRight')
   await expect(field).toHaveAttribute('data-pattern', 'wave')
+  await expect(remix).toHaveAttribute('href', /\?mode=field&pattern=wave$/u)
   await expect.poll(() => canvasPixels(page, selector)).not.toBe(orbit)
 
   const wave = await canvasPixels(page, selector)

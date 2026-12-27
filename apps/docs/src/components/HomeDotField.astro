@@ -46,7 +46,7 @@ const patterns = [
     const link = radio.closest('[data-dot-demo]')?.querySelector<HTMLAnchorElement>('.dot-demo__link')
 
     if (field) field.dataset.pattern = radio.value
-    if (link) link.hash = new URLSearchParams({ mode: 'field', pattern: radio.value }).toString()
+    if (link) link.search = new URLSearchParams({ mode: 'field', pattern: radio.value }).toString()
   })
 </script>
 
