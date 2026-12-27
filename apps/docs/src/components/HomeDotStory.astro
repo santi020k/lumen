@@ -1,6 +1,7 @@
 ---
 import { DotScroll, Icon, Link } from '@santi020k/lumen-astro'
 import { studioHref } from '../lib/dots-site'
+import DeferredDots from './DeferredDots.astro'
 
 const chapters = [
   {
@@ -54,7 +55,9 @@ const frames = [
     ))}
   </div>
   <div class="story-frame" aria-hidden="true">
-    <DotScroll paths={frames.join('|')} progress={0} />
+    <DeferredDots margin="96px">
+      <DotScroll paths={frames.join('|')} progress={0} />
+    </DeferredDots>
   </div>
 </section>
 
@@ -62,10 +65,15 @@ const frames = [
   const watchStory = () => {
     const story = document.querySelector<HTMLElement>('[data-dot-story]')
     const art = story?.querySelector<HTMLElement>('.story-frame')
-    const dots = art?.querySelector<HTMLElement>('[data-slot="dot-scroll"]')
+    const dotSelector = '[data-slot="dot-scroll"]'
+    // The dots wait in a template until the frame nears the screen. Until then progress goes on the
+    // inert copy, so the clone starts at the right chapter.
+    const template = art?.querySelector<HTMLTemplateElement>('template[data-deferred-dots]')
+    const firstDots = template?.content.querySelector<HTMLElement>(dotSelector) ?? art?.querySelector<HTMLElement>(dotSelector)
     const field = document.querySelector<HTMLElement>('[data-dot-demo] [data-slot="dot-field"]')
 
-    if (!story || !art || !dots || !field) return
+    if (!story || !art || !firstDots || !field) return
+    let dots: HTMLElement = firstDots
     const chapters = [...story.querySelectorAll<HTMLElement>('[data-chapter]')]
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
@@ -86,6 +94,7 @@ const frames = [
       art.style.transform = `translateY(${anchor - size/2}px)`
       art.style.opacity = compact || still ? '1' : String(blend)
       field.style.opacity = compact || still ? '1' : String(1 - blend)
+      if (!dots.isConnected && !template?.isConnected) dots = art.querySelector<HTMLElement>(dotSelector) ?? dots
       if (dots.dataset.progress !== String(progress)) dots.dataset.progress = String(progress)
       for (const [i,chapter] of chapters.entries()) chapter.toggleAttribute('data-current',i === index)
     }

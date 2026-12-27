@@ -732,6 +732,7 @@ words = [
     "frameless",
     "Modificado",
     "hapticfeedback",
+    "loadingdone",
 ]
 
 [files]

@@ -4095,6 +4095,13 @@ public final class com/santi020k/lumen/R$string {
 	public static field lumen_assistant I
 	public static field lumen_bad_response I
 	public static field lumen_cancel I
+	public static field lumen_carousel_empty I
+	public static field lumen_carousel_error I
+	public static field lumen_carousel_invalid I
+	public static field lumen_carousel_loading I
+	public static field lumen_carousel_next I
+	public static field lumen_carousel_position I
+	public static field lumen_carousel_previous I
 	public static field lumen_clear_search I
 	public static field lumen_close I
 	public static field lumen_close_tour I

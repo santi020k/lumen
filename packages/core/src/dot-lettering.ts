@@ -1,4 +1,4 @@
-import { createDotLayer, markDots } from './dot-engine.js'
+import { createDotLayer, markDots, watchDotFonts } from './dot-engine.js'
 import {
   createDotRandom,
   type DotShapeDot,
@@ -220,16 +220,14 @@ export const bindDotLettering = (root: HTMLElement) => {
     )
     for (const name of ['pointerup', 'pointerleave', 'pointercancel']) root.addEventListener(name, reset, options)
   }
-  const fonts = root.ownerDocument.fonts
-  const observer = new MutationObserver(() => {
-    layer.refresh()
-    if (fonts?.status === 'loading') fonts.ready.then(layer.refresh).catch(empty)
-  })
+  // New text may load more font faces; the font listener lays the letters out again once they arrive.
+  const observer = new MutationObserver(layer.refresh)
 
   observer.observe(label, { childList: true, subtree: true, characterData: true })
   observer.observe(root, { attributeFilter: ['data-from', 'style', 'class'] })
-  fonts?.ready.then(layer.refresh).catch(empty)
+  const unwatchFonts = watchDotFonts(root, layer.refresh)
   return () => {
+    unwatchFonts()
     observer.disconnect()
     abort.abort()
     layer.destroy()

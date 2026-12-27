@@ -1,4 +1,4 @@
-import { createDotLayer, type DotLayer, type DotScene, markDots } from './dot-engine.js'
+import { createDotLayer, type DotLayer, type DotScene, markDots, watchDotFonts } from './dot-engine.js'
 import {
   createDotRandom,
   type DotMask,
@@ -170,7 +170,7 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
     shown = drawn.source
 
     // A resize keeps landed dots in place. A new shape gathers them from where they are now, and so
-    // does one that is laid out again in flight, as every shape is when the page's fonts are ready.
+    // does one that is laid out again in flight, for example when a font arrives.
     if (isNew || age < dotShapeMotion.flightSeconds + dotShapeMotion.longestDelay) age = 0
     else age = Number.POSITIVE_INFINITY
 
@@ -281,10 +281,12 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
   })
 
   // The first letters may be drawn before their web font arrives.
-  root.ownerDocument.fonts?.ready.then(activeLayer.refresh).catch(() => undefined)
+  const unwatchFonts = watchDotFonts(root, activeLayer.refresh)
 
   return () => {
     disposed = true
+
+    unwatchFonts()
 
     abort.abort()
 

@@ -173,18 +173,21 @@ const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavi
       return
     }
 
+    const setHeight = (name: string, value: string): void => {
+      const { style } = document.documentElement
+
+      if (style.getPropertyValue(name) !== value) style.setProperty(name, value)
+    }
+
     const updateHeight = (): void => {
-      document.documentElement.style.setProperty(
-        '--docs-sticky-header-height',
-        `${header.getBoundingClientRect().height}px`
-      )
-
       const navigation = document.querySelector<HTMLElement>('.docs-mobile-navigation-bar')
+      // Read both heights before writing, so the writes can't force a second layout.
+      const headerHeight = `${header.getBoundingClientRect().height}px`
+      const navigationHeight = `${navigation?.getBoundingClientRect().height ?? 0}px`
 
-      document.documentElement.style.setProperty(
-        '--docs-sticky-navigation-height',
-        `${navigation?.getBoundingClientRect().height ?? 0}px`
-      )
+      setHeight('--docs-sticky-header-height', headerHeight)
+
+      setHeight('--docs-sticky-navigation-height', navigationHeight)
     }
 
     updateHeight()

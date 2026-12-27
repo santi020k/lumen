@@ -319,7 +319,26 @@ for (const theme of ['lumen-light', 'lumen-dark', 'santi020k-light', 'santi020k-
         localStorage.setItem('lumen-theme', value)
       }, theme)
       await page.goto(route)
-      if (route === '/docs/components/box-plot') await page.locator('.framework-example__code > summary').press('Enter')
+      if (route === '/docs/components/box-plot') {
+        await page.locator('.framework-example__code > summary').press('Enter')
+        await expect(page.locator('.framework-example__code')).toHaveJSProperty('open', true)
+
+        // Scrolling to the code can trigger the preview's intersection-driven fade. Audit the fully visible chart.
+        const preview = page.locator('.framework-example__preview').filter({ has: page.locator('.ui-box-plot') })
+        await preview.evaluate(
+          element =>
+            new Promise<void>(resolve => {
+              const observer = new IntersectionObserver(() => {
+                observer.disconnect()
+                resolve()
+              })
+
+              observer.observe(element)
+            })
+        )
+        await expect(preview).toHaveCSS('opacity', '1')
+      }
+
       await page.addScriptTag({ path: axePath })
       const report: unknown = await page.evaluate('axe.run(".docs-content")')
       expect(report, route).toMatchObject({ violations: [] })

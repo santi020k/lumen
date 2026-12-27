@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 import { readDotProject } from './dot-composition.js'
 import { bindLumenDotCursor } from './dot-cursor.js'
 import { DotBatch } from './dot-engine.js'
+import { bindDotLettering } from './dot-lettering.js'
 import { distanceToDotRects, layoutDotField, layoutDotShape, layoutDotSurface } from './dot-model.js'
 import { encodePicture } from './dot-picture.js'
 import { createDotRenderer } from './dot-renderer.js'
@@ -137,6 +138,27 @@ const mount = (html: string): HTMLElement => {
   return root
 }
 
+/** A font set that reports finished loads with `loadingdone` and counts reads of `ready`. */
+const installFonts = () => {
+  const fonts = new EventTarget()
+  const ready = vi.fn(() => Promise.resolve())
+  const add = vi.spyOn(fonts, 'addEventListener')
+  const remove = vi.spyOn(fonts, 'removeEventListener')
+
+  Object.defineProperty(fonts, 'ready', { configurable: true, get: ready })
+
+  Object.defineProperty(document, 'fonts', { configurable: true, value: fonts })
+
+  return {
+    add,
+    finish: (): void => {
+      fonts.dispatchEvent(new Event('loadingdone'))
+    },
+    ready,
+    remove
+  }
+}
+
 const surfaceHtml = (status: string): string =>
   `<div class="ui-dot-surface" data-status="${status}" data-ui-dots="surface"><div class="ui-dot-surface__content"><p>Card</p></div></div>`
 
@@ -211,6 +233,8 @@ describe('dot layers', () => {
     document.documentElement.removeAttribute('data-ui-motion')
 
     Reflect.deleteProperty(Range.prototype, 'getClientRects')
+
+    Reflect.deleteProperty(document, 'fonts')
 
     vi.unstubAllGlobals()
   })
@@ -563,18 +587,18 @@ describe('dot layers', () => {
     cleanup()
   })
 
-  it('ignores fonts and visibility callbacks that arrive after cleanup', async () => {
-    Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: Promise.resolve() } })
-
+  it('ignores fonts and visibility callbacks that arrive after cleanup', () => {
+    const fonts = installFonts()
     const root = mount('<div data-ui-dots="field"><span class="ui-dot-field__dots"></span></div>')
     const cleanup = bindLumenDots(root)
 
     show(true)
     run(0.2)
+    expect(fonts.add).toHaveBeenCalledWith('loadingdone', expect.any(Function))
     cleanup()
-    Reflect.deleteProperty(document, 'fonts')
+    expect(fonts.remove).toHaveBeenCalledWith('loadingdone', fonts.add.mock.calls[0]?.[1])
     context.clearRect.mockClear()
-    await Promise.resolve()
+    fonts.finish()
     show(true)
     run(0.2)
 
@@ -603,9 +627,8 @@ describe('dot layers', () => {
   })
 
   it('gathers a shape that is laid out again before its first frame', async () => {
-    // Every shape is: its fonts are ready soon after it binds.
-    Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: Promise.resolve() } })
-
+    // A shape often is: its web font finishes loading soon after it binds.
+    const fonts = installFonts()
     const root = mount('<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">100</span></span>')
     const cleanup = bindLumenDots(root)
     const drawnDots = (): number[][] => {
@@ -615,6 +638,8 @@ describe('dot layers', () => {
 
       return path.arc.mock.calls.map((call: number[]) => call.slice(0, 2))
     }
+
+    fonts.finish()
 
     await Promise.resolve()
 
@@ -633,10 +658,9 @@ describe('dot layers', () => {
     expect(loose.length).toBeLessThan(landed.length)
     expect(landed).not.toEqual(expect.arrayContaining(loose))
     expect(frames).toHaveLength(0)
+    expect(fonts.ready).not.toHaveBeenCalled()
 
     cleanup()
-
-    Reflect.deleteProperty(document, 'fonts')
   })
 
   it('fades in the first dots of a shape that had nothing to draw at first', async () => {
@@ -686,17 +710,7 @@ describe('dot layers', () => {
   })
 
   it('keeps dots that already appeared when a shape is laid out again in its first flight', async () => {
-    let ready = (): void => undefined
-
-    Object.defineProperty(document, 'fonts', {
-      configurable: true,
-      value: {
-        ready: new Promise<void>(resolve => {
-          ready = resolve
-        })
-      }
-    })
-
+    const fonts = installFonts()
     const root = mount('<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">100</span></span>')
     const cleanup = bindLumenDots(root)
     const dotsInNextFrame = (): number => {
@@ -718,15 +732,92 @@ describe('dot layers', () => {
 
     expect(before).toBeGreaterThan(60)
 
-    ready()
+    fonts.finish()
 
     await Promise.resolve()
 
     expect(dotsInNextFrame()).toBeGreaterThanOrEqual(before)
 
     cleanup()
+  })
 
-    Reflect.deleteProperty(document, 'fonts')
+  it('lays a calm field out again when fonts finish loading, without waiting on fonts.ready', () => {
+    const fonts = installFonts()
+    const root = mount('<div data-ui-dots="field"><span class="ui-dot-field__dots"></span></div>')
+    const cleanup = bindLumenDots(root)
+    const canvas = root.querySelector('canvas')
+
+    if (!canvas) throw new Error('Expected a canvas')
+
+    expect(canvas.width).toBeGreaterThan(1)
+
+    canvas.width = 1
+    fonts.finish()
+
+    expect(canvas.width).toBeGreaterThan(1)
+
+    // Without calm, text has no effect on the layout, so a font load leaves it alone.
+    root.dataset.calm = 'false'
+    canvas.width = 1
+    fonts.finish()
+
+    expect(canvas.width).toBe(1)
+    expect(fonts.ready).not.toHaveBeenCalled()
+
+    cleanup()
+
+    expect(fonts.remove).toHaveBeenCalledWith('loadingdone', fonts.add.mock.calls[0]?.[1])
+  })
+
+  it('lays dot lettering out again for fonts that finish after binding or after the text changes', async () => {
+    const fonts = installFonts()
+    const root = mount('<span data-slot="dot-magnet"><span data-dot-word>Hi</span></span>')
+    const cleanup = bindDotLettering(root)
+    const canvas = root.querySelector('canvas')
+    const label = root.querySelector('[data-dot-word]')
+
+    if (!canvas || !label) throw new Error('Expected a canvas and a label')
+
+    canvas.width = 1
+    fonts.finish()
+
+    expect(canvas.width).toBeGreaterThan(1)
+
+    label.textContent = 'Hello'
+    await Promise.resolve()
+    canvas.width = 1
+    // The new text loads another face lazily.
+    fonts.finish()
+
+    expect(canvas.width).toBeGreaterThan(1)
+    expect(fonts.ready).not.toHaveBeenCalled()
+
+    cleanup()
+
+    expect(fonts.remove).toHaveBeenCalledWith('loadingdone', fonts.add.mock.calls[0]?.[1])
+
+    canvas.width = 1
+    fonts.finish()
+
+    expect(canvas.width).toBe(1)
+  })
+
+  it('binds shapes and lettering without a font set', () => {
+    const shape = mount(
+      '<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">100</span></span>'
+    )
+    const cleanupShape = bindLumenDots(shape)
+
+    expect(shape.querySelector('canvas')).not.toBeNull()
+
+    cleanupShape()
+
+    const lettering = mount('<span data-slot="dot-magnet"><span data-dot-word>Hi</span></span>')
+    const cleanupLettering = bindDotLettering(lettering)
+
+    expect(lettering.querySelector('canvas')).not.toBeNull()
+
+    cleanupLettering()
   })
 
   it('grows the dots of a landed shape with the shape', () => {

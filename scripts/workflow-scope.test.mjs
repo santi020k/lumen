@@ -1803,10 +1803,11 @@ test('main seeds the shared caches with the exact keys pull request jobs read', 
 
   assert.match(seedGradle, /uses: \.\/\.github\/actions\/compose-gradle-cache\n\s+with:\n\s+lookup-only: "true"\n/u)
 
-  assert.match(
-    seedGradle,
-    /uses: actions\/cache\/save@[a-f0-9]{40}[^\n]*\n(?:\s+[^\n]+\n)*?\s+key: \$\{\{ steps\.gradle\.outputs\.key \}\}/u
-  )
+  const saveGradle = seedGradle.split('      - name: ').find(step => step.includes('uses: actions/cache/save@'))
+
+  assert.ok(saveGradle)
+  assert.match(saveGradle, /uses: actions\/cache\/save@[a-f0-9]{40}/u)
+  assert.match(saveGradle, /^[ \t]+key: \$\{\{ steps\.gradle\.outputs\.key \}\}$/mu)
 
   assert.doesNotMatch(seed, /cache: gradle/u)
 

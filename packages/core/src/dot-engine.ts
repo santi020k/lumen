@@ -152,6 +152,17 @@ export class DotBatch {
   }
 }
 
+/** Refresh when a web font arrives. Reading fonts.ready on every bind would force a style recalculation. */
+export const watchDotFonts = (root: HTMLElement, refresh: () => void): (() => void) => {
+  const fonts = root.ownerDocument.fonts
+
+  fonts?.addEventListener('loadingdone', refresh)
+
+  return () => {
+    fonts?.removeEventListener('loadingdone', refresh)
+  }
+}
+
 /** Marks a root for its CSS, without a style recalculation on every frame. */
 export const markDots = (root: HTMLElement, state: 'live' | 'settled'): void => {
   if (root.dataset.dots !== state) root.dataset.dots = state
