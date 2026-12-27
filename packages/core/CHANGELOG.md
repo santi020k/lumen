@@ -36,6 +36,8 @@
 
 ### Patch Changes
 
+- Ignore unfinished nested filters and preserve saved filters that exceed the URL length limit.
+
 - Ignore stale field errors after edits, keep voice notes when a reset is cancelled, and stop drawing completed one-shot animations. Preserve network lines in SVG exports and limit signature events to the drawing pointer.
 
 - Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
@@ -59,6 +61,8 @@
 - Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
 
 - Shape Afterglow portrait highlights around facial contours and draw flowing sparks from shadows in the photo.
+
+- Skip ambiguous grid rows, validate cleared cells, and preserve empty cells when copying and pasting.
 
 - Skip particle calculations while all dots are invisible at the start of scroll animations.
 
