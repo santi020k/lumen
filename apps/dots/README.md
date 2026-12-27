@@ -51,4 +51,30 @@ out of HTTP requests. Public preset queries and encoded scene fragments travel i
 scene takes precedence over a public preset. Dots also accepts legacy share and embed paths
 from the shared editor.
 
+## Search and sharing
+
+The build reads the final HTML to generate 1200 × 630 WebP cards, icons and a route manifest
+in `dist`. Run `pnpm --dir apps/dots audit:seo` to repeat the metadata and sitemap audit.
+The generator uses the Dots portrait, the site mark and the same Inter files as the Lumen docs.
+The shared layout sets canonical URLs, social tags and structured data. Redirects, the error
+page and both artwork embeds stay out of the sitemap.
+
+Run `pnpm --dir apps/dots doctor` for Astro Doctor. After building, `pnpm run check:dots-performance`
+measures the home page, Studio, Explore and Docs with the workspace Lighthouse runner.
+
+## Deploy
+
+The [Deploy Dots workflow](../../.github/workflows/deploy-dots.yml) publishes the site to the
+`lumen-dots` Cloudflare Pages project at `https://dots.santi020k.com`. It never runs on its own.
+Start it from `main` with the full SHA of the current `main` head. The `production` environment
+holds the Cloudflare credentials and asks for approval before the job starts.
+
+The job stops unless the SHA is the head of `main` and passes the release approval check. It builds
+the site, which runs the SEO audit, and deploys `apps/dots/dist` with that commit hash. Then
+[the verification script](scripts/verify-deploy.mjs) retries for about a minute until the public pages
+reference this build's bundles. The revision, a sample asset, the sitemap index, robots file and
+two social images must match byte for byte. The workflow creates the revision file before upload.
+Configure the Pages project with `main` as its production branch, attach the custom domain and
+require reviewers on the production environment before the first deployment.
+
 The workspace Vitest projects are `dots-site` and `dots`. The normal push validation covers both.

@@ -172,7 +172,8 @@ test('reduced motion skips glides and a preference change cancels a running exit
   render(tags(['Beta', 'Gamma']))
   expect(container.querySelector('[data-ui-motion-ghost]')).not.toBeNull()
   preference.matches = true
-  preference.dispatchEvent(new Event('change'))
+  // A real MediaQueryListEvent carries the new state; the watcher reads it from the event.
+  preference.dispatchEvent(Object.assign(new Event('change'), { matches: true }))
   expect(container.querySelector('[data-ui-motion-ghost]')).toBeNull()
   animate.mockClear()
   render(tags(['Gamma']))

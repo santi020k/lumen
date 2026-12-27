@@ -20,6 +20,10 @@
 
 - Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
 
+- Deliver a committed swipe once when a refresh replaces the top card during its exit.
+
+- Keep date labels aligned with the Gregorian grid when the locale uses another calendar. Show feedback only for the latest copy request.
+
 - Stop an active swipe card exit or return when Reduce Motion turns on. Dismissed cards stay hidden.
 
 - Updated dependency: @santi020k/lumen-core@7.2.0

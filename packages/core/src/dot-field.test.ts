@@ -5,7 +5,8 @@ import { bindLumenDotField } from './dot-field.js'
 
 const wake = vi.hoisted(() => vi.fn())
 
-vi.mock('./dot-engine.js', () => ({
+vi.mock('./dot-engine.js', async importOriginal => ({
+  ...(await importOriginal<typeof import('./dot-engine.js')>()),
   createDotLayer: () => ({ destroy: vi.fn(), refresh: vi.fn(), wake })
 }))
 

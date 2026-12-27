@@ -1,11 +1,13 @@
 ---
 import { Link, SearchField } from '@santi020k/lumen-astro'
 import { dotsCatalog } from '../lib/dots-catalog'
+import type { Breadcrumb } from '../lib/seo'
 import SiteLayout from './SiteLayout.astro'
 
 interface Props {
   title: string
   description: string
+  breadcrumbs?: Breadcrumb[]
 }
 
 const guides = [
@@ -18,8 +20,14 @@ const guides = [
   ['/docs/api', 'API reference', 'mountDots DotSequence bindDotScroll config options typescript']
 ] as const
 const path = Astro.url.pathname
+const { breadcrumbs, description, title } = Astro.props
+const trail: Breadcrumb[] = breadcrumbs ?? [
+  { href: '/', label: 'Lumen Dots' },
+  { href: '/docs', label: 'Docs' },
+  ...(path === '/docs' ? [] : [{ href: path, label: title }])
+]
 ---
-<SiteLayout {...Astro.props}>
+<SiteLayout {title} {description} breadcrumbs={trail}>
   <div class="shell handbook">
     <nav class="directory" aria-label="Dots documentation">
       <SearchField id="guide-search" aria-label="Search Dots docs" placeholder="Search docs…" autocomplete="off" aria-controls="guide-links" />
