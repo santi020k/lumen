@@ -63,7 +63,7 @@ const stressControls = [
         <Icon decorative name="blocks" size="sm" />
         <span data-framework-label>Astro</span>
       </Badge>
-      <span>Example code</span>
+      <span class="framework-example__caption">Example code</span>
       <Button
         data-stress-toggle
         hidden
@@ -74,6 +74,17 @@ const stressControls = [
       >
         <Icon decorative name="scan-line" size="sm" />
         Stress test<span data-stress-active hidden> · On</span>
+      </Button>
+      <Button
+        data-pin-preview
+        hidden
+        type="button"
+        size="sm"
+        variant="outline"
+        aria-controls={`${groupId}-comparison`}
+        aria-expanded="false"
+      >
+        Compare
       </Button>
     </div>
     <div class="framework-example__tools">
@@ -165,15 +176,31 @@ const stressControls = [
     </p>
   </div>
 
-  <div class="framework-example__canvas" data-playground-canvas data-playground-grid-visible="false">
-    <div
-      class:list={[previewClass, 'docs-preview', 'framework-example__preview']}
-      data-playground-preview
-      data-playground-viewport="desktop"
-    >
-      <slot />
+  <div class="comparison" data-comparison>
+    <div class="comparison__reference" id={`${groupId}-comparison`} hidden data-reference>
+      <div class="comparison__header">
+        <strong>Pinned</strong>
+        <span data-reference-label></span>
+      </div>
+      <div class="comparison__frame" data-reference-host></div>
+    </div>
+    <div class="comparison__live">
+      <div class="comparison__header" data-live-label hidden>
+        <strong>Live</strong>
+        <span>Change the preview controls to compare.</span>
+      </div>
+      <div class="framework-example__canvas" data-playground-canvas data-playground-grid-visible="false">
+        <div
+          class:list={[previewClass, 'docs-preview', 'framework-example__preview']}
+          data-playground-preview
+          data-playground-viewport="desktop"
+        >
+          <slot />
+        </div>
+      </div>
     </div>
   </div>
+  <p role="status" class="comparison__status" data-comparison-status></p>
 
   <slot name="properties" />
   <Collapsible class="framework-example__code" open={!codeCollapsed}>
@@ -207,6 +234,8 @@ const stressControls = [
 </div>
 
 <script>
+  import { bindComparison } from '../lib/bind-comparison'
+
   const widthStorageKey = 'lumen-docs-preview-width'
   const gridStorageKey = 'lumen-docs-preview-grid'
   const viewports = new Set(['desktop', 'tablet', 'phone'])
@@ -250,6 +279,8 @@ const stressControls = [
       const tabsRoot = example.querySelector<HTMLElement>('.framework-example__code-tabs')
       const canvas = example.querySelector<HTMLElement>('[data-playground-canvas]')
       const preview = example.querySelector<HTMLElement>('[data-playground-preview]')
+      if (preview) bindComparison(example, preview)
+
       const gridButton = example.querySelector<HTMLButtonElement>('[data-playground-grid]')
       const fullscreenButton = example.querySelector<HTMLButtonElement>('[data-playground-fullscreen]')
       const resetButton = example.querySelector<HTMLButtonElement>('[data-playground-reset]')
@@ -490,6 +521,73 @@ const stressControls = [
     background: hsl(var(--line));
   }
 
+  .comparison {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: hsl(var(--canvas));
+  }
+
+  .comparison__reference,
+  .comparison__live {
+    min-width: 0;
+  }
+
+  .comparison__reference {
+    border-block-end: 1px solid hsl(var(--line));
+  }
+
+  .comparison__header:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+    padding: 1rem 1rem 0;
+    font-size: 0.8125rem;
+    color: hsl(var(--ink-soft));
+  }
+
+  .comparison__header strong {
+    color: hsl(var(--ink));
+  }
+
+  .comparison__frame {
+    padding: 1rem;
+    overflow: auto;
+  }
+
+  .comparison__frame :global(iframe) {
+    display: block;
+    border: none;
+    width: 100%;
+    border-radius: var(--ui-radius-lg);
+    pointer-events: none;
+  }
+
+  .comparison__status {
+    margin: 0;
+    font-size: 0.875rem;
+    color: hsl(var(--ink-soft));
+  }
+
+  .comparison__status:not(:empty) {
+    padding: 1rem;
+  }
+
+  @container (min-width: 42rem) {
+    .comparison__reference:not([hidden]) {
+      grid-area: 1 / 1;
+      width: 50%;
+      border-block-end: none;
+      border-inline-end: 1px solid hsl(var(--line));
+    }
+
+    .comparison__reference:not([hidden]) + .comparison__live {
+      grid-area: 1 / 1;
+      margin-inline-start: 50%;
+    }
+  }
+
   .framework-example__canvas {
     display: grid;
     min-height: 15rem;
@@ -606,6 +704,10 @@ const stressControls = [
     .framework-example__toolbar {
       gap: 0.5rem;
       padding: 0.6rem 0.7rem;
+    }
+
+    .framework-example__caption {
+      display: none;
     }
 
     .framework-example__target {
