@@ -52,15 +52,17 @@ internal fun lumenSliderFraction(value: Float, range: ClosedFloatingPointRange<F
 internal fun lumenSliderActiveColor(
     colors: LumenColorPalette,
     enabled: Boolean,
-    tone: LumenMetricTone = LumenMetricTone.Brand
-): Color = if (enabled) lumenMetricColor(colors, tone) else colors.inkMuted
+    tone: LumenMetricTone = LumenMetricTone.Brand,
+    activeColor: Color? = null
+): Color = if (enabled) activeColor ?: lumenMetricColor(colors, tone) else colors.inkMuted
 
 /** A disc with a surface ring and the small depth, shared by both kinds of slider. */
 @Composable
 internal fun LumenSliderThumb(
     enabled: Boolean,
     modifier: Modifier = Modifier,
-    tone: LumenMetricTone = LumenMetricTone.Brand
+    tone: LumenMetricTone = LumenMetricTone.Brand,
+    activeColor: Color? = null
 ) {
     val colors = LocalLumenTheme.current.colors
     Box(
@@ -69,7 +71,7 @@ internal fun LumenSliderThumb(
             .lumenDepth(lumenScopedDepth(LumenShadowLevel.Sm), CircleShape)
             .background(colors.surface, CircleShape)
             .padding(2.dp)
-            .background(lumenSliderActiveColor(colors, enabled, tone), CircleShape)
+            .background(lumenSliderActiveColor(colors, enabled, tone, activeColor), CircleShape)
     )
 }
 
@@ -84,10 +86,11 @@ internal fun LumenSliderTrack(
     activeEnd: Float,
     steps: Int,
     enabled: Boolean,
-    tone: LumenMetricTone = LumenMetricTone.Brand
+    tone: LumenMetricTone = LumenMetricTone.Brand,
+    activeColor: Color? = null
 ) {
     val colors = LocalLumenTheme.current.colors
-    val active = lumenSliderActiveColor(colors, enabled, tone)
+    val active = lumenSliderActiveColor(colors, enabled, tone, activeColor)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val ticks = lumenSliderTickCount(steps)
     Canvas(Modifier.fillMaxWidth().height(LumenSliderTrackHeight)) {
