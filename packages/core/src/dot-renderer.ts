@@ -16,6 +16,8 @@ export interface DotInk {
   alpha: number
   paint: string
   shape: DotComposition['shape']
+  /** The layer's connecting stroke follows its last dot in vector exports. */
+  network?: { segments: [number, number, number, number][]; paint: string; alpha: number; width: number }
   /** Translation in canvas pixels relative to the first frame of an image loop. */
   drift?: (seconds: number) => { x: number; y: number }
   /** Shared by every glyph of a lit image layer, including bright centers. */
@@ -405,16 +407,21 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         context.globalAlpha = 0.22
         context.strokeStyle = a.colors[0] ?? '#9281ff'
         context.lineWidth = pixels
+        const segments: [number, number, number, number][] | undefined = collect ? [] : undefined
         context.beginPath()
         for (const [i, node] of nodes.entries())
           for (let j = 0; j < i; j++) {
             const other = nodes[j]
             if (other && Math.hypot(other.x - node.x, other.y - node.y) < unit * 0.42) {
+              segments?.push([node.x, node.y, other.x, other.y])
               context.moveTo(node.x, node.y)
               context.lineTo(other.x, other.y)
             }
           }
         context.stroke()
+        const last = inks.at(-1)
+        if (segments?.length && last)
+          last.network = { segments, paint: a.colors[0] ?? '#9281ff', alpha: context.globalAlpha, width: pixels }
       }
       pen.restore()
       if (surface && pen !== context) {
