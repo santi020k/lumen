@@ -1,6 +1,7 @@
 // node scripts/benchmark-dots.mjs <baseline commit> [chrome]
 // Compare the same browser, device and viewport. Timings measure script and Canvas
 // submission, excluding deferred rasterization, display refresh and the pixel checks.
+// Add --live after the browser channel to also measure animation callback intervals.
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
@@ -11,7 +12,8 @@ if (!revision) throw new Error('Supply the baseline commit to compare against')
 const base = execFileSync('git', ['rev-parse', '--verify', '--end-of-options', `${revision}^{commit}`], {
   encoding: 'utf8'
 }).trim()
-const browser = await chromium.launch(process.argv[3] ? { channel: process.argv[3] } : {})
+const channel = process.argv.slice(3).find(arg => arg !== '--live')
+const browser = await chromium.launch(channel ? { channel } : {})
 try {
   const page = await browser.newPage()
   await page.route('http://dots.test/**', route => {
@@ -31,7 +33,8 @@ try {
   process.stdout.write(`${browser.version()} ${base} vs working tree, median milliseconds\n`)
   for (const width of [1120, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 800 })
-    const result = await page.evaluate(async width => {
+    const options = { width, live: process.argv.includes('--live') }
+    const result = await page.evaluate(async ({ width, live }) => {
       const load = async version => {
         const prefix = `/${version}/`
         const { createDotRenderer } = await import(`${prefix}dot-renderer.js`)
@@ -111,6 +114,10 @@ try {
         const render = renderer(picture)
         return frame => render(canvas, frame / 30, { x: 0.45, y: 0.55, age: 0.25 })
       })
+      measure('hidden scroll frame', ({ canvas, renderer }) => {
+        const render = renderer(picture)
+        return frame => render(canvas, frame / 30, undefined, false, 0.2, 0)
+      })
       for (const detail of [1, 0.35])
         measure(
           `field ${detail}`,
@@ -189,6 +196,10 @@ try {
         const pair = versions.map(({ renderer }) => renderer(config))
         for (const [head, assembly, collect] of [
           [0, 1, false],
+          [0.15, 0, false],
+          [0.17, 0.02, false],
+          [0.18, 0.05, false],
+          [0.19, 0.07, false],
           [0.2, 1, false],
           [0.49, 0.7, false],
           [0.48, 0.45, 'particles'],
@@ -208,9 +219,59 @@ try {
           frames++
         }
       }
-      return { timings, frames }
-    }, width)
+      // Exercise layer clocks across a loop boundary, including network vector strokes.
+      const layered = versions.map(({ renderer }) =>
+        renderer({
+          scenes: [{ pattern: 'network', density: 400, seconds: 2 }],
+          layers: [{ pattern: 'ribbon', density: 4000, seconds: 3.5 }]
+        })
+      )
+      for (const time of [0, 1.99, 2, 2.01, 3.5, 4.25]) {
+        const [before, after] = surfaces.map((canvas, j) => {
+          const ink = layered[j](canvas, time, undefined, true)
+          if (!ink.at(-1)?.network?.segments.length) throw new Error('Missing network strokes')
+          return { ink: JSON.stringify(ink), pixels: pixels(canvas) }
+        })
+        if (before.ink !== after.ink || !matches(before.pixels, after.pixels))
+          throw new Error(`Layer mismatch at ${time}s`)
+        frames++
+      }
+      const cadence = {}
+      if (live) {
+        // Keep one visible canvas at a time. Reverse the order on the second pass.
+        for (const [name, config] of [
+          ['ribbon', { pattern: 'ribbon', density: 20000 }],
+          ['picture', picture]
+        ]) {
+          const samples = [[], []]
+          for (const index of [0, 1, 1, 0]) {
+            const { canvas, renderer } = versions[index]
+            const render = renderer(config)
+            document.body.replaceChildren(canvas)
+            let previous
+            for (let frame = 0; frame < 75; frame++) {
+              const now = await new Promise(resolve => requestAnimationFrame(resolve))
+              if (frame >= 15) samples[index].push(now - previous)
+              previous = now
+              render(canvas, frame / 60, { x: 0.45, y: 0.55, age: 0.25 })
+            }
+            canvas.remove()
+          }
+          const [before, after] = samples.map(list => {
+            const mean = list.reduce((sum, ms) => sum + ms, 0) / list.length
+            const sorted = list.sort((a, b) => a - b)
+            return {
+              callbacksPerSecond: Number((1000 / mean).toFixed(1)),
+              p95IntervalMs: Number(sorted[Math.ceil(list.length * 0.95) - 1].toFixed(1))
+            }
+          })
+          cadence[name] = { before, after }
+        }
+      }
+      return { timings, frames, cadence }
+    }, options)
     process.stdout.write(`${width}px ${result.frames} matching frames\n`)
+    if (options.live) process.stdout.write(`Animation intervals ${JSON.stringify(result.cadence)}\n`)
     process.stdout.write(`${JSON.stringify(result.timings, null, 2)}\n`)
   }
 } finally {

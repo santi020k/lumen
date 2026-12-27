@@ -218,6 +218,9 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
     // A scroll handoff samples the current frame without painting over the live scene.
     const sampleOnly = collect === 'particles'
     if (!sampleOnly) context.clearRect(0, 0, width, height)
+    // Even the brightest dot falls below the drawing threshold at the start of assembly.
+    const gatherAlpha = assembly < 1 ? rampDot(0, 0.48, assembly) : 1
+    if (gatherAlpha < 0.01) return inks
     const progress = head === undefined ? dotPlaybackPosition(time, length, project.playback) : clampDot(head)
     const timeline = progress * length
     let local = timeline
@@ -321,7 +324,6 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         destination = incoming.points
       }
       const coverage = Math.sqrt(Math.max(1, a.density / n))
-      const gatherAlpha = assembly < 1 ? rampDot(0, 0.48, assembly) : 1
       const bead = Math.min(size * 1.65, 0.67)
       let particleIndex = 0
       for (const p of layer.points) {
