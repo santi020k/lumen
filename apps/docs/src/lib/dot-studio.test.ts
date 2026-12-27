@@ -1,6 +1,7 @@
 import { createLumenDotDrawingPath as studioPath } from '@santi020k/lumen-core'
+import { readDotProject } from '@santi020k/lumen-core/dot-studio'
 import { expect, test } from 'vitest'
-import { studioCode } from './dot-studio.js'
+import { compositionCode, studioCode } from './dot-studio.js'
 import { decodeScenes, encodeScenes, maxStudioScenes, readScene, sceneSnapshot } from './dot-studio-scenes.js'
 
 import { dotsSiteLinks } from './dots-site.js'
@@ -101,4 +102,14 @@ test('untrusted designs cannot smuggle inactive media or markup into a preset', 
   expect(decodeScenes(`#mode=shape&design=${'a'.repeat(650000)}`)[0]?.design).toBeUndefined()
   const code = studioCode({ ...state, mode: 'draw', config: '<script>"' })
   expect(code).toContain('data-config="&lt;script&gt;&quot;"')
+})
+
+test('copies a project object for Astro and React and escaped JSON for Elements', () => {
+  const project = readDotProject({ scenes: [{ pattern: 'text', text: '</script>' }, { pattern: 'sphere' }] })
+  for (const target of ['astro', 'react']) {
+    const code = compositionCode(project, target, '')
+    expect(code).toContain('<DotSequence config={{"scenes":')
+    expect(code).not.toContain('</script>')
+  }
+  expect(compositionCode(project, 'elements', '')).toContain('<lumen-dot-sequence config="{&quot;scenes&quot;:')
 })

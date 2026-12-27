@@ -214,7 +214,7 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
     // A scroll handoff samples the current frame without painting over the live scene.
     const sampleOnly = collect === 'particles'
     if (!sampleOnly) context.clearRect(0, 0, width, height)
-    const progress = head ?? dotPlaybackPosition(time, length, project.playback)
+    const progress = head === undefined ? dotPlaybackPosition(time, length, project.playback) : clampDot(head)
     const elapsed = progress * length
     let local = elapsed
     let index = 0
@@ -228,7 +228,8 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
       second: DotComposition | undefined,
       at: number,
       budget: number,
-      background = false
+      background = false,
+      motion?: number
     ) => {
       const a = dotFrameAt(first, at / first.seconds)
       const b = second ? dotFrameAt(second, 0) : a
@@ -240,7 +241,8 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
       const density = Math.min(n, a.density + (b.density - a.density) * fraction)
       const isNetwork = a.pattern === 'network'
       const continuous = !background && project.scenes.length === 1 && head === undefined && project.playback === 'loop'
-      const now = continuous ? time : at
+      // Looping background layers pass their own continuous clock.
+      const now = motion ?? (continuous ? time : at)
       const projectCurrent = createDotProjector(a, n, now, aspect)
       let destination: DotPoint[] | undefined
       if (second && fraction > 0) {
@@ -489,9 +491,19 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
       }
     }
     // A manual seek, reverse playback and exported frames all use the same project time.
+    // Looping layers keep moving across scene boundaries and resume from the selected time.
+    const loop = project.playback === 'loop'
+    const layerClock = loop && head === undefined ? Math.max(0, time) : elapsed
     for (const { art, capacity } of backgrounds) {
-      const at = elapsed % art.seconds
-      paint(art, undefined, progress === 1 && at === 0 ? art.seconds : at, capacity, true)
+      const at = layerClock % art.seconds
+      paint(
+        art,
+        undefined,
+        !loop && progress === 1 && at === 0 ? art.seconds : at,
+        capacity,
+        true,
+        loop ? layerClock : undefined
+      )
     }
     const scene = project.scenes[index]
     const next =

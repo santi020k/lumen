@@ -1156,6 +1156,8 @@ for moving text. Wrap a preview in `lumen-dot-reveal` or `lumen-dot-dissolve`. G
 
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
 For a layered canvas or particle sequence, pass a JSON `config` to `lumen-dot-scene` or `lumen-dot-sequence`.
+Use `paused` to freeze the frame or set `position` from 0 to 1 to scrub scenes and layers together.
+Remove `position` to resume playback from that point.
 The [Dot Studio guide](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations)
 covers geometry, audio levels, signatures, gestures, timelines and keyframes.
 Set `data-composition` with `data-config` on `lumen-dot-text` or `lumen-dot-morph` to draw sampled lettering or
