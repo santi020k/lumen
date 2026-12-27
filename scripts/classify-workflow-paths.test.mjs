@@ -470,7 +470,7 @@ test('each playground selects only its owning expensive surface', () => {
   assert.equal(reactNative.android, false)
 })
 
-test('the HarmonyOS playground bundles with the React Native checks without selecting Apple or Android', () => {
+test('the experimental HarmonyOS playground selects no default React Native, Apple or Android checks', () => {
   for (const path of [
     'apps/playground-harmony/index.ts',
     'apps/playground-harmony/metro.config.js',
@@ -479,7 +479,7 @@ test('the HarmonyOS playground bundles with the React Native checks without sele
   ]) {
     const classification = classifyCiPaths([path])
 
-    assert.equal(classification['react-native-captures'], true, path)
+    assert.equal(classification['react-native-captures'], false, path)
 
     assert.equal(classification['native-contracts'], false, path)
 
@@ -512,15 +512,26 @@ test('the HarmonyOS playground bundles with the React Native checks without sele
   }
 })
 
-test('ArkUI pilot changes run native contracts without Apple or Android jobs', () => {
+test('ArkUI package changes run native contracts and its experimental playground selects no default jobs', () => {
+  for (const path of [
+    'apps/playground-arkui/harmony/entry/src/main/ets/pages/Index.ets',
+    'apps/playground-arkui/scripts/build-native.mjs',
+    'apps/playground-arkui/scripts/prepare-native.test.mjs'
+  ]) {
+    const classification = classifyCiPaths([path])
+
+    assert.equal(classification['native-contracts'], false, path)
+
+    assert.equal(classification.apple, false, path)
+
+    assert.equal(classification.android, false, path)
+  }
+
   for (const path of [
     'packages/arkui/Index.ets',
     'packages/arkui/src/main/ets/components/LumenButton.ets',
     'packages/arkui/src/main/ets/tokens/Tokens.generated.ts',
-    'packages/arkui/tests/styles.test.ts',
-    'apps/playground-arkui/harmony/entry/src/main/ets/pages/Index.ets',
-    'apps/playground-arkui/scripts/build-native.mjs',
-    'apps/playground-arkui/scripts/prepare-native.test.mjs'
+    'packages/arkui/tests/styles.test.ts'
   ]) {
     const classification = classifyCiPaths([path])
 

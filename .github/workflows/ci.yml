@@ -404,10 +404,6 @@ jobs:
       - name: Build the React Native package
         run: pnpm --filter @santi020k/lumen-react-native... run build
 
-      - name: Bundle the HarmonyOS playground
-        # Runs before the packed canary replaces the playground's workspace packages.
-        run: pnpm run check:harmony-bundle
-
       - name: Regenerate and compare React Native component captures
         run: |
           node scripts/prepare-packed-react-native-canary.mjs
@@ -603,7 +599,7 @@ jobs:
           IS_RELEASE_PR: ${{ needs.classify.outputs.release-pr }}
           NODE_LINE: ${{ matrix.node-version }}
         run: |
-          scope=()
+          scope=(--filter='!@santi020k/lumen-arkui' --filter='!@santi020k/lumen-playground-harmony')
           if [[ "$IS_RELEASE_PR" != "true" ]]; then
             scope+=(--affected)
           fi
@@ -673,7 +669,6 @@ jobs:
           fi
 
           if [[ "${{ needs.classify.outputs.native-contracts }}" == "true" ]]; then
-            pnpm run test:arkui-harness
             pnpm run check:native-contracts
             pnpm run check:native-captures
             pnpm run check:platform-tokens

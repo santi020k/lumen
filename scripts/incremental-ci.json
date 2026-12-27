@@ -20,6 +20,7 @@
     "packages/swift-widget/**",
     "Package.resolved",
     "apps/playground-arkui/**",
+    "apps/playground-harmony/**",
     "packages/dioxus/**",
     "packages/gpui/**",
     ".changeset/*.md"
@@ -82,7 +83,6 @@
       "paths": [
         "packages/react-native/**",
         "apps/playground-react-native/**",
-        "apps/playground-harmony/**",
         "apps/docs/public/native-components/**",
         "apps/docs/scripts/sync-native-component-captures.mjs",
         "apps/docs/src/data/native-component-captures.json",

@@ -139,7 +139,7 @@ test('individual platform edits rerun only their jobs', async () => {
       ['accessibility', 'browser-contracts', 'mcp-node-20', 'react-native-captures']
     ],
     ['apps/playground-react-native/App.tsx', ['accessibility', 'browser-contracts', 'react-native-captures']],
-    ['apps/playground-harmony/index.ts', ['react-native-captures']],
+    ['apps/playground-harmony/index.ts', []],
     ['apps/playground-arkui/entry/src/main/ets/Index.ets', []],
     ['packages/dioxus/tests/doc_examples.rs', []],
     ['packages/dioxus/assets/lumen-dots.generated.js', ['accessibility', 'browser-contracts', 'mcp-node-20']],

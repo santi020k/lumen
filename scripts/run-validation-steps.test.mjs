@@ -33,7 +33,6 @@ const reviewedParallelSteps = new Set([
   'check:world-map-data',
   'test:android-runtime-metrics',
   'test:android-runtime-report',
-  'test:arkui-harness',
   'test:git-hooks',
   'test:native-api-exports',
   'test:native-playground-structure',
