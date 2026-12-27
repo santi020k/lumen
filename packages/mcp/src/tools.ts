@@ -2623,8 +2623,12 @@ const nativeComponentListEntry =
     }
   }
 
-const nativeListingText = (listing: NativeComponentListing, platform: LumenNativePlatform | undefined): string => {
-  const target = platform ? ` for ${platform}` : ''
+const nativeListingText = (
+  listing: NativeComponentListing,
+  platform?: LumenNativePlatform,
+  missingOn?: LumenNativePlatform
+): string => {
+  const target = (platform ? ` for ${platform}` : '') + (missingOn ? ` missing on ${missingOn}` : '')
 
   if (listing.detail === 'names') {
     const sections = listing.categories.map(group => `## ${group.category}\n${group.names.join(', ')}`)
@@ -2655,6 +2659,7 @@ const nativeListingText = (listing: NativeComponentListing, platform: LumenNativ
 export const listNativeComponents = (
   args: {
     detail?: ComponentListDetail | undefined
+    missingOn?: NativePlatformFilter | undefined
     platform?: NativePlatformFilter | undefined
     query?: string | undefined
   } = {},
@@ -2667,6 +2672,7 @@ export const listNativeComponents = (
   const matches = data.nativeComponents.filter(
     component =>
       (!args.platform || Boolean(component.implementations[args.platform])) &&
+      (!args.missingOn || !component.implementations[args.missingOn]) &&
       (!query || scoreCandidate(terms, nativeComponentSearchText(component, args.platform), component.name).score > 0)
   )
 
@@ -2695,7 +2701,7 @@ export const listNativeComponents = (
           detail
         }
 
-  return { data: listing, text: nativeListingText(listing, args.platform) }
+  return { data: listing, text: nativeListingText(listing, args.platform, args.missingOn) }
 }
 
 const nativeComponentDetail = (
