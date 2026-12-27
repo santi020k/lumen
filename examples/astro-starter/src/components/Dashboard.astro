@@ -9,7 +9,9 @@ import CardDescription from '@santi020k/lumen-astro/components/CardDescription'
 import CardHeader from '@santi020k/lumen-astro/components/CardHeader'
 import CardTitle from '@santi020k/lumen-astro/components/CardTitle'
 import Container from '@santi020k/lumen-astro/components/Container'
+import DotChart from '@santi020k/lumen-astro/components/DotChart'
 import DotCounter from '@santi020k/lumen-astro/components/DotCounter'
+import DotFlow from '@santi020k/lumen-astro/components/DotFlow'
 import DotStatus from '@santi020k/lumen-astro/components/DotStatus'
 import Field from '@santi020k/lumen-astro/components/Field'
 import FormattedDate from '@santi020k/lumen-astro/components/FormattedDate'
@@ -205,6 +207,29 @@ const goalText = (goal: DashboardGoal, value: number) => {
 }
 
 const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.target) * 100)
+
+// The Dots command center: each step's revenue flows into the categories it was spent on. Both sides
+// sum to the same period total in the sample data.
+const revenueFlow = (period: DashboardPeriod) => ({
+  from: period.revenue.map((value, index) => ({
+    label: period.labels[index] ?? String(index + 1),
+    value,
+    valueLabel: usd.format(value)
+  })),
+  to: rankCategories(period).map(category => ({
+    label: category.label,
+    value: category.value,
+    valueLabel: usd.format(category.value)
+  }))
+})
+
+// One dot per sample order, gathered by the step it was placed in.
+const orderDots = (period: DashboardPeriod) =>
+  period.orders.flatMap((count, index) =>
+    Array.from({ length: count }, () => ({ step: period.labels[index] ?? String(index + 1) }))
+  )
+
+const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
 ---
 
 <Container size="lg" class="starter-dashboard">
@@ -275,6 +300,7 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
       const days = period.label.toLowerCase()
       const isDefault = period.id === defaultPeriod
       const top = topCategory(period)
+      const flow = revenueFlow(period)
 
       return (
         <section
@@ -319,6 +345,44 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
               )
             })}
           </StatGroup>
+
+          {/* Dots only: a command center that draws the same sample numbers as moving dots. */}
+          <Card
+            as="section"
+            aria-labelledby={`starter-flow-title-${period.id}`}
+            class="starter-dots-on starter-revenue"
+            data-starter-revenue
+          >
+            <div class="starter-revenue__head">
+              <CardHeader>
+                <CardTitle as="h2" id={`starter-flow-title-${period.id}`}>Revenue flow</CardTitle>
+                <CardDescription as="p">
+                  {period.interval} sample revenue flowing into categories, {days}.
+                </CardDescription>
+              </CardHeader>
+              <p class="starter-revenue__status">
+                <DotStatus pattern="ripple" size="sm" status="success" />
+                Sample snapshot · {period.label}
+              </p>
+            </div>
+            <div class="starter-revenue__grid">
+              <DotFlow
+                class="starter-revenue__flow"
+                from={flow.from}
+                fromLabel={`${period.interval} revenue`}
+                label={`Revenue flow, ${days}`}
+                to={flow.to}
+                toLabel="Revenue by category"
+              />
+              <DotChart
+                class="starter-revenue__orders"
+                data={orderDots(period)}
+                groupBy="step"
+                label={`Orders by ${stepNouns[period.interval]}, ${days}, one dot per order, busiest first`}
+                totalLabel="Orders"
+              />
+            </div>
+          </Card>
 
           <div class="starter-dashboard-row">
             <Card
@@ -503,4 +567,13 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
 </Container>
 <script>
   import '../scripts/dashboard'
+
+  // The command center's sweep runs only while a card is on screen.
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.toggleAttribute('data-starter-visible', entry.isIntersecting)
+    })
+
+    for (const command of document.querySelectorAll('[data-starter-revenue]')) observer.observe(command)
+  }
 </script>
