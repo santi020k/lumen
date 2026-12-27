@@ -7,6 +7,8 @@ import Badge from '@santi020k/lumen-astro/components/Badge'
 import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
 import Card from '@santi020k/lumen-astro/components/Card'
 import Container from '@santi020k/lumen-astro/components/Container'
+import DotDissolve from '@santi020k/lumen-astro/components/DotDissolve'
+import DotField from '@santi020k/lumen-astro/components/DotField'
 import DotReveal from '@santi020k/lumen-astro/components/DotReveal'
 import FeatureGrid from '@santi020k/lumen-astro/components/FeatureGrid'
 import FeatureGridItem from '@santi020k/lumen-astro/components/FeatureGridItem'
@@ -217,37 +219,45 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
         {person.availability}
       </Badge>
     </div>
-    <Hero
-      class="starter-folio-hero"
-      description={person.intro}
-      footnote="Sample portfolio. Alex, the clients, and the quotes are fictional."
-    >
-      <!-- The Dots theme swaps the rise for the dotted SplitText effect; see the script after the hero. -->
-      <Fragment slot="title">
-        <SplitText data-starter-dots-split text="Good design" trigger="load" />{' '}
-        <span class="starter-title-quiet"><SplitText data-starter-dots-split offset={2} text="makes space." trigger="load" /></span>
-      </Fragment>
-      <Fragment slot="actions">
-        <ButtonLink href="#selected-work" showArrow>See selected work</ButtonLink>
-        <ButtonLink href="#contact" variant="ghost">Start a project</ButtonLink>
-      </Fragment>
-      <div slot="aside" class="starter-folio-now">
-        <Graphic class="starter-folio-now-graphic" size="lg" variant="orbit" />
-        <Card class="starter-folio-now-card">
-          <p class="starter-folio-kicker">
-            <StatusDot tone="success" />
-            Now
-          </p>
-          <p class="starter-folio-now-title">{now.title}</p>
-          <Progress aria-label="Current project progress" value={now.progress} />
-          <p class="starter-fine">{now.detail}</p>
-        </Card>
-      </div>
-    </Hero>
+    <!-- Dots paints a generative orbit behind the hero; the title words lean with the pointer. -->
+    <div class="starter-folio-stage" data-folio-stage>
+      <DotField backdrop calm={false} class="starter-folio-field" data-starter-folio-field pattern="orbit" speed={0.75} />
+      <Hero
+        class="starter-folio-hero"
+        description={person.intro}
+        footnote="Sample portfolio. Alex, the clients, and the quotes are fictional."
+      >
+        <!-- The Dots theme swaps the rise for the dotted SplitText effect; see the script after the hero. -->
+        <Fragment slot="title">
+          <SplitText data-starter-dots-split text="Good design" trigger="load" />{' '}
+          <span class="starter-title-quiet"><SplitText data-starter-dots-split offset={2} text="makes space." trigger="load" /></span>
+        </Fragment>
+        <Fragment slot="actions">
+          <ButtonLink href="#selected-work" showArrow>See selected work</ButtonLink>
+          <ButtonLink href="#contact" variant="ghost">Start a project</ButtonLink>
+        </Fragment>
+        <div slot="aside" class="starter-folio-now">
+          <Graphic class="starter-folio-now-graphic" size="lg" variant="orbit" />
+          <Card class="starter-folio-now-card">
+            <p class="starter-folio-kicker">
+              <StatusDot tone="success" />
+              Now
+            </p>
+            <p class="starter-folio-now-title">{now.title}</p>
+            <Progress aria-label="Current project progress" value={now.progress} />
+            <p class="starter-fine">{now.detail}</p>
+          </Card>
+        </div>
+      </Hero>
+    </div>
     <!-- Runs before first paint, so the heading starts with the right effect, and follows later theme changes. -->
     <script is:inline>
       (() => {
         const root = document.documentElement
+        const field = document.querySelector('[data-starter-folio-field]')
+
+        // Touch screens get a lighter field.
+        if (field && matchMedia('(pointer: coarse)').matches) field.dataset.density = 'low'
         const sync = () => {
           const dots = root.dataset.lumenPreset === 'dots'
 
@@ -313,9 +323,11 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
         data-ui-motion-key={project.id}
         data-wide={project.wide ? '' : undefined}
       >
-        <!-- Dots brings the art in through a dot mask; other themes cancel it in portfolio.css. -->
+        <!-- Dots brings the art in through a dot mask and breaks it into dots on hover; other themes cancel both in portfolio.css. -->
         <DotReveal class="starter-folio-art-reveal">
-          <ProjectArt id={`project-art-${project.id}`} kind={project.art} />
+          <DotDissolve class="starter-folio-art-dissolve" data-project-dissolve>
+            <ProjectArt id={`project-art-${project.id}`} kind={project.art} />
+          </DotDissolve>
         </DotReveal>
         <div class="starter-folio-project-copy">
           <p class="starter-folio-project-meta">
@@ -335,6 +347,9 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
               </li>
             ))}
           </ul>
+          <Link class="starter-folio-project-link" href="#contact">
+            Discuss a project<VisuallyHidden> like {project.title}</VisuallyHidden>
+          </Link>
         </div>
       </article>
     ))}
@@ -521,4 +536,52 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
 
     document.querySelector('[data-project-status]')?.replaceChildren(`Showing ${count} ${label}${noun}.`)
   })
+
+  // Keyboard focus on a project replays its dot preview, as the pointer does.
+  for (const project of projects) {
+    const dissolve = project.querySelector<HTMLElement>('[data-project-dissolve]')
+
+    project.addEventListener('focusin', () => {
+      if (dissolve) dissolve.dataset.phase = String(Date.now())
+    })
+  }
+
+  // Dots only: the title words lean toward a fine pointer, and the idle drift pauses offscreen.
+  const stage = document.querySelector<HTMLElement>('[data-folio-stage]')
+
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+  if (stage) {
+    const motionAllowed = () =>
+      document.documentElement.dataset.lumenPreset === 'dots' &&
+      finePointer.matches &&
+      !reducedMotion.matches &&
+      stage.closest('[data-ui-motion="reduce"]') === null
+
+    let frame = 0
+
+    const lean = (x: number, y: number) => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        stage.style.setProperty('--folio-lean-x', x.toFixed(3))
+        stage.style.setProperty('--folio-lean-y', y.toFixed(3))
+      })
+    }
+
+    stage.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch' || !motionAllowed()) return
+
+      const box = stage.getBoundingClientRect()
+
+      lean((event.clientX - box.left) / box.width - 0.5, (event.clientY - box.top) / box.height - 0.5)
+    })
+
+    stage.addEventListener('pointerleave', () => lean(0, 0))
+
+    new IntersectionObserver(entries => {
+      for (const entry of entries) stage.toggleAttribute('data-folio-visible', entry.isIntersecting)
+    }).observe(stage)
+  }
 </script>

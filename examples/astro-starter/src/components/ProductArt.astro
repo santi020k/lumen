@@ -28,7 +28,7 @@ const { kind, finish = 'studio', label, class: className, ...rest } = Astro.prop
     <rect class="starter-art-floor" x="-2000" y="330" width="4320" height="2000" />
     <path class="starter-art-horizon" d="M-2000 330.5h4320" />
     {kind === 'lamp' && (
-      <g>
+      <g class="starter-art-object">
         <circle class="starter-art-glow" cx="160" cy="176" r="112" opacity="0.3" />
         <circle class="starter-art-glow" cx="160" cy="176" r="82" opacity="0.45" />
         <g class="starter-art-shadow">

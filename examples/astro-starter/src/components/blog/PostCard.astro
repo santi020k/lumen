@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { featured = false, href, post } = Astro.props
-const { author, cover, coverTone, description, pubDate, tags, title } = post.data
+const { author, description, pubDate, tags, title } = post.data
 const Heading = featured ? 'h2' : 'h3'
 ---
 
@@ -33,12 +33,11 @@ const Heading = featured ? 'h2' : 'h3'
   variant="interactive"
 >
   <PostCover
+    animated={featured}
     class="starter-post-card-cover"
-    cover={cover}
-    seed={post.id}
     data-starter-motion-part="cover"
+    post={post}
     size={featured ? 'feature' : 'card'}
-    tone={coverTone}
   />
   <div class="starter-post-card-body">
     <p class="starter-post-card-tags">
