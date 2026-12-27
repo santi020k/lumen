@@ -11,6 +11,8 @@ ignore-patterns = [
     "(?:\\b|\\\\n)[oxhwOXHW]{4,}\\b",
 ]
 words = [
+    "fullwidth",
+    "dialable",
     "fieldset",
     "hreflang",
     "rescanning",
@@ -514,6 +516,7 @@ words = [
     "estado",
     "está",
     "gráfico",
+    "nada",
     "idioma",
     "lista",
     "Localización",
@@ -885,6 +888,9 @@ files = [
     "packages/swift/Localization/Localizable.xcstrings",
 ]
 words = [
+    "país",
+    "países",
+    "teléfono",
     "Aprobar",
     "Asistente",
     "Buena",

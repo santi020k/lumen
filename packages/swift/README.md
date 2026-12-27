@@ -748,6 +748,11 @@ LumenPhoneInput("Hospital or OB phone number", value: $phone)
 
 The phone component uses localized country metadata, as-you-type formatting, and exposes E.164 only
 for valid numbers. It is available on iOS, macOS, and visionOS, not watchOS or tvOS.
+The phone editor accepts pasted `tel:` numbers, fullwidth plus signs and Unicode decimal digits.
+Extensions stay out of E.164. A pasted number outside the allowed countries stays editable and
+invalid. Pass `invalidNumberMessage` to customize the error. Include the host localization catalog
+for Spanish defaults. Use `resolveLumenPhoneNumber` for pasted contacts. The low-level
+`sanitizeLumenPhoneInput` keeps all digits, including extension digits.
 
 ```swift
 struct AccountActions: View {
@@ -1666,6 +1671,8 @@ LumenFilterBar(filters: filters, resultLabel: "24 projects",
   the count in the anchor's own name.
 - `LumenStatGroup` lays stats in as many columns of at least `minimumWidth` points (default 160) as
   fit, with equal row heights. `dividers: true` puts them on one framed surface split by hairlines.
+  Larger text increases the minimum column width. Banner actions stack at accessibility sizes.
+  See the [adaptive settings recipe](../../docs/native-patterns.md#adaptive-settings-with-a-persistent-notice).
 - `LumenSteps` numbers `LumenStep` values from `start` (values beyond one million either way fall
   back to 1), as a list or a `rail` joined by a connector. Titles are headings read with their
   displayed number, such as "3. Invite your team"; the markers are hidden from assistive

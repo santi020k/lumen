@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '@santi020k/lumen-core/styles/scenes.css'
+
+type Props = HTMLAttributes<'div'>
+---
+<lumen-guidelines {...Astro.props} aria-hidden="true" inert></lumen-guidelines>
+
+<script>
+  import { defineLumenScenes } from '@santi020k/lumen-core/scenes'
+
+  defineLumenScenes(['Guidelines'])
+</script>

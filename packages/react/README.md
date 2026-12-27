@@ -507,6 +507,76 @@ nested or isn't the only child. Without `label`, `Field` renders only its childr
 or your own state. Native-backed controls forward refs to their submitted DOM controls and work
 directly with React Hook Form's `register()`. Choose one validation owner per form.
 
+### Controlled fields with other form libraries
+
+Use `useLumenTextField` for text inputs or `useLumenField` for value-based controls when a hook already owns the value and you need a custom field layout.
+The library decides when to show an error. Lumen links the label, control and visible error,
+and keeps any hint IDs you pass in `describedBy`. For a single native input with React Hook
+Form, `register()` inside a labelled `Field` is usually simpler.
+
+```tsx
+import { Field, FieldError, Input, Label, useLumenTextField, type LumenFieldOptions } from '@santi020k/lumen-react'
+
+function EmailField(props: LumenFieldOptions<string>) {
+  const email = useLumenTextField(props)
+
+  return (
+    <Field invalid={email.invalid}>
+      <Label {...email.labelProps}>Email</Label>
+      <Input {...email.inputProps} type="email" />
+      <FieldError {...email.errorProps} />
+    </Field>
+  )
+}
+```
+
+With [TanStack Form](https://tanstack.com/form/latest/docs/framework/react/quick-start),
+initialize `email` to `''` and render the component inside `form.Field`. This example uses
+a validator that returns a string. For schema errors, pass the issue's message.
+
+```tsx
+;<form.Field name="email" validators={{ onBlur: ({ value }) => (value ? undefined : 'Enter an email.') }}>
+  {field => (
+    <EmailField
+      name={field.name}
+      value={field.state.value}
+      onValueChange={field.handleChange}
+      onBlur={field.handleBlur}
+      error={field.state.meta.errors[0]}
+    />
+  )}
+</form.Field>
+```
+
+For controls that accept `value` and `onValueChange`, spread `controlProps` directly.
+With React Hook Form's `useController`, forward the ref to the focusable input and keep the
+disabled state. Initialize `amount` to a string in the parent form's `defaultValues`.
+
+```tsx
+import { AmountField, Field, FieldError, Label, useLumenField } from '@santi020k/lumen-react'
+import { type Control, useController } from 'react-hook-form'
+
+function Price({ control }: { control: Control<{ amount: string }> }) {
+  const { field, fieldState } = useController({ control, name: 'amount' })
+  const amount = useLumenField({
+    name: field.name,
+    value: field.value,
+    onValueChange: field.onChange,
+    onBlur: field.onBlur,
+    invalid: fieldState.invalid,
+    error: fieldState.error?.message
+  })
+
+  return (
+    <Field invalid={amount.invalid}>
+      <Label {...amount.labelProps}>Price in USD</Label>
+      <AmountField {...amount.controlProps} ref={field.ref} disabled={field.disabled} />
+      <FieldError {...amount.errorProps} />
+    </Field>
+  )
+}
+```
+
 ### Rules across fields
 
 `validate` receives the `FormData` and returns field or form errors, or nothing. Pass a function, or a
@@ -590,7 +660,7 @@ For controlled composites, install the optional adapter:
 pnpm add @santi020k/lumen-react-hook-form react-hook-form@^7.76.0
 ```
 
-It exports adapters for `Select`, `DatePicker`, `InputOTP`, and `ListBox`. React Hook Form owns
+It exports adapters for `AmountField`, `Select`, `DatePicker`, `InputOTP`, and `ListBox`. React Hook Form owns
 validation, dirty/touched state, and submission state in this mode; do not also mount
 `useFormValidation` unless two validation sources are intentional.
 
@@ -1956,6 +2026,35 @@ to `stickyHeader` (pass `stickyHeader={false}` to opt out), and compact density 
 
 Use the optional `@santi020k/lumen-react/forms` entry point for validation, dependent fields,
 unsaved edit tracking, step navigation, stable repeatable rows, and cancelable asynchronous checks.
+
+Spread `getFieldProps(name)` onto a labelled `Field` to show the first visible error for that name.
+The field wires the label and message to its control. Call `validate()` on submit to check all fields
+and focus the first invalid control.
+
+```tsx
+import { Button, Field, Form, Input } from '@santi020k/lumen-react'
+import { useLumenFormWorkflow } from '@santi020k/lumen-react/forms'
+
+function Signup() {
+  const workflow = useLumenFormWorkflow()
+
+  return (
+    <Form
+      {...workflow.formProps}
+      method="post"
+      onSubmit={event => {
+        if (!workflow.validate()) event.preventDefault()
+      }}
+    >
+      <Field label="Email" {...workflow.getFieldProps('email')}>
+        <Input required type="email" />
+      </Field>
+      <Button type="submit">Subscribe</Button>
+    </Form>
+  )
+}
+```
+
 Controls associated from outside the form through `form="id"` participate in edit tracking,
 blur validation and dependent-field validation. Portaled controls use React form callbacks without
 repeating validation through native document listeners. Each native edit is processed once, and
@@ -2638,3 +2737,25 @@ function EditAction({ edit }: { edit: () => void }) {
   )
 }
 ```
+
+## Motion scenes
+
+Import `@santi020k/lumen-core/styles/scenes.css` alongside the foundation. Install
+`@santi020k/lumen-core` as a direct dependency when using this stylesheet.
+
+```tsx
+import { ScrollScene, ScrollShrink } from '@santi020k/lumen-react/scenes'
+
+export function Stage() {
+  return (
+    <ScrollScene sticky duration="200vh">
+      <ScrollShrink to={0.65}>Selected work</ScrollShrink>
+    </ScrollScene>
+  )
+}
+```
+
+The same entry exports `HorizontalScroll`, `HoverPreview`, `ImageMosaic`, `ScrollTimeline`,
+`IntroLoader`, `CurvedSection`, `MediaTransition` and `Guidelines`. Use the
+[shared scene options](https://github.com/santi020k/lumen/blob/main/packages/astro/README.md#motion-scenes)
+with React children and pass the preview as a `preview` prop. Include a `MotionToggle` for looping scenes.

@@ -217,6 +217,10 @@
     "./collection-movement": {
       "types": "./dist/collection-movement.d.ts",
       "import": "./dist/collection-movement.js"
+    },
+    "./scenes": {
+      "types": "./dist/scenes.d.ts",
+      "import": "./dist/scenes.js"
     }
   },
   "main": "./dist/index.js",
