@@ -39,6 +39,8 @@
         ".github/workflows/publish-compose.yml",
         "apps/docs/public/native-components/**",
         "apps/docs/scripts/sync-native-component-captures.mjs",
+        "scripts/verify-phone-captures.sh",
+        "apps/docs/scripts/capture-stable-frame.mjs",
         "apps/docs/src/data/native-component-captures.json",
         "apps/docs/src/data/native-components.ts",
         "apps/docs/src/data/arkui-components.generated.ts"
@@ -91,6 +93,8 @@
         "apps/playground-react-native/**",
         "apps/docs/public/native-components/**",
         "apps/docs/scripts/sync-native-component-captures.mjs",
+        "scripts/verify-phone-captures.sh",
+        "apps/docs/scripts/capture-stable-frame.mjs",
         "apps/docs/src/data/native-component-captures.json",
         "apps/docs/src/data/native-components.ts",
         "apps/docs/src/data/arkui-components.generated.ts"

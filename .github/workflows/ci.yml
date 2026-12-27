@@ -169,7 +169,7 @@ jobs:
     needs: [classify, preflight]
     if: needs.classify.outputs.run-native-android-device == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -283,12 +283,16 @@ jobs:
             run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest
           else
             run_phase 'Android consumer install' ./gradlew -p ../../apps/playground-android :app:assembleDebug :app:installDebug
-            run_phase 'Android component captures' ../../apps/playground-android/scripts/capture-component-screenshots.sh \
-              ../../apps/playground-android/build/screenshots
-            pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
-              scripts/sync-native-component-captures.mjs \
-              --compare --platform=android --source=default --tolerance=0.12
+            run_phase 'Android component captures' bash ../../scripts/verify-phone-captures.sh android
           fi
+
+      - name: Preserve failed Android captures
+        if: failure() && matrix.suite == 'captures'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-capture-failure
+          path: test-results/android-captures.*
+          retention-days: 3
 
       - name: Preserve Compose Android test reports
         if: always()
@@ -300,7 +304,6 @@ jobs:
             packages/compose/build/outputs/androidTest-results/
             packages/compose/*/build/reports/androidTests/
             packages/compose/*/build/outputs/androidTest-results/
-            apps/playground-android/build/screenshots/
             ${{ runner.temp }}/lumen-emulator.log
             ${{ runner.temp }}/lumen-emulator-power.log
           if-no-files-found: ignore
@@ -391,7 +394,7 @@ jobs:
         needs.classify.outputs.run-react-native-captures == 'true'
       }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -427,22 +430,16 @@ jobs:
             exit 1
           }
           LUMEN_REQUIRE_PACKED=1 pnpm run playground:react-native:test:a11y
-          pnpm run playground:react-native:capture
-          # The committed captures come from macOS, where text renders slightly narrower than on this
-          # Linux runner. A line that fills its width on macOS wraps here: Stepper's does, and the rest
-          # of its capture moves down a line, a 0.05 difference. Missing styles or broken layouts differ
-          # far more; Apple and Android allow 0.12.
-          pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
-            scripts/sync-native-component-captures.mjs \
-            --compare --platform=react-native --source=default --tolerance=0.06
+          bash scripts/verify-phone-captures.sh react-native
 
       - name: Upload React Native captures on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: react-native-captures
+          retention-days: 3
           path: |
-            test-results/react-native-components
+            test-results/react-native-captures.*
             ${{ runner.temp }}/lumen-expo.log
           if-no-files-found: error
 

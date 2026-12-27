@@ -396,17 +396,34 @@ pnpm run sync:native-captures
 pnpm run check:native-captures
 ```
 
-The PR workflow regenerates the React Native, iPhone, and Android phone captures on their matching
-runners and compares normalized output with the committed gallery. macOS, watchOS, and Wear OS
-captures remain represented in the manifest and are checked for coverage; regenerate those
-specialized targets with their package scripts when their implementations change.
+Phone verification captures light and dark examples for iPhone, Android and React Native Web.
+It compares fresh PNGs without updating the gallery. Successful local runs remove their temporary
+images. Failed runs leave evidence under `test-results/`. Inspect the actual PNG, expected WebP
+and highlighted difference. A large local difference in a 40-pixel tile or a change in aspect ratio
+also appears in the log for review. The existing whole-image tolerance determines the visual pass.
+
+Apple CI builds the simulator products once. Each group validates the archive digest, captures
+and compares its assigned views, then uploads a compact report for 14 days. The final job
+requires complete coverage in the same run attempt. Rerun **all jobs** after a group failure
+so the reports share an attempt. Failed captures stay available for three days. Compare the
+capture and comparison times, image bytes and overall job durations in the Actions summary
+before changing concurrency or readiness thresholds.
+
+After refreshing the real WidgetKit host in both appearances, macOS, watchOS and Wear OS,
+run `pnpm run check:native-special-captures` with those local inputs present. It compares the
+specialized images separately from phone captures. Manifest integrity alone cannot tell whether
+a device still renders the same view.
+
+Documentation sync caches raw image and output hashes in `.cache/native-component-encodings.json`.
+A change to the PNG, encoder, script or existing output triggers encoding again. The cache is
+disposable and never supplies comparison results.
 
 React Native parity examples use a 390-pixel phone viewport and capture the focused example.
 Tooltip captures explicitly open the help text; Tour captures include the open dialog and its
 surrounding page. Keep these states in the capture script so local regeneration and CI reproduce
 the same documentation images. React Native component captures use the phone viewport; explicitly requested desktop comparisons remain separate verification artifacts.
 
-Dark component captures are optional companions to the light gallery. Save Apple PNGs in
+Phone examples require a dark companion for comparison. Save Apple PNGs in
 `apps/playground-apple/Screenshots/dark/` and Android PNGs in
 `apps/playground-android/build/screenshots/phone/dark/`, using the same component slug and state.
 The sync command records separate hashes and dimensions and exposes a dark-appearance link on the
