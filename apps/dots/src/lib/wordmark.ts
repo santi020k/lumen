@@ -1,8 +1,11 @@
 import type { DotsScene } from '@santi020k/lumen-dots'
 
-const ember = { name: 'Ember', colors: ['#ff512e', '#ff9960', '#ffd6ad'] }
+// DotScene serializes colors as hex. Use Lumen's brand, accent and both violet ramps.
+export const lumenColors = ['#4a2cdd', '#6d2bca', '#998ae5', '#aa99ff']
+const lumen = { name: 'Lumen', colors: lumenColors }
 export const palettes = [
-  ember,
+  lumen,
+  { name: 'Ember', colors: ['#ff512e', '#ff9960', '#ffd6ad'] },
   { name: 'Orchid', colors: ['#8c73ff', '#df82ff', '#ff94ac'] },
   { name: 'Lagoon', colors: ['#347eff', '#37e1ef', '#adffbd'] },
   { name: 'Citrus', colors: ['#9dea45', '#fff79a', '#ffad47'] }
@@ -14,7 +17,7 @@ export const wordArt = (value: string, palette: number) => {
   return {
     pattern: 'magnet',
     gesture: 'magnet',
-    colors: palettes[palette]?.colors ?? ember.colors,
+    colors: palettes[palette]?.colors ?? lumen.colors,
     weight: 850,
     density: 3900,
     size: Math.min(1.48, 12 / Array.from(word).length),

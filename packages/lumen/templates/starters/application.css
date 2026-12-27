@@ -140,6 +140,14 @@
   gap: var(--ui-space-md);
 }
 
+.starter-app .ui-breadcrumb button,
+.starter-app .starter-actions button {
+  max-inline-size: 100%;
+  block-size: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 @media (width >= 60rem) {
   [data-starter="finance"] .starter-app__main {
     grid-template-columns: minmax(0, 1.6fr) minmax(17rem, 1fr);
@@ -155,7 +163,7 @@
 }
 
 @media (width < 36rem) {
-  .starter-app > .starter-actions h1 {
+  .starter-app .starter-actions h1 {
     flex-basis: 100%;
   }
 }
