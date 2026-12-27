@@ -1,3 +1,4 @@
+// cspell:words Biblioteca Busca componentes categorías
 package com.santi020k.lumen.playground.compose
 
 import android.os.Bundle
@@ -613,8 +614,11 @@ private fun PlaygroundContentBody(
 private fun CatalogHeader(darkTheme: Boolean, onToggleTheme: () -> Unit) {
     val componentCount = playgroundSections.sumOf { it.names.size }
     PlaygroundPageHeader(
-        title = "Components",
-        description = "Search $componentCount components across ${playgroundSections.size} categories.",
+        title = tr("Library", "Biblioteca"),
+        description = tr(
+            "Search $componentCount components across ${playgroundSections.size} categories.",
+            "Busca $componentCount componentes en ${playgroundSections.size} categorías."
+        ),
         meta = "lumen-compose $playgroundLumenVersion",
         trailing = { SchemeToggle(darkTheme, onToggleTheme) }
     )

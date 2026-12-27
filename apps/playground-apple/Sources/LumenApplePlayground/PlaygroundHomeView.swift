@@ -1,11 +1,13 @@
 // cspell:words Apariencia Favorito
 // cspell:words Abrir Puntos Explorar componentes Toca arrastra sobre puntos Cambiar densidad Retoma donde dejaste Búsqueda favoritos páginas recientes Buscar componente Borrar búsqueda coincidencias Buscar catálogo Favoritos Toca estrella cualquier estudio para fijarlo aquí Recientes páginas abres aparecen Quitar Añadir Novedades Nuevo Estudios Vistas previas interactivas cada área Prueba tema mismos componentes otra Explora categoría grupos Ejemplos producto piezas trabajan juntas Fundamentos Acciones Formularios Estados Datos Navegación Todos Versión Salud Perfil Espacio trabajo Movimiento Prepara versión guarda borrador solicita revisión Explora gráficos prueba estados carga vacío error Edita perfil guarda preferencias Encuentra registro cambio revisa actividad Expande tarjeta guarda cambio abre hoja Crear proyecto pequeño espacio próxima idea Vista previa vivo Nombre proyecto Notificaciones Proyecto listo activadas desactivadas Solo vista previa Propietario espacio Creado ejemplo Abre catálogo filtrado categoría Abre este
+// cspell:words Empezar crear biblioteca Último experimento Crear
 // cspell:words Componentes nativos Pruébalos cambia hazlos tuyos Novedades destacado novedad probarla Mira cómo luz Ver todo Lumen
 import LumenIcons
 import LumenUI
 import SwiftUI
 
-/// The connected start page: a live dot hero, quick access to search, favorites and recent pages,
+/// The Lumen Studio start page: a live dot hero featuring the latest Create experiment, quick
+/// access to search, favorites and recent pages,
 /// the release highlights, the studios, then theme choices and component discovery. A studio
 /// replaces this content in place and returns to it with Back.
 struct PlaygroundHomeView: View {
@@ -23,12 +25,16 @@ struct PlaygroundHomeView: View {
     @State private var quickQuery = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var heroDensity = LumenDotDensity.high
+    /// The latest Create experiment, featured live in the hero.
+    @AppStorage(PlaygroundStudioSeed.storageKey) private var latest = PlaygroundStudioSeed.fallback
 
     let openDestination: (PlaygroundDestination) -> Void
     let openCategory: (PlaygroundComponentCategory) -> Void
     let openExample: (PlaygroundExamplePattern) -> Void
     let openComponent: (String) -> Void
     let searchCatalog: (String) -> Void
+    /// Opens Create with a studio's seed; plain Create entry goes through `openDestination`.
+    let openCreate: (String) -> Void
 
     var body: some View {
         // Home stays mounted under a studio so its drafts and scroll position survive the round trip.
@@ -47,7 +53,8 @@ struct PlaygroundHomeView: View {
                     onBack: { self.studio = nil },
                     openStudio: open,
                     openComponent: openComponent,
-                    openDestination: openDestination
+                    openDestination: openDestination,
+                    openCreate: openCreate
                 )
                 .id(studio)
             }
@@ -109,7 +116,7 @@ struct PlaygroundHomeView: View {
         headerLayout {
             HStack(spacing: LumenSpacing.sm) {
                 PlaygroundAppMark(size: 28)
-                LumenText("Lumen Playground", variant: .label)
+                LumenText(.verbatim(PlaygroundLinks.studioName), variant: .label)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !dynamicTypeSize.isAccessibilitySize {
@@ -126,26 +133,31 @@ struct PlaygroundHomeView: View {
             : AnyLayout(HStackLayout(spacing: LumenSpacing.sm))
     }
 
-    /// The wordmark over a live accent field. Presses ripple through the dots without taking a tap
-    /// from the buttons; Reduce Motion keeps the field still.
+    /// The wordmark and the latest Create experiment over a live accent field. Presses ripple
+    /// through the dots without taking a tap from the buttons; Reduce Motion keeps the field still.
     private func hero(wide: Bool) -> some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
             PlaygroundStudioStage {
-                LumenDotField(density: heroDensity, tone: .accent, calm: true) {
-                    VStack(spacing: LumenSpacing.sm) {
-                        PlaygroundReleaseMark()
-                        PlaygroundWordmark()
-                        if !reduceMotion {
-                            LumenText(.verbatim(locale.text(heroHint, "Toca o arrastra sobre los puntos.")),
-                                      variant: .caption, tone: .muted)
-                                .multilineTextAlignment(.center)
-                                .accessibilityHidden(true)
+                LumenDotField(density: heroDensity, tone: .accent, calm: false) {
+                    heroLayout(wide: wide).callAsFunction {
+                        VStack(spacing: LumenSpacing.sm) {
+                            PlaygroundReleaseMark()
+                            PlaygroundWordmark()
+                            if !reduceMotion {
+                                LumenText(.verbatim(locale.text(heroHint, "Toca o arrastra sobre los puntos.")),
+                                          variant: .caption, tone: .muted)
+                                    .multilineTextAlignment(.center)
+                                    .accessibilityHidden(true)
+                            }
                         }
+                        .frame(maxWidth: .infinity)
+                        featuredExperiment(wide: wide)
                     }
+                    .padding(LumenSpacing.lg)
                 }
                 .playgroundMinimumHeight(wide ? 300 : 244)
             }
-            .overlay(alignment: .bottomTrailing) {
+            .overlay(alignment: .topTrailing) {
                 LumenIconButton(
                     name: .grip,
                     label: .verbatim(locale.text("Change dot density", "Cambiar la densidad de los puntos")),
@@ -161,15 +173,59 @@ struct PlaygroundHomeView: View {
                 .padding(LumenSpacing.md)
             }
             FlowLayout {
-                LumenButton(.verbatim(locale.text("Open Dots studio", "Abrir estudio de Puntos"))) { open(.dots) }
-                    .accessibilityIdentifier("home-open-dots")
-                LumenButton(.verbatim(locale.text("Browse components", "Explorar componentes")), intent: .secondary) {
+                LumenButton(.verbatim(locale.text("Start creating", "Empezar a crear"))) { openDestination(.create) }
+                    .accessibilityIdentifier("home-open-create")
+                LumenButton(.verbatim(locale.text("Open Dots studio", "Abrir estudio de Puntos")), intent: .secondary) {
+                    open(.dots)
+                }
+                .accessibilityIdentifier("home-open-dots")
+                LumenButton(.verbatim(locale.text("Browse the library", "Explorar la biblioteca")), intent: .quiet) {
                     openCategory(.all)
                 }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home-hero")
+    }
+
+    private func heroLayout(wide: Bool) -> AnyLayout {
+        wide
+            ? AnyLayout(HStackLayout(alignment: .center, spacing: LumenSpacing.xl))
+            : AnyLayout(VStackLayout(alignment: .center, spacing: LumenSpacing.lg))
+    }
+
+    /// The latest experiment, live. It opens Create normally, which resumes from that experiment.
+    private func featuredExperiment(wide: Bool) -> some View {
+        let title = PlaygroundStudioSeed(latest).title(locale)
+        return LumenCard(padding: .none, radius: .lg, action: { openDestination(.create) }) {
+            VStack(alignment: .leading, spacing: 0) {
+                // StudioPreview is passive and fills the frame it is given.
+                StudioPreview(seed: latest)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: wide ? 168 : 148)
+                    .clipped()
+                    .id(latest)
+                    .transition(reduceMotion ? AnyTransition.identity : AnyTransition.opacity)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                HStack(spacing: LumenSpacing.sm) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        LumenText(.verbatim(locale.text("Latest experiment", "Último experimento")),
+                                  variant: .caption, tone: .muted)
+                        LumenText(.verbatim(title), variant: .label)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: LumenSpacing.sm)
+                    LumenIcon(name: .wandSparkles, size: .sm, color: theme.colors.brand)
+                }
+                .padding(LumenSpacing.md)
+            }
+            .animation(reduceMotion ? nil : .easeInOut(duration: LumenMotion.standardDuration), value: latest)
+        }
+        .frame(maxWidth: wide ? 300 : 420)
+        .accessibilityLabel(Text(verbatim: locale.text("Latest experiment: \(title)", "Último experimento: \(title)")))
+        .accessibilityHint(Text(verbatim: locale.text("Opens Create", "Abre Crear")))
+        .accessibilityIdentifier("home-featured-experiment")
     }
 
     private var heroHint: String {
@@ -514,7 +570,7 @@ private struct PlaygroundWordmark: View {
     }()
 
     var body: some View {
-        Text(verbatim: "Lumen")
+        Text(verbatim: PlaygroundLinks.studioName)
             .font(.system(size: size, weight: .bold))
             .tracking(-size * 0.03)
             .foregroundStyle(theme.colors.ink)
@@ -581,6 +637,7 @@ private struct PlaygroundLivePreview: View {
                     ) {
                         savedProject = trimmedName
                     }
+                    .accessibilityIdentifier("home-project-create")
                 }
             }
         }

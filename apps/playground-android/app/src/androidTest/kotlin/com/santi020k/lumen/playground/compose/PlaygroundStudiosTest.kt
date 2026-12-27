@@ -1,8 +1,11 @@
+// cspell:words Explorar Crear Biblioteca
 package com.santi020k.lumen.playground.compose
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.test.espresso.Espresso
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -43,6 +46,30 @@ class PlaygroundStudiosTest {
         rule.onNodeWithText("Lumen", substring = false).assertIsDisplayed()
         rule.onNodeWithText(PlaygroundReleaseMark, substring = false).assertIsDisplayed()
         rule.onNodeWithText("Explore studios").assertIsDisplayed()
+        rule.onNodeWithText("Lumen Studio").assertIsDisplayed()
+    }
+
+    @Test
+    fun heroOpensCreateAndKeepsTheOtherDestinations() {
+        launchHome()
+        rule.onNodeWithText("Start creating").performScrollTo().performClick()
+        navigation("Create").assertIsSelected()
+        navigation("Explore").performClick().assertIsSelected()
+        navigation("Library").performClick().assertIsSelected()
+        navigation("Create").performClick().assertIsSelected()
+    }
+
+    @Test
+    fun studioCrossLinkOpensCreateAndBackReturnsToTheStudio() {
+        launchHome()
+        reveal("Photos")
+        rule.onNodeWithText("Photos", substring = false).performScrollTo().performClick()
+        reveal("Remix in Create")
+        rule.onNodeWithText("Remix in Create").performScrollTo().performClick()
+        navigation("Create").assertIsSelected()
+        Espresso.pressBack()
+        navigation("Home").assertIsSelected()
+        rule.onNodeWithText("Back to Home").assertIsDisplayed()
     }
 
     @Test
@@ -67,7 +94,7 @@ class PlaygroundStudiosTest {
         rule.onNodeWithText("Photos", substring = false).performScrollTo().performClick()
         rule.onNodeWithText("Back to Home").assertIsDisplayed()
         navigation("Home").performClick()
-        rule.onNodeWithText("Lumen Playground").assertIsDisplayed()
+        rule.onNodeWithText("Lumen Studio").assertIsDisplayed()
     }
 
     @Test
@@ -89,6 +116,9 @@ class PlaygroundStudiosTest {
         reveal("Español")
         rule.onNodeWithText("Español").performScrollTo().performClick()
         navigation("Inicio").assertIsDisplayed()
+        navigation("Explorar").assertIsDisplayed()
+        navigation("Crear").assertIsDisplayed()
+        navigation("Biblioteca").assertIsDisplayed()
         navigation("Ajustes").assertIsDisplayed()
     }
 }

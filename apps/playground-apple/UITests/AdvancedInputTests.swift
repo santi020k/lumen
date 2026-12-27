@@ -10,7 +10,7 @@ final class AdvancedInputTests: XCTestCase {
         app.launch()
         let components = UIDevice.current.userInterfaceIdiom == .pad
             ? app.descendants(matching: .any)["destination-components"].firstMatch
-            : app.tabBars.buttons["Components"].firstMatch
+            : app.tabBars.buttons["Library"].firstMatch
         XCTAssertTrue(components.waitForExistence(timeout: 15))
         components.tap()
         let search = app.textFields["Search components"]
@@ -123,7 +123,8 @@ final class AdvancedInputTests: XCTestCase {
         let name = app.textFields["Project name"]
         reveal(name, in: app)
         XCTAssertEqual(name.value as? String, "My next great idea")
-        let create = app.buttons["Create"]
+        // The tab bar also has a Create destination, so address the preview's action by identifier.
+        let create = app.buttons["home-project-create"]
         reveal(create, in: app)
         create.tap()
         XCTAssertTrue(app.staticTexts["Project ready"].waitForExistence(timeout: 5))
@@ -131,7 +132,8 @@ final class AdvancedInputTests: XCTestCase {
         name.tap()
         name.typeText(" refined")
         XCTAssertFalse(app.staticTexts["Project ready"].exists)
-        XCTAssertTrue(app.buttons["Create"].isEnabled)
+        XCTAssertTrue(create.isEnabled)
+        XCTAssertEqual(create.label, "Create")
     }
 
     @MainActor

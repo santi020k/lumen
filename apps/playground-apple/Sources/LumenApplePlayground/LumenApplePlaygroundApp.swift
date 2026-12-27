@@ -1,4 +1,4 @@
-// cspell:words Capacidad
+// cspell:words Capacidad Biblioteca Encuentra componente abre ejemplo interactivo
 import Foundation
 import LumenFonts
 import LumenIcons
@@ -135,6 +135,7 @@ struct ComponentsCatalogView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.playgroundLocale) private var locale
     @State private var email = "hello@lumen.dev"
     @State private var emptyEmail = ""
     @State private var invalidEmail = "hello"
@@ -390,8 +391,11 @@ struct ComponentsCatalogView: View {
         VStack(alignment: .leading, spacing: LumenSpacing.lg) {
             HStack(alignment: .top, spacing: LumenSpacing.md) {
                 PlaygroundPageHeading(
-                    "Components",
-                    subtitle: "Find a component and open its interactive example."
+                    LocalizedStringKey(locale.text("Library", "Biblioteca")),
+                    subtitle: LocalizedStringKey(locale.text(
+                        "Find a component and open its interactive example.",
+                        "Encuentra un componente y abre su ejemplo interactivo."
+                    ))
                 )
                 themeButton
             }

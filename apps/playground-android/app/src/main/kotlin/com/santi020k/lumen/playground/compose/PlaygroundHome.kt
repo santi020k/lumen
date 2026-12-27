@@ -1,5 +1,6 @@
 // cspell:words Pruébalo Páginas ahora componente curso destacado doble interactivas nativos nuevos probar superpuestas
 // cspell:words Explorar estudios Ver componentes Toca puntos hazlos tuyos Buscar estudios componentes Novedades Accesos rápidos Favoritos Recientes Comparación interactiva Arrastra divisor deshaz cada edición Controles precisión Marcador neutro restablecer topes hápticos Indicadores animados Tamaños carga movimiento reducido Abre catálogo Ningún resultado Prueba otro nombre Prueba tema Explorar categoría Encuentra pieza próxima pantalla Ejemplos producto Mira trabajando juntos Lista validación estados revisión Distribución catálogo resultados Campos preferencias guardado registros lista detalle edición Expansión guardar hojas Algo genial Listo progreso Nombre proyecto Ponle nombre proyecto Listo primer vistazo Preparación proyecto pasos completos Abrir ejemplo Estudios Prueba vista previa interactiva
+// cspell:words Experimento destacado Empieza crear
 package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.layout.Arrangement
@@ -13,10 +14,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.santi020k.lumen.LocalLumenTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,9 +28,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.santi020k.lumen.LumenBadge
 import com.santi020k.lumen.LumenBadgeTone
@@ -39,9 +40,6 @@ import com.santi020k.lumen.LumenCardVariant
 import com.santi020k.lumen.LumenCheckbox
 import com.santi020k.lumen.LumenChip
 import com.santi020k.lumen.LumenDivider
-import com.santi020k.lumen.LumenDotDensity
-import com.santi020k.lumen.LumenDotField
-import com.santi020k.lumen.LumenDotTone
 import com.santi020k.lumen.LumenEmptyState
 import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconResource
@@ -124,6 +122,7 @@ internal fun HomeScreen(
     onOpenExample: (ExamplePattern) -> Unit,
     onOpenComponent: (category: String, name: String) -> Unit,
     onOpenStudio: (PlaygroundStudio) -> Unit = {},
+    onOpenCreate: () -> Unit = {},
     favorites: List<PlaygroundShortcut> = emptyList(),
     recentShortcuts: List<PlaygroundShortcut> = emptyList()
 ) {
@@ -154,6 +153,7 @@ internal fun HomeScreen(
         item { HomeHeader() }
         item {
             HomeHero(
+                onCreate = onOpenCreate,
                 onExplore = {
                     scope.launch {
                         if (reduced) listState.scrollToItem(studiosIndex) else listState.animateScrollToItem(studiosIndex)
@@ -227,38 +227,42 @@ private fun HomeHeader() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         PlaygroundMark(size = 32.dp)
-        LumenText("Lumen Playground", modifier = Modifier.weight(1f), variant = LumenTextVariant.Label)
+        LumenText("Lumen Studio", modifier = Modifier.weight(1f), variant = LumenTextVariant.Label)
         LumenBadge("Lumen ${playgroundLumenVersion.substringBefore('.')}", tone = LumenBadgeTone.Neutral)
     }
 }
 
 /**
- * The wordmark over a live accent dot field. Taps send ripples through the dots; reduced motion
- * keeps the field still. The field never takes touches from the buttons.
+ * The wordmark over a live preview of the latest experiment. Tapping the card or Start creating
+ * opens Create with a confirming haptic; the preview owns its own reduced-motion handling.
  */
 @Composable
-private fun HomeHero(onExplore: () -> Unit, onBrowse: () -> Unit) {
-    val reduced = LocalPlaygroundReducedMotion.current
+private fun HomeHero(onCreate: () -> Unit, onExplore: () -> Unit, onBrowse: () -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    val latest = latestStudioSeed()
+    val openCreate = {
+        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+        onCreate()
+    }
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         LumenCard(
             modifier = Modifier.fillMaxWidth(),
             padding = LumenSurfacePadding.None,
-            radius = LumenSurfaceRadius.Lg
+            radius = LumenSurfaceRadius.Lg,
+            onClick = openCreate
         ) {
-            LumenDotField(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 244.dp),
-                density = LumenDotDensity.High,
-                tone = LumenDotTone.Accent,
-                calm = true,
-                interactive = !reduced
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+            Box(Modifier.fillMaxWidth().height(244.dp), contentAlignment = Alignment.BottomStart) {
+                StudioPreview(seed = latest, modifier = Modifier.matchParentSize())
+                Row(
+                    modifier = Modifier.padding(LumenSpacing.Md)
+                        .background(LocalLumenTheme.current.colors.surface, RoundedCornerShape(16.dp))
+                        .padding(LumenSpacing.Md),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
                 ) {
                     LumenBadge(PlaygroundReleaseMark, tone = LumenBadgeTone.Accent)
-                    HeroWordmark("Lumen")
-                    if (!reduced) LumenText(tr("Tap the dots", "Toca los puntos"), tone = LumenTextTone.Soft)
+                    LumenText("Lumen", variant = LumenTextVariant.Label)
+                    LumenText(effectName(StudioRecipe.parse(latest).effect), tone = LumenTextTone.Soft)
                 }
             }
         }
@@ -267,20 +271,14 @@ private fun HomeHero(onExplore: () -> Unit, onBrowse: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
         ) {
-            LumenButton(onClick = onExplore) { Text(tr("Explore studios", "Explorar estudios")) }
-            LumenButton(onClick = onBrowse, intent = LumenButtonIntent.Secondary) {
+            LumenButton(onClick = openCreate) { Text(tr("Start creating", "Empieza a crear")) }
+            LumenButton(onClick = onExplore, intent = LumenButtonIntent.Secondary) {
+                Text(tr("Explore studios", "Explorar estudios"))
+            }
+            LumenButton(onClick = onBrowse, intent = LumenButtonIntent.Quiet) {
                 Text(tr("Browse components", "Ver componentes"))
             }
         }
-    }
-}
-
-/** The display step of the theme's heading face, so each theme keeps its own wordmark type. */
-@Composable
-private fun HeroWordmark(text: String) {
-    val typography = MaterialTheme.typography
-    MaterialTheme(typography = typography.copy(headlineSmall = typography.displayMedium)) {
-        LumenText(text, modifier = Modifier.semantics { heading() }, variant = LumenTextVariant.Title, textAlign = TextAlign.Center)
     }
 }
 

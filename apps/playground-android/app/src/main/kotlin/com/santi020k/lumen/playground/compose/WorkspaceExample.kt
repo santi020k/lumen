@@ -1,4 +1,4 @@
-// cspell:words abren
+// cspell:words abren Explorar
 package com.santi020k.lumen.playground.compose
 
 import androidx.activity.compose.BackHandler
@@ -101,7 +101,7 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
                             LumenButton(onClick = onBack, intent = LumenButtonIntent.Quiet) {
                                 LumenIcon(LumenIcons.ArrowLeft, contentDescription = null)
                                 Spacer(Modifier.width(LumenSpacing.Sm))
-                                Text(text("Back to examples", "Volver a ejemplos"))
+                                Text(text("Back to Explore", "Volver a Explorar"))
                             }
                             LumenSegmentedControl(
                                 label = text("Language", "Idioma"),

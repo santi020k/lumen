@@ -1,3 +1,4 @@
+// cspell:words Partículas Líquido Transformación Espectro Paralaje Confeti Remezclar Crear experimento partir estos ajustes
 // cspell:words Abre Compara accesibilidad están formas interactiva lejos tiempo válidos
 // cspell:words Inicio Volver inicio Quitar favoritos Añadir Estudio estudios Puntos Movimiento Fotos Datos Apariencia densidad patrones estados forma tono campo Toca arrastra sobre puntos Densidad Baja Media Alta Marca Acento Neutro Mantener contenido Interactivo Patrones Patrón Onda Órbita Barrido Estado Pendiente Listo Sincronizando Sincronizado falló sincronización Forma Número Estrella Círculo personas visita Superficie Agregando tarjeta Tarjeta agregada pudo agregar viaje Termina tarjeta Ver Repetir Previsualizar movimiento reducido Velocidad Estándar Lenta Entrada escalonada Tarjetas llegan vez Carga Estado pasa Indicador anima valor Detalles plegables contenido sigue legible mientras cambia diseño alrededor Reducir está activado ajustes sistema efectos inmediatos siguen preferencia Comparar edición Original Editada Modo Revelar Lado lado Antes Después Escena Lago Costa Sendero Borde Ajustes precisión Exposición Contraste Saturación Calidez Restablecer Deshacer Restablecer todo Vívida Suave Modificada Sin editar Toca dos veces control para restablecer cada edición completa paso deshacer Pausar Reanudar Datos vivo Límite Tamaño Compacto Grande Segmentos Cargando Carga actual Promedio Máximo Umbral alerta gráfico hay Valor Ver datos Tema Claro Oscuro Sistema Vista previa Texto grande Ancho estrecho Ambos modos Abrir Preferencias dispositivo Activado Desactivado Diferenciar color Aumentar contraste Tamaño texto Componentes relacionados catálogo Más Listo revisión Bloqueado Nombre proyecto Notificaciones Guardar borrador Enviar Componente Historial vistas recientes
 // cspell:words Repite transiciones previsualiza ajústala controles precisos Indicadores actualizan Temas anchos estrechos Componentes Comparación Presentación indicadores comparten mismo sereno Arrastra divisor etiquetas superpuestas escenario sangre Marca neutra restablecer doble toque retenes Tamaños compacto grande valores animados Campo toques desactivados Cada aplica Figura visto cruz vuelan figura siguiente Sumar sueltos asientan esperaban Lista Reproducción Respuesta asienta Guardando Guardado Borrador guardado Revisión solicitada Versión lista Pantallas revisadas traducciones verificadas notas escritas Vista Escenario borde toca punto usa flechas restablecerlo Llega lectura nueva segundo medio pausa Reanuda recibir lecturas nuevas Presentación segmentos umbral Gráfico últimas frente Cantidad Columna Fila Resumen Inicio Fin elección Pon prueba muestra cambiar Lumen lee playground
@@ -246,6 +247,8 @@ struct PlaygroundStudioPage: View {
     let openStudio: (PlaygroundStudio) -> Void
     let openComponent: (String) -> Void
     let openDestination: (PlaygroundDestination) -> Void
+    /// Opens Create with a `PlaygroundStudioSeed` string built from the studio's current scene.
+    var openCreate: (String) -> Void = { _ in }
 
     var body: some View {
         PlaygroundScrollPage {
@@ -308,10 +311,10 @@ struct PlaygroundStudioPage: View {
     @ViewBuilder
     private var content: some View {
         switch studio {
-        case .dots: PlaygroundDotsStudio()
-        case .motion: PlaygroundMotionStudio()
-        case .photos: PlaygroundPhotosStudio()
-        case .data: PlaygroundDataStudio()
+        case .dots: PlaygroundDotsStudio(openCreate: openCreate)
+        case .motion: PlaygroundMotionStudio(openCreate: openCreate)
+        case .photos: PlaygroundPhotosStudio(openCreate: openCreate)
+        case .data: PlaygroundDataStudio(openCreate: openCreate)
         case .appearance:
             PlaygroundAppearanceStudio(themePreset: $themePreset, themePreference: $themePreference) {
                 openDestination(.settings)
@@ -439,6 +442,11 @@ struct PlaygroundDotsStudio: View {
     @State private var shape = ShapeKind.number
     @State private var visits = 72
     @State private var surface = LumenDotSurfaceStatus.pending
+    private let openCreate: (String) -> Void
+
+    init(openCreate: @escaping (String) -> Void = { _ in }) {
+        self.openCreate = openCreate
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
@@ -486,6 +494,7 @@ struct PlaygroundDotsStudio: View {
             LumenToggle(.verbatim(locale.text("Keep dots away from the content", "Mantener los puntos lejos del contenido")),
                         isOn: $calm)
             LumenToggle(.verbatim(locale.text("Interactive", "Interactivo")), isOn: $interactive)
+            PlaygroundCreateLink(seed: .dots(density: density, tone: tone), identifier: "dots-open-create", action: openCreate)
         }
     }
 
@@ -617,6 +626,11 @@ struct PlaygroundMotionStudio: View {
     @State private var status = LumenDotStatusState.success
     @State private var level = 0.72
     @State private var expanded = false
+    private let openCreate: (String) -> Void
+
+    init(openCreate: @escaping (String) -> Void = { _ in }) {
+        self.openCreate = openCreate
+    }
 
     private var reduced: Bool { systemReduceMotion || previewReduced }
 
@@ -662,6 +676,8 @@ struct PlaygroundMotionStudio: View {
                 LumenSelectionOption(locale.text("Slow", "Lenta"), value: .slow)
             ])
             .disabled(reduced)
+            PlaygroundCreateLink(seed: .motion(slow: speed == .slow, reduced: reduced),
+                                 identifier: "motion-open-create", action: openCreate)
         }
     }
 
@@ -768,6 +784,11 @@ struct PlaygroundPhotosStudio: View {
     @State private var mode = LumenImageComparisonMode.reveal
     @State private var scene = PlaygroundLandscapeArt.Kind.dusk
     @State private var fullBleed = false
+    private let openCreate: (String) -> Void
+
+    init(openCreate: @escaping (String) -> Void = { _ in }) {
+        self.openCreate = openCreate
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
@@ -813,6 +834,7 @@ struct PlaygroundPhotosStudio: View {
                 LumenSelectionOption(locale.text("Highland", "Sendero"), value: .highland)
             ])
             LumenToggle(.verbatim(locale.text("Edge-to-edge stage", "Escenario de borde a borde")), isOn: $fullBleed)
+            PlaygroundCreateLink(seed: .photos(scene: scene, edit: edit), identifier: "photos-open-create", action: openCreate)
         }
     }
 
@@ -935,6 +957,11 @@ struct PlaygroundDataStudio: View {
     @State private var segmented = false
     @State private var loading = false
     @State private var threshold = 85.0
+    private let openCreate: (String) -> Void
+
+    init(openCreate: @escaping (String) -> Void = { _ in }) {
+        self.openCreate = openCreate
+    }
 
     private var current: Double { samples.last ?? 0 }
     private var average: Double { samples.isEmpty ? 0 : samples.reduce(0, +) / Double(samples.count) }
@@ -1003,6 +1030,8 @@ struct PlaygroundDataStudio: View {
                         valueLabel: (threshold / 100).formatted(.percent.precision(.fractionLength(0)).locale(locale.formattingLocale)))
                 .resettable(to: 85, label: LocalizedStringKey(locale.text("Reset threshold", "Restablecer umbral")))
                 .hapticDetents([70, 85])
+            PlaygroundCreateLink(seed: .data(value: current, threshold: threshold),
+                                 identifier: "data-open-create", action: openCreate)
         }
     }
 
@@ -1195,6 +1224,157 @@ private struct PlaygroundAppearanceSample: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - Create seeds
+
+/// The value `StudioCreator(seed:)` and `StudioPreview(seed:)` read: `effect|amount|tone`.
+/// `amount` is an integer from 0 through 100 and `tone` an integer from 0 through 3. Every field
+/// is optional; trailing empty fields are dropped, so `"morph|70"` and `"particles"` are valid.
+struct PlaygroundStudioSeed: Equatable {
+    enum Effect: String, CaseIterable {
+        case particles
+        case liquid
+        case morph
+        case ripple
+        case spectrum
+        case parallax
+        case confetti
+
+        func title(_ locale: PlaygroundRuntimeLocale) -> String {
+            switch self {
+            case .particles: locale.text("Particles", "Partículas")
+            case .liquid: locale.text("Liquid", "Líquido")
+            case .morph: locale.text("Morph", "Transformación")
+            case .ripple: locale.text("Ripple", "Onda")
+            case .spectrum: locale.text("Spectrum", "Espectro")
+            case .parallax: locale.text("Parallax", "Paralaje")
+            case .confetti: locale.text("Confetti", "Confeti")
+            }
+        }
+    }
+
+    /// The `@AppStorage` key holding the latest experiment, and its first-launch value.
+    static let storageKey = "studio.last"
+    static let fallback = "particles"
+
+    static let amountRange = 0...100
+    static let toneRange = 0...3
+
+    let effect: Effect?
+    let amount: Int?
+    let tone: Int?
+
+    init(effect: Effect? = nil, amount: Int? = nil, tone: Int? = nil) {
+        self.effect = effect
+        self.amount = amount.map { min(Self.amountRange.upperBound, max(Self.amountRange.lowerBound, $0)) }
+        self.tone = tone.map { min(Self.toneRange.upperBound, max(Self.toneRange.lowerBound, $0)) }
+    }
+
+    /// Reads a stored or handed-over value leniently: unknown effects and non-numeric fields
+    /// become empty, out-of-range numbers clamp, and anything after the third field is ignored.
+    init(_ value: String) {
+        // One linear pass that stops after the three known fields, whatever the input length.
+        var fields: [Substring] = []
+        var start = value.startIndex
+        var index = value.startIndex
+        while index < value.endIndex, fields.count < 2 {
+            if value[index] == "|" {
+                fields.append(value[start..<index])
+                start = value.index(after: index)
+            }
+            index = value.index(after: index)
+        }
+        let rest = value[start...]
+        fields.append(rest.firstIndex(of: "|").map { rest[..<$0] } ?? rest)
+
+        func field(_ position: Int) -> String? {
+            guard fields.indices.contains(position) else { return nil }
+            let text = fields[position].trimmingCharacters(in: .whitespaces)
+            // No valid field is longer than "particles"; longer text is never parsed.
+            return text.isEmpty || text.count > 16 ? nil : text
+        }
+        self.init(
+            effect: field(0).flatMap { Effect(rawValue: $0.lowercased()) },
+            amount: field(1).flatMap { Int($0) },
+            tone: field(2).flatMap { Int($0) }
+        )
+    }
+
+    var value: String {
+        var fields = [effect?.rawValue ?? "", amount.map(String.init) ?? "", tone.map(String.init) ?? ""]
+        while fields.last?.isEmpty == true { fields.removeLast() }
+        return fields.joined(separator: "|")
+    }
+
+    /// The effect name shown on Home and in hints; a seed without an effect reads as particles.
+    func title(_ locale: PlaygroundRuntimeLocale) -> String {
+        (effect ?? .particles).title(locale)
+    }
+}
+
+/// Each studio hands Create the scene it is showing. The mappings are documented in the
+/// Lumen Studio handoff and covered by `PlaygroundStudioSeedTests`.
+extension PlaygroundStudioSeed {
+    /// Dots: the field's density sets how many particles there are, its tone picks the palette.
+    static func dots(density: LumenDotDensity, tone: LumenDotTone) -> Self {
+        let amount = switch density {
+        case .low: 25
+        case .medium: 55
+        case .high: 85
+        }
+        let toneIndex = switch tone {
+        case .brand: 0
+        case .accent: 1
+        case .neutral: 2
+        }
+        return Self(effect: .particles, amount: amount, tone: toneIndex)
+    }
+
+    /// Motion: playback speed becomes morph energy. Reduced motion asks for the calmest version.
+    static func motion(slow: Bool, reduced: Bool) -> Self {
+        Self(effect: .morph, amount: reduced ? 10 : (slow ? 35 : 70))
+    }
+
+    /// Photos: the landscape scene becomes layered parallax; saturation sets the depth and the
+    /// scene (lake, coast, highland) picks the tone.
+    static func photos(scene: PlaygroundLandscapeArt.Kind, edit: PlaygroundPhotoEdit) -> Self {
+        let toneIndex = switch scene {
+        case .dusk: 0
+        case .sunrise: 1
+        case .highland: 2
+        }
+        return Self(effect: .parallax, amount: Int(((edit.saturation + 1) * 50).rounded()), tone: toneIndex)
+    }
+
+    /// Data: the current reading drives the spectrum level; healthy, near and over the alert
+    /// threshold map to tones 0, 1 and 3.
+    static func data(value: Double, threshold: Double) -> Self {
+        let toneIndex = value >= threshold ? 3 : (value >= threshold - 15 ? 1 : 0)
+        return Self(effect: .spectrum, amount: Int(value.rounded()), tone: toneIndex)
+    }
+}
+
+/// The studio action that hands the current scene to Create.
+struct PlaygroundCreateLink: View {
+    @Environment(\.playgroundLocale) private var locale
+    let seed: PlaygroundStudioSeed
+    let identifier: String
+    let action: (String) -> Void
+
+    var body: some View {
+        LumenButton(intent: .outline, size: .sm, action: { action(seed.value) }) {
+            HStack(spacing: LumenSpacing.xs) {
+                LumenIcon(name: .wandSparkles, size: .sm)
+                Text(verbatim: locale.text("Remix in Create", "Remezclar en Crear"))
+            }
+        }
+        .accessibilityHint(Text(verbatim: locale.text(
+            "Opens Create with a \(seed.title(locale).lowercased()) experiment from these settings",
+            "Abre Crear con un experimento de \(seed.title(locale).lowercased()) a partir de estos ajustes"
+        )))
+        .accessibilityIdentifier(identifier)
     }
 }
 

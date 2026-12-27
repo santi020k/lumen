@@ -17,7 +17,7 @@ class PlaygroundCatalogNavigationTest {
 
     @Test
     fun focusedDemoReturnsToTheFilteredCatalog() {
-        composeRule.onNodeWithText("Components", substring = false).performClick()
+        composeRule.onNodeWithText("Library", substring = false).performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput("Date range")
         composeRule.onNodeWithText("1 component", substring = false).assertIsDisplayed()
         composeRule.onNodeWithText("Date range field", substring = false).performScrollTo().performClick()
@@ -30,7 +30,7 @@ class PlaygroundCatalogNavigationTest {
 
     @Test
     fun basicDemosShowTheSelectedControlWithoutTheWholeForm() {
-        composeRule.onNodeWithText("Components", substring = false).performClick()
+        composeRule.onNodeWithText("Library", substring = false).performClick()
         composeRule.onNode(hasSetTextAction()).performTextInput("TextField")
         composeRule.onNodeWithText("Text field", substring = false).performScrollTo().performClick()
         composeRule.onNodeWithText("Email address", substring = false).assertIsDisplayed()

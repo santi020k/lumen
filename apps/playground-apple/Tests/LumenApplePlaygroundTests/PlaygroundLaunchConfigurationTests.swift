@@ -1,3 +1,4 @@
+// cspell:words Inicio Explorar Crear Biblioteca Ajustes
 @testable import LumenApplePlayground
 import LumenUI
 import Testing
@@ -91,6 +92,20 @@ struct PlaygroundLaunchConfigurationTests {
 
         #expect(configuration.destination == .settings)
         #expect(configuration.componentFilter == nil)
+    }
+
+    @Test("Lumen Studio destinations keep their launch ids and show localized titles")
+    func studioDestinations() {
+        #expect(PlaygroundDestination.allCases.map(\.rawValue) == ["home", "examples", "create", "components", "settings"])
+        #expect(PlaygroundDestination.allCases.map(\.title) == ["Home", "Explore", "Create", "Library", "Settings"])
+        #expect(PlaygroundDestination.allCases.map { $0.title(.spanish) } == ["Inicio", "Explorar", "Crear", "Biblioteca", "Ajustes"])
+        for item in PlaygroundDestination.allCases {
+            #expect(PlaygroundLaunchConfiguration(arguments: ["--destination", item.rawValue]).destination == item)
+            #expect(item.sidebarDetail(.english) != item.sidebarDetail(.spanish))
+        }
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--destination", "Create"]).destination == .create)
+        #expect(PlaygroundDestination.allCases.map(\.keyboardShortcut) == ["1", "2", "3", "4", "5"])
+        #expect(PlaygroundLinks.studioName == "Lumen Studio")
     }
 
     @Test("opens wearable previews without changing deterministic component captures")
@@ -347,6 +362,69 @@ struct PlaygroundStudioTests {
         #expect(PlaygroundPhotoEdit.original.isOriginal)
         #expect(!PlaygroundPhotoEdit.vivid.isOriginal)
         #expect(PlaygroundPhotoEdit.soft != PlaygroundPhotoEdit.vivid)
+    }
+}
+
+@Suite("Create seeds")
+struct PlaygroundStudioSeedTests {
+    @Test func recipeRoundTripAndEndpoints() {
+        for curve in 0...2 {
+            let seed = "ripple|62|3|27|\(curve)|71|58"
+            let recipe = StudioRecipe(seed)
+            #expect(recipe.seed == seed)
+            #expect(recipe.progress(0) == 0)
+            #expect(recipe.progress(1) == 1)
+        }
+        #expect(StudioRecipe("unknown|-10|6|200|9").seed == "particles|0|3|100|2|45|35")
+    }
+
+    @Test("seeds round-trip, drop trailing empty fields and keep optional middle fields")
+    func roundTrip() {
+        #expect(PlaygroundStudioSeed.fallback == "particles")
+        #expect(PlaygroundStudioSeed.storageKey == "studio.last")
+        #expect(PlaygroundStudioSeed(effect: .ripple, amount: 40, tone: 2).value == "ripple|40|2")
+        #expect(PlaygroundStudioSeed(effect: .morph, amount: 70).value == "morph|70")
+        #expect(PlaygroundStudioSeed(effect: .liquid, tone: 1).value == "liquid||1")
+        #expect(PlaygroundStudioSeed(amount: 5).value == "|5")
+        #expect(PlaygroundStudioSeed().value.isEmpty)
+        for effect in PlaygroundStudioSeed.Effect.allCases {
+            let seed = PlaygroundStudioSeed(effect: effect, amount: 50, tone: 3)
+            #expect(PlaygroundStudioSeed(seed.value) == seed)
+            #expect(effect.title(.english) != effect.title(.spanish))
+        }
+        #expect(PlaygroundStudioSeed.Effect.allCases.map(\.rawValue)
+            == ["particles", "liquid", "morph", "ripple", "spectrum", "parallax", "confetti"])
+    }
+
+    @Test("parsing is lenient, clamps ranges and stays linear on hostile input")
+    func lenientParsing() {
+        #expect(PlaygroundStudioSeed("particles") == PlaygroundStudioSeed(effect: .particles))
+        #expect(PlaygroundStudioSeed(" Confetti | 120 | -4 ") == PlaygroundStudioSeed(effect: .confetti, amount: 100, tone: 0))
+        #expect(PlaygroundStudioSeed("sparkle|abc|2") == PlaygroundStudioSeed(tone: 2))
+        #expect(PlaygroundStudioSeed("spectrum|30|1|extra|fields") == PlaygroundStudioSeed(effect: .spectrum, amount: 30, tone: 1))
+        #expect(PlaygroundStudioSeed("") == PlaygroundStudioSeed())
+        #expect(PlaygroundStudioSeed("||") == PlaygroundStudioSeed())
+        #expect(PlaygroundStudioSeed("ripple|99999999999999999999999|1") == PlaygroundStudioSeed(effect: .ripple, tone: 1))
+        let long = String(repeating: "|", count: 50_000) + String(repeating: "9", count: 50_000)
+        #expect(PlaygroundStudioSeed(long) == PlaygroundStudioSeed())
+        #expect(PlaygroundStudioSeed(String(repeating: "a", count: 100_000)) == PlaygroundStudioSeed())
+        #expect(PlaygroundStudioSeed("").title(.english) == "Particles")
+    }
+
+    @Test("studios hand Create a seed built from their current settings")
+    func studioMappings() {
+        #expect(PlaygroundStudioSeed.dots(density: .low, tone: .brand).value == "particles|25|0")
+        #expect(PlaygroundStudioSeed.dots(density: .medium, tone: .accent).value == "particles|55|1")
+        #expect(PlaygroundStudioSeed.dots(density: .high, tone: .neutral).value == "particles|85|2")
+        #expect(PlaygroundStudioSeed.motion(slow: false, reduced: false).value == "morph|70")
+        #expect(PlaygroundStudioSeed.motion(slow: true, reduced: false).value == "morph|35")
+        #expect(PlaygroundStudioSeed.motion(slow: false, reduced: true).value == "morph|10")
+        #expect(PlaygroundStudioSeed.photos(scene: .dusk, edit: .vivid).value == "parallax|75|0")
+        #expect(PlaygroundStudioSeed.photos(scene: .sunrise, edit: .original).value == "parallax|50|1")
+        #expect(PlaygroundStudioSeed.photos(scene: .highland, edit: .soft).value == "parallax|35|2")
+        #expect(PlaygroundStudioSeed.data(value: 40, threshold: 85).value == "spectrum|40|0")
+        #expect(PlaygroundStudioSeed.data(value: 74.6, threshold: 85).value == "spectrum|75|1")
+        #expect(PlaygroundStudioSeed.data(value: 90, threshold: 85).value == "spectrum|90|3")
     }
 }
 
