@@ -1,10 +1,11 @@
 //! `StatusDot`, like Lumen's web and Dioxus `StatusDot`.
 
-use gpui_kit::component::{ActiveTheme as _, Theme};
-use gpui_kit::{
+use gpui::{
     AnyElement, App, Hsla, InteractiveElement as _, IntoElement, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement as _, Styled as _, TestSupportExt as _, Window, div, px,
+    StatefulInteractiveElement as _, Styled as _, Window, div, px,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_component::{ActiveTheme as _, Theme};
 
 /// Semantic color of a [`StatusDot`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]

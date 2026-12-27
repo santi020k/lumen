@@ -72,7 +72,7 @@ mod picker;
 mod stat;
 mod theme;
 
-use gpui_kit::App;
+use gpui::App;
 pub use lumen_gpui_theme;
 use lumen_gpui_theme::{LumenPreset, LumenScheme};
 
@@ -159,7 +159,7 @@ pub fn init(cx: &mut App) {
 ///
 /// Panics only if the embedded theme data is corrupt, which the crate's tests rule out.
 pub fn init_with(options: LumenGpuiOptions, cx: &mut App) {
-    gpui_kit::init(cx);
+    gpui_component::init(cx);
 
     #[cfg(feature = "fonts")]
     if let Err(error) = register_fonts(cx) {
@@ -179,7 +179,7 @@ pub fn init_with(options: LumenGpuiOptions, cx: &mut App) {
 ///
 /// Returns the text system's error when a font cannot be loaded.
 #[cfg(feature = "fonts")]
-pub fn register_fonts(cx: &App) -> gpui_kit::Result<()> {
+pub fn register_fonts(cx: &App) -> gpui::Result<()> {
     cx.text_system()
         .add_fonts(lumen_gpui_theme::fonts::all_font_bytes())
 }

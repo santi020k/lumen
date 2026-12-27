@@ -1,8 +1,6 @@
 //! The shapes a `DotShape` fills: words in the theme's font, or an SVG.
 
-use gpui_kit::{
-    App, DevicePixels, FontWeight, SharedString, SvgRenderer, SvgSize, Window, px, size,
-};
+use gpui::{App, DevicePixels, FontWeight, SharedString, SvgRenderer, SvgSize, Window, px, size};
 
 /// Text size in the mask, in texels. The mask is stretched over the text on screen, so one mask
 /// serves every size.
@@ -146,7 +144,7 @@ mod bundled {
     use std::collections::HashMap;
     use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-    use gpui_kit::{AssetSource, Result, SharedString, SvgRenderer};
+    use gpui::{AssetSource, Result, SharedString, SvgRenderer};
     use lumen_gpui_theme::LumenPreset;
     use lumen_gpui_theme::fonts::{LumenFontFace, font_for_preset};
 

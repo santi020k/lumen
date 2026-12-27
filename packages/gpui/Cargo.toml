@@ -12,16 +12,21 @@ documentation = "https://docs.rs/lumen-gpui"
 readme = "README.md"
 keywords = ["gpui", "gpui-component", "ui", "design-system", "lumen"]
 categories = ["gui"]
-include = ["src/**", "examples/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE"]
 
 [dependencies]
-gpui-kit = "1.0"
+gpui = "=0.3.0"
+gpui-base = "1.1"
+gpui-component = "1.1"
+gpui-kit-assets = { version = "1.1", default-features = false, features = ["gpui-pre", "bundled"] }
 lumen-gpui-theme = { version = "7.1", path = "../gpui-theme" }
 log = "0.4"
 serde_json = "1"
 
 [dev-dependencies]
-gpui-kit = { version = "1.0", features = ["test-support"] }
+# Keep the application backend and its Linux D-Bus stack in checkout-only examples and tests.
+# Cargo omits path-only dev dependencies when it packages the library.
+gpui-kit = { package = "lumen-gpui-test-support", path = "test-support" }
 
 [features]
 default = ["fonts", "icons"]
@@ -42,3 +47,7 @@ unsafe_code = "forbid"
 pedantic = { level = "warn", priority = -1 }
 module_name_repetitions = "allow"
 must_use_candidate = "allow"
+
+[patch.crates-io]
+# RUSTSEC-2026-0724. Remove when the Linux backend uses a fixed zbus.
+zbus = { path = "../../vendor/zbus/zbus-5.19.0" }

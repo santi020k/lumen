@@ -1087,7 +1087,8 @@ test('Rust dependency audit covers every checked-in lockfile without registry cr
     "git ls-files -z -- '**/Cargo.lock'",
     'cargo +stable install cargo-audit --version',
     'cargo +stable audit --file "$GITHUB_WORKSPACE/$lock" || failed=1',
-    'exit "$failed"'
+    'exit "$failed"',
+    'bash scripts/check-zbus-backports.sh'
   ])
 
   assert.doesNotMatch(workflow, /id-token|secrets\./u)

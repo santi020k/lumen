@@ -1,10 +1,10 @@
 //! A labeled metric with an optional trend, like Lumen's `Stat` on the web.
 
-use gpui_kit::component::{ActiveTheme as _, Icon, Sizable as _, StyledExt as _, h_flex, v_flex};
-use gpui_kit::{
+use gpui::{
     AnyElement, App, Hsla, IntoElement, ParentElement, RenderOnce, SharedString, Styled as _,
     Window, div, prelude::FluentBuilder as _,
 };
+use gpui_component::{ActiveTheme as _, Icon, Sizable as _, StyledExt as _, h_flex, v_flex};
 
 /// Surface treatment of a [`Stat`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]

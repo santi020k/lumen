@@ -3,14 +3,15 @@
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use gpui_kit::base::{A11yDisabledExt as _, LayoutDirection, LogicalStyledExt as _};
-use gpui_kit::component::{ActiveTheme as _, Icon, Sizable as _, h_flex, v_flex};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     AnyElement, App, ElementId, FocusHandle, InteractiveElement as _, IntoElement,
     ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled as _,
-    TestSupportExt as _, Window, div, px,
+    Window, div, px,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_base::{A11yDisabledExt as _, LayoutDirection, LogicalStyledExt as _};
+use gpui_component::{ActiveTheme as _, Icon, Sizable as _, h_flex, v_flex};
 
 /// A branch or leaf. IDs must be stable and unique within a tree.
 pub struct TreeNode {
@@ -354,7 +355,7 @@ impl RenderOnce for Tree {
                 .text_sm()
                 .rounded(theme.radius)
                 .border_1()
-                .border_color(gpui_kit::transparent_black())
+                .border_color(gpui::transparent_black())
                 .when(selected, |row| {
                     row.bg(accent).text_color(theme.sidebar_accent_foreground)
                 })

@@ -1,9 +1,10 @@
-use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::{Disableable as _, Sizable as _};
-use gpui_kit::{
+use gpui::{
     App, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
-    SharedString, Styled as _, TestSupportExt as _, Window, div,
+    SharedString, Styled as _, Window, div,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_component::button::{Button, ButtonVariants as _};
+use gpui_component::{Disableable as _, Sizable as _};
 
 use super::state::{
     MessageAction, MessageFeedback, PromptSuggestion, PromptSuggestionDetail, SourceCitationDetail,

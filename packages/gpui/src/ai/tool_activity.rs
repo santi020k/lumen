@@ -1,13 +1,13 @@
 use std::rc::Rc;
 
-use gpui_kit::assets::IconName;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::spinner::Spinner;
-use gpui_kit::component::{ActiveTheme as _, Icon, Sizable as _, h_flex, v_flex};
-use gpui_kit::{
+use gpui::{
     AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, SharedString, Styled as _,
     Window, div, prelude::FluentBuilder as _,
 };
+use gpui_component::button::{Button, ButtonVariants as _};
+use gpui_component::spinner::Spinner;
+use gpui_component::{ActiveTheme as _, Icon, Sizable as _, h_flex, v_flex};
+use gpui_kit_assets::IconName;
 
 use super::reveal;
 use super::state::ToolActivityStatus;

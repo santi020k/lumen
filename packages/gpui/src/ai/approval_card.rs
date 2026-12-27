@@ -1,14 +1,15 @@
 use std::rc::Rc;
 
-use gpui_kit::assets::IconName;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::{
+use gpui::{
+    AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce,
+    SharedString, Styled as _, Window, div,
+};
+use gpui_base::TestSupportExt as _;
+use gpui_component::button::{Button, ButtonVariants as _};
+use gpui_component::{
     ActiveTheme as _, Disableable as _, Icon, Sizable as _, StyledExt as _, h_flex, v_flex,
 };
-use gpui_kit::{
-    AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement, RenderOnce,
-    SharedString, Styled as _, TestSupportExt as _, Window, div,
-};
+use gpui_kit_assets::IconName;
 
 use super::state::{ApprovalCardResponse, ApprovalCardResponseDetail, ApprovalCardStatus};
 use super::{StatusTone, status_tag};

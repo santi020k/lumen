@@ -3,14 +3,15 @@
 use std::ops::Range;
 use std::rc::Rc;
 
-use gpui_kit::component::{ActiveTheme as _, Theme, h_flex};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     AccessibleAction, AnyElement, App, ElementId, HighlightStyle, InteractiveElement as _,
     IntoElement, ListAlignment, ListOffset, ListState, MouseButton, ParentElement as _, Pixels,
     RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, StyledText,
-    TestSupportExt as _, Window, div, list, px, transparent_black,
+    Window, div, list, px, transparent_black,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_component::{ActiveTheme as _, Theme, h_flex};
 
 use super::non_blank;
 

@@ -2,9 +2,9 @@
 
 use std::rc::Rc;
 
-use gpui_kit::component::switch::Switch as KitSwitch;
-use gpui_kit::component::{Disableable as _, Sizable as _};
-use gpui_kit::{App, ElementId, IntoElement, RenderOnce, SharedString, Window};
+use gpui::{App, ElementId, IntoElement, RenderOnce, SharedString, Window};
+use gpui_component::switch::Switch as KitSwitch;
+use gpui_component::{Disableable as _, Sizable as _};
 
 use super::ControlSize;
 

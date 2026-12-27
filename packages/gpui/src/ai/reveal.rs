@@ -7,7 +7,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use gpui_kit::{App, Div, ElementId, ParentElement as _, Pixels, Styled as _, Window, div, px};
+use gpui::{App, Div, ElementId, ParentElement as _, Pixels, Styled as _, Window, div, px};
 
 /// Time a full reveal takes. A reversal takes the share of it that it undoes.
 const DURATION: Duration = Duration::from_millis(160);
