@@ -2,9 +2,11 @@ import { describe, expect, test as it, test, vi } from 'vitest'
 
 import {
   createEmptyLumenPhoneNumber,
+  getLumenPhoneCaret,
   getLumenPhoneCountries,
   getLumenPhoneCountry,
   getLumenPhoneFlag,
+  resolveLumenPhoneBackspace,
   resolveLumenPhoneNumber,
   sanitizeLumenPhoneInput
 } from './phone.js'
@@ -61,6 +63,38 @@ describe('phone contracts', () => {
       nationalNumber: ''
     })
     expect(getLumenPhoneCountry('ZZ')).toBeNull()
+  })
+
+  it('lets Backspace remove formatting together with the digit before it', () => {
+    const unitedStates = getLumenPhoneCountry('US')
+
+    if (!unitedStates) throw new Error('Expected United States phone metadata')
+
+    let value = resolveLumenPhoneNumber(unitedStates, '213').nationalNumber
+
+    expect(value).toBe('(213)')
+
+    // The browser removes one character before the caret; the field then reformats.
+    for (const expected of ['21', '2', '']) {
+      const deleted = value.slice(0, -1)
+      const edit = resolveLumenPhoneBackspace(value, deleted, deleted.length)
+
+      value = resolveLumenPhoneNumber(unitedStates, edit?.value ?? deleted).nationalNumber
+      expect(value).toBe(expected)
+    }
+
+    expect(resolveLumenPhoneBackspace('(213)', '(213', 4)).toEqual({ caret: 3, value: '(21' })
+    expect(resolveLumenPhoneBackspace('(213) 5', '(213)5', 5)).toEqual({ caret: 3, value: '(21)5' })
+    expect(resolveLumenPhoneBackspace('(213) 5', '(213) ', 6)).toBeNull()
+    expect(resolveLumenPhoneBackspace('(21', '(213', 4)).toBeNull()
+    expect(resolveLumenPhoneBackspace('(', '', 0)).toBeNull()
+  })
+
+  it('keeps the caret after the same digits when a number is reformatted', () => {
+    expect(getLumenPhoneCaret('(21)5', 3, '(215)')).toBe(3)
+    expect(getLumenPhoneCaret('+1213', 2, '+1 213')).toBe(2)
+    expect(getLumenPhoneCaret('2135', 4, '(213) 5')).toBe(7)
+    expect(getLumenPhoneCaret('(213)', 0, '(213)')).toBe(0)
   })
 })
 

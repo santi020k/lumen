@@ -6,10 +6,12 @@ import {
 import {
   createEmptyLumenPhoneNumber,
   getLoadedLumenPhoneEngine,
+  getLumenPhoneCaret,
   getLumenPhoneCountries,
   getLumenPhoneCountry,
   type LumenPhoneCountry,
   loadLumenPhoneEngine,
+  resolveLumenPhoneBackspace,
   sanitizeLumenPhoneInput
 } from '@santi020k/lumen-core/phone-loader'
 import { createId, hasDocument } from './editorial-behaviors.js'
@@ -175,6 +177,7 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
   private initializedInput: HTMLInputElement | undefined
   private numberInput: HTMLInputElement | undefined
   #awaitingEngine = false
+  #committedValue = ''
   #flagRegion = ''
 
   get e164(): string | null {
@@ -190,7 +193,16 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
   }
 
   set value(value: string) {
-    this.setAttribute('value', value)
+    if (this.getAttribute('value') !== value || !this.numberInput) {
+      this.setAttribute('value', value)
+
+      return
+    }
+
+    // The attribute already holds this value, so no attribute change would clear what the user typed since.
+    this.numberInput.value = value
+
+    this.#commit()
   }
 
   override attributeChangedCallback(name: string, previousValue: string | null, value: string | null) {
@@ -269,8 +281,8 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
 
     this.numberInput.addEventListener(
       'input',
-      () => {
-        this.#commit()
+      event => {
+        this.#commitInput(event)
       },
       options
     )
@@ -294,8 +306,37 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
     )
   }
 
+  #commitInput(event: Event) {
+    const input = this.numberInput
+
+    if (!input) return
+
+    let value = input.value
+    let caret = input.selectionStart ?? value.length
+
+    if ('inputType' in event && event.inputType === 'deleteContentBackward') {
+      const edit = resolveLumenPhoneBackspace(this.#committedValue, value, caret)
+
+      if (edit) {
+        caret = edit.caret
+        value = edit.value
+        input.value = value
+      }
+    }
+
+    this.#commit()
+
+    if (caret < value.length) {
+      const position = getLumenPhoneCaret(value, caret, input.value)
+
+      input.setSelectionRange(position, position)
+    }
+  }
+
   #commit() {
     if (!this.countrySelect || !this.numberInput) return
+
+    this.#committedValue = this.numberInput.value
 
     const selectedOption = this.countrySelect.selectedOptions[0]
     const regionCode = selectedOption?.dataset.region ?? this.countrySelect.value
@@ -328,6 +369,8 @@ class LumenPhoneInputBehaviorElement extends LumenElement {
         )
 
     this.numberInput.value = phoneNumber.nationalNumber
+
+    this.#committedValue = phoneNumber.nationalNumber
 
     this.countrySelect.value = phoneNumber.country.regionCode
 
