@@ -29,13 +29,17 @@ A polished Jetpack Compose reference application for `lumen-compose` with the ic
 artifacts, plus a local Wear application that compiles the separate `lumen-compose-wear` artifact.
 Both draw the system font; neither depends on `lumen-compose-fonts`. Only the phone application
 is published; the Wear OS application stays available for local testing and captures. The phone
-experience has four adaptive destinations: Home, complete Examples, the searchable Components
-catalog, and Settings.
+experience is called **Lumen Studio**. It has five adaptive destinations, Home, Explore, Create,
+Library and Settings. Explore and Library keep the examples and components launch ids.
 Install the phone gallery from
 [Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose),
 or build it locally using the instructions below.
-Home opens with a **Lumen** wordmark and a 7.2 mark over an accent dot field; tap the dots to send a
-ripple. A search field finds studios and components, and favorite and recent shortcuts appear once
+Home previews the latest experiment. Tap the preview to open **Create**, or choose **Remix in Create**
+from Dots, Motion, Photos or Data to use the current controls as starting values.
+Choose an effect, drag its center and scrub the timeline. Compare shows linear timing alongside
+your curve. Save keeps a local preset. Compose code copies a call to the app's StudioCreator.
+
+A search field finds studios and components, and favorite and recent shortcuts appear once
 you use them. **Studios** opens five pages, each with its own back button: Dots (field density,
 tone, status patterns and states, surfaces and shapes), Motion (replayable entrances and an animated
 gauge that respect reduced motion), Photos (an interactive full-bleed comparison with precision
@@ -46,11 +50,11 @@ APIs. The interactive project card, theme swatches, category shortcuts, and exam
 App copy for Home and the studios switches between English and Spanish; Spanish devices start in
 Spanish, and **Settings → Runtime localization** or the Appearance studio changes it. One reduce
 motion setting, shared by Settings and the studios, also follows Android's Remove animations setting.
-Examples includes
+Explore includes
 interactive release-readiness, catalog-health, and profile patterns with representative product
 states. The Motion pattern demonstrates expandable content, simulated save feedback, and a native
 sheet. Its local reduction toggle disables demo effects; native sheet motion follows Android's
-animation scale. Normal Components launches add category discovery, while Settings demonstrates
+animation scale. Normal Library launches add category discovery, while Settings demonstrates
 Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura, Dots and santi020k. Choose System,
 Light or Dark independently. Dots fades brand halftone dots over the top of standard cards and draws
 dotted skeletons; a raised Android contrast level or High contrast text removes the halftone.

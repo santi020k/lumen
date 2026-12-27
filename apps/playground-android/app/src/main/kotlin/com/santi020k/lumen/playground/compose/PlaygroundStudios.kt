@@ -184,7 +184,8 @@ internal fun StudioScreen(
     onToggleFavorite: () -> Unit,
     onBack: () -> Unit,
     onOpenCatalog: (category: String) -> Unit,
-    appearance: StudioAppearance
+    appearance: StudioAppearance,
+    onOpenCreate: (seed: String) -> Unit = {}
 ) {
     PlaygroundPage { layout ->
         item {
@@ -224,10 +225,10 @@ internal fun StudioScreen(
             }
         }
         when (studio) {
-            PlaygroundStudio.Dots -> item { DotsStudio(layout.wide) }
-            PlaygroundStudio.Motion -> item { MotionStudio(layout.wide, appearance) }
-            PlaygroundStudio.Photos -> item { PhotosStudio(layout.wide) }
-            PlaygroundStudio.Data -> item { DataStudio(layout.wide) }
+            PlaygroundStudio.Dots -> item { DotsStudio(layout.wide, onOpenCreate) }
+            PlaygroundStudio.Motion -> item { MotionStudio(layout.wide, appearance, onOpenCreate) }
+            PlaygroundStudio.Photos -> item { PhotosStudio(layout.wide, onOpenCreate) }
+            PlaygroundStudio.Data -> item { DataStudio(layout.wide, onOpenCreate) }
             PlaygroundStudio.Appearance -> item { AppearanceStudio(layout.wide, appearance) }
         }
         item {
@@ -277,7 +278,7 @@ private fun StudioPanel(title: String, caption: String? = null, content: @Compos
 // Dots
 
 @Composable
-private fun DotsStudio(wide: Boolean) {
+private fun DotsStudio(wide: Boolean, onOpenCreate: (String) -> Unit) {
     val reduced = LocalPlaygroundReducedMotion.current
     var density by rememberSaveable { mutableStateOf(LumenDotDensity.Medium) }
     var tone by rememberSaveable { mutableStateOf(LumenDotTone.Accent) }
@@ -428,7 +429,8 @@ private fun DotsStudio(wide: Boolean) {
                     )
                 }
             }
-        }
+        },
+        { StudioCreateLink(dotsStudioSeed(density, tone), onOpenCreate) }
     )
 }
 
@@ -438,7 +440,7 @@ private const val ReplayResetMillis = 160L
 // Motion
 
 @Composable
-private fun MotionStudio(wide: Boolean, appearance: StudioAppearance) {
+private fun MotionStudio(wide: Boolean, appearance: StudioAppearance, onOpenCreate: (String) -> Unit) {
     val reduced = LocalPlaygroundReducedMotion.current
     val systemReduced = rememberSystemReducedMotion()
     var replay by rememberSaveable { mutableIntStateOf(0) }
@@ -523,6 +525,7 @@ private fun MotionStudio(wide: Boolean, appearance: StudioAppearance) {
                 StudioPanel(tr("Expand, save and sheets", "Expandir, guardar y hojas")) { MotionExample() }
             }
         )
+        StudioCreateLink(motionStudioSeed(gaugeTarget, reduced), onOpenCreate)
     }
 }
 
@@ -578,7 +581,7 @@ internal fun photoEditMatrix(exposure: Float, saturation: Float, warmth: Float):
 }
 
 @Composable
-private fun PhotosStudio(wide: Boolean) {
+private fun PhotosStudio(wide: Boolean, onOpenCreate: (String) -> Unit) {
     val language = LocalPlaygroundLanguage.current
     var photo by rememberSaveable { mutableStateOf("lake") }
     var exposure by rememberSaveable { mutableFloatStateOf(0.2f) }
@@ -702,7 +705,8 @@ private fun PhotosStudio(wide: Boolean) {
                     ) { Text(tr("Reset edits", "Restablecer ediciones")) }
                 }
             }
-        }
+        },
+        { StudioCreateLink(photosStudioSeed(saturation, warmth), onOpenCreate) }
     )
 }
 
@@ -711,7 +715,7 @@ private fun PhotosStudio(wide: Boolean) {
 private fun liveSample(tick: Int): Double = 52.0 + 18.0 * sin(tick * 0.55) + 9.0 * sin(tick * 1.7)
 
 @Composable
-private fun DataStudio(wide: Boolean) {
+private fun DataStudio(wide: Boolean, onOpenCreate: (String) -> Unit) {
     val language = LocalPlaygroundLanguage.current
     var value by rememberSaveable { mutableFloatStateOf(64f) }
     var gaugeSize by rememberSaveable { mutableStateOf(LumenGaugeSize.Standard) }
@@ -805,7 +809,8 @@ private fun DataStudio(wide: Boolean) {
                 )
                 LumenToggle(tr("Live updates", "Actualizaciones en vivo"), live, { live = it })
             }
-        }
+        },
+        { StudioCreateLink(dataStudioSeed(value), onOpenCreate) }
     )
 }
 

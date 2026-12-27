@@ -1,3 +1,4 @@
+// cspell:words Explorar Crear Biblioteca Volver Patrones producto estado real validación respuesta
 // cspell:words Galería regresiones accesibilidad Previsualizar ancho estrecho texto cambios conexión pendientes sincronizar ediciones permanecen dispositivo hasta vuelva pierde cierras aplicación Reintentar sincronización Todos están sincronizados intento terminó ya guardadas dispositivos Simular Progreso revisión Pantallas revisadas lector pantalla Todavía faltan bienvenida revisar Controles cumplen área táctil mínima Traducciones hablantes nativos
 package com.santi020k.lumen.playground.compose
 
@@ -94,15 +95,26 @@ import java.util.Locale
 
 internal data class CatalogCategorySummary(val name: String, val componentCount: Int)
 
+/**
+ * App destinations. The names are launch and state identifiers, so Examples and Components keep
+ * them while their visible labels read Explore and Library.
+ */
 internal enum class PlaygroundDestination {
     Home,
     Examples,
+    Create,
     Components,
     Settings;
 
     companion object {
-        fun fromLaunchValue(value: String): PlaygroundDestination =
-            entries.firstOrNull { it.name.equals(value.trim(), ignoreCase = true) } ?: Home
+        fun fromLaunchValue(value: String): PlaygroundDestination {
+            val trimmed = value.trim()
+            return entries.firstOrNull { it.name.equals(trimmed, ignoreCase = true) } ?: when (trimmed.lowercase()) {
+                "explore" -> Examples
+                "library" -> Components
+                else -> Home
+            }
+        }
     }
 }
 
@@ -133,6 +145,8 @@ internal fun LumenReferenceApplication(
     var componentsCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var examplePattern by rememberSaveable { mutableStateOf(ExamplePattern.Release) }
     var studio by rememberSaveable { mutableStateOf<PlaygroundStudio?>(null) }
+    // A studio cross-link sets the seed and Back returns to that studio; a normal entry uses the latest experiment.
+    var createSeed by rememberSaveable { mutableStateOf<String?>(null) }
     var favorites by rememberSaveable { mutableStateOf("") }
     var recentShortcuts by rememberSaveable { mutableStateOf("") }
     var language by rememberSaveable { mutableStateOf(PlaygroundLanguage.fromLocale(Locale.getDefault())) }
@@ -151,6 +165,15 @@ internal fun LumenReferenceApplication(
         recentShortcuts = PlaygroundShortcuts.pushRecent(recentShortcuts, PlaygroundShortcut.Studio(selected))
         studio = selected
     }
+    val openCreate: (String?) -> Unit = { seed ->
+        destinationState.removeState(PlaygroundDestination.Create.name)
+        createSeed = seed
+        destination = PlaygroundDestination.Create
+    }
+    val selectDestination: (PlaygroundDestination) -> Unit = { selected ->
+        if (selected == PlaygroundDestination.Create) createSeed = null
+        destination = selected
+    }
     val appearance = StudioAppearance(
         themePreset = themePreset,
         onThemePresetChange = onThemePresetChange,
@@ -162,6 +185,10 @@ internal fun LumenReferenceApplication(
         onLanguageChange = { language = it }
     )
     BackHandler(enabled = destination == PlaygroundDestination.Home && studio != null) { studio = null }
+    BackHandler(enabled = destination == PlaygroundDestination.Create && createSeed != null && studio != null) {
+        createSeed = null
+        destination = PlaygroundDestination.Home
+    }
     CompositionLocalProvider(
         LocalPlaygroundLanguage provides language,
         LocalPlaygroundReducedMotion provides (reduceMotion || systemReducedMotion)
@@ -169,15 +196,16 @@ internal fun LumenReferenceApplication(
         // Catalog icons load from resources, so the items are built during composition.
         val navigationItems = listOf(
             lumenNavigationItem(PlaygroundDestination.Home, tr("Home", "Inicio"), LumenIcons.House),
-            lumenNavigationItem(PlaygroundDestination.Examples, tr("Examples", "Ejemplos"), LumenIcons.Layers),
-            lumenNavigationItem(PlaygroundDestination.Components, tr("Components", "Componentes"), LumenIcons.Blocks),
+            lumenNavigationItem(PlaygroundDestination.Examples, tr("Explore", "Explorar"), LumenIcons.Layers),
+            lumenNavigationItem(PlaygroundDestination.Create, tr("Create", "Crear"), LumenIcons.Sparkles),
+            lumenNavigationItem(PlaygroundDestination.Components, tr("Library", "Biblioteca"), LumenIcons.Blocks),
             lumenNavigationItem(PlaygroundDestination.Settings, tr("Settings", "Ajustes"), LumenIcons.Settings)
         )
         BoxWithConstraints(Modifier.fillMaxSize()) {
             LumenAdaptiveNavigationScaffold(
                 items = navigationItems,
                 selectedValue = destination,
-                onValueChange = { destination = it },
+                onValueChange = selectDestination,
                 layout = if (maxWidth >= 600.dp) LumenNavigationLayout.Rail else LumenNavigationLayout.Bar,
                 // Selecting Home again from a studio returns to the Home page.
                 onReselect = { if (it == PlaygroundDestination.Home) studio = null }
@@ -202,6 +230,7 @@ internal fun LumenReferenceApplication(
                                             destination = PlaygroundDestination.Examples
                                         },
                                         onOpenStudio = openStudio,
+                                        onOpenCreate = { openCreate(null) },
                                         favorites = PlaygroundShortcuts.decode(favorites),
                                         recentShortcuts = PlaygroundShortcuts.decode(recentShortcuts)
                                     )
@@ -213,12 +242,14 @@ internal fun LumenReferenceApplication(
                                         onToggleFavorite = { favorites = PlaygroundShortcuts.toggle(favorites, shortcut) },
                                         onBack = { studio = null },
                                         onOpenCatalog = openComponents,
-                                        appearance = appearance
+                                        appearance = appearance,
+                                        onOpenCreate = openCreate
                                     )
                                 }
                             }
                         }
                         PlaygroundDestination.Examples -> ExamplesScreen(catalog, examplePattern) { examplePattern = it }
+                        PlaygroundDestination.Create -> CreateScreen(createSeed ?: latestStudioSeed())
                         PlaygroundDestination.Components -> components(componentsCategory, componentDetail)
                         PlaygroundDestination.Settings -> SettingsScreen(
                             darkTheme,
@@ -262,7 +293,7 @@ private fun ExamplesScreen(
             ) {
                 LumenIcon(LumenIcons.ArrowLeft, contentDescription = null)
                 Spacer(Modifier.width(LumenSpacing.Sm))
-                Text("Back to examples")
+                Text(tr("Back to Explore", "Volver a Explorar"))
             }
             Box(Modifier.weight(1f)) {
                 patternState.SaveableStateProvider(pattern.name) { AdaptiveListDetailExample() }
@@ -282,8 +313,11 @@ private fun ExamplesScreen(
         PlaygroundPage { layout ->
             item {
                 PlaygroundPageHeader(
-                    "Examples",
-                    "Product patterns with real state, validation and feedback."
+                    tr("Explore", "Explorar"),
+                    tr(
+                        "Product patterns with real state, validation and feedback.",
+                        "Patrones de producto con estado real, validación y respuesta."
+                    )
                 )
             }
             item {

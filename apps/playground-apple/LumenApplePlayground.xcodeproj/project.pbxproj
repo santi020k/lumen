@@ -42,7 +42,9 @@
 		4DBD8756EB333FFC22877F0C /* LumenIcons in Frameworks */ = {isa = PBXBuildFile; productRef = 2099406CCF41E67D174DA58F /* LumenIcons */; };
 		50973772004FC8B2ED994C03 /* PlaygroundMediaWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C951AD2FE174282B2B72440D /* PlaygroundMediaWorkspaceView.swift */; };
 		5D7A1C3E9B2F4E6A8C0D1F21 /* PlaygroundStudiosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D7A1C3E9B2F4E6A8C0D1F20 /* PlaygroundStudiosView.swift */; };
+		A3C1D2EF5B4E6A09ABEF3011 /* StudioCreator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C1D2EF5B4E6A09ABEF3010 /* StudioCreator.swift */; };
 		5D7A1C3E9B2F4E6A8C0D1F22 /* PlaygroundStudiosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D7A1C3E9B2F4E6A8C0D1F20 /* PlaygroundStudiosView.swift */; };
+		A3C1D2EF5B4E6A09ABEF3012 /* StudioCreator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C1D2EF5B4E6A09ABEF3010 /* StudioCreator.swift */; };
 		538B3830DF6A8BDB14F42BB1 /* CarouselParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD50AF3AC7403C3CAC165F51 /* CarouselParityExample.swift */; };
 		56EE03696C325D6C3D6F7694 /* EverydayParityExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0782B27FD95ACAA982DF678 /* EverydayParityExamples.swift */; };
 		577B1907638AAABD1C41F229 /* CascaderParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D07C5D814B076CDF538E41 /* CascaderParityExample.swift */; };
@@ -215,6 +217,7 @@
 		C071B6F5EF2E4F4825BC28DC /* TransferParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferParityExample.swift; sourceTree = "<group>"; };
 		C951AD2FE174282B2B72440D /* PlaygroundMediaWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundMediaWorkspaceView.swift; sourceTree = "<group>"; };
 		5D7A1C3E9B2F4E6A8C0D1F20 /* PlaygroundStudiosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundStudiosView.swift; sourceTree = "<group>"; };
+		A3C1D2EF5B4E6A09ABEF3010 /* StudioCreator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioCreator.swift; sourceTree = "<group>"; };
 		D0B29A8B858A3D7AC3B468CF /* DataTableParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataTableParityExample.swift; sourceTree = "<group>"; };
 		D98080257A4C04BB0ACA9566 /* LumenWidgetPlayground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumenWidgetPlayground.swift; sourceTree = "<group>"; };
 		EE69F938031E87BABC3FCC66 /* LumenApplePlaygroundApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumenApplePlaygroundApp.swift; sourceTree = "<group>"; };
@@ -377,6 +380,7 @@
 				589EA975D33D82FDDB65885C /* PlaygroundMacCommands.swift */,
 				C951AD2FE174282B2B72440D /* PlaygroundMediaWorkspaceView.swift */,
 				5D7A1C3E9B2F4E6A8C0D1F20 /* PlaygroundStudiosView.swift */,
+				A3C1D2EF5B4E6A09ABEF3010 /* StudioCreator.swift */,
 				498DE581FB012C81BFFD8BE6 /* PlaygroundParityExamplesView.swift */,
 				AB065D953EB7775096F372DB /* PlaygroundSettingsView.swift */,
 				581FE601DC8DCCAACDE42246 /* PlaygroundShell.swift */,
@@ -652,6 +656,7 @@
 				A257CD4E73D4ECCC34DE5A9D /* PlaygroundMacCommands.swift in Sources */,
 				50973772004FC8B2ED994C03 /* PlaygroundMediaWorkspaceView.swift in Sources */,
 				5D7A1C3E9B2F4E6A8C0D1F21 /* PlaygroundStudiosView.swift in Sources */,
+				A3C1D2EF5B4E6A09ABEF3011 /* StudioCreator.swift in Sources */,
 				3223BAB34D21B5B139504B85 /* PlaygroundParityExamplesView.swift in Sources */,
 				A0279D955040FE673FB268D5 /* PlaygroundSettingsView.swift in Sources */,
 				014EFFAD9348FEA0E0277DA9 /* PlaygroundShell.swift in Sources */,
@@ -702,6 +707,7 @@
 				4C9A4892BC1BFDCB83E13957 /* PlaygroundMacCommands.swift in Sources */,
 				DBB7FFC94622EB5056EB6377 /* PlaygroundMediaWorkspaceView.swift in Sources */,
 				5D7A1C3E9B2F4E6A8C0D1F22 /* PlaygroundStudiosView.swift in Sources */,
+				A3C1D2EF5B4E6A09ABEF3012 /* StudioCreator.swift in Sources */,
 				8B9E817F2C9ACF09C187BC6E /* PlaygroundParityExamplesView.swift in Sources */,
 				E04C7AB2BD18952D8710CCB0 /* PlaygroundSettingsView.swift in Sources */,
 				F8E4ABC1A336A6607D841E29 /* PlaygroundShell.swift in Sources */,

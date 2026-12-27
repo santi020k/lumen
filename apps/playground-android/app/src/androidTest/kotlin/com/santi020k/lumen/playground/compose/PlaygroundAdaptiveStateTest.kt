@@ -59,16 +59,16 @@ class PlaygroundAdaptiveStateTest {
             rule.onNodeWithText("Tablet draft").performScrollTo().assertIsDisplayed()
             rule.onNodeWithText("2 of 2 steps complete").performScrollTo().assertIsDisplayed()
         }
-        navigation("Components").performClick()
+        navigation("Library").performClick()
         rule.onNode(hasSetTextAction()).performTextReplacement("DateRangeField")
         rule.onNodeWithText("Date range field", substring = false).performScrollTo().performClick()
         navigation("Settings").performClick()
-        navigation("Components").performClick().assertIsSelected()
+        navigation("Library").performClick().assertIsSelected()
         rule.onNodeWithText("Back to components").assertIsDisplayed()
         rule.runOnIdle { size.value = DpSize(1280.dp, 320.dp) }
         val rail = rule.onNodeWithContentDescription("Primary navigation").fetchSemanticsNode().boundsInRoot
         assertTrue(rail.width < rail.height)
-        navigation("Components").assertIsSelected()
+        navigation("Library").assertIsSelected()
         rule.runOnIdle { size.value = DpSize(800.dp, 1000.dp) }
         restoration.emulateSavedInstanceStateRestore()
         rule.onNodeWithText("Back to components").performClick()
@@ -98,12 +98,12 @@ class PlaygroundAdaptiveStateTest {
         rule.runOnIdle { size.value = DpSize(800.dp, 1200.dp) }
         revealText("Settings draft")
         rule.onNodeWithText("Settings draft").performScrollTo().assertIsDisplayed()
-        navigation("Examples").performClick()
+        navigation("Explore").performClick()
         rule.onNodeWithText("Lumen Android").performScrollTo().performTextReplacement("Release draft")
         navigation("Settings").performClick()
         revealText("Settings draft")
         rule.onNodeWithText("Settings draft").performScrollTo().assertIsDisplayed()
-        navigation("Examples").performClick()
+        navigation("Explore").performClick()
         rule.onNodeWithText("Release draft").performScrollTo().assertIsDisplayed()
         rule.runOnIdle { size.value = DpSize(1280.dp, 1200.dp) }
         rule.onNodeWithText("Release draft").performScrollTo().assertIsDisplayed()
