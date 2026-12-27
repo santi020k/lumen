@@ -1,0 +1,236 @@
+---
+import { Button, DotScene, FileUpload, Icon } from '@santi020k/lumen-astro'
+
+// Built-in demo: a looping pulse so the chapter moves without any file or microphone.
+const demoLevels = Array.from({ length: 240 }, (_, index) => {
+  const t = index / 240
+  const beat = Math.abs(Math.sin(t * Math.PI * 58)) ** 3
+  const swell = 0.5 + 0.5 * Math.sin(t * Math.PI * 12)
+  return Math.round((0.04 + 0.82 * beat * (0.32 + 0.68 * swell) + 0.12 * swell) * 100) / 100
+})
+const demo = {
+  pattern: 'audio' as const,
+  colors: ['#ff7a59', '#ff76cd', '#9281ff', '#60efe4'],
+  density: 3400,
+  amplitude: 1.35,
+  size: 1.45,
+  glow: 0.6,
+  speed: 0.8,
+  levels: demoLevels,
+  seconds: 8
+}
+---
+<section data-dot-stop id="sound" class="sound-study" aria-labelledby="sound-title">
+  <div class="intro">
+    <span class="label"><span>04</span> Sound</span>
+    <h2 id="sound-title">See the <em>sound.</em></h2>
+    <p>Play a local track to see its rhythm in dots.</p>
+  </div>
+  <div class="screen">
+    <DotScene config={JSON.stringify(demo)} data-sound />
+  </div>
+  <div class="controls">
+    <FileUpload
+      id="sound-file"
+      accept="audio/*"
+      label="Choose a song or drag it here"
+      hint="Up to 12 MB and 4 minutes. Audio stays on this device."
+      data-sound-file
+    />
+    <audio class="player" data-sound-player controls preload="metadata" hidden aria-label="Your track"></audio>
+    <Button variant="ghost" data-sound-reset hidden>
+      <Icon name="rotate-ccw" decorative /> Back to the demo
+    </Button>
+    <p class="status" role="status" aria-live="polite" data-sound-status>Silent demo</p>
+  </div>
+</section>
+
+<script>
+  import { sampleAudio } from '../../../docs/src/lib/studio-input'
+
+  const hex = /^#[0-9a-f]{6}$/iu
+  type Scene = Record<string, unknown> & { colors?: string[] }
+
+  document.addEventListener('astro:page-load', () => {
+    const section = document.querySelector<HTMLElement>('.sound-study')
+    const scene = section?.querySelector<HTMLElement>('[data-sound]')
+    const input = section?.querySelector<HTMLInputElement>('[data-sound-file] input, input[data-sound-file]')
+    const player = section?.querySelector<HTMLAudioElement>('[data-sound-player]')
+    const reset = section?.querySelector<HTMLButtonElement>('[data-sound-reset]')
+    const status = section?.querySelector<HTMLElement>('[data-sound-status]')
+    if (!section || !scene || !input || !player || !reset || !status) return
+
+    const lifetime = new AbortController()
+    const { signal } = lifetime
+    const source: unknown = JSON.parse(scene.dataset.config ?? '{}')
+    if (!source || typeof source !== 'object') return
+    const demo: Scene = { ...source }
+    let current: Scene = { ...demo }
+    let colors: string[] | undefined
+    let url: string | undefined
+    let frame = 0
+    let token = 0
+
+    const apply = (next: Scene) => {
+      current = next
+      scene.dataset.config = JSON.stringify(colors ? { ...next, colors } : next)
+    }
+    const stopSync = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
+    }
+    const preference = matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => {
+      if (!url || !player.duration || preference.matches || section.closest('[data-ui-motion="reduce"]') || scene.hasAttribute('data-dot-suspended')) return
+      scene.dataset.position = String(Math.min(1, player.currentTime / player.duration))
+    }
+    const loop = () => {
+      if (scene.dataset.dots === 'live') sync()
+      frame = player.paused ? 0 : requestAnimationFrame(loop)
+    }
+    const release = () => {
+      stopSync()
+      player.pause()
+      player.removeAttribute('src')
+      player.load()
+      if (url) URL.revokeObjectURL(url)
+      url = undefined
+    }
+    const showDemo = (message = 'Silent demo') => {
+      token++
+      release()
+      player.hidden = true
+      reset.hidden = true
+      input.value = ''
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+      delete scene.dataset.position
+      apply({ ...demo })
+      status.textContent = message
+    }
+
+    input.addEventListener(
+      'change',
+      async () => {
+        const file = input.files?.[0]
+        if (!file) return
+        if (!file.type.startsWith('audio/') && file.type !== '') return showDemo('That file is not audio. Showing the demo.')
+        const ticket = ++token
+        status.textContent = 'Reading the waveform…'
+        try {
+          const { levels, seconds } = await sampleAudio(file)
+          if (ticket !== token || signal.aborted) return
+          release()
+          url = URL.createObjectURL(file)
+          player.src = url
+          player.hidden = false
+          reset.hidden = false
+          scene.dataset.position = '0'
+          apply({ ...demo, levels, seconds })
+          status.textContent = 'Press play to animate the waveform.'
+        } catch {
+          if (ticket === token) showDemo('This browser could not read that file. Showing the demo.')
+        }
+      },
+      { signal }
+    )
+
+    player.addEventListener(
+      'play',
+      () => {
+        stopSync()
+        loop()
+      },
+      { signal }
+    )
+    player.addEventListener('pause', stopSync, { signal })
+    player.addEventListener('ended', stopSync, { signal })
+    // Keep manual seeks in sync when playback is paused.
+    player.addEventListener('seeked', sync, { signal })
+    reset.addEventListener('click', () => showDemo(), { signal })
+
+    window.addEventListener(
+      'dots:palette',
+      event => {
+        const detail: unknown = event instanceof CustomEvent ? event.detail : undefined
+        if (!Array.isArray(detail)) return
+        const next = detail.filter((color): color is string => typeof color === 'string' && hex.test(color)).slice(0, 6)
+        if (!next.length) return
+        colors = next
+        apply(current)
+      },
+      { signal }
+    )
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        token++
+        release()
+        lifetime.abort()
+      },
+      { once: true, signal }
+    )
+  })
+</script>
+
+<style>
+  .sound-study {
+    --ink:0 0% 100%;
+    --ink-soft:0 0% 80%;
+    --ink-muted:0 0% 64%;
+    --canvas:0 0% 4%;
+    --surface:0 0% 8%;
+    --line:0 0% 29%;
+    --brand:13 100% 69%;
+    --brand-soft:12 42% 17%;
+    background:var(--night, hsl(0 0% 4%));
+    color:white;
+    color-scheme:dark;
+    display:grid;
+    align-content:center;min-height:95svh;
+    justify-items:center;
+    gap:clamp(1.25rem,3vw,2rem);
+    text-align:center;
+    padding-block:clamp(4rem,6vw,6.5rem) clamp(5rem,8vw,9rem);
+    overflow:clip;
+  }
+  .intro {width:min(92%,60rem)}
+  .label {
+    display:flex;
+    justify-content:center;align-items:center;gap:.8rem;
+    font:500 .74rem/1.4 var(--mono, ui-monospace, monospace);letter-spacing:.095em;
+    text-transform:uppercase;
+    margin-bottom:1.55rem;
+  }
+  .label span {display:inline-flex;align-items:center;gap:.8rem;color:var(--coral, #ff7a59)}
+  .label span::after {content:"";width:2.5rem;height:1px;background:#ffffff59}
+  em {color:#ff9b76}
+  .intro p {margin:1.45rem auto 0;text-wrap:balance}
+  .screen {
+    position:relative;
+    width:100%;
+    height:clamp(14rem,40vw,30rem);
+    --ui-dot-height:100%;
+  }
+  .screen :global([data-sound]) {position:absolute;inset:0}
+  .controls {
+    display:grid;
+    gap:.85rem;
+    justify-items:center;
+    width:min(92%,34rem);
+  }
+  .controls :global(.ui-file-upload) {width:100%;padding:1rem;background:#141316;border-radius:1.5rem;color:white}
+  .controls :global(.ui-file-upload__icon) {box-sizing:content-box;padding:.48rem;width:1.25rem;height:1.25rem}
+  .controls :global(.ui-file-upload:focus-within) {outline-color:var(--coral)}
+  .controls :global(.ui-file-upload__files),.status {max-width:100%;overflow-wrap:anywhere}
+  .controls {grid-template-columns:minmax(0,1fr)}
+  .player {width:100%}
+  .player[hidden], .controls :global([data-sound-reset][hidden]) {display:none}
+  .status {margin:0;font-size:.95rem;color:hsl(var(--ink-soft))}
+  @media(min-width:48rem) {
+    .controls {width:min(92%,40rem)}
+  }
+  @media(forced-colors:active) {
+    .sound-study {background:Canvas;color:CanvasText}
+  }
+</style>

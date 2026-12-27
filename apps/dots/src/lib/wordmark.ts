@@ -9,10 +9,9 @@ export const palettes = [
 ]
 export const sampleWord = 'Motion'
 
-/** Keep visitor text in the fragment, including when following the link without the client router. */
-export const wordmark = (value: string, palette: number) => {
+export const wordArt = (value: string, palette: number) => {
   const word = value.trim() || sampleWord
-  const config = JSON.stringify({
+  return {
     pattern: 'magnet',
     gesture: 'magnet',
     colors: palettes[palette]?.colors ?? ember.colors,
@@ -21,7 +20,14 @@ export const wordmark = (value: string, palette: number) => {
     size: Math.min(1.48, 12 / Array.from(word).length),
     elasticity: 0.85,
     text: word
-  } satisfies DotsScene)
+  } satisfies DotsScene
+}
+
+/** Keep visitor text in the fragment, including when following the link without the client router. */
+export const wordmark = (value: string, palette: number) => {
+  const art = wordArt(value, palette)
+  const word = art.text
+  const config = JSON.stringify(art)
   const params = new URLSearchParams({ mode: 'text', word, design: config })
 
   return { config, href: `/studio#${params.toString()}` }
