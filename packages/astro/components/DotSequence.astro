@@ -1,4 +1,5 @@
 ---
+import type { DotProjectInput } from '@santi020k/lumen-core/dot-studio'
 import type { HTMLAttributes } from 'astro/types'
 
 import '../styles/foundation.css'
@@ -9,11 +10,15 @@ import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
   className?: string
-  /** JSON scene or project settings. */
-  config?: string
+  /** A scene or project, as an object or JSON. */
+  config?: string | DotProjectInput
+  /** Freeze playback at the current frame. */
+  paused?: boolean
+  /** Hold the entire project at a fraction from 0 to 1. */
+  position?: number
 }
 
-const { class: classProp = '', className = '', config, ...rest } = Astro.props
+const { class: classProp = '', className = '', config, paused, position, ...rest } = Astro.props
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-sequence'], classProp, className)
 ---
 
@@ -21,7 +26,9 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-sequenc
   class:list={classList}
   data-slot="dot-sequence"
   data-ui-dots="effect"
-  data-config={config}
+  data-config={typeof config === 'string' ? config : JSON.stringify(config)}
+  data-paused={paused ? '' : undefined}
+  data-position={position}
   aria-hidden="true"
   {...passthrough}
 ></div>

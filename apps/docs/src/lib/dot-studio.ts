@@ -30,7 +30,7 @@ import { initialScene, motionScenes, presets, projectFor, sceneFromArt, studioAr
 
 export { studioCode } from './studio-code.js'
 
-const compositionCode = (project: DotProject, target: string, link: string) => {
+export const compositionCode = (project: DotProject, target: string, link: string) => {
   if (target === 'embed')
     return `<iframe title="Dot artwork" src="${textAttribute(link.replace('/dots#', '/dots/embed#'))}" width="100%" height="400" loading="lazy"></iframe>`
   const json = JSON.stringify(project)
@@ -39,7 +39,7 @@ const compositionCode = (project: DotProject, target: string, link: string) => {
     const tag = `lumen-dot-${name.toLowerCase()}`
     return `<${tag} config="${textAttribute(json)}"></${tag}>`
   }
-  return `<Dot${name} config={${JSON.stringify(json).replaceAll('<', '\\u003c')}} />`
+  return `<Dot${name} config={${json.replaceAll('<', '\\u003c')}} />`
 }
 
 export const initDotStudio = () => {

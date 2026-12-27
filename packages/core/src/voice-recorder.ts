@@ -1094,8 +1094,12 @@ export const bindLumenVoiceRecorder = (
 
   form?.addEventListener(
     'reset',
-    () => {
-      discard('')
+    event => {
+      const resetting = session
+      // A user click runs microtasks between listeners, so wait for the dispatch to end before reading defaultPrevented.
+      globalThis.setTimeout(() => {
+        if (!event.defaultPrevented && !destroyed && resetting === session) discard('')
+      }, 0)
     },
     { signal }
   )

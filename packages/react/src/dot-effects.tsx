@@ -1,6 +1,7 @@
 'use client'
 
 import { type LumenDotDrawingChangeDetail, type LumenDotTone, lumenDotDrawingChangeEvent } from '@santi020k/lumen-core'
+import type { DotProjectInput } from '@santi020k/lumen-core/dot-studio'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import { type ComponentPropsWithoutRef, useEffect, useRef } from 'react'
 
@@ -168,43 +169,55 @@ export const DotScroll = ({ className, paths, progress, tone = 'brand', ...props
 }
 
 export interface DotSceneProps extends ComponentPropsWithoutRef<'div'> {
-  /** JSON scene or project settings. */
-  config?: string
+  /** A scene or project, as an object or JSON. */
+  config?: string | DotProjectInput
+  /** Freeze playback at the current frame. */
+  paused?: boolean
+  /** Hold the entire project at a fraction from 0 to 1. */
+  position?: number
 }
 
 /** Combines multiple particle layers on one responsive canvas. */
-export const DotScene = ({ className, config, ...props }: DotSceneProps) => {
+export const DotScene = ({ className, config, paused, position, ...props }: DotSceneProps) => {
   const ref = useRef<HTMLDivElement>(null)
   useDots(ref, 'bindLumenDotEffect')
   return (
     <div
       aria-hidden="true"
+      data-paused={paused ? '' : undefined}
+      data-position={position}
       {...props}
       ref={ref}
       className={composeClassName('ui-dot-scene', className)}
       data-slot="dot-scene"
-      data-config={config}
+      data-config={typeof config === 'string' ? config : JSON.stringify(config)}
     />
   )
 }
 
 export interface DotSequenceProps extends ComponentPropsWithoutRef<'div'> {
-  /** JSON scene or project settings. */
-  config?: string
+  /** A scene or project, as an object or JSON. */
+  config?: string | DotProjectInput
+  /** Freeze playback at the current frame. */
+  paused?: boolean
+  /** Hold the entire project at a fraction from 0 to 1. */
+  position?: number
 }
 
 /** Moves particles between a sequence of shapes, words and images. */
-export const DotSequence = ({ className, config, ...props }: DotSequenceProps) => {
+export const DotSequence = ({ className, config, paused, position, ...props }: DotSequenceProps) => {
   const ref = useRef<HTMLDivElement>(null)
   useDots(ref, 'bindLumenDotEffect')
   return (
     <div
       aria-hidden="true"
+      data-paused={paused ? '' : undefined}
+      data-position={position}
       {...props}
       ref={ref}
       className={composeClassName('ui-dot-sequence', className)}
       data-slot="dot-sequence"
-      data-config={config}
+      data-config={typeof config === 'string' ? config : JSON.stringify(config)}
     />
   )
 }

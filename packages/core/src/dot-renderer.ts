@@ -6,7 +6,7 @@ import {
   dotProjectDuration
 } from './dot-composition.js'
 import { clampDot, easeDot } from './dot-model.js'
-import { type DotParticle, projectDot, sampleDotParticles } from './dot-points.js'
+import { createDotProjector, type DotParticle, type DotPoint, sampleDotParticles } from './dot-points.js'
 
 export interface DotInk {
   x: number
@@ -15,6 +15,8 @@ export interface DotInk {
   alpha: number
   paint: string
   shape: DotComposition['shape']
+  /** The layer's connecting stroke follows its last dot in vector exports. */
+  network?: { segments: [number, number, number, number][]; paint: string; alpha: number; width: number }
 }
 interface Touch {
   x: number
@@ -42,8 +44,20 @@ const gradient = (colors: string[]) => {
   })
 }
 
-const draw = (ctx: CanvasRenderingContext2D, ink: DotInk) => {
-  const { x, y, radius: r, shape, alpha, paint } = ink
+const star = Array.from({ length: 10 }, (_, i) => {
+  const angle = (i * tau) / 10 - Math.PI / 2
+  return { cos: Math.cos(angle), sin: Math.sin(angle), scale: i % 2 ? 0.56 : 1.35 }
+})
+
+const draw = (
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  shape: DotInk['shape'],
+  alpha: number,
+  paint: string
+) => {
   ctx.globalAlpha = alpha
   ctx.fillStyle = paint
   if (shape === 'square') {
@@ -60,10 +74,9 @@ const draw = (ctx: CanvasRenderingContext2D, ink: DotInk) => {
     ctx.rect(x - r, y - r * 0.33, r * 2, r * 0.66)
     ctx.rect(x - r * 0.33, y - r, r * 0.66, r * 2)
   } else if (shape === 'star') {
-    for (let i = 0; i < 10; i++) {
-      const a = (i * tau) / 10 - Math.PI / 2,
-        s = i % 2 ? 0.56 * r : 1.35 * r
-      ctx.lineTo(x + s * Math.cos(a), y + s * Math.sin(a))
+    for (const point of star) {
+      const s = point.scale * r
+      ctx.lineTo(x + s * point.cos, y + s * point.sin)
     }
   } else {
     ctx.arc(x, y, r, 0, tau)
@@ -90,15 +103,13 @@ const morph = (art: DotComposition, p: DotParticle, amount: number) => {
 /** A canvas, SVG snapshot and exported animation all sample the same scene clock. */
 export const createDotRenderer = (project: DotProject, limit = 4000) => {
   const samples = new Map<DotComposition, { points: DotParticle[]; palette: string[] }>()
+  // Only the incoming scene stays at time zero. Keep at most one transition in memory.
+  let incoming: { scene: DotComposition; key: string; points: DotPoint[] } | undefined
   const length = dotProjectDuration(project)
-  const count = Math.min(
-    limit,
-    Math.max(
-      ...project.scenes.map(item =>
-        Math.max(item.density, ...item.keyframes.filter(k => k.property === 'density').map(k => k.value))
-      )
-    )
-  )
+  const capacity = (item: DotComposition) =>
+    Math.min(limit, Math.max(item.density, ...item.keyframes.filter(k => k.property === 'density').map(k => k.value)))
+  const count = Math.max(...project.scenes.map(capacity))
+  const layers = project.layers.map(layer => ({ layer, count: capacity(layer) }))
   const cache = (art: DotComposition, n: number) => {
     const existing = samples.get(art)
     if (existing) return existing
@@ -116,15 +127,22 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
     const aspect = width / Math.min(width, height)
     const pixels = clampDot(width / 550, 0.5, 5)
     context.clearRect(0, 0, width, height)
-    const progress = head ?? dotPlaybackPosition(time, length, project.playback)
-    let local = progress * length
+    const progress = head === undefined ? dotPlaybackPosition(time, length, project.playback) : clampDot(head)
+    const timeline = progress * length
+    let local = timeline
     let index = 0
     for (const scene of project.scenes) {
       if (local < scene.seconds || index + 1 >= project.scenes.length) break
       local -= scene.seconds
       index++
     }
-    const paint = (first: DotComposition, second: DotComposition | undefined, at: number, n: number) => {
+    const paint = (
+      first: DotComposition,
+      second: DotComposition | undefined,
+      at: number,
+      n: number,
+      motion?: number
+    ) => {
       const a = dotFrameAt(first, at / first.seconds)
       const b = second ? dotFrameAt(second, 0) : a
       const fraction = second ? clampDot(1 - (a.seconds - at) / Math.min(a.seconds, b.duration)) : 0
@@ -134,7 +152,27 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
       const density = Math.min(n, a.density + (b.density - a.density) * fraction)
       const isNetwork = a.pattern === 'network'
       const continuous = project.scenes.length === 1 && head === undefined && project.playback === 'loop'
-      const now = continuous ? time : at
+      const now = motion ?? (continuous ? time : at)
+      const projectCurrent = createDotProjector(a, n, now, aspect)
+      let destination: DotPoint[] | undefined
+      if (second && fraction > 0) {
+        // At time zero only these projection inputs can change, including live audio samples.
+        const key = [
+          aspect,
+          n,
+          b.pattern,
+          b.scale,
+          b.amplitude,
+          b.gravity,
+          b.turbulence,
+          b.pattern === 'audio' ? b.levels : ''
+        ].join('|')
+        if (incoming?.scene !== second || incoming.key !== key) {
+          const projectTarget = createDotProjector(b, n, 0, aspect)
+          incoming = { scene: second, key, points: layer.points.map((p, i) => projectTarget(target.points[i] ?? p, i)) }
+        }
+        destination = incoming.points
+      }
       const nodes: DotInk[] = []
       context.save()
       const glow = a.glow * pixels
@@ -142,11 +180,17 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
         context.shadowBlur = glow
         context.shadowColor = a.colors[0] ?? '#9281ff'
       }
-      for (const [i, p] of layer.points.entries()) {
+      const age = Math.max(0, touch?.age ?? 0)
+      const fade = Math.exp(-age * (1 + 4 * a.friction))
+      const spring = 1 + a.elasticity * Math.sin(age * 16)
+      let particleIndex = 0
+      for (const p of layer.points) {
+        const i = particleIndex++
+
         if (p.a * n > density) continue
         const q = target.points[i] ?? p
-        const old = projectDot(a, p, i, n, now, aspect)
-        const next = fraction > 0 ? projectDot(b, q, i, n, 0, aspect) : old
+        const old = projectCurrent(p, i)
+        const next = destination?.[i] ?? old
         const f = fraction ? morph(b, p, fraction) : 0
         const scatter = Math.sin(Math.PI * f) * b.scatter
         let x = width * 0.5 + unit * (old.x + (next.x - old.x) * f + scatter * (p.b - 0.5) * 3)
@@ -166,16 +210,16 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
           const dx = x - touch.x * width,
             dy = y - touch.y * height,
             d = Math.hypot(dx, dy) || 1
-          // A negative age denotes a hovering pointer, before the release animation starts.
-          const age = Math.max(0, touch.age),
-            fade = Math.exp(-age * (1 + 4 * a.friction))
-          const near = Math.exp(-((d / unit) ** 2) * 3)
-          let force = near * 0.32 * unit
+          let force: number
           if (a.gesture === 'ripple') force = unit * 0.13 * Math.exp(-(((d / unit - age * 1.85) * 7) ** 2))
-          if (a.gesture === 'magnet') force = -Math.min(force, d * 0.85)
-          if (a.gesture === 'attract') force = -near * d * 1.12
-          if (a.gesture === 'explode') force = near * unit * 1.65 * (0.6 + p.a)
-          const magnitude = (force * fade * (1 + a.elasticity * Math.sin(age * 16))) / d
+          else {
+            const near = Math.exp(-((d / unit) ** 2) * 3)
+            force = near * 0.32 * unit
+            if (a.gesture === 'magnet') force = -Math.min(force, d * 0.85)
+            if (a.gesture === 'attract') force = -near * d * 1.12
+            if (a.gesture === 'explode') force = near * unit * 1.65 * (0.6 + p.a)
+          }
+          const magnitude = (force * fade * spring) / d
           x += (a.gesture === 'swirl' ? -dy : dx) * magnitude
           y += (a.gesture === 'swirl' ? dx : dy) * magnitude
         }
@@ -184,29 +228,51 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
         )
         const source = f > p.b ? target : layer
         const color = (f > p.b ? q : p).color ?? source.palette[Math.round(100 * ramp)] ?? '#ffffff'
-        const ink = { x, y, radius, alpha, paint: color, shape: f > 0.5 ? b.shape : a.shape }
-        if (collect) inks.push(ink)
-        if (isNetwork && nodes.length < 100) nodes.push(ink)
-        draw(context, ink)
+        const shape = f > 0.5 ? b.shape : a.shape
+        if (collect || (isNetwork && nodes.length < 100)) {
+          const ink = { x, y, radius, alpha, paint: color, shape }
+          if (collect) inks.push(ink)
+          if (isNetwork && nodes.length < 100) nodes.push(ink)
+        }
+        draw(context, x, y, radius, shape, alpha, color)
       }
       if (isNetwork) {
         context.globalAlpha = 0.22
         context.strokeStyle = a.colors[0] ?? '#9281ff'
         context.lineWidth = pixels
+        const segments: [number, number, number, number][] | undefined = collect ? [] : undefined
         context.beginPath()
+        const reach = unit * 0.42
         for (const [i, node] of nodes.entries())
           for (let j = 0; j < i; j++) {
             const other = nodes[j]
+            if (other && (Math.abs(other.x - node.x) >= reach || Math.abs(other.y - node.y) >= reach)) continue
             if (other && Math.hypot(other.x - node.x, other.y - node.y) < unit * 0.42) {
+              segments?.push([node.x, node.y, other.x, other.y])
               context.moveTo(node.x, node.y)
               context.lineTo(other.x, other.y)
             }
           }
         context.stroke()
+        const last = inks.at(-1)
+        if (segments?.length && last)
+          last.network = { segments, paint: a.colors[0] ?? '#9281ff', alpha: context.globalAlpha, width: pixels }
       }
       context.restore()
     }
-    for (const layer of project.layers) paint(layer, undefined, time % layer.seconds, Math.min(limit, layer.density))
+    // Keep looping layers moving across scene boundaries and resume from the selected time.
+    const loop = project.playback === 'loop'
+    const layerClock = loop && head === undefined ? Math.max(0, time) : timeline
+    for (const { layer, count } of layers) {
+      const at = layerClock % layer.seconds
+      paint(
+        layer,
+        undefined,
+        !loop && progress === 1 && at === 0 ? layer.seconds : at,
+        count,
+        loop ? layerClock : undefined
+      )
+    }
     const scene = project.scenes[index]
     const next =
       project.scenes[index + 1] ??

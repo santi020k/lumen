@@ -2047,7 +2047,10 @@ for moving text. Wrap a preview in `DotReveal` or `DotDissolve`. Give each `DotP
 [dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
 
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
-For a layered canvas or particle sequence, pass a JSON `config` to `DotScene` or `DotSequence`.
+For a layered canvas or particle sequence, pass a project object or JSON string as `config` to
+`DotScene` or `DotSequence`.
+Use `paused` to freeze the frame or set `position` from 0 to 1 to scrub scenes and layers together.
+Remove `position` to resume playback from that point.
 The [Dot Studio guide](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations)
 covers geometry, audio levels, signatures, gestures, timelines and keyframes.
 Set `data-composition` with `data-config` on `DotText` or `DotMorph` to draw sampled lettering or
@@ -2638,3 +2641,25 @@ function EditAction({ edit }: { edit: () => void }) {
   )
 }
 ```
+
+## Motion scenes
+
+Import `@santi020k/lumen-core/styles/scenes.css` alongside the foundation. Install
+`@santi020k/lumen-core` as a direct dependency when using this stylesheet.
+
+```tsx
+import { ScrollScene, ScrollShrink } from '@santi020k/lumen-react/scenes'
+
+export function Stage() {
+  return (
+    <ScrollScene sticky duration="200vh">
+      <ScrollShrink to={0.65}>Selected work</ScrollShrink>
+    </ScrollScene>
+  )
+}
+```
+
+The same entry exports `HorizontalScroll`, `HoverPreview`, `ImageMosaic`, `ScrollTimeline`,
+`IntroLoader`, `CurvedSection`, `MediaTransition` and `Guidelines`. Use the
+[shared scene options](https://github.com/santi020k/lumen/blob/main/packages/astro/README.md#motion-scenes)
+with React children and pass the preview as a `preview` prop. Include a `MotionToggle` for looping scenes.

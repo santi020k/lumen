@@ -337,21 +337,21 @@ rsx! {
 
 ## DotScene
 
-Combines multiple particle layers on one responsive canvas. Supply a scenes array and up to three background layers in config.
+Combines multiple particle layers on one responsive canvas. Supply a scenes array and up to three background layers in config. Set `paused` to freeze playback.
 
 ```rust
 rsx! {
-    DotScene { }
+    DotScene { paused: true }
 }
 ```
 
 ## DotSequence
 
-Moves particles between a sequence of shapes, words and images. Use scenes with playback set to loop, once, reverse or ping-pong.
+Moves particles between a sequence of shapes, words and images. Use scenes with playback set to loop, once, reverse or ping-pong. Set `position` from 0 to 1 to seek all scenes and layers together.
 
 ```rust
 rsx! {
-    DotSequence { }
+    DotSequence { position: 0.5 }
 }
 ```
 
