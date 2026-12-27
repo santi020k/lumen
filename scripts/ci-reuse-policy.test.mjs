@@ -3,13 +3,18 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import { classifyApplePaths, classifyCiPaths } from './classify-workflow-paths.mjs'
-import { loadConfig, plan } from './incremental-ci.mjs'
+import { gate, loadConfig, plan } from './incremental-ci.mjs'
 
 const ci = loadConfig(JSON.parse(readFileSync(new URL('./incremental-ci.json', import.meta.url), 'utf8')))
 const apple = loadConfig(
   JSON.parse(readFileSync(new URL('./incremental-apple.json', import.meta.url), 'utf8')),
   JSON.parse(readFileSync(new URL('../quality-impact.json', import.meta.url), 'utf8'))
 )
+const policy = name =>
+  loadConfig(JSON.parse(readFileSync(new URL(`./incremental-${name}.json`, import.meta.url), 'utf8')))
+const gpui = policy('gpui-theme')
+const dioxus = policy('dioxus')
+const figma = policy('figma-plugin')
 const all = Object.keys(ci.jobs).sort()
 const previous = 'a'.repeat(40)
 const repository = 'example/lumen'
@@ -19,10 +24,19 @@ const jobs = async (
   paths,
   headRef = 'release/v7.2.0',
   failed = '',
-  { config = ci, prior = {}, labels = [], unavailable = false, olderSuccess = false } = {}
+  {
+    config = ci,
+    prior = {},
+    labels = [],
+    unavailable = false,
+    olderSuccess = false,
+    stepResults = {},
+    missingStep = '',
+    eventName = 'pull_request'
+  } = {}
 ) => {
   const context = {
-    eventName: 'pull_request',
+    eventName,
     repository,
     headRepo: repository,
     headRef,
@@ -52,6 +66,15 @@ const jobs = async (
         jobs: Object.values(config.jobs).flatMap(job =>
           job.names.map(name => ({
             name,
+            steps:
+              name === missingStep
+                ? []
+                : [
+                    {
+                      name: config.requiredSteps[name],
+                      conclusion: path.includes('/runs/2/') ? (stepResults[name] ?? 'success') : 'success'
+                    }
+                  ],
             head_sha: previous,
             conclusion: name === failed && path.includes('/runs/2/') ? 'failure' : 'success'
           }))
@@ -66,7 +89,7 @@ const jobs = async (
     context,
     api,
     inputs: [
-      config === apple ? 'scripts/incremental-apple.json' : 'scripts/incremental-ci.json',
+      config === apple ? 'scripts/incremental-apple.json' : `scripts/incremental-${config.workflow.slice(0, -4)}.json`,
       'scripts/incremental-ci.mjs'
     ]
   })
@@ -180,16 +203,21 @@ test('no reuse for an uncertain comparison, different base or PR, stale run or f
 
 test('Apple requires both Swift lanes and the complete capture pipeline, including comparison', async () => {
   const selected = (paths, failed = '') => jobs(paths, 'feat/apple', failed, { config: apple })
-  const both = ['captures', 'swift-checks']
-  assert.deepEqual(await selected(['docs/guide.md']), [])
-  assert.deepEqual(await selected(['packages/swift/Sources/Lumen/Button.swift']), both)
-  assert.deepEqual(await selected(['quality-impact.json']), both)
-  assert.deepEqual(await selected(['unowned.txt']), both)
+  const every = Object.keys(apple.jobs).sort()
+  assert.deepEqual(await selected(['docs/guide.md']), ['visual'])
+  assert.deepEqual(await selected(['packages/swift/Sources/Lumen/Button.swift']), [
+    'captures',
+    'swift-checks',
+    'visual'
+  ])
+  assert.deepEqual(await selected(['quality-impact.json']), every)
+  assert.deepEqual(await selected(['unowned.txt']), every)
   assert.deepEqual(await selected([], 'Run Apple watch'), ['swift-checks'])
   for (const name of ['Build native capture products', 'Apple capture group 3', 'Apple captures'])
     assert.deepEqual(await selected([], name), ['captures'])
   const workflow = readFileSync(new URL('../.github/workflows/apple-native.yml', import.meta.url), 'utf8')
-  for (const id of both)
+  for (const step of Object.values(apple.requiredSteps)) assert.ok(workflow.includes(`- name: ${step}\n`))
+  for (const id of every)
     assert.ok(workflow.includes(`steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-${id} != 'false'`))
 })
 
@@ -208,6 +236,102 @@ test('the initial scope and follow-up graph both cover native capture inputs', a
       'native-android-device',
       'react-native-captures'
     ])
-    assert.deepEqual(await jobs([path], 'feat/apple', '', { config: apple }), ['captures', 'swift-checks'])
+    assert.deepEqual(await jobs([path], 'feat/apple', '', { config: apple }), ['captures', 'swift-checks', 'visual'])
+  }
+})
+
+test('Apple placeholders require an older real execution and cannot conceal missing proof', async () => {
+  const selected = (stepResults, olderSuccess = false) =>
+    jobs([], 'feat/apple', '', { config: apple, stepResults, olderSuccess })
+  assert.deepEqual(
+    await jobs([], 'feat/apple', '', { config: apple, missingStep: 'Apple visual', olderSuccess: true }),
+    ['visual']
+  )
+  assert.deepEqual(await selected({ 'Apple visual': 'skipped' }), ['visual'])
+  assert.deepEqual(await selected({ 'Apple visual': 'skipped' }, true), [])
+  assert.deepEqual(await selected({ 'Apple visual': 'failure' }, true), ['visual'])
+  assert.deepEqual(await selected({ 'Apple captures': 'skipped' }), ['captures'])
+  assert.deepEqual(
+    await jobs(['tests/visual/baselines.json'], 'feat/apple', '', { config: apple }),
+    Object.keys(apple.jobs).sort()
+  )
+  assert.deepEqual(await jobs(['packages/react-native/src/Button.tsx'], 'feat/apple', '', { config: apple }), [
+    'react-native',
+    'visual'
+  ])
+  assert.deepEqual(await jobs(['packages/react/src/Button.tsx'], 'feat/apple', '', { config: apple }), [
+    'framework-visual',
+    'visual'
+  ])
+})
+
+test('Rust consumers respect the shared theme, mirrored sources and independent failures', async () => {
+  const selected = (path, failed = '') => jobs([path], 'feat/gpui', failed, { config: gpui })
+  assert.deepEqual(await selected('packages/gpui/src/lib.rs'), ['gpui'])
+  assert.deepEqual(await selected('packages/gpui/src/dots/model.rs'), ['gpui', 'gpui-ce'])
+  assert.deepEqual(await selected('packages/gpui-ce/src/lib.rs'), ['gpui-ce'])
+  assert.deepEqual(await selected('packages/gpui-fonts/Cargo.toml'), Object.keys(gpui.jobs).sort())
+  assert.deepEqual(await selected('docs/guide.md', 'GPUI example (gpui-ce)'), ['examples'])
+  assert.deepEqual(await jobs(['docs/guide.md'], 'feat/dioxus', 'Native and desktop gallery', { config: dioxus }), [
+    'renderers'
+  ])
+  assert.deepEqual(await jobs(['packages/dioxus/Cargo.lock'], 'feat/dioxus', '', { config: dioxus }), [
+    'compatibility',
+    'renderers'
+  ])
+})
+
+test('Figma native exports are independent and the candidate requires selected results', async () => {
+  const selected = path => jobs([path], 'feat/figma', '', { config: figma })
+  assert.deepEqual(await selected('packages/swift/Sources/Button.swift'), ['apple-exports'])
+  assert.deepEqual(await selected('apps/playground-android/app/build.gradle.kts'), ['mobile-exports'])
+  assert.deepEqual(await selected('apps/figma-plugin/src/convert.ts'), ['apple-exports', 'mobile-exports'])
+  assert.deepEqual(await selected('tests/figma/editor.spec.ts'), [])
+  const results = result =>
+    gate({
+      plan: {
+        result: 'success',
+        outputs: { jobs: JSON.stringify({ 'apple-exports': false, 'mobile-exports': true }) }
+      },
+      'apple-exports': { result: 'skipped' },
+      'mobile-exports': { result }
+    })
+  assert.deepEqual(results('success'), [])
+  for (const result of ['failure', 'cancelled', 'skipped']) assert.equal(results(result).length, 1)
+})
+
+test('standalone workflows only reuse on PRs with a successful plan and matching inputs', async () => {
+  for (const config of [figma, gpui, dioxus]) {
+    const ids = Object.keys(config.jobs).sort()
+    const workflow = readFileSync(new URL(`../.github/workflows/${config.workflow}`, import.meta.url), 'utf8')
+    assert.ok(workflow.includes(`plan --config scripts/incremental-${config.workflow.slice(0, -4)}.json`))
+    if (config === figma) {
+      assert.ok(workflow.includes('needs: [plan, apple-exports, mobile-exports]'))
+      assert.ok(workflow.includes('command: gate'))
+      assert.match(workflow, /needs: \$\{\{ toJSON\(needs\) \}\}/u)
+    } else {
+      assert.ok(!workflow.split('  crate:\n')[1].split('    steps:')[0].includes('needs: plan'))
+    }
+    for (const id of ids) {
+      const job = workflow.split(`\n  ${id}:\n`)[1].split('\n    runs-on:')[0]
+      assert.ok(job.includes('needs: plan'))
+      assert.ok(job.includes(`needs.plan.result != 'success' || needs.plan.outputs.run-${id} != 'false'`))
+    }
+    const run = (paths, options = {}) => jobs(paths, 'feat/pr', '', { config, ...options })
+    assert.deepEqual(await run(['docs/guide.md']), [])
+    for (const path of [
+      'unknown.txt',
+      'pnpm-lock.yaml',
+      'scripts/incremental-ci.mjs',
+      `.github/workflows/${config.workflow}`
+    ])
+      assert.deepEqual(await run([path]), ids)
+    for (const options of [
+      { eventName: 'push' },
+      { eventName: 'workflow_dispatch' },
+      { unavailable: true },
+      { labels: ['ci:full'] }
+    ])
+      assert.deepEqual(await run([], options), ids)
   }
 })

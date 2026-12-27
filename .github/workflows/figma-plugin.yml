@@ -54,9 +54,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  plan:
+    name: Select Figma checks
+    if: github.event_name == 'pull_request'
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+      run-apple-exports: ${{ steps.plan.outputs.run-apple-exports }}
+      run-mobile-exports: ${{ steps.plan.outputs.run-mobile-exports }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/incremental-ci.mjs plan --config scripts/incremental-figma-plugin.json
+
   apple-exports:
+    needs: plan
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
-    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-apple-exports != 'false') }}
     runs-on: xcode-27
     timeout-minutes: 30
     env:
@@ -80,6 +103,8 @@ jobs:
         run: pnpm --filter @santi020k/lumen-figma-plugin run verify:native apple
 
   mobile-exports:
+    needs: plan
+    if: ${{ !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-mobile-exports != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -114,10 +139,23 @@ jobs:
           pnpm --filter @santi020k/lumen-figma-plugin run verify:native react-native
 
   candidate:
-    needs: [apple-exports, mobile-exports]
+    needs: [plan, apple-exports, mobile-exports]
+    if: ${{ !cancelled() && !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Require both native exports or verified reuse
+        if: github.event_name == 'pull_request'
+        uses: santi020k/quality/actions/incremental-ci@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        with:
+          command: gate
+          needs: ${{ toJSON(needs) }}
+      - name: Require fresh native exports outside pull requests
+        if: github.event_name != 'pull_request'
+        run: |
+          test "${{ needs.apple-exports.result }}" = success
+          test "${{ needs.mobile-exports.result }}" = success
+
       - name: Check out candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

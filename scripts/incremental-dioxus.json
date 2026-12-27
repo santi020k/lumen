@@ -1,0 +1,55 @@
+{
+  "workflow": "dioxus.yml",
+  "shared": [
+    ".quality-version",
+    "**/package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "turbo.json",
+    "quality.yml",
+    ".node-version",
+    ".nvmrc",
+    "vendor/**",
+    "**/rust-toolchain*",
+    "**/.cargo/**",
+    "**/rustfmt.toml",
+    "**/clippy.toml",
+    "fonts/**",
+    "icons/**",
+    "tokens/**",
+    "packages/dioxus/**",
+    "packages/core/**",
+    "packages/icons-brand/**",
+    "packages/elements/**",
+    "graphics/**",
+    "registry/**"
+  ],
+  "ignore": [
+    "docs/**",
+    ".changeset/*.md",
+    "apps/docs/src/pages/**",
+    "tests/a11y/**",
+    "tests/editorial/**",
+    "tests/product-workflows/**",
+    "tests/visual/**",
+    "packages/gpui*/**",
+    "packages/compose/**",
+    "packages/swift/**",
+    "apps/playground-*/**",
+    "packages/react-native/**",
+    "packages/react/**",
+    "packages/astro/**",
+    "packages/lumen/**",
+    "packages/mcp/**",
+    "apps/next-smoke/**",
+    "apps/figma-plugin/**"
+  ],
+  "jobs": {
+    "compatibility": {
+      "name": "MSRV, WebAssembly and binary sizes"
+    },
+    "renderers": {
+      "name": "Native and desktop gallery"
+    }
+  }
+}

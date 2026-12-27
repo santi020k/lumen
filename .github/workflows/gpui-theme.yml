@@ -6,6 +6,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - .github/workflows/gpui-theme.yml
+      - vendor/zbus/zbus-5.19.0/**
       - .github/workflows/publish-gpui-ce.yml
       - .github/workflows/publish-gpui-fonts.yml
       - .github/workflows/publish-gpui-theme.yml
@@ -29,6 +30,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/gpui-theme.yml
+      - vendor/zbus/zbus-5.19.0/**
       - .github/workflows/publish-gpui-ce.yml
       - .github/workflows/publish-gpui-fonts.yml
       - .github/workflows/publish-gpui-theme.yml
@@ -60,6 +62,29 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  plan:
+    name: Select GPUI checks
+    if: github.event_name == 'pull_request'
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run-msrv: ${{ steps.plan.outputs.run-msrv }}
+      run-examples: ${{ steps.plan.outputs.run-examples }}
+      run-gpui: ${{ steps.plan.outputs.run-gpui }}
+      run-gpui-ce: ${{ steps.plan.outputs.run-gpui-ce }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/incremental-ci.mjs plan --config scripts/incremental-gpui-theme.json
+
   crate:
     name: lumen-gpui-theme crate
     runs-on: ubuntu-latest
@@ -139,7 +164,9 @@ jobs:
           fi
 
   msrv:
+    needs: plan
     name: MSRV compatibility
+    if: ${{ !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-msrv != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -166,9 +193,10 @@ jobs:
           cargo +1.85.0 test --locked --manifest-path ../gpui-fonts/Cargo.toml --ignore-rust-version
 
   examples:
+    needs: plan
     name: GPUI example (${{ matrix.example }})
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
-    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-examples != 'false') }}
     # Both examples compile real GPUI backends: the showcase checks every ThemeSet JSON against
     # gpui-component (gpui-kit on gpui 0.3), and the gpui-ce example runs a headless gpui-ce app.
     runs-on: xcode-27
@@ -219,9 +247,10 @@ jobs:
         run: cargo test --locked
 
   gpui:
+    needs: plan
     name: lumen-gpui crate
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
-    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-gpui != 'false') }}
     # lumen-gpui builds on gpui-kit (gpui-component on gpui 0.3), which compiles a real GPUI backend.
     runs-on: xcode-27
     timeout-minutes: 45
@@ -274,9 +303,10 @@ jobs:
         run: cargo doc --no-deps --locked
 
   gpui-ce:
+    needs: plan
     name: lumen-gpui-ce crate
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
-    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-gpui-ce != 'false') }}
     # lumen-gpui-ce builds on gpui-ce and runs its widget tests in gpui-ce's headless test windows.
     runs-on: xcode-27
     timeout-minutes: 45

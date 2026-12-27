@@ -1897,7 +1897,7 @@ test('draft release pull requests wait for review before any macOS job', async (
 
   assert.match(appleWorkflow, /PULL_REQUEST_DRAFT: \$\{\{ github\.event\.pull_request\.draft \}\}/u)
 
-  const gate = `if: \${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}`
+  const gate = `if: \${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() &&`
 
   for (const name of ['dioxus.yml', 'gpui-theme.yml', 'figma-plugin.yml']) {
     const workflow = await readRepositoryFile(`.github/workflows/${name}`)
