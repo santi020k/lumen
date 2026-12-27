@@ -80,19 +80,41 @@ const focusWithoutScroll = (element: HTMLElement): void => {
   }
 }
 
-// The trigger outside the sidebar that opens it, matched by attribute so long or special IDs
-// never pass through a selector. A close-only trigger can't reopen the sheet, so it is skipped.
+// Matched by attribute so long or special IDs never pass through a selector.
+const targetsRoot = (node: HTMLElement, root: HTMLElement): boolean =>
+  ('popoverTargetElement' in node && node.popoverTargetElement === root) ||
+  (root.id !== '' && node.getAttribute('popovertarget') === root.id)
+
+const isRendered = (element: Element): boolean => element.getClientRects().length > 0
+
+// A trigger for this sidebar, inside or outside it, that the current layout no longer renders.
+const isHiddenTrigger = (node: unknown, root: HTMLElement): boolean =>
+  node instanceof HTMLElement && node.hasAttribute('popovertarget') && targetsRoot(node, root) && !isRendered(node)
+
+const isCurrent = (link: Element): boolean => {
+  const current = link.getAttribute('aria-current')?.trim().toLowerCase()
+
+  return Boolean(current) && current !== 'false'
+}
+
+// The first rendered link in the sidebar, preferring the current page.
+const findNavigationLink = (root: HTMLElement): HTMLElement | null => {
+  const links = Array.from(root.querySelectorAll('a[href]')).filter(
+    (node): node is HTMLElement => node instanceof HTMLElement && node.closest('[inert]') === null && isRendered(node)
+  )
+
+  return links.find(isCurrent) ?? links[0] ?? null
+}
+
+// The trigger outside the sidebar that opens it. A close-only trigger can't reopen the sheet, so it
+// is skipped.
 const findExternalToggle = (root: HTMLElement, scope: FocusScope): HTMLElement | null => {
   const candidates: HTMLElement[] = []
 
   for (const node of Array.from(scope.querySelectorAll('[popovertarget]'))) {
     if (!(node instanceof HTMLElement) || !node.isConnected || root.contains(node)) continue
 
-    const associated =
-      ('popoverTargetElement' in node && node.popoverTargetElement === root) ||
-      (root.id !== '' && node.getAttribute('popovertarget') === root.id)
-
-    if (!associated) continue
+    if (!targetsRoot(node, root)) continue
 
     if (node.getAttribute('popovertargetaction')?.trim().toLowerCase() === 'hide') continue
 
@@ -112,6 +134,9 @@ const findExternalToggle = (root: HTMLElement, scope: FocusScope): HTMLElement |
  * Focus survives viewport changes: when the viewport narrows and the in-flow sidebar holding focus
  * leaves the page, focus moves to its external trigger and the sheet stays closed; when it widens
  * while the open sheet holds focus, focus stays on the same element in the restored page flow.
+ * A hidden menu trigger hands focus to the current page link or the first rendered link. When
+ * it widens while a sheet trigger the wide layout hides holds focus, focus moves to the first rendered
+ * sidebar link, preferring the current page.
  */
 export const createLumenSidebarController = (root: HTMLElement): LumenSidebarController => {
   const view = root.ownerDocument.defaultView
@@ -195,14 +220,34 @@ export const createLumenSidebarController = (root: HTMLElement): LumenSidebarCon
     { signal }
   )
 
+  // Widening hides the sheet triggers. A browser may drop focus from one after the query stops
+  // matching but before its change event; only a blur from a trigger the layout no longer renders
+  // counts, so an intentional blur is left alone. Like the collapse blur, it lasts until the next change.
+  let blurredTrigger = false
+  const blurScope: EventTarget = focusScopeOf(root) ?? root.ownerDocument
+
+  blurScope.addEventListener(
+    'focusout',
+    event => {
+      if (!narrow || narrow.matches) return
+
+      if ('relatedTarget' in event && event.relatedTarget instanceof Node) return
+
+      if (isHiddenTrigger(event.target, root)) blurredTrigger = true
+    },
+    { signal }
+  )
+
   narrow?.addEventListener(
     'change',
     () => {
       const blurred = blurredByCollapse
+      const triggerBlurred = blurredTrigger
       const scope = root.isConnected ? focusScopeOf(root) : null
       const active = scope?.activeElement ?? null
 
       blurredByCollapse = false
+      blurredTrigger = false
 
       if (!scope) return
 
@@ -218,12 +263,18 @@ export const createLumenSidebarController = (root: HTMLElement): LumenSidebarCon
         return
       }
 
-      const keep = active instanceof HTMLElement && root.contains(active) ? active : null
+      // Focus on a trigger the wide layout hides, or already dropped from one, would fall to the body.
+      const restore =
+        isHiddenTrigger(active, root) || (triggerBlurred && (!active || active === root.ownerDocument.body))
+      const keep = !restore && active instanceof HTMLElement && root.contains(active) ? active : null
 
       hide()
 
-      // Hiding returns focus to the trigger, which the wide layout hides; keep the reader in place.
-      if (keep?.isConnected && scope.activeElement !== keep) focusWithoutScroll(keep)
+      // Hiding returns focus to the trigger, which the wide layout hides; keep the reader in place,
+      // or move them from a hidden trigger to the sidebar navigation now in the page flow.
+      const target = restore ? findNavigationLink(root) : keep
+
+      if (target?.isConnected && scope.activeElement !== target) focusWithoutScroll(target)
     },
     { signal }
   )

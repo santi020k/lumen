@@ -86,7 +86,6 @@ export const DashboardShell = ({
             target={navigationId}
           />
         </div>
-        <SearchField aria-label="Search" className="lumen-dashboard-shell__sidebar-search" placeholder="Search" />
         <nav aria-label="Workspace" className="lumen-dashboard-shell__nav">
           {navigation.map(({ icon, ...item }) => (
             <SidebarItem {...item} icon={<Icon name={icon} />} key={item.href} />

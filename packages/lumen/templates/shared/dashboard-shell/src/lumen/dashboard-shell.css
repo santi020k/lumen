@@ -121,16 +121,24 @@
   min-height: 18rem;
 }
 
-/* The header search moves into the sidebar sheet where it no longer fits beside the title. */
+/*
+ * One header search at every width keeps its draft and focus across resizes. Below 30rem the page
+ * header already names the page, so the bar's title hides and the search fills the space left
+ * between the menu and account buttons. The Elements host is a flex item, so it sizes the same way.
+ */
 @media (width < 30rem) {
-  .lumen-dashboard-shell__search {
+  .lumen-dashboard-shell__header [data-slot="app-header-title"] {
     display: none;
   }
-}
 
-@media (width >= 30rem) {
-  .lumen-dashboard-shell__sidebar-search {
-    display: none;
+  .lumen-dashboard-shell__header [data-slot="app-header-actions"],
+  .lumen-dashboard-shell__search {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .lumen-dashboard-shell__search {
+    width: auto;
   }
 }
 

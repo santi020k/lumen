@@ -566,6 +566,199 @@ describe('createLumenSidebarController', () => {
       expect(document.activeElement).toBe(link)
     })
 
+    // jsdom renders nothing, so every element counts as hidden until a test marks it rendered.
+    const render = (...nodes: HTMLElement[]): void => {
+      for (const node of nodes) {
+        Object.defineProperty(node, 'getClientRects', { configurable: true, value: () => ({ length: 1 }) })
+      }
+    }
+
+    const addLink = (root: HTMLElement, name: string, current = false): HTMLElement => {
+      const link = document.createElement('a')
+
+      link.href = `#${name}`
+
+      link.className = name
+
+      if (current) link.setAttribute('aria-current', 'page')
+
+      root.append(link)
+
+      return link
+    }
+
+    it('keeps native Tab from the external toggle into the open sheet', () => {
+      const [root] = mountSheets(['app-nav'])
+
+      if (!root) throw new Error('Missing sidebar')
+
+      const toggle = within(root, '.toggle')
+      const close = within(root, '.close')
+
+      toggle.focus()
+
+      root.showPopover()
+
+      close.focus()
+
+      expect(document.activeElement).toBe(close)
+
+      expect(root.dataset.state).toBe('open')
+    })
+
+    it('moves focus from a hidden external toggle to the current link when the open sheet widens', () => {
+      const [root] = mountSheets(['app-nav'])
+
+      if (!root) throw new Error('Missing sidebar')
+
+      const toggle = within(root, '.toggle')
+      const current = addLink(root, 'current', true)
+
+      render(within(root, '.link'), current)
+
+      toggle.focus()
+
+      root.showPopover()
+
+      media.set(false)
+
+      expect(root.dataset.state).toBe('closed')
+
+      expect(document.activeElement).toBe(current)
+    })
+
+    it('moves focus from a hidden close trigger to the first rendered link when the open sheet widens', () => {
+      const [root] = mountSheets(['app-nav'])
+
+      if (!root) throw new Error('Missing sidebar')
+
+      const toggle = within(root, '.toggle')
+      const close = within(root, '.close')
+      const rendered = addLink(root, 'rendered')
+
+      render(rendered)
+
+      returnFocusOnHide(root, toggle)
+
+      toggle.focus()
+
+      root.showPopover()
+
+      close.focus()
+
+      media.set(false)
+
+      expect(root.dataset.state).toBe('closed')
+
+      expect(document.activeElement).toBe(rendered)
+    })
+
+    it.each(['.toggle', '.close'])('restores focus that the browser dropped from %s before the change', selector => {
+      const [root] = mountSheets(['app-nav'])
+
+      if (!root) throw new Error('Missing sidebar')
+
+      const link = within(root, '.link')
+      const trigger = within(root, selector)
+
+      render(link)
+
+      returnFocusOnHide(root, within(root, '.toggle'))
+
+      within(root, '.toggle').focus()
+
+      root.showPopover()
+
+      trigger.focus()
+
+      // The wide query already applies when the hidden trigger loses focus; its change event follows.
+      media.matches = false
+
+      trigger.blur()
+
+      expect(document.activeElement).toBe(document.body)
+
+      media.set(false)
+
+      expect(document.activeElement).toBe(link)
+
+      expect(root.dataset.state).toBe('closed')
+    })
+
+    it('leaves focus on a trigger the wide layout still renders', () => {
+      const [root] = mountSheets(['app-nav'])
+
+      if (!root) throw new Error('Missing sidebar')
+
+      const toggle = within(root, '.toggle')
+
+      render(toggle, within(root, '.link'))
+
+      toggle.focus()
+
+      root.showPopover()
+
+      media.set(false)
+
+      expect(document.activeElement).toBe(toggle)
+    })
+
+    it('does not restore focus after an intentional trigger blur', () => {
+      const [root] = mountSheets(['app-nav'])
+
+      if (!root) throw new Error('Missing sidebar')
+
+      const toggle = within(root, '.toggle')
+
+      render(within(root, '.link'))
+
+      toggle.focus()
+
+      toggle.blur()
+
+      media.set(false)
+
+      expect(document.activeElement).toBe(document.body)
+
+      // A blur from a trigger that is still rendered is intentional even once the query changes.
+      media.set(true)
+
+      render(toggle)
+
+      toggle.focus()
+
+      media.matches = false
+
+      toggle.blur()
+
+      media.set(false)
+
+      expect(document.activeElement).toBe(document.body)
+    })
+
+    it('keeps focus that moved elsewhere after a trigger blur', () => {
+      const [root] = mountSheets(['app-nav'])
+
+      if (!root) throw new Error('Missing sidebar')
+
+      const toggle = within(root, '.toggle')
+      const outside = element('#outside')
+
+      render(within(root, '.link'))
+
+      toggle.focus()
+
+      media.matches = false
+
+      toggle.blur()
+
+      outside.focus()
+
+      media.set(false)
+
+      expect(document.activeElement).toBe(outside)
+    })
+
     it('stops managing focus after destroy', () => {
       media.matches = false
 

@@ -914,6 +914,8 @@ collapse the header menu, and show `BackToTop`; the sheet itself opens and close
   links, a `PageHeader`, and an `Empty` example. The same navigation appears as a full sidebar from
   64rem, an icon and label rail between 48rem and 64rem, and a sheet below 48rem. On phones the
   **Open navigation** trigger opens the sheet. Links keep their labels and active state at every width.
+  The same search field stays in the header so resizing preserves the query and cursor. When the
+  menu or close button disappears, focus moves to the current page link or the first visible link.
 - `docs-shell`: a `SiteHeader` with `ThemeToggle`, grouped sidebar navigation, `Breadcrumb`,
   `Prose`, `PageNav`, and an "On this page" outline from 80rem. Below 48rem the sidebar collapses
   and **Browse documentation** opens it as a sheet.

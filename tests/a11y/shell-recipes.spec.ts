@@ -163,9 +163,39 @@ for (const framework of frameworks) {
     await expect(nav).toBeHidden()
     await expect(menu).toBeFocused()
     await menu.press('Enter')
-    await link.focus()
+    await expect(nav).toBeVisible()
+    // Tab through Close and Overview to Projects without assigning focus inside the sheet.
+    for (let index = 0; index < 3; index++) await page.keyboard.press('Tab')
+    await expect(link).toBeFocused()
     await page.setViewportSize({ width: 900, height: 720 })
     await expect(link).toBeFocused()
     await expect(menu).toBeHidden()
+
+    const overview = nav.getByRole('link', { name: 'Overview' })
+    for (const keys of [[], ['Enter'], ['Enter', 'Tab'], ['Enter', 'Escape']]) {
+      await page.setViewportSize({ width: 390, height: 720 })
+      await expect(menu).toBeFocused()
+      for (const key of keys) await page.keyboard.press(key)
+      if (keys.includes('Tab')) {
+        await expect(page.getByRole('button', { name: 'Close navigation' })).toBeFocused()
+      }
+      await page.setViewportSize({ width: 900, height: 720 })
+      await expect(overview).toBeFocused()
+    }
+
+    const search = page.locator('.lumen-dashboard-shell__header input')
+    await search.fill('International project')
+    await search.evaluate(node => {
+      if (node instanceof HTMLInputElement) node.setSelectionRange(4, 7)
+    })
+    for (const width of [390, 320, 480, 1440]) {
+      await page.setViewportSize({ width, height: 720 })
+      await expect(search).toBeVisible()
+      await expect(search).toBeFocused()
+      await expect(search).toHaveValue('International project')
+      await expect(search).toHaveJSProperty('selectionStart', 4)
+      await expect(search).toHaveJSProperty('selectionEnd', 7)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    }
   })
 }
