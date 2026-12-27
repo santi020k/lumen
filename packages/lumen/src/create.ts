@@ -1,7 +1,18 @@
 /** Browser-safe configuration shared by Lumen Create and the local CLI. */
 export const lumenCreateFrameworks = ['astro', 'react', 'elements', 'react-native', 'swiftui', 'compose'] as const
 export const lumenCreateThemes = ['default', 'glass', 'paper', 'santi020k', 'custom'] as const
-export const lumenCreateTemplates = ['blank', 'analytics-dashboard', 'saas-admin', 'auth-onboarding'] as const
+export const applicationTemplates = ['saas', 'finance', 'productivity', 'commerce', 'ai', 'desktop'] as const
+export const lumenCreateTemplates = [
+  'blank',
+  'analytics-dashboard',
+  'saas-admin',
+  'auth-onboarding',
+  ...applicationTemplates,
+  'settings'
+] as const
+
+export const isApplicationTemplate = (value: string): value is (typeof applicationTemplates)[number] =>
+  applicationTemplates.some(name => name === value)
 
 export type LumenCreateFramework = (typeof lumenCreateFrameworks)[number]
 export type LumenCreateTheme = (typeof lumenCreateThemes)[number]
@@ -53,8 +64,16 @@ export const createLumenConfig = (
     accentHue: hueValue(input.accentHue, 54)
   }
 
-  if (!isLumenCreateWeb(config.framework) && config.template !== 'blank') {
-    throw new Error('Native starters support the blank template. Web product recipes remain web templates.')
+  if (isApplicationTemplate(config.template) && config.framework !== 'react') {
+    throw new Error('Choose React for the application starters.')
+  }
+
+  if (isLumenCreateWeb(config.framework) && config.template === 'settings') {
+    throw new Error('Choose React Native, SwiftUI or Compose for the settings starter.')
+  }
+
+  if (!isLumenCreateWeb(config.framework) && config.template !== 'blank' && config.template !== 'settings') {
+    throw new Error('Native starters support the blank and settings templates.')
   }
 
   if (!isLumenCreateWeb(config.framework) && config.theme === 'custom') {

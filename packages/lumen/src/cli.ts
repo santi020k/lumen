@@ -247,6 +247,7 @@ const help = [
   '  --theme <name>         Create: default, glass, paper, santi020k, or custom (web); audit-rendered: light or dark',
   '  --skip <checks>        audit-rendered: turn off words, contrast or consistency (comma-separated)',
   '  --template <name>      Create: blank, analytics-dashboard, saas-admin, or auth-onboarding (web)',
+  '                         saas, finance, productivity, commerce, ai, desktop (React), settings (native)',
   '  --scheme <name>        Create: light or dark; --hue and --accent-hue customize web colors',
   '  --config <file>        Create: read a downloaded lumen-create.json configuration',
   '  --tailwind             Include the verified Tailwind cascade setup in lumen init',

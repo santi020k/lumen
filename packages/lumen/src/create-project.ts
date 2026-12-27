@@ -2,7 +2,7 @@ import { readFile, stat } from 'node:fs/promises'
 
 import { valid } from 'semver'
 
-import { createLumenConfig, isLumenCreateWeb, type LumenCreateConfig } from './create.js'
+import { createLumenConfig, isApplicationTemplate, isLumenCreateWeb, type LumenCreateConfig } from './create.js'
 import { createNativeStarterFiles, type LumenStarterRelease } from './create-native.js'
 import { createWebStarterFiles } from './create-web.js'
 import { addLumenRegistryItem, getFilesForItem, type LumenAddResult } from './installer.js'
@@ -120,7 +120,25 @@ export const planLumenProject = async (input: LumenCreateConfig): Promise<LumenC
   const release = await readStarterRelease()
   const recipeFiles: LumenRegistryFile[] = []
 
-  if (isLumenCreateWeb(config.framework) && config.template !== 'blank') {
+  if (isApplicationTemplate(config.template)) {
+    const path = `src/lumen/${config.template}.tsx`
+    const root = new URL(`../templates/starters/${config.template}/`, import.meta.url)
+
+    recipeFiles.push({ path, source: await readFile(new URL(path, root), 'utf8') })
+
+    recipeFiles.push({
+      path: 'src/application.css',
+      source: await readFile(new URL('../application.css', root), 'utf8')
+    })
+
+    if (config.template === 'desktop') {
+      for (const name of ['Cargo.toml', 'build.rs', 'tauri.conf.json', 'src/main.rs']) {
+        const desktopPath = `src-tauri/${name}`
+
+        recipeFiles.push({ path: desktopPath, source: await readFile(new URL(desktopPath, root), 'utf8') })
+      }
+    }
+  } else if (isLumenCreateWeb(config.framework) && config.template !== 'blank') {
     const item = getLumenRegistryItem(config.template)
 
     if (!item) throw new Error('The selected starter recipe is missing from the bundled registry.')
@@ -146,6 +164,19 @@ export const planLumenProject = async (input: LumenCreateConfig): Promise<LumenC
   )
 
   const instructions = starterInstructions(config)
+
+  if (config.template === 'desktop') {
+    instructions.push(
+      'With Tauri 2 prerequisites installed, run cargo run --manifest-path src-tauri/Cargo.toml after pnpm run build. Change the example application identifier before distribution.'
+    )
+  }
+
+  if (isApplicationTemplate(config.template) || config.template === 'settings') {
+    instructions.push(
+      'These examples use local sample data. Connect your own services and authorization before collecting personal information or processing payments.'
+    )
+  }
+
   let kind: LumenCreatePlan['kind'] = 'application'
 
   if (config.framework === 'swiftui') kind = 'swift-package'

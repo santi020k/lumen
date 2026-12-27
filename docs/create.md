@@ -33,8 +33,9 @@ larger than 32 KiB are rejected. `lumen init` retains its existing setup-printin
 | SwiftUI        | Swift package containing an editable StarterView                                   | `swift build`; add the package to the existing Xcode app                        |
 | Compose        | Editable screen and dependency snippet for an existing Android app                 | Integrate the screen, run `lumen doctor-native`, then `./gradlew assembleDebug` |
 
-Web templates include `blank`, `analytics-dashboard`, `saas-admin`, and `auth-onboarding`. Native
-starters use `blank`. Theme choices are `default`, `glass`, `paper`, and `santi020k`, with
+Web templates include `blank`, `analytics-dashboard`, `saas-admin`, and `auth-onboarding`. React
+also offers six application starters, described below. Native starters use `blank` or `settings`.
+Theme choices are `default`, `glass`, `paper`, and `santi020k`, with
 explicit `light` or `dark` appearance. Web also supports `custom` with `--hue` and `--accent-hue`
 between 0 and 360. Create doesn't offer the Luminous, Voltage, Signal, Classic, Studio or Aura
 product themes. The generated web projects load the full stylesheet, so set `data-lumen-preset` on the root
@@ -49,6 +50,73 @@ that are not published yet; use a published CLI release when creating an externa
 The generated web projects use the full stylesheet as an explicit convenience. Follow
 [selective installation](selective-installation.md) when measuring and optimizing delivery.
 Preserve the host's navigation, authentication, persistence, and deployment responsibilities.
+
+## React application starters
+
+```bash
+lumen create --framework react --template finance --cwd ./my-finance-app --dry-run
+```
+
+These templates require `--framework react`; every other framework is rejected with
+`Choose React for the application starters.` Each one writes `src/lumen/<template>.tsx`, which
+exports `StarterApp`, and a shared `src/application.css`. The package adds `@santi020k/lumen-core`
+beside `@santi020k/lumen-react`.
+
+- `saas`: sign-in and workspace flow. It never asks for or stores a password.
+- `finance`: transactions entered with `AmountField`, kept in integer cents, with formula-safe CSV
+  export.
+- `productivity`: a command center with keyboard shortcuts, a task board and a schedule.
+- `commerce`: checkout ending in an order confirmation. It collects no card details.
+- `ai`: threads, streamed replies, tool approvals and file previews, with stop and failure states.
+- `desktop`: a notebook with a note list, editor and inspector in resizable panes, plus a Tauri 2
+  shell.
+
+### Local demo limitations
+
+The data comes from in-memory fixtures. Nothing calls a network service: sign-in, checkout,
+streamed replies, tools and uploads are simulated and reset on reload. The SaaS, commerce and
+finance starters offer a **Reset demo** action. Only `desktop` keeps data, in the webview's
+`localStorage`, and it falls back to its examples when that storage is unavailable or invalid.
+Connect your own services, authorization, and storage before collecting personal information or
+processing payments.
+
+### Desktop setup
+
+The `desktop` template adds `src-tauri/` with `Cargo.toml`, `build.rs`, `tauri.conf.json` and
+`src/main.rs`. Tauri loads the built Vite output from `../dist`; no development URL is configured
+and the Tauri CLI isn't added to `package.json`.
+
+1. Install the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) and a Rust
+   toolchain that supports the 2024 edition.
+2. Run `pnpm install` and `pnpm run build`.
+3. Run `cargo run --manifest-path src-tauri/Cargo.toml`. Rebuild the web app after changes.
+4. Replace `com.example.lumen.notebook` with your own identifier before distribution.
+
+Bundling is off and no icons are included. Add icons, turn bundling on, and set up signing
+yourself before you package the app. `pnpm run dev` still runs the same screens in a browser.
+
+## Native settings starters
+
+```bash
+lumen create --framework react-native --template settings --cwd ./my-settings-app --dry-run
+```
+
+`settings` is available only for React Native, SwiftUI and Compose; web frameworks are rejected.
+All three open with the same local profile and accept the same edits. They have Profile,
+Notifications and Privacy sections behind adaptive navigation, validated display name, email and
+bio fields, and a save with visible pending, saved, unsaved and failure states. A
+**simulate offline** preference shows the failure path and keeps the edits.
+
+- React Native: `App.tsx` and `src/settings/` with the profile model, form and screens, inside the
+  Expo project.
+- SwiftUI: `StarterView`, `SettingsRootView`, `ProfileFormView`, `SettingsScreens` and `Profile` in
+  `Sources/LumenStarter/`. Render `StarterView()` from the host app.
+- Compose: `LumenStarter.kt`, `ProfileForm.kt`, `SettingsScreens.kt`, `SettingsModel.kt` and the
+  dependency snippet, for an existing Compose app.
+
+The store is in memory with a short delay, so the pending state is visible. Edits don't survive a
+restart, and no account, notification or analytics service is connected. Wire those up in the host
+app and check keyboard, safe areas and screen readers on target devices.
 
 ## Theme studio handoff
 

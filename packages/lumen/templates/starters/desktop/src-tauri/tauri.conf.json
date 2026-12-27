@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Lumen Notebook",
+  "identifier": "com.example.lumen.notebook",
+  "version": "0.1.0",
+  "build": { "frontendDist": "../dist" },
+  "app": {
+    "windows": [{ "title": "Notebook", "width": 1120, "height": 760, "minWidth": 360, "minHeight": 480 }],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:"
+    }
+  },
+  "bundle": { "active": false, "icon": [] }
+}
