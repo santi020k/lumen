@@ -2,7 +2,7 @@
 
 Put a Lumen Dot Studio animation behind any element on a web page with one function. The package is a
 single ES module with no dependencies and no stylesheet, and importing it changes nothing until you
-call `mountDots` or `bindDotScroll`.
+call `mountDots`, `bindDotScroll` or `DotSequence`.
 
 It runs the same renderer as Lumen's dot components. Keep your existing Lumen imports if you
 already use an adapter. Native apps continue to use Lumen's platform packages.
@@ -173,6 +173,59 @@ The update function receives `{ intro, progress, reduced, width, height }`.
   or removed. Nothing runs while the root is off screen or the tab is hidden.
 - It reads the window's scroll position and never scrolls or blocks scrolling. It doesn't follow
   scroll containers, `scroll-margin` or sticky headers, so offset those in your renderer.
+
+## Scroll transitions
+
+`DotSequence(root, update, options)` builds on `bindDotScroll` for artwork that flies from one
+section to the next, such as a wave that becomes a portrait and then lettering. It tells your
+renderer which transition to draw and how far it has played. It draws nothing and returns a cleanup
+function.
+
+```js
+import { DotSequence } from '@santi020k/lumen-dots'
+
+const stop = DotSequence(
+  document.getElementById('story'),
+  ({ transition, progress, reduced }) => {
+    // transition is undefined between flights, or { leg, t } with t between 0 and 1.
+    if (transition && !reduced) drawFlight(transition.leg, transition.t)
+    else drawScenes(progress)
+  },
+  // The first flight plays from 10% to 84.5% of the way to stop 1, the second from 1.12 to 1.865.
+  {
+    transitions: [
+      { start: 0.1, end: 0.845 },
+      { start: 0.12, end: 0.865 }
+    ]
+  }
+)
+```
+
+Supply `drawFlight` and `drawScenes` from your renderer. Call `stop()` when you remove the story.
+The update function receives everything `bindDotScroll` sends, with `progress` unchanged for your
+other effects, and three more fields.
+
+| Field        | Value                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| `transition` | `undefined` outside the windows, or `{ leg, t }` with `leg` from 1 and `t` between 0 and 1 |
+| `position`   | Transitions played, from 0 to the number of windows. Whole numbers are rests between them  |
+| `settling`   | `true` while the transition catches up with the scroll or completes a release              |
+
+- Each entry in `transitions` is a window from `start` to `end` (0–1) within one interval between
+  stops. The first entry covers stop 0 to stop 1, the next stop 1 to stop 2. Intervals past the last
+  window, including extra sections, have no transition. Without the option each whole interval is
+  one transition. Windows outside 0 ≤ `start` < `end` ≤ 1 throw a `TypeError`.
+- Regular scrolling drives the transition directly in both directions, so a visitor can scrub it
+  slowly. A faster flick eases it to catch up with the page.
+- Pause within the first or last 15% of a transition and the artwork eases to that end after
+  about 125 ms. Flick toward that end and it continues on the next frame.
+  The page itself stays where the visitor left it. Scroll on in the same
+  direction and the completed transition waits for the page. Turn back and it follows again.
+- A jump of a whole transition or more, such as a link to a later section, finishes or resets every
+  transition it passes and eases only within the one it lands in.
+- It never scrolls, never blocks scrolling and never moves focus. It animates only while catching
+  up, from the readings `bindDotScroll` already takes, so it adds no layout reads.
+- Under reduced motion the transition follows the scroll without easing or completing.
 
 ## Styling and accessibility
 

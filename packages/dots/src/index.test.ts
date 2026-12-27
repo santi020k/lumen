@@ -39,8 +39,8 @@ afterEach(() => {
 })
 
 describe('mountDots', () => {
-  it('exports only the mount and scroll functions and binds nothing on import', async () => {
-    expect(Object.keys(await import('./index.js'))).toEqual(['bindDotScroll', 'mountDots'])
+  it('exports only the mount, scroll and sequence functions and binds nothing on import', async () => {
+    expect(Object.keys(await import('./index.js')).sort()).toEqual(['DotSequence', 'bindDotScroll', 'mountDots'])
     expect(bind).not.toHaveBeenCalled()
     expect(bindScroll).not.toHaveBeenCalled()
   })

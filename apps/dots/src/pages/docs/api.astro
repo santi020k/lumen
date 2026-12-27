@@ -253,13 +253,14 @@ const tables: FieldTable[] = [
         name: 'data-ui-motion="reduce"',
         type: 'Element or ancestor',
         values: '',
-        effect: 'Holds a still frame and reports reduced in bindDotScroll, as set by Lumen’s motion toggle.'
+        effect:
+          'Holds a still frame and reports reduced in bindDotScroll and DotSequence, as set by Lumen’s motion toggle.'
       },
       {
         name: 'data-dot-stop',
         type: 'Section inside the scroll root',
         values: '',
-        effect: 'Marks a scroll stop for bindDotScroll.'
+        effect: 'Marks a scroll stop for bindDotScroll and DotSequence.'
       }
     ]
   }
@@ -267,16 +268,17 @@ const tables: FieldTable[] = [
 
 const inSection = (section: FieldTable['section']) => tables.filter(table => table.section === section)
 ---
-<DocsLayout title="API reference" description="Every option of mountDots and bindDotScroll in @santi020k/lumen-dots: scene fields, ranges, defaults, projects, scroll frames and data attributes.">
+<DocsLayout title="API reference" description="Use mountDots, bindDotScroll and DotSequence in @santi020k/lumen-dots. Look up scene fields, transition timing, defaults, projects and data attributes.">
   <article class="chapters">
     <h1>API reference</h1>
-    <p><code>@santi020k/lumen-dots</code> exports two functions and their TypeScript types. Importing it changes nothing until you call one of them.</p>
+    <p><code>@santi020k/lumen-dots</code> exports three functions and their TypeScript types. Importing it changes nothing until you call one of them.</p>
 
     <nav aria-label="API sections" class="api-links">
       <Link href="#mount-dots">mountDots</Link>
       <Link href="#config">Configuration</Link>
       <Link href="#image">Image settings</Link>
       <Link href="#bind-dot-scroll">bindDotScroll</Link>
+      <Link href="#dot-sequence">DotSequence</Link>
       <Link href="#page-controls">Data attributes</Link>
       <Link href="#types">Types</Link>
     </nav>
@@ -339,6 +341,20 @@ const inSection = (section: FieldTable['section']) => tables.filter(table => tab
       ))}
     </section>
 
+    <section id="dot-sequence" aria-labelledby="dot-sequence-title">
+      <h2 id="dot-sequence-title">DotSequence</h2>
+      <Code variant="block" label="TypeScript" language="ts" wrap code="DotSequence(root: HTMLElement, update: (frame: DotSequenceFrame) => void, options?: DotSequenceOptions): DotsCleanup" />
+      <p>Use <Link href="#bind-dot-scroll">bindDotScroll</Link> for direct scroll readings. Use <code>DotSequence</code> to time a series of reversible transitions. The page scrolls normally. The artwork follows slow swipes, eases through fast ones and settles when you pause near either end. Your callback draws the artwork.</p>
+      <p>By default each transition spans the distance between two consecutive <code>data-dot-stop</code> elements. Pass <code>options.transitions</code> to choose a window in each interval, starting with the first. Each window must satisfy <code>{'0 ≤ start < end ≤ 1'}</code>. Intervals beyond the list have no transition.</p>
+      <p>Each frame includes the original <code>DotScrollFrame</code> fields and three more values.</p>
+      <ul>
+        <li><code>position</code> counts transitions shown. At rest, 0 is the first scene and 1 is the second. A value of 1.5 means halfway from the second scene to the third.</li>
+        <li><code>transition</code> is <code>undefined</code> at a scene. During a transition, <code>leg</code> counts from 1 and <code>t</code> is the fraction completed.</li>
+        <li><code>settling</code> is true while the artwork catches up or settles. The callback can keep running after <code>progress</code> stops changing.</li>
+      </ul>
+      <p>With reduced motion, timing follows the scroll directly. Use <code>reduced</code> to show still art. Call the returned cleanup to cancel pending frames and remove listeners. Try the <Link href="/docs/web#sequence">three-section example</Link>.</p>
+    </section>
+
     <section id="page-controls" aria-labelledby="page-controls-title">
       <h2 id="page-controls-title">Page controls</h2>
       {inSection('page').map(table => (
@@ -355,7 +371,8 @@ const inSection = (section: FieldTable['section']) => tables.filter(table => tab
       <h2 id="types-title">TypeScript types</h2>
       <p>The package declarations stand alone, so they need no other Lumen package.</p>
       <Code variant="block" label="TypeScript" language="ts" copy code={`import type {
-  DotScrollFrame, DotsCleanup, DotsConfig, DotsGesture, DotsKeyframe, DotsPattern,
+  DotScrollFrame, DotSequenceFrame, DotSequenceOptions, DotSequenceTransition,
+  DotSequenceWindow, DotsCleanup, DotsConfig, DotsGesture, DotsKeyframe, DotsPattern,
   DotsPlayback, DotsProject, DotsProperty, DotsScene, DotsShape
 } from '@santi020k/lumen-dots'`} />
       <ul>
