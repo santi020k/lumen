@@ -4,7 +4,6 @@ import {
   Button,
   Card,
   Collapsible,
-  DotIllustration,
   Empty,
   Icon,
   Input,
@@ -26,7 +25,7 @@ import { componentCategories, componentCollections, componentDocs } from '../../
 import { lumen7 } from '../../../data/release-state'
 import { primaryPageMetadata } from '../../../data/site-metadata'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
-import { dotsDocs, studioHref, universeHref } from '../../../lib/dots-site'
+import { dotsDocs, universeHref } from '../../../lib/dots-site'
 import { toSlug } from '../../../lib/routes'
 
 const componentThumbnails = new Set<string>(componentThumbnailSlugs)
@@ -46,16 +45,6 @@ const miniatures = new Set([
   'Progress'
 ])
 
-const art: Record<string, string> = {
-  Actions: 'heart',
-  Brand: 'palette',
-  'Data display': 'dashboard',
-  Feedback: 'wave',
-  Forms: 'book',
-  Layout: 'layers',
-  Navigation: 'globe',
-  Overlays: 'phone'
-}
 const categoryDescriptions: Record<string, string> = {
   Actions: 'Buttons, toggles, and controls that help people take action.',
   Brand: 'Expressive primitives for bringing the Lumen identity into a product.',
@@ -85,8 +74,10 @@ const glassCount = componentDocs.filter(component => component.glass).length
   <div class="components-page">
     <header class="components-hero docs-start">
       <h1><span class="docs-title">Components</span></h1>
-      <Link href={`${dotsDocs}/components`}>Dots component guides</Link>
-      <Link href={universeHref}>Explore the universe <Icon decorative name="arrow-up-right" size="sm" /></Link>
+      <div class="components-hero__links">
+        <Link href={`${dotsDocs}/components`}>Dots component guides</Link>
+        <Link href={universeHref}>Explore the universe <Icon decorative name="arrow-up-right" size="sm" /></Link>
+      </div>
     </header>
 
     <div class="components-explorer">
@@ -137,13 +128,11 @@ const glassCount = componentDocs.filter(component => component.glass).length
           id={categoryId(category)}
         >
           <div class="components-section__heading">
-            <div>
-              <p>{components.length} components</p>
-              <h2 id={`${categoryId(category)}-title`}>{category}</h2>
-            </div>
-            <div class="category-remix" data-remix-source>
-              <DotIllustration data-small-art data-site-art={art[category]} />
-              <Link href={studioHref()} data-remix-art aria-label={`Remix the ${category} illustration in Studio`} title="Remix in Studio"><Icon name="sliders-horizontal" size="sm" decorative /></Link>
+            <div class="category-title-row">
+              <h2 class="docs-section-title" id={`${categoryId(category)}-title`}>{category}</h2>
+              <Badge class="category-count" variant="secondary">
+                <span class="ui-sr-only">Components: </span><span data-category-count>{components.length}</span>
+              </Badge>
             </div>
             <p>{categoryDescriptions[category]}</p>
           </div>
@@ -405,6 +394,8 @@ Try a control or open its playground.
         if (matches) sectionCount += 1
       }
 
+      const count = section.querySelector('[data-category-count]')
+      if (count) count.textContent = String(sectionCount)
       section.hidden = sectionCount === 0
 
       return sectionCount
@@ -461,8 +452,14 @@ Try a control or open its playground.
   }
   .components-page { overflow-wrap: anywhere; }
   .components-hero { container-type: inline-size; }
-  .components-hero :global(.route-word--catalog) {
-    --ui-dot-type-size: min(16cqi, clamp(2rem, 4vw, 3.75rem));
+  .components-hero .docs-title {
+    font-size: clamp(1.75rem, 11cqi, 3.375rem);
+  }
+
+  .components-hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
   }
 
   .components-live, .components-patterns, .components-catalog, .components-filter {
@@ -820,20 +817,26 @@ Try a control or open its playground.
     border-bottom: 1px solid hsl(var(--line));
   }
 
-  .components-section__heading > div > p {
-    margin-bottom: 0.5rem;
+  .category-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .category-title-row :global(.category-count) {
+    padding: 0.25rem 0.5625rem;
+    border-radius: 0.5rem;
+    background: hsl(var(--brand-soft));
     color: hsl(var(--brand));
     font-family: var(--docs-font-mono);
     font-size: 0.8125rem;
-    font-weight: 500;
+    font-weight: 600;
   }
 
   .components-section__heading h2 {
     color: hsl(var(--ink));
-    font-family: var(--app-font-display);
-    font-size: clamp(1.75rem, 7cqi, 2.75rem);
-    font-weight: 700;
-    letter-spacing: -0.055em;
+    font-size: clamp(1.875rem, 7cqi, 2.875rem);
     line-height: 1.1;
     overflow-wrap: anywhere;
   }
@@ -973,7 +976,6 @@ Try a control or open its playground.
     .components-live-card__meta a { white-space: normal; }
     .components-live-card__preview, .components-live-card__meta { padding: .5rem; }
     .components-section__heading h2 { font-size: 1.25rem; }
-    .category-remix :global(.ui-dot-illustration) { display: none; }
   }
 
   @media (max-width: 36rem) {
@@ -985,17 +987,4 @@ Try a control or open its playground.
       padding-right: 1rem;
     }
   }
-</style>
-
-<style>
- .components-section__heading{grid-template-columns:minmax(0,1fr) auto;align-items:center}
- .components-section__heading > p {grid-column:1/-1}
- .category-remix{display:flex;align-items:center;gap:.4rem;flex-shrink:0}
- .category-remix :global(.ui-dot-illustration){height:5rem;width:6.4rem}
- .category-remix :global(a){display:grid;place-items:center;color:hsl(var(--ink-soft));width:2.75rem;height:2.75rem;border-radius:50%}
- @media(max-width:32rem){
-  .category-remix :global(.ui-dot-illustration){height:3.45rem;width:3.45rem}
-  .category-remix{gap:0}
- }
- .category-remix :global(a:hover){color:hsl(var(--brand));background:hsl(var(--brand-soft))}
 </style>

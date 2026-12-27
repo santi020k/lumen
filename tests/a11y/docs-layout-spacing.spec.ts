@@ -322,12 +322,16 @@ test('platform tabs pair setup commands with the matching guide and catalog', as
   }
 })
 
-test('catalog and component headings use text alongside dot artwork', async ({ page }) => {
+test('catalog and component headings keep artwork out of the title and show category counts', async ({ page }) => {
   await page.goto('/docs/components')
   const navigation = page.locator('#navigation')
 
   await expect(navigation.getByRole('heading', { name: 'Navigation' })).toBeVisible()
-  await expect(navigation.locator('.category-remix .ui-dot-illustration')).toBeVisible()
+  await expect(page.locator('.components-section__heading .ui-dot-illustration')).toHaveCount(0)
+  const count = navigation.locator('[data-category-count]')
+  await expect(count).toHaveText(String(await navigation.locator('[data-component-card]').count()))
+  await page.locator('[data-component-filter]').fill('Breadcrumb')
+  await expect(count).toHaveText(String(await navigation.locator('[data-component-card]:not([hidden])').count()))
   await expect(page.locator('main h1, .components-section__heading h2').locator('[data-dot-word], canvas')).toHaveCount(
     0
   )
@@ -336,5 +340,5 @@ test('catalog and component headings use text alongside dot artwork', async ({ p
   const title = page.getByRole('heading', { level: 1, name: 'Button' })
 
   await expect(title).toBeVisible()
-  await expect(title.locator('[data-dot-word], canvas')).toHaveCount(0)
+  await expect(page.locator('.component-doc-hero [data-dot-word], .component-doc-hero canvas')).toHaveCount(0)
 })

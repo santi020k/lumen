@@ -6,7 +6,6 @@ import {
   Callout,
   Code,
   Collapsible,
-  DotShape,
   Icon,
   Link,
   Pagination,
@@ -21,7 +20,6 @@ import { componentCollections, componentDocs, frameworkSetups, getFigmaComponent
 import { astroImageOptimizationExample } from '../data/snippets/component-image'
 import { iconSnippet, threadSnippet } from '../data/snippets/interactions'
 import DocsLayout from '../layouts/DocsLayout.astro'
-import { componentOutline } from '../lib/component-outline'
 import { getWebComponentMetadata } from '../lib/component-seo'
 import { remixScenes } from '../lib/component-studio-presets'
 import { dotsDocs, studioHref } from '../lib/dots-site'
@@ -236,11 +234,6 @@ undefined}
           {component.figmaNodeId ? 'View in Figma' : 'Figma library'}
         </DocsActionLink>
         <ComponentFavorite name={component.name} slug={componentSlug} detail />
-        <DotShape class="component-silhouette" count={305} aria-hidden="true">
-          <svg viewBox="0 0 100 60" aria-hidden="true">
-            <path stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" d={componentOutline(component.name,component.category)} />
-          </svg>
-        </DotShape>
       </div>
     </header>
 
