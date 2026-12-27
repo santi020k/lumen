@@ -1,6 +1,7 @@
 // cspell:words tnum measurables
 package com.santi020k.lumen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -547,8 +548,8 @@ fun LumenFilterBar(
     pendingLabel: String = "Busy",
     expanded: Boolean? = null,
     onExpandedChange: ((Boolean) -> Unit)? = null,
-    expandedLabel: String = "Expanded",
-    collapsedLabel: String = "Collapsed",
+    expandedLabel: String = stringResource(R.string.lumen_expanded),
+    collapsedLabel: String = stringResource(R.string.lumen_collapsed),
     actions: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {

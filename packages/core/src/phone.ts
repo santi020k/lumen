@@ -12,12 +12,15 @@ import {
 export {
   createEmptyLumenPhoneNumber,
   formatLumenPhoneNumber,
+  getLumenPhoneCaret,
   getLumenPhoneCountries,
   getLumenPhoneCountry,
   getLumenPhoneFlag,
   type LumenPhoneCountry,
   type LumenPhoneCountryOptions,
+  type LumenPhoneEdit,
   type LumenPhoneNumber,
+  resolveLumenPhoneBackspace,
   sanitizeLumenPhoneInput
 } from './phone-countries.js'
 

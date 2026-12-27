@@ -113,6 +113,56 @@ export const sanitizeLumenPhoneInput = (input: string): string => {
   return normalized
 }
 
+const isPhoneDigit = (character: string): boolean => character >= '0' && character <= '9'
+
+/** A phone field value and caret after an edit. */
+export interface LumenPhoneEdit {
+  caret: number
+  value: string
+}
+
+/**
+ * Backspace that removed only formatting, such as the `)` in `(213)`, also removes the digit before
+ * the caret. Without this, reformatting restores the character and Backspace can't get past it.
+ * Returns `null` when the edit removed a digit or added text, so normal editing stays unchanged.
+ */
+export const resolveLumenPhoneBackspace = (previous: string, value: string, caret: number): LumenPhoneEdit | null => {
+  if (value.length >= previous.length || sanitizeLumenPhoneInput(value) !== sanitizeLumenPhoneInput(previous)) {
+    return null
+  }
+
+  for (let index = Math.min(Math.max(caret, 0), value.length) - 1; index >= 0; index -= 1) {
+    if (isPhoneDigit(value.charAt(index)))
+      return { caret: index, value: value.slice(0, index) + value.slice(index + 1) }
+  }
+
+  return null
+}
+
+/**
+ * Maps a caret in an edited value to the reformatted value, keeping it after the same number of
+ * digits and leading plus sign, so editing inside a number doesn't jump the caret to the end.
+ */
+export const getLumenPhoneCaret = (value: string, caret: number, formatted: string): number => {
+  let kept = 0
+
+  for (let index = 0; index < Math.min(caret, value.length); index += 1) {
+    const character = value.charAt(index)
+
+    if (isPhoneDigit(character) || character === '+') kept += 1
+  }
+
+  let index = 0
+
+  for (; index < formatted.length && kept > 0; index += 1) {
+    const character = formatted.charAt(index)
+
+    if (isPhoneDigit(character) || character === '+') kept -= 1
+  }
+
+  return index
+}
+
 /** A complete number for read-only presentation; incomplete input stays editable. */
 export const formatLumenPhoneNumber = (value: LumenPhoneNumber): string =>
   value.isValid && value.e164 ? value.e164 : value.nationalNumber

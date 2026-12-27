@@ -1,3 +1,4 @@
+import { lumenNativeLabel } from './NativeLabel'
 import { LumenIconName } from '../icons/Icons.generated'
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenRadius, LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
@@ -17,8 +18,8 @@ export struct LumenDisclosure {
   @Prop description: string = ''
   @Prop expanded: boolean = false
   @Prop isDisabled: boolean = false
-  @Prop expandedLabel: string = 'Expanded'
-  @Prop collapsedLabel: string = 'Collapsed'
+  @Prop expandedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_expanded'), 'Expanded')
+  @Prop collapsedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_collapsed'), 'Collapsed')
   onExpandedChange: (expanded: boolean) => void = (_expanded: boolean) => {}
   @StorageProp('lumenReducedMotion') reducedMotion: boolean = true
   @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)

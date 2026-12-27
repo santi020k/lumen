@@ -1135,7 +1135,7 @@ private struct LumenSectionHelp: View {
 
     private var trigger: some View {
         LumenButton(intent: .quiet, size: .sm, action: { expanded.toggle() }) { label.text }
-            .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+            .accessibilityValue(expanded ? Text("Expanded") : Text("Collapsed"))
     }
 
     @ViewBuilder private var disclosure: some View {

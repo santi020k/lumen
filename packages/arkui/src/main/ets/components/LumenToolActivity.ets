@@ -1,3 +1,4 @@
+import { lumenNativeLabel } from './NativeLabel'
 import { LumenToolStatus, lumenToolTone } from './AI'
 import { LumenAIStatus } from './LumenAIStatus'
 import { LumenDisclosure } from './LumenDisclosure'
@@ -10,8 +11,8 @@ export struct LumenToolActivity {
   @Prop status: LumenToolStatus = LumenToolStatus.Queued
   @Prop open: boolean | undefined = undefined
   @Prop defaultOpen: boolean = false
-  @Prop expandedLabel: string = 'Expanded'
-  @Prop collapsedLabel: string = 'Collapsed'
+  @Prop expandedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_expanded'), 'Expanded')
+  @Prop collapsedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_collapsed'), 'Collapsed')
   @State private draftOpen: boolean = false
   onOpenChange?: (open: boolean) => void
   @Builder emptyContent() {}

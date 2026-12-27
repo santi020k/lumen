@@ -27,7 +27,7 @@ public struct LumenCascader: View {
                 readOnly: Bool = false, loading: Bool = false, error: String? = nil,
                 loadingLabel: String = "Loading", emptyLabel: String = "No options", invalidLabel: String = "Invalid options",
                 unknownSelectionLabel: String = "Unavailable selection", placeholder: String = "Select…", backLabel: String = "Back",
-                expandedLabel: String = "Expanded", collapsedLabel: String = "Collapsed",
+                expandedLabel: String = String(localized: "Expanded"), collapsedLabel: String = String(localized: "Collapsed"),
                 formatDisclosure: @escaping (String) -> String = { "Open \($0)" }) {
         self.label = label; model = LumenCascaderModel(nodes: nodes); _selectedPath = selectedPath
         self.readOnly = readOnly; self.loading = loading; self.error = error; self.loadingLabel = loadingLabel

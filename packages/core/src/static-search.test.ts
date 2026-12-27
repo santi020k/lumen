@@ -43,7 +43,7 @@ describe('static SearchDialog provider', () => {
     expect(results[4]).toEqual({ description: 'Tools', href: `${base}mixed`, title: 'Cafe' })
     expect(results[5]).toEqual({ href: 'https://example.org/keywords', title: 'Tags' })
     expect(await search('unknown', signal)).toEqual([])
-    expect(fetchIndex).toHaveBeenCalledExactlyOnceWith(`${base}search.json`, { signal })
+    expect(fetchIndex).toHaveBeenCalledExactlyOnceWith(`${base}search.json`)
   })
 
   it('drops unsafe or malformed records and keeps the best match per resolved link before limiting', async () => {
@@ -89,21 +89,60 @@ describe('static SearchDialog provider', () => {
     expect(fetchIndex).toHaveBeenCalledTimes(4)
   })
 
-  it('never caches a late result from an aborted load, even when fetch ignores cancellation', async () => {
-    const pending = new AbortController()
-    const fetchIndex = vi
-      .fn()
-      .mockResolvedValueOnce(Response.json([{ href: 'old', title: 'Old' }]))
-      .mockResolvedValueOnce(Response.json([{ href: 'new', title: 'New' }]))
+  it('cancels only the aborted query and shares the in-flight download with the next query', async () => {
+    let respond: (response: Response) => void = () => undefined
+    const fetchIndex = vi.fn(
+      () =>
+        new Promise<Response>(resolve => {
+          respond = resolve
+        })
+    )
     vi.stubGlobal('fetch', fetchIndex)
     const search = provider()
+    const pending = new AbortController()
     const first = search('old', pending.signal)
 
     pending.abort()
 
     await expect(first).rejects.toThrow()
-    expect(await search('new', signal)).toEqual([{ href: `${base}new`, title: 'New' }])
+
+    const second = search('new', signal)
+
+    respond(
+      Response.json([
+        { href: 'old', title: 'Old' },
+        { href: 'new', title: 'New' }
+      ])
+    )
+
+    expect(await second).toEqual([{ href: `${base}new`, title: 'New' }])
+    expect(await search('old', signal)).toEqual([{ href: `${base}old`, title: 'Old' }])
     await expect(search('new', pending.signal)).rejects.toThrow()
+    expect(fetchIndex).toHaveBeenCalledOnce()
+  })
+
+  it('rejects every waiter on a failed shared download and retries with the next query', async () => {
+    let fail: (error: Error) => void = () => undefined
+    const fetchIndex = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((_resolve, reject) => {
+            fail = reject
+          })
+      )
+      .mockResolvedValueOnce(Response.json([{ href: 'one', title: 'One' }]))
+    vi.stubGlobal('fetch', fetchIndex)
+    const search = provider()
+    const aborted = new AbortController()
+    const first = search('one', aborted.signal)
+    const second = search('one', signal)
+
+    aborted.abort()
+    await expect(first).rejects.toThrow()
+    fail(new Error('offline'))
+    await expect(second).rejects.toThrow('offline')
+    expect(await search('one', signal)).toEqual([{ href: `${base}one`, title: 'One' }])
     expect(fetchIndex).toHaveBeenCalledTimes(2)
   })
 

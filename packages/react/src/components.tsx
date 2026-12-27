@@ -136,7 +136,8 @@ import {
   type LumenPhoneCountryOptions,
   type LumenPhoneEngine,
   type LumenPhoneNumber,
-  loadLumenPhoneEngine
+  loadLumenPhoneEngine,
+  resolveLumenPhoneBackspace
 } from '@santi020k/lumen-core/phone-loader'
 import {
   createLumenRevealController,
@@ -5149,7 +5150,14 @@ const MetadataPhoneInput = ({
   }
 
   const handleNumberChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    commitValue(resolver.resolveOffered(phoneValue.country, event.currentTarget.value))
+    const input = event.currentTarget
+    const native = event.nativeEvent
+    const edit =
+      'inputType' in native && native.inputType === 'deleteContentBackward'
+        ? resolveLumenPhoneBackspace(phoneValue.nationalNumber, input.value, input.selectionStart ?? input.value.length)
+        : null
+
+    commitValue(resolver.resolveOffered(phoneValue.country, edit?.value ?? input.value))
   }
 
   // Until the phone engine loads, a number can't be checked, so it isn't reported invalid.

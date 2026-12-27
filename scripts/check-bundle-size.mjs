@@ -137,7 +137,9 @@ const measurements = [
   // Lumen 7 also loads the phone engine, libphonenumber-js with its metadata (about 53 KB gzip), on
   // demand. A browser phone field loads these first: the loader, country helpers and calling codes.
   { file: 'packages/core/dist/phone-loader.js', gzip: 700, packageName: '@santi020k/lumen-core', raw: 1_400 },
-  { file: 'packages/core/dist/phone-countries.js', gzip: 1_400, packageName: '@santi020k/lumen-core', raw: 3_600 },
+  // 4020e294f shares Backspace and caret handling across phone fields. The country helpers grew
+  // from 3,097 raw and 1,136 gzip bytes to 4,684 raw and 1,639 gzip bytes. Allow about 5% headroom.
+  { file: 'packages/core/dist/phone-countries.js', gzip: 1_725, packageName: '@santi020k/lumen-core', raw: 4_920 },
   {
     file: 'packages/core/dist/phone-countries.generated.js',
     gzip: 1_600,
