@@ -280,7 +280,10 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
       }
     if (flightPosition(frame.progress)) return
     const phone = frame.width < mobileWidth
-    if (phone && gpu && !gpu.prepared(seeds)) return () => { gpu.prepare(seeds); }
+    if (phone && gpu && !gpu.prepared(seeds))
+      return () => {
+        gpu.prepare(seeds, frame)
+      }
     const ahead = frame.progress < 0.5
     let order = [lettering, centerNode]
     if (ahead) order = [tide, centerNode, lettering]
@@ -307,6 +310,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     centerNode = center
     const continuing = leg !== 0 && leg === route?.leg && center === middle
     if (!continuing) reset()
+    if (!frame.reduced && width < mobileWidth) gpu?.sample(frame)
     const count = width < mobileWidth ? mobileCount : desktopCount
     canHold = width < mobileWidth && progress <= 2 && !frame.reduced && frame.intro === 1 && interrupted === undefined
     if (frame.reduced || frame.intro < 1 || interrupted !== undefined) {
@@ -317,7 +321,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     if (!canHold) release()
     if (!leg && seeds.length !== count) reseed(count)
     if (width >= mobileWidth) gpu?.hide()
-    else if (route) gpu?.prepare(seeds)
+    else if (route) gpu?.prepare(seeds, frame)
     if (!route) {
       // Only the tide needs a fresh snapshot when its live wave reappears. A
       // sample from the current hold already shows the frozen wave.

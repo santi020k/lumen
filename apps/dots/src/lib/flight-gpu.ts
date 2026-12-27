@@ -19,8 +19,9 @@ export const flightResolution = () => {
   let previous = 0
   let late = 0
   let fast = 0
-  let scale = 2
-  return (now: number) => {
+  let target = 2
+  let scale = target
+  return (now: number, visible = false) => {
     const delta = now - previous
     if (!previous || delta > 90) {
       late = 0
@@ -28,18 +29,20 @@ export const flightResolution = () => {
     } else if (delta > 24) {
       late++
       fast = 0
-      if (late >= 4) scale = 1.5
+      if (late >= 4) target = 1.5
     } else if (delta > 0) {
       fast++
       late = Math.max(0, late - 1)
-      if (fast >= 40) scale = 2
+      if (fast >= 40) target = 2
     }
     previous = now
+    // Reallocating a visible drawing buffer causes a hitch of its own.
+    if (!visible) scale = target
     return scale
   }
 }
 
-const setup = (canvas: HTMLCanvasElement, seeds: Seed[]) => {
+const setup = (canvas: HTMLCanvasElement, seeds: Seed[], density: () => number) => {
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false, stencil: false, alpha: true })
   if (!gl) return
   const program = gl.createProgram()
@@ -120,8 +123,18 @@ const setup = (canvas: HTMLCanvasElement, seeds: Seed[]) => {
   gl.uniform2f(viewport, 1, 1)
   gl.uniform2f(pixels, 1, 1)
   gl.drawArrays(gl.POINTS, 0, 1)
-  const resolution = flightResolution()
-
+  const resize = ({ width, height }: DotScrollFrame) => {
+    const ratio = Math.min(window.devicePixelRatio || 1, density(), Math.sqrt(2200000 / (width * height)))
+    const w = Math.round(width * ratio)
+    const h = Math.round(height * ratio)
+    if (canvas.width !== w || canvas.height !== h) {
+      if (canvas.width !== w) canvas.width = w
+      if (canvas.height !== h) canvas.height = h
+      gl.viewport(0, 0, w, h)
+    }
+    gl.uniform2f(viewport, width, height)
+    gl.uniform2f(pixels, w, h)
+  }
   const draw = (
     frame: DotScrollFrame,
     a: DOMRect,
@@ -133,23 +146,9 @@ const setup = (canvas: HTMLCanvasElement, seeds: Seed[]) => {
     writing: boolean
   ) => {
     if (gl.isContextLost()) return false
-    const { width, height } = frame
-    const ratio = Math.min(
-      window.devicePixelRatio || 1,
-      resolution(performance.now()),
-      Math.sqrt(2200000 / (width * height))
-    )
-    const w = Math.round(width * ratio)
-    const h = Math.round(height * ratio)
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w
-      canvas.height = h
-      gl.viewport(0, 0, w, h)
-    }
+    resize(frame)
     from(first.points)
     to(last.points)
-    gl.uniform2f(viewport, width, height)
-    gl.uniform2f(pixels, w, h)
     gl.uniform4f(source, a.left, a.top, a.width, a.height)
     gl.uniform4f(target, b.left, b.top, b.width, b.height)
     gl.uniform2f(radius, a.width / first.width, b.width / last.width)
@@ -160,7 +159,7 @@ const setup = (canvas: HTMLCanvasElement, seeds: Seed[]) => {
     gl.drawArrays(gl.POINTS, 0, seeds.length)
     return true
   }
-  return { draw, dispose, from, to }
+  return { draw, dispose, from, to, resize }
 }
 
 // Bind to a separate transparent surface. Captions, controls, and the 2D
@@ -168,6 +167,8 @@ const setup = (canvas: HTMLCanvasElement, seeds: Seed[]) => {
 export const flightGPU = (canvas: HTMLCanvasElement, refresh: () => void) => {
   let renderer: ReturnType<typeof setup>
   let current: Seed[] | undefined
+  const resolution = flightResolution()
+  let scale = 2
   const hide = () => {
     if (!canvas.hidden) canvas.hidden = true
   }
@@ -188,12 +189,19 @@ export const flightGPU = (canvas: HTMLCanvasElement, refresh: () => void) => {
   canvas.addEventListener('webglcontextlost', lost)
   canvas.addEventListener('webglcontextrestored', restored)
   return {
+    sample(frame: DotScrollFrame) {
+      const next = resolution(performance.now(), !canvas.hidden)
+      if (scale === next) return
+      scale = next
+      renderer?.resize(frame)
+    },
     prepared: (seeds: Seed[]) => current === seeds,
-    prepare(seeds: Seed[]) {
+    prepare(seeds: Seed[], frame: DotScrollFrame) {
       if (current === seeds) return
       clear()
       current = seeds
-      renderer = setup(canvas, seeds)
+      renderer = setup(canvas, seeds, () => scale)
+      renderer?.resize(frame)
     },
     preload(tracks: TrackSet, source: boolean) {
       if (!renderer) return
