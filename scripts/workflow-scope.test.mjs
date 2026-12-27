@@ -917,13 +917,13 @@ test('the required build check reports the workspace builds and the accessibilit
 
   assert.match(
     gate,
-    /name: Build and validate \(22\.x\)\n {4}needs: \[classify, build, accessibility\]\n {4}if: always\(\)/u
+    /name: Build and validate \(22\.x\)\n {4}needs: \[classify, build, accessibility, native-android, native-android-device, browser-contracts, react-native-captures, mcp-node-20\]\n {4}if: always\(\)/u
   )
 
   // GitHub matches required checks by name, so no other job may report this one.
   assert.equal(ci.match(/name: Build and validate/gu).length, 1)
 
-  const script = gate.split('        run: |\n')[1].replace(/^ {10}/gmu, '')
+  const script = gate.split('        run: |\n')[2].replace(/^ {10}/gmu, '')
   const results = ['success', 'failure', 'cancelled', 'skipped', '']
 
   for (const classification of results) {
@@ -1746,7 +1746,13 @@ test('Compose library gates and device checks run as independent jobs', async ()
   assert.match(device, /name: compose-android-test-reports-\$\{\{ matrix\.suite \}\}/u)
 
   for (const job of [library, device]) {
-    assert.match(job, /if: needs\.classify\.outputs\.android == 'true'/u)
+    const id = job === library ? 'native-android' : 'native-android-device'
+    assert.ok(job.includes(`if: needs.classify.outputs.run-${id} == 'true'`))
+    assert.ok(
+      ci.includes(
+        `run-${id}: \${{ steps.paths.outputs.android == 'true' && steps.incremental.outputs.run-${id} != 'false' }}`
+      )
+    )
 
     assert.match(job, /uses: \.\/\.github\/actions\/compose-gradle-cache\n/u)
 
@@ -1888,4 +1894,25 @@ test('draft release pull requests wait for review before any macOS job', async (
       if (job.includes('runs-on: xcode-27')) assert.ok(job.includes(gate), `${name}: ${job.split('\n')[0]}`)
     }
   }
+})
+
+test('the required check rejects missing decisions, failed jobs and unexpected skips', async () => {
+  const policy = JSON.parse(await readRepositoryFile('scripts/incremental-ci.json'))
+  const gate = ci.split('  build-result:\n')[1].split('        run: |\n')[1].split('\n\n')[0]
+  const jobs = Object.keys(policy.jobs)
+  const evaluate = (decision, result) => {
+    const outputs = Object.fromEntries(jobs.map(job => [`run-${job}`, decision]))
+    const needs = { classify: { outputs }, ...Object.fromEntries(jobs.map(job => [job, { result }])) }
+
+    return spawnSync(process.execPath, ['-e', gate], {
+      env: { ...process.env, CI_NEEDS: JSON.stringify(needs) }
+    }).status
+  }
+
+  assert.equal(evaluate('true', 'success'), 0)
+  assert.equal(evaluate('false', 'skipped'), 0)
+  assert.equal(evaluate('true', 'skipped'), 1)
+  assert.equal(evaluate('true', 'failure'), 1)
+  assert.equal(evaluate('false', 'cancelled'), 1)
+  assert.equal(evaluate(undefined, 'skipped'), 1)
 })

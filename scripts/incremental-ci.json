@@ -1,0 +1,75 @@
+{
+  "workflow": "ci.yml",
+  "shared": [
+    ".github/actions/**",
+    "scripts/classify-workflow-paths.mjs",
+    "package.json",
+    "**/package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "turbo.json",
+    ".node-version",
+    ".nvmrc",
+    "quality.yml"
+  ],
+  "ignore": [
+    ".github/workflows/*.yml",
+    "apps/playground-apple/**",
+    "packages/swift-widget/**",
+    "Package.resolved",
+    "apps/playground-arkui/**",
+    "packages/dioxus/**",
+    "packages/gpui/**"
+  ],
+  "jobs": {
+    "native-android": {
+      "name": "Compose library",
+      "paths": ["packages/compose/**", "apps/playground-android/**", ".github/workflows/publish-compose.yml"]
+    },
+    "native-android-device": {
+      "name": ["Compose device checks (instrumentation)", "Compose device checks (captures)"],
+      "paths": ["packages/compose/**", "apps/playground-android/**", ".github/workflows/publish-compose.yml"]
+    },
+    "browser-contracts": {
+      "name": [
+        "Browser interaction contracts (interactions-1)",
+        "Browser interaction contracts (interactions-2)",
+        "Browser interaction contracts (frameworks)",
+        "Browser interaction contracts (motion)"
+      ],
+      "paths": [
+        "apps/playground-android/Store/**",
+        "apps/playground-apple/Store/**",
+        "apps/playground-react-native/**",
+        "packages/react-native/**",
+        "tests/motion/**",
+        "tests/editorial/**",
+        "tests/product-workflows/**",
+        "packages/dioxus/assets/**",
+        "packages/gpui-theme/**"
+      ]
+    },
+    "react-native-captures": {
+      "name": "React Native captures",
+      "paths": ["packages/react-native/**", "apps/playground-react-native/**", "apps/playground-harmony/**"]
+    },
+    "mcp-node-20": {
+      "name": "MCP compatibility (Node 20)",
+      "paths": [
+        "packages/mcp/**",
+        "packages/compose/**",
+        "packages/react-native/**",
+        "packages/swift/**",
+        "Package.swift",
+        ".github/workflows/deploy-mcp.yml",
+        ".github/workflows/sync-claude-plugin.yml",
+        "packages/dioxus/assets/**",
+        "packages/dioxus/src/**",
+        "packages/dioxus/Cargo.toml",
+        "packages/dioxus/README.md",
+        "packages/dioxus/docs/components/**",
+        "packages/gpui-theme/**"
+      ]
+    }
+  }
+}

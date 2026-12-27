@@ -16,10 +16,17 @@ concurrency:
 jobs:
   classify:
     name: Classify pull request
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      android: ${{ steps.paths.outputs.android }}
+      run-native-android: ${{ steps.paths.outputs.android == 'true' && steps.incremental.outputs.run-native-android != 'false' }}
+      run-native-android-device: ${{ steps.paths.outputs.android == 'true' && steps.incremental.outputs.run-native-android-device != 'false' }}
+      run-browser-contracts: ${{ steps.paths.outputs.playwright == 'true' && steps.incremental.outputs.run-browser-contracts != 'false' }}
+      run-react-native-captures: ${{ steps.paths.outputs.react-native-captures == 'true' && steps.incremental.outputs.run-react-native-captures != 'false' }}
+      run-mcp-node-20: ${{ steps.paths.outputs.mcp == 'true' && steps.incremental.outputs.run-mcp-node-20 != 'false' }}
       bundle-size: ${{ steps.paths.outputs.bundle-size }}
       compatibility: ${{ steps.paths.outputs.compatibility }}
       consumer-packages: ${{ steps.paths.outputs.consumer-packages }}
@@ -72,6 +79,7 @@ jobs:
           # contents for the history and check out just the classifier.
           filter: blob:none
           sparse-checkout: scripts
+          persist-credentials: false
 
       - name: Classify changed paths
         id: paths
@@ -84,6 +92,12 @@ jobs:
           --base "$BASE_SHA"
           --head "$HEAD_SHA"
           --output "$GITHUB_OUTPUT"
+
+      - name: Check earlier CI jobs for this pull request
+        id: incremental
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/incremental-ci.mjs plan --config scripts/incremental-ci.json
 
   preflight:
     name: Fast repository checks
@@ -98,7 +112,7 @@ jobs:
   native-android:
     name: Compose library
     needs: [classify, preflight]
-    if: needs.classify.outputs.android == 'true'
+    if: needs.classify.outputs.run-native-android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -148,7 +162,7 @@ jobs:
     # Instrumentation and captures build from source, so they run beside the library gates. Each suite
     # boots its own emulator: run one after the other, they took about 25 minutes.
     needs: [classify, preflight]
-    if: needs.classify.outputs.android == 'true'
+    if: needs.classify.outputs.run-native-android-device == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -290,7 +304,7 @@ jobs:
   browser-contracts:
     name: Browser interaction contracts (${{ matrix.lane }})
     needs: [classify, preflight]
-    if: needs.classify.outputs.playwright == 'true'
+    if: needs.classify.outputs.run-browser-contracts == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -369,7 +383,7 @@ jobs:
     needs: [classify, preflight]
     if: >-
       ${{
-        needs.classify.outputs.react-native-captures == 'true'
+        needs.classify.outputs.run-react-native-captures == 'true'
       }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -480,7 +494,7 @@ jobs:
   mcp-node-20:
     name: MCP compatibility (Node 20)
     needs: [classify, preflight]
-    if: needs.classify.outputs.mcp == 'true'
+    if: needs.classify.outputs.run-mcp-node-20 == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -678,15 +692,37 @@ jobs:
           pnpm run build:release-scope &&
           pnpm run check:publish-dry-run
 
-  # The branch ruleset requires this name. It passes only when every workspace build passed, and the
-  # accessibility checks passed or this pull request does not select them.
+  # The branch ruleset requires this name. It passes only when the workspace builds and
+  # every selected CI job passed, including accessibility when requested.
   build-result:
     name: Build and validate (22.x)
-    needs: [classify, build, accessibility]
+    needs:
+      [
+        classify,
+        build,
+        accessibility,
+        native-android,
+        native-android-device,
+        browser-contracts,
+        react-native-captures,
+        mcp-node-20,
+      ]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Require the selected CI jobs
+        env:
+          CI_NEEDS: ${{ toJSON(needs) }}
+        shell: node {0}
+        run: |
+          const needs = JSON.parse(process.env.CI_NEEDS)
+          for (const job of ['native-android', 'native-android-device', 'browser-contracts', 'react-native-captures', 'mcp-node-20']) {
+            const selected = needs.classify.outputs['run-' + job]
+            const expected = { true: 'success', false: 'skipped' }[selected]
+            if (!expected || needs[job].result !== expected) throw new Error(job + ' expected ' + expected)
+          }
+
       - name: Require the workspace build and accessibility results
         env:
           ACCESSIBILITY_RESULT: ${{ needs.accessibility.result }}
