@@ -117,7 +117,9 @@ beforeEach(() => {
       readonly #callback: (visible: boolean) => void
 
       constructor(callback: (entries: Array<{ isIntersecting: boolean }>) => void) {
-        this.#callback = visible => { callback([{ isIntersecting: visible }]); }
+        this.#callback = visible => {
+          callback([{ isIntersecting: visible }])
+        }
         intersectionCallbacks.add(this.#callback)
       }
 
@@ -244,6 +246,84 @@ describe('bindDotScroll', () => {
     step()
     expect(seen).toHaveLength(count + 1)
     expect(seen.at(-1)?.progress).toBe(0.2)
+  })
+
+  it('keeps reading a moving swipe for one frame without a new scroll event', () => {
+    const { seen, latest } = bind([0, 1000])
+
+    run(1500)
+    expect(frames.size).toBe(0)
+
+    scrollTo(100)
+    step()
+    expect(latest()?.progress).toBe(0.1)
+    expect(frames.size).toBe(1)
+
+    // Safari holds the next scroll event, but the position has already moved.
+    setScroll(250)
+    step()
+    expect(latest()?.progress).toBe(0.25)
+    expect(frames.size).toBe(1)
+
+    // A scroll event during a queued continuation adds no second frame.
+    scrollTo(400)
+    expect(frames.size).toBe(1)
+    step()
+    expect(latest()?.progress).toBe(0.4)
+
+    const count = seen.length
+
+    step()
+    expect(seen).toHaveLength(count)
+    expect(frames.size).toBe(0)
+
+    run(200)
+    expect(seen).toHaveLength(count)
+  })
+
+  it('drops the swipe continuation when hidden, off screen, reduced or disposed', () => {
+    const { stop } = bind([0, 1000])
+
+    run(1500)
+
+    scrollTo(100)
+    step()
+    expect(frames.size).toBe(1)
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(frames.size).toBe(0)
+    Reflect.deleteProperty(document, 'hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+    run(64)
+    expect(frames.size).toBe(0)
+
+    scrollTo(200)
+    step()
+    expect(frames.size).toBe(1)
+
+    for (const report of intersectionCallbacks) report(false)
+
+    expect(frames.size).toBe(0)
+
+    for (const report of intersectionCallbacks) report(true)
+
+    run(64)
+    expect(frames.size).toBe(0)
+
+    preference.matches = true
+    scrollTo(300)
+    step()
+    expect(frames.size).toBe(0)
+    preference.matches = false
+
+    scrollTo(400)
+    step()
+    expect(frames.size).toBe(1)
+    stop()
+    expect(frames.size).toBe(0)
+    setScroll(500)
+    step()
+    expect(frames.size).toBe(0)
   })
 
   it('finishes the intro quickly once the reader scrolls', () => {

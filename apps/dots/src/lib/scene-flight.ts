@@ -1,12 +1,28 @@
 import { createDotRandom, rampDot } from '@santi020k/lumen-core/dot-model'
 import { createDotTracks, primeDotFrame, readDotFrame } from '@santi020k/lumen-core/dot-studio'
 import type { DotScrollFrame } from '@santi020k/lumen-dots'
+import { flightGPU } from './flight-gpu'
+import { createWarmup, type WarmJob, type Warmup } from './flight-warmup'
+
+type Snapshot = NonNullable<ReturnType<typeof readDotFrame>>
+
+/** A scene's dots as sampled, before they are ranked into tracks. */
+interface Sample extends Snapshot {
+  /** The node's layout version when sampled. */
+  version: number
+  /** The hold during which the suspended tide was sampled. */
+  hold?: number | undefined
+}
 
 // Keep the same index through all three shapes. At the ends the original interactive
 // scenes take over again, with their clocks, pointer effects and full lighting intact.
 interface Anchor {
   points: Float32Array
+  /** Canvas size of the sampled frame, in device pixels. */
   width: number
+  height: number
+  version: number
+  hold?: number | undefined
 }
 
 const mobileWidth = 760
@@ -36,18 +52,22 @@ export const flightPosition = (progress: number) => {
 
 // The scroll canvas owns the motion during a swipe. Keep the last painted
 // frame through the crossfade, but always let an incoming scene paint once.
-export const sceneLayers = (nodes: HTMLElement[]) => {
+// Write attributes and styles only when they change. Each attribute write
+// queues mutation records for the scene runtimes, even with the same value.
+export const sceneLayers = (nodes: HTMLElement[], onWake?: () => void) => {
   const hidden = new Set<HTMLElement>()
+  const weights = new Map<HTMLElement, number>()
   let timer = 0
   const sync = (node: HTMLElement) => {
-    const held = timer !== 0 && node.dataset.dots === 'live'
-    node.toggleAttribute('data-dot-suspended', hidden.has(node) || held)
+    const suspended = hidden.has(node) || (timer !== 0 && node.dataset.dots === 'live')
+    if (node.hasAttribute('data-dot-suspended') !== suspended) node.toggleAttribute('data-dot-suspended', suspended)
   }
   const release = () => {
     if (!timer) return
     clearTimeout(timer)
     timer = 0
     for (const node of nodes) sync(node)
+    onWake?.()
   }
   const hold = () => {
     clearTimeout(timer)
@@ -58,57 +78,62 @@ export const sceneLayers = (nodes: HTMLElement[]) => {
     if (weight === 0) hidden.add(node)
     else hidden.delete(node)
     sync(node)
+    if (weights.get(node) === weight) return
+    weights.set(node, weight)
     if (weight === 1) node.style.removeProperty('opacity')
     else node.style.opacity = String(weight)
   }
-  return { hold, release, layer }
+  return { hold, release, layer, held: () => timer !== 0 }
 }
 
-// Split the two snapshots and first paints across idle periods. On browsers
-// without idle callbacks, give the next scroll a chance to cancel each step.
-const prepareFrames = (steps: Array<() => void>) => {
-  let cancel: (() => void) | undefined
-  const queue = () => {
-    const step = steps.shift()
-    if (!step) return
-    const run = () => {
-      if (document.hidden) return
-      step()
-      queue()
-    }
-    if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(run)
-      cancel = () => { window.cancelIdleCallback(id); }
-    } else {
-      const id = window.setTimeout(run, 100)
-      cancel = () => { clearTimeout(id); }
-    }
-  }
-  queue()
-  return () => cancel?.()
-}
+/** Largest change in aspect ratio, as a natural log, that a resized box may stretch its old tracks across. */
+const stretchLimit = 0.12
 
-export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
+export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: Warmup) => {
   if (typeof ResizeObserver === 'undefined' || typeof MutationObserver === 'undefined') return
   const tide = root.querySelector<HTMLElement>('[data-tide]')
   const portrait = root.querySelector<HTMLElement>('[data-afterglow]')
   const lettering = root.querySelector<HTMLElement>('[data-lettering]')
   const study = root.querySelector<HTMLElement>('[data-work]')
   if (!tide || !portrait || !lettering || !study) return
+  const surface = root.querySelector<HTMLCanvasElement>('[data-flight-gpu]')
+  const gpu = surface && flightGPU(surface, refresh)
   const nodes = [tide, portrait, lettering, study]
-  const { hold, release, layer } = sceneLayers(nodes)
+  // Every hold freezes the live tide at the clock of its last painted frame.
+  // A sample taken during the same hold matches the first flight frame exactly.
+  let holdEpoch = 0
+  const { hold, release, layer, held } = sceneLayers(nodes, () => {
+    holdEpoch++
+  })
   const anchors = new Map<HTMLElement, Anchor>()
+  // Sampling the dots and ranking them into tracks are separate jobs, so
+  // neither has to share a frame with the other.
+  const pending = new Map<HTMLElement, Sample>()
+  // Resizes and edits bump a node's version; samples remember the version they saw.
+  const versions = new Map<HTMLElement, number>()
+  // Reads that returned nothing and first paints already tried, until the page moves.
+  const missing = new Set<HTMLElement>()
+  const primed = new Set<HTMLElement>()
   let seeds: ReturnType<typeof pathSeeds> = []
   let leg = 0
-  const stale = new Set<HTMLElement>()
   let middle: HTMLElement | undefined
+  let centerNode: HTMLElement = portrait
+  let state: DotScrollFrame | undefined
   let lastProgress = 0
   let interrupted: number | undefined
-  let cancelWarm: (() => void) | undefined
-  const stopPreparing = () => {
-    cancelWarm?.()
-    cancelWarm = undefined
+  let caption: string | undefined
+  let scene: string | undefined
+  const warm = warmup ?? createWarmup()
+  const version = (node: HTMLElement) => versions.get(node) ?? 0
+  const bump = (node: HTMLElement) => {
+    versions.set(node, version(node) + 1)
+    pending.delete(node)
+    missing.delete(node)
+    primed.delete(node)
   }
+  const frozen = () => held() && tide.hasAttribute('data-dot-suspended')
+  const heldSample = (entry: { hold?: number | undefined } | undefined) =>
+    entry?.hold !== undefined && entry.hold === holdEpoch && frozen()
   const size = window.matchMedia(`(max-width: ${mobileWidth - 1}px)`)
   const budget = () => {
     if (size.matches) tide.dataset.dotLimit = String(mobileCount)
@@ -118,32 +143,37 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
   size.addEventListener('change', budget)
   const reset = () => {
     if (!leg) return
+    gpu?.hide()
     for (const node of nodes) layer(node, 1)
     root.removeAttribute('data-flight')
     root.style.removeProperty('--scene-light')
     root.style.removeProperty('--caption-light')
-    // Both legs share the very same portrait sample, including its track order.
-    for (const node of stale) anchors.delete(node)
-    stale.clear()
+    caption = undefined
+    scene = undefined
     middle = undefined
     leg = 0
   }
+  const reseed = (count: number) => {
+    anchors.clear()
+    seeds = pathSeeds(count)
+  }
   const resize = new ResizeObserver(entries => {
-    // Mobile browsers resize the viewport as the address bar retracts. Stretch
-    // the existing tracks with their boxes until the handoff is complete.
+    // Mobile browsers resize the viewport as the address bar retracts. Keep the
+    // old tracks, which stretch with their boxes, and resample in the background.
     release()
-    stopPreparing()
-    for (const { target } of entries) {
-      if (!(target instanceof HTMLElement)) continue
-      if (leg) stale.add(target)
-      else anchors.delete(target)
-    }
+    for (const { target } of entries) if (target instanceof HTMLElement) bump(target)
+    warm.wake()
   })
   const invalidation = new MutationObserver(records => {
     release()
-    stopPreparing()
-    for (const { target } of records) if (target instanceof HTMLElement) anchors.delete(target)
+    for (const { target } of records) {
+      if (!(target instanceof HTMLElement)) continue
+      // An edited scene must never fly with its old dots.
+      bump(target)
+      anchors.delete(target)
+    }
     if (leg) refresh()
+    else warm.wake()
   })
   // If the visitor operates a control partway through the transition, hand the
   // stage back immediately. Resume after the next deliberate scroll.
@@ -173,28 +203,102 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
     root.addEventListener(name, interrupt, { signal: abort.signal, passive: true })
   for (const node of nodes) {
     resize.observe(node)
-    invalidation.observe(node, { attributeFilter: ['data-config'] })
+    invalidation.observe(node, { attributeFilter: ['data-config', 'data-dot-limit'] })
   }
-  const anchor = (node: HTMLElement) => {
-    const saved = anchors.get(node)
-    if (saved) return saved
+  const sample = (node: HTMLElement) => {
     const snapshot = readDotFrame(node)
-    if (!snapshot?.width || !snapshot.height || !snapshot.particles.length) return
-    const { particles, width, height } = snapshot
-    const entry = { points: createDotTracks(particles, width, height, seeds.length), width }
+    if (!snapshot?.width || !snapshot.height || !snapshot.particles.length) {
+      missing.add(node)
+      return
+    }
+    const entry: Sample = { ...snapshot, version: version(node), hold: node === tide && frozen() ? holdEpoch : undefined }
+    pending.set(node, entry)
+    return entry
+  }
+  const track = (node: HTMLElement, { particles, width, height, version: seen, hold: epoch }: Sample) => {
+    pending.delete(node)
+    const entry: Anchor = {
+      points: createDotTracks(particles, width, height, seeds.length),
+      width,
+      height,
+      version: seen,
+      hold: epoch
+    }
     anchors.set(node, entry)
     return entry
   }
+  const stretches = (saved: Anchor, rect: DOMRect) =>
+    rect.height > 0 && Math.abs(Math.log((saved.width / saved.height) * (rect.height / rect.width))) < stretchLimit
+  // The first frame of a leg uses a prepared anchor unless its box changed shape.
+  // A leg in progress keeps its tracks, which stretch with the boxes.
+  const anchor = (node: HTMLElement, rect: DOMRect, continuing: boolean) => {
+    const saved = anchors.get(node)
+    if (saved && (continuing || saved.version === version(node) || stretches(saved, rect))) return saved
+    const ready = pending.get(node)
+    const snapshot = ready?.version === version(node) ? ready : sample(node)
+    return snapshot ? track(node, snapshot) : undefined
+  }
+  // The most urgent preparation for one scene, or nothing.
+  const prepare = (node: HTMLElement, phone: boolean, ahead: boolean): WarmJob | undefined => {
+    const tideNext = node === tide && ahead
+    // The live tide only holds still during a swipe. Until then its flight samples it at the start.
+    if (tideNext && !frozen()) return
+    const saved = anchors.get(node)
+    const current = saved?.version === version(node) && (!tideNext || heldSample(saved))
+    if (!current) {
+      const ready = pending.get(node)
+      if (ready?.version === version(node) && (!tideNext || heldSample(ready)))
+        return () => {
+          track(node, ready)
+        }
+      if (missing.has(node)) return
+      return () => {
+        sample(node)
+      }
+    }
+    if (!phone || node === tide || node.dataset.dots === 'live' || primed.has(node)) return
+    return () => {
+      primed.add(node)
+      primeDotFrame(node)
+    }
+  }
+  const source = (): WarmJob | undefined => {
+    const frame = state
+    if (!frame || leg || frame.reduced || frame.intro < 1 || interrupted !== undefined || frame.progress > 2) return
+    const count = frame.width < mobileWidth ? mobileCount : desktopCount
+    if (seeds.length !== count)
+      return () => {
+        reseed(count)
+      }
+    if (flightPosition(frame.progress)) return
+    const phone = frame.width < mobileWidth
+    const ahead = frame.progress < 0.5
+    let order = [lettering, centerNode]
+    if (ahead) order = [tide, centerNode, lettering]
+    else if (frame.progress < 1.5) order = [centerNode, lettering, tide]
+    for (const node of order) {
+      const job = prepare(node, phone, ahead)
+      if (job) return job
+    }
+    return undefined
+  }
+  const removeSource = warm.add(source)
   const draw = (ctx: CanvasRenderingContext2D, frame: DotScrollFrame, stages: Map<HTMLElement, DOMRect>) => {
     const { width, progress } = frame
-    const scrolling = lastProgress !== progress
+    if (lastProgress !== progress) {
+      // Retry empty reads and first paints once the page has moved.
+      missing.clear()
+      primed.clear()
+    }
     lastProgress = progress
+    state = frame
     if (interrupted !== undefined && Math.abs(progress - interrupted) > 0.04) interrupted = undefined
     const route = flightPosition(progress)
     const center = stages.get(study)?.width ? study : portrait
-    if (leg !== route?.leg || center !== middle) reset()
+    centerNode = center
+    const continuing = leg !== 0 && leg === route?.leg && center === middle
+    if (!continuing) reset()
     const count = width < mobileWidth ? mobileCount : desktopCount
-    if (scrolling || frame.reduced || seeds.length !== count) stopPreparing()
     canHold = width < mobileWidth && progress <= 2 && !frame.reduced && frame.intro === 1 && interrupted === undefined
     if (frame.reduced || frame.intro < 1 || interrupted !== undefined) {
       release()
@@ -202,21 +306,17 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
       return
     }
     if (!canHold) release()
-    if (!leg && seeds.length !== count) {
-      anchors.clear()
-      seeds = pathSeeds(count)
-    }
+    if (!leg && seeds.length !== count) reseed(count)
+    if (width < mobileWidth) gpu?.prepare(seeds)
+    else gpu?.hide()
     if (!route) {
-      // Only the tide needs a fresh snapshot when its live wave reappears.
-      if (progress <= 0.1) anchors.delete(tide)
-      if (!scrolling && !cancelWarm && progress <= 2) {
-        const steps: Array<() => void> = []
-        for (const node of [center, lettering]) {
-          if (!anchors.has(node)) steps.push(() => anchor(node))
-          if (width < mobileWidth && node.dataset.dots !== 'live') steps.push(() => primeDotFrame(node))
-        }
-        cancelWarm = prepareFrames(steps)
+      // Only the tide needs a fresh snapshot when its live wave reappears. A
+      // sample from the current hold already shows the frozen wave.
+      if (progress <= 0.1) {
+        if (!heldSample(anchors.get(tide))) anchors.delete(tide)
+        if (!heldSample(pending.get(tide))) pending.delete(tide)
       }
+      warm.wake()
       return
     }
     const source = route.leg === 1 ? tide : center
@@ -229,8 +329,8 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
     }
     middle = center
     leg = route.leg
-    const first = anchor(source)
-    const last = anchor(target)
+    const first = anchor(source, a, continuing)
+    const last = anchor(target, b, continuing)
     if (!first || !last) {
       reset()
       return
@@ -240,25 +340,38 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
     const fadeOut = rampDot(1, 0.87, t)
     const light = fadeIn * fadeOut
     if (root.dataset.flight !== String(leg)) root.dataset.flight = String(leg)
-    const caption = rampDot(0.38, 0.03, t).toFixed(3)
-    const scene = (leg === 1 ? 1 - fadeOut : 1 - fadeIn).toFixed(3)
-    if (root.style.getPropertyValue('--caption-light') !== caption) root.style.setProperty('--caption-light', caption)
-    if (root.style.getPropertyValue('--scene-light') !== scene) root.style.setProperty('--scene-light', scene)
+    // Compare with the last written values instead of reading inline styles back.
+    const nextCaption = rampDot(0.38, 0.03, t).toFixed(3)
+    const nextScene = (leg === 1 ? 1 - fadeOut : 1 - fadeIn).toFixed(3)
+    if (caption !== nextCaption) {
+      caption = nextCaption
+      root.style.setProperty('--caption-light', caption)
+    }
+    if (scene !== nextScene) {
+      scene = nextScene
+      root.style.setProperty('--scene-light', scene)
+    }
     layer(source, 1 - fadeIn)
     layer(target, 1 - fadeOut)
-    paint(ctx, frame, seeds, a, first, b, last, t, light, leg === 2)
+    if (width >= mobileWidth || !gpu?.draw(frame, a, first, b, last, t, light, leg === 2)) {
+      paint(ctx, frame, seeds, a, first, b, last, t, light, leg === 2)
+    }
   }
   return {
     draw,
     dispose: () => {
       release()
       abort.abort()
-      stopPreparing()
+      gpu?.dispose()
+      removeSource()
+      if (!warmup) warm.dispose()
       size.removeEventListener('change', budget)
       invalidation.disconnect()
       resize.disconnect()
       reset()
       anchors.clear()
+      pending.clear()
+      state = undefined
       seeds = []
     }
   }
