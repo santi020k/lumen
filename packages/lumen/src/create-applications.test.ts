@@ -220,6 +220,25 @@ describe('the desktop application', () => {
   })
 })
 
+describe('native settings setup instructions', () => {
+  it.each([
+    ['compose', 'SharedPreferences'],
+    ['swiftui', 'UserDefaults'],
+    ['react-native', 'reset when the app restarts']
+  ] as const)('explains storage for %s in the CLI and generated guide', async (framework, storage) => {
+    const plan = await planLumenProject(createLumenConfig({ framework, template: 'settings' }))
+    expect(plan.instructions.join(' ')).toContain(storage)
+    expect(fileSource(plan, 'README.md')).toContain(storage)
+  })
+
+  it('lists every Kotlin source and the icons dependency', async () => {
+    const plan = await planLumenProject(createLumenConfig({ framework: 'compose', template: 'settings' }))
+    const guide = fileSource(plan, 'README.md')
+    for (const file of plan.files.filter(item => item.path.endsWith('.kt'))) expect(guide).toContain(file.path)
+    expect(guide).toContain('lumen-compose-icons')
+  })
+})
+
 describe('unsupported starter combinations', () => {
   it.each(['astro', 'react', 'elements'] as const)('rejects the settings starter for %s', framework => {
     expect(() => createLumenConfig({ framework, template: 'settings' })).toThrow(

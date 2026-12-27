@@ -94,8 +94,12 @@ const starterInstructions = (config: LumenCreateConfig): string[] => {
   if (config.framework === 'compose')
     return [
       'Open an existing Compose application using Android compile SDK 37.1 or newer.',
-      'Move LumenStarter.kt into the app source set and choose the application package name.',
-      'Add the dependency from lumen-dependency.gradle.kts and ensure Maven Central is configured.',
+      config.template === 'settings'
+        ? 'Move LumenStarter.kt, ProfileForm.kt, SettingsScreens.kt and SettingsModel.kt into the app source set. Use the same package name in all four files.'
+        : 'Move LumenStarter.kt into the app source set and choose the application package name.',
+      config.template === 'settings'
+        ? 'Add both dependencies from lumen-dependency.gradle.kts, including lumen-compose-icons. Configure Maven Central.'
+        : 'Add the dependency from lumen-dependency.gradle.kts and ensure Maven Central is configured.',
       'Render LumenStarter() from the app content. Run lumen doctor-native, then ./gradlew assembleDebug.',
       'The output is an editable screen, not a generated Android application or Gradle wrapper.'
     ]
@@ -169,6 +173,15 @@ export const planLumenProject = async (input: LumenCreateConfig): Promise<LumenC
     instructions.push(
       'With Tauri 2 prerequisites installed, run cargo run --manifest-path src-tauri/Cargo.toml after pnpm run build. Change the example application identifier before distribution.'
     )
+  }
+
+  if (config.template === 'settings') {
+    if (config.framework === 'compose')
+      instructions.push('Saved profiles and preferences stay on this device in SharedPreferences. Use sample data.')
+    if (config.framework === 'swiftui')
+      instructions.push('Saved profiles and preferences stay on this device in UserDefaults. Use sample data.')
+    if (config.framework === 'react-native')
+      instructions.push('Profiles and preferences stay in memory and reset when the app restarts.')
   }
 
   if (isApplicationTemplate(config.template) || config.template === 'settings') {

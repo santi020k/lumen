@@ -147,6 +147,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -234,13 +236,51 @@ class ProfileFormState(private val store: SettingsStore, private val scope: Coro
         submitted = false
         state = SaveState.Idle
     }
+
+    /** Only unsaved edits, and the profile they started from, go into saved instance state. */
+    private fun savedDraft(): ArrayList<Any>? {
+        if (!dirty) return null
+        val fields = listOf(saved.displayName, saved.email, saved.bio, draft.displayName, draft.email, draft.bio)
+        if (fields.sumOf { it.length } > MAX_SAVED_DRAFT_CHARS) return null
+        return ArrayList<Any>(fields).apply { add(submitted) }
+    }
+
+    private fun restoreDraft(value: Any) {
+        val items = value as? List<*> ?: return
+        if (items.size != 7) return
+        val text = items.take(6).map { it as? String ?: return }
+        val wasSubmitted = items[6] as? Boolean ?: return
+        // A save that finished before the activity returned wins over the older draft.
+        if (Profile(text[0], text[1], text[2]) != saved) return
+        submitted = wasSubmitted
+        update(Profile(text[3], text[4], text[5]))
+    }
+
+    companion object {
+        /** Saved instance state shares a small Binder buffer, so larger drafts are dropped. */
+        private const val MAX_SAVED_DRAFT_CHARS = 4_000
+
+        /**
+         * Restore edits without writing them to SharedPreferences. After activity recreation
+         * the form is idle, so an interrupted request waits for an explicit save.
+         */
+        fun saver(store: SettingsStore, scope: CoroutineScope): Saver<ProfileFormState, Any> = Saver(
+            save = { form -> form.savedDraft() },
+            restore = { value -> ProfileFormState(store, scope).apply { restoreDraft(value) } }
+        )
+    }
 }
 
-/** Keeps the form state, and the scope that runs its saves, for as long as the caller stays composed. */
+/**
+ * Keeps the form state, and the scope that runs its saves, for as long as the caller stays composed.
+ * Unsaved edits also survive activity recreation through saved instance state.
+ */
 @Composable
 fun rememberProfileFormState(store: SettingsStore): ProfileFormState {
     val scope = rememberCoroutineScope()
-    return remember(store, scope) { ProfileFormState(store, scope) }
+    return rememberSaveable(store, scope, saver = ProfileFormState.saver(store, scope)) {
+        ProfileFormState(store, scope)
+    }
 }
 
 @Composable

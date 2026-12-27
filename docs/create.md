@@ -118,9 +118,20 @@ bio fields, and a save with visible pending, saved, unsaved and failure states. 
 - Compose: `LumenStarter.kt`, `ProfileForm.kt`, `SettingsScreens.kt`, `SettingsModel.kt` and the
   dependency snippet, for an existing Compose app.
 
-The store is in memory with a short delay, so the pending state is visible. Edits don't survive a
-restart, and no account, notification or analytics service is connected. Wire those up in the host
-app and check keyboard, safe areas and screen readers on target devices.
+Use sample data. The save delay makes the pending state visible. React Native keeps changes in
+memory until restart. SwiftUI uses `UserDefaults` and Compose uses `SharedPreferences` for saved
+profiles and preferences, including the simulated offline setting. Turn it off before retrying.
+
+For Compose, copy all four Kotlin files into the same package and include both dependencies from
+the snippet. The adaptive navigation needs `lumen-compose-icons`.
+
+When Android restores the activity, Compose restores unsaved edits if the saved profile still
+matches the original and the two profiles together fit within 4,000 UTF-16 code units. This bound
+keeps the saved state small. A newer saved profile takes precedence. If rotation interrupts a save,
+review the restored fields and press **Save profile** again. Drafts stay out of `SharedPreferences`.
+
+No starter connects to an account, notification or analytics service. Connect those in the host
+app and check keyboard access, safe areas and screen readers on target devices.
 
 ## Theme studio handoff
 
