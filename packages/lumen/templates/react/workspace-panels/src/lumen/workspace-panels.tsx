@@ -83,7 +83,9 @@ function PanelLayout({ storageKey, primary, secondary, primaryTitle, secondaryTi
     }
     pending.current = save
     const timer = window.setTimeout(save, 150)
-    return () => { window.clearTimeout(timer); }
+    return () => {
+      window.clearTimeout(timer)
+    }
   }, [storageKey, width, collapsed, layout])
 
   function reset() {
@@ -99,7 +101,9 @@ function PanelLayout({ storageKey, primary, secondary, primaryTitle, secondaryTi
           variant="secondary"
           aria-expanded={!collapsed}
           aria-controls={id}
-          onClick={() => { setLayout({ width, collapsed: !collapsed }); }}
+          onClick={() => {
+            setLayout({ width, collapsed: !collapsed })
+          }}
         >
           {collapsed ? labels.show : labels.hide}
         </Button>

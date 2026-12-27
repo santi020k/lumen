@@ -999,3 +999,31 @@ test('canaries skip the accessibility suite only when CI runs it for the same pu
     false
   )
 })
+
+test('development scopes can cover all surfaces without authorizing release qualification', () => {
+  const paths = ['packages/core/src/index.ts']
+  assert.equal(classifyApplePaths(paths).full, false)
+  assert.equal(classifyApplePaths(paths, { full: true }).full, true)
+  assert.equal(classifyApplePaths(['unknown.cfg']).full, true)
+})
+
+test('Apple development feedback isolates test targets and only known reference images', async () => {
+  const { testScope, referenceSlugs } = await import('./apple-feedback.mjs')
+  const watch = 'apps/playground-apple/WatchUITests/Home.swift'
+  const phone = 'apps/playground-apple/UITests/Home.swift'
+  const swift = 'packages/swift/Tests/LumenUITests/Theme.swift'
+  assert.deepEqual(testScope([watch]), { swift: true, captures: false, 'swift-tests': '["watch"]' })
+  assert.deepEqual(testScope([phone]), { swift: false, captures: true, 'swift-tests': '[]' })
+  assert.deepEqual(testScope([swift, phone]), { swift: true, captures: true, 'swift-tests': '["swift-package"]' })
+  assert.deepEqual(testScope([watch, 'Package.swift']), {})
+  const image = 'apps/docs/public/native-components/apple/icon-button.webp'
+  const manifest = 'apps/docs/src/data/native-component-captures.json'
+  const catalog = 'Icon button\nTour\n'
+  const before = { captures: [{ platform: 'apple', slug: 'icon-button', width: 100 }] }
+  const after = { captures: [{ platform: 'apple', slug: 'icon-button', width: 110 }] }
+  assert.equal(referenceSlugs([image], catalog), 'icon-button')
+  assert.equal(referenceSlugs([image, manifest], catalog, before, after), 'icon-button')
+  assert.equal(referenceSlugs([image, manifest], catalog, before, { ...after, schemaVersion: 9 }), '')
+  assert.equal(referenceSlugs([image, 'Package.swift'], catalog), '')
+  assert.equal(referenceSlugs([image.replace('icon-button', 'unknown')], catalog), '')
+})

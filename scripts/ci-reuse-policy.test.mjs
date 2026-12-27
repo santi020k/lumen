@@ -32,6 +32,7 @@ const jobs = async (
     olderSuccess = false,
     stepResults = {},
     missingStep = '',
+    details = false,
     jobSha = previous,
     eventName = 'pull_request'
   } = {}
@@ -66,14 +67,14 @@ const jobs = async (
     if (path.includes('/jobs?'))
       return {
         jobs: Object.values(config.jobs).flatMap(job =>
-          job.names.map(name => ({
+          [...job.names, ...(job.workspaceStep ? ['Build workspace (22.x)'] : [])].map(name => ({
             name,
             steps:
               name === missingStep
                 ? []
                 : [
                     {
-                      name: config.requiredSteps[name],
+                      name: name === 'Build workspace (22.x)' ? job.workspaceStep : config.requiredSteps[name],
                       conclusion: path.includes('/runs/2/') ? (stepResults[name] ?? 'success') : 'success'
                     }
                   ],
@@ -95,6 +96,7 @@ const jobs = async (
       'scripts/incremental-ci.mjs'
     ]
   })
+  if (details) return result
   return Object.keys(config.jobs)
     .sort()
     .filter(job => result.jobs[job])
@@ -400,4 +402,35 @@ test('replay small follow-ups from release PRs 146 and 154', async () => {
       paths[0].startsWith('tests/') ? ['browser-contracts'] : ['accessibility', 'browser-contracts']
     )
   }
+})
+
+test('matrix retries isolate failed lanes and respect shared and lane-specific inputs', async () => {
+  const selected = (config, paths, failed = '', options = {}) =>
+    jobs(paths, 'feat/example', failed, { config, details: true, ...options })
+  const browser = 'browser-contracts'
+  const framework = await selected(ci, ['tests/frameworks/list-box.spec.ts'])
+  assert.deepEqual(framework.matrices[browser], ['frameworks'])
+  const failed = await selected(ci, ['tests/frameworks/list-box.spec.ts'], 'Browser interaction contracts (motion)')
+  assert.deepEqual(failed.matrices[browser], ['frameworks', 'motion'])
+  const shared = await selected(ci, ['pnpm-lock.yaml'])
+  assert.deepEqual(shared.matrices[browser], ['interactions-1', 'interactions-2', 'frameworks', 'motion'])
+  const watch = await selected(apple, [], 'Run Apple watch')
+  assert.deepEqual(watch.matrices['swift-checks'], ['watch'])
+  const examples = await selected(gpui, [], 'GPUI example (showcase)')
+  assert.deepEqual(examples.matrices.examples, ['showcase'])
+  const fallback = await selected(ci, [], '', { unavailable: true })
+  assert.equal(fallback.full, true)
+  assert.equal(fallback.jobs[browser], true)
+  assert.equal(fallback.matrices, undefined)
+})
+
+test('MCP evaluation requires a successful workspace step on its own matching revision', async () => {
+  const run = (paths, options = {}) =>
+    jobs(paths, 'feat/mcp', '', { details: true, ...options }).then(result => result.jobs['mcp-node-20:workspace'])
+  const workspace = 'Build workspace (22.x)'
+  assert.equal(await run(['tests/frameworks/list-box.spec.ts']), false)
+  assert.equal(await run(['packages/mcp/evaluations/search-cases.json']), true)
+  assert.equal(await run([], { missingStep: workspace }), true)
+  assert.equal(await run([], { stepResults: { [workspace]: 'skipped' } }), true)
+  assert.equal(await run([], { stepResults: { [workspace]: 'failure' }, olderSuccess: true }), true)
 })

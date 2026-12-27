@@ -45,6 +45,12 @@
       ]
     },
     "browser-contracts": {
+      "lanes": {
+        "interactions-1": [],
+        "interactions-2": [],
+        "frameworks": ["tests/frameworks/**"],
+        "motion": []
+      },
       "name": [
         "Browser interaction contracts (interactions-1)",
         "Browser interaction contracts (interactions-2)",
@@ -75,7 +81,6 @@
         "packages/templates/**",
         "packages/icons-brand/**",
         "examples/astro-starter/**",
-        "tests/frameworks/**",
         "tests/a11y/**"
       ]
     },
@@ -92,6 +97,7 @@
       ]
     },
     "mcp-node-20": {
+      "workspaceStep": "Run MCP quality evaluations",
       "name": "MCP compatibility (Node 20)",
       "paths": [
         "packages/mcp/**",
