@@ -1,0 +1,66 @@
+---
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Input,
+  Kbd,
+  Label,
+  Progress,
+  Rating,
+  Skeleton,
+  Slider,
+  Spinner,
+  Switch,
+  Toggle
+} from '@santi020k/lumen-astro'
+
+interface Props {
+  name: string
+}
+const { name } = Astro.props
+---
+
+<div class="mini" data-miniature={name}>
+  {name === 'Button' && <Button data-count-clicks>Click me</Button>}
+  {name === 'Badge' && <><Badge>Default</Badge><Badge dot variant="success">Ready</Badge></>}
+  {name === 'Toggle' && <Toggle>Pin project</Toggle>}
+  {name === 'Switch' && <Label><Switch checked /> Notifications</Label>}
+  {name === 'Checkbox' && <Label><Checkbox /> Remember me</Label>}
+  {name === 'Slider' && <Slider aria-label="Volume" min="0" max="100" value="60" />}
+  {name === 'Input' && <Input aria-label="Sample text" placeholder="Type here" />}
+  {name === 'Rating' && <Rating name="mini-rating" aria-label="Rate this example" max={5} value={3} />}
+  {name === 'Spinner' && <Spinner aria-label="Saving" />}
+  {name === 'Skeleton' && <><Skeleton shape="circle" width={32} /><Skeleton shape="text" width="50%" /></>}
+  {name === 'Kbd' && <><Kbd>⌘</Kbd><Kbd>K</Kbd></>}
+  {name === 'Progress' && <Progress showValue value={72} aria-label="Upload" />}
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('[data-count-clicks]')
+    let clicks = 0
+
+    button?.addEventListener('click', () => {
+      clicks += 1
+      button.textContent = clicks === 1 ? '1 click' : `${clicks} clicks`
+    })
+  })
+</script>
+
+<style>
+  .mini {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    aspect-ratio: 16 / 9;
+    padding: 1rem;
+    background: hsl(var(--surface-muted)) var(--docs-dot-grid) center / 14px 14px;
+  }
+  .mini > :global(label) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  @container docs-viewport (max-width: 12rem) {
+    .mini { padding: .375rem; }
+  }
+</style>

@@ -175,6 +175,7 @@ const stressControls = [
     </div>
   </div>
 
+  <slot name="properties" />
   <Collapsible class="framework-example__code" open={!codeCollapsed}>
     <summary>View {componentName} code</summary>
     <div>
@@ -206,6 +207,39 @@ const stressControls = [
 </div>
 
 <script>
+  const widthStorageKey = 'lumen-docs-preview-width'
+  const gridStorageKey = 'lumen-docs-preview-grid'
+  const viewports = new Set(['desktop', 'tablet', 'phone'])
+
+  interface PreviewPreference { grid?: boolean; viewport?: string }
+
+  const preferenceListeners = new Map<HTMLElement, (preference: PreviewPreference) => void>()
+
+  const readPreference = (key: string) => {
+    try {
+      return localStorage.getItem(key)
+    } catch {
+      return null
+    }
+  }
+
+  const writePreference = (key: string, value: string | null) => {
+    try {
+      if (value === null) localStorage.removeItem(key)
+      else localStorage.setItem(key, value)
+    } catch {
+      // Storage can be unavailable in private modes; the preview still works for this page.
+    }
+  }
+
+  // Keep other examples on the page in step with the saved preference.
+  const sharePreference = (source: HTMLElement, preference: PreviewPreference) => {
+    for (const [example, apply] of preferenceListeners) {
+      if (!example.isConnected) preferenceListeners.delete(example)
+      else if (example !== source) apply(preference)
+    }
+  }
+
   const initializeFrameworkExamples = () => {
     for (const example of document.querySelectorAll<HTMLElement>('[data-framework-example]')) {
       if (example.dataset.frameworkExampleReady === 'true') continue
@@ -281,14 +315,39 @@ const stressControls = [
 
       tabsRoot?.addEventListener('ui:tabs-change', updateLabel)
 
+      const storedViewport = readPreference(widthStorageKey)
+
+      if (storedViewport && viewports.has(storedViewport)) setViewport(storedViewport)
+
+      if (readPreference(gridStorageKey) === 'true') setGridVisible(true)
+
+      // Animate only user changes, not the restored preference.
+      requestAnimationFrame(() => {
+        if (preview) preview.dataset.playgroundMotion = 'true'
+      })
+
+      preferenceListeners.set(example, ({ grid, viewport }) => {
+        if (viewport && viewports.has(viewport)) setViewport(viewport)
+
+        if (typeof grid === 'boolean') setGridVisible(grid)
+      })
+
       for (const button of widthButtons) {
         button.addEventListener('click', () => {
-          setViewport(button.dataset.playgroundWidth ?? 'desktop')
+          const viewport = button.dataset.playgroundWidth ?? 'desktop'
+
+          setViewport(viewport)
+          writePreference(widthStorageKey, viewport === 'desktop' ? null : viewport)
+          sharePreference(example, { viewport })
         })
       }
 
       gridButton?.addEventListener('click', () => {
-        setGridVisible(gridButton.getAttribute('aria-pressed') !== 'true')
+        const visible = gridButton.getAttribute('aria-pressed') !== 'true'
+
+        setGridVisible(visible)
+        writePreference(gridStorageKey, visible ? 'true' : null)
+        sharePreference(example, { grid: visible })
       })
 
       fullscreenButton?.addEventListener('click', () => {
@@ -301,6 +360,9 @@ const stressControls = [
         setViewport('desktop')
 
         setGridVisible(false)
+        writePreference(widthStorageKey, null)
+        writePreference(gridStorageKey, null)
+        sharePreference(example, { grid: false, viewport: 'desktop' })
 
         controls?.reset()
         applyConditions()
@@ -312,6 +374,7 @@ const stressControls = [
   }
 
   initializeFrameworkExamples()
+  document.addEventListener('astro:before-swap', () => preferenceListeners.clear())
 
   document.addEventListener('astro:page-load', initializeFrameworkExamples)
 </script>
@@ -451,7 +514,17 @@ const stressControls = [
   .framework-example__preview {
     align-self: center;
     justify-self: center;
-    transition: max-width 180ms ease, box-shadow 180ms ease;
+  }
+
+  /* A length (not `none`) lets the desktop width animate; zoomed previews keep their overflow. */
+  .framework-example__preview:not([data-playground-zoom]) {
+    max-width: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-ui-motion="reduce"])) .framework-example__preview[data-playground-motion="true"] {
+      transition: max-width 220ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms ease;
+    }
   }
 
   .framework-example__preview[data-playground-zoom="150%"] {
@@ -530,10 +603,24 @@ const stressControls = [
   }
 
   @media (max-width: 640px) {
+    .framework-example__toolbar {
+      gap: 0.5rem;
+      padding: 0.6rem 0.7rem;
+    }
+
+    .framework-example__target {
+      gap: 0.45rem;
+      font-size: 0.7rem;
+    }
+
     .framework-example__tools {
       width: 100%;
       flex-wrap: wrap;
-      padding-bottom: 0.15rem;
+      gap: 0.2rem;
+    }
+
+    .framework-example__tool-divider {
+      margin-inline: 0.05rem;
     }
 
     .framework-example__canvas {
