@@ -12,7 +12,7 @@ documentation = "https://docs.rs/lumen-gpui-ce"
 readme = "README.md"
 keywords = ["gpui", "gpui-ce", "ui", "design-system", "lumen"]
 categories = ["gui"]
-include = ["src/**", "examples/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE"]
 
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
@@ -22,7 +22,9 @@ log = "0.4"
 
 [dev-dependencies]
 gpui = { package = "gpui-ce", version = "0.3", features = ["test-support"] }
-gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
+# Keep the platform backend and its Linux D-Bus stack in checkout-only examples.
+# Cargo omits path-only dev dependencies when it packages the library.
+gpui_platform = { package = "lumen-gpui-ce-test-support", path = "test-support" }
 
 [features]
 default = ["fonts", "icons"]

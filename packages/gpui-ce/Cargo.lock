@@ -3292,9 +3292,16 @@ version = "7.1.0"
 dependencies = [
  "gpui-ce",
  "gpui_ce_elements",
- "gpui_ce_platform",
  "log",
+ "lumen-gpui-ce-test-support",
  "lumen-gpui-theme",
+]
+
+[[package]]
+name = "lumen-gpui-ce-test-support"
+version = "0.0.0"
+dependencies = [
+ "gpui_ce_platform",
 ]
 
 [[package]]

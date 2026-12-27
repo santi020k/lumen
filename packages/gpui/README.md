@@ -60,6 +60,10 @@ The `fonts` and `icons` features are on by default. Turn them off with
 `default-features = false` to leave the fonts and Lucide SVGs out of the binary; the presets then
 fall back to the system font.
 
+Run the examples and tests from the
+[GitHub checkout](https://github.com/santi020k/lumen/tree/v7.1.0/packages/gpui).
+The published crate includes only the library and its documentation.
+
 ## Usage
 
 ```rust
@@ -457,7 +461,7 @@ stops at either end. Use `labels` for the button names, `tooltips` for app short
 `value_label` for the announced position. A `center` element can replace the count with a
 `DropdownMenu` that jumps straight to an item.
 
-The [comparison example](examples/comparison.rs) combines these controls with a toolbar that
+The [comparison example](https://github.com/santi020k/lumen/blob/v7.1.0/packages/gpui/examples/comparison.rs) combines these controls with a toolbar that
 collapses to a menu on narrow windows. Run it with sample content, or append
 `-- before.png after.png next.png` to compare successive local images.
 

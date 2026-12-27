@@ -6,6 +6,8 @@ All notable changes to `lumen-gpui-ce` are documented in this file.
 
 ## 7.1.0
 
+- The examples and tests now run only from a GitHub checkout. The published crate leaves them out
+  along with the platform backend and its older D-Bus dependency.
 - Added `DotField`, a background of moving dots, `DotSurface`, which shows loose dots until its
   content is ready, `DotStatus`, a loading mark that settles into a check or a cross, and
   `DotShape`, which draws text or an SVG in dots. They stay still with reduced motion.

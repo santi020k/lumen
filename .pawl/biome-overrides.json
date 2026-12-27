@@ -5,15 +5,15 @@
   "globals": [],
   "generation": {
     "version": "1.2.0",
-    "inputs": "989b67867309c618f42c4d882247cd49974ce38faa213fad76a7a7f64b492ad5",
-    "config": "d8d6b692154e7bf681ddc17ac65265fbadad712fddc1cb6ffaf9f9bb44ca87f7"
+    "inputs": "af330327fe70545e78ac2805668444c5e72f6c5bd8adec8122e3dcd21c74b9cb",
+    "config": "f0666f281244d951f9a8e285b660a35d191cf5ddc0d66214128c9e941896c800"
   },
   "rules": [
     "suspicious/noUndeclaredEnvVars"
   ],
   "rulesGeneration": {
     "version": "1.2.0",
-    "inputs": "989b67867309c618f42c4d882247cd49974ce38faa213fad76a7a7f64b492ad5",
+    "inputs": "af330327fe70545e78ac2805668444c5e72f6c5bd8adec8122e3dcd21c74b9cb",
     "config": "f2d676755f2acaab57a94e1c44add30c007bfdfef21a32d3513391c5002bee8c"
   }
 }

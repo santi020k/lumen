@@ -61,6 +61,10 @@ lumen-gpui-ce = "7.1"
 The default features are `fonts` and `icons`. Set `default-features = false` for system fonts and
 the small set of icons used by the widgets. Add `features = ["icons"]` for the full catalog.
 
+Run the examples and tests from the
+[GitHub checkout](https://github.com/santi020k/lumen/tree/v7.1.0/packages/gpui-ce).
+The published crate includes only the library and its documentation.
+
 ## Usage
 
 ```rust
