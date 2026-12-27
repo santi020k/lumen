@@ -1,6 +1,7 @@
 ---
-import { Badge, Card, Icon, Input, Link } from '@santi020k/lumen-astro'
+import { Badge, Card, Collapsible, Icon, Input, Link } from '@santi020k/lumen-astro'
 
+import { getNativeComponentCapture } from '../data/native-component-captures'
 import {
   getNativeComponentsForPlatform,
   type NativePlatformId,
@@ -9,6 +10,8 @@ import {
 import type { PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
 
+import ComponentFavorite from './ComponentFavorite.astro'
+import ComponentHistory from './ComponentHistory.astro'
 import NativePlatformPreview from './NativePlatformPreview.astro'
 
 interface Props {
@@ -28,29 +31,15 @@ const categories = nativeComponentCategories.filter(category =>
   description={`Browse all ${components.length} Lumen components for ${guide.label}, each with native usage examples, the public API, design guidance, and accessibility behavior.`}
   title={`${guide.label} components - Lumen UI`}
 >
-  <header class="native-catalog-hero">
-    <div>
-      <div class="native-catalog-hero__badges">
-        <Badge variant="secondary">{guide.shortLabel} reference</Badge>
-      </div>
-      <h1>Native components</h1>
-      <p>
-        Explore all {components.length} components available for {guide.label}. Each reference page
-        includes real native usage, the public API, design guidance, and accessibility behavior.
-      </p>
-    </div>
-    <Card class="native-catalog-hero__stat" variant="muted">
-      <strong>{components.length}</strong>
-      <span>documented components</span>
-      <small>{categories.length} categories</small>
-    </Card>
+  <header class="docs-page-hero docs-start">
+    <h1>Native components</h1>
+    <Badge variant="outline">{guide.shortLabel} · {components.length}</Badge>
   </header>
 
   {isAppleCatalog && (
-    <Card as="section" class="native-apple-guide" variant="muted" aria-labelledby="apple-ecosystem-title">
+    <Collapsible class="native-apple-guide">
+      <summary id="apple-ecosystem-title">Apple deployment targets and packages</summary>
       <div>
-        <p>Apple ecosystem</p>
-        <h2 id="apple-ecosystem-title">Availability follows the native target</h2>
         <p>
           Component badges show the Apple operating systems each API supports. Add <code>LumenUI</code>{' '}
           to app targets and <code>LumenWidgetUI</code> to widget extensions. In v7, link{' '}
@@ -66,18 +55,18 @@ const categories = nativeComponentCategories.filter(category =>
         <Badge variant="outline">visionOS 1+</Badge>
         <Badge variant="outline">watchOS 9+</Badge>
       </div>
-    </Card>
+    </Collapsible>
   )}
 
   <section class="native-catalog-tools" aria-labelledby="native-catalog-title">
     <div>
-      <p>Component library</p>
-      <h2 id="native-catalog-title">Browse the {guide.shortLabel} catalog</h2>
+      <h2 id="native-catalog-title">{guide.shortLabel} catalog</h2>
     </div>
     <label class="native-catalog-search">
       <span class="sr-only">Search {guide.shortLabel} components</span>
       <Icon decorative name="search" size="sm" />
       <Input
+        aria-keyshortcuts="/"
         data-native-component-search
         placeholder="Search components..."
         type="search"
@@ -85,6 +74,7 @@ const categories = nativeComponentCategories.filter(category =>
     </label>
   </section>
 
+  <ComponentHistory />
   <p class="native-catalog-empty" data-native-component-empty hidden>
     No components match that search.
   </p>
@@ -101,6 +91,7 @@ const categories = nativeComponentCategories.filter(category =>
           </div>
           <div class="native-component-grid">
             {categoryComponents.map(component => {
+              const capture = getNativeComponentCapture(guide.id, component.slug)
               const implementation = component.implementations[guide.id]
 
               const availabilitySearchValue = implementation?.appleAvailability
@@ -116,7 +107,7 @@ const categories = nativeComponentCategories.filter(category =>
                   variant="muted"
                 >
                 <div class="native-component-card__top">
-                  <span><Icon decorative name="box" size="sm" /></span>
+                  <ComponentFavorite name={component.name} slug={component.slug} />
                   <div>
                     {implementation?.maturity === 'Experimental' && (
                       <Badge variant="destructive">Experimental</Badge>
@@ -124,6 +115,9 @@ const categories = nativeComponentCategories.filter(category =>
                     <Badge variant="outline">{implementation?.exportName}</Badge>
                   </div>
                 </div>
+                <Link class="native-thumb" href={`${guide.href}/components/${component.slug}`} aria-label={`Open ${component.name} example`}>
+                  <img alt="" loading="lazy" decoding="async" src={capture.src} width={capture.width} height={capture.height} />
+                </Link>
                 <div>
                   <h3>
                     <Link href={`${guide.href}/components/${component.slug}`} variant="inherit">
@@ -178,69 +172,21 @@ const categories = nativeComponentCategories.filter(category =>
     }
 
     search.addEventListener('input', filterComponents)
+    search.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || event.isComposing) return
+      cards.find(card => !card.hidden)?.querySelector('a')?.focus()
+    })
+    filterComponents()
   }
 
   document.addEventListener('astro:page-load', initializeNativeCatalog)
 </script>
 
 <style>
-  .native-catalog-hero {
-    display: grid;
-    gap: 1.5rem;
-    padding: clamp(1.5rem, 5vw, 3.5rem);
-    border: 1px solid hsl(var(--line));
-    border-radius: 1.5rem;
-    background:
-      radial-gradient(circle at 92% 0%, hsl(var(--brand) / 0.2), transparent 34%),
-      linear-gradient(145deg, hsl(var(--surface)), hsl(var(--surface-muted)));
-  }
-
-  .native-catalog-hero > div:first-child {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .native-catalog-hero__badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .native-catalog-hero h1 {
-    color: hsl(var(--ink));
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    font-weight: 900;
-    letter-spacing: -0.045em;
-    line-height: 0.98;
-  }
-
-  .native-catalog-hero p {
-    max-width: 48rem;
-    color: hsl(var(--ink-soft));
-    font-size: 1.05rem;
-    line-height: 1.75;
-  }
-
-  :global(.native-catalog-hero__stat) {
-    display: grid;
-    align-content: center;
-    gap: 0.2rem;
-    min-width: 12rem;
-    padding: 1.5rem;
-  }
-
-  .native-catalog-hero__stat strong {
-    color: hsl(var(--brand));
-    font-size: 3rem;
-    line-height: 1;
-  }
-
-  .native-catalog-hero__stat span {
-    color: hsl(var(--ink));
-    font-weight: 800;
-  }
-
-  .native-catalog-hero__stat small,
+  .docs-start h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); line-height: 1.1; font-weight: 700; }
+  .native-thumb { display: block; overflow: hidden; width: 100%; border-radius: var(--ui-radius); background: hsl(var(--canvas)); }
+  .native-thumb img { width: 100%; height: 12rem; object-fit: contain; }
+  .native-component-card[hidden] { display: none; }
   .native-component-card p {
     color: hsl(var(--ink-soft));
   }
@@ -250,41 +196,11 @@ const categories = nativeComponentCategories.filter(category =>
     align-items: end;
     justify-content: space-between;
     gap: 1.5rem;
-    margin-top: 3.5rem;
-  }
-
-  :global(.native-apple-guide) {
-    display: grid;
-    gap: 1.25rem;
     margin-top: 1.5rem;
-    padding: 1.5rem;
   }
 
-  .native-apple-guide > div:first-child {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  .native-apple-guide > div:first-child > p:first-child {
-    color: hsl(var(--brand));
-    font-size: 0.72rem;
-    font-weight: 900;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .native-apple-guide h2 {
-    color: hsl(var(--ink));
-    font-size: 1.25rem;
-    font-weight: 900;
-  }
-
-  .native-apple-guide > div:first-child > p:last-child {
-    max-width: 50rem;
-    color: hsl(var(--ink-soft));
-    line-height: 1.65;
-  }
-
+  .native-apple-guide { margin-top: .875rem; font-size: .875rem; }
+  .native-apple-guide p { margin-block: .75rem; }
   .native-apple-guide__targets {
     display: flex;
     flex-wrap: wrap;
@@ -321,17 +237,17 @@ const categories = nativeComponentCategories.filter(category =>
     width: min(100%, 20rem);
   }
 
-  .native-catalog-search > :global(svg) {
+  .native-catalog-search > :global(.ui-icon) {
     position: absolute;
     z-index: 1;
-    left: 0.85rem;
+    inset-inline-start: 0.85rem;
     color: hsl(var(--ink-muted));
     pointer-events: none;
   }
 
   .native-catalog-search :global(input) {
     width: 100%;
-    padding-left: 2.5rem;
+    padding-inline-start: 2.5rem;
   }
 
   .native-catalog-empty {
@@ -386,16 +302,6 @@ const categories = nativeComponentCategories.filter(category =>
     gap: 0.75rem;
   }
 
-  .native-component-card__top > span {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 0.7rem;
-    color: hsl(var(--brand));
-    background: hsl(var(--brand-soft));
-  }
-
   .native-component-card__top > div {
     display: flex;
     flex-wrap: wrap;
@@ -436,12 +342,6 @@ const categories = nativeComponentCategories.filter(category =>
     justify-content: flex-start;
     font-size: 0.875rem;
     font-weight: 800;
-  }
-
-  @media (min-width: 52rem) {
-    .native-catalog-hero {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
   }
 
   @media (max-width: 40rem) {

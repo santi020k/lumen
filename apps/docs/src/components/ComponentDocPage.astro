@@ -32,6 +32,8 @@ import { buildSnippets } from '../lib/snippets'
 import ChartUsageDetails from './ChartUsageDetails.astro'
 import CodeBlock from './CodeBlock.astro'
 import CommunityFeedback from './CommunityFeedback.astro'
+import ComponentFavorite from './ComponentFavorite.astro'
+import ComponentLab from './ComponentLab.astro'
 import DeviceFrameUsage from './DeviceFrameUsage.astro'
 import DocsActionLink from './DocsActionLink.astro'
 import DocsReferenceTable from './DocsReferenceTable.astro'
@@ -221,12 +223,6 @@ undefined}
           ))}
         </h1>
         <p>{component.summary}</p>
-        <dl class="component-doc-hero__facts" aria-label={`${component.name} support`}>
-          <div>
-            <dt><Icon decorative name="shield-check" size="sm" />Interaction</dt>
-            <dd>{requiresAstroRuntime ? 'Enhanced runtime' : 'Native markup'}</dd>
-          </div>
-        </dl>
       </div>
       <div class="component-doc-hero__actions">
         <DocsActionLink href="#api-title" variant="outline">
@@ -241,6 +237,7 @@ undefined}
           <Icon decorative name="swatch-book" size="sm" />
           {component.figmaNodeId ? 'View in Figma' : 'Figma library'}
         </DocsActionLink>
+        <ComponentFavorite name={component.name} slug={componentSlug} detail />
         <DotShape class="component-silhouette" count={305} aria-hidden="true">
           <svg viewBox="0 0 100 60" aria-hidden="true">
             <path stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" d={componentOutline(component.name,component.category)} />
@@ -268,6 +265,7 @@ undefined}
         snippets={snippets}
       >
         {component.name === 'VoiceRecorder' ? <VoiceRecorderDemo><Example /></VoiceRecorderDemo> : <Example />}
+        <ComponentLab slot="properties" componentName={component.name} />
       </FrameworkExample>
       {component.name === 'DotScene' && (
         <p id="standalone">
@@ -467,7 +465,8 @@ undefined}
         </div>
       </div>
       <p class="max-w-2xl text-sm/7 text-ink-soft">
-        Install the package for your runtime, or add a local wrapper with the registry command.
+        {requiresAstroRuntime ? 'Mount UIPrimitives once for Astro interactions.' : 'Astro uses native markup.'}
+        Use the registry command for a local wrapper.
       </p>
       <Tabs>
         <div role="tablist" aria-label="Package install">
@@ -535,8 +534,7 @@ undefined}
         >API reference
         </h2>
         <p class="max-w-2xl text-sm/7 text-ink-soft">
-          Props and runtime attributes for the Astro primitive. Other adapters follow their public
-          types and the framework notes above.
+          Astro props and runtime attributes. See the examples for other frameworks.
         </p>
       </div>
       <DocsReferenceTable
@@ -548,9 +546,9 @@ undefined}
 
     <section class="mt-10 space-y-3" aria-labelledby={customizationRows.length > 0 ? undefined : 'customize-title'}>
       <h2 id="customize-title">Customize {component.name}</h2>
-      <p>Start with semantic theme tokens and a class on the public component. Keep its accessible name, focus treatment, and interaction state intact.</p>
+      <p>Use theme tokens. Preserve accessible names, focus and interaction states.</p>
       <CodeBlock lang="css" title={styleExample.title} code={styleExample.code} />
-      <p>Apply <Code>product-{componentSlug}</Code> through Astro's <Code>class</Code>, React's <Code>className</Code>, or the custom element's <Code>class</Code>. Verify foreground and background contrast in both schemes.</p>
+      <p>Apply <Code>product-{componentSlug}</Code> via <Code>class</Code> or React’s <Code>className</Code>. Check contrast in both schemes.</p>
       {component.name === 'Hero' && (
         <p>
           The title can grow up to <Code>16ch</Code> wide. Adjust the gap between the copy and the
@@ -570,7 +568,7 @@ undefined}
         </p>
       )}
       {customizationRows.length > 0 && <DocsReferenceTable columns={['Hook', 'Values', 'Default', 'Contract']} rows={customizationRows.map(row => [row.attribute, row.values, row.defaultValue, row.description])} labelledBy="customize-title" />}
-      <p>Use the documented hooks above and adapter types when targeting component states. <Link href="/docs/web/themes">Theme guide</Link> · <Link href="/docs/accessibility-evidence">Accessibility verification scope</Link></p>
+      <p><Link href="/docs/web/themes">Theme guide</Link> · <Link href="/docs/accessibility-evidence">Accessibility verification scope</Link></p>
     </section>
 
     {component.keyboardInteractions && (

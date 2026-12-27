@@ -1365,9 +1365,8 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   top: var(--docs-sticky-top);
   display: grid;
   gap: 0.65rem;
-  margin: -0.5rem calc(-1 * var(--docs-shell-inline-padding)) 1.5rem;
-  padding: 0.5rem var(--docs-shell-inline-padding);
-  border-radius: 0;
+  margin: -0.5rem calc(-1 * var(--docs-shell-inline-padding)) 1rem;
+  padding: 0 var(--docs-shell-inline-padding);
   background: hsl(var(--canvas) / 0.9);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
@@ -1379,6 +1378,16 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+@media (max-width: 63.999rem) {
+  .docs-mobile-navigation-bar__header {
+    padding: 0.25rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-lg);
+    box-shadow: 0 4px 14px hsl(var(--ink) / 0.06);
+    background: hsl(var(--surface) / 0.94);
+  }
 }
 
 /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
@@ -1588,12 +1597,12 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   position: relative;
   isolation: isolate;
   display: grid;
-  gap: 1.25rem;
-  margin-bottom: 2rem;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
   overflow: hidden;
-  padding: clamp(1.25rem, 3vw, 2rem);
+  padding: clamp(1rem, 2vw, 1.5rem);
   border: 1px solid hsl(var(--line) / 0.78);
-  border-radius: 1.5rem;
+  border-radius: var(--ui-radius-lg);
 }
 
 .component-doc-hero__copy {
@@ -1664,48 +1673,6 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   .component-doc-hero__actions > :first-child {
     display: none;
   }
-}
-
-.component-doc-hero__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1.25rem 0 0;
-}
-
-.component-doc-hero__facts > div {
-  display: inline-flex;
-  min-width: 0;
-  max-width: 100%;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.7rem 0.35rem 0.55rem;
-  border: 1px solid hsl(var(--line) / 0.78);
-  border-radius: 999px;
-  background: hsl(var(--canvas) / 0.7);
-  font-size: 0.75rem;
-}
-
-.component-doc-hero__facts dt {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: hsl(var(--ink-muted));
-  font-weight: 700;
-}
-
-.component-doc-hero__facts dd {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  color: hsl(var(--ink));
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.component-doc-hero__facts code {
-  font-size: 0.72rem;
 }
 
 .component-doc-guidance {
@@ -1896,6 +1863,10 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   gap: 1rem;
   margin-top: 3.5rem;
   scroll-margin-top: 10rem;
+}
+
+.component-doc-page > .component-doc-section:first-of-type {
+  margin-top: 1.5rem;
 }
 
 .component-doc-section > * {
@@ -2459,10 +2430,6 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   transform: translateY(-50%);
 }
 
-.component-doc-hero__facts dt .ui-icon {
-  color: hsl(var(--brand));
-}
-
 .docs-sidebar__group--collapsible summary .ui-icon {
   color: hsl(var(--ink-muted));
   transition: transform 150ms ease;
@@ -2811,4 +2778,34 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 :root[data-ui-motion="reduce"]::view-transition-old(*),
 :root[data-ui-motion="reduce"]::view-transition-new(*) {
   animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-ui-motion="reduce"])
+    .docs-shell
+    :is(
+      .docs-start,
+      .component-doc-hero,
+      .native-detail-hero,
+      .docs-mobile-navigation-bar,
+      .framework-example__canvas
+    ) {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .docs-content > section:target {
+    animation: docs-section-arrive 200ms ease-out;
+  }
+}
+
+@keyframes docs-section-arrive {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
 }

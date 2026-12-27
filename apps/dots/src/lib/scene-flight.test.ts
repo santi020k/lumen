@@ -1,6 +1,283 @@
 // @vitest-environment jsdom
-import { expect, test, vi } from 'vitest'
-import { flightPosition, sceneLayers } from './scene-flight.js'
+import type { DotScrollFrame } from '@santi020k/lumen-dots'
+import { afterEach, expect, test, vi } from 'vitest'
+import { createWarmup } from './flight-warmup.js'
+import { flightPosition, sceneFlight, sceneLayers } from './scene-flight.js'
+
+// Record every sample, ranking and first paint the flight asks the scenes for.
+const studio = vi.hoisted(() => ({ reads: [] as string[], primes: [] as string[], tracks: 0 }))
+
+vi.mock('@santi020k/lumen-core/dot-studio', () => ({
+  readDotFrame: (node: HTMLElement) => {
+    studio.reads.push(node.className)
+    return {
+      width: Number(node.dataset.w ?? 300),
+      height: Number(node.dataset.h ?? 600),
+      particles: [{ x: 1, y: 2, radius: 1, alpha: 1, paint: '#ffffff' }]
+    }
+  },
+  primeDotFrame: (node: HTMLElement) => {
+    studio.primes.push(node.className)
+    node.dataset.dots = 'live'
+  },
+  createDotTracks: (_ink: unknown, _width: number, _height: number, count: number) => {
+    studio.tracks++
+    return new Float32Array(count * 7).fill(0.5)
+  }
+}))
+
+type Resized = (entries: Array<{ target: Element }>) => void
+const resizeCallbacks: Resized[] = []
+const cleanups: Array<() => void> = []
+
+class FakeResizeObserver {
+  observe = () => undefined
+  unobserve = () => undefined
+  disconnect = () => undefined
+  constructor(callback: Resized) {
+    resizeCallbacks.push(callback)
+  }
+}
+
+afterEach(() => {
+  for (const cleanup of cleanups.splice(0)) cleanup()
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+  resizeCallbacks.length = 0
+  studio.reads.length = 0
+  studio.primes.length = 0
+  studio.tracks = 0
+})
+
+const count = (node: string) => studio.reads.filter(read => read === node).length
+
+const stage = (phone = true) => {
+  vi.stubGlobal('ResizeObserver', FakeResizeObserver)
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: () => ({ matches: phone, addEventListener: () => undefined, removeEventListener: () => undefined })
+  })
+  const root = document.createElement('main')
+  const scene = (name: string, attribute: string) => {
+    const node = document.createElement('div')
+    node.className = name
+    node.setAttribute(attribute, '')
+    root.append(node)
+    return node
+  }
+  const tide = scene('tide', 'data-tide')
+  const portrait = scene('portrait', 'data-afterglow')
+  const lettering = scene('lettering', 'data-lettering')
+  const study = scene('study', 'data-work')
+  tide.dataset.dots = 'live'
+  document.body.append(root)
+  // A manual quiet moment: each slot gets no spare time, so it runs exactly one job.
+  const slots: Array<(remaining: () => number) => void> = []
+  const warmup = createWarmup(run => {
+    slots.push(run)
+    return () => {
+      const index = slots.indexOf(run)
+      if (index >= 0) slots.splice(index, 1)
+    }
+  })
+  const flight = sceneFlight(root, () => undefined, warmup)
+  if (!flight) throw new Error('The scene flight did not start.')
+  cleanups.push(flight.dispose, warmup.dispose)
+  const stages = new Map<HTMLElement, DOMRect>([
+    [tide, new DOMRect(0, 0, 300, 600)],
+    [portrait, new DOMRect(0, 700, 300, 600)],
+    [lettering, new DOMRect(0, 1400, 300, 600)],
+    [study, new DOMRect(0, 0, 0, 0)]
+  ])
+  const draws: string[] = []
+  const noop = () => undefined
+  const record = (x: number, y: number) => {
+    draws.push(`${x.toFixed(4)},${y.toFixed(4)}`)
+  }
+  const context = {
+    save: noop,
+    restore: noop,
+    beginPath: noop,
+    fill: noop,
+    fillRect: record,
+    arc: record,
+    globalAlpha: 1,
+    fillStyle: '',
+    globalCompositeOperation: 'source-over'
+  }
+  const canvas = document.createElement('canvas')
+  Object.defineProperty(canvas, 'getContext', { value: () => context })
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('The stub context is missing.')
+  const frame = (progress: number, change: Partial<DotScrollFrame> = {}) => {
+    flight.draw(ctx, { intro: 1, progress, reduced: false, width: phone ? 390 : 1280, height: 800, ...change }, stages)
+  }
+  const flush = () => {
+    for (let turn = 0; slots.length; turn++) {
+      if (turn > 50) throw new Error('The warm-up did not settle.')
+      slots.shift()?.(() => 0)
+    }
+  }
+  const scroll = () => {
+    window.dispatchEvent(new Event('scroll'))
+  }
+  return { root, tide, portrait, flight, frame, flush, slots, scroll, draws, stages }
+}
+
+test('runs one job per quiet moment, more when time is left, and nothing after disposal', () => {
+  const slots: Array<(remaining: () => number) => void> = []
+  const warmup = createWarmup(run => {
+    slots.push(run)
+    return () => {
+      slots.length = 0
+    }
+  })
+  const done: number[] = []
+  let left = 3
+  warmup.add(() =>
+    left > 0
+      ? () => {
+          done.push(left--)
+        }
+      : undefined
+  )
+  warmup.wake()
+  warmup.wake()
+  expect(slots).toHaveLength(1)
+  slots.shift()?.(() => 0)
+  expect(done).toEqual([3])
+  expect(slots).toHaveLength(1)
+  slots.shift()?.(() => 10)
+  expect(done).toEqual([3, 2, 1])
+  expect(slots).toHaveLength(0)
+  left = 1
+  warmup.wake()
+  warmup.dispose()
+  expect(slots).toHaveLength(0)
+  expect(done).toEqual([3, 2, 1])
+})
+
+test('writes scene attributes only on change and reports each wake once', () => {
+  vi.useFakeTimers()
+  const node = document.createElement('div')
+  node.dataset.dots = 'live'
+  const toggle = vi.spyOn(node, 'toggleAttribute')
+  const wake = vi.fn()
+  const { hold, layer, release, held } = sceneLayers([node], wake)
+  hold()
+  hold()
+  layer(node, 0.5)
+  layer(node, 0.5)
+  expect(toggle).toHaveBeenCalledTimes(1)
+  expect(held()).toBe(true)
+  vi.advanceTimersByTime(125)
+  expect(wake).toHaveBeenCalledTimes(1)
+  expect(node.hasAttribute('data-dot-suspended')).toBe(false)
+  release()
+  expect(wake).toHaveBeenCalledTimes(1)
+})
+
+test('prepares the next scenes during a swipe and starts the flight from the held tide without sampling', () => {
+  vi.useFakeTimers()
+  const { tide, root, frame, flush, scroll, draws } = stage()
+  frame(0)
+  flush()
+  // The live tide keeps moving at rest, so only the scenes ahead are prepared.
+  expect(studio.reads).toEqual(['portrait', 'lettering'])
+  expect(studio.primes).toEqual(['portrait', 'lettering'])
+  scroll()
+  expect(tide.hasAttribute('data-dot-suspended')).toBe(true)
+  frame(0.04)
+  flush()
+  expect(count('tide')).toBe(1)
+  scroll()
+  frame(0.09)
+  flush()
+  scroll()
+  frame(0.2)
+  expect(root.dataset.flight).toBe('1')
+  expect(draws.length).toBeGreaterThan(0)
+  expect(studio.reads).toHaveLength(3)
+  expect(studio.tracks).toBe(3)
+})
+
+test('samples the live tide again once it wakes between swipes', () => {
+  vi.useFakeTimers()
+  const { tide, frame, flush, scroll } = stage()
+  frame(0)
+  flush()
+  scroll()
+  frame(0.04)
+  flush()
+  vi.advanceTimersByTime(125)
+  expect(tide.hasAttribute('data-dot-suspended')).toBe(false)
+  frame(0.05)
+  flush()
+  expect(count('tide')).toBe(1)
+  frame(0.2)
+  expect(count('tide')).toBe(2)
+})
+
+test('stretches prepared tracks across a same-shape resize and resamples after the leg', () => {
+  const { portrait, frame, flush, stages } = stage(false)
+  frame(0)
+  flush()
+  expect(studio.reads).toEqual(['portrait', 'lettering'])
+  portrait.dataset.h = '640'
+  resizeCallbacks.at(-1)?.([{ target: portrait }])
+  frame(0.2)
+  // The live desktop tide is sampled when its leg starts; the portrait is reused.
+  expect(studio.reads).toEqual(['portrait', 'lettering', 'tide'])
+  frame(0.9)
+  flush()
+  expect(count('portrait')).toBe(2)
+  // A box that turns sideways can't stretch its old tracks.
+  stages.set(portrait, new DOMRect(0, 700, 600, 300))
+  resizeCallbacks.at(-1)?.([{ target: portrait }])
+  frame(1.3)
+  expect(count('portrait')).toBe(3)
+})
+
+test('never flies an edited scene with its old dots', async () => {
+  const { portrait, frame, flush } = stage(false)
+  frame(0)
+  flush()
+  portrait.dataset.config = '{"pattern":"heart"}'
+  await new Promise(resolve => {
+    setTimeout(resolve, 0)
+  })
+  frame(0.2)
+  expect(count('portrait')).toBe(2)
+})
+
+test('prepares nothing under reduced motion or during the intro and stops after disposal', () => {
+  const { flight, frame, flush, slots } = stage()
+  frame(0, { reduced: true })
+  frame(0, { intro: 0.5 })
+  expect(slots).toHaveLength(0)
+  frame(0)
+  expect(slots).toHaveLength(1)
+  flight.dispose()
+  flush()
+  expect(studio.reads).toEqual([])
+})
+
+test('draws the same particles for the same scroll position in either direction', () => {
+  const { frame, flush, draws } = stage(false)
+  frame(0)
+  flush()
+  const at = (progress: number) => {
+    draws.length = 0
+    frame(progress)
+    return draws.join(' ')
+  }
+  const positions = [0.3, 0.5, 0.7, 1.3, 1.6]
+  const forward = positions.map(at)
+  const backward = [...positions].reverse().map(at).reverse()
+  expect(backward).toEqual(forward)
+  expect(forward.every(Boolean)).toBe(true)
+})
 
 test('holds painted layers through a swipe and wakes only visible scenes after the last movement', () => {
   vi.useFakeTimers()

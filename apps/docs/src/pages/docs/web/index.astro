@@ -9,6 +9,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Collapsible,
   DotPageTransition,
   DotText,
   Eyebrow,
@@ -88,11 +89,12 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
             </h3>
             <Badge variant="outline">{guide.packageName}</Badge>
           </div>
-          <ul>
-            {guide.body.map(item => (
-              <li>{item}</li>
-            ))}
-          </ul>
+          <Collapsible class="framework-notes">
+            <summary>{guide.title} integration notes</summary>
+            <ul>
+              {guide.body.map(item => <li>{item}</li>)}
+            </ul>
+          </Collapsible>
           <span class="docs-framework-guide__more" aria-hidden="true">
             Open the {guide.title} guide <Icon decorative name="arrow-right" size="sm" />
           </span>
@@ -125,8 +127,7 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
       <p>Component CSS</p>
       <h2 id="global-styles-title">Choose your style setup</h2>
       <p>
-        Astro components import their own styles. React and Elements load the foundation
-        once and each used component stylesheet. Full CSS remains supported; Tailwind is optional.
+        Astro imports styles automatically. For React and Elements, load the foundation and component styles or the full stylesheet. Tailwind is optional.
       </p>
     </div>
     <div class="
@@ -453,6 +454,12 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
     inset: 0;
     border-radius: inherit;
     content: "";
+  }
+
+  .framework-notes {
+    position: relative;
+    z-index: 1;
+    font-size: .875rem;
   }
 
   .docs-framework-guides ul {
