@@ -567,8 +567,8 @@ rsx! {
 }
 ```
 
-- A managed form keeps browser constraint validation, like `DialogForm`: native constraints such as
-  `type="email"`, `pattern`, or `min` run before the submit, then the Rust rules. Add
+- Like `DialogForm`, a managed form lets the browser check constraints such as `type="email"`,
+  `pattern` and `min` before running Rust rules on submission. Add
   `novalidate: true` to validate only in Rust, and put checks such as email format and minimum length
   in `Field validate` or `Form validate`.
 - A control validates when it loses focus. Once its error shows, it validates on every edit.
