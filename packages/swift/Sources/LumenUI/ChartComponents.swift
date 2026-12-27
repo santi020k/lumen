@@ -141,6 +141,8 @@ public struct LumenChartDatum: Identifiable, Sendable {
     public let label: String?
     public let size: Double?
     public let tone: LumenChartTone?
+    /// Line marker override. Supply toneLabel for the corresponding spoken meaning.
+    public let pointColor: Color?
     public let toneLabel: String?
     public let x: LumenChartX
     public let y: Double?
@@ -154,6 +156,19 @@ public struct LumenChartDatum: Identifiable, Sendable {
         tone: LumenChartTone? = nil,
         toneLabel: String? = nil
     ) {
+        self.init(id: id, x: x, y: y, label: label, size: size, tone: tone, toneLabel: toneLabel, pointColor: nil)
+    }
+
+    public init(
+        id: String,
+        x: LumenChartX,
+        y: Double?,
+        label: String? = nil,
+        size: Double? = nil,
+        tone: LumenChartTone? = nil,
+        toneLabel: String? = nil,
+        pointColor: Color?
+    ) {
         self.id = id
         self.x = x
         self.y = y
@@ -161,6 +176,7 @@ public struct LumenChartDatum: Identifiable, Sendable {
         self.size = size
         self.tone = tone
         self.toneLabel = toneLabel
+        self.pointColor = pointColor
     }
 }
 
@@ -1067,6 +1083,7 @@ public struct LumenLineChart: View {
     @Environment(\.lumenTheme) private var theme
     @Environment(\.locale) private var locale
 
+    private let yRange: ClosedRange<Double>?
     private let area: Bool
     private let description: String?
     private let heading: String?
@@ -1094,6 +1111,27 @@ public struct LumenLineChart: View {
         bare: Bool = false,
         height: CGFloat = 220
     ) {
+        self.init(label: label, series: series, heading: heading, description: description, summary: summary,
+                  labels: labels, area: area, reference: reference, showData: showData, selection: selection,
+                  bare: bare, height: height, yRange: nil)
+    }
+
+    public init(
+        label: String,
+        series: [LumenChartSeries],
+        heading: String? = nil,
+        description: String? = nil,
+        summary: String? = nil,
+        labels: LumenChartLabels = .english,
+        area: Bool = false,
+        reference: LumenChartReference? = nil,
+        showData: Bool = true,
+        selection: Binding<LumenChartSelection?>? = nil,
+        bare: Bool = false,
+        height: CGFloat = 220,
+        yRange: ClosedRange<Double>?
+    ) {
+        self.yRange = yRange
         self.bare = bare
         self.height = height.isFinite && height > 0 ? height : 220
         self.label = label
@@ -1120,6 +1158,7 @@ public struct LumenLineChart: View {
         let axis = LumenChartValueAxis(
             values: lumenChartAxisValues(series) + [reference?.value],
             includeZero: false,
+            yRange: yRange,
             format: labels.customFormatValue,
             locale: locale
         )
@@ -1168,11 +1207,11 @@ public struct LumenLineChart: View {
                         )
                     }
                     ForEach(Array(segments.enumerated()), id: \.element.id) { pointIndex, segmented in
-                        // A point with its own tone always shows, filled in that tone.
-                        if let pointTone = segmented.point.tone {
+                        // Always show explicitly styled points, even when thinning dense series.
+                        if let marker = segmented.point.pointColor ?? segmented.point.tone.map({ theme.chartColor($0) }) {
                             lumenPointMarker(
                                 point: segmented.point,
-                                fill: theme.chartColor(pointTone),
+                                fill: marker,
                                 stroke: theme.colors.surface,
                                 diameter: 9
                             )

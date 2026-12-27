@@ -19,11 +19,22 @@ struct LumenChartValueAxis {
     init(
         values: [Double?],
         includeZero: Bool,
+        yRange: ClosedRange<Double>? = nil,
         count: Double = LumenChartAxisScale.defaultTickCount,
         format: ((Double) -> String)? = nil,
         locale: Locale
     ) {
-        let domain = LumenChartAxisScale.axisDomain(values, includeZero: includeZero, count: count)
+        let domain: LumenChartAxisDomain
+        if let yRange, yRange.lowerBound.isFinite, yRange.upperBound.isFinite,
+           yRange.lowerBound < yRange.upperBound,
+           values.allSatisfy({ value in
+               guard let value, value.isFinite else { return true }
+               return yRange.contains(value)
+           }) {
+            domain = LumenChartAxisDomain(lower: yRange.lowerBound, upper: yRange.upperBound)
+        } else {
+            domain = LumenChartAxisScale.axisDomain(values, includeZero: includeZero, count: count)
+        }
         let ticks = LumenChartAxisScale.ticks(domain, count: count)
 
         self.init(

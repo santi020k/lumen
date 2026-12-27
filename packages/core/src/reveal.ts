@@ -264,7 +264,11 @@ export const createLumenRevealController = (
         const visible = isRevealing(entry, threshold)
 
         // Content reached during a fling, jump or anchor landing shows at once, without its delays.
-        if (visible && once && catchUp?.active() === true && !isPressed()) {
+        // A landing can stop with the content only partly in view, short of the threshold, so any
+        // real intersection counts here; otherwise it would stay hidden until the next scroll.
+        const reached = visible || (entry.isIntersecting && entry.intersectionRatio > 0)
+
+        if (reached && once && catchUp?.active() === true && !isPressed()) {
           showWithoutAnimation()
 
           return

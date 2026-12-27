@@ -50,3 +50,93 @@
   /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat the higher-specificity bound odometer reel rules */
   translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20) !important;
 }
+
+/* Reading surfaces. Keep scroll progress local to each edge, even for nested sections. */
+@property --ui-curve-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.38;
+}
+
+@property --ui-curve-end-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.42;
+}
+
+@keyframes ui-curve-enter {
+  from {
+    --ui-curve-progress: 1;
+  }
+  to {
+    --ui-curve-progress: 0;
+  }
+}
+
+@keyframes ui-curve-exit {
+  from {
+    --ui-curve-end-progress: 1;
+  }
+  to {
+    --ui-curve-end-progress: 0;
+  }
+}
+
+@layer lumen.components {
+  [data-ui-curve] {
+    --_ui-sheet-depth: calc(
+      var(--ui-curve-flat, 1rem) +
+      (var(--ui-curve-deep, 8rem) - var(--ui-curve-flat, 1rem)) *
+      var(--ui-curve-progress, 0.38)
+    );
+    border-top-left-radius: 50% var(--_ui-sheet-depth);
+    border-top-right-radius: 50% var(--_ui-sheet-depth);
+  }
+
+  [data-ui-curve-end] {
+    --_ui-sheet-end-depth: calc(
+      var(--ui-curve-end-flat, 1rem) +
+      (var(--ui-curve-end-deep, 6rem) - var(--ui-curve-end-flat, 1rem)) *
+      var(--ui-curve-end-progress, 0.42)
+    );
+    border-bottom-left-radius: 50% var(--_ui-sheet-end-depth);
+    border-bottom-right-radius: 50% var(--_ui-sheet-end-depth);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      [data-ui-curve]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+        animation: ui-curve-enter linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover var(--ui-curve-range, 80vh);
+      }
+
+      [data-ui-curve-end]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+        animation: ui-curve-exit linear both;
+        animation-timeline: view();
+        animation-range: var(--ui-curve-end-range, cover calc(100% - 100vh) cover calc(100% - 25vh));
+      }
+
+      [data-ui-curve][data-ui-curve-end]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+        animation:
+          ui-curve-enter linear both,
+          ui-curve-exit linear both;
+        animation-timeline: view(), view();
+        animation-range:
+          cover 0% cover var(--ui-curve-range, 80vh),
+          var(--ui-curve-end-range, cover calc(100% - 100vh) cover calc(100% - 25vh));
+      }
+    }
+
+    :is(
+      [data-ui-scroll-reveal][data-ui-scroll-reveal-bound="true"],
+      [data-ui-reveal-group][data-ui-scroll-reveal-bound="true"] > *
+    ):not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+      --ui-reveal-transition:
+        opacity var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
+        var(--ui-reveal-start, var(--ui-reveal-delay, 0ms)),
+        transform var(--ui-motion-duration, var(--ui-duration-slow)) var(--ui-ease-emphasized)
+        var(--ui-reveal-start, var(--ui-reveal-delay, 0ms));
+    }
+  }
+}
