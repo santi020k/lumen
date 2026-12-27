@@ -93,6 +93,7 @@ test('the same particle keeps its identity when changing geometry and depth', ()
   if (!point) throw new Error('Missing particle')
   expect(projectDot(sphere, point, 40, 80, 0, 1)).not.toEqual(projectDot(ring, point, 40, 80, 1, 1))
 })
+
 test('cached transition projections match a fresh render across frames, scenes and aspect changes', () => {
   const project = readDotProject({
     playback: 'loop',

@@ -123,6 +123,7 @@ export const layoutDotPattern = (
     bottom = Math.max(bottom, rect.bottom + 64)
   }
 
+  const first = quiet[0]
   let progress = previous.length > 0 ? 0 : 1
 
   let lastTime = 0
@@ -156,10 +157,12 @@ export const layoutDotPattern = (
       dot.x = dot.fromX + (screenX - dot.fromX) * mix
       dot.y = dot.fromY + (screenY - dot.fromY) * mix
       dot.depth = clampDot(0.5 + 0.57 * (depth * cosX + y * sinX))
-      dot.presence =
-        dot.x > left && dot.x < right && dot.y > top && dot.y < bottom
-          ? rampDot(16, 64, distanceToDotRects(quiet, dot.x, dot.y))
-          : 1
+      dot.presence = 1
+      if (first && dot.x > left && dot.x < right && dot.y > top && dot.y < bottom) {
+        // On a narrow screen the content can cover most of the pattern.
+        const inside = dot.x >= first.left && dot.x <= first.right && dot.y >= first.top && dot.y <= first.bottom
+        dot.presence = inside ? 0 : rampDot(16, 64, distanceToDotRects(quiet, dot.x, dot.y))
+      }
 
       if (wave) {
         dot.presence *= rampDot(0, width * 0.14, Math.min(dot.x, width - dot.x))
