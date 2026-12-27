@@ -16,10 +16,9 @@ const expectOpen = async (page: Page, id: (typeof sections)[number]): Promise<vo
 const tab = (page: Page, name: string): Locator =>
   page.getByRole('tablist', { name: 'Interactions' }).getByRole('tab', { name, exact: true })
 
-test('the home link opens seven keyboard-accessible tabs with shared motion controls', async ({ page }) => {
+test('Playground Studio opens seven keyboard-accessible tabs with shared motion controls', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
-  await page.locator('#playgrounds a[href="/playground"]').click()
+  await page.goto('/playground')
 
   const gallery = page.locator('[data-interaction-playground]')
   await expect(page.getByRole('tablist', { name: 'Interactions' }).getByRole('tab')).toHaveCount(labels.length)

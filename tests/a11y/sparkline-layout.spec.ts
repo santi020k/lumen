@@ -28,16 +28,3 @@ for (const width of [390, 1440]) {
     }
   })
 }
-
-for (const width of [390, 1440]) {
-  test(`Homepage revenue card keeps a round endpoint at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 1000 })
-    await page.goto('/')
-    await page.evaluate(() => document.fonts.ready)
-    const card = page.locator('.home-workbench__stat').first()
-    const marker = await card.locator('.ui-sparkline__endpoint').boundingBox()
-    if (!marker) throw new Error('Revenue endpoint has no visible bounds')
-    expect(marker.width).toBe(marker.height)
-    await card.screenshot({ path: `/tmp/sparkline-after-${width}.png` })
-  })
-}

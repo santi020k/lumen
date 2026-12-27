@@ -6,7 +6,7 @@
  * Each snippet renders the same card: a section header, a required "Release name" field that shows
  * "Enter a release name." while the trimmed value is empty, an accessibility-review checkbox with a
  * description, a warning or success alert, and a "Request review" button that stays disabled until
- * the name is filled in and the review is checked. The Astro snippet lives beside the live demo.
+ * the name is filled in and the review is checked.
  */
 export type ParityPlatformId = 'astro' | 'compose' | 'dioxus' | 'elements' | 'react' | 'react-native' | 'swiftui'
 
@@ -26,7 +26,7 @@ export interface ParityNameRow {
 }
 
 /**
- * The Astro version of the screen. The homepage renders the same markup live beside it. It stays in a
+ * The Astro version of the screen stays in a
  * TypeScript module because Biome ends Astro front matter at any line that starts with three dashes.
  */
 export const parityAstroSnippet = `---

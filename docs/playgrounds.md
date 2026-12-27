@@ -93,8 +93,7 @@ publication workflow.
 
 ## Try Lumen and use it as a reference
 
-Start at the [homepage playground section](https://lumen.santi020k.com/#playgrounds). Choose a
-browser preview for a quick evaluation or install a native gallery to explore device interactions.
+Choose a browser preview for a quick evaluation or install a native gallery to explore device interactions.
 
 | Platform                     | Try it                                                                                              | Guide and implementation reference                                                                                                  |
 | ---------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

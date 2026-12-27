@@ -2,16 +2,14 @@
 
 [Documentation app](../../README.md) · [Motion studio](../../../motion/README.md) · [Marketing package](../../../../docs/marketing/README.md)
 
-## Homepage film
+## Atlas film
 
-The 15-second silent Atlas demo uses captures of the [homepage workbench](../../src/components/HomeWorkbench.astro)
+The 15-second silent Atlas demo uses captures of the former homepage dashboard
 and an original animation rendered in Higgsfield’s cloud sandbox. The animation follows the six revenue
 points into the amber dot in the official Lumen logo.
 
-The [player](../../src/components/HomeFilm.astro) loads [landscape](atlas-launch.mp4) or
-[portrait](atlas-launch-vertical.mp4) when a visitor chooses **Watch 15s demo**. Both files are H.264
-at 30 fps with no audio track. Keep the text description in the player aligned with the footage.
-The campaign generator below leaves these two files alone.
+The [landscape](atlas-launch.mp4) and [portrait](atlas-launch-vertical.mp4) versions use H.264
+at 30 fps with no audio track. The campaign generator leaves these two files alone.
 
 ## Campaign assets
 
