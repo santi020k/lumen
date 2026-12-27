@@ -1,0 +1,49 @@
+---
+import { Button, Dialog, Icon, Input, Label, Textarea } from '@santi020k/lumen-astro'
+import { scenes } from '../../lib/scene-options'
+---
+<Dialog class="scene-tools" aria-labelledby="tools-title" id="scene-tools">
+  <div class="row">
+    <Button size="icon" variant="ghost" aria-label="Back to tools" data-tool="home" hidden><Icon name="arrow-left" decorative/></Button>
+    <h3 id="tools-title">Studio tools</h3>
+    <Button size="icon" variant="ghost" data-ui-dialog-close aria-label="Close tools"><Icon name="x" decorative/></Button>
+  </div>
+  <div data-tool-page="home">
+    <div class="tiles">
+      {([['templates','Templates','layers'],['saved','My scenes','folder'],['export','Export code','code'],['fullscreen','Fullscreen','maximize']] as const).map(([id,label,icon])=>
+        <Button variant="outline" data-tool={id}><Icon name={icon} size="sm" decorative/>{label}</Button>)}
+    </div>
+    <div class="field"><h4>Layout</h4><div class="choices">
+      {['Stack','Row','Grid'].map(label=><Button variant="outline" size="sm" data-arrange={label.toLowerCase()}>{label}</Button>)}
+    </div></div>
+    <div class="field"><h4>Spacing</h4><div class="choices">
+      {['Auto','Tight','Wide'].map(label=><Button variant="outline" size="sm" data-gap={label.toLowerCase()}>{label}</Button>)}
+    </div></div>
+    <div class="field"><h4>Preview width</h4><div class="choices">
+      {['Desktop','Tablet','Phone'].map(label=><Button variant="outline" size="sm" data-device={label.toLowerCase()}>{label}</Button>)}
+    </div></div>
+    <Button data-ui-dialog-close>Done</Button>
+  </div>
+  <div data-tool-page="templates" hidden>
+    <div class="tiles">{scenes.slice(3).map(scene=><Button data-template={scene.id} variant="outline"><Icon name={scene.icon} decorative size="sm"/>{scene.label}</Button>)}</div>
+  </div>
+  <div data-tool-page="saved" hidden>
+    <div class="field"><Label for="save-name">Scene name</Label><Input id="save-name" maxlength={64}/></div>
+    <Button data-save-new>Save on this device</Button>
+    <div data-saved-list></div>
+    <template data-saved-template>
+      <div class="saved-entry">
+        <Button variant="ghost" data-open-saved><span data-entry-name></span></Button>
+        <Button variant="ghost" size="icon" data-copy-saved title="Duplicate scene" aria-label="Duplicate scene"><Icon name="copy" decorative size="sm"/></Button>
+        <Button variant="ghost" size="icon" data-delete-saved title="Delete scene" aria-label="Delete scene"><Icon name="trash" decorative size="sm"/></Button>
+      </div>
+    </template>
+  </div>
+  <div data-tool-page="export" hidden>
+    <div class="choices" data-platforms></div>
+    <template data-platform-template><Button size="sm" variant="outline" data-platform><span></span></Button></template>
+    <Textarea readonly rows={10} data-export-code aria-label="Scene code" spellcheck="false" wrap="off"/>
+    <Button data-copy-code>Copy code</Button>
+  </div>
+  <small role="status" data-tools-status></small>
+</Dialog>

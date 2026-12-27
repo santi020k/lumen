@@ -12,12 +12,16 @@ import {
   moveLayer,
   orderStyles,
   playbackPlan,
+  previewEntries,
   readLayers,
+  readTrigger,
   removeInsert,
+  resolveMotion,
   setInsertHidden,
   setLayerEffect,
   setLayerMotion,
   stepLayer,
+  triggerEntries,
   writeLayers
 } from './scene-layers.js'
 
@@ -138,7 +142,97 @@ describe('motion and effects', () => {
   })
 })
 
+describe('triggers', () => {
+  it('default to entrance for every entry', () => {
+    expect(resolveMotion(global).trigger).toBe('entrance')
+    const plan = playbackPlan(createLayerState(), ['icon', 'action'], global)
+    expect(plan.entries.every(entry => entry.trigger === 'entrance' && entry.scope === 'card')).toBe(true)
+    expect(triggerEntries(plan, 'entrance')).toHaveLength(plan.entries.length)
+    expect(triggerEntries(plan, 'hover')).toEqual([])
+  })
+
+  it('a global trigger moves the whole card, keeps its stagger and leaves nothing for entrance', () => {
+    const plan = playbackPlan(createLayerState(), ['icon', 'badge'], { ...global, trigger: 'hover', loop: true })
+    expect(triggerEntries(plan, 'entrance')).toEqual([])
+    expect(triggerEntries(plan, 'hover').map(entry => [entry.key, entry.delay])).toEqual([
+      ['icon', 0],
+      ['badge', 75],
+      ['title', 150]
+    ])
+    expect(triggerEntries(plan, 'hover', 'icon')).toEqual([])
+    expect(plan.cycle).toBe(0)
+  })
+
+  it('a layer trigger responds to that layer alone and skips the stagger offset', () => {
+    const state = setLayerMotion(createLayerState(), 'badge', { trigger: 'click', delay: 100 })
+    const plan = playbackPlan(state, ['icon', 'badge', 'progress'], global)
+    expect(triggerEntries(plan, 'click')).toEqual([])
+    expect(triggerEntries(plan, 'click', 'icon')).toEqual([])
+    expect(triggerEntries(plan, 'click', 'badge')).toEqual([
+      expect.objectContaining({ key: 'badge', delay: 100, scope: 'layer', trigger: 'click' })
+    ])
+    expect(triggerEntries(plan, 'entrance').map(entry => [entry.key, entry.delay])).toEqual([
+      ['icon', 0],
+      ['title', 150],
+      ['progress', 225]
+    ])
+  })
+
+  it('a layer set back to entrance keeps its place in the stagger', () => {
+    const state = setLayerMotion(createLayerState(), 'badge', { trigger: 'entrance' })
+    const plan = playbackPlan(state, ['icon', 'badge'], { ...global, trigger: 'visibility' })
+    expect(triggerEntries(plan, 'entrance')).toEqual([
+      expect.objectContaining({ key: 'badge', delay: 75, scope: 'layer' })
+    ])
+    expect(triggerEntries(plan, 'visibility').map(entry => entry.key)).toEqual(['icon', 'title'])
+  })
+
+  it('the cycle counts only looping entrance entries', () => {
+    let state = setLayerMotion(createLayerState(), 'action', { trigger: 'hover', loop: true, duration: 1800 })
+    expect(playbackPlan(state, ['icon', 'action'], global).cycle).toBe(0)
+    state = setLayerMotion(state, 'icon', { loop: true })
+    // The title, third in the stagger at 75 ms, ends last among entrance entries.
+    expect(playbackPlan(state, ['icon', 'action'], global).cycle).toBe(75 + 700 + 900)
+  })
+
+  it('replay previews every entry once and keeps entrance loops', () => {
+    let state = setLayerMotion(createLayerState(), 'action', { trigger: 'hover', loop: true })
+    state = setLayerMotion(state, 'icon', { loop: true })
+    const entries = previewEntries(playbackPlan(state, ['icon', 'action'], global))
+    expect(entries.map(entry => [entry.key, entry.loop])).toEqual([
+      ['icon', true],
+      ['title', false],
+      ['action', false]
+    ])
+  })
+
+  it('reading falls back to entrance for unknown values', () => {
+    expect(readTrigger('click')).toBe('click')
+    for (const value of [null, undefined, '', 'Hover', 'scroll', 'x'.repeat(10_000)])
+      expect(readTrigger(value)).toBe('entrance')
+  })
+})
+
 describe('parameters', () => {
+  it('round-trip layer triggers and keep earlier links in their exact form', () => {
+    let state = withInserts('switch')
+    state = setLayerMotion(state, 'i0', { trigger: 'visibility' })
+    state = setLayerMotion(state, 'badge', { animation: 'spin', loop: true, trigger: 'hover' })
+    state = setLayerMotion(state, 'icon', { animation: 'zoom' })
+    const params = new URLSearchParams()
+    writeLayers(state, params)
+    expect(params.get('m.i0')).toBe(',,,,,visibility')
+    expect(params.get('m.badge')).toBe('spin,,,,1,hover')
+    expect(params.get('m.icon')).toBe('zoom,,,,')
+    expect(roundTrip(state)).toEqual(state)
+  })
+
+  it('unknown triggers in links are dropped', () => {
+    const params = new URLSearchParams({ 'm.icon': 'spin,,,,,wiggle', 'm.badge': ',,,,,click,extra' })
+    const state = readLayers(params, isSlug)
+    expect(state.motion).toEqual({ icon: { animation: 'spin' }, badge: { trigger: 'click' } })
+  })
+
   it('round-trip every layer setting', () => {
     let state = withInserts('switch', 'switch')
     state = moveLayer(state, 'action', 0)

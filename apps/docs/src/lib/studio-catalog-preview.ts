@@ -30,6 +30,7 @@ interface PreviewAppearance {
 }
 
 interface ActivePreview {
+  observer?: ResizeObserver
   frame: HTMLIFrameElement
   path: string
   slug: string
@@ -128,8 +129,25 @@ const isolateExample = (doc: Document): boolean => {
   }
 
   doc.body.style.display = 'block'
-  example.style.minHeight = '100dvh'
-  example.style.borderRadius = '0'
+  // Astro adds its dev toolbar after load. Keep the outer page's toolbar available.
+  if (import.meta.env.DEV) {
+    const style = doc.createElement('style')
+    style.textContent = 'astro-dev-toolbar { display: none }'
+    doc.head.append(style)
+  }
+  doc.documentElement.style.background = 'transparent'
+  doc.body.style.background = 'transparent'
+  doc.body.style.margin = '0'
+  Object.assign(example.style, {
+    background: 'transparent',
+    boxShadow: 'none',
+    border: 'none',
+    padding: '0.25rem',
+    margin: '0',
+    minHeight: '0',
+    height: 'auto',
+    borderRadius: '0'
+  })
 
   return true
 }
@@ -199,6 +217,7 @@ const watchActivity = (frame: HTMLIFrameElement, onActivate: () => void): void =
  * same component, because each one owns its frame and document.
  */
 export const createCatalogPreview = (host: HTMLElement, options: CatalogPreviewOptions = {}): CatalogPreview => {
+  let inline = ''
   const status = document.createElement('p')
   const appearance: PreviewAppearance = { preset: '', reduced: false, theme: '' }
   let active: ActivePreview | undefined
@@ -225,12 +244,15 @@ export const createCatalogPreview = (host: HTMLElement, options: CatalogPreviewO
     if (active !== preview) return
 
     stopTimer()
+    preview.observer?.disconnect()
     preview.frame.remove()
     setState('failed', failedMessage)
   }
 
   const clear = (): void => {
     stopTimer()
+    inline = ''
+    active?.observer?.disconnect()
     active?.frame.remove()
     active = undefined
     host.replaceChildren(status)
@@ -261,6 +283,31 @@ export const createCatalogPreview = (host: HTMLElement, options: CatalogPreviewO
     if (options.onActivate) watchActivity(preview.frame, options.onActivate)
 
     applyAppearance(doc, appearance)
+    const example = doc.querySelector<HTMLElement>(exampleSelector)
+    if (example) {
+      const resize = () => {
+        if (host.hidden || active !== preview) return
+        const height = Math.ceil(example.getBoundingClientRect().height)
+        if (height) preview.frame.style.height = `${Math.max(44, Math.min(height, 320))}px`
+      }
+      preview.observer = new ResizeObserver(resize)
+      preview.observer.observe(example)
+      resize()
+    }
+    doc.addEventListener(
+      'click',
+      () => {
+        host.dispatchEvent(new Event('studio-click', { bubbles: true }))
+      },
+      true
+    )
+    for (const type of ['pointerenter', 'pointerleave']) {
+      doc.documentElement.addEventListener(type, () => {
+        host.dispatchEvent(
+          new CustomEvent('studio-hover', { bubbles: true, detail: { hovering: type === 'pointerenter' } })
+        )
+      })
+    }
     preview.frame.contentWindow?.scrollTo(0, 0)
     preview.frame.style.visibility = 'visible'
     setState('ready', '')
@@ -268,6 +315,7 @@ export const createCatalogPreview = (host: HTMLElement, options: CatalogPreviewO
 
   const show = (slug: string, title: string): void => {
     const name = title.trim() || slug
+    if (inline && inline === slug) return
 
     if (active?.slug === slug && active.state !== 'failed') {
       active.frame.title = `${name} live example`
@@ -282,6 +330,25 @@ export const createCatalogPreview = (host: HTMLElement, options: CatalogPreviewO
     if (!path) {
       setState('failed', invalidMessage)
 
+      return
+    }
+
+    const template = host.closest('[data-scene-studio]')?.querySelector(`template[data-example="${slug}"]`)
+    if (template instanceof HTMLTemplateElement) {
+      const content = document.importNode(template.content, true)
+      const prefix = crypto.randomUUID()
+      for (const el of content.querySelectorAll('[id], [for], [aria-describedby], [aria-controls]')) {
+        for (const attr of ['id', 'for', 'aria-describedby', 'aria-controls']) {
+          const value = el.getAttribute(attr)
+          if (value) el.setAttribute(attr, `${prefix}-${value}`)
+        }
+      }
+      content.querySelector('form')?.addEventListener('submit', event => {
+        event.preventDefault()
+      })
+      host.append(content)
+      inline = slug
+      setState('ready', '')
       return
     }
 
@@ -308,6 +375,7 @@ export const createCatalogPreview = (host: HTMLElement, options: CatalogPreviewO
   }
 
   const theme = (nextTheme: string, preset: string, reduced: boolean): void => {
+    if (appearance.theme === nextTheme && appearance.preset === preset && appearance.reduced === reduced) return
     appearance.theme = isToken(nextTheme) ? nextTheme : ''
     appearance.preset = isToken(preset) ? preset : ''
     appearance.reduced = reduced

@@ -20,12 +20,13 @@ import {
   TabsTrigger,
   VisualEffect
 } from '@santi020k/lumen-astro'
-
 import { componentDocs } from '../../data/docs'
 import { siteThemeFamilies } from '../../data/site-themes'
 import { toSlug } from '../../lib/routes'
 import { delayRange, durationRange, easings, layerEffects } from '../../lib/scene-layers'
 import { animations, effects, layers, scenes } from '../../lib/scene-options'
+import SceneExamples from './SceneExamples.astro'
+import SceneTools from './SceneTools.astro'
 
 const tabs = [
   ['layers', 'Layers', 'layers'],
@@ -40,13 +41,14 @@ const catalog = componentDocs.map(({ name }) => name).sort()
   <div class="desk">
     <div class="scene-toolbar">
       <div class="templates" role="group" aria-label="Scene presets">
-        {scenes.map((scene,index)=><Button size="sm" variant="ghost" data-scene={scene.id} aria-pressed={index===0}><i style={`--sample:${scene.swatch}`}></i>{scene.label}</Button>)}
+        {scenes.slice(0,3).map((scene,index)=><Button size="sm" variant="ghost" data-scene={scene.id} aria-pressed={index===0}><i style={`--sample:${scene.swatch}`}></i>{scene.label}</Button>)}
       </div>
       <div class="commands">
         <Button size="icon" variant="ghost" data-undo aria-disabled="true" aria-label="Undo edit" title="Undo edit"><Icon name="undo-2" decorative size="sm"/></Button>
         <Button size="icon" variant="ghost" data-redo aria-disabled="true" aria-label="Redo edit" title="Redo edit"><Icon name="redo-2" decorative size="sm"/></Button>
         <Button size="icon" variant="ghost" aria-label="Shuffle scene" title="Shuffle scene" data-shuffle-scene><Icon name="shuffle" decorative size="sm"/></Button>
         <Button size="icon" variant="ghost" aria-label="Reset studio" title="Reset studio" data-reset-scene><Icon name="rotate-ccw" decorative size="sm"/></Button>
+        <Button size="icon" variant="ghost" data-tools-open aria-haspopup="dialog" aria-label="Studio tools" title="Studio tools"><Icon name="sliders-horizontal" size="sm" decorative/></Button>
         <Button size="sm" variant="outline" data-share-scene aria-label="Share scene" title="Copy scene link"><Icon name="link" decorative size="sm"/><span class="share-label">Share</span></Button>
       </div>
     </div>
@@ -80,6 +82,7 @@ const catalog = componentDocs.map(({ name }) => name).sort()
       </div>
       <div class="corner"><span class="signal"></span><span data-stage-name>Live preview</span></div>
       <div class="transport">
+        <Button variant="outline" size="sm" data-exit-preview hidden>Exit preview</Button>
         <Button variant="outline" size="sm" data-replay><Icon name="play" size="sm" decorative/> Replay</Button>
       </div>
     </div>
@@ -89,6 +92,8 @@ const catalog = componentDocs.map(({ name }) => name).sort()
       <Link data-guide href="/docs/components/card">Component docs <Icon decorative name="arrow-up-right" size="sm"/></Link>
     </div>
   </div>
+  <SceneExamples />
+  <SceneTools />
   <Tabs class="inspector" data-inspector initialValue="layers">
     <TabsList aria-label="Studio controls">
       {tabs.map(([value,label,icon])=><TabsTrigger value={value} aria-selected={value==='layers'}><Icon name={icon} decorative size="sm"/>{label}</TabsTrigger>)}
@@ -120,7 +125,11 @@ const catalog = componentDocs.map(({ name }) => name).sort()
       </template>
     </TabsPanel>
     <TabsPanel value="motion">
-      <h3>Entrance</h3>
+      <div class="field">
+        <h3>Trigger</h3>
+        <div class="tiles curves">{[['entrance','Entrance'],['hover','Hover'],['click','Click'],['visibility','In view']].map(([id,label])=><Button size="sm" variant="outline" data-trigger={id} aria-pressed={id==='entrance'}>{label}</Button>)}</div>
+      </div>
+      <h3>Animation</h3>
       <div class="tiles">{animations.map(([id,label,icon])=><Button data-animation={id} variant="outline" aria-pressed={id==='rise'}><Icon name={icon} size="sm" decorative/>{label}</Button>)}</div>
       <div class="field"><div class="row"><Label for="scene-speed">Duration</Label><output data-duration></output></div><Slider id="scene-speed" {...durationRange} value="700"/></div>
       <div class="field"><div class="row"><Label for="scene-delay">Delay</Label><output data-delay></output></div><Slider id="scene-delay" {...delayRange} value="0"/></div>
@@ -128,7 +137,7 @@ const catalog = componentDocs.map(({ name }) => name).sort()
         <h3>Easing</h3>
         <div class="tiles curves">{easings.map(([key,label])=><Button size="sm" variant="outline" data-easing={key} aria-pressed={key==='ease'}>{label}</Button>)}</div>
       </div>
-      <div class="row"><Label for="scene-loop">Loop entrance</Label><Switch id="scene-loop"/></div>
+      <div class="row"><Label for="scene-loop">Loop animation</Label><Switch id="scene-loop"/></div>
       <div class="row" data-stagger-row><Label for="scene-stagger">Stagger layers</Label><Switch id="scene-stagger" checked /></div>
       <small data-reduced hidden>Motion is paused or reduced on this device.</small>
       <Link href="/docs/motion-playground">Motion Studio ↗</Link>

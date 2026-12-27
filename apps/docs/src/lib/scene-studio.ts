@@ -4,6 +4,7 @@ import {
   builtinSlugs,
   createHistory,
   createLayerState,
+  cycleOf,
   type GlobalMotion,
   hasLayer,
   insertIndex,
@@ -16,20 +17,25 @@ import {
   maxInserts,
   moveLayer,
   orderStyles,
+  type PlaybackEntry,
   playbackPlan,
+  previewEntries,
   readDelay,
   readDuration,
   readEasing,
   readLayers,
+  readTrigger,
   removeInsert,
   renumberKey,
   resolveMotion,
   setInsertHidden,
   setLayerEffect,
   setLayerMotion,
+  triggerEntries,
   writeLayers
 } from './scene-layers'
 import { animations, effects, layers, scenes } from './scene-options'
+import { bindSceneTools } from './scene-tools'
 import { type CatalogPreview, createCatalogPreview } from './studio-catalog-preview'
 
 const storageKey = 'lumen:scene-studio:1'
@@ -135,7 +141,8 @@ const start = (root: HTMLElement) => {
     duration: 700,
     easing: 'ease',
     loop: false,
-    stagger: true
+    stagger: true,
+    trigger: 'entrance'
   }
   let scene: (typeof scenes)[number] = scenes[0]
   let family: HTMLElement | undefined
@@ -144,8 +151,12 @@ const start = (root: HTMLElement) => {
   let state: LayerState = createLayerState()
   let selection: string | undefined
   let complete = false
-  let timer: number | undefined
-  let playing: Animation[] = []
+  /** Running animations by trigger group, such as `entrance`, `hover:card` or `click:i0`. */
+  const groups = new Map<string, { animations: Animation[]; timer?: number }>()
+  /** What keeps each hover target active: the pointer, focus or a frame's `studio-hover`. */
+  const hovering = new Map<string, Set<string>>()
+  /** Targets of visibility entries that are currently in view. */
+  const inView = new Set<Element>()
   let visible = true
   let drag: { key: string; pointer: number; row: HTMLElement } | undefined
   let previews = new Map<string, InsertView>()
@@ -193,6 +204,10 @@ const start = (root: HTMLElement) => {
     result.set('stagger', String(global.stagger))
     if (global.delay) result.set('delay', String(global.delay))
     if (global.easing !== 'ease') result.set('easing', global.easing)
+    if (global.trigger && global.trigger !== 'entrance') result.set('trigger', global.trigger)
+    if (stage.dataset.arrange) result.set('layout', stage.dataset.arrange)
+    if (stage.dataset.gap) result.set('spacing', stage.dataset.gap)
+    if (stage.dataset.device) result.set('device', stage.dataset.device)
     writeLayers(state, result)
     return result
   }
@@ -210,12 +225,16 @@ const start = (root: HTMLElement) => {
     }
   }
   const apply = (source: URLSearchParams) => {
+    stage.dataset.arrange = ['stack', 'grid', 'row'].find(value => value === source.get('layout')) ?? 'stack'
+    stage.dataset.gap = ['auto', 'wide', 'tight'].find(value => value === source.get('spacing')) ?? 'auto'
+    stage.dataset.device = ['phone', 'tablet', 'desktop'].find(value => value === source.get('device')) ?? 'desktop'
     scene = scenes.find(item => item.id === source.get('scene')) ?? scenes[0]
     family = families.find(item => item.dataset.family === (source.get('theme') ?? scene.theme))
     global.animation = animations.find(([id]) => id === source.get('motion'))?.[0] ?? scene.animation
     global.duration = readDuration(source.get('ms'), 700)
     global.delay = readDelay(source.get('delay'))
     global.easing = readEasing(source.get('easing'))
+    global.trigger = readTrigger(source.get('trigger'))
     global.loop = source.get('loop') === 'true'
     global.stagger = source.has('stagger') ? source.get('stagger') === 'true' : true
     effect = effects.find(([id]) => id === source.get('effect'))?.[0] ?? scene.effect
@@ -230,42 +249,157 @@ const start = (root: HTMLElement) => {
     if (selection && !hasLayer(state, selection)) selection = undefined
   }
 
-  const stop = () => {
-    window.clearTimeout(timer)
-    for (const item of playing) item.cancel()
-    playing = []
+  /** Stop a group's loop and, unless `finish` is set, cancel its running animations. */
+  const stopGroup = (id: string, finish = false) => {
+    const group = groups.get(id)
+    if (!group) return
+    window.clearTimeout(group.timer)
+    if (!finish) for (const item of group.animations) item.cancel()
+    groups.delete(id)
   }
+  const stop = () => {
+    for (const id of Array.from(groups.keys())) stopGroup(id)
+  }
+  const paused = () => reduced() || document.hidden || stage.hasAttribute('data-paused')
   const targetFor = (key: string) => {
     if (key === 'card') return assembly
     if (key === 'title') return heading
     return view(key)
   }
-  const play = () => {
-    stop()
-    if (reduced() || !visible || document.hidden) return
-    const { cycle, entries } = plan()
+  /** The key an element belongs to: a layer, `title`, or undefined for the card itself. */
+  const keyOf = (node: EventTarget | null) => {
+    if (!(node instanceof Element) || !assembly.contains(node)) return
+    const layerView = node.closest<HTMLElement>('[data-layer-view]')
+    if (layerView && assembly.contains(layerView)) return layerView.dataset.layerView
+    if (heading.contains(node)) return 'title'
+  }
+  /** Restart one group of entries. Looping entries repeat until the group stops. */
+  const runGroup = (id: string, entries: readonly PlaybackEntry[]) => {
+    stopGroup(id)
+    if (!entries.length) return
+    const group: { animations: Animation[]; timer?: number } = { animations: [] }
+    groups.set(id, group)
+    const cycle = cycleOf(entries)
     const run = (first: boolean) => {
-      playing = playing.filter(item => item.playState !== 'finished')
+      group.animations = group.animations.filter(item => item.playState !== 'finished')
       for (const entry of entries) {
         if (!first && !entry.loop) continue
         const target = targetFor(entry.key)
         if (!target?.getClientRects().length) continue
         const frames = motions[entry.animation] ?? motions.rise
         if (!frames) continue
-        playing.push(
-          target.animate(frames, {
-            delay: entry.delay,
-            duration: entry.duration,
-            easing: entry.easing,
-            fill: 'backwards'
-          })
+        group.animations.push(
+          target.animate(
+            entry.trigger === 'hover' && entry.animation === 'rise'
+              ? [{ translate: '0 5px' }, { translate: '0 0' }]
+              : frames,
+            {
+              delay: entry.delay,
+              duration: entry.duration,
+              easing: entry.easing,
+              fill: 'backwards'
+            }
+          )
         )
       }
-      if (cycle) timer = window.setTimeout(() => { run(false); }, cycle)
+      if (cycle)
+        group.timer = window.setTimeout(() => {
+          run(false)
+        }, cycle)
     }
     run(true)
   }
+  /** Visibility entries grouped by the element whose arrival in view starts them. */
+  const visibilityGroups = () => {
+    const result = new Map<Element, PlaybackEntry[]>()
+    for (const entry of triggerEntries(plan(), 'visibility')) {
+      const target = targetFor(entry.key)
+      if (target) result.set(target, [...(result.get(target) ?? []), entry])
+    }
+    return result
+  }
+  const revealId = (target: Element) => `visibility:${target === assembly ? 'card' : (keyOf(target) ?? 'card')}`
+  const reveal = (target: Element) => {
+    const entries = visibilityGroups().get(target)
+    if (entries && !paused()) runGroup(revealId(target), entries)
+  }
+  /**
+   * Play entrance entries, and visibility entries whose target is already in view, so every edit
+   * previews its result. `preview`, used by the replay button, also plays hover and click entries
+   * once.
+   */
+  const play = (preview = false) => {
+    stop()
+    if (paused() || !visible) return
+    const current = plan()
+    const entries = preview
+      ? previewEntries(current).filter(entry => entry.trigger !== 'visibility')
+      : triggerEntries(current, 'entrance')
+    runGroup('entrance', entries)
+    for (const target of visibilityGroups().keys()) if (inView.has(target)) reveal(target)
+  }
   const loops = () => plan().cycle > 0
+  /** Start a hover group when its first source arrives and end its loop when the last one leaves. */
+  const hover = (key: string, source: string, on: boolean) => {
+    const sources = hovering.get(key) ?? new Set<string>()
+    const was = sources.size > 0
+    if (on) sources.add(source)
+    else sources.delete(source)
+    if (sources.size) hovering.set(key, sources)
+    else hovering.delete(key)
+    if (was === sources.size > 0) return
+    const id = `hover:${key}`
+    if (!on) stopGroup(id, true)
+    else if (!paused() && visible) runGroup(id, triggerEntries(plan(), 'hover', key === 'card' ? undefined : key))
+  }
+  /** Replay a click group; a click while a looping group repeats stops it instead. */
+  const clickGroup = (id: string, entries: readonly PlaybackEntry[]) => {
+    if (groups.get(id)?.timer === undefined) runGroup(id, entries)
+    else stopGroup(id, true)
+  }
+  const click = (key: string | undefined) => {
+    if (paused() || !visible) return
+    const current = plan()
+    clickGroup('click:card', triggerEntries(current, 'click'))
+    if (key) clickGroup(`click:${key}`, triggerEntries(current, 'click', key))
+  }
+  /** A frame hover without enter or leave details plays its hover motion once. */
+  const pulseHover = (key: string) => {
+    if (paused() || !visible) return
+    const current = plan()
+    if (!hovering.has('card')) runGroup('hover:card', triggerEntries(current, 'hover'))
+    if (!hovering.has(key)) runGroup(`hover:${key}`, triggerEntries(current, 'hover', key))
+  }
+  const revealObserver = new IntersectionObserver(
+    records => {
+      for (const record of records) {
+        if (!record.isIntersecting) {
+          inView.delete(record.target)
+          stopGroup(revealId(record.target))
+        } else if (!inView.has(record.target)) {
+          inView.add(record.target)
+          reveal(record.target)
+        }
+      }
+    },
+    { threshold: 0.25 }
+  )
+  const observed = new Set<Element>()
+  /** Watch exactly the targets of visibility entries; a newly watched target in view plays at once. */
+  const syncReveal = () => {
+    const targets = new Set(visibilityGroups().keys())
+    for (const target of observed) {
+      if (targets.has(target)) continue
+      revealObserver.unobserve(target)
+      observed.delete(target)
+      inView.delete(target)
+    }
+    for (const target of targets) {
+      if (observed.has(target)) continue
+      observed.add(target)
+      revealObserver.observe(target)
+    }
+  }
 
   const select = (key: string | undefined) => {
     if (selection === key) return
@@ -423,6 +557,7 @@ const start = (root: HTMLElement) => {
     get('[data-delay]').textContent = `${current.delay} ms`
     pressed('[data-animation]', 'data-animation', current.animation)
     pressed('[data-easing]', 'data-easing', current.easing)
+    pressed('[data-trigger]', 'data-trigger', current.trigger ?? 'entrance')
     get('[data-stagger-row]').hidden = Boolean(selection)
     get('[data-global-effects]').hidden = Boolean(selection)
     get('[data-layer-effects]').hidden = !selection
@@ -460,6 +595,9 @@ const start = (root: HTMLElement) => {
     get('[data-intensity]').textContent = `${amount.value}%`
     get('[data-reduced]').hidden = !reduced()
     get('[data-replay]').setAttribute('aria-disabled', String(reduced()))
+    const note = input('[data-layer-view="input"] input')
+    note.placeholder = scene.id === 'login' ? 'Email address' : 'Add a note…'
+    note.setAttribute('aria-label', scene.id === 'login' ? 'Email address' : 'Sample note')
     heading.textContent = title.value || scene.title
     if (complete && scene.id === 'tide')
       heading.textContent = input('[data-layer-view="input"] input').value.trim() || 'No note yet'
@@ -477,10 +615,11 @@ const start = (root: HTMLElement) => {
     syncPreviews()
     const labels = names()
     state.inserts.forEach((slug, index) => {
-      previews.get(insertKey(index))?.preview.show(slug, labels[index] ?? slug)
+      if (isVisible(insertKey(index))) previews.get(insertKey(index))?.preview.show(slug, labels[index] ?? slug)
     })
     syncRows()
     syncViews()
+    syncReveal()
     syncControls()
     const guide = slugOf(selection) ?? state.inserts.at(-1) ?? 'card'
     get('[data-guide]').setAttribute('href', `/docs/components/${guide}`)
@@ -521,8 +660,18 @@ const start = (root: HTMLElement) => {
     for (const id of builtinLayers) layer(id).checked = scene.layers.some(key => key === id)
     if (reset) {
       for (const key of globalSwitches) toggle(key).checked = true
-      Object.assign(global, { delay: 0, duration: 700, easing: 'ease', loop: false, stagger: true })
+      Object.assign(global, {
+        delay: 0,
+        duration: 700,
+        easing: 'ease',
+        loop: false,
+        stagger: true,
+        trigger: 'entrance'
+      })
       amount.value = '90'
+      stage.dataset.arrange = 'stack'
+      stage.dataset.gap = 'auto'
+      stage.dataset.device = 'desktop'
       state = createLayerState()
       search.value = ''
       input('[data-layer-view="input"] input').value = ''
@@ -541,6 +690,8 @@ const start = (root: HTMLElement) => {
     const name = nameOf(key)
     state = removeInsert(state, key)
     renumberPreviews(index)
+    // Insert keys shift after a removal, so hover tracking for them starts over.
+    for (const name of Array.from(hovering.keys())) if (insertIndex(name) >= 0) hovering.delete(name)
     if (selection) selection = renumberKey(selection, index)
     search.value = ''
     render()
@@ -666,7 +817,7 @@ const start = (root: HTMLElement) => {
     }
     if ('replay' in data) {
       if (reduced()) feedback.textContent = 'Motion paused'
-      else play()
+      else play(true)
       return
     }
     if (data.scene) choose(scenes.find(item => item.id === data.scene) ?? scenes[0])
@@ -682,6 +833,7 @@ const start = (root: HTMLElement) => {
       const animation = animations.find(([id]) => id === data.animation)?.[0]
       if (animation) editMotion({ animation })
     } else if (data.easing) editMotion({ easing: readEasing(data.easing) })
+    else if (data.trigger) editMotion({ trigger: readTrigger(data.trigger) })
     else if (data.effect) effect = data.effect
     else if (data.family) family = button
     else if ('mode' in data) light = !light
@@ -693,6 +845,52 @@ const start = (root: HTMLElement) => {
     render()
     play()
     commit()
+  })
+  // Registered after the studio handler, whose replay would otherwise cancel click motion at once.
+  // Inserted examples report clicks inside their frame with `studio-click` instead.
+  root.addEventListener('click', event => {
+    if (!(event.target instanceof Node) || !assembly.contains(event.target)) return
+    click(keyOf(event.target))
+  })
+  root.addEventListener('studio-click', event => {
+    if (event.target instanceof Node && assembly.contains(event.target)) click(keyOf(event.target))
+  })
+  /**
+   * `studio-hover` comes from an inserted example's host. `detail: { hovering: true | false }`
+   * reports enter and leave; any other detail plays the hover motion once.
+   */
+  root.addEventListener('studio-hover', event => {
+    const key = keyOf(event.target)
+    if (!key) return
+    const detail: unknown = event instanceof CustomEvent ? event.detail : undefined
+    const hovered = typeof detail === 'object' && detail !== null && 'hovering' in detail ? detail.hovering : undefined
+    if (typeof hovered !== 'boolean') {
+      pulseHover(key)
+      return
+    }
+    hover('card', `frame:${key}`, hovered)
+    hover(key, 'frame', hovered)
+  })
+  assembly.addEventListener('pointerenter', () => {
+    hover('card', 'pointer', true)
+  })
+  assembly.addEventListener('pointerleave', () => {
+    hover('card', 'pointer', false)
+  })
+  const crossLayer = (source: string, on: boolean) => (event: FocusEvent | PointerEvent) => {
+    const key = keyOf(event.target)
+    if (key && key !== keyOf(event.relatedTarget)) hover(key, source, on)
+  }
+  assembly.addEventListener('pointerover', crossLayer('pointer', true))
+  assembly.addEventListener('pointerout', crossLayer('pointer', false))
+  // Keyboard focus previews hover motion, so the trigger works without a pointer.
+  assembly.addEventListener('focusin', event => {
+    crossLayer('focus', true)(event)
+    if (!(event.relatedTarget instanceof Node && assembly.contains(event.relatedTarget))) hover('card', 'focus', true)
+  })
+  assembly.addEventListener('focusout', event => {
+    crossLayer('focus', false)(event)
+    if (!(event.relatedTarget instanceof Node && assembly.contains(event.relatedTarget))) hover('card', 'focus', false)
   })
 
   const dropIndex = (key: string, y: number) => {
@@ -729,9 +927,19 @@ const start = (root: HTMLElement) => {
     if (!drag || event.pointerId !== drag.pointer) return
     const index = dropIndex(drag.key, event.clientY)
     if (index === state.order.indexOf(drag.key)) return
+    const offsets = new Map(Array.from(layerList.children, row => [row, row.getBoundingClientRect().top] as const))
     state = moveLayer(state, drag.key, index)
     syncRows()
     syncViews()
+    if (!reduced())
+      for (const [row, top] of offsets) {
+        const dy = top - row.getBoundingClientRect().top
+        if (dy && row !== drag.row)
+          row.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], {
+            duration: 140,
+            easing: 'ease-out'
+          })
+      }
     save()
   })
   layerList.addEventListener('pointerup', endDrag)
@@ -805,6 +1013,7 @@ const start = (root: HTMLElement) => {
     () => {
       stop()
       visibility.disconnect()
+      revealObserver.disconnect()
       observer.disconnect()
       preference.removeEventListener('change', sync)
       document.removeEventListener('visibilitychange', onVisibility)
@@ -813,6 +1022,23 @@ const start = (root: HTMLElement) => {
     { once: true }
   )
   render()
+  bindSceneTools(root, {
+    settings,
+    update: () => {
+      save()
+      commit()
+    },
+    load: source => {
+      selection = undefined
+      complete = false
+      input('[data-layer-view="input"] input').value = ''
+      apply(source)
+      render()
+      play()
+      commit()
+      root.querySelector<HTMLButtonElement>('[role="tab"][data-value="layers"]')?.click()
+    }
+  })
   undoStack.reset(snapshot())
   syncControls()
   play()

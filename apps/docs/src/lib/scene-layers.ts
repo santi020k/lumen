@@ -35,6 +35,14 @@ export type Easing = (typeof easings)[number][0]
 export const layerEffects = ['glass', 'glow', 'shadow', 'lift'] as const
 export type LayerEffect = (typeof layerEffects)[number]
 
+/**
+ * What starts an animation. `entrance` plays when the scene loads or changes, `hover` while the
+ * pointer or focus is on the target, `click` on each click, and `visibility` each time the target
+ * scrolls into view.
+ */
+export const triggers = ['entrance', 'hover', 'click', 'visibility'] as const
+export type Trigger = (typeof triggers)[number]
+
 export const durationRange = { min: 200, max: 1800, step: 100 } as const
 export const delayRange = { min: 0, max: 1500, step: 50 } as const
 
@@ -45,6 +53,7 @@ export interface LayerMotion {
   duration?: number
   easing?: Easing
   loop?: boolean
+  trigger?: Trigger
 }
 
 export interface GlobalMotion {
@@ -54,6 +63,8 @@ export interface GlobalMotion {
   easing: Easing
   loop: boolean
   stagger: boolean
+  /** Defaults to `entrance`. */
+  trigger?: Trigger
 }
 
 export interface LayerState {
@@ -74,10 +85,16 @@ export interface PlaybackEntry {
   /** A layer key, or `title` for the card heading. */
   key: string
   loop: boolean
+  /**
+   * `layer` when the layer sets its own trigger, so hover and click respond to that layer alone.
+   * `card` entries follow the global trigger and respond to the whole card.
+   */
+  scope: 'card' | 'layer'
+  trigger: Trigger
 }
 
 export interface PlaybackPlan {
-  /** Time between loop restarts, or 0 when nothing loops. */
+  /** Time between restarts of looping entrance entries, or 0 when none loop. */
   cycle: number
   entries: PlaybackEntry[]
   /** Animate the whole card as one piece, as the studio did before layers had their own motion. */
@@ -87,6 +104,7 @@ export interface PlaybackPlan {
 const maxParamLength = 512
 const animationIds: readonly string[] = animations.map(([id]) => id)
 const easingIds: readonly string[] = easings.map(([id]) => id)
+const triggerIds: readonly string[] = triggers
 
 export const insertKey = (index: number): string => `i${index}`
 
@@ -288,7 +306,8 @@ export const resolveMotion = (global: GlobalMotion, motion: LayerMotion = {}): R
   delay: motion.delay ?? global.delay,
   duration: motion.duration ?? global.duration,
   easing: motion.easing ?? global.easing,
-  loop: motion.loop ?? global.loop
+  loop: motion.loop ?? global.loop,
+  trigger: motion.trigger ?? global.trigger ?? 'entrance'
 })
 
 export const easingValue = (easing: string): string => easings.find(([id]) => id === easing)?.[2] ?? easings[0][2]
@@ -307,6 +326,13 @@ export const orderStyles = (order: readonly string[]): { layers: Record<string, 
   return { layers, title: Math.min(2, order.length) }
 }
 
+/** Time between loop restarts for entries that start together, or 0 when none loop. */
+export const cycleOf = (entries: readonly PlaybackEntry[]): number => {
+  if (!entries.some(entry => entry.loop)) return 0
+
+  return Math.max(0, ...entries.map(entry => entry.delay + entry.duration)) + loopRestMs
+}
+
 /** Visible layers and the title in on-screen order, with their resolved motion. */
 export const playbackPlan = (state: LayerState, visible: readonly string[], global: GlobalMotion): PlaybackPlan => {
   const keys = state.order.filter(key => visible.includes(key))
@@ -318,20 +344,49 @@ export const playbackPlan = (state: LayerState, visible: readonly string[], glob
   const whole = !global.stagger && !custom
   const entries: PlaybackEntry[] = (whole ? ['card'] : sequence).map((key, index) => {
     const motion = resolveMotion(global, state.motion[key])
+    const scope = state.motion[key]?.trigger === undefined ? 'card' : 'layer'
+    // A layer with its own hover, click or visibility trigger starts on its own, without waiting
+    // for its place in the card's stagger.
+    const staggered = global.stagger && (scope === 'card' || motion.trigger === 'entrance')
 
     return {
       animation: motion.animation,
-      delay: motion.delay + (global.stagger ? index * staggerStepMs : 0),
+      delay: motion.delay + (staggered ? index * staggerStepMs : 0),
       duration: motion.duration,
       easing: easingValue(motion.easing),
       key,
-      loop: motion.loop
+      loop: motion.loop,
+      scope,
+      trigger: motion.trigger
     }
   })
-  const end = Math.max(0, ...entries.map(entry => entry.delay + entry.duration))
 
-  return { cycle: entries.some(entry => entry.loop) ? end + loopRestMs : 0, entries, whole }
+  return { cycle: cycleOf(entries.filter(entry => entry.trigger === 'entrance')), entries, whole }
 }
+
+/**
+ * Entries started by one trigger. Without a `key` the event belongs to the whole card and starts
+ * entries that follow the global trigger; with a layer `key` it starts that layer's own trigger.
+ * Entrance and visibility entries ignore the key; visibility groups entries by their target.
+ */
+export const triggerEntries = (plan: PlaybackPlan, trigger: Trigger, key?: string): PlaybackEntry[] =>
+  plan.entries.filter(entry => {
+    if (entry.trigger !== trigger) return false
+
+    if (trigger === 'entrance' || trigger === 'visibility') return true
+
+    return key === undefined ? entry.scope === 'card' : entry.scope === 'layer' && entry.key === key
+  })
+
+/**
+ * Entries for the replay button: everything plays once from the start, whatever its trigger, so
+ * hover and click motion can be previewed. Only entrance entries keep looping.
+ */
+export const previewEntries = (plan: PlaybackPlan): PlaybackEntry[] =>
+  plan.entries.map(entry => (entry.trigger === 'entrance' || !entry.loop ? entry : { ...entry, loop: false }))
+
+export const readTrigger = (value: string | null | undefined, fallback: Trigger = 'entrance'): Trigger =>
+  triggers.find(id => id === value) ?? fallback
 
 /** Display names with a number for repeated components, such as `Button 2`. */
 export const layerNames = (inserts: readonly string[], nameOf: (slug: string) => string): string[] => {
@@ -378,19 +433,25 @@ const encodeLoop = (loop: boolean | undefined): string => {
   return loop ? '1' : '0'
 }
 
-const encodeMotion = (motion: LayerMotion): string =>
-  [
+/** The trigger is a sixth field, written only when set, so earlier links keep their exact form. */
+const encodeMotion = (motion: LayerMotion): string => {
+  const fields = [
     motion.animation ?? '',
     motion.duration ?? '',
     motion.delay ?? '',
     motion.easing ?? '',
     encodeLoop(motion.loop)
-  ].join(',')
+  ]
+
+  if (motion.trigger) fields.push(motion.trigger)
+
+  return fields.join(',')
+}
 
 const decodeMotion = (value: string): LayerMotion => {
   if (value.length > 64) return {}
 
-  const [animation, duration, delay, easing, loop] = value.split(',', 5)
+  const [animation, duration, delay, easing, loop, trigger] = value.split(',', 6)
   const motion: LayerMotion = {}
 
   if (animation && animationIds.includes(animation)) motion.animation = animation
@@ -406,6 +467,8 @@ const decodeMotion = (value: string): LayerMotion => {
   if (easing && easingIds.includes(easing)) motion.easing = readEasing(easing)
 
   if (loop === '1' || loop === '0') motion.loop = loop === '1'
+
+  if (trigger && triggerIds.includes(trigger)) motion.trigger = readTrigger(trigger)
 
   return motion
 }
