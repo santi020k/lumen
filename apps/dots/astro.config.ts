@@ -7,11 +7,12 @@ import { defineConfig } from 'astro/config'
 import { lumenComponentStyles } from '../../examples/astro-starter/src/lib/lumen-styles'
 import { lumenAstroComponentImports } from '../docs/src/lib/lumen-astro-imports'
 import { dotsRoutes } from './src/lib/dots-routes'
+import { defaultSiteUrl, isIndexablePath } from './src/lib/seo'
 
 const file = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
-  site: process.env.PUBLIC_DOTS_URL ?? 'https://dots.santi020k.com',
+  site: process.env.PUBLIC_DOTS_URL ?? defaultSiteUrl,
   // Links in the shared examples keep the original Lumen documentation paths.
   redirects: {
     '/docs/components/button': 'https://lumen.santi020k.com/docs/components/button',
@@ -37,10 +38,7 @@ export default defineConfig({
         }
       }
     },
-    sitemap({
-      filter: page =>
-        !/^\/(?:components(?:\/|$)|recipes$|dots(?:\/embed)?$|studio\/embed$)/u.test(new URL(page).pathname)
-    })
+    sitemap({ filter: page => isIndexablePath(new URL(page).pathname) })
   ],
   vite: {
     resolve: {

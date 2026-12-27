@@ -15,8 +15,7 @@ const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, e
 const runtime = `macOS ${execFileSync('sw_vers', ['-productVersion'], { encoding: 'utf8' }).trim()}`
 const executable = await readFile(path.join(appPath, 'Contents/MacOS/Lumen Playground'))
 const buildArtifactSha256 = createHash('sha256').update(executable).digest('hex')
-const manifestPath = path.join(root, 'docs/assets/releases/v5.0.0/native-captures.json')
-const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+const manifestPath = path.resolve(rawDirectory, 'mac-capture-receipt.json')
 const storePath = 'apps/playground-apple/Store/macOS/Screenshots'
 // This reviewed frame excludes the native title bar, sharing indicator, and outer margins.
 // Recapture at this window size; never stretch a differently sized application layout.
@@ -72,13 +71,7 @@ for (const [index, [name, destination, appearance]] of scenes.entries()) {
   })
 }
 
-delete manifest.sourceRevision
-
-manifest.notes =
-  'Local Debug captures; source revisions and build hashes are recorded per image. Mac captures use the corrected app bundle, crop native window chrome and outer margins, and export opaque 16:10 PNGs. Apple simulator sizes reuse one universal simulator application. Apple hashes identify the executable; Android hashes identify the APK. Compare with the final signed binary before submission.'
-
-manifest.captures = [...manifest.captures.filter(capture => !capture.file.startsWith(`${storePath}/`)), ...captures]
-
-await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
+// Preserve the raw capture receipt beside its inputs. Store review uses the current listing manifest.
+await writeFile(manifestPath, `${JSON.stringify({ captures }, null, 2)}\n`)
 
 process.stdout.write(`Prepared ${captures.length} Mac screenshots from ${sourceRevision}.\n`)

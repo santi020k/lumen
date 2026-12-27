@@ -81,10 +81,7 @@ case "$mode" in
         pnpm run check:react-native-native-package:ios
         ;;
     captures)
-        CI_XCODE_CLOUD=1 apps/playground-apple/scripts/capture-component-screenshots.sh
-        pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
-            scripts/sync-native-component-captures.mjs \
-            --compare --platform=apple --source=default --tolerance=0.12
+        bash scripts/verify-phone-captures.sh apple
         ;;
     visual|framework-visual)
         if [[ "${LUMEN_PLAYWRIGHT_READY:-}" != "1" ]]; then

@@ -13,7 +13,7 @@ const swiftApiTools =
 const packedConsumer =
   /^scripts\/(?:smoke-consumer-packages|react-hook-form-consumer|starter-consumer|consumer-cli-workflows)\.mjs$/u
 const nativeCaptureInput =
-  /^apps\/docs\/(?:public\/native-components\/|scripts\/sync-native-component-captures\.mjs$|src\/data\/(?:native-component-captures\.json|native-components\.ts|arkui-components\.generated\.ts)$)/u
+  /^(?:scripts\/verify-phone-captures\.sh$|apps\/docs\/(?:public\/native-components\/|scripts\/(?:sync-native-component-captures|capture-stable-frame)\.mjs$|src\/data\/(?:native-component-captures\.json|native-components\.ts|arkui-components\.generated\.ts)$))/u
 const astroStarter = /^examples\/astro-starter\//u
 
 const publicPackageNames = new Map([
@@ -48,10 +48,9 @@ const isOutsideAppleChecks = path =>
 // Shared tooling and unknown paths qualify every Apple surface. Only explicitly owned paths narrow it.
 const appleScopeRules = [
   {
-    // The Swift scripts import no npm package and the capture jobs install none, so locked npm
-    // dependencies reach only the React Native consumer and the browser screenshots.
+    // The simulator frame sampler and comparator both use the locked Sharp version.
     pattern: /^pnpm-(?:lock|workspace)\.yaml$/u,
-    checks: ['react-native', ...webAppleChecks]
+    checks: ['captures', 'react-native', ...webAppleChecks]
   },
   {
     pattern:
@@ -64,6 +63,7 @@ const appleScopeRules = [
     pattern: /^(?:Package\.(?:swift|resolved)|packages\/(?:swift|swift-widget)\/|apps\/playground-apple\/)/u,
     checks: ['swift', 'captures']
   },
+  { pattern: /^apps\/docs\/package\.json$/u, checks: ['captures', ...webAppleChecks] },
   { pattern: /^(?:packages\/react-native\/|apps\/playground-react-native\/)/u, checks: ['react-native', 'visual'] },
   { pattern: /^(?:apps\/playground-(?:arkui|harmony)|packages\/arkui)\//u, checks: [] },
   {
