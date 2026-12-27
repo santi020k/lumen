@@ -1,7 +1,17 @@
 {
   "schemaVersion": 1,
   "targetVersion": "7.0.0",
-  "status": "draft",
+  "status": "approved",
+  "approval": {
+    "approver": "Santiago Molina (santi020k, release owner)",
+    "date": "2026-12-27",
+    "decision": "Approve the exact Lumen Playground 7.1.0 draft for upload to App Store Connect for iOS, including the WidgetKit extension, after required checks pass and the approval pull request merges into main. Hold App Review and public rollout. This approval excludes other platforms and package publication.",
+    "reviewedRevision": "86da27be64a2cdb0060af6f072c846349bf65e36",
+    "evidence": [
+      "https://github.com/santi020k/lumen/pull/154",
+      "https://github.com/santi020k/lumen/commit/86da27be64a2cdb0060af6f072c846349bf65e36"
+    ]
+  },
   "publication": "unverified",
   "swiftApiBaseline": "v6.1.0",
   "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
