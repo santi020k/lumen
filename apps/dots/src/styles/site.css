@@ -123,6 +123,33 @@ main [data-preset-name][hidden] {
 }
 [data-dots-page="home"] .mast {
   background: transparent;
+  padding-top: 1rem;
+}
+[data-dots-page="home"] .mast-row.shell {
+  min-height: 4.1rem;
+  padding: 0.55rem 0.65rem 0.55rem 1.25rem;
+  border-radius: 3rem;
+  background: #141316e8;
+  border: 1px solid #ffffff26;
+}
+@media (max-width: 56rem) {
+  [data-dots-page="home"] .mast-row.shell {
+    padding: 0.3rem 0.4rem 0.3rem 0.9rem;
+    border-radius: 2rem;
+    min-height: 0;
+  }
+  [data-dots-page="home"] .mast-row nav {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+  }
+  [data-dots-page="home"] .mast-row nav a {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
 }
 
 .mast-row,

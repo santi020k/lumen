@@ -16,6 +16,7 @@ uniform float count;
 uniform float t;
 uniform float light;
 uniform bool writing;
+uniform bool hasPortrait;
 out vec4 ink;
 out vec2 center;
 out float radius;
@@ -58,7 +59,7 @@ void main() {
   float base = mix(source.z * radiusScale.x, destination.z * radiusScale.y, n);
   float size = mix(base, .65 + flare * .82, pulse);
   float v = writing ? source.y : destination.y;
-  float mask = (1. - smoothstep(.61, .93, v)) * smoothstep(0., .105, v);
+  float mask = hasPortrait ? (1. - smoothstep(.61, .93, v)) * smoothstep(0., .105, v) : 1.;
   float tone = mix(source.w, destination.w, n) * mix(1., mask, writing ? 1. - n : n);
   float alpha = light * mix(tone, .67 + flare * .3, pulse);
   vec3 glow = vec3(60., 14., 38.) + vec3(65., 100., 70.) * flare;

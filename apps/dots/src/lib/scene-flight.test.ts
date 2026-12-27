@@ -91,6 +91,9 @@ const stage = (phone = true) => {
   const portrait = scene('portrait', 'data-afterglow')
   const lettering = scene('lettering', 'data-lettering')
   const study = scene('study', 'data-work')
+  const sound = scene('sound', 'data-sound')
+  const form = scene('form', 'data-form')
+  const finale = scene('finale', 'data-finale')
   tide.dataset.dots = 'live'
   document.body.append(root)
   // A manual quiet moment: each slot gets no spare time, so it runs exactly one job.
@@ -109,6 +112,9 @@ const stage = (phone = true) => {
     [tide, new DOMRect(0, 0, 300, 600)],
     [portrait, new DOMRect(0, 700, 300, 600)],
     [lettering, new DOMRect(0, 1400, 300, 600)],
+    [sound, new DOMRect(0, 80, 300, 500)],
+    [form, new DOMRect(30, 50, 300, 550)],
+    [finale, new DOMRect(0, 110, 350, 460)],
     [study, new DOMRect(0, 0, 0, 0)]
   ])
   const draws: string[] = []
@@ -321,7 +327,7 @@ test('draws the same particles for the same scroll position in either direction'
     frame(progress)
     return draws.join(' ')
   }
-  const positions = [0.3, 0.5, 0.7, 1.3, 1.6]
+  const positions = [0.3, 0.5, 0.7, 1.3, 1.6, 2.4, 3.5, 4.6]
   const forward = positions.map(at)
   const backward = [...positions].reverse().map(at).reverse()
   expect(backward).toEqual(forward)
@@ -363,13 +369,13 @@ test('holds painted layers through a swipe and wakes only visible scenes after t
   }
 })
 
-test('hands scenes back to their controls near each section and in the gallery', () => {
-  for (const position of [0, 0.08, 0.9, 1, 1.1, 1.9, 2, 2.6, 3]) {
+test('hands scenes back to their controls at all six stops', () => {
+  for (const position of [0, 0.08, 0.9, 1, 1.1, 1.9, 2, 2.1, 2.9, 3, 4, 5]) {
     expect(landed(position).transition).toBeUndefined()
   }
 })
 
-test('maps the same scroll distance to the same particles on either leg and in reverse', () => {
+test('maps the same scroll distance to the same particles on the opening legs and in reverse', () => {
   for (const offset of [0.06, 0.38, 0.67, 0.38, 0.06]) {
     const first = landed(0.1 + offset).transition
     const second = landed(1.12 + offset).transition
@@ -377,5 +383,20 @@ test('maps the same scroll distance to the same particles on either leg and in r
     expect(second?.leg).toBe(2)
     expect(first?.t).toBeCloseTo(offset / 0.745)
     expect(second?.t).toBeCloseTo(offset / 0.745)
+  }
+})
+
+test('prepares adjacent chapters and releases all layers when motion is paused mid-swipe', () => {
+  const { root, frame, flush } = stage()
+  frame(3)
+  flush()
+  expect(studio.reads).toEqual(['sound', 'form', 'lettering'])
+  for (const leg of [3, 4, 5, 4, 3]) {
+    frame(leg - 0.5)
+    expect(root.dataset.flight).toBe(String(leg))
+    frame(leg - 0.5, { reduced: true })
+    expect(root.dataset.flight).toBeUndefined()
+    expect(root.querySelector('[data-dot-suspended]')).toBeNull()
+    for (const node of root.children) expect(node.getAttribute('style') ?? '').not.toContain('opacity')
   }
 })

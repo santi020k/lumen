@@ -19,7 +19,7 @@ export interface ComponentSizes {
 export const componentSizesPath = 'apps/docs/src/data/component-sizes.generated.json'
 
 const componentSizeMethod =
-  'esbuild bundles each named export alone from source as minified browser ESM with React excluded, gzip level 9.'
+  'esbuild bundles each named export alone from source as minified browser ESM with React excluded, gzip level 9. The total includes lazy imports. A browser can load fewer bytes initially.'
 
 const componentSizeCaveat = 'Sizes are not additive because components can share code.'
 

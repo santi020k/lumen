@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   bindLumenLiquidButton: vi.fn<(element: HTMLElement) => () => void>(),
   bindLumenTabIndicator: vi.fn<(root: HTMLElement) => () => void>(),
   dotCleanup: vi.fn(),
+  dotsLoaded: vi.fn(),
   liquidCleanup: vi.fn(),
   tabCleanup: vi.fn()
 }))
@@ -21,10 +22,17 @@ vi.mock('@santi020k/lumen-core', async importOriginal => ({
 
 vi.mock('@santi020k/lumen-core/liquid-button', () => ({ bindLumenLiquidButton: mocks.bindLumenLiquidButton }))
 
-vi.mock('@santi020k/lumen-core/dots', async importOriginal => ({
+vi.mock('@santi020k/lumen-core/dot-effects', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   bindLumenDotEffect: mocks.bindLumenDotEffect
 }))
+
+// DotTransition imports the effect module directly, so the `/dots` entry must never load.
+vi.mock('@santi020k/lumen-core/dots', async importOriginal => {
+  mocks.dotsLoaded()
+
+  return importOriginal<Record<string, unknown>>()
+})
 
 const { Button, Progress, Tabs, TabsList, TabsPanel, TabsTrigger } = await import('./components.js')
 const { DotTransition } = await import('./dot-effects.js')
@@ -255,6 +263,7 @@ test('DotTransition keeps one binding while liquid toggles the marker', async ()
 
   expect(mocks.bindLumenDotEffect).toHaveBeenCalledOnce()
   expect(mocks.dotCleanup).not.toHaveBeenCalled()
+  expect(mocks.dotsLoaded).not.toHaveBeenCalled()
 })
 
 test('DotTransition starts in liquid mode with a single binding', async () => {
@@ -264,4 +273,8 @@ test('DotTransition starts in liquid mode with a single binding', async () => {
 
   expect(transition?.getAttribute('data-ui-liquid')).toBe('true')
   expect(mocks.bindLumenDotEffect).toHaveBeenCalledExactlyOnceWith(transition)
+  expect(mocks.dotsLoaded).not.toHaveBeenCalled()
+
+  await render(null)
+  expect(mocks.dotCleanup).toHaveBeenCalledOnce()
 })

@@ -32,23 +32,44 @@ const sample = wordmark(sampleWord, 0)
 </section>
 
 <script>
-  import { wordmark } from '../lib/wordmark'
+  import { composition } from '../lib/composition'
+  import { palettes, wordmark } from '../lib/wordmark'
 
   document.addEventListener('astro:page-load', () => {
     const input = document.querySelector<HTMLInputElement>('#sample-word')
     const preview = document.querySelector<HTMLElement>('[data-lettering]')
     const edit = document.querySelector<HTMLAnchorElement>('[data-edit-wordmark]')
-    if (!input || !preview || !edit) return
+    const shape = document.querySelector<HTMLElement>('[data-form]')
+    const finale = document.querySelector<HTMLElement>('[data-finale]')
+    const open = document.querySelector<HTMLAnchorElement>('[data-open-project]')
+    const options = document.querySelectorAll<HTMLButtonElement>('[data-shape-index]')
+    if (!input || !preview || !edit || !shape || !finale || !open) return
+    let index = 0
     const swatches = document.querySelectorAll<HTMLButtonElement>('#playground [data-palette]')
     let palette = 0
+    const compose = () => {
+      const project = composition(input.value, palette, index)
+      if (shape.dataset.config !== project.shape) shape.dataset.config = project.shape
+      finale.dataset.config = project.config
+      open.href = project.href
+    }
+    for (const option of options) {
+      option.addEventListener('click', () => {
+        index = Number(option.dataset.shapeIndex)
+        for (const item of options) item.setAttribute('aria-pressed', String(item === option))
+        compose()
+      })
+    }
     const update = () => {
       const { config, href } = wordmark(input.value, palette)
       preview.dataset.config = config
       edit.href = href
+      compose()
     }
     for (const swatch of swatches) {
       swatch.addEventListener('click', () => {
         palette = Number(swatch.dataset.palette)
+        window.dispatchEvent(new CustomEvent('dots:palette', { detail: palettes[palette]?.colors }))
         for (const option of swatches) option.setAttribute('aria-pressed', String(swatch === option))
         update()
       })
@@ -70,6 +91,7 @@ const sample = wordmark(sampleWord, 0)
     justify-items:center;
     text-align:center;
     padding-block:clamp(4rem,6vw,6.5rem) clamp(5rem,8vw,9rem);
+    min-height:92svh;align-content:center;
     overflow:clip;
   }
   .intro {width:min(92%,60rem)}
@@ -141,7 +163,7 @@ const sample = wordmark(sampleWord, 0)
     .entry {gap:.5rem;width:100%}
     .word {flex:1;min-width:0}
     .word :global(input) {width:100%;padding-inline:1rem;font-size:1rem}
-    .colors :global(button){width:2.35rem}
+    .colors :global(button){width:clamp(2.2rem,11.25vw,2.75rem)}
     .colors span {width:1.38rem;height:1.38rem}
     .settings :global(.edit){width:100%}
     .intro p{max-width:25em}

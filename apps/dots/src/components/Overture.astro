@@ -8,15 +8,15 @@ if (!tide) throw new Error('Missing Solar Tide preset')
 <section class="overture" data-dot-stop aria-labelledby="headline">
   <DotScene config={tide.config} class="tide" data-tide />
   <div class="lead">
-    <h1 id="headline">Made of <span class="signature"><em>dots.</em><span data-letter-dust aria-hidden="true"></span></span></h1>
-    <p>Turn images, type and sound into interactive particle art.</p>
+    <h1 id="headline">Everything is<br /> made of <span class="signature"><em>dots.</em><span data-letter-dust aria-hidden="true"></span></span></h1>
+    <p>Turn a portrait, a word and a beat into your own particle art.</p>
     <div class="hero-actions">
       <ButtonLink href={tide.href}>Remix in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
-      <Link href="#picks" variant="inherit">Explore presets <Icon name="arrow-down" decorative /></Link>
+      <Link href="#playground" variant="inherit">Try your name <Icon name="arrow-down" decorative /></Link>
     </div>
   </div>
   <div class="shell caption">
-    <Link href="#afterglow" variant="inherit"><Icon name="arrow-down" decorative /> Scroll to transform</Link>
+    <Link href="#afterglow" variant="inherit"><Icon name="arrow-down" decorative /> Scroll to explore</Link>
     <Link href={tide.href} variant="inherit"><span>01</span> Solar Tide <Icon name="arrow-up-right" decorative /></Link>
   </div>
 </section>
@@ -30,23 +30,23 @@ if (!tide) throw new Error('Missing Solar Tide preset')
   }
   .overture :global(.tide) {
     position:absolute;
-    inset:36% 0 0;
+    inset:39% 0 0;
     height:auto;
     width:auto;
     z-index:-1;
-    mask-image:linear-gradient(transparent,black 18%,black 77%,transparent 97%),radial-gradient(ellipse 33% 41% at 50% 0%,transparent 47%,black);
+    mask-image:linear-gradient(transparent,black 18%,black 77%,transparent 97%),radial-gradient(ellipse 39% 52% at 50% 0%,transparent 47%,black);
     mask-composite:intersect;
   }
   .lead {
     align-self:start;
-    padding:clamp(9rem,17svh,16rem) 1.1rem 8rem;
+    padding:clamp(7rem,15svh,14rem) 1.1rem 8rem;
     text-align:center;
     pointer-events:none;
   }
   h1 {
-    font-size:clamp(6rem,min(11.8vw,19svh),15rem);
+    font-size:clamp(5rem,min(10.7vw,15svh),13rem);
     font-weight:560;
-    line-height:.97;
+    line-height:.94;
     letter-spacing:-.064em;word-spacing:.052em;
     white-space:nowrap;
   }
@@ -85,7 +85,7 @@ if (!tide) throw new Error('Missing Solar Tide preset')
     color:#ccc8cc;
     text-wrap:balance;
     letter-spacing:-.025em;
-    margin:clamp(1.35rem,2.45svh,2.25rem) auto 1.9rem;
+    margin:clamp(1.2rem,2.45svh,2.25rem) auto 1.5rem;
   }
   .hero-actions,.caption,.caption :global(a) {display:flex;align-items:center}
   .hero-actions {justify-content:center;gap:clamp(1.35rem,2vw,2.35rem)}
@@ -123,13 +123,13 @@ if (!tide) throw new Error('Missing Solar Tide preset')
   .caption :global(a:hover),.hero-actions :global(a+a:hover){color:#ff936f}
   @media(max-width:56rem) {
     .overture {min-height:max(44rem,100svh)}
-    .lead {padding-top:max(10.3rem,20svh)}
-    h1 {font-size:15.1vw}
+    .lead {padding-top:max(8.7rem,16svh)}
+    h1 {font-size:min(14.2vw,12svh)}
     .lead p {max-width:24em}
     .overture :global(.tide){inset:37% -8% 0}
   }
   @media(max-width:38rem){
-    .lead {padding: max(9.6rem,19svh) .9rem 5.5rem}
+    .lead {padding: max(8.6rem,17svh) .9rem 5.5rem}
     .lead p {font-size:1.07rem;max-width:20em;margin-block:1.25rem}
     .hero-actions{gap:1.1rem}
     .hero-actions :global(a){font-size:.91rem;min-height:3rem;gap:.35rem}
@@ -137,7 +137,7 @@ if (!tide) throw new Error('Missing Solar Tide preset')
     .caption :global(a) {gap:.42rem;font-size:.64rem;letter-spacing:.045em}
     .caption span{gap:.5rem}
     .caption span::after{width:1rem}
-    .overture :global(.tide){inset:40% -4% 1%;mask-image:linear-gradient(transparent,black 22%,black 82%,transparent)}
+    .overture :global(.tide){inset:47% -4% 1%;mask-image:linear-gradient(transparent,black 22%,black 82%,transparent)}
   }
   @media(max-width:23rem){
     .hero-actions{gap:.72rem}

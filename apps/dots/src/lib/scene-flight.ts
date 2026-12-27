@@ -14,7 +14,7 @@ interface Sample extends Snapshot {
   hold?: number | undefined
 }
 
-// Keep the same index through all three shapes. At the ends the original interactive
+// Keep the same index through all six scenes. At the ends the original interactive
 // scenes take over again, with their clocks, pointer effects and full lighting intact.
 interface Anchor {
   points: Float32Array
@@ -42,9 +42,12 @@ const pathSeeds = (count: number) => {
   }))
 }
 
-// Leave the controls live at each stop. The gallery beyond the wordmark scrolls freely.
+// Leave the controls live at each stop. The last interval lands on the editable project.
 export const journeyTransitions = [
   { start: 0.1, end: 0.845 },
+  { start: 0.12, end: 0.865 },
+  { start: 0.12, end: 0.865 },
+  { start: 0.12, end: 0.865 },
   { start: 0.12, end: 0.865 }
 ] as const
 
@@ -96,7 +99,12 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
   if (!tide || !portrait || !lettering || !study) return
   const surface = root.querySelector<HTMLCanvasElement>('[data-flight-gpu]')
   const gpu = surface && flightGPU(surface, refresh)
-  const nodes = [tide, portrait, lettering, study]
+  const sound = root.querySelector<HTMLElement>('[data-sound]')
+  const form = root.querySelector<HTMLElement>('[data-form]')
+  const finale = root.querySelector<HTMLElement>('[data-finale]')
+  if (!sound || !form || !finale) return
+  const sequence = [tide, portrait, lettering, sound, form, finale]
+  const nodes = [...sequence, study]
   // Every hold freezes the live tide at the clock of its last painted frame.
   // A sample taken during the same hold matches the first flight frame exactly.
   let holdEpoch = 0
@@ -115,7 +123,6 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
   let seeds: ReturnType<typeof pathSeeds> = []
   let leg = 0
   let middle: HTMLElement | undefined
-  let centerNode: HTMLElement = portrait
   let state: DotSequenceFrame | undefined
   let lastProgress = 0
   let interrupted: number | undefined
@@ -179,7 +186,9 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     if (
       !leg ||
       !(event.target instanceof Element) ||
-      !event.target.closest('.settings,.reel,.swatches,.ui-image-comparison__caption')
+      !event.target.closest(
+        '.settings,.sound-study :is(button,input,audio,label),.forms,.reel,.swatches,.ui-image-comparison__caption'
+      )
     )
       return
     release()
@@ -250,8 +259,8 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     return snapshot ? track(node, snapshot) : undefined
   }
   // The most urgent preparation for one scene, or nothing.
-  const prepare = (node: HTMLElement, phone: boolean, ahead: boolean): WarmJob | undefined => {
-    const tideNext = node === tide && ahead
+  const prepare = (node: HTMLElement, phone: boolean, pair: number): WarmJob | undefined => {
+    const tideNext = node === tide && pair === 0
     // The live tide only holds still during a swipe. Until then its flight samples it at the start.
     if (tideNext && !frozen()) return
     const saved = anchors.get(node)
@@ -263,8 +272,8 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
           const tracks = track(node, ready)
           // Upload the next pair while the GPU surface is still hidden. A
           // reversal can reuse the same tracks in the opposite buffer.
-          if (phone && (ahead ? node !== lettering : node !== tide))
-            gpu?.preload(tracks, node === (ahead ? tide : centerNode))
+          if (phone && (node === sequence[pair] || node === sequence[pair + 1]))
+            gpu?.preload(tracks, node === sequence[pair])
         }
       if (missing.has(node)) return
       return () => {
@@ -279,7 +288,15 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
   }
   const nextJob = (): WarmJob | undefined => {
     const frame = state
-    if (!frame || leg || frame.reduced || frame.intro < 1 || interrupted !== undefined || frame.progress > 2) return
+    if (
+      !frame ||
+      leg ||
+      frame.reduced ||
+      frame.intro < 1 ||
+      interrupted !== undefined ||
+      frame.progress > journeyTransitions.length
+    )
+      return
     const count = frame.width < mobileWidth ? mobileCount : desktopCount
     if (seeds.length !== count)
       return () => {
@@ -291,12 +308,14 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
       return () => {
         gpu.prepare(seeds, frame)
       }
-    const ahead = frame.progress < 0.5
-    let order = [lettering, centerNode]
-    if (ahead) order = [tide, centerNode, lettering]
-    else if (frame.progress < 1.5) order = [centerNode, lettering, tide]
-    for (const node of order) {
-      const job = prepare(node, phone, ahead)
+    // Only prepare neighbors. A fast flick can land on any chapter.
+    const stop = Math.round(frame.progress)
+    const pair = Math.min(stop, sequence.length - 2)
+    const order = stop === 0 ? [0, 1, 2] : [stop, stop + 1, stop - 1]
+    for (const index of order) {
+      const node = sequence[index]
+      if (!node) continue
+      const job = prepare(node, phone, pair)
       if (job) return job
     }
     return undefined
@@ -314,12 +333,17 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     if (interrupted !== undefined && Math.abs(progress - interrupted) > 0.04) interrupted = undefined
     const route = frame.transition
     const center = stages.get(study)?.width ? study : portrait
-    centerNode = center
+    sequence[1] = center
     const continuing = leg !== 0 && leg === route?.leg && center === middle
     if (!continuing) reset()
     if (!frame.reduced && width < mobileWidth) gpu?.sample(frame)
     const count = width < mobileWidth ? mobileCount : desktopCount
-    canHold = width < mobileWidth && progress <= 2 && !frame.reduced && frame.intro === 1 && interrupted === undefined
+    canHold =
+      width < mobileWidth &&
+      progress <= journeyTransitions.length &&
+      !frame.reduced &&
+      frame.intro === 1 &&
+      interrupted === undefined
     if (frame.reduced || frame.intro < 1 || interrupted !== undefined) {
       release()
       reset()
@@ -341,8 +365,12 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
       warm.wake()
       return
     }
-    const source = route.leg === 1 ? tide : center
-    const target = route.leg === 1 ? center : lettering
+    const source = sequence[route.leg - 1]
+    const target = sequence[route.leg]
+    if (!source || !target) {
+      reset()
+      return
+    }
     const a = stages.get(source)
     const b = stages.get(target)
     if (!a?.width || !b?.width) {
@@ -375,8 +403,10 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     }
     layer(source, 1 - fadeIn)
     layer(target, 1 - fadeOut)
-    if (width >= mobileWidth || !gpu?.draw(frame, a, first, b, last, t, light, leg === 2)) {
-      paint(ctx, frame, seeds, a, first, b, last, t, light, leg === 2)
+    const writing = target === lettering || target === finale
+    const hasPortrait = source === portrait || target === portrait
+    if (width >= mobileWidth || !gpu?.draw(frame, a, first, b, last, t, light, writing, hasPortrait)) {
+      paint(ctx, frame, seeds, a, first, b, last, t, light, writing, hasPortrait)
     }
   }
   return {
@@ -411,7 +441,8 @@ const paint = (
   last: Anchor,
   t: number,
   light: number,
-  writing: boolean
+  writing: boolean,
+  hasPortrait: boolean
 ) => {
   const { width, height } = frame
   const start = first.points,
@@ -474,7 +505,7 @@ const paint = (
     const tone = mix(start[k + 3] ?? 0, end[k + 3] ?? 0, n)
     const v = writing ? ay : by
     const portraitMask = rampDot(0.93, 0.61, v) * rampDot(0, 0.105, v)
-    const mask = mix(writing ? portraitMask : 1, writing ? 1 : portraitMask, n)
+    const mask = hasPortrait ? mix(writing ? portraitMask : 1, writing ? 1 : portraitMask, n) : 1
     const opacity = light * mix(tone * mask, 0.67 + seed.flare * 0.3, pulse)
     if (opacity < 0.012 || radius <= 0) continue
     const hot = seed.flare * pulse
