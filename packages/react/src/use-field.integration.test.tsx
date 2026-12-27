@@ -92,7 +92,12 @@ const ReactHookForm = ({ onSubmit }: FormProps) => {
         onValueChange={amount.field.onChange}
         value={amount.field.value}
       />
-      <Button onClick={() => { reset(); }} type="button">
+      <Button
+        onClick={() => {
+          reset()
+        }}
+        type="button"
+      >
         Reset
       </Button>
     </form>
@@ -140,7 +145,12 @@ const TanStackForm = ({ onSubmit }: FormProps) => {
           />
         )}
       </form.Field>
-      <Button onClick={() => { form.reset(); }} type="button">
+      <Button
+        onClick={() => {
+          form.reset()
+        }}
+        type="button"
+      >
         Reset
       </Button>
     </form>

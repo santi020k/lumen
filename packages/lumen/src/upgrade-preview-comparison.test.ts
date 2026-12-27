@@ -90,8 +90,9 @@ describe('readComparisonImageSize', () => {
   })
 
   it('refuses SVG and text, whatever the file is called', () => {
-    expect(readComparisonImageSize(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>'))).toBeUndefined(
-      )
+    expect(
+      readComparisonImageSize(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>'))
+    ).toBeUndefined()
     expect(readComparisonImageSize(Buffer.from('not an image'))).toBeUndefined()
   })
 

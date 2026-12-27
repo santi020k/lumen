@@ -72,9 +72,13 @@ export const StarterApp = () => {
   const dirty = saved !== notes
 
   useEffect(() => {
-    const adapt = () => { setVertical(narrow.matches); }
+    const adapt = () => {
+      setVertical(narrow.matches)
+    }
     narrow.addEventListener('change', adapt)
-    return () => { narrow.removeEventListener('change', adapt); }
+    return () => {
+      narrow.removeEventListener('change', adapt)
+    }
   }, [])
 
   if (!note) return null
@@ -107,15 +111,30 @@ export const StarterApp = () => {
       <Stack gap="lg">
         <header className="starter-actions">
           <h1 style={{ margin: 0, marginInlineEnd: 'auto' }}>Notebook</h1>
-          <Button variant="outline" onClick={() => { add(false); }}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              add(false)
+            }}
+          >
             New note
           </Button>
           <Button disabled={readFailed} onClick={save}>
             Save all
           </Button>
           <DropdownMenuRowActions label="Notebook actions">
-            <DropdownMenuItem onClick={() => { add(true); }}>Duplicate note</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => { setInspecting(!inspecting); }}>
+            <DropdownMenuItem
+              onClick={() => {
+                add(true)
+              }}
+            >
+              Duplicate note
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                setInspecting(!inspecting)
+              }}
+            >
               {inspecting ? 'Hide inspector' : 'Show inspector'}
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -143,7 +162,9 @@ export const StarterApp = () => {
                   key={entry.id}
                   variant={selected === entry.id ? 'secondary' : 'ghost'}
                   aria-pressed={selected === entry.id}
-                  onClick={() => { setSelected(entry.id); }}
+                  onClick={() => {
+                    setSelected(entry.id)
+                  }}
                   style={{ justifyContent: 'start', whiteSpace: 'normal', height: 'auto' }}
                 >
                   {entry.title.trim() || 'Untitled'}
@@ -160,7 +181,9 @@ export const StarterApp = () => {
                   ref={titleRef}
                   value={note.title}
                   maxLength={120}
-                  onChange={event => { update({ title: event.currentTarget.value }); }}
+                  onChange={event => {
+                    update({ title: event.currentTarget.value })
+                  }}
                 />
               </Field>
               <Field>
@@ -169,7 +192,9 @@ export const StarterApp = () => {
                   id="note-body"
                   value={note.body}
                   rows={vertical ? 5 : 14}
-                  onChange={event => { update({ body: event.currentTarget.value }); }}
+                  onChange={event => {
+                    update({ body: event.currentTarget.value })
+                  }}
                 />
               </Field>
             </Stack>

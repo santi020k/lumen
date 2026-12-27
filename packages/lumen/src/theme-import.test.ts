@@ -97,7 +97,7 @@ describe('importLumenBrandTheme', () => {
 
     expect(forced.status).toBe('overwritten')
     expect(await readFile(stale, 'utf8')).toBe('not ours')
-    expect((await readdir(join(root, 'src', 'styles')))).toHaveLength(2)
+    expect(await readdir(join(root, 'src', 'styles'))).toHaveLength(2)
   })
 
   it('refuses an output outside the project or through a symbolic link', async () => {

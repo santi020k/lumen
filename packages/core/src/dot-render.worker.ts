@@ -8,7 +8,10 @@ export interface FrameRequest {
   touch: { x: number; y: number; age: number } | undefined
 }
 
-interface Start { project: DotProject; limit: number | undefined }
+interface Start {
+  project: DotProject
+  limit: number | undefined
+}
 let render: ReturnType<typeof createCanvasRenderer> | undefined
 let canvas: OffscreenCanvas | undefined
 addEventListener('message', ({ data }: MessageEvent<Start | FrameRequest>) => {

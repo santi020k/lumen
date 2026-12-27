@@ -45,12 +45,16 @@ const mountReact = async (host: HTMLElement, tree: PreviewNode) => {
       host.dataset.failed = 'true'
     }
   })
-  dom.flushSync(() => { root.render(content); })
+  dom.flushSync(() => {
+    root.render(content)
+  })
   if (host.dataset.failed || !host.childNodes.length) {
     root.unmount()
     return
   }
-  return () => { root.unmount(); }
+  return () => {
+    root.unmount()
+  }
 }
 
 export const mountRuntime = async (host: HTMLElement, framework: 'React' | 'Elements', code: string, plan?: string) => {
@@ -74,5 +78,7 @@ export const mountRuntime = async (host: HTMLElement, framework: 'React' | 'Elem
   defineLumenElements()
   if (elements.some(item => !customElements.get(item.localName))) return
   host.append(...parsed.body.childNodes)
-  return () => { host.replaceChildren(); }
+  return () => {
+    host.replaceChildren()
+  }
 }

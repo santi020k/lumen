@@ -87,7 +87,10 @@ interface Activity {
   summary: string
 }
 
-interface GridState { rows: Customer[]; history: LumenGridHistory }
+interface GridState {
+  rows: Customer[]
+  history: LumenGridHistory
+}
 type FilterUpdate = (update: (root: LumenFilterGroup) => LumenFilterGroup) => void
 
 const currency = 'USD'
@@ -672,10 +675,22 @@ const CustomerEditor = () => {
           </Badge>
           <Label htmlFor={localeId}>Currency format</Label>
           <Select id={localeId} options={locales} value={locale} onValueChange={setLocale} />
-          <Button variant="outline" disabled={grid.history.past.length === 0} onClick={() => { step('undo'); }}>
+          <Button
+            variant="outline"
+            disabled={grid.history.past.length === 0}
+            onClick={() => {
+              step('undo')
+            }}
+          >
             Undo
           </Button>
-          <Button variant="outline" disabled={grid.history.future.length === 0} onClick={() => { step('redo'); }}>
+          <Button
+            variant="outline"
+            disabled={grid.history.future.length === 0}
+            onClick={() => {
+              step('redo')
+            }}
+          >
             Redo
           </Button>
         </Stack>
@@ -690,7 +705,14 @@ const CustomerEditor = () => {
         <Collapsible>
           <summary>Filter customers{filterIssues.length ? ' · Check conditions' : ''}</summary>
           <Stack gap="related">
-            <GroupEditor group={filter} isRoot issues={issueById} onChange={update => { setFilter(update); }} />
+            <GroupEditor
+              group={filter}
+              isRoot
+              issues={issueById}
+              onChange={update => {
+                setFilter(update)
+              }}
+            />
 
             {filterIssues.length > 0 ? (
               <Alert variant="warning">
@@ -698,7 +720,13 @@ const CustomerEditor = () => {
                   {filterIssues.length} filter {filterIssues.length === 1 ? 'part is' : 'parts are'} ignored.
                 </strong>
                 <p>The table uses the remaining conditions until these are fixed.</p>
-                <Button size="sm" variant="outline" onClick={() => { setFilter(repairFilter); }}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setFilter(repairFilter)
+                  }}
+                >
                   Remove invalid conditions
                 </Button>
               </Alert>
@@ -721,7 +749,9 @@ const CustomerEditor = () => {
                 id={filterNameId}
                 maxLength={120}
                 value={filterName}
-                onChange={event => { setFilterName(event.currentTarget.value); }}
+                onChange={event => {
+                  setFilterName(event.currentTarget.value)
+                }}
               />
               <Button type="submit" disabled={!filterName.trim()}>
                 Save filter
@@ -738,7 +768,9 @@ const CustomerEditor = () => {
                   variant="outline"
                   size="sm"
                   aria-pressed={activeSaved?.id === item.id}
-                  onClick={() => { setFilter(item.filter); }}
+                  onClick={() => {
+                    setFilter(item.filter)
+                  }}
                 >
                   {item.name}
                 </Button>
@@ -746,7 +778,9 @@ const CustomerEditor = () => {
                   variant="ghost"
                   size="sm"
                   aria-label={`Delete saved filter ${item.name}`}
-                  onClick={() => { persistSaved(saved.filter(entry => entry.id !== item.id)); }}
+                  onClick={() => {
+                    persistSaved(saved.filter(entry => entry.id !== item.id))
+                  }}
                 >
                   Delete
                 </Button>
@@ -807,7 +841,9 @@ const CustomerEditor = () => {
                           <Checkbox
                             aria-label={label}
                             checked={row.active}
-                            onChange={event => { commitCell(row, column, String(event.currentTarget.checked)); }}
+                            onChange={event => {
+                              commitCell(row, column, String(event.currentTarget.checked))
+                            }}
                           />
                         ) : (
                           <Input
@@ -839,7 +875,9 @@ const CustomerEditor = () => {
                                 setCellErrors(current => without(current, [key]))
                               }
                             }}
-                            onPaste={event => { pasteCells(event, row, column); }}
+                            onPaste={event => {
+                              pasteCells(event, row, column)
+                            }}
                           />
                         )}
                         {error ? <FieldError id={`${titleId}-${key}`} message={error} /> : null}
