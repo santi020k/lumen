@@ -767,10 +767,21 @@ test('initial npm publication verifies the complete family before tagging', () =
     'git merge-base --is-ancestor "$audit_revision" "$GITHUB_SHA"',
     'audit_args+=(--after-major-release)',
     'audit_revision="$GITHUB_SHA"',
+    `git rev-parse --verify --quiet "\${GITHUB_SHA}^1"`,
+    `git ls-tree --name-only "\${GITHUB_SHA}^1" -- registry/release-manifest.json`,
+    `git show "\${GITHUB_SHA}^1:registry/release-manifest.json" >"$previous_release_manifest"`,
+    `echo '{}' >"$previous_release_manifest"`,
+    'audit_args+=(--previous-release-manifest "$previous_release_manifest")',
     `node scripts/check-published-package-family.mjs --audit-packages "\${audit_args[@]}"`,
     'pnpm run check:npm-release-provenance',
     '--revision "$audit_revision"'
   ])
+
+  assert.equal(
+    auditStep.slice(auditStep.indexOf('previous_release_manifest=')).includes('2>/dev/null'),
+    false,
+    'a failed previous manifest read must fail the audit rather than widen or empty it'
+  )
 
   assert.equal(
     auditStep.includes('<<<"$PUBLISHED_PACKAGES"'),

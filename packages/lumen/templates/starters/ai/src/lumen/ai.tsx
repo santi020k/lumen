@@ -460,7 +460,9 @@ export const StarterApp = () => {
                     key={thread.id}
                     variant={thread.id === active?.id ? 'secondary' : 'ghost'}
                     aria-current={thread.id === active?.id ? 'true' : undefined}
-                    onClick={() => { setActiveId(thread.id); }}
+                    onClick={() => {
+                      setActiveId(thread.id)
+                    }}
                   >
                     {thread.title}
                     <Badge variant="outline">{thread.messages.filter(message => message.role === 'user').length}</Badge>
@@ -555,7 +557,14 @@ export const StarterApp = () => {
                 {active?.messages.length === 0 && (
                   <Stack direction="horizontal" gap="related" wrap aria-label="Suggested prompts">
                     {suggestions.map(suggestion => (
-                      <Button key={suggestion} size="sm" variant="outline" onClick={() => { setDraft(suggestion); }}>
+                      <Button
+                        key={suggestion}
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setDraft(suggestion)
+                        }}
+                      >
                         {suggestion}
                       </Button>
                     ))}
@@ -586,7 +595,13 @@ export const StarterApp = () => {
                               actions={
                                 <Stack direction="horizontal" gap="related" wrap>
                                   {item.status === 'error' && !item.error?.startsWith('Larger') && (
-                                    <Button size="sm" variant="outline" onClick={() => { retryUpload(item); }}>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => {
+                                        retryUpload(item)
+                                      }}
+                                    >
                                       Retry upload
                                     </Button>
                                   )}
@@ -594,7 +609,9 @@ export const StarterApp = () => {
                                     size="sm"
                                     variant="ghost"
                                     aria-label={`${item.status === 'uploading' ? 'Cancel' : 'Remove'} ${item.name}`}
-                                    onClick={() => { removeUpload(item.id); }}
+                                    onClick={() => {
+                                      removeUpload(item.id)
+                                    }}
                                   >
                                     {item.status === 'uploading' ? 'Cancel' : 'Remove'}
                                   </Button>

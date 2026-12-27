@@ -1,6 +1,6 @@
 [package]
 name = "lumen-gpui"
-version = "7.1.0"
+version = "7.2.0"
 edition = "2024"
 # The minimum Rust version depends on the GPUI platform backend. See the README.
 description = "Lumen UI for gpui-kit desktop apps: one-line init, live preset and palette switching, Lucide assets, a theme picker, and AI workbench widgets."

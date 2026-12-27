@@ -1,10 +1,10 @@
-# Lumen ArkUI native playground
+# Lumen Playground for HarmonyOS
 
 <!-- cspell:words DEVECO fonttools FONTTOOLS hvigorw ohpm openharmony ohpmrc -->
 
-A native ArkTS consumer for `packages/arkui`, separate from the React Native
+An offline, native ArkTS app for `packages/arkui`, separate from the React Native
 [HarmonyOS playground](../playground-harmony/README.md). It exercises every public ArkUI component,
-including all 132 ArkUI catalog examples, selection, editable fields, native overlays, charts,
+with 131 selectable examples and the app-wide theme, selection, editable fields, native overlays, charts,
 media, AI surfaces, bundled fonts, and changes between system, light, and dark appearance.
 
 The app opens on a Home page: a **Lumen** hero over an accent dot field you can tap, the 7.2 mark,
@@ -17,16 +17,22 @@ shortcuts. Each studio is its own page with a back button. The system back gestu
 - **Photos**: ImageComparison views, fit and aspect ratio.
 - **Data**: a Gauge driven by a slider, and a LineChart that takes new readings.
 - **Appearance**: Default or Dots theme, color scheme, font, theme preview and accessibility notes.
-- **Catalog**: search across all generated examples. Star one to add it to favorites.
-- **Settings**: language (system, English or Spanish), reduced motion, verification and build.
+- **Catalog**: browse by category or search by component name. Star an example to save it. Expand the
+  source to read and copy the exact ArkTS used in the demo.
+- **Settings**: system language, English, Spanish or Simplified Chinese, reduced motion, local
+  shortcuts and links to documentation, support and privacy.
 
 Photo adjustment editing ships only in SwiftUI and Compose, so the Photos page says so. HarmonyOS
 API 12 has no reduced-motion query, so motion starts reduced and the setting turns it on.
-The shell copy is in English and Spanish. The Verification page keeps the device checklist's English
-wording. Language, favorites and recent items persist across launches; theme and motion start from
-defaults.
+The shell uses HarmonyOS string resources. Component names and sample code stay in English.
+Debug builds also expose the English device checklist and the snapshot details. Language,
+favorites and recent items persist across launches. Theme and motion start from defaults.
+The Button page has a live editor for its label, intent, size, disabled state and loading state.
+Search accepts English API names and Chinese labels from `resources/rawfile/catalog-zh.json`.
+Run `pnpm run generate:native-playground-catalogs` to refresh shared categories.
 
-This is verification infrastructure for a pilot adapter. A successful unsigned build establishes
+See the [AppGallery review checklist and listing drafts](Store/README.md) for store preparation.
+The ArkUI adapter remains a pilot. A successful unsigned build establishes
 compilation only. Rendering, keyboard interaction, touch targets, and screen-reader behavior still
 need a supported HarmonyOS NEXT phone or tablet. See [HarmonyOS status](../../docs/harmonyos.md).
 
@@ -48,7 +54,7 @@ a new ignored `apps/playground-arkui/.native-build/run-*/` directory without rep
 | `consumer/`     | DevEco application that consumes the built HAR                                 |
 | `evidence.json` | Git revision, dirty-tree indicator, input hashes, SDK target, and build status |
 
-The consumer displays the source revision and snapshot hash. Uncommitted input is included and
+The debug consumer displays the source revision and snapshot hash. Uncommitted input is included and
 clearly marked; a dirty snapshot does not qualify an exact-commit release. Build from a clean final
 revision for release evidence. Generated build state, dependencies, and local signing material are
 excluded from source snapshots. Do not place credentials in the tracked `harmony/` templates.
@@ -126,7 +132,7 @@ assistive technology, screenshots, observed failures, and each scenario's result
    and Dots themes. Confirm all controls update together, the page stays open, and the system
    choice follows an OS appearance change. In the theme preview, the default skeleton is dotted
    only in Dots and the solid one stays solid.
-2. Open Settings, then Verification, for scenarios 2 to 4 and 6. Activate text buttons, the icon
+2. In a debug build, open Settings, then Verification, for scenarios 2 to 4 and 6. Activate text buttons, the icon
    button, and the card with touch and keyboard. Confirm the count
    changes once per activation; disabled actions and loading buttons must not increment it.
 3. Enter and edit both text fields, then toggle errors and disabled state. Verify labels, entered
@@ -137,7 +143,7 @@ assistive technology, screenshots, observed failures, and each scenario's result
    buttons expose their action label and decorative artwork does not add an extra announcement.
 6. Check progress ranges, loading descriptions, feedback, and skeleton semantics. Repeat at a
    narrow phone width, tablet width, large system text, and the platform's reduced-motion setting.
-7. Walk Home, each studio, the catalog search and a component page in English and Spanish. Use
+7. Walk Home, each studio, the catalog search and a component page in all three languages. Use
    the on-screen and system back actions. Star a component and confirm it appears under
    favorites. Turn Reduce motion off and on and confirm the hero, dots and entrance follow it.
 
@@ -251,7 +257,7 @@ unless a narrower diagnostic run is explicitly requested.
 ## Shared catalog examples
 
 Edit `registry/arkui-examples/*.json` and run `pnpm run generate:arkui-examples`. The generator
-creates the native example components, the catalog selector and documentation/MCP snippets from
+creates the native example components, catalog and documentation/MCP snippets from
 the same input. Do not edit generated `.ets` examples or the generated documentation API by hand.
 The app provides one root theme and a picker for all five bundled fonts plus the system font.
 A Theme choice switches between the default palette and `LumenNamedThemes.Dots`. `LumenTheme` reads
@@ -265,5 +271,5 @@ EntryAbility publishes its typed context for the native ShareButton example.
 
 The canonical examples use local SVG resources, deterministic chart/data fixtures and explicit
 stateful host callbacks. Actions such as source opening and approvals visibly report their request
-without pretending to authorize or execute an external operation. The font selector and component
-selector remain available when switching examples.
+without pretending to authorize or execute an external operation. The snapshot script bundles the English example files under
+`rawfile/examples` so the source panel works offline.

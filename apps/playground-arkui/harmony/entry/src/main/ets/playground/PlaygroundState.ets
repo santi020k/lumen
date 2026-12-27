@@ -1,3 +1,6 @@
+import { util } from '@kit.ArkTS'
+import { resourceManager } from '@kit.LocalizationKit'
+import { CatalogCategory, catalogCategories } from './CatalogCategories'
 import { LumenFormOption } from '@santi020k/lumen-arkui'
 import { arkuiCatalogOptions } from '../examples/ArkUICatalog'
 
@@ -47,16 +50,68 @@ export const catalogLabel = (id: string): string => {
   return entry === undefined ? id : entry.label
 }
 
+export const allCategory: string = 'all'
+export const otherCategory: string = 'other'
+
+const categorized = (id: string): boolean =>
+  catalogCategories.some((category: CatalogCategory) => category.componentIds.includes(id))
+
+/** Catalog entries in one category, in catalog order. 'all' returns everything. */
+export const categoryEntries = (categoryId: string): CatalogEntry[] => {
+  if (categoryId === allCategory) return catalogEntries
+  if (categoryId === otherCategory) return catalogEntries.filter((entry: CatalogEntry) => !categorized(entry.id))
+
+  const category = catalogCategories.find((candidate: CatalogCategory) => candidate.id === categoryId)
+
+  if (category === undefined) return catalogEntries
+
+  return catalogEntries.filter((entry: CatalogEntry) => category.componentIds.includes(entry.id))
+}
+
+/** Category ids that hold at least one ArkUI example, led by 'all' and ending with 'other' when needed. */
+export const visibleCategoryIds = (): string[] => {
+  const ids: string[] = [allCategory]
+
+  catalogCategories.forEach((category: CatalogCategory) => {
+    if (categoryEntries(category.id).length > 0) ids.push(category.id)
+  })
+  if (categoryEntries(otherCategory).length > 0) ids.push(otherCategory)
+
+  return ids
+}
+
+let chineseLabels: Record<string, string> = {}
+
+export const configureCatalogLabels = (manager: resourceManager.ResourceManager | undefined): void => {
+  if (manager === undefined) return
+  try {
+    const bytes = manager.getRawFileContentSync('catalog-zh.json')
+    chineseLabels = JSON.parse(util.TextDecoder.create('utf-8').decodeToString(bytes))
+  } catch (error) {
+    console.warn('Could not read catalog translations. Search by ArkUI name remains available.')
+  }
+}
+
+export const localizedCatalogLabel = (name: string, language: string): string => {
+  const translation = chineseLabels[name]
+  return language === 'zh' && translation ? translation + ' · ' + name : name
+}
+
 const searchKey = (value: string): string => value.toLowerCase().split('-').join('').split(' ').join('')
 
-/** Case, space and hyphen insensitive substring match on the label or id; an empty query returns all. */
-export const filterCatalog = (query: string): CatalogEntry[] => {
+/**
+ * Case, space and hyphen insensitive substring match on the label or id, limited to one category. An empty
+ * query returns the whole category.
+ */
+export const filterCatalog = (query: string, categoryId: string = allCategory): CatalogEntry[] => {
   const needle = searchKey(query.trim())
+  const entries = categoryEntries(categoryId)
 
-  if (needle.length === 0) return catalogEntries
+  if (needle.length === 0) return entries
 
-  return catalogEntries.filter((entry: CatalogEntry) =>
-    searchKey(entry.label).includes(needle) || searchKey(entry.id).includes(needle))
+  return entries.filter((entry: CatalogEntry) =>
+    searchKey(entry.label).includes(needle) || searchKey(entry.id).includes(needle) ||
+      (chineseLabels[entry.label] ?? '').includes(needle))
 }
 
 /** Lists are stored as comma-separated ids so PersistentStorage only holds a string. */

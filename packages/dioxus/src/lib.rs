@@ -7,7 +7,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! lumen-dioxus = "7.1"
+//! lumen-dioxus = "7.2"
 //! ```
 //!
 //! Render [`LumenStyles`] once near the root, wrap the app in [`LumenTheme`], and use the

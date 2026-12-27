@@ -1,7 +1,10 @@
 import { scenes } from './scene-options'
 
 const shelfKey = 'lumen:scene-shelf:1'
-interface Saved { name: string; scene: string }
+interface Saved {
+  name: string
+  scene: string
+}
 interface Studio {
   settings: () => URLSearchParams
   load: (params: URLSearchParams) => void

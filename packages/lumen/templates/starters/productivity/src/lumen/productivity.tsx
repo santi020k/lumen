@@ -327,13 +327,23 @@ export const StarterApp = () => {
               <Breadcrumb aria-label="Command path">
                 <ol>
                   <li>
-                    <Button variant="link" onClick={() => { setPath([]); }}>
+                    <Button
+                      variant="link"
+                      onClick={() => {
+                        setPath([])
+                      }}
+                    >
                       All commands
                     </Button>
                   </li>
                   {path.map((node, index) => (
                     <li key={node.id}>
-                      <Button variant="link" onClick={() => { setPath(path.slice(0, index + 1)); }}>
+                      <Button
+                        variant="link"
+                        onClick={() => {
+                          setPath(path.slice(0, index + 1))
+                        }}
+                      >
                         {node.label}
                       </Button>
                     </li>
@@ -374,7 +384,14 @@ export const StarterApp = () => {
                   Enter runs the first match. Backspace in an empty field goes up a level.
                 </p>
                 {results.map(node => (
-                  <button key={node.id} data-ui-command-item type="button" onClick={() => { choose(node); }}>
+                  <button
+                    key={node.id}
+                    data-ui-command-item
+                    type="button"
+                    onClick={() => {
+                      choose(node)
+                    }}
+                  >
                     {node.children ? `${node.label} ›` : node.label}
                     {node.shortcut && (
                       <span>
@@ -392,7 +409,14 @@ export const StarterApp = () => {
                 ) : (
                   <Stack direction="horizontal" gap="related" wrap>
                     {recent.map(node => (
-                      <Button key={node.id} variant="outline" size="sm" onClick={() => { run(node); }}>
+                      <Button
+                        key={node.id}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          run(node)
+                        }}
+                      >
                         {node.label}
                       </Button>
                     ))}
@@ -507,7 +531,9 @@ export const StarterApp = () => {
                               size="sm"
                               variant="ghost"
                               aria-label={`Remove ${event.title}`}
-                              onClick={() => { setEvents(current => current.filter(item => item.id !== event.id)); }}
+                              onClick={() => {
+                                setEvents(current => current.filter(item => item.id !== event.id))
+                              }}
                             >
                               Remove
                             </Button>

@@ -27,6 +27,12 @@ ordinary phone app updates continue through the existing store workflows.
   permissions. Re-audit this statement whenever dependencies or application behavior change.
 - Documentation, support, and privacy links open the public Lumen website in the system browser.
 
+## HarmonyOS preparation
+
+The native [ArkUI playground](../apps/playground-arkui/README.md) targets Huawei AppGallery.
+Its [listing drafts and review checklist](../apps/playground-arkui/Store/README.md) cover English,
+Spanish and Simplified Chinese. Device verification and store submission remain pending.
+
 ## Shared listing identity
 
 - **Name:** Lumen Playground

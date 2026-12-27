@@ -432,7 +432,7 @@ An app that stays on v6 uses version `6.1.0` for the foundation, which includes 
 
 ```kotlin
 dependencies {
-    implementation("com.santi020k:lumen-compose:7.1.0")
+    implementation("com.santi020k:lumen-compose:7.2.0")
 }
 ```
 
@@ -445,10 +445,10 @@ and keep all Lumen artifacts on the same version. For a watch app, follow the
 [Wear OS guide](https://github.com/santi020k/lumen/tree/main/packages/compose/wear#install).
 
 ```kotlin
-implementation("com.santi020k:lumen-compose-icons:7.1.0")
-implementation("com.santi020k:lumen-compose-phone:7.1.0")
-implementation("com.santi020k:lumen-compose-qr:7.1.0")
-implementation("com.santi020k:lumen-compose-fonts:7.1.0")
+implementation("com.santi020k:lumen-compose-icons:7.2.0")
+implementation("com.santi020k:lumen-compose-phone:7.2.0")
+implementation("com.santi020k:lumen-compose-qr:7.2.0")
+implementation("com.santi020k:lumen-compose-fonts:7.2.0")
 ```
 
 | Artifact                            | Adds                                                               |
@@ -1028,7 +1028,7 @@ See the [native compatibility matrix](https://github.com/santi020k/lumen/blob/ma
 JDK, Gradle, Kotlin, and Compose baselines.
 
 Wear OS applications should use the sibling
-[`lumen-compose-wear`](https://github.com/santi020k/lumen/tree/main/packages/compose/wear) artifact (`com.santi020k:lumen-compose-wear:7.1.0`). It provides a
+[`lumen-compose-wear`](https://github.com/santi020k/lumen/tree/main/packages/compose/wear) artifact (`com.santi020k:lumen-compose-wear:7.2.0`). It provides a
 deliberately small round-screen tier without
 forcing phone applications to acquire wearable contracts or requiring consumers to migrate their
 selected Wear Material version.

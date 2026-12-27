@@ -1,5 +1,67 @@
 # @santi020k/lumen-core
 
+## 7.2.0
+
+### Minor Changes
+
+- Add exact currency editing, nested filters, grid paste with undo and an async button controller with retry support.
+
+- Add scroll-driven section curves to ViewProgress and seven heading effects to SplitText. Show one-time reveals immediately after fast scrolling and anchor jumps.
+
+- Add segmented progress and rounded avatars across native and web components, animate native step changes with reduced motion support, and add a status dot to GPUI CE badges.
+
+- Add ten opt-in motion scenes for scrolling, previews, media, introductions and decorative effects.
+
+- Animate expanding panels, interrupted list moves and control feedback across adapters. Web disclosures now resize by default in supporting browsers. Motion preferences apply during active transitions.
+
+- Animate image dots with adjustable flow and direction and keep the Afterglow palette editable in Dot Studio.
+
+- Build particle scenes on load and scroll with bindDotScroll and shape up to 20,000 dots into a flowing ribbon.
+
+- Move particles between live scenes on scroll and limit the number of dots in mobile previews.
+
+- Pause and seek DotScene and DotSequence across scenes and layers. Astro and React also accept typed Studio projects directly.
+
+- Prepare a mounted dot scene offscreen with primeDotFrame so its first paint does not interrupt a scroll transition.
+
+- Preserve fine light patterns in Dot Studio image imports and add editable bright centers and bloom to web portraits.
+
+- Preserve the colored edges of sampled lights and let image scenes adjust saturation and bloom tint.
+
+- Render up to 20,000 dots per image in Dot Studio projects. Fade a plain background, disperse the dots and adjust exposure, contrast, shadows, palette tint and glow while keeping the sampled colors editable.
+
+- Round existing section edges without changing spacing, combine link transitions with reveals, let presses pass through SplitText masks and trigger a DotField ripple from a button.
+
+- Turn ordinary portraits into flowing Afterglow dots and preserve glow and bloom in Studio SVG exports.
+
+### Patch Changes
+
+- Ignore stale field errors after edits, keep voice notes when a reset is cancelled, and stop drawing completed one-shot animations. Preserve network lines in SVG exports and limit signature events to the drawing pointer.
+
+- Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
+
+- Keep background layers in sync with the dot timeline when scrubbing, reversing and exporting keyframes.
+
+- Keep dashboard search drafts and keyboard focus when resizing between the phone sheet, rail and full sidebar.
+
+- Keep keyboard focus on the sidebar link or its menu trigger as the viewport changes.
+
+- Keep particle transitions in sync with scrolling when mobile browsers deliver scroll events in batches.
+
+- Move dense dot animations and photo sampling off the main thread and share drawing time across active layers.
+
+- Polish modal transitions, glass lighting and title icons. Fade scroll edges in dialogs with persistent actions.
+
+- Reduce frame time for Dot Studio transitions, ribbons, detailed pictures and adaptive Dot Field patterns.
+
+- Reduce per-frame work in Dot Studio animations and adaptive Dot Field patterns while preserving dot density and drawing order.
+
+- Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
+
+- Shape Afterglow portrait highlights around facial contours and draw flowing sparks from shadows in the photo.
+
+- Skip particle calculations while all dots are invisible at the start of scroll animations.
+
 ## 7.1.0
 
 ### Minor Changes
@@ -101,8 +163,6 @@
 - Use dotted loading placeholders by default in the Dots theme and add fading dot edges to standard native cards. Set the Skeleton pattern to solid to keep a continuous fill.
 
 ### Patch Changes
-
-- Ignore stale field errors after edits, keep voice notes when a reset is cancelled, and stop drawing completed one-shot animations. Preserve network lines in SVG exports and limit signature events to the drawing pointer.
 
 - Let React Native bundlers resolve the shared dot model when Metro processes an import as a require.
 

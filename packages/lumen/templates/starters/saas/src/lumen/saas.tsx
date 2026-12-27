@@ -88,7 +88,12 @@ export const StarterApp = () => {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const timerRef = useRef<number | undefined>(undefined)
 
-  useEffect(() => () => { window.clearTimeout(timerRef.current); }, [])
+  useEffect(
+    () => () => {
+      window.clearTimeout(timerRef.current)
+    },
+    []
+  )
 
   const focusHeading = () => requestAnimationFrame(() => headingRef.current?.focus())
 
@@ -296,7 +301,9 @@ export const StarterApp = () => {
                 <Field error={emailError} label="Work email" required>
                   <Input
                     autoComplete="email"
-                    onChange={event => { setEmail(event.currentTarget.value); }}
+                    onChange={event => {
+                      setEmail(event.currentTarget.value)
+                    }}
                     type="email"
                     value={email}
                   />
@@ -304,7 +311,9 @@ export const StarterApp = () => {
                 <Label className="starter-app__check">
                   <Checkbox
                     checked={simulateOutage}
-                    onChange={event => { setSimulateOutage(event.currentTarget.checked); }}
+                    onChange={event => {
+                      setSimulateOutage(event.currentTarget.checked)
+                    }}
                   />
                   Simulate a sign-in outage
                 </Label>
@@ -339,7 +348,9 @@ export const StarterApp = () => {
                     <Input
                       autoComplete="organization"
                       maxLength={40}
-                      onChange={event => { setWorkspace(event.currentTarget.value); }}
+                      onChange={event => {
+                        setWorkspace(event.currentTarget.value)
+                      }}
                       value={workspace}
                     />
                   </Field>
@@ -420,12 +431,13 @@ export const StarterApp = () => {
                             ) : (
                               <Select
                                 aria-label={`Role for ${member.name}`}
-                                onValueChange={role => { setMembers(current =>
+                                onValueChange={role => {
+                                  setMembers(current =>
                                     current.map(item =>
                                       item.email === member.email ? { ...item, role: role as Role } : item
                                     )
-                                  ); }
-                                }
+                                  )
+                                }}
                                 options={roleOptions}
                                 value={member.role}
                                 visualSize="sm"
@@ -436,7 +448,9 @@ export const StarterApp = () => {
                             {member.role !== 'Owner' && (
                               <Button
                                 aria-label={`Remove ${member.name}`}
-                                onClick={() => { removeMember(index); }}
+                                onClick={() => {
+                                  removeMember(index)
+                                }}
                                 size="sm"
                                 variant="ghost"
                               >
@@ -452,14 +466,18 @@ export const StarterApp = () => {
                 <form className="starter-app__inline-form" noValidate onSubmit={addMember}>
                   <Field error={inviteError} label="Invite by email">
                     <Input
-                      onChange={event => { setInvite({ ...invite, email: event.currentTarget.value }); }}
+                      onChange={event => {
+                        setInvite({ ...invite, email: event.currentTarget.value })
+                      }}
                       type="email"
                       value={invite.email}
                     />
                   </Field>
                   <Field label="Role">
                     <Select
-                      onValueChange={role => { setInvite({ ...invite, role: role as Role }); }}
+                      onValueChange={role => {
+                        setInvite({ ...invite, role: role as Role })
+                      }}
                       options={roleOptions}
                       value={invite.role}
                     />
@@ -475,7 +493,9 @@ export const StarterApp = () => {
                     <Input
                       autoComplete="name"
                       maxLength={60}
-                      onChange={event => { setDisplayName(event.currentTarget.value); }}
+                      onChange={event => {
+                        setDisplayName(event.currentTarget.value)
+                      }}
                       value={displayName}
                     />
                   </Field>
@@ -489,7 +509,9 @@ export const StarterApp = () => {
                     <Label className="starter-app__check" key={key}>
                       <Switch
                         checked={settings[key]}
-                        onChange={event => { setSettings({ ...settings, [key]: event.currentTarget.checked }); }}
+                        onChange={event => {
+                          setSettings({ ...settings, [key]: event.currentTarget.checked })
+                        }}
                       />
                       {label}
                     </Label>
@@ -507,7 +529,9 @@ export const StarterApp = () => {
                         <input
                           checked={pendingPlan === item.id}
                           name="plan"
-                          onChange={() => { setPendingPlan(item.id); }}
+                          onChange={() => {
+                            setPendingPlan(item.id)
+                          }}
                           type="radio"
                           value={item.id}
                         />

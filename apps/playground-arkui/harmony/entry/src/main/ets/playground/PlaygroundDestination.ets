@@ -57,7 +57,7 @@ export struct PlaygroundDestination {
     } else if (this.route === PlaygroundRoutes.appearance) {
       AppearanceStudio()
     } else if (this.route === PlaygroundRoutes.catalog) {
-      CatalogPage()
+      CatalogPage({ initialCategory: this.param })
     } else if (this.route === PlaygroundRoutes.component) {
       ComponentPage({ componentId: this.param })
     } else if (this.route === PlaygroundRoutes.settings) {

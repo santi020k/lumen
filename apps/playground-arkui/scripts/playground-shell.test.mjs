@@ -20,16 +20,13 @@ const block = (source, opening) => {
   return source.slice(start + opening.length, end)
 }
 
-const localeEntries = (source, name) => {
+const localeEntries = async path => {
   const entries = new Map()
 
-  for (const line of block(source, `const ${name}: PlaygroundCopy = {`).split('\n')) {
-    const match = /^ {2}(\w+): '([^']*)',?$/u.exec(line)
-
-    if (match) {
-      assert.equal(entries.has(match[1]), false, `${name} repeats ${match[1]}`)
-      entries.set(match[1], match[2])
-    }
+  for (const { name, value } of JSON.parse(await read(path)).string) {
+    assert.equal(entries.has(name), false, `${path} repeats ${name}`)
+    assert.ok(value.trim(), `empty ${name} in ${path}`)
+    entries.set(name, value)
   }
 
   return entries
@@ -47,23 +44,29 @@ const staticStrings = (source, className) => {
   return values
 }
 
-test('English and Spanish define every copy key with matching placeholders', async () => {
+test('every language defines all copy keys with matching placeholders', async () => {
   const source = await read('playground/PlaygroundCopy.ets')
   const keys = block(source, 'export interface PlaygroundCopy {')
     .split('\n')
     .map(line => /^ {2}(\w+): string$/u.exec(line)?.[1])
     .filter(Boolean)
-  const english = localeEntries(source, 'english')
-  const spanish = localeEntries(source, 'spanish')
+    .sort()
+  const strings = locale => localeEntries(`../resources/${locale}/element/string.json`)
+  const english = await strings('base')
 
   assert.ok(keys.length > 100)
-  assert.deepEqual([...english.keys()].sort(), [...keys].sort())
-  assert.deepEqual([...spanish.keys()].sort(), [...keys].sort())
+  assert.deepEqual([...english.keys()].sort(), keys)
+  for (const key of keys) assert.ok(source.includes(`${key}: t($r('app.string.${key}'))`), key)
 
-  for (const key of keys) {
-    assert.notEqual(english.get(key).trim(), '', `empty English ${key}`)
-    assert.notEqual(spanish.get(key).trim(), '', `empty Spanish ${key}`)
-    assert.equal(english.get(key).includes('{value}'), spanish.get(key).includes('{value}'), `placeholder in ${key}`)
+  for (const locale of ['en_US', 'es_ES', 'zh_CN']) {
+    const entries = await strings(locale)
+
+    assert.deepEqual([...entries.keys()].sort(), keys)
+    for (const key of keys) {
+      assert.equal(entries.get(key).split('{value}').length, english.get(key).split('{value}').length, key)
+    }
+    if (locale === 'en_US') assert.deepEqual(entries, english)
+    if (locale === 'zh_CN') assert.match(entries.get('settingsTitle'), /\p{Script=Han}/u)
   }
 
   assert.equal(english.get('appName'), 'Lumen')
@@ -154,4 +157,54 @@ test('keeps the single Index entry route and uses only the public Lumen package'
   assert.match(index, /@Entry/u)
   assert.match(index, /namedTheme: LumenNamedThemes\.Dots/u)
   assert.match(index, /\.navDestination\(this\.destination\)/u)
+})
+
+test('launcher names match the offline AppGallery listings and project versions agree', async () => {
+  const harmony = '../../../..'
+  const listings = JSON.parse(await read(`${harmony}/../Store/listing.json`))
+  const app = JSON.parse((await read(`${harmony}/AppScope/app.json5`)).split('\n').slice(1).join('\n')).app
+
+  for (const path of ['oh-package.json5', 'entry/oh-package.json5']) {
+    assert.equal(JSON.parse(await read(`${harmony}/${path}`)).version, app.versionName)
+  }
+
+  for (const [locale, folder] of [
+    ['en-US', 'base'],
+    ['es-ES', 'es'],
+    ['zh-CN', 'zh']
+  ]) {
+    const entries = await localeEntries(`${harmony}/AppScope/resources/${folder}/element/string.json`)
+
+    assert.equal(entries.get('app_name'), listings[locale].name)
+    assert.ok(entries.get('playground_description'))
+  }
+
+  assert.doesNotMatch(await read('../module.json5'), /requestPermissions/u)
+})
+
+test('the Chinese search labels and offline examples cover the same components', async () => {
+  const catalog = await read('examples/ArkUICatalog.ets')
+  const labels = [...catalog.matchAll(/label: '(\w+)'/gu)].map(match => match[1])
+  const chinese = JSON.parse(await read('../resources/rawfile/catalog-zh.json'))
+  const files = new Set(await readdir(join(ets, 'examples')))
+
+  assert.deepEqual(Object.keys(chinese).sort(), labels.sort())
+  for (const label of labels) {
+    assert.match(chinese[label], /\p{Script=Han}/u)
+    assert.ok(files.has(`ArkUI${label}Example.ets`))
+  }
+  assert.doesNotMatch(catalog, /LumenPicker\(\{ label: 'Component example'/u)
+  assert.match(await read('playground/CatalogPages.ets'), /ExampleSource\(\{ componentId: this.componentId \}\)/u)
+})
+
+test('keeps translations outside the ArkTS shell and diagnostics out of release settings', async () => {
+  for (const file of await readdir(shell)) {
+    assert.doesNotMatch(await read(`playground/${file}`), /\p{Script=Han}/u, file)
+  }
+
+  const settings = await read('playground/SettingsPage.ets')
+
+  assert.match(settings, /languageChinese/u)
+  assert.match(settings, /applicationInfo\.debug/u)
+  assert.match(settings, /PlaygroundLinks\(\)/u)
 })

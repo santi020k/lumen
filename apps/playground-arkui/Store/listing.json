@@ -1,0 +1,17 @@
+{
+  "en-US": {
+    "name": "Lumen Playground",
+    "summary": "Try native ArkUI components offline.",
+    "description": "Explore Lumen UI on HarmonyOS. Search the catalog, try a component and save favorites for later. Adjust a dot field, replay motion, compare photos or add readings to a chart. Switch fonts and light or dark appearance to see how the same controls adapt. No account required. Component names and code examples are in English."
+  },
+  "es-ES": {
+    "name": "Lumen Playground",
+    "summary": "Prueba componentes nativos de ArkUI sin conexión.",
+    "description": "Explora Lumen UI en HarmonyOS. Busca componentes en el catálogo, pruébalos y guarda tus favoritos. Ajusta un campo de puntos, repite animaciones, compara fotos o añade datos a una gráfica. Cambia la tipografía y alterna entre el modo claro y el oscuro para ver cómo se adaptan los controles. No necesitas una cuenta. Los nombres de los componentes y los ejemplos de código están en inglés."
+  },
+  "zh-CN": {
+    "name": "Lumen 体验馆",
+    "summary": "离线体验原生 ArkUI 组件。",
+    "description": "在 HarmonyOS 上探索 Lumen UI。搜索组件，体验交互效果，收藏常用示例。调整点阵、回放动画、对比照片，或向图表添加数据。切换字体和深浅色模式，查看控件在不同设置下的表现。无需注册账号。组件名称和代码示例使用英文。"
+  }
+}

@@ -8,7 +8,7 @@ internal data class PlaygroundSection(
     val title: String
 )
 
-internal const val playgroundLumenVersion = "7.1.0"
+internal const val playgroundLumenVersion = "7.2.0"
 
 internal val playgroundSections = listOf(
     PlaygroundSection(

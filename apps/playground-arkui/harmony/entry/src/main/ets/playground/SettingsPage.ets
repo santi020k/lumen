@@ -4,10 +4,10 @@ import {
   LumenButton,
   LumenButtonIntent,
   LumenCard,
-  LumenFormOption,
   LumenIcon,
   LumenIconName,
-  LumenSegmentedControl,
+  LumenRadioGroup,
+  LumenRadioOption,
   LumenText,
   LumenTextTone,
   LumenTextVariant,
@@ -16,6 +16,7 @@ import {
 import { snapshotSha256, sourceRevision, workingTreeDirty } from '../BuildEvidence'
 import { StudioSection } from './PlaygroundChrome'
 import { PlaygroundCopy, fillCopy, playgroundCopy, resolvePlaygroundLanguage } from './PlaygroundCopy'
+import { PlaygroundLinks } from './PlaygroundLinks'
 import { PlaygroundRoutes } from './PlaygroundState'
 
 /** Language, motion, shortcuts, links to Appearance and Verification, and the build evidence. */
@@ -28,14 +29,16 @@ export struct SettingsPage {
   @StorageLink('lumenPlaygroundRecentItems') recentItems: string = ''
   @Consume('lumenPlaygroundStack') stack: NavPathStack
 
+  private debugBuild: boolean = this.getUIContext().getHostContext()?.applicationInfo.debug ?? false
+
   private copy(): PlaygroundCopy {
     return playgroundCopy(resolvePlaygroundLanguage(this.languagePreference, this.systemLanguage))
   }
 
-  private languageOptions(): LumenFormOption[] {
+  private languageOptions(): LumenRadioOption[] {
     const copy = this.copy()
     return [{ value: 'system', label: copy.languageSystem }, { value: 'en', label: copy.languageEnglish },
-      { value: 'es', label: copy.languageSpanish }]
+      { value: 'es', label: copy.languageSpanish }, { value: 'zh', label: copy.languageChinese }]
   }
 
   @Builder
@@ -57,8 +60,9 @@ export struct SettingsPage {
 
   build() {
     Column({ space: 16 }) {
+      // A radio group keeps all four language names readable at large text sizes, unlike a segmented control.
       StudioSection({ title: this.copy().languageLabel }) {
-        LumenSegmentedControl({
+        LumenRadioGroup({
           label: this.copy().languageLabel,
           value: this.languagePreference,
           options: this.languageOptions(),
@@ -74,8 +78,6 @@ export struct SettingsPage {
       }
       this.link(this.copy().appearanceTitle, this.copy().appearanceSummary, LumenIconName.Palette,
         PlaygroundRoutes.appearance)
-      this.link(this.copy().verificationTitle, this.copy().verificationSummary, LumenIconName.Check,
-        PlaygroundRoutes.verification)
       LumenButton({
         label: this.copy().clearShortcuts,
         intent: LumenButtonIntent.Secondary,
@@ -85,14 +87,19 @@ export struct SettingsPage {
           this.recentItems = ''
         }
       })
-      StudioSection({ title: this.copy().buildTitle }) {
-        LumenBadge({ label: this.copy().pilot, tone: LumenBadgeTone.Warning })
-        LumenText({ text: fillCopy(this.copy().source, sourceRevision), variant: LumenTextVariant.Caption })
-        LumenText({
-          text: workingTreeDirty ? this.copy().dirty : this.copy().clean,
-          variant: LumenTextVariant.Caption
-        })
-        LumenText({ text: fillCopy(this.copy().snapshot, snapshotSha256), variant: LumenTextVariant.Caption })
+      PlaygroundLinks()
+      if (this.debugBuild) {
+        this.link(this.copy().verificationTitle, this.copy().verificationSummary, LumenIconName.Check,
+          PlaygroundRoutes.verification)
+        StudioSection({ title: this.copy().buildTitle }) {
+          LumenBadge({ label: this.copy().pilot, tone: LumenBadgeTone.Warning })
+          LumenText({ text: fillCopy(this.copy().source, sourceRevision), variant: LumenTextVariant.Caption })
+          LumenText({
+            text: workingTreeDirty ? this.copy().dirty : this.copy().clean,
+            variant: LumenTextVariant.Caption
+          })
+          LumenText({ text: fillCopy(this.copy().snapshot, snapshotSha256), variant: LumenTextVariant.Caption })
+        }
       }
     }
     .width('100%')

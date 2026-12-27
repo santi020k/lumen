@@ -4,6 +4,17 @@ All notable changes to `lumen-dioxus` are documented here. The crate follows
 [semantic versioning](https://semver.org) and shares the Lumen major version with every other
 published Lumen package.
 
+## 7.2.0
+
+- Pause or seek `DotScene` and `DotSequence` with `paused` and `position`.
+- Dioxus Native supports tooltip activation by click or F1, bounded carousel controls and
+  interactive disclosures for chart data and actions. Charts and selected tab panels stay
+  visible in scrolling layouts.
+
+- Managed forms preserve browser validation unless you set `novalidate: true`.
+
+- Uncontrolled inputs and textareas keep their edits when you disable and re-enable the control or its field group.
+
 ## 7.1.0
 
 ### Added
@@ -88,14 +99,6 @@ published Lumen package.
 - A `NativeSelect` inside an invalid `Field` sets `aria-invalid` and `aria-describedby`, like `Input`.
 
 ### Fixed
-
-- Dioxus Native supports tooltip activation by click or F1, bounded carousel controls and
-  interactive disclosures for chart data and actions. Charts and selected tab panels stay
-  visible in scrolling layouts.
-
-- Managed forms preserve browser validation unless you set `novalidate: true`.
-
-- Uncontrolled inputs and textareas keep their edits when you disable and re-enable the control or its field group.
 
 - A `CheckboxGroup` inside a disabled `CheckboxGroup` now stays disabled, as a nested `<fieldset>` does
   in browsers.

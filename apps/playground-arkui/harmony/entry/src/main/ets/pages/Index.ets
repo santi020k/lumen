@@ -9,7 +9,8 @@ import {
 } from '@santi020k/lumen-arkui'
 import { HomePage } from '../playground/HomePage'
 import { PlaygroundDestination } from '../playground/PlaygroundDestination'
-import { PlaygroundKeys } from '../playground/PlaygroundState'
+import { configurePlaygroundResources } from '../playground/PlaygroundCopy'
+import { configureCatalogLabels, PlaygroundKeys } from '../playground/PlaygroundState'
 
 // Language and shortcuts survive restarts. Theme and motion start fresh so device checks begin from defaults.
 PersistentStorage.persistProp<string>('lumenPlaygroundLanguage', 'system')
@@ -30,6 +31,9 @@ struct Index {
   @Provide('lumenPlaygroundStack') stack: NavPathStack = new NavPathStack()
 
   aboutToAppear(): void {
+    const manager = this.getUIContext().getHostContext()?.resourceManager
+    configurePlaygroundResources(manager)
+    configureCatalogLabels(manager)
     let systemLanguage = 'en'
 
     try {

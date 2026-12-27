@@ -116,6 +116,12 @@ export const prepareArkUIProject = async ({ repositoryRoot = defaultRepositoryRo
       } else {
         await write(join(consumerProject, template), content)
 
+        // Bundle the same English source the native project compiles, without a second registry.
+        if (/^entry\/src\/main\/ets\/examples\/ArkUI\w+Example\.ets$/u.test(template)) {
+          const example = basename(template, '.ets')
+          await write(join(consumerProject, 'entry/src/main/resources/rawfile/examples', `${example}.txt`), content)
+        }
+
         if (!template.startsWith('entry/')) await write(join(libraryProject, template), content)
       }
     }

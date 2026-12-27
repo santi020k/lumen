@@ -52,3 +52,10 @@ generate_image "${temporary_dir}/lumen-playground-mark.svg.png" "${entry_media}/
 # The start window shows this transparent mark on the #0f172a start_window_background, like the
 # Expo splash screen.
 generate_image "${temporary_dir}/lumen-playground-mark.svg.png" "${entry_media}/startIcon.png" 144
+
+# Both HarmonyOS hosts use the same launcher layers and transparent launch mark.
+arkui_media="${repository_dir}/apps/playground-arkui/harmony/entry/src/main/resources/base/media"
+mkdir -p "${arkui_media}"
+for asset in background.png foreground.png startIcon.png; do
+  cp "${entry_media}/${asset}" "${arkui_media}/${asset}"
+done

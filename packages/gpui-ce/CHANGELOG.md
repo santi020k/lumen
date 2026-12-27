@@ -4,6 +4,10 @@ All notable changes to `lumen-gpui-ce` are documented in this file.
 
 `lumen-gpui-ce` shares the Lumen major version and follows semantic versioning within it.
 
+## 7.2.0
+
+- Add a leading status dot with `Badge::new("Online").dot(true)`. An explicit icon takes priority.
+
 ## 7.1.0
 
 - The examples and tests now run only from a GitHub checkout. The published crate leaves them out

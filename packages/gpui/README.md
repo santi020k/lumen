@@ -53,7 +53,7 @@ The `Cargo.toml` example below uses Lumen 7. For an app that stays on v6, use th
 ```toml
 [dependencies]
 gpui-kit = "1.0"
-lumen-gpui = "7.1"
+lumen-gpui = "7.2"
 ```
 
 The `fonts` and `icons` features are on by default. Turn them off with

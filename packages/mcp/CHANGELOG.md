@@ -1,5 +1,25 @@
 # @santi020k/lumen-mcp
 
+## 7.2.0
+
+### Minor Changes
+
+- Add segmented progress and rounded avatars across native and web components, animate native step changes with reduced motion support, and add a status dot to GPUI CE badges.
+
+- Add visual upgrade comparisons, Button API guidance, responsive overlay placement and editable React records.
+
+- Compare native component catalogs with the optional `missingOn` filter in `lumen_list_native_components`.
+
+- Look up task recipes alongside component contracts and get correction suggestions for invalid API usage.
+
+### Patch Changes
+
+- Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
+
+- Refresh bundled component sources for motion and reduced motion.
+
+- Update native component guidance for QR styling, local logos and Dioxus Native interactions.
+
 ## 7.1.0
 
 ### Minor Changes
