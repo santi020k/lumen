@@ -1,9 +1,12 @@
 ---
 import { ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
-import { galleryPresets } from '../data/art'
+import { galleryPresets, openArt } from '../data/art'
+import { lumenColors } from '../lib/wordmark'
 
-const tide = galleryPresets.find(item => item.name === 'Solar Tide')
-if (!tide) throw new Error('Missing Solar Tide preset')
+const preset = galleryPresets.find(item => item.name === 'Solar Tide')
+if (!preset) throw new Error('Missing Solar Tide preset')
+const ribbon = { ...preset.art, colors: lumenColors }
+const tide = { config: JSON.stringify(ribbon), href: openArt(ribbon) }
 ---
 <section class="overture" data-dot-stop aria-labelledby="headline">
   <DotScene config={tide.config} class="tide" data-tide />
@@ -76,13 +79,13 @@ if (!tide) throw new Error('Missing Solar Tide preset')
     display:inline-block;
     font:italic 400 1.18em/.92 "Times New Roman",Times,serif;
     letter-spacing:-.064em;
-    color:#ff9b76;
+    color:hsl(var(--brand));
   }
   .lead p,.hero-actions,.caption {opacity:var(--arrival,1)}
   .lead:focus-within .hero-actions,.caption:focus-within {opacity:1}
   .lead p {
     font-size:clamp(1.1rem,1.52vw,1.6rem);
-    color:#ccc8cc;
+    color:hsl(var(--ink-soft));
     text-wrap:balance;
     letter-spacing:-.025em;
     margin:clamp(1.2rem,2.45svh,2.25rem) auto 1.5rem;
@@ -100,8 +103,8 @@ if (!tide) throw new Error('Missing Solar Tide preset')
     text-decoration:none;
     letter-spacing:-.023em;
   }
-  .hero-actions :global(a:first-child) {background:var(--coral);border:0;color:var(--night);padding:0 1.6rem}
-  .hero-actions :global(a:first-child:hover) {background:#ff976c}
+  .hero-actions :global(a:first-child) {background:hsl(var(--brand-solid));border:0;color:hsl(var(--on-brand));padding:0 1.6rem}
+  .hero-actions :global(a:first-child:hover) {background:hsl(var(--ink-soft))}
   .caption {
     position:absolute;
     bottom:clamp(1rem,3svh,2.5rem);
@@ -115,12 +118,12 @@ if (!tide) throw new Error('Missing Solar Tide preset')
     letter-spacing:.09em;
     text-transform:uppercase;
     min-height:2.75rem;
-    color:#dfdbdd;
+    color:hsl(var(--ink-soft));
   }
-  .caption :global(a){text-shadow:0 1px 5px #000}
-  .caption span {color:var(--coral);display:inline-flex;align-items:center;gap:.85rem}
-  .caption span::after {content:'';height:1px;width:2.75rem;background:#ffffff68}
-  .caption :global(a:hover),.hero-actions :global(a+a:hover){color:#ff936f}
+  .caption :global(a){text-shadow:0 1px 5px hsl(var(--canvas))}
+  .caption span {color:hsl(var(--brand));display:inline-flex;align-items:center;gap:.85rem}
+  .caption span::after {content:'';height:1px;width:2.75rem;background:hsl(var(--line))}
+  .caption :global(a:hover),.hero-actions :global(a+a:hover){color:hsl(var(--brand))}
   @media(max-width:56rem) {
     .overture {min-height:max(44rem,100svh)}
     .lead {padding-top:max(8.7rem,16svh)}

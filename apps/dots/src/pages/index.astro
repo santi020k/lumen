@@ -30,7 +30,7 @@ const resources = [
     <div class="collection">
       <Playground />
       <SoundStudy />
-      <section id="picks" data-dot-stop class="chapter shapes" aria-labelledby="shape-title">
+      <section id="picks" data-dot-stop data-theme="dark" class="chapter shapes" aria-labelledby="shape-title">
         <div class="intro">
           <span class="chapter-label"><span>05</span> Playground</span>
           <h2 id="shape-title">Give it <em>shape.</em></h2>
@@ -93,13 +93,13 @@ const resources = [
   .journey[data-flight] :global(.field) {isolation:auto}
   .journey[data-flight] :global(.ui-image-comparison__caption){z-index:4}
   .journey[data-flight] :global(.title,.copy,.reel,.intro,.settings,.controls,.forms,.more,.invitation) {position:relative;z-index:3}
-  .journey[data-flight] :global(.title,.intro,.copy p) {text-shadow:0 1px 3px #090909,0 1px 12px #090909}
+  .journey[data-flight] :global(.title,.intro,.copy p) {text-shadow:0 1px 3px hsl(var(--canvas)),0 1px 12px hsl(var(--canvas))}
   .journey[data-flight] :global(.title em) {text-shadow:none}
   .journey[data-flight] :global(.intro::before,.title::before,.copy::before,.more::before,.controls::before){
     content:"";
     position:absolute;
     inset:-22% -12%;
-    background:radial-gradient(ellipse closest-side,rgba(9,9,9,.94) 30%,rgba(9,9,9,.72) 70%,transparent);
+    background:radial-gradient(ellipse closest-side,hsl(var(--canvas)/.94) 30%,hsl(var(--canvas)/.72) 70%,transparent);
     pointer-events:none;
     z-index:-1;
   }
@@ -123,31 +123,36 @@ const resources = [
     color:hsl(var(--ink-soft));
     text-wrap:pretty;
   }
-  .journey[data-flight] :global(.more,.controls) {text-shadow:0 1px 5px #080809,0 0 7px #080809}
-  .collection {
-    --ink:0 0% 100%;--ink-soft:0 0% 80%;--brand:13 100% 69%;
-    background:var(--night);color:white;
+  .journey[data-flight] :global(.more,.controls) {text-shadow:0 1px 5px hsl(var(--canvas)),0 0 7px hsl(var(--canvas))}
+  /* 04 Sound and 05 Shapes share one black scene with Lumen dark tokens in both themes. */
+  .collection {--page:var(--canvas)}
+  .collection :global(.sound-study),.shapes {
+    --canvas:0 0% 0%;
+    --fade:clamp(2.5rem,5vw,3.75rem);
+    color:hsl(var(--ink));
   }
+  .collection :global(.sound-study) {background:linear-gradient(hsl(var(--page)),hsl(var(--canvas)) var(--fade))}
+  .shapes {background:linear-gradient(to top,hsl(var(--page)),hsl(var(--canvas)) var(--fade))}
   .chapter {display:grid;justify-items:center;text-align:center;align-content:center;overflow:clip;min-height:100svh;padding:6rem 0 5rem}
   .chapter-label {display:flex;align-items:center;justify-content:center;gap:.8rem;text-transform:uppercase;font:500 .74rem/1.4 var(--mono);letter-spacing:.095em;margin-bottom:1.55rem}
-  .chapter-label span {color:var(--coral);display:flex;align-items:center;gap:.8rem}
-  .chapter-label span::after {content:"";width:2.5rem;height:1px;background:#ffffff59}
+  .chapter-label span {color:hsl(var(--brand));display:flex;align-items:center;gap:.8rem}
+  .chapter-label span::after {content:"";width:2.5rem;height:1px;background:hsl(var(--line))}
   .intro,.invitation {width:min(92%,40rem)}
   .intro p {margin:1.3rem auto 0;text-wrap:balance}
-  .shapes em {color:#c4a8ff}
-  .shapes {background:radial-gradient(ellipse at center,#211337 0%,transparent 65%)}
+  .shapes em {color:hsl(var(--brand))}
+
   .shapes :global(.form-scene) {--ui-dot-height:clamp(19rem,54svh,38rem);width:min(100%,70rem)}
   .forms {display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;max-width:96%}
-  .forms :global(button) {border-radius:2rem;min-height:2.85rem;border:1px solid #ffffff38;color:white;background:var(--night);padding-inline:clamp(.65rem,2vw,1.45rem)}
-  .forms :global(button:hover) {border-color:#c4a8ff}
-  .forms :global(button[aria-pressed=true]) {background:#c4a8ff;color:var(--night)}
-  .shapes :global(.more) {display:inline-flex;gap:.6rem;align-items:center;min-height:3rem;margin-top:.9rem;color:#ded6e9;text-underline-offset:.25rem}
-  .closing {background:radial-gradient(ellipse at 50% 60%,#28120e,transparent 62%)}
-  .closing em {color:#ff9b76}
+  .forms :global(button) {border-radius:2rem;min-height:2.85rem;border:1px solid hsl(var(--line));color:hsl(var(--ink));background:hsl(var(--canvas));padding-inline:clamp(.65rem,2vw,1.45rem)}
+  .forms :global(button:hover) {border-color:hsl(var(--brand))}
+  .forms :global(button[aria-pressed=true]) {background:hsl(var(--brand-soft));color:hsl(var(--brand));border-color:hsl(var(--brand))}
+  .shapes :global(.more) {display:inline-flex;gap:.6rem;align-items:center;min-height:3rem;margin-top:.9rem;color:hsl(var(--brand));text-underline-offset:.25rem}
+
+  .closing em {color:hsl(var(--brand))}
   .closing :global(.project-scene) {width:100%;--ui-dot-height:clamp(19rem,56svh,46rem)}
   .invitation p {max-width:36ch;margin:0 auto 1.6rem;text-wrap:balance}
-  .invitation :global(a) {border-radius:2rem;background:var(--coral);color:var(--night);border:0;min-height:3.5rem;padding-inline:1.6rem;gap:.75rem}
-  .invitation :global(a:hover) {background:#ffab87}
+  .invitation :global(a) {border-radius:2rem;background:hsl(var(--brand-solid));color:hsl(var(--on-brand));border:0;min-height:3.5rem;padding-inline:1.6rem;gap:.75rem}
+  .invitation :global(a:hover) {background:hsl(var(--ink-soft))}
   .resources {padding-block:clamp(3rem,6vw,6rem)}
   .resources :global(a) {
     display:grid;

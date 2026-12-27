@@ -112,7 +112,7 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
   .showcase {
     --ui-dot-height:100%;
     overflow:clip;
-    color:white;
+    color:hsl(var(--ink));
     padding-block:clamp(2.25rem,5vw,5.75rem);
   }
   .stage {
@@ -132,13 +132,13 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     align-items:center;
     text-transform:uppercase;
     letter-spacing:.095em;
-    color:#d1cdcc;
+    color:hsl(var(--ink-soft));
     font:500 .74rem/1.4 var(--mono);
     margin-bottom:clamp(1.35rem,2.2vw,2.3rem);
   }
-  .eyebrow > span:first-child{color:var(--coral)}
-  [data-name] {color:#e3dfe3;display:flex;align-items:center;gap:.8rem}
-  [data-name]::before {content:"";width:2rem;height:1px;background:#ffffff4d}
+  .eyebrow > span:first-child{color:hsl(var(--brand))}
+  [data-name] {color:hsl(var(--ink-soft));display:flex;align-items:center;gap:.8rem}
+  [data-name]::before {content:"";width:2rem;height:1px;background:hsl(var(--line))}
   h2 {
     margin-left:-.045em;
     font-size:clamp(2.7rem,5.65vw,5.45rem);
@@ -154,16 +154,12 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     padding:.08em .16em .14em;
     font:italic 400 1.32em/.89 "Times New Roman",Times,serif;
     letter-spacing:-.062em;
-    color:#ff9877;
-    background:linear-gradient(104deg,#ffbd89 6%,#ff764b 45%,#ff6880 75%,#df84ff);
-    background-clip:text;
-    -webkit-text-fill-color:transparent;
+    color:hsl(var(--brand));
   }
-  @media(forced-colors:active){em {-webkit-text-fill-color:currentColor}}
   .copy p {
     margin:clamp(1.35rem,2.2vw,2.35rem) 0 clamp(1.6rem,2.55vw,2.7rem);
     max-width:22em;
-    color:#c2bebf;
+    color:hsl(var(--ink-soft));
     font-size:clamp(1.05rem,1.49vw,1.4rem);
     letter-spacing:-.023em;
     line-height:1.48;
@@ -175,28 +171,28 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     padding-inline:clamp(.95rem,1.8vw,1.8rem);
     gap:.6rem;font-size:clamp(.9rem,1.2vw,1.08rem);font-weight:570;letter-spacing:-.025em;
   }
-  .hero-actions :global(.start){background:var(--coral);color:var(--night);border-color:transparent}
-  .hero-actions :global(.start:hover){background:#ffa07b}
+  .hero-actions :global(.start){background:hsl(var(--brand-solid));color:hsl(var(--on-brand));border-color:transparent}
+  .hero-actions :global(.start:hover){background:hsl(var(--ink-soft))}
   .hero-actions :global(.browse){
     background:transparent;
-    color:white;
-    border:1px solid #ffffff50;
+    color:hsl(var(--ink));
+    border:1px solid hsl(var(--line));
     box-shadow:none;
   }
-  .hero-actions :global(.browse:hover){background:#ffffff19;border-color:#ffffff90}
+  .hero-actions :global(.browse:hover){background:hsl(var(--surface-muted));border-color:hsl(var(--line))}
   .field {
     position:absolute;
     inset:0 -7% 0 47%;
     isolation:isolate;
     cursor:crosshair;
   }
-  .field :global(.portrait){position:absolute;inset:0;display:block;color-scheme:dark}
+  .field :global(.portrait){position:absolute;inset:0;display:block;color-scheme:inherit}
   .field :global(.portrait[hidden]){display:none}
   .field :global(.ui-image-comparison__frame){
     position:absolute;
     width:100%;
     top:0;
-    background:var(--night);
+    background:hsl(var(--canvas));
     mask-image:linear-gradient(transparent, black 10%,black 56%,transparent 90%);
     border:0;
     border-radius:0;
@@ -205,7 +201,7 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
   .field :global(.ui-image-comparison__before img) {
     mask-image:radial-gradient(ellipse 58% 68% at 45% 47%,black 46%,transparent 99%);
   }
-  .lights{position:absolute;inset:0;background:var(--night)}
+  .lights{position:absolute;inset:0;background:hsl(var(--canvas))}
   .lights :global([data-afterglow]){position:absolute;inset:0}
   .lights:has([data-dots="live"]) :global(img){display:none}
   .field :global(.ui-image-comparison__labels){display:none}
@@ -217,12 +213,12 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     display:flex;align-items:center;gap:1rem;
     width:min(94%,26rem);
     padding:.32rem .65rem .32rem 1.3rem;
-    color:white;
-    background:#191619cf;
+    color:hsl(var(--ink));
+    background:hsl(var(--surface)/.94);
     backdrop-filter:blur(18px);
-    border:1px solid #ffffff35;
+    border:1px solid hsl(var(--line));
     border-radius:3rem;
-    box-shadow:0 4px 34px #0007;
+    box-shadow:0 4px 24px hsl(var(--ink)/.12);
     cursor:auto;
   }
   .field :global(.ui-image-comparison__control){
@@ -230,22 +226,22 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     grid-template-columns:auto minmax(3.5rem,1fr) auto;
     gap:.7rem;
     align-items:center;
-    color:#f9f6f5;font-size:.85rem;font-weight:500;
+    color:hsl(var(--ink));font-size:.85rem;font-weight:500;
   }
   .field :global(.ui-image-comparison__control span){position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
   .field :global(.ui-image-comparison__control::before){content:'Photo'}
   .field :global(.ui-image-comparison__control::after){content:'Dots'}
-  .field :global(.ui-image-comparison__range){accent-color:#ff805f}
-  .field :global(.ui-image-comparison__range:focus-visible){outline:2px solid var(--coral);outline-offset:3px;border-radius:.35rem}
-  .field :global(.ui-image-comparison__divider){background:#fffe;width:1px}
+  .field :global(.ui-image-comparison__range){accent-color:hsl(var(--brand))}
+  .field :global(.ui-image-comparison__range:focus-visible){outline:2px solid hsl(var(--brand));outline-offset:3px;border-radius:.35rem}
+  .field :global(.ui-image-comparison__divider){background:hsl(var(--ink));width:1px}
   .field :global(.ui-image-comparison__divider::after),
   .field :global(.ui-image-comparison__divider::before){display:none}
   .swatches {display:flex;align-items:center}
-  .swatches::before {content:"";margin-right:.7rem;width:1px;height:1.35rem;background:#ffffff40}
+  .swatches::before {content:"";margin-right:.7rem;width:1px;height:1.35rem;background:hsl(var(--line))}
   .swatches :global(button){width:2.35rem;min-width:0;height:2.75rem;box-shadow:none;background:none;padding:0}
   .swatches span {width:1.42rem;height:1.42rem;border-radius:50%;display:block}
-  .swatches :global(button:hover) span {outline:1px solid #fff8;outline-offset:3px}
-  .swatches :global(button[aria-pressed=true]) span {outline:1.5px solid white;outline-offset:3px}
+  .swatches :global(button:hover) span {outline:1px solid hsl(var(--ink));outline-offset:3px}
+  .swatches :global(button[aria-pressed=true]) span {outline:1.5px solid hsl(var(--brand));outline-offset:3px}
   .sculpture {position:absolute;inset:0 6% 4% -1%}
   .reel {
     display:grid;
@@ -256,10 +252,10 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
   .sample {position:relative}
   .reel :global(button){
     width:100%;
-    color:#c8c5c4;
-    border:1px solid #ffffff24;
+    color:hsl(var(--ink-soft));
+    border:1px solid hsl(var(--line));
     border-radius:1.1rem;
-    background:#131214;
+    background:hsl(var(--surface));
     box-shadow:none;
     height:clamp(4.5rem,6.2vw,6rem);
     font-size:clamp(.9rem,1.2vw,1.15rem);
@@ -268,11 +264,11 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     justify-content:start;
     padding-left:45%;
   }
-  .reel :global(button:hover){border-color:#ffffff63;background:#201e20;color:white}
-  .reel :global(button[aria-pressed=true]){border-color:#ff805b;color:white;background:#241616}
+  .reel :global(button:hover){border-color:hsl(var(--line));background:hsl(var(--surface-muted));color:hsl(var(--ink))}
+  .reel :global(button[aria-pressed=true]){border-color:hsl(var(--brand));color:hsl(var(--ink));background:hsl(var(--brand-soft))}
   .thumb {position:absolute;inset:0 auto 0 0;width:43%;overflow:clip;display:block;pointer-events:none;border-radius:1.1rem}
   .thumb :global(img),.thumb :global([data-slot]){
-    width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;
+    width:100%;height:100%;object-fit:contain;
     mask-image:radial-gradient(ellipse,black 30%,transparent 73%);
   }
   @media(min-width:95rem){
