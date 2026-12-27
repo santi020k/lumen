@@ -111,6 +111,8 @@ const subject = (data: Uint8ClampedArray, scale: number) => {
     }
   }
   const active = queue.length > visible * 0.95 ? mask : foreground
+  // Preserve red accents that a luminance-only map would treat as shadow.
+  const warmth = field()
   const levels: number[] = []
   let count = 0
   for (let i = 0; i < area; i++)
@@ -120,12 +122,14 @@ const subject = (data: Uint8ClampedArray, scale: number) => {
     }
   levels.sort((a, b) => a - b)
   const low = levels[Math.floor(levels.length * 0.02)] ?? 0
-  const high = levels[Math.floor(levels.length * 0.98)] ?? 1
+  const high = levels[Math.floor(levels.length * 0.995)] ?? 1
   for (let i = 0; i < area; i++) {
     const value = light[i] ?? 0
+    const chroma = (red[i] ?? 0) - (green[i] ?? 0)
+    warmth[i] = clampDot((chroma - 14) / 52) * clampDot(1 - ((green[i] ?? 0) - (blue[i] ?? 0)) / 28)
     light[i] = active[i] ? clampDot((value - low) / Math.max(0.16, high - low)) : 0
   }
-  return { light, active, count, range: high - low }
+  return { light, active, count, warmth, range: high - low }
 }
 
 // Frame a single subject when the upper silhouette is separate from the
@@ -166,32 +170,60 @@ const contours = (light: Float32Array, active: Uint8Array, frame: ReturnType<typ
     vertical = field(),
     detail = field(),
     tone = field()
-  const diff = (a: Float32Array, i: number, d: number) => (a[i + d] ?? 0) - (a[i - d] ?? 0)
-  const silhouette = soften(Float32Array.from(active), 2)
+  const diff = (a: Float32Array, i: number, d: number) => {
+    if (d === 1 && (i % side === 0 || i % side === side - 1)) return 0
+    return (a[i + d] ?? 0) - (a[i - d] ?? 0)
+  }
+  const mask = Float32Array.from(active)
+  const silhouette = soften(mask, 2)
+  const coverage = soften(mask, 15)
+  const soft = soften(medium, 3)
+  const outline = soften(soften(mask, 6), 4)
   for (let i = 0; i < area; i++) {
     if (!active[i]) continue
     const x = i % side,
       y = Math.floor(i / side)
     const slope = (d: number) =>
       diff(fine, i, d) + 1.35 * diff(medium, i, d) + 2 * diff(broad, i, d) + 0.65 * diff(silhouette, i, d)
-    const gx = x > 0 && x < side - 1 ? slope(1) : 0,
+    const gx = slope(1),
       gy = slope(side)
     const ridge = Math.hypot(gx, gy)
     horizontal[i] = gy * gy - gx * gx
     vertical[i] = -2 * gx * gy
     detail[i] = ridge
     const value = light[i] ?? 0
-    const relief = (value - (medium[i] ?? 0)) * 0.62 + (value - (broad[i] ?? 0)) * 0.35
-    const rim = clampDot((1 - (silhouette[i] ?? 1)) * 1.7)
     const height = (y * frame.zoom + frame.offsetY) / side
-    const key = 1.14 - (0.46 * x) / side + (0.17 * y) / side
-    const shade = value ** 1.93 * key + relief * 0.33 + rim * 0.42
-    const texture = clampDot(((fine[i] ?? 0) - (broad[i] ?? 0)) * 2.6)
-    const edge = 0.085 + Math.min(0.36, ridge * 0.38) + rim * 0.32 + texture * 0.51
-    const fade = 1 - clampDot((height - 0.72) / 0.28) ** 1.65
-    const backgroundSide = (x * frame.zoom + frame.offsetX) / side
-    const falloff = 1 - 0.7 * clampDot((backgroundSide - 0.7) / 0.27)
-    tone[i] = clampDot(Math.max(shade, edge) * fade * falloff)
+    const across = (x * frame.zoom + frame.offsetX) / side
+    const mid = medium[i] ?? 0
+    // Exclude the background from the local exposure near the silhouette.
+    const ambient = (broad[i] ?? 0) / Math.max(0.3, coverage[i] ?? 0)
+    const smooth = fine[i] ?? 0
+    const base = value * 0.28 + smooth * 0.46 + mid * 0.26
+    // Light from the upper left. Broad changes in slope give cheeks their
+    // highlights. The finer gradients keep eyelids and other folds in shadow.
+    const facing = clampDot(0.5 + 2.3 * diff(soft, i, side) + 1.2 * diff(soft, i, 1)) - 0.5
+    const rim = clampDot((1 - (silhouette[i] ?? 1)) * 2)
+    const wrap = clampDot((1 - (outline[i] ?? 1)) * 2.2)
+    const key = clampDot(1.14 - across * 0.96)
+    const relief = base - ambient
+    const highlight = base ** 2.67 * (0.675 + key * 0.199) + relief * 0.45 + facing * 0.62
+    const shade = base ** 1.63 * 0.73 + relief * 0.42 + (value - smooth) * 0.58
+    const fiber = clampDot((smooth - mid) / Math.max(0.05, mid))
+    const edge = 0.093 + Math.min(0.31, ridge * 0.35) + fiber * 0.48
+    const face = Math.max(shade, highlight, edge)
+    // Limit reflected light to the remaining headroom so bright areas
+    // retain their gradients instead of clipping to a single color.
+    const glancing = clampDot((0.6 * diff(fine, i, side) + 0.4 * diff(fine, i, 1)) * 2.8)
+    const sculpt = clampDot((smooth - mid) * 4.2)
+    const specular = clampDot((mid - ambient) * 4.7 + facing * 1.45)
+    const lit =
+      face +
+      wrap * (key * 0.52 - 0.14) * base +
+      rim * (0.11 + key * 0.27) +
+      (1 - face) * (glancing * 0.43 + sculpt * 0.47 + specular * 0.3)
+    const fade = 1 - clampDot((height - 0.83) / 0.17) ** 1.7
+    const falloff = 1 - 0.98 * clampDot((across - 0.51) / 0.3) ** 1.25
+    tone[i] = clampDot((lit - clampDot((mid - value) * 2.7) * 0.21 * (1 - rim)) * fade * falloff)
   }
   const a = soften(soften(horizontal, 4), 3),
     b = soften(soften(vertical, 4), 3)
@@ -205,27 +237,32 @@ const contours = (light: Float32Array, active: Uint8Array, frame: ReturnType<typ
     dx[i] = Math.cos(angle)
     dy[i] = Math.sin(angle)
   }
-  return { dx, dy, tone, detail }
+  return { dx, dy, tone, detail, soft }
 }
 
 const pigment = (heat: number, energy: number) => {
   const warm = clampDot(heat)
   const red = clampDot(0.45 + warm * 1.1 + energy * 0.45)
-  const green = clampDot(0.036 + energy ** 5.1 * 0.63 + warm ** 4 * 0.108)
-  const blue = clampDot(Math.max(0.025, 1.05 - warm * 1.37) + energy ** 6 * 0.53)
+  const green = clampDot(0.118 + energy ** 4.6 * 0.67 + warm ** 5 * 0.143)
+  const blue = clampDot(Math.max(0.091, 0.92 - warm * 1.22) + energy ** 5.4 * 0.583)
   const channel = (v: number) => Math.round(v * 255 * (0.48 + 0.52 * clampDot(energy * 2.6)))
   return (channel(red) << 16) + (channel(green) << 8) + channel(blue)
 }
 
+interface ContourPoint extends PictureSample {
+  spacing: number
+}
+
 // Ease apart neighboring rows where two contours meet. The short vertical
 // window limits each pass to the points near the current scan line.
-const separate = (points: PictureSample[], spacing: number) => {
+const separate = (points: ContourPoint[], limit: number) => {
   for (let pass = 0; pass < 3; pass++) {
     points.sort((a, b) => a.y - b.y)
     for (const [index, point] of points.entries()) {
       for (let next = index + 1; next < points.length; next++) {
         const neighbor = points[next]
-        if (!neighbor || neighbor.y - point.y > spacing * 1.3) break
+        if (!neighbor || neighbor.y - point.y > limit * 1.3) break
+        const spacing = (point.spacing + neighbor.spacing) * 0.585
         const dx = neighbor.x - point.x
         if (Math.abs(dx) > spacing) continue
         const dy = neighbor.y - point.y
@@ -241,37 +278,141 @@ const separate = (points: PictureSample[], spacing: number) => {
   }
 }
 
+// Trace a handful of curled ribbons from dark ridges. A group of nearby
+// strands shares the bend of its root and opens up towards its loose ends.
+const sparks = (
+  light: Float32Array,
+  active: Uint8Array,
+  frame: ReturnType<typeof framing>,
+  flow: ReturnType<typeof contours>,
+  imageSide: number
+) => {
+  const rows = createDotRandom(7019)
+  const { zoom, offsetX, offsetY } = frame
+  const trails: PictureSample[] = []
+  for (let v = 0.041; v < 0.66; v += 0.054 + 0.028 * rows()) {
+    const random = createDotRandom(Math.round(v * 65536))
+    // Move the start outwards below the crown to keep eyes and noses clear.
+    const origin = 0.21 + clampDot((v - 0.08) / 0.3) * 0.34
+    let root = -1,
+      best = 0
+    const row = Math.floor((v * side - offsetY) / zoom)
+    const from = Math.max(0, Math.floor((origin * side - offsetX) / zoom))
+    for (let y = Math.max(row - 4, 0); y <= row + 4 && y < side; y++) {
+      for (let x = from; x < side; x++) {
+        const i = y * side + x
+        if (!active[i] || (light[i] ?? 1) > 0.3 || (flow.soft[i] ?? 1) > 0.29) continue
+        const score =
+          ((0.19 + Math.min(0.18, flow.detail[i] ?? 0)) * (1 - (light[i] ?? 0))) /
+          (1 + 0.066 * (x - from) + 0.1 * Math.abs(y - row))
+        if (score > best) {
+          best = score
+          root = i
+        }
+      }
+    }
+    if (root < 0) continue
+    const start = ((root % side) * zoom + offsetX) / side
+    const top = (Math.floor(root / side) * zoom + offsetY) / side
+    if (start > 0.805) continue
+    const slope = (flow.dy[root] ?? 0) * 0.65
+    const phase = -1.42 + random() * 2.5
+    const width = 0.029 + 0.027 * random()
+    const arc = 0.055 + 0.17 * v
+    const frequency = 8.3 + random() * 3
+    const length = (1 - start) * (0.94 + random() * 0.27) * clampDot(0.5 + v * 3.6)
+    const count = 5 + Math.floor(random() * 3)
+    for (let j = 0; j < count; j++) {
+      const offset = (j % 2 ? 1 : -1) * j
+      const span = length * (1 - 0.24 * random() + (j === 0 ? 0.09 : 0))
+      const spread = (random() - 0.5) * 0.17
+      const brightness = (j === 0 ? 0.98 : 0.54 + random() * 0.28) * (1 - 0.71 * v)
+      for (let d = 0; d < span; d += 0.0057 + random() * 0.0037 + d * 0.002) {
+        const t = d / length
+        const x = start + d
+        const wave = Math.sin(phase + frequency * t + offset * (0.1 + 0.17 * t))
+        const y =
+          top + offset * 0.006 + arc * t + slope * d * (1 - t) ** 3 + spread * t ** 3 + width * wave * Math.sin(t * 2.5)
+        if (x >= 1 || y < 0 || y >= 1 || random() < 0.57 * t ** 2) continue
+        // Fade a strand crossing a lit feature, then let it emerge again.
+        const sourceX = (x * side - offsetX) / zoom,
+          sourceY = (y * side - offsetY) / zoom
+        const surface = inside(sourceX, sourceY) ? (flow.soft[cell(sourceX, sourceY)] ?? 0) : 0
+        const sparkle = random()
+        const energy =
+          clampDot(brightness * (0.76 + 0.33 * sparkle) * (1 - 0.21 * t * t) * Math.min(1, 0.44 + d * 14)) *
+          clampDot(1.5 - surface * 3.5)
+        const scatter = 0.002 + t ** 3 * (0.087 + 0.083 * random())
+        const px = (x + (random() - 0.5) * scatter) * imageSide
+        const py = (y + (random() - 0.5) * scatter) * imageSide
+        if (energy < 0.14 || px < 0 || py < 0 || px >= imageSide || py >= imageSide) continue
+        trails.push({
+          x: px,
+          y: py,
+          radius: 0.68 + (2.08 + 3.26 * sparkle ** 3) * energy,
+          rgb: pigment(1.49 - v * 1.91 - 0.59 * t, energy),
+          glint: clampDot(energy * 1.25)
+        })
+      }
+    }
+  }
+  return trails
+}
+
 export const portraitDots = (data: Uint8ClampedArray, imageSide: number) => {
   const scale = imageSide / side
-  const { light, active, count, range } = subject(data, scale)
+  const { light, active, count, range, warmth } = subject(data, scale)
   if (count < 256 || range < 0.03) return []
   const frame = framing(active)
   const { zoom, offsetX, offsetY } = frame
-  const { dx, dy, tone, detail } = contours(light, active, frame)
+  const flow = contours(light, active, frame)
+  const { dx, dy, tone, detail } = flow
   const random = createDotRandom(3181)
-  const spacing = Math.max(0.7, Math.sqrt(count / (maxPictureDots * 0.98 * zoom)))
-  const points: PictureSample[] = []
-  const occupied = new Uint8Array(area * scale * scale)
-  const clearance = spacing * scale * zoom * 0.79
-  const step = Math.ceil(clearance)
+  // Allocate more of the sample budget to highlights. Spacing scales with
+  // the inverse square root of density since it controls both axes.
+  const gaps = soften(tone, 4)
+  let weight = 0
+  for (let i = 0; i < area; i++) {
+    const x = (i % side) * zoom + offsetX
+    const y = Math.floor(i / side) * zoom + offsetY
+    if (!active[i] || (tone[i] ?? 0) < 0.05 || !inside(x, y)) {
+      gaps[i] = 0
+      continue
+    }
+    const share = 0.43 + 0.68 * (gaps[i] ?? 0)
+    weight += share
+    gaps[i] = 1 / Math.sqrt(share)
+  }
+  // Leave room for loose hair and sparks before the final sampling cap.
+  const spacing = Math.max(0.82, Math.sqrt(weight / (maxPictureDots * 0.88)))
+  const points: ContourPoint[] = []
+  const occupied = new Uint8Array(imageSide * imageSide)
+  const gap = (i: number) => spacing * (gaps[i] ?? 0)
   const put = (x: number, y: number) => {
-    if (!inside(x, y) || !active[cell(x, y)]) return false
+    if (!inside(x, y)) return false
+    const i = cell(x, y)
+    if (!gaps[i]) return false
     const tx = x * zoom + offsetX,
       ty = y * zoom + offsetY
     if (!inside(tx, ty)) return false
     const px = Math.floor(tx * scale),
       py = Math.floor(ty * scale)
     if (occupied[py * imageSide + px]) return false
-    const energy = clampDot((tone[cell(x, y)] ?? 0) * (0.92 + 0.14 * random()))
-    if (energy < 0.04) return false
-    const heat = 0.78 - (1.04 * tx) / side + energy * 0.45
-    const radius = spacing * scale * zoom * (0.088 + 0.465 * energy) * (0.825 + 0.35 * random())
+    const level = tone[i] ?? 0
+    const accent = warmth[i] ?? 0
+    const energy = clampDot((level + accent * level * (1 - level) * 0.92) * (0.97 + 0.06 * random()))
+    const pitch = gap(i) * scale * zoom
+    const clearance = pitch * 0.79
+    const step = Math.ceil(clearance)
+    const heat = 0.79 - (1.39 * tx) / side + energy * 0.56 + accent * 0.08 + 0.29 * clampDot(1 - (ty / side) * 3.1)
+    const radius = pitch * (0.083 + 0.537 * energy) * (0.838 + 0.324 * random())
     points.push({
+      spacing: pitch,
       x: tx * scale,
       y: ty * scale,
       radius,
       rgb: pigment(heat, energy),
-      glint: clampDot(energy * 1.4 - 0.29)
+      glint: clampDot(energy * 1.41 - 0.215)
     })
     for (let oy = -step; oy <= step; oy++) {
       if (py + oy < 0 || py + oy >= imageSide) continue
@@ -304,7 +445,7 @@ export const portraitDots = (data: Uint8ClampedArray, imageSide: number) => {
         const direction = ux * vx + uy * vy < 0 ? -1 : 1
         vx = vx * 0.4 + ux * direction * 0.6
         vy = vy * 0.4 + uy * direction * 0.6
-        const distance = spacing / Math.max(0.1, Math.hypot(vx, vy))
+        const distance = gap(i) / Math.max(0.1, Math.hypot(vx, vy))
         x += vx * distance
         y += vy * distance
         if (!put(x, y)) break
@@ -312,58 +453,12 @@ export const portraitDots = (data: Uint8ClampedArray, imageSide: number) => {
     }
   }
 
-  separate(points, spacing * scale * zoom * 1.2)
-
-  // Carry the image's dark ridges out into loose strands of sparks. Seed
-  // each strand at a real shadow and start in its local tangent direction.
-  for (let row = 0; row < side; row += 3 + Math.floor(random() * 6)) {
-    const v = (row * zoom + offsetY) / side
-    if (v < 0.045 || v > 0.71) continue
-    let root = -1
-    const origin = v < 0.26 ? 0.22 + 0.16 * random() : 0.55 + 0.1 * random()
-    for (let col = Math.max(0, Math.floor((side * origin - offsetX) / zoom)); col < side; col++) {
-      const index = row * side + col
-      if (active[index] && (light[index] ?? 1) < 0.18 && (tone[index] ?? 0) > 0.085) {
-        root = index
-        break
-      }
-    }
-    if (root < 0) continue
-    const start = ((root % side) * zoom + offsetX) / side
-    if (start > 0.79) continue
-    const slope = (dy[root] ?? 0) * 0.54
-    const phase = random() * Math.PI * 2
-    const height = 0.024 + 0.042 * random()
-    const lift = -0.08 + random() * 0.2
-    const strands = 1 + Math.floor(random() * 2.4)
-    for (let j = 0; j < strands; j++) {
-      const wave = phase + j * 0.25
-      const length = (1 - start) * (0.55 + random() * 0.65)
-      const drift = 0.05 * (random() - 0.5)
-      for (let d = 0; d < length; d += 0.0045 + 0.004 * random()) {
-        const t = d / length
-        const x = start + d
-        const y =
-          v +
-          j * 0.007 +
-          (slope * d + drift * t) * (1 - t) -
-          lift * t * t +
-          height * (Math.sin(wave + 7 * t) - Math.sin(wave)) * t
-        if (x >= 1 || y < 0 || y >= 1 || random() < t * t * 0.5) continue
-        const intensity = (0.44 + random() * 0.56) * (1 - 0.55 * v) * (1 - 0.3 * t * t) * Math.min(1, t * 7)
-        const fuzz = (0.002 + t * t * 0.036) * imageSide
-        const px = x * imageSide + (random() - 0.5) * fuzz
-        const py = y * imageSide + (random() - 0.5) * fuzz
-        if (px < 0 || py < 0 || px >= imageSide || py >= imageSide) continue
-        points.push({
-          x: px,
-          y: py,
-          radius: 0.45 + intensity * 2.9,
-          rgb: pigment(1.25 - v * 1.78 - 0.38 * t, intensity),
-          glint: intensity
-        })
-      }
-    }
+  separate(points, spacing * scale * zoom * 2.3)
+  // Loosen shadows without breaking the fine rows in the highlights.
+  for (const point of points) {
+    const jitter = point.spacing * 0.38 * (1 - (point.glint ?? 0) * 0.76)
+    point.x += jitter * (random() - 0.5)
+    point.y += jitter * (random() - 0.5)
   }
-  return points
+  return [...points, ...sparks(light, active, frame, flow, imageSide)]
 }

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { normalizeDotComposition, readDotProject } from './dot-composition.js'
-import { encodePicture, maxPictureDots, pictureCount, pictureSample } from './dot-picture.js'
+import { encodePicture, maxPictureDots, type PictureSample, pictureCount, pictureSample } from './dot-picture.js'
 import { sampleDotParticles } from './dot-points.js'
 import { dotImageSide, sampleDotImage } from './dot-sampling.js'
 
@@ -73,6 +73,46 @@ test('Afterglow follows the lit subject and clears a plain backdrop without a so
   expect(points.some(p => p.x < 120 && p.y < 120)).toBe(false)
   expect(points.some(p => p.x < 512 && (p.glint ?? 0) > 0.8 && p.rgb >>> 16 > (p.rgb & 255))).toBe(true)
   expect(points.some(p => p.x > 512 && p.rgb >>> 16 < (p.rgb & 255))).toBe(true)
+})
+
+test('Afterglow keeps a lit cutout in its silhouette and trails warm and cool sparks past its dark edge', () => {
+  // A feathered grayscale disc lit from the left. It runs off the left and
+  // bottom edges so the frame stays put, and its right rim falls into a ridge.
+  const depth = (x: number, y: number) => 520 - Math.hypot(x - 300, y - 560)
+  const cutout = (hidden: number) => {
+    const frame = new Uint8ClampedArray(dotImageSide ** 2 * 4)
+    for (let y = 0; y < dotImageSide; y++) {
+      for (let x = 0; x < dotImageSide; x++) {
+        const d = depth(x, y)
+        const alpha = Math.round(Math.min(1, Math.max(0, d / 16)) * 255)
+        const lit = 225 - 0.24 * x
+        const tone = d < 70 && x > 300 ? lit * 0.25 : lit
+        // Colors behind transparent pixels must never reach the result.
+        const pixel = alpha < 40 ? [hidden, 255 - hidden, hidden, alpha] : [tone, tone, tone, alpha]
+        frame.set(pixel, 4 * (y * dotImageSide + x))
+      }
+    }
+    return frame
+  }
+  const frame = cutout(0)
+  const image = sampleDotImage(frame, 'afterglow')
+  expect(sampleDotImage(cutout(255), 'afterglow')).toEqual(image)
+  expect(image.pixels).not.toBe(sampleDotImage(frame).pixels)
+  expect(image.density).toBeGreaterThan(1000)
+  expect(image.density).toBeLessThanOrEqual(maxPictureDots)
+  const points = Array.from({ length: image.density }, (_, i) => pictureSample(image.pixels, i))
+  // Sparks only travel right, so the transparent upper-left corner stays empty.
+  expect(points.some(p => p.x < 200 && depth(p.x, p.y) < -24)).toBe(false)
+  const glint = (list: PictureSample[]) => list.reduce((sum, p) => sum + (p.glint ?? 0), 0) / list.length
+  const lit = points.filter(p => p.x < 220 && p.y < 700 && depth(p.x, p.y) > 24)
+  const shade = points.filter(p => p.x > 480 && p.y < 700 && depth(p.x, p.y) > 100)
+  expect(Math.min(lit.length, shade.length)).toBeGreaterThan(0)
+  expect(glint(lit)).toBeGreaterThan(glint(shade))
+  // The disc never reaches x = 820, so anything further right is a spark.
+  const sparks = points.filter(p => p.x > 860)
+  expect(sparks.some(p => p.rgb >>> 16 > (p.rgb & 255))).toBe(true)
+  expect(sparks.some(p => p.rgb >>> 16 < (p.rgb & 255))).toBe(true)
+  expect(new Set(sparks.map(p => p.glint)).size).toBeGreaterThan(2)
 })
 
 test('keeps saturated rims around white peaks and leaves purely colored lights free of white centers', () => {
