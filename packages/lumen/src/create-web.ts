@@ -1,6 +1,6 @@
 import { createThemeFromHue, exportThemeBuilderCss } from '@santi020k/lumen-core'
 
-import type { LumenCreateConfig } from './create.js'
+import { isApplicationTemplate, type LumenCreateConfig } from './create.js'
 import { type LumenStarterRelease, lumenStarterToolchains } from './create-native.js'
 import type { LumenRegistryFile } from './registry-types.js'
 
@@ -90,6 +90,9 @@ const viteManifest = (config: LumenCreateConfig, release: LumenStarterRelease): 
     scripts: { dev: 'vite', build: 'tsc --noEmit && vite build', preview: 'vite preview' },
     dependencies: {
       [`@santi020k/lumen-${config.framework}`]: release.npm[`@santi020k/lumen-${config.framework}`],
+      ...(isApplicationTemplate(config.template)
+        ? { '@santi020k/lumen-core': release.npm['@santi020k/lumen-core'] }
+        : {}),
       ...(config.framework === 'react'
         ? { react: lumenStarterToolchains.react, 'react-dom': lumenStarterToolchains.react }
         : {})
@@ -110,12 +113,18 @@ const viteManifest = (config: LumenCreateConfig, release: LumenStarterRelease): 
 const reactEntry = (config: LumenCreateConfig): string => {
   const blank = config.template === 'blank'
 
+  const exported =
+    config.template === 'blank' || config.template === 'settings' || isApplicationTemplate(config.template)
+      ? 'StarterApp'
+      : templateExports[config.template]
+
   return `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ButtonLink, Card, Link } from '@santi020k/lumen-react'
 import '@santi020k/lumen-react/styles.css'
 import './theme.css'
-${config.template === 'blank' ? '' : `import { ${templateExports[config.template]} as Starter } from './lumen/${config.template}'`}
+${isApplicationTemplate(config.template) ? "import './application.css'" : ''}
+${config.template === 'blank' ? '' : `import { ${exported} as Starter } from './lumen/${config.template}'`}
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing app root.')

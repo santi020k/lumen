@@ -272,6 +272,7 @@ words = [
     "constexpr",
     "Layoutable",
     "autocapitalize",
+    "autocapitalization",
     "autocorrection",
     "Comparación",
     "Ciudad",

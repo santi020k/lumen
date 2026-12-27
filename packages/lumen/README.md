@@ -242,6 +242,8 @@ lumen theme import brand.json --dry-run
 lumen upgrade --preview --version 7.1.0
 lumen create --framework react --theme paper --template saas-admin --cwd ./my-app --dry-run
 lumen create --framework react-native --theme glass --cwd ./my-native-app --dry-run
+lumen create --framework react --template desktop --cwd ./my-desktop-app --dry-run
+lumen create --framework swiftui --template settings --cwd ./my-settings --dry-run
 lumen audit-consumer . --version 7.0.0
 ```
 
@@ -251,6 +253,18 @@ files or installs dependencies. A downloaded configuration works with
 `lumen create --config ./lumen-create.json --cwd ./my-app --dry-run`. SwiftUI outputs an editable
 screen package. Compose outputs a screen and dependency snippet for an existing Android project
 using compile SDK 37.1 or newer.
+
+React has six application starters: `saas`, `finance`, `productivity`, `commerce`, `ai` and
+`desktop`. Other frameworks reject them. They run on in-memory sample data, call no services, and
+reset on reload; only `desktop` saves notes, to the webview's `localStorage`. The SaaS sign-in
+asks for no password and the commerce checkout collects no card details. `desktop` adds a Tauri 2
+shell in `src-tauri/` that loads the built `dist/`: with the Tauri prerequisites installed, run
+`pnpm run build`, then `cargo run --manifest-path src-tauri/Cargo.toml`. Its identifier is an
+example, and bundling, icons and signing are left to you.
+
+The `settings` template works with React Native, SwiftUI and Compose only. Each version has the
+same profile, notification and privacy screens with validation and pending, saved and offline
+failure states, backed by an in-memory store that doesn't survive a restart.
 See the [Create guide](../../docs/create.md) for supported combinations and validation.
 
 `lumen context [path]` (or `--cwd <path>`) prints what a new page or sibling app has to match in an
