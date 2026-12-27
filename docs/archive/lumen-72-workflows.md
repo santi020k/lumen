@@ -8,8 +8,8 @@
   the existing files.
 - In Chrome, the dashboard at 900 CSS pixels changed from a 256 pixel sidebar to a 104 pixel rail.
   Astro, React and Elements kept the focused link when switching between rail and sidebar. At
-  390 pixels focus moved to the navigation trigger. Enter opened the sheet and focused a link.
-  Widening preserved link focus. The checks included a long German label, dark mode and reduced motion.
+  390 pixels focus moved to the navigation trigger. Enter opened the sheet. The original check
+  then assigned focus to a link before widening and confirmed that the link kept focus. The checks included a long German label, dark mode and reduced motion.
 - Local fixtures covered checkout, billing, CSV export, stopping an AI response, calendar navigation,
   keyboard commands and notebook recovery after corrupt storage. Records checks included paste,
   undo and redo, filter restoration on reload and recovery from an invalid URL.
@@ -80,3 +80,25 @@ Open the parity page, select a component and compare the reported adapters and n
 categories with its JSON report. The [dashboard source](../../apps/docs/src/data/quality-dashboard.ts)
 distinguishes measurements, test coverage, documentation and gaps. Check that unavailable
 screen reader and device results remain marked as missing.
+
+## Keyboard observations at `f80847c75`
+
+Chrome used local synthetic data at 390 and 1440 CSS pixels with reduced motion enabled.
+These are desktop browser observations at two viewport sizes. They do not cover screen readers.
+
+- In the delivery city Combobox, typing `medellin`, pressing Arrow Down and Enter, then searching
+  for an unknown city and pressing Escape restored the selection. The form submitted `mde` for Medellín.
+- In SearchDialog, an unknown query returned zero links. Searching for `dialog` and pressing
+  Arrow Down focused the Dialog result. Escape returned focus to the search trigger.
+- In the dashboard shell for Astro, React and Elements, Enter opened the phone sheet and kept
+  focus on the trigger. Tab reached Close. Widening to 900 pixels while either button had focus
+  moved focus to the document body. The original link check missed this case.
+
+## Dashboard keyboard follow-up at `3cce8f8db`
+
+Chrome used the Astro, React and Elements dashboard shells with reduced motion enabled.
+At 390 CSS pixels, Enter on the menu button opened the sheet and Tab reached Close.
+Widening to 900 pixels from either button focused Overview. The same held after Escape.
+Tabbing through Close and Overview to Projects before widening kept focus on Projects.
+The header search kept its query, focus and selected text while resizing through 390, 320,
+480 and 1440 pixels. These checks used the local templates and workspace sources.
