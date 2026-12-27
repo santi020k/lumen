@@ -155,7 +155,7 @@ const drawStream = (
   const { width, height, progress } = frame
   const t = edge / height
   const weight = energy * rampDot(-0.06, 0.36, t) * (1 - rampDot(0.68, 1, t))
-  if (!weight) return
+  if (!weight) return false
   const phase = progress * 4.8
   const count = width < 700 ? 1300 : dots.length
   for (let i = 0; i < count; i++) {
@@ -173,6 +173,7 @@ const drawStream = (
     ctx.arc(x, y, dot.radius, 0, circle)
     ctx.fill()
   }
+  return true
 }
 
 export const bindParticleJourney = (root: HTMLElement) => {
@@ -199,6 +200,9 @@ export const bindParticleJourney = (root: HTMLElement) => {
   let animation = 0
   let rest = 0
   const paint = (frame: DotScrollFrame, settle: number) => {
+    // Between the first three scenes the artwork is locked to the scroll position.
+    // Once the visible headings have settled there is nothing left to redraw.
+    let moving = false
     const arrival = (el: HTMLElement, rect: DOMRect, amount: number) => {
       if (rect.top >= frame.height || rect.bottom <= 0) {
         entered.delete(el)
@@ -207,6 +211,7 @@ export const bindParticleJourney = (root: HTMLElement) => {
       // Complete a visible section when scrolling stops. Reversing within it
       // should not take words away from someone who is reading them.
       const value = Math.max(entered.get(el) ?? 0, amount + (1 - amount) * settle)
+      if (value < 1) moving = true
       entered.set(el, value)
       return value
     }
@@ -225,7 +230,9 @@ export const bindParticleJourney = (root: HTMLElement) => {
     const lines = titles.map(({ el }) => el.getBoundingClientRect())
     flight?.draw(ctx, frame, scenes)
     if (!reduced && settle < 1) {
-      for (const [i, edge] of edges.entries()) if (i > 2) drawStream(ctx, dust, frame, edge, i % 2 ? 1 : -1, 1 - settle)
+      for (const [i, edge] of edges.entries()) {
+        if (i > 2 && drawStream(ctx, dust, frame, edge, i % 2 ? 1 : -1, 1 - settle)) moving = true
+      }
     }
     for (const [el, rect] of scenes) {
       if (reduced || !rect.width) {
@@ -252,6 +259,7 @@ export const bindParticleJourney = (root: HTMLElement) => {
     const opacity = String(rampDot(0.32, 0.83, intro))
     if (root.style.getPropertyValue('--arrival') !== opacity) root.style.setProperty('--arrival', opacity)
     if (!root.hasAttribute('data-ready')) root.setAttribute('data-ready', '')
+    return moving
   }
   const cancel = () => {
     cancelAnimationFrame(animation)
@@ -260,14 +268,14 @@ export const bindParticleJourney = (root: HTMLElement) => {
   const dispose = bindDotScroll(root, frame => {
     cancel()
     current = frame
-    paint(frame, 0)
-    if (frame.intro < 1 || frame.reduced || !frame.progress) return
+    const moving = paint(frame, 0)
+    if (!moving || frame.intro < 1 || frame.reduced || !frame.progress) return
     rest = window.setTimeout(() => {
       const start = performance.now()
       const tick = (now: number) => {
         const t = rampDot(0, 420, now - start)
-        paint(frame, t)
-        if (t < 1 && !document.hidden) animation = requestAnimationFrame(tick)
+        const pending = paint(frame, t)
+        if (pending && t < 1 && !document.hidden) animation = requestAnimationFrame(tick)
       }
       animation = requestAnimationFrame(tick)
     }, 125)

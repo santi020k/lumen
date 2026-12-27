@@ -4,7 +4,10 @@ import type { DotScrollFrame } from '@santi020k/lumen-dots'
 
 // Keep the same index through all three shapes. At the ends the original interactive
 // scenes take over again, with their clocks, pointer effects and full lighting intact.
-interface Anchor { points: Float32Array; width: number }
+interface Anchor {
+  points: Float32Array
+  width: number
+}
 
 const mobileWidth = 760
 const mobileCount = 9600
@@ -207,6 +210,7 @@ const paint = (
   const strength = rampDot(0.14, 0.5, t) * rampDot(0.84, 0.5, t)
   const phone = width < mobileWidth
   const arc = Math.min(width * 0.54, height * 0.32)
+  const middleY = height * (0.51 + (0.5 - t) * 0.94)
   const u = rampDot(0, 1, t)
   const sx = a.width / first.width,
     ex = b.width / last.width
@@ -222,7 +226,11 @@ const paint = (
       by = end[k + 1] ?? 0
     const pos = writing ? bx : 1 - ax
     const delay = pos * 0.16 + seed.delay * 0.1
-    const n = rampDot(0.075 + delay, 0.61 + delay, t)
+    // Peel away in groups, then send the leading particles to their letters
+    // while the last strands still trace the loop above the heading.
+    const gather = writing ? rampDot(0.07 + delay * 0.68, 0.29 + delay * 0.72, t) : 0
+    const release = writing ? rampDot(0.5 + delay, 0.72 + delay * 0.73, t) : 0
+    const n = writing ? (gather + release) * 0.5 : rampDot(0.075 + delay, 0.61 + delay, t)
     const pulse = 4 * n * (1 - n)
     const strand = seed.strand - 3
     const fraction = i / seeds.length
@@ -239,11 +247,16 @@ const paint = (
       ? width * (0.5 + span * Math.cos(loop) + spread * 0.36)
       : width * (0.035 + 0.93 * sweep + Math.sin(twist) * 0.123 + spread * 0.4)
     const coilY = writing
-      ? height * 0.51 + arc * (0.57 * Math.sin(2 * loop + strand * 0.15) + spread)
+      ? middleY + arc * (0.55 * Math.sin(2 * loop + strand * 0.15) + spread)
       : height * 0.39 + arc * (0.65 * Math.sin(twist) + 0.084 * strand * Math.cos(twist + 1) + spread)
     const curl = strength * (0.98 + 0.02 * pulse)
-    const x = mix(mix(x0, x1, n), coilX, curl)
-    const y = mix(mix(y0, y1, n), coilY, curl)
+    const lift = writing ? gather : curl
+    const land = writing ? release : 0
+    const startX = writing ? x0 : mix(x0, x1, n)
+    const startY = writing ? y0 : mix(y0, y1, n)
+    const bend = width * 0.85 * (gather * (1 - gather) + release * (1 - release))
+    const x = mix(mix(startX, coilX, lift), x1, land) + bend * Math.cos(loop)
+    const y = mix(mix(startY, coilY, lift), y1, land)
     if (x < 0 || x > width || y < 0 || y > height) continue
     const base = mix((start[k + 2] ?? 0) * sx, (end[k + 2] ?? 0) * ex, n)
     const radius = mix(base, (phone ? 0.65 : 1.12) + seed.flare * (phone ? 0.82 : 1.69), pulse)
