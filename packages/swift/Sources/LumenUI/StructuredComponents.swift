@@ -575,6 +575,7 @@ public enum LumenBannerVariant: Sendable {
 }
 
 public struct LumenBanner<Actions: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.lumenTheme) private var theme
 
     private let actions: Actions
@@ -617,9 +618,15 @@ public struct LumenBanner<Actions: View>: View {
         // An even hairline on an opaque surface; the leading tone icon carries the status.
         let surface = LumenStatusSurface.resolve(theme: theme, role: variant.toneRole, depth: nil)
 
-        ViewThatFits(in: .horizontal) {
-            horizontalContent
-            verticalContent
+        Group {
+            if typeSize.isAccessibilitySize {
+                verticalContent
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    horizontalContent
+                    verticalContent
+                }
+            }
         }
         .padding(.horizontal, LumenSpacing.lg)
         .padding(.vertical, LumenSpacing.md)
@@ -638,6 +645,8 @@ public struct LumenBanner<Actions: View>: View {
 
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 Text(title)
+                    .accessibilityAddTraits(.isHeader)
+                    .fixedSize(horizontal: false, vertical: true)
                     .font(theme.font(.callout, weight: .semibold))
                     .foregroundStyle(theme.colors.ink)
 

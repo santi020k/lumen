@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '@santi020k/lumen-core/styles/scenes.css'
+
+type Props = HTMLAttributes<'div'>
+---
+<lumen-curved-section {...Astro.props}><slot /></lumen-curved-section>
+
+<script>
+  import { defineLumenScenes } from '@santi020k/lumen-core/scenes'
+
+  defineLumenScenes(['CurvedSection'])
+</script>

@@ -659,6 +659,12 @@ follow-navigation behavior.
 localized country picker, calling codes, as-you-type formatting, validation, and normalized E.164
 output. Country flags supplement the visible country name and calling code; they are never the only
 country identifier.
+
+The phone editor accepts pasted `tel:` numbers, fullwidth plus signs and Unicode decimal digits.
+Extensions stay out of E.164. A pasted number outside the allowed countries stays editable and
+invalid. Pass `invalidNumberMessage` to customize the error. The default labels use Android string
+resources, including Spanish.
+
 The module intentionally uses
 Material 3/Compose APIs and TalkBack semantics rather than translating DOM behavior. Components take
 icons as `LumenIconResource`, a drawable reference. `LumenIcons` in `lumen-compose-icons` provides all
@@ -1525,6 +1531,8 @@ values, validation, files, the selection, and every action.
   anchor's size. It is decorative, so put the count in the anchor's name, unless you pass `label`.
 - `LumenStatGroup` lays `LumenStat` items in as many columns of at least `minimumWidth` (160 dp) as
   fit, stretched to fill each row. With `dividers`, the stats share one frame split by hairlines.
+  Larger text increases the minimum column width. Banner actions stack at accessibility sizes.
+  See the [adaptive settings recipe](../../docs/native-patterns.md#adaptive-settings-with-a-persistent-notice).
 - `LumenSteps` numbers `LumenStepsItem` values from `start` (values beyond one million in either
   direction fall back to 1) with title headings, body text, and an optional per-step `content`
   slot. `LumenStepsLayout.Rail` joins the markers with a line. Markers are hidden from assistive

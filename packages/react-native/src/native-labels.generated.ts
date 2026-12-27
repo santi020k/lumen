@@ -108,6 +108,26 @@ export const nativeLabels = {
     "en": "No tour steps",
     "es": "El recorrido no tiene pasos"
   },
+  "phone_country_code": {
+    "en": "Country code",
+    "es": "Código de país"
+  },
+  "phone_invalid": {
+    "en": "Enter a complete phone number.",
+    "es": "Ingresa un número de teléfono completo."
+  },
+  "phone_number": {
+    "en": "Phone number",
+    "es": "Número de teléfono"
+  },
+  "phone_search": {
+    "en": "Search countries",
+    "es": "Buscar países"
+  },
+  "phone_select": {
+    "en": "Select country",
+    "es": "Seleccionar país"
+  },
   "previous": {
     "en": "Previous",
     "es": "Anterior"
