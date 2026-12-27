@@ -264,7 +264,8 @@ configure bundling and signing before distribution.
 
 The `settings` template works with React Native, SwiftUI and Compose only. Each version has the
 same profile, notification and privacy screens with validation and pending, saved and offline
-failure states, backed by an in-memory store that doesn't survive a restart.
+failure states. React Native resets on restart. SwiftUI and Compose keep saved profiles and
+preferences locally in `UserDefaults` and `SharedPreferences`, respectively. Use sample data.
 See the [Create guide](../../docs/create.md) for supported combinations and validation.
 
 `lumen context [path]` (or `--cwd <path>`) prints what a new page or sibling app has to match in an

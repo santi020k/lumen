@@ -20,9 +20,13 @@ export const nativePlatformSearchLabels: Record<NativePlatformId, string> = {
  */
 const noindexPathPrefixes = ['/internal/', '/docs/react-native/demos/'] as const
 const noindexPaths = new Set(['/dots/embed', '/dots/embed/'])
+// Once the Dots site is live, /dots only forwards legacy links there and carries `noindex`.
+const movedDotsPaths = new Set(['/dots', '/dots/'])
 
-export const isIndexablePath = (pathname: string): boolean =>
-  !noindexPaths.has(pathname) && !noindexPathPrefixes.some(prefix => pathname.startsWith(prefix))
+export const isIndexablePath = (pathname: string, { dotsMoved = false }: { dotsMoved?: boolean } = {}): boolean =>
+  !noindexPaths.has(pathname) &&
+  !(dotsMoved && movedDotsPaths.has(pathname)) &&
+  !noindexPathPrefixes.some(prefix => pathname.startsWith(prefix))
 
 const endsSentence = (text: string): boolean => ['.', '!', '?'].some(mark => text.endsWith(mark))
 

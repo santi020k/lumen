@@ -355,46 +355,6 @@ body {
   height: clamp(6rem, 13vw, 11rem);
   margin-block: 0 1.75rem;
 }
-.home-hero__intro .hero-ai {
-  font: inherit;
-  line-height: inherit;
-  letter-spacing: inherit;
-}
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-ui-motion="reduce"]) .hero-ai[data-dots] > canvas {
-    animation: ink-dots 15s ease infinite;
-  }
-  :root:not([data-ui-motion="reduce"]) .hero-ai[data-dots] > [data-dot-word] {
-    color: hsl(var(--brand));
-    -webkit-text-fill-color: currentColor;
-    animation: ink-type 15s ease infinite;
-  }
-}
-@keyframes ink-type {
-  0%,
-  22%,
-  70%,
-  100% {
-    opacity: 0;
-  }
-  27%,
-  65% {
-    opacity: 1;
-  }
-}
-@keyframes ink-dots {
-  0%,
-  22%,
-  70%,
-  100% {
-    opacity: 1;
-  }
-  27%,
-  65% {
-    opacity: 0;
-  }
-}
-
 .docs-nav-link {
   position: relative;
   z-index: 1;

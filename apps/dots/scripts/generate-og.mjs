@@ -30,6 +30,7 @@ export default defineConfig({
     manifest: '.astro/og-cache.json',
     sources: [
       'scripts/card.mjs',
+      'scripts/component-art.mjs',
       'scripts/generate-og.mjs',
       'src/assets/afterglow.png',
       'public/mark.svg',

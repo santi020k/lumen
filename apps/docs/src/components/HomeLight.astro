@@ -1,0 +1,52 @@
+<svg class="light" aria-hidden="true" viewBox="0 0 1440 650" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="home-beam" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="currentColor" stop-opacity=".42" />
+      <stop offset=".4" stop-color="currentColor" />
+      <stop offset=".7" stop-color="currentColor" stop-opacity=".5" />
+      <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+    </linearGradient>
+    <g id="home-spectrum" fill="none" stroke="url(#home-beam)">
+      {Array.from({ length: 42 }, (_, i) => (
+        <path d={`M -10 ${5 + i * 8} C 350 ${30 + i * 11} 8 ${690 - i * 13} 413 ${602 - i * 4}`} />
+      ))}
+    </g>
+  </defs>
+  <use href="#home-spectrum" />
+  <use href="#home-spectrum" transform="rotate(180 720 325)" />
+</svg>
+
+<style>
+  .light {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    color: hsl(var(--brand));
+    pointer-events: none;
+  }
+
+  @media (max-width: 70rem) {
+    .light {
+      inset-inline: -12%;
+      width: 124%;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .light {
+      inset-inline: -13%;
+      width: 126%;
+      height: 55%;
+      opacity: .6;
+      mask-image: linear-gradient(to right, black 10%, transparent 23% 77%, black 90%);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .light {
+      display: none;
+    }
+  }
+</style>

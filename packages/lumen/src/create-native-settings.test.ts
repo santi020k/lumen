@@ -235,13 +235,44 @@ describe('native settings starter', () => {
       'class ProfileFormState(private val store: SettingsStore, private val scope: CoroutineScope)'
     )
 
-    expect(form).toContain('return remember(store, scope) { ProfileFormState(store, scope) }')
+    expect(form).toContain('return rememberSaveable(store, scope, saver = ProfileFormState.saver(store, scope)) {')
 
     expect(form).toContain('fun ProfileForm(form: ProfileFormState, offline: Boolean, modifier: Modifier = Modifier)')
 
     expect(view).not.toMatch(/mutableStateOf|rememberCoroutineScope|scope\.launch/u)
 
     expect(view).toContain('onClick = { form.submit(offline) }')
+  })
+
+  it('restores only a bounded dirty Compose draft after activity recreation', () => {
+    const form = source(settingsFiles('compose'), 'ProfileForm.kt')
+    const savedDraft = form.slice(form.indexOf('private fun savedDraft()'), form.indexOf('private fun restoreDraft('))
+    const restoreDraft = form.slice(form.indexOf('private fun restoreDraft('), form.indexOf('companion object'))
+
+    expect(form).toContain('import androidx.compose.runtime.saveable.rememberSaveable')
+
+    expect(form).toContain('const val MAX_SAVED_DRAFT_CHARS = 4_000')
+
+    // Clean forms and oversized drafts save nothing; only strings and the submitted flag are kept.
+    expect(savedDraft).toContain('if (!dirty) return null')
+
+    expect(savedDraft).toContain('if (fields.sumOf { it.length } > MAX_SAVED_DRAFT_CHARS) return null')
+
+    expect(savedDraft).toContain('return ArrayList<Any>(fields).apply { add(submitted) }')
+
+    // A newer committed profile wins, validation is reapplied, and no save is started or replayed.
+    expect(restoreDraft).toContain('if (Profile(text[0], text[1], text[2]) != saved) return')
+
+    expect(restoreDraft).toContain('submitted = wasSubmitted')
+    expect(restoreDraft).toContain('update(Profile(text[3], text[4], text[5]))')
+    expect(restoreDraft.indexOf('submitted = wasSubmitted')).toBeLessThan(restoreDraft.indexOf('update('))
+
+    expect(restoreDraft).not.toMatch(/submit\(|saveProfile|state =/u)
+
+    expect(form).toContain('restore = { value -> ProfileFormState(store, scope).apply { restoreDraft(value) } }')
+
+    // The draft lives only in saved instance state, never in SharedPreferences.
+    expect(source(settingsFiles('compose'), 'SettingsModel.kt')).not.toMatch(/draft/iu)
   })
 
   it('keeps the SwiftUI profile model in the root view across section changes', () => {

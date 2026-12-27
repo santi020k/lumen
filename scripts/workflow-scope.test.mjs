@@ -1313,7 +1313,7 @@ test('Quality impact remains shadow planning with explicit full release selectio
   assert.doesNotMatch(ci, /needs:[^\n]*impact/u)
 })
 
-test('docs deployment runs only when Quality plans a change since the last recorded deployment', async () => {
+test('docs deployment runs for a Quality change or a changed live Dots switch', async () => {
   const workflow = await readRepositoryFile('.github/workflows/deploy-docs.yml')
   const quality = await readRepositoryFile('quality.yml')
   const plan = workflow.split('  plan:\n')[1].split('  build:\n')[0]
@@ -1332,7 +1332,12 @@ test('docs deployment runs only when Quality plans a change since the last recor
 
   assert.match(plan, /FORCE: \$\{\{ inputs\.force \|\| false \}\}/u)
 
-  assert.match(plan, /deploy: \$\{\{ steps\.plan\.outputs\.any \}\}/u)
+  assert.match(plan, /id: dots\n\s+run: node \.github\/scripts\/docs-dots-switch\.mjs plan "\$PUBLIC_SITE_URL"/u)
+
+  assert.match(
+    plan,
+    /deploy: \$\{\{ steps\.plan\.outputs\.any == 'true' \|\| steps\.dots\.outputs\.changed == 'true' \}\}/u
+  )
 
   // The history holds gigabytes of old images and generated files that the plan never reads.
   assert.match(plan, /fetch-depth: 0\n\s+filter: blob:none\n/u)

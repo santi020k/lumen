@@ -3,8 +3,10 @@ import { ClientRouter } from 'astro:transitions'
 import { ButtonLink, Icon, Link, MotionToggle, SkipLink, ThemeToggle } from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 import ThemeScript from '@santi020k/lumen-astro/theme-script'
+import geistLatin from '@santi020k/lumen-core/fonts/geist-latin.woff2?url'
 import MetadataHead from '@santi020k/og/astro/head'
 import { defineSite } from '@santi020k/og/site'
+import Analytics from '../components/Analytics.astro'
 import {
   type Breadcrumb,
   defaultSiteUrl,
@@ -43,6 +45,7 @@ const page = metadata.page({
   robots: { index: indexable, maxImagePreview: 'large' },
   image: { url: image, alt: socialAlt(pageTitle), type: socialImageType, ...socialImageSize }
 })
+const analytics = Boolean(import.meta.env.PUBLIC_DOTS_ANALYTICS_ENDPOINT?.trim())
 const jsonLd = serializeJsonLd(
   structuredData({ breadcrumbs, description, image, pathname: path, site, title: pageTitle })
 )
@@ -52,6 +55,7 @@ const jsonLd = serializeJsonLd(
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
     <MetadataHead {page} site={metadata.options} noindexPolicy="minimal" />
     <meta name="theme-color" content="#f9f9fb" />
     {indexable && <script is:inline type="application/ld+json" set:html={jsonLd} />}
@@ -60,6 +64,7 @@ const jsonLd = serializeJsonLd(
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <ThemeScript motionStorageKey="lumen-motion" />
+    {analytics && <Analytics />}
     <ClientRouter />
   </head>
   <body data-dots-page={studio ? undefined : path === '/' ? 'home' : 'guide'}>

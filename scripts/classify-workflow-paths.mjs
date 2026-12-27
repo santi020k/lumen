@@ -43,7 +43,7 @@ const webAppleChecks = ['visual', 'framework-visual']
 const isOutsideAppleChecks = path =>
   path === 'tilde.toml' ||
   (/^scripts\/(?:[^/]+\/)*[^/]+\.test\.mjs$/u.test(path) &&
-    !/apple|swift|xcode|app-store|playground|native|phone|capture|visual|release|workflow/u.test(path))
+    !/apple|swift|xcode|app-store|playground|native|phone|capture|screenshot|visual|release|workflow/u.test(path))
 
 // Shared tooling and unknown paths qualify every Apple surface. Only explicitly owned paths narrow it.
 const appleScopeRules = [

@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { createSatoriRenderer } from '@santi020k/og/satori'
 import sharp from 'sharp'
 
+import { componentArt } from './component-art.mjs'
+
 const asset = path => new URL(path, import.meta.url)
 const font = weight => readFile(asset(`../../figma-plugin/community/assets/source/fonts/Inter-${weight}.ttf`))
 const png = async (path, size) =>
@@ -32,9 +34,12 @@ export const renderer = createSatoriRenderer({
     ]
   },
   sharp: { webp: { quality: 92 } },
-  template: ({ title, pathname, description }) => {
+  template: async ({ title, pathname, description }) => {
     const heading = pathname === '/' ? 'Interactive dot art for the web' : title.replace(/ · Lumen Dots$/u, '')
-    const section = pathname.startsWith('/docs/components/') ? 'Component guide' : 'dots.santi020k.com'
+    const component = pathname.startsWith('/docs/components/')
+      ? pathname.slice('/docs/components/dot-'.length)
+      : undefined
+    const section = component ? 'Component guide' : 'dots.santi020k.com'
     return box({ width: '100%', height: '100%', background: '#080809', color: '#fff', alignItems: 'center' }, [
       box({ width: 550, height: 514, marginLeft: 54, flexDirection: 'column', justifyContent: 'space-between' }, [
         box({ alignItems: 'center', gap: 18, fontSize: 32, fontWeight: 700, letterSpacing: -1 }, [
@@ -50,7 +55,9 @@ export const renderer = createSatoriRenderer({
         ]),
         box({ color: '#ff835f', fontSize: 23 }, section)
       ]),
-      box({ position: 'absolute', right: -50, top: 0 }, [image(portrait, 630)])
+      component
+        ? box({ position: 'absolute', right: 24, top: 45 }, [image(await componentArt(component), 540)])
+        : box({ position: 'absolute', right: -50, top: 0 }, [image(portrait, 630)])
     ])
   }
 })

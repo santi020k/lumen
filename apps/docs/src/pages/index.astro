@@ -1,47 +1,27 @@
 ---
 import {
-  Badge,
-  Button,
   ButtonLink,
   Card,
   Code,
   CodeTabs,
   DotBorder,
   DotScramble,
-  DotShape,
-  DotStatus,
-  DotSurface,
   Eyebrow,
-  Field,
-  Form,
   Hero,
   Icon,
   Image,
-  Input,
-  Label,
   Link,
   Pill,
   RevealGroup,
   ScrollReveal,
-  Stat,
-  StatValue
+  Stat
 } from '@santi020k/lumen-astro'
-import { lumenFieldVariants } from '@santi020k/lumen-core'
 
-import androidPlaygroundPreview from '../../../playground-android/Store/Screenshots/phone-04-components-dark.png'
-import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
-import DeferredDots from '../components/DeferredDots.astro'
-import HomeDotField from '../components/HomeDotField.astro'
-import HomeParityShowcase from '../components/HomeParityShowcase.astro'
-import HomeWorkbench from '../components/HomeWorkbench.astro'
-import { figmaCommunityFiles } from '../data/community'
+import HomeLight from '../components/HomeLight.astro'
 import { frameworkSetups } from '../data/docs'
-import { getPlatformGuide } from '../data/platforms'
 import { showcaseProjects } from '../data/showcase'
 import { documentedComponentCount, primaryPageMetadata } from '../data/site-metadata'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import { getBenchmarkScreenshot } from '../lib/benchmark-screenshots'
-import { studioHref } from '../lib/dots-site'
 
 const componentCount = documentedComponentCount
 const aiSkillInstallCommand = 'npx skills add santi020k/lumen --skill lumen-ui'
@@ -53,67 +33,6 @@ const heroInstallers = frameworkSetups.map(setup => ({
   value: setup.id
 }))
 
-const fieldLooks = lumenFieldVariants.map(variant => ({
-  label: `${variant.charAt(0).toUpperCase()}${variant.slice(1)}`,
-  value: variant
-}))
-
-interface PlaygroundLink {
-  ariaLabel?: string
-  href: string
-  icon: string
-  label: string
-  newTab: boolean
-}
-
-interface StorePlayground {
-  icon: string
-  id: 'android' | 'apple'
-  platform: string
-  store: string
-  storePhrase: string
-}
-
-// Link straight to a public store listing when one is live, and to the playground guide otherwise.
-const storePlayground = ({ icon, id, platform, store, storePhrase }: StorePlayground): PlaygroundLink => {
-  const guide = getPlatformGuide(id)
-  const availability = guide.storeAvailability
-
-  return availability?.status === 'available' && availability.href
-    ? {
-        ariaLabel: `Lumen Playground for ${platform} on ${storePhrase} (opens in a new tab)`,
-        href: availability.href,
-        icon,
-        label: store,
-        newTab: true
-      }
-    : { href: `${guide.href}/playground`, icon, label: platform, newTab: false }
-}
-
-const playgroundLinks: readonly PlaygroundLink[] = [
-  storePlayground({
-    icon: 'brand:apple',
-    id: 'apple',
-    platform: 'iPhone, iPad and Mac',
-    store: 'App Store',
-    storePhrase: 'the App Store'
-  }),
-  storePlayground({
-    icon: 'brand:google-play',
-    id: 'android',
-    platform: 'Android',
-    store: 'Google Play',
-    storePhrase: 'Google Play'
-  }),
-  {
-    ariaLabel: 'React Native playground preview',
-    href: `${getPlatformGuide('react-native').href}/playground#preview`,
-    icon: 'smartphone',
-    label: 'React Native',
-    newTab: false
-  }
-]
-
 const platforms = [
   { href: '/docs/web', icon: 'brand:html5', name: 'Web' },
   { href: '/docs/frameworks/react', icon: 'brand:react', name: 'React' },
@@ -124,7 +43,31 @@ const platforms = [
   { href: '/docs/frameworks/gpui', icon: 'monitor', name: 'GPUI' }
 ]
 
-const useCases = showcaseProjects.slice(0, 3)
+const principles = [
+  {
+    description: 'See how components handle keyboard navigation, focus and screen readers.',
+    href: '/docs/accessibility-evidence',
+    icon: 'shield-check',
+    link: 'Review accessibility checks',
+    title: 'Accessibility'
+  },
+  {
+    description: 'Compare the same release checklist in Astro, SwiftUI, Compose and Rust.',
+    href: '/docs/parity',
+    icon: 'layers',
+    link: 'Check platform coverage',
+    title: 'Native components'
+  },
+  {
+    description: 'Choose the type, shape and spacing for your project, then add your brand colors.',
+    href: '/docs/web#themes',
+    icon: 'palette',
+    link: 'Browse the themes',
+    title: 'Themes and palettes'
+  }
+]
+
+const projects = showcaseProjects.slice(0, 3)
 ---
 
 <BaseLayout
@@ -133,21 +76,11 @@ const useCases = showcaseProjects.slice(0, 3)
 >
   <main class="home">
     <div class="home-hero">
-      <svg class="home-wave" aria-hidden="true" viewBox="0 0 1440 540" preserveAspectRatio="none">
-        <g id="home-ribbon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-dasharray="0 10">
-          {Array.from({ length: 28 }, (_, row) => (
-            <path
-              d={`M -20 ${80 + row * 10} C 165 ${410 - row * 15}, 244 ${20 + row * 20}, 475 ${455 - row * 3}`}
-              stroke-width={1.5 + row / 13}
-            />
-          ))}
-        </g>
-        <use href="#home-ribbon" transform="rotate(180 720 270)" />
-      </svg>
+      <HomeLight />
       <Hero class="home-hero__intro" layout="centered">
-        <Pill class="home-hero__announce" href={studioHref()} slot="eyebrow" variant="outline">
+        <Pill class="home-hero__announce" href="/docs/whats-new" slot="eyebrow" variant="outline">
           <span aria-hidden="true" class="home-hero__mark"></span>
-          <span>Explore Dot Studio</span>
+          <span>What’s new in Lumen</span>
           <Icon decorative name="arrow-right" size="sm" />
         </Pill>
         <Fragment slot="title">Components for <br />web and <DotScramble text="native." /></Fragment>
@@ -172,151 +105,86 @@ const useCases = showcaseProjects.slice(0, 3)
           slot="footnote"
         />
       </Hero>
-
-      <section class="home-stage home-container" id="live" aria-labelledby="live-title">
-        <div class="home-stage__head">
-          <Badge class="home-stage__badge" variant="outline">
-            <span aria-hidden="true" class="home-hero__mark"></span>{' '}
-            Live
-          </Badge>
-          <h2 id="live-title">Try the dashboard</h2>
-          <p>Add a task, switch themes or try dark mode.</p>
-        </div>
-        <div class="home-stage__frame">
-          <HomeWorkbench />
-        </div>
-      </section>
     </div>
 
-    <section class="home-proof" aria-label="Lumen at a glance">
-      <div class="home-container home-proof__inner">
-        <div class="home-proof__stats">
-          <Stat class="home-proof__count" label="components" variant="bare">
-            <StatValue>
-              <span class="home-proof__number" data-dots-still>{componentCount}</span>
-              <DeferredDots margin="0px">
-                <DotShape class="home-proof__number" count={componentCount} text={String(componentCount)} />
-              </DeferredDots>
-            </StatValue>
-            <span class="home-proof__note">One dot for each.</span>
-          </Stat>
-          <Stat label="field styles" value={String(fieldLooks.length)} variant="bare" />
-          <Stat label="dashboard themes" value="10" variant="bare" />
-        </div>
-        <nav aria-label="Platform documentation" class="home-proof__platforms">
-          {platforms.map(platform => (
-            <Link href={platform.href}>
-              <Icon decorative name={platform.icon} />
-              {platform.name}
-            </Link>
-          ))}
-        </nav>
-      </div>
-    </section>
-
-    <section class="home-section home-container home-new" id="new" aria-labelledby="new-title">
+    <section class="home-section home-container home-showcase" id="showcase" aria-labelledby="showcase-title">
       <ScrollReveal animation="slide-up">
-        <div class="home-section__head home-section__head--split">
+        <div class="home-head home-head--split">
           <div>
-            <Eyebrow>Component playground</Eyebrow>
-            <h2 id="new-title">Motion and forms</h2>
+            <h2 id="showcase-title">Built with Lumen</h2>
           </div>
-          <div class="home-section__aside">
-            <p>Remix a dot pattern, preview a loading state or try six field styles.</p>
-            <ButtonLink href="/docs/whats-new#lumen-7-1" showArrow variant="inline">Read what’s new</ButtonLink>
+          <div class="home-head__aside">
+            <ButtonLink href="/community#showcase" showArrow variant="inline">See all projects</ButtonLink>
           </div>
         </div>
       </ScrollReveal>
 
-      <RevealGroup class="home-new__grid" stagger={60}>
-        <Card class="home-tile home-tile--dots">
-          <div class="home-tile__copy">
-            <h3>Dots that move with your page</h3>
-            <p>Pick a pattern, drag across it, or remix it in Dot Studio.</p>
-          </div>
-          <HomeDotField />
-          <ButtonLink class="home-tile__link" href="/docs/dots" showArrow variant="inline">Explore dot components</ButtonLink>
-        </Card>
-
-        <Card class="home-tile home-tile--status" data-home-status>
-          <div class="home-tile__copy">
-            <h3>Status feedback</h3>
-            <p>Simulate a successful or failed publish with DotStatus.</p>
-          </div>
-          <div class="home-tile__demo home-status">
-            <DotStatus data-home-status-dots size="lg" status="success" />
-            <p aria-live="polite" class="home-status__text" data-home-status-text>Published</p>
-            <div class="home-status__actions">
-              <Button data-home-status-run="success" size="sm">Try success</Button>
-              <Button data-home-status-run="error" size="sm" variant="secondary">Try failure</Button>
-            </div>
-          </div>
-          <ButtonLink class="home-tile__link" href="/docs/components/dot-status" showArrow variant="inline">DotStatus</ButtonLink>
-        </Card>
-
-        <Card class="home-tile home-tile--forms" data-home-form-looks>
-          <div class="home-tile__copy">
-            <h3>Field styles</h3>
-            <p>Set <code>fieldVariant</code> once on a Form. Every field follows.</p>
-          </div>
-          <div class="home-tile__demo">
-            <div class="home-looks" role="group" aria-label="Field look">
-              {fieldLooks.map(look => (
-                <Button
-                  aria-pressed={look.value === 'outline' ? 'true' : 'false'}
-                  class="home-looks__choice"
-                  data-home-look={look.value}
-                  size="sm"
-                  variant="ghost"
-                >{look.label}</Button>
-              ))}
-            </div>
-            <Form class="home-looks__form" data-home-look-form enhance={false} fieldVariant="outline">
-              <Field controlId="home-look-name">
-                <Label for="home-look-name">Name</Label>
-                <Input autocomplete="off" id="home-look-name" placeholder="Ada Lovelace" />
-              </Field>
-              <Field controlId="home-look-email">
-                <Label for="home-look-email">Email</Label>
-                <Input autocomplete="off" id="home-look-email" placeholder="ada@example.com" type="email" />
-              </Field>
-            </Form>
-          </div>
-          <ButtonLink class="home-tile__link" href="/docs/forms" showArrow variant="inline">Build a form</ButtonLink>
-        </Card>
-
-        <Card class="home-tile home-tile--native">
-          <div class="home-tile__copy">
-            <h3>Same dots on native</h3>
-            <p>
-              SwiftUI, Compose, React Native and GPUI draw DotField, DotSurface, DotStatus and DotShape
-              with the web’s timing.
-            </p>
-          </div>
-          <ButtonLink class="home-tile__link" href="/docs/parity" showArrow variant="inline">Check platform coverage</ButtonLink>
-        </Card>
+      <RevealGroup as="ol" class="home-showcase__list" stagger={80}>
+        {projects.map(project => (
+          <li class="home-use-case">
+            <Link
+              class="home-project"
+              aria-label={project.href
+                ? `Visit site for ${project.name} (opens in a new tab)`
+                : `View preview of ${project.name}`}
+              href={project.href ?? `/community#${project.id}`}
+              newTab={Boolean(project.href)}
+            >
+              <div class="home-project__cover">
+                <Image alt={`${project.name} website on desktop`} radius="none" {...project.desktop} />
+              </div>
+              <div class="home-project__caption">
+                <h3>{project.name}</h3>
+                <Icon decorative name={project.href ? 'arrow-up-right' : 'arrow-right'} />
+              </div>
+              <p>{project.stack} · {project.href ? project.category : 'Design preview'}</p>
+            </Link>
+          </li>
+        ))}
       </RevealGroup>
     </section>
 
-    <section class="home-section home-container home-platforms" id="platforms" aria-labelledby="platforms-title">
+    <section class="home-section home-container home-foundations" id="foundations" aria-labelledby="foundations-title">
       <ScrollReveal animation="slide-up">
-        <div class="home-section__head home-section__head--split">
+        <div class="home-head home-head--split">
           <div>
-            <Eyebrow>Platform comparison</Eyebrow>
-            <h2 id="platforms-title">One form across platforms</h2>
+            <Eyebrow>Foundations</Eyebrow>
+            <h2 id="foundations-title">Inside the library</h2>
           </div>
-          <div class="home-section__aside">
-            <p>Fill in the form, then read the same screen in each platform’s own code.</p>
-            <ButtonLink href="/docs/parity" showArrow variant="inline">Compare platform coverage</ButtonLink>
+          <div class="home-proof" aria-label="Lumen at a glance" role="group">
+            <div class="home-proof__stats">
+              <Stat label="components" value={String(componentCount)} variant="bare" />
+              <Stat label="platform guides" value={String(platforms.length)} variant="bare" />
+              <Stat label="web packages" value={String(heroInstallers.length)} variant="bare" />
+            </div>
           </div>
         </div>
       </ScrollReveal>
-      <HomeParityShowcase />
+
+      <RevealGroup as="ul" class="home-principles" stagger={60}>
+        {principles.map(principle => (
+          <li class="home-principle">
+            <Icon class="home-principle__icon" decorative name={principle.icon} />
+            <h3>{principle.title}</h3>
+            <p>{principle.description}</p>
+            <ButtonLink href={principle.href} showArrow variant="inline">{principle.link}</ButtonLink>
+          </li>
+        ))}
+      </RevealGroup>
+
+      <nav aria-label="Platform documentation" class="home-platforms">
+        {platforms.map(platform => (
+          <Link href={platform.href}>
+            <Icon decorative name={platform.icon} />
+            {platform.name}
+          </Link>
+        ))}
+      </nav>
     </section>
 
     <section class="home-section home-container home-ai" id="ai-native" aria-labelledby="ai-title">
       <ScrollReveal animation="slide-up">
-        <div class="home-section__head home-ai__copy">
+        <div class="home-ai__copy">
           <Eyebrow>For coding agents</Eyebrow>
           <h2 id="ai-title">Build with AI</h2>
           <p>
@@ -331,6 +199,9 @@ const useCases = showcaseProjects.slice(0, 3)
               Add live MCP context
             </ButtonLink>
           </div>
+          <ButtonLink class="home-ai__benchmark" href="/benchmark#lumen-title" showArrow variant="inline">
+            See what Claude Code built with it
+          </ButtonLink>
         </div>
       </ScrollReveal>
       <ScrollReveal animation="scale" delay={100}>
@@ -345,7 +216,7 @@ const useCases = showcaseProjects.slice(0, 3)
             variant="block"
             wrap
           />
-          <ol class="home-ai__agent-flow">
+          <ol class="home-ai__flow">
             <li><Icon decorative name="scan-search" size="sm" /> Detect framework</li>
             <li><Icon decorative name="blocks" size="sm" /> Select primitives</li>
             <li><Icon decorative name="palette" size="sm" /> Apply tokens</li>
@@ -353,284 +224,33 @@ const useCases = showcaseProjects.slice(0, 3)
           </ol>
         </Card>
       </ScrollReveal>
-      <figure class="home-ai__example">
-        <div class="home-ai__build">
-          <div data-dots-still>
-            <Image
-              alt="Fieldnote dashboard showing project progress and recent activity"
-              class="home-ai__shot home-ai__shot--light"
-              sizes="(min-width: 77rem) 74rem, 100vw"
-              src={getBenchmarkScreenshot('lumen', 'light')}
-              widths={[480, 960, 1440]}
-            />
-            <Image
-              alt="Fieldnote dashboard in its dark theme, showing project progress and recent activity"
-              class="home-ai__shot home-ai__shot--dark"
-              sizes="(min-width: 77rem) 74rem, 100vw"
-              src={getBenchmarkScreenshot('lumen', 'dark')}
-              widths={[480, 960, 1440]}
-            />
-          </div>
-          {/* The screenshot comes together from loose dots once it has loaded and is on screen. */}
-          <DeferredDots margin="100px">
-            <DotSurface class="home-ai__surface" />
-          </DeferredDots>
-        </div>
-        <figcaption>
-          Claude Code built Fieldnote, a project tracker, with Lumen. We checked that saving a new
-          project added it to the table and showed a confirmation.{' '}
-          <ButtonLink href="/benchmark#lumen-title" showArrow variant="inline">See the prompt and results</ButtonLink>
-        </figcaption>
-      </figure>
-    </section>
-
-    <section class="home-section home-container home-playgrounds" id="playgrounds" aria-labelledby="playgrounds-title">
-      <div class="home-playgrounds__experience">
-        <ScrollReveal animation="slide-up" class="home-playgrounds__copy">
-          <Eyebrow>Playgrounds</Eyebrow>
-          <h2 id="playgrounds-title">Explore the playgrounds</h2>
-          <p class="home-playgrounds__lede">
-            Mix components, motion, forms and themes in the browser, or on your phone.
-          </p>
-          <div class="home-playgrounds__launch">
-            <ButtonLink class="home-button-lg" href="/playground" showArrow>
-              <Icon decorative name="play" size="sm" />
-              Open Playground Studio
-            </ButtonLink>
-            <ButtonLink class="home-button-lg" href="/docs/web/playground" variant="outline" showArrow>
-              Compare web frameworks
-            </ButtonLink>
-          </div>
-          <ul class="home-playgrounds__apps" id="playground-apps" aria-label="Native playgrounds">
-            {playgroundLinks.map(link => (
-              <li>
-                <ButtonLink
-                  {...(link.ariaLabel === undefined ? {} : { ariaLabel: link.ariaLabel })}
-                  href={link.href}
-                  newTab={link.newTab}
-                  variant="secondary"
-                >
-                  <Icon decorative name={link.icon} size="sm" />
-                  {link.label}
-                </ButtonLink>
-              </li>
-            ))}
-          </ul>
-          <p class="home-playgrounds__assurance">
-            <Icon decorative name="circle-check" size="sm" />
-            <span>
-              Free, no account needed.{' '}
-              <Link
-                aria-label="Also in Figma (opens in a new tab)"
-                href={figmaCommunityFiles.playgrounds}
-                newTab
-              >
-                Also in Figma
-              </Link>
-            </span>
-          </p>
-        </ScrollReveal>
-        <ScrollReveal animation="scale" class="home-playgrounds__showcase" delay={100}>
-          <div class="home-playgrounds__phone home-playgrounds__phone--android">
-            <Image
-              alt="Lumen Playground on Android, showing the component catalog in dark mode"
-              radius="none"
-              src={androidPlaygroundPreview}
-              widths={[320, 640]}
-              sizes="(max-width: 760px) 160px, 220px"
-              format="webp"
-            />
-          </div>
-          <div class="home-playgrounds__phone home-playgrounds__phone--apple">
-            <Image
-              alt="Lumen Playground on iPhone, showing an interactive release form in light mode"
-              radius="none"
-              src={applePlaygroundPreview}
-              widths={[320, 640]}
-              sizes="(max-width: 760px) 160px, 220px"
-              format="webp"
-            />
-          </div>
-        </ScrollReveal>
-      </div>
-    </section>
-
-    <section class="home-section home-container home-use-cases" id="showcase" aria-labelledby="use-cases-title">
-      <ScrollReveal animation="slide-up">
-        <div class="home-section__head home-section__head--split">
-          <div>
-            <Eyebrow>Our projects</Eyebrow>
-            <h2 id="use-cases-title">Built with Lumen</h2>
-          </div>
-          <div class="home-section__aside">
-            <ButtonLink href="/community#showcase" showArrow variant="inline">See all projects</ButtonLink>
-          </div>
-        </div>
-      </ScrollReveal>
-
-      <RevealGroup class="home-use-cases__grid" stagger={45}>
-        {useCases.map(useCase => (
-          <Card as="article" class="home-use-case">
-            <div class="home-use-case__stage">
-              <div class="home-use-case__browser">
-                <div class="home-use-case__browser-bar" aria-hidden="true">
-                  <span><i></i><i></i><i></i></span>
-                  <code>{useCase.href ? new URL(useCase.href).hostname : useCase.name}</code>
-                </div>
-                <Image alt={`${useCase.name} website on desktop`} radius="none" {...useCase.desktop} />
-              </div>
-              <div class="home-use-case__phone">
-                <span aria-hidden="true"></span>
-                <Image alt={`${useCase.name} website on mobile`} radius="none" {...useCase.mobile} />
-              </div>
-            </div>
-            <div class="home-use-case__body">
-              <div class="home-use-case__meta">
-                <Badge variant="outline">{useCase.category}</Badge>
-                <span>{useCase.stack}</span>
-              </div>
-              <h3>
-                {useCase.name}
-                {useCase.status !== 'site' && <Badge variant="info">Lumen 7</Badge>}
-              </h3>
-              <p>{useCase.description}</p>
-              <ButtonLink
-                ariaLabel={useCase.href
-                  ? `Visit site for ${useCase.name} (opens in a new tab)`
-                  : `View preview of ${useCase.name}`}
-                href={useCase.href ?? `/community#${useCase.id}`}
-                newTab={Boolean(useCase.href)}
-                showArrow
-                variant="inline"
-              >
-                {useCase.href ? 'Visit site' : 'View preview'}
-              </ButtonLink>
-            </div>
-          </Card>
-        ))}
-      </RevealGroup>
     </section>
   </main>
 </BaseLayout>
 
-<script>
-  let timers: number[] = []
-
-  const press = (buttons: readonly HTMLButtonElement[], chosen: HTMLButtonElement): void => {
-    for (const button of buttons) button.setAttribute('aria-pressed', String(button === chosen))
-  }
-
-  const bindStatus = (tile: HTMLElement): void => {
-    const dots = tile.querySelector<HTMLElement>('[data-home-status-dots]')
-    const text = tile.querySelector<HTMLElement>('[data-home-status-text]')
-    const runs = [...tile.querySelectorAll<HTMLButtonElement>('[data-home-status-run]')]
-
-    if (!dots || !text) return
-
-    for (const run of runs) {
-      run.addEventListener('click', () => {
-        const result = run.dataset.homeStatusRun === 'error' ? 'error' : 'success'
-
-        for (const timer of timers) window.clearTimeout(timer)
-
-        dots.dataset.status = 'pending'
-        text.textContent = 'Publishing…'
-
-        timers = [
-          window.setTimeout(() => {
-            dots.dataset.status = result
-            text.textContent = result === 'success' ? 'Published' : 'Couldn’t publish. Try again.'
-          }, 1600)
-        ]
-      })
-    }
-  }
-
-  const bindLooks = (tile: HTMLElement): void => {
-    const form = tile.querySelector<HTMLFormElement>('[data-home-look-form]')
-    const looks = [...tile.querySelectorAll<HTMLButtonElement>('[data-home-look]')]
-
-    if (!form) return
-
-    // The fields are only a sample, so pressing Enter must not reload the page.
-    form.addEventListener('submit', event => {
-      event.preventDefault()
-    })
-
-    for (const look of looks) {
-      look.addEventListener('click', () => {
-        if (look.dataset.homeLook) form.dataset.uiFieldVariant = look.dataset.homeLook
-
-        press(looks, look)
-      })
-    }
-  }
-
-  const bindHomeDemos = (): void => {
-    for (const tile of document.querySelectorAll<HTMLElement>('[data-home-status]:not([data-ready])')) {
-      tile.dataset.ready = 'true'
-      bindStatus(tile)
-    }
-
-    for (const tile of document.querySelectorAll<HTMLElement>('[data-home-form-looks]:not([data-ready])')) {
-      tile.dataset.ready = 'true'
-      bindLooks(tile)
-    }
-  }
-
-  bindHomeDemos()
-
-  document.addEventListener('astro:page-load', bindHomeDemos)
-
-  document.addEventListener('astro:before-swap', () => {
-    for (const timer of timers) window.clearTimeout(timer)
-
-    timers = []
-  })
-</script>
-
 <style>
   .home {
-    --home-section-space: clamp(4.5rem, 8vw, 8rem);
-    --home-content-gap: clamp(1.5rem, 3vw, 2.5rem);
+    --home-section-space: clamp(4rem, 7.5vw, 7rem);
+    --home-ease: cubic-bezier(.22, 1, .36, 1);
     overflow: clip;
   }
 
   .home :global(.home-container) {
-    width: min(100% - 2.5rem, 76rem);
+    width: min(100% - 2.5rem, 78rem);
     margin-inline: auto;
   }
 
-  /* Hero: a short promise, then the live dashboard right under it. */
+  /* Hero */
   .home-hero {
     position: relative;
     isolation: isolate;
-    padding-bottom: clamp(2rem, 5vw, 4rem);
-  }
-
-  .home-wave {
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 auto;
-    width: 100%;
-    height: 34rem;
-    color: hsl(var(--brand) / .72);
-    mask-image: linear-gradient(to right, black, transparent 30%, transparent 70%, black);
-    pointer-events: none;
-  }
-
-  @media (max-width: 960px) {
-    .home-wave {
-      height: 18rem;
-      opacity: .5;
-      mask-image: linear-gradient(to right, black, transparent 17%, transparent 83%, black);
-    }
+    padding-bottom: clamp(1rem, 3vw, 2.5rem);
   }
 
   .home-hero::before {
     position: absolute;
     z-index: -1;
-    inset: 0 0 35%;
+    inset: 0;
     background:
       radial-gradient(circle, hsl(var(--ink) / .14) 1px, transparent 1.4px) center top / 22px 22px;
     content: "";
@@ -638,25 +258,11 @@ const useCases = showcaseProjects.slice(0, 3)
     pointer-events: none;
   }
 
-  .home-hero::after {
-    position: absolute;
-    z-index: -1;
-    top: 38%;
-    left: 50%;
-    width: min(70rem, 120%);
-    height: 34rem;
-    transform: translateX(-50%);
-    background: radial-gradient(ellipse closest-side, hsl(var(--brand) / .16), transparent);
-    content: "";
-    filter: blur(20px);
-    pointer-events: none;
-  }
-
   .home-hero__intro {
     --ui-hero-gap: clamp(1rem, 2vw, 1.75rem);
-    --ui-hero-padding-block: clamp(2rem, 4vw, 4rem) 2rem;
+    --ui-hero-padding-block: clamp(2.25rem, 4vw, 4rem) 1.5rem;
     --ui-hero-title-measure: none;
-    --ui-hero-title-size: clamp(2.6rem, 6.6vw, 5.25rem);
+    --ui-hero-title-size: clamp(2.6rem, 6.8vw, 5.5rem);
     width: min(100% - 2.5rem, 64rem);
     margin-inline: auto;
   }
@@ -727,53 +333,9 @@ const useCases = showcaseProjects.slice(0, 3)
     text-align: start;
   }
 
-  .home-button-lg {
+  .home :global(.home-button-lg) {
     min-height: 3rem;
     padding-inline: 1.375rem;
-  }
-
-  .home-stage {
-    display: grid;
-    gap: 1.25rem;
-  }
-
-  .home-stage__head {
-    display: grid;
-    grid-template-columns: auto minmax(0, auto) minmax(0, 1fr);
-    align-items: center;
-    gap: .5rem 1rem;
-  }
-
-  .home-stage__head :global(.home-stage__badge) {
-    gap: .45rem;
-  }
-
-  .home-stage__head h2 {
-    margin: 0;
-    color: hsl(var(--ink));
-    font-family: var(--app-font-display);
-    font-size: clamp(1.25rem, 2vw, 1.5rem);
-    font-weight: 700;
-    letter-spacing: -.02em;
-  }
-
-  .home-stage__head p {
-    max-width: 54ch;
-    margin: 0;
-    color: hsl(var(--ink-soft));
-    font-size: .9375rem;
-    line-height: 1.5;
-  }
-
-  .home-stage__frame {
-    border: 1px solid hsl(var(--line) / .8);
-    border-radius: calc(var(--ui-radius-lg) + .75rem);
-    background: hsl(var(--surface) / .72);
-    box-shadow:
-      0 1px 0 hsl(var(--canvas)) inset,
-      0 2.5rem 5rem -2.5rem hsl(var(--docs-shadow-color) / .45);
-    padding: clamp(1rem, 2.2vw, 1.75rem);
-    backdrop-filter: blur(12px);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -786,77 +348,199 @@ const useCases = showcaseProjects.slice(0, 3)
     }
   }
 
-  /* At a glance: numbers and the platforms they cover. */
-  .home-proof {
-    border-block: 1px solid hsl(var(--line) / .7);
-    background: hsl(var(--surface-muted) / .35);
-    padding-block: clamp(1.75rem, 3vw, 2.5rem);
+  /* Shared section rhythm */
+  .home :global(.home-section) {
+    padding-top: var(--home-section-space);
+    scroll-margin-top: 4rem;
   }
 
-  .home-proof__inner {
+  .home :global(.home-head) {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 1.5rem clamp(1.5rem, 5vw, 4rem);
+    gap: 1rem;
   }
 
-  .home-proof__stats {
-    display: grid;
-    grid-template-columns: auto auto auto;
+  .home :global(.home-head--split) {
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
-    justify-content: start;
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+  }
+
+  .home :global(.home-head h2),
+  .home-ai__copy h2 {
+    margin: .75rem 0 0;
+    color: hsl(var(--ink));
+    font-family: var(--app-font-display);
+    font-size: clamp(2.25rem, 5.2vw, 4.5rem);
+    font-weight: 720;
+    letter-spacing: -.05em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .home :global(.home-head__aside) {
+    display: grid;
+    justify-items: start;
+    gap: .75rem;
+  }
+
+  .home :global(.home-showcase) {
+    padding-top: 1rem;
+  }
+
+  .home-showcase :global(.home-head--split) {
+    grid-template-columns: 1fr auto;
+    gap: .75rem;
+    align-items: center;
+  }
+
+  .home-showcase :global(.home-head h2) {
+    margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  .home :global(.home-showcase__list) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem clamp(1rem, 2vw, 2rem);
+    margin: clamp(1.25rem, 2.5vw, 2rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-use-case :global(.home-project) {
+    display: block;
+    color: hsl(var(--ink));
+    text-decoration: none;
+  }
+
+  .home-project__cover {
+    overflow: hidden;
+    border-radius: var(--ui-radius-lg);
+  }
+
+  .home-project__cover :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .home-project__caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1rem;
+  }
+
+  .home-project__caption h3 {
+    margin: 0;
+    font-family: var(--app-font-display);
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    font-weight: 700;
+    letter-spacing: -.03em;
+  }
+
+  .home-use-case p {
+    margin: .2rem 0 0;
+    color: hsl(var(--ink-soft));
+    font-size: .875rem;
+  }
+
+  .home-use-case :global(.home-project:is(:hover, :focus-visible)) .home-project__caption {
+    color: hsl(var(--brand));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-ui-motion="reduce"])) .home-project__cover :global(img) {
+      transition: transform 500ms var(--home-ease);
+    }
+
+    .home-use-case :global(.home-project:is(:hover, :focus-visible) img) {
+      transform: scale(1.035);
+    }
+  }
+
+  /* Foundations */
+  .home-proof__stats {
+    display: flex;
+    flex-wrap: wrap;
     gap: 1rem clamp(1.5rem, 4vw, 3rem);
   }
 
   .home-proof__stats :global(.ui-stat-value) {
     color: hsl(var(--ink));
-    font-family: var(--app-font-display), sans-serif;
-    font-size: 1.6rem;
-    font-weight: 700;
+    font-family: var(--app-font-display);
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 720;
+    letter-spacing: -.04em;
   }
 
   .home-proof__stats :global(.ui-stat-label) {
-    color: hsl(var(--ink-muted));
-    font-size: .75rem;
-  }
-
-  /* Forced colors paint a backdrop behind the large number, which would cover the label above it. */
-  .home-proof :global(.home-proof__count .ui-stat-label) {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* The plain number and its dots share one box, so nothing moves when the dots take over. */
-  .home-proof :global(.home-proof__number) {
-    --ui-dot-shape-size: clamp(4.5rem, 11vw, 8rem);
-
-    display: inline-block;
-    color: hsl(var(--brand));
-    font-size: var(--ui-dot-shape-size);
-    font-weight: 700;
-    line-height: 1;
-  }
-
-  .home-proof__note {
     color: hsl(var(--ink-soft));
     font-size: .8125rem;
   }
 
-  /* Without scripts or in forced colors the number is plain text, so there are no dots to explain. */
-  @media (scripting: none), (forced-colors: active) {
-    .home-proof__note {
-      display: none;
-    }
+  .home :global(.home-principles) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    border-top: 1px solid hsl(var(--line));
+    padding: 0;
+    list-style: none;
   }
 
-  .home-proof__platforms {
+  .home-principle {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2.25rem) 0 0;
+  }
+
+  .home-principle + .home-principle {
+    border-left: 1px solid hsl(var(--line));
+    padding-left: clamp(1.25rem, 3vw, 2.25rem);
+  }
+
+  .home-principle :global(.home-principle__icon) {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: hsl(var(--brand));
+  }
+
+  .home-principle h3 {
+    margin: .25rem 0 0;
+    color: hsl(var(--ink));
+    font-family: var(--app-font-display);
+    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+    font-weight: 700;
+    letter-spacing: -.025em;
+    line-height: 1.2;
+  }
+
+  .home-principle p {
+    max-width: 36ch;
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    line-height: 1.6;
+  }
+
+  .home-principle > :global(.ui-button-link) {
+    margin-top: auto;
+    padding-inline: 0;
+  }
+
+  .home-platforms {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: .25rem 1.25rem;
+    gap: .25rem clamp(1rem, 3vw, 2rem);
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    border-block: 1px solid hsl(var(--line) / .7);
+    padding-block: .75rem;
   }
 
-  .home-proof__platforms :global(.ui-link) {
+  .home-platforms :global(.ui-link) {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
@@ -868,208 +552,22 @@ const useCases = showcaseProjects.slice(0, 3)
     text-decoration: none;
   }
 
-  .home-proof__platforms :global(.ui-link:hover) {
+  .home-platforms :global(.ui-link:hover) {
     color: hsl(var(--brand));
   }
 
-  .home-proof__platforms :global(.ui-icon) {
+  .home-platforms :global(.ui-icon) {
     width: 1.3em;
     height: 1.3em;
   }
 
-  /* Shared section rhythm. */
-  .home :global(.home-section) {
-    padding-top: var(--home-section-space);
-    scroll-margin-top: 4rem;
-  }
-
-  @media screen {
-    .home :global(.home-section) {
-      content-visibility: auto;
-      contain-intrinsic-block-size: auto 60rem;
-    }
-  }
-
-  .home :global(.home-section__head) {
-    display: grid;
-    gap: .75rem;
-  }
-
-  .home :global(.home-section__head--split) {
-    grid-template-columns: minmax(0, 1.35fr) minmax(17rem, .65fr);
-    align-items: end;
-    gap: 3rem;
-  }
-
-  .home :global(.home-section__head h2) {
-    margin: 0;
-    color: hsl(var(--ink));
-    font-family: var(--app-font-display);
-    font-size: clamp(2rem, 4vw, 3.25rem);
-    font-weight: 720;
-    text-wrap: balance;
-    letter-spacing: -.04em;
-    line-height: 1.08;
-  }
-
-  .home :global(.home-section__aside) {
-    display: grid;
-    justify-items: start;
-    gap: .75rem;
-  }
-
-  .home :global(.home-section__aside > p) {
-    margin: 0;
-    color: hsl(var(--ink-soft));
-    line-height: 1.6;
-  }
-
-  /* Interactive component examples */
-  .home-new__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: var(--home-content-gap);
-  }
-
-  .home-tile {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 1.25rem;
-    border-color: hsl(var(--line) / .8);
-    background: hsl(var(--surface) / .9);
-    box-shadow: none;
-    padding: clamp(1.25rem, 2.2vw, 1.75rem);
-  }
-
-  .home-tile--dots {
-    grid-row: span 2;
-    grid-column: span 2;
-    overflow: hidden;
-  }
-
-  .home-tile--dots :global(.dot-demo) {
-    flex: 1;
-  }
-
-  /* A wide tile wants a wide field, not the hero's near-square one. */
-  .home-tile--dots :global(.dot-demo__art) {
-    aspect-ratio: 2;
-    min-height: 14rem;
-  }
-
-  .home-tile--native {
-    grid-column: span 3;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .home-tile__copy {
-    display: grid;
-    gap: .4rem;
-  }
-
-  .home-tile h3 {
-    margin: 0;
-    color: hsl(var(--ink));
-    font-family: var(--app-font-display), sans-serif;
-    font-size: clamp(1.15rem, 1.6vw, 1.35rem);
-    font-weight: 720;
-    letter-spacing: -.02em;
-    line-height: 1.2;
-  }
-
-  .home-tile__copy p {
-    max-width: 48ch;
-    margin: 0;
-    color: hsl(var(--ink-soft));
-    font-size: .9375rem;
-    line-height: 1.55;
-  }
-
-  .home-tile__demo {
-    display: grid;
-    flex: 1;
-    align-content: center;
-    gap: 1rem;
-  }
-
-  .home-tile > :global(.home-tile__link) {
-    align-self: flex-start;
-    margin-top: auto;
-    padding-inline: 0;
-  }
-
-  .home-tile--native > :global(.home-tile__link) {
-    align-self: center;
-    margin-top: 0;
-  }
-
-  .home-status {
-    justify-items: center;
-    border-radius: var(--ui-radius-lg);
-    background: hsl(var(--surface-muted) / .6);
-    padding: 1.5rem 1rem;
-    text-align: center;
-  }
-
-  .home-status__text {
-    min-height: 1.5em;
-    margin: 0;
-    color: hsl(var(--ink));
-    font-weight: 600;
-  }
-
-  .home-status__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: .5rem;
-  }
-
-  .home-looks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .3rem;
-  }
-
-  .home-looks :global(.home-looks__choice) {
-    min-height: 2rem;
-    border: 1px solid hsl(var(--line));
-    border-radius: 999px;
-    padding-inline: .7rem;
-    color: hsl(var(--ink-soft));
-    font-size: .8125rem;
-  }
-
-  .home-looks :global(.home-looks__choice[aria-pressed="true"]) {
-    border-color: hsl(var(--ink));
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-
-  .home-tile--forms :global(.home-looks__form) {
-    display: grid;
-    gap: .85rem;
-  }
-
-  /* The look buttons need the script, so the form keeps its default look without it. */
-  @media (scripting: none) {
-    .home-status__actions,
-    .home-looks {
-      display: none;
-    }
-  }
-
-  /* Coding agents. */
+  /* Coding agents */
   .home-ai {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(2rem, 6vw, 5rem);
     align-items: center;
+    gap: clamp(2rem, 6vw, 5rem);
+    padding-bottom: var(--home-section-space);
   }
 
   .home-ai__copy {
@@ -1082,29 +580,33 @@ const useCases = showcaseProjects.slice(0, 3)
     max-width: 36rem;
     margin: .25rem 0 0;
     color: hsl(var(--ink-soft));
-    font-size: 1rem;
+    font-size: 1.0625rem;
     line-height: 1.7;
   }
 
   .home-ai__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: .65rem;
     align-items: center;
+    gap: .65rem;
     margin-top: .5rem;
   }
 
-  .home-ai__terminal {
+  .home-ai__copy > :global(.home-ai__benchmark) {
+    padding-inline: 0;
+  }
+
+  .home :global(.home-ai__terminal) {
     display: grid;
     min-width: 0;
     gap: 1rem;
     border-color: hsl(var(--line));
     background: hsl(var(--surface));
-    box-shadow: none;
+    box-shadow: 0 2.5rem 5rem -3rem hsl(var(--docs-shadow-color) / .45);
     padding: clamp(1rem, 2vw, 1.5rem);
   }
 
-  .home-ai__agent-flow {
+  .home-ai__flow {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .55rem;
@@ -1113,7 +615,7 @@ const useCases = showcaseProjects.slice(0, 3)
     list-style: none;
   }
 
-  .home-ai__agent-flow > li {
+  .home-ai__flow > li {
     display: flex;
     align-items: center;
     gap: .55rem;
@@ -1125,427 +627,48 @@ const useCases = showcaseProjects.slice(0, 3)
     font-weight: 650;
   }
 
-  .home-ai__agent-flow :global(.ui-icon) {
+  .home-ai__flow :global(.ui-icon) {
     color: hsl(var(--brand));
-  }
-
-  .home-ai__example {
-    display: grid;
-    grid-column: 1 / -1;
-    gap: 1rem;
-    margin: 0;
-  }
-
-  .home-ai__build {
-    min-width: 0;
-  }
-
-  .home-ai__example :global(.home-ai__surface) {
-    border-radius: var(--ui-radius-lg);
-  }
-
-  .home-ai__example :global(img) {
-    width: 100%;
-    height: auto;
-    border: 1px solid hsl(var(--line));
-  }
-
-  /* Show the screenshot that matches the page scheme; the hidden one stays lazy and never loads. */
-  .home-ai__example :global(.home-ai__shot--dark),
-  :global(:root.dark) .home-ai__example :global(.home-ai__shot--light) {
-    display: none;
-  }
-
-  :global(:root.dark) .home-ai__example :global(.home-ai__shot--dark) {
-    display: block;
-  }
-
-  .home-ai__example figcaption {
-    display: grid;
-    justify-items: start;
-    gap: .5rem;
-    max-width: 65ch;
-    color: hsl(var(--ink-soft));
-    line-height: 1.6;
-  }
-
-  /* Playgrounds. */
-  .home-playgrounds__experience {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(2rem, 4vw, 4rem);
-    overflow: hidden;
-    border: 1px solid hsl(var(--line) / .8);
-    border-radius: calc(var(--ui-radius-lg) + .75rem);
-    background:
-      radial-gradient(circle at 85% 20%, hsl(var(--brand) / .16), transparent 45%),
-      hsl(var(--surface-muted) / .45);
-    padding: clamp(1.5rem, 4vw, 3.5rem);
-  }
-
-  .home-playgrounds__copy h2 {
-    margin: 1rem 0 0;
-    color: hsl(var(--ink));
-    font-family: var(--app-font-display), sans-serif;
-    font-size: clamp(2.25rem, 4.5vw, 3.75rem);
-    font-weight: 750;
-    letter-spacing: -.045em;
-    line-height: 1.04;
-  }
-
-  .home-playgrounds__lede {
-    max-width: 30rem;
-    margin: 1rem 0 0;
-    color: hsl(var(--ink-soft));
-    font-size: 1.05rem;
-    line-height: 1.7;
-  }
-
-  .home-playgrounds__launch {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .5rem 1rem;
-    margin-top: 1.5rem;
-  }
-
-  .home-playgrounds__apps {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .5rem;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .home-playgrounds__apps :global(.ui-button-link) {
-    min-height: 2.75rem;
-  }
-
-  .home-playgrounds__assurance {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    margin: 1.1rem 0 0;
-    color: hsl(var(--ink-soft));
-    font-size: .8125rem;
-    line-height: 1.6;
-  }
-
-  .home-playgrounds__assurance :global(.ui-icon) {
-    flex: 0 0 auto;
-    color: hsl(var(--brand));
-  }
-
-  .home-playgrounds__showcase {
-    position: relative;
-    min-width: 0;
-    height: clamp(26rem, 38vw, 33rem);
-  }
-
-  .home-playgrounds__phone {
-    position: absolute;
-    width: 44%;
-    overflow: hidden;
-    border: .35rem solid hsl(var(--surface-strong));
-    border-radius: 2rem;
-    background: hsl(var(--surface));
-    box-shadow: 0 1.5rem 3rem -.8rem hsl(var(--docs-shadow-color) / .3), 0 0 0 1px hsl(var(--line));
-  }
-
-  .home-playgrounds__phone :global(.ui-image) {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .home-playgrounds__phone--apple {
-    top: 2%;
-    left: 8%;
-    transform: rotate(-6deg);
-  }
-
-  .home-playgrounds__phone--android {
-    top: 12%;
-    right: 6%;
-    transform: rotate(7deg);
-  }
-
-  /* Showcase. */
-  .home-use-cases {
-    padding-bottom: var(--home-section-space);
-  }
-
-  .home-use-cases__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: var(--home-content-gap);
-  }
-
-  .home-use-case {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 0;
-    overflow: hidden;
-    border-color: hsl(var(--line) / .78);
-    background: hsl(var(--surface) / .88);
-    box-shadow: none;
-    padding: 0;
-  }
-
-  .home-use-case__stage {
-    position: relative;
-    overflow: hidden;
-    border-bottom: 1px solid hsl(var(--line) / .72);
-    background:
-      radial-gradient(circle at 78% 28%, hsl(var(--brand) / .2), transparent 34%),
-      linear-gradient(145deg, hsl(var(--surface-muted)), hsl(var(--surface-strong)));
-    padding: 1.5rem 23% 2.25rem 5%;
-  }
-
-  .home-use-case__browser {
-    position: relative;
-    z-index: 1;
-    overflow: hidden;
-    border: 1px solid hsl(var(--line));
-    border-radius: .85rem;
-    background: hsl(var(--canvas));
-    box-shadow: 0 2rem 4rem -2rem hsl(var(--docs-shadow-color) / .6);
-  }
-
-  .home-use-case__browser-bar {
-    display: grid;
-    height: 2rem;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: .65rem;
-    border-bottom: 1px solid hsl(var(--line) / .75);
-    background: hsl(var(--surface));
-    padding-inline: .7rem;
-  }
-
-  .home-use-case__browser-bar > span {
-    display: flex;
-    gap: .28rem;
-  }
-
-  .home-use-case__browser-bar i {
-    width: .42rem;
-    height: .42rem;
-    border-radius: 50%;
-    background: hsl(var(--line));
-  }
-
-  .home-use-case__browser-bar code {
-    overflow: hidden;
-    color: hsl(var(--ink-muted));
-    font-size: .56rem;
-    text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .home-use-case__browser :global(.ui-image) {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .home-use-case__phone {
-    position: absolute;
-    z-index: 2;
-    right: 4%;
-    bottom: 7%;
-    width: 22%;
-    overflow: hidden;
-    border: 3px solid hsl(var(--ink));
-    border-radius: 20% / 10%;
-    background: hsl(var(--ink));
-    box-shadow: 0 1.2rem 2.8rem hsl(var(--docs-shadow-color) / .42);
-  }
-
-  .home-use-case__phone > span {
-    position: absolute;
-    z-index: 1;
-    top: .35rem;
-    left: 50%;
-    width: 32%;
-    height: .28rem;
-    transform: translateX(-50%);
-    border-radius: 999px;
-    background: hsl(var(--ink));
-  }
-
-  .home-use-case__phone :global(.ui-image) {
-    display: block;
-    width: 100%;
-    aspect-ratio: 390 / 844;
-    object-fit: cover;
-    object-position: top center;
-  }
-
-  .home-use-case__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: .9rem;
-    padding: 1.25rem 1.4rem 1.4rem;
-  }
-
-  .home-use-case__meta {
-    display: flex;
-    width: 100%;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .5rem .75rem;
-  }
-
-  .home-use-case__meta > span {
-    color: hsl(var(--ink-muted));
-    font-size: .625rem;
-    font-weight: 750;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-  }
-
-  .home-use-case h3 {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .6rem;
-    margin: 0;
-    color: hsl(var(--ink));
-    font-family: var(--app-font-display), sans-serif;
-    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
-    font-weight: 750;
-    letter-spacing: -.02em;
-    line-height: 1.15;
-  }
-
-  .home-use-case__body p {
-    margin: 0;
-    color: hsl(var(--ink-soft));
-    font-size: .9rem;
-    line-height: 1.55;
-  }
-
-  .home-use-case__body > :global(.ui-button-link) {
-    margin-top: auto;
-    padding-inline: 0;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .home-use-case__browser,
-    .home-use-case__phone {
-      transition: transform 420ms cubic-bezier(.22, 1, .36, 1);
-    }
-
-    .home-use-case:hover .home-use-case__browser {
-      transform: translateY(-.2rem);
-    }
-
-    .home-use-case:hover .home-use-case__phone {
-      transform: translateY(-.45rem) rotate(1.5deg);
-    }
-  }
-
-  @media (max-width: 1080px) {
-    .home-proof__inner {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .home-proof__platforms {
-      justify-content: flex-start;
-    }
   }
 
   @media (max-width: 960px) {
-    .home :global(.home-section__head--split) {
-      grid-template-columns: 1fr;
+    .home-foundations :global(.home-head--split) {
+      grid-template-columns: minmax(0, 1fr);
       align-items: start;
-      gap: 1.25rem;
     }
 
-    .home :global(.home-section__aside) {
-      max-width: 36rem;
-    }
-
-    .home-new__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .home-tile--dots,
-    .home-tile--native {
-      grid-row: auto;
-      grid-column: 1 / -1;
-    }
-
-    .home-ai {
-      grid-template-columns: 1fr;
-    }
-
-    .home-playgrounds__experience {
-      grid-template-columns: 1fr;
-    }
-
-    .home-playgrounds__showcase {
-      width: min(100%, 30rem);
-      height: 30rem;
-      justify-self: center;
-    }
-
-    .home-use-cases__grid {
+    .home :global(.home-principles) {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .home-use-case {
-      display: grid;
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    .home-principle,
+    .home-principle + .home-principle {
+      border-left: 0;
+      padding: 1.5rem 0;
     }
 
-    .home-use-case__stage {
-      border-right: 1px solid hsl(var(--line) / .72);
-      border-bottom: 0;
+    .home-principle + .home-principle {
+      border-top: 1px solid hsl(var(--line));
     }
 
-    .home-use-case__body {
-      justify-content: center;
-    }
-
-    .home-use-case__body > :global(.ui-button-link) {
-      margin-top: 0;
-    }
-  }
-
-  @media (max-width: 860px) {
-    .home-stage__head {
-      grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .home-stage__head p {
-      grid-column: 1 / -1;
-    }
-
-    .home-hero__intro :global([data-slot="hero-content"] > *) {
-      min-inline-size: 0;
-      max-inline-size: 100%;
+    .home-ai {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
   @media (max-width: 720px) {
     .home :global(.home-container),
     .home-hero__intro {
-      width: min(100% - 2rem, 76rem);
+      width: min(100% - 2rem, 78rem);
     }
 
     .home-hero__intro {
       --ui-hero-title-size: clamp(2.25rem, 10vw, 3.75rem);
+    }
+
+    .home-hero__intro :global([data-slot="hero-content"] > *) {
+      min-inline-size: 0;
+      max-inline-size: 100%;
     }
 
     .home-hero__intro :global([data-slot="hero-actions"]) {
@@ -1554,76 +677,26 @@ const useCases = showcaseProjects.slice(0, 3)
     }
 
     .home-hero__intro :global(.home-action-border),
-    .home-hero__intro .home-button-lg {
+    .home-hero__intro :global(.home-button-lg) {
       flex: 1 1 auto;
     }
 
-    .home-hero__intro .home-button-lg {
+    .home :global(.home-button-lg) {
       padding-inline: 1rem;
     }
 
-    .home-stage__frame {
-      margin-inline: -.5rem;
-      border-radius: calc(var(--ui-radius-lg) + .25rem);
-      padding: .75rem;
+    .home-showcase :global(.home-head--split) {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
     }
 
-    .home-new__grid {
+    .home :global(.home-showcase__list) {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .home-tile--dots :global(.dot-demo__art) {
-      aspect-ratio: 1.2;
-    }
-
-    .home-tile--native {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .home-tile--native > :global(.home-tile__link) {
-      align-self: flex-start;
-    }
-
-    .home-ai__agent-flow {
-      grid-template-columns: 1fr;
-    }
-
-    .home-playgrounds__showcase {
-      height: auto;
-      aspect-ratio: .95;
-    }
-
-    .home-playgrounds__phone {
-      border-width: .2rem;
-      border-radius: 1.35rem;
-    }
-
-    .home-use-case {
-      display: flex;
-    }
-
-    .home-use-case__stage {
-      border-right: 0;
-      border-bottom: 1px solid hsl(var(--line) / .72);
-    }
-  }
-
-  @media (max-width: 480px) {
-    .home-proof__stats {
-      grid-template-columns: repeat(2, auto);
-    }
-
-    .home-proof :global(.home-proof__count) {
-      grid-column: 1 / -1;
-    }
-
-    .home-proof__platforms {
-      gap: 0 1rem;
-    }
-
-    .home-proof__platforms :global(.ui-link) {
-      font-size: .9375rem;
+    .home-ai__flow {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

@@ -848,6 +848,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      jsdom:
+        specifier: 'catalog:'
+        version: 31.3.0
       sharp:
         specifier: 'catalog:'
         version: 0.35.6(@types/node@26.6.12)
