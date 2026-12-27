@@ -286,7 +286,8 @@ private struct ContentProbe: View {
 
     var body: some View {
         GeometryReader { proxy in
-            Color.red
+            // The system red is lighter than pure red (green near 0.42 on macOS), so use fixed sRGB red.
+            Color(.sRGB, red: 1, green: 0, blue: 0)
                 .onAppear {
                     observation.isEnabled = isEnabled
                     observation.size = proxy.size
