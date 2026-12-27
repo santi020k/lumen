@@ -365,6 +365,11 @@ with a wide sidebar, a tablet rail and a phone sheet. An exact
 registry name always wins over a short name, and an unknown name writes nothing and suggests close
 matches.
 
+When your app declares `next` in its `package.json`, `lumen add --target react` omits
+the `.js` suffix on imports between sibling TypeScript files in bundled recipes. For example, the
+recoverable form imports `./recoverable-form-model` so Next.js can resolve the
+installed `.ts` file. Other projects keep the `.js` suffix used by NodeNext.
+
 `lumen audit-unused [path]` reads local source only and never changes files. It reports:
 
 - wrappers in a `lumen/` folder that `lumen add` installed and nothing imports, by relative path or

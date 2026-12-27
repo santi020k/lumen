@@ -61,6 +61,7 @@ export const checkCliWorkflows = async ({ consumerDirectory, temporaryRoot, icon
     'operational-records',
     'adaptive-overlay',
     'workspace-panels',
+    'recoverable-form',
     'Button',
     '--target',
     'react'
@@ -78,12 +79,40 @@ export const checkCliWorkflows = async ({ consumerDirectory, temporaryRoot, icon
     'records-workspace',
     'adaptive-overlay',
     'workspace-panels',
+    'recoverable-form',
     'button'
   ]) {
     await access(join(app, 'src/lumen', `${name}.tsx`))
   }
 
-  await access(join(app, 'src/lumen/workspace-panels.css'))
+  for (const file of ['workspace-panels.css', 'recoverable-form.css', 'recoverable-form-model.ts']) {
+    await access(join(app, 'src/lumen', file))
+  }
+
+  // Exercise the installed recipes together in the consumer's existing Next.js build.
+  // Its type checker and bundler resolve the model, React hooks and nested CSS imports.
+  cli(consumerDirectory, ['add', 'workspace-panels', 'recoverable-form', '--target', 'react'])
+  const route = join(consumerDirectory, 'src/app/recipes')
+  await mkdir(route)
+  await writeFile(
+    join(route, 'page.tsx'),
+    `import { RecoverableForm } from '../../lumen/recoverable-form'
+import { WorkspacePanels } from '../../lumen/workspace-panels'
+
+export default function Recipes() {
+  return (
+    <WorkspacePanels
+      storageKey="sample-layout"
+      primaryTitle="Project"
+      primary={<RecoverableForm draftId="sample-project" />}
+      secondaryTitle="Notes"
+      secondary={<p>Notes for the project</p>}
+      labels={{ hide: 'Hide notes', show: 'Show notes', resize: 'Resize', reset: 'Reset' }}
+    />
+  )
+}
+`
+  )
 
   await writeFile(join(app, 'brand.json'), JSON.stringify({ name: 'Acme Smoke', primary: '#4f46e5' }))
   const theme = ['theme', 'import', 'brand.json']

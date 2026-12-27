@@ -16,7 +16,8 @@ export const lumenAddAliases: Readonly<Record<string, string>> = {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const readDependencies = async (directory: string): Promise<Set<string>> => {
+/** Dependency names declared in the project's package.json, or an empty set when it cannot be read. */
+export const readDependencies = async (directory: string): Promise<Set<string>> => {
   try {
     const manifest: unknown = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'))
 

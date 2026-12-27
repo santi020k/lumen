@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -40,6 +40,72 @@ test('installs the recoverable form React source, model and scoped stylesheet', 
   } finally {
     await rm(directory, { force: true, recursive: true })
   }
+})
+
+const withProject = async (dependencies: Record<string, string>, run: (directory: string) => Promise<void>) => {
+  const directory = await mkdtemp(join(tmpdir(), 'lumen-recoverable-form-'))
+
+  try {
+    await writeFile(join(directory, 'package.json'), JSON.stringify({ dependencies }))
+
+    await run(directory)
+  } finally {
+    await rm(directory, { force: true, recursive: true })
+  }
+}
+
+test('drops .js from bundled sibling imports for Next consumers only', async () => {
+  await withProject({ next: '16.0.0', react: '19.0.0' }, async directory => {
+    await addLumenRegistryItem('recoverable-form', { cwd: directory, target: 'react' })
+
+    const source = await readFile(join(directory, 'src/lumen/recoverable-form.tsx'), 'utf8')
+
+    expect(source).toContain("from './recoverable-form-model'")
+    expect(source).not.toContain("'./recoverable-form-model.js'")
+    expect(source).toContain('@santi020k/lumen-react')
+  })
+
+  await withProject({ react: '19.0.0', vite: '7.0.0' }, async directory => {
+    await addLumenRegistryItem('recoverable-form', { cwd: directory, target: 'react' })
+
+    const source = await readFile(join(directory, 'src/lumen/recoverable-form.tsx'), 'utf8')
+
+    expect(source).toContain("from './recoverable-form-model.js'")
+  })
+})
+
+test('leaves custom registry files unchanged for Next consumers', async () => {
+  const source = [
+    "import { model } from './model.js'",
+    "import { other } from './missing.js'",
+    "export const path = './model.js'",
+    ''
+  ].join('\n')
+
+  await withProject({ next: '16.0.0' }, async directory => {
+    await addLumenRegistryItem('custom-form', {
+      cwd: directory,
+      registry: {
+        description: 'Test registry',
+        items: [
+          {
+            files: [
+              { path: 'src/lumen/form.tsx', source },
+              { path: 'src/lumen/model.ts', source: 'export const model = 1\n' }
+            ],
+            name: 'custom-form',
+            type: 'recipe'
+          }
+        ],
+        name: 'test',
+        packages: [],
+        version: 1
+      },
+      target: 'react'
+    })
+
+    expect(await readFile(join(directory, 'src/lumen/form.tsx'), 'utf8')).toBe(source)
+  })
 })
 
 test('declares a React-only setup for the recoverable form', () => {
