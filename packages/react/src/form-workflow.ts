@@ -55,8 +55,24 @@ const fingerprint = (form: HTMLFormElement): string => JSON.stringify(controlsOf
 const nativeMessage = (control: LumenFormControl): string => (control.validity.valid ? '' : control.validationMessage)
 const defaultControlName = (control: LumenFormControl): string => control.name || control.id
 
+let nextControlId = 0
+
 const ensureControlId = (control: LumenFormControl): void => {
-  if (!control.id) control.id = `lumen-field-${crypto.randomUUID()}`
+  if (control.id) return
+
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    control.id = `lumen-field-${crypto.randomUUID()}`
+    return
+  }
+
+  // Local HTTP previews can lack randomUUID. Keep error links distinct from authored IDs.
+  let id: string
+  do {
+    nextControlId += 1
+    id = `lumen-field-${nextControlId}`
+  } while (control.ownerDocument.getElementById(id))
+
+  control.id = id
 }
 
 const appendValueIssues = (
@@ -395,8 +411,14 @@ export const useLumenFieldArray = <Value>(initialValues: readonly Value[] = []) 
     initialValues.map((value, index) => ({ id: `${prefixId}-${index}`, value }))
   )
 
+  const nextRow = useRef(0)
+
   const append = (value: Value): string => {
-    const id = crypto.randomUUID()
+    nextRow.current += 1
+    const id =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${prefixId}-added-${nextRow.current}`
 
     setItems(previous => [...previous, { id, value }])
 
