@@ -6,6 +6,10 @@
 
 - Adapt native banners and statistics to larger text, handle pasted international phone numbers and share Spanish phone labels. Improve wearable progress and status readability.
 
+- Add a multi-step React form recipe with optional local drafts, navigation protection and retry after a failed request.
+
+- Add a React workspace recipe with keyboard resizing, saved layouts and collapsible details that preserve edits.
+
 - Add a tablet navigation rail to the dashboard recipe and generate missing Tauri window icons in the desktop starter.
 
 - Add scroll-driven section curves to ViewProgress and seven heading effects to SplitText. Show one-time reveals immediately after fast scrolling and anchor jumps.
@@ -35,6 +39,8 @@
 - Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
 
 - Keep anchored dialogs within short windows when neither side of the trigger has room.
+
+- Keep conditional Astro runtime mounts intact when running `lumen doctor --fix`.
 
 - Keep dashboard search drafts and keyboard focus when resizing between the phone sheet, rail and full sidebar.
 

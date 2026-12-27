@@ -313,6 +313,8 @@ describe('createLumenSidebarController', () => {
 
         if (!root) throw new Error('Missing sidebar fixture')
 
+        // Match the sidebar stylesheet. The fake popover cannot override jsdom's hidden UA style.
+        root.style.display = 'flex'
         root.id = id
 
         controllers.push(createLumenSidebarController(root))

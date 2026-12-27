@@ -29,8 +29,11 @@ test('limits active workers, drops queued frames and releases late images on cle
   let reply: (() => void) | undefined
   vi.stubGlobal(
     'OffscreenCanvas',
+    // The worker gate reads the method from the prototype, so declare it as a method.
     class {
-      transferToImageBitmap = vi.fn()
+      transferToImageBitmap() {
+        throw new Error('Only the worker should render bitmaps')
+      }
     }
   )
   vi.stubGlobal('ImageBitmap', vi.fn())

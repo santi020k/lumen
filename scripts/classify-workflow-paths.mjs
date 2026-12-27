@@ -112,7 +112,8 @@ export const classifyApplePaths = (paths, { full = false, deferred = false } = {
   return {
     captures: selected.has('captures'),
     'framework-visual': selected.has('framework-visual'),
-    full: appleChecks.every(check => selected.has(check)),
+    // A development PR may touch every surface. Its next delta can still be narrow.
+    full: !deferred && (full || unknown),
     'react-native': selected.has('react-native'),
     reason,
     swift: selected.has('swift'),
@@ -507,10 +508,16 @@ const runCli = async () => {
       repository: process.env.GITHUB_REPOSITORY
     }
 
+    const draft = defersAppleChecks(context)
+    const preview = draft && process.env.APPLE_PREVIEW === 'true'
     classification = classifyApplePaths(paths, {
-      deferred: defersAppleChecks(context),
-      full: requiresFullAppleChecks(context)
+      deferred: draft && !preview,
+      full: requiresFullAppleChecks(context) && !preview
     })
+    if (!classification.full && classification.reason === 'owned-inputs' && process.env.APPLE_FORCE !== 'true') {
+      const { appleFeedback } = await import('./apple-feedback.mjs')
+      Object.assign(classification, appleFeedback(paths, base, head))
+    }
   } else if (workflow === 'ci') {
     classification = classifyCiPaths(paths, { releasePullRequest: process.env.IS_RELEASE_PR === 'true' })
   } else {

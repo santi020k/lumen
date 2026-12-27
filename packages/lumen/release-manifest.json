@@ -83,7 +83,7 @@
             "react": ">=19",
             "react-hook-form": ">=7.76.0 <8"
           },
-          "version": "7.0.0"
+          "version": "7.0.1"
         },
         "@santi020k/lumen-react-native": {
           "peerDependencies": {

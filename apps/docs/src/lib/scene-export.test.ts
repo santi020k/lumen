@@ -332,7 +332,9 @@ describe('exportScene escaping', () => {
     for (const code of [astro, react, elements]) expect(code).not.toContain('<b>')
 
     expect(astro).not.toContain('</script>')
-    expect(react).toContain(String.raw`</script>`)
+    // React gets a JavaScript literal whose `<` is a Unicode escape, so it can't close a script either.
+    expect(react).not.toContain('</script>')
+    expect(react).toContain(String.raw`<CardTitle>{"\u003c/script>\u003cb>{a}\"$b\\(c)"}</CardTitle>`)
     expect(elements).toContain('&lt;/script&gt;&lt;b&gt;{a}&quot;$b')
   })
 

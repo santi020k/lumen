@@ -28,7 +28,7 @@ const appleGateScript = name => {
 test('Apple required check identities stay present while unaffected modes use Linux', () => {
   assert.match(appleWorkflow, /check: \[react-native, visual, framework-visual\]/u)
 
-  assert.match(appleWorkflow, /check: \[swift-package, watch\]/u)
+  assert.match(appleWorkflow, /check: .*needs\.classify\.outputs\.swift-lanes \|\| '\["swift-package","watch"\]'/u)
 
   assert.match(appleWorkflow, /name: Apple swift\n {4}needs: \[classify, swift-checks\]\n {4}if: always\(\)/u)
 
@@ -169,6 +169,8 @@ test('Apple CLI keeps manual and release qualification full with no changed file
       { event: 'pull_request', branch: 'release/v5.3.0', base: 'HEAD', full: true },
       { event: 'pull_request', branch: 'release/next', base: 'HEAD', full: true },
       { event: 'pull_request', branch: 'feature/button', base: 'HEAD', full: false },
+      { event: 'pull_request', branch: 'release/next', base: 'HEAD', draft: 'true', preview: 'true', full: false },
+      { event: 'pull_request', branch: 'release/next', base: 'HEAD', draft: 'false', preview: 'true', full: true },
       // A draft release pull request defers every Apple gate until it is ready for review.
       { event: 'pull_request', branch: 'release/v7.0.0', base: 'HEAD', draft: 'true', full: false }
     ]) {
@@ -186,6 +188,7 @@ test('Apple CLI keeps manual and release qualification full with no changed file
             HEAD_REF: context.branch,
             GITHUB_REPOSITORY: 'santi020k/lumen',
             HEAD_REPOSITORY: 'santi020k/lumen',
+            APPLE_PREVIEW: context.preview ?? 'false',
             PULL_REQUEST_DRAFT: context.draft ?? 'false'
           }
         }
@@ -200,6 +203,8 @@ test('Apple CLI keeps manual and release qualification full with no changed file
           .map(line => line.split('='))
       )
 
+      if (context.preview === 'true')
+        assert.equal(outputs.reason, context.draft === 'true' ? 'owned-inputs' : 'release-or-manual')
       for (const check of ['swift', 'react-native', 'captures', 'visual', 'framework-visual', 'full']) {
         assert.equal(outputs[check], String(context.full), `${context.branch}/${check}`)
       }
@@ -1569,7 +1574,7 @@ test('path classification uses a partial checkout that still contains its only i
 
     assert.match(
       checkout,
-      /fetch-depth: 0\n(?:\s+#[^\n]*\n)*\s+filter: blob:none\n\s+sparse-checkout: scripts\n/u,
+      /fetch-depth: 0\n(?:\s+#[^\n]*\n)*\s+filter: blob:none\n\s+sparse-checkout: (?:scripts|\|\n +scripts\n +apps\/playground-apple\/scripts)\n/u,
       name
     )
   }
@@ -1642,7 +1647,10 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
   const job = ci.slice(ci.indexOf('\n  browser-contracts:\n'), ci.indexOf('\n  react-native-captures:\n'))
   const manifest = JSON.parse(await readRepositoryFile('package.json'))
 
-  assert.match(job, /lane: \[interactions-1, interactions-2, frameworks, motion\]/u)
+  assert.match(
+    job,
+    /lane: .*needs\.classify\.outputs\.browser-lanes \|\| '\["interactions-1","interactions-2","frameworks","motion"\]'/u
+  )
 
   assert.match(job, /fail-fast: false/u)
 
