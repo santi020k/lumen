@@ -405,6 +405,7 @@ extension EnvironmentValues {
 /// by interior hairlines. Stats in a row share its height. The group is a named container; each stat
 /// keeps its own summary.
 public struct LumenStatGroup<Content: View>: View {
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
 
@@ -428,11 +429,12 @@ public struct LumenStatGroup<Content: View>: View {
     }
 
     @ViewBuilder private var grid: some View {
+        let cellMinimum = LumenStatGroupColumns.scaledMinimum(minimumWidth, scale: textScale)
         if dividers {
             let radius = theme.surfaceRadius(.lg)
             let borderWidth = theme.appearance.borderWidth
             let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-            LumenStatGroupLayout(minimumWidth: minimumWidth, spacing: 0) {
+            LumenStatGroupLayout(minimumWidth: cellMinimum, spacing: 0) {
                 Group { content }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     // Each stat draws hairlines just outside its top and leading edges, as the web
@@ -456,7 +458,7 @@ public struct LumenStatGroup<Content: View>: View {
             .overlay(shape.strokeBorder(theme.cardBorder(increasedContrast: contrast == .increased),
                                         lineWidth: borderWidth).allowsHitTesting(false))
         } else {
-            LumenStatGroupLayout(minimumWidth: minimumWidth, spacing: LumenStatGroupColumns.gap) {
+            LumenStatGroupLayout(minimumWidth: cellMinimum, spacing: LumenStatGroupColumns.gap) {
                 content
             }
             .environment(\.lumenStatGroupPlacement, .card)

@@ -12,3 +12,6 @@ internal fun lumenGaugeArcs(fraction: Float, segments: Int?): List<LumenGaugeArc
         LumenGaugeArc(start, end, value.coerceIn(start, end))
     }
 }
+
+/** Ring diameter in dp, with a proportional stroke. */
+enum class LumenGaugeSize(internal val diameter: Int) { Compact(72), Standard(108), Large(144) }

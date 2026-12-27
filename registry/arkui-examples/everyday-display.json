@@ -1,5 +1,23 @@
 [
   {
+    "id": "floating-badge",
+    "imports": ["LumenFloatingBadge", "LumenIconButton", "LumenIconName"],
+    "state": ["@State unread: number = 104"],
+    "body": "LumenFloatingBadge({ count: this.unread }) {\n  LumenIconButton({ name: LumenIconName.Inbox, label: this.unread > 0 ? `${this.unread} unread messages, mark all as read` : 'Simulate new messages', onPress: () => { this.unread = this.unread > 0 ? 0 : 104 } })\n}"
+  },
+  {
+    "id": "steps",
+    "imports": ["LumenSteps", "LumenStepsLayout"],
+    "state": [],
+    "body": "LumenSteps({ label: 'Publish a report', start: 2, layout: LumenStepsLayout.Rail, steps: [\n  { title: 'Check the preview', body: 'Review the title and figures.' },\n  { title: 'Share the report', body: 'Choose who can read it.' }\n] })"
+  },
+  {
+    "id": "change-summary",
+    "imports": ["LumenChangeSummary"],
+    "state": [],
+    "body": "LumenChangeSummary({ label: 'Review delivery', summary: 'One change', items: [\n  { id: 'speed', label: 'Delivery', before: 'Standard', after: 'Express', changed: true },\n  { id: 'fee', label: 'Fee', before: 'Free', after: 'Free', changed: false }\n] })"
+  },
+  {
     "id": "toggle-button",
     "imports": ["LumenToggleButton", "LumenIconName", "LumenText"],
     "state": ["@State pressed:boolean=false"],
