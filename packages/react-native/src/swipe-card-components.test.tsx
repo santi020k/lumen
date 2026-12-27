@@ -1,9 +1,14 @@
 import { act, createElement, Fragment, type ReactElement } from 'react'
 
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, type Mock, test, vi } from 'vitest'
 
-import { LumenSwipeCard, type LumenSwipeCardProps, LumenSwipeCardStack } from './swipe-card-components.js'
+import {
+  LumenSwipeCard,
+  type LumenSwipeCardProps,
+  LumenSwipeCardStack,
+  type LumenSwipeCardStackProps
+} from './swipe-card-components.js'
 
 interface Gesture {
   dx: number
@@ -183,11 +188,13 @@ afterEach(() => {
 
 const read = (instance: TestInstance, key: string): unknown => (instance.props as Record<string, unknown>)[key]
 
-type Rendered = Promise<{ root: Root; swipe: ReturnType<typeof vi.fn> }>
+type CardSwipe = NonNullable<LumenSwipeCardProps['onSwipe']>
+type StackSwipe = LumenSwipeCardStackProps['onSwipe']
+type Rendered<Swipe extends CardSwipe | StackSwipe> = Promise<{ root: Root; swipe: Mock<Swipe> }>
 
-const render = async (props: Partial<LumenSwipeCardProps> = {}): Rendered => {
+const render = async (props: Partial<LumenSwipeCardProps> = {}): Rendered<CardSwipe> => {
   const root = createRoot()
-  const swipe = vi.fn()
+  const swipe = vi.fn<CardSwipe>()
 
   roots.push(root)
 
@@ -506,9 +513,9 @@ test('creates the pan responder once and reads the latest width and props from i
   expect(responder().onMoveShouldSetPanResponder(null, { dx: 30, dy: 0, vx: 0 })).toBe(false)
 })
 
-const renderStack = async (): Rendered => {
+const renderStack = async (): Rendered<StackSwipe> => {
   const root = createRoot()
-  const swipe = vi.fn()
+  const swipe = vi.fn<StackSwipe>()
   roots.push(root)
   await act(async () => {
     root.render(

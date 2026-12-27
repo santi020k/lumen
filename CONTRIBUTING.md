@@ -312,6 +312,12 @@ for successful lanes on the same PR, workflow and base. It compares the last suc
 with the new head. Missing evidence, a failed lane or an uncertain comparison triggers a retry.
 Add `ci:full` before the next run to disable reuse within the selected scope.
 
+Preserve the PR number and full event base SHA in each participating workflow’s `run-name`.
+The Actions API can update the nested PR head and base on earlier runs when the branch moves.
+The planner checks the recorded base against the event and verifies the tested head through
+`run.head_sha` and the individual jobs. Runs predating this naming convention cannot authorize
+reuse. Keep these checks when updating the standalone planner.
+
 Review the **Incremental CI** summary on the first PR and its next update. A docs page edit should
 rerun browser and accessibility checks while retaining successful Android results. A lockfile
 change invalidates reuse. Keep `scripts/incremental-ci.json` aligned with matrix names and inputs.

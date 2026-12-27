@@ -30,7 +30,12 @@
     "playwright.figma.config.ts",
     "packages/astro/**",
     "packages/dioxus/**",
-    "packages/gpui*/**"
+    "packages/gpui*/**",
+    "scripts/check-docs-performance.mjs",
+    "scripts/check-release-workflows.test.mjs",
+    "tests/frameworks/**",
+    "apps/docs/src/styles/**",
+    ".github/workflows/dioxus-visual.yml"
   ],
   "jobs": {
     "apple-exports": {

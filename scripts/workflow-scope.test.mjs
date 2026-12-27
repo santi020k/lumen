@@ -759,20 +759,56 @@ test('Claude sync reads only the approved snapshot published at the pinned ances
   }
 })
 
-test('the HarmonyOS bundle check runs on the built workspace packages in the React Native job', () => {
+test('experimental HarmonyOS checks stay out of default CI, validation and pre-push', async () => {
+  const [packageJson, prePushReactNative, publishArkui] = await Promise.all([
+    readRepositoryFile('package.json'),
+    readRepositoryFile('scripts/pre-push-react-native.sh'),
+    readRepositoryFile('.github/workflows/publish-arkui.yml')
+  ])
+  const { scripts } = JSON.parse(packageJson)
   const job = ci.split('  react-native-captures:\n')[1]?.split(/\n {2}[a-z][a-z-]*:\n/u)[0]
 
   assert.ok(job, 'CI must preserve the React Native job')
 
   assert.match(job, /runs-on: ubuntu-latest/u)
-
   const build = job.indexOf('pnpm --filter @santi020k/lumen-react-native... run build')
-  const bundle = job.indexOf('run: pnpm run check:harmony-bundle')
   const packed = job.indexOf('node scripts/prepare-packed-react-native-canary.mjs')
+  assert.ok(build !== -1 && packed > build, 'Build React Native before the packed canary')
 
-  assert.ok(build !== -1 && build < bundle, 'The HarmonyOS bundle needs the built React Native package')
+  const compatibility = await readRepositoryFile('scripts/pre-push-web.sh')
+  for (const name of ['arkui', 'playground-harmony']) {
+    assert.ok(scripts.test.includes(`--project='!${name}'`))
+    const filter = `--filter='!@santi020k/lumen-${name}'`
+    assert.ok(scripts.typecheck.includes(filter))
+    assert.ok(compatibility.includes(filter))
+  }
+  assert.doesNotMatch(scripts['check:native-contracts'], /check:arkui/u)
+  for (const task of ['check:arkui-examples', 'check:arkui-qr-fixtures', 'test:arkui-harness']) {
+    assert.ok(scripts['check:arkui'].includes(task))
+  }
 
-  assert.ok(bundle < packed, 'The HarmonyOS bundle must resolve workspace packages, not the packed canary')
+  for (const [name, source] of [
+    ['ci.yml', ci],
+    ['validate', scripts.validate],
+    ['validate:repo', scripts['validate:repo']],
+    ['pre-push-react-native.sh', prePushReactNative]
+  ]) {
+    assert.doesNotMatch(source, /check:harmony-bundle|test:arkui-harness|playground-arkui\/scripts/u, name)
+  }
+
+  // The manual scripts remain available for explicit HarmonyOS work.
+  assert.ok(scripts['check:harmony-bundle'])
+  assert.ok(scripts['test:arkui-harness'])
+
+  // An explicit ArkUI publication still tests its harness before requesting licensed runners.
+  const revision = publishArkui.split('\n  revision:\n')[1]?.split('\n  candidate:\n')[0]
+
+  assert.ok(revision, 'The ArkUI workflow must keep its revision gate')
+
+  const approval = revision.indexOf('--require-current-approval')
+  const harness = revision.indexOf('pnpm run check:arkui')
+
+  assert.ok(approval !== -1 && harness > approval, 'The ArkUI harness must run after the approval check')
 })
 
 test('early failures block every expensive CI and release canary lane', () => {

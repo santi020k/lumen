@@ -500,7 +500,18 @@ test('component keyframes and property registrations stay out of the shared foun
       '[data-slot="copy-error"]:not([hidden]):not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *))'
     ],
     'date-picker': ['@keyframes ui-date-picker-enter'],
-    dialog: ['@keyframes ui-dialog-edge-end'],
+    dialog: [
+      '@keyframes ui-dialog-edge-end',
+      '@keyframes ui-dialog-wash-in',
+      '@keyframes ui-dialog-icon-in',
+      '@keyframes ui-dialog-icon-ring'
+    ],
+    'dialog-body': [
+      '@property --_ui-dialog-fade-start',
+      '@property --_ui-dialog-fade-end',
+      '@keyframes ui-dialog-fade-start',
+      '@keyframes ui-dialog-fade-end'
+    ],
     'dialog-header': ['@keyframes ui-dialog-edge-start'],
     'install-command': ['@property --_ui-install-command-fade-start', '@keyframes ui-install-command-fade-end'],
     'message-scroller': ['@property --_ui-message-scroller-fade-end', '@keyframes ui-message-scroller-fade-start'],

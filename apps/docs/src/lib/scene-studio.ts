@@ -271,7 +271,7 @@ const start = (root: HTMLElement) => {
     if (!(node instanceof Element) || !assembly.contains(node)) return
     const layerView = node.closest<HTMLElement>('[data-layer-view]')
     if (layerView && assembly.contains(layerView)) return layerView.dataset.layerView
-    if (heading.contains(node)) return 'title'
+    return heading.contains(node) ? 'title' : undefined
   }
   /** Restart one group of entries. Looping entries repeat until the group stops. */
   const runGroup = (id: string, entries: readonly PlaybackEntry[]) => {

@@ -40,6 +40,10 @@ const defaultPackages = {
     entrypoint: 'packages/core/src/index.ts',
     packageJson: 'packages/core/package.json'
   },
+  dots: {
+    entrypoint: 'packages/dots/src/index.ts',
+    packageJson: 'packages/dots/package.json'
+  },
   iconsBrand: {
     entrypoint: 'packages/icons-brand/src/index.ts',
     packageJson: 'packages/icons-brand/package.json'

@@ -64,6 +64,7 @@ const parseDesign = (encoded: string) => {
     return { design: normalizeDotComposition(raw), pixels }
   } catch {
     // Ignore malformed design JSON while keeping the other scene settings.
+    return null
   }
 }
 

@@ -17,12 +17,14 @@
   "ignore": [
     ".github/workflows/*.yml",
     "apps/playground-apple/**",
-    "packages/swift-widget/**",
     "Package.resolved",
     "apps/playground-arkui/**",
+    "apps/playground-harmony/**",
     "packages/dioxus/**",
     "packages/gpui/**",
-    ".changeset/*.md"
+    ".changeset/*.md",
+    "scripts/check-docs-performance.mjs",
+    "scripts/check-release-workflows.test.mjs"
   ],
   "jobs": {
     "native-android": {
@@ -82,7 +84,6 @@
       "paths": [
         "packages/react-native/**",
         "apps/playground-react-native/**",
-        "apps/playground-harmony/**",
         "apps/docs/public/native-components/**",
         "apps/docs/scripts/sync-native-component-captures.mjs",
         "apps/docs/src/data/native-component-captures.json",
@@ -111,7 +112,15 @@
         "packages/lumen/**",
         "packages/react/**",
         "packages/icons-brand/**",
-        "apps/docs/src/data/site-themes.ts"
+        "apps/docs/src/data/site-themes.ts",
+        "packages/swift-widget/**",
+        "packages/gpui/README.md",
+        "packages/gpui/src/lib.rs",
+        "apps/docs/src/data/docs.ts",
+        "apps/docs/src/data/arkui-components.generated.ts",
+        "apps/docs/src/data/native-components.ts",
+        "apps/playground-harmony/README.md",
+        "docs/harmonyos.md"
       ]
     },
     "accessibility": {

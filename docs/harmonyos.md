@@ -1,6 +1,19 @@
-# HarmonyOS NEXT (preview)
+# HarmonyOS NEXT (experimental, paused)
 
 <!-- cspell:words openharmony -->
+
+**Development is paused** for the ArkUI adapter, native playground and React Native
+HarmonyOS host. Keep the existing source, examples and published pilot available. New
+features can ship without HarmonyOS parity. Lumen releases do not wait for a HarmonyOS
+bundle, SDK, emulator, phone review, ohpm publication or AppGallery submission.
+Shared registry, security and published API checks still apply.
+
+Every three months, review Huawei's [emulator access](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-emulator-command-line/),
+remote device options and [AppGallery regions](https://developer.huawei.com/consumer/en/doc/app/agc-help-release-app-area-0000002313510997/)
+for native phone and tablet apps from Colombia. Watch availability and Android distribution
+are separate. Reconsider the pause when a supported testing path and a viable audience are
+available. Resuming work requires an explicit decision. The instructions below describe
+the retained experiments and what remains to verify before promoting either one.
 
 Lumen's React Native adapter targets HarmonyOS NEXT through
 [React Native for OpenHarmony](https://gitcode.com/OpenHarmony-RN/ohos_react_native) (RNOH).
@@ -8,15 +21,22 @@ Support is a **preview**: `@santi020k/lumen-react-native` needs React Native 0.8
 the playground tracks the RNOH 0.86 release candidate. For ArkTS without React Native, see the
 [native ArkUI pilot](#native-arkui-adapter-pilot).
 
+## Optional checks
+
+Run `pnpm run check:arkui` for the adapter, generated examples, QR fixtures and native harness.
+The manual ohpm workflow requires this check before building a candidate. For the React Native
+host, run its workspace `test` and `typecheck` scripts and the bundle command below. These
+experiments stay outside normal CI, local compatibility checks and release validation.
+
 ## Status
 
-| Layer                              | State                            | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ---------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| JavaScript bundle                  | Verified in CI                   | `pnpm run check:harmony-bundle` bundles the complete React Native playground for the `harmony` platform, and the React Native job in `.github/workflows/ci.yml` runs it on every pull request that changes the adapter, either playground or the workspace catalog. React, React Native, React Native SVG, Safe Area Context and the date picker each resolve to one copy, and those three libraries are redirected to their RNOH ports. |
-| Hermes bytecode                    | Verified                         | `pnpm run playground:harmony:bundle` compiles the release `hermes_bundle.hbc` the host loads.                                                                                                                                                                                                                                                                                                                                            |
-| Playground types and lint          | Verified                         | `tsc --noEmit` and ESLint pass for `apps/playground-harmony`, including the shared playground source.                                                                                                                                                                                                                                                                                                                                    |
-| DevEco Studio native build         | Experimental SDK 24 build passed | An unsigned ARM64 HAP built with the precompiled RNOH HAR; the committed SDK 26 source-HAR target remains unverified. See the [compatibility probe](#sdk-24-compatibility-probe).                                                                                                                                                                                                                                                        |
-| Device rendering and accessibility | Not yet verified                 | Needs a supported HarmonyOS NEXT phone emulator or device. The SDK 24 phone emulator was unavailable for the testing account's region, and no device was connected.                                                                                                                                                                                                                                                                      |
+| Layer                              | State                            | Evidence                                                                                                                                                                          |
+| ---------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JavaScript bundle                  | Manual                           | Run `pnpm run check:harmony-bundle` to check the React Native preview on demand.                                                                                                  |
+| Hermes bytecode                    | Verified                         | `pnpm run playground:harmony:bundle` compiles the release `hermes_bundle.hbc` the host loads.                                                                                     |
+| Playground types and lint          | Verified                         | `tsc --noEmit` and ESLint pass for `apps/playground-harmony`, including the shared playground source.                                                                             |
+| DevEco Studio native build         | Experimental SDK 24 build passed | An unsigned ARM64 HAP built with the precompiled RNOH HAR; the committed SDK 26 source-HAR target remains unverified. See the [compatibility probe](#sdk-24-compatibility-probe). |
+| Device rendering and accessibility | Not yet verified                 | Needs a supported HarmonyOS NEXT phone emulator or device. The SDK 24 phone emulator was unavailable for the testing account's region, and no device was connected.               |
 
 ### SDK 24 compatibility probe
 
@@ -172,13 +192,13 @@ identity was used. A supported phone or legitimately available emulator is still
 
 ## Graduating from preview
 
-Two criteria are met:
+Previous work established the following starting point.
 
-- `pnpm run check:harmony-bundle` runs in CI with the React Native checks.
+- The JavaScript bundle has a standalone check.
 - The playground declares HarmonyOS NEXT 5.0 (API 12) as its minimum `compatibleSdkVersion`.
   The isolated SDK 24 probe establishes native build feasibility with the precompiled RNOH package.
 
-Three remain:
+Before promoting the preview, verify the following conditions.
 
 1. RNOH publishes a stable 0.86 or newer line, and the svg and date-picker ports publish releases
    for it.
