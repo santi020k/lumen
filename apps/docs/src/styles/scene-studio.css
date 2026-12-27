@@ -649,24 +649,58 @@
 
 .scene-workbench {
   & .scene-tools {
-    width: min(27rem, calc(100vw - 2rem));
-    max-height: 88dvh;
-    overflow: auto;
-    padding: 1.25rem;
-    border: var(--studio-border);
-    border-radius: var(--studio-radius);
-    background: hsl(var(--surface));
-    color: hsl(var(--ink));
+    width: min(30rem, calc(100vw - 1.5rem));
+    max-width: calc(100vw - 1.5rem);
     &:has([data-tool-page="export"]:not([hidden])) {
-      width: min(46rem, calc(100vw - 2rem));
+      width: min(46rem, calc(100vw - 1.5rem));
+    }
+    & .row {
+      flex-wrap: nowrap;
+    }
+    & .tools-mark {
+      color: hsl(var(--brand));
+    }
+    & .row:has([data-tool="home"]:not([hidden])) .tools-mark {
+      display: none;
     }
     & h3,
     & h4 {
       margin: 0;
       flex: 1;
+      font-weight: 600;
+    }
+    & h3 {
+      font-size: 1.25rem;
+      letter-spacing: -0.025em;
     }
     & h4 {
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
+      color: hsl(var(--ink-soft));
+    }
+    & .tiles button {
+      background: hsl(var(--surface-muted) / 0.7);
+      padding: 0.625rem;
+      border-radius: var(--ui-radius-lg);
+      text-align: start;
+    }
+    & .tool-symbol {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 2rem;
+      height: 2rem;
+      color: hsl(var(--brand));
+      background: color-mix(in srgb, currentColor 11%, hsl(var(--surface)));
+      border-radius: var(--ui-radius);
+    }
+    & .tiles button:nth-child(2) .tool-symbol {
+      color: hsl(var(--warning));
+    }
+    & .tiles button:nth-child(3) .tool-symbol {
+      color: hsl(var(--success));
+    }
+    & .tiles button:nth-child(4) .tool-symbol {
+      color: hsl(var(--ink-soft));
     }
     & textarea {
       font:
@@ -691,6 +725,26 @@
     }
     & [data-platforms] button {
       flex-basis: auto;
+    }
+    & .field .choices {
+      padding: 0.25rem;
+      border-radius: var(--ui-radius-lg);
+      background: hsl(var(--surface-muted));
+      gap: 0.125rem;
+    }
+    & .tiles button:hover {
+      background: hsl(var(--brand) / 0.09);
+    }
+    & .field .choices button {
+      padding-inline: 0.25rem;
+      min-height: 2.25rem;
+      color: hsl(var(--ink-soft));
+    }
+    & .field .choices button[aria-pressed="true"] {
+      background: hsl(var(--surface));
+      color: hsl(var(--brand));
+      border-color: hsl(var(--line) / 0.65);
+      box-shadow: var(--ui-shadow-sm);
     }
     & [data-open-saved] {
       justify-content: start;

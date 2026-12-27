@@ -1797,7 +1797,7 @@ export function Example() {
   AlertDialog: `'use client'
 
 import { useState } from 'react'
-import { AlertDialog, Button } from '@santi020k/lumen-react'
+import { AlertDialog, Button, Icon } from '@santi020k/lumen-react'
 
 export function Example() {
   const [open, setOpen] = useState(false)
@@ -1806,10 +1806,12 @@ export function Example() {
     <>
       <Button variant="destructive" onClick={() => setOpen(true)}>Preview confirmation</Button>
       <AlertDialog open={open} onOpenChange={setOpen} aria-labelledby="confirm-title" aria-describedby="confirm-description">
-        <h2 id="confirm-title">Delete this project?</h2>
+        <h2 id="confirm-title"><Icon name="trash" decorative data-dialog-icon="danger" />Delete Harbor?</h2>
         <p id="confirm-description">This example only demonstrates confirmation. No project is deleted.</p>
-        <Button onClick={() => setOpen(false)} variant="secondary">Cancel</Button>
-        <Button onClick={() => setOpen(false)} variant="destructive">Confirm preview</Button>
+        <footer>
+          <Button onClick={() => setOpen(false)} variant="secondary">Cancel</Button>
+          <Button onClick={() => setOpen(false)} variant="destructive">Confirm preview</Button>
+        </footer>
       </AlertDialog>
     </>
   )

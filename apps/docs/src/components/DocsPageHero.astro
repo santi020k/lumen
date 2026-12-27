@@ -15,16 +15,9 @@ interface Props {
   title: string
 }
 
-const path = Astro.url.pathname
-const pattern =
-  [
-    { route: /form/u, art: 'book' },
-    { route: /theme|foundations/u, art: 'palette' },
-    { route: /native|android|apple/u, art: 'phone' },
-    { route: /data/u, art: 'dashboard' },
-    { route: /motion/u, art: 'helix' }
-  ].find(item => item.route.test(path))?.art ?? 'code'
 const { compact = false, description, eyebrow, stats = [], title } = Astro.props
+const showArtwork = !Astro.url.pathname.startsWith('/docs/')
+const hasVisual = Astro.slots.has('visual') || showArtwork
 ---
 
 <header class:list={['docs-page-hero', { 'docs-page-hero--compact': compact }]}>
@@ -39,27 +32,31 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     </div>
   </div>
 
-  <div class="docs-page-hero__aside">
-    <div class="docs-page-hero__visual">
-      <slot name="visual">
-        <div class="guide-art" data-remix-source>
-         <DotIllustration data-small-art data-site-art={pattern}/>
-         <Link data-remix-art href={studioHref()}>Remix in Studio ↗</Link>
+  {(hasVisual || stats.length > 0) && (
+    <div class="docs-page-hero__aside">
+      {hasVisual && (
+        <div class="docs-page-hero__visual">
+          <slot name="visual">
+            <div class="guide-art" data-remix-source>
+              <DotIllustration data-small-art data-site-art="code" />
+              <Link data-remix-art href={studioHref()}>Remix in Studio ↗</Link>
+            </div>
+          </slot>
         </div>
-      </slot>
-    </div>
+      )}
 
-    {stats.length > 0 && (
-      <dl class="docs-page-hero__stats" aria-label={`${eyebrow} overview`}>
-        {stats.map(stat => (
-          <div>
-            <dt>{stat.label}</dt>
-            <dd class:list={{ 'docs-page-hero__stat-text': String(stat.value).length > 6 }}>{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
-    )}
-  </div>
+      {stats.length > 0 && (
+        <dl class="docs-page-hero__stats" aria-label={`${eyebrow} overview`}>
+          {stats.map(stat => (
+            <div>
+              <dt>{stat.label}</dt>
+              <dd class:list={{ 'docs-page-hero__stat-text': String(stat.value).length > 6 }}>{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  )}
 </header>
 
 <style>
@@ -168,8 +165,8 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     min-width: 0;
   }
 
-  .docs-page-hero__visual:empty {
-    display: none;
+  .docs-page-hero:not(:has(.docs-page-hero__aside)) {
+    min-height: 0;
   }
 
   .docs-page-hero__stats {
@@ -220,7 +217,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
   }
 
   @media (min-width: 64rem) {
-    .docs-page-hero {
+    .docs-page-hero:has(.docs-page-hero__aside) {
       grid-template-columns: minmax(0, 1.15fr) minmax(20rem, 0.85fr);
       align-items: end;
     }

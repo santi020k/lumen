@@ -1,5 +1,5 @@
 ---
-import { AlertDialog, Button } from '@santi020k/lumen-astro'
+import { AlertDialog, Button, Icon } from '@santi020k/lumen-astro'
 ---
 
 <Button variant="destructive" data-ui-alert-dialog-trigger="ex-alert-dialog">Delete project</Button>
@@ -8,8 +8,8 @@ import { AlertDialog, Button } from '@santi020k/lumen-astro'
   aria-labelledby="ex-alert-dialog-title"
   aria-describedby="ex-alert-dialog-description"
 >
-  <h2 id="ex-alert-dialog-title">Delete this project?</h2>
-  <p id="ex-alert-dialog-description">This action cannot be undone. The project and its deployments will be removed.</p>
+  <h2 id="ex-alert-dialog-title"><Icon name="trash" decorative data-dialog-icon="danger" />Delete Harbor?</h2>
+  <p id="ex-alert-dialog-description">Harbor and all its deployments will be permanently deleted.</p>
   <footer>
     <Button variant="ghost" data-ui-alert-dialog-close>Cancel</Button>
     <Button variant="destructive" data-ui-alert-dialog-close>Delete</Button>
