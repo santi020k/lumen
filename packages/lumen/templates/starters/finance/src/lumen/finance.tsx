@@ -86,16 +86,27 @@ const toCsv = (rows: readonly Transaction[]): string =>
     )
   ].join('\r\n')
 
-const today = '2026-12-26'
-const emptyDraft = { amount: '', category: '', date: today, description: '', kind: 'expense' as 'expense' | 'income' }
-type Draft = typeof emptyDraft
+/** Today's date in the person's local calendar, as an ISO `YYYY-MM-DD` string. */
+const localIsoDate = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+
+interface Draft {
+  amount: string
+  category: string
+  date: string
+  description: string
+  kind: 'expense' | 'income'
+}
 type DraftErrors = Partial<Record<'amount' | 'category' | 'date' | 'description', string>>
 
+const createDraft = (date: string): Draft => ({ amount: '', category: '', date, description: '', kind: 'expense' })
+
 export const StarterApp = () => {
+  const [today] = useState(() => localIsoDate(new Date()))
   const [locale, setLocale] = useState('en-US')
   const [transactions, setTransactions] = useState<Transaction[]>(seed)
   const [filter, setFilter] = useState('all')
-  const [draft, setDraft] = useState<Draft>(emptyDraft)
+  const [draft, setDraft] = useState<Draft>(() => createDraft(today))
   const [errors, setErrors] = useState<DraftErrors>({})
   const [removed, setRemoved] = useState<{ index: number; item: Transaction } | undefined>()
   const [exportError, setExportError] = useState('')
@@ -135,7 +146,7 @@ export const StarterApp = () => {
     setLocale('en-US')
     setTransactions(seed)
     setFilter('all')
-    setDraft(emptyDraft)
+    setDraft(createDraft(today))
     setErrors({})
     setRemoved(undefined)
     setExportError('')
@@ -179,7 +190,7 @@ export const StarterApp = () => {
 
     setTransactions(current => [...current, item])
     setNextId(id => id + 1)
-    setDraft({ ...emptyDraft, kind: draft.kind })
+    setDraft({ ...createDraft(today), kind: draft.kind })
     setStatus(`Added ${item.description}, ${formatCents(item.cents)}.`)
   }
 
@@ -192,14 +203,22 @@ export const StarterApp = () => {
     setTransactions(current => current.filter(entry => entry.id !== id))
     setRemoved({ index, item })
     setStatus(`Deleted ${item.description}.`)
+    // The focused row is gone; move to Undo so the next step is one key away.
+    requestAnimationFrame(() => document.getElementById('finance-undo')?.focus())
   }
 
   const undoRemove = () => {
     if (!removed) return
 
-    setTransactions(current => [...current.slice(0, removed.index), removed.item, ...current.slice(removed.index)])
-    setStatus(`Restored ${removed.item.description}.`)
+    const { index, item } = removed
+
+    setTransactions(current => [...current.slice(0, index), item, ...current.slice(index)])
+    setStatus(`Restored ${item.description}.`)
     setRemoved(undefined)
+    // A filter may hide the restored row; fall back to the ledger heading.
+    requestAnimationFrame(() =>
+      (document.getElementById(`finance-delete-${item.id}`) ?? document.getElementById('finance-list'))?.focus()
+    )
   }
 
   const exportCsv = () => {
@@ -344,7 +363,9 @@ export const StarterApp = () => {
 
         <section aria-labelledby="finance-list" className="starter-app__ledger">
           <div className="starter-app__toolbar">
-            <h2 id="finance-list">Ledger</h2>
+            <h2 id="finance-list" tabIndex={-1}>
+              Ledger
+            </h2>
             <Field label="Category">
               <Select onValueChange={setFilter} options={filterOptions} value={filter} />
             </Field>
@@ -361,7 +382,7 @@ export const StarterApp = () => {
           {removed && (
             <Alert role="status">
               <p>{removed.item.description} was deleted.</p>
-              <Button onClick={undoRemove} size="sm" variant="outline">
+              <Button id="finance-undo" onClick={undoRemove} size="sm" variant="outline">
                 Undo
               </Button>
             </Alert>
@@ -409,6 +430,7 @@ export const StarterApp = () => {
                       <TableCell record="actions">
                         <Button
                           aria-label={`Delete ${item.description}`}
+                          id={`finance-delete-${item.id}`}
                           onClick={() => {
                             removeTransaction(item.id)
                           }}

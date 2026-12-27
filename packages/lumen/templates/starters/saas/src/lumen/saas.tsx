@@ -96,6 +96,7 @@ export const StarterApp = () => {
   )
 
   const focusHeading = () => requestAnimationFrame(() => headingRef.current?.focus())
+  const focusById = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus())
 
   const reset = () => {
     window.clearTimeout(timerRef.current)
@@ -181,7 +182,13 @@ export const StarterApp = () => {
     }
 
     setOnboardingError('')
-    setMembers([{ email: email.trim(), name: displayName, role: 'Owner' }, ...seedMembers])
+    const ownerEmail = email.trim().toLowerCase()
+
+    // The owner may share an address with a sample teammate; keep one row per email.
+    setMembers([
+      { email: ownerEmail, name: displayName, role: 'Owner' },
+      ...seedMembers.filter(member => member.email !== ownerEmail)
+    ])
     setStage('workspace')
     setStatus(`Welcome to ${workspace.trim()}.`)
     focusHeading()
@@ -206,6 +213,8 @@ export const StarterApp = () => {
 
     setMembers(current => [...current, { email: value, name: nameFromEmail(value), role: invite.role }])
     setInvite({ email: '', role: 'Member' })
+    // The invite may re-add the removed person or use the freed seat, so the undo is stale.
+    setRemoved(undefined)
     setStatus(`Invited ${value} as ${invite.role}.`)
   }
 
@@ -217,14 +226,33 @@ export const StarterApp = () => {
     setMembers(current => current.filter((_, position) => position !== index))
     setRemoved({ index, member })
     setStatus(`Removed ${member.name}.`)
+    focusById('saas-undo')
   }
 
   const undoRemove = () => {
     if (!removed) return
 
-    setMembers(current => [...current.slice(0, removed.index), removed.member, ...current.slice(removed.index)])
-    setStatus(`Restored ${removed.member.name}.`)
+    const { index, member } = removed
+
     setRemoved(undefined)
+
+    if (members.some(item => item.email.toLowerCase() === member.email.toLowerCase())) {
+      setStatus(`${member.name} is already on the team.`)
+      focusHeading()
+
+      return
+    }
+
+    if (members.length >= seatLimit) {
+      setStatus(`Your plan includes ${seatLimit} seats, so ${member.name} can’t be restored. Upgrade in Billing first.`)
+      focusHeading()
+
+      return
+    }
+
+    setMembers(current => [...current.slice(0, index), member, ...current.slice(index)])
+    setStatus(`Restored ${member.name}.`)
+    focusById(`saas-remove-${member.email}`)
   }
 
   const saveSettings = (event: SubmitEvent<HTMLFormElement>) => {
@@ -402,7 +430,7 @@ export const StarterApp = () => {
                 {removed && (
                   <Alert role="status">
                     <p>{removed.member.name} was removed.</p>
-                    <Button onClick={undoRemove} size="sm" variant="outline">
+                    <Button id="saas-undo" onClick={undoRemove} size="sm" variant="outline">
                       Undo
                     </Button>
                   </Alert>
@@ -448,6 +476,7 @@ export const StarterApp = () => {
                             {member.role !== 'Owner' && (
                               <Button
                                 aria-label={`Remove ${member.name}`}
+                                id={`saas-remove-${member.email}`}
                                 onClick={() => {
                                   removeMember(index)
                                 }}

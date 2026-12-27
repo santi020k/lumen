@@ -46,7 +46,7 @@ export interface CalendarEvent {
 export interface CommandNode {
   id: string
   label: string
-  /** Alt plus this key runs the command from anywhere in the app. */
+  /** Alt plus this key runs the command from anywhere in the app except text fields. */
   shortcut?: string
   children?: CommandNode[]
 }
@@ -113,6 +113,10 @@ const searchCommands = (nodes: readonly CommandNode[], query: string, path: read
 
   return results
 }
+
+/** Alt types characters such as accents on many layouts, so shortcuts stay out of editable fields. */
+const isEditable = (target: EventTarget | null): boolean =>
+  target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select') !== null)
 
 const findShortcut = (key: string): CommandNode | undefined =>
   searchCommands(commandTree, '').find(({ node }) => node.shortcut?.toLowerCase() === key.toLowerCase())?.node
@@ -269,7 +273,7 @@ export const StarterApp = () => {
       }
 
       const node =
-        event.altKey && !event.metaKey && !event.ctrlKey
+        event.altKey && !event.metaKey && !event.ctrlKey && !event.isComposing && !isEditable(event.target)
           ? findShortcut(event.code.replace(/^(Key|Digit)/, ''))
           : undefined
 
@@ -300,7 +304,7 @@ export const StarterApp = () => {
   }
 
   return (
-    <div className="starter-app">
+    <main className="starter-app">
       <Stack gap="section">
         <PageHeader
           title="Productivity workspace"
@@ -548,6 +552,6 @@ export const StarterApp = () => {
           </TabsPanel>
         </Tabs>
       </Stack>
-    </div>
+    </main>
   )
 }

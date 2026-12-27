@@ -22,11 +22,9 @@ const initialNotes = [
   { id: 3, title: 'Next steps', body: 'Send a revised outline to the team on Thursday.' }
 ]
 const storageKey = 'notebook.documents.v1'
-const narrow = window.matchMedia('(max-width: 48rem)')
 
-const readNotes = (): typeof initialNotes => {
-  const raw = localStorage.getItem(storageKey)
-  if (!raw) return initialNotes
+const readNotes = (raw: string | null): typeof initialNotes => {
+  if (raw === null) return initialNotes
 
   const notes: unknown = JSON.parse(raw)
 
@@ -48,23 +46,27 @@ const readNotes = (): typeof initialNotes => {
   )
     throw new Error('Invalid notebook')
 
-  return notes
+  // IDs are local to the notebook. Repair collisions without dropping either note.
+  const ids = new Set(notes.map(note => note.id))
+  return ids.size === notes.length ? notes : notes.map((note, index) => ({ ...note, id: index + 1 }))
 }
 
 export const StarterApp = () => {
-  const [{ stored, readFailed }] = useState(() => {
+  const [{ stored, unreadable }] = useState(() => {
+    let raw: string | null = null
     try {
-      return { stored: readNotes(), readFailed: false }
+      raw = localStorage.getItem(storageKey)
+      return { stored: readNotes(raw), unreadable: null }
     } catch {
-      return { stored: initialNotes, readFailed: true }
+      return { stored: initialNotes, unreadable: { raw } }
     }
   })
+  const [recovery, setRecovery] = useState(unreadable)
   const [notes, setNotes] = useState(stored)
   const [selected, setSelected] = useState(stored[0]?.id ?? 1)
   const [saved, setSaved] = useState(stored)
-  const [message, setMessage] = useState(
-    readFailed ? 'Could not open saved notes. Saving is disabled to protect your data.' : ''
-  )
+  const [message, setMessage] = useState('')
+  const [narrow] = useState(() => window.matchMedia('(max-width: 48rem)'))
   const [vertical, setVertical] = useState(narrow.matches)
   const [inspecting, setInspecting] = useState(true)
   const titleRef = useRef<HTMLInputElement>(null)
@@ -79,7 +81,7 @@ export const StarterApp = () => {
     return () => {
       narrow.removeEventListener('change', adapt)
     }
-  }, [])
+  }, [narrow])
 
   if (!note) return null
 
@@ -89,7 +91,9 @@ export const StarterApp = () => {
   }
 
   const add = (copy: boolean) => {
-    const id = notes.reduce((max, item) => Math.max(max, item.id), 0) + 1
+    const ids = new Set(notes.map(item => item.id))
+    let id = 1
+    while (ids.has(id)) id += 1
     setNotes([...notes, { id, title: copy ? `${note.title} copy` : '', body: copy ? note.body : '' }])
     setSelected(id)
     setMessage(copy ? 'Note duplicated.' : 'New note created.')
@@ -98,7 +102,23 @@ export const StarterApp = () => {
 
   const save = () => {
     try {
+      if (recovery) {
+        if (localStorage.getItem(storageKey) !== recovery.raw) {
+          setMessage('Saved notes changed. Copy your edits before reloading.')
+          return
+        }
+        if (recovery.raw !== null) {
+          const backup = `${storageKey}.unreadable`
+          const original = localStorage.getItem(backup)
+          if (original !== null && original !== recovery.raw) {
+            setMessage('A different backup already exists. Copy your edits before clearing it.')
+            return
+          }
+          localStorage.setItem(backup, recovery.raw)
+        }
+      }
       localStorage.setItem(storageKey, JSON.stringify(notes))
+      setRecovery(null)
       setSaved(notes)
       setMessage('Saved on this device.')
     } catch {
@@ -119,9 +139,7 @@ export const StarterApp = () => {
           >
             New note
           </Button>
-          <Button disabled={readFailed} onClick={save}>
-            Save all
-          </Button>
+          <Button onClick={save}>{recovery && recovery.raw !== null ? 'Back up original and save' : 'Save all'}</Button>
           <DropdownMenuRowActions label="Notebook actions">
             <DropdownMenuItem
               onClick={() => {
@@ -149,11 +167,18 @@ export const StarterApp = () => {
             </DropdownMenuItem>
           </DropdownMenuRowActions>
         </header>
+        {recovery && (
+          <p role="alert">
+            {recovery.raw === null
+              ? 'Could not read device storage. Your edits are in this window until you save.'
+              : 'Could not open saved notes. Saving will keep the original data in a separate backup.'}
+          </p>
+        )}
         <Resizable
           direction={vertical ? 'vertical' : 'horizontal'}
           defaultSizes={inspecting ? [24, 52, 24] : [28, 72]}
           minSize={16}
-          style={{ height: 'max(64vh, 30rem)' }}
+          style={{ height: vertical ? 'max(80vh, 46rem)' : 'max(64vh, 30rem)' }}
         >
           <nav aria-label="Notes">
             <Stack gap="sm">

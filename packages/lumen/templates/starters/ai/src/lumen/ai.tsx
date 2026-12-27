@@ -419,7 +419,7 @@ export const StarterApp = () => {
   )
 
   return (
-    <div className="starter-app">
+    <main className="starter-app">
       <Stack gap="section">
         <PageHeader
           title="AI workspace"
@@ -651,6 +651,6 @@ export const StarterApp = () => {
           </Card>
         </Stack>
       </Stack>
-    </div>
+    </main>
   )
 }
