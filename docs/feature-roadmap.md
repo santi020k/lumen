@@ -157,8 +157,9 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
   `DotVeil` reads nothing under the dots until its button opens it. Check that `DotProgress` reads its
   `valueLabel` and that the `DotWave` position reads as time.
 - **P1: Check `SeatMap` on devices.** Choose, refuse and reset seats with VoiceOver, NVDA and
-  TalkBack, in Firefox, on a phone, and in the Dioxus desktop and Native galleries. So far it was
-  tested in Chromium and WebKit, and the Dioxus port only in headless tests.
+  TalkBack, on a phone and in the Dioxus desktop and Native galleries. The local
+  [keyboard review](archive/lumen-72-workflows.md) covers Chromium, Firefox and WebKit.
+  The Dioxus port has only had headless tests.
 - **P2: Migrate the first consumers.** Two sibling sites stretch `Particles` behind a hero with
   classes, and one draws its own dot canvas. Move them to `DotField backdrop`.
 - **P2: Figma designs.** Add the dot components, `MotionToggle`, `SeatMap` and the 13 new Studio components
