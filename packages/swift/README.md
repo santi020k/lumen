@@ -530,8 +530,56 @@ LumenSlider(
 )
 ```
 
-Without `valueLabel`, the slider retains the platform's value announcement. Keep haptics,
-persistence, caption generation, and other domain workflows outside Lumen.
+Without `valueLabel`, the slider retains the platform's value announcement. For signed adjustments,
+mark the neutral position and opt into detents. On Lumen tracks, `resettable` reserves taps for
+double-tap reset. The named reset action also works with assistive technology. Record one undo
+entry per completed change in the host app.
+
+```swift
+LumenSlider("Exposure", value: $exposure, in: -2...2)
+    .neutralValue(0)
+    .resettable(to: 0)
+    .hapticDetents([0])
+    .onEditingCompleted { initial, final in recordExposureChange(initial, final) }
+```
+
+### Photo editing controls
+
+For an edge-to-edge comparison, supply the same crop and aspect ratio to both images. The binding
+tracks the visible fraction of the edited image, starting at the leading edge. The default framed
+comparison still uses a separate slider. The interactive handle replaces that slider.
+
+```swift
+LumenImageComparison("Compare", value: $reveal, beforeLabel: "Original", afterLabel: "Edited",
+                     aspectRatio: photoRatio) {
+    original.resizable().scaledToFit()
+} after: {
+    edited.resizable().scaledToFit()
+}
+.stage(.fullBleed)
+.labelPlacement(.overlay)
+.revealHandle(.interactive)
+```
+
+Use `LumenMediaViewport` with `grid: .thirds`, `.quarters` or `.golden` for fixed composition guides.
+Double-tap a point to zoom around it and double-tap again to fit. Set `doubleTapZoom` to change
+the default 2× zoom. Pinch, pan and toolbar actions share the same viewport binding.
+
+Inside `LumenMediaFilmstrip`, pass a `LumenMediaThumbnailScore` with a short display value and
+a spoken label to each scored `LumenMediaThumbnail`. Use `state: .loading` with a localized
+`stateLabel` while processing. Supply `LumenMediaThumbnailAction` values for the actions menu.
+The app owns the image, its score and all edits.
+
+```swift
+LumenToolPalette("Adjustments", selection: $tool, tools: [
+    LumenToolPaletteItem(id: "light", label: "Exposure", systemName: "sun.max",
+                         isModified: exposure != 0),
+    LumenToolPaletteItem(id: "crop", label: "Crop", systemName: "crop")
+])
+```
+
+Bind `tool` to an optional string ID. Supply localized tool names and a `modifiedLabel` for
+the spoken equivalent of the modified indicator.
 
 For an app that follows the host appearance, use `.lumenTheme(.system)`. Store a
 `LumenColorScheme` in settings to offer System, Light and Dark. Its raw values are

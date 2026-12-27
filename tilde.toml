@@ -726,6 +726,8 @@ words = [
     "nopass",
     "figcaption",
     "frameless",
+    "Modificado",
+    "hapticfeedback",
 ]
 
 [files]

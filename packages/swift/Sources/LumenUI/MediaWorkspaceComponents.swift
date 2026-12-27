@@ -141,6 +141,13 @@ public struct LumenMediaViewport<Content: View>: View {
 
     public init(_ label: String, value: Binding<LumenMediaViewportValue>, maxZoom: Double = 4,
                 aspectRatio: CGFloat = 16 / 9, disabled: Bool = false,
+                labels: LumenMediaViewportLabels = .init(), @ViewBuilder content: () -> Content) {
+        self.init(label, value: value, maxZoom: maxZoom, aspectRatio: aspectRatio, disabled: disabled,
+                  labels: labels, grid: .none, content: content)
+    }
+
+    public init(_ label: String, value: Binding<LumenMediaViewportValue>, maxZoom: Double = 4,
+                aspectRatio: CGFloat = 16 / 9, disabled: Bool = false,
                 labels: LumenMediaViewportLabels = .init(), grid: LumenMediaViewportGrid = .none,
                 doubleTapZoom: Double = 2, toggleZoomLabel: String = "Toggle zoom",
                 @ViewBuilder content: () -> Content) {
@@ -421,6 +428,14 @@ public struct LumenMediaThumbnail<Content: View>: View {
 
     public init(_ label: String, selected: Bool, order: Int? = nil,
                 state: LumenMediaThumbnailState = .ready, stateLabel: String = "",
+                disabled: Bool = false, onSelectionChange: @escaping (Bool) -> Void,
+                @ViewBuilder content: () -> Content) {
+        self.init(label, selected: selected, order: order, state: state, stateLabel: stateLabel,
+                  disabled: disabled, score: nil, onSelectionChange: onSelectionChange, content: content)
+    }
+
+    public init(_ label: String, selected: Bool, order: Int? = nil,
+                state: LumenMediaThumbnailState = .ready, stateLabel: String = "",
                 disabled: Bool = false, score: LumenMediaThumbnailScore? = nil,
                 actions: [LumenMediaThumbnailAction] = [], actionsLabel: String = "More actions",
                 onSelectionChange: @escaping (Bool) -> Void,
@@ -516,7 +531,7 @@ public struct LumenMediaThumbnail<Content: View>: View {
                     LumenBadge(.verbatim(score.text), tone: score.tone, variant: score.variant)
                         .lineLimit(1)
                         .padding(LumenMediaThumbnailChrome.badgeInset)
-                        .padding(.trailing, actions.isEmpty ? 0 : LumenMediaThumbnailChrome.actionSize)
+                        .padding(.trailing, actions.isEmpty ? 0 : LumenMediaThumbnailChrome.actionSize + LumenMediaThumbnailChrome.badgeInset)
                 }
             }
             .anchorPreference(key: LumenMediaThumbnailMediaBounds.self, value: .bounds) { $0 }
@@ -742,3 +757,167 @@ struct LumenEqualHeightRow: Layout {
         }
     }
 }
+
+/// One tool in a `LumenToolPalette`. `isModified` marks a tool whose adjustment differs from its
+/// default; `isDisabled` keeps the tool visible but unavailable.
+public struct LumenToolPaletteItem: Identifiable, Equatable, Sendable {
+    public let id: String
+    public let label: String
+    package let icon: LumenIconSource
+    public let isModified: Bool
+    public let isDisabled: Bool
+
+    public init(id: String, label: String, systemName: String, isModified: Bool = false, isDisabled: Bool = false) {
+        self.init(id: id, label: label, source: .system(systemName), isModified: isModified, isDisabled: isDisabled)
+    }
+
+    package init(id: String, label: String, source: LumenIconSource, isModified: Bool, isDisabled: Bool) {
+        self.id = id
+        self.label = label
+        icon = source
+        self.isModified = isModified
+        self.isDisabled = isDisabled
+    }
+}
+
+/// The next palette selection: an enabled, known tool becomes selected; anything else keeps the
+/// current selection.
+func lumenToolPaletteSelection(current: String?, choosing id: String, tools: [LumenToolPaletteItem]) -> String? {
+    guard let tool = tools.first(where: { $0.id == id }), !tool.isDisabled else { return current }
+    return tool.id
+}
+
+/// Tool colors: selection fills brand soft with a brand hairline and ink content, like a pressed
+/// toggle button; the modified dot is the solid brand; disabled tools fade.
+struct LumenToolPaletteChrome: Equatable {
+    let fill: Color
+    let border: Color
+    let foreground: Color
+    let dot: Color
+    let opacity: Double
+
+    /// A 40-point icon well, an 8-point dot and a 64-point minimum tool width; the target stays 44 points.
+    static let wellSize: CGFloat = 40
+    static let glyphSize: CGFloat = 20
+    static let dotSize: CGFloat = 8
+    static let minWidth: CGFloat = 64
+    static let labelSize: CGFloat = 12
+    static let selectedBorderOpacity = 0.28
+
+    static func resolve(theme: LumenTheme, selected: Bool, highlighted: Bool, disabled: Bool) -> Self {
+        Self(fill: selected ? theme.colors.brandSoft : (highlighted && !disabled ? theme.colors.surfaceMuted : .clear),
+             border: selected ? theme.colors.brand.opacity(selectedBorderOpacity) : .clear,
+             foreground: selected ? theme.colors.ink : theme.colors.inkSoft,
+             dot: theme.colors.brandSolid,
+             opacity: disabled ? LumenQuietControlMetrics.disabledOpacity : 1)
+    }
+}
+
+#if os(iOS) || os(macOS) || os(visionOS)
+/// A horizontally scrolling row of editing tools, such as crop, light and color. Each tool shows its
+/// icon in a rounded well above a short label; the selected tool fills brand soft, a modified tool
+/// carries a brand dot, and disabled tools fade and ignore input. Assistive technologies read each
+/// tool as a button with its selected trait and `modifiedLabel` as its value.
+public struct LumenToolPalette: View {
+    @Binding private var selection: String?
+    @Environment(\.lumenTheme) private var theme
+    private let label: String
+    private let tools: [LumenToolPaletteItem]
+    private let modifiedLabel: String
+
+    public init(_ label: String, selection: Binding<String?>, tools: [LumenToolPaletteItem],
+                modifiedLabel: String = "Modified") {
+        self.label = label
+        _selection = selection
+        self.tools = tools
+        self.modifiedLabel = modifiedLabel
+    }
+
+    public var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: LumenSpacing.xs) {
+                    ForEach(tools) { tool in
+                        toolButton(tool).id(tool.id)
+                    }
+                }
+                .padding(LumenSpacing.xs)
+            }
+            .onAppear { if let selection { proxy.scrollTo(selection) } }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: label))
+    }
+
+    private func toolButton(_ tool: LumenToolPaletteItem) -> some View {
+        let selected = selection == tool.id
+        return Button {
+            selection = lumenToolPaletteSelection(current: selection, choosing: tool.id, tools: tools)
+        } label: {
+            Text(verbatim: tool.label)
+        }
+        .buttonStyle(LumenToolPaletteButtonStyle(icon: tool.icon, selected: selected, modified: tool.isModified,
+                                                 disabled: tool.isDisabled))
+        .disabled(tool.isDisabled)
+        .accessibilityLabel(Text(verbatim: tool.label))
+        .accessibilityValue(Text(verbatim: tool.isModified ? modifiedLabel : ""))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .lumenPointerHelp(tool.label)
+    }
+}
+
+private struct LumenToolPaletteButtonStyle: ButtonStyle {
+    let icon: LumenIconSource
+    let selected: Bool
+    let modified: Bool
+    let disabled: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        LumenToolPaletteButtonBody(configuration: configuration, icon: icon, selected: selected,
+                                   modified: modified, disabled: disabled)
+    }
+}
+
+private struct LumenToolPaletteButtonBody: View {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovering = false
+    let configuration: ButtonStyleConfiguration
+    let icon: LumenIconSource
+    let selected: Bool
+    let modified: Bool
+    let disabled: Bool
+
+    var body: some View {
+        let chrome = LumenToolPaletteChrome.resolve(theme: theme, selected: selected,
+                                                    highlighted: configuration.isPressed || hovering,
+                                                    disabled: disabled || !isEnabled)
+        let shape = RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
+        VStack(spacing: LumenSpacing.xs) {
+            LumenGlyph(icon, size: LumenToolPaletteChrome.glyphSize, color: chrome.foreground)
+                .frame(width: LumenToolPaletteChrome.wellSize, height: LumenToolPaletteChrome.wellSize)
+                .background(shape.fill(chrome.fill))
+                .overlay(shape.strokeBorder(chrome.border, lineWidth: 1))
+                .overlay(alignment: .topTrailing) {
+                    if modified {
+                        Circle().fill(chrome.dot)
+                            .frame(width: LumenToolPaletteChrome.dotSize, height: LumenToolPaletteChrome.dotSize)
+                            .overlay(Circle().strokeBorder(theme.colors.surface, lineWidth: 1.5).padding(-1.5))
+                            .offset(x: 2, y: -2)
+                            .accessibilityHidden(true)
+                    }
+                }
+            configuration.label
+                .lumenFont(size: LumenToolPaletteChrome.labelSize, weight: selected ? .semibold : .medium, relativeTo: .caption)
+                .foregroundStyle(chrome.foreground)
+                .lineLimit(1)
+        }
+        .frame(minWidth: LumenToolPaletteChrome.minWidth, minHeight: LumenQuietControlMetrics.hitTarget)
+        .contentShape(Rectangle())
+        .opacity(chrome.opacity)
+        .lumenHover($hovering)
+        .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.standardDuration), value: selected)
+    }
+}
+#endif

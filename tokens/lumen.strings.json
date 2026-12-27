@@ -23,6 +23,8 @@
   "loading_tour": { "en": "Loading tour", "es": "Cargando recorrido" },
   "message": { "en": "Message", "es": "Mensaje" },
   "message_actions": { "en": "Message actions", "es": "Acciones del mensaje" },
+  "modified": { "en": "Modified", "es": "Modificado" },
+  "more_actions": { "en": "More actions", "es": "Más acciones" },
   "next": { "en": "Next", "es": "Siguiente" },
   "no_results": { "en": "No results found", "es": "No se encontraron resultados" },
   "no_tour_steps": { "en": "No tour steps", "es": "El recorrido no tiene pasos" },
@@ -31,6 +33,7 @@
   "progress": { "en": "Progress", "es": "Progreso" },
   "reject": { "en": "Reject", "es": "Rechazar" },
   "remove": { "en": "Remove", "es": "Eliminar" },
+  "reset": { "en": "Reset", "es": "Restablecer" },
   "retry": { "en": "Retry", "es": "Reintentar" },
   "save": { "en": "Save", "es": "Guardar" },
   "saving": { "en": "Saving", "es": "Guardando" },
@@ -43,5 +46,6 @@
   "suggested_prompts": { "en": "Suggested prompts", "es": "Mensajes sugeridos" },
   "target_unavailable": { "en": "Target unavailable", "es": "Elemento no disponible" },
   "today": { "en": "Today", "es": "Hoy" },
+  "toggle_zoom": { "en": "Toggle zoom", "es": "Alternar zoom" },
   "tour_step_unavailable": { "en": "Tour step unavailable", "es": "Paso del recorrido no disponible" }
 }
