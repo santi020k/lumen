@@ -56,6 +56,7 @@ class LocalizedOverlayTest {
                     LumenSheet(true, {}, Modifier.width(320.dp).heightIn(max = 440.dp), actions = {
                         Text(stringResource(android.R.string.cancel))
                     }) {
+                        assertEquals(2f, LocalDensity.current.fontScale, 0f)
                         val locale = LocalConfiguration.current.locales[0]
                         val label = if (locale.language == "es") "Observaciones adicionales" else "Additional notes"
                         Text(LocalContext.current.getString(android.R.string.cancel) + " " + locale.language)
@@ -70,6 +71,9 @@ class LocalizedOverlayTest {
         rule.runOnIdle { language.value = "en" }
         rule.onNodeWithText("Cancel en").assertExists()
         rule.onNodeWithText("Cancel").performScrollTo().assertIsDisplayed()
+        rule.runOnIdle { language.value = "es" }
+        rule.onNodeWithText("Cancelar es").assertExists()
+        rule.onNodeWithText("Cancelar").performScrollTo().assertIsDisplayed()
         rule.runOnIdle { assertEquals("abc", draft.text.toString()) }
     }
 

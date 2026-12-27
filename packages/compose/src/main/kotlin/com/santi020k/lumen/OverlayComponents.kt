@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.heading
@@ -67,11 +68,13 @@ internal fun lumenLocalizedOverlayContent(content: @Composable () -> Unit): @Com
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val resources = LocalResources.current
+    val density = LocalDensity.current
     return {
         CompositionLocalProvider(
             LocalContext provides context,
             LocalConfiguration provides configuration,
             LocalResources provides resources,
+            LocalDensity provides density,
             content = content
         )
     }
@@ -278,6 +281,7 @@ fun LumenSheet(
     val sectionGap = LumenSpacing.Lg
     val showClose = closeLabel != null && dismissible
     val hasHeader = title != null || description != null || showClose
+    val largeText = lumenUsesLargeText()
 
     LumenOverlayScope {
         val localizedContent = lumenLocalizedOverlayContent(content)
@@ -293,7 +297,7 @@ fun LumenSheet(
             scrimColor = lumenScrimColor(theme.isDark)
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth().imePadding()) {
-                val scrollAll = scrollable && (lumenUsesLargeText() || maxHeight < 480.dp)
+                val scrollAll = scrollable && (largeText || maxHeight < 480.dp)
                 val contentScrollState = rememberScrollState()
                 Column(
                     modifier = Modifier
