@@ -1,0 +1,19 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '@santi020k/lumen-core/styles/scenes.css'
+
+import { type LumenSceneOptions, lumenSceneAttributes } from '@santi020k/lumen-core/scenes'
+
+type Props = HTMLAttributes<'div'> & Pick<LumenSceneOptions, 'snap' | 'progress'>
+
+const { snap, progress, ...rest } = Astro.props
+---
+<lumen-horizontal-scroll {...rest} {...lumenSceneAttributes({ snap, progress })}><div><slot /></div></lumen-horizontal-scroll>
+
+<script>
+  import { defineLumenScenes } from '@santi020k/lumen-core/scenes'
+
+  defineLumenScenes(['HorizontalScroll'])
+</script>

@@ -74,6 +74,47 @@ class PhoneComponentsTest {
     }
 
     @Test
+    fun pastedTelUnicodeDigitsAndExtensionsResolveConsistently() {
+        listOf(
+            "tel:+1-212-555-0123;ext=45",
+            "＋１ ２１２ ５５５ ０１２３",
+            "+1 212 555 0123 ext. 9",
+            "(+1) 212 555 0123 x9"
+        ).forEach { input ->
+            val number = resolveLumenPhoneNumber(colombia, input, Locale.US)
+            assertEquals(input, "US", number.country.regionCode)
+            assertEquals(input, "+12125550123", number.e164)
+        }
+        assertEquals("+576015550123", resolveLumenPhoneNumber(colombia, "٦٠١٥٥٥٠١٢٣", Locale.US).e164)
+    }
+
+    @Test
+    fun pastedTelNumbersRespectTheAllowListAndDialingPrefixesStayLocal() {
+        val restricted = resolveLumenPhoneInputValue(listOf(colombia), colombia, "tel:＋1-212-555-0123", Locale.US)
+        val france = requireNotNull(LumenPhoneCountries.forRegion("FR", Locale.US))
+        val dialingPrefix = resolveLumenPhoneNumber(france, "00 1 212 555 0123", Locale.US)
+
+        assertEquals("CO", restricted.country.regionCode)
+        assertNull(restricted.e164)
+        assertEquals("FR", dialingPrefix.country.regionCode)
+        assertNull(dialingPrefix.e164)
+    }
+
+    @Test
+    fun blockedPasteCannotTurnIntoAnotherValidLocalContact() {
+        val blocked = resolveLumenPhoneInputValue(listOf(colombia), colombia, "tel:+13125550123", Locale.US)
+        assertEquals("3125550123", blocked.nationalNumber.filter(Char::isDigit))
+        assertFalse(blocked.isValid)
+        assertNull(blocked.e164)
+    }
+
+    @Test
+    fun oversizedPasteDoesNotValidateATruncatedPrefix() {
+        val input = "tel:+13125550123" + "0".repeat(100_000)
+        assertNull(resolveLumenPhoneNumber(colombia, input, Locale.US).e164)
+    }
+
+    @Test
     fun unsupportedRegionDoesNotCreateCountryMetadata() {
         assertNull(LumenPhoneCountries.forRegion("ZZ", Locale.US))
     }

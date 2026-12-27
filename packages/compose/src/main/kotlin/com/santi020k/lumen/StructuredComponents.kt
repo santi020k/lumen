@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -468,6 +469,7 @@ fun LumenBanner(
                 Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
                     Text(
                         text = title,
+                        modifier = Modifier.semantics { heading() },
                         color = colors.ink,
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                     )
@@ -482,7 +484,7 @@ fun LumenBanner(
                 }
             }
 
-            if (maxWidth < 520.dp) {
+            if (maxWidth < 520.dp * LocalDensity.current.fontScale.coerceAtLeast(1f) || lumenUsesLargeText()) {
                 Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                         leading()
