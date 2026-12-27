@@ -68,7 +68,8 @@ export interface LumenGridChange {
 }
 
 export interface LumenGridCellIssue {
-  code: LumenGridCellErrorCode | 'outOfRange' | 'readOnly'
+  /** `ambiguousRowId` marks a row whose id is shared with another row, so no change can target it safely. */
+  code: LumenGridCellErrorCode | 'ambiguousRowId' | 'outOfRange' | 'readOnly'
   columnKey?: string
   message?: string
   rowIndex: number
@@ -78,7 +79,7 @@ export interface LumenGridCellIssue {
 export interface LumenGridEditPlan {
   /** Cells that parsed, validated and differ from the current value. */
   changes: LumenGridChange[]
-  /** Cells whose text failed parsing or validation. Apply nothing when atomic paste is wanted. */
+  /** Cells with invalid text or an ambiguous row ID. Apply nothing when atomic paste is wanted. */
   errors: LumenGridCellIssue[]
   /** Cells outside the table or in read-only columns. */
   skipped: LumenGridCellIssue[]
@@ -287,10 +288,18 @@ const boundCells = (data: unknown, limits: ResolvedLimits): PasteCells => {
   return { cells, truncated }
 }
 
-/** Serializes cells as tab-separated text that spreadsheets paste back into the same cells. */
+const serializeCell = (cell: string): string => (/[\t\n\r"]/u.test(cell) ? `"${cell.split('"').join('""')}"` : cell)
+
+/**
+ * Serializes cells as tab-separated text that spreadsheets paste back into the same cells. A last row
+ * holding one empty cell is written as `""`, because bare empty text or a trailing line break would
+ * otherwise read back as no row at all.
+ */
 export const serializeLumenGridClipboard = (cells: readonly (readonly string[])[]): string =>
   cells
-    .map(row => row.map(cell => (/[\t\n\r"]/u.test(cell) ? `"${cell.split('"').join('""')}"` : cell)).join('\t'))
+    .map((row, index) =>
+      index === cells.length - 1 && row.length === 1 && row[0] === '' ? '""' : row.map(serializeCell).join('\t')
+    )
     .join('\n')
 
 const isDate = (value: string): boolean => {
@@ -421,7 +430,7 @@ const parseTypedCell = (text: string, column: ColumnShape): LumenGridCellResult 
 
 /**
  * Parses and validates one cell's text for a column. Non-text cells are trimmed; empty cells become
- * `null` unless the column is required.
+ * `null` unless the column is required. With a row, the custom validator also sees cleared cells.
  */
 export const parseLumenGridCell = <Row extends LumenGridRow>(
   text: string,
@@ -431,13 +440,9 @@ export const parseLumenGridCell = <Row extends LumenGridRow>(
   const type = column.type ?? 'text'
   const source = type === 'text' ? text : text.trim()
 
-  if (source === '') {
-    if (column.required) return failure('required')
+  if (source === '' && column.required) return failure('required')
 
-    return { ok: true, value: null }
-  }
-
-  const result = parseTypedCell(source, column)
+  const result: LumenGridCellResult = source === '' ? { ok: true, value: null } : parseTypedCell(source, column)
 
   if (!result.ok || !column.validate || row === undefined) return result
 
@@ -488,13 +493,26 @@ const targetSize = (
 const readCell = (row: LumenGridRow | undefined, key: string): unknown =>
   row && Object.hasOwn(row, key) ? row[key] : undefined
 
+// Keep duplicate IDs in the map so a third occurrence cannot become unique again.
+const indexRows = <Row extends LumenGridRow>(rows: readonly Row[], getRowId: LumenGridRowId<Row>) => {
+  const indexes = new Map<string, number | undefined>()
+
+  rows.forEach((row, index) => {
+    const id = getRowId(row, index)
+    indexes.set(id, indexes.has(id) ? undefined : index)
+  })
+
+  return indexes
+}
+
 /**
- * Plans a paste without changing rows. Each target cell is parsed for its column; read-only and
- * out-of-range cells are skipped, invalid cells are reported, and unchanged cells are omitted.
+ * Plans a paste without changing rows. Read-only and out-of-range cells are skipped. Invalid
+ * values and ambiguous row IDs are reported as errors so atomic pastes can reject the block.
  */
 export const planLumenGridPaste = <Row extends LumenGridRow>(input: LumenGridPasteInput<Row>): LumenGridEditPlan => {
   const { anchor, columns, rows } = input
   const getRowId = input.getRowId ?? getLumenGridRowId
+  let indexes: ReadonlyMap<string, number | undefined> | undefined
   const limits = resolveLimits(input.limits)
   const clipboard: PasteCells =
     typeof input.data === 'string' ? parseLumenGridClipboard(input.data, limits) : boundCells(input.data, limits)
@@ -537,6 +555,15 @@ export const planLumenGridPaste = <Row extends LumenGridRow>(input: LumenGridPas
         continue
       }
 
+      const rowId = getRowId(row, rowIndex)
+
+      indexes ??= indexRows(rows, getRowId)
+      if (indexes.get(rowId) !== rowIndex) {
+        plan.errors.push({ code: 'ambiguousRowId', columnKey: column.key, rowIndex, text })
+
+        continue
+      }
+
       const result = parseLumenGridCell(text, column, row)
 
       if (!result.ok) {
@@ -559,7 +586,7 @@ export const planLumenGridPaste = <Row extends LumenGridRow>(input: LumenGridPas
         columnKey: column.key,
         next: result.value,
         previous,
-        rowId: getRowId(row, rowIndex),
+        rowId,
         rowIndex
       })
     }
@@ -587,20 +614,6 @@ export const planLumenGridEdit = <Row extends LumenGridRow>(input: LumenGridEdit
     ...(input.getRowId ? { getRowId: input.getRowId } : {})
   })
 
-const rowIndexes = <Row extends LumenGridRow>(rows: readonly Row[], getRowId: LumenGridRowId<Row>) => {
-  const indexes = new Map<string, number>()
-
-  rows.forEach((row, index) => {
-    if (!indexes.has(getRowId(row, index))) indexes.set(getRowId(row, index), index)
-  })
-
-  return indexes
-}
-
-/**
- * Applies changes copy-on-write and returns a new row array; untouched rows keep their identity.
- * Rows are matched by id, so sorting or filtering between planning and applying is safe.
- */
 interface CellWrite {
   columnKey: string
   rowId: string
@@ -610,9 +623,8 @@ interface CellWrite {
 const writeCells = <Row extends LumenGridRow>(
   rows: readonly Row[],
   writes: readonly CellWrite[],
-  getRowId: LumenGridRowId<Row>
+  indexes: ReadonlyMap<string, number | undefined>
 ): Row[] => {
-  const indexes = rowIndexes(rows, getRowId)
   const next = [...rows]
 
   for (const write of writes) {
@@ -627,6 +639,7 @@ const writeCells = <Row extends LumenGridRow>(
   return next
 }
 
+/** Applies changes copy-on-write, skipping absent and ambiguous row IDs. */
 export const applyLumenGridChanges = <Row extends LumenGridRow>(
   rows: readonly Row[],
   changes: readonly LumenGridChange[],
@@ -635,7 +648,7 @@ export const applyLumenGridChanges = <Row extends LumenGridRow>(
   writeCells(
     rows,
     changes.map(change => ({ columnKey: change.columnKey, rowId: change.rowId, value: change.next })),
-    getRowId
+    indexRows(rows, getRowId)
   )
 
 export interface LumenGridTransaction {
@@ -650,7 +663,10 @@ export interface LumenGridHistory {
 }
 
 export interface LumenGridHistoryStep<Row extends LumenGridRow> {
-  /** Cells skipped because their current value no longer matches the transaction or their row is gone. */
+  /**
+   * Cells skipped because their current value no longer matches the transaction, their row is gone or
+   * their row id is shared by more than one row.
+   */
   conflicts: LumenGridChange[]
   history: LumenGridHistory
   rows: Row[]
@@ -679,7 +695,7 @@ const replay = <Row extends LumenGridRow>(
   direction: 'redo' | 'undo',
   getRowId: LumenGridRowId<Row>
 ): { conflicts: LumenGridChange[]; rows: Row[] } => {
-  const indexes = rowIndexes(rows, getRowId)
+  const indexes = indexRows(rows, getRowId)
   const ordered = direction === 'undo' ? [...transaction.changes].reverse() : transaction.changes
   const writes: CellWrite[] = []
   const conflicts: LumenGridChange[] = []
@@ -693,7 +709,8 @@ const replay = <Row extends LumenGridRow>(
     const expected = direction === 'undo' ? change.next : change.previous
     const matches = Object.is(current, expected) || (current === undefined && expected === null)
 
-    if (!row || !matches) {
+    // A missing or ambiguous row id never resolves to an index, so it is reported instead of written.
+    if (index === undefined || !row || !matches) {
       conflicts.push(change)
 
       continue
@@ -707,7 +724,7 @@ const replay = <Row extends LumenGridRow>(
     writes.push({ columnKey: change.columnKey, rowId: change.rowId, value })
   }
 
-  return { conflicts, rows: writeCells(rows, writes, getRowId) }
+  return { conflicts, rows: writeCells(rows, writes, indexes) }
 }
 
 /** Reverts the latest transaction. Cells edited since then are reported as conflicts and left alone. */

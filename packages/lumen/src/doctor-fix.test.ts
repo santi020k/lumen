@@ -138,6 +138,19 @@ describe('lumen doctor --fix', () => {
     )
   })
 
+  it.each([
+    '{flag ? (\n<UIPrimitives />\n) : (\n<UIPrimitives />\n)}',
+    '<Left>\n<UIPrimitives />\n</Left>\n<Right>\n<UIPrimitives />\n</Right>',
+    '<!--\n<UIPrimitives />\n<UIPrimitives />\n-->',
+    '---\nconst example = `\n<UIPrimitives />\n<UIPrimitives />\n`\n---\n<UIPrimitives />'
+  ])('leaves ambiguous runtime mounts untouched in %s', async source => {
+    const file = 'src/layouts/Base.astro'
+    await write(file, source)
+    const result = await fixLumenDiagnostics(report([duplicateRuntime(file)]), { dryRun: false })
+    expect(result.fixes[0]?.status).toBe('skipped')
+    expect(await readFile(join(root, file), 'utf8')).toBe(source)
+  })
+
   it('leaves imports with bindings or media queries for a person', async () => {
     const source = "@import '@santi020k/lumen-react/styles.css';\n@import '@santi020k/lumen-react/styles.css' screen;\n"
 

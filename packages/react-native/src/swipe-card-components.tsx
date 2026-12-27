@@ -71,8 +71,9 @@ export interface LumenSwipeCardStackProps extends Pick<ViewProps, 'nativeID' | '
   /** Cards from top to bottom. Only the first is interactive; the next two show as layers behind it. */
   items: readonly LumenSwipeCardStackItem[]
   /**
-   * Called once per top card after its fly-out finishes (at once with Reduce Motion). Remove that item from
-   * `items` to deal the next card; until then the swiped card stays dismissed.
+   * Called once after the fly-out finishes, immediately with Reduce Motion, or when another card
+   * replaces the top during the exit. Clearing the deck cancels a pending choice. Remove the
+   * chosen item by ID to deal the next card.
    */
   onSwipe: (id: string, direction: LumenSwipeCardDirection) => void
   /** Action chosen by swiping toward the start edge (left in LTR, right in RTL), for example `Skip`. */
@@ -144,7 +145,7 @@ const useReducedMotion = (translateX: Animated.Value): boolean => {
 interface SwipeCardGestureOptions {
   actions: Record<LumenSwipeCardDirection, LumenSwipeCardAction>
   /** Delivers `onSwipe` after the fly-out instead of at commit, so a stack deals the next card once this one is gone. */
-  deferSwipe: boolean
+  deferSwipe: LumenSwipeCardProps['onSwipe']
   disabled: boolean
   duration: number
   onSwipe: ((direction: LumenSwipeCardDirection) => void) | undefined
@@ -256,9 +257,9 @@ const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
     deliver?.()
   }, [reducedMotion, translateX])
 
-  useEffect(
+  useLayoutEffect(
     () => () => {
-      // An unmounted card never reports a swipe whose fly-out it did not finish.
+      // Stop the old surface before the stack handles a replacement.
       pending.current = undefined
 
       motion.current?.stop()
@@ -275,7 +276,7 @@ const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
 
     setSwiped(direction)
 
-    const deferred = deferSwipe && !reducedMotion
+    const deferred = reducedMotion ? undefined : deferSwipe
 
     if (reducedMotion) {
       translateX.setValue(0)
@@ -283,6 +284,7 @@ const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
       const exit = getLumenSwipeCardPhysicalSign(direction, rtl) * Math.max(width, lumenSwipeCardMinDistance) * 1.5
 
       if (deferred) {
+        deferred(direction)
         pending.current = () => {
           onSwipe?.(direction)
         }
@@ -493,6 +495,7 @@ const Deck = ({ cards, children, distance, testID, translateX }: DeckProps): Rea
  * outcome is announced politely. Uses React Native's built-in PanResponder and Animated.
  */
 const SwipeSurface = ({
+  deferSwipe,
   previews,
   accessibilityLabel,
   children,
@@ -503,7 +506,10 @@ const SwipeSurface = ({
   startAction,
   style,
   testID
-}: LumenSwipeCardProps & { previews?: readonly LumenSwipeCardStackItem[] }): ReactElement => {
+}: LumenSwipeCardProps & {
+  deferSwipe?: LumenSwipeCardProps['onSwipe']
+  previews?: readonly LumenSwipeCardStackItem[]
+}): ReactElement => {
   const theme = useLumenTheme()
   const rtl = I18nManager.isRTL
   const [width, setWidth] = useState(0)
@@ -511,7 +517,7 @@ const SwipeSurface = ({
 
   const { announcement, commit, reducedMotion, responder, swiped, translateX } = useSwipeCardGesture({
     actions,
-    deferSwipe: previews !== undefined,
+    deferSwipe,
     disabled,
     duration: theme.durations.slow,
     onSwipe,
@@ -595,6 +601,20 @@ export const LumenSwipeCard = (props: LumenSwipeCardProps): ReactElement => <Swi
 /** A controlled stack. Remove the top ID after its exit to deal the next card. */
 export const LumenSwipeCardStack = ({ items, empty, onSwipe, ...props }: LumenSwipeCardStackProps): ReactElement => {
   const top = items[0]
+  const latestOnSwipe = useRef(onSwipe)
+  const pending = useRef<{ id: string; direction: LumenSwipeCardDirection } | undefined>(undefined)
+
+  // A refresh can replace the keyed surface before its animation finishes. The stack
+  // still owns the choice, and uses the refreshed callback to update the latest deck.
+  useLayoutEffect(() => {
+    latestOnSwipe.current = onSwipe
+    const choice = pending.current
+    if (!choice || choice.id === top?.id) return
+
+    pending.current = undefined
+    if (top) onSwipe(choice.id, choice.direction)
+  }, [onSwipe, top])
+
   if (!top)
     return (
       <View nativeID={props.nativeID} style={props.style} testID={props.testID}>
@@ -606,8 +626,12 @@ export const LumenSwipeCardStack = ({ items, empty, onSwipe, ...props }: LumenSw
       {...props}
       key={top.id}
       accessibilityLabel={top.accessibilityLabel}
+      deferSwipe={direction => {
+        pending.current = { id: top.id, direction }
+      }}
       onSwipe={direction => {
-        onSwipe(top.id, direction)
+        pending.current = undefined
+        latestOnSwipe.current(top.id, direction)
       }}
       previews={items.slice(1, 3)}
     >

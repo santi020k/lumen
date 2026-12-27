@@ -201,6 +201,7 @@ const gridColumns = (locale: string): LumenGridColumn<Customer>[] => [
 ]
 
 const cellMessages: Record<LumenGridCellIssue['code'], string> = {
+  ambiguousRowId: 'More than one row has this ID.',
   custom: 'Check this value.',
   invalid: 'This value has the wrong format.',
   notAnOption: `Use one of: ${plans.join(', ')}.`,
