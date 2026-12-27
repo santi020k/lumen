@@ -1,7 +1,8 @@
-<!-- Import adaptive-overlay.ts and the foundation stylesheet once. Edit IDs and fallback route together. -->
-<div class="adaptive-elements-owner">
+<!-- Import adaptive-overlay.ts and the foundation stylesheet once. Edit IDs and fallback route together.
+     For a wide-screen popover beside the trigger, add adaptive-overlay--anchored to the dialog's class. -->
+<div class="adaptive-elements-owner adaptive-overlay-owner">
   <lumen-link class="adaptive-elements-fallback"><a href="/settings/">Edit preferences</a></lumen-link>
-  <lumen-button class="adaptive-elements-trigger" data-ui-dialog-trigger="adaptive-owner" aria-haspopup="dialog" aria-controls="adaptive-dialog">Edit preferences</lumen-button>
+  <lumen-button class="adaptive-elements-trigger adaptive-overlay-trigger" data-ui-dialog-trigger="adaptive-owner" aria-haspopup="dialog" aria-controls="adaptive-dialog">Edit preferences</lumen-button>
   <lumen-dialog id="adaptive-owner" layout="responsive">
     <dialog id="adaptive-dialog" class="adaptive-overlay" aria-labelledby="adaptive-title">
       <lumen-dialog-header class="adaptive-overlay__heading">

@@ -325,6 +325,7 @@ const help = [
   '  lumen create           Create a web app, Expo app, Swift package, or Compose screen',
   '  lumen theme import <brand.json>  Write a palette stylesheet from brand colors, checked for contrast',
   '  lumen upgrade --preview  Show the dependency diff and source changes for an upgrade, without writing',
+  '                         Add --before, --after and --out to also write a screenshot comparison report',
   '  lumen rollout [version] [repositories...]  Inventory or upgrade pnpm consumers',
   '  lumen codemod react-native-icons  Preview static name to icon prop changes for Lumen 7',
   '  lumen migrate          Retired in Lumen 7. Run lumen doctor and audit-consumer --version 7.0.0',
@@ -349,8 +350,12 @@ const help = [
   '  --json                 Print JSON for add, list, show, inspect, init, create, codemod, context, doctor,',
   '                         theme, upgrade and audits',
   '  --fix                  doctor: apply safe fixes; with --dry-run, print them without writing',
-  '  --preview              upgrade: print the migration diff (upgrade never writes files)',
-  '  --out <file>           theme import: stylesheet to write (default src/styles/lumen-<name>.css)',
+  '  --preview              upgrade: print the migration diff (writes only an explicit --out report)',
+  '  --before <file>        upgrade --preview: your local screenshot before the upgrade (PNG, JPEG, GIF',
+  '                         or WebP, up to 8 MiB and 16384 px per side; relative to the current directory)',
+  '  --after <file>         upgrade --preview: your local screenshot after the upgrade (same limits)',
+  '  --out <file>           theme import: stylesheet to write (default src/styles/lumen-<name>.css);',
+  '                         upgrade --preview: new self-contained .html comparison (never overwrites)',
   '  --build-report <file>  audit-unused: Lumen build report (default .cache/lumen/build-report.json)',
   '  --build-dir <path>     audit-unused: build output that holds the report assets (default dist)',
   '  --version <semver>     Explicit target for audit-consumer and upgrade (default bundled release)',
@@ -512,7 +517,7 @@ const run = async () => {
     case 'upgrade': {
       if (!options.preview) {
         throw new Error(
-          'Usage: lumen upgrade --preview [--version <semver>] [--cwd <path>] [--json]. Apply with lumen rollout <version> --apply.'
+          'Usage: lumen upgrade --preview [--version <semver>] [--cwd <path>] [--json] [--before <png> --after <png> --out <report.html>]. Apply with lumen rollout <version> --apply.'
         )
       }
 
@@ -520,10 +525,37 @@ const run = async () => {
 
       setTypeScriptProject(repository)
 
+      const { beforePath, afterPath, outPath } = options
+      const comparisonModule =
+        beforePath && afterPath && outPath ? await import('./upgrade-preview-comparison.js') : undefined
+
+      // Check the screenshots and the output path before the slower preview, and write nothing yet.
+      const prepared =
+        comparisonModule && beforePath && afterPath && outPath
+          ? await comparisonModule.prepareLumenUpgradeComparison({
+              after: afterPath,
+              base: process.cwd(),
+              before: beforePath,
+              out: outPath
+            })
+          : undefined
+
       const { formatLumenUpgradePreview, previewLumenUpgrade } = await import('./upgrade-preview.js')
       const preview = await previewLumenUpgrade(repository, versionValue, manifestPath)
 
-      output = json ? JSON.stringify(preview, undefined, 2) : formatLumenUpgradePreview(preview)
+      const comparison =
+        comparisonModule && prepared ? await comparisonModule.writeLumenUpgradeComparison(prepared, preview) : undefined
+
+      if (json) {
+        output = JSON.stringify(comparison ? { ...preview, visualComparison: comparison } : preview, undefined, 2)
+      } else {
+        const text = formatLumenUpgradePreview(preview)
+
+        output =
+          comparisonModule && comparison
+            ? `${text}\n\n${comparisonModule.formatLumenUpgradeComparison(comparison)}`
+            : text
+      }
 
       if (preview.source.some(step => step.blocking)) process.exitCode = 1
 

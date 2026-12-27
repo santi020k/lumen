@@ -242,6 +242,16 @@ lumen add validated-form --target react
 lumen add operational-records --target react
 ```
 
+The React `operational-records` install also includes `src/lumen/records-workspace.tsx`.
+Render `<RecordsWorkspace />` with Lumen React styles and matching versions of Lumen React and
+Core. Try pasting a tab-separated customer name and billing email into the first name field.
+One invalid value rejects the entire paste. Use Undo and Redo to revisit accepted edits.
+Switch currency formats, expand the activity months and resize the table into cards while editing.
+
+Open **Filter customers** to combine conditions. The URL carries the current filters and the
+browser stores named filters locally. Keep sensitive values out of filters and shared URLs.
+The sample rows reset on reload. Connect your own authorized data source before using real records.
+
 For schema validation, forms inside dialogs, captcha widgets, and character limits, see
 [form recipes](form-recipes.md) and the `schema-form`, `form-dialog`, and `captcha-field` recipes.
 

@@ -187,6 +187,47 @@ describe('CLI option validation', () => {
     expect(() => parseCliOptions(argv)).toThrow(expected)
   })
 
+  it('keeps upgrade --preview read-only unless all comparison paths are given', () => {
+    const plain = parseCliOptions(['upgrade', '--preview'])
+
+    expect(plain.beforePath).toBeUndefined()
+    expect(plain.afterPath).toBeUndefined()
+    expect(plain.outPath).toBeUndefined()
+
+    expect(
+      parseCliOptions([
+        'upgrade',
+        '--preview',
+        '--before',
+        'shots/before.png',
+        '--after',
+        'shots/after.png',
+        '--out',
+        'compare.html'
+      ])
+    ).toMatchObject({
+      afterPath: 'shots/after.png',
+      beforePath: 'shots/before.png',
+      names: [],
+      outPath: 'compare.html'
+    })
+  })
+
+  it.each([
+    [['upgrade', '--preview', '--before', 'a.png', '--after', 'b.png'], 'All three are required together'],
+    [['upgrade', '--preview', '--out', 'r.html'], 'All three are required together'],
+    [['upgrade', '--before', 'a.png', '--after', 'b.png', '--out', 'r.html'], 'All three are required together'],
+    [
+      ['upgrade', '--preview', '--before', 'a.png', '--before', 'c.png', '--after', 'b.png', '--out', 'r.html'],
+      'All three are required together'
+    ],
+    [['upgrade', '--preview', '--before', 'a.png', '--after', 'a.png', '--out', 'r.html'], 'two different screenshots'],
+    [['upgrade', '--preview', '--before', 'a.png', '--after', 'b.png', '--out', 'a.png'], 'must differ'],
+    [['upgrade', '--preview', '--before', '--after', 'b.png'], 'Provide a screenshot path after --before.']
+  ])('rejects incomplete upgrade comparison arguments %j', (argv, expected) => {
+    expect(() => parseCliOptions(argv)).toThrow(expected)
+  })
+
   it('does not echo registry token values on validation errors', () => {
     const secret = 'secret-lumen-token-value'
 

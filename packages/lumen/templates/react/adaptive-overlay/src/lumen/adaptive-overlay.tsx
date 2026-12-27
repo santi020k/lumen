@@ -21,6 +21,8 @@ export interface AdaptiveOverlayProps {
   triggerLabel: string
   closeLabel: string
   fallbackHref: string
+  /** Wide screens show the dialog next to its trigger where CSS anchor positioning is supported. */
+  anchored?: boolean
   children: ReactNode
 }
 
@@ -35,15 +37,17 @@ export const AdaptiveOverlay = ({
   triggerLabel,
   closeLabel,
   fallbackHref,
+  anchored = false,
   children
 }: AdaptiveOverlayProps) => {
   const ready = useSyncExternalStore(subscribe, hydrated, server)
   const [open, setOpen] = useState(false)
 
   return (
-    <div>
+    <div className="adaptive-overlay-owner">
       {ready ? (
         <Button
+          className="adaptive-overlay-trigger"
           aria-haspopup="dialog"
           aria-controls={id}
           onClick={event => {
@@ -58,7 +62,7 @@ export const AdaptiveOverlay = ({
         <Link href={fallbackHref}>{triggerLabel}</Link>
       )}
       <Dialog
-        className="adaptive-overlay"
+        className={anchored ? 'adaptive-overlay adaptive-overlay--anchored' : 'adaptive-overlay'}
         layout="responsive"
         id={id}
         open={open}
