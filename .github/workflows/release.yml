@@ -219,6 +219,12 @@ jobs:
               fi
             done
 
+      - name: Refresh the Astro starter after npm verification
+        if: steps.publish.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run astro-starter.yml --ref main -f revision="$GITHUB_SHA"
+
       - name: Create repository version tag and GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}

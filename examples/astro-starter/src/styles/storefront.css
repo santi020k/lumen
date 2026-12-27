@@ -240,6 +240,167 @@
   font-weight: 600;
 }
 
+/* Hero stage. Every theme sees the plain drawing; the Dots theme layers light, dots and an index on it. */
+.starter-hero-stage {
+  position: relative;
+  overflow: clip;
+  border-radius: var(--ui-radius-lg);
+}
+
+.starter-hero-light,
+.starter-hero-morph,
+.starter-hero-index,
+.starter-bag-dots {
+  display: none;
+}
+
+:root[data-lumen-preset="dots"] .starter-store-hero .ui-hero__title {
+  font-size: clamp(3rem, 1.5rem + 6.5cqi, 5.75rem);
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+}
+
+@media (min-width: 40.0625rem) {
+  :root[data-lumen-preset="dots"] .starter-hero-gallery {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-light {
+  --starter-light: color-mix(in oklab, hsl(var(--warning)) 55%, hsl(var(--brand)));
+
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--starter-light-x, 50%) var(--starter-light-y, 38%),
+    color-mix(in oklab, var(--starter-light) 34%, transparent),
+    transparent 48%
+  );
+}
+
+/* A halftone screen that shows only near the light. */
+:root[data-lumen-preset="dots"] .starter-hero-light::before {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(hsl(var(--ink) / 0.22) 1px, transparent 1.6px);
+  background-size: 9px 9px;
+  content: "";
+  mask-image: radial-gradient(
+    circle at var(--starter-light-x, 50%) var(--starter-light-y, 38%),
+    black,
+    transparent 42%
+  );
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-morph {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: auto;
+}
+
+:where(:root[data-lumen-preset="dots"]) .starter-hero-morph > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Once the dots are live they are the lamp; the drawing stays faintly beneath them. */
+:root[data-lumen-preset="dots"] .starter-hero-stage:has(.starter-hero-morph[data-dots]) .starter-art-object {
+  opacity: 0.32;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-index {
+  position: absolute;
+  inset: 0.875rem 1rem auto;
+  display: flex;
+  justify-content: space-between;
+  color: hsl(var(--ink-muted));
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* The badge keeps the count for assistive technology; the dots draw it. */
+:root[data-lumen-preset="dots"] .starter-bag-count {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:root[data-lumen-preset="dots"] .starter-bag-dots {
+  display: inline-block;
+  min-width: 1.5ch;
+  color: hsl(var(--brand));
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-lumen-preset="dots"]:not([data-ui-motion="reduce"])
+    .starter-hero-stage:has(.starter-hero-morph[data-dots])
+    .starter-art-object {
+    animation: starter-art-resolve 1.4s 1.1s var(--ui-ease, ease) both;
+  }
+
+  /* The pointer moves the light with a short ease. */
+  :root[data-lumen-preset="dots"]:not([data-ui-motion="reduce"]) .starter-hero-light {
+    transition:
+      --starter-light-x 220ms ease-out,
+      --starter-light-y 220ms ease-out;
+  }
+
+  /* Without a pointer, the light drifts on its own while the hero is visible. */
+  :root[data-lumen-preset="dots"]:not([data-ui-motion="reduce"])
+    .starter-hero-stage[data-visible]:not([data-lit])
+    .starter-hero-light {
+    animation: starter-light-drift 9s ease-in-out infinite alternate;
+  }
+}
+
+@property --starter-light-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@property --starter-light-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 38%;
+}
+
+@keyframes starter-art-resolve {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes starter-light-drift {
+  from {
+    --starter-light-x: 32%;
+    --starter-light-y: 30%;
+  }
+
+  to {
+    --starter-light-x: 68%;
+    --starter-light-y: 46%;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-lumen-preset="dots"] .starter-hero-light {
+    display: none;
+  }
+}
+
 /* Service strip */
 .starter-services {
   display: grid;

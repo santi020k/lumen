@@ -30,7 +30,7 @@ const resources = [
     <div class="collection">
       <Playground />
       <SoundStudy />
-      <section id="picks" data-dot-stop class="chapter shapes" aria-labelledby="shape-title">
+      <section id="picks" data-dot-stop data-theme="dark" class="chapter shapes" aria-labelledby="shape-title">
         <div class="intro">
           <span class="chapter-label"><span>05</span> Playground</span>
           <h2 id="shape-title">Give it <em>shape.</em></h2>
@@ -124,6 +124,15 @@ const resources = [
     text-wrap:pretty;
   }
   .journey[data-flight] :global(.more,.controls) {text-shadow:0 1px 5px hsl(var(--canvas)),0 0 7px hsl(var(--canvas))}
+  /* 04 Sound and 05 Shapes share one black scene with Lumen dark tokens in both themes. */
+  .collection {--page:var(--canvas)}
+  .collection :global(.sound-study),.shapes {
+    --canvas:0 0% 0%;
+    --fade:clamp(2.5rem,5vw,3.75rem);
+    color:hsl(var(--ink));
+  }
+  .collection :global(.sound-study) {background:linear-gradient(hsl(var(--page)),hsl(var(--canvas)) var(--fade))}
+  .shapes {background:linear-gradient(to top,hsl(var(--page)),hsl(var(--canvas)) var(--fade))}
   .chapter {display:grid;justify-items:center;text-align:center;align-content:center;overflow:clip;min-height:100svh;padding:6rem 0 5rem}
   .chapter-label {display:flex;align-items:center;justify-content:center;gap:.8rem;text-transform:uppercase;font:500 .74rem/1.4 var(--mono);letter-spacing:.095em;margin-bottom:1.55rem}
   .chapter-label span {color:hsl(var(--brand));display:flex;align-items:center;gap:.8rem}

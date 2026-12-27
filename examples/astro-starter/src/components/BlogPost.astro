@@ -38,7 +38,7 @@ interface Props {
 }
 
 const { basePath, post } = Astro.props
-const { author, cover, coverTone, description, pubDate, tags, title, updatedDate } = post.data
+const { author, description, pubDate, tags, title, updatedDate } = post.data
 
 const { Content, headings } = await render(post.entry)
 const contents = postContents(headings)
@@ -114,14 +114,7 @@ const contentsLabel = 'On this page'
 
   <!-- No scroll reveal here: a cover hidden until it reveals would vanish from the morph. -->
   <div class="starter-post-cover-frame">
-    <PostCover
-      class="starter-post-cover"
-      cover={cover}
-      data-starter-motion-part="cover"
-      seed={post.id}
-      size="hero"
-      tone={coverTone}
-    />
+    <PostCover animated class="starter-post-cover" data-starter-motion-part="cover" post={post} size="hero" />
   </div>
 
   <div class:list={['starter-post-layout', contents.length > 0 && 'starter-post-layout-with-contents']}>

@@ -15,7 +15,38 @@ did not run the Rust renderer.
 The React server markup was also exercised in Chromium and WebKit at 320 pixels in Spanish and 1440
 pixels in English. Reversing a keyboard toggle reopened the inner panel. Changing the ancestor to
 reduced motion during exit settled the outer panel. The open layout fit all ten presets in both
-schemes. The remaining components received source review only.
+schemes. See the [workflow observations](lumen-72-workflows.md) for later keyboard checks.
+
+### Dot playback in simulated Safari at `5770e5c69`
+
+Safari ran on an isolated iPhone 17e simulator with iOS 27.2, en-US, a 390 × 699 CSS pixel
+viewport and motion enabled. Each scene used React server markup, the shared CSS and its
+core binder on a local page for 4.8 seconds. DotImage loaded the local lake after binding.
+The globe and map both had completed and planned routes.
+
+| Scene                           | Draws | Draw p95 (ms) | Draw max (ms) | Callback gap p95 (ms) |
+| ------------------------------- | ----: | ------------: | ------------: | --------------------: |
+| DotField, high density          |   143 |             1 |             5 |                    17 |
+| DotSurface, full width, pending |   144 |             2 |             6 |                    17 |
+| DotVeil, 960 px of text         |   140 |             1 |             2 |                    17 |
+| DotImage, full width            |    89 |             4 |             6 |                    29 |
+| DotGlobe, turning               |   211 |             3 |           479 |                    17 |
+| WorldMap, assembling            |    49 |             1 |             7 |                   300 |
+
+The fixture recorded the cost and interval arguments passed to `DotDetail.sample`.
+Draw time includes scene execution and canvas submission. It excludes deferred GPU work.
+The interval measures the preceding animation callback gap for sampled frames, excluding
+zero intervals at startup. Both percentiles use nearest rank. A zero cost can reflect timer
+precision. The map's callback gaps remained long despite low draw costs.
+
+The globe exceeded 8 ms three times (479, 26 and 14 ms). Its first draw took 38 ms on
+`e4cc568f7` and 479 ms here. Host load varied, so these samples cannot establish a speedup
+or a device budget. Repeat on physical phones before adjusting density.
+
+In separate Chromium and WebKit fixtures, all 3,753 decoded globe points matched the earlier
+revision exactly. Twelve unchanged layout refreshes issued zero canvas dimension writes,
+down from 24. A painted pixel remained opaque until redraw. A width-only resize still updated
+the backing width and called the scene layout.
 
 ## Web and Dioxus
 

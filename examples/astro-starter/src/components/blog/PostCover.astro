@@ -1,34 +1,56 @@
 ---
+import DotField from '@santi020k/lumen-astro/components/DotField'
 import DotPoster from '@santi020k/lumen-astro/components/DotPoster'
 import Graphic from '@santi020k/lumen-astro/components/Graphic'
 import VisualEffect from '@santi020k/lumen-astro/components/VisualEffect'
 import type { HTMLAttributes } from 'astro/types'
 
-import type { BlogPost } from '../../lib/posts'
+import { type BlogPost, postDateTime, readingMinutes } from '../../lib/posts'
+import { site } from '../../site'
 
 /** Other attributes, such as the `data-starter-motion-part` route motion reads, pass to the surface. */
 interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
   class?: string
   /** `card` for grid cards, `feature` for the index lead, `hero` for the post header. */
   size?: 'card' | 'feature' | 'hero'
-  cover: BlogPost['data']['cover']
-  tone: BlogPost['data']['coverTone']
-  /** Stable key for the Dots theme poster, such as the post slug. Defaults to the pattern and tone. */
-  seed?: string
+  post: BlogPost
+  /**
+   * In the Dots theme, draw the cover as a slowly moving field over the seeded poster. Use it for at
+   * most one cover per page, so each page has a single continuously animated scene.
+   */
+  animated?: boolean
 }
 
-const { class: className, cover, seed, size = 'card', tone, ...rest } = Astro.props
+const { animated = false, class: className, post, size = 'card', ...rest } = Astro.props
+const { cover, coverTone: tone, pubDate, tags } = post.data
+const minutes = readingMinutes(post)
 
 // Each tone gets its own surface treatment, so two posts that share a pattern still look distinct.
 const effect = ({ accent: 'aurora', brand: 'mesh', neutral: 'grain' } as const)[tone]
 const intensity = tone === 'neutral' ? 0.9 : { card: 0.45, feature: 0.55, hero: 0.55 }[size]
+
+// The Dots artwork comes from the post itself: its slug, date and tags seed the poster; its cover picks
+// the field pattern, a longer read moves more slowly, and more tags make a denser field.
+const seed = [post.id, postDateTime(pubDate), ...tags].join(':')
+const pattern = ({ glow: 'wave', grid: 'lattice', orbit: 'orbit' } as const)[cover]
+const speed = Math.max(0.3, Math.min(0.9, 1.1 - minutes * 0.08))
+const density = tags.length > 1 ? 'medium' : 'low'
+const month = new Intl.DateTimeFormat(site.locale, { month: 'short', timeZone: 'UTC', year: 'numeric' }).format(pubDate)
+const caption = [month, `${minutes} min`, tags[0]].filter(Boolean).join(' · ')
 ---
 
 <!-- Decorative artwork: original compositions of Lumen graphics, drawn only with theme tokens. -->
 <VisualEffect
   {...rest}
   aria-hidden="true"
-  class:list={['starter-cover', `starter-cover-${cover}`, `starter-cover-${tone}`, `starter-cover-size-${size}`, className]}
+  class:list={[
+    'starter-cover',
+    `starter-cover-${cover}`,
+    `starter-cover-${tone}`,
+    `starter-cover-size-${size}`,
+    animated && 'starter-cover-animated',
+    className
+  ]}
   intensity={intensity}
   variant={effect}
 >
@@ -52,5 +74,18 @@ const intensity = tone === 'neutral' ? 0.9 : { card: 0.45, feature: 0.55, hero: 
     </span>
   )}
   <!-- Shown only in the Dots theme, once its canvas draws; blog.css keeps the graphics as the fallback. -->
-  <DotPoster class="starter-cover-poster" seed={seed ?? `${cover}-${tone}`} tone={tone} />
+  <DotPoster class="starter-cover-art starter-cover-poster" seed={seed} tone={tone} />
+  {animated && (
+    <DotField
+      backdrop
+      calm={false}
+      class="starter-cover-art starter-cover-field"
+      density={density}
+      interactive={false}
+      pattern={pattern}
+      speed={speed}
+      tone={tone}
+    />
+  )}
+  <span class="starter-cover-caption">{caption}</span>
 </VisualEffect>
