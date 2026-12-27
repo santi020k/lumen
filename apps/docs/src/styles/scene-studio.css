@@ -153,7 +153,7 @@
     gap: 1.2rem;
     padding: 1.625rem;
     min-width: 0;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     color: hsl(var(--ink));
     background: hsl(var(--surface));
     border: 1px solid hsl(var(--line));
@@ -169,8 +169,55 @@
       inset 0 1px #ffffff28,
       0 20px 64px #0b002441;
   }
-  & .mast:has(.mark[hidden]):has([data-layer-view="badge"][hidden]) {
-    display: none;
+  & [data-insert],
+  & [data-global-effects],
+  & [data-layer-effects] {
+    display: contents;
+  }
+  & .assembly > :is(h2, [data-layer-view]:not(.mark, [data-layer-view="badge"])),
+  & .insert {
+    grid-column: 1 / -1;
+  }
+  & .assembly > :is(.mark, [data-layer-view="badge"]) {
+    order: -2;
+  }
+  & .assembly [data-layer-view="badge"] {
+    align-self: center;
+    justify-self: end;
+  }
+  & [data-layer-view] {
+    min-width: 0;
+  }
+  & [data-layer-view][data-selected] {
+    outline: 2px solid hsl(var(--brand) / 0.8);
+    outline-offset: 4px;
+  }
+  & [data-layer-view][data-glass] {
+    backdrop-filter: blur(12px) saturate(150%);
+    background-image: linear-gradient(130deg, #ffffff42, #ffffff08 70%);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: inset 0 0 0 1px #ffffff65;
+    padding: 0.5rem;
+  }
+  & .mark[data-glass] {
+    background-color: hsl(var(--brand-solid) / 0.65);
+  }
+  & [data-layer-view][data-glow] {
+    --halo: drop-shadow(0 0 9px hsl(var(--brand) / 0.9));
+  }
+  & [data-layer-view][data-shadow] {
+    --depth: drop-shadow(0 7px 5px #07062370);
+  }
+  & [data-layer-view]:is([data-glow], [data-shadow]) {
+    filter: var(--halo,) var(--depth,);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-ui-motion="reduce"]) & [data-layer-view][data-lift] {
+      transition: translate 180ms ease-out;
+      &:is(:hover, :focus-within) {
+        translate: 0 -5px;
+      }
+    }
   }
   & .mark {
     display: grid;
@@ -185,11 +232,16 @@
       0 4px 18px hsl(var(--brand) / 0.3);
   }
   & .assembly h2 {
+    order: -1;
     font-size: clamp(1.45rem, 2.2vw, 2rem);
     font-weight: 720;
     line-height: 1.15;
     letter-spacing: -0.04em;
     margin: 0;
+  }
+  & [data-layer-name],
+  & [data-select] .ui-button__content {
+    min-width: 0;
   }
   & .assembly [data-layer-view="action"] .ui-button__content {
     display: flex;
@@ -223,6 +275,9 @@
     height: 16rem;
     border: none;
   }
+  & [data-insert]:has(.insert:not([hidden]) ~ .insert:not([hidden])) iframe {
+    height: 10rem;
+  }
   & .corner,
   & .transport {
     position: absolute;
@@ -253,6 +308,16 @@
     background: hsl(var(--surface) / 0.86);
     backdrop-filter: blur(12px);
     color: hsl(var(--ink));
+  }
+  & .viewport:has(.insert:not([hidden])) .transport {
+    position: static;
+    justify-self: end;
+    margin-block: 1rem -3rem;
+  }
+  & .viewport:has(.insert:not([hidden])) {
+    max-height: max(28rem, 65dvh);
+    overflow-y: auto;
+    align-items: safe center;
   }
   & .inspector {
     display: grid;
@@ -316,9 +381,65 @@
   }
   & .options {
     display: grid;
-    gap: 0.9375rem;
+    gap: 0.25rem;
+    grid-template-columns: minmax(0, 1fr);
     border-top: var(--studio-border);
     padding-top: 1rem;
+  }
+  & [data-layer-row] {
+    border-radius: 0.75rem;
+    gap: 0.125rem;
+    margin-inline: -0.5rem;
+    padding-inline-end: 0.5rem;
+    flex-wrap: nowrap;
+  }
+  & [data-layer-row]:is(:hover, :focus-within) {
+    background: hsl(var(--surface-muted));
+  }
+  & [data-layer-row][data-selected],
+  & [data-scope] {
+    background: hsl(var(--brand) / 0.09);
+    color: hsl(var(--brand));
+  }
+  & [data-layer-row][data-dragging] {
+    box-shadow: inset 0 0 0 1px hsl(var(--brand));
+    background: hsl(var(--surface-strong));
+  }
+  & [data-handle],
+  & [data-remove] {
+    color: hsl(var(--ink-muted));
+    width: 2rem;
+    flex-shrink: 0;
+  }
+  & [data-handle] {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    &:active {
+      cursor: grabbing;
+    }
+  }
+  & [data-select] {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    min-height: 2.625rem;
+    justify-content: flex-start;
+    text-align: start;
+    padding-inline: 0.25rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    color: inherit;
+    font-size: 0.875rem;
+  }
+  & [data-scope] {
+    font-size: 0.875rem;
+    padding: 0.375rem 1rem;
+    overflow-wrap: anywhere;
+  }
+  & .curves button {
+    min-height: 2rem;
+    justify-content: center;
   }
   & .field {
     display: grid;
@@ -406,7 +527,7 @@
     animation: none;
   }
 }
-@media (max-width: 62rem) {
+@container playground (max-width: 57rem) {
   .scene-workbench {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -426,17 +547,17 @@
   .scene-workbench .templates button {
     font-size: 0.75rem;
     gap: 0.28rem;
-    padding-inline: 0.4rem;
+    padding-inline: 0.28rem;
   }
   .scene-workbench .commands button {
-    width: 2.375rem;
+    width: 1.8rem;
+    min-width: 0;
     height: 2.5rem;
     padding: 0;
     justify-content: center;
   }
   .scene-workbench .commands [data-share-scene] .share-label {
-    position: absolute;
-    clip-path: inset(50%);
+    display: none;
   }
   .scene-workbench .viewport {
     padding: 3.25rem 0.75rem 3.8rem;
@@ -469,12 +590,12 @@
 }
 
 @media (max-width: 62rem) and (min-height: 44rem) {
-  .scene-workbench .desk:has(.insert[hidden]) {
+  .scene-workbench .desk:not(:has(.insert:not([hidden]))) {
     position: sticky;
     z-index: 4;
     top: 0;
   }
-  .scene-workbench .desk:has(.insert[hidden]) .viewport {
+  .scene-workbench .desk:not(:has(.insert:not([hidden]))) .viewport {
     max-height: 46dvh;
     min-height: min(23rem, 42dvh);
     overflow-y: auto;
@@ -489,15 +610,28 @@
   .scene-workbench .viewport {
     padding-inline: 0.25rem;
   }
-  .scene-workbench .desk:has(.insert[hidden]) {
+  .scene-workbench .desk:not(:has(.insert:not([hidden]))) {
     position: relative;
   }
-  .scene-workbench .desk:has(.insert[hidden]) .viewport {
+  .scene-workbench .desk:not(:has(.insert:not([hidden]))) .viewport {
     max-height: none;
   }
   .scene-workbench .assembly {
+    grid-template-columns: minmax(0, 1fr);
     padding: 0.625rem;
   }
+  .scene-workbench .assembly [data-layer-view="badge"] {
+    justify-self: start;
+    white-space: normal;
+    max-width: 100%;
+  }
+  .scene-workbench .assembly [data-layer-view="action"] {
+    padding-inline: 0.375rem;
+    white-space: normal;
+    height: auto;
+  }
+  .scene-workbench .assembly [data-layer-view="action"] .ui-button__content,
+  .scene-workbench .inspector [data-layer-row],
   .scene-workbench .meter {
     flex-wrap: wrap;
   }
