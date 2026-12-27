@@ -8176,8 +8176,25 @@ export const Rating = ({
   ...props
 }: RatingProps) => {
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
   const [score, setScore, restoreScore] = useControllableState<number>({ defaultValue, onChange: onValueChange, value })
   const checkedStar = Math.floor(score)
+  // Each pick gets one commit to take effect, even if a controlled parent rejects it.
+  const [pick, setPick] = useState<{ star: number }>()
+  const handledPick = useRef(pick)
+
+  useLayoutEffect(() => {
+    if (!pick || handledPick.current === pick) return
+
+    handledPick.current = pick
+    const input = inputRef.current
+
+    if (pick.star !== score || !input) return
+
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }, [pick, score])
+
   // One tab stop: the selected star, or the first one while nothing is selected.
   const tabStop = Math.max(1, checkedStar)
   const stars = Array.from({ length: max }, (_, i) => i + 1)
@@ -8204,7 +8221,10 @@ export const Rating = ({
   }, [defaultValue, restoreScore])
 
   const select = (star: number): void => {
-    if (star !== score) setScore(star)
+    if (star === score) return
+
+    setPick({ star })
+    setScore(star)
   }
 
   const handleStarKeyDown = (event: KeyboardEvent<HTMLButtonElement>, star: number): void => {
@@ -8234,7 +8254,9 @@ export const Rating = ({
     'data-readonly': readonly ? 'true' : 'false'
   }
 
-  const formInput = name && <input data-ui-rating-input disabled={score <= 0} name={name} type="hidden" value={score} />
+  const formInput = name && (
+    <input data-ui-rating-input disabled={score <= 0} name={name} ref={inputRef} type="hidden" value={score} />
+  )
 
   if (readonly) {
     return (

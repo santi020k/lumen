@@ -100,6 +100,8 @@
 
 - Keep the caret beside the edited digits when deleting formatting in a phone number.
 
+- Changing a named `Rating` now updates managed form validation after the new score is available.
+
 - Correct a full `InputOTP` code by clicking a digit or typing over it. In Safari, clicking a digit while the field has focus did nothing before. The caret stays in place when an invalid character is removed, keyboard shortcuts and text selection work, a paste without usable characters keeps the code, and the segments follow later changes to `disabled` and `aria-invalid`.
 
 - Explore labeled DotChart items with a tap, keyboard or screen reader. Identify the selected DotGlobe route and keep DotWave playback from repeatedly announcing the time over the recording.

@@ -98,6 +98,8 @@
 
 ### Patch Changes
 
+- `lumen-qr-code` keeps fallback images when a value cannot be encoded and restores them when the value is removed.
+
 - Announce the first load of a `DataTable` that connects with `loading` set. The status text now follows the empty live region in a later task, so VoiceOver in Safari can read it.
 
 - Correct a full `InputOTP` code by clicking a digit or typing over it. In Safari, clicking a digit while the field has focus did nothing before. The caret stays in place when an invalid character is removed, keyboard shortcuts and text selection work, a paste without usable characters keeps the code, and the segments follow later changes to `disabled` and `aria-invalid`.

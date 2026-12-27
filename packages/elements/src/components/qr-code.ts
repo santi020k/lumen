@@ -212,7 +212,13 @@ export class LumenQRCodeElement extends LumenElement {
     // A cloned element carries the parts this one drew, and those aren't a fallback.
     const drawn = new Set<Node>(this.querySelectorAll(':scope > .ui-qr-code__frame, :scope > .ui-qr-code__value'))
 
-    this.#fallback = [...this.childNodes].filter(node => !drawn.has(node) && node.textContent?.trim())
+    // Authored elements stay even without text, such as an `img`; blank text and comments don't.
+    this.#fallback = [...this.childNodes].filter(node => {
+      if (drawn.has(node)) return false
+      if (node.nodeType === node.ELEMENT_NODE) return true
+
+      return node.nodeType === node.TEXT_NODE && Boolean(node.textContent?.trim())
+    })
 
     frame.className = 'ui-qr-code__frame'
 
