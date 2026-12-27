@@ -1,0 +1,9 @@
+[package]
+name = "lumen-gpui-ce-test-support"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[dependencies]
+gpui_platform = { package = "gpui_ce_platform", version = "0.3" }

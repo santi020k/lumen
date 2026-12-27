@@ -2,12 +2,14 @@ import {
   commitLumenTheme,
   isLumenDarkTheme,
   lumenThemeChangeEventName,
+  normalizeLumenThemeTransition,
   observeLumenRootTheme,
   type ResolvedLumenThemeToggleOptions,
   readLumenRootTheme,
   resolveLumenNextTheme,
   resolveLumenThemeToggleOptions,
-  restoreLumenStoredTheme
+  restoreLumenStoredTheme,
+  runLumenThemeDots
 } from '@santi020k/lumen-core'
 
 import { queryScope } from '../scope.js'
@@ -67,6 +69,16 @@ const transition = (
   theme: string,
   options: ResolvedLumenThemeToggleOptions
 ): void => {
+  const kind = normalizeLumenThemeTransition(control.dataset.transition)
+
+  if (kind === 'dots') {
+    runLumenThemeDots(control, source => {
+      commitLumenTheme(root, theme, { ...options, source })
+    })
+
+    return
+  }
+
   const commit = (): void => {
     commitLumenTheme(root, theme, { ...options, source: control })
   }
@@ -74,7 +86,7 @@ const transition = (
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
 
-  if (prefersReducedMotion || isTouchDevice) {
+  if (prefersReducedMotion || isTouchDevice || kind === 'none') {
     commit()
 
     return

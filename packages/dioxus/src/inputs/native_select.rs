@@ -4,7 +4,9 @@
 
 use dioxus::prelude::*;
 
+use super::form_workflow::{use_control_mount, use_report_value};
 use crate::class::compose;
+use crate::form::{RequiredAttribute, use_field_control};
 use crate::{ControlSize, SelectOption};
 
 /// Props for [`NativeSelect`].
@@ -43,8 +45,13 @@ pub struct NativeSelectProps {
 
 /// A styled native `<select>`. Use it when the platform picker is a requirement; otherwise prefer
 /// [`Select`](crate::Select), which also works on Dioxus Native.
+///
+/// Inside a labelled [`Field`](crate::Field) it takes the field's `id`, `name`, and `required`,
+/// and inside a managed [`Form`](crate::Form) it reports its selected value.
 #[component]
-pub fn NativeSelect(props: NativeSelectProps) -> Element {
+pub fn NativeSelect(mut props: NativeSelectProps) -> Element {
+    let control = use_field_control(&mut props.attributes, None, RequiredAttribute::Native);
+    let mounted = use_control_mount(control.form.as_ref());
     let placeholder = props.placeholder.clone().filter(|text| !text.is_empty());
     let initial = props
         .default_value
@@ -52,6 +59,28 @@ pub fn NativeSelect(props: NativeSelectProps) -> Element {
         .or_else(|| placeholder.as_ref().map(|_| String::new()));
     let mut current = use_signal(|| initial);
     let selected = props.value.clone().or_else(|| current.cloned());
+
+    // Report a generated default without marking an option selected in the markup.
+    // Explicit child options come first and keep the browser's own selection.
+    let reported = selected.clone().or_else(|| {
+        if control.form.is_none() || props.children != VNode::empty() {
+            return None;
+        }
+        props
+            .options
+            .iter()
+            .find(|choice| !choice.disabled)
+            .map(|choice| choice.value.clone())
+    });
+    let report_value = use_report_value(
+        control.form.as_ref(),
+        control.name.clone(),
+        reported,
+        false,
+        super::number_field_host::has_flag(&props.attributes, "disabled"),
+    );
+
+    let (on_blur, on_mount) = (control.clone(), control.clone());
     let is_selected = |value: &str| selected.as_deref() == Some(value);
     let size = match props.visual_size {
         ControlSize::Default => None,
@@ -63,6 +92,8 @@ pub fn NativeSelect(props: NativeSelectProps) -> Element {
 
     rsx! {
         select {
+            aria_describedby: control.aria_describedby,
+            aria_invalid: control.aria_invalid,
             class,
             oninput: move |event| {
                 if let Some(handler) = oninput {
@@ -71,11 +102,14 @@ pub fn NativeSelect(props: NativeSelectProps) -> Element {
             },
             onchange: move |event: FormEvent| {
                 current.set(Some(event.value()));
+                report_value.call(Some(event.value()));
 
                 if let Some(handler) = onchange {
                     handler.call(event);
                 }
             },
+            onblur: move |_| on_blur.blur(),
+            onmounted: move |event: MountedEvent| on_mount.mount(mounted, &event),
             ..props.attributes,
             if let Some(text) = placeholder {
                 option { disabled: true, selected: is_selected(""), value: "", "{text}" }

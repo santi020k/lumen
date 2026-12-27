@@ -69,25 +69,57 @@ struct LumenOTPCellStyle: Equatable {
     let shadow: LumenResolvedShadow?
     let foreground: Color
     let opacity: Double
+    var bottomLine: LumenFieldLine? = nil
+    /// Whether the cell drops its rounded corners.
+    var square = false
+    /// Whether the cell takes the theme's medium radius, as soft fields do.
+    var roundCorners = false
+    /// The shadow inside an inset cell's edge.
+    var innerShadow: LumenResolvedShadow? = nil
 
-    static func resolve(theme: LumenTheme, active: Bool, invalid: Bool, disabled: Bool) -> Self {
+    /// Cells stay separate marks, so every look keeps an edge, a line or a tint on each of them. Soft
+    /// cells rely on their tint at rest and take their edge back with the caret, an error or
+    /// increased contrast.
+    static func resolve(theme: LumenTheme, active: Bool, invalid: Bool, disabled: Bool,
+                        variant: LumenFieldVariant = .outline, increasedContrast: Bool = false) -> Self {
         let active = active && !disabled
         let border: Color = if active {
             theme.colors.brand
         } else if invalid {
             lumenColorMix(theme.colors.danger, LumenColorMix.invalidBorder, theme.colors.line)
+        } else if variant == .soft && !increasedContrast {
+            .clear
         } else {
-            theme.colors.line
+            variant == .outline ? theme.colors.line : LumenFieldLook.restingEdge(theme)
         }
         // Flat appearances and outline themes draw no blurred depth.
         let shadow = theme.depthShadow(.sm) == nil || active ? nil
             : LumenResolvedShadow(color: theme.colors.ink, opacity: LumenOTPMetrics.shadowOpacity, radius: 1, x: 0, y: 1)
-        return Self(fill: theme.colors.surface,
-                    border: border,
+        let fill: Color = switch variant {
+        case .outline: theme.colors.surface
+        case .filled: LumenFieldLook.tint(theme)
+        case .soft: LumenFieldLook.softTint(theme)
+        case .inset: LumenFieldLook.insetFill(theme)
+        case .underline, .quiet: .clear
+        }
+        let underlined = variant == .underline
+        let lineWidth = active ? LumenFieldLook.focusedLineWidth : LumenFieldLook.lineWidth
+        return Self(fill: fill,
+                    border: underlined ? .clear : border,
                     borderWidth: theme.controlBorderWidth,
-                    haloColor: active ? theme.colors.brand : nil,
-                    shadow: shadow,
+                    haloColor: active && !underlined ? theme.colors.brand : nil,
+                    shadow: variant == .outline ? shadow : nil,
                     foreground: theme.colors.ink,
-                    opacity: disabled ? LumenControlMetrics.disabledOpacity : 1)
+                    opacity: disabled ? LumenControlMetrics.disabledOpacity : 1,
+                    bottomLine: underlined ? LumenFieldLine(color: border, width: lineWidth) : nil,
+                    square: underlined,
+                    roundCorners: variant == .soft,
+                    innerShadow: variant == .inset ? LumenFieldLook.well : nil)
+    }
+
+    /// The cell's corner radius: none when square, the medium radius when soft.
+    func cornerRadius(theme: LumenTheme) -> CGFloat {
+        if square { return 0 }
+        return roundCorners ? theme.surfaceRadius(.md) : theme.controlRadius
     }
 }

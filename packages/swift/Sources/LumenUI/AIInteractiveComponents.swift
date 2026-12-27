@@ -479,7 +479,7 @@ public struct LumenReasoning<Content: View>: View {
             }
             .buttonStyle(LumenAIHighlightButtonStyle(alignment: .leading))
             .accessibilityLabel(Text(verbatim: label))
-            .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+            .accessibilityValue(expanded ? Text("Expanded") : Text("Collapsed"))
 
             if expanded {
                 VStack(alignment: .leading, spacing: LumenSpacing.sm) { content }
@@ -697,6 +697,11 @@ public struct LumenMessageActions<Extra: View>: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: label))
+        // A toolbar can stay in place while its message changes; both states belong to one message.
+        .lumenOnValueChange(of: messageId) { _ in
+            copyFeedback.state = .idle
+            internalFeedback = nil
+        }
         .task(id: copyFeedback) {
             guard copyFeedback.state != .idle else { return }
             try? await Task.sleep(nanoseconds: LumenMessageActionMetrics.feedbackDuration)
@@ -1025,7 +1030,7 @@ public struct LumenToolActivity<Content: View>: View {
             }
             .buttonStyle(LumenToolActivitySummaryStyle())
             .accessibilityLabel(Text(verbatim: label))
-            .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+            .accessibilityValue(expanded ? Text("Expanded") : Text("Collapsed"))
 
             if expanded {
                 VStack(alignment: .leading, spacing: LumenSpacing.sm) {

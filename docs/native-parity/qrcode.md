@@ -9,7 +9,7 @@ four modules, valid range 4–32), error correction (default M), localized
 `.quartile`, `.high`; Compose uses `Low`, `Medium`, `Quartile`, `High`; React
 Native uses `L`, `M`, `Q`, `H`.
 
-QR modules remain black on white in both appearance modes, matching the reference
+QR modules default to black on white in both appearance modes, matching the reference
 encoder and maximizing reader interoperability. Surrounding captions use Lumen
 semantic colors. The quiet zone is inside the supplied size. Sizes must be finite,
 positive, and at most 4096 platform units. Empty, over-capacity or invalid inputs
@@ -23,6 +23,28 @@ return a ready matrix or a categorized error. Swift `LumenQRCodeMatrix` throws
 images need not be identical. Content must decode identically. Remote `src` is
 not accepted: hosts should use the existing Image primitive for already generated
 image assets.
+
+## Differences from the web component
+
+React Native shares the web renderer’s module paths, position markers, colors, gradients and logo
+placement. Use `shape`, `corners`, `color`, `cornerColor`, `background`, `gradient` and `gradientColor`.
+Pass a local image or a React element as `logo` for offline use. A URL may trigger an image request.
+A logo reserves the center and raises correction to H. The component may raise correction when the
+matrix size stays the same. The standalone matrix helper keeps the requested level. SwiftUI,
+Compose and ArkUI draw plain squares.
+
+| Setting          | Web and Dioxus                                 | Native                  |
+| ---------------- | ---------------------------------------------- | ----------------------- |
+| Error correction | `L`, raised when a stronger level adds no size | `M`                     |
+| Quiet zone       | One module, plus the frame's own padding       | Four modules            |
+| Caption          | `caption`, or the value                        | The value               |
+| Existing image   | `src`                                          | Use the Image primitive |
+
+To encode a Wi-Fi network, contact, email, call, message or place in React Native, pass the text from
+`createLumenQRCodeValue` in `@santi020k/lumen-core/qr-code` as `value`. A Wi-Fi value holds the
+password, so set `showValue` to `false`.
+
+## Parity examples
 
 Dedicated `QRCodeParityExample` fragments in each phone playground expose Unicode,
 empty, oversized and restored values plus English/Spanish labels. Wire them into

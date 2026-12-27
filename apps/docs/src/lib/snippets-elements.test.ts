@@ -12,7 +12,7 @@ import { isValidElement, useId } from 'react'
 import * as reactJsxRuntime from 'react/jsx-runtime'
 import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { buildSnippets } from './snippets'
 
@@ -412,7 +412,9 @@ test('copied DataTable loading and empty states match across React and Elements'
   const status = copied.querySelector('.ui-data-table [role="status"]')
 
   expect(status?.textContent).toBe('')
-  await Promise.resolve()
+  await vi.waitFor(() => {
+    expect(status?.textContent).toBe('Loading invoices')
+  })
   expect(copied.querySelector('.ui-data-table [role="status"]')).toBe(status)
 
   for (const root of [preview, copied]) {

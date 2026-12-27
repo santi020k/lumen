@@ -524,6 +524,16 @@ describe('validateCode', () => {
 
     expect(report.issues).toHaveLength(200)
     expect(report.truncated).toBe(true)
+    expect(report.summary.errors).toBe(300)
+  })
+
+  it('stays invalid when the only error comes after the issue limit', () => {
+    const warnings = "<div style={{ color: '#ff0000' }} />\n".repeat(250)
+    const report = validate(`${warnings}<img src="/a.png" />`)
+
+    expect(report.issues).toHaveLength(200)
+    expect(report.summary).toEqual({ errors: 1, infos: 0, warnings: 250 })
+    expect(report.valid).toBe(false)
   })
 
   it('stays linear on adversarial input', () => {

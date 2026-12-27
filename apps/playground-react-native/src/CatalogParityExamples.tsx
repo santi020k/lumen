@@ -18,10 +18,21 @@ import { ColorPickerParityExample } from './ColorPickerParityExample'
 import { CommandParityExample } from './CommandParityExample'
 import { DataTableParityExample } from './DataTableParityExample'
 import {
+  DotFieldParityExample,
+  DotShapeParityExample,
+  DotStatusParityExample,
+  DotSurfaceParityExample,
+  DotVeilParityExample
+} from './DotParityExamples'
+import {
   AccordionParityExample,
   CheckboxCardParityExample,
   CheckboxGroupParityExample,
+  ChoiceListParityExample,
   DescriptionsParityExample,
+  FieldSetParityExample,
+  FormActionsParityExample,
+  FormSectionParityExample,
   PopoverParityExample,
   RadioCardParityExample,
   StatusDotParityExample,
@@ -36,6 +47,7 @@ import { QRCodeParityExample } from './QRCodeParityExample'
 import { RatingParityExample } from './RatingParityExample'
 import { ScheduleParityExample } from './ScheduleParityExample'
 import { StepperParityExample } from './StepperParityExample'
+import { SwipeCardParityExample } from './SwipeCardParityExample'
 import { TableParityExample } from './TableParityExample'
 import { TimelineParityExample } from './TimelineParityExample'
 import { TimerParityExample } from './TimerParityExample'
@@ -118,6 +130,30 @@ export const catalogParityExamples = [
     name: 'Radio card',
     slug: 'radio-card',
     description: 'Single selection through accessible cards.'
+  },
+  {
+    Component: FieldSetParityExample,
+    name: 'Field set',
+    slug: 'field-set',
+    description: 'Related fields in one frame that share rows.'
+  },
+  {
+    Component: FormSectionParityExample,
+    name: 'Form section',
+    slug: 'form-section',
+    description: 'Titled fields with six looks and three label positions.'
+  },
+  {
+    Component: FormActionsParityExample,
+    name: 'Form actions',
+    slug: 'form-actions',
+    description: 'Closing buttons with a politely announced status.'
+  },
+  {
+    Component: ChoiceListParityExample,
+    name: 'Choice list',
+    slug: 'choice-list',
+    description: 'Checkbox and radio cards as rows in one frame.'
   },
   {
     Component: TagGroupParityExample,
@@ -269,6 +305,42 @@ export const catalogParityExamples = [
     description: 'Expandable hierarchical items with selection.',
     name: 'Tree',
     slug: 'tree'
+  },
+  {
+    Component: DotFieldParityExample,
+    description: 'A calm lattice of dots behind content, with a ripple where it is tapped.',
+    name: 'Dot field',
+    slug: 'dot-field'
+  },
+  {
+    Component: DotShapeParityExample,
+    description: 'Text or a vector path drawn in dots that move to each new value.',
+    name: 'Dot shape',
+    slug: 'dot-shape'
+  },
+  {
+    Component: DotStatusParityExample,
+    description: 'A loader whose dots become the check or the cross.',
+    name: 'Dot status',
+    slug: 'dot-status'
+  },
+  {
+    Component: DotSurfaceParityExample,
+    description: 'A surface that comes apart into dots while it is pending and settles into its content.',
+    name: 'Dot surface',
+    slug: 'dot-surface'
+  },
+  {
+    Component: DotVeilParityExample,
+    description: 'Cover an answer with dots until the reader chooses to see it.',
+    name: 'Dot veil',
+    slug: 'dot-veil'
+  },
+  {
+    Component: SwipeCardParityExample,
+    description: 'Swipe a project to choose an action, or use the buttons below it.',
+    name: 'Swipe card',
+    slug: 'swipe-card'
   },
   {
     Component: QRCodeParityExample,

@@ -4,6 +4,8 @@ import {
   LumenCard,
   LumenCheckbox,
   LumenFieldGroup,
+  LumenIcon,
+  type LumenIconGraphic,
   LumenLink,
   LumenProgress,
   LumenSectionHeader,
@@ -14,7 +16,13 @@ import {
   LumenTextField,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
-import { LumenIcon, type LumenIconName } from '@santi020k/lumen-react-native/icons'
+import { LumenBellIconGraphic } from '@santi020k/lumen-react-native/icons/bell'
+import { LumenBotMessageSquareIconGraphic } from '@santi020k/lumen-react-native/icons/bot-message-square'
+import { LumenChartColumnIconGraphic } from '@santi020k/lumen-react-native/icons/chart-column'
+import { LumenCompassIconGraphic } from '@santi020k/lumen-react-native/icons/compass'
+import { LumenMousePointerClickIconGraphic } from '@santi020k/lumen-react-native/icons/mouse-pointer-click'
+import { LumenPaletteIconGraphic } from '@santi020k/lumen-react-native/icons/palette'
+import { LumenTextCursorInputIconGraphic } from '@santi020k/lumen-react-native/icons/text-cursor-input'
 import { type ReactElement, useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 
@@ -34,19 +42,19 @@ const playgroundPackageName = '@santi020k/lumen-react-native'
 
 export interface ExamplePatternOption {
   description: string
-  icon: LumenIconName
+  icon: LumenIconGraphic
   label: string
   value: ExamplePattern
 }
 
-const categoryIcons: Record<ComponentCategory, LumenIconName> = {
-  actions: 'mouse-pointer-click',
-  ai: 'bot-message-square',
-  data: 'chart-column',
-  feedback: 'bell',
-  forms: 'text-cursor-input',
-  foundations: 'palette',
-  navigation: 'compass'
+const categoryIcons: Record<ComponentCategory, LumenIconGraphic> = {
+  actions: LumenMousePointerClickIconGraphic,
+  ai: LumenBotMessageSquareIconGraphic,
+  data: LumenChartColumnIconGraphic,
+  feedback: LumenBellIconGraphic,
+  forms: LumenTextCursorInputIconGraphic,
+  foundations: LumenPaletteIconGraphic,
+  navigation: LumenCompassIconGraphic
 }
 
 const styles = StyleSheet.create({
@@ -194,7 +202,7 @@ const CategoryTile = ({ category, onPress, wide }: CategoryTileProps): ReactElem
       style={[styles.categoryTile, { flexBasis: wide ? '30%' : '45%' }]}
       variant="muted"
     >
-      <LumenIcon color={theme.colors.brand} decorative name={categoryIcons[category.value]} size="md" />
+      <LumenIcon color={theme.colors.brand} decorative icon={categoryIcons[category.value]} size="md" />
       <View>
         <LumenText variant="label">{category.label}</LumenText>
         <LumenText tone="muted" variant="caption">
@@ -253,7 +261,7 @@ export const HomeScreen = ({
             accessibilityHint={example.description}
             accessibilityLabel={example.label}
             description={example.description}
-            graphic={<IconTile name={example.icon} />}
+            graphic={<IconTile icon={example.icon} />}
             key={example.value}
             onPress={() => {
               onOpenExample(example.value)

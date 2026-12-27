@@ -177,7 +177,7 @@ A descriptive checkbox choice drawn as a card: label, optional description, icon
 | `description`                                         | `Option<String>`             | `None`           | Added to the control's `aria-describedby`                                        |
 | `icon`                                                | `Option<Element>`            | `None`           | Decorative, rendered with `aria-hidden="true"`                                   |
 | `children`                                            | `Element`                    | empty            | Non-interactive metadata below the description                                   |
-| `variant`                                             | `CheckboxCardVariant`        | `Outline`        | `Outline` or `Soft`                                                              |
+| `variant`                                             | `CheckboxCardVariant`        | `Outline`        | `Outline`, `Soft`, `Tile`, or `Chip`                                             |
 | `checked` / `default_checked`                         | `Option<bool>` / `bool`      | `None` / `false` | Controlled or uncontrolled state                                                 |
 | `onchange`                                            | `Option<EventHandler<bool>>` | `None`           | Receives the new state                                                           |
 | `name` / `value`                                      | `Option<String>` / `String`  | `None` / `"on"`  | A named, checked, enabled card renders a hidden input                            |
@@ -205,6 +205,10 @@ rsx! {
 
 `class` goes on the card root; every other attribute goes on the control. A click anywhere on the
 card toggles it, and so does Space, on every renderer.
+
+`Tile` stacks the icon over the text and puts the control in the top corner, for a grid of choices.
+`Chip` is a compact pill for a label and an icon, without a description or metadata. Its fill shows
+the selection, and its control stays focusable and exposed to assistive technology.
 
 Deviations from lumen-react: the control is a `<button role="checkbox" class="ui-checkbox">` with
 `aria-checked` instead of a native `<input type="checkbox">`, because Blitz ignores
@@ -261,6 +265,44 @@ all" row from a controlled item with `indeterminate`. `CheckboxGroupItem` render
 `Checkbox`, then the label text; `class` goes on the label and other attributes on the control. A
 click anywhere on the row and Space toggle it on every renderer, which a `Checkbox` inside a plain
 `Label` does not do on Dioxus Native.
+
+## ChoiceList
+
+Shows `CheckboxCard` or `RadioCard` choices as rows in one frame, with the control at the end of
+each row.
+
+| Prop       | Type             | Default | Notes                                                          |
+| ---------- | ---------------- | ------- | -------------------------------------------------------------- |
+| `legend`   | `Option<String>` | `None`  | The question or name of the choices; empty strings are skipped |
+| `disabled` | `bool`           | `false` | Disables the fieldset and the cards inside it                  |
+| `class`    | `Option<String>` | `None`  | Extra classes after `ui-choice-list`                           |
+| `children` | `Element`        | empty   | The cards                                                      |
+
+```rust
+let mut delivery = use_signal(|| "standard".to_string());
+
+rsx! {
+    RadioGroup {
+        name: "delivery",
+        on_value_change: move |next| delivery.set(next),
+        value: delivery(),
+        ChoiceList { legend: "Delivery",
+            RadioCard { description: "4 to 6 business days", label: "Standard", value: "standard" }
+            RadioCard { description: "Next business day", label: "Express", value: "express" }
+        }
+    }
+}
+```
+
+`CheckboxCard`s go straight into the list. `RadioCard`s need a `RadioGroup` around the list, not
+inside it: the group owns the value, and the rows must be direct children of the list. Without a
+`legend`, name the list with `aria_label` or `aria_labelledby`. Other `<fieldset>` attributes pass
+through.
+
+Deviations from lumen-react: `disabled` is a prop, because cards handle clicks on the whole row and
+a raw `disabled` attribute would not stop them. To disable radio choices, set `disabled` on the
+`RadioGroup`, so it doesn't submit its value either. The legend is text, where lumen-react accepts
+any node.
 
 ## Combobox
 
@@ -415,6 +457,42 @@ The summary has `tabindex="-1"`: move focus to it after a failed submission with
 can take focus. Dioxus Native never fires `onmounted`, so focus does not move there.
 The heading is text, where lumen-react accepts any node.
 
+## FieldGroup
+
+Joins related fields in one frame, such as a card number, its expiry, and its code.
+
+| Prop       | Type             | Default | Notes                                            |
+| ---------- | ---------------- | ------- | ------------------------------------------------ |
+| `legend`   | `Option<String>` | `None`  | The name of the group; empty strings are skipped |
+| `class`    | `Option<String>` | `None`  | Extra classes after `ui-field-group`             |
+| `children` | `Element`        | empty   | The `Field`s to join                             |
+
+```rust
+rsx! {
+    FieldGroup { legend: "Card details",
+        Field { control_id: "card-number",
+            Label { r#for: "card-number", "Card number" }
+            Input { id: "card-number", inputmode: "numeric", name: "number" }
+        }
+        Field { control_id: "card-expiry", span: FieldSpan::Half,
+            Label { r#for: "card-expiry", "Expiry" }
+            Input { id: "card-expiry", name: "expiry", placeholder: "MM/YY" }
+        }
+        Field { control_id: "card-code", span: FieldSpan::Half,
+            Label { r#for: "card-code", "Security code" }
+            Input { id: "card-code", inputmode: "numeric", name: "code" }
+        }
+    }
+}
+```
+
+Fields take the whole row unless their `span` is `FieldSpan::Half` or `FieldSpan::Third`. Without a
+`legend`, name the group with `aria_label` or `aria_labelledby`. Other `<fieldset>` attributes,
+such as `disabled`, pass through. The legend is text, where lumen-react accepts any node.
+
+Renderer notes: the group rings the whole cell of the focused control through `:has()`, which Dioxus
+Native (Blitz 0.2) drops, so only the text caret shows focus there.
+
 ## Form
 
 A form with Lumen's vertical rhythm and a `data-status` hook for submission states.
@@ -435,19 +513,222 @@ rsx! {
 }
 ```
 
-| Prop                                         | Type                      | Default       | Notes                                                         |
-| -------------------------------------------- | ------------------------- | ------------- | ------------------------------------------------------------- |
-| `status`                                     | `FormStatus`              | `Idle`        | `data-status`; `Submitting` also sets `aria-busy="true"`.     |
-| `enhance`                                    | `bool`                    | `false`       | Adds `data-ui-form` for Lumen's web runtime.                  |
-| `aria_busy`                                  | `Option<bool>`            | from `status` | Overrides the implied `aria-busy`.                            |
-| `onsubmit`, `onreset`, `oninput`, `onchange` | `EventHandler<FormEvent>` | none          | Call `prevent_default` in `onsubmit` to handle it in the app. |
+| Prop                                         | Type                                       | Default                            | Notes                                                           |
+| -------------------------------------------- | ------------------------------------------ | ---------------------------------- | --------------------------------------------------------------- |
+| `status`                                     | `FormStatus`                               | `Idle`                             | `data-status`; `Submitting` also sets `aria-busy="true"`.       |
+| `field_variant`                              | `Option<FieldVariant>`                     | `None`                             | Look of the fields. See [field looks](#field-looks).            |
+| `label_placement`                            | `Option<LabelPlacement>`                   | `None`                             | Label position: `Top`, `Inside`, or `Start`.                    |
+| `enhance`                                    | `bool`                                     | `false`                            | Adds `data-ui-form` for Lumen's web runtime.                    |
+| `aria_busy`                                  | `Option<bool>`                             | from `status`                      | Overrides the implied `aria-busy`.                              |
+| `onsubmit`, `onreset`, `oninput`, `onchange` | `EventHandler<FormEvent>`                  | none                               | Call `prevent_default` in `onsubmit` to handle it in the app.   |
+| `submit`                                     | `Option<Callback<FormValues, FormFuture>>` | none                               | Starts the request; makes the form run itself                   |
+| `validate`                                   | `Option<Callback<FormValues, FormErrors>>` | none                               | Rules across fields; makes the form run itself                  |
+| `errors`                                     | `Option<FormErrors>`                       | none                               | Errors the page received; makes the form run itself             |
+| `failure_message`                            | `String`                                   | `Something went wrong. Try again.` | Form error when the request fails                               |
+| `required_message`                           | `String`                                   | `This field is required.`          | Message of an empty required field                              |
+| `on_success`                                 | `Option<EventHandler<FormState>>`          | none                               | Called after a request resolves without errors                  |
+| `render`                                     | `Option<Callback<FormState, Element>>`     | none                               | Renders the content with the errors, pending state, and handles |
 
 Other `<form>` attributes, such as `action`, `method`, and `novalidate`, pass through. A
 `PasswordField` inside the form hides its text again when the form is reset or its status changes
 to `Success`; lumen-react observes the DOM for this, lumen-dioxus shares the events through context,
-so it only applies inside this `Form`. lumen-react's `useLumenFormWorkflow` hook, which reads native
-validity from the DOM, is not ported; validate the values in Rust and pass the result to
-`ErrorSummary` and `FieldError`.
+so it only applies inside this `Form`.
+
+### Run the whole form
+
+Give `Form` a `submit` request and it runs validation, errors, focus and the pending state, like
+lumen-react's managed `Form`. Give `Field` a `label` and it renders the label, the required mark, the
+`hint` and the error, and wires them to its control.
+
+```rust
+rsx! {
+    Form {
+        failure_message: "We could not send the invite. Try again.",
+        on_success: move |form: FormState| form.reset.call(()),
+        submit: move |values: FormValues| -> FormFuture {
+            let email = values.get("email").unwrap_or_default().to_string();
+
+            Box::pin(async move {
+                if email.ends_with("@example.com") {
+                    Ok(FormErrors::from(vec![("email", "That email is taken.")]))
+                } else {
+                    Ok(FormErrors::default())
+                }
+            })
+        },
+        render: move |form: FormState| rsx! {
+            ErrorSummary {}
+            Field { hint: "We send the invite here.", label: "Email", name: "email", required: true,
+                Input { r#type: "email" }
+            }
+            Button { loading: form.pending, r#type: "submit", "Send invite" }
+        },
+    }
+}
+```
+
+- A managed form uses Rust rules in place of browser constraint validation. Put checks such as
+  email format and minimum length in `Field validate` or `Form validate`.
+- A control validates when it loses focus. Once its error shows, it validates on every edit.
+- An invalid submit shows every error, fills the `ErrorSummary` and focuses it. Without a summary,
+  focus goes to the first invalid control. Inside the form, `ErrorSummary` lists the form's errors by
+  itself while its own `errors` is empty, and its links move focus to their control.
+- `submit` receives the `FormValues` and resolves to field or form errors to show them, or to no
+  errors for success. Each returned field error stays until its value changes. A `FormFailure`, which
+  any `std::error::Error` converts into, shows `failure_message` and keeps every value.
+- The form ignores duplicate submits while saving. Editing or resetting the draft discards a late
+  response, so it cannot restore old errors.
+- `validate` checks the values as a whole. Its field errors show with the field checks, and its form
+  messages leave once an edit settles them.
+- `errors` shows errors the page received, such as a server function's result, like returned ones.
+  Give them a `control_id` to link them during server rendering.
+- An `onsubmit` that calls `prevent_default` handles the form itself, and a valid form without
+  `submit` submits natively. Without `submit`, `validate` and `errors`, the form behaves as before.
+
+`Field` takes `required` and `validate`, its own rule, which receives the value and returns a message
+or `None`. `Input`, `Textarea`, `NativeSelect`, `PasswordField`, `Checkbox` and `Switch` report their
+values to the form under their `name`, or the name of their `Field`. For a control that doesn't, such
+as `Select`, `Combobox` or a date picker, pass its controlled value to `Field value`:
+
+```rust
+let mut plan = use_signal(|| None::<String>);
+
+rsx! {
+    Field {
+        label: "Username",
+        name: "username",
+        required: true,
+        validate: move |value: String| {
+            (value.chars().count() < 3).then(|| "Use at least 3 characters.".to_string())
+        },
+        Input {}
+    }
+    Field { control_id: "plan", label: "Plan", name: "plan", required: true, value: plan(),
+        Select {
+            id: "plan",
+            name: "plan",
+            on_value_change: move |value: String| plan.set(Some(value)),
+            options: vec![SelectOption::new("free", "Free"), SelectOption::new("team", "Team")],
+            value: plan(),
+        }
+    }
+}
+```
+
+A control that renders its own id, such as `Select`, takes the field's `control_id`, so the label
+names it.
+
+`FormState` holds `errors`, `pending`, `status`, `submit` and `reset`. `reset` clears the errors, drops
+a pending response and remounts the form's content, so uncontrolled controls start over; reset your
+own controlled values with it. An accepted `type="reset"` resets a managed form too.
+
+Renderer notes: Dioxus Native (Blitz) reports no submit or reset events, so call `form.submit` from
+the submit button's `onclick` after `prevent_default()`, and `form.reset` for a reset button. It has
+no blur events either, so a field first validates on submit there, then on every edit. It doesn't fire
+`onmounted`, so focus doesn't move after a failed submit; the summary and the marked fields still
+show every error. lumen-react's `useLumenFormWorkflow` and related hooks are not ported; for steps or
+repeatable rows, validate the values in Rust and pass the result to `errors`.
+
+### Field looks
+
+`field_variant` and `label_placement` set one look for every field in the form.
+
+```rust
+rsx! {
+    Form {
+        field_variant: FieldVariant::Filled,
+        label_placement: LabelPlacement::Inside,
+        Field { control_id: "city",
+            Label { r#for: "city", "City" }
+            Input { id: "city", name: "city" }
+        }
+    }
+}
+```
+
+| `FieldVariant` | Look                                         | Use it for                              |
+| -------------- | -------------------------------------------- | --------------------------------------- |
+| `Outline`      | The box, whatever the preset's default       | Most forms, and resetting a nested part |
+| `Filled`       | A tinted field with a strong bottom line     | Short public forms and phone layouts    |
+| `Underline`    | A bottom line without a box                  | Editorial pages and large type          |
+| `Quiet`        | A frame that shows on hover, focus and error | Editing content that's already there    |
+| `Soft`         | Tinted and rounded, framed on focus or error | Friendly sign-up and onboarding forms   |
+| `Inset`        | A recessed surface with an inner shadow      | Dense tools and settings panels         |
+
+Leave both out to inherit the look of the nearest container. Without any setting, fields use the
+theme's default look, which a style preset may change. Any other container can set one with the
+attributes the form renders, such as
+`section { "data-ui-field-variant": FieldVariant::Underline.as_str() }`, and the nearest container
+wins. `Outline` always draws the box and `Top` puts labels back on top. Use `Quiet` to edit content
+that is already there, not for a new form, because its frame only shows on hover, focus, and error.
+
+On Dioxus Native set these props on `Form`. Blitz uses dedicated selectors for text inputs,
+text areas and native selects. A start label stacks above its field in narrow windows.
+
+## FormActions
+
+The form's closing row: an optional status, then its buttons.
+
+| Prop       | Type             | Default | Notes                                                    |
+| ---------- | ---------------- | ------- | -------------------------------------------------------- |
+| `status`   | `Option<String>` | `None`  | Text in a `role="status"` live region before the buttons |
+| `sticky`   | `bool`           | `false` | Keeps the row at the bottom of the viewport              |
+| `class`    | `Option<String>` | `None`  | Extra classes after `ui-form-actions`                    |
+| `children` | `Element`        | empty   | The buttons, with the primary one last                   |
+
+```rust
+let mut dirty = use_signal(|| false);
+
+rsx! {
+    Form { oninput: move |_| dirty.set(true),
+        Field { control_id: "nickname",
+            Label { r#for: "nickname", "Nickname" }
+            Input { id: "nickname", name: "nickname" }
+        }
+        FormActions { status: if dirty() { "Unsaved changes" } else { "" }, sticky: true,
+            Button { r#type: "reset", variant: ButtonVariant::Ghost, "Discard" }
+            Button { r#type: "submit", "Save changes" }
+        }
+    }
+}
+```
+
+Pass an empty `status` while there is nothing to say: screen readers announce a change only in a
+live region that already exists. Other `<div>` attributes pass through. The status is text, where
+lumen-react accepts any node.
+
+## FormSection
+
+A titled part of a form. Its text sits beside the fields in wide containers and above them in
+narrow ones.
+
+| Prop            | Type             | Default   | Notes                                          |
+| --------------- | ---------------- | --------- | ---------------------------------------------- |
+| `title`         | `String`         | required  | Names the section through `aria-labelledby`    |
+| `description`   | `Option<String>` | `None`    | Supporting sentence; empty strings are skipped |
+| `heading_level` | `Option<i64>`    | `2`       | Clamps to 1-6                                  |
+| `id`            | `Option<String>` | generated | Section id; the title id is `{id}-title`       |
+| `class`         | `Option<String>` | `None`    | Extra classes after `ui-form-section`          |
+| `children`      | `Element`        | empty     | The fields                                     |
+
+```rust
+rsx! {
+    FormSection {
+        description: "People see this on your public page.",
+        title: "Profile",
+        Field { control_id: "display-name",
+            Label { r#for: "display-name", "Display name" }
+            Input { id: "display-name", name: "display_name" }
+        }
+    }
+}
+```
+
+Other `<section>` attributes pass through. The title and description are text, where lumen-react
+accepts any node.
+
+Renderer notes: the side-by-side layout uses a CSS container query, so Dioxus Native keeps the text
+above the fields.
 
 ## InlineEdit
 
@@ -677,8 +958,9 @@ rsx! {
 }
 ```
 
-Typing the trigger followed by ASCII letters, digits, or underscores lists the options whose value
-starts with that text, ignoring case. `ArrowDown` and `ArrowUp` move through them (wrapping),
+Typing the trigger followed by letters, digits, underscores, or hyphens in any script lists the
+options whose value starts with that text, ignoring case. An `@` inside an email address opens
+nothing. `ArrowDown` and `ArrowUp` move through them (wrapping),
 `Home` and `End` jump to the ends, `Enter` (with or without Shift) or a click inserts
 `{trigger}{value} `, and `Escape`, `Tab`, blur, or a click outside closes the list.
 
@@ -813,7 +1095,8 @@ rsx! {
 | `oninput`, `onchange`      | `EventHandler<FormEvent>` | none                               | Input events.                                |
 
 `class` goes on the `ui-field ui-password-field` wrapper and every other attribute (`value`,
-`autocomplete`, `required`) goes on the input, like lumen-react. The toggle switches the input
+`autocomplete`, `required`) goes on the input, like lumen-react. `disabled` also disables the toggle, and
+automatic capitalization, correction, and spell checking are off unless you set them. The toggle switches the input
 between `type="password"` and `type="text"` in Rust, so it works on every renderer, and keeps
 `aria-label` and `aria-pressed` in step. On web and desktop the click moves focus back to the input;
 on Dioxus Native, which never fires `onmounted`, the click keeps focus where it was. Label, hint,
@@ -822,7 +1105,7 @@ and error are text, where lumen-react accepts any node.
 ## RadioCard
 
 A descriptive radio choice drawn as a card. It takes the same props as `CheckboxCard`
-(`RadioCardProps` and `RadioCardVariant` are aliases).
+(`RadioCardProps` and `RadioCardVariant` are aliases), including the `Tile` and `Chip` variants.
 
 ```rust
 let mut workspace = use_signal(|| "team".to_string());
@@ -919,6 +1202,81 @@ rsx! {
 
 Name it with a `Label`, `aria_label`, or `aria_labelledby`. Wrap it in an element with
 `role: "search"` or a `Form` when it filters or submits a whole page.
+
+## SeatMap
+
+A plan of seats to choose from: straight rows, an arc around a stage, a cabin with aisles, or round
+tables. With `read_only` or `capacity` it is a picture of how full a place is.
+
+```rust
+let mut seats = use_signal(Vec::<String>::new);
+let rows = create_seat_rows(
+    &SeatRowsOptions::new("ABC DEF", 12)
+        .with_note(6, "Exit")
+        .with_space_before([6])
+        .with_taken(["1A", "4C", "4D"])
+        .with_tier("legroom", 6..=6),
+);
+
+rsx! {
+    SeatMap {
+        label: "Choose up to 2 seats",
+        layout: SeatMapLayout::Cabin,
+        max: 2,
+        name: "seats",
+        on_value_change: move |change: SeatMapChange| seats.set(change.value),
+        rows,
+        tiers: vec![
+            SeatTier::new("legroom", "Extra legroom").with_price("$24").with_tone(SeatTierTone::Accent),
+        ],
+        value: seats(),
+    }
+    SeatMap { label: "Screen 2", layout: SeatMapLayout::Arc, plan: "ooooo\nooxxooo\nooooooooo" }
+    SeatMap { capacity: SeatCapacity::new(80).with_taken(52), label: "Main hall" }
+}
+```
+
+| Prop                       | Type                                  | Default  | Notes                                                                               |
+| -------------------------- | ------------------------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `label`                    | `String`                              | required | Names the map and its scrolling plan.                                               |
+| `sections`                 | `Option<Vec<SeatSection>>`            | `None`   | Seats in sections, such as cabin classes or tables.                                 |
+| `rows`                     | `Option<Vec<SeatRow>>`                | `None`   | Seats of a map with one section.                                                    |
+| `plan`                     | `Option<String>`                      | `None`   | Seats drawn as text, one line per row.                                              |
+| `capacity`                 | `Option<SeatCapacity>`                | `None`   | A count without individual seats. Always read-only.                                 |
+| `layout`                   | `SeatMapLayout`                       | `Rows`   | `Rows`, `Arc`, `Cabin`, or `Tables`, with one table per section.                    |
+| `tiers`                    | `Vec<SeatTier>`                       | empty    | Kinds of seats with a name, a price and a tone.                                     |
+| `value` / `default_value`  | `Option<Vec<String>>` / `Vec<String>` | none     | Selected seat ids, controlled or uncontrolled.                                      |
+| `on_value_change`          | `Option<EventHandler<SeatMapChange>>` | `None`   | `value` in map order and `result` after every press, refused ones included.         |
+| `max`                      | `Option<usize>`                       | `None`   | The most seats to choose. With `1`, a new seat replaces the old one.                |
+| `name`, `form`             | `Option<String>`                      | `None`   | Each selected seat submits its id under `name`.                                     |
+| `required`                 | `bool`                                | `false`  | Asks for at least one seat before the form submits.                                 |
+| `disabled`, `read_only`    | `bool`                                | `false`  | Disables every seat, or shows the map without inputs.                               |
+| `stage`                    | `Option<String>`                      | `None`   | Text of the stage. `None` draws one in an arc only, and an empty string never does. |
+| `show_key`, `show_summary` | `Option<bool>`                        | shown    | A hidden summary is still announced.                                                |
+| `labels`                   | `SeatMapLabels`                       | English  | Localized copy. Keep the placeholders, such as `{count}`, `{seats}` and `{max}`.    |
+| `size`                     | `SeatMapSize`                         | `Md`     | `Sm`, `Md`, or `Lg`. The `--ui-seat-size` custom property overrides it.             |
+
+When several of `sections`, `rows`, `plan` and `capacity` are set, the first one in that order wins.
+A map draws at most 2,000 seats, with 80 places in a row and 100 tiers, and leaves out the rest.
+
+In a plan, `o` is a free seat, `x` a taken one, `h` a held one, `#` a blocked one and `W` a wheelchair
+place. Anything else is a gap, an empty line is a walkway, and `VIP: ooo` names its row. Rows without
+a name get letters, and an id is the row and the number of the seat, such as `B3`. A row whose name
+ends in a digit adds a hyphen, such as `12-3`. `SeatPlanOptions` adds a prefix or tiers for
+`parse_seat_plan`, and `suggest_seats` finds neighboring free seats for a group.
+
+Each seat is a native checkbox, so a server-rendered map submits with its form without script. The map
+is one tab stop. The arrow keys follow the drawn plan across aisles and past seats that aren't free,
+Home and End go to the ends of the row, and Space chooses the seat. When the focused seat becomes
+taken, the closest free seat gets the focus, or the plan when none is left. A form reset returns to
+`default_value` without calling `on_value_change`.
+
+Deviations on Dioxus Native: Blitz can't uncheck a native checkbox, move the focus or report it. There
+each seat is an ARIA checkbox button with a hidden input for its form, the focus stays on the first
+free seat, and the arrow keys move a drawn ring to the seat that Space or Enter chooses. `required`
+isn't checked before a form submits, a form reset keeps the selection, and a wide plan starts at its
+left edge and doesn't scroll to the ring. A read-only plan scrolls instead of shrinking to fit, and
+the neutral tone is a thin solid ring instead of a dashed one.
 
 ## Segmented
 

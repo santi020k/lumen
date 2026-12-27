@@ -1,5 +1,17 @@
 # @santi020k/lumen-tokens
 
+## 7.1.0
+
+### Minor Changes
+
+- Add the Dots theme in light and dark. Import `styles/themes/dots.css` and set `data-lumen-preset="dots"` for orange actions, pill controls, halftone cards and dotted progress. Native adapters share the colors and Geist typography. Pair the theme with DotStatus and DotProgress for live feedback.
+
+### Patch Changes
+
+- Read the default labels of the Compose navigation bars, AI components and `LumenTour` from the shared strings, so TalkBack announces them in Spanish on Spanish devices. English text and labels you pass yourself stay the same. The shared string catalog gains 22 labels.
+
+- Add seven English and Spanish carousel strings for native carousel controls and slide positions.
+
 ## 7.0.0
 
 ### Major Changes

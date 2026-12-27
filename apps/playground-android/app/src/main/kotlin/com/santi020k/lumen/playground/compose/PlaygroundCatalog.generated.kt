@@ -8,7 +8,7 @@ internal data class PlaygroundSection(
     val title: String
 )
 
-internal const val playgroundLumenVersion = "7.0.0"
+internal const val playgroundLumenVersion = "7.1.0"
 
 internal val playgroundSections = listOf(
     PlaygroundSection(
@@ -22,7 +22,9 @@ internal val playgroundSections = listOf(
             "Icon button",
             "Graphic",
             "Backdrop",
+            "Dot field",
             "Illustration",
+            "Dot shape",
             "Image"
         )
     ),
@@ -84,6 +86,10 @@ internal val playgroundSections = listOf(
             "Checkbox group",
             "Checkbox card",
             "Radio card",
+            "Field set",
+            "Form section",
+            "Form actions",
+            "Choice list",
             "Input group",
             "Character count",
             "Error summary",
@@ -99,10 +105,12 @@ internal val playgroundSections = listOf(
             "Badge",
             "Divider",
             "Spinner",
+            "Dot status",
             "Alert",
             "Toast",
             "Progress",
             "Skeleton",
+            "Dot surface",
             "Empty state",
             "Error state",
             "Banner",

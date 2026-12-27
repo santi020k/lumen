@@ -91,6 +91,14 @@ class NamedThemeTest {
 
     @Test
     fun newThemesCarryTheirTypographyShapeElevationAndDensity() {
+        val dots = LumenNamedThemes.Dots
+        assertEquals("Geist", dots.typography?.family)
+        assertEquals(LumenThemeRadii(8f, 14f, 22f), dots.radii)
+        assertEquals(LumenThemeElevation.Ring, dots.elevation)
+        assertEquals(CircleShape, lumenActionShape(dots))
+        assertEquals(Color(0xFFBE4804), dots.values(false).colors.brandSolid)
+        assertEquals(Color(0xFFFF8B33), dots.values(true).colors.brandSolid)
+
         val luminous = LumenNamedThemes.Luminous
         assertEquals("Manrope", luminous.typography?.family)
         assertEquals(700, luminous.typography?.headingWeight)
@@ -218,7 +226,8 @@ class NamedThemeTest {
             LumenNamedThemes.Signal,
             LumenNamedThemes.Classic,
             LumenNamedThemes.Mono,
-            LumenNamedThemes.Studio
+            LumenNamedThemes.Studio,
+            LumenNamedThemes.Dots
         )
         for (theme in solid) {
             assertNull(theme.brandGradient)
@@ -253,7 +262,7 @@ class NamedThemeTest {
     @Test
     fun namedThemesDrawTheSystemFontUntilAnAppOptsIn() {
         assertEquals("JetBrains Mono", LumenNamedThemes.Mono.typography?.family)
-        with(LumenNamedThemes) { listOf(Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Santi020k) }
+        with(LumenNamedThemes) { listOf(Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Dots, Santi020k) }
             .mapNotNull { it.typography }
             .forEach { assertNull(it.fontFamily) }
     }

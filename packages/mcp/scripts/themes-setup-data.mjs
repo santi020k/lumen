@@ -1274,10 +1274,11 @@ const buildGpuiTarget = async (p, releaseManifest) => {
   requireText(toml.code, `${name} = "${version.split('.')[0]}.`, 'packages/gpui-theme/README.md Cargo.toml snippet')
   requireText(usage.code, 'preset.theme_set_json()', 'packages/gpui-theme/README.md usage snippet')
 
-  const gpuiCargo = await readFile(p('packages/gpui/Cargo.toml'), 'utf8')
-  const kit = linesOf(gpuiCargo).find(line => line.startsWith('gpui-kit = "'))
+  const gpuiReadme = await readFile(p('packages/gpui/README.md'), 'utf8')
+  const gpuiToml = requireBlock(gpuiReadme, '## Install', block => block.language === 'toml', 'GPUI Cargo.toml snippet')
+  const kit = linesOf(gpuiToml.code).find(line => line.startsWith('gpui-kit = "'))
 
-  if (!kit) fail('packages/gpui/Cargo.toml lacks the gpui-kit version')
+  if (!kit) fail('packages/gpui/README.md Cargo.toml snippet lacks the gpui-kit version')
 
   const kitVersion = kit.slice('gpui-kit = "'.length, -1)
   const gpuiVersion = releaseManifest.release.gpui.version.split('.').slice(0, 2).join('.')

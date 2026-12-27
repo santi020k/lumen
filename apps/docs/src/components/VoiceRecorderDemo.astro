@@ -1,0 +1,197 @@
+---
+import { Button, DotWave, Icon, Segmented, VoiceRecorder } from '@santi020k/lumen-astro'
+
+const limits = [10, 30, 60].map(seconds => ({ label: `${seconds}s`, value: String(seconds) }))
+const speeds = [0.75, 1, 1.5, 2].map(speed => ({ label: `${speed}×`, value: String(speed) }))
+const chime = '/demo-media/chime.mp3'
+---
+
+<div class="voice-demo" data-voice-demo>
+  <div class="sample">
+    <div class="sample-title">
+      <span><Icon decorative name="headphones" size="sm" /> Arrival chime</span>
+      <span>Sample audio</span>
+    </div>
+    <DotWave label="Preview the sample" duration={9} src={chime} />
+  </div>
+  <div class="settings" data-limits>
+    <span>Recording limit</span>
+    <Segmented aria-label="Recording limit" name="recording-limit" options={limits} value="60" visualSize="sm" />
+  </div>
+  <div data-ui-owner="voice-demo">
+    <slot>
+      <VoiceRecorder name="voice" label="Voice note" maxSeconds={60} />
+    </slot>
+  </div>
+  <div class="review" hidden data-voice-tools>
+    <div class="settings">
+      <span>Playback speed</span>
+      <Segmented aria-label="Playback speed" name="review-speed" options={speeds} value="1" visualSize="sm" />
+    </div>
+    <div class="settings">
+      <span data-file-info></span>
+      <Button type="button" data-save-wav size="sm" variant="outline">
+        <Icon name="download" decorative size="sm" /> Download WAV
+      </Button>
+    </div>
+  </div>
+  <p class="privacy"><Icon decorative name="lock" size="sm" /> Only the chime is recorded. Your microphone stays off.</p>
+</div>
+
+<script>
+  import type { LumenVoiceRecorderChangeDetail } from '@santi020k/lumen-core'
+
+  // Use a real recording pipeline with local sample audio. The docs site blocks microphone access.
+  const sample = async (url: string, signal: AbortSignal): Promise<MediaStream> => {
+    const context = new AudioContext()
+
+    signal.addEventListener('abort', () => {
+      void context.close().catch(() => undefined)
+    }, { once: true })
+
+    await context.resume()
+
+    const response = await fetch(url, { signal })
+    const audio = await context.decodeAudioData(await response.arrayBuffer())
+
+    signal.throwIfAborted()
+
+    const destination = context.createMediaStreamDestination()
+    const source = context.createBufferSource()
+
+    source.buffer = audio
+    source.loop = true
+    source.connect(destination)
+    source.start()
+
+    return destination.stream
+  }
+
+  const init = async () => {
+    const demo = document.querySelector<HTMLElement>('[data-voice-demo]')
+    const root = demo?.querySelector<HTMLElement>('[data-ui-voice-recorder]')
+    const preview = demo?.querySelector<HTMLAudioElement>('.sample audio')
+    const limits = demo?.querySelector<HTMLElement>('[data-limits]')
+    const review = demo?.querySelector<HTMLElement>('[data-voice-tools]')
+    const info = demo?.querySelector<HTMLElement>('[data-file-info]')
+
+    if (!demo || !root || !preview || !limits || !review || !info) return
+
+    const { bindLumenVoiceRecorder, lumenVoiceRecorderChangeEvent } = await import('@santi020k/lumen-core/voice-recorder')
+
+    if (!root.isConnected || root.dataset.state) return
+
+    root.dataset.labels = JSON.stringify({ requesting: 'Loading the sample…', record: 'Record sample' })
+    const cleanup = bindLumenVoiceRecorder(root, signal => sample(preview.src, signal))
+    const player = root.querySelector('audio')
+    const controller = new AbortController()
+    const { signal } = controller
+    const sync = () => {
+      limits.hidden = root.dataset.state !== 'idle' && root.dataset.state !== 'error'
+      if (root.dataset.state === 'requesting') preview.pause()
+    }
+    const observer = new MutationObserver(sync)
+    observer.observe(root, { attributeFilter: ['data-state'] })
+    sync()
+
+    limits.addEventListener('change', event => {
+      if (event.target instanceof HTMLInputElement) root.dataset.maxSeconds = event.target.value
+    }, { signal })
+
+    const updateSpeed = () => {
+      const speed = review.querySelector<HTMLInputElement>('input:checked')
+      if (player && speed) {
+        player.defaultPlaybackRate = Number(speed.value)
+        player.playbackRate = player.defaultPlaybackRate
+      }
+    }
+    review.addEventListener('change', updateSpeed, { signal })
+    preview.addEventListener('play', () => player?.pause(), { signal })
+    player?.addEventListener('play', () => preview.pause(), { signal })
+
+    const isRecording = (event: Event): event is CustomEvent<LumenVoiceRecorderChangeDetail> =>
+      event instanceof CustomEvent && event.type === lumenVoiceRecorderChangeEvent
+    root.addEventListener(lumenVoiceRecorderChangeEvent, event => {
+      if (!isRecording(event)) return
+      const { file, duration } = event.detail
+      review.hidden = !file
+      info.textContent = file ? `${duration.toFixed(1)} s · ${Math.ceil(file.size / 1024)} KB` : ''
+      updateSpeed()
+    }, { signal })
+
+    // The player owns the current trimmed WAV URL and revokes it on edits, deletion and navigation.
+    review.querySelector('[data-save-wav]')?.addEventListener('click', () => {
+      if (!player?.src.startsWith('blob:')) return
+      const link = document.createElement('a')
+      link.href = player.src
+      link.download = 'voice-note.wav'
+      link.click()
+    }, { signal })
+
+    document.addEventListener('astro:before-swap', () => {
+      preview.pause()
+      observer.disconnect()
+      controller.abort()
+      cleanup()
+    }, { once: true })
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    void init()
+  })
+</script>
+
+<style>
+  .voice-demo {
+    display: grid;
+    width: min(100%, 34rem);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    font-size: .875rem;
+    color: hsl(var(--ink));
+    --ui-voice-recorder-wave-height: 3.5rem;
+  }
+  .sample, .review:not([hidden]) {
+    display: grid;
+    gap: .85rem;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+    border-radius: var(--ui-radius-lg);
+    background: radial-gradient(ellipse at top right, hsl(var(--accent) / .1), transparent 72%), hsl(var(--brand) / .07);
+    --ui-dot-wave-height: 4rem;
+    --ui-dot-wave-button-size: 2.75rem;
+  }
+  .sample-title, .sample-title span, .settings:not([hidden]), .privacy {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+  }
+  .settings:not([hidden]), .sample-title { justify-content: space-between; flex-wrap: wrap; font-weight: 580; }
+  .sample-title span + span, .privacy { color: hsl(var(--ink-soft)); font-size: .8125rem; font-weight: 460; }
+  .voice-demo :global(.ui-voice-recorder) { padding: 1rem; gap: .75rem; }
+  .voice-demo :global(.ui-voice-recorder__capture) { grid-template-columns: minmax(0, 1fr); }
+  .voice-demo :global(.ui-voice-recorder__meter) {
+    background: linear-gradient(hsl(var(--brand) / .13), hsl(var(--brand) / .13)) center / 100% 1px no-repeat;
+  }
+  .voice-demo :global(.ui-voice-recorder__time) {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .voice-demo :global([data-state="idle"] .ui-voice-recorder__actions) { grid-row: 2; justify-self: start; }
+  .voice-demo :global([data-state="recording"]) {
+    border-color: hsl(var(--danger) / .5);
+    background-color: hsl(var(--danger) / .04);
+  }
+  .voice-demo :global([data-state="recording"] :is(.ui-voice-recorder__time, .ui-voice-recorder__meter)) {
+    color: hsl(var(--danger));
+  }
+  .voice-demo :global([data-state="paused"] .ui-voice-recorder__meter) { color: hsl(var(--ink-muted)); }
+  .voice-demo :global([data-slot="voice-recorder-record"]) { border-radius: 2rem; }
+  .privacy :global(svg) { flex-shrink: 0; }
+  @media (max-width: 26rem) {
+    .sample, .review:not([hidden]) { padding: .75rem; }
+    .voice-demo :global([data-state="idle"] .ui-voice-recorder__actions) { grid-row: auto; }
+  }
+</style>

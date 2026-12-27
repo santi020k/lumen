@@ -16,6 +16,7 @@
 @import "./themes/studio.css";
 @import "./themes/mono.css";
 @import "./themes/aura.css";
+@import "./themes/dots.css";
 
 /* The default face is self-hosted; it loads only when an interface uses it. */
 @font-face {
@@ -618,6 +619,7 @@
     .ui-animated-logo,
     .ui-animated-number,
     .ui-animated-portrait,
+    .ui-animation-timeline,
     .ui-app-header,
     .ui-approval-card,
     .ui-aspect-ratio,
@@ -640,6 +642,7 @@
     .ui-calendar,
     .ui-calendar-heatmap,
     .ui-callout,
+    .ui-canvas-toolbar,
     .ui-card,
     .ui-carousel,
     .ui-cascader,
@@ -648,6 +651,7 @@
     .ui-chart,
     .ui-checkbox,
     .ui-checkbox-group,
+    .ui-choice-list,
     .ui-code,
     .ui-code-tabs,
     .ui-collapsible,
@@ -667,6 +671,46 @@
     .ui-device-frame,
     .ui-dialog,
     .ui-direction,
+    .ui-dot-chart,
+    .ui-dot-counter,
+    .ui-dot-dissolve,
+    .ui-dot-magnet,
+    .ui-dot-page-transition,
+    .ui-dot-poster,
+    .ui-dot-reading-progress,
+    .ui-dot-reveal,
+    .ui-dot-scramble,
+    .ui-dot-ticker,
+    .ui-dot-typography,
+    .ui-dot-border,
+    .ui-dot-burst,
+    .ui-dot-constellation,
+    .ui-dot-drawing,
+    .ui-dot-scroll,
+    .ui-dot-spectrum,
+    .ui-dot-trail,
+    .ui-dot-transition,
+    .ui-dot-cursor,
+    .ui-dot-field,
+    .ui-dot-flow,
+    .ui-dot-globe,
+    .ui-dot-image,
+    .ui-dot-progress,
+    .ui-dot-morph,
+    .ui-dot-text,
+    .ui-dot-shape,
+    .ui-dot-status,
+    .ui-dot-surface,
+    .ui-dot-veil,
+    .ui-dot-wave,
+    .ui-dot-audio,
+    .ui-dot-geometry,
+    .ui-dot-gradient,
+    .ui-dot-illustration,
+    .ui-dot-physics,
+    .ui-dot-scene,
+    .ui-dot-sequence,
+    .ui-dot-signature,
     .ui-drawer,
     .ui-empty,
     .ui-error-state,
@@ -675,14 +719,18 @@
     .ui-feature-grid,
     .ui-field,
     .ui-field-error,
+    .ui-field-group,
     .ui-file-upload,
     .ui-filter-bar,
     .ui-floating-badge,
     .ui-form,
+    .ui-form-actions,
+    .ui-form-section,
     .ui-formatted-date,
     .ui-formatted-number,
     .ui-funnel-chart,
     .ui-gradient-divider,
+    .ui-gradient-editor,
     .ui-graphic,
     .ui-grid,
     .ui-heading-anchor,
@@ -703,6 +751,7 @@
     .ui-item,
     .ui-kanban,
     .ui-kbd,
+    .ui-keyframe-editor,
     .ui-label,
     .ui-language-toggle,
     .ui-line-chart,
@@ -722,6 +771,7 @@
     .ui-message-scroller,
     .ui-meter,
     .ui-motion-group,
+    .ui-motion-toggle,
     .ui-navigation-menu,
     .ui-note,
     .ui-number-field,
@@ -736,6 +786,7 @@
     .ui-pill,
     .ui-popconfirm,
     .ui-popover,
+    .ui-preset-gallery,
     .ui-progress,
     .ui-prompt-composer,
     .ui-prompt-suggestions,
@@ -758,6 +809,7 @@
     .ui-search-dialog,
     .ui-search-dialog-trigger,
     .ui-search-field,
+    .ui-seat-map,
     .ui-secret-value,
     .ui-section-header,
     .ui-segmented,
@@ -800,6 +852,7 @@
     .ui-textarea,
     .ui-theme-builder,
     .ui-theme-toggle,
+    .ui-thread,
     .ui-time-field,
     .ui-timeline,
     .ui-timer,
@@ -820,6 +873,7 @@
     .ui-virtual-list,
     .ui-visual-effect,
     .ui-visually-hidden,
+    .ui-voice-recorder,
     .ui-waterfall-chart,
     .ui-watermark,
     .ui-workspace-panel,
@@ -1422,9 +1476,14 @@
     cursor: not-allowed;
     opacity: 0.6;
   }
+  /* Hover draws the brand edge; an unselected card also takes a faint brand wash, so hover previews
+     the selection without matching the selected fill. */
   @media (hover: hover) {
     .ui-selection-card:has(> label > input:enabled:not([aria-invalid="true"], :user-invalid)) > label:hover {
       border-color: hsl(var(--brand));
+    }
+    .ui-selection-card:has(> label > input:enabled:not(:checked, [aria-invalid="true"], :user-invalid)) > label:hover {
+      background: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface)));
     }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -1442,6 +1501,8 @@
       scale: calc((1 + var(--ui-press-scale, 0.975)) / 2);
     }
   }
+  /* Forced colors drop fills and shadows, so error and disabled states need their own cues: errors
+     switch to a dashed edge and disabled cards use GrayText. */
   @media (forced-colors: active) {
     .ui-selection-card:has(> label > input:checked) > label {
       border-color: Highlight;
@@ -1449,6 +1510,14 @@
     }
     .ui-selection-card:has(> label > input:focus-visible) > label {
       outline: 3px solid Highlight;
+    }
+    .ui-selection-card:has(> label > input[aria-invalid="true"]) > label,
+    .ui-selection-card:has(> label > input:user-invalid) > label {
+      border-style: dashed;
+    }
+    .ui-selection-card:has(> label > input:disabled) > label {
+      border-color: GrayText;
+      color: GrayText;
     }
   }
 
@@ -1495,6 +1564,39 @@
     gap: inherit;
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
+
+  @keyframes ui-liquid-press {
+    from {
+      opacity: 0.32;
+      clip-path: circle(0% at var(--ui-liquid-x, 50%) var(--ui-liquid-y, 50%));
+    }
+    to {
+      opacity: 0;
+      clip-path: circle(145% at var(--ui-liquid-x, 50%) var(--ui-liquid-y, 50%));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-button[data-ui-liquid][data-ui-liquid-press]:not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      [data-ui-motion="reduce"],
+      [data-ui-motion="reduce"] *
+    )::before {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle farthest-corner at var(--ui-liquid-x, 50%) var(--ui-liquid-y, 50%),
+        currentColor,
+        transparent
+      );
+      content: "";
+      pointer-events: none;
+      animation: ui-liquid-press calc(var(--ui-duration-slow) * 1.5) var(--ui-ease) both;
+    }
+  }
 
   /* Loading keeps its label so the action stays readable; icon-only buttons swap the icon for the spinner. */
   .ui-button--loading {
@@ -1891,6 +1993,28 @@
 
   .ui-callout :where(p) {
     margin: 0;
+  }
+
+  /* The padding already closes the note, so Prose and Typography must not add their paragraph
+   rhythm under its last block. Two classes keep this independent of stylesheet order. */
+  .ui-callout > :last-child {
+    margin-block-end: 0;
+  }
+
+  .ui-callout > .ui-callout__label {
+    margin-block: 0;
+    color: hsl(var(--ink));
+    font-weight: 600;
+  }
+
+  /* The content block keeps inline code and links in the text flow instead of giving each its own
+   grid row, and sets the rhythm between its own blocks. */
+  .ui-callout > .ui-callout__content > :where(p, ul, ol, pre, blockquote) {
+    margin-block: 0;
+  }
+
+  .ui-callout > .ui-callout__content > * + :where(p, ul, ol, pre, blockquote) {
+    margin-block-start: 0.25rem;
   }
 
   .ui-eyebrow {
@@ -2801,6 +2925,37 @@
     box-shadow: var(--ui-shadow-sm);
   }
 
+  /* A placement pins the badge over a corner of its nearest positioned ancestor. It never takes
+   the press meant for the control below it. */
+  .ui-floating-badge--top-start,
+  .ui-floating-badge--top-end,
+  .ui-floating-badge--bottom-start,
+  .ui-floating-badge--bottom-end {
+    position: absolute;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .ui-floating-badge--top-start,
+  .ui-floating-badge--top-end {
+    inset-block-start: -0.5rem;
+  }
+
+  .ui-floating-badge--bottom-start,
+  .ui-floating-badge--bottom-end {
+    inset-block-end: -0.5rem;
+  }
+
+  .ui-floating-badge--top-start,
+  .ui-floating-badge--bottom-start {
+    inset-inline-start: -0.5rem;
+  }
+
+  .ui-floating-badge--top-end,
+  .ui-floating-badge--bottom-end {
+    inset-inline-end: -0.5rem;
+  }
+
   .ui-formatted-date {
     color: hsl(var(--ink-soft));
     font-variant-numeric: tabular-nums;
@@ -2980,7 +3135,7 @@
   :where(.ui-prose) :where(img:not(.ui-image), video:not(.ui-image)) {
     border-radius: var(--ui-radius-sm);
   }
-  .ui-prose :where(code:not(.ui-code, .ui-code code)) {
+  .ui-prose :where(code:not(.ui-code, :is(.ui-code, .ui-terminal) code)) {
     border-radius: 0.25rem;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
@@ -2989,7 +3144,8 @@
     font-size: 0.875em;
     overflow-wrap: anywhere;
   }
-  .ui-prose :where(pre:not(.ui-code pre)) {
+  /* Bare code blocks only: Code and Terminal draw their own frame around the pre inside them. */
+  .ui-prose :where(pre:not(:is(.ui-code, .ui-terminal) pre)) {
     max-width: 100%;
     overflow-x: auto;
     padding: 1rem;
@@ -2997,7 +3153,7 @@
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--surface-muted));
   }
-  .ui-prose :where(pre:not(.ui-code pre) code) {
+  .ui-prose :where(pre:not(:is(.ui-code, .ui-terminal) pre) code) {
     background: transparent;
     padding: 0;
     overflow-wrap: normal;
@@ -3356,12 +3512,19 @@
     padding: 0.65rem 0.9rem;
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--ink));
-    color: hsl(var(--canvas));
+    color: var(--ui-skip-link-color, hsl(var(--canvas)));
     font-weight: 700;
     text-decoration: none;
     overflow-wrap: anywhere;
     transform: translateY(calc(-100% - 1.5rem));
     transition: none;
+  }
+
+  /* A link with a class of its own keeps the colors the site gives it. */
+  .ui-skip-link:where([class="ui-skip-link"]),
+  .ui-skip-link:where([class="ui-skip-link"]) > a {
+    /* biome-ignore lint/complexity/noImportantStyles: the text must stay readable under unlayered consumer link colors */
+    color: var(--ui-skip-link-color, hsl(var(--canvas))) !important;
   }
 
   .ui-skip-link:focus,
@@ -3633,6 +3796,1401 @@
     animation: ui-particle-drift var(--ui-particle-duration) ease-in-out var(--ui-particle-delay) infinite;
   }
 
+  /* Dot components. A script draws in the canvas; the lattice, text or content under it is the
+     fallback, so each component stays complete without the script. */
+  .ui-dot-counter > canvas,
+  .ui-dot-magnet > canvas,
+  .ui-dot-page-transition > canvas,
+  .ui-dot-poster > canvas,
+  .ui-dot-reading-progress > canvas,
+  .ui-dot-scramble > canvas,
+  .ui-dot-ticker > canvas,
+  .ui-dot-typography > canvas,
+  .ui-dot-border > canvas,
+  .ui-dot-burst > canvas,
+  .ui-dot-constellation > canvas,
+  .ui-dot-drawing > canvas,
+  .ui-dot-scroll > canvas,
+  .ui-dot-spectrum > canvas,
+  .ui-dot-trail > canvas,
+  .ui-dot-cursor > canvas,
+  .ui-dot-field__dots > canvas,
+  .ui-dot-surface > canvas,
+  .ui-dot-chart__plot > canvas,
+  .ui-dot-flow__plot > canvas,
+  .ui-dot-globe > canvas,
+  .ui-dot-image > canvas,
+  .ui-dot-progress > canvas,
+  .ui-dot-wave__track > canvas,
+  .ui-dot-shape > canvas,
+  .ui-dot-veil__frame > canvas,
+  .ui-secret-value__display > canvas {
+    position: absolute;
+    display: block;
+    max-width: none;
+    pointer-events: none;
+  }
+
+  .ui-dot-counter,
+  .ui-dot-magnet,
+  .ui-dot-page-transition,
+  .ui-dot-scramble,
+  .ui-dot-ticker,
+  .ui-dot-typography {
+    position: relative;
+    display: inline-block;
+    vertical-align: baseline;
+    max-width: 100%;
+    font-size: var(--ui-dot-type-size, clamp(2.25rem, 6vw, 5rem));
+    font-weight: 800;
+    line-height: 1.13;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+  .ui-dot-typography {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .ui-dot-ticker {
+    display: block;
+    width: 100%;
+    overflow: clip;
+    text-overflow: ellipsis;
+  }
+  .ui-dot-magnet[data-dots="live"] {
+    cursor: crosshair;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .ui-dot-poster,
+  .ui-dot-reading-progress {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 13rem;
+    pointer-events: none;
+  }
+  .ui-dot-reading-progress {
+    height: 0.5rem;
+  }
+  .ui-dot-reveal,
+  .ui-dot-dissolve {
+    position: relative;
+    display: block;
+  }
+  @media screen and (forced-colors: none) {
+    .ui-dot-counter[data-dots="live"] > [data-dot-word],
+    .ui-dot-magnet[data-dots="live"] > [data-dot-word],
+    .ui-dot-page-transition[data-dots="live"] > [data-dot-word],
+    .ui-dot-scramble[data-dots="live"] > [data-dot-word],
+    .ui-dot-ticker[data-dots="live"] > [data-dot-word],
+    .ui-dot-typography[data-dots="live"] > [data-dot-word] {
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  .ui-dot-border,
+  .ui-dot-burst {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    vertical-align: middle;
+    isolation: isolate;
+  }
+
+  .ui-dot-counter > canvas,
+  .ui-dot-magnet > canvas,
+  .ui-dot-page-transition > canvas,
+  .ui-dot-poster > canvas,
+  .ui-dot-reading-progress > canvas,
+  .ui-dot-scramble > canvas,
+  .ui-dot-ticker > canvas,
+  .ui-dot-typography > canvas,
+  .ui-dot-border > canvas,
+  .ui-dot-burst > canvas {
+    z-index: 1;
+  }
+
+  .ui-dot-transition {
+    display: block;
+    min-width: 0;
+  }
+
+  .ui-dot-scroll,
+  .ui-dot-spectrum,
+  .ui-dot-trail,
+  .ui-dot-drawing {
+    position: relative;
+    display: block;
+    min-width: 0;
+    width: 100%;
+    height: 16rem;
+  }
+
+  .ui-dot-drawing {
+    height: auto;
+    max-width: 24rem;
+    aspect-ratio: 1;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    border-radius: var(--ui-radius-lg);
+  }
+
+  .ui-dot-constellation {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    height: 22rem;
+    overflow: auto;
+    isolation: isolate;
+  }
+
+  .ui-dot-constellation[data-constellation] {
+    display: block;
+    overflow: clip;
+  }
+
+  .ui-dot-constellation > canvas {
+    z-index: -1;
+  }
+
+  .ui-dot-constellation[data-constellation] > [data-dot-group]:not([hidden]) {
+    position: absolute;
+    left: var(--ui-star-x);
+    top: var(--ui-star-y);
+    display: grid;
+    width: 22px;
+    height: 22px;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    translate: -50% -50%;
+    color: transparent;
+    background: transparent;
+    border: 0;
+    border-radius: 100%;
+    box-shadow: none;
+    font-size: 0;
+    cursor: pointer;
+  }
+
+  .ui-dot-constellation[data-constellation] > [data-dot-group]::before {
+    position: absolute;
+    inset: 6px;
+    border-radius: 100%;
+    content: "";
+    background: color-mix(in srgb, hsl(var(--ui-dot-tone)), hsl(var(--accent)) calc(var(--ui-star-index) * 23%));
+  }
+
+  .ui-dot-constellation[data-constellation] > [data-dot-group]:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    z-index: 1;
+    outline: 2px solid hsl(var(--ink));
+  }
+
+  .ui-dot-constellation[data-constellation]
+    > [data-dot-group]:is(:hover, :focus-visible, [aria-pressed="true"])::before {
+    inset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-dot-constellation[data-constellation]:not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *))
+      > [data-dot-group] {
+      transition:
+        top 0.38s ease,
+        left 0.38s ease;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ui-dot-constellation[data-constellation] > [data-dot-group]::before {
+      background: ButtonText;
+    }
+  }
+
+  .ui-dot-cursor {
+    position: relative;
+    display: block;
+    isolation: isolate;
+  }
+
+  .ui-dot-cursor > canvas {
+    z-index: 1;
+  }
+
+  .ui-dot-text {
+    user-select: text;
+  }
+
+  .ui-dot-morph {
+    width: 1em;
+    vertical-align: middle;
+  }
+
+  .ui-dot-field {
+    --ui-dot-field-gap: 16px;
+
+    position: relative;
+    display: block;
+    min-height: 12rem;
+    overflow: hidden;
+    border-radius: var(--ui-radius-lg);
+    isolation: isolate;
+  }
+
+  .ui-dot-field[data-density="low"] {
+    --ui-dot-field-gap: 22px;
+  }
+
+  .ui-dot-field[data-density="high"] {
+    --ui-dot-field-gap: 12px;
+  }
+
+  /* A backdrop fills its parent and stays behind the parent's content. */
+  .ui-dot-field[data-backdrop] {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    min-height: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  :where(:has(> [data-slot="dot-field"][data-backdrop])) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .ui-dot-field__dots {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .ui-dot-field:not([data-dots]) > .ui-dot-field__dots,
+  .ui-dot-surface:not([data-dots]):not([data-status="ready"])::before,
+  .ui-dot-veil[data-state="closed"]:not([data-dots]) > .ui-dot-veil__frame::before {
+    background-image: radial-gradient(circle, hsl(var(--ui-dot-tone) / 0.32) 1.2px, transparent 1.8px);
+    background-position: center;
+    background-size: var(--ui-dot-field-gap, 9px) var(--ui-dot-field-gap, 9px);
+  }
+
+  .ui-dot-counter,
+  .ui-dot-dissolve,
+  .ui-dot-magnet,
+  .ui-dot-page-transition,
+  .ui-dot-poster,
+  .ui-dot-reading-progress,
+  .ui-dot-reveal,
+  .ui-dot-scramble,
+  .ui-dot-ticker,
+  .ui-dot-typography,
+  .ui-dot-border,
+  .ui-dot-burst,
+  .ui-dot-constellation,
+  .ui-dot-drawing,
+  .ui-dot-scroll,
+  .ui-dot-spectrum,
+  .ui-dot-trail,
+  .ui-dot-transition,
+  .ui-dot-cursor,
+  .ui-dot-field,
+  .ui-dot-surface,
+  .ui-dot-chart,
+  .ui-dot-flow,
+  .ui-dot-globe,
+  .ui-dot-image,
+  .ui-dot-progress,
+  .ui-dot-wave,
+  .ui-dot-shape {
+    --ui-dot-tone: var(--brand);
+  }
+
+  /* A veil and a dotted mask stand for text, so they start with a text color. */
+  .ui-dot-veil,
+  .ui-secret-value[data-mask="dots"] {
+    --ui-dot-tone: var(--ink-soft);
+  }
+
+  .ui-dot-veil[data-tone="brand"] {
+    --ui-dot-tone: var(--brand);
+  }
+
+  .ui-dot-veil[data-tone="accent"] {
+    --ui-dot-tone: var(--accent);
+  }
+
+  .ui-dot-counter[data-tone="accent"],
+  .ui-dot-magnet[data-tone="accent"],
+  .ui-dot-page-transition[data-tone="accent"],
+  .ui-dot-poster[data-tone="accent"],
+  .ui-dot-reading-progress[data-tone="accent"],
+  .ui-dot-scramble[data-tone="accent"],
+  .ui-dot-ticker[data-tone="accent"],
+  .ui-dot-typography[data-tone="accent"],
+  .ui-dot-border[data-tone="accent"],
+  .ui-dot-burst[data-tone="accent"],
+  .ui-dot-constellation[data-tone="accent"],
+  .ui-dot-drawing[data-tone="accent"],
+  .ui-dot-scroll[data-tone="accent"],
+  .ui-dot-spectrum[data-tone="accent"],
+  .ui-dot-trail[data-tone="accent"],
+  .ui-dot-cursor[data-tone="accent"],
+  .ui-dot-field[data-tone="accent"],
+  .ui-dot-surface[data-tone="accent"],
+  .ui-dot-chart[data-tone="accent"],
+  .ui-dot-flow[data-tone="accent"],
+  .ui-dot-globe[data-tone="accent"],
+  .ui-dot-image[data-tone="accent"],
+  .ui-dot-progress[data-tone="accent"],
+  .ui-dot-wave[data-tone="accent"],
+  .ui-dot-shape[data-tone="accent"] {
+    --ui-dot-tone: var(--accent);
+  }
+
+  .ui-dot-counter[data-tone="neutral"],
+  .ui-dot-magnet[data-tone="neutral"],
+  .ui-dot-page-transition[data-tone="neutral"],
+  .ui-dot-poster[data-tone="neutral"],
+  .ui-dot-reading-progress[data-tone="neutral"],
+  .ui-dot-scramble[data-tone="neutral"],
+  .ui-dot-ticker[data-tone="neutral"],
+  .ui-dot-typography[data-tone="neutral"],
+  .ui-dot-border[data-tone="neutral"],
+  .ui-dot-burst[data-tone="neutral"],
+  .ui-dot-constellation[data-tone="neutral"],
+  .ui-dot-drawing[data-tone="neutral"],
+  .ui-dot-scroll[data-tone="neutral"],
+  .ui-dot-spectrum[data-tone="neutral"],
+  .ui-dot-trail[data-tone="neutral"],
+  .ui-dot-cursor[data-tone="neutral"],
+  .ui-dot-field[data-tone="neutral"],
+  .ui-dot-surface[data-tone="neutral"],
+  .ui-dot-chart[data-tone="neutral"],
+  .ui-dot-flow[data-tone="neutral"],
+  .ui-dot-globe[data-tone="neutral"],
+  .ui-dot-image[data-tone="neutral"],
+  .ui-dot-progress[data-tone="neutral"],
+  .ui-dot-wave[data-tone="neutral"],
+  .ui-dot-shape[data-tone="neutral"] {
+    --ui-dot-tone: var(--ink-soft);
+  }
+
+  .ui-dot-drawing:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
+  }
+
+  .ui-dot-surface {
+    position: relative;
+    display: block;
+    min-width: 0;
+  }
+
+  .ui-dot-surface[data-status="error"]:not([data-dots]) {
+    --ui-dot-tone: var(--danger);
+  }
+
+  .ui-dot-surface:not([data-dots]):not([data-status="ready"])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .ui-dot-surface__content {
+    transition: opacity 0.35s ease;
+  }
+
+  [data-ui-motion="reduce"] .ui-dot-surface__content {
+    transition: none;
+  }
+
+  /* Pending and failed content keeps its size but can't be seen, focused or read. After the script
+     starts, ready content waits for its dots to settle. */
+  .ui-dot-surface:not([data-status="ready"]) > .ui-dot-surface__content,
+  .ui-dot-surface[data-dots="live"] > .ui-dot-surface__content {
+    visibility: hidden;
+    opacity: 0;
+    transition: none;
+  }
+
+  .ui-dot-veil {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .ui-dot-veil__frame {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ui-dot-veil[data-state="closed"] > .ui-dot-veil__frame {
+    cursor: pointer;
+  }
+
+  .ui-dot-veil[data-state="closed"]:not([data-dots]) > .ui-dot-veil__frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--ui-radius-sm);
+    background-size: 6px 6px;
+  }
+
+  /* Covered content keeps its size but can't be seen, focused or read. */
+  .ui-dot-veil[data-state="closed"] > .ui-dot-veil__frame > .ui-dot-veil__content {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  /* Nothing could open the veil, so the page shows what it covers. */
+  @media (scripting: none) {
+    .ui-dot-veil[data-state="closed"] > .ui-dot-veil__frame {
+      cursor: auto;
+    }
+
+    .ui-dot-veil[data-state="closed"]:not([data-dots]) > .ui-dot-veil__frame::before,
+    .ui-dot-veil > .ui-dot-veil__toggle {
+      display: none;
+    }
+
+    .ui-dot-veil[data-state="closed"] > .ui-dot-veil__frame > .ui-dot-veil__content {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+
+  .ui-dot-shape {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    color: hsl(var(--ui-dot-tone));
+    font-size: var(--ui-dot-shape-size, clamp(4rem, 14vw, 10rem));
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .ui-dot-shape > svg {
+    display: block;
+    width: auto;
+    height: 1em;
+    max-width: 100%;
+  }
+
+  .ui-dot-morph > svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .ui-dot-shape[data-dots] > .ui-dot-shape__text {
+    color: transparent;
+  }
+
+  .ui-dot-shape:where([data-dots]) > svg {
+    opacity: 0;
+  }
+
+  /* The picture stays in the page. It only gives way while its dots are on the move. */
+  .ui-dot-image {
+    position: relative;
+    display: block;
+    min-width: 0;
+    overflow: clip;
+    border-radius: var(--ui-dot-image-radius, var(--ui-radius-lg));
+    isolation: isolate;
+  }
+
+  .ui-dot-image__image {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ui-dot-image[data-dots="live"] > .ui-dot-image__image {
+    opacity: 0;
+  }
+
+  .ui-dot-progress {
+    --ui-dot-progress-value: 0%;
+    --ui-dot-progress-waiting: 0%;
+
+    position: relative;
+    display: block;
+    width: min(100%, var(--ui-dot-progress-size, 18rem));
+    color: hsl(var(--ui-dot-tone));
+  }
+
+  .ui-dot-progress > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: currentColor;
+  }
+
+  /* Under the dots the shape fills like a level, with the pending part half as strong. */
+  .ui-dot-progress > svg {
+    mask-image: linear-gradient(
+      to top,
+      rgb(0 0 0) var(--ui-dot-progress-value),
+      rgb(0 0 0 / 0.45) var(--ui-dot-progress-value) var(--ui-dot-progress-waiting),
+      rgb(0 0 0 / 0.14) var(--ui-dot-progress-waiting)
+    );
+  }
+
+  .ui-dot-progress:where([data-dots]) > svg {
+    opacity: 0;
+  }
+
+  .ui-dot-globe {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: var(--ui-dot-globe-size, 40rem);
+    aspect-ratio: 1;
+    border-radius: var(--ui-radius-lg);
+    isolation: isolate;
+  }
+
+  .ui-dot-globe[data-interactive][data-dots] {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .ui-dot-globe[data-interactive][data-dots]:active {
+    cursor: grabbing;
+  }
+
+  .ui-dot-globe:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .ui-dot-globe:not([data-dots])::before {
+    content: "";
+    position: absolute;
+    inset: 7.5%;
+    border-radius: 50%;
+    background-color: hsl(var(--ink) / 0.035);
+    background-image: radial-gradient(circle, hsl(var(--ink-muted) / 0.42) 1.6px, transparent 2.2px);
+    background-position: center;
+    background-size: 11px 11px;
+  }
+
+  /* The drawing can't be read, so the routes stay in the page as a list for screen readers. */
+  .ui-dot-globe__routes {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  .ui-dot-globe__tag,
+  .ui-dot-chart__tag {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 0.3rem 0.625rem;
+    border-radius: var(--ui-radius-sm);
+    background-color: hsl(var(--ink));
+    color: hsl(var(--canvas));
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    pointer-events: none;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .ui-dot-globe__tag[hidden],
+  .ui-dot-chart__tag[hidden] {
+    display: none;
+  }
+
+  /* The labels are the layout: each one takes its share of the height, and the canvas reads them. */
+  .ui-dot-flow {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--ui-dot-flow-height, 26rem);
+    grid-template-columns: fit-content(32%) minmax(0, 1fr) fit-content(38%);
+    column-gap: clamp(0.5rem, 2vw, 1rem);
+  }
+
+  .ui-dot-flow__plot {
+    position: relative;
+    min-width: 0;
+    grid-area: 1 / 2;
+  }
+
+  .ui-dot-flow:not([data-dots]) > .ui-dot-flow__plot {
+    background-image: radial-gradient(circle, hsl(var(--ui-dot-tone) / 0.4) 1.6px, transparent 2.2px);
+    background-position: center;
+    background-size: 10px 10px;
+    clip-path: polygon(0 0, 42% 17%, 100% 0, 100% 100%, 42% 83%, 0 100%);
+  }
+
+  .ui-dot-flow__sources,
+  .ui-dot-flow__targets {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-dot-flow__sources {
+    grid-area: 1 / 1;
+    text-align: end;
+  }
+
+  .ui-dot-flow__targets {
+    grid-area: 1 / 3;
+  }
+
+  .ui-dot-flow__sources > :where(li),
+  .ui-dot-flow__targets > :where(li) {
+    display: flex;
+    min-height: min-content;
+    flex: var(--ui-dot-flow-share, 1) 1 0;
+    align-items: center;
+  }
+
+  .ui-dot-flow__sources > :where(li) {
+    justify-content: flex-end;
+  }
+
+  .ui-dot-flow__item {
+    box-sizing: border-box;
+    display: grid;
+    width: 100%;
+    min-height: 2.75rem;
+    align-content: center;
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    background: none;
+    color: hsl(var(--ink-soft));
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    text-align: inherit;
+  }
+
+  .ui-dot-flow__label {
+    hyphens: auto;
+  }
+
+  .ui-dot-flow__item:where(button) {
+    cursor: pointer;
+    text-align: start;
+    transition: background-color 0.2s ease;
+  }
+
+  .ui-dot-flow__item:where(button):hover,
+  .ui-dot-flow__item[aria-pressed="true"] {
+    background-color: hsl(var(--ink) / 0.07);
+  }
+
+  .ui-dot-flow__item:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .ui-dot-flow__value {
+    color: hsl(var(--ink));
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .ui-dot-flow__status {
+    color: hsl(var(--ink-muted));
+    font-size: 0.8125rem;
+  }
+
+  .ui-dot-chart {
+    --ui-dot-chart-second: var(--accent);
+
+    display: block;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .ui-dot-chart[data-tone="accent"] {
+    --ui-dot-chart-second: var(--brand);
+  }
+
+  .ui-dot-chart__plot {
+    position: relative;
+    display: grid;
+    min-height: var(--ui-dot-chart-height, 28rem);
+    align-items: center;
+  }
+
+  .ui-dot-chart__inspect {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ui-dot-chart__plot:has(> .ui-dot-chart__inspect:focus-visible) {
+    border-radius: var(--ui-radius-sm);
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .ui-dot-chart__groups,
+  .ui-dot-chart__legend {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-dot-chart__groups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+
+  .ui-dot-chart__groups > :where(li) {
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .ui-dot-chart__groups > :where(li) > :where(strong) {
+    display: block;
+    color: hsl(var(--ink));
+    font-size: 1.625rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  /* Without the script each group is a disc whose area follows its count. */
+  :where(.ui-dot-chart:not([data-dots])) .ui-dot-chart__groups > :where(li)::before {
+    content: "";
+    display: block;
+    width: calc(sqrt(var(--ui-dot-chart-count, 1)) * 0.75rem);
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin: 0 auto 0.5rem;
+    border-radius: 50%;
+    background-image: radial-gradient(circle, hsl(var(--ui-dot-tone) / 0.7) 3px, transparent 3.6px);
+    background-position: center;
+    background-size: 10px 10px;
+  }
+
+  .ui-dot-chart[data-dots] .ui-dot-chart__groups {
+    display: contents;
+  }
+
+  .ui-dot-chart[data-dots] .ui-dot-chart__groups > :where(li) {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .ui-dot-chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1.125rem;
+    margin-top: 0.875rem;
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+  }
+
+  .ui-dot-chart__legend > :where(li) {
+    --ui-dot-chart-key: var(--ui-dot-tone);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+  }
+
+  .ui-dot-chart__legend > :where(li)::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    flex-shrink: 0;
+    border: 0.15625rem solid hsl(var(--ui-dot-chart-key));
+    border-radius: 50%;
+    background-color: hsl(var(--ui-dot-chart-key));
+  }
+
+  .ui-dot-chart__legend > :where([data-style="1"], [data-style="4"])::before {
+    background-color: transparent;
+  }
+
+  .ui-dot-chart__legend > [data-style="2"] {
+    --ui-dot-chart-key: var(--ink-muted);
+  }
+
+  .ui-dot-chart__legend > :is([data-style="3"], [data-style="4"]) {
+    --ui-dot-chart-key: var(--ui-dot-chart-second);
+  }
+
+  .ui-dot-chart__legend > [data-style="5"] {
+    --ui-dot-chart-key: var(--ink-soft);
+  }
+
+  /* Loose dots are smaller, and so is their key. */
+  .ui-dot-chart__legend > [data-style="pending"]::before {
+    border-width: 0;
+    background-color: transparent;
+    background-image: radial-gradient(circle, hsl(var(--ui-dot-tone)) 3px, transparent 3.5px);
+  }
+
+  .ui-voice-recorder {
+    display: grid;
+    min-width: 0;
+    padding: 1rem;
+    gap: 0.75rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-lg);
+    background-color: hsl(var(--surface));
+    color: hsl(var(--ink));
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-voice-recorder__capture,
+  .ui-voice-recorder__review {
+    display: grid;
+    min-width: 0;
+    gap: 0.75rem;
+  }
+
+  .ui-voice-recorder__capture {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .ui-voice-recorder__meter {
+    display: flex;
+    min-width: 0;
+    height: var(--ui-voice-recorder-wave-height, 4rem);
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 1px;
+    color: hsl(var(--brand));
+  }
+
+  .ui-voice-recorder__bar {
+    width: 4px;
+    height: max(4px, calc(var(--ui-voice-level, 0) * 100%));
+    border-radius: 99px;
+    background-color: currentColor;
+  }
+
+  .ui-voice-recorder__time,
+  .ui-voice-recorder__trim-range {
+    font-variant-numeric: tabular-nums;
+    color: hsl(var(--ink-soft));
+    direction: ltr;
+  }
+
+  .ui-voice-recorder__actions {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ui-voice-recorder__actions > button {
+    max-width: 100%;
+    min-height: 2.75rem;
+    height: auto;
+    padding-block: 0.5rem;
+    white-space: normal;
+  }
+
+  .ui-voice-recorder__actions svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .ui-voice-recorder__player {
+    --ui-dot-wave-height: var(--ui-voice-recorder-wave-height, 4rem);
+    --ui-dot-wave-button-size: 2.75rem;
+  }
+
+  .ui-voice-recorder__trim {
+    display: grid;
+    grid-template-columns: fit-content(42%) minmax(4rem, 1fr);
+    gap: 0.25rem 0.875rem;
+    align-items: center;
+  }
+
+  .ui-voice-recorder__trim-start,
+  .ui-voice-recorder__trim-end {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    height: 2.25rem;
+    cursor: pointer;
+    accent-color: hsl(var(--brand-solid));
+  }
+
+  .ui-voice-recorder__trim-start:focus-visible,
+  .ui-voice-recorder__trim-end:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+    border-radius: var(--ui-radius-sm);
+  }
+
+  .ui-voice-recorder__trim-range {
+    grid-column: 1 / -1;
+    text-align: end;
+  }
+
+  .ui-voice-recorder__status,
+  .ui-voice-recorder > [data-voice-fallback] {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+  }
+
+  .ui-voice-recorder__status:empty {
+    display: none;
+  }
+
+  .ui-voice-recorder__status[data-tone="danger"],
+  .ui-voice-recorder__discard {
+    color: hsl(var(--danger));
+  }
+
+  .ui-voice-recorder [hidden] {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .ui-voice-recorder__bar {
+      background-color: CanvasText;
+    }
+  }
+
+  .ui-dot-wave {
+    display: grid;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem clamp(0.75rem, 3vw, 1.5rem);
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .ui-dot-wave__play {
+    display: grid;
+    width: var(--ui-dot-wave-button-size, 3.5rem);
+    height: var(--ui-dot-wave-button-size, 3.5rem);
+    padding: 0;
+    cursor: pointer;
+    place-items: center;
+    border: 0;
+    border-radius: 9999px;
+    background-color: hsl(var(--brand-solid));
+    color: hsl(var(--on-brand));
+  }
+
+  .ui-dot-wave__play:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
+  }
+
+  .ui-dot-wave__play-icon,
+  .ui-dot-wave__pause-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    grid-area: 1 / 1;
+  }
+
+  .ui-dot-wave__play-icon > svg,
+  .ui-dot-wave__pause-icon > svg {
+    fill: currentColor;
+  }
+
+  .ui-dot-wave:not([data-playing="true"]) .ui-dot-wave__pause-icon,
+  .ui-dot-wave[data-playing="true"] .ui-dot-wave__play-icon {
+    visibility: hidden;
+  }
+
+  .ui-dot-wave__track {
+    position: relative;
+    display: grid;
+    height: var(--ui-dot-wave-height, 8rem);
+    min-width: 0;
+    align-items: center;
+  }
+
+  .ui-dot-wave__seek {
+    width: 100%;
+    min-height: 1.5rem;
+    margin: 0;
+    accent-color: hsl(var(--ui-dot-tone));
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  /* The wave is the visible position control; the range input over it keeps the pointer and keyboard. */
+  .ui-dot-wave[data-dots] .ui-dot-wave__seek {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    opacity: 0;
+  }
+
+  .ui-dot-wave__track:has(> .ui-dot-wave__seek:focus-visible) {
+    border-radius: var(--ui-radius-sm);
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 4px;
+  }
+
+  .ui-dot-wave__time {
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    grid-column: 2;
+    line-height: 1.3;
+  }
+
+  .ui-dot-wave__audio {
+    display: none;
+    width: 100%;
+    grid-column: 1 / -1;
+  }
+
+  @media (scripting: none) {
+    .ui-dot-globe {
+      display: grid;
+      max-width: none;
+      aspect-ratio: auto;
+    }
+
+    .ui-dot-globe:not([data-dots])::before {
+      content: none;
+    }
+
+    .ui-dot-globe__routes {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      clip-path: none;
+      white-space: normal;
+    }
+
+    .ui-dot-wave__play,
+    .ui-dot-wave__track,
+    .ui-dot-wave__time {
+      display: none;
+    }
+
+    .ui-dot-wave__audio {
+      display: block;
+    }
+  }
+
+  /* Each path holds the dots that share a step. Stroke width is the dot size, in lattice cells. */
+  .ui-dot-status {
+    --ui-dot-status-duration: 1.6s;
+
+    display: inline-block;
+    width: var(--ui-dot-status-size, 3rem);
+    height: var(--ui-dot-status-size, 3rem);
+    flex-shrink: 0;
+    color: hsl(var(--brand));
+    vertical-align: middle;
+  }
+
+  .ui-dot-status[data-size="sm"] {
+    --ui-dot-status-size: 1.25rem;
+
+    vertical-align: -0.25em;
+  }
+
+  .ui-dot-status[data-size="lg"] {
+    --ui-dot-status-size: 6rem;
+  }
+
+  .ui-dot-status[data-status="success"] {
+    color: hsl(var(--success));
+  }
+
+  .ui-dot-status[data-status="error"] {
+    color: hsl(var(--danger));
+  }
+
+  .ui-dot-status[data-tone="inherit"] {
+    color: inherit;
+  }
+
+  .ui-dot-status > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ui-dot-status path {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    /* Without motion the pattern still reads as a gradient of dot sizes. */
+    stroke-width: calc(0.18px + 0.62px * max(0, var(--ui-dot-step)) / var(--ui-dot-steps));
+    transition:
+      stroke-width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+      stroke-opacity 0.3s ease;
+    transition-delay: calc(max(0, var(--ui-dot-step)) * 16ms);
+  }
+
+  .ui-dot-status:where([data-status="pending"]) path:where(:not([data-rest])) {
+    animation: ui-dot-status-pulse var(--ui-dot-status-duration) ease-in-out infinite;
+    animation-delay: calc((var(--ui-dot-step) / var(--ui-dot-steps) - 1) * var(--ui-dot-status-duration));
+  }
+
+  .ui-dot-status:where(:not([data-status="pending"])) path {
+    stroke-opacity: 0.35;
+    stroke-width: 0.2px;
+  }
+
+  .ui-dot-status:where([data-status="success"]) path:where([data-success]),
+  .ui-dot-status:where([data-status="error"]) path:where([data-error]) {
+    stroke-opacity: 1;
+    stroke-width: 0.92px;
+  }
+
+  @keyframes ui-dot-status-pulse {
+    0%,
+    60%,
+    100% {
+      stroke-width: 0.2px;
+    }
+
+    22% {
+      stroke-width: 0.92px;
+    }
+  }
+
+  .ui-dot-status:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) path {
+    transition: none;
+    animation: none;
+  }
+
+  .ui-motion-toggle {
+    --ui-motion-toggle-size: 2.75rem;
+
+    position: relative;
+    display: inline-grid;
+    width: var(--ui-motion-toggle-size);
+    height: var(--ui-motion-toggle-size);
+    flex-shrink: 0;
+    padding: 0;
+    cursor: pointer;
+    place-items: center;
+    border: 1px solid hsl(var(--line) / 0.5);
+    border-radius: 9999px;
+    background-color: hsl(var(--surface) / 0.68);
+    color: hsl(var(--ink-soft));
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .ui-motion-toggle:hover {
+    border-color: hsl(var(--brand) / 0.5);
+    background-color: hsl(var(--brand-soft) / 0.35);
+    color: hsl(var(--brand));
+  }
+
+  .ui-motion-toggle:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .ui-motion-toggle__pause,
+  .ui-motion-toggle__play {
+    width: var(--ui-motion-toggle-icon-size, 1.125rem);
+    height: var(--ui-motion-toggle-icon-size, 1.125rem);
+    grid-area: 1 / 1;
+  }
+
+  /* The root decides which icon shows, so it is right before the script runs. */
+  .ui-motion-toggle__play,
+  :root[data-ui-motion="reduce"] .ui-motion-toggle__pause {
+    visibility: hidden;
+  }
+
+  :root[data-ui-motion="reduce"] .ui-motion-toggle__play {
+    visibility: visible;
+  }
+
+  /* The system already keeps the page still, so there is nothing to pause. */
+  @media (prefers-reduced-motion: reduce) {
+    .ui-motion-toggle {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ui-dot-counter > canvas,
+    .ui-dot-magnet > canvas,
+    .ui-dot-page-transition > canvas,
+    .ui-dot-poster > canvas,
+    .ui-dot-reading-progress > canvas,
+    .ui-dot-scramble > canvas,
+    .ui-dot-ticker > canvas,
+    .ui-dot-typography > canvas,
+    .ui-dot-border > canvas,
+    .ui-dot-burst > canvas,
+    .ui-dot-constellation > canvas,
+    .ui-dot-drawing > canvas,
+    .ui-dot-scroll > canvas,
+    .ui-dot-spectrum > canvas,
+    .ui-dot-trail > canvas,
+    .ui-dot-cursor > canvas,
+    .ui-dot-field__dots,
+    .ui-dot-surface > canvas,
+    .ui-dot-chart__plot > canvas,
+    .ui-dot-flow__plot > canvas,
+    .ui-dot-globe > canvas,
+    .ui-dot-globe__tag,
+    .ui-dot-image > canvas,
+    .ui-dot-progress > canvas,
+    .ui-dot-wave__track > canvas,
+    .ui-dot-shape > canvas,
+    .ui-dot-veil__frame > canvas {
+      display: none;
+    }
+
+    /* The canvas keeps its own colors, so the text and native controls take over. */
+    .ui-dot-globe {
+      aspect-ratio: auto;
+    }
+
+    .ui-dot-globe__routes {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      clip-path: none;
+      white-space: normal;
+    }
+
+    .ui-dot-wave[data-dots] .ui-dot-wave__seek {
+      position: static;
+      height: auto;
+      opacity: 1;
+    }
+
+    .ui-dot-image[data-dots="live"] > .ui-dot-image__image {
+      opacity: 1;
+    }
+
+    .ui-dot-progress > svg {
+      opacity: 1;
+    }
+
+    .ui-dot-surface:not([data-status="ready"]),
+    .ui-dot-veil[data-state="closed"] > .ui-dot-veil__frame {
+      outline: 1px dashed CanvasText;
+    }
+
+    .ui-dot-shape[data-dots] > .ui-dot-shape__text {
+      color: CanvasText;
+    }
+
+    .ui-dot-shape > svg {
+      opacity: 1;
+    }
+  }
+
+  @media print {
+    .ui-dot-counter > canvas,
+    .ui-dot-magnet > canvas,
+    .ui-dot-page-transition > canvas,
+    .ui-dot-poster > canvas,
+    .ui-dot-reading-progress > canvas,
+    .ui-dot-scramble > canvas,
+    .ui-dot-ticker > canvas,
+    .ui-dot-typography > canvas,
+    .ui-dot-border > canvas,
+    .ui-dot-burst > canvas,
+    .ui-dot-constellation > canvas,
+    .ui-dot-drawing > canvas,
+    .ui-dot-scroll > canvas,
+    .ui-dot-spectrum > canvas,
+    .ui-dot-trail > canvas,
+    .ui-dot-cursor > canvas,
+    .ui-dot-field__dots,
+    .ui-dot-surface > canvas,
+    .ui-dot-image > canvas,
+    .ui-dot-progress > canvas,
+    .ui-dot-shape > canvas,
+    .ui-dot-veil__frame > canvas,
+    .ui-dot-veil__toggle,
+    .ui-motion-toggle {
+      display: none;
+    }
+
+    .ui-dot-image[data-dots="live"] > .ui-dot-image__image {
+      opacity: 1;
+    }
+
+    .ui-dot-progress > svg {
+      opacity: 1;
+    }
+
+    .ui-dot-veil[data-state="closed"] > .ui-dot-veil__frame {
+      outline: 1px dashed;
+    }
+
+    .ui-dot-surface[data-status="ready"] > .ui-dot-surface__content {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .ui-dot-shape[data-dots] > .ui-dot-shape__text {
+      color: inherit;
+    }
+
+    .ui-dot-shape > svg {
+      opacity: 1;
+    }
+  }
+
   .ui-motion-duration-fast {
     --ui-motion-duration: var(--ui-duration-fast);
   }
@@ -3729,6 +5287,85 @@
   @media print {
     .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-animated-number__reel {
       translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);
+    }
+  }
+
+  .ui-thread {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: hsl(var(--brand));
+    pointer-events: none;
+  }
+
+  .ui-thread__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+  }
+
+  .ui-thread__line {
+    stroke-width: 1.5;
+    stroke-opacity: 0.48;
+  }
+
+  .ui-thread[data-variant="dotted"] .ui-thread__line {
+    stroke-width: 2.5;
+    stroke-dasharray: 0 6;
+  }
+
+  .ui-thread[data-variant="dashed"] .ui-thread__line {
+    stroke-dasharray: 5 5;
+  }
+
+  .ui-thread[data-variant="glow"] .ui-thread__svg {
+    filter: drop-shadow(0 0 4px currentColor);
+  }
+
+  .ui-thread__signal {
+    display: none;
+    stroke-width: 3;
+    stroke-dasharray: 0.14 1.14;
+  }
+
+  .ui-thread:where([data-connected][data-pulsing], [data-connected][data-motion="flow"]) .ui-thread__signal {
+    display: block;
+    animation: ui-thread-travel calc(2 * var(--ui-duration-slow)) var(--ui-ease) both;
+  }
+
+  .ui-thread[data-motion="flow"] .ui-thread__signal {
+    animation-duration: calc(6 * var(--ui-duration-slow));
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+  }
+
+  @keyframes ui-thread-travel {
+    from {
+      stroke-dashoffset: 0.14;
+    }
+    to {
+      stroke-dashoffset: -1;
+    }
+  }
+
+  .ui-thread[data-paused] .ui-thread__signal,
+  [data-ui-motion="reduce"] .ui-thread .ui-thread__signal {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-thread .ui-thread__signal {
+      display: none;
+    }
+  }
+
+  @media print, (forced-colors: active) {
+    .ui-thread {
+      display: none;
     }
   }
 
@@ -4747,20 +6384,26 @@
     }
   }
 
+  /* Fields draw their frame from --ui-field-* overrides, then from the private values a field look
+     sets on each control, then from the theme. --_ui-field-edge holds the color of the current state,
+     so a look can move it from the border to a bottom line. */
   .ui-input,
   .ui-textarea,
   .ui-select,
   .ui-input-otp {
+    --_ui-field-edge: var(--ui-field-border-color, var(--_ui-field-rest-edge, hsl(var(--line))));
+
     min-height: max(
       var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
       var(--ui-density-target-min, 0rem)
     );
     width: 100%;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: var(--ui-radius-sm);
-    background: hsl(var(--surface));
+    border: 0 solid var(--_ui-field-frame, var(--_ui-field-edge));
+    border-width: var(--ui-field-border-width, var(--_ui-field-border-width, var(--ui-border-width, 1px)));
+    border-radius: var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm)));
+    background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
     color: hsl(var(--ink));
-    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
+    box-shadow: var(--ui-field-shadow, var(--_ui-field-shadow, 0 1px 2px hsl(0 0% 0% / 0.05)));
     font: inherit;
     font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
@@ -4769,19 +6412,22 @@
       box-shadow 160ms ease;
   }
 
+  /* The fixed height grows with the text line, so enlarged or scaled text never clips inside the
+     field; at default sizes the control height still wins. */
   .ui-input,
   .ui-select,
   .ui-input-otp {
     height: max(
       var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
-      var(--ui-density-target-min, 0rem)
+      var(--ui-density-target-min, 0rem),
+      calc(1lh + 0.75rem)
     );
-    padding: 0 var(--ui-density-control-padding, 0.75rem);
+    padding: 0 var(--ui-field-padding, var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem)));
   }
 
   .ui-textarea {
     min-height: 7rem;
-    padding: 0.65rem var(--ui-density-control-padding, 0.75rem);
+    padding: 0.65rem var(--ui-field-padding, var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem)));
     resize: vertical;
   }
 
@@ -4790,29 +6436,33 @@
     color: hsl(var(--ink-muted));
   }
 
+  /* Two strokes form a line chevron that matches the stroked icon set. It is drawn a step heavier and
+     darker than the field's muted text, so a picker reads as a picker at a glance, and it darkens
+     with the hover edge. The color is a private value, so a state rule changes it in one place. */
   .ui-select {
+    --_ui-field-chevron-ink: var(--ink-soft);
+
     appearance: none;
     padding-inline-end: 2.4rem;
-    /* Two thin strokes form a line chevron that matches the stroked icon set. */
     background-image:
       linear-gradient(
         45deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
+        transparent calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% + 0.9px),
+        transparent calc(50% + 0.9px)
       ),
       linear-gradient(
         135deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
+        transparent calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% + 0.9px),
+        transparent calc(50% + 0.9px)
       );
-    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-position: var(--_ui-select-chevron, calc(100% - 1.1rem) 50%, calc(100% - 0.75rem) 50%);
     background-size:
-      0.3rem 0.3rem,
-      0.3rem 0.3rem;
+      0.35rem 0.35rem,
+      0.35rem 0.35rem;
     background-repeat: no-repeat;
   }
 
@@ -4822,6 +6472,12 @@
   .ui-input-otp:disabled {
     cursor: not-allowed;
     opacity: 0.55;
+  }
+
+  .ui-combobox__list,
+  .ui-combobox__empty {
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
   }
 
   .ui-combobox__list[popover],
@@ -4868,45 +6524,67 @@
     :user-invalid,
     :focus-visible
   ):hover {
-    border-color: color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%);
+    --_ui-field-edge: var(
+      --ui-field-border-color,
+      var(--_ui-field-hover-edge, color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%))
+    );
+
+    border-color: var(--_ui-field-frame, var(--_ui-field-edge));
   }
 
   /* A combobox reads as a picker: it reuses the Select chevron (token-colored, RTL-aware). */
   .ui-combobox > .ui-input[role="combobox"] {
+    --_ui-field-chevron-ink: var(--ink-soft);
+
     padding-inline-end: 2.4rem;
     background-image:
       linear-gradient(
         45deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
+        transparent calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% + 0.9px),
+        transparent calc(50% + 0.9px)
       ),
       linear-gradient(
         135deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
+        transparent calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% + 0.9px),
+        transparent calc(50% + 0.9px)
       );
-    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-position: var(--_ui-select-chevron, calc(100% - 1.1rem) 50%, calc(100% - 0.75rem) 50%);
     background-size:
-      0.3rem 0.3rem,
-      0.3rem 0.3rem;
+      0.35rem 0.35rem,
+      0.35rem 0.35rem;
     background-repeat: no-repeat;
   }
 
+  /* The chevron darkens to ink on hover and while its list is open; disabled pickers keep it soft. */
+  .ui-select:not(:disabled, [aria-disabled="true"]):is(:hover, [aria-expanded="true"]),
+  .ui-combobox > .ui-input[role="combobox"]:not(:disabled, [aria-disabled="true"]):is(:hover, [aria-expanded="true"]) {
+    --_ui-field-chevron-ink: var(--ink);
+  }
+
   /*
- * Keep the chevron inside the inline-end padding. The private property inherits from the nearest
- * explicit `dir` attribute, so nested LTR regions inside RTL work and consumer CSS pipelines that
- * rewrite `:dir()` into language selectors cannot misplace it.
+ * Keep the chevron and the search glyph inside their padding. The private properties inherit from
+ * the nearest explicit `dir` attribute, so nested LTR regions inside RTL work and consumer CSS
+ * pipelines that rewrite `:dir()` into language selectors cannot misplace them. The search glyph
+ * itself is not mirrored; only its side and its offsets change.
  */
   [dir="rtl"] {
-    --_ui-select-chevron: 0.75rem 50%, 1.05rem 50%;
+    --_ui-select-chevron: 0.75rem 50%, 1.1rem 50%;
+    --_ui-picker-side: left;
+    --_ui-search-side: right;
+    --_ui-search-ring-offset: 0.1667rem;
+    --_ui-search-handle-offset: 0.0833rem;
   }
 
   [dir="ltr"] {
-    --_ui-select-chevron: calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%;
+    --_ui-select-chevron: calc(100% - 1.1rem) 50%, calc(100% - 0.75rem) 50%;
+    --_ui-picker-side: right;
+    --_ui-search-side: left;
+    --_ui-search-ring-offset: 0.0833rem;
+    --_ui-search-handle-offset: 0.6667rem;
   }
 
   .ui-label {
@@ -4937,7 +6615,117 @@
     min-width: 0;
   }
 
-  .ui-number-field__stepper,
+  /* A group can provide its own leading icon. Standalone fields draw a magnifier in the
+     text color with a ring and handle, reserving space for the native clear action. */
+  input.ui-search-field:not(:where(.ui-input-group:has(> .ui-icon, > lumen-icon) *)) {
+    --_ui-search-ink: var(--ink-muted);
+    --_ui-search-inset: var(--ui-field-padding, var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem)));
+    --_ui-field-radius: var(--_ui-search-radius, 999px);
+
+    padding-inline: calc(var(--_ui-search-inset) + 1.5rem) max(var(--_ui-search-inset), 0.5rem);
+    text-overflow: ellipsis;
+    background-image:
+      radial-gradient(
+        circle closest-side,
+        transparent calc(100% - 1.85px),
+        hsl(var(--_ui-search-ink)) calc(100% - 1.35px),
+        hsl(var(--_ui-search-ink)) calc(100% - 0.35px),
+        transparent 100%
+      ),
+      linear-gradient(
+        45deg,
+        transparent calc(50% - 0.8px),
+        hsl(var(--_ui-search-ink)) calc(50% - 0.8px),
+        hsl(var(--_ui-search-ink)) calc(50% + 0.8px),
+        transparent calc(50% + 0.8px)
+      );
+    background-position:
+      var(--_ui-search-side, left) calc(var(--_ui-search-inset) + var(--_ui-search-ring-offset, 0.0833rem)) top
+      calc(50% + var(--_ui-search-shift, 0rem) - 0.0417rem),
+      var(--_ui-search-side, left) calc(var(--_ui-search-inset) + var(--_ui-search-handle-offset, 0.6667rem)) top
+      calc(50% + var(--_ui-search-shift, 0rem) + 0.2917rem);
+    background-size:
+      0.75rem 0.75rem,
+      0.25rem 0.25rem;
+    background-repeat: no-repeat;
+  }
+
+  /* The glyph steps up to the field's text color while someone types in it. */
+  input.ui-search-field:focus-visible {
+    --_ui-search-ink: var(--ink-soft);
+  }
+
+  /* WebKit adds its own magnifier slot to search inputs; the gradient glyph replaces it. */
+  .ui-search-field:placeholder-shown::-webkit-search-cancel-button,
+  .ui-search-field::-webkit-search-decoration {
+    appearance: none;
+  }
+
+  /* URL images survive forced colors. System colors follow the user's contrast scheme. */
+  @media (forced-colors: active) {
+    input.ui-search-field:not(:where(.ui-input-group:has(> .ui-icon, > lumen-icon) *)) {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='CanvasText' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m17 17 5 5'/%3E%3C/svg%3E");
+      background-position: var(--_ui-search-side, left) var(--_ui-search-inset) top
+        calc(50% + var(--_ui-search-shift, 0rem));
+      background-size: 1rem;
+    }
+
+    .ui-select,
+    .ui-combobox > .ui-input[role="combobox"] {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='CanvasText' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+      background-position: var(--_ui-picker-side, right) 0.75rem center;
+      background-size: 1rem;
+    }
+  }
+
+  /* The input owns the single frame and the focus ring. The buttons occupy its ends only
+     while enhanced, leaving the native number control usable without JavaScript. */
+  .ui-number-field__stepper {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .ui-number-field__stepper > .ui-number-field,
+  .ui-number-field__stepper > button[type="button"] {
+    grid-area: 1 / 1;
+  }
+
+  .ui-number-field__stepper:has(> button:not([hidden])) > .ui-number-field {
+    padding-inline: min(3rem, 33%);
+    appearance: textfield;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-number-field__stepper > button[type="button"] {
+    z-index: 1;
+    justify-self: start;
+    width: min(33%, max(var(--ui-button-min-height), var(--ui-density-target-min, 0rem)));
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: hsl(var(--ink-soft));
+    box-shadow: none;
+    font-size: 1.125rem;
+    line-height: 1;
+  }
+
+  .ui-number-field__stepper > button[type="button"]:last-child {
+    justify-self: end;
+  }
+
+  .ui-number-field__stepper > button[type="button"]:where(:enabled):hover {
+    background: hsl(var(--ink) / 0.07);
+    color: hsl(var(--ink));
+  }
+
+  .ui-number-field__stepper > button[type="button"]:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: -3px;
+  }
+
   .ui-date-picker-field--editable {
     display: flex;
     align-items: center;
@@ -4945,7 +6733,6 @@
   }
 
   .ui-amount-field__group > .ui-amount-field,
-  .ui-number-field__stepper > .ui-number-field,
   .ui-date-picker-field--editable > .ui-date-picker__native {
     flex: 1;
     min-width: 0;
@@ -4957,7 +6744,7 @@
   }
 
   .ui-date-picker-field--editable .ui-date-picker__native::-webkit-calendar-picker-indicator,
-  .ui-number-field__stepper .ui-number-field::-webkit-inner-spin-button {
+  .ui-number-field__stepper:has(> button:not([hidden])) > .ui-number-field::-webkit-inner-spin-button {
     display: none;
   }
 
@@ -5003,7 +6790,8 @@
       var(--ui-density-target-min, 0rem)
     );
     gap: 0.75rem;
-    padding-inline: 0.9rem 0.75rem;
+    padding-inline: var(--ui-field-padding, var(--_ui-field-padding, 0.9rem))
+      var(--ui-field-padding, var(--_ui-field-padding, 0.75rem));
   }
 
   .ui-date-picker-field--editable .ui-date-picker__control,
@@ -5015,25 +6803,58 @@
     color: hsl(var(--ink-muted));
   }
 
+  /* The calendar glyph sits on its own small tile at the inline end, so the field reads as something
+     that opens a calendar rather than plain text. The negative margin keeps the glyph where it was. */
   .ui-date-picker__icon {
+    box-sizing: content-box;
     width: 1.05rem;
     height: 1.05rem;
     flex: 0 0 auto;
-    color: hsl(var(--ink-muted));
+    margin-inline-end: -0.3rem;
+    padding: 0.3rem;
+    border-radius: max(0px, calc(var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm))) - 0.25rem));
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink-soft));
     stroke: currentColor;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.8;
+    transition:
+      background-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+      color var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
+  }
+
+  .ui-date-picker__trigger:not(:where(:disabled, [aria-disabled="true"])):hover .ui-date-picker__icon {
+    background: hsl(var(--surface-strong));
+    color: hsl(var(--ink));
+  }
+
+  .ui-date-picker__trigger[aria-expanded="true"] .ui-date-picker__icon {
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--brand));
+  }
+
+  .ui-date-picker__trigger:is([aria-invalid="true"], :user-invalid) .ui-date-picker__icon {
+    color: color-mix(in srgb, hsl(var(--danger)) 65%, hsl(var(--ink)));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-date-picker__icon {
+      transition: none;
+    }
   }
 
   /* An open picker keeps the field focus ring while focus moves into its list or calendar. */
   .ui-select__trigger[aria-expanded="true"],
   .ui-date-picker__trigger[aria-expanded="true"] {
     --_ui-field-ring: var(--brand);
+    --_ui-field-edge: hsl(var(--_ui-field-ring));
+
     border-color: hsl(var(--_ui-field-ring));
-    box-shadow:
-      0 0 0 1px hsl(var(--_ui-field-ring)),
-      0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
+    box-shadow: var(
+      --ui-field-focus-shadow,
+      var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
+    );
   }
 
   /* Long values must not widen the field past its container in grid or flex layouts. */
@@ -5197,7 +7018,7 @@
     width: 100%;
   }
 
-  /* The no-match status stays mounted as a polite live region and draws the popup only while shown. */
+  /* Only draw the no-match popup while it has a message. */
   .ui-combobox__empty[data-state="open"] {
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius);
@@ -5242,6 +7063,8 @@
   }
 
   .ui-input-group {
+    --_ui-field-edge: var(--ui-field-border-color, var(--_ui-field-rest-edge, hsl(var(--line))));
+
     display: flex;
     min-height: max(
       var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
@@ -5250,19 +7073,28 @@
     align-items: center;
     gap: 0.5rem;
     overflow: hidden;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: var(--ui-radius-sm);
-    background: hsl(var(--surface));
+    border: 0 solid var(--_ui-field-frame, var(--_ui-field-edge));
+    border-width: var(--ui-field-border-width, var(--_ui-field-border-width, var(--ui-border-width, 1px)));
+    border-radius: var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm)));
+    background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
     color: hsl(var(--ink-soft));
-    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
+    box-shadow: var(--ui-field-shadow, var(--_ui-field-shadow, 0 1px 2px hsl(0 0% 0% / 0.05)));
     font-size: var(--ui-text-body-sm);
   }
 
+  .ui-input-group:has(> .ui-search-field, > lumen-search-field) {
+    border-radius: var(--ui-field-radius, var(--_ui-search-radius, 999px));
+  }
+
   .ui-input-group:focus-within {
-    border-color: hsl(var(--brand));
-    box-shadow:
-      0 0 0 1px hsl(var(--brand)),
-      0 0 0 4px hsl(var(--brand) / 0.18);
+    --_ui-field-ring: var(--brand);
+    --_ui-field-edge: hsl(var(--_ui-field-ring));
+
+    border-color: hsl(var(--_ui-field-ring));
+    box-shadow: var(
+      --ui-field-focus-shadow,
+      var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
+    );
   }
 
   /* Text addons are muted segments split from the field by a hairline. PhoneInput's country picker is a
@@ -5272,7 +7104,7 @@
     align-self: stretch;
     align-items: center;
     padding-inline: 0.75rem;
-    background: hsl(var(--surface-muted));
+    background: var(--_ui-field-addon-bg, hsl(var(--surface-muted)));
     color: hsl(var(--ink-muted));
     white-space: nowrap;
   }
@@ -5358,7 +7190,7 @@
     align-items: stretch;
     gap: 0;
     padding: 0;
-    background: hsl(var(--surface));
+    background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
   }
   .ui-phone-input[data-size="sm"] {
     --ui-phone-height: 2.5rem;
@@ -5381,7 +7213,7 @@
   .ui-phone-input__selection {
     display: none;
   }
-  .ui-phone-input__country {
+  .ui-phone-input .ui-phone-input__country {
     width: 100%;
     height: calc(var(--ui-phone-height) - 2px);
     min-height: calc(var(--ui-phone-height) - 2px);
@@ -5457,12 +7289,17 @@
   }
   .ui-phone-input[data-invalid="true"],
   .ui-phone-input:has(.ui-phone-input__number[aria-invalid="true"]) {
-    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+    --_ui-field-edge: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+
+    border-color: var(--_ui-field-edge);
   }
   /* Phone input focuses with a ring, so its invalid focus is the same ring in danger. */
   .ui-phone-input[data-invalid="true"]:focus-within {
+    --_ui-field-ring: var(--danger);
+    --_ui-field-edge: hsl(var(--danger));
+
     border-color: hsl(var(--danger));
-    box-shadow: 0 0 0 3px hsl(var(--danger) / 0.18);
+    box-shadow: var(--ui-field-focus-shadow, var(--_ui-field-focus-shadow, 0 0 0 3px hsl(var(--danger) / 0.18)));
   }
   .ui-phone-input__error {
     display: block;
@@ -5504,6 +7341,12 @@
     border-color: hsl(var(--brand-solid));
     background-color: hsl(var(--brand-solid));
     background-image: none;
+  }
+
+  /* Disabled controls match the radio: dimmed, with a not-allowed cursor. */
+  .ui-checkbox:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
   }
 
   /* The mark follows on-brand so bright dark-mode and custom fills retain contrast.
@@ -5587,6 +7430,14 @@
       box-shadow var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
   }
 
+  /* Give standalone cards the same hollow ring and centered dot as a radio group. */
+  .ui-selection-card > label > input[type="radio"] {
+    appearance: none;
+    border: 1px solid hsl(var(--ink-muted));
+    border-radius: 50%;
+    background: hsl(var(--surface));
+  }
+
   .ui-radio-group input[type="radio"]:checked {
     border-color: hsl(var(--brand-solid));
     background: hsl(var(--on-brand));
@@ -5603,14 +7454,15 @@
     opacity: 0.5;
   }
 
-  /* Inside a selected card the dot shares the card's violet, so the selection is one color. */
   .ui-selection-card > label > input[type="radio"]:checked {
+    background: hsl(var(--on-brand));
     border-color: hsl(var(--brand));
     box-shadow: inset 0 0 0 0.25rem hsl(var(--brand));
   }
 
   @media (forced-colors: active) {
-    .ui-radio-group input[type="radio"] {
+    .ui-radio-group input[type="radio"],
+    .ui-selection-card > label > input[type="radio"] {
       appearance: auto;
       box-shadow: none;
     }
@@ -5639,7 +7491,7 @@
     width: 1rem;
     height: 1rem;
     border-radius: 999px;
-    background: hsl(var(--surface));
+    background: hsl(var(--ink-muted));
     box-shadow:
       0 1px 2px hsl(240 16% 12% / 0.2),
       0 2px 6px -1px hsl(240 16% 12% / 0.18);
@@ -5655,7 +7507,13 @@
   }
 
   .ui-switch:checked::before {
+    background: hsl(var(--on-brand));
     transform: translateX(1.1rem);
+  }
+
+  .ui-switch:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
   }
 
   .ui-switch:dir(rtl)::before {
@@ -5667,10 +7525,103 @@
     transform: translateX(-1.1rem);
   }
 
+  /* Hover previews the selection: an empty control takes the brand edge, and every enabled control
+     gains a soft brand halo outside its box, so hit sizes and layout stay put. Invalid controls keep
+     their danger edge instead. */
+  @media (hover: hover) {
+    .ui-checkbox:not(:checked, :indeterminate, :disabled, [aria-invalid="true"], :user-invalid):hover,
+    .ui-radio-group input[type="radio"]:not(:checked, :disabled, [aria-invalid="true"], :user-invalid):hover {
+      border-color: hsl(var(--brand));
+      box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+
+    .ui-checkbox:is(:checked, :indeterminate):enabled:hover {
+      box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+
+    .ui-radio-group input[type="radio"]:checked:enabled:hover {
+      box-shadow:
+        inset 0 0 0 0.25rem hsl(var(--brand-solid)),
+        0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+
+    .ui-switch:not(:checked, :disabled, [aria-invalid="true"], :user-invalid):hover {
+      border-color: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
+    }
+
+    .ui-switch:enabled:hover {
+      box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+  }
+
+  /* Invalid empty controls draw a crisp 2px danger edge; a checked control keeps its fill. */
+  .ui-checkbox:is([aria-invalid="true"], :user-invalid):not(:checked, :indeterminate),
+  .ui-switch:is([aria-invalid="true"], :user-invalid):not(:checked),
+  .ui-radio-group input[type="radio"]:is([aria-invalid="true"], :user-invalid):not(:checked),
+  .ui-radio-group:is([aria-invalid="true"], [data-invalid="true"]) input[type="radio"]:not(:checked) {
+    border-color: hsl(var(--danger));
+    box-shadow: inset 0 0 0 1px hsl(var(--danger));
+  }
+
+  .ui-checkbox:is([aria-invalid="true"], :user-invalid):focus-visible,
+  .ui-switch:is([aria-invalid="true"], :user-invalid):focus-visible,
+  .ui-radio-group input[type="radio"]:is([aria-invalid="true"], :user-invalid):focus-visible {
+    outline-color: hsl(var(--danger));
+  }
+
+  /* A press gives small controls a short, springy squeeze; themes without press travel stay still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-checkbox {
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease),
+        border-color var(--ui-duration-fast) var(--ui-ease),
+        box-shadow var(--ui-duration-fast) var(--ui-ease),
+        scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+
+    .ui-radio-group input[type="radio"] {
+      transition:
+        border-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+        box-shadow var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+        scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+
+    .ui-switch {
+      transition:
+        background-color var(--ui-duration) var(--ui-ease),
+        border-color var(--ui-duration) var(--ui-ease),
+        box-shadow var(--ui-duration-fast) var(--ui-ease);
+    }
+
+    .ui-switch::before {
+      transition:
+        transform var(--ui-spring-bouncy-duration) var(--ui-spring-bouncy),
+        scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+
+    .ui-checkbox:enabled:active,
+    .ui-radio-group input[type="radio"]:enabled:active {
+      scale: calc(1 - (1 - var(--ui-press-scale, 0.975)) * 4);
+    }
+
+    .ui-switch:enabled:active::before {
+      scale: calc(1 + (1 - var(--ui-press-scale, 0.975)) * 4);
+    }
+  }
+
   .ui-slider {
     width: 100%;
     accent-color: hsl(var(--brand));
     cursor: pointer;
+  }
+
+  @media (any-pointer: coarse), (max-width: 40rem) {
+    .ui-slider {
+      min-block-size: 2.75rem;
+    }
   }
 
   .ui-progress {
@@ -5709,6 +7660,82 @@
     overflow: hidden;
     border-radius: 999px;
     background: hsl(var(--surface-strong));
+  }
+
+  /* A square track turns the existing measured width into a level from the bottom up.
+     The two waves are clipped to that level, including at zero and at full capacity. */
+  .ui-progress[data-ui-liquid]:not(.ui-progress--with-value),
+  .ui-progress[data-ui-liquid] > .ui-progress__track {
+    position: relative;
+    width: min(100%, var(--ui-liquid-size, 7rem));
+    min-width: 0;
+    height: auto;
+    flex: 0 1 var(--ui-liquid-size, 7rem);
+    aspect-ratio: 1;
+    container-type: inline-size;
+    border-radius: 50%;
+    background: hsl(var(--brand-soft));
+    box-shadow: inset 0 0 0 1px hsl(var(--line));
+  }
+
+  .ui-progress[data-ui-liquid].ui-progress--with-value {
+    display: flex;
+  }
+
+  .ui-progress[data-ui-liquid] .ui-progress__bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    border-radius: 0;
+    background-image: linear-gradient(to right, hsl(var(--brand-solid)), hsl(var(--accent) / 0.55));
+    transform: rotate(-90deg) translateY(100%);
+    transform-origin: bottom left;
+    transition: none;
+  }
+
+  .ui-progress[data-ui-liquid] .ui-progress__bar::before,
+  .ui-progress[data-ui-liquid] .ui-progress__bar::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: clamp(0px, min(90%, 100cqi - 100%), var(--_liquid-wave, 0.85rem));
+    height: 100%;
+    background: hsl(var(--brand-soft));
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 100' preserveAspectRatio='none'%3E%3Cpath d='M5 0Q-4 25 5 50T5 100H10V0Z'/%3E%3C/svg%3E")
+      0 0 / 100% 50% repeat-y;
+    content: "";
+  }
+
+  .ui-progress[data-ui-liquid] .ui-progress__bar::after {
+    --_liquid-wave: 1.3rem;
+    transform: scaleY(-1);
+    opacity: 0.36;
+  }
+
+  @keyframes ui-liquid-level {
+    to {
+      mask-position: 0 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar {
+      transition: width var(--ui-duration-slow) var(--ui-ease);
+    }
+
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar::before,
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar::after {
+      animation: ui-liquid-level calc(4 * var(--ui-duration-slow)) linear 3;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ui-progress[data-ui-liquid] .ui-progress__bar {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
   }
 
   .ui-progress__value {
@@ -5844,6 +7871,49 @@
     animation: none;
   }
 
+  /* Explicit and theme-selected dots share the grid, fallback and motion. Only the
+     placeholder layer is masked so a loaded wrapper always reveals untouched content. */
+  .ui-skeleton {
+    --_ui-skeleton-dot-fill:
+      radial-gradient(circle, hsl(var(--ink-muted) / 0.5) 0.9px, transparent 1.4px) center / 5px 5px repeat;
+    --_ui-skeleton-dot-motion: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-skeleton--pulse {
+      --_ui-skeleton-dot-motion: ui-skeleton-pulse 1.6s ease-in-out infinite;
+    }
+  }
+
+  @supports (mask-image: radial-gradient(black, transparent)) {
+    .ui-skeleton {
+      --_ui-skeleton-dot-mask: radial-gradient(circle, black 0.9px, transparent 1.4px) center / 5px 5px repeat;
+      --_ui-skeleton-dot-fill: hsl(var(--ink-muted) / 0.5);
+    }
+
+    /* The sweep moves under the stationary grid. */
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-skeleton:where(:not(.ui-skeleton--pulse, .ui-skeleton--static)) {
+        --_ui-skeleton-dot-fill:
+          linear-gradient(
+            90deg,
+            hsl(var(--ink-muted) / 0.34) 25%,
+            hsl(var(--ink-muted) / 0.74) 50%,
+            hsl(var(--ink-muted) / 0.34) 75%
+          )
+          0 0 / 200% 100%;
+        --_ui-skeleton-dot-motion: ui-shimmer 4.4s linear infinite;
+      }
+    }
+  }
+
+  .ui-skeleton--dots:where(:not([data-state])),
+  .ui-skeleton--dots[data-state]::before {
+    mask: var(--_ui-skeleton-dot-mask, none);
+    background: var(--_ui-skeleton-dot-fill);
+    animation: var(--_ui-skeleton-dot-motion);
+  }
+
   .ui-skeleton[data-state="loading"] {
     color: transparent;
   }
@@ -5871,6 +7941,12 @@
         opacity var(--ui-duration-slow) var(--ui-ease),
         visibility var(--ui-duration-slow);
     }
+  }
+
+  /* The in-app motion toggle also stops shimmer and pulse, including on a wrapper's overlay. */
+  .ui-skeleton:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-skeleton[data-state]:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::before {
+    animation: none;
   }
 
   /* Critical CSS omits the universal reduction below, so Skeleton stops its own loop. */
@@ -5914,6 +7990,192 @@
     flex: 0 0 auto;
     color: inherit;
     pointer-events: none;
+  }
+
+  /* Living icons: an Icon with `living` stacks layers of catalog icons. The root's
+     data-ui-living-state is the only switch; a layer shows while its data-ui-living-layer list holds
+     that state. Every swap is a CSS transition, so an interrupted change reverses from where it is
+     and no timer runs. Loops run only on the shown layer, and stop for `paused` or reduced motion. */
+  .ui-icon--living {
+    --_ui-living-duration: var(--ui-spring-move-duration, var(--ui-duration-slow, 300ms));
+    --_ui-living-ease: var(--ui-spring-move, var(--ui-ease-emphasized));
+    position: relative;
+    isolation: isolate;
+  }
+
+  .ui-icon__layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition:
+      opacity var(--ui-duration, 160ms) var(--ui-ease),
+      scale var(--_ui-living-duration) var(--_ui-living-ease),
+      rotate var(--_ui-living-duration) var(--_ui-living-ease),
+      translate var(--_ui-living-duration) var(--_ui-living-ease);
+  }
+
+  /* Where each layer waits while hidden, which is also where it travels to when it leaves. */
+  .ui-icon__layer:where([data-ui-living-enter="scale"]) {
+    scale: 0.4;
+  }
+
+  .ui-icon__layer:where([data-ui-living-enter="rotate"]) {
+    scale: 0.6;
+    rotate: -90deg;
+  }
+
+  .ui-icon__layer:where([data-ui-living-enter="slide"]) {
+    translate: 0 45%;
+  }
+
+  .ui-icon__layer:where([data-ui-living-enter="drop"]) {
+    translate: 0 -45%;
+  }
+
+  .ui-icon__layer:where([data-ui-living-enter="pop"]) {
+    scale: 0.3;
+    transition:
+      opacity var(--ui-duration, 160ms) var(--ui-ease),
+      scale var(--ui-spring-bouncy-duration, 400ms) var(--ui-spring-bouncy, var(--ui-ease-emphasized));
+  }
+
+  .ui-icon__layer:where([data-ui-living-variant="track"]) {
+    --_ui-living-layer-opacity: 0.28;
+  }
+
+  /* Presets use the named states; an icon list uses its layer indexes. */
+  .ui-icon--living:where([data-ui-living-state="idle"]) > .ui-icon__layer:where([data-ui-living-layer~="idle"]),
+  .ui-icon--living:where([data-ui-living-state="copied"]) > .ui-icon__layer:where([data-ui-living-layer~="copied"]),
+  .ui-icon--living:where([data-ui-living-state="progress"]) > .ui-icon__layer:where([data-ui-living-layer~="progress"]),
+  .ui-icon--living:where([data-ui-living-state="complete"]) > .ui-icon__layer:where([data-ui-living-layer~="complete"]),
+  .ui-icon--living:where([data-ui-living-state="paused"]) > .ui-icon__layer:where([data-ui-living-layer~="paused"]),
+  .ui-icon--living:where([data-ui-living-state="playing"]) > .ui-icon__layer:where([data-ui-living-layer~="playing"]),
+  .ui-icon--living:where([data-ui-living-state="saved"]) > .ui-icon__layer:where([data-ui-living-layer~="saved"]),
+  .ui-icon--living:where([data-ui-living-state="listening"])
+    > .ui-icon__layer:where([data-ui-living-layer~="listening"]),
+  .ui-icon--living:where([data-ui-living-state="processing"])
+    > .ui-icon__layer:where([data-ui-living-layer~="processing"]),
+  .ui-icon--living:where([data-ui-living-state="0"]) > .ui-icon__layer:where([data-ui-living-layer~="0"]),
+  .ui-icon--living:where([data-ui-living-state="1"]) > .ui-icon__layer:where([data-ui-living-layer~="1"]),
+  .ui-icon--living:where([data-ui-living-state="2"]) > .ui-icon__layer:where([data-ui-living-layer~="2"]),
+  .ui-icon--living:where([data-ui-living-state="3"]) > .ui-icon__layer:where([data-ui-living-layer~="3"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+
+  /* Layer artwork always carries the catalog's ui-icon__svg class. */
+  .ui-icon__layer:where([data-ui-living-variant="filled"]) > .ui-icon__svg {
+    fill: currentColor;
+  }
+
+  .ui-icon__layer:where([data-ui-living-variant="inset"]) > .ui-icon__svg {
+    width: 50%;
+    height: 50%;
+    stroke-width: 3;
+  }
+
+  /* The ring starts at twelve o'clock. Progress is 0 to 100 on the root's --ui-living-progress;
+     the circle's circumference is 62.832 user units (r = 10). */
+  .ui-icon__layer:where([data-ui-living-variant="meter"]) > .ui-icon__svg {
+    rotate: -90deg;
+  }
+
+  .ui-icon__layer:where([data-ui-living-variant="meter"]) :where(circle) {
+    stroke-dasharray: calc(var(--ui-living-progress, 25) * 0.62832px) 62.832px;
+    transition: stroke-dasharray var(--ui-duration-slow, 300ms) var(--ui-ease);
+  }
+
+  /* Custom artwork has no fixed path length. Reveal its complete silhouette. */
+  .ui-icon--living:where([data-ui-living="custom"]) > .ui-icon__layer:where([data-ui-living-enter="draw"]) {
+    clip-path: inset(0 calc((1 - var(--_ui-living-on, 0)) * 100%) 0 0);
+    transition: clip-path var(--_ui-living-duration) var(--_ui-living-ease);
+  }
+
+  /* Only the checks use a known path length. */
+  .ui-icon--living:where(:not([data-ui-living="custom"]))
+    > .ui-icon__layer:where([data-ui-living-enter="draw"])
+    :where(path, polyline, line) {
+    stroke-dasharray: 24px;
+    stroke-dashoffset: calc((1 - var(--_ui-living-on, 0)) * 24px);
+    transition: stroke-dashoffset var(--ui-duration-slow, 300ms) var(--ui-ease-emphasized);
+  }
+
+  /* Loops play only on the shown layer, which sets --_ui-living-play to running. */
+  .ui-icon__layer:where([data-ui-living-loop="spin"]) > .ui-icon__svg {
+    animation: ui-spin 0.9s linear infinite;
+    animation-play-state: var(--_ui-living-play, paused);
+  }
+
+  .ui-icon__layer:where([data-ui-living-loop="pulse"]) > .ui-icon__svg {
+    animation: ui-skeleton-pulse 1.4s var(--ui-ease-in-out) infinite;
+    animation-play-state: var(--_ui-living-play, paused);
+  }
+
+  /* Without a progress value the ring is indeterminate: a quarter arc that turns. */
+  .ui-icon--living:where(:not([data-ui-living-progress]))
+    > .ui-icon__layer:where([data-ui-living-variant="meter"])
+    > .ui-icon__svg {
+    animation: ui-spin 0.9s linear infinite;
+    animation-play-state: var(--_ui-living-play, paused);
+  }
+
+  .ui-icon--living:where([data-ui-living-paused]) > .ui-icon__layer > .ui-icon__svg {
+    animation-play-state: paused;
+  }
+
+  /* A static custom drawing never reveals progressively. */
+  :where([data-ui-motion="reduce"]) .ui-icon--living > .ui-icon__layer:where([data-ui-living-enter="draw"]),
+  .ui-icon--living:where([data-ui-motion="reduce"]) > .ui-icon__layer:where([data-ui-living-enter="draw"]) {
+    clip-path: none;
+    transition: none;
+  }
+
+  /* Reduced motion keeps the state change as a short cross-fade. */
+  :where([data-ui-motion="reduce"]) .ui-icon--living > .ui-icon__layer {
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+    transition: opacity var(--ui-duration-fast, 120ms) linear;
+  }
+
+  :where([data-ui-motion="reduce"]) .ui-icon--living > .ui-icon__layer :where(path, polyline, line, circle) {
+    stroke-dashoffset: 0px;
+    transition: none;
+  }
+
+  .ui-icon--living:where([data-ui-motion="reduce"]) > .ui-icon__layer > .ui-icon__svg,
+  :where([data-ui-motion="reduce"]) .ui-icon--living > .ui-icon__layer > .ui-icon__svg {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-icon--living > .ui-icon__layer:where([data-ui-living-enter="draw"]) {
+      clip-path: none;
+      transition: none;
+    }
+
+    .ui-icon--living > .ui-icon__layer {
+      scale: 1;
+      rotate: 0deg;
+      translate: 0 0;
+      transition: opacity var(--ui-duration-fast, 120ms) linear;
+    }
+
+    .ui-icon--living > .ui-icon__layer :where(path, polyline, line, circle) {
+      stroke-dashoffset: 0px;
+      transition: none;
+    }
+
+    .ui-icon--living > .ui-icon__layer > .ui-icon__svg {
+      animation: none;
+    }
   }
 
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
@@ -10604,10 +12866,10 @@
     }
   }
 
+  /* No wrapping: a long title breaks its own lines and keeps the actions beside it on narrow screens. */
   .ui-heading-anchor {
     display: flex;
     min-width: 0;
-    flex-wrap: wrap;
     align-items: baseline;
     column-gap: 0.25rem;
     margin-block: 1.75em 0.5em;
@@ -12420,11 +14682,12 @@
     min-width: 0;
     min-height: 2.75rem;
     place-items: center;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: var(--ui-radius-sm);
-    background: hsl(var(--surface));
+    border: 0 solid var(--ui-field-border-color, var(--_ui-field-rest-edge, hsl(var(--line))));
+    border-width: var(--ui-field-border-width, var(--_ui-field-border-width, var(--ui-border-width, 1px)));
+    border-radius: var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm)));
+    background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
     color: hsl(var(--ink));
-    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
+    box-shadow: var(--ui-field-shadow, var(--_ui-field-shadow, 0 1px 2px hsl(0 0% 0% / 0.05)));
     cursor: text;
     font-family: inherit;
     font-size: max(1rem, var(--ui-text-title-sm));
@@ -14037,6 +16300,77 @@
     opacity: 1;
   }
 
+  /* The dots theme transition. The root carries data-ui-theme-dots only while a theme toggle runs it,
+     so a page's own view transitions never match these rules. */
+  html[data-ui-theme-dots]::view-transition-group(root),
+  html[data-ui-theme-dots]::view-transition-old(root) {
+    animation: none;
+  }
+
+  html[data-ui-theme-dots]::view-transition-old(root),
+  html[data-ui-theme-dots]::view-transition-new(root) {
+    mix-blend-mode: normal;
+  }
+
+  /* The new page shows through nested discs around the toggle. The inner disc is solid; past its edge
+     each wider disc shows smaller dots, so they swell and merge as the radius grows over them. */
+  html[data-ui-theme-dots]::view-transition-new(root) {
+    --_ui-theme-dots-origin: circle at var(--ui-theme-dots-x, 50%) var(--ui-theme-dots-y, 0%);
+    /* The bands trail the outer edge by 260px. The rest covers browser bars around a phone's viewport. */
+    --_ui-theme-dots-end: calc(var(--ui-theme-dots-reach, 150vmax) + 340px);
+    /* Open by default, so a page that replaces the animation below still shows its new theme. */
+    --_ui-theme-dots-radius: var(--_ui-theme-dots-end);
+
+    animation: ui-theme-dots 800ms cubic-bezier(0.35, 0.05, 0.5, 1) both;
+    mask:
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 calc(var(--_ui-theme-dots-radius) - 260px),
+        #0000 calc(var(--_ui-theme-dots-radius) - 259px)
+      ),
+      radial-gradient(circle, #000 10px, #0000 10.6px) 0 0 / 16px 16px,
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 calc(var(--_ui-theme-dots-radius) - 195px),
+        #0000 calc(var(--_ui-theme-dots-radius) - 194px)
+      ),
+      radial-gradient(circle, #000 7.4px, #0000 8px) 0 0 / 16px 16px,
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 calc(var(--_ui-theme-dots-radius) - 130px),
+        #0000 calc(var(--_ui-theme-dots-radius) - 129px)
+      ),
+      radial-gradient(circle, #000 5px, #0000 5.6px) 0 0 / 16px 16px,
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 calc(var(--_ui-theme-dots-radius) - 65px),
+        #0000 calc(var(--_ui-theme-dots-radius) - 64px)
+      ),
+      radial-gradient(circle, #000 2.4px, #0000 3px) 0 0 / 16px 16px,
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 var(--_ui-theme-dots-radius),
+        #0000 calc(var(--_ui-theme-dots-radius) + 1px)
+      );
+    mask-composite: add, intersect, add, intersect, add, intersect, add, intersect, add;
+  }
+
+  @property --_ui-theme-dots-radius {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes ui-theme-dots {
+    from {
+      --_ui-theme-dots-radius: 0px;
+    }
+
+    to {
+      --_ui-theme-dots-radius: var(--_ui-theme-dots-end);
+    }
+  }
+
   .ui-theme-builder {
     display: grid;
     gap: 1rem;
@@ -14125,11 +16459,11 @@
         hsl(var(--ink-muted)) calc(50% + 0.75px),
         transparent calc(50% + 0.75px)
       );
-    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-position: var(--_ui-select-chevron, calc(100% - 1.1rem) 50%, calc(100% - 0.75rem) 50%);
     background-repeat: no-repeat;
     background-size:
-      0.3rem 0.3rem,
-      0.3rem 0.3rem;
+      0.35rem 0.35rem,
+      0.35rem 0.35rem;
     box-shadow: none;
     color: hsl(var(--ink));
     cursor: pointer;
@@ -15678,7 +18012,19 @@
   .ui-textarea:is([aria-invalid="true"], :user-invalid),
   .ui-select:is([aria-invalid="true"], :user-invalid),
   .ui-input-otp:is([aria-invalid="true"], :user-invalid) {
-    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+    --_ui-field-edge: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+
+    border-color: var(--_ui-field-edge);
+  }
+
+  /* The browser pairs its autofill ink with its own background. Keep that pair through
+     theme changes and mark the value at the edge without overriding focus or error. */
+  .ui-input:autofill,
+  .ui-textarea:autofill,
+  .ui-select:autofill {
+    --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--brand)) 55%, hsl(var(--line)));
+
+    caret-color: currentColor;
   }
 
   /* Focused fields draw a 2px brand edge (border plus a 1px ring) with a soft halo, attached to the
@@ -15690,12 +18036,15 @@
   .ui-select:not(.ui-input-group > *):focus-visible,
   .ui-input-otp:not(.ui-input-group > *):focus-visible {
     --_ui-field-ring: var(--brand);
+    --_ui-field-edge: hsl(var(--_ui-field-ring));
+
     border-color: hsl(var(--_ui-field-ring));
     outline: 2px solid transparent;
     outline-offset: 0;
-    box-shadow:
-      0 0 0 1px hsl(var(--_ui-field-ring)),
-      0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
+    box-shadow: var(
+      --ui-field-focus-shadow,
+      var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
+    );
   }
 
   .ui-input:is([aria-invalid="true"], :user-invalid):focus-visible,
@@ -15713,7 +18062,9 @@
   }
 
   .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)) {
-    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+    --_ui-field-edge: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+
+    border-color: var(--_ui-field-edge);
   }
 
   .ui-input-group:has(> :focus-visible) {
@@ -15727,10 +18078,34 @@
   }
 
   .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)):focus-within {
+    --_ui-field-ring: var(--danger);
+    --_ui-field-edge: hsl(var(--_ui-field-ring));
+
     border-color: hsl(var(--danger));
-    box-shadow:
-      0 0 0 1px hsl(var(--danger)),
-      0 0 0 4px hsl(var(--danger) / 0.18);
+    box-shadow: var(
+      --ui-field-focus-shadow,
+      var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
+    );
+  }
+
+  /* Forced colors drop fills and shadows. Disabled fields use GrayText, and invalid fields switch to
+     a dashed edge, so neither state depends on a color the system replaces. */
+  @media (forced-colors: active) {
+    .ui-input:disabled,
+    .ui-textarea:disabled,
+    .ui-select:disabled,
+    .ui-input-otp:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    .ui-input:is([aria-invalid="true"], :user-invalid),
+    .ui-textarea:is([aria-invalid="true"], :user-invalid),
+    .ui-select:is([aria-invalid="true"], :user-invalid),
+    .ui-input-otp:is([aria-invalid="true"], :user-invalid),
+    .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)) {
+      border-style: dashed;
+    }
   }
 
   .ui-field > [data-ui-field-error],
@@ -17215,6 +19590,25 @@
     padding: 0.5rem 1.125rem;
     font-size: var(--ui-text-body);
   }
+  @media (any-pointer: coarse), (max-width: 40rem) {
+    .ui-segmented {
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+    .ui-segmented__option {
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+      max-inline-size: 100%;
+    }
+    .ui-segmented__label {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
   .ui-segmented__input:checked + .ui-segmented__label {
     background: hsl(var(--surface));
     color: hsl(var(--ink));
@@ -17819,28 +20213,49 @@
     flex-direction: column;
     align-items: center;
     gap: 0.5rem;
+    max-width: 100%;
     margin: 0;
   }
+  /* Scanners need dark modules on a light field, so the frame ignores the page theme. */
   .ui-qr-code__frame {
-    display: inline-flex;
+    display: inline-grid;
+    place-items: center;
     padding: 0.75rem;
-    width: var(--ui-qr-code-size, 160px);
-    height: var(--ui-qr-code-size, 160px);
-    box-sizing: content-box;
+    width: calc(var(--ui-qr-code-size, 160px) + 1.5rem + 2 * var(--ui-border-width, 1px));
+    max-width: 100%;
+    aspect-ratio: 1;
+    box-sizing: border-box;
     border-radius: 0.5rem;
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-    background: #fff;
+    background: var(--ui-qr-code-background, #fff);
+  }
+  .ui-qr-code__image,
+  .ui-qr-code__logo {
+    grid-area: 1 / 1;
+    border-radius: 0;
   }
   .ui-qr-code__image {
-    border-radius: 0;
     width: 100%;
     height: 100%;
     object-fit: contain;
   }
+  .ui-qr-code__logo {
+    aspect-ratio: 1;
+    height: auto;
+    object-fit: contain;
+  }
+  .ui-qr-code__error {
+    color: #52525b;
+    font-size: var(--ui-text-label);
+    text-align: center;
+  }
   .ui-qr-code__value {
+    max-width: calc(var(--ui-qr-code-size, 160px) + 1.5rem);
     font-size: var(--ui-text-label);
     color: hsl(var(--ink-muted));
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 
   /* Watermark */
@@ -18137,6 +20552,12 @@
     line-height: 1.5;
   }
 
+  /* Decorative: the control's own `required` tells assistive technology. */
+  .ui-field__required {
+    margin-inline-start: 0.2em;
+    color: hsl(var(--danger));
+  }
+
   /* A flat danger-tinted panel with a leading alert icon. A thick start stripe on rounded corners
      bent at both ends, so the tone now lives in the fill, hairline border, and icon. */
   .ui-error-summary {
@@ -18254,7 +20675,10 @@
     padding-inline-end: 2.75rem;
   }
 
-  /* A compact eye toggle inside the field; the accessible name lives on aria-label. */
+  /* A compact eye toggle inside the field; the accessible name lives on aria-label. It sits on a
+     faint ink tile, mixed over whatever fill the field look paints, so it reads as a button and not
+     as part of the value. Revealed, it takes the brand tint; the eye and eye-off glyphs carry the
+     state as well, so color is never the only cue. */
   .ui-password-field__control > .ui-button {
     z-index: 1;
     grid-area: 1 / 1;
@@ -18265,7 +20689,14 @@
     min-block-size: 0;
     margin-inline-end: 0.375rem;
     padding: 0;
-    color: hsl(var(--ink-muted));
+    background: hsl(var(--ink) / 0.06);
+    color: hsl(var(--ink-soft));
+  }
+
+  .ui-password-field__control > .ui-button[aria-pressed="true"]:not(:disabled) {
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--brand));
+    box-shadow: inset 0 0 0 1px hsl(var(--brand) / 0.3);
   }
 
   /* Reveal and copy are compact icon buttons inside the field's inline end. Their labels stay in the
@@ -18282,7 +20713,8 @@
     color: hsl(var(--ink-muted));
   }
 
-  .ui-password-field__control > .ui-button:hover {
+  .ui-password-field__control > .ui-button:not(:where(:disabled, [aria-pressed="true"])):hover {
+    background: hsl(var(--ink) / 0.11);
     color: hsl(var(--ink));
   }
 
@@ -18306,6 +20738,415 @@
       .ui-password-field__icon[data-ui-password-icon="hide"] {
       animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
         var(--ui-spring-press, var(--ui-spring-fast));
+    }
+  }
+
+  /* Seats are real checkboxes on a plan measured in seats: --ui-seat-x and --ui-seat-y are seat centers. */
+  .ui-seat-map {
+    --_ui-seat-size-min: var(--ui-seat-size, 2.25rem);
+    --_ui-seat-size: var(--_ui-seat-size-min);
+    --_ui-seat-tone: var(--brand);
+
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: hsl(var(--ink));
+  }
+
+  lumen-seat-map {
+    display: block;
+  }
+
+  .ui-seat-map[data-size="sm"] {
+    --_ui-seat-size-min: var(--ui-seat-size, 1.75rem);
+  }
+
+  .ui-seat-map[data-size="lg"] {
+    --_ui-seat-size-min: var(--ui-seat-size, 2.75rem);
+  }
+
+  .ui-seat-map__legend {
+    margin-bottom: 0.75rem;
+    padding: 0;
+    font-weight: 600;
+  }
+
+  .ui-seat-map__viewport {
+    container-type: inline-size;
+    border-radius: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .ui-seat-map__viewport:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .ui-seat-map__plan {
+    /* Room around the seats, in seats: for a screen in front of the rows or the hull of a cabin. */
+    --_ui-seat-map-top: 0;
+    --_ui-seat-map-side: 0;
+    --_ui-seat-map-bottom: 0;
+
+    position: relative;
+    width: calc((var(--ui-seat-map-width) + 2 * var(--_ui-seat-map-side)) * var(--_ui-seat-size));
+    height: calc(
+      (var(--ui-seat-map-height) + var(--_ui-seat-map-top) + var(--_ui-seat-map-bottom)) *
+      var(--_ui-seat-size)
+    );
+    margin-inline: auto;
+    /* A plan is a picture of a room, so it doesn't mirror in right-to-left pages. */
+    direction: ltr;
+  }
+
+  .ui-seat-map[data-layout="cabin"] .ui-seat-map__plan {
+    --_ui-seat-map-top: 2.6;
+    --_ui-seat-map-side: 0.35;
+    --_ui-seat-map-bottom: 1;
+    --_ui-seat-map-nose: calc(var(--_ui-seat-size) * 5.5);
+    --_ui-seat-map-tail: calc(var(--_ui-seat-size) * 2);
+
+    border-radius:
+      50% 50% 22% 22% / var(--_ui-seat-map-nose) var(--_ui-seat-map-nose) var(--_ui-seat-map-tail)
+      var(--_ui-seat-map-tail);
+    background-color: hsl(var(--surface));
+    box-shadow: inset 0 0 0 1px hsl(var(--line));
+  }
+
+  /* For a finger, seats grow up to 2.75rem while the whole plan still fits. A wider plan scrolls. */
+  @media (pointer: coarse) {
+    .ui-seat-map:where(:not([data-readonly])) .ui-seat-map__plan {
+      /* A plan that nearly fits shrinks by up to a ninth; one that would scroll anyway keeps its full size. */
+      --_ui-seat-size-fit: calc(100cqi / (var(--ui-seat-map-width) + 2 * var(--_ui-seat-map-side)));
+      --_ui-seat-size-small: calc(var(--_ui-seat-size-min) * 8 / 9);
+      --_ui-seat-size: calc(
+        clamp(var(--_ui-seat-size-small), var(--_ui-seat-size-fit), max(2.75rem, var(--_ui-seat-size-min))) +
+        clamp(0px, (var(--_ui-seat-size-small) - var(--_ui-seat-size-fit)) * 9999, var(--_ui-seat-size-min) / 9)
+      );
+    }
+  }
+
+  /* Nobody presses a read-only plan, so it shrinks to fit instead of scrolling. */
+  .ui-seat-map[data-readonly] .ui-seat-map__plan {
+    --_ui-seat-size: clamp(
+      min(0.5rem, var(--_ui-seat-size-min)),
+      100cqi /
+      (var(--ui-seat-map-width) + 2 * var(--_ui-seat-map-side)),
+      var(--_ui-seat-size-min)
+    );
+  }
+
+  .ui-seat-map:is([data-layout="rows"], [data-layout="tables"]) .ui-seat-map__plan:has(> .ui-seat-map__stage) {
+    --_ui-seat-map-top: 1.6;
+  }
+
+  .ui-seat-map__row {
+    display: contents;
+  }
+
+  :is(
+    .ui-seat-map__seat,
+    .ui-seat-map__table,
+    .ui-seat-map__row-label,
+    .ui-seat-map__column-label,
+    .ui-seat-map__note
+  ) {
+    position: absolute;
+    top: calc((var(--ui-seat-y) + var(--_ui-seat-map-top)) * var(--_ui-seat-size));
+    left: calc((var(--ui-seat-x) + var(--_ui-seat-map-side)) * var(--_ui-seat-size));
+    translate: -50% -50%;
+  }
+
+  :is(.ui-seat-map__row-label, .ui-seat-map__column-label, .ui-seat-map__note) {
+    color: hsl(var(--ink-muted));
+    font-size: min(0.8125rem, var(--_ui-seat-size) * 0.75);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .ui-seat-map__note {
+    color: hsl(var(--ink-soft));
+    font-weight: 600;
+  }
+
+  .ui-seat-map__seat {
+    display: grid;
+    width: var(--_ui-seat-size);
+    height: var(--_ui-seat-size);
+    cursor: pointer;
+    place-items: center;
+  }
+
+  .ui-seat-map__seat[data-tier-tone="accent"] {
+    --_ui-seat-tone: var(--accent);
+  }
+
+  .ui-seat-map__seat[data-tier-tone="neutral"] {
+    --_ui-seat-tone: var(--ink-muted);
+  }
+
+  .ui-seat-map__input {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: inherit;
+    inset: 0;
+    opacity: 0;
+    /* Moving with the arrow keys keeps a part of the next seat in view. */
+    scroll-margin-inline: calc(var(--_ui-seat-size) * 0.75);
+  }
+
+  .ui-seat-map__dot {
+    position: relative;
+    display: grid;
+    width: 62%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px hsl(var(--_ui-seat-tone) / 0.75);
+    color: hsl(var(--on-brand));
+    pointer-events: none;
+    place-items: center;
+    transition:
+      width 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+
+  /* The check of a selected seat. */
+  .ui-seat-map__dot::after {
+    width: 46%;
+    height: 24%;
+    border: solid currentColor;
+    border-width: 0 0 2px 2px;
+    content: "";
+    opacity: 0;
+    rotate: -45deg;
+    scale: 0.4;
+    transition:
+      opacity 0.16s ease,
+      scale 0.2s ease;
+    translate: 0 -20%;
+  }
+
+  /* Tiers differ by mark as well as color: a plain ring, a ring with a center dot, a dashed ring. */
+  .ui-seat-map__seat:where([data-status="available"][data-tier-tone="accent"]) > .ui-seat-map__dot::before {
+    position: absolute;
+    border-radius: 50%;
+    background-color: hsl(var(--_ui-seat-tone));
+    content: "";
+    inset: 32%;
+  }
+
+  .ui-seat-map__seat:where([data-status="available"][data-tier-tone="neutral"]) > .ui-seat-map__dot {
+    border: 2px dashed hsl(var(--_ui-seat-tone));
+    box-shadow: none;
+  }
+
+  .ui-seat-map__seat:where([data-accessible]) > .ui-seat-map__dot {
+    border-radius: 30%;
+  }
+
+  .ui-seat-map__seat:where([data-status="held"], [data-status="taken"], [data-status="blocked"]) {
+    cursor: not-allowed;
+  }
+
+  .ui-seat-map__seat:where([data-status="taken"]) > .ui-seat-map__dot {
+    background-color: hsl(var(--ink-muted) / 0.55);
+    box-shadow: none;
+  }
+
+  /* Held seats are loose, like every pending dot. Each one sways at its own moment. */
+  .ui-seat-map__seat:where([data-status="held"]) > .ui-seat-map__dot {
+    width: 32%;
+    background-color: hsl(var(--ink-soft));
+    box-shadow: none;
+    animation: ui-seat-map-held 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--ui-seat-x) * -0.37s - var(--ui-seat-y) * 0.23s);
+  }
+
+  .ui-seat-map__seat:where([data-status="blocked"]) > .ui-seat-map__dot {
+    width: 28%;
+    height: 2px;
+    aspect-ratio: auto;
+    border-radius: 1px;
+    background-color: hsl(var(--ink-muted) / 0.6);
+    box-shadow: none;
+  }
+
+  @keyframes ui-seat-map-held {
+    0%,
+    100% {
+      transform: translate(-22%, 12%);
+    }
+
+    35% {
+      transform: translate(24%, -26%);
+    }
+
+    70% {
+      transform: translate(8%, 28%);
+    }
+  }
+
+  .ui-seat-map:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-seat-map__dot,
+  .ui-seat-map:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-seat-map__dot::after {
+    transition: none;
+    animation: none;
+  }
+
+  @media (hover: hover) {
+    .ui-seat-map__seat:where([data-status="available"]):hover > .ui-seat-map__dot {
+      background-color: hsl(var(--_ui-seat-tone) / 0.18);
+    }
+  }
+
+  /* A selected seat looks the same in every tier. */
+  .ui-seat-map__input:checked + .ui-seat-map__dot {
+    width: 82%;
+    border-style: none;
+    background-color: hsl(var(--brand-solid));
+    box-shadow: none;
+  }
+
+  .ui-seat-map__input:checked + .ui-seat-map__dot::after {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .ui-seat-map__input:checked + .ui-seat-map__dot::before {
+    display: none;
+  }
+
+  .ui-seat-map__input:focus-visible + .ui-seat-map__dot {
+    outline: 2px solid hsl(var(--ink));
+    outline-offset: 2px;
+  }
+
+  .ui-seat-map__stage {
+    position: absolute;
+    display: grid;
+    background-color: hsl(var(--ink) / 0.08);
+    color: hsl(var(--ink-soft));
+    font-size: 0.8125rem;
+    font-weight: 600;
+    pointer-events: none;
+    place-items: center;
+  }
+
+  .ui-seat-map[data-layout="arc"] .ui-seat-map__stage {
+    width: calc(var(--_ui-seat-size) * 6);
+    height: calc(var(--_ui-seat-size) * 1.2);
+    border-radius: 50% 50% 0.5rem 0.5rem / 90% 90% 0.5rem 0.5rem;
+    inset: auto 0 0;
+    margin-inline: auto;
+  }
+
+  .ui-seat-map[data-layout="rows"] .ui-seat-map__stage {
+    height: 1.5rem;
+    border-radius: 0.375rem 0.375rem 50% 50% / 0.375rem 0.375rem 60% 60%;
+    inset: 0 6% auto;
+  }
+
+  .ui-seat-map[data-layout="tables"] .ui-seat-map__stage {
+    height: 1.5rem;
+    border-radius: 0.375rem;
+    inset: 0 30% auto;
+  }
+
+  /* The nose of a cabin is already drawn, so its label is only text. */
+  .ui-seat-map[data-layout="cabin"] .ui-seat-map__stage {
+    height: calc(var(--_ui-seat-size) * 1.2);
+    background-color: transparent;
+    color: hsl(var(--ink-muted));
+    inset: calc(var(--_ui-seat-size) * 0.9) 25% auto;
+  }
+
+  .ui-seat-map__table {
+    display: grid;
+    width: calc(var(--ui-seat-radius) * 2 * var(--_ui-seat-size));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: hsl(var(--ink) / 0.06);
+    font-size: 0.875rem;
+    font-weight: 600;
+    pointer-events: none;
+    place-items: center;
+  }
+
+  .ui-seat-map__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1.125rem;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+  }
+
+  .ui-seat-map__key-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ui-seat-map__key .ui-seat-map__seat {
+    position: static;
+    width: 1.375rem;
+    height: 1.375rem;
+    cursor: default;
+    translate: none;
+  }
+
+  .ui-seat-map__summary {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+
+  @media print {
+    .ui-seat-map__viewport {
+      overflow: visible;
+    }
+
+    .ui-seat-map__dot {
+      print-color-adjust: exact;
+    }
+  }
+
+  /* Forced colors drop shadows and backgrounds, so every status is drawn with borders and system colors. */
+  @media (forced-colors: active) {
+    .ui-seat-map__dot {
+      border: 2px solid CanvasText;
+      box-shadow: none;
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+
+    .ui-seat-map__seat:where([data-status="available"][data-tier-tone="accent"]) > .ui-seat-map__dot::before,
+    .ui-seat-map__seat:where([data-status="held"]) > .ui-seat-map__dot {
+      background-color: CanvasText;
+    }
+
+    .ui-seat-map__seat:where([data-status="taken"], [data-status="blocked"]) > .ui-seat-map__dot {
+      border-color: GrayText;
+      background-color: GrayText;
+    }
+
+    .ui-seat-map__input:checked + .ui-seat-map__dot {
+      border-style: solid;
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+
+    .ui-seat-map__stage,
+    .ui-seat-map__table {
+      border: 1px solid CanvasText;
     }
   }
 
@@ -18362,6 +21203,25 @@
     color: hsl(var(--ink-muted));
     letter-spacing: 0.12em;
     user-select: none;
+  }
+
+  /* Loose dots take the place of the characters once a script draws them. */
+  .ui-secret-value[data-mask="dots"] .ui-secret-value__display {
+    position: relative;
+  }
+
+  .ui-secret-value[data-mask="dots"][data-dots] .ui-secret-value__mask {
+    color: transparent;
+  }
+
+  @media print, (forced-colors: active) {
+    .ui-secret-value__display > canvas {
+      display: none;
+    }
+
+    .ui-secret-value[data-mask="dots"][data-dots] .ui-secret-value__mask {
+      color: CanvasText;
+    }
   }
 
   .ui-secret-value__text {
@@ -22590,6 +25450,23 @@
   }
 
   /* back-to-top + pagination data mode */
+  /* A revealed button floats over the page, so it never leaves an empty strip where it was written.
+   Zero specificity: any position the page sets wins. Without a reveal distance it stays in the flow. */
+  :where(.ui-back-to-top[data-ui-back-to-top-reveal]) {
+    position: fixed;
+    z-index: 30;
+    inset-block-end: max(1.25rem, env(safe-area-inset-bottom));
+    inset-inline-end: max(1.25rem, env(safe-area-inset-right));
+    width: fit-content;
+  }
+
+  /* A fixed button would repeat on every printed page. */
+  @media print {
+    .ui-back-to-top[data-ui-back-to-top-reveal] {
+      display: none;
+    }
+  }
+
   .ui-back-to-top[data-ui-back-to-top-reveal] {
     transition:
       border-color 160ms ease,
@@ -22797,8 +25674,8 @@
     .ui-textarea,
     .ui-select:not(.ui-phone-input__country),
     .ui-input-otp {
-      border-radius: var(--ui-radius-sm);
-      background-color: hsl(var(--surface));
+      border-radius: var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm)));
+      background-color: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
     }
     /* Each selector names one field so the stylesheet generator keeps Input, Textarea, Select and
        InputOTP in separate parts. The repeated classes keep the weight a shared :is() list gave every
@@ -22830,7 +25707,9 @@
       :user-invalid,
       [aria-expanded="true"]
     ) {
-      border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-edge: var(--ui-field-border-color, color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line))));
+
+      border-color: var(--_ui-field-frame, var(--_ui-field-edge));
     }
     .ui-input:not(
       .ui-phone-input__number,
@@ -22873,7 +25752,9 @@
       :focus-visible,
       [aria-expanded="true"]
     ):hover {
-      border-color: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
+      --_ui-field-edge: var(--ui-field-border-color, color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%));
+
+      border-color: var(--_ui-field-frame, var(--_ui-field-edge));
     }
     /* Focused fields and open pickers share the ring. The picker selectors add aria-haspopup to match
        the specificity of the resting border rule above while naming one component each, so the
@@ -22915,12 +25796,15 @@
       :user-invalid
     )[aria-expanded="true"] {
       --_ui-field-ring: var(--brand);
+      --_ui-field-edge: hsl(var(--_ui-field-ring));
+
       border-color: hsl(var(--_ui-field-ring));
       outline: 2px solid transparent;
       outline-offset: 0;
-      box-shadow:
-        0 0 0 1px hsl(var(--_ui-field-ring)),
-        0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
+      box-shadow: var(
+        --ui-field-focus-shadow,
+        var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
+      );
     }
     .ui-label {
       font-weight: 550;
@@ -23001,5 +25885,1048 @@
       background-color: GrayText;
       border-color: GrayText;
     }
+    .ui-checkbox:is(:checked, :indeterminate):focus-visible {
+      outline-color: Highlight;
+    }
+    .ui-checkbox:is(:checked, :indeterminate):enabled:hover {
+      box-shadow: none;
+    }
+
+    /* Forced colors would paint the thumb and track the same Canvas, hiding the state. The switch
+       keeps its own system colors: a CanvasText thumb on Canvas when off, a HighlightText thumb on
+       Highlight when on, and GrayText while disabled. */
+    .ui-switch {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: Canvas;
+    }
+    .ui-switch::before {
+      background: CanvasText;
+      box-shadow: none;
+    }
+    .ui-switch:focus-visible {
+      outline-color: Highlight;
+    }
+    .ui-switch:disabled {
+      border-color: GrayText;
+      opacity: 1;
+    }
+    .ui-switch:disabled::before {
+      background: GrayText;
+    }
+    .ui-switch:checked:disabled {
+      background: GrayText;
+    }
+    /* Shadows survive forced-color-adjust: none, so the hover halo and the error ring step aside:
+       hover draws a Highlight edge, and an error draws a dashed edge. */
+    .ui-switch:enabled:hover,
+    .ui-switch:not(:checked):is([aria-invalid="true"], :user-invalid) {
+      box-shadow: none;
+    }
+    .ui-switch:not(:checked):is([aria-invalid="true"], :user-invalid) {
+      border-color: CanvasText;
+      border-style: dashed;
+    }
+    .ui-switch:checked:not(:disabled) {
+      border-color: Highlight;
+      background: Highlight;
+    }
+    .ui-switch:checked:not(:disabled)::before {
+      background: HighlightText;
+    }
+    .ui-switch:checked:disabled::before {
+      background: Canvas;
+    }
+    .ui-switch:enabled:not(:checked):hover {
+      border-color: Highlight;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Form looks: field variants, label placement, grouped fields and sections
+ * ------------------------------------------------------------------------- */
+
+/* A field look is scoped to any container and stops at the next one, like a theme. The rules set
+   private values on each control, so colors follow the control's own theme, state rules above keep
+   working, and a nested `outline` returns to the default box. */
+@layer lumen.components {
+  /* Theme presets set their own field look in the lower lumen.components.field-defaults layer. Any
+     explicit look, `outline` included, first clears those values, so a container's choice always
+     wins over the preset, even when the preset root sits inside the container. The looks below
+     come later in this layer and set their own values on top. */
+  @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment,
+    .ui-label {
+      --_ui-field-bg: initial;
+      --_ui-field-rest-edge: initial;
+      --_ui-field-hover-edge: initial;
+      --_ui-field-frame: initial;
+      --_ui-field-shadow: initial;
+      --_ui-field-focus-shadow: initial;
+      --_ui-field-radius: initial;
+      --_ui-field-padding: initial;
+      --_ui-field-border-width: initial;
+      --_ui-field-addon-bg: initial;
+      --_ui-field-label-inset: initial;
+      --_ui-field-hover-bg: initial;
+      --_ui-field-textarea-offset: initial;
+      --_ui-search-radius: initial;
+    }
+
+    .ui-field-group {
+      --_ui-field-group-bg: initial;
+    }
+  }
+
+  /* A tinted field keeps a full-strength bottom line, so its edge never depends on the tint alone. */
+  @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-hover-edge: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
+      --_ui-field-addon-bg: transparent;
+    }
+
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group {
+      --_ui-field-frame: transparent;
+      --_ui-field-shadow: inset 0 -1.5px 0 var(--_ui-field-edge);
+    }
+
+    .ui-label {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
+    }
+
+    .ui-field-group {
+      --_ui-field-group-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
+    }
+
+    .ui-input-group > .ui-input {
+      --_ui-field-bg: transparent;
+    }
+
+    /* The bottom line would curve with a pill, so a filled search field takes the theme's corner. */
+    .ui-input-group,
+    .ui-search-field {
+      --_ui-search-radius: var(--ui-radius);
+    }
+  }
+
+  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-bg: transparent;
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-hover-edge: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
+      --_ui-field-border-width: 0 0 1.5px;
+      --_ui-field-radius: 0;
+      --_ui-field-padding: 0;
+      --_ui-field-shadow: none;
+      --_ui-field-focus-shadow: 0 1.5px 0 hsl(var(--_ui-field-ring));
+      --_ui-field-addon-bg: transparent;
+    }
+
+    /* Text beside an add-on keeps clear of the divider; the add-on itself starts on the line's edge. */
+    .ui-input-group > .ui-input:not(:first-child) {
+      --_ui-field-padding: 0.75rem;
+    }
+
+    .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker):first-child,
+    .ui-phone-input[data-phone-enhanced="true"] .ui-phone-input__selection {
+      padding-inline-start: 0;
+    }
+
+    .ui-label {
+      --_ui-field-bg: transparent;
+      --_ui-field-padding: 0px;
+      --_ui-field-radius: 0px;
+      --_ui-field-label-inset: 0px;
+    }
+
+    .ui-textarea {
+      --_ui-field-textarea-offset: 1.6rem;
+    }
+
+    /* A single line can't follow a pill, so a search field keeps square ends here. */
+    .ui-input-group,
+    .ui-search-field {
+      --_ui-search-radius: 0px;
+    }
+  }
+
+  /* The frame appears on hover, focus and error. Touch screens have no hover, so the tint stays. */
+  @scope ([data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-bg: transparent;
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-padding: 0.5rem;
+      --_ui-field-shadow: none;
+      --_ui-field-addon-bg: transparent;
+    }
+
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group {
+      --_ui-field-frame: transparent;
+    }
+
+    .ui-textarea {
+      --_ui-field-textarea-offset: 1.6rem;
+    }
+
+    .ui-input:not(:disabled, [readonly], :focus-visible, .ui-input-group > *):hover,
+    .ui-textarea:not(:disabled, [readonly], :focus-visible):hover,
+    .ui-select:not(:disabled, :focus-visible, .ui-input-group > *):hover,
+    .ui-input-group:not(:focus-within, :has(> :disabled)):hover {
+      --_ui-field-bg: hsl(var(--surface-muted));
+    }
+
+    .ui-label {
+      --_ui-field-bg: transparent;
+      --_ui-field-padding: 0.5rem;
+    }
+
+    @media (hover: none) {
+      .ui-input:not(.ui-input-group > *),
+      .ui-textarea,
+      .ui-select:not(.ui-input-group > *),
+      .ui-input-group {
+        --_ui-field-bg: hsl(var(--surface-muted));
+      }
+    }
+  }
+
+  /* A tinted, rounded field with no frame at rest. Focus draws the usual brand edge and ring, and an
+     error still draws its danger border, so neither state depends on the tint. Hover deepens the
+     tint instead of drawing a frame. */
+  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
+      --_ui-field-hover-bg: color-mix(in srgb, hsl(var(--brand-soft)) 55%, hsl(var(--surface-strong)));
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-radius: var(--ui-radius);
+      --_ui-field-shadow: none;
+      --_ui-field-addon-bg: transparent;
+    }
+
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group {
+      --_ui-field-frame: transparent;
+    }
+
+    /* Segments draw their border from the resting edge, not the frame. */
+    .ui-input-otp__segment {
+      --_ui-field-rest-edge: transparent;
+    }
+
+    .ui-input-group > .ui-input {
+      --_ui-field-bg: transparent;
+    }
+
+    .ui-input:not(:disabled, [readonly], :focus-visible, [aria-expanded="true"], .ui-input-group > *):hover,
+    .ui-textarea:not(:disabled, [readonly], :focus-visible):hover,
+    .ui-select:not(:disabled, :focus-visible, [aria-expanded="true"], .ui-input-group > *):hover,
+    .ui-input-group:not(:focus-within, :has(> :disabled)):hover {
+      --_ui-field-bg: var(--_ui-field-hover-bg);
+    }
+
+    .ui-label {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
+      --_ui-field-radius: var(--ui-radius);
+    }
+
+    .ui-field-group {
+      --_ui-field-group-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
+    }
+  }
+
+  /* The frame stays and the field sits a step into the surface: a muted fill and a soft inner
+     shadow along the top edge. Focus keeps that shadow under the usual ring. */
+  @scope ([data-ui-field-variant="inset"]) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 45%, hsl(var(--line)));
+      --_ui-field-shadow: var(
+        --_ui-field-well,
+        inset 0 1px 2px hsl(0 0% 0% / 0.1),
+        inset 0 0 0 1px hsl(0 0% 0% / 0.02)
+      );
+      --_ui-field-focus-shadow:
+        var(--_ui-field-well, inset 0 1px 2px hsl(0 0% 0% / 0.1)), 0 0 0 1px hsl(var(--_ui-field-ring)),
+        0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
+      --_ui-field-addon-bg: transparent;
+    }
+
+    .ui-label {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
+    }
+
+    .ui-field-group {
+      --_ui-field-group-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
+    }
+
+    .ui-input-group > .ui-input {
+      --_ui-field-bg: transparent;
+    }
+  }
+
+  /* Strong contrast and forced colors need a visible frame on all three frameless looks. */
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+      .ui-input,
+      .ui-textarea,
+      .ui-select,
+      .ui-input-otp,
+      .ui-input-group {
+        --_ui-field-frame: initial;
+      }
+
+      .ui-input-otp__segment {
+        --_ui-field-rest-edge: initial;
+      }
+    }
+  }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+      .ui-input,
+      .ui-textarea,
+      .ui-select,
+      .ui-input-otp,
+      .ui-input-group {
+        --_ui-field-frame: initial;
+      }
+    }
+  }
+}
+
+/* Label placement keeps the Label, control and message markup of Field and only moves the label.
+   Controls that draw no single frame, such as checkboxes, choices and uploads, keep it on top. */
+@layer lumen.components {
+  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
+    :where(:scope) {
+      container: ui-label-placement / inline-size;
+      inline-size: 100%;
+    }
+
+    /* With enlarged text a narrow form may have only a few characters of room above the value.
+       Fall back to a wrapping label above the frame, as for side labels. */
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field {
+        --_ui-field-inside-height: max(3.5rem, calc(var(--ui-density-control-height, 2.5rem) + 1rem));
+      }
+
+      /* Long text scrolls under the label, so the label carries the field's own fill and corner. A look
+         without a fill can't hide that text, so its textarea starts below the label instead. */
+      .ui-field:has(> .ui-textarea, > lumen-textarea) > .ui-label {
+        inline-size: calc(100% - 2.5rem);
+        border-start-start-radius: calc(
+          var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm))) -
+          var(--_ui-field-label-inset, var(--ui-border-width, 1px))
+        );
+        background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
+      }
+
+      .ui-field:has(
+          > :is(
+              .ui-input,
+              .ui-textarea,
+              .ui-select,
+              .ui-select-field,
+              .ui-combobox,
+              .ui-date-picker-field:not(.ui-date-picker-field--editable),
+              .ui-number-field__stepper,
+              .ui-input-group,
+              .ui-password-field__control
+            ),
+          > :is(lumen-input, lumen-textarea, lumen-native-select, lumen-search-field, lumen-number-field)
+        )
+        > .ui-label {
+        z-index: 1;
+        box-sizing: border-box;
+        max-inline-size: calc(100% - 2.5rem);
+        grid-area: 1 / 1;
+        align-self: start;
+        justify-self: start;
+        overflow: hidden;
+        padding-block-start: 0.5rem;
+        padding-inline-start: var(
+          --ui-field-padding,
+          var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem))
+        );
+        margin-block-start: var(--_ui-field-label-inset, var(--ui-border-width, 1px));
+        margin-inline-start: var(--_ui-field-label-inset, var(--ui-border-width, 1px));
+        color: hsl(var(--ink-soft));
+        font-size: var(--ui-text-caption);
+        font-weight: 500;
+        line-height: 1.3;
+        pointer-events: none;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* Keep the label above the value and out of the two buttons' hit areas. Without
+         enhancement the native number field keeps its usual alignment. */
+      .ui-field:has(
+          > .ui-number-field__stepper > button:not([hidden]),
+          > lumen-number-field > .ui-number-field__stepper > button:not([hidden])
+        )
+        > .ui-label {
+        max-inline-size: calc(100% - min(6rem, 66%));
+        justify-self: center;
+        padding-inline-start: 0;
+        margin-inline-start: 0;
+      }
+
+      .ui-field > .ui-search-field,
+      .ui-field > lumen-search-field > .ui-search-field {
+        --_ui-search-shift: 0.55rem;
+      }
+
+      :is(.ui-field, .ui-field > lumen-input, .ui-field > lumen-search-field, .ui-field > lumen-number-field)
+        > .ui-input {
+        height: var(--_ui-field-inside-height);
+        grid-area: 1 / 1;
+        padding-block: 1.45rem 0.35rem;
+      }
+
+      :is(.ui-field, .ui-field > lumen-native-select) > .ui-select {
+        height: var(--_ui-field-inside-height);
+        grid-area: 1 / 1;
+        padding-block: 1.45rem 0.35rem;
+      }
+
+      :is(.ui-field, .ui-field > lumen-textarea) > .ui-textarea {
+        min-height: calc(7.5rem - var(--_ui-field-textarea-offset, 0rem));
+        grid-area: 1 / 1;
+        padding-block: calc(1.75rem - var(--_ui-field-textarea-offset, 0rem)) 0.5rem;
+        margin-block-start: var(--_ui-field-textarea-offset, 0rem);
+      }
+
+      .ui-field > .ui-number-field__stepper,
+      .ui-field > lumen-number-field > .ui-number-field__stepper,
+      .ui-field > .ui-select-field,
+      .ui-field > .ui-combobox,
+      .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable),
+      .ui-field > .ui-password-field__control {
+        grid-area: 1 / 1;
+      }
+
+      .ui-field > .ui-input-group > .ui-input {
+        height: auto;
+        min-height: 0;
+        align-self: stretch;
+      }
+
+      .ui-field > .ui-number-field__stepper > .ui-number-field,
+      .ui-field > lumen-number-field > .ui-number-field__stepper > .ui-number-field,
+      .ui-field > .ui-select-field .ui-select,
+      .ui-field > .ui-combobox > .ui-input,
+      .ui-field > .ui-password-field__control > .ui-input,
+      .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable) .ui-input {
+        height: var(--_ui-field-inside-height);
+        padding-block: 1.45rem 0.35rem;
+      }
+
+      .ui-field > .ui-combobox > .ui-combobox__clear {
+        --_ui-combobox-field-height: var(--_ui-field-inside-height);
+      }
+
+      .ui-field > .ui-input-group {
+        --_ui-field-addon-bg: transparent;
+
+        min-height: var(--_ui-field-inside-height);
+        grid-area: 1 / 1;
+        padding-block-start: 1.45rem;
+      }
+
+      .ui-field > .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
+        border-color: transparent;
+      }
+
+      .ui-field > .ui-phone-input {
+        --ui-phone-height: calc(var(--_ui-field-inside-height) - 1.45rem);
+
+        min-height: var(--_ui-field-inside-height);
+      }
+    }
+  }
+
+  /* The label sits beside its control while the form is wide enough, and above it in narrow containers.
+     The scoping root is the container, so Field itself never becomes a containing block for popups. */
+  @scope ([data-ui-label-placement="start"]) to ([data-ui-label-placement], .ui-field-group) {
+    :where(:scope) {
+      container: ui-label-placement / inline-size;
+      inline-size: 100%;
+    }
+
+    .ui-field {
+      grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr);
+      column-gap: 1.25rem;
+    }
+
+    .ui-field > :where(*) {
+      grid-column: 1 / -1;
+    }
+
+    @container ui-label-placement (min-width: 25rem) {
+      .ui-field:has(> .ui-label) > :where(*) {
+        grid-column: 2;
+      }
+
+      .ui-field > .ui-label:not(:has(> :is(.ui-checkbox, .ui-switch, [type="radio"]))) {
+        grid-column: 1;
+        padding-block-start: calc(
+          (
+            max(
+              var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
+              var(--ui-density-target-min, 0rem)
+            ) -
+            1lh
+          ) /
+          2
+        );
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  /* Related fields share one frame. The gap shows the frame color, so any mix of spans gets even
+     dividers. Popups open in the top layer, so clipping the corners doesn't cut them. */
+  .ui-field-group {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--ui-density-field-gap, var(--ui-space-related));
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+
+  .ui-field-group > [data-slot="field-group-legend"] {
+    padding: 0;
+    margin-block-end: var(--ui-density-field-gap, var(--ui-space-related));
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-body-sm);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] {
+    --_ui-field-group-edge: var(
+      --ui-field-group-border-color,
+      color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)))
+    );
+    --ui-field-bg: transparent;
+    --ui-field-border-width: 0;
+    --ui-field-focus-shadow: none;
+    --ui-field-padding: var(--ui-density-control-padding, 0.75rem);
+    --ui-field-radius: 0;
+    --ui-field-shadow: none;
+
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--ui-border-width, 1px);
+    overflow: clip;
+    border: var(--ui-border-width, 1px) solid var(--_ui-field-group-edge);
+    border-radius: var(--ui-field-group-radius, var(--ui-radius));
+    background: var(--_ui-field-group-edge);
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > :where(*) {
+    grid-column: span 6;
+    background: var(--_ui-field-group-bg, hsl(var(--surface)));
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > [data-ui-field-span="half"] {
+    grid-column: span 3;
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > [data-ui-field-span="third"] {
+    grid-column: span 2;
+  }
+
+  /* A group names each field inside its cell; label placement scopes stop at the group. */
+  .ui-field-group > [data-slot="field-group-fields"] > :is(.ui-field) {
+    --_ui-control-height: 2.125rem;
+
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .ui-field-group
+    > [data-slot="field-group-fields"]
+    > :is(.ui-field)
+    > :is(.ui-label, .ui-field-error, [data-ui-field-hint], p, small) {
+    padding-inline: var(--ui-density-control-padding, 0.75rem);
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > :is(.ui-field) > :is(.ui-label) {
+    padding-block: 0.5rem 0;
+    color: hsl(var(--ink-muted));
+    font-size: var(--ui-text-caption);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .ui-field-group
+    > [data-slot="field-group-fields"]
+    > :is(.ui-field)
+    > :is(.ui-field-error, [data-ui-field-hint], p, small) {
+    padding-block-end: 0.5rem;
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > :is(.ui-field):has(:is([aria-invalid="true"], :user-invalid)) {
+    box-shadow: inset 0 0 0 1.5px hsl(var(--danger));
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > :is(.ui-field):has(:focus-visible) {
+    box-shadow: inset 0 0 0 2px hsl(var(--brand));
+  }
+
+  .ui-field-group
+    > [data-slot="field-group-fields"]
+    > :is(.ui-field):has(:is([aria-invalid="true"], :user-invalid):focus-visible) {
+    box-shadow: inset 0 0 0 2px hsl(var(--danger));
+  }
+
+  @media (forced-colors: active) {
+    .ui-field-group > [data-slot="field-group-fields"] {
+      background: CanvasText;
+    }
+
+    .ui-field-group > [data-slot="field-group-fields"] > :is(.ui-field):has(:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  /* A titled part of a form. Its text sits beside the fields in wide containers. */
+  .ui-form-section {
+    container: ui-form-section / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 1.25rem 2.5rem;
+    padding-block: var(--ui-form-section-padding, 1.75rem);
+  }
+
+  .ui-form-section:first-child {
+    padding-block-start: 0;
+  }
+
+  /* A sticky actions row draws its own line. */
+  .ui-form-section:not(:last-child, :has(+ .ui-form-actions--sticky)) {
+    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+  }
+
+  .ui-form-section > [data-slot="form-section-header"],
+  .ui-form-section > [data-slot="form-section-fields"] {
+    display: grid;
+    min-inline-size: 0;
+    align-content: start;
+    grid-column: 1 / -1;
+  }
+
+  .ui-form-section > [data-slot="form-section-header"] {
+    gap: 0.25rem;
+  }
+
+  .ui-form-section > [data-slot="form-section-fields"] {
+    gap: 1rem;
+  }
+
+  .ui-form-section [data-slot="form-section-title"],
+  .ui-form-section [data-slot="form-section-description"] {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-form-section [data-slot="form-section-title"] {
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-body);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .ui-form-section [data-slot="form-section-description"] {
+    color: hsl(var(--ink-soft));
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
+  }
+
+  @container ui-form-section (min-width: 40rem) {
+    .ui-form-section > [data-slot="form-section-header"] {
+      grid-column: 1;
+    }
+
+    .ui-form-section > [data-slot="form-section-fields"] {
+      grid-column: 2;
+    }
+  }
+
+  .ui-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-block-start: 0.25rem;
+  }
+
+  .ui-form-actions > [data-slot="form-actions-status"] {
+    margin: 0;
+    margin-inline-end: auto;
+    color: hsl(var(--ink-soft));
+    font-size: var(--ui-text-body-sm);
+    line-height: 1.5;
+  }
+
+  .ui-form-actions--sticky {
+    position: sticky;
+    z-index: 10;
+    inset-block-end: 0;
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+    background: var(--ui-form-actions-background, hsl(var(--canvas)));
+    padding-block: 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  :is(.ui-card) .ui-form-actions--sticky {
+    background: var(--ui-form-actions-background, hsl(var(--surface)));
+  }
+
+  /* Tiles stack their icon over the text and keep the native control in the top corner. */
+  .ui-selection-card.ui-selection-card--tile {
+    block-size: 100%;
+  }
+
+  .ui-selection-card.ui-selection-card--tile > label {
+    position: relative;
+    box-sizing: border-box;
+    block-size: 100%;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ui-selection-card.ui-selection-card--tile > label > input {
+    position: absolute;
+    inset-block-start: var(--ui-density-card-padding, var(--ui-space-lg));
+    inset-inline-end: var(--ui-density-card-padding, var(--ui-space-lg));
+    margin: 0;
+  }
+
+  .ui-selection-card.ui-selection-card--tile [data-slot="selection-card-icon"] {
+    margin: 0;
+    color: hsl(var(--brand));
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .ui-selection-card.ui-selection-card--tile [data-slot="selection-card-icon"] > :is(svg, img) {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
+  /* Without an icon the title shares the first row with the control. */
+  .ui-selection-card.ui-selection-card--tile:not(:has([data-slot="selection-card-icon"]))
+    [data-slot="selection-card-label"] {
+    padding-inline-end: 1.75rem;
+  }
+
+  /* Keep the native input focusable. The leading mark and fill show the selection. */
+  .ui-selection-card.ui-selection-card--chip {
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+
+  .ui-selection-card.ui-selection-card--chip > label {
+    position: relative;
+    box-sizing: border-box;
+    min-block-size: max(2.5rem, var(--ui-density-target-min, 0rem));
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 1rem;
+    border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+    border-radius: 999px;
+    font-size: var(--ui-text-body-sm);
+  }
+
+  /* Reserve the same space for a plus and a tick so toggling never reflows the row.
+     An authored icon already occupies this space. */
+  .ui-selection-card--chip > label:not(:has([data-slot="selection-card-icon"]))::before {
+    content: "";
+    flex: none;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    clip-path: polygon(
+      43% 10%,
+      57% 10%,
+      57% 43%,
+      90% 43%,
+      90% 57%,
+      57% 57%,
+      57% 90%,
+      43% 90%,
+      43% 57%,
+      10% 57%,
+      10% 43%,
+      43% 43%
+    );
+  }
+
+  .ui-selection-card--chip > label:has(> :is(input:checked, [aria-checked="true"]))::before {
+    clip-path: polygon(0 52%, 11% 41%, 38% 67%, 89% 15%, 100% 26%, 38% 89%);
+  }
+
+  .ui-selection-card.ui-selection-card--chip > label > input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .ui-selection-card.ui-selection-card--tile > label > input:focus-visible {
+    outline: none;
+  }
+
+  .ui-selection-card.ui-selection-card--chip [data-slot="selection-card-icon"] {
+    margin: 0;
+    color: inherit;
+    font-size: 1.125rem;
+    line-height: 1;
+  }
+
+  .ui-selection-card.ui-selection-card--chip [data-slot="selection-card-icon"] > :is(svg, img) {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
+  .ui-selection-card.ui-selection-card--chip:has(> label > input:checked:not([aria-invalid="true"], :user-invalid))
+    > label {
+    border-color: hsl(var(--brand-solid));
+    background: hsl(var(--brand-solid));
+    box-shadow: none;
+    color: hsl(var(--on-brand));
+  }
+
+  .ui-selection-card.ui-selection-card--chip:has(> label > input:checked) [data-slot="selection-card-description"] {
+    color: inherit;
+  }
+
+  /* A chip hides its control, so under forced colors the fill must survive: a selected chip paints
+     Highlight with HighlightText, and a disabled selected chip paints GrayText. */
+  @media (forced-colors: active) {
+    .ui-selection-card.ui-selection-card--chip:has(> label > input:checked) > label {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+      outline: none;
+    }
+
+    .ui-selection-card.ui-selection-card--chip:has(> label > input:checked:disabled) > label {
+      border-color: GrayText;
+      background: GrayText;
+      color: Canvas;
+    }
+
+    .ui-selection-card.ui-selection-card--chip:has(> label > input:checked:focus-visible) > label {
+      outline: 3px solid CanvasText;
+      outline-offset: 3px;
+    }
+  }
+}
+
+@layer lumen.components {
+  /* Choices as rows in one frame, with the control at the end of each row. */
+  .ui-choice-list {
+    display: grid;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+
+  .ui-choice-list > [data-slot="choice-list-legend"] {
+    padding: 0;
+    margin-block-end: var(--ui-density-field-gap, var(--ui-space-related));
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-body-sm);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .ui-choice-list > [data-slot="choice-list-items"] {
+    overflow: clip;
+    border: var(--ui-border-width, 1px) solid color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+    border-radius: var(--ui-choice-list-radius, var(--ui-radius));
+  }
+
+  .ui-choice-list > [data-slot="choice-list-items"] > * + * {
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line));
+  }
+
+  .ui-choice-list > [data-slot="choice-list-items"] > :is(.ui-selection-card) > label {
+    align-items: center;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    border-width: 0;
+    border-radius: 0;
+    scale: none;
+  }
+
+  .ui-choice-list
+    > [data-slot="choice-list-items"]
+    > :is(.ui-selection-card)
+    > label
+    > :is([data-slot="selection-card-content"]) {
+    flex: 1;
+  }
+
+  .ui-choice-list
+    > [data-slot="choice-list-items"]
+    > :is(.ui-selection-card)
+    > label
+    > :is([data-slot="selection-card-icon"]) {
+    order: 1;
+  }
+
+  .ui-choice-list > [data-slot="choice-list-items"] > :is(.ui-selection-card) > label > :is(input) {
+    margin: 0;
+  }
+
+  .ui-choice-list
+    > [data-slot="choice-list-items"]
+    > :is(.ui-selection-card):has(> label > input:focus-visible)
+    > label {
+    outline-offset: -3px;
+  }
+
+  .ui-choice-list
+    > [data-slot="choice-list-items"]
+    > :is(.ui-selection-card):has(> label > input:checked:not([aria-invalid="true"], :user-invalid))
+    > label {
+    box-shadow: none;
+  }
+
+  /* The row draws the ring, so the control doesn't add a second one. */
+  .ui-choice-list > [data-slot="choice-list-items"] > :is(.ui-selection-card) > label > :is(input):focus-visible {
+    outline: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-dot-scene,
+  .ui-dot-sequence,
+  .ui-dot-geometry,
+  .ui-dot-audio,
+  .ui-dot-physics,
+  .ui-dot-illustration,
+  .ui-dot-gradient,
+  .ui-dot-signature {
+    display: block;
+    position: relative;
+    min-inline-size: 0;
+    width: 100%;
+    height: var(--ui-dot-height, 15rem);
+    overflow: clip;
+  }
+  .ui-dot-scene > canvas,
+  .ui-dot-sequence > canvas,
+  .ui-dot-geometry > canvas,
+  .ui-dot-audio > canvas,
+  .ui-dot-physics > canvas,
+  .ui-dot-illustration > canvas,
+  .ui-dot-gradient > canvas,
+  .ui-dot-signature > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .ui-dot-signature {
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .ui-dot-signature:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+  .ui-animation-timeline,
+  .ui-keyframe-editor,
+  .ui-gradient-editor,
+  .ui-preset-gallery,
+  .ui-canvas-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .ui-animation-timeline [data-scene] {
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+  }
+  .ui-animation-timeline [data-scene]:active {
+    cursor: grabbing;
+    z-index: 1;
+  }
+  .ui-gradient-editor::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 0.5rem;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-gradient-preview, linear-gradient(90deg, hsl(var(--brand)), hsl(var(--accent))));
+  }
+  .ui-keyframe-editor {
+    padding-block: 0.75rem;
+    background:
+      linear-gradient(to right, hsl(var(--brand)) var(--ui-position, 0%), hsl(var(--line)) 0) bottom / 100% 2px
+      no-repeat;
+  }
+  .ui-preset-gallery [hidden] {
+    display: none;
   }
 }

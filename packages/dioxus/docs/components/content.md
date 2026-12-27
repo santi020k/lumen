@@ -174,7 +174,7 @@ rsx! {
         storage_key: "package-manager",
         items: vec![
             CodeTabsItem::new("cargo", "cargo add lumen-dioxus").language("bash"),
-            CodeTabsItem::new("toml", "lumen-dioxus = \"7.0\"").language("toml"),
+            CodeTabsItem::new("toml", "lumen-dioxus = \"7.1\"").language("toml"),
         ],
     }
 }
@@ -251,18 +251,22 @@ Takes `class`, global attributes, and children. Renders identically on every ren
 
 ## FloatingBadge
 
-A badge pinned to the corner of a positioned parent.
+A notification badge for a positioned parent. Set `placement` to pin it over a corner.
 
 ```rust
 rsx! {
     span { style: "position: relative; display: inline-flex;",
         Avatar { fallback: "SM" }
-        FloatingBadge { "3" }
+        FloatingBadge { placement: FloatingBadgePlacement::TopEnd, "3" }
     }
 }
 ```
 
-Takes `class`, global attributes, and children. Renders identically on every renderer.
+| Prop        | Type                             | Default | Notes                                                             |
+| ----------- | -------------------------------- | ------- | ----------------------------------------------------------------- |
+| `placement` | `Option<FloatingBadgePlacement>` | `None`  | A corner of the parent. Without it, your layout places the badge. |
+
+Also takes `class`, global attributes, and children. Renders identically on every renderer.
 
 ## FormattedDate
 
@@ -439,6 +443,9 @@ Takes `class`, global attributes, and children. Renders identically on every ren
 
 ## Marker
 
+**Deprecated since 7.1.** Use `Badge` with `dot`, or `StatusDot` beside plain text. Marker works for
+the rest of Lumen 7.
+
 A small numbered or labelled point, such as a step.
 
 ```rust
@@ -558,6 +565,9 @@ Renders identically on every renderer.
 
 ## Note
 
+**Deprecated since 7.1.** Use `Callout`, which takes the same `label`. Note works for the rest of
+Lumen 7.
+
 An editorial aside with an optional label and an accent border.
 
 ```rust
@@ -594,24 +604,47 @@ renderer.
 
 ## QRCode
 
-A QR code for a URL or text, with the value as its caption.
+A QR code for a URL or text, with module shapes, colors and a logo.
 
 ```rust
 rsx! {
-    QRCode { value: "https://lumen.santi020k.com", size: 140 }
+    QRCode {
+        value: "https://lumen.santi020k.com",
+        label: "Open the Lumen website",
+        shape: QRCodeShape::Fluid,
+        color: "#4c1d95",
+        gradient_color: "#be185d",
+        size: 140,
+    }
 }
 ```
 
-| Prop       | Type             | Default | Notes                                         |
-| ---------- | ---------------- | ------- | --------------------------------------------- |
-| `value`    | `Option<String>` | none    | Encoded text, also the caption and `alt`.     |
-| `src`      | `Option<String>` | none    | A prebuilt image instead of encoding `value`. |
-| `size`     | `u32`            | `160`   | Pixels.                                       |
-| `children` | `Element`        |         | Shown when there is no image.                 |
+| Prop             | Type                    | Default          | Notes                                                     |
+| ---------------- | ----------------------- | ---------------- | --------------------------------------------------------- |
+| `value`          | `Option<String>`        | none             | Encoded text, also the default caption and `alt`.         |
+| `src`            | `Option<String>`        | none             | A prebuilt image instead of encoding `value`.             |
+| `size`           | `u32`                   | `160`            | Pixels.                                                   |
+| `label`          | `Option<String>`        | none             | Accessible name. Say what the code does.                  |
+| `caption`        | `Option<String>`        | none             | Replaces the value under the code.                        |
+| `show_value`     | `bool`                  | `true`           | Shows the value under the code without a caption.         |
+| `shape`          | `QRCodeShape`           | `Square`         | `Rounded`, `Dots`, `Fluid`, `Bars` or `Leaf`.             |
+| `corners`        | `Option<QRCodeCorners>` | matches `shape`  | `Square`, `Rounded`, `Circle` or `Leaf` position markers. |
+| `color`          | `Option<String>`        | `#000000`        | Hex. Falls back to black below 3:1 contrast.              |
+| `corner_color`   | `Option<String>`        | module color     | Hex color of the position markers.                        |
+| `background`     | `Option<String>`        | `#ffffff`        | Light hex color behind the code.                          |
+| `gradient_color` | `Option<String>`        | none             | Blends the code from `color` to it.                       |
+| `gradient`       | `QRCodeGradient`        | `Linear`         | Or `Radial`, from the center out.                         |
+| `logo`           | `Option<String>`        | none             | Square image in the center. Raises correction to `H`.     |
+| `logo_size`      | `Option<f64>`           | `0.2`            | Share of the code, from 0.1 to 0.22.                      |
+| `correction`     | `QRCodeCorrection`      | `L`              | Weakest level to accept.                                  |
+| `quiet_zone`     | `u32`                   | `1`              | Light margin in modules, inside the frame's padding.      |
+| `error_label`    | `String`                | English sentence | Shown when the value does not fit.                        |
+| `children`       | `Element`               |                  | Shown when there is no image, instead of `error_label`.   |
 
-The code is encoded in Rust by a port of `uqr`, so it renders the same
-SVG `data:` URL as lumen-react on every renderer. `qr_code_data_url` returns it for other uses. A
-value that does not fit in a QR code renders the children instead; lumen-react throws.
+The code is encoded and drawn in Rust, so every renderer shows the same SVG `data:` URL as
+lumen-react. `qr_code_data_url` returns the default design for other uses. Set `label` and `caption`
+for Wi-Fi codes so the password stays out of the text. With a logo, keep values under about 120
+characters.
 
 ## Schedule
 
@@ -673,6 +706,7 @@ rsx! {
 | `copy`                | `bool`                                    | `true`  | Copy action while revealed.                                       |
 | `auto_hide_after`     | `Option<f64>`                             | none    | Milliseconds before hiding again.                                 |
 | `mask`, `mask_length` | `Option<String>`, `Option<u32>`           | 8 dots  | Fixed mask that does not reveal the length.                       |
+| `dots`                | `bool`                                    | `false` | Draws the mask as loose dots that clear on reveal.                |
 | `labels`              | `SecretValueLabels`                       | English | Action and status text.                                           |
 | `on_load_error`       | `Option<EventHandler<String>>`            | none    | Receives load errors; Lumen never logs them.                      |
 | `on_state_change`     | `Option<EventHandler<SecretValueState>>`  | none    | Hidden, loading, revealed, or error.                              |
@@ -688,6 +722,9 @@ rsx! {
     }
 }
 ```
+
+`dots` covers the mask characters, so the dots say nothing about the value or its length. They need
+a browser or webview; Dioxus Native shows the characters.
 
 While hidden, the value is not in the markup. Retry returns focus to the toggle on the web and
 desktop; when an automatic hide removes the copy action, focus is not moved.

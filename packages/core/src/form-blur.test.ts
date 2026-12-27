@@ -39,7 +39,7 @@ test.each(['pointerup', 'pointercancel'])('ignores another pointer’s %s while 
 
   button.dispatchEvent(pointerEvent(type, 1, true))
   await nextTask()
-  expect(validate).toHaveBeenCalledExactlyOnceWith(input)
+  expect(validate).toHaveBeenCalledExactlyOnceWith(input, 'blur')
 })
 
 test('retains mouse-only release fallback', async () => {
@@ -80,7 +80,7 @@ test('skips a control that loses focus because it was disabled', async () => {
   input.focus()
   input.blur()
   await nextTask()
-  expect(validate).toHaveBeenCalledExactlyOnceWith(input)
+  expect(validate).toHaveBeenCalledExactlyOnceWith(input, 'blur')
 })
 
 test('skips a control that loses focus because its fieldset was disabled', async () => {
@@ -103,7 +103,7 @@ test('skips a control that loses focus because its fieldset was disabled', async
   input.focus()
   input.blur()
   await nextTask()
-  expect(validate).toHaveBeenCalledExactlyOnceWith(input)
+  expect(validate).toHaveBeenCalledExactlyOnceWith(input, 'blur')
 })
 
 test('skips a deferred control whose fieldset is disabled before the press ends', async () => {
@@ -213,6 +213,23 @@ test('reinitialization follows an adopted form without replacing its owning call
   input.focus()
   button.focus()
 
-  expect(validate).toHaveBeenCalledExactlyOnceWith(input)
+  expect(validate).toHaveBeenCalledExactlyOnceWith(input, 'blur')
   expect(duplicate).not.toHaveBeenCalled()
+})
+
+test('checks a marked control again when the custom element around it reports the edit', async () => {
+  document.body.innerHTML = '<form><x-input><input required></x-input><x-input><input required></x-input></form>'
+  const form = document.querySelector('form')
+  const [marked, other] = document.querySelectorAll('input')
+  if (!form || !marked || !other) throw new Error('Missing custom control fixture')
+  const validate = vi.fn()
+  bindLumenFormBlurValidation(form, validate)
+  marked.dataset.uiValidationInvalid = 'true'
+
+  // Such an element stops its control's event and dispatches its own.
+  marked.parentElement?.dispatchEvent(new Event('input', { bubbles: true }))
+  other.parentElement?.dispatchEvent(new Event('input', { bubbles: true }))
+  await nextTask()
+
+  expect(validate).toHaveBeenCalledExactlyOnceWith(marked, 'edit')
 })

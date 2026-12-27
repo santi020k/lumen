@@ -6,6 +6,12 @@ import {
   Card,
   Code,
   CodeTabs,
+  DotBorder,
+  DotField,
+  DotImage,
+  DotScramble,
+  DotShape,
+  DotSurface,
   Eyebrow,
   Hero,
   Icon,
@@ -14,12 +20,17 @@ import {
   Pill,
   RevealGroup,
   ScrollReveal,
-  Stat
+  Stat,
+  StatValue
 } from '@santi020k/lumen-astro'
 
 import androidPlaygroundPreview from '../../../playground-android/Store/Screenshots/phone-04-components-dark.png'
 import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
+import DeferredDots from '../components/DeferredDots.astro'
+import HomeDotField from '../components/HomeDotField.astro'
+import HomeDotStory from '../components/HomeDotStory.astro'
 import HomeParityShowcase from '../components/HomeParityShowcase.astro'
+import HomePlatformDots from '../components/HomePlatformDots.astro'
 import HomeThemes from '../components/HomeThemes.astro'
 import HomeWorkbench from '../components/HomeWorkbench.astro'
 import { figmaCommunityFiles } from '../data/community'
@@ -97,6 +108,14 @@ const playgroundLinks: readonly PlaygroundLink[] = [
   }
 ]
 
+const platforms = [
+  { href: '/docs/web', icon: 'brand:html5', name: 'Web' },
+  { href: '/docs/frameworks/react', icon: 'brand:react', name: 'React' },
+  { href: '/docs/apple', icon: 'brand:apple', name: 'SwiftUI' },
+  { href: '/docs/android', icon: 'brand:android', name: 'Compose' },
+  { href: '/docs/frameworks/dioxus', icon: 'brand:rust', name: 'Dioxus' }
+]
+
 const useCases = showcaseProjects.slice(0, 3)
 ---
 
@@ -108,20 +127,20 @@ const useCases = showcaseProjects.slice(0, 3)
     <div class="home-hero">
       <Hero class="home-hero__intro">
         <Pill class="home-hero__announce" href="/docs/whats-new/v7" slot="eyebrow" variant="outline">
-          <Badge variant="secondary">New</Badge>
-          <span>{lumen7.title}</span>
+          <span aria-hidden="true" class="home-hero__mark"></span>
+          <span>What’s new in {lumen7.title}</span>
           <Icon decorative name="arrow-right" size="sm" />
         </Pill>
-        <Fragment slot="title">The UI library built for AI.</Fragment>
+        <Fragment slot="title">The UI library <br />built for <DotScramble class="hero-ai" text="AI." /></Fragment>
         <Fragment slot="description">
-          Accessible components for web and native apps, with guidance your coding agent can follow.
+          Accessible components for web and native apps, with docs your coding agent can read.
         </Fragment>
         <Fragment slot="actions">
-          <ButtonLink class="home-button-lg" href="/guides/build-ui-with-ai" showArrow variant="primary">
+          <DotBorder class="home-action-border"><ButtonLink class="home-button-lg" href="/guides/build-ui-with-ai" showArrow variant="primary">
             Build with AI
-          </ButtonLink>
-          <ButtonLink class="home-button-lg" href="#playgrounds" variant="secondary">
-            Try the playgrounds
+          </ButtonLink></DotBorder>
+          <ButtonLink class="home-button-lg" href="/docs/components" variant="secondary">
+            Browse components
           </ButtonLink>
         </Fragment>
         <CodeTabs
@@ -133,15 +152,43 @@ const useCases = showcaseProjects.slice(0, 3)
           items={heroInstallers}
           slot="footnote"
         />
-        <HomeWorkbench slot="aside" />
+        <HomeDotField slot="aside" />
       </Hero>
     </div>
+
+    <HomeDotStory />
+
+    <nav aria-label="Platform documentation" class="home-adapters home-container">
+      {platforms.map(platform => (
+        <Link href={platform.href}>
+          <Icon decorative name={platform.icon} />
+          {platform.name}
+        </Link>
+      ))}
+      <ButtonLink href="#playgrounds" variant="inline" showArrow>Try the playgrounds</ButtonLink>
+    </nav>
+
+    <section class="home-section home-container home-example" aria-labelledby="example-title">
+      <div class="home-section__head">
+        <Eyebrow>Live example</Eyebrow>
+        <h2 id="example-title">From prompt to dashboard.</h2>
+      </div>
+      <HomeWorkbench />
+    </section>
 
     <section class="home-proof" aria-label="Lumen at a glance">
       <div class="home-container home-proof__inner">
         <p>One system. Every surface.</p>
         <div class="home-proof__stats">
-          <Stat label="components" value={String(componentCount)} variant="bare" />
+          <Stat class="home-proof__count" label="components" variant="bare">
+            <StatValue>
+              <span class="home-proof__number" data-dots-still>{componentCount}</span>
+              <DeferredDots margin="0px">
+                <DotShape class="home-proof__number" count={componentCount} text={String(componentCount)} />
+              </DeferredDots>
+            </StatValue>
+            <span class="home-proof__note">Each dot is one component.</span>
+          </Stat>
           <Stat label="product platforms" value="4" variant="bare" />
           <Stat label="runtime lock-in" value="0" variant="bare" />
         </div>
@@ -161,6 +208,7 @@ const useCases = showcaseProjects.slice(0, 3)
         </div>
       </ScrollReveal>
 
+      <HomePlatformDots />
       <HomeParityShowcase />
     </section>
 
@@ -188,7 +236,7 @@ const useCases = showcaseProjects.slice(0, 3)
       <ScrollReveal animation="scale" delay={100}>
         <Card class="home-ai__terminal">
           <span class="home-ai__lu" aria-hidden="true">
-            <Image src={luStill} alt="" width={160} height={176} fit="contain" radius="none" />
+            <DotImage src={luStill.src} alt="" width={160} height={176} interactive={false} />
           </span>
           <Code
             code={aiSkillInstallCommand}
@@ -209,20 +257,28 @@ const useCases = showcaseProjects.slice(0, 3)
         </Card>
       </ScrollReveal>
       <figure class="home-ai__example">
-        <Image
-          alt="Fieldnote dashboard showing project progress and recent activity"
-          class="home-ai__shot home-ai__shot--light"
-          sizes="(min-width: 77rem) 74rem, 100vw"
-          src={getBenchmarkScreenshot('lumen', 'light')}
-          widths={[480, 960, 1440]}
-        />
-        <Image
-          alt="Fieldnote dashboard in its dark theme, showing project progress and recent activity"
-          class="home-ai__shot home-ai__shot--dark"
-          sizes="(min-width: 77rem) 74rem, 100vw"
-          src={getBenchmarkScreenshot('lumen', 'dark')}
-          widths={[480, 960, 1440]}
-        />
+        <div class="home-ai__build">
+          <div data-dots-still>
+            <Image
+              alt="Fieldnote dashboard showing project progress and recent activity"
+              class="home-ai__shot home-ai__shot--light"
+              sizes="(min-width: 77rem) 74rem, 100vw"
+              src={getBenchmarkScreenshot('lumen', 'light')}
+              widths={[480, 960, 1440]}
+            />
+            <Image
+              alt="Fieldnote dashboard in its dark theme, showing project progress and recent activity"
+              class="home-ai__shot home-ai__shot--dark"
+              sizes="(min-width: 77rem) 74rem, 100vw"
+              src={getBenchmarkScreenshot('lumen', 'dark')}
+              widths={[480, 960, 1440]}
+            />
+          </div>
+          {/* The screenshot comes together from loose dots once it has loaded and is on screen. */}
+          <DeferredDots margin="100px">
+            <DotSurface class="home-ai__surface" />
+          </DeferredDots>
+        </div>
         <figcaption>
           Claude Code built Fieldnote, a project tracker, with Lumen. We checked that saving a new
           project added it to the table and showed a confirmation.{' '}
@@ -233,6 +289,9 @@ const useCases = showcaseProjects.slice(0, 3)
 
     <section class="home-section home-container home-playgrounds" id="playgrounds" aria-labelledby="playgrounds-title">
       <div class="home-playgrounds__experience">
+        <DeferredDots fallback>
+          <DotField backdrop />
+        </DeferredDots>
         <ScrollReveal animation="slide-up" class="home-playgrounds__copy">
           <Eyebrow>The Lumen playgrounds</Eyebrow>
           <h2 id="playgrounds-title">Great UI.<br /><span>In your hands.</span></h2>
@@ -243,6 +302,9 @@ const useCases = showcaseProjects.slice(0, 3)
             <ButtonLink class="home-button-lg" href="/docs/web/playground" showArrow>
               <Icon decorative name="play" size="sm" />
               Launch web playground
+            </ButtonLink>
+            <ButtonLink class="home-button-lg" href="/playground" variant="outline" showArrow>
+              Try six interactions
             </ButtonLink>
           </div>
           <ul class="home-playgrounds__apps" id="playground-apps" aria-label="Native playgrounds">
@@ -275,7 +337,6 @@ const useCases = showcaseProjects.slice(0, 3)
           </p>
         </ScrollReveal>
         <ScrollReveal animation="scale" class="home-playgrounds__showcase" delay={100}>
-          <div class="home-playgrounds__halo" aria-hidden="true"></div>
           <div class="home-playgrounds__phone home-playgrounds__phone--android">
             <Image
               alt="Lumen Playground on Android, showing the component catalog in dark mode"
@@ -374,82 +435,122 @@ const useCases = showcaseProjects.slice(0, 3)
     margin-inline: auto;
   }
 
-  /* Hero owns the layout; the active theme supplies the headline weight and tracking. */
   .home-hero__intro {
-    --ui-hero-gap: clamp(2rem, 3vw, 2.5rem);
-    --ui-hero-padding-block: clamp(1.75rem, 3vw, 2.5rem);
+    --ui-hero-gap: clamp(1rem, 2vw, 2rem);
+    --ui-hero-padding-block: clamp(2.5rem, 5vw, 5rem);
     --ui-hero-title-measure: none;
-    --ui-hero-title-size: clamp(2.5rem, 8.4cqi, 6.25rem);
+    --ui-hero-title-size: clamp(2.5rem, 6.65cqi, 5rem);
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr);
     width: min(100% - 2.5rem, 74rem);
     margin-inline: auto;
-    padding-block-end: 0;
   }
 
-  /* Montserrat runs wider, so Classic needs a smaller size to keep the headline on one line. */
   :global(:root[data-lumen-preset="classic"]) .home-hero__intro {
-    --ui-hero-title-size: clamp(2.25rem, 7cqi, 5.2rem);
+    --ui-hero-title-size: clamp(2.25rem, 5.55cqi, 4.125rem);
   }
 
-  /* The headline runs the full width; the copy and the install command share the row below it. */
   .home-hero__intro :global([data-slot="hero-content"]) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(22rem, 34cqi, 25rem));
-    grid-template-rows: auto auto 1fr auto;
-    column-gap: clamp(1.5rem, 4cqi, 3rem);
-    row-gap: .875rem;
-  }
-
-  .home-hero__intro :global([data-slot="hero-title"]) {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    margin-block-end: .5rem;
+    gap: 1.375rem;
   }
 
   .home-hero__intro :global([data-slot="hero-eyebrow"]) {
-    grid-column: 2;
-    grid-row: 2;
     letter-spacing: normal;
     text-transform: none;
   }
 
   .home-hero__announce {
-    gap: .6rem;
-    padding-inline: .5rem .85rem;
+    gap: .625rem;
+    padding: .45rem .825rem;
     font-weight: 500;
   }
 
-  .home-hero__announce :global(.ui-badge) {
-    flex: none;
+  .home-hero__mark {
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: hsl(var(--brand));
+    box-shadow: 0 0 0 .2rem hsl(var(--brand) / .12);
   }
 
   .home-hero__intro :global([data-slot="hero-title"]) {
     font-family: var(--app-font-display);
+    font-weight: 710;
+    letter-spacing: -.052em;
+    line-height: 1.02;
+  }
+
+  .home-hero__intro :global([data-slot="hero-title"] > span) {
+    color: hsl(var(--brand));
   }
 
   .home-hero__intro :global([data-slot="hero-description"]) {
-    grid-column: 1;
-    grid-row: 2 / span 2;
-    max-width: 38rem;
+    max-width: 39ch;
+    color: hsl(var(--ink-soft));
+    font-size: clamp(1.0625rem, 1.65cqi, 1.25rem);
+    line-height: 1.55;
   }
 
+  .home-hero__intro :global(.home-action-border) { display: inline-flex; }
+
   .home-hero__intro :global([data-slot="hero-actions"]) {
-    grid-column: 1;
-    grid-row: 4;
-    margin-block-start: 0;
+    margin-block-start: .25rem;
   }
 
   .home-hero__intro :global([data-slot="hero-footnote"]) {
-    grid-column: 2;
-    grid-row: 3 / span 2;
-    justify-self: stretch;
+    width: min(100%, 26rem);
     color: inherit;
     font-size: inherit;
   }
 
   .home-button-lg {
-    min-height: 3.25rem;
-    padding-inline: 1.55rem;
+    min-height: 3rem;
+    padding-inline: 1.375rem;
+  }
+
+  .home-adapters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.65rem;
+    border-block: 1px solid hsl(var(--line));
+  }
+
+  .home-adapters :global(.ui-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    gap: .55rem;
+    color: hsl(var(--ink-soft));
+    font-size: 1.125rem;
+    font-weight: 620;
+    letter-spacing: -.035em;
+    text-decoration: none;
+  }
+
+  .home-adapters :global(.ui-link:hover) {
+    color: hsl(var(--brand));
+  }
+
+  .home-adapters :global(.ui-icon) {
+    width: 1.4em;
+    height: 1.4em;
+  }
+
+  .home-example .home-section__head {
+    margin-bottom: var(--home-content-gap);
+  }
+
+  @media (scripting: none), (forced-colors: active), print {
+    .home-hero__intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-hero__intro :global([data-slot="hero-aside"]) {
+      display: none;
+    }
   }
 
   .home-proof {
@@ -461,24 +562,32 @@ const useCases = showcaseProjects.slice(0, 3)
   }
 
   .home-proof__inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem 2.25rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 1.75rem clamp(1.5rem, 5vw, 4rem);
   }
 
   .home-proof__inner > p {
+    grid-column: 2 / -1;
+    align-self: end;
     margin: 0;
     color: hsl(var(--ink));
     font-family: var(--app-font-display), sans-serif;
-    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
     font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.15;
   }
 
   .home-proof__stats {
-    display: flex;
-    gap: clamp(1.5rem, 4vw, 3.5rem);
+    display: contents;
+  }
+
+  .home-proof :global(.home-proof__count) {
+    grid-row: 1 / -1;
+    grid-column: 1;
   }
 
   .home-proof__stats :global(.ui-stat-value) {
@@ -491,6 +600,35 @@ const useCases = showcaseProjects.slice(0, 3)
   .home-proof__stats :global(.ui-stat-label) {
     color: hsl(var(--ink-muted));
     font-size: .75rem;
+  }
+
+  /* Forced colors paint a backdrop behind the large number, which would cover the label above it. */
+  .home-proof :global(.home-proof__count .ui-stat-label) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The plain number and its dots share one box, so nothing moves when the dots take over. */
+  .home-proof :global(.home-proof__number) {
+    --ui-dot-shape-size: clamp(6.5rem, 17vw, 13rem);
+
+    display: inline-block;
+    color: hsl(var(--brand));
+    font-size: var(--ui-dot-shape-size);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .home-proof__note {
+    color: hsl(var(--ink-soft));
+    font-size: .875rem;
+  }
+
+  /* Without scripts or in forced colors the number is plain text, so there are no dots to explain. */
+  @media (scripting: none), (forced-colors: active) {
+    .home-proof__note {
+      display: none;
+    }
   }
 
   .home :global(.home-section) {
@@ -745,6 +883,14 @@ const useCases = showcaseProjects.slice(0, 3)
     margin: 0;
   }
 
+  .home-ai__build {
+    min-width: 0;
+  }
+
+  .home-ai__example :global(.home-ai__surface) {
+    border-radius: var(--ui-radius-lg);
+  }
+
   .home-ai__example :global(img) {
     width: 100%;
     height: auto;
@@ -841,7 +987,9 @@ const useCases = showcaseProjects.slice(0, 3)
   }
 
   .home-playgrounds__experience {
+    position: relative;
     display: grid;
+    isolation: isolate;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     align-items: center;
     gap: clamp(2rem, 4vw, 4rem);
@@ -907,23 +1055,6 @@ const useCases = showcaseProjects.slice(0, 3)
     isolation: isolate;
     min-width: 0;
     height: clamp(29rem, 43vw, 37rem);
-  }
-
-  .home-playgrounds__halo {
-    position: absolute;
-    inset: 9% 0 4%;
-    z-index: -1;
-    border: 1px solid hsl(var(--brand) / .12);
-    border-radius: 50%;
-    background: radial-gradient(ellipse at 40% 45%, hsl(var(--brand) / .2), hsl(var(--accent) / .08) 55%, transparent 72%);
-  }
-
-  .home-playgrounds__halo::after {
-    position: absolute;
-    inset: 10%;
-    border: 1px solid hsl(var(--brand) / .12);
-    border-radius: inherit;
-    content: "";
   }
 
   .home-playgrounds__phone {
@@ -1042,15 +1173,33 @@ const useCases = showcaseProjects.slice(0, 3)
     }
   }
 
-  @media (max-width: 800px) {
-    .home-hero__intro :global([data-slot="hero-content"]) {
+  @media (max-width: 860px) {
+    .home-hero__intro {
+      --ui-hero-title-size: clamp(2.25rem, 14cqi, 4.5rem);
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: none;
+      max-width: 36rem;
+    }
+
+    :global(:root[data-lumen-preset="classic"]) .home-hero__intro {
+      --ui-hero-title-size: clamp(2rem, 11cqi, 4.125rem);
+    }
+
+    .home-hero__intro :global([data-slot="hero-content"]) {
+      gap: 1.125rem;
     }
 
     .home-hero__intro :global([data-slot="hero-content"] > *) {
-      grid-column: auto;
-      grid-row: auto;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+
+    .home-adapters {
+      justify-content: center;
+      gap: .25rem 1.5rem;
+    }
+
+    .home-adapters :global(.ui-link) {
+      font-size: .9375rem;
     }
   }
 
@@ -1088,6 +1237,7 @@ const useCases = showcaseProjects.slice(0, 3)
       gap: .5rem;
     }
 
+    .home-hero__intro :global(.home-action-border) { flex: 1 1 auto; }
     .home-hero__intro .home-button-lg {
       flex: 1 1 auto;
       padding-inline: 1rem;
@@ -1108,10 +1258,14 @@ const useCases = showcaseProjects.slice(0, 3)
   }
 
   @media (max-width: 440px) {
-    .home-proof__stats {
-      width: 100%;
-      justify-content: space-between;
-      gap: .8rem;
+    .home-proof__inner {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-proof__inner > p,
+    .home-proof :global(.home-proof__count) {
+      grid-column: 1 / -1;
+      grid-row: auto;
     }
   }
 </style>

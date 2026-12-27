@@ -1,0 +1,16 @@
+---
+import { WorldMap } from '@santi020k/lumen-astro'
+import { lumenWorldMapCountries } from '@santi020k/lumen-core/world-map-data'
+---
+
+<WorldMap
+  animated="assemble"
+  countries={lumenWorldMapCountries}
+  highlightedCountries={['CO', 'US', 'ES', 'JP']}
+  label="World map showing sample trips"
+  routes={[
+    { from: 'CO', to: 'US', status: 'done' },
+    { from: 'CO', to: 'ES', status: 'done' },
+    { from: 'ES', to: { label: 'Tokyo', latitude: 35.68, longitude: 139.69 } }
+  ]}
+/>

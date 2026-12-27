@@ -6,6 +6,7 @@ import { chartGuides } from '../../apps/docs/src/data/chart-guides.js'
 import { chartTopics } from '../../apps/docs/src/data/chart-topics.js'
 import { mcpGuideTopics } from '../../apps/docs/src/data/mcp-guides.js'
 import { nativeGuideTopics } from '../../apps/docs/src/data/native-guide-topics.js'
+import { reactHookGuides } from '../../apps/docs/src/data/react-hooks.js'
 
 const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
   'axe-core/axe.min.js'
@@ -70,8 +71,18 @@ for (const width of [390, 1024, 1200]) {
     await page.setViewportSize({ width, height: 1000 })
     await page.goto('/docs/web/data-visualization')
     const cards = page.locator('[data-chart-tile]:visible')
-    await expect(cards).toHaveCount(16)
-    for (const card of await cards.all()) await expect(card.locator('svg').first()).toBeAttached()
+    await expect(cards).toHaveCount(chartGuides.length)
+    await expect(page.locator('[data-chart-count]')).toHaveText(`${chartGuides.length} chart guides`)
+    for (const guide of chartGuides) {
+      const card = page.locator(`#${guide.slug}-usage`)
+      const link = card.getByRole('link', { name: guide.name, exact: true })
+      await expect(link).toHaveAttribute('href', `/docs/components/${guide.slug}`)
+      await expect(link.locator('svg')).toBeAttached()
+      await expect(card.locator('.chart-tile-preview').locator('figure, .ui-sparkline').first()).toBeVisible()
+    }
+    const dotPreview = page.locator('#dot-chart-usage [data-slot="dot-chart-plot"]')
+    await expect(dotPreview.locator('canvas')).toBeVisible()
+    await expect(dotPreview.locator('[data-slot="dot-chart-groups"] > li')).toHaveCount(4)
     await page.getByLabel('Search charts', { exact: true }).fill('trend')
     for (const name of ['LineChart', 'RangeChart', 'Sparkline']) {
       await expect(cards.getByRole('link', { name, exact: true })).toBeVisible()
@@ -205,17 +216,15 @@ for (const guide of chartGuides) {
 test('all new guides have unique metadata, canonical URLs, and structured breadcrumbs', async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto('/docs/frameworks/react/hooks')
-  const hookLinks = await page.locator('.hook-catalog__link').evaluateAll(links =>
-    links.map(link => ({
-      href: link.getAttribute('href') ?? ''
-    }))
-  )
-  expect(hookLinks).toHaveLength(19)
+  const hookLinks = await page
+    .locator('.hook-catalog__link')
+    .evaluateAll(links => links.map(link => link.getAttribute('href') ?? ''))
+  expect(hookLinks.sort()).toEqual(reactHookGuides.map(hook => hook.href).sort())
   const routes = [
     ...chartTopics.slice(1),
     ...mcpGuideTopics.slice(1),
     ...nativeGuideTopics,
-    ...hookLinks,
+    ...reactHookGuides,
     { href: '/docs/frameworks/react/hooks' }
   ]
   const titles = new Set<string>()
@@ -310,7 +319,26 @@ for (const theme of ['lumen-light', 'lumen-dark', 'santi020k-light', 'santi020k-
         localStorage.setItem('lumen-theme', value)
       }, theme)
       await page.goto(route)
-      if (route === '/docs/components/box-plot') await page.locator('.framework-example__code > summary').press('Enter')
+      if (route === '/docs/components/box-plot') {
+        await page.locator('.framework-example__code > summary').press('Enter')
+        await expect(page.locator('.framework-example__code')).toHaveJSProperty('open', true)
+
+        // Scrolling to the code can trigger the preview's intersection-driven fade. Audit the fully visible chart.
+        const preview = page.locator('.framework-example__preview').filter({ has: page.locator('.ui-box-plot') })
+        await preview.evaluate(
+          element =>
+            new Promise<void>(resolve => {
+              const observer = new IntersectionObserver(() => {
+                observer.disconnect()
+                resolve()
+              })
+
+              observer.observe(element)
+            })
+        )
+        await expect(preview).toHaveCSS('opacity', '1')
+      }
+
       await page.addScriptTag({ path: axePath })
       const report: unknown = await page.evaluate('axe.run(".docs-content")')
       expect(report, route).toMatchObject({ violations: [] })

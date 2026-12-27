@@ -7,6 +7,8 @@ min-word-length = 4
 ignore-patterns = [
     "luQW2pTQ3jGGxSFPAAsfa9",
     "c2patool",
+    # SeatMap text plans, such as "ooo xxoo".
+    "(?:\\b|\\\\n)[oxhwOXHW]{4,}\\b",
 ]
 words = [
     "fieldset",
@@ -117,6 +119,7 @@ words = [
     "Siachen",
     "Swatini",
     "d'Ivoire",
+    "Higgsfield",
     "Åland",
     "hyperframes",
     "hanidec",
@@ -266,6 +269,7 @@ words = [
     "Mediana",
     "constexpr",
     "Layoutable",
+    "autocapitalize",
     "autocorrection",
     "Comparación",
     "Ciudad",
@@ -717,6 +721,12 @@ words = [
     "focusin",
     "domhandler",
     "domutils",
+    "VCARD",
+    "SMSTO",
+    "nopass",
+    "figcaption",
+    "frameless",
+    "loadingdone",
 ]
 
 [files]
@@ -787,6 +797,7 @@ require-accents = false
 
 [[overrides]]
 files = [
+    "packages/core/src/icon-data.generated.ts",
     "packages/core/src/interface-icons/*.generated.ts",
     "icons/web-icon-words.generated.txt",
 ]
@@ -840,8 +851,132 @@ files = [
     "packages/dioxus/Cargo.toml",
     "packages/dioxus/examples/renderer/zbus-xml/Cargo.toml",
     "packages/dioxus/examples/renderer/zbus-xml/src/lib.rs",
+    "biome.json",
+    "packages/dioxus/README.md",
+    "packages/gpui/Cargo.toml",
+    "packages/gpui/README.md",
+    "packages/gpui-ce/Cargo.toml",
+    "packages/gpui-ce/README.md",
+    "packages/gpui-theme/examples/*/Cargo.toml",
+    "scripts/check-release-workflows.test.mjs",
+    "scripts/check-zbus-backports.sh",
+    "scripts/pre-push-rust.sh",
+    "scripts/pre-push.test.mjs",
+    ".github/workflows/rust-audit.yml",
+    "vendor/zbus/**",
 ]
 words = ["zbus"]
+
+[[overrides]]
+files = ["vendor/zbus/checks/tests/headers.rs"]
+words = ["zvariant", "dbus"]
+
+# Names, system calls and protocol identifiers from the two zbus source archives.
+[[overrides]]
+files = ["vendor/zbus/zbus-*/**"]
+words = [
+    "activatable",
+    "addrs",
+    "autobenches",
+    "autobins",
+    "autoexamples",
+    "autolaunch",
+    "autolib",
+    "autotests",
+    "azync",
+    "busctl",
+    "cfgs",
+    "cmsg",
+    "cmsgs",
+    "cmsgspace",
+    "connman",
+    "controllen",
+    "creds",
+    "ctxt",
+    "dbus",
+    "deque",
+    "derefs",
+    "deregistering",
+    "distros",
+    "doctest",
+    "doctests",
+    "econnrefused",
+    "enumflags",
+    "estab",
+    "execlp",
+    "expl",
+    "fdpass",
+    "firsthdr",
+    "footgun",
+    "getegid",
+    "getenv",
+    "geteuid",
+    "getgrouplist",
+    "gethostuuid",
+    "getpeereid",
+    "getpeerpid",
+    "getpwuid",
+    "getsockopt",
+    "heapless",
+    "hexcode",
+    "hostuuid",
+    "ibus",
+    "iektc",
+    "iface",
+    "inaddr",
+    "infoa",
+    "introspectable",
+    "inval",
+    "iovec",
+    "iovlen",
+    "keyrings",
+    "mechs",
+    "mpris",
+    "msghdr",
+    "myiface",
+    "ngroups",
+    "nonblocking",
+    "noncefile",
+    "nosignal",
+    "nsec",
+    "ntest",
+    "objectserver",
+    "peelz",
+    "peercred",
+    "peerpidfd",
+    "peersec",
+    "pidfd",
+    "polkit",
+    "ppath",
+    "recvmsg",
+    "rustix",
+    "sasl",
+    "sdbus",
+    "sendmsg",
+    "setuid",
+    "socat",
+    "socklen",
+    "sockopt",
+    "subcrate",
+    "sysctlbyname",
+    "tcptable",
+    "tctiog",
+    "timespec",
+    "tuds",
+    "ucred",
+    "unistd",
+    "unixexec",
+    "vmaddr",
+    "vsock",
+    "wakeups",
+    "wsaior",
+    "xmlgen",
+    "xzrk",
+    "zeenix",
+    "zeeshan",
+    "zerror",
+    "zvariant",
+]
 
 [[overrides]]
 files = [
@@ -874,7 +1009,32 @@ files = [
     "packages/react-native/src/native-labels.generated.ts",
     "packages/swift/Localization/Localizable.xcstrings",
 ]
-words = ["Compartir", "Copiar", "Descartar", "Guardando"]
+words = [
+    "Aprobar",
+    "Asistente",
+    "Buena",
+    "carrusel",
+    "Compartir",
+    "Contraído",
+    "Copiado",
+    "Copiar",
+    "Descartar",
+    "Detener",
+    "Elemento",
+    "Enviar",
+    "Expandido",
+    "Finalizar",
+    "Guardando",
+    "Mala",
+    "Mensaje",
+    "Mensajes",
+    "Paso",
+    "Rechazar",
+    "recorrido",
+    "respuesta",
+    "sugeridos",
+    "válida",
+]
 
 [[overrides]]
 files = ["packages/astro/search-dialog*.test.ts"]
@@ -933,8 +1093,24 @@ files = ["packages/gpui/src/components/image_comparison.rs"]
 words = ["prepaint"]
 
 [[overrides]]
+files = ["packages/gpui/src/dots/*.rs", "packages/gpui-ce/src/dots/*.rs"]
+words = ["Lilex", "Refineable", "hitbox", "hitboxes", "prepaint", "prepainted", "texel", "texels"]
+
+[[overrides]]
 files = ["packages/gpui/src/theme.rs"]
 words = ["Menlo"]
+
+[[overrides]]
+files = ["packages/compose/src/main/kotlin/com/santi020k/lumen/Dot*.kt"]
+words = ["ARGB", "measurables"]
+
+[[overrides]]
+files = ["packages/react-native/src/dot-*.ts", "packages/react-native/src/dot-*.tsx"]
+words = ["RNSVG", "Renderable", "flipbook", "rasterizes"]
+
+[[overrides]]
+files = ["packages/swift/Sources/LumenUI/DotEngine.swift"]
+words = ["superview"]
 
 [[overrides]]
 files = ["packages/gpui/tests/code_diff.rs"]

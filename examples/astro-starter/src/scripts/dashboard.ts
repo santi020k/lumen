@@ -3,6 +3,22 @@
  * orders table. Without script, the default period and every order stay visible.
  */
 
+// The native sheet can open before the sidebar controller loads. Close it for early section links too.
+const dashboardNavigation = document.getElementById('starter-dashboard-nav')
+
+dashboardNavigation?.addEventListener('click', event => {
+  if (
+    dashboardNavigation.dataset.state ||
+    !('hidePopover' in dashboardNavigation) ||
+    !dashboardNavigation.matches(':popover-open')
+  )
+    return
+
+  if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+
+  if (event.target instanceof Element && event.target.closest('a[href^="#"]')) dashboardNavigation.hidePopover()
+})
+
 const periodSelect = document.querySelector<HTMLSelectElement>('#starter-period')
 
 periodSelect?.addEventListener('change', () => {

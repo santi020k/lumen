@@ -1,5 +1,5 @@
 ---
-import { Badge } from '@santi020k/lumen-astro'
+import { Badge, DotIllustration, DotPageTransition, Link } from '@santi020k/lumen-astro'
 
 interface Stat {
   label: string
@@ -10,18 +10,28 @@ interface Props {
   compact?: boolean
   description: string
   eyebrow: string
+  dotTitle?: string
   stats?: Stat[]
   title: string
 }
 
-const { compact = false, description, eyebrow, stats = [], title } = Astro.props
+const path = Astro.url.pathname
+const pattern =
+  [
+    { route: /form/u, art: 'book' },
+    { route: /theme|foundations/u, art: 'palette' },
+    { route: /native|android|apple/u, art: 'phone' },
+    { route: /data/u, art: 'dashboard' },
+    { route: /motion/u, art: 'helix' }
+  ].find(item => item.route.test(path))?.art ?? 'code'
+const { compact = false, description, eyebrow, dotTitle, stats = [], title } = Astro.props
 ---
 
 <header class:list={['docs-page-hero', { 'docs-page-hero--compact': compact }]}>
   <div class="docs-page-hero__copy">
     <!-- The eyebrow names the topic, so it belongs to the page heading for readers and search. -->
     <h1>
-      <Badge variant="outline">{eyebrow}</Badge><span class="ui-sr-only">: </span><span>{title}</span>
+      {dotTitle ? <DotPageTransition class="route-word route-word--docs" data-route-word text={dotTitle} /> : <Badge variant="outline">{eyebrow}</Badge>}<span class="ui-sr-only">: </span><span>{title}</span>
     </h1>
     <p>{description}</p>
     <div class="docs-page-hero__actions">
@@ -31,7 +41,12 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
 
   <div class="docs-page-hero__aside">
     <div class="docs-page-hero__visual">
-      <slot name="visual" />
+      <slot name="visual">
+        <div class="guide-art" data-remix-source>
+         <DotIllustration data-small-art data-site-art={pattern}/>
+         <Link data-remix-art href="/dots">Remix in Studio ↗</Link>
+        </div>
+      </slot>
     </div>
 
     {stats.length > 0 && (
@@ -48,6 +63,8 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
 </header>
 
 <style>
+  .guide-art {text-align:center;font-size:.8rem;--ui-dot-height:8rem}
+
   .docs-page-hero.docs-page-hero--compact {
     min-height: 0;
     gap: 1.25rem;
@@ -75,7 +92,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     }
 
     .docs-page-hero--compact .docs-page-hero__stats div {
-      display: block;
+      display: grid;
     }
 
     .docs-page-hero--compact .docs-page-hero__stats dd {
@@ -94,22 +111,6 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     padding: clamp(1.5rem, 4vw, 3rem);
     border: 1px solid hsl(var(--line));
     border-radius: 1.5rem;
-    background:
-      radial-gradient(circle at 92% 8%, hsl(var(--brand) / 0.2), transparent 32%),
-      linear-gradient(145deg, hsl(var(--surface)), hsl(var(--surface-muted)));
-  }
-
-  .docs-page-hero::after {
-    position: absolute;
-    z-index: -1;
-    right: -5rem;
-    bottom: -8rem;
-    width: 19rem;
-    height: 19rem;
-    border-radius: 999px;
-    background: hsl(var(--accent) / 0.08);
-    content: "";
-    filter: blur(1px);
   }
 
   .docs-page-hero__copy {
@@ -126,7 +127,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     /* Size from the hero, not the viewport, so the sidebar and contents rail never squeeze the
        headline into the aside column. */
     font-size: clamp(2.25rem, 6.4cqi, 4.75rem);
-    font-weight: 900;
+    font-weight: 740;
     letter-spacing: -0.04em;
     line-height: 1.02;
     text-wrap: balance;
@@ -184,12 +185,13 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
   }
 
   .docs-page-hero__stats div {
+    display: grid;
+    grid-template-rows: 1fr auto;
     min-width: 0;
     padding: 0.85rem 0.65rem;
     border: 1px solid hsl(var(--line));
     border-radius: 0.9rem;
-    background: hsl(var(--canvas) / 0.72);
-    backdrop-filter: blur(12px);
+    background: hsl(var(--canvas));
   }
 
   .docs-page-hero__stats dt {

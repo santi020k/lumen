@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
 
+import { openPreview } from './open-preview.js'
+
 test('RTL tabs follow visual arrows and live inherited direction changes', async ({ page }) => {
-  await page.goto('/docs/components/tabs')
+  await openPreview(page, 'tabs')
   const preview = page.locator('.component-doc-preview')
   const first = preview.getByRole('tab', { name: 'Astro', exact: true })
   const second = preview.getByRole('tab', { name: 'React', exact: true })
@@ -22,7 +24,7 @@ test('RTL tabs follow visual arrows and live inherited direction changes', async
 })
 
 test('RTL calendar day navigation follows visual columns', async ({ page }) => {
-  await page.goto('/docs/components/calendar')
+  await openPreview(page, 'calendar')
   const calendar = page.locator('.component-doc-preview [data-ui-calendar]').first()
 
   await calendar.evaluate(element => {
@@ -38,7 +40,7 @@ test('RTL calendar day navigation follows visual columns', async ({ page }) => {
 })
 
 test('RTL pane resizing mirrors horizontal deltas', async ({ page }) => {
-  await page.goto('/docs/components/resizable')
+  await openPreview(page, 'resizable')
   const root = page.locator('.component-doc-preview [data-ui-resizable]')
   const handle = root.locator('[data-ui-resizable-handle]').first()
 

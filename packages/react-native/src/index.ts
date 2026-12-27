@@ -1,4 +1,13 @@
 export type {
+  LumenDotDensity,
+  LumenDotStatus as LumenDotStatusState,
+  LumenDotStatusPattern,
+  LumenDotStatusSize,
+  LumenDotStatusTone,
+  LumenDotSurfaceStatus,
+  LumenDotTone
+} from '@santi020k/lumen-core'
+export type {
   LumenApprovalStatus,
   LumenMessageFeedback,
   LumenPromptSuggestion,
@@ -11,6 +20,13 @@ export type {
   LumenComparisonDatum,
   LumenFunnelDatum
 } from '@santi020k/lumen-core/charts'
+export type {
+  LumenFieldSpan,
+  LumenFieldVariant,
+  LumenLabelPlacement,
+  LumenSelectionCardVariant
+} from '@santi020k/lumen-core/form-appearance'
+export type { LumenSkeletonPattern } from '@santi020k/lumen-core/loading'
 export type { LumenMediaViewportValue } from '@santi020k/lumen-core/media-workspace'
 export type { LumenAnimatedNumberVariant } from '@santi020k/lumen-core/odometer'
 export type { LumenSecretValueLabels, LumenSecretValueState } from '@santi020k/lumen-core/secret-value'
@@ -191,6 +207,17 @@ export type {
   LumenGraphicSize,
   LumenIllustrationSize
 } from './content-recipes.js'
+export { LumenDotField, type LumenDotFieldProps } from './dot-field-components.js'
+export {
+  LumenDotShape,
+  type LumenDotShapePathProps,
+  type LumenDotShapeProps,
+  type LumenDotShapeTextProps
+} from './dot-shape-components.js'
+export { LumenDotStatus, type LumenDotStatusProps } from './dot-status-components.js'
+export { LumenDotSurface, type LumenDotSurfaceProps } from './dot-surface-components.js'
+export { LumenDotVeil, type LumenDotVeilProps } from './dot-veil.js'
+export type { LumenDotVeilLabels } from './dot-veil-recipes.js'
 export { LumenEntrance, type LumenEntranceProps } from './entrance-components.js'
 export {
   LumenCheckboxCard,
@@ -230,6 +257,20 @@ export {
   LumenToggle,
   type LumenToggleProps
 } from './form-components.js'
+export {
+  LumenChoiceList,
+  type LumenChoiceListProps,
+  LumenFieldSet,
+  LumenFieldSetItem,
+  type LumenFieldSetItemProps,
+  type LumenFieldSetProps,
+  LumenFormActions,
+  type LumenFormActionsProps,
+  LumenFormAppearance,
+  type LumenFormAppearanceProps,
+  LumenFormSection,
+  type LumenFormSectionProps
+} from './form-layout.js'
 export {
   LumenDialogForm,
   type LumenDialogFormProps,
@@ -336,9 +377,12 @@ export {
 export {
   createLumenNavigationVisibilityState,
   type LumenNavigationBadge,
+  type LumenNavigationLayout,
   type LumenNavigationVisibilityState,
   type LumenRefreshIndicatorTone,
+  type LumenResolvedNavigationLayout,
   resolveLumenNavigationBadge,
+  resolveLumenNavigationLayout,
   resolveLumenNavigationVisibility
 } from './platform-recipes.js'
 export { LumenPopover, type LumenPopoverProps } from './popover-components.js'
@@ -376,11 +420,14 @@ export {
   type LumenTextVariant
 } from './primitives.js'
 export { LumenProvider, type LumenProviderProps, LumenThemeScope, type LumenThemeScopeProps } from './provider.js'
-export { LumenQRCode, type LumenQRCodeProps } from './qrcode-components.js'
+export { LumenQRCode, type LumenQRCodeLogo, type LumenQRCodeProps } from './qrcode-components.js'
 export {
   encodeLumenQRCode,
+  type LumenQRCodeCorners,
   type LumenQRCodeCorrection,
+  type LumenQRCodeGradient,
   type LumenQRCodeResult,
+  type LumenQRCodeShape,
   lumenQRCodePath
 } from './qrcode-recipes.js'
 export { LumenRating, type LumenRatingProps } from './rating-components.js'
@@ -569,6 +616,7 @@ export {
 export { LumenTreeModel, type LumenTreeNode, type LumenTreeRow } from './tree-recipes.js'
 export { LumenTreeSelect, type LumenTreeSelectProps } from './tree-select-components.js'
 export { LumenTreeSelectModel } from './tree-select-recipes.js'
+export { type LumenFormOptions, type LumenFormState, useLumenForm } from './use-lumen-form.js'
 export {
   LumenLanguageToggle,
   type LumenLanguageToggleProps,

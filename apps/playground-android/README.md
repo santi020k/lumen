@@ -41,8 +41,9 @@ interactive release-readiness, catalog-health, and profile patterns with represe
 states. The Motion pattern demonstrates expandable content, simulated save feedback, and a native
 sheet. Its local reduction toggle disables demo effects; native sheet motion follows Android's
 animation scale. Normal Components launches add category discovery, while Settings demonstrates
-Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura and santi020k. Choose System,
-Light or Dark independently.
+Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura, Dots and santi020k. Choose System,
+Light or Dark independently. Dots fades brand halftone dots over the top of standard cards and draws
+dotted skeletons; a raised Android contrast level or High contrast text removes the halftone.
 Open **Open Harbor note** to edit a draft in an app-owned theme. The note follows the
 playground, or you can turn off **Match note to app appearance** to keep it light while
 changing the surrounding scheme. The draft survives closing the sheet and changing the selected theme.
@@ -93,7 +94,7 @@ you compare the same state. Existing `component` intent routes remain available 
 background work.
 
 > This checkout uses the local Lumen 7 Compose adapter. The catalog
-> header displays its manifest version. Search accepts component IDs and supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#lumen-7-preview-workspace)
+> header displays its manifest version. Search accepts component IDs and supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#repository-playground)
 > for release-version display and capture behavior.
 
 ## Run locally

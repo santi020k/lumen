@@ -1,0 +1,30 @@
+---
+import { DotSequence, VisuallyHidden } from '@santi020k/lumen-astro'
+---
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lumen artwork</title>
+  <meta name="description" content="Watch an animated sequence of dot patterns, shapes and text created in Lumen Dot Studio." />
+  <meta name="robots" content="noindex" />
+ </head>
+ <body>
+  <h1><VisuallyHidden>Lumen dot artwork</VisuallyHidden></h1>
+  <DotSequence id="artwork" />
+  <script>
+   import { bindDotComposition } from '@santi020k/lumen-core/dot-studio'
+   import { decodeScenes } from '../../lib/dot-studio-scenes'
+   import { projectFor } from '../../lib/studio-presets'
+   const art=document.getElementById('artwork')
+   if(art){
+    const load=()=>{art.dataset.config=JSON.stringify(projectFor(decodeScenes(location.hash)))}
+    load()
+    bindDotComposition(art)
+    window.addEventListener('hashchange',load)
+   }
+  </script>
+ </body>
+</html>
+<style>body{margin:0;background:#0b0d1c;--ui-dot-height:100dvh}h1{margin:0}</style>

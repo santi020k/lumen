@@ -17,12 +17,26 @@
     padding: 0.65rem 0.9rem;
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--ink));
-    color: hsl(var(--canvas));
+    color: var(--ui-skip-link-color, hsl(var(--canvas)));
     font-weight: 700;
     text-decoration: none;
     overflow-wrap: anywhere;
     transform: translateY(calc(-100% - 1.5rem));
     transition: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-skip-link:where([class="ui-skip-link"]) {
+    /* biome-ignore lint/complexity/noImportantStyles: the text must stay readable under unlayered consumer link colors */
+    color: var(--ui-skip-link-color, hsl(var(--canvas))) !important;
+  }
+}
+
+@layer lumen.components {
+  .ui-skip-link:where([class="ui-skip-link"]) > a {
+    /* biome-ignore lint/complexity/noImportantStyles: the text must stay readable under unlayered consumer link colors */
+    color: var(--ui-skip-link-color, hsl(var(--canvas))) !important;
   }
 }
 

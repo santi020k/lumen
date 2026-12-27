@@ -467,38 +467,41 @@ test('release pull requests run source checks and social-image regressions', asy
 
   assert.ok(buildJob, 'CI must retain its build job')
 
-  // Workspace package tests run without a browser; Chromium is installed only for the accessibility suites.
-  assertOrderedCommands(buildJob, 'browser setup only before the accessibility suites', [
-    `pnpm exec turbo run "\${tasks[@]}" "\${scope[@]}"`,
+  // Workspace package tests run without a browser; the accessibility job installs its own Chromium.
+  assert.doesNotMatch(buildJob, /setup-playwright|test:a11y/u)
+
+  const accessibilityJob = ciWorkflow.split('  accessibility:\n')[1]?.split('\n  mcp-node-20:')[0]
+
+  assert.ok(accessibilityJob, 'CI must keep the accessibility job')
+  assertOrderedCommands(accessibilityJob, 'browser setup before the accessibility suites', [
     'uses: ./.github/actions/setup-playwright',
-    'pnpm run test:a11y'
+    'pnpm run test:a11y --shard=',
+    'pnpm run test:editorial --project=chromium',
+    'pnpm run test:product-workflows --project=chromium',
+    'pnpm run test:portable-editorial --project=chromium',
+    'pnpm run test:rendered-audit --project=chromium'
   ])
-
-  const browserSetup = buildJob.split('- name: Install Chromium for the accessibility checks\n')[1]?.split('\n\n')[0]
-  const accessibility = buildJob.split('- name: Run accessibility checks\n')[1]?.split('        run: |')[0]
-
-  assert.ok(browserSetup && accessibility, 'CI must keep the accessibility browser setup and checks')
-  assert.ok(
-    browserSetup.includes(accessibility.trim()),
-    'Chromium must be installed exactly when the accessibility checks run'
+  assert.match(accessibilityJob, /shard: \[1, 2\]/u)
+  assert.match(accessibilityJob, /test:a11y --shard=\$\{\{ matrix\.shard \}\}\/2\n/u)
+  assert.match(
+    accessibilityJob,
+    /if: needs\.classify\.outputs\.release-pr != 'true' && needs\.classify\.outputs\.playwright == 'true'\n/u
   )
-  assert.equal(buildJob.split('uses: ./.github/actions/setup-playwright').length - 1, 1)
 
   const motion = JSON.parse(await readFile(resolve(repositoryRoot, 'apps/motion/package.json'), 'utf8'))
 
   assert.doesNotMatch(motion.scripts.test, /playwright/u, 'Turbo package tests must not need a browser')
   assert.match(motion.scripts['test:browser'], /^playwright test$/u)
 
-  // Only the matrix decides Node coverage; the job timeout may still scale with release pull requests
-  // and with the full Playwright suites.
+  // Only the matrix decides Node coverage; the job timeout may still scale with release pull requests.
   const nodeMatrix = buildJob.split('    strategy:\n')[1]?.split('    env:')[0]
 
   assert.ok(nodeMatrix, 'CI must keep the build job Node matrix')
   assert.ok(!nodeMatrix.includes('release-pr'), 'release source checks must retain Node compatibility coverage')
   assert.match(
     buildJob.split('    strategy:\n')[0],
-    /timeout-minutes: \$\{\{ needs\.classify\.outputs\.release-pr == 'true' && 45 \|\| needs\.classify\.outputs\.playwright == 'true' && 35 \|\| 20 \}\}/u,
-    'release pull requests and full Playwright runs need more than the 20-minute default'
+    /timeout-minutes: \$\{\{ needs\.classify\.outputs\.release-pr == 'true' && 45 \|\| 30 \}\}/u,
+    'release pull requests need more than the 30-minute default'
   )
 
   for (const job of ['browser-contracts', 'react-native-captures', 'mcp-node-20']) {
@@ -1084,7 +1087,8 @@ test('Rust dependency audit covers every checked-in lockfile without registry cr
     "git ls-files -z -- '**/Cargo.lock'",
     'cargo +stable install cargo-audit --version',
     'cargo +stable audit --file "$GITHUB_WORKSPACE/$lock" || failed=1',
-    'exit "$failed"'
+    'exit "$failed"',
+    'bash scripts/check-zbus-backports.sh'
   ])
 
   assert.doesNotMatch(workflow, /id-token|secrets\./u)
@@ -1316,6 +1320,7 @@ test('lumen-gpui-ce publication waits for its theme dependency before crates.io 
     `"https://crates.io/api/v1/crates/lumen-gpui-theme/\${LUMEN_GPUI_THEME_VERSION}"`,
     'Publish lumen-gpui-theme first (docs/gpui-release.md)',
     'cmp packages/gpui/src/ai/state.rs packages/gpui-ce/src/ai/state.rs',
+    'cmp packages/gpui/src/form/state.rs packages/gpui-ce/src/form/state.rs',
     'working-directory: packages/gpui-ce',
     'cargo fmt --check',
     'cargo clippy --all-targets --all-features --locked -- -D warnings',

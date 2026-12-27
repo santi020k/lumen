@@ -4,7 +4,11 @@ use std::rc::Rc;
 
 use dioxus::prelude::*;
 
+use super::form_workflow::{
+    text_attribute, use_control_mount, use_form_controller, use_report_value,
+};
 use super::input_form::{FormSignals, use_form_signals};
+use super::number_field_host::has_flag;
 use crate::class::compose;
 use crate::hooks::use_unique_id;
 use crate::icons::{icon_svg, lucide};
@@ -75,7 +79,30 @@ pub fn PasswordField(props: PasswordFieldProps) -> Element {
         .clone()
         .unwrap_or_else(|| format!("ui-password-{generated}"));
     let hint = props.hint.clone().filter(|hint| !hint.is_empty());
-    let error = props.error.clone().filter(|error| !error.is_empty());
+    let form_controller = use_form_controller();
+    let name = props.name.clone().filter(|name| !name.is_empty());
+    let form_error = match (form_controller, name.as_deref()) {
+        (Some(form), Some(name)) => form.field_error(name),
+        _ => None,
+    };
+    let error = props
+        .error
+        .clone()
+        .filter(|error| !error.is_empty())
+        .or(form_error);
+    let mounted = use_control_mount(form_controller.as_ref());
+
+    let report_value = use_report_value(
+        form_controller.as_ref(),
+        name.clone(),
+        text_attribute(&props.attributes, "value"),
+        false,
+        has_flag(&props.attributes, "disabled"),
+    );
+
+    let required = has_flag(&props.attributes, "required");
+    let (field_name, blur_name) = (name.clone(), name.clone());
+    let mount_id = control_id.clone();
     let hint_id = hint.as_ref().map(|_| format!("{control_id}-hint"));
     let error_id = format!("{control_id}-error");
     let described_by = password_field_described_by(
@@ -99,6 +126,7 @@ pub fn PasswordField(props: PasswordFieldProps) -> Element {
         props.show_label
     };
     let (oninput, onchange) = (props.oninput, props.onchange);
+    let toggle_disabled = has_flag(&props.attributes, "disabled");
 
     rsx! {
         Field {
@@ -106,17 +134,39 @@ pub fn PasswordField(props: PasswordFieldProps) -> Element {
             control_id: control_id.clone(),
             described_by: described_by.clone(),
             invalid,
+            name: field_name,
+            required,
             Label { r#for: control_id.clone(), "{props.label}" }
             div { class: "ui-password-field__control", "data-ui-password-field": "true",
                 input {
                     aria_describedby: described_by,
                     aria_invalid,
+                    // Phone keyboards must not change what is typed while the password is visible.
+                    "autocapitalize": "none",
+                    "autocorrect": "off",
                     class: "ui-input",
                     id: control_id.clone(),
-                    name: props.name,
+                    name,
+                    spellcheck: "false",
                     r#type: if visible { "text" } else { "password" },
-                    onmounted: move |event| input.set(Some(event.data())),
-                    oninput: move |event| {
+                    onmounted: move |event: MountedEvent| {
+                        input.set(Some(event.data()));
+
+                        if let Some(form) = form_controller {
+                            form.mount_control(mount_id.clone(), event.data());
+
+                            let mut mounted = mounted;
+
+                            mounted.set(Some(mount_id.clone()));
+                        }
+                    },
+                    onblur: move |_| {
+                        if let (Some(form), Some(name)) = (form_controller, blur_name.as_deref()) {
+                            form.blur(name);
+                        }
+                    },
+                    oninput: move |event: FormEvent| {
+                        report_value.call(Some(event.value()));
                         if let Some(handler) = oninput {
                             handler.call(event);
                         }
@@ -133,6 +183,7 @@ pub fn PasswordField(props: PasswordFieldProps) -> Element {
                     aria_label: toggle_label,
                     aria_pressed: if visible { "true" } else { "false" },
                     "data-ui-password-toggle": "true",
+                    disabled: toggle_disabled,
                     size: ButtonSize::Icon,
                     variant: ButtonVariant::Ghost,
                     onclick: move |event: MouseEvent| {

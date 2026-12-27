@@ -20,12 +20,19 @@ pub fn InputsSection() -> Element {
             CheckboxCardDemo {}
             h3 { class: "ui-label", "CheckboxGroup" }
             CheckboxGroupDemo {}
+            h3 { class: "ui-label", "ChoiceList" }
+            ChoiceListDemo {}
             h3 { class: "ui-label", "Combobox" }
             ComboboxDemo {}
             h3 { class: "ui-label", "ErrorSummary" }
             ErrorSummaryDemo {}
+            h3 { class: "ui-label", "FieldGroup" }
+            FieldGroupDemo {}
             h3 { class: "ui-label", "Form" }
             FormDemo {}
+            FormLookDemo {}
+            h3 { class: "ui-label", "FormSection and FormActions" }
+            FormSectionDemo {}
             h3 { class: "ui-label", "InlineEdit" }
             InlineEditDemo {}
             h3 { class: "ui-label", "InputGroup" }
@@ -48,6 +55,8 @@ pub fn InputsSection() -> Element {
             RadioGroupDemo {}
             h3 { class: "ui-label", "SearchField" }
             SearchFieldDemo {}
+            h3 { class: "ui-label", "SeatMap" }
+            SeatMapDemo {}
             h3 { class: "ui-label", "Segmented" }
             SegmentedDemo {}
             h3 { class: "ui-label", "Select" }
@@ -395,6 +404,84 @@ fn CheckboxCardDemo() -> Element {
             }
         }
         p { class: "ui-label", "Emails: {summary}" }
+        CheckboxGroup { legend: "Tools",
+            div { style: "display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));",
+                CheckboxCard {
+                    default_checked: true,
+                    description: "Follow what people use.",
+                    icon: rsx! { Icon { name: "chart-column" } },
+                    label: "Analytics",
+                    name: "card-tools",
+                    value: "analytics",
+                    variant: CheckboxCardVariant::Tile,
+                }
+                CheckboxCard {
+                    description: "Answer questions in one place.",
+                    icon: rsx! { Icon { name: "inbox" } },
+                    label: "Inbox",
+                    name: "card-tools",
+                    value: "inbox",
+                    variant: CheckboxCardVariant::Tile,
+                }
+            }
+        }
+        CheckboxGroup { legend: "Topics",
+            div { style: "display: flex; flex-wrap: wrap; gap: 8px;",
+                for (value , label , checked) in [
+                    ("design", "Design", true),
+                    ("engineering", "Engineering", false),
+                    ("research", "Research", false),
+                ]
+                {
+                    CheckboxCard {
+                        key: "{value}",
+                        default_checked: checked,
+                        label,
+                        name: "card-topics",
+                        value,
+                        variant: CheckboxCardVariant::Chip,
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// One choice per row in a shared frame: radio cards inside a group, and checkbox cards.
+#[component]
+fn ChoiceListDemo() -> Element {
+    let mut delivery = use_signal(|| "standard".to_string());
+
+    rsx! {
+        div { style: "display: grid; gap: 16px; max-width: 480px;",
+            RadioGroup {
+                name: "choice-delivery",
+                on_value_change: move |next| delivery.set(next),
+                value: delivery(),
+                ChoiceList { legend: "Delivery",
+                    RadioCard {
+                        description: "4 to 6 business days",
+                        label: "Standard",
+                        value: "standard",
+                    }
+                    RadioCard {
+                        description: "Next business day",
+                        label: "Express",
+                        value: "express",
+                    }
+                }
+            }
+            p { class: "ui-label", "Delivery: {delivery}" }
+            ChoiceList { legend: "Order updates",
+                CheckboxCard {
+                    default_checked: true,
+                    label: "Email",
+                    name: "choice-updates",
+                    value: "email",
+                }
+                CheckboxCard { label: "Text message", name: "choice-updates", value: "sms" }
+            }
+        }
     }
 }
 
@@ -645,6 +732,29 @@ fn ErrorSummaryDemo() -> Element {
     }
 }
 
+/// Related fields in one frame, with two of them sharing a row.
+#[component]
+fn FieldGroupDemo() -> Element {
+    rsx! {
+        div { style: "max-width: 420px;",
+            FieldGroup { legend: "Card details",
+                Field { control_id: "demo-card-number",
+                    Label { r#for: "demo-card-number", "Card number" }
+                    Input { id: "demo-card-number", inputmode: "numeric", placeholder: "4242 4242 4242 4242" }
+                }
+                Field { control_id: "demo-card-expiry", span: FieldSpan::Half,
+                    Label { r#for: "demo-card-expiry", "Expiry" }
+                    Input { id: "demo-card-expiry", inputmode: "numeric", placeholder: "MM/YY" }
+                }
+                Field { control_id: "demo-card-code", span: FieldSpan::Half,
+                    Label { r#for: "demo-card-code", "Security code" }
+                    Input { id: "demo-card-code", inputmode: "numeric", placeholder: "123" }
+                }
+            }
+        }
+    }
+}
+
 #[component]
 fn FormDemo() -> Element {
     let mut status = use_signal(|| FormStatus::Idle);
@@ -674,6 +784,103 @@ fn FormDemo() -> Element {
             div { style: "display: flex; gap: 8px;",
                 Button { loading: status() == FormStatus::Submitting, r#type: "submit", "Send" }
                 Button { r#type: "reset", variant: ButtonVariant::Outline, "Reset" }
+            }
+        }
+    }
+}
+
+/// The same two fields in each look, with the label position picked on its own.
+#[component]
+fn FormLookDemo() -> Element {
+    let mut look = use_signal(|| "filled".to_string());
+    let mut placement = use_signal(|| "inside".to_string());
+    let field_variant = match look().as_str() {
+        "filled" => FieldVariant::Filled,
+        "underline" => FieldVariant::Underline,
+        "quiet" => FieldVariant::Quiet,
+        "soft" => FieldVariant::Soft,
+        "inset" => FieldVariant::Inset,
+        _ => FieldVariant::Outline,
+    };
+    let label_placement = match placement().as_str() {
+        "inside" => LabelPlacement::Inside,
+        "start" => LabelPlacement::Start,
+        _ => LabelPlacement::Top,
+    };
+
+    rsx! {
+        div { style: "display: grid; gap: 12px; max-width: 480px;",
+            Segmented {
+                aria_label: "Field look",
+                on_value_change: move |next| look.set(next),
+                options: vec![
+                    SelectOption::new("outline", "Outline"),
+                    SelectOption::new("filled", "Filled"),
+                    SelectOption::new("underline", "Underline"),
+                    SelectOption::new("quiet", "Quiet"),
+                    SelectOption::new("soft", "Soft"),
+                    SelectOption::new("inset", "Inset"),
+                ],
+                value: look(),
+            }
+            Segmented {
+                aria_label: "Label position",
+                on_value_change: move |next| placement.set(next),
+                options: vec![
+                    SelectOption::new("top", "Top"),
+                    SelectOption::new("inside", "Inside"),
+                    SelectOption::new("start", "Start"),
+                ],
+                value: placement(),
+            }
+            Form { field_variant, label_placement,
+                Field { control_id: "demo-look-name",
+                    Label { r#for: "demo-look-name", "Name" }
+                    Input { id: "demo-look-name", value: "Amina" }
+                }
+                Field { control_id: "demo-look-city",
+                    Label { r#for: "demo-look-city", "City" }
+                    Input { id: "demo-look-city", placeholder: "Bogotá" }
+                }
+            }
+        }
+    }
+}
+
+/// Two titled parts of one form, closed by its actions.
+#[component]
+fn FormSectionDemo() -> Element {
+    let mut dirty = use_signal(|| false);
+
+    rsx! {
+        Form {
+            oninput: move |_| dirty.set(true),
+            onreset: move |_| dirty.set(false),
+            onsubmit: move |event: FormEvent| {
+                event.prevent_default();
+                dirty.set(false);
+            },
+            FormSection {
+                description: "People see this on your public page.",
+                heading_level: 4,
+                title: "Profile",
+                Field { control_id: "demo-section-name",
+                    Label { r#for: "demo-section-name", "Display name" }
+                    Input { id: "demo-section-name", name: "display_name" }
+                }
+            }
+            FormSection {
+                description: "Only your team sees this.",
+                heading_level: 4,
+                title: "Contact",
+                Field { control_id: "demo-section-email",
+                    Label { r#for: "demo-section-email", "Work email" }
+                    Input { id: "demo-section-email", name: "email", r#type: "email" }
+                }
+            }
+            FormActions { status: if dirty() { "Unsaved changes" } else { "" },
+                Button { r#type: "reset", variant: ButtonVariant::Ghost, "Discard" }
+                Button { r#type: "submit", "Save changes" }
             }
         }
     }
@@ -762,6 +969,56 @@ const SEARCH_DEMO_COMPONENTS: [&str; 7] = [
     "SearchField",
     "SettingsRow",
 ];
+
+/// A cabin to choose from, a theater drawn as text and how full a hall is.
+#[component]
+fn SeatMapDemo() -> Element {
+    let mut seats = use_signal(|| vec!["12C".to_string()]);
+    let rows = use_hook(|| {
+        create_seat_rows(
+            &SeatRowsOptions::new("ABC DEF", 6)
+                .with_start(10)
+                .with_accessible(["15F"])
+                .with_held(["13D", "13E"])
+                .with_note(12, "Exit")
+                .with_space_before([12])
+                .with_taken(["10A", "10F", "11B", "13A", "14D", "15A", "15B"])
+                .with_tier("legroom", 12..=12),
+        )
+    });
+    let suggested = suggest_seats(&[SeatSection::new("cabin", rows.clone())], 2, None);
+
+    rsx! {
+        div { style: "display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));",
+            div { style: "display: grid; gap: 12px; justify-items: start;",
+                SeatMap {
+                    label: "Choose up to 2 seats",
+                    layout: SeatMapLayout::Cabin,
+                    max: 2,
+                    name: "seats",
+                    on_value_change: move |change: SeatMapChange| seats.set(change.value),
+                    rows,
+                    tiers: vec![
+                        SeatTier::new("legroom", "Extra legroom").with_price("$24").with_tone(SeatTierTone::Accent),
+                    ],
+                    value: seats(),
+                }
+                Button { onclick: move |_| seats.set(suggested.clone()), "Suggest two seats together" }
+            }
+            SeatMap {
+                label: "Theater seats",
+                layout: SeatMapLayout::Arc,
+                plan: "oooooooo\nooxxoooooo\nooooooxxoooo\nooohhooooooooo",
+                size: SeatMapSize::Sm,
+            }
+            SeatMap {
+                capacity: SeatCapacity::new(80).with_held(8).with_taken(52),
+                label: "Main hall",
+                size: SeatMapSize::Sm,
+            }
+        }
+    }
+}
 
 #[component]
 fn SearchFieldDemo() -> Element {

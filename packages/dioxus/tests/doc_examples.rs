@@ -2,7 +2,7 @@
 //! Every documented component example compiles and renders with Dioxus SSR.
 
 #[rustfmt::skip]
-#[allow(unused_mut, unused_variables, clippy::all, clippy::pedantic)]
+#[allow(deprecated, unused_mut, unused_variables, clippy::all, clippy::pedantic)]
 mod examples {
     mod charts_chart {
         use dioxus::prelude::*;
@@ -635,7 +635,7 @@ mod examples {
                     storage_key: "package-manager",
                     items: vec![
                         CodeTabsItem::new("cargo", "cargo add lumen-dioxus").language("bash"),
-                        CodeTabsItem::new("toml", "lumen-dioxus = \"7.0\"").language("toml"),
+                        CodeTabsItem::new("toml", "lumen-dioxus = \"7.1\"").language("toml"),
                     ],
                 }
             }
@@ -719,7 +719,7 @@ mod examples {
             rsx! {
                 span { style: "position: relative; display: inline-flex;",
                     Avatar { fallback: "SM" }
-                    FloatingBadge { "3" }
+                    FloatingBadge { placement: FloatingBadgePlacement::TopEnd, "3" }
                 }
             }
         }
@@ -1044,7 +1044,14 @@ mod examples {
         #[component]
         fn Example() -> Element {
             rsx! {
-                QRCode { value: "https://lumen.santi020k.com", size: 140 }
+                QRCode {
+                    value: "https://lumen.santi020k.com",
+                    label: "Open the Lumen website",
+                    shape: QRCodeShape::Fluid,
+                    color: "#4c1d95",
+                    gradient_color: "#be185d",
+                    size: 140,
+                }
             }
         }
 
@@ -1395,7 +1402,11 @@ mod examples {
             let mut rating = use_signal(|| 3.0);
 
             rsx! {
-                Rating { value: rating(), on_value_change: move |next| rating.set(next) }
+                Rating {
+                    aria_label: "Your rating",
+                    value: rating(),
+                    on_value_change: move |next| rating.set(next),
+                }
             }
         }
 
@@ -1777,10 +1788,15 @@ mod examples {
         fn Example() -> Element {
             rsx! {
                 WorldMap {
+                    entrance: WorldMapEntrance::Assemble,
                     countries: world_map_countries().to_vec(),
                     highlighted_countries: vec!["CO".to_string(), "BR".to_string()],
                     label: "Offices",
                     markers: vec![WorldMapMarker { id: "bog".into(), label: "Bogotá".into(), latitude: 4.7, longitude: -74.1 }],
+                    routes: vec![
+                        WorldMapRoute::new("CO", "BR").with_status(WorldMapRouteStatus::Done),
+                        WorldMapRoute::new("CO", (38.7, -9.1, "Lisbon")),
+                    ],
                 }
             }
         }
@@ -2352,14 +2368,10 @@ mod examples {
 
         #[component]
         fn Example() -> Element {
-            let mut name = use_signal(String::new);
-            let invalid = name().trim().is_empty();
-
             rsx! {
-                Field { control_id: "name", invalid,
-                    Label { r#for: "name", "Name" }
-                    Input { id: "name", value: name(), oninput: move |event: FormEvent| name.set(event.value()) }
-                    FieldError { message: invalid.then(|| "Enter your name.".to_string()) }
+                Field { error: "Use at least 3 characters.", hint: "People see this on your profile.",
+                    label: "Username", name: "username", required: true,
+                    Input { value: "a" }
                 }
             }
         }
@@ -2479,6 +2491,13 @@ mod examples {
             rsx! {
                 Icon { icon: &icons::lucide::SEARCH, label: "Search" }
                 Icon { name: "trash", size: IconSize::Lg }
+                Icon { living: LivingIconPreset::Copy, state: "copied", label: "Copied" }
+                Icon { living: LivingIconPreset::Download, state: "progress", progress: 40.0 }
+                Icon {
+                    living: LivingIcon::icons([&icons::lucide::SUN, &icons::lucide::MOON]),
+                    state: "moon",
+                    living_transition: LivingIconTransition::Rotate,
+                }
             }
         }
 
@@ -2661,6 +2680,35 @@ mod examples {
         }
     }
 
+    mod inputs_choice_list {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut delivery = use_signal(|| "standard".to_string());
+
+            rsx! {
+                RadioGroup {
+                    name: "delivery",
+                    on_value_change: move |next| delivery.set(next),
+                    value: delivery(),
+                    ChoiceList { legend: "Delivery",
+                        RadioCard { description: "4 to 6 business days", label: "Standard", value: "standard" }
+                        RadioCard { description: "Next business day", label: "Express", value: "express" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ChoiceList example rendered nothing");
+        }
+    }
+
     mod inputs_combobox {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;
@@ -2717,6 +2765,38 @@ mod examples {
         }
     }
 
+    mod inputs_field_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                FieldGroup { legend: "Card details",
+                    Field { control_id: "card-number",
+                        Label { r#for: "card-number", "Card number" }
+                        Input { id: "card-number", inputmode: "numeric", name: "number" }
+                    }
+                    Field { control_id: "card-expiry", span: FieldSpan::Half,
+                        Label { r#for: "card-expiry", "Expiry" }
+                        Input { id: "card-expiry", name: "expiry", placeholder: "MM/YY" }
+                    }
+                    Field { control_id: "card-code", span: FieldSpan::Half,
+                        Label { r#for: "card-code", "Security code" }
+                        Input { id: "card-code", inputmode: "numeric", name: "code" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FieldGroup example rendered nothing");
+        }
+    }
+
     mod inputs_form {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;
@@ -2743,6 +2823,62 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the Form example rendered nothing");
+        }
+    }
+
+    mod inputs_form_actions {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut dirty = use_signal(|| false);
+
+            rsx! {
+                Form { oninput: move |_| dirty.set(true),
+                    Field { control_id: "nickname",
+                        Label { r#for: "nickname", "Nickname" }
+                        Input { id: "nickname", name: "nickname" }
+                    }
+                    FormActions { status: if dirty() { "Unsaved changes" } else { "" }, sticky: true,
+                        Button { r#type: "reset", variant: ButtonVariant::Ghost, "Discard" }
+                        Button { r#type: "submit", "Save changes" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FormActions example rendered nothing");
+        }
+    }
+
+    mod inputs_form_section {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                FormSection {
+                    description: "People see this on your public page.",
+                    title: "Profile",
+                    Field { control_id: "display-name",
+                        Label { r#for: "display-name", "Display name" }
+                        Input { id: "display-name", name: "display_name" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FormSection example rendered nothing");
         }
     }
 
@@ -3043,6 +3179,47 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the SearchField example rendered nothing");
+        }
+    }
+
+    mod inputs_seat_map {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut seats = use_signal(Vec::<String>::new);
+            let rows = create_seat_rows(
+                &SeatRowsOptions::new("ABC DEF", 12)
+                    .with_note(6, "Exit")
+                    .with_space_before([6])
+                    .with_taken(["1A", "4C", "4D"])
+                    .with_tier("legroom", 6..=6),
+            );
+
+            rsx! {
+                SeatMap {
+                    label: "Choose up to 2 seats",
+                    layout: SeatMapLayout::Cabin,
+                    max: 2,
+                    name: "seats",
+                    on_value_change: move |change: SeatMapChange| seats.set(change.value),
+                    rows,
+                    tiers: vec![
+                        SeatTier::new("legroom", "Extra legroom").with_price("$24").with_tone(SeatTierTone::Accent),
+                    ],
+                    value: seats(),
+                }
+                SeatMap { label: "Screen 2", layout: SeatMapLayout::Arc, plan: "ooooo\nooxxooo\nooooooooo" }
+                SeatMap { capacity: SeatCapacity::new(80).with_taken(52), label: "Main hall" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SeatMap example rendered nothing");
         }
     }
 
@@ -3779,6 +3956,1019 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the MessageScroller example rendered nothing");
+        }
+    }
+
+    mod motion_dot_field {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotField { density: DotDensity::High, style: "padding: 48px;",
+                    h2 { "Launch week" }
+                    p { "Five days of releases." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotField example rendered nothing");
+        }
+    }
+
+    mod motion_dot_surface {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut status = use_signal(DotSurfaceStatus::default);
+
+            rsx! {
+                DotSurface {
+                    label: if status() == DotSurfaceStatus::Ready { "Card added" } else { "Adding card" },
+                    status: status(),
+                    Card { CardContent { "Visa ending in 4242" } }
+                }
+                Button { onclick: move |_| status.set(DotSurfaceStatus::Ready), "Finish" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotSurface example rendered nothing");
+        }
+    }
+
+    mod motion_dot_veil {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotVeil { label: "the ending",
+                    p { "The lighthouse keeper wrote every letter." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotVeil example rendered nothing");
+        }
+    }
+
+    mod motion_dot_status {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut status = use_signal(DotStatusState::default);
+
+            rsx! {
+                DotStatus {
+                    label: match status() {
+                        DotStatusState::Success => "Published",
+                        _ => "Publishing",
+                    },
+                    pattern: DotStatusPattern::Orbit,
+                    status: status(),
+                }
+                Button { onclick: move |_| status.set(DotStatusState::Success), "Finish" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotStatus example rendered nothing");
+        }
+    }
+
+    mod motion_dot_border {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotBorder { "Explore" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotBorder example rendered nothing");
+        }
+    }
+
+    mod motion_dot_burst {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotBurst { "Explore" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotBurst example rendered nothing");
+        }
+    }
+
+    mod motion_dot_constellation {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotConstellation { a { href: "#web", "data-dot-group": "Web", "Web" } }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotConstellation example rendered nothing");
+        }
+    }
+
+    mod motion_dot_drawing {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotDrawing { label: "Sketch", value: "33445566778899" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotDrawing example rendered nothing");
+        }
+    }
+
+    mod motion_dot_scroll {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotScroll { paths: "M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotScroll example rendered nothing");
+        }
+    }
+
+    mod motion_dot_counter {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotCounter { value: 280 }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotCounter example rendered nothing");
+        }
+    }
+
+    mod motion_dot_dissolve {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotDissolve { "Explore" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotDissolve example rendered nothing");
+        }
+    }
+
+    mod motion_dot_magnet {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotMagnet { text: "Lumen" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotMagnet example rendered nothing");
+        }
+    }
+
+    mod motion_dot_page_transition {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotPageTransition { text: "Guides", from: "Docs" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotPageTransition example rendered nothing");
+        }
+    }
+
+    mod motion_dot_poster {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotPoster { seed: "Aurora" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotPoster example rendered nothing");
+        }
+    }
+
+    mod motion_dot_reading_progress {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotReadingProgress {  }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotReadingProgress example rendered nothing");
+        }
+    }
+
+    mod motion_dot_reveal {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotReveal { "Explore" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotReveal example rendered nothing");
+        }
+    }
+
+    mod motion_dot_scramble {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotScramble { text: "Hello" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotScramble example rendered nothing");
+        }
+    }
+
+    mod motion_dot_ticker {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotTicker { text: "Design · Build · Share ·" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotTicker example rendered nothing");
+        }
+    }
+
+    mod motion_dot_typography {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotTypography { text: "Hello world" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotTypography example rendered nothing");
+        }
+    }
+
+    mod motion_dot_scene {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotScene { }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotScene example rendered nothing");
+        }
+    }
+
+    mod motion_dot_sequence {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotSequence { }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotSequence example rendered nothing");
+        }
+    }
+
+    mod motion_dot_geometry {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotGeometry { }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotGeometry example rendered nothing");
+        }
+    }
+
+    mod motion_dot_audio {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotAudio { }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotAudio example rendered nothing");
+        }
+    }
+
+    mod motion_dot_physics {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotPhysics { }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotPhysics example rendered nothing");
+        }
+    }
+
+    mod motion_dot_illustration {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotIllustration { }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotIllustration example rendered nothing");
+        }
+    }
+
+    mod motion_dot_gradient {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotGradient { }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotGradient example rendered nothing");
+        }
+    }
+
+    mod motion_dot_signature {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotSignature { }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotSignature example rendered nothing");
+        }
+    }
+
+    mod motion_animation_timeline {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                AnimationTimeline { "Editor" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the AnimationTimeline example rendered nothing");
+        }
+    }
+
+    mod motion_keyframe_editor {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                KeyframeEditor { "Editor" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the KeyframeEditor example rendered nothing");
+        }
+    }
+
+    mod motion_gradient_editor {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                GradientEditor { "Editor" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the GradientEditor example rendered nothing");
+        }
+    }
+
+    mod motion_canvas_toolbar {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                CanvasToolbar { "Editor" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the CanvasToolbar example rendered nothing");
+        }
+    }
+
+    mod motion_preset_gallery {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                PresetGallery { "Editor" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the PresetGallery example rendered nothing");
+        }
+    }
+
+    mod motion_dot_spectrum {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotSpectrum { speed: 1.5 }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotSpectrum example rendered nothing");
+        }
+    }
+
+    mod motion_dot_trail {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotTrail { path: "M4 73C19 73 17 15 40 24S56 94 78 52L96 19" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotTrail example rendered nothing");
+        }
+    }
+
+    mod motion_dot_transition {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotTransition { "Explore" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotTransition example rendered nothing");
+        }
+    }
+
+    mod motion_dot_cursor {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotCursor { tone: DotTone::Accent, p { "Move here" } }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotCursor example rendered nothing");
+        }
+    }
+
+    mod motion_dot_morph {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotMorph { label: "Diamond", path: "M12 1 23 12 12 23 1 12Z" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotMorph example rendered nothing");
+        }
+    }
+
+    mod motion_dot_text {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotText { text: "Hello", reveal: DotTextReveal::Rise }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotText example rendered nothing");
+        }
+    }
+
+    mod motion_dot_shape {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut attendees = use_signal(|| 248);
+
+            rsx! {
+                DotShape { style: "font-size: 96px; font-weight: 800;", text: attendees().to_string() }
+                Button { onclick: move |_| attendees += 1, "Add an attendee" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotShape example rendered nothing");
+        }
+    }
+
+    mod motion_dot_image {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotImage { alt: "Boats in the harbor", height: "800", src: "/images/harbor.jpg", width: "1200" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotImage example rendered nothing");
+        }
+    }
+
+    mod motion_dot_progress {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut saved = use_signal(|| 620.0);
+
+            rsx! {
+                DotProgress {
+                    label: "Trip savings",
+                    max: 1000.0,
+                    pending: 80.0,
+                    value: saved(),
+                    value_label: "€{saved} of €1000, €80 on the way",
+                }
+                Button { onclick: move |_| saved += 40.0, "Save €40" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotProgress example rendered nothing");
+        }
+    }
+
+    mod motion_dot_globe {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut selected = use_signal(|| "CO-JP".to_string());
+
+            rsx! {
+                DotGlobe {
+                    label: "Trips this year",
+                    routes: vec![
+                        DotGlobeRoute::new("CO", "ES").with_status(DotGlobeRouteStatus::Done),
+                        DotGlobeRoute::new("CO", "JP"),
+                    ],
+                    selected: selected(),
+                }
+                Button { onclick: move |_| selected.set("CO-ES".to_string()), "Show Spain" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotGlobe example rendered nothing");
+        }
+    }
+
+    mod motion_dot_flow {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotFlow {
+                    label: "Budget for July",
+                    from: vec![
+                        DotFlowItem::new("Salary", 3200.0).with_value_label("€3,200"),
+                        DotFlowItem::new("Refund", 140.0)
+                            .with_status(DotFlowStatus::Pending)
+                            .with_value_label("€140"),
+                    ],
+                    to: vec![
+                        DotFlowItem::new("Rent", 1100.0).with_value_label("€1,100"),
+                        DotFlowItem::new("Food", 640.0).with_value_label("€640"),
+                        DotFlowItem::new("Savings", 1600.0).with_value_label("€1,600"),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotFlow example rendered nothing");
+        }
+    }
+
+    mod motion_dot_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut group_by = use_signal(|| "city");
+            let guest = |name: &str, city: &str, answer: &str| {
+                DotChartItem::new()
+                    .with_label(name)
+                    .with_field("city", city)
+                    .with_field("answer", answer)
+            };
+
+            rsx! {
+                DotChart {
+                    label: "Guests",
+                    color_by: "answer",
+                    data: vec![
+                        guest("Ana", "Bogotá", "Yes"),
+                        guest("Luis", "Lima", "No"),
+                        guest("Eva", "Lima", "Yes"),
+                        guest("Tom", "Quito", "Maybe").with_pending(true),
+                    ],
+                    group_by: group_by(),
+                }
+                Button { onclick: move |_| group_by.set("answer"), "Group by answer" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotChart example rendered nothing");
+        }
+    }
+
+    mod motion_dot_wave {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotWave {
+                    duration: 42.0,
+                    label: "Rain in the old town",
+                    peaks: vec![0.1, 0.4, 0.7, 0.5, 0.9, 0.6, 0.3, 0.2],
+                    src: "/audio/rain.mp3",
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotWave example rendered nothing");
+        }
+    }
+
+    mod motion_thread {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut favorites = use_signal(|| 0);
+
+            rsx! {
+                div { style: "position: relative; display: flex; gap: 96px; align-items: center;",
+                    Button { id: "save", onclick: move |_| favorites += 1, "Save" }
+                    Badge { id: "saved", role: "status", "Favorites {favorites}" }
+                    Thread { from: "save", to: "saved" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Thread example rendered nothing");
+        }
+    }
+
+    mod motion_voice_recorder {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                form { action: "/messages", enctype: "multipart/form-data", method: "post",
+                    Label { r#for: "message", "Message" }
+                    Textarea { id: "message", name: "message" }
+                    VoiceRecorder {
+                        label: "Voice note",
+                        max_seconds: 60.0,
+                        name: "voice",
+                    }
+                    Button { r#type: "submit", "Send" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the VoiceRecorder example rendered nothing");
+        }
+    }
+
+    mod motion_motion_toggle {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let motion = use_motion_toggle(None);
+
+            rsx! {
+                div { "data-ui-motion": motion.paused().then_some("reduce"),
+                    MotionToggle {}
+                    DotStatus { label: "Publishing" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the MotionToggle example rendered nothing");
         }
     }
 
@@ -4930,8 +6120,7 @@ mod examples {
         #[component]
         fn Example() -> Element {
             rsx! {
-                Callout {
-                    strong { "Heads up. " }
+                Callout { label: "Heads up",
                     "Billing moves to the new plan on the first of next month."
                 }
             }
@@ -5029,13 +6218,15 @@ mod examples {
                 div { style: "display: flex; align-items: center; gap: 12px;",
                     Skeleton {
                         shape: SkeletonShape::Circle,
+                        pattern: SkeletonPattern::Dots,
                         width: 40,
                         height: 40,
                     }
                     div { style: "display: flex; flex: 1; flex-direction: column; gap: 8px;",
-                        Skeleton { shape: SkeletonShape::Text, width: "60%" }
+                        Skeleton { shape: SkeletonShape::Text, pattern: SkeletonPattern::Dots, width: "60%" }
                         Skeleton {
                             shape: SkeletonShape::Text,
+                            pattern: SkeletonPattern::Dots,
                             width: "40%",
                             animation: SkeletonAnimation::Pulse,
                         }

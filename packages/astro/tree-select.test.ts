@@ -57,8 +57,11 @@ test('TreeSelect.astro wires aria-controls, panel id, tree aria-label, and initi
   expect(source).toContain(`const panelId = \`ui-tree-select-\${crypto.randomUUID()}-panel\``)
   expect(source).toContain('aria-controls={panelId}')
   expect(source).toContain('id={panelId}')
-  expect(source).toContain('aria-label={placeholder}')
-  expect(source).toContain('aria-selected="false"')
+  expect(source).toContain('aria-label={ariaLabel ?? placeholder}')
+  expect(source).toContain("aria-selected={row === selected ? 'true' : 'false'}")
+  expect(source).toContain("data-active={row === selected ? 'true' : 'false'}")
+  expect(source).toContain("value={selected?.value ?? ''}")
+  expect(source).toContain('disabled={disabled || row.disabled}')
 })
 
 test('updates aria-selected, closes panel, and restores focus to trigger on selection', () => {

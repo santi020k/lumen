@@ -1,5 +1,7 @@
+// cspell:words measurables
 package com.santi020k.lumen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -27,15 +29,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 enum class LumenAccordionType { Single, Multiple }
 enum class LumenAccordionVariant { Default, Flush, Hairline }
 enum class LumenAccordionIcon { Chevron, Plus, None }
-enum class LumenSelectionCardVariant { Outline, Soft }
+
+/**
+ * The look of a selection card. [Tile] stacks a large icon over the text with the mark in the top
+ * trailing corner; [Chip] is a pill that shows only the icon and label and fills when selected.
+ */
+enum class LumenSelectionCardVariant { Outline, Soft, Tile, Chip }
 
 @Immutable
 data class LumenAccordionItem(val value: String, val title: String, val description: String? = null, val disabled: Boolean = false)
@@ -66,7 +77,7 @@ fun LumenAccordion(
     items: List<LumenAccordionItem>, expanded: Set<String>, onExpandedChange: (Set<String>) -> Unit,
     modifier: Modifier = Modifier, type: LumenAccordionType = LumenAccordionType.Multiple,
     variant: LumenAccordionVariant = LumenAccordionVariant.Default, icon: LumenAccordionIcon = LumenAccordionIcon.Chevron,
-    expandedLabel: String = "Expanded", collapsedLabel: String = "Collapsed", content: @Composable (LumenAccordionItem) -> Unit
+    expandedLabel: String = stringResource(R.string.lumen_expanded), collapsedLabel: String = stringResource(R.string.lumen_collapsed), content: @Composable (LumenAccordionItem) -> Unit
 ) {
     require(items.map { it.value }.distinct().size == items.size) { "Accordion values must be unique." }
     val colors = LocalLumenTheme.current.colors
@@ -233,6 +244,63 @@ internal data class LumenSelectionCardMarkColors(val selected: Color, val unsele
 internal fun lumenSelectionCardMarkColors(colors: LumenColorPalette): LumenSelectionCardMarkColors =
     LumenSelectionCardMarkColors(colors.brand, colors.line, lumenReadableButtonForeground(colors.brand, colors.onBrand))
 
+/** The icon of a tile, and the room its title leaves for the mark when there is no icon. */
+internal val LumenTileIconSize: Dp = 28.dp
+internal val LumenTileMarkClearance: Dp = 28.dp
+
+/** The narrowest tile in a row of them; tighter groups use fewer columns. */
+internal val LumenTileMinWidth: Dp = 140.dp
+
+/** A chip is a 40 dp pill inside a 48 dp touch slot. */
+internal val LumenChipCardMinHeight: Dp = 40.dp
+internal val LumenChipCardIconSize: Dp = 18.dp
+
+/** The drawn state of a selection card. */
+@Immutable
+internal data class LumenSelectionCardChrome(val fill: Color, val edge: Color, val edgeWidth: Dp, val content: Color)
+
+/**
+ * Resolves a selection card's fill, edge and label color. A selected chip has no mark, so it takes the
+ * brand fill; an invalid one keeps the soft fill under its danger edge. A [row] of a [LumenChoiceList]
+ * draws no edge, because the list's frame and hairlines separate it.
+ */
+internal fun lumenSelectionCardChrome(
+    colors: LumenColorPalette,
+    variant: LumenSelectionCardVariant,
+    selected: Boolean,
+    disabled: Boolean,
+    invalid: Boolean,
+    row: Boolean = false
+): LumenSelectionCardChrome {
+    val chip = !row && variant == LumenSelectionCardVariant.Chip
+    val solid = chip && selected && !invalid
+    return LumenSelectionCardChrome(
+        fill = when {
+            solid -> colors.brandSolid
+            disabled -> colors.surfaceMuted
+            selected -> colors.brandSoft
+            variant == LumenSelectionCardVariant.Soft -> colors.surfaceMuted
+            row -> Color.Transparent
+            else -> colors.surface
+        },
+        edge = when {
+            row -> Color.Transparent
+            invalid -> colors.danger
+            solid -> colors.brandSolid
+            selected -> colors.brand
+            chip -> lumenFieldEdgeColor(colors)
+            else -> colors.line
+        },
+        edgeWidth = if (selected && !chip) 2.dp else 1.dp,
+        content = if (solid) lumenReadableButtonForeground(colors.brandSolid, colors.onBrand) else colors.ink
+    )
+}
+
+/** The columns of equal tiles that fit [width]; accessibility text sizes stack them. */
+internal fun lumenTileColumns(width: Dp, count: Int, largeText: Boolean): Int =
+    if (largeText || count <= 1) 1
+    else ((width + LumenSpacing.Md) / (LumenTileMinWidth + LumenSpacing.Md)).toInt().coerceIn(1, count)
+
 @Composable
 private fun SelectionCard(
     label: String, description: String?, selected: Boolean, disabled: Boolean, invalid: Boolean,
@@ -240,33 +308,110 @@ private fun SelectionCard(
     radio: Boolean, onClick: () -> Unit, addon: (@Composable () -> Unit)?
 ) {
     val colors = LocalLumenTheme.current.colors
-    val shape = lumenScopedShape(LumenSurfaceRadius.Lg)
+    val row = LocalLumenChoiceRow.current
+    val chip = !row && variant == LumenSelectionCardVariant.Chip
+    val tile = !row && variant == LumenSelectionCardVariant.Tile
+    val shape = if (row) RectangleShape else if (chip) CircleShape else lumenScopedShape(LumenSurfaceRadius.Lg)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val fill by animateColorAsState(when { disabled -> colors.surfaceMuted; selected -> colors.brandSoft; variant == LumenSelectionCardVariant.Soft -> colors.surfaceMuted; else -> colors.surface },
-        lumenTween(LumenMotion.FastDurationMillis), label = "selection card fill")
-    val edge = when { invalid -> colors.danger; selected -> colors.brand; else -> colors.line }
-    Row(modifier.heightIn(min = LumenMinTouchTarget).clip(shape).background(fill).border(if (selected) 2.dp else 1.dp, edge, shape)
+    val chrome = lumenSelectionCardChrome(colors, variant, selected, disabled, invalid, row)
+    val fill by animateColorAsState(chrome.fill, lumenTween(LumenMotion.FastDurationMillis), label = "selection card fill")
+    // A chip has no room for a ring inside its pill, so its focus outline sits around it.
+    val sized = when {
+        chip -> Modifier.lumenTouchSlot(LumenMinTouchTarget).lumenFocusOutline(focused && !disabled, colors.brand, LumenRadius.Full, 2.dp)
+            .heightIn(min = LumenChipCardMinHeight)
+        // Room for the mark beside the icon when the tile sizes itself.
+        tile -> Modifier.widthIn(min = LumenTileMinWidth).heightIn(min = LumenMinTouchTarget)
+        else -> Modifier.heightIn(min = LumenMinTouchTarget)
+    }
+    val card = modifier.then(sized).clip(shape).background(fill).border(chrome.edgeWidth, chrome.edge, shape)
         .then(if (radio) Modifier.selectable(selected, interactionSource = interaction, indication = null, enabled = !disabled, role = Role.RadioButton, onClick = onClick)
             else Modifier.toggleable(selected, interactionSource = interaction, indication = null, enabled = !disabled, role = Role.Checkbox, onValueChange = { onClick() }))
         // The visible label and description name the merged card; a content description would repeat them.
         .semantics(mergeDescendants = true) { if (invalid) error("Invalid selection") }
-        .lumenFocusRing(focused && !disabled, colors.brand, shape).alpha(if (disabled) 0.6f else 1f).padding(LumenSpacing.Lg),
-        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalAlignment = Alignment.Top) {
-        val marks = lumenSelectionCardMarkColors(colors)
-        if (radio) RadioButton(selected, null, Modifier.size(18.dp).clearAndSetSemantics {}, enabled = !disabled,
-            colors = RadioButtonDefaults.colors(selectedColor = marks.selected, unselectedColor = marks.unselected))
-        else Checkbox(selected, null, Modifier.size(18.dp).clearAndSetSemantics {}, enabled = !disabled,
-            colors = CheckboxDefaults.colors(checkedColor = marks.selected, uncheckedColor = marks.unselected, checkmarkColor = marks.checkmark))
-        icon?.let { LumenGlyph(it, 18.dp, colors.inkSoft) }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-            Text(label, color = colors.ink, style = lumenTextStyle(14.sp, LumenTypography.SemiboldWeight, 19.6.sp))
-            description?.let { Text(it, color = colors.inkSoft, style = lumenTextStyle(14.sp)) }
-            addon?.invoke()
+        .lumenFocusRing(focused && !disabled && !chip, colors.brand, shape).alpha(if (disabled) 0.6f else 1f)
+    when {
+        chip -> Row(card.padding(horizontal = LumenSpacing.Lg, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            icon?.let { LumenGlyph(it, LumenChipCardIconSize, chrome.content) }
+            Text(label, Modifier.weight(1f, fill = false), color = chrome.content, style = lumenTextStyle(14.sp, LumenTypography.SemiboldWeight, 19.6.sp))
+        }
+        tile -> Box(card.padding(LumenSpacing.Lg)) {
+            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                icon?.let { LumenGlyph(it, LumenTileIconSize, colors.brand) }
+                SelectionCardText(label, description, addon, titleEnd = if (icon == null) LumenTileMarkClearance else 0.dp)
+            }
+            SelectionCardMark(radio, selected, disabled, invalid = false, Modifier.align(Alignment.TopEnd))
+        }
+        row -> Row(card.fillMaxWidth().padding(LumenSpacing.Lg),
+            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalAlignment = Alignment.CenterVertically) {
+            icon?.let { LumenGlyph(it, 18.dp, colors.inkSoft) }
+            Box(Modifier.weight(1f)) {
+                CompositionLocalProvider(LocalLumenChoiceRow provides false) { SelectionCardText(label, description, addon) }
+            }
+            // The row has no edge to turn red, so its mark carries the error.
+            SelectionCardMark(radio, selected, disabled, invalid)
+        }
+        else -> Row(card.padding(LumenSpacing.Lg),
+            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalAlignment = Alignment.Top) {
+            SelectionCardMark(radio, selected, disabled, invalid = false)
+            icon?.let { LumenGlyph(it, 18.dp, colors.inkSoft) }
+            SelectionCardText(label, description, addon, Modifier.weight(1f))
         }
     }
 }
 
+@Composable
+private fun SelectionCardText(label: String, description: String?, addon: (@Composable () -> Unit)?, modifier: Modifier = Modifier, titleEnd: Dp = 0.dp) {
+    val colors = LocalLumenTheme.current.colors
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+        Text(label, Modifier.padding(end = titleEnd), color = colors.ink, style = lumenTextStyle(14.sp, LumenTypography.SemiboldWeight, 19.6.sp))
+        description?.let { Text(it, color = colors.inkSoft, style = lumenTextStyle(14.sp)) }
+        addon?.invoke()
+    }
+}
+
+/** The drawn radio or checkbox; the card around it carries the state for assistive technology. */
+@Composable
+private fun SelectionCardMark(radio: Boolean, selected: Boolean, disabled: Boolean, invalid: Boolean, modifier: Modifier = Modifier) {
+    val colors = LocalLumenTheme.current.colors
+    val marks = lumenSelectionCardMarkColors(colors)
+    val unselected = if (invalid) colors.danger else marks.unselected
+    if (radio) RadioButton(selected, null, modifier.size(18.dp).clearAndSetSemantics {}, enabled = !disabled,
+        colors = RadioButtonDefaults.colors(selectedColor = marks.selected, unselectedColor = unselected))
+    else Checkbox(selected, null, modifier.size(18.dp).clearAndSetSemantics {}, enabled = !disabled,
+        colors = CheckboxDefaults.colors(checkedColor = marks.selected, uncheckedColor = unselected, checkmarkColor = marks.checkmark))
+}
+
+/** Equal columns of tiles, and equal heights within each row. */
+@Composable
+private fun SelectionTileGrid(count: Int, content: @Composable () -> Unit) {
+    val largeText = lumenUsesLargeText()
+    Layout(content = content) { measurables, constraints ->
+        val gap = LumenSpacing.Md.roundToPx()
+        val natural = (LumenTileMinWidth * count + LumenSpacing.Md * (count - 1).coerceAtLeast(0)).roundToPx()
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else maxOf(natural, constraints.minWidth)
+        val columns = lumenTileColumns(width.toDp(), count, largeText)
+        val tileWidth = ((width - gap * (columns - 1)) / columns).coerceAtLeast(0)
+        val rows = measurables.chunked(columns).map { tiles ->
+            val height = tiles.maxOf { it.maxIntrinsicHeight(tileWidth) }
+            tiles.map { it.measure(Constraints(tileWidth, tileWidth, minHeight = height)) }
+        }
+        val heights = rows.map { tiles -> tiles.maxOf { it.height } }
+        layout(width, heights.sum() + gap * (rows.size - 1).coerceAtLeast(0)) {
+            var y = 0
+            rows.forEachIndexed { index, tiles ->
+                tiles.forEachIndexed { column, tile -> tile.placeRelative(column * (tileWidth + gap), y) }
+                y += heights[index] + gap
+            }
+        }
+    }
+}
+
+/**
+ * One option that can be on or off. [variant] sets the look; a [LumenSelectionCardVariant.Chip] shows only
+ * [icon] and [label]. Inside a [LumenChoiceList] the card is a row of the list's frame.
+ */
 @Composable
 fun LumenCheckboxCard(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier,
     description: String? = null, icon: LumenIconResource? = null, variant: LumenSelectionCardVariant = LumenSelectionCardVariant.Outline,
@@ -275,18 +420,51 @@ fun LumenCheckboxCard(label: String, checked: Boolean, onCheckedChange: (Boolean
     SelectionCard(label, description, checked, disabled, invalid, variant, icon, modifier, false, { onCheckedChange(!checked) }, addon)
 }
 
+/**
+ * One choice among cards. Horizontal tiles share equal columns, and chips wrap at their own width.
+ * Inside a [LumenChoiceList] the options are rows of the list's frame, and [label] only names the group for
+ * assistive technology, because the list shows its own legend.
+ */
 @Composable
 fun LumenRadioCardGroup(label: String, options: List<LumenSelectionCardOption>, value: String?, onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier, variant: LumenSelectionCardVariant = LumenSelectionCardVariant.Outline,
     orientation: Orientation = Orientation.Vertical, errorMessage: String? = null, enabled: Boolean = true) {
     val disabled = !enabled
     require(options.map { it.value }.distinct().size == options.size) { "Radio values must be unique." }
-    Column(modifier.selectableGroup().semantics { contentDescription = label; errorMessage?.let { error(it) } }, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+    val group = modifier.selectableGroup().semantics { contentDescription = label; errorMessage?.let { error(it) } }
+    val card: @Composable (LumenSelectionCardOption, Modifier) -> Unit = { option, cardModifier ->
+        SelectionCard(option.label, option.description, option.value == value, disabled || option.disabled, errorMessage != null,
+            variant, option.icon, cardModifier, true, { onValueChange(option.value) }, null)
+    }
+    if (LocalLumenChoiceRow.current) {
+        val colors = LocalLumenTheme.current.colors
+        Column(group.fillMaxWidth()) {
+            options.forEachIndexed { index, option ->
+                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
+                card(option, Modifier)
+            }
+            errorMessage?.let { Text(it, Modifier.padding(start = LumenSpacing.Lg, end = LumenSpacing.Lg, bottom = LumenSpacing.Md)
+                .semantics { liveRegion = LiveRegionMode.Polite }, color = colors.danger, style = lumenTextStyle(14.sp)) }
+        }
+        return
+    }
+    Column(group, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         ChoiceLegend(label, null, errorMessage)
-        if (orientation == Orientation.Horizontal) FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-            options.forEach { option -> SelectionCard(option.label, option.description, option.value == value, disabled || option.disabled, errorMessage != null,
-                variant, option.icon, Modifier.widthIn(max = 280.dp), true, { onValueChange(option.value) }, null) }
-        } else options.forEach { option -> SelectionCard(option.label, option.description, option.value == value, disabled || option.disabled, errorMessage != null,
-            variant, option.icon, Modifier.fillMaxWidth(), true, { onValueChange(option.value) }, null) }
+        val horizontal = orientation == Orientation.Horizontal
+        when {
+            variant == LumenSelectionCardVariant.Chip && horizontal ->
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+                    options.forEach { option -> card(option, Modifier) }
+                }
+            variant == LumenSelectionCardVariant.Chip ->
+                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) { options.forEach { option -> card(option, Modifier) } }
+            variant == LumenSelectionCardVariant.Tile && horizontal ->
+                SelectionTileGrid(options.size) { options.forEach { option -> card(option, Modifier) } }
+            horizontal ->
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                    options.forEach { option -> card(option, Modifier.widthIn(max = 280.dp)) }
+                }
+            else -> options.forEach { option -> card(option, Modifier.fillMaxWidth()) }
+        }
     }
 }

@@ -1,6 +1,18 @@
 @import "@santi020k/lumen/layers.css";
 @import "tailwindcss";
-@import "@santi020k/lumen/styles.css";
+/* Astro components import the foundation and their own styles. Keep every theme
+   available before first paint, including a preference restored from storage. */
+@import "@santi020k/lumen-astro/styles/themes/paper.css";
+@import "@santi020k/lumen-astro/styles/themes/luminous.css";
+@import "@santi020k/lumen-astro/styles/themes/voltage.css";
+@import "@santi020k/lumen-astro/styles/themes/signal.css";
+@import "@santi020k/lumen-astro/styles/themes/classic.css";
+@import "@santi020k/lumen-astro/styles/themes/studio.css";
+@import "@santi020k/lumen-astro/styles/themes/mono.css";
+@import "@santi020k/lumen-astro/styles/themes/aura.css";
+@import "@santi020k/lumen-astro/styles/themes/dots.css";
+@import "@santi020k/lumen-astro/styles/themes/santi020k.css";
+@import "@santi020k/lumen-astro/styles/effects/glass.css";
 @import "@santi020k/lumen/tailwind.css";
 @import "@santi020k/theme/typography.css";
 @import "./fonts.css";
@@ -77,6 +89,8 @@
 /* Docs chrome shadows. Ink is near-white in dark schemes, where an ink shadow reads as a glow. */
 :root {
   --docs-shadow-color: var(--ink);
+  --docs-dot-grid: radial-gradient(circle, hsl(var(--brand) / 0.33) 1.1px, transparent 1.45px);
+  --docs-dot-rule: radial-gradient(circle, hsl(var(--brand)) 1.65px, transparent 2px);
 }
 
 :root:is([data-theme="dark"], [data-theme$="-dark"]):not([data-lumen-scheme="light"]),
@@ -159,7 +173,7 @@
 
 html {
   overflow-x: clip;
-  background: hsl(var(--theme-bg));
+  background-color: hsl(var(--theme-bg));
   color: hsl(var(--ink));
   font-family: var(--font-sans);
 }
@@ -169,7 +183,7 @@ body {
   overflow-x: clip;
   min-height: 100vh;
   margin: 0;
-  background: hsl(var(--theme-bg));
+  background-color: hsl(var(--theme-bg));
 }
 
 .docs-site-content:focus {
@@ -243,8 +257,24 @@ body {
   color: hsl(var(--ink));
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-ui-motion="reduce"]) .docs-header-brand .lumen-logo circle {
+    transform-origin: 51px 16px;
+    transition:
+      transform 0.32s cubic-bezier(0.2, 1.8, 0.4, 1),
+      fill 0.3s;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .docs-header-brand:is(:hover, :focus-visible) .lumen-logo circle {
+    transform: scale(1.8);
+    fill: hsl(var(--brand));
+  }
+}
+
 .docs-header-count {
-  border-color: hsl(var(--line) / 0.7);
+  border-color: transparent;
+  background: hsl(var(--brand-soft));
+  color: hsl(var(--brand));
   font-family: var(--docs-font-mono);
   font-size: 0.64rem;
 }
@@ -279,18 +309,104 @@ body {
 
 .docs-nav-indicator {
   position: absolute;
-  right: auto;
-  bottom: -0.86rem;
-  left: 0;
-  width: calc(100% / var(--item-count));
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent 12%, hsl(var(--brand)) 50%, transparent 88%);
-  transform: translateX(calc(var(--active-index) * 100%));
-  box-shadow: 0 -3px 14px hsl(var(--brand) / 0.34);
-  transition:
-    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 200ms ease;
+  bottom: 0;
+  width: 1.25rem;
+  height: 0.375rem;
+  background: radial-gradient(circle, currentColor 1.65px, transparent 2px) center / 0.4375rem 100%;
+}
+
+.docs-reading-progress {
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 5px;
+}
+
+.palette-word {
+  --ui-dot-type-size: clamp(3rem, 7vw, 5.25rem);
+  display: block;
+  width: fit-content;
+  margin: 1rem auto 1.5rem;
+}
+
+.route-word {
+  --ui-dot-type-size: clamp(3.7rem, 8.6vw, 7rem);
+  color: hsl(var(--brand));
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+}
+.route-word--long {
+  --ui-dot-type-size: clamp(2.25rem, min(12vw, 6.2vw + 1rem), 5.6rem);
+}
+.route-word--docs {
+  justify-self: start;
+  --ui-dot-type-size: clamp(3rem, 7vw, 4.75rem);
+}
+.route-word--catalog {
+  --ui-dot-type-size: clamp(2rem, 4vw, 3.75rem);
+}
+.category-title {
+  --ui-dot-type-size: clamp(2rem, 3vw, 2.75rem);
+  --ui-dot-tone: var(--ink);
+}
+.catalog-total {
+  --ui-dot-type-size: 1.1em;
+}
+.community-names {
+  --ui-dot-type-size: clamp(2.8rem, 6vw, 5rem);
+  margin-block: 1.5rem;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.blog-hero .blog-hero__title,
+.template-gallery .template-gallery__title {
+  margin-block-start: 0.85rem;
+  font-size: clamp(2rem, 4vw, 3.55rem);
+  line-height: 1.05;
+}
+.blog-stage .article-art {
+  width: min(54rem, 100%);
+}
+.blog-stage .article-constellation {
+  height: clamp(6rem, 13vw, 11rem);
+  margin-block: 0 1.75rem;
+}
+.home-hero__intro .hero-ai {
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-ui-motion="reduce"]) .hero-ai[data-dots] > canvas {
+    animation: ink-dots 15s ease infinite;
+  }
+  :root:not([data-ui-motion="reduce"]) .hero-ai[data-dots] > [data-dot-word] {
+    color: hsl(var(--brand));
+    -webkit-text-fill-color: currentColor;
+    animation: ink-type 15s ease infinite;
+  }
+}
+@keyframes ink-type {
+  0%,
+  22%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  27%,
+  65% {
+    opacity: 1;
+  }
+}
+@keyframes ink-dots {
+  0%,
+  22%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  27%,
+  65% {
+    opacity: 0;
+  }
 }
 
 .docs-nav-link {
@@ -460,10 +576,6 @@ body {
     padding: 0.2rem 0;
   }
 
-  .docs-nav-indicator {
-    bottom: -1px;
-  }
-
   .docs-header-brand {
     margin-right: auto;
   }
@@ -511,9 +623,25 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .docs-nav-indicator {
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-ui-motion="reduce"]) .docs-nav-indicator {
+    view-transition-name: docs-nav-indicator;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .docs-nav-link:not([aria-current])::after {
+    position: absolute;
+    bottom: -0.1rem;
+    width: 4px;
+    height: 4px;
+    background: hsl(var(--brand));
+    border-radius: 50%;
+    content: "";
+    scale: 0;
+    transition: scale var(--ui-spring-move-duration) var(--ui-spring-move);
+  }
+
+  :root:not([data-ui-motion="reduce"]) .docs-nav-link:is(:hover, :focus-visible)::after {
+    scale: 1;
   }
 }
 
@@ -523,8 +651,28 @@ body {
   background: hsl(var(--canvas));
 }
 
+.docs-site-footer__wave .docs-site-footer__word {
+  font-size: clamp(4.5rem, 13vw, 11rem);
+  letter-spacing: -0.05em;
+}
+
+.docs-site-footer__wave {
+  display: grid;
+  place-items: center;
+  position: relative;
+  height: clamp(6rem, 14vw, 12rem);
+  margin-block: 0 1rem;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+@media (scripting: none), (forced-colors: active), print {
+  .docs-site-footer__wave {
+    height: 1.5rem;
+  }
+}
+
 .docs-site-footer__inner {
-  padding-top: clamp(2.5rem, 5vw, 4rem);
   padding-bottom: 1.75rem;
 }
 
@@ -576,6 +724,13 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+}
+
+/* Pausing needs a script, so don't offer a button that can't do it. */
+@media (scripting: none) {
+  .docs-site-footer .ui-motion-toggle {
+    display: none;
+  }
 }
 
 .docs-site-footer__inner > .ui-separator {
@@ -727,6 +882,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 .docs-shell {
   --docs-anchor-navigation-fallback: 3.25rem;
   --docs-shell-inline-padding: clamp(1.25rem, 3vw, 3rem);
+  isolation: isolate;
   --docs-sticky-top: var(--docs-sticky-header-height, 10rem);
 
   position: relative;
@@ -757,15 +913,70 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 .docs-shell__wash {
   position: absolute;
   z-index: -1;
-  top: -9rem;
-  left: clamp(0rem, 14vw, 13rem);
-  width: min(70vw, 62rem);
-  height: 35rem;
+  inset: 0 0 auto;
+  height: 14rem;
+  background: var(--docs-dot-grid) center / 16px 16px;
+  mask-image: linear-gradient(black, transparent);
+  opacity: 0.32;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 25% 15%, hsl(var(--brand) / 0.11), transparent 42%),
-    radial-gradient(circle at 80% 5%, hsl(var(--accent) / 0.08), transparent 34%);
-  filter: blur(12px);
+}
+
+/* The same mark introduces articles and tools without adding a canvas to the reading column. */
+:where(
+  .ai-guide > .ui-stack > .ui-prose:first-child,
+  .article-guide__header,
+  .support-intro,
+  .create-heading,
+  .native-guide-header
+)::before {
+  display: block;
+  width: 3rem;
+  height: 1rem;
+  margin-bottom: var(--ui-space-sm);
+  background: var(--docs-dot-rule) left top / 0.5rem 0.5rem;
+  content: "";
+}
+
+/* A quiet corner of halftone behind the title keeps long reference pages canvas-free. */
+:is(.component-doc-hero, .docs-page-hero, .components-hero, .native-detail-hero) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: hsl(var(--surface));
+}
+
+:is(.component-doc-hero, .docs-page-hero, .components-hero, .native-detail-hero)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--docs-dot-grid) right top / 13px 13px;
+  mask-image: radial-gradient(ellipse 58% 85% at 100% 0%, black, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+:is(.docs-site-footer__kicker, .home-section__head .ui-eyebrow, .blog-section-heading .ui-eyebrow)::before {
+  display: inline-block;
+  width: 1.125rem;
+  height: 0.75rem;
+  vertical-align: -0.075rem;
+  margin-inline-end: 0.625rem;
+  background: var(--docs-dot-rule) left top / 0.375rem 0.375rem;
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-ui-motion="reduce"])
+    :is(.component-doc-hero, .docs-page-hero, .components-hero, .native-detail-hero)::before {
+    animation: docs-dots-enter var(--ui-duration-entrance) var(--ui-ease-emphasized) both;
+  }
+}
+
+@keyframes docs-dots-enter {
+  from {
+    opacity: 0;
+    background-position: right -26px top;
+  }
 }
 
 .docs-sidebar {
@@ -936,12 +1147,15 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   font-weight: 800;
 }
 
-.docs-search__empty-lu {
-  width: 2.5rem;
-  height: auto;
+@media (max-width: 25rem) {
+  .docs-global-search-dialog {
+    width: calc(100% - 1rem);
+    padding: 0.5rem;
+  }
 }
 
 @container (max-width: 20rem) {
+  .docs-global-search-dialog.docs-search [data-search-preview],
   .docs-global-search-dialog .docs-search__icon {
     display: none;
   }
@@ -1090,17 +1304,14 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 .docs-sidebar__link::before {
   position: absolute;
   top: 50%;
-  left: -0.76rem;
-  width: 0.18rem;
-  height: 1.2rem;
-  border-radius: 999px;
+  inset-inline-start: -0.6rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
   background: hsl(var(--brand));
   content: "";
   opacity: 0;
-  transform: translateY(-50%) scaleY(0.4);
-  transition:
-    opacity 160ms ease,
-    transform 160ms ease;
+  transform: translateY(-50%);
 }
 
 .docs-sidebar__link:hover {
@@ -1109,14 +1320,14 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 }
 
 .docs-sidebar__link.is-current {
-  background: linear-gradient(90deg, hsl(var(--brand-soft) / 0.9), hsl(var(--brand-soft) / 0.42));
+  background: hsl(var(--brand-soft));
   color: hsl(var(--ink));
   font-weight: 800;
 }
 
 .docs-sidebar__link.is-current::before {
   opacity: 1;
-  transform: translateY(-50%) scaleY(1);
+  box-shadow: 0 0 0 3px hsl(var(--brand) / 0.1);
 }
 
 .docs-sidebar__link > .ui-icon {
@@ -1281,12 +1492,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
     max-height: calc(100dvh - var(--docs-sticky-header-height, 7.75rem) - 2rem);
     border: 1px solid hsl(var(--line) / 0.72);
     border-radius: 1.15rem;
-    background: linear-gradient(180deg, hsl(var(--surface) / 0.8), hsl(var(--surface-muted) / 0.62));
-    box-shadow:
-      0 1px 0 hsl(0 0% 100% / 0.12) inset,
-      0 20px 50px hsl(var(--ink) / 0.045);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
+    background: hsl(var(--surface));
   }
 
   .docs-sidebar__top {
@@ -1388,32 +1594,6 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   padding: clamp(1.25rem, 3vw, 2rem);
   border: 1px solid hsl(var(--line) / 0.78);
   border-radius: 1.5rem;
-  background:
-    linear-gradient(hsl(var(--line) / 0.16) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--line) / 0.16) 1px, transparent 1px),
-    radial-gradient(circle at 92% 4%, hsl(var(--brand) / 0.2), transparent 34%),
-    linear-gradient(145deg, hsl(var(--surface)), hsl(var(--surface-muted)));
-  background-size:
-    2rem 2rem,
-    2rem 2rem,
-    auto,
-    auto;
-  box-shadow:
-    inset 0 1px 0 hsl(0 0% 100% / 0.15),
-    0 28px 60px hsl(var(--ink) / 0.055);
-}
-
-.component-doc-hero::after {
-  position: absolute;
-  z-index: -1;
-  right: -5rem;
-  bottom: -8rem;
-  width: 19rem;
-  height: 19rem;
-  border-radius: 999px;
-  background: hsl(var(--accent) / 0.1);
-  content: "";
-  filter: blur(4px);
 }
 
 .component-doc-hero__copy {
@@ -1433,9 +1613,9 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   color: hsl(var(--ink));
   font-family: var(--app-font-display);
   font-size: clamp(2.5rem, 5vw, 4rem);
-  font-weight: 900;
+  font-weight: 740;
   letter-spacing: -0.045em;
-  line-height: 0.98;
+  line-height: 1.02;
 }
 
 .component-doc-hero h1[data-long-title] {
@@ -1448,6 +1628,28 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   color: hsl(var(--ink-soft));
   font-size: 1rem;
   line-height: 1.65;
+}
+
+.component-doc-hero .component-word {
+  --ui-dot-type-size: min(1em, 15cqi);
+  --ui-dot-tone: var(--ink);
+  line-height: inherit;
+  vertical-align: top;
+}
+.component-doc-hero .component-silhouette {
+  --ui-dot-shape-size: 3rem;
+  margin-left: auto;
+}
+@media (min-width: 64rem) {
+  .component-doc-hero .component-silhouette {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.3rem);
+    --ui-dot-shape-size: 4rem;
+  }
+  .component-doc-hero__copy h1 {
+    max-width: calc(100% - 7rem);
+  }
 }
 
 .component-doc-hero__actions {
@@ -2404,6 +2606,14 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
     grid-column: 1;
   }
 
+  .docs-site-footer__statement {
+    padding-bottom: 2rem;
+  }
+
+  .docs-site-footer [data-slot="site-footer-top"] {
+    padding-block: 2rem;
+  }
+
   .docs-site-footer [data-slot="site-footer-nav"] {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
     row-gap: 2.5rem;
@@ -2758,4 +2968,68 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.docs-loading {
+  position: fixed;
+  z-index: 100;
+  inset-block-end: calc(1rem + env(safe-area-inset-bottom));
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid hsl(var(--line));
+  border-radius: 999px;
+  background: hsl(var(--surface));
+  pointer-events: none;
+}
+
+.docs-loading:not([hidden]) {
+  display: flex;
+}
+
+/* Grow the holes in the outgoing snapshot to reveal the new page underneath it. */
+@property --docs-dot-radius {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+
+@keyframes docs-dot-dissolve {
+  from {
+    --docs-dot-radius: 0px;
+    opacity: 1;
+  }
+  to {
+    --docs-dot-radius: 7px;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root:not([data-ui-motion="reduce"], [data-ui-theme-dots])::view-transition-old(root) {
+    z-index: 1;
+    mask-image: radial-gradient(circle, transparent var(--docs-dot-radius), black calc(var(--docs-dot-radius) + 1px));
+    mask-size: 10px 10px;
+    mix-blend-mode: normal;
+    animation: docs-dot-dissolve 240ms ease-out both;
+  }
+
+  :root:not([data-ui-motion="reduce"], [data-ui-theme-dots])::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  :root::view-transition-group(*),
+  :root::view-transition-old(*),
+  :root::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+:root[data-ui-motion="reduce"]::view-transition-group(*),
+:root[data-ui-motion="reduce"]::view-transition-old(*),
+:root[data-ui-motion="reduce"]::view-transition-new(*) {
+  animation: none;
 }

@@ -26,7 +26,7 @@ public struct LumenCascader: View {
                 readOnly: Bool = false, loading: Bool = false, error: String? = nil,
                 loadingLabel: String = "Loading", emptyLabel: String = "No options", invalidLabel: String = "Invalid options",
                 unknownSelectionLabel: String = "Unavailable selection", placeholder: String = "Select…", backLabel: String = "Back",
-                expandedLabel: String = "Expanded", collapsedLabel: String = "Collapsed",
+                expandedLabel: String = String(localized: "Expanded"), collapsedLabel: String = String(localized: "Collapsed"),
                 formatDisclosure: @escaping (String) -> String = { "Open \($0)" }) {
         self.label = label; model = LumenCascaderModel(nodes: nodes); _selectedPath = selectedPath
         self.readOnly = readOnly; self.loading = loading; self.error = error; self.loadingLabel = loadingLabel
@@ -40,8 +40,7 @@ public struct LumenCascader: View {
         return selectedPath.map { model.tree.node($0)?.label ?? $0 }.joined(separator: " / ")
     }
     public var body: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            Text(verbatim: label).lumenFieldLabel()
+        LumenFieldStack(LumenFieldLabel(content: .verbatim(label))) {
             // Loading, error and invalid graphs replace the trigger, so no stale action stays reachable.
             if loading || error != nil || !model.tree.valid {
                 LumenText(.verbatim(selectionLabel))
@@ -50,32 +49,31 @@ public struct LumenCascader: View {
                 else { LumenText(.verbatim(invalidLabel)) }
             } else {
                 trigger
-                if panelState.open { panel }
+                if panelState.open { panel.modifier(LumenFieldCellInset()) }
             }
+        } footer: {
+            EmptyView()
         }.accessibilityElement(children: .contain).accessibilityLabel(Text(label))
     }
 
     /// A field-styled trigger showing the selected path and the Select chevron. It opens and closes the inline panel;
     /// a disabled cascader cannot open, and a read-only one opens to browse.
     private var trigger: some View {
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: panelState.open, invalid: false,
-                                              readOnly: readOnly, disabled: !enabled)
+        let state = LumenFieldState(focused: panelState.open, readOnly: readOnly, disabled: !enabled)
         return Button { panelState = panelState.toggled(enabled: enabled) } label: {
             HStack(spacing: LumenSpacing.sm) {
                 Text(selectionLabel)
                     .font(theme.font(.callout, weight: .regular))
-                    .foregroundStyle(selectedPath.isEmpty ? theme.colors.inkMuted : chrome.foreground)
+                    .foregroundStyle(selectedPath.isEmpty ? theme.colors.inkMuted : state.foreground(theme))
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .modifier(LumenFieldValueInset(resting: LumenSpacing.xs))
                 // The Select chevron, turned over while the panel is open.
                 LumenGlyph(.chevronDown, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
                            color: theme.colors.inkMuted, rotation: .degrees(panelState.open ? 180 : 0))
                     .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.standardDuration), value: panelState.open)
             }
-            .padding(.horizontal, LumenSpacing.md)
-            .padding(.vertical, LumenSpacing.xs)
-            .frame(minHeight: LumenFieldMetrics.minHeight(.md, density: density))
-            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+            .modifier(LumenFieldFrame(state, minHeight: LumenFieldMetrics.minHeight(.md, density: density)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

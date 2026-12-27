@@ -152,9 +152,7 @@ const setText = (element: HTMLElement | undefined, text: string): void => {
 }
 
 type SecretValueRequest =
-  | { kind: 'canceled' }
-  | { kind: 'response'; value: Promise<string> | string }
-  | { kind: 'unanswered' }
+  { kind: 'canceled' } | { kind: 'response'; value: Promise<string> | string } | { kind: 'unanswered' }
 
 /** Dispatches the cancelable request; only the first synchronous response is used. */
 const requestLumenSecretValue = (root: HTMLElement): SecretValueRequest => {

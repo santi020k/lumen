@@ -227,6 +227,12 @@ test('the bundled stylesheet is self-contained and carries the button resets', a
 
   assert.match(css, /\.ui-checkbox\[aria-checked="mixed"\]/u)
   assert.ok(css.includes('.ui-switch[aria-checked="true"] > .ui-dioxus-switch-thumb'))
+  for (const variant of ['filled', 'underline', 'quiet', 'soft', 'inset']) {
+    assert.ok(css.includes(`.ui-form[data-ui-dioxus-native][data-ui-field-variant="${variant}"]`))
+  }
+  for (const placement of ['inside', 'start']) {
+    assert.ok(css.includes(`.ui-form[data-ui-dioxus-native][data-ui-label-placement="${placement}"]`))
+  }
   assert.ok(css.includes('button[data-ui-dioxus-native]:focus'))
   assert.ok(css.includes('.ui-tabs [role="tablist"][data-ui-dioxus-native]'))
 })

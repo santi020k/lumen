@@ -1,5 +1,41 @@
 # @santi020k/lumen-react-native
 
+## 7.1.0
+
+### Minor Changes
+
+- Add an optional dotted fill to Skeleton. Use `pattern="dots"` in Astro, React, Elements and React Native, `SkeletonPattern::Dots` in Dioxus, `.dots` in SwiftUI or `LumenSkeletonPattern.Dots` in Compose and ArkUI. The default stays solid. Both fills share the same sizing, motion and accessibility behavior.
+
+- Add DotVeil, adaptive navigation and styled QR codes to React Native. Keep sheet drafts during resizing, virtualize search results and keep highlighted commands visible. Share QR drawing data and veil geometry through Lumen Core.
+
+- Add the Dots theme in light and dark. Import `styles/themes/dots.css` and set `data-lumen-preset="dots"` for orange actions, pill controls, halftone cards and dotted progress. Native adapters share the colors and Geist typography. Pair the theme with DotStatus and DotProgress for live feedback.
+
+- Bring the form looks to SwiftUI, Compose, React Native and HarmonyOS. Fields take the `outline`, `filled`, `underline` and `quiet` looks with the label on top, inside or at the start. `LumenFieldSet`, `LumenFormSection`, `LumenFormActions` and `LumenChoiceList` lay out longer forms, and selection cards gain the `tile` and `chip` variants. Exhaustive switches over `LumenSelectionCardVariant` in Swift and Kotlin need the two new cases.
+
+- Add `LumenDotField`, `LumenDotSurface`, `LumenDotStatus` and `LumenDotShape` for React Native, SwiftUI, Compose and the ArkUI pilot, with the same lattice, timing and colors as the web components. They stop off screen and, except on ArkUI, follow the system's reduced-motion setting; ArkUI holds still unless you pass `reducedMotion: false`. The shared math is exported from `@santi020k/lumen-core/dot-model`.
+
+- Give forms two more field styles. Choose `soft` for a rounded tint or `inset` for an inner shadow. Web fields now follow the theme preset by default. Set `fieldVariant="outline"` or `data-ui-field-variant="outline"` to keep boxed fields. Search, select, date and password fields have clearer visual cues. Astro and Elements now offer the same optional number step buttons as React.
+
+- Use dotted loading placeholders by default in the Dots theme and add fading dot edges to standard native cards. Set the Skeleton pattern to solid to keep a continuous fill.
+
+- Validate and submit a React Native form with `useLumenForm`. Connect returned errors to labelled fields and the summary, prevent duplicate saves and discard stale responses when the draft changes.
+
+### Patch Changes
+
+- Animate React Native disclosure and accordion panels as they open and close, including nested panels. Interactive cards now compress gently on press. Both effects respect reduced motion.
+
+- Draw the thumb and edge of an off `LumenToggle` in `ink-muted` on SwiftUI, Compose and React Native. Both now keep at least 3:1 contrast in every packaged theme, in light and dark; the thumb was below 1.6:1 before.
+
+- Read the default labels of the Compose navigation bars, AI components and `LumenTour` from the shared strings, so TalkBack announces them in Spanish on Spanish devices. English text and labels you pass yourself stay the same. The shared string catalog gains 22 labels.
+
+- Show and hide `LumenCollapsibleNavigationBar`, and scroll `LumenTabs` to the selected tab, without animation when the system asks for reduced motion.
+
+- Resume dot animations from their paused position and run the reasoning shimmer on the native animation driver.
+
+- Localize carousel controls, slide positions and disclosure states in Spanish, and restore the selected carousel slide after loading.
+
+- Updated dependency: @santi020k/lumen-core@7.1.0
+
 ## 7.0.0
 
 ### Major Changes

@@ -25,6 +25,7 @@ import { ArkUICheckboxExample } from './ArkUICheckboxExample'
 import { ArkUICheckboxCardExample } from './ArkUICheckboxCardExample'
 import { ArkUICheckboxGroupExample } from './ArkUICheckboxGroupExample'
 import { ArkUIChipExample } from './ArkUIChipExample'
+import { ArkUIChoiceListExample } from './ArkUIChoiceListExample'
 import { ArkUIColorPickerExample } from './ArkUIColorPickerExample'
 import { ArkUIComboChartExample } from './ArkUIComboChartExample'
 import { ArkUICommandExample } from './ArkUICommandExample'
@@ -34,10 +35,18 @@ import { ArkUIDateRangeFieldExample } from './ArkUIDateRangeFieldExample'
 import { ArkUIDescriptionsExample } from './ArkUIDescriptionsExample'
 import { ArkUIDisclosureExample } from './ArkUIDisclosureExample'
 import { ArkUIDividerExample } from './ArkUIDividerExample'
+import { ArkUIDotFieldExample } from './ArkUIDotFieldExample'
+import { ArkUIDotShapeExample } from './ArkUIDotShapeExample'
+import { ArkUIDotStatusExample } from './ArkUIDotStatusExample'
+import { ArkUIDotSurfaceExample } from './ArkUIDotSurfaceExample'
 import { ArkUIDumbbellChartExample } from './ArkUIDumbbellChartExample'
 import { ArkUIEmptyStateExample } from './ArkUIEmptyStateExample'
 import { ArkUIErrorStateExample } from './ArkUIErrorStateExample'
+import { ArkUIErrorSummaryExample } from './ArkUIErrorSummaryExample'
 import { ArkUIFieldGroupExample } from './ArkUIFieldGroupExample'
+import { ArkUIFieldSetExample } from './ArkUIFieldSetExample'
+import { ArkUIFormActionsExample } from './ArkUIFormActionsExample'
+import { ArkUIFormSectionExample } from './ArkUIFormSectionExample'
 import { ArkUIFunnelChartExample } from './ArkUIFunnelChartExample'
 import { ArkUIGaugeExample } from './ArkUIGaugeExample'
 import { ArkUIGraphicExample } from './ArkUIGraphicExample'
@@ -148,6 +157,7 @@ export struct ArkUICatalog {
     { value: 'checkbox-card', label: 'CheckboxCard' },
     { value: 'checkbox-group', label: 'CheckboxGroup' },
     { value: 'chip', label: 'Chip' },
+    { value: 'choice-list', label: 'ChoiceList' },
     { value: 'color-picker', label: 'ColorPicker' },
     { value: 'combo-chart', label: 'ComboChart' },
     { value: 'command', label: 'Command' },
@@ -157,10 +167,18 @@ export struct ArkUICatalog {
     { value: 'descriptions', label: 'Descriptions' },
     { value: 'disclosure', label: 'Disclosure' },
     { value: 'divider', label: 'Divider' },
+    { value: 'dot-field', label: 'DotField' },
+    { value: 'dot-shape', label: 'DotShape' },
+    { value: 'dot-status', label: 'DotStatus' },
+    { value: 'dot-surface', label: 'DotSurface' },
     { value: 'dumbbell-chart', label: 'DumbbellChart' },
     { value: 'empty-state', label: 'EmptyState' },
     { value: 'error-state', label: 'ErrorState' },
+    { value: 'error-summary', label: 'ErrorSummary' },
     { value: 'field-group', label: 'FieldGroup' },
+    { value: 'field-set', label: 'FieldSet' },
+    { value: 'form-actions', label: 'FormActions' },
+    { value: 'form-section', label: 'FormSection' },
     { value: 'funnel-chart', label: 'FunnelChart' },
     { value: 'gauge', label: 'Gauge' },
     { value: 'graphic', label: 'Graphic' },
@@ -320,6 +338,9 @@ export struct ArkUICatalog {
       else if (this.selected === 'chip') {
         ArkUIChipExample()
       }
+      else if (this.selected === 'choice-list') {
+        ArkUIChoiceListExample()
+      }
       else if (this.selected === 'color-picker') {
         ArkUIColorPickerExample()
       }
@@ -347,6 +368,18 @@ export struct ArkUICatalog {
       else if (this.selected === 'divider') {
         ArkUIDividerExample()
       }
+      else if (this.selected === 'dot-field') {
+        ArkUIDotFieldExample()
+      }
+      else if (this.selected === 'dot-shape') {
+        ArkUIDotShapeExample()
+      }
+      else if (this.selected === 'dot-status') {
+        ArkUIDotStatusExample()
+      }
+      else if (this.selected === 'dot-surface') {
+        ArkUIDotSurfaceExample()
+      }
       else if (this.selected === 'dumbbell-chart') {
         ArkUIDumbbellChartExample()
       }
@@ -356,8 +389,20 @@ export struct ArkUICatalog {
       else if (this.selected === 'error-state') {
         ArkUIErrorStateExample()
       }
+      else if (this.selected === 'error-summary') {
+        ArkUIErrorSummaryExample()
+      }
       else if (this.selected === 'field-group') {
         ArkUIFieldGroupExample()
+      }
+      else if (this.selected === 'field-set') {
+        ArkUIFieldSetExample()
+      }
+      else if (this.selected === 'form-actions') {
+        ArkUIFormActionsExample()
+      }
+      else if (this.selected === 'form-section') {
+        ArkUIFormSectionExample()
       }
       else if (this.selected === 'funnel-chart') {
         ArkUIFunnelChartExample()

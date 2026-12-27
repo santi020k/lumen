@@ -9,8 +9,10 @@ struct PlaygroundParityExamplesView: View {
             PlaygroundSection("Timer", description: "Countdown and elapsed time with quiet completion feedback.") { TimerParityExample() }
         }
         EverydayParityExamples(matches: matches)
+        FormLayoutParityExamples(matches: matches)
         WorkflowParityExamples(matches: matches)
         UtilityParityExamples(matches: matches)
+        DotParityExamples(matches: matches)
         if matches("Timeline") {
             PlaygroundSection("Timeline", description: "Host-owned chronological content with a terminal connector.") { TimelineParityExample() }
         }

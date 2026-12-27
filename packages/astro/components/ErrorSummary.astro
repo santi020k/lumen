@@ -5,7 +5,7 @@ import '../styles/foundation.css'
 import '../styles/components/error-summary.css'
 
 import type { LumenFormErrorInput } from '@santi020k/lumen-core'
-import { normalizeLumenFormErrors, resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { getLumenErrorSummaryMessage, normalizeLumenFormErrors, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'section'> {
   class?: string | null
@@ -18,7 +18,10 @@ const { class: classProp = '', className = '', errors, heading = 'There is a pro
 
 const normalizedErrors = normalizeLumenFormErrors(errors)
 
-const allErrors = [...normalizedErrors.form.map(message => ({ message })), ...normalizedErrors.fields]
+const allErrors: { controlId?: string; label?: string; message: string; name?: string }[] = [
+  ...normalizedErrors.form.map(message => ({ message })),
+  ...normalizedErrors.fields
+]
 
 const summaryId = id ?? 'ui-error-summary'
 const headingId = `${summaryId}-heading`
@@ -37,10 +40,10 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-error-summa
   <h2 id={headingId}>{heading}</h2>
   <ul>
     {allErrors.map(error => (
-      <li>
+      <li data-ui-error-name={error.controlId ? undefined : error.name}>
         {error.controlId ?
-          <a href={`#${error.controlId}`}>{error.message}</a> :
-          error.message}
+          <a href={`#${error.controlId}`}>{getLumenErrorSummaryMessage(error)}</a> :
+          getLumenErrorSummaryMessage(error)}
       </li>
     ))}
   </ul>

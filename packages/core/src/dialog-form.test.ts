@@ -226,6 +226,12 @@ describe('form error helpers', () => {
     expect(readLumenFormValidationErrors(form, [wrapped])).toEqual(expected)
     expect(readLumenFormValidationErrors(form, [host, wrapped])).toEqual(expected)
     expect(readLumenFormValidationErrors(form)).toEqual(expected)
+
+    // Elements give the input they render an ID for its label; it is still the same control.
+    wrapped.id = 'handle-control'
+
+    expect(readLumenFormValidationErrors(form, [wrapped])).toEqual(expected)
+    expect(readLumenFormValidationErrors(form)).toEqual(expected)
   })
 
   it('focuses the first reachable error control, then a visible summary', () => {
@@ -401,6 +407,37 @@ describe('createLumenDialogFormController', () => {
       'Use letters only.'
     ])
     expect(document.activeElement).toBe(summary)
+  })
+
+  it('keeps dismissal locked after a rejection until the last request settles', async () => {
+    const { cancel, close, dialog, form, summary } = fixture()
+    const request = deferred()
+
+    controller = createLumenDialogFormController(form)
+
+    onSubmitRequest(form, detail => {
+      detail.waitUntil(Promise.reject(new Error('offline')))
+      detail.waitUntil(request.promise)
+    })
+
+    form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }))
+    await flush()
+
+    expect(controller.pending).toBe(true)
+    expect(isLumenDialogDismissLocked(dialog)).toBe(true)
+    expect(cancel.disabled).toBe(true)
+
+    request.resolve({ code: 'Use letters only.' })
+    await flush()
+
+    expect(controller.pending).toBe(false)
+    expect(isLumenDialogDismissLocked(dialog)).toBe(false)
+    expect(cancel.disabled).toBe(false)
+    expect(close).not.toHaveBeenCalled()
+    expect([...summary.querySelectorAll('li')].map(item => item.textContent)).toEqual([
+      lumenDialogFormFailureMessage,
+      'Use letters only.'
+    ])
   })
 
   it('shows the failure message and keeps values when the request rejects', async () => {

@@ -38,6 +38,13 @@ export const lumenSelectionPalette = (colors: LumenColorPalette): LumenSelection
   unselectedBorder: colors.inkMuted
 })
 
+/**
+ * The native switch has no edge of its own, so its inactive track fills with muted ink and the thumb takes the
+ * surface color. An on-brand thumb would fade into that track in dark themes whose on-brand is white.
+ */
+export const lumenToggleThumbColor = (colors: LumenColorPalette, value: boolean): string =>
+  value ? colors.onBrand : colors.surface
+
 /** Reserve the entire native touch target in layout, including compact density. */
 export const lumenSelectionMetrics = (size: LumenControlSize, kind: LumenSelectionKind): LumenSelectionMetrics => {
   const targetSize = Math.max(44, lumenControlMetrics(size).minHeight)

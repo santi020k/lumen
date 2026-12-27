@@ -46,6 +46,7 @@
 - [Tables](#tables)
 - [Tree](#tree)
 - [QRCode and Cascader](#qrcode-and-cascader)
+- [Dots](#dots)
 - [Maintainer checks](#maintainer-checks)
 - [Resources](#resources)
 
@@ -145,6 +146,73 @@ LumenDialogForm(
 }
 ```
 
+### Submit a form with `LumenFormState`
+
+`rememberLumenFormState()` gives a whole form opt-in submission state. The values stay in your own
+state. `LumenFormState` keeps the returned errors, the submission status and focus requests.
+
+- `submit(validate, action)` runs your local checks first, including rules that compare fields,
+  then the suspending action. The action returns `LumenFormErrors`, empty for success. A second
+  submission while one runs is ignored, `reset()` drops a result that arrives later, an exception
+  sets `LumenFormStatus.Failed` with `failure`, and cancellation leaves no outcome and propagates.
+- `message(name)` gives a labelled field its messages, and `errors.fields` and `errors.form` feed
+  `LumenErrorSummary`.
+- `onFieldChange(name)` clears a field's errors after an edit. Other fields and form-level
+  messages stay. An edit also discards a late response for the previous draft.
+- `Modifier.lumenFormField(form, name)` registers a field. After rejected input, focus moves to
+  the first field that can take it, one frame after the fields are enabled again. Summary links
+  call `form.focus(name)`.
+
+```kotlin
+@Composable
+fun SignUpForm(api: SignUpApi) {
+    val form = rememberLumenFormState()
+    val scope = rememberCoroutineScope()
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirmation by rememberSaveable { mutableStateOf("") }
+    val mismatch = stringResource(R.string.passwords_do_not_match)
+
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+        LumenErrorSummary(form.errors.fields, formErrors = form.errors.form,
+                          focusOnAppear = form.errors.firstFocusableField == null, onSelectError = { form.focus(it.name) })
+        LumenTextField(
+            email, { email = it; form.onFieldChange("email") }, "Email",
+            Modifier.lumenFormField(form, "email"),
+            errorMessage = form.message("email"), enabled = !form.isSubmitting
+        )
+        LumenTextField(
+            password, { password = it; form.onFieldChange("password") }, "Password",
+            Modifier.lumenFormField(form, "password"), errorMessage = form.message("password"),
+            enabled = !form.isSubmitting, visualTransformation = PasswordVisualTransformation()
+        )
+        LumenTextField(
+            confirmation, { confirmation = it; form.onFieldChange("confirmation") }, "Confirm password",
+            Modifier.lumenFormField(form, "confirmation"), errorMessage = form.message("confirmation"),
+            enabled = !form.isSubmitting, visualTransformation = PasswordVisualTransformation()
+        )
+        LumenButton(
+            onClick = {
+                scope.launch {
+                    form.submit(
+                        validate = {
+                            if (password == confirmation) LumenFormErrors()
+                            else LumenFormErrors(listOf(LumenFieldError("confirmation", mismatch)))
+                        }
+                    ) { api.signUp(email, password) }
+                }
+            },
+            loading = form.isSubmitting
+        ) { LumenText("Create account") }
+    }
+}
+```
+
+The state adds no copy of its own. Show your own message for `LumenFormStatus.Failed`, and announce
+success in the way your flow needs. In a `LumenDialogForm`, pass `form.isSubmitting` as `pending`
+and attach `lumenFormField` to the fields. The state moves focus itself, so `invalidField` can stay
+unset.
+
 For a single value, `LumenInlineEdit("Name", name, onSave = { name = it })` manages its draft.
 Return a localized error from `validate` or `null` to accept. Escape or Cancel discards edits.
 
@@ -195,6 +263,48 @@ eight-digit codes split into two groups with a dash between them. `LumenRating` 
 `LumenStat` puts the label above the value, and empty states, error states and disclosures use the
 web panels.
 
+### Form looks
+
+Forms keep the outline box with the label on top unless you opt in. `LumenFormAppearance` sets the
+look of every field inside it. The nearest container wins, and a value you leave out keeps the
+enclosing one.
+
+```kotlin
+LumenFormAppearance(LumenFieldVariant.Filled, LumenLabelPlacement.Inside) {
+    LumenFormSection("Payment", description = "Charged once a month.") {
+        LumenFieldSet(legend = "Card details") {
+            LumenTextField(number, { number = it }, "Card number")
+            LumenTextField(expiry, { expiry = it }, "Expiry", Modifier.lumenFieldSpan(LumenFieldSpan.Half))
+            LumenTextField(code, { code = it }, "CVC", Modifier.lumenFieldSpan(LumenFieldSpan.Half))
+        }
+    }
+}
+```
+
+- `LumenFieldVariant` is `Outline`, `Filled`, `Underline`, `Quiet`, `Soft` or `Inset`. Focus and
+  errors always show. `Soft` is a brand tint with rounder corners and no border at rest; `Inset`
+  keeps the border and adds an inner shadow. `Filled`, `Quiet` and `Soft` fields draw a full border
+  when Android asks for more contrast.
+- `LumenLabelPlacement` is `Top`, `Inside` or `Start`. `Start` needs a container at least 400 dp
+  wide and goes back on top below that and at accessibility text sizes. Accessible names don't
+  change. Checkboxes, sliders, uploads and one-time codes keep their label on top.
+- `LumenFieldGroup` places its label the same way for a `LumenPicker`, `LumenInputGroup` or phone
+  input. An inside label stays on top of any other content.
+- `LumenFieldSet` joins fields in one frame. Spans are `Full`, `Half` and `Third`, and cells stack
+  below 280 dp and at accessibility text sizes. Wrap a picker, an input group or a control that isn't
+  a field in `LumenFieldGroup`, which labels its cell and keeps it off the shared edges.
+- `LumenChoiceList` turns `LumenCheckboxCard` and `LumenRadioCardGroup` options into rows of one
+  frame. The radio group's `label` then names it for TalkBack only.
+- `LumenFormSection` puts its title beside the fields from 640 dp. Pass `showDivider = false` for the
+  last section.
+- `LumenFormActions` holds the buttons and an optional `status`, whose changes are announced politely.
+  `sticky = true` styles it as a bottom bar. It doesn't pin itself: use it as a scaffold's bottom bar
+  with `Modifier.imePadding()`.
+
+Use `lumenUsesFormLook()` in your own field to know when a default box would look out of place.
+
+### Overlays, navigation and status
+
 Overlays share one scrim: ink-tinted at 48% in light schemes and black at 60% in dark ones.
 `LumenAlertDialog` and `LumenSheet` draw a surface panel with an 18 sp semibold title and a soft
 14 sp description, and a sheet shows hairlines above and below its body only while it scrolls.
@@ -215,6 +325,10 @@ row actions. Illustration strokes no longer scale with the artwork (3 dp at ever
 non-scaling stroke), and the aurora backdrop draws soft radial glows that fade to transparent.
 `LumenCarousel` shows the next slide peeking in at the end edge (`peek`, 40 dp by default; pass
 `0.dp` for a single full-width slide) with outline chevron buttons.
+Use `LumenSkeleton(pattern = LumenSkeletonPattern.Dots)` for a dotted fill on any shape.
+The default fill is dotted in `LumenNamedThemes.Dots` and solid elsewhere. Raising Android's
+contrast level or enabling High contrast text makes the default fill solid in Dots too.
+An explicit `LumenSkeletonPattern.Dots` or `LumenSkeletonPattern.Solid` always wins.
 `LumenSkeleton` pulses slowly and stays still when Android's Remove animations setting is on.
 `LumenSpinner` is a 20 dp brand ring on a line track, and `LumenGauge` draws a 108 dp ring with its
 label below. `LumenAgenda` and `LumenSchedule` sit in one framed panel; agenda rows divide with
@@ -293,12 +407,12 @@ Add Maven Central with `mavenCentral()` alongside `google()` in the
 `dependencyResolutionManagement` repositories in `settings.gradle.kts`. Put the dependency
 in your application module's `build.gradle.kts` and sync Gradle.
 
-The example targets Lumen 7. Until it appears on [Maven Central](https://central.sonatype.com/artifact/com.santi020k/lumen-compose),
-use version `6.1.0` for the foundation and skip the separate add-ons.
+The example uses Lumen 7 from [Maven Central](https://central.sonatype.com/artifact/com.santi020k/lumen-compose).
+An app that stays on v6 uses version `6.1.0` for the foundation, which includes what v7 splits into add-ons.
 
 ```kotlin
 dependencies {
-    implementation("com.santi020k:lumen-compose:7.0.0")
+    implementation("com.santi020k:lumen-compose:7.1.0")
 }
 ```
 
@@ -311,10 +425,10 @@ and keep all Lumen artifacts on the same version. For a watch app, follow the
 [Wear OS guide](https://github.com/santi020k/lumen/tree/main/packages/compose/wear#install).
 
 ```kotlin
-implementation("com.santi020k:lumen-compose-icons:7.0.0")
-implementation("com.santi020k:lumen-compose-phone:7.0.0")
-implementation("com.santi020k:lumen-compose-qr:7.0.0")
-implementation("com.santi020k:lumen-compose-fonts:7.0.0")
+implementation("com.santi020k:lumen-compose-icons:7.1.0")
+implementation("com.santi020k:lumen-compose-phone:7.1.0")
+implementation("com.santi020k:lumen-compose-qr:7.1.0")
+implementation("com.santi020k:lumen-compose-fonts:7.1.0")
 ```
 
 | Artifact                            | Adds                                                               |
@@ -495,7 +609,7 @@ The native set includes Text, Icon, IconButton, Surface, Button, ButtonGroup, Te
 FieldGroup, Toggle, SettingsRow, SearchField, DateField, DateRangeField, TimeField, Autocomplete,
 NumberField, PullToRefresh, PhoneInput, Checkbox, RadioGroup,
 SegmentedControl, Tabs, Chip, Picker, Slider, Badge, Divider, Spinner, Card, Alert, Toast, Progress,
-Skeleton, Graphic, Backdrop,
+Skeleton, Graphic, Backdrop, DotField, DotSurface, DotStatus, DotShape,
 Illustration, Image, Disclosure, Gauge, and Avatar.
 `LumenAlertDialog`, `LumenSheet`, `LumenMenu`, and `LumenShareButton` add Material-native controlled
 presentation and Android share-sheet integration while application state remains host-owned.
@@ -690,6 +804,10 @@ second series, Inter, 4/6/8 dp radii and compact control padding. Its cards are 
 overlays keep the ring outline. `LumenNamedThemes.Aura` is an expressive product theme: Geist,
 8/12/20 dp radii, an indigo brand between violet and blue gradient stops, and glow elevation.
 `LumenNamedThemes.Mono` uses JetBrains Mono, compact controls, flat cards and calm motion.
+`LumenNamedThemes.Dots` pairs Geist and pill controls with orange actions on porcelain or near-black surfaces.
+Its default cards fade still brand dots over their top 16 dp without changing layout; muted and
+tonal cards stay flat, and a raised Android contrast level or High contrast text removes the dots
+from cards and default skeletons. A `copy` with new palettes keeps these treatments in the new brand.
 These seven themes apply their
 heading weight and tracking to display, headline and large title styles. Themes draw the system
 font by default. To draw a theme's own family, add `lumen-compose-fonts` and call
@@ -733,6 +851,10 @@ layouts, as on the web. Each scheme needs at least two stops. Disabled, toned an
 actions, themes with ink actions, and every other surface keep the solid `brandSolid` fill.
 Material controls, such as the `LumenToggle` track and the `LumenDateRangeField` picker, stay solid
 too. Only Aura sets a gradient; every other named theme leaves it `null`.
+
+While off, `LumenToggle` draws its thumb and edge in `inkMuted` over a `surfaceStrong` track, which
+keeps at least 3:1 contrast in every packaged theme. The off thumb is also smaller than the on
+thumb, so the two states differ by more than color.
 
 When Android asks for more contrast, every gradient surface draws the solid `brandSolid` fill
 instead, as the web does under `prefers-contrast: more` and forced colors. A `LumenThemeScope`
@@ -874,7 +996,7 @@ See the [native compatibility matrix](https://github.com/santi020k/lumen/blob/ma
 JDK, Gradle, Kotlin, and Compose baselines.
 
 Wear OS applications should use the sibling
-[`lumen-compose-wear`](https://github.com/santi020k/lumen/tree/main/packages/compose/wear) artifact (`com.santi020k:lumen-compose-wear:7.0.0`). It provides a
+[`lumen-compose-wear`](https://github.com/santi020k/lumen/tree/main/packages/compose/wear) artifact (`com.santi020k:lumen-compose-wear:7.1.0`). It provides a
 deliberately small round-screen tier without
 forcing phone applications to acquire wearable contracts or requiring consumers to migrate their
 selected Wear Material version.
@@ -1172,7 +1294,7 @@ The initial `LumenRichTextEditor` formatting subset supports controlled selectio
 and bold/italic/underline spans; full editor parity remains pending. See the
 [limited rich editor contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/rich-text-editor.md).
 
-`LumenCarousel` provides controlled native slide paging and localized navigation.
+`LumenCarousel` provides controlled native slide paging and localized navigation. Omit `labels` to use English or Spanish Android resources.
 `LumenTooltip` provides contextual help with native dismissal and named anchors.
 See the [Carousel](https://github.com/santi020k/lumen/blob/main/docs/native-parity/carousel.md) and
 [Tooltip](https://github.com/santi020k/lumen/blob/main/docs/native-parity/tooltip.md) contracts for adapter-specific state APIs.
@@ -1300,7 +1422,9 @@ add web-style arrow-key roving. Every interactive option has at least a 48 dp ta
 `LumenCheckboxGroup` reuses checkbox rows with a visible legend, descriptions, required text,
 horizontal wrapping, and an optional error. `LumenCheckboxCard` is one checkbox over an entire card;
 `LumenRadioCardGroup` is one controlled selection from `LumenSelectionCardOption` values. Both card
-controls offer `Outline` and `Soft` variants, disabled states, and descriptions. Groups require
+controls offer `Outline`, `Soft`, `Tile` and `Chip` variants, disabled states, and descriptions.
+`Tile` stacks a large icon over the text, and a horizontal group gives its tiles equal columns.
+`Chip` is a pill that shows only the icon and label, without the description. Groups require
 unique values. Supply localized labels, descriptions, errors, and required text.
 
 `LumenPopover` wraps an interactive, focusable `anchor` and arbitrary panel content. Apply the supplied
@@ -1495,6 +1619,52 @@ Box(Modifier.fillMaxSize()) {
     LumenToastViewport(toasts)
 }
 ```
+
+## Dots
+
+Four composables share one visual line: loose dots mean work is pending, settled dots mean it's
+done. Their colors come from the theme. They draw without recomposing, stop when they are off screen
+or the app is in the background, and show one still frame while Android's Remove animations setting
+is on. Use one large field or surface per screen.
+
+- `LumenDotField` is a lattice behind content. `density` sets the space between dots, `calm` thins
+  them out around the content, and `interactive` sends a ripple from each tap and moves dots away
+  from a mouse or stylus. It never takes a tap or a scroll from the content or its parents. Without
+  content it is a background for a `Box`.
+- `LumenDotSurface` wraps content that arrives after a wait. Until `status` is `Ready` the content
+  keeps its space but can't be seen, touched, focused or read. From Android 9 the dots settle in the
+  colors of the content; earlier releases settle in the `tone`. Set `cornerRadius` when the content
+  doesn't use the large radius of the theme. On `Error` the dots hold their shape in the danger
+  color, so put the reason and a retry button beside the surface.
+- `LumenDotStatus` is a loader that settles into a check or a cross. Without a `label` it is
+  decoration. Use `LumenDotStatusTone.Inherit` inside a button.
+- `LumenDotShape` draws a short text or one `Painter`, such as a vector drawable, and sends the same
+  dots to the next one. `count` fixes the number of dots, from 40 to 5,000. The text follows the font
+  size setting. A painter needs a `label` unless it is decoration.
+
+```kotlin
+LumenDotField(Modifier.fillMaxWidth(), density = LumenDotDensity.Low, tone = LumenDotTone.Accent) {
+    LumenText("Where I have been", variant = LumenTextVariant.Title)
+}
+
+LumenDotSurface(
+    status = if (added) LumenDotSurfaceStatus.Ready else LumenDotSurfaceStatus.Pending,
+    label = if (added) "Card added" else "Adding your card"
+) {
+    PaymentCard(card)
+}
+
+LumenButton(onClick = { save() }) {
+    LumenDotStatus(status = saveStatus, size = LumenDotStatusSize.Sm, tone = LumenDotStatusTone.Inherit)
+    LumenText("Save")
+}
+
+LumenDotShape("320")
+LumenDotShape(painterResource(LumenIcons.Star.id), label = "Star", height = 120.dp)
+```
+
+`LumenDotSurface` announces its `label` politely when it changes; update it together with `status`,
+and set both from the real request instead of a timer.
 
 ## Maintainer checks
 

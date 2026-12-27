@@ -1,4 +1,12 @@
-import { amountFieldScope, comboboxScope, scrollCueScope, shareButtonScope } from './scope.js'
+import {
+  amountFieldScope,
+  comboboxScope,
+  numberFieldScope,
+  ratingScope,
+  scrollCueScope,
+  shareButtonScope,
+  transferScope
+} from './scope.js'
 import type { LumenRuntimeFeature } from './types.js'
 
 // Keep cleanup and dismissal hooks in the lazy modules so unrelated pages only pay for the lookup.
@@ -30,6 +38,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
           m.initPasswordFields(scope)
         }
       }))
+  },
+  {
+    name: 'number-field',
+    ...numberFieldScope,
+    load: () => import('./features/number-field.js').then(m => m.runtimeController)
   },
   {
     name: 'secret-value',
@@ -195,6 +208,16 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
           m.initInputOtpFields(scope)
         }
       }))
+  },
+  {
+    name: 'voice-recorder',
+    selector: '[data-ui-voice-recorder]',
+    load: () => import('./controllers/voice-recorder.js').then(m => m.runtimeController)
+  },
+  {
+    name: 'seat-map',
+    selector: '[data-ui-seat-map]',
+    load: () => import('./controllers/seat-map.js').then(m => m.runtimeController)
   },
   {
     name: 'data-table',
@@ -375,8 +398,18 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     load: () => import('./features/tour.js').then(m => m.runtimeController)
   },
   {
+    name: 'rating',
+    ...ratingScope,
+    load: () =>
+      import('./features/rating.js').then(m => ({
+        init: scope => {
+          m.initRatings(scope)
+        }
+      }))
+  },
+  {
     name: 'transfer',
-    selector: '[data-ui-transfer]',
+    ...transferScope,
     load: () =>
       import('./features/transfer.js').then(m => ({
         init: scope => {
@@ -460,6 +493,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'liquid-button',
+    selector: 'button[data-ui-liquid-button]',
+    load: () => import('./controllers/liquid-button.js').then(m => m.runtimeController)
+  },
+  {
     name: 'tab-indicator',
     selector: '[data-ui-tab-indicator]',
     load: () =>
@@ -468,6 +506,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
           m.initTabIndicatorControllers(scope)
         }
       }))
+  },
+  {
+    name: 'thread',
+    selector: '[data-ui-thread]',
+    load: () => import('./controllers/thread.js').then(m => m.runtimeController)
   },
   {
     name: 'motion-groups',
@@ -509,6 +552,21 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
           m.initChartControllers(scope)
         }
       }))
+  },
+  {
+    name: 'dots',
+    selector: '[data-ui-dots]',
+    load: () => import('./controllers/dots.js').then(m => m.runtimeController)
+  },
+  {
+    name: 'dot-veil',
+    selector: '[data-ui-dot-veil]',
+    load: () => import('./controllers/dot-veil.js').then(m => m.runtimeController)
+  },
+  {
+    name: 'motion-toggle',
+    selector: '[data-ui-motion-toggle]',
+    load: () => import('./controllers/motion-toggle.js').then(m => m.runtimeController)
   },
   {
     name: 'marquee-velocity',

@@ -81,6 +81,7 @@ export default ({ h, L }) => {
     'alert-dialog-glass': h(L.AlertDialog, { className: 'extra', glass: 'strong' }, 'Confirm'),
     'callout-default': h(L.Callout, null, 'Read the migration guide first.'),
     'callout-labelled': h(L.Callout, { 'aria-label': 'Tip', className: 'extra' }, 'Tip'),
+    'callout-with-label': h(L.Callout, { label: 'Compatibility' }, 'Requires Safari 16.4 or newer.'),
     'context-menu-controlled': h(ContextMenuCase),
     'context-menu-glass': h(
       L.ContextMenu,
@@ -243,6 +244,8 @@ export default ({ h, L }) => {
       width: 48
     }),
     'skeleton-default': h(L.Skeleton),
+    'skeleton-solid': h(L.Skeleton, { pattern: 'solid' }),
+    'skeleton-dots': h(L.Skeleton, { animation: 'pulse', loaded: false, pattern: 'dots', shape: 'text' }, 'Ada'),
     'skeleton-text-pulse': h(L.Skeleton, {
       animation: 'pulse',
       className: 'extra',

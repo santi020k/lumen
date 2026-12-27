@@ -33,7 +33,7 @@ enum PlaygroundComponentCategory: String, CaseIterable, Identifiable {
 }
 
 enum PlaygroundCatalog {
-    static let lumenVersion = "7.0.0"
+    static let lumenVersion = "7.1.0"
 
     static let categories: [(category: PlaygroundComponentCategory, names: [String])] = [
         (
@@ -46,7 +46,9 @@ enum PlaygroundCatalog {
                 "Icon button",
                 "Graphic",
                 "Backdrop",
+                "Dot field",
                 "Illustration",
+                "Dot shape",
                 "Image"
             ]
         ),
@@ -106,6 +108,10 @@ enum PlaygroundCatalog {
                 "Checkbox group",
                 "Checkbox card",
                 "Radio card",
+                "Field set",
+                "Form section",
+                "Form actions",
+                "Choice list",
                 "Input group",
                 "Character count",
                 "Error summary",
@@ -123,10 +129,12 @@ enum PlaygroundCatalog {
                 "Badge",
                 "Divider",
                 "Spinner",
+                "Dot status",
                 "Alert",
                 "Toast",
                 "Progress",
                 "Skeleton",
+                "Dot surface",
                 "Empty state",
                 "Error state",
                 "Banner",

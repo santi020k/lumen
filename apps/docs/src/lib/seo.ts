@@ -15,12 +15,14 @@ export const nativePlatformSearchLabels: Record<NativePlatformId, string> = {
 
 /**
  * Routes kept out of search results and the sitemap. Fixtures under `/internal/` exist for tests, and
- * React Native demos repeat the live preview already embedded in each component's documentation.
+ * React Native demos repeat the live preview already embedded in each component's documentation, and
+ * the Dot Studio embed is a standalone iframe document.
  */
 const noindexPathPrefixes = ['/internal/', '/docs/react-native/demos/'] as const
+const noindexPaths = new Set(['/dots/embed', '/dots/embed/'])
 
 export const isIndexablePath = (pathname: string): boolean =>
-  !noindexPathPrefixes.some(prefix => pathname.startsWith(prefix))
+  !noindexPaths.has(pathname) && !noindexPathPrefixes.some(prefix => pathname.startsWith(prefix))
 
 const endsSentence = (text: string): boolean => ['.', '!', '?'].some(mark => text.endsWith(mark))
 

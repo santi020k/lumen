@@ -3,7 +3,7 @@
 // packages/dioxus/tests/fixtures/inputs.json and checked by tests/parity_inputs.rs.
 // Components whose Dioxus markup deliberately differs from lumen-react (ARIA-button controls,
 // in-tree panels, the Native slider) are asserted in tests/inputs_*.rs instead.
-// cspell:words Queda Quedan
+// cspell:words Asiento asientos Escenario libres Queda Quedan
 const listBoxFruit = ['Apple', { disabled: true, label: 'Banana', value: 'banana' }, 'Cherry']
 
 const listBoxReviewers = [
@@ -18,6 +18,40 @@ const nativeSelectStatus = [
   { disabled: true, label: 'Archived', value: 'archived' }
 ]
 
+const seatMapLegroom = { id: 'legroom', label: 'Extra legroom', price: '$24', tone: 'accent' }
+const seatMapStatuses = { '12A': 'taken', '12D': 'held', '14B': 'taken', '14D': 'blocked' }
+
+const seatMapCabin = [12, 13, 14].map(row => ({
+  label: String(row),
+  note: row === 13 ? 'Exit' : undefined,
+  seats: ['A', 'B', ' ', 'D', 'E'].map(letter =>
+    letter === ' '
+      ? null
+      : {
+          accessible: `${row}${letter}` === '14E',
+          id: `${row}${letter}`,
+          label: letter,
+          status: seatMapStatuses[`${row}${letter}`],
+          tier: row < 14 ? 'legroom' : undefined
+        }
+  ),
+  spaceBefore: row === 13
+}))
+
+const seatMapTables = ['Aurora', ''].map((label, table) => ({
+  id: `table-${table}`,
+  label,
+  rows: [
+    {
+      seats: Array.from({ length: 4 + table }, (_, seat) => ({
+        id: `${table}-${seat + 1}`,
+        label: String(seat + 1),
+        status: seat === 1 ? 'taken' : 'available'
+      }))
+    }
+  ]
+}))
+
 const selectPlans = ['Free', 'Pro', { disabled: true, label: 'Team', value: 'team' }]
 const comboboxFrameworks = ['Astro', 'React', 'Web Components']
 const mentionsPeople = ['alice', 'bob', 'carol']
@@ -31,6 +65,8 @@ const tagGroupRemovable = (h, value, label) =>
   )
 
 const characterCountLocale = 'en'
+const formFieldVariants = ['outline', 'filled', 'underline', 'quiet']
+const formLabelPlacements = ['top', 'inside', 'start']
 const settingsRowControl = h => control => h('input', { ...control, type: 'checkbox' })
 
 export default ({ h, L }) => ({
@@ -108,6 +144,19 @@ export default ({ h, L }) => ({
     h('span', null, 'Monday')
   ),
   'checkbox-group-no-legend': h(L.CheckboxGroup, { legend: '' }, 'Choices'),
+  // CheckboxCard and RadioCard rows render ARIA buttons, so tests/inputs_choices_markup.rs covers them.
+  'choice-list-default': h(
+    L.ChoiceList,
+    { legend: 'Delivery' },
+    h('span', null, 'Standard'),
+    h('span', null, 'Express')
+  ),
+  'choice-list-disabled-class': h(
+    L.ChoiceList,
+    { 'aria-label': 'Topics', className: 'extra', disabled: true },
+    h('span', null, 'Design')
+  ),
+  'choice-list-no-legend': h(L.ChoiceList, { legend: '' }, 'Choices'),
   'combobox-aria-label': h(L.Combobox, {
     'aria-label': 'Framework',
     list: 'framework-aria',
@@ -227,6 +276,42 @@ export default ({ h, L }) => ({
   'error-summary-record': h(L.ErrorSummary, {
     errors: { email: 'Enter an email address.', form: 'Try again later.', name: '  ', root: 'Session expired.' }
   }),
+  'field-group-class-disabled': h(
+    L.FieldGroup,
+    { 'aria-label': 'Address', className: 'extra', disabled: true, id: 'address' },
+    h(L.Field, null, 'Street')
+  ),
+  'field-group-default': h(
+    L.FieldGroup,
+    { legend: 'Card details' },
+    h(
+      L.Field,
+      { controlId: 'card-number' },
+      h(L.Label, { htmlFor: 'card-number' }, 'Card number'),
+      h(L.Input, { id: 'card-number' })
+    ),
+    h(
+      L.Field,
+      { controlId: 'card-expiry', span: 'half' },
+      h(L.Label, { htmlFor: 'card-expiry' }, 'Expiry'),
+      h(L.Input, { id: 'card-expiry' })
+    ),
+    h(
+      L.Field,
+      { controlId: 'card-code', span: 'half' },
+      h(L.Label, { htmlFor: 'card-code' }, 'Code'),
+      h(L.Input, { id: 'card-code' })
+    )
+  ),
+  'field-group-no-legend': h(L.FieldGroup, { legend: '' }, 'Fields'),
+  'form-actions-default': h(L.FormActions, null, h(L.Button, { type: 'submit' }, 'Save')),
+  'form-actions-empty-status': h(L.FormActions, { status: '' }, 'Save'),
+  'form-actions-sticky-status-class': h(
+    L.FormActions,
+    { className: 'extra', id: 'actions', status: 'Unsaved changes', sticky: true },
+    h(L.Button, { type: 'reset', variant: 'ghost' }, 'Discard'),
+    h(L.Button, { type: 'submit' }, 'Save changes')
+  ),
   'form-busy-override': h(L.Form, { 'aria-busy': false, status: 'submitting' }, 'Saving'),
   'form-default': h(L.Form, null, h(L.Button, { type: 'submit' }, 'Save')),
   'form-enhanced-success-class': h(
@@ -235,6 +320,33 @@ export default ({ h, L }) => ({
     'Saved'
   ),
   'form-error': h(L.Form, { status: 'error' }, 'Failed'),
+  ...Object.fromEntries(
+    formFieldVariants.map(fieldVariant => [`form-field-variant-${fieldVariant}`, h(L.Form, { fieldVariant }, 'Fields')])
+  ),
+  'form-filled-inside': h(
+    L.Form,
+    { className: 'extra', enhance: true, fieldVariant: 'filled', labelPlacement: 'inside' },
+    'Fields'
+  ),
+  ...Object.fromEntries(
+    formLabelPlacements.map(labelPlacement => [
+      `form-label-placement-${labelPlacement}`,
+      h(L.Form, { labelPlacement }, 'Fields')
+    ])
+  ),
+  'form-section-default': h(L.FormSection, { title: 'Profile' }, h(L.Field, null, 'Name')),
+  'form-section-empty-description': h(L.FormSection, { description: '', headingLevel: 9, title: 'Contact' }, 'Fields'),
+  'form-section-options': h(
+    L.FormSection,
+    {
+      className: 'extra',
+      description: 'People see this on your public page.',
+      headingLevel: 3,
+      id: 'profile',
+      title: 'Profile'
+    },
+    h(L.Field, null, 'Name')
+  ),
   'form-submitting': h(L.Form, { status: 'submitting' }, 'Saving'),
   'inline-edit-constraints': h(L.InlineEdit, {
     label: 'Code',
@@ -410,6 +522,7 @@ export default ({ h, L }) => ({
     value: '7'
   }),
   'password-field-default': h(L.PasswordField, { id: 'password', name: 'password' }),
+  'password-field-disabled': h(L.PasswordField, { disabled: true, id: 'password' }),
   'password-field-generated-id': h(L.PasswordField, null),
   'password-field-hint-error': h(L.PasswordField, {
     'aria-describedby': 'pw-policy',
@@ -448,6 +561,69 @@ export default ({ h, L }) => ({
     type: 'text'
   }),
   'search-field-default': h(L.SearchField, { 'aria-label': 'Search' }),
+  'seat-map-arc-localized': h(L.SeatMap, {
+    defaultValue: ['A2'],
+    label: 'Elige tus asientos',
+    labels: {
+      none: 'Ningún asiento',
+      rowSummary: 'Fila {row}: {available} de {total} libres',
+      seat: 'Asiento {seat}',
+      stage: 'Escenario'
+    },
+    layout: 'arc',
+    plan: 'oooo\nooxxoo\n\noooWoooo',
+    showKey: false,
+    showSummary: false
+  }),
+  'seat-map-cabin': h(L.SeatMap, {
+    className: 'extra',
+    defaultValue: ['13A', '12B', '12A'],
+    id: 'flight',
+    label: 'Choose your seats',
+    layout: 'cabin',
+    max: 3,
+    name: 'seats',
+    required: true,
+    rows: seatMapCabin,
+    tiers: [seatMapLegroom, { id: 'club', label: 'Club', tone: 'neutral' }]
+  }),
+  'seat-map-cabin-read-only': h(L.SeatMap, {
+    label: 'Flight 12',
+    layout: 'cabin',
+    readOnly: true,
+    rows: seatMapCabin,
+    size: 'lg',
+    stage: 'Front',
+    tiers: [seatMapLegroom]
+  }),
+  'seat-map-capacity': h(L.SeatMap, {
+    capacity: { held: 8, taken: 52, total: 80 },
+    className: 'extra',
+    label: 'Main hall',
+    size: 'sm'
+  }),
+  'seat-map-capacity-arc': h(L.SeatMap, {
+    capacity: { blocked: 12, rows: 9, taken: 210, total: 360 },
+    label: 'Arena',
+    layout: 'arc',
+    stage: false
+  }),
+  'seat-map-empty': h(L.SeatMap, { label: 'Seats', rows: [] }),
+  'seat-map-plan': h(L.SeatMap, {
+    disabled: true,
+    form: 'booking',
+    label: 'Theater seats',
+    name: 'seat',
+    plan: 'oox_oo\noo__ho\n\nVIP: o#Wo\n12: oo',
+    stage: 'Screen',
+    value: ['VIP1']
+  }),
+  'seat-map-tables': h(L.SeatMap, {
+    defaultValue: ['1-3'],
+    label: 'Choose a place at a table',
+    layout: 'tables',
+    sections: seatMapTables
+  }),
   'select-aria': h(L.Select, {
     'aria-describedby': 'plan-hint',
     'aria-errormessage': 'plan-error',

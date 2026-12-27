@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs'
+
 import { describe, expect, test as it } from 'vitest'
 
 import {
@@ -9,8 +11,88 @@ import {
   resolveLumenDatePickerValue,
   resolveLumenDateRangeEndChange,
   resolveLumenDateRangeStartChange,
-  resolveLumenSearchFieldState
+  resolveLumenSearchFieldState,
+  resolveLumenSwitchColors
 } from './form-recipes.js'
+import { createLumenTheme } from './theme.js'
+import { auraTheme } from './themes/aura.js'
+import { classicTheme } from './themes/classic.js'
+import { dotsTheme } from './themes/dots.js'
+import { luminousTheme } from './themes/luminous.js'
+import { monoTheme } from './themes/mono.js'
+import { paperTheme } from './themes/paper.js'
+import { santi020kTheme } from './themes/santi020k.js'
+import { signalTheme } from './themes/signal.js'
+import { studioTheme } from './themes/studio.js'
+import { voltageTheme } from './themes/voltage.js'
+
+const namedThemes = {
+  aura: auraTheme,
+  classic: classicTheme,
+  dots: dotsTheme,
+  luminous: luminousTheme,
+  mono: monoTheme,
+  paper: paperTheme,
+  santi020k: santi020kTheme,
+  signal: signalTheme,
+  studio: studioTheme,
+  voltage: voltageTheme
+}
+
+const switchThemes = (['light', 'dark'] as const).flatMap(scheme => [
+  { name: 'default', scheme, theme: createLumenTheme(scheme) },
+  ...Object.entries(namedThemes).map(([name, definition]) => ({
+    name,
+    scheme,
+    theme: createLumenTheme(scheme, { definition })
+  }))
+])
+
+/** The WCAG contrast ratio between two opaque `#RRGGBB` colors. */
+const contrastRatio = (first: string, second: string): number => {
+  const [lighter = 0, darker = 0] = [first, second]
+    .map(color =>
+      [0.2126, 0.7152, 0.0722].reduce((sum, weight, index) => {
+        const channel = Number.parseInt(color.slice(1 + index * 2, 3 + index * 2), 16) / 255
+
+        return sum + weight * (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+      }, 0)
+    )
+    .sort((left, right) => right - left)
+
+  return (lighter + 0.05) / (darker + 0.05)
+}
+
+describe('switch contrast', () => {
+  it('measures every packaged theme', () => {
+    const packaged = readdirSync(new URL('./themes', import.meta.url))
+      .filter(file => file.endsWith('.generated.ts'))
+      .map(file => file.replace('.generated.ts', ''))
+
+    expect(Object.keys(namedThemes).sort()).toEqual(packaged.sort())
+  })
+
+  // WCAG 1.4.11 asks for 3:1 between a control's parts and what they sit on.
+  it.each(switchThemes)('keeps the unchecked $name $scheme switch at 3:1', ({ theme }) => {
+    const { colors } = theme
+    const { knob, track, trackBorder } = resolveLumenSwitchColors(theme, false)
+
+    expect(contrastRatio(knob, track)).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(trackBorder, track)).toBeGreaterThanOrEqual(3)
+
+    // iOS and Android switches draw no edge, so the knob must also stand out from the page.
+    for (const background of [colors.canvas, colors.surface, colors.surfaceMuted, colors.surfaceStrong]) {
+      expect(contrastRatio(trackBorder, background)).toBeGreaterThanOrEqual(3)
+      expect(contrastRatio(knob, background)).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it.each(switchThemes)('keeps the checked $name $scheme knob at 3:1', ({ theme }) => {
+    const { knob, track } = resolveLumenSwitchColors(theme, true)
+
+    expect(contrastRatio(knob, track)).toBeGreaterThanOrEqual(3)
+  })
+})
 
 describe('Lumen React Native form component recipes', () => {
   it('shows the clear action only for editable non-empty queries', () => {

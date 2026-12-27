@@ -35,7 +35,7 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 4.5.0](https://github.com/santi020k/quality/releases/tag/v4.5.0) before running the hook installer.
+Install [Quality CLI 4.5.1](https://github.com/santi020k/quality/releases/tag/v4.5.1) before running the hook installer.
 `.quality-version` pins that release, and newer 4.x releases warn about an older pin.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
@@ -217,9 +217,11 @@ qualification run is required.
 
 Apple CI also classifies ordinary pull requests before allocating macOS runners. Web component
 changes retain the docs and framework visual checks without compiling unrelated Swift or React
-Native consumers. Native sources and capture baselines select their owning checks; shared foundations,
-dependencies, workflow tooling, and unmapped paths select the complete Apple suite. Every existing
-named check remains present: unaffected modes verify the successful classification on Linux. Missing
+Native consumers. Native sources and capture baselines select their owning checks. The pnpm lockfile and
+workspace file select the React Native consumer and the screenshots, not the Swift and capture jobs,
+which use no npm package; a regression test fails when a Swift script imports one. Rust crates select only
+the docs screenshots. Shared foundations, workflow tooling, and unmapped paths select the complete Apple
+suite. Every existing named check remains present: unaffected modes verify the successful classification on Linux. Missing
 classification, invalid outputs, and incomplete selected capture shards fail the gate.
 
 Same-repository `release/` pull requests, including Quality's `release/next`, and manual Apple workflow runs
@@ -284,8 +286,8 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v4.5.0 source revision
-`3705db634bd082c1b08a7ab688730a638ff918d5`. Workflows that run the CLI itself use
+All shared Quality workflows and setup actions are pinned to the published v4.5.1 source revision
+`92057e0741feb659d2e6b7fc7adea1a91fbea2fb`. Workflows that run the CLI itself use
 `santi020k/quality/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
 outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate
@@ -333,7 +335,9 @@ warnings. Production runs serialize without cancelling delivery. Rerun failed jo
 Every new workflow run builds fresh docs; clock, network, and Git metadata inputs are not assumed
 cache-safe. The main-only deployment job caches dependency builds in a dedicated Turbo cache
 namespace bound to the resolved Node, pnpm, OS, and architecture. It then runs the docs build directly,
-so cached dependency outputs never substitute for fresh pages, OG images, or the deployment archive. The docs performance workflow reuses browser binaries while refreshing system dependencies,
+so cached dependency outputs never substitute for fresh pages or the deployment archive. Social cards are the
+exception: with the same renderer versions, the job restores the index of the last deployment's cards, and the
+generator redraws each tracked card whose data, sources, configuration or bytes no longer match it. The docs performance workflow reuses browser binaries while refreshing system dependencies,
 and reads the Turbo remote cache that CI populates; only the deployment build is always fresh.
 
 CI runs repository lint, workflow contracts, and dependency security before expensive builds.
@@ -364,19 +368,22 @@ HTTP mirrors are present. It preserves other mirrors, package signatures, TLS ve
 bounded network retries. Browser-cache hits still install the operating-system packages the browsers
 need. apt reuses the package files earlier runs fetched, cached per runner image with older entries
 as a fallback, and downloads only the files that are missing or out of date.
-Quality's pinned pnpm setup action restores Turbo task outputs, while Java setup caches Gradle
-dependencies. Cache hits accelerate work but never replace the required checks or release approval.
+Quality's pinned pnpm setup action restores Turbo task outputs, while the Compose Gradle action and Java
+setup restore Gradle dependencies. Cache hits accelerate work but never replace the required checks or release approval.
 GitHub shares a cache saved from `main` with every pull request, but keeps a cache saved by a pull
 request private to it. The `Seed CI caches` workflow therefore saves the pnpm store, Playwright
 browsers, Compose Gradle dependencies, and Swift build directories from `main` whenever their inputs
 change, using the keys the pull request jobs compute. It also runs daily, because the browser system
 packages follow the runner image. Pull requests whose Playwright version, lockfile and Gradle files
-match `main` then only read those caches, and Apple pull request jobs never write Swift builds. Keep
+match `main` then only read those caches, and Apple pull request jobs never write Swift builds. The Figma
+exports save their Gradle cache from `main` for the same reason. Keep
 the keys in both places identical; `scripts/workflow-scope.test.mjs` enforces it. Run the workflow
 manually from `main` to reseed after GitHub evicts unused entries.
 Workspace package tests run without a browser. The motion app's browser suite is its `test:browser`
-script, which the motion lane of the browser contracts runs after building the preview, and the build
-matrix installs Chromium only for the accessibility suites on the 22.x line.
+script, which the motion lane of the browser contracts runs after building the preview. The accessibility
+suite runs in two shards beside the build matrix, and the release canaries skip it when CI runs it for the
+same revision. Release pull requests leave it to the canaries. The required `Build and validate (22.x)`
+check passes only when the workspace builds and the selected accessibility shards pass.
 The matrix limits concurrent Turbo tasks to half the runner's logical CPUs because each Vitest
 suite uses two workers. `LUMEN_VITEST_MAX_WORKERS` raises that bound for a run that owns its machine,
 as the CI coverage lane does. Parallel Playwright suites use two workers locally and up to four in
@@ -543,12 +550,17 @@ verify something they could not confidently complete before reading it.
 ## Docs performance
 
 After building docs, run `pnpm run check:docs-performance` with Playwright Chromium installed
-(`pnpm exec playwright install chromium`). The dedicated Docs Performance workflow measures
-mobile Lighthouse on the homepage, icons, Button documentation, and AI guide, and retains JSON
-reports. Budgets require performance at least 90, accessibility and SEO at 100, LCP at most
-3.5 seconds, TBT at most 200 ms, and CLS at most 0.1. The LCP ceiling accommodates CI variation;
-the user-experience target remains 2.5 seconds. These lab checks do not establish field Core Web
-Vitals. Reports, browser traces, and DevTools logs are generated under
+(`pnpm exec playwright install chromium`). The Docs Performance workflow checks the gzip size of
+each public page’s HTML and linked Astro stylesheets against route budgets. The smallest v6.1
+docs page sets the shared limit. The changelog, large maps and starter pages have individual limits.
+See [7.1 page measurements](docs/import-and-icon-performance.md#docs-page-sizes-in-71) for the
+routes that exceeded their original limits and the measurements behind the updates.
+
+Mobile Lighthouse covers the homepage, icons, Button documentation, AI guide, five starter
+layouts, and a blog post. Each route must meet its v6.1 LCP in milliseconds, rounded up. See
+`scripts/lib/docs-performance.mjs` for the measurements. Performance must reach 90, accessibility
+and SEO must reach 100, TBT must stay at or below 200 ms, and CLS at or below 0.1. These lab
+checks do not establish field Core Web Vitals. Reports, browser traces, and DevTools logs are generated under
 `apps/docs/.astro/lighthouse` and stay out of commits. The Docs Performance workflow uploads them
 for diagnosing slow hosted runs without changing the budgets.
 

@@ -1,6 +1,7 @@
 package com.santi020k.lumen
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.state.ToggleableState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -179,8 +180,30 @@ class NativeVisualParityTest {
     }
 
     @Test
-    fun defaultThemeSwitchesOutlineTheUncheckedTrackInMutedInk() {
-        assertEquals(light.inkMuted, lumenSwitchUncheckedBorder(light, defaultTheme = true))
-        assertEquals(dark.line, lumenSwitchUncheckedBorder(dark, defaultTheme = false))
+    fun uncheckedSwitchKeepsItsThumbAndEdgeAtThreeToOneInEveryTheme() {
+        // The generated object lists every theme, so a new one is measured without editing this test.
+        val named = LumenNamedThemes::class.java.methods
+            .filter { it.parameterCount == 0 && it.returnType == LumenNamedTheme::class.java }
+            .associate { it.name.removePrefix("get") to it.invoke(LumenNamedThemes) as LumenNamedTheme }
+        assertTrue("Found only ${named.keys}", named.size >= 9)
+
+        val palettes = named.flatMap { (name, theme) -> listOf("$name light" to theme.light, "$name dark" to theme.dark) } +
+            listOf("default light" to light, "default dark" to dark)
+        for ((name, colors) in palettes) {
+            val switch = lumenSwitchUncheckedPalette(colors)
+            assertEquals(LumenSwitchUncheckedPalette(colors.inkMuted, colors.surfaceStrong, colors.inkMuted), switch)
+            assertContrast("$name thumb", switch.thumb, switch.track)
+            for (background in listOf(colors.canvas, colors.surface, colors.surfaceMuted, colors.surfaceStrong)) {
+                assertContrast("$name edge", switch.border, background)
+            }
+            assertContrast("$name checked thumb", colors.onBrand, colors.brandSolid)
+        }
+    }
+
+    /** WCAG 1.4.11 asks for 3:1 between a control's parts and what they sit on. */
+    private fun assertContrast(part: String, first: Color, second: Color) {
+        val (lighter, darker) = listOf(first.luminance(), second.luminance()).sortedDescending()
+        val ratio = (lighter + 0.05f) / (darker + 0.05f)
+        assertTrue("$part is $ratio:1", ratio >= 3f)
     }
 }

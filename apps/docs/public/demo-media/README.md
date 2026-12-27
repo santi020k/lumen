@@ -8,16 +8,20 @@ These images are **AI-generated** sample content for the media component example
 not real places and the portraits are not real people. Don't use them to represent a real person,
 customer, or product photo.
 
-| File                    | Used by                                                                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| `lake-dusk.webp`        | Parallax, ImageComparison, AspectRatio, MediaFilmstrip, MediaThumbnail, studio workspace, editorial guide |
-| `lake-dusk-muted.webp`  | ImageComparison (before), studio workspace                                                                |
-| `coast-morning.webp`    | AttachmentPreview, MediaFilmstrip, MediaThumbnail, studio workspace                                       |
-| `highland-path.webp`    | MediaViewport, MediaFilmstrip, MediaThumbnail (error state)                                               |
-| `portrait-beard.webp`   | AnimatedPortrait                                                                                          |
-| `portrait-curly.webp`   | Avatar, component stress test                                                                             |
-| `portrait-glasses.webp` | Avatar, component stress test                                                                             |
-| `workspace-desk.webp`   | CoverImage                                                                                                |
+`chime.mp3` is a nine-second chime that a script built from sine tones on 2026-12-25. No recording,
+sample or generative audio model was used, so it has no C2PA manifest.
+
+| File                    | Used by                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `lake-dusk.webp`        | Parallax, ImageComparison, AspectRatio, MediaFilmstrip, MediaThumbnail, studio workspace, editorial guide, DotImage |
+| `lake-dusk-muted.webp`  | ImageComparison (before), studio workspace                                                                          |
+| `coast-morning.webp`    | AttachmentPreview, MediaFilmstrip, MediaThumbnail, studio workspace, DotImage                                       |
+| `highland-path.webp`    | MediaViewport, MediaFilmstrip, MediaThumbnail (error state)                                                         |
+| `portrait-beard.webp`   | AnimatedPortrait                                                                                                    |
+| `portrait-curly.webp`   | Avatar, component stress test                                                                                       |
+| `portrait-glasses.webp` | Avatar, component stress test                                                                                       |
+| `workspace-desk.webp`   | CoverImage                                                                                                          |
+| `chime.mp3`             | DotWave, VoiceRecorder                                                                                              |
 
 The [layout guide](../../src/pages/guides/design-with-lumen.astro),
 [Design playground](../../src/pages/guides/design-playground.astro) and

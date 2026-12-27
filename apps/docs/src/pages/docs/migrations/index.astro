@@ -9,7 +9,6 @@ import {
   CardTitle,
   Code,
   Link,
-  Marker,
   Stack,
   Timeline,
   TimelineItem
@@ -90,7 +89,7 @@ const previousGuides = [
       <div class="docs-upgrade-feature__copy">
         <div class="docs-upgrade-feature__badges">
           <Badge variant="secondary">Lumen 7</Badge>
-          <Marker variant={lumen7.published ? 'success' : 'warning'}>{lumen7.label}</Marker>
+          <Badge dot variant={lumen7.published ? 'success' : 'warning'}>{lumen7.label}</Badge>
         </div>
         <h2 id="upgrade-v7-title">Lumen 6 → Lumen 7</h2>
         <p>

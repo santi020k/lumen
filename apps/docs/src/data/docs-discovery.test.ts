@@ -100,8 +100,9 @@ const searchDestinations = (query: string): string[] =>
   getMatchedSearchItems(docsSearchIndex, normalizeSearchText(query)).map(item => item.href)
 
 describe('documentation discovery', () => {
-  it('finds all 16 chart guides by name and by the question they answer', () => {
-    expect(chartGuides).toHaveLength(16)
+  it('finds every chart guide by name and by the question it answers', () => {
+    expect(chartGuides).toHaveLength(17)
+    expect(chartTopics[0].description).toContain(`${chartGuides.length} chart types`)
 
     for (const guide of chartGuides) {
       const href = `/docs/components/${guide.slug}`
@@ -115,7 +116,7 @@ describe('documentation discovery', () => {
   })
 
   it('finds every React hook at its focused page rather than an old framework-page anchor', () => {
-    expect(reactHookGuides).toHaveLength(19)
+    expect(reactHookGuides).toHaveLength(20)
 
     for (const hook of reactHookGuides) {
       expect(searchDestinations(hook.name)[0]).toBe(hook.href)

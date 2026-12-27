@@ -56,7 +56,8 @@ const controls = [
   ['lumen-textarea', 'Multi-line string'],
   ['lumen-select / lumen-list-box', 'Native select-backed scalar or repeated values'],
   ['lumen-password-field', 'Native password input with visibility enhancement'],
-  ['lumen-input-otp', 'Native one-time-code string']
+  ['lumen-input-otp', 'Native one-time-code string'],
+  ['lumen-seat-map', 'Repeated values from native checkboxes, one seat id each']
 ] as const
 ---
 
@@ -143,6 +144,20 @@ const controls = [
           <p class="mt-2 text-sm/6 text-ink-soft">
             The data-ui-form enhancement emits ui:validate, ui:invalid, and ui:valid while retaining
             the browser Constraint Validation API.
+          </p>
+        </Card>
+        <Card variant="muted">
+          <h3 class="font-bold text-ink">Server errors</h3>
+          <p class="mt-2 text-sm/6 text-ink-soft">
+            Validation clears only the errors it added. A message your server rendered in
+            lumen-field-error stays after blur and reset, until the field fails a native check.
+          </p>
+        </Card>
+        <Card variant="muted">
+          <h3 class="font-bold text-ink">Shadow roots</h3>
+          <p class="mt-2 text-sm/6 text-ink-soft">
+            Registration reaches forms in the document. For a form inside your own shadow root, call
+            enhanceLumenForms(shadowRoot) after rendering it.
           </p>
         </Card>
       </div>

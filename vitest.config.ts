@@ -19,6 +19,9 @@ const alias = {
   ),
   '@santi020k/lumen-core/language': fileURLToPath(new URL('./packages/core/src/language.ts', import.meta.url)),
   '@santi020k/lumen-core/native-input': fileURLToPath(new URL('./packages/core/src/native-input.ts', import.meta.url)),
+  '@santi020k/lumen-core/liquid-button': fileURLToPath(
+    new URL('./packages/core/src/liquid-button.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/loading': fileURLToPath(new URL('./packages/core/src/loading.ts', import.meta.url)),
   '@santi020k/lumen-core/anchor': fileURLToPath(new URL('./packages/core/src/anchor.ts', import.meta.url)),
   '@santi020k/lumen-core/media-workspace': fileURLToPath(
@@ -37,8 +40,17 @@ const alias = {
   '@santi020k/lumen-core/content-lists': fileURLToPath(
     new URL('./packages/core/src/content-lists.ts', import.meta.url)
   ),
+  '@santi020k/lumen-core/form-appearance': fileURLToPath(
+    new URL('./packages/core/src/form-appearance.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/forms': fileURLToPath(new URL('./packages/core/src/forms.ts', import.meta.url)),
+  '@santi020k/lumen-core/list-box': fileURLToPath(new URL('./packages/core/src/list-box.ts', import.meta.url)),
+  '@santi020k/lumen-core/calendar': fileURLToPath(new URL('./packages/core/src/calendar.ts', import.meta.url)),
+  '@santi020k/lumen-core/rich-text': fileURLToPath(new URL('./packages/core/src/rich-text.ts', import.meta.url)),
   '@santi020k/lumen-core/dialog-form': fileURLToPath(new URL('./packages/core/src/dialog-form.ts', import.meta.url)),
+  '@santi020k/lumen-core/form-controller': fileURLToPath(
+    new URL('./packages/core/src/form-controller.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/text': fileURLToPath(new URL('./packages/core/src/text.ts', import.meta.url)),
   '@santi020k/lumen-core/selection-bar': fileURLToPath(
     new URL('./packages/core/src/selection-bar.ts', import.meta.url)
@@ -49,6 +61,7 @@ const alias = {
   '@santi020k/lumen-core/image-comparison': fileURLToPath(
     new URL('./packages/core/src/image-comparison.ts', import.meta.url)
   ),
+  '@santi020k/lumen-core/qr-code': fileURLToPath(new URL('./packages/core/src/qr-code.ts', import.meta.url)),
   '@santi020k/lumen-core/swipe-card': fileURLToPath(new URL('./packages/core/src/swipe-card.ts', import.meta.url)),
   '@santi020k/lumen-core/tokens': fileURLToPath(new URL('./packages/core/src/tokens.ts', import.meta.url)),
   '@santi020k/lumen-core/virtual-list': fileURLToPath(new URL('./packages/core/src/virtual-list.ts', import.meta.url)),
@@ -70,6 +83,18 @@ const alias = {
     new URL('./packages/core/src/world-map-data.generated.ts', import.meta.url)
   ),
   '@santi020k/lumen-core/world-map': fileURLToPath(new URL('./packages/core/src/world-map.ts', import.meta.url)),
+  '@santi020k/lumen-core/dot-model': fileURLToPath(new URL('./packages/core/src/dot-model.ts', import.meta.url)),
+  '@santi020k/lumen-core/dot-studio': fileURLToPath(new URL('./packages/core/src/dot-studio.ts', import.meta.url)),
+  '@santi020k/lumen-core/dot-veil-model': fileURLToPath(
+    new URL('./packages/core/src/dot-veil-model.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/dot-veil-options': fileURLToPath(
+    new URL('./packages/core/src/dot-veil-options.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/voice-recorder': fileURLToPath(
+    new URL('./packages/core/src/voice-recorder.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/dots': fileURLToPath(new URL('./packages/core/src/dots.ts', import.meta.url)),
   '@santi020k/lumen-core/motion-intensity': fileURLToPath(
     new URL('./packages/core/src/motion-intensity.ts', import.meta.url)
   ),

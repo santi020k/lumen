@@ -7,6 +7,7 @@ import '@santi020k/lumen-astro/styles/themes/luminous.css'
 import '@santi020k/lumen-astro/styles/themes/voltage.css'
 import '@santi020k/lumen-astro/styles/themes/studio.css'
 import '@santi020k/lumen-astro/styles/themes/aura.css'
+import '@santi020k/lumen-astro/styles/themes/dots.css'
 import '@santi020k/lumen-astro/styles/themes/signal.css'
 import '@santi020k/lumen-astro/styles/effects/glass.css'
 import '../styles/harbor.css'
@@ -155,6 +156,13 @@ const structuredData = JSON.stringify(
     <!-- ThemeScript owns the mode. Layer the saved family and brand over it before paint. -->
     <script is:inline define:vars={{ families, starterFamilyKey }}>
       const root = document.documentElement
+
+      // Reserve the collapsed header before paint. Restore the static links if the runtime fails.
+      root.dataset.starterMenuPending = ''
+      setTimeout(() => {
+        delete root.dataset.starterMenuPending
+      }, 2500)
+
       const mode = root.classList.contains('dark') ? 'dark' : 'light'
       let savedFamily
 

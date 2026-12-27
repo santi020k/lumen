@@ -1,8 +1,10 @@
+import { chartGuides } from './chart-guides'
+
 export const chartTopics = [
   {
     href: '/docs/web/data-visualization',
     label: 'All charts',
-    description: 'Choose among 16 chart types by the question you want to answer.'
+    description: `Choose among ${chartGuides.length} chart types by the question you want to answer.`
   },
   {
     href: '/docs/web/data-visualization/setup',

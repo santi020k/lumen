@@ -65,9 +65,15 @@ data class LumenSearchFieldState(val showClearAction: Boolean) {
     }
 }
 
-/** The unchecked switch edge: muted ink on the default theme, as the web v6 switch; else the line. */
-internal fun lumenSwitchUncheckedBorder(colors: LumenColorPalette, defaultTheme: Boolean): Color =
-    if (defaultTheme) colors.inkMuted else colors.line
+/** The colors of an unchecked switch. */
+internal data class LumenSwitchUncheckedPalette(val thumb: Color, val track: Color, val border: Color)
+
+/**
+ * The unchecked switch rests on surface-strong with its thumb and edge in muted ink, so both stand
+ * out at 3:1 or more in every theme (WCAG 1.4.11).
+ */
+internal fun lumenSwitchUncheckedPalette(colors: LumenColorPalette): LumenSwitchUncheckedPalette =
+    LumenSwitchUncheckedPalette(thumb = colors.inkMuted, track = colors.surfaceStrong, border = colors.inkMuted)
 
 /**
  * A labeled switch row with one toggle target.
@@ -94,6 +100,7 @@ fun LumenToggle(
     val colors = LocalLumenTheme.current.colors
     val widthModifier = if (showLabel) Modifier.fillMaxWidth() else Modifier
     val stateLabel = if (checked) onLabel else offLabel
+    val unchecked = lumenSwitchUncheckedPalette(colors)
 
     Row(
         modifier = modifier
@@ -137,9 +144,9 @@ fun LumenToggle(
             colors = SwitchDefaults.colors(
                 checkedThumbColor = colors.onBrand,
                 checkedTrackColor = colors.brandSolid,
-                uncheckedThumbColor = colors.surface,
-                uncheckedTrackColor = colors.surfaceStrong,
-                uncheckedBorderColor = lumenSwitchUncheckedBorder(colors, defaultTheme = LocalLumenNamedTheme.current == null)
+                uncheckedThumbColor = unchecked.thumb,
+                uncheckedTrackColor = unchecked.track,
+                uncheckedBorderColor = unchecked.border
             )
         )
     }
@@ -356,14 +363,28 @@ private fun LumenDateFieldLayout(
     enabled: Boolean
 ) {
     val colors = LocalLumenTheme.current.colors
+    val look = lumenFieldLook()
+    val cell = rememberLumenFieldCell(look)
+    val supportingText = errorMessage ?: description
 
-    Column(
-        modifier = modifier.semantics {
+    LumenTriggerFieldStack(
+        label = label,
+        look = look,
+        modifier = modifier.lumenFieldCell(cell).semantics {
             if (errorMessage != null) error(errorMessage)
         },
-        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+        below = if (supportingText == null) {
+            null
+        } else {
+            {
+                Text(
+                    text = supportingText,
+                    color = if (errorMessage == null) colors.inkMuted else lumenStatusTextColor(colors.danger),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
     ) {
-        LumenFieldLabel(label)
         LumenFieldTrigger(
             text = value,
             trailingIcon = LumenChromeIcons.Calendar,
@@ -371,21 +392,14 @@ private fun LumenDateFieldLayout(
             expanded = expanded,
             enabled = enabled,
             invalid = errorMessage != null,
+            labelInside = look.labelInside,
+            cell = cell,
             onClick = onClick,
             modifier = Modifier.semantics {
                 contentDescription = "$label: $value"
                 if (errorMessage != null) error(errorMessage)
             }
         )
-        val supportingText = errorMessage ?: description
-
-        if (supportingText != null) {
-            Text(
-                text = supportingText,
-                color = if (errorMessage == null) colors.inkMuted else lumenStatusTextColor(colors.danger),
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
     }
 }
 

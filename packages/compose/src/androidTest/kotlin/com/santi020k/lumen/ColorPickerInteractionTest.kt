@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -40,7 +41,7 @@ class ColorPickerInteractionTest {
     private fun slider(label: String) = rule.onNode(hasContentDescription(label) and
         SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo), useUnmergedTree = true)
     private fun change(label: String, value: Float) {
-        slider(label).performSemanticsAction(SemanticsActions.SetProgress) { it(value) }
+        slider(label).performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(value)) }
         rule.waitForIdle()
     }
 }

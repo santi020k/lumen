@@ -1,4 +1,5 @@
-import { type ReactElement, type ReactNode, useEffect, useState } from 'react'
+import type { LumenSkeletonPattern } from '@santi020k/lumen-core/loading'
+import { type ReactElement, type ReactNode, useEffect, useId, useState } from 'react'
 import {
   Animated,
   type DimensionValue,
@@ -10,7 +11,7 @@ import {
   View,
   type ViewProps
 } from 'react-native'
-import { Circle, Line, Polygon, Polyline, Rect, Svg } from 'react-native-svg'
+import { Circle, Defs, Line, Pattern, Polygon, Polyline, Rect, Svg } from 'react-native-svg'
 
 import {
   type LumenBackdropIntensity,
@@ -27,11 +28,13 @@ import {
   resolveLumenSkeletonMotion
 } from './content-recipes.js'
 import { LumenControlContentContext } from './control-content-context.js'
+import { LumenExpandableContent } from './expandable-content.js'
 import { type LumenIllustrationElement, lumenIllustrations } from './illustrations.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
 import { useLumenReducedMotion } from './reduced-motion.js'
 import { LumenRotatingGlyph } from './rotating-glyph.js'
+import { resolveLumenDefaultSkeletonPattern } from './shared-recipes.js'
 import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenGraphicOpacities, lumenGraphicStrokeWidths } from './tokens.generated.js'
@@ -41,14 +44,37 @@ export type LumenSkeletonShape = 'circle' | 'rectangle' | 'text'
 export interface LumenSkeletonProps extends Omit<ViewProps, 'children'> {
   height?: number
   label?: string
+  /**
+   * Use dots for a stationary grid that follows the same pulse as the solid fill. Defaults to dots
+   * in the Dots theme and solid elsewhere.
+   */
+  pattern?: LumenSkeletonPattern
   ref?: LumenViewRef
   shape?: LumenSkeletonShape
   width?: DimensionValue
 }
 
+// A single tiled SVG avoids measuring the parent or mounting a native view for each dot.
+const SkeletonDots = ({ height, ink }: { height: number; ink: string }): ReactElement => {
+  const id = `lumen-skeleton-${useId().replaceAll(':', '')}`
+  const pitch = height / Math.max(1, Math.round(height / 5))
+
+  return (
+    <Svg accessible={false} height="100%" pointerEvents="none" width="100%">
+      <Defs>
+        <Pattern height={pitch} id={id} patternUnits="userSpaceOnUse" width={5}>
+          <Circle cx={2.5} cy={pitch / 2} fill={ink} fillOpacity={0.5} r={1.15} />
+        </Pattern>
+      </Defs>
+      <Rect fill={`url(#${id})`} height="100%" width="100%" />
+    </Svg>
+  )
+}
+
 export const LumenSkeleton = ({
   height = 16,
   label,
+  pattern: patternProp,
   ref,
   shape = 'text',
   style,
@@ -56,6 +82,7 @@ export const LumenSkeleton = ({
   ...props
 }: LumenSkeletonProps): ReactElement => {
   const theme = useLumenTheme()
+  const pattern = patternProp ?? resolveLumenDefaultSkeletonPattern(theme)
   const reducedMotion = useLumenReducedMotion()
   const [opacity] = useState(() => new Animated.Value(lumenSkeletonPulse.restOpacity))
   const safeHeight = resolveLumenSkeletonHeight(height)
@@ -105,7 +132,7 @@ export const LumenSkeleton = ({
       importantForAccessibility={label ? 'yes' : 'no-hide-descendants'}
       style={[
         {
-          backgroundColor: theme.colors.surfaceStrong,
+          ...(pattern === 'dots' ? { overflow: 'hidden' as const } : { backgroundColor: theme.colors.surfaceStrong }),
           borderRadius,
           height: safeHeight,
           opacity,
@@ -113,7 +140,9 @@ export const LumenSkeleton = ({
         },
         style
       ]}
-    />
+    >
+      {pattern === 'dots' ? <SkeletonDots height={safeHeight} ink={theme.colors.inkMuted} /> : null}
+    </Animated.View>
   )
 }
 
@@ -602,16 +631,15 @@ export const LumenDisclosure = ({
         </View>
         <LumenDisclosureIndicator expanded={expanded} />
       </Pressable>
-      {state.contentVisible ? (
-        <View
-          style={{
-            paddingBottom: lumenDisclosureMetrics.inset,
-            paddingHorizontal: lumenDisclosureMetrics.inset
-          }}
-        >
-          <LumenControlContentContext value={theme.colors.inkSoft}>{children}</LumenControlContentContext>
-        </View>
-      ) : null}
+      <LumenExpandableContent
+        expanded={state.contentVisible}
+        contentContainerStyle={{
+          paddingBottom: lumenDisclosureMetrics.inset,
+          paddingHorizontal: lumenDisclosureMetrics.inset
+        }}
+      >
+        {() => <LumenControlContentContext value={theme.colors.inkSoft}>{children}</LumenControlContentContext>}
+      </LumenExpandableContent>
     </View>
   )
 }

@@ -13,7 +13,7 @@
     "dev": "expo start",
     "generate:assets": "./scripts/generate-app-assets.sh",
     "ios": "expo start --ios",
-    "publish:expo-go": "pnpm dlx eas-cli@28.5.0 update --branch expo-go --environment production --platform all",
+    "publish:expo-go": "node ../../.agents/guard-live.mjs lumen/apps/playground-react-native:publish:expo-go && pnpm dlx eas-cli@28.5.0 update --branch expo-go --environment production --platform all",
     "test": "vitest run --config vitest.config.mts",
     "test:a11y:web": "node scripts/test-component-accessibility.mjs",
     "test:appearance:web": "node scripts/test-appearance.mjs",

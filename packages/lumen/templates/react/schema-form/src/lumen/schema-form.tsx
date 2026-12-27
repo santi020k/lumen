@@ -10,8 +10,7 @@ import type { ReactNode, SyntheticEvent } from 'react'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 type SchemaResult<Output> =
-  | { readonly issues?: undefined; readonly value: Output }
-  | { readonly issues: readonly LumenSchemaIssue[] }
+  { readonly issues?: undefined; readonly value: Output } | { readonly issues: readonly LumenSchemaIssue[] }
 
 /**
  * The Standard Schema surface this recipe reads. Zod, Valibot and ArkType schemas implement it, so

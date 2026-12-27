@@ -5,8 +5,8 @@ another agent how to use the library.
 
 ## Choose the right version
 
-This checkout documents the **Lumen 7 preview**. The [release manifest](../registry/release-manifest.json)
-lists build targets. Check publication and the app's resolved versions before using those APIs.
+This checkout documents **Lumen 7**. The [release manifest](../registry/release-manifest.json)
+lists the version of each package. Check the app's resolved versions before using v7 APIs.
 
 1. Read the app's dependency lockfiles and installed public types. Keep the existing major unless
    the user requested an upgrade.
@@ -109,12 +109,56 @@ only after that package version is available. Keep intentional native-control ex
 to specific files with a documented product reason. Library source and fallback implementations
 should not opt into a consumer-only policy.
 
+## Forms with labels, errors and pending state
+
+Since 7.1, use a labelled `Field` and let `Form` run the submission. Don't hand-write a label, a
+required mark, an error paragraph, `aria-describedby` or a pending flag for each field.
+
+- React: `<Form submit={async values => save(values)}>` with `<ErrorSummary />` and
+  `<Field label="Email" name="email" required><Input type="email" /></Field>`. `submit` resolves with
+  `{ email: 'That email is taken.' }` or nothing. Pass server action state as `errors`.
+- Astro: `<Field label="Email" name="email" required>{(control) => <Input {...control} type="email" />}</Field>`
+  in an enhanced `Form`. Listen for `ui:form-submit` and call `event.detail.waitUntil(promise)` to
+  submit from script; without a listener the form posts natively.
+- Elements: `<lumen-field label="Email" required><lumen-input name="email" type="email"></lumen-input></lumen-field>`
+  in a `<form data-ui-form>`, with the same event.
+
+For a rule across fields, pass `validate` to React's `Form`, or call `setLumenFormValidator(form, validator)`
+in Astro and Elements. It returns errors such as `{ end: 'Choose an end date after the start date.' }`.
+For a Zod, Valibot or ArkType schema, pass `createLumenSchemaValidator(schema)`. Don't copy the schema's
+rules into `submit`.
+
+Write messages with `data-error-required` and the other `data-error-*` attributes. When the page isn't
+in the browser's language, pass `messages={resolveLumenValidationMessages(locale)}` to `Form` instead of
+writing every message by hand. All of these helpers come from `@santi020k/lumen-core`. Keep `Label`,
+`FieldError` and a `Field` without `label` for custom layouts. Don't combine `submit` with
+`useFormValidation`, `useLumenFormWorkflow` or React Hook Form.
+
 ## Form integration in v7
 
 For a React `Combobox` that submits one predefined option, use `mode="select"`. Pass
 `name`, `form` and `required` to the component. Use `nativeSelect={{ ref }}` when the form
 library needs a ref to the underlying select. Verify the submitted value, reset, validation
 and keyboard selection after filtering. For editable free text, keep the default mode.
+
+## Form looks and layout
+
+Choose a look per form instead of restyling controls. Set `fieldVariant` (`outline`, `filled`,
+`underline`, `quiet`, `soft`, `inset`) and `labelPlacement` (`top`, `inside`, `start`) once on
+`Form`, or `data-ui-field-variant` and `data-ui-label-placement` on another container and on the
+native form in Elements. Don't repeat them on each field, and don't write CSS for `.ui-input`. Keep
+one look per form. Leave the look out to follow the theme preset's default, and set `outline` when
+the form must keep the box. `soft` suits friendly sign-up forms, `inset` suits dense tools, and
+`quiet` is only for editing content that already exists. All six looks are also available in
+SwiftUI, Compose, React Native, Dioxus, GPUI and ArkUI. A placeholder never replaces a label.
+
+- Group short related fields, such as card details, in `FieldGroup` with `span="half"` on `Field`.
+- Split a long form with `FormSection`, and end it with `FormActions`. Add `sticky` when the form is
+  taller than the screen.
+- Show three or more described options as `RadioCard` or `CheckboxCard` rows in `ChoiceList`. Use
+  `variant="tile"` when an icon helps people choose and `variant="chip"` for short labels.
+- For one question per step or a form written as sentences, install `question-form` or
+  `sentence-form` instead of building it. See the [form recipes](form-recipes.md).
 
 <a id="compose-a-v6-interface"></a>
 
@@ -359,8 +403,8 @@ the application owns requests, streaming, cancellation, storage, and authorizati
 ## Pick the Right Package
 
 Use the requested framework. The [package directory](https://lumen.santi020k.com/docs/packages)
-has copyable commands and registry links for each platform. The v7 versions below are preview targets.
-Keep existing apps on their published versions until the upgrade is approved and available.
+has copyable commands and registry links for each platform. The versions below are the published v7
+packages, except for the ArkUI pilot. Keep an existing app on its major until its upgrade is approved.
 
 | App Target                 | Install                                                                     | Import Components From                       | Style setup                                      |
 | -------------------------- | --------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
@@ -369,11 +413,11 @@ Keep existing apps on their published versions until the upgrade is approved and
 | React Hook Form composites | `@santi020k/lumen-react-hook-form` with Lumen React and `react-hook-form`   | `@santi020k/lumen-react-hook-form`           | Uses React styles                                |
 | Web Components             | `@santi020k/lumen-elements`                                                 | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
 | React Native / Expo        | `@santi020k/lumen-react-native react-native-svg`                            | `@santi020k/lumen-react-native`              | Not applicable                                   |
-| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen-swift`, pinned to `7.0.0` | `LumenUI`                                    | Not applicable                                   |
+| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen-swift`, pinned to `7.1.0` | `LumenUI`                                    | Not applicable                                   |
 | Apple widgets / WidgetKit  | Same Swift package, link `LumenWidgetUI` to the widget extension            | `LumenWidgetUI`                              | Not applicable                                   |
-| Android / Compose          | Maven Central `com.santi020k:lumen-compose:7.0.0`                           | `com.santi020k.lumen`                        | Not applicable                                   |
-| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:7.0.0`                      | `com.santi020k.lumen`                        | Not applicable                                   |
-| Rust / Dioxus              | crates.io `lumen-dioxus = "7.0"`                                            | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
+| Android / Compose          | Maven Central `com.santi020k:lumen-compose:7.1.0`                           | `com.santi020k.lumen`                        | Not applicable                                   |
+| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:7.1.0`                      | `com.santi020k.lumen`                        | Not applicable                                   |
+| Rust / Dioxus              | crates.io `lumen-dioxus = "7.1"`                                            | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
 | Rust / GPUI theme          | `cargo add lumen-gpui-theme`                                                | `lumen_gpui_theme::prelude`                  | Use a preset or a custom palette                 |
 | Rust / gpui-kit            | `cargo add lumen-gpui`                                                      | `lumen_gpui::prelude`                        | Initialize Lumen before opening windows          |
 | Rust / GPUI CE             | `cargo add lumen-gpui-ce`                                                   | `lumen_gpui_ce::prelude`                     | Initialize Lumen before opening windows          |
@@ -394,7 +438,7 @@ or compatible release-version rule, and apply `.lumenTheme(...)` near the root. 
 `LumenPhone` for phone fields, `LumenIcons` for the icon catalog and `LumenFonts` for bundled fonts.
 
 For Compose, install
-`com.santi020k:lumen-compose:7.0.0` from Maven Central and wrap content in `LumenTheme`. Add
+`com.santi020k:lumen-compose:7.1.0` from Maven Central and wrap content in `LumenTheme`. Add
 `lumen-compose-icons`, `lumen-compose-phone`, `lumen-compose-qr` or `lumen-compose-fonts` at the same
 version for catalog icons, `LumenPhoneInput`, `LumenQRCode` or the bundled fonts. Native adapters
 do not load CSS or the Astro runtime.
@@ -415,7 +459,7 @@ import DOM-dependent hooks from `@santi020k/lumen-react` into a native bundle. S
 in an application workspace package and keep the Lumen rendering adapter at each app boundary.
 
 For watchOS, use the focused `LumenWatch*` contracts from the same Swift package. For Wear OS,
-install `com.santi020k:lumen-compose-wear:7.0.0` and wrap wearable content in `LumenWearTheme`
+install `com.santi020k:lumen-compose-wear:7.1.0` and wrap wearable content in `LumenWearTheme`
 inside the application-owned Wear Material theme. Keep complications, tiles, rotary input,
 Always On behavior, haptics, synchronization, navigation, and health or safety logic app-owned.
 
@@ -465,11 +509,57 @@ catalog without a separate package: React Native imports `LumenBrandGithubIconGr
   of at least 1 + 2 × the largest offset (`from={-3} to={3} zoom={1.08}`). `ViewProgress` runs
   `--ui-view-progress` from 0 to 1 on its root; read it with `calc()` in a class on that root and
   make 1 the static appearance.
+- Use `DotSurface` around content that arrives after a wait, such as a card being added: set `status`
+  (`pending`, `ready`, `error`) from the real request and update `label` with it. Keep `Skeleton` for
+  page loading and `Progress` for a known share. Use `DotStatus` as a small loader that settles into a
+  check or a cross, `DotShape` once per page for a number, word or SVG mark, and `DotField backdrop`
+  for a quiet lattice behind a hero. Don't stack several fields or write a canvas for this look; see
+  [dots](visual-interactions.md#dots). Native apps have the same four as `LumenDotField`,
+  `LumenDotSurface`, `LumenDotStatus` and `LumenDotShape`. `Particles` is deprecated since Lumen 7.1;
+  use `DotField` in new work.
+- Use `DotTypography` for a heading that wraps, `DotScramble` for a short entrance, `DotMagnet`
+  for pointer interaction and `DotPageTransition` for a title with a previous value. Use
+  `DotCounter` for a number, `DotTicker` for a moving line and `DotReadingProgress` for an article.
+  Give a decorative `DotPoster` a stable seed. Wrap a preview in `DotReveal` or `DotDissolve`.
+- Use `DotConstellation` for grouped links, `DotDrawing` for sketches, `DotScroll` for scroll-linked
+  outlines, `DotSpectrum` for a ribbon of color and `DotTrail` to trace a path. Use `DotBorder`
+  for focus and hover, `DotBurst` for activation and `DotTransition` for changing content.
+  See [interactive dots](visual-interactions.md#interactive-dots).
+- On the web and in Dioxus, use `DotText` for an ordered word reveal, `DotMorph` for a changing
+  filled SVG path with an accessible label, and `DotCursor` for a mouse or pen trail in one region.
+  Use `DotField speed={0.5}` for half-speed motion. Keep the motion toggle available.
+- Use `DotVeil` to cover a spoiler, a quiz answer or a guest Wi-Fi password until someone asks for it.
+  Name what is covered with `label="the ending"`; the button adds "Show" or "Hide". It hides content
+  from view and does not protect it, because the page contains it, so use `SecretValue` for a value that
+  must not be in the page. Don't blur text or write your own reveal button for this. It has no native
+  port yet. See [dot veil](visual-interactions.md#dot-veil).
+- Use `DotImage` for one picture that arrives from dots, with real `alt`, `width` and `height`.
+  Use `DotProgress` for a goal with an amount on its way: pass `pending` and write both amounts in
+  `valueLabel`. Use `Progress` for a task the app is running.
+- Use `DotGlobe` for a few routes, with `WorldMap` country ids and `status` `planned` or `done`, and
+  `WorldMap` when people choose or compare countries. Use `DotFlow` to split one total, with at most
+  seven amounts on each side.
+- Use `DotChart` when each dot is one item people can picture, and change `groupBy` for another
+  question. Use `BarChart` for totals over time. Use `DotWave` for one recording, pass `peaks` for
+  long ones, and add a transcript for speech. Use one of these drawings per view.
+- Add one `MotionToggle` to the header or footer of a page that keeps moving for more than five
+  seconds, and pass `motionStorageKey="lumen-motion"` to `ThemeScript` so a saved pause applies before
+  first paint. Don't write `data-ui-motion` by hand for a pause button.
+- Use `SeatMap` to let people choose places in a cinema, theater, plane, bus or round tables, and
+  `SeatMap capacity={{ total, taken }}` to show how full a place is. Describe a room with a text
+  `plan`, or build numbered rows with `createLumenSeatRows`. Don't draw seats with a grid of buttons.
+  With fewer than about 10 options and no layout, use `Checkbox` or `Select`; for general admission
+  ask for a number with `NumberField`. A selection is not a reservation, so check and hold every seat
+  on the server. See [seat maps](form-controls.md#seat-maps).
+- Draw trips on a `WorldMap` with `routes`: each one has `from`, `to` and a `planned` or `done`
+  status. Add `animated="assemble"` to move the dots of planned routes, together with a `MotionToggle`,
+  because they keep moving. Don't lay your own SVG over the map. See [routes](world-map.md#routes).
 - Use `Prose` for ordinary Markdown, `Code`/`CodeTabs` for examples, and `CopyButton` for dynamic
   command output. Localize clipboard success/error feedback; do not swallow rejected writes.
 - Use `SecretValue` for stored credentials, keys, or PINs shown masked. Load the value on reveal
   (`loadValue` in React, `ui:secret-value-request` in Astro and Elements) instead of rendering it
   into page source, and use obviously fake values in examples. Do not build a mask from `ui-*` classes.
+  Add `dots` to draw the mask as loose dots.
 - Use public `asChild` composition when a semantic link needs button styling. Disable nested form
   controls separately. On Input, native numeric `size` and Lumen `visualSize` have different meanings.
 - Map the complete semantic theme in light and dark modes, including `brand-solid`/`on-brand` and
@@ -504,6 +594,7 @@ from `createLumenThemeScript` in `@santi020k/lumen-core`.
 - The script follows `prefers-color-scheme` until the visitor chooses. `system` on the toggle lets a
   visitor return to the system preference.
 - Map values an earlier version saved with `aliases` instead of reading two keys.
+- Pass `motionStorageKey` when the page has a `MotionToggle`, so a saved pause applies before first paint.
 - Listen for `ui:theme-change` to react to any theme change, including system changes, where the
   detail has `followsSystem: true`. Do not write toggle attributes by hand.
 
@@ -652,6 +743,21 @@ provides semantic color utilities such as `bg-surface`, `text-ink`, and `border-
 inline aliases that follow nested themes. Keep class names literal and scan consumer code only;
 Lumen ships its component CSS. See the [Tailwind guide](https://lumen.santi020k.com/docs/web/tailwind).
 
+Put global element rules in the `base` layer, with or without Tailwind. CSS outside a layer beats every
+normal Lumen rule, so an unlayered `a { color: inherit }` can hide the text of a primary `ButtonLink`,
+a linked `Badge` or the current `LanguageToggle` link.
+
+```css
+@layer base {
+  a {
+    color: inherit;
+  }
+}
+```
+
+`SkipLink` keeps its text color under such a rule unless you give it a class of its own. To change that
+color, set `--ui-skip-link-color` to one that contrasts with the `ink` background in light and dark.
+
 Astro apps should mount `UIPrimitives` once in the root layout when using interactive primitives
 such as dialogs, menus, popovers, tabs, carousels, command lists, toggles, validated forms, or
 toasts. Do not place `UIPrimitives` in each component example or next to each primitive instance;
@@ -704,10 +810,11 @@ Skeleton and Spinner are decorative (`aria-hidden`) unless named. For a group of
 announce loading once: wrap them in one `role="status"` region with `aria-busy="true"` and a
 `VisuallyHidden` label, and keep the Skeletons unnamed. Size placeholders with `shape`
 (`rectangle`, `text`, `circle`), `width`, and `height`, and use deterministic widths rather than
-random values so server and client markup match. Data fetching and when to show placeholders stay
-in the application. `Pill`
-accepts `neutral`, `brand`, and `outline`
-variants, plus native link and count composition.
+random values so server and client markup match. Use `pattern="dots"` for a dotted fill on any
+shape. The default is `solid`. Both support `animation="shimmer"`, `"pulse"`, or `"none"`.
+The application controls data fetching and when to show placeholders.
+
+`Pill` accepts `neutral`, `brand`, and `outline` variants, plus native link and count composition.
 
 ## React
 
@@ -827,7 +934,7 @@ container.
 
 Use `lumen-dioxus` for Rust apps built with Dioxus 0.7 on the web, desktop, mobile, or Dioxus
 Native. It covers the complete component catalog with the same markup as the React adapter and
-runs interactions in Rust. Add `lumen-dioxus = "7.0"` to `Cargo.toml`, keep the renderer choice in
+runs interactions in Rust. Add `lumen-dioxus = "7.1"` to `Cargo.toml`, keep the renderer choice in
 the app's own `dioxus` dependency, render `LumenStyles` once, and wrap the app in `LumenTheme`:
 
 ```rust
@@ -877,15 +984,15 @@ use Lumen's existing web or Rust frontend adapters inside the system webview:
   into WASM inside Tauri's webview when sharing Rust types across frontend and backend.
 
 For native GPU-rendered Rust desktop apps built with Zed's **GPUI** and `gpui-kit` /
-`gpui-component`, use `lumen-gpui-theme = "7.0"` (zero required runtime dependencies): typed tokens
-for all nine presets (`Default`, `Studio`, `Mono`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`, `Aura`) in
+`gpui-component`, use `lumen-gpui-theme = "7.1"` (zero required runtime dependencies): typed tokens
+for all ten presets (`Default`, `Studio`, `Mono`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`, `Aura`, `Dots`) in
 light and dark modes, 100+ `gpui-component` `ThemeConfigColors` tokens + harmonized Zed/GPUI
 syntax highlighting (`preset.theme_set_json()`), pure-Rust WCAG AA/AAA custom palettes
 (`create_palette`), optional `lumen-gpui-fonts` with six TrueType faces (`fonts` feature), and optional Lucide
 SVG assets (`icons` feature). For `gpui-kit` 1.0 apps, the companion `lumen-gpui` crate adds
 one-line setup, live theme switching, a theme picker, controls, and AI workbench widgets. `gpui-kit`
 uses Zed's `gpui` 0.3, so GPUI Community Edition (`gpui-ce` 0.3) apps use `lumen-gpui-ce` for the
-same widgets instead: add `lumen-gpui-ce = "7.0"` next to `gpui-ce`, as its
+same widgets instead: add `lumen-gpui-ce = "7.1"` next to `gpui-ce`, as its
 [README](../packages/gpui-ce/README.md) shows. With Lumen MCP, call
 `lumen_get_setup(target: "gpui")` for the theme crate. Include
 `components: ["Button", "Tree"]` for the corresponding `gpui-kit` controls, imports and setup.
@@ -905,6 +1012,11 @@ dark colors after `init_with`.
 
 ## Component Selection
 
+Lumen 7.1 deprecates `AnimatedPortrait`, `Affix`, `Direction`, `Marker` and `Note` on the web. Existing
+uses keep working in Lumen 7, but don't add new ones: use `Image` with `Badge`, `position: sticky`,
+the `dir` attribute, `Badge` with `dot`, and `Callout` with a `label`. Pin a `FloatingBadge` with
+`placement` inside a parent that has `position: relative`.
+
 The shared catalog includes:
 
 `Accordion`, `Alert`, `AlertDialog`, `Agenda`, `AspectRatio`, `Attachment`, `Autocomplete`,
@@ -913,9 +1025,9 @@ The shared catalog includes:
 `Container`, `ColorPicker`,
 `ContextMenu`, `DataTable`, `DatePicker`, `DateRangePicker`, `Dialog`, `DialogForm`, `Direction`, `Drawer`,
 `DropdownMenu`, `Empty`, `ErrorState`, `ErrorSummary`, `Field`, `FieldError`, `Form`, `Grid`, `HoverCard`, `Icon`,
-`Graphic`, `Backdrop`, `Illustration`, `InlineEdit`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
+`Graphic`, `Backdrop`, `Illustration`, `InlineEdit`, `Input`, `InputGroup`, `InputOTP`, `SeatMap`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
 `Message`, `MessageScroller`, `NativeSelect`, `ContextNavigation`, `NavigationMenu`, `NumberField`, `Pagination`,
-`PasswordField`, `PieChart`, `Popover`, `Progress`, `CopyButton`, `RadioGroup`, `Resizable`, `RichTextEditor`,
+`PasswordField`, `PieChart`, `Popover`, `Progress`, `QRCode`, `CopyButton`, `RadioGroup`, `Resizable`, `RichTextEditor`,
 `ScrollArea`, `Schedule`, `SearchDialog`, `SearchDialogTrigger`, `SearchField`, `SecretValue`,
 `Select`, `Separator`, `Sheet`, `Sidebar`, `SidebarTrigger`, `Skeleton`,
 `Slider`, `Sparkline`, `Spinner`, `Stack`, `Switch`, `Table`, `Tabs`, `TagGroup`, `Textarea`, `ThemeBuilder`,
@@ -978,6 +1090,15 @@ The shared catalog includes:
   from `Timeline`, `Badge`, and `FormattedDate`, and a notification bell from `Popover`, a bell
   `Icon`, and an `aria-hidden` `FloatingBadge` with the unread count in the button name; see the
   changelog and notification bell sections of `docs/consumer-ui-recipes.md`.
+- Use `QRCode` to open a link, network or contact from another screen or from print. Set `label` to
+  the outcome, such as "Join the guest Wi-Fi"; the default name reads the encoded value. Build Wi-Fi,
+  contact, email, phone, message and location values with `createLumenQRCodeValue` from
+  `@santi020k/lumen-core/qr-code` instead of writing them by hand. A Wi-Fi value holds the password,
+  so set `label` and `caption` too. Style it with `shape`, `corners`, hex colors and `logo`, not CSS.
+  Keep dark modules on a light background in dark themes, and keep values under about 120 characters
+  with a logo. For downloads and print, use `svg` from `createLumenQRCode`. These designs exist on
+  the web and in Dioxus; the native adapters
+  [draw plain squares](native-parity/qrcode.md#differences-from-the-web-component).
 - Use `Icon name="search"` or any Lucide icon name for standard interface pictograms. Kebab-case
   names work; Lumen 6 removed the old Lucide alias names, so look names up with
   `lumen_search_icons` or the icon catalog. In React, import icons known at build time from
@@ -1081,6 +1202,9 @@ The shared catalog includes:
   For `InputOTP`, Astro `UIPrimitives` and registered Web Components render/sync a real native input
   with visual OTP segments; React apps can use the `InputOTP` component or `useInputOTP` for the
   same sanitization, paste handling, and caret navigation.
+  For `SeatMap`, each seat is a native checkbox that submits its id under `name`. Astro
+  `UIPrimitives` and registered Web Components add arrow keys, `max`, `required` and
+  `ui:seat-map-change` with `detail.selected`; React reports `onValueChange(selected, { result })`.
   For `DateRangePicker`, Astro `UIPrimitives` and registered Web Components sync the paired native
   date input `min`/`max` constraints directly; React apps can use `useDateRangePicker` for the same
   start/end syncing props.
@@ -1089,8 +1213,13 @@ The shared catalog includes:
   `data-error-custom` when a control needs custom copy. Listen for `ui:validate` to call
   `control.setCustomValidity(message)` before the runtime reads validity, and listen for
   `ui:invalid` or `ui:valid` on the form for submission state. Astro `UIPrimitives` and registered
-  Web Components bind `data-ui-form` directly; React apps can use `useFormValidation` with `Field`
-  to get the same control props, CustomEvents, and error slot updates.
+  Web Components bind `data-ui-form` directly. In React, use `Form` with `submit`; reach for
+  `useFormValidation` only when you need its CustomEvents on a form you submit yourself, and call
+  `formProps.onReset` from a custom `onReset`.
+  Validation clears only the errors it added, so render server errors straight into the field: they
+  survive blur and reset until the value changes or fails a native check. Inside a shadow root, call
+  `enhanceLumenForms(root)`; registration only reaches the document. See
+  [field errors and server messages](form-controls.md#field-errors-and-server-messages).
 - Use `InlineEdit` to change one value where people read it, such as a project name or description
   on a details page. Use a `Form` instead when several fields are saved together, need a review
   step, or must work without JavaScript: without the runtime, InlineEdit shows only the value. Give
@@ -1134,8 +1263,9 @@ uses these CustomEvents:
 | `ui:theme-export`                | `ThemeBuilder` root `[data-ui-theme-builder]`            | `{ css?: string, format: 'css' \| 'figma' \| 'tokens', tokens: Record<string, string> \| null, value: string }`                | A `[data-ui-theme-export]` control writes the selected export to the output and clipboard when available. |
 | `ui:language-change`             | `LanguageToggle` control                                 | `{ previousValue: string, value: string }`                                                                                     | Requests or applies the next configured locale.                                                           |
 | `ui:validate`                    | Form `[data-ui-form]`                                    | `{ control, form, value }`                                                                                                     | Before validation state is read, so custom code can call `control.setCustomValidity(message)`.            |
-| `ui:invalid`                     | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds invalid controls. Failed submits focus the first invalid control.         |
+| `ui:invalid`                     | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds invalid controls. Failed submits focus the ErrorSummary or first control. |
 | `ui:valid`                       | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds the checked control or form valid.                                        |
+| `ui:form-submit`                 | Form `[data-ui-form]`                                    | `{ form, submitter, values, waitUntil(promise): void }`                                                                        | A submit passes validation. Cancelable. Call `waitUntil` to submit from script and show returned errors.  |
 | `ui:inline-edit-change`          | InlineEdit `[data-ui-inline-edit]`, `lumen-inline-edit`  | `{ name, previousValue, value, revert(): void }`                                                                               | A valid, changed value is saved. Cancelable: `preventDefault()` keeps the editor open.                    |
 | `ui:toast`                       | `document`                                               | `{ id?, title?, description?, variant?, duration?, placement?, action? }`                                                      | Creates a runtime toast in the matching notification viewport.                                            |
 | `ui:toast-update`                | `document`                                               | `{ id, title?, description?, variant?, duration? }`                                                                            | Updates a runtime toast.                                                                                  |
@@ -1420,10 +1550,10 @@ are registered and an explicit family override is configured. See the font guide
 
 ## Appearance presets
 
-The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"luminous"`, `"voltage"`, `"signal"`, `"classic"`, `"studio"` or `"aura"` for the optional web palettes; Luminous, Voltage, Signal, Classic, Studio and Aura self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. Studio is the dense, quiet theme for pro tools such as editors, consoles and admin workspaces. Pick Aura for AI products, developer tools and launch pages that want a bright, lit look: Geist, `glow` elevation and a violet-to-blue gradient on filled brand surfaces such as primary buttons, checked switches and progress bars. Don't pick Aura for dense data tools or reading views, and don't paint gradients on other elements by hand; any other theme keeps solid fills. To give a brand palette a gradient, pass `brandGradient: { to }` to `createLumenPalette`; it sets `--ui-brand-fill`, the one public gradient property. High contrast and forced colors fall back to the solid `--brand-solid` automatically. See [appearance presets](appearance-presets.md) for exact framework APIs. For brand colors, generate a palette with `createLumenPalette` from `@santi020k/lumen-core`, export it with `exportLumenPaletteCss`, and apply it with `data-lumen-palette` on top of any preset. For the retired Field, Clay and KinJar themes or the Lumen 5 Studio colors, start from `lumenPaletteStarters`. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
+The selective foundation ships Lumen light and dark. Add only the appearances you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/dots.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every appearance. Set `data-lumen-preset="paper"`, `"luminous"`, `"voltage"`, `"signal"`, `"classic"`, `"studio"`, `"mono"`, `"aura"` or `"dots"` for the optional web palettes; Luminous, Voltage, Signal, Classic, Studio, Mono, Aura and Dots self-host their open-licensed fonts. Classic keeps the Lumen 5 default look. Studio is the dense, quiet theme for pro tools such as editors, consoles and admin workspaces. Use Dots for orange actions, pill controls, dotted progress tracks and halftone card edges. Pair it with `DotStatus` for feedback and `DotProgress` for quantities. Pick Aura for AI products, developer tools and launch pages that want a bright, lit look: Geist, `glow` elevation and a violet-to-blue gradient on filled brand surfaces such as primary buttons, checked switches and progress bars. Don't pick Aura for dense data tools or reading views, and don't paint gradients on other elements by hand; any other theme keeps solid fills. To give a brand palette a gradient, pass `brandGradient: { to }` to `createLumenPalette`; it sets `--ui-brand-fill`, the one public gradient property. High contrast and forced colors fall back to the solid `--brand-solid` automatically. See [appearance presets](appearance-presets.md) for exact framework APIs. For brand colors, generate a palette with `createLumenPalette` from `@santi020k/lumen-core`, export it with `exportLumenPaletteCss`, and apply it with `data-lumen-palette` on top of any preset. For the retired Field, Clay and KinJar themes or the Lumen 5 Studio colors, start from `lumenPaletteStarters`. Glass remains explicit per supporting surface; React Native and Compose retain solid fallbacks without adding blur dependencies. Customize semantic colors, typography and surface dimensions through public theme APIs.
 
 For a native reading screen, scope Paper to the view through the adapter's public named theme.
-Luminous, Voltage, Signal, Classic, Studio, Mono, Aura and santi020k follow the same pattern. Use the React Native theme subpath for the selected
+Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Dots and santi020k follow the same pattern. Use the React Native theme subpath for the selected
 definition. Keep preferred scheme and persisted theme selection in the app.
 See the [mobile examples](appearance-presets.md#named-themes-on-mobile).
 
@@ -1454,8 +1584,7 @@ metadata or native lock files. A manifest range is not an installed version. Whe
 inspect installed public types and README or use a matching MCP package. Do not silently upgrade.
 Search supports English and Spanish queries with framework and platform filters.
 
-For a v7 upgrade, request `lumen_get_migration` with `targetVersion: "7.0.0"` on a catalog that
-offers the preview. There is no `lumen migrate v7` command. With the v7 CLI, run
+For a v7 upgrade, request `lumen_get_migration` with `targetVersion: "7.0.0"` on a v7 catalog. There is no `lumen migrate v7` command. With the v7 CLI, run
 `lumen doctor --json` and `lumen audit-consumer . --version 7.0.0 --json`. Review moved phone,
 icon, Elements and React Native imports. After updating the React Native adapter, preview
 `lumen codemod react-native-icons --dry-run` and review skipped names before using `--apply`.

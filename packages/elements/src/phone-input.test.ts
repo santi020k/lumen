@@ -83,6 +83,73 @@ test('preserves the initial country on native form reset', async () => {
   expect(host.querySelector('[data-ui-phone-code]')?.textContent).toBe('+57')
 })
 
+const editNumber = (input: HTMLInputElement, text: string, inputType: string) => {
+  input.value = text
+  input.setSelectionRange(text.length, text.length)
+  input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType }))
+}
+
+test('lets Backspace clear a formatted US number one digit at a time', () => {
+  const { host, input } = mount()
+  host.setAttribute('country', 'US')
+
+  editNumber(input, '213', 'insertText')
+  expect(input.value).toBe('(213)')
+
+  for (const expected of ['21', '2', '']) {
+    editNumber(input, input.value.slice(0, -1), 'deleteContentBackward')
+    expect(input.value).toBe(expected)
+  }
+
+  // Typing and deleting digits keeps working normally.
+  editNumber(input, '2134', 'insertText')
+  expect(input.value.replaceAll(/\D/g, '')).toBe('2134')
+  editNumber(input, input.value.slice(0, -1), 'deleteContentBackward')
+  expect(input.value).toBe('(213)')
+})
+
+test('keeps the caret after the same digit when Backspace removes formatting inside a number', () => {
+  const { host, input } = mount()
+  host.setAttribute('country', 'US')
+  editNumber(input, '2135', 'insertText')
+
+  // Delete the last formatting character before the fourth digit, as Backspace does with the caret there.
+  const formatted = input.value
+  const separator = formatted.lastIndexOf('5') - 1
+
+  if (/\d/.test(formatted.charAt(separator))) throw new Error(`Expected formatting before 5 in ${formatted}`)
+
+  input.value = formatted.slice(0, separator) + formatted.slice(separator + 1)
+  input.setSelectionRange(separator, separator)
+  input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }))
+
+  expect(input.value.replaceAll(/\D/g, '')).toBe('215')
+  expect(input.value.slice(0, input.selectionStart ?? 0).replaceAll(/\D/g, '')).toBe('21')
+})
+
+test('clears the typed number each time value is set to an empty string', () => {
+  const form = document.createElement('form')
+  document.body.append(form)
+  const host = document.createElement('lumen-phone-input')
+  host.setAttribute('country', 'CO')
+  host.setAttribute('name', 'phone')
+  form.append(host)
+  const input = host.querySelector('input')
+  if (!input) throw new Error('Missing phone input')
+
+  for (const typed of ['6015550123', '3']) {
+    editNumber(input, typed, 'insertText')
+    expect(new FormData(form).get('phone')).not.toBe('')
+
+    Reflect.set(host, 'value', '')
+
+    expect(input.value).toBe('')
+    expect(Reflect.get(host, 'value')).toBe('')
+    expect(new FormData(form).get('phone')).toBe('')
+    expect(host.dataset.e164).toBe('')
+  }
+})
+
 test('registers reusable flag and phone number views with the phone family', async () => {
   expect(customElements.get('lumen-country-flag')).toBeDefined()
   const number = document.createElement('lumen-phone-number')

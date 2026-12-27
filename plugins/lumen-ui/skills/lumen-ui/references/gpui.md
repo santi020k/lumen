@@ -6,7 +6,7 @@ insulated from pre-1.0 upstream GPUI API changes.
 
 ```toml
 [dependencies]
-lumen-gpui-theme = "7.0"
+lumen-gpui-theme = "7.1"
 ```
 
 Optional Cargo features:
@@ -19,7 +19,7 @@ Optional Cargo features:
 
 ## Apply a preset in `gpui-kit` / `gpui-component`
 
-Every preset (`Default`, `Studio`, `Mono`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`, `Aura`)
+Every preset (`Default`, `Studio`, `Mono`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`, `Aura`, `Dots`)
 embeds both `Light` and `Dark` modes with 100+ `ThemeConfigColors` keys (buttons, tables, lists,
 tabs, switches, sliders, scrollbars, charts, status bar) plus a harmonized Zed/GPUI `highlight`
 syntax theme. `gpui-component` colors are flat, so Aura's buttons use its solid brand color instead
@@ -57,7 +57,7 @@ pub fn apply_lumen_theme(preset: LumenPreset, scheme: LumenScheme, cx: &mut App)
   which needs a checkout of the Lumen repository to run). On macOS, `gpui-ce` 0.3.0 deadlocks when the `run`
   callback opens a window directly; open it from
   `cx.spawn(async |cx| cx.update(open_window)).detach()`.
-- For `gpui-kit` apps, pair `lumen-gpui = "7.0"` with `gpui-kit = "1.0"`.
+- For `gpui-kit` apps, pair `lumen-gpui = "7.1"` with `gpui-kit = "1.0"`.
   Await the task returned by `gpui_kit::open_window`, or import `gpui_kit::TaskExt` and
   call `.detach_and_log_err(cx)`. Dropping a pending task cancels the window request.
   `lumen_gpui::init_with(LumenGpuiOptions::new(preset), cx)` replaces the manual font, ThemeSet,
@@ -81,7 +81,7 @@ workbench widgets as `lumen-gpui`, drawn with `gpui-ce`'s own elements. It needs
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = "7.0"
+lumen-gpui-ce = "7.1"
 ```
 
 - Call `lumen_gpui_ce::init_with(LumenGpuiOptions::new(preset), cx)` first in `run`, pass

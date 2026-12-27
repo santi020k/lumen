@@ -124,7 +124,7 @@ describe('focused platform setup', () => {
     const target = 'harmonyos'
     const setup = setupFor({ target, theme: 'default' })
     const source = await repoFile('packages/arkui/src/main/ets/theme/NamedThemes.generated.ts')
-    const names = ['Paper', 'Luminous', 'Voltage', 'Signal', 'Classic', 'Studio', 'Mono', 'Aura', 'Santi020k']
+    const names = ['Paper', 'Luminous', 'Voltage', 'Signal', 'Classic', 'Studio', 'Mono', 'Aura', 'Dots', 'Santi020k']
 
     expect(setup.availableThemes.slice().sort()).toEqual(['default', ...names.map(name => name.toLowerCase())].sort())
     expect(setup.theme?.code?.code).toBeTruthy()

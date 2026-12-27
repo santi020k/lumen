@@ -49,6 +49,11 @@
     "parts": ["animated-portrait"],
     "dependencies": []
   },
+  "AnimationTimeline": {
+    "stylesheet": "styles/components/animation-timeline.css",
+    "parts": ["animation-timeline"],
+    "dependencies": []
+  },
   "AppHeader": {
     "stylesheet": "styles/components/app-header.css",
     "parts": ["app-header"],
@@ -164,6 +169,11 @@
     "parts": ["callout"],
     "dependencies": []
   },
+  "CanvasToolbar": {
+    "stylesheet": "styles/components/canvas-toolbar.css",
+    "parts": ["canvas-toolbar"],
+    "dependencies": []
+  },
   "Card": {
     "stylesheet": "styles/components/card.css",
     "parts": ["card"],
@@ -242,6 +252,11 @@
   "CheckboxGroup": {
     "stylesheet": "styles/components/checkbox-group.css",
     "parts": ["checkbox-group"],
+    "dependencies": []
+  },
+  "ChoiceList": {
+    "stylesheet": "styles/components/choice-list.css",
+    "parts": ["choice-list"],
     "dependencies": []
   },
   "Code": {
@@ -389,6 +404,206 @@
     "parts": ["direction"],
     "dependencies": []
   },
+  "DotAudio": {
+    "stylesheet": "styles/components/dot-audio.css",
+    "parts": ["dot-audio"],
+    "dependencies": []
+  },
+  "DotBorder": {
+    "stylesheet": "styles/components/dot-border.css",
+    "parts": ["dot-border"],
+    "dependencies": []
+  },
+  "DotBurst": {
+    "stylesheet": "styles/components/dot-burst.css",
+    "parts": ["dot-burst"],
+    "dependencies": []
+  },
+  "DotChart": {
+    "stylesheet": "styles/components/dot-chart.css",
+    "parts": ["dot-chart"],
+    "dependencies": []
+  },
+  "DotConstellation": {
+    "stylesheet": "styles/components/dot-constellation.css",
+    "parts": ["dot-constellation"],
+    "dependencies": []
+  },
+  "DotCounter": {
+    "stylesheet": "styles/components/dot-counter.css",
+    "parts": ["dot-counter"],
+    "dependencies": []
+  },
+  "DotCursor": {
+    "stylesheet": "styles/components/dot-cursor.css",
+    "parts": ["dot-cursor"],
+    "dependencies": []
+  },
+  "DotDissolve": {
+    "stylesheet": "styles/components/dot-dissolve.css",
+    "parts": ["dot-dissolve"],
+    "dependencies": []
+  },
+  "DotDrawing": {
+    "stylesheet": "styles/components/dot-drawing.css",
+    "parts": ["dot-drawing"],
+    "dependencies": []
+  },
+  "DotField": {
+    "stylesheet": "styles/components/dot-field.css",
+    "parts": ["dot-field"],
+    "dependencies": []
+  },
+  "DotFlow": {
+    "stylesheet": "styles/components/dot-flow.css",
+    "parts": ["dot-flow"],
+    "dependencies": []
+  },
+  "DotGeometry": {
+    "stylesheet": "styles/components/dot-geometry.css",
+    "parts": ["dot-geometry"],
+    "dependencies": []
+  },
+  "DotGlobe": {
+    "stylesheet": "styles/components/dot-globe.css",
+    "parts": ["dot-globe"],
+    "dependencies": []
+  },
+  "DotGradient": {
+    "stylesheet": "styles/components/dot-gradient.css",
+    "parts": ["dot-gradient"],
+    "dependencies": []
+  },
+  "DotIllustration": {
+    "stylesheet": "styles/components/dot-illustration.css",
+    "parts": ["dot-illustration"],
+    "dependencies": []
+  },
+  "DotImage": {
+    "stylesheet": "styles/components/dot-image.css",
+    "parts": ["dot-image"],
+    "dependencies": []
+  },
+  "DotMagnet": {
+    "stylesheet": "styles/components/dot-magnet.css",
+    "parts": ["dot-magnet"],
+    "dependencies": []
+  },
+  "DotMorph": {
+    "stylesheet": "styles/components/dot-morph.css",
+    "parts": ["dot-shape", "dot-morph"],
+    "dependencies": ["DotShape"]
+  },
+  "DotPageTransition": {
+    "stylesheet": "styles/components/dot-page-transition.css",
+    "parts": ["dot-page-transition"],
+    "dependencies": []
+  },
+  "DotPhysics": {
+    "stylesheet": "styles/components/dot-physics.css",
+    "parts": ["dot-physics"],
+    "dependencies": []
+  },
+  "DotPoster": {
+    "stylesheet": "styles/components/dot-poster.css",
+    "parts": ["dot-poster"],
+    "dependencies": []
+  },
+  "DotProgress": {
+    "stylesheet": "styles/components/dot-progress.css",
+    "parts": ["dot-progress"],
+    "dependencies": []
+  },
+  "DotReadingProgress": {
+    "stylesheet": "styles/components/dot-reading-progress.css",
+    "parts": ["dot-reading-progress"],
+    "dependencies": []
+  },
+  "DotReveal": {
+    "stylesheet": "styles/components/dot-reveal.css",
+    "parts": ["dot-reveal"],
+    "dependencies": []
+  },
+  "DotScene": {
+    "stylesheet": "styles/components/dot-scene.css",
+    "parts": ["dot-scene"],
+    "dependencies": []
+  },
+  "DotScramble": {
+    "stylesheet": "styles/components/dot-scramble.css",
+    "parts": ["dot-scramble"],
+    "dependencies": []
+  },
+  "DotScroll": {
+    "stylesheet": "styles/components/dot-scroll.css",
+    "parts": ["dot-scroll"],
+    "dependencies": []
+  },
+  "DotSequence": {
+    "stylesheet": "styles/components/dot-sequence.css",
+    "parts": ["dot-sequence"],
+    "dependencies": []
+  },
+  "DotShape": {
+    "stylesheet": "styles/components/dot-shape.css",
+    "parts": ["dot-shape"],
+    "dependencies": []
+  },
+  "DotSignature": {
+    "stylesheet": "styles/components/dot-signature.css",
+    "parts": ["dot-signature"],
+    "dependencies": []
+  },
+  "DotSpectrum": {
+    "stylesheet": "styles/components/dot-spectrum.css",
+    "parts": ["dot-spectrum"],
+    "dependencies": []
+  },
+  "DotStatus": {
+    "stylesheet": "styles/components/dot-status.css",
+    "parts": ["dot-status"],
+    "dependencies": []
+  },
+  "DotSurface": {
+    "stylesheet": "styles/components/dot-surface.css",
+    "parts": ["dot-surface"],
+    "dependencies": []
+  },
+  "DotText": {
+    "stylesheet": "styles/components/dot-text.css",
+    "parts": ["dot-shape", "dot-text"],
+    "dependencies": ["DotShape"]
+  },
+  "DotTicker": {
+    "stylesheet": "styles/components/dot-ticker.css",
+    "parts": ["dot-ticker"],
+    "dependencies": []
+  },
+  "DotTrail": {
+    "stylesheet": "styles/components/dot-trail.css",
+    "parts": ["dot-trail"],
+    "dependencies": []
+  },
+  "DotTransition": {
+    "stylesheet": "styles/components/dot-transition.css",
+    "parts": ["dot-transition"],
+    "dependencies": []
+  },
+  "DotTypography": {
+    "stylesheet": "styles/components/dot-typography.css",
+    "parts": ["dot-typography"],
+    "dependencies": []
+  },
+  "DotVeil": {
+    "stylesheet": "styles/components/dot-veil.css",
+    "parts": ["button", "spinner", "dot-veil"],
+    "dependencies": ["Button"]
+  },
+  "DotWave": {
+    "stylesheet": "styles/components/dot-wave.css",
+    "parts": ["dot-wave", "icon"],
+    "dependencies": ["Icon"]
+  },
   "Drawer": {
     "stylesheet": "styles/components/drawer.css",
     "parts": ["dialog"],
@@ -456,12 +671,17 @@
   },
   "Field": {
     "stylesheet": "styles/components/field.css",
-    "parts": ["field"],
-    "dependencies": []
+    "parts": ["field", "label", "field-error"],
+    "dependencies": ["FieldError", "Label"]
   },
   "FieldError": {
     "stylesheet": "styles/components/field-error.css",
     "parts": ["field-error"],
+    "dependencies": []
+  },
+  "FieldGroup": {
+    "stylesheet": "styles/components/field-group.css",
+    "parts": ["field-group"],
     "dependencies": []
   },
   "FileUpload": {
@@ -484,6 +704,16 @@
     "parts": ["form"],
     "dependencies": []
   },
+  "FormActions": {
+    "stylesheet": "styles/components/form-actions.css",
+    "parts": ["form-actions"],
+    "dependencies": []
+  },
+  "FormSection": {
+    "stylesheet": "styles/components/form-section.css",
+    "parts": ["form-section"],
+    "dependencies": []
+  },
   "FormattedDate": {
     "stylesheet": "styles/components/formatted-date.css",
     "parts": ["formatted-date"],
@@ -502,6 +732,11 @@
   "GradientDivider": {
     "stylesheet": "styles/components/gradient-divider.css",
     "parts": ["gradient-divider"],
+    "dependencies": []
+  },
+  "GradientEditor": {
+    "stylesheet": "styles/components/gradient-editor.css",
+    "parts": ["gradient-editor"],
     "dependencies": []
   },
   "Graphic": {
@@ -604,6 +839,11 @@
     "parts": ["kbd"],
     "dependencies": []
   },
+  "KeyframeEditor": {
+    "stylesheet": "styles/components/keyframe-editor.css",
+    "parts": ["keyframe-editor"],
+    "dependencies": []
+  },
   "Label": {
     "stylesheet": "styles/components/label.css",
     "parts": ["label"],
@@ -699,6 +939,11 @@
     "parts": ["motion-group"],
     "dependencies": []
   },
+  "MotionToggle": {
+    "stylesheet": "styles/components/motion-toggle.css",
+    "parts": ["motion-toggle", "icon"],
+    "dependencies": ["Icon"]
+  },
   "NativeSelect": {
     "stylesheet": "styles/components/native-select.css",
     "parts": ["select"],
@@ -787,6 +1032,11 @@
   "PopoverTrigger": {
     "stylesheet": "styles/components/popover-trigger.css",
     "parts": ["button"],
+    "dependencies": []
+  },
+  "PresetGallery": {
+    "stylesheet": "styles/components/preset-gallery.css",
+    "parts": ["preset-gallery"],
     "dependencies": []
   },
   "Progress": {
@@ -925,9 +1175,14 @@
     "parts": ["input", "search-field"],
     "dependencies": []
   },
+  "SeatMap": {
+    "stylesheet": "styles/components/seat-map.css",
+    "parts": ["seat-map"],
+    "dependencies": []
+  },
   "SecretValue": {
     "stylesheet": "styles/components/secret-value.css",
-    "parts": ["button", "spinner", "textarea", "copy-button", "secret-value"],
+    "parts": ["button", "spinner", "secret-value", "textarea", "copy-button"],
     "dependencies": ["Button", "CopyButton", "Spinner"]
   },
   "SectionHeader": {
@@ -1185,6 +1440,11 @@
     "parts": ["icon", "theme-toggle"],
     "dependencies": ["Icon"]
   },
+  "Thread": {
+    "stylesheet": "styles/components/thread.css",
+    "parts": ["thread"],
+    "dependencies": []
+  },
   "TimeField": {
     "stylesheet": "styles/components/time-field.css",
     "parts": ["input", "time-field"],
@@ -1294,6 +1554,11 @@
     "stylesheet": "styles/components/visually-hidden.css",
     "parts": ["visually-hidden"],
     "dependencies": []
+  },
+  "VoiceRecorder": {
+    "stylesheet": "styles/components/voice-recorder.css",
+    "parts": ["button", "spinner", "dot-wave", "voice-recorder", "icon"],
+    "dependencies": ["Button", "DotWave"]
   },
   "WaterfallChart": {
     "stylesheet": "styles/components/waterfall-chart.css",

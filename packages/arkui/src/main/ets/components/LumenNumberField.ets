@@ -3,6 +3,7 @@ import { LumenIconName } from '../icons/Icons.generated'
 import { LumenSpacing } from '../tokens/Tokens.generated'
 import { LumenDecimalConfiguration, LumenDecimalKind, LumenDecimalSymbols, lumenDecimalInBounds,
   lumenDecimalSymbolsFromSamples, lumenParseDecimal, lumenStepDecimal } from './Decimal'
+import { LumenFieldVariant, LumenLabelPlacement, lumenFieldLabelInside } from './FormAppearance'
 import { lumenFormEditable } from './FormControls'
 import { LumenFieldGroup } from './LumenFieldGroup'
 import { LumenFormInput } from './LumenFormInput'
@@ -27,7 +28,16 @@ export struct LumenNumberField {
   @Prop decrementLabel: string = 'Decrease value'
   @Prop invalidNumberLabel: string = 'Enter a valid number'
   @Prop outOfRangeLabel: string = 'Enter a number within the allowed range'
+  @Prop fieldVariant: LumenFieldVariant = LumenFieldVariant.Outline
+  @Prop labelPlacement: LumenLabelPlacement = LumenLabelPlacement.Top
+  /** Draws the field as a `LumenFieldSet` cell: the set owns the frame and the label moves inside. */
+  @Prop inFieldSet: boolean = false
   onValueChange: (value: string) => void = (_value: string) => {}
+  @State private focused: boolean = false
+
+  private labelInside(): boolean {
+    return lumenFieldLabelInside(this.label, this.labelPlacement, this.inFieldSet)
+  }
 
   private configuration(): LumenDecimalConfiguration {
     const configuration: LumenDecimalConfiguration = { step: this.step }
@@ -69,9 +79,14 @@ export struct LumenNumberField {
   }
 
   build() {
-    LumenFieldGroup({ label: this.label, description: this.description, errorMessage: this.validation() }) {
+    LumenFieldGroup({ label: this.label, description: this.description, errorMessage: this.validation(),
+      labelPlacement: this.labelPlacement, labelVisible: !this.labelInside(), inFieldSet: this.inFieldSet,
+      controlFocused: this.focused }) {
       LumenFormInput({ value: this.value, label: this.label, description: this.description, errorMessage: this.validation(),
         placeholder: this.placeholder, isDisabled: this.isDisabled, readOnly: this.readOnly,
+        fieldVariant: this.fieldVariant, labelInside: this.labelInside(), frameless: this.inFieldSet,
+        onInputFocus: () => { this.focused = true },
+        onInputBlur: () => { this.focused = false },
         onValueChange: (value: string) => {
           if (lumenFormEditable(this.isDisabled, this.readOnly)) this.onValueChange(value)
         } })
@@ -84,6 +99,7 @@ export struct LumenNumberField {
             isDisabled: !lumenFormEditable(this.isDisabled, this.readOnly) || this.proposal(true) === undefined,
             onPress: () => this.adjust(true) })
         }
+        .padding({ left: this.inFieldSet ? LumenSpacing.sm : 0, bottom: this.inFieldSet ? LumenSpacing.sm : 0 })
       }
     }
   }

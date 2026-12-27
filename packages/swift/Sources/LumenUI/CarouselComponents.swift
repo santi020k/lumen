@@ -5,9 +5,14 @@ public struct LumenCarouselLabels {
     public var previous: String; public var next: String; public var empty: String; public var invalid: String
     public var loading: String; public var error: String
     public var position: (LumenCarouselSlide, Int, Int) -> String
-    public init(previous: String = "Previous slide", next: String = "Next slide", empty: String = "No slides",
-                invalid: String = "Invalid carousel selection", loading: String = "Loading slides", error: String = "Unable to load slides",
-                position: @escaping (LumenCarouselSlide, Int, Int) -> String = { "\($0.label), slide \($1 + 1) of \($2)" }) {
+    public init(previous: String = String(localized: "Previous slide"), next: String = String(localized: "Next slide"), empty: String = String(localized: "No slides"),
+                invalid: String = String(localized: "Invalid carousel selection"), loading: String = String(localized: "Loading slides"), error: String = String(localized: "Unable to load slides"),
+                position: @escaping (LumenCarouselSlide, Int, Int) -> String = { slide, index, count in
+                    let suffix = String(localized: "slide {index} of {count}")
+                        .replacingOccurrences(of: "{index}", with: String(index + 1))
+                        .replacingOccurrences(of: "{count}", with: String(count))
+                    return "\(slide.label), \(suffix)"
+                }) {
         self.previous = previous; self.next = next; self.empty = empty; self.invalid = invalid
         self.loading = loading; self.error = error; self.position = position
     }

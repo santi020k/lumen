@@ -3,6 +3,11 @@ import {
   Badge,
   Button,
   Card,
+  DotCounter,
+  DotIllustration,
+  DotPageTransition,
+  DotTypography,
+  Empty,
   Icon,
   Input,
   Kbd,
@@ -14,6 +19,8 @@ import {
   Tabs
 } from '@santi020k/lumen-astro'
 
+import CatalogPreview from '../../../components/CatalogPreview.astro'
+import DotSearchMark from '../../../components/DotSearchMark.astro'
 import componentThumbnailSlugs from '../../../data/component-thumbnails.json'
 import { componentCategories, componentCollections, componentDocs } from '../../../data/docs'
 import { lumen7 } from '../../../data/release-state'
@@ -23,6 +30,16 @@ import { toSlug } from '../../../lib/routes'
 
 const componentThumbnails = new Set<string>(componentThumbnailSlugs)
 
+const art: Record<string, string> = {
+  Actions: 'heart',
+  Brand: 'palette',
+  'Data display': 'dashboard',
+  Feedback: 'wave',
+  Forms: 'book',
+  Layout: 'layers',
+  Navigation: 'globe',
+  Overlays: 'phone'
+}
 const categoryDescriptions: Record<string, string> = {
   Actions: 'Buttons, toggles, and controls that help people take action.',
   Brand: 'Expressive primitives for bringing the Lumen identity into a product.',
@@ -52,13 +69,14 @@ const glassCount = componentDocs.filter(component => component.glass).length
   <div class="components-page">
     <header class="components-hero">
       <div class="components-hero__copy">
-        <Badge class="components-hero__badge" variant="outline">Component library</Badge>
+        <DotPageTransition class="route-word route-word--catalog" text="Components" data-route-word />
         <h1>Find the right primitive.</h1>
         <p>
           Browse accessible building blocks for Astro, React, and Web Components.
           Every primitive includes a live preview, usage examples, and a complete API reference.
         </p>
         <p>
+          <Link href="/dots#universe">Explore the component universe</Link> or browse by category.
           This catalog includes <Link href="/docs/whats-new/v7">{lumen7.title}</Link>.
           Check your installed adapter before using new props or components.
         </p>
@@ -67,7 +85,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
       <dl class="components-stats" aria-label="Component library totals">
         <div>
           <dt>Primitives</dt>
-          <dd>{componentDocs.length}</dd>
+          <dd><DotCounter class="catalog-total" value={componentDocs.length} /></dd>
         </div>
         <div>
           <dt>Categories</dt>
@@ -119,48 +137,67 @@ const glassCount = componentDocs.filter(component => component.glass).length
           <div class="components-section__heading">
             <div>
               <p>{components.length} components</p>
-              <h2 id={`${categoryId(category)}-title`}>{category}</h2>
+              <h2 id={`${categoryId(category)}-title`}><DotTypography class="category-title" text={category} /></h2>
+            </div>
+            <div class="category-remix" data-remix-source>
+              <DotIllustration data-small-art data-site-art={art[category]} />
+              <Link href="/dots" data-remix-art aria-label={`Remix the ${category} illustration in Studio`} title="Remix in Studio"><Icon name="sliders-horizontal" size="sm" decorative /></Link>
             </div>
             <p>{categoryDescriptions[category]}</p>
           </div>
 
           <div class="components-grid">
             {components.map(component => (
-              <Link
-                aria-label={`${component.name}: ${component.summary}`}
+              <div
                 data-component-card
                 data-component-search={`${component.name} ${category} ${component.summary} ${component.guidance?.when ?? ''} ${component.guidance?.distinction ?? ''}`.toLowerCase()}
-                href={`/docs/components/${toSlug(component.name)}`}
               >
-                <Card class="components-card" variant="interactive">
-                  {componentThumbnails.has(toSlug(component.name)) && (
-                    <span class="components-card__thumb" aria-hidden="true">
-                      <img alt="" class="components-card__thumb-light" decoding="async" height="270" loading="lazy" src={`/component-previews/${toSlug(component.name)}-light.webp`} width="480" />
-                      <img alt="" class="components-card__thumb-dark" decoding="async" height="270" loading="lazy" src={`/component-previews/${toSlug(component.name)}-dark.webp`} width="480" />
+                <Link aria-label={`${component.name}: ${component.summary}`} href={`/docs/components/${toSlug(component.name)}`}>
+                  <Card class="components-card" variant="interactive">
+                    {componentThumbnails.has(toSlug(component.name)) && (
+                      <span class="components-card__thumb" aria-hidden="true">
+                        <img alt="" class="components-card__thumb-light" decoding="async" height="270" loading="lazy" src={`/component-previews/${toSlug(component.name)}-light.webp`} width="480" />
+                        <img alt="" class="components-card__thumb-dark" decoding="async" height="270" loading="lazy" src={`/component-previews/${toSlug(component.name)}-dark.webp`} width="480" />
+                      </span>
+                    )}
+                    <div class="components-card__top">
+                      <h3>{component.name}</h3>
+                      {component.glass && <Badge variant="outline">Glass</Badge>}
+                    </div>
+                    <p>{component.summary}</p>
+                    <span class="components-card__link">
+                      View usage
+                      <Icon decorative name="arrow-right" size="sm" />
                     </span>
-                  )}
-                  <div class="components-card__top">
-                    <h3>{component.name}</h3>
-                    {component.glass && <Badge variant="outline">Glass</Badge>}
-                  </div>
-                  <p>{component.summary}</p>
-                  <span class="components-card__link">
-                    View usage
-                    <Icon decorative name="arrow-right" size="sm" />
-                  </span>
-                </Card>
-              </Link>
+                  </Card>
+                </Link>
+                <Button
+                  class="components-try"
+                  data-preview-name={component.name}
+                  data-ui-dialog-trigger="catalog-preview"
+                  aria-label={`Preview ${component.name}`}
+                  size="sm"
+                  variant="outline"
+                >
+                  <Icon decorative name="play" size="sm" /> Preview
+                </Button>
+              </div>
             ))}
           </div>
         </section>
       ))}
 
       <div class="components-empty" data-component-empty hidden>
-        <Icon decorative name="search-x" size="lg" />
-        <h2>No components found</h2>
-        <p>Try a component name, category, or a broader use case.</p>
+        <Empty>
+          <DotSearchMark />
+          <h2>No components found</h2>
+          <p>Try a component name, category, or a broader use case.</p>
+          <Button data-clear-filter size="sm" variant="outline">Clear search</Button>
+        </Empty>
       </div>
     </div>
+
+    <CatalogPreview />
 
     <section class="components-live" aria-labelledby="components-live-title">
       <div class="components-live__heading">
@@ -351,60 +388,68 @@ const glassCount = componentDocs.filter(component => component.glass).length
 </DocsLayout>
 
 <script>
-  const input = document.querySelector<HTMLInputElement>('[data-component-filter]')
-  const catalog = document.querySelector<HTMLElement>('[data-component-catalog]')
-  const status = document.querySelector<HTMLElement>('#component-filter-status')
-  const empty = document.querySelector<HTMLElement>('[data-component-empty]')
+  document.addEventListener('astro:page-load', () => {
+    const input = document.querySelector<HTMLInputElement>('[data-component-filter]')
+    const catalog = document.querySelector<HTMLElement>('[data-component-catalog]')
+    const status = document.querySelector<HTMLElement>('#component-filter-status')
+    const empty = document.querySelector<HTMLElement>('[data-component-empty]')
 
-  const filterSection = (section: HTMLElement, query: string): number => {
-    let sectionCount = 0
+    const filterSection = (section: HTMLElement, query: string): number => {
+      let sectionCount = 0
 
-    for (const card of section.querySelectorAll<HTMLElement>('[data-component-card]')) {
-      const matches = !query || card.dataset.componentSearch?.includes(query)
+      for (const card of section.querySelectorAll<HTMLElement>('[data-component-card]')) {
+        const matches = !query || card.dataset.componentSearch?.includes(query)
 
-      card.hidden = !matches
+        card.hidden = !matches
 
-      if (matches) sectionCount += 1
+        if (matches) sectionCount += 1
+      }
+
+      section.hidden = sectionCount === 0
+
+      return sectionCount
     }
 
-    section.hidden = sectionCount === 0
+    const getFilterStatus = (query: string, visibleCount: number): string => {
+      if (!query) return `Showing all ${visibleCount} components`
 
-    return sectionCount
-  }
-
-  const getFilterStatus = (query: string, visibleCount: number): string => {
-    if (!query) return `Showing all ${visibleCount} components`
-
-    return `${visibleCount} component${visibleCount === 1 ? '' : 's'} found`
-  }
-
-  const filterComponents = () => {
-    if (!input || !catalog || !status || !empty) return
-
-    const query = input.value.trim().toLowerCase()
-    let visibleCount = 0
-
-    for (const section of catalog.querySelectorAll<HTMLElement>('[data-component-section]')) {
-      visibleCount += filterSection(section, query)
+      return `${visibleCount} component${visibleCount === 1 ? '' : 's'} found`
     }
 
-    empty.hidden = visibleCount !== 0
+    const filterComponents = () => {
+      if (!input || !catalog || !status || !empty) return
 
-    status.textContent = getFilterStatus(query, visibleCount)
-  }
+      const query = input.value.trim().toLowerCase()
+      let visibleCount = 0
 
-  input?.addEventListener('input', filterComponents)
+      for (const section of catalog.querySelectorAll<HTMLElement>('[data-component-section]')) {
+        visibleCount += filterSection(section, query)
+      }
+
+      empty.hidden = visibleCount !== 0
+
+      status.textContent = getFilterStatus(query, visibleCount)
+    }
+
+    input?.addEventListener('input', filterComponents)
+    empty?.querySelector('[data-clear-filter]')?.addEventListener('click', () => {
+      if (!input) return
+
+      input.value = ''
+      filterComponents()
+      input.focus()
+    })
+    filterComponents()
+  })
 
   document.addEventListener('keydown', event => {
-    if (
-      event.key === '/' &&
-      document.activeElement?.tagName !== 'INPUT' &&
-      document.activeElement?.tagName !== 'TEXTAREA'
-    ) {
-      event.preventDefault()
+    const input = document.querySelector<HTMLInputElement>('[data-component-filter]')
 
-      input?.focus()
-    }
+    if (!input || event.key !== '/' || event.defaultPrevented || document.querySelector(':modal')) return
+    if (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable]')) return
+
+    event.preventDefault()
+    input.focus()
   })
 </script>
 
@@ -421,9 +466,6 @@ const glassCount = componentDocs.filter(component => component.glass).length
     padding: clamp(1.25rem, 3vw, 2rem);
     border: 1px solid hsl(var(--line));
     border-radius: 1.5rem;
-    background:
-      radial-gradient(circle at 88% 8%, hsl(var(--brand) / 0.18), transparent 34%),
-      linear-gradient(145deg, hsl(var(--surface)), hsl(var(--surface-muted)));
   }
 
   .components-hero__copy {
@@ -439,7 +481,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
     margin-top: 1rem;
     color: hsl(var(--ink));
     font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 900;
+    font-weight: 740;
     letter-spacing: -0.04em;
     line-height: 1.02;
   }
@@ -868,7 +910,31 @@ const glassCount = componentDocs.filter(component => component.glass).length
     gap: 0.85rem;
   }
 
-  .components-grid > a {
+  [data-component-card] {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-component-card][hidden] { display: none; }
+
+  [data-component-card] :global(.components-try) {
+    z-index: 1;
+    grid-area: 1 / 1;
+    place-self: end;
+    margin: .9rem;
+    gap: .3rem;
+    font-size: .75rem;
+    padding-inline: .65rem;
+  }
+
+  @media (scripting: none) {
+    [data-component-card] :global(.components-try) { display: none; }
+  }
+
+  [data-component-card] > a {
+    grid-area: 1 / 1;
+    min-width: 0;
     color: inherit;
     text-decoration: none;
   }
@@ -912,13 +978,13 @@ const glassCount = componentDocs.filter(component => component.glass).length
     display: block;
   }
 
-  .components-grid > a:hover .components-card__thumb img {
+  [data-component-card] > a:hover .components-card__thumb img {
     transform: scale(1.03);
   }
 
   @media (prefers-reduced-motion: reduce) {
     .components-card__thumb img { transition: none; }
-    .components-grid > a:hover .components-card__thumb img { transform: none; }
+    [data-component-card] > a:hover .components-card__thumb img { transform: none; }
   }
 
   .components-card__top {
@@ -947,6 +1013,8 @@ const glassCount = componentDocs.filter(component => component.glass).length
     align-items: center;
     gap: 0.35rem;
     margin-top: auto;
+    min-height: 1.75rem;
+    padding-inline-end: 6rem;
     color: hsl(var(--brand));
     font-size: 0.75rem;
     font-weight: 800;
@@ -956,16 +1024,8 @@ const glassCount = componentDocs.filter(component => component.glass).length
     transition: transform 150ms ease;
   }
 
-  .components-grid > a:hover .components-card__link :global(.ui-icon) {
+  [data-component-card] > a:hover .components-card__link :global(.ui-icon) {
     transform: translateX(0.2rem);
-  }
-
-  .components-empty {
-    padding: 4rem 1rem;
-    border: 1px dashed hsl(var(--line));
-    border-radius: 1.25rem;
-    color: hsl(var(--ink-muted));
-    text-align: center;
   }
 
   .components-empty h2 {
@@ -1031,4 +1091,17 @@ const glassCount = componentDocs.filter(component => component.glass).length
       padding-right: 1rem;
     }
   }
+</style>
+
+<style>
+ .components-section__heading{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .components-section__heading > p {grid-column:1/-1}
+ .category-remix{display:flex;align-items:center;gap:.4rem;flex-shrink:0}
+ .category-remix :global(.ui-dot-illustration){height:5rem;width:6.4rem}
+ .category-remix :global(a){display:grid;place-items:center;color:hsl(var(--ink-soft));width:2.75rem;height:2.75rem;border-radius:50%}
+ @media(max-width:32rem){
+  .category-remix :global(.ui-dot-illustration){height:3.45rem;width:3.45rem}
+  .category-remix{gap:0}
+ }
+ .category-remix :global(a:hover){color:hsl(var(--brand));background:hsl(var(--brand-soft))}
 </style>

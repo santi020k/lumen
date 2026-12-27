@@ -9,7 +9,15 @@ const checkedPaths = [
   '/docs',
   '/docs/components',
   '/docs/components/button',
+  '/docs/components/dot-chart',
+  '/docs/components/dot-field',
+  '/docs/components/dot-flow',
+  '/docs/components/dot-status',
+  '/docs/components/choice-list',
   '/docs/components/field',
+  '/docs/components/field-group',
+  '/docs/components/form',
+  '/docs/components/form-section',
   '/docs/components/particles',
   '/docs/components/scroll-reveal',
   '/docs/components/select',
@@ -200,6 +208,38 @@ const getDarkThemeAccessibilityReport = async (page: Page, sectionIndex: number 
       return fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700) ? 3 : 4.5
     }
 
+    const toneProbe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+
+    // Live dot text hides its glyphs and redraws them on a canvas in the dot tone, using the
+    // same `hsl(var(--ui-dot-tone))` resolution as the dot engine. Measure that drawn color.
+    const getDotTone = (element: Element): Rgb | null => {
+      const host = element.closest('[data-dots="live"]')
+      const canvas = host?.querySelector(':scope > canvas')
+
+      if (!host || !canvas || !element.closest('[data-dot-word]') || !isElementVisible(canvas) || !toneProbe) {
+        return null
+      }
+
+      const channels = window.getComputedStyle(host).getPropertyValue('--ui-dot-tone').trim()
+
+      if (!channels || !CSS.supports('color', `hsl(${channels})`)) return null
+
+      toneProbe.clearRect(0, 0, 1, 1)
+      toneProbe.fillStyle = `hsl(${channels})`
+      toneProbe.fillRect(0, 0, 1, 1)
+
+      const [red = 0, green = 0, blue = 0, alpha = 0] = toneProbe.getImageData(0, 0, 1, 1).data
+
+      return alpha > 0 ? [red, green, blue, alpha / 255] : null
+    }
+
+    const getTextColor = (element: Element): Rgb | null => {
+      const style = window.getComputedStyle(element)
+      const color = parseRgb(style.getPropertyValue('-webkit-text-fill-color')) ?? parseRgb(style.color)
+
+      return color && color[3] === 0 ? (getDotTone(element) ?? color) : color
+    }
+
     const contrastFailures: ContrastFailure[] = []
     const root = index === null ? document.body : [...document.querySelectorAll('.home-section')][index]
 
@@ -219,8 +259,7 @@ const getDarkThemeAccessibilityReport = async (page: Page, sectionIndex: number 
       const rect = range.getBoundingClientRect()
       if (rect.width <= 0 || rect.height <= 0) continue
 
-      const style = window.getComputedStyle(element)
-      const foreground = parseRgb(style.color)
+      const foreground = getTextColor(element)
       const background = getBackground(element)
 
       if (!foreground) continue
@@ -282,14 +321,55 @@ const getDarkThemeAccessibilityReport = async (page: Page, sectionIndex: number 
       .filter(element => !shouldSkipElement(element))
       .slice(0, 36)
 
+    const focusableSelector = focusableSelectors.map(selector => selector.replace(/^(header|main) /, '')).join(',')
+
+    const getRing = (target: Element) => {
+      const style = window.getComputedStyle(target)
+      const outline =
+        style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) >= 2
+          ? `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor} ${style.outlineOffset}`
+          : 'none'
+
+      return { outline, shadow: style.boxShadow }
+    }
+
+    // Composite controls such as selection-card rows may draw the ring on the wrapper that
+    // holds only that control. Count a wrapper only when focusing the control changes its ring.
+    const getOwnWrappers = (element: HTMLElement) => {
+      const wrappers: Element[] = []
+      let current = element.parentElement
+
+      while (current && current !== root && current.tagName !== 'MAIN' && current.tagName !== 'HEADER') {
+        const controls = [...current.querySelectorAll(focusableSelector)].filter(control => control !== element)
+
+        if (controls.length > 0) break
+
+        wrappers.push(current)
+        current = current.parentElement
+      }
+
+      return wrappers
+    }
+
     for (const element of focusable) {
+      const wrappers = getOwnWrappers(element)
+      // Wrappers hold no other listed control, so the previously focused one can't style them.
+      const restingRings = wrappers.map(getRing)
+
       element.focus()
 
-      const style = window.getComputedStyle(element)
-      const hasOutline = style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) >= 2
-      const hasShadow = style.boxShadow !== 'none'
+      const ring = getRing(element)
+      const hasWrapperRing = wrappers.some((wrapper, wrapperIndex) => {
+        const resting = restingRings[wrapperIndex]
+        const focused = getRing(wrapper)
 
-      if (!hasOutline && !hasShadow) {
+        return (
+          (focused.outline !== 'none' && focused.outline !== resting?.outline) ||
+          (focused.shadow !== 'none' && focused.shadow !== resting?.shadow)
+        )
+      })
+
+      if (ring.outline === 'none' && ring.shadow === 'none' && !hasWrapperRing) {
         focusFailures.push({
           selector: getSelector(element),
           tag: element.tagName.toLowerCase()

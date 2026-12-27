@@ -170,6 +170,7 @@ export default ({ h, L }) => ({
     target: 'composer'
   }),
   'rating-default': h(L.Rating, { value: 3 }),
+  'rating-form': h(L.Rating, { 'aria-label': 'Score', name: 'score', starLabel: '{star}/{max}', value: 0 }),
   'rating-readonly': h(L.Rating, { className: 'extra', max: 3, readonly: true, value: 2 }),
   'reasoning-complete': h(L.Reasoning, { className: 'extra', label: 'Thought for 12 seconds' }, 'Checked the totals'),
   'reasoning-default-open': h(
@@ -235,6 +236,12 @@ export default ({ h, L }) => ({
     overscan: 2,
     renderItem: item => h('span', null, item)
   }),
+  'world-map-assemble': h(L.WorldMap, {
+    animated: 'assemble',
+    countries: mapCountries,
+    highlightedCountries: ['CO'],
+    label: 'Travel map'
+  }),
   'world-map-dotted': h(L.WorldMap, {
     countries: mapCountries,
     defaultSelectedCountry: 'co',
@@ -244,11 +251,26 @@ export default ({ h, L }) => ({
     labels: { BR: 'Brasil' },
     markers: [{ id: 'bog', label: 'Bogota', latitude: 4.7, longitude: -74.1 }]
   }),
+  'world-map-routes': h(L.WorldMap, {
+    countries: mapCountries,
+    label: 'Trip map',
+    markers: [{ id: 'lis', label: 'Lisbon', latitude: 38.72, longitude: -9.14 }],
+    routes: [
+      { from: 'co', to: 'BR' },
+      {
+        from: { label: 'Lisbon', latitude: 38.72, longitude: -9.14 },
+        label: 'Summer',
+        status: 'done',
+        to: 'PE'
+      }
+    ]
+  }),
   'world-map-solid': h(L.WorldMap, {
     countries: mapCountries,
     interactive: false,
     label: 'Static map',
     variant: 'solid',
     zoomable: false
-  })
+  }),
+  'world-map-still': h(L.WorldMap, { animated: false, countries: mapCountries, label: 'Still map' })
 })

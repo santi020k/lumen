@@ -24,14 +24,21 @@ accessibility tree, and `gpui_ce_elements`'s text area instead.
   read the `LumenTheme` global through `cx.theme()`.
 - `LumenAssets` serves the Lucide catalog, and `LumenIcon` draws an icon from it.
 - `Button`, `Badge`, and `Spinner` are the primitives the widgets share, ready for your own views.
-- `LumenThemePicker` switches the nine presets and light or dark mode.
+- `LumenThemePicker` switches the ten presets and light or dark mode.
 - `Reasoning`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, `PromptComposer`, and `Stat`
   follow the same contracts as Lumen's web, Dioxus, `lumen-gpui`, and native components.
+- `DotField`, `DotSurface`, `DotStatus` and `DotShape` draw backgrounds, loading and text
+  with moving dots. See [Dot components](#dot-components).
 
 Every control publishes its role, name, and state to the platform's accessibility API, works from
 the keyboard, and shows a focus ring during keyboard navigation.
 
 ## Install
+
+On Linux and FreeBSD, check your application's desktop backend for
+[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
+zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
+in your workspace root. Cargo does not inherit patches from libraries.
 
 In a `gpui-ce` 0.3 project with Rust 1.95 or newer,
 install the published crate from crates.io.
@@ -40,7 +47,7 @@ install the published crate from crates.io.
 cargo add lumen-gpui-ce
 ```
 
-The `Cargo.toml` example below targets Lumen 7. If Cargo resolves v6, use the
+The `Cargo.toml` example below uses Lumen 7. For an app that stays on v6, use the
 [v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/gpui-ce#install).
 The examples call `gpui-ce` and `gpui_ce_platform` by their aliases below.
 
@@ -48,11 +55,15 @@ The examples call `gpui-ce` and `gpui_ce_platform` by their aliases below.
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = "7.0"
+lumen-gpui-ce = "7.1"
 ```
 
 The default features are `fonts` and `icons`. Set `default-features = false` for system fonts and
 the small set of icons used by the widgets. Add `features = ["icons"]` for the full catalog.
+
+Run the examples and tests from the
+[GitHub checkout](https://github.com/santi020k/lumen/tree/v7.1.0/packages/gpui-ce).
+The published crate includes only the library and its documentation.
 
 ## Usage
 
@@ -151,6 +162,155 @@ opened or closed it themselves. `resolve_reasoning_open` gives the same answer a
 Status text defaults to English. Pass localized text with `status_label`, `approve_label`,
 `reject_label`, `send_label`, `stop_label`, `PromptComposer::label`, and
 `LumenThemePicker::scheme_labels`.
+
+## Dot components
+
+Four components draw with moving dots, like their namesakes on the web and in Dioxus.
+
+| Component    | Usage                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| `DotField`   | A slow wave of dots behind a welcome screen or an empty area. The dots fade out around content. |
+| `DotSurface` | Loose dots in place of pending content. They settle into it, or turn red and shake on an error. |
+| `DotStatus`  | A mark that loads, then settles into a check or a cross. The small one fits a button.           |
+| `DotShape`   | A line of text or an SVG in dots. A new value sends the same dots to the new shape.             |
+
+```rust
+use gpui::{ParentElement as _, Styled as _, px};
+use lumen_gpui_ce::{
+    DotField, DotShape, DotStatus, DotStatusSize, DotStatusState, DotStatusTone, DotSurface,
+    DotSurfaceStatus,
+};
+
+let welcome = DotField::new("welcome")
+    .h(px(320.))
+    .items_center()
+    .justify_center()
+    .child(DotShape::text("total", "1,204").size(px(96.)));
+
+let card = DotSurface::new("card")
+    .status(DotSurfaceStatus::Pending)
+    .label("Adding card")
+    .child("Visa ending in 4242");
+
+let saved = DotStatus::new("save")
+    .size(DotStatusSize::Sm)
+    .tone(DotStatusTone::Inherit)
+    .status(DotStatusState::Success)
+    .label("Saved");
+```
+
+The id of each component keeps its motion between frames, so give it the same one for every status
+and value.
+
+- `DotField` without content fills its parent. Add `.absolute().inset_0()` to use it as a
+  background. The pointer pushes its dots and a press sends a ripple; its content and parents still
+  get every press and scroll.
+- `DotSurface` always has the size of its content. Until the content is ready, it can't be seen,
+  pressed, focused or read by a screen reader, so set a `label`. Pass its corner radius with
+  `radius`.
+- `DotStatus` and an SVG `DotShape` are decorative without a `label`. Text in a `DotShape` reads as
+  normal text.
+- With the `fonts` feature, `DotShape` draws text in the theme's font. Another font has to be
+  installed on the system, or the dots use a similar one.
+
+A scene asks for frames only while it moves and while it is in or near the visible part of the
+window. A slow wave runs at about 30 frames a second. With reduced motion, each component shows one
+still frame and each status at once. `gpui-ce` doesn't read the system's reduced motion setting, so
+pass your own preference to `cx.set_reduce_motion(true)`.
+
+## Text fields and forms
+
+`Input` is a single-line text field on `gpui_ce_elements`'s editable text. Keep its text in an
+`InputState` entity and subscribe to `InputEvent::Change` and `InputEvent::PressEnter`. `Tab` and
+`Shift+Tab` move focus, and the usual editing keys work once `init` has installed the key bindings.
+`field_variant` picks one of six looks: `Outline`, the default box, `Filled`, tinted with a line
+along the bottom, `Underline`, only a line, `Quiet`, with no frame until the field is hovered or
+focused, `Soft`, a brand tint with rounder corners that deepens under the pointer, and `Inset`, a
+box with a stronger border and a shade along its top edge. Every look keeps focus and errors
+visible, and the text stays in place as they change.
+
+`LumenTextField` puts a visible label above an `Input`, with an optional `hint`, a `required`
+asterisk and an inline `error`. The label names the input and pressing it focuses the text. The error
+replaces the hint, turns the frame to the danger color and is announced when it appears. Screen
+readers get the error, hint and required state as the input's description.
+
+`LumenFormState` holds a form's errors and its pending submit, while your app keeps the values,
+the validation and the request. `submit` takes your validation result and starts at most one
+submit, so a double click or a held Enter sends once. `finish` and `fail` end it with the server's
+result and ignore a result the form no longer waits for, after `reset` or a newer submit. `edit`
+clears a field's errors when the person changes it. `first_invalid_field` names the field to focus
+after a failed submit, and `first_error` is the message to show first. The state module is shared
+with `lumen-gpui` word for word.
+
+```rust
+use gpui::{AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Window};
+use lumen_gpui_ce::prelude::*;
+
+struct Signup {
+    email: Entity<InputState>,
+    form: LumenFormState,
+}
+
+impl Signup {
+    fn new(cx: &mut Context<Self>) -> Self {
+        let email = cx.new(|cx| InputState::new(cx).placeholder("you@example.com"));
+        cx.subscribe(&email, |signup, _, event: &InputEvent, cx| match event {
+            InputEvent::Change => {
+                if signup.form.edit("email") {
+                    cx.notify();
+                }
+            }
+            InputEvent::PressEnter => signup.submit(cx),
+        })
+        .detach();
+        Self { email, form: LumenFormState::new() }
+    }
+
+    fn submit(&mut self, cx: &mut Context<Self>) {
+        let email = self.email.read(cx).value(cx).trim().to_owned();
+        let mut validation = LumenFormErrors::new();
+        if !email.contains('@') {
+            validation = validation.field("email", "Enter an email address.");
+        }
+        if let LumenFormSubmit::Started(submission) = self.form.submit(validation) {
+            cx.spawn(async move |signup, cx| {
+                // Your request: no errors on success, or the server's field and form errors.
+                let result = LumenFormErrors::new().field("email", "That address is taken.");
+                signup
+                    .update(cx, |signup, cx| {
+                        signup.form.finish(submission, result);
+                        cx.notify();
+                    })
+                    .ok();
+            })
+            .detach();
+        }
+        cx.notify();
+    }
+}
+
+impl Render for Signup {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        lumen_gpui_ce::root(cx)
+            .child(
+                LumenTextField::new("email", "Email", Input::new(&self.email))
+                    .required(true)
+                    .hint("We send one message a month.")
+                    .error(self.form.field_error("email")),
+            )
+            .child(
+                Button::new("subscribe")
+                    .primary()
+                    .label("Subscribe")
+                    .loading(self.form.is_pending())
+                    .on_click(cx.listener(|signup, _, _, cx| signup.submit(cx))),
+            )
+    }
+}
+```
+
+Labels and messages default to English. Pass localized text to `LumenTextField::required_label`
+and to the errors your validation returns.
 
 ## Example
 

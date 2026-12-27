@@ -24,6 +24,7 @@ test('rejects duplicate and empty IDs and invalid indices, preserving order', ()
   expect(resolveLumenCarousel([slides[0] ?? { id: '', label: '' }, { id: 'a', label: 'Duplicate' }], 0).status).toBe(
     'invalid'
   )
+  expect(resolveLumenCarousel([{ id: '  ', label: 'Blank' }], 0).status).toBe('invalid')
   expect(resolveLumenCarousel([{ id: '', label: 'Empty' }], 0).status).toBe('invalid')
   expect(
     resolveLumenCarousel(

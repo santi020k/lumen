@@ -1,9 +1,9 @@
 //! `Eyebrow` and `Kbd`, like Lumen's web and Dioxus components of the same names.
 
-use gpui_kit::component::{ActiveTheme as _, h_flex};
-use gpui_kit::{
+use gpui::{
     App, IntoElement, ParentElement as _, RenderOnce, SharedString, Styled as _, Window, div, px,
 };
+use gpui_component::{ActiveTheme as _, h_flex};
 
 use super::ink_soft;
 
@@ -26,7 +26,7 @@ impl RenderOnce for Eyebrow {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         div()
             .text_xs()
-            .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+            .font_weight(gpui::FontWeight::SEMIBOLD)
             .text_color(cx.theme().muted_foreground)
             .child(SharedString::from(self.text.to_uppercase()))
     }
@@ -60,7 +60,7 @@ impl RenderOnce for Kbd {
             .bg(theme.muted)
             .text_color(ink_soft(theme))
             .text_xs()
-            .font_weight(gpui_kit::FontWeight::MEDIUM)
+            .font_weight(gpui::FontWeight::MEDIUM)
             .line_height(px(12.))
             .whitespace_nowrap()
             .child(self.keys)

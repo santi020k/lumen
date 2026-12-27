@@ -26,6 +26,8 @@ import {
 } from '@santi020k/lumen-astro'
 
 import DocsPageHero from '../../components/DocsPageHero.astro'
+import DotPlayground from '../../components/DotPlayground.astro'
+import LiquidPlayground from '../../components/LiquidPlayground.astro'
 import MotionCoverPicker from '../../components/MotionCoverPicker.astro'
 import coverSource from '../../components/MotionCoverPicker.astro?raw'
 import MotionPlaygroundVisual from '../../components/MotionPlaygroundVisual.astro'
@@ -81,6 +83,12 @@ const relatedComponents = [
     >
       <MotionPlaygroundVisual slot="visual" />
     </DocsPageHero>
+
+    <Stack direction="horizontal" gap="group" wrap>
+      <Link href="/playground">Interaction playground <Icon decorative name="arrow-up-right" size="sm" /></Link>
+      <Link href="#liquid">Try liquid interactions <Icon decorative name="arrow-down" size="sm" /></Link>
+      <Link href="#dots">Jump to the dot playground <Icon decorative name="arrow-down" size="sm" /></Link>
+    </Stack>
 
     <Card variant="muted" class="motion-controls">
       <Grid minItemWidth="12rem" gap="lg">
@@ -243,6 +251,9 @@ const relatedComponents = [
         <template data-motion-item-template><Item role="listitem"><span data-motion-item-label></span></Item></template>
       </Card>
     </Grid>
+
+    <LiquidPlayground />
+    <DotPlayground />
 
     <section class="motion-foundation">
       <header class="motion-foundation__header">

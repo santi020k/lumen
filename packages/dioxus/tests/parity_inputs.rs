@@ -1,7 +1,7 @@
 //! Markup parity with `@santi020k/lumen-react` for the inputs group. See `tests/support/mod.rs` for
 //! the normalization rules.
 
-// cspell:words Queda Quedan
+// cspell:words Asiento asientos Escenario libres Queda Quedan
 
 mod support;
 
@@ -49,6 +49,49 @@ fn select_plans() -> Vec<SelectOption> {
 
 fn frameworks() -> Vec<SelectOption> {
     vec!["Astro".into(), "React".into(), "Web Components".into()]
+}
+
+fn seat_map_cabin() -> Vec<SeatRow> {
+    create_seat_rows(
+        &SeatRowsOptions::new("AB DE", 3)
+            .with_start(12)
+            .with_accessible(["14E"])
+            .with_blocked(["14D"])
+            .with_held(["12D"])
+            .with_note(13, "Exit")
+            .with_space_before([13])
+            .with_taken(["12A", "14B"])
+            .with_tier("legroom", 12..=13),
+    )
+}
+
+fn seat_map_legroom() -> SeatTier {
+    SeatTier::new("legroom", "Extra legroom")
+        .with_price("$24")
+        .with_tone(SeatTierTone::Accent)
+}
+
+fn seat_map_tables() -> Vec<SeatSection> {
+    ["Aurora", ""]
+        .into_iter()
+        .enumerate()
+        .map(|(table, label)| {
+            let seats = (0..4 + table).map(|seat| {
+                Some(
+                    Seat::new(format!("{table}-{}", seat + 1))
+                        .with_label((seat + 1).to_string())
+                        .with_status(if seat == 1 {
+                            SeatStatus::Taken
+                        } else {
+                            SeatStatus::Available
+                        }),
+                )
+            });
+
+            SeatSection::new(format!("table-{table}"), vec![SeatRow::new("", seats)])
+                .with_label(label)
+        })
+        .collect()
 }
 
 /// Event handlers need the Dioxus runtime, so this case renders inside a component.
@@ -716,6 +759,27 @@ fn cases() -> Vec<(&'static str, Element)> {
             },
         ),
         (
+            "choice-list-default",
+            rsx! {
+                ChoiceList { legend: "Delivery",
+                    span { "Standard" }
+                    span { "Express" }
+                }
+            },
+        ),
+        (
+            "choice-list-disabled-class",
+            rsx! {
+                ChoiceList { aria_label: "Topics", class: "extra", disabled: true,
+                    span { "Design" }
+                }
+            },
+        ),
+        (
+            "choice-list-no-legend",
+            rsx! { ChoiceList { legend: "", "Choices" } },
+        ),
+        (
             "radio-group-class-disabled",
             rsx! {
                 RadioGroup { aria_label: "Plan", class: "extra", disabled: true,
@@ -838,6 +902,66 @@ fn cases() -> Vec<(&'static str, Element)> {
             },
         ),
         (
+            "field-group-class-disabled",
+            rsx! {
+                FieldGroup {
+                    aria_label: "Address",
+                    class: "extra",
+                    disabled: true,
+                    id: "address",
+                    Field { "Street" }
+                }
+            },
+        ),
+        (
+            "field-group-default",
+            rsx! {
+                FieldGroup { legend: "Card details",
+                    Field { control_id: "card-number",
+                        Label { r#for: "card-number", "Card number" }
+                        Input { id: "card-number" }
+                    }
+                    Field { control_id: "card-expiry", span: FieldSpan::Half,
+                        Label { r#for: "card-expiry", "Expiry" }
+                        Input { id: "card-expiry" }
+                    }
+                    Field { control_id: "card-code", span: FieldSpan::Half,
+                        Label { r#for: "card-code", "Code" }
+                        Input { id: "card-code" }
+                    }
+                }
+            },
+        ),
+        (
+            "field-group-no-legend",
+            rsx! { FieldGroup { legend: "", "Fields" } },
+        ),
+        (
+            "form-actions-default",
+            rsx! {
+                FormActions {
+                    Button { r#type: "submit", "Save" }
+                }
+            },
+        ),
+        (
+            "form-actions-empty-status",
+            rsx! { FormActions { status: "", "Save" } },
+        ),
+        (
+            "form-actions-sticky-status-class",
+            rsx! {
+                FormActions {
+                    class: "extra",
+                    id: "actions",
+                    status: "Unsaved changes",
+                    sticky: true,
+                    Button { r#type: "reset", variant: ButtonVariant::Ghost, "Discard" }
+                    Button { r#type: "submit", "Save changes" }
+                }
+            },
+        ),
+        (
             "form-busy-override",
             rsx! { Form { aria_busy: false, status: FormStatus::Submitting, "Saving" } },
         ),
@@ -861,6 +985,71 @@ fn cases() -> Vec<(&'static str, Element)> {
         (
             "form-error",
             rsx! { Form { status: FormStatus::Error, "Failed" } },
+        ),
+        (
+            "form-field-variant-filled",
+            rsx! { Form { field_variant: FieldVariant::Filled, "Fields" } },
+        ),
+        (
+            "form-field-variant-outline",
+            rsx! { Form { field_variant: FieldVariant::Outline, "Fields" } },
+        ),
+        (
+            "form-field-variant-quiet",
+            rsx! { Form { field_variant: FieldVariant::Quiet, "Fields" } },
+        ),
+        (
+            "form-field-variant-underline",
+            rsx! { Form { field_variant: FieldVariant::Underline, "Fields" } },
+        ),
+        (
+            "form-filled-inside",
+            rsx! {
+                Form {
+                    class: "extra",
+                    enhance: true,
+                    field_variant: FieldVariant::Filled,
+                    label_placement: LabelPlacement::Inside,
+                    "Fields"
+                }
+            },
+        ),
+        (
+            "form-label-placement-inside",
+            rsx! { Form { label_placement: LabelPlacement::Inside, "Fields" } },
+        ),
+        (
+            "form-label-placement-start",
+            rsx! { Form { label_placement: LabelPlacement::Start, "Fields" } },
+        ),
+        (
+            "form-label-placement-top",
+            rsx! { Form { label_placement: LabelPlacement::Top, "Fields" } },
+        ),
+        (
+            "form-section-default",
+            rsx! {
+                FormSection { title: "Profile",
+                    Field { "Name" }
+                }
+            },
+        ),
+        (
+            "form-section-empty-description",
+            rsx! { FormSection { description: "", heading_level: 9, title: "Contact", "Fields" } },
+        ),
+        (
+            "form-section-options",
+            rsx! {
+                FormSection {
+                    class: "extra",
+                    description: "People see this on your public page.",
+                    heading_level: 3,
+                    id: "profile",
+                    title: "Profile",
+                    Field { "Name" }
+                }
+            },
         ),
         (
             "form-submitting",
@@ -939,6 +1128,10 @@ fn cases() -> Vec<(&'static str, Element)> {
             "password-field-default",
             rsx! { PasswordField { id: "password", name: "password" } },
         ),
+        (
+            "password-field-disabled",
+            rsx! { PasswordField { disabled: true, id: "password" } },
+        ),
         ("password-field-generated-id", rsx! { PasswordField {} }),
         (
             "password-field-hint-error",
@@ -977,6 +1170,111 @@ fn cases() -> Vec<(&'static str, Element)> {
         (
             "search-field-default",
             rsx! { SearchField { aria_label: "Search" } },
+        ),
+        (
+            "seat-map-arc-localized",
+            rsx! {
+                SeatMap {
+                    default_value: vec!["A2".to_string()],
+                    label: "Elige tus asientos",
+                    labels: SeatMapLabels {
+                        none: Some("Ningún asiento".to_string()),
+                        row_summary: Some("Fila {row}: {available} de {total} libres".to_string()),
+                        seat: Some("Asiento {seat}".to_string()),
+                        stage: Some("Escenario".to_string()),
+                        ..SeatMapLabels::default()
+                    },
+                    layout: SeatMapLayout::Arc,
+                    plan: "oooo\nooxxoo\n\noooWoooo",
+                    show_key: false,
+                    show_summary: false,
+                }
+            },
+        ),
+        (
+            "seat-map-cabin",
+            rsx! {
+                SeatMap {
+                    class: "extra",
+                    default_value: vec!["13A".to_string(), "12B".to_string(), "12A".to_string()],
+                    id: "flight",
+                    label: "Choose your seats",
+                    layout: SeatMapLayout::Cabin,
+                    max: 3,
+                    name: "seats",
+                    required: true,
+                    rows: seat_map_cabin(),
+                    tiers: vec![
+                        seat_map_legroom(),
+                        SeatTier::new("club", "Club").with_tone(SeatTierTone::Neutral),
+                    ],
+                }
+            },
+        ),
+        (
+            "seat-map-cabin-read-only",
+            rsx! {
+                SeatMap {
+                    label: "Flight 12",
+                    layout: SeatMapLayout::Cabin,
+                    read_only: true,
+                    rows: seat_map_cabin(),
+                    size: SeatMapSize::Lg,
+                    stage: "Front",
+                    tiers: vec![seat_map_legroom()],
+                }
+            },
+        ),
+        (
+            "seat-map-capacity",
+            rsx! {
+                SeatMap {
+                    capacity: SeatCapacity::new(80).with_held(8).with_taken(52),
+                    class: "extra",
+                    label: "Main hall",
+                    size: SeatMapSize::Sm,
+                }
+            },
+        ),
+        (
+            "seat-map-capacity-arc",
+            rsx! {
+                SeatMap {
+                    capacity: SeatCapacity::new(360).with_blocked(12).with_rows(9).with_taken(210),
+                    label: "Arena",
+                    layout: SeatMapLayout::Arc,
+                    stage: "",
+                }
+            },
+        ),
+        (
+            "seat-map-empty",
+            rsx! { SeatMap { label: "Seats", rows: Vec::new() } },
+        ),
+        (
+            "seat-map-plan",
+            rsx! {
+                SeatMap {
+                    disabled: true,
+                    form: "booking",
+                    label: "Theater seats",
+                    name: "seat",
+                    plan: "oox_oo\noo__ho\n\nVIP: o#Wo\n12: oo",
+                    stage: "Screen",
+                    value: vec!["VIP1".to_string()],
+                }
+            },
+        ),
+        (
+            "seat-map-tables",
+            rsx! {
+                SeatMap {
+                    default_value: vec!["1-3".to_string()],
+                    label: "Choose a place at a table",
+                    layout: SeatMapLayout::Tables,
+                    sections: seat_map_tables(),
+                }
+            },
         ),
         (
             "settings-row-blank-description-class",

@@ -34,6 +34,11 @@ const attributeFamily = selector => {
 
   if (selector.includes('[data-ui-tabs-layout]')) return ['tabs']
 
+  if (selector.includes('[data-slot="dot-field"]')) return ['dot-field']
+
+  // View transitions are drawn on the root, but only a theme toggle starts this one.
+  if (selector.includes('[data-ui-theme-dots]')) return ['theme-toggle']
+
   const customElement = /(?:^|\s|>)(?:lumen-)([a-z][\w-]*)/.exec(selector)
 
   return customElement ? [normalizeCssFamily(customElement[1])] : []
@@ -113,12 +118,22 @@ const presetAppearanceEntry = rule => {
 }
 
 const keyframeFamily = header => {
+  if (header === '@keyframes ui-liquid-press') return 'button'
+
+  if (header === '@keyframes ui-liquid-level') return 'progress'
+
   if (/^@keyframes ui-map-(?:enter|pulse)$/u.test(header)) return 'world-map'
 
   if (/^@keyframes ui-animated-portrait-(?:float|pulse|reveal|spin|spin-reverse)$/u.test(header))
     return 'animated-portrait'
 
   if (header === '@keyframes ui-particle-drift') return 'particles'
+
+  if (header === '@keyframes ui-thread-travel') return 'thread'
+
+  if (header === '@keyframes ui-dot-status-pulse') return 'dot-status'
+
+  if (header === '@keyframes ui-seat-map-held') return 'seat-map'
 
   if (header === '@keyframes ui-split-text-rise') return 'split-text'
 
@@ -134,6 +149,8 @@ const keyframeFamily = header => {
 
   if (header === '@keyframes ui-theme-toggle-border-spin' || header === '@property --_ui-theme-toggle-border-angle')
     return 'theme-toggle'
+
+  if (header === '@keyframes ui-theme-dots' || header === '@property --_ui-theme-dots-radius') return 'theme-toggle'
 
   if (/^@keyframes ui-(?:aurora|path-draw|effect-depth)$/u.test(header)) return 'visual-effect'
 

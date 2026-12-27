@@ -37,7 +37,7 @@ the other packages adapt or expose shared pieces.
   before the theme crate as described in [docs/gpui-release.md](docs/gpui-release.md).
 - `packages/gpui-theme` holds the `lumen-gpui-theme` Rust crate for Zed's
   GPUI and `gpui-component`: typed tokens, complete `gpui-component` `ThemeSet` JSONs (100+ color
-  keys + Zed-compatible syntax highlighting) for all nine presets, pure-Rust runtime custom
+  keys + Zed-compatible syntax highlighting) for all ten presets, pure-Rust runtime custom
   palettes (`create_palette`), optional bundled OFL variable fonts (`fonts` feature), and optional
   Lucide SVG icon assets (`icons` feature). Run `pnpm run generate:platform-fonts` after changing
   fonts, `pnpm run generate:gpui-theme` after changing `tokens/lumen.tokens.json` or
@@ -74,7 +74,7 @@ and visual guidance.
   details belong in the matching framework package.
 - Treat `tokens/lumen.tokens.json` as the canonical native foundation source. Run
   `pnpm run generate:platform-tokens` after changing it and commit the generated adapter sources.
-- Paper, Luminous, Voltage, Signal, Classic, Studio, Mono and Aura share colors and radii in the canonical token
+- Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura and Dots share colors and radii in the canonical token
   document’s `readingThemes` extension.
   Regenerate platform tokens before component CSS when changing these themes.
 - Add a style preset only when it changes typography, shape, elevation or density. Color-only looks are
@@ -104,6 +104,9 @@ and visual guidance.
 - Treat the installed `libphonenumber-js` max metadata as the source for Lumen's dependency-free
   Swift and ArkUI phone engines. Run `pnpm run generate:swift-phone-metadata` after upgrading it and
   commit both generated resources and notices.
+- Treat `packages/core/src/dot-model.ts` as the canonical dot math. After changing it, run
+  `pnpm run generate:dot-fixtures` and `generate:dioxus-dots`, then port the change to the Swift, Compose, ArkUI and GPUI
+  models, whose tests read the generated values. Keep `src/dots/model.rs` identical in both GPUI crates.
 - Treat `registry/arkui-examples/` as the canonical ArkUI consumer examples. Run
   `pnpm run generate:arkui-examples` after changing examples or public ArkUI properties, then
   regenerate the MCP snapshot. This updates both native examples and documentation API data.
@@ -193,10 +196,10 @@ any broader instruction to validate during development, at handoff, or after loc
 - Components should use the existing token names: `canvas`, `surface`, `surface-muted`,
   `surface-strong`, `line`, `ink`, `ink-soft`, `ink-muted`, `brand`, `brand-solid`, `brand-soft`,
   `on-brand`, `accent`, `success`, `warning`, `danger`, and `on-danger`.
-- Standalone component CSS lives in `packages/astro/styles/lumen.css`. The docs app can layer its
-  own theme tokens in `apps/docs/src/styles/global.css`.
+- `packages/astro/styles/lumen.css` holds only rules that Astro needs on top of the canonical CSS
+  below. The docs app can layer its own theme tokens in `apps/docs/src/styles/global.css`.
 - Canonical shared CSS lives in `packages/lumen/styles.css` and the Paper, Luminous, Voltage, Signal,
-  Classic, Studio, Mono and Aura stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
+  Classic, Studio, Mono, Aura and Dots stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
   component style dependencies, including dynamically inserted markup. Run
   `pnpm run generate:component-css` after changing either source. Do not edit generated core or
   adapter component styles. Astro imports them automatically; React and Elements import the shared
@@ -267,7 +270,8 @@ any broader instruction to validate during development, at handoff, or after loc
 - Do not stage files unless the user explicitly asks you to.
 - Run `commitprompt types --json`, `commitprompt scopes --json`, and
   `commitprompt instructions --json` to load the repository rules.
-- Pass all six structured fields to `commitprompt format --json`, then validate
+- Pass string fields type, scope, subject, body, breaking and issues to
+  `commitprompt format --json`, then validate
   the exact message with `commitprompt validate --json`.
 - Only run `commitprompt commit --yes --json` when the user explicitly
   authorizes a commit. Never stage unrelated files or bypass Git hooks.
@@ -290,8 +294,8 @@ level-one heading that violates this repository's Markdown rules. Maintain this 
   `plugins/claude-directory/` with selected skill sections. Keep local setup instructions out of it.
 - Prepare the [plugin distributions](CONTRIBUTING.md#plugin-distributions) with
   `pnpm run package:plugin-release`. Keep the library maintenance installer out of submissions.
-- Release CI selects the contract for the umbrella package's major. On `release/v7.0.0`,
-  `registry/lumen-7-contract.json` describes the draft release. A version bump alone does not
+- Release CI selects the contract for the umbrella package's major, now
+  `registry/lumen-7-contract.json`. A version bump alone does not
   establish publication. The MCP migration tool also serves `registry/lumen-6-contract.json`.
   Regenerate the MCP snapshot after changing either contract. Document each v7 breaking change
   in the v7 contract and [the migration guide](docs/migrating-v6-to-v7.md).
@@ -311,8 +315,7 @@ release approval gates when changing providers.
 - Run `quality doctor` after changing quality tooling or `quality.yml`.
 - Run `quality hooks status` after changing hook steps and `quality hooks install`
   once after cloning the repository. Use `quality pull` to run the pre-pull gate.
-- Run `quality check --changed` for fast feedback while editing.
-- Run the complete `quality check` before handoff.
+- Follow the validation policy above while editing. Run the full validation once for a release or push.
 - Treat every reported diagnostic as work to resolve.
 - Use `quality fix` only when modifications are intended, then inspect its changes.
 - Do not bypass configured checks or weaken `quality.yml` merely to obtain a passing result.
@@ -335,3 +338,9 @@ release approval gates when changing providers.
   describes this change.
 - Pass the body from a file, such as `gh pr create --body-file`, instead of inlining
   it in the command.
+
+## Local browser check
+
+Run `pnpm --dir apps/docs exec astro dev --ignore-lock --host 127.0.0.1 --port 4515` from the repository root. Open `http://127.0.0.1:4515` and confirm the page belongs to this checkout. The launch profile is in `.claude/launch.json`.
+
+Live scripts check `.agents/guard-live.mjs` before running. Use the release workflow. A local override needs explicit approval for that exact action. Never persist the override.

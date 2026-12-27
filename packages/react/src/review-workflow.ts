@@ -3,9 +3,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
 export type LumenReviewResult =
-  | { status: 'success' }
-  | { status: 'failure'; message: string }
-  | { status: 'uncertain'; message: string }
+  { status: 'success' } | { status: 'failure'; message: string } | { status: 'uncertain'; message: string }
 export type LumenReviewStatus = 'editing' | 'review' | 'pending' | LumenReviewResult['status']
 
 export interface LumenReviewWorkflowOptions<T> {

@@ -1,3 +1,4 @@
+import { lumenNativeLabel } from './NativeLabel'
 import { window } from '@kit.ArkUI'
 import { i18n } from '@kit.LocalizationKit'
 import { KeyCode } from '@kit.InputKit'
@@ -17,9 +18,9 @@ export struct LumenPopover {
   @Prop isDisabled: boolean = false
   @Prop placement: LumenPopoverPlacement = LumenPopoverPlacement.BottomStart
   @Prop rtl: boolean | undefined = undefined
-  @Prop closeLabel: string = 'Close'
-  @Prop expandedLabel: string = 'Expanded'
-  @Prop collapsedLabel: string = 'Collapsed'
+  @Prop closeLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_close'), 'Close')
+  @Prop expandedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_expanded'), 'Expanded')
+  @Prop collapsedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_collapsed'), 'Collapsed')
   onOpenChange: (open: boolean) => void = (_open: boolean) => {}
   onPresentationError: () => void = () => {}
   @Builder emptyContent() {}

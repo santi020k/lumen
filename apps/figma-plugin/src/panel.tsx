@@ -17,7 +17,7 @@ import '@santi020k/lumen-react/styles/components/link.css'
 import '@santi020k/lumen-react/styles/components/scroll-area.css'
 import '@santi020k/lumen-react/styles/components/radio-group.css'
 import '@santi020k/lumen-react/styles/components/stepper.css'
-import '@santi020k/lumen-react/styles/components/note.css'
+import '@santi020k/lumen-react/styles/components/callout.css'
 import './styles.css'
 
 import { Button, Card, Eyebrow, Image, Link, Stepper } from '@santi020k/lumen-react'
@@ -52,8 +52,7 @@ import {
 const stages = ['Setup', 'Review', 'Handoff']
 
 type InspectorStep =
-  | { page: 'setup'; result: PluginResult | null }
-  | { page: 'review' | 'handoff'; result: PluginResult }
+  { page: 'setup'; result: PluginResult | null } | { page: 'review' | 'handoff'; result: PluginResult }
 
 const initialStep: InspectorStep = { page: 'setup', result: null }
 const stepIndex = { setup: 0, review: 1, handoff: 2 }

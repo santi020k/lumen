@@ -1,3 +1,8 @@
+export {
+  blockLumenDisabledFileDrag,
+  dropLumenFiles,
+  type LumenFileDropResult
+} from './accepted-files.js'
 export * from './ai-surfaces.js'
 export {
   createLumenAmountFieldController,
@@ -277,6 +282,7 @@ export {
   type LumenDataTableSortingController,
   parseLumenDataTableSorting
 } from './data-table-sorting.js'
+export { syncLumenDateRangeBounds } from './date-range-bounds.js'
 export {
   isLumenDateBoundsValid,
   isLumenDateRangeValid,
@@ -309,6 +315,17 @@ export {
   setLumenDialogDismissLock
 } from './dialog-form.js'
 export { getLumenDirectionalKey } from './direction.js'
+export { createLumenDotDrawingPath, type LumenDotDrawingChangeDetail, lumenDotDrawingChangeEvent } from './dot-cells.js'
+export * from './dot-chart-model.js'
+export * from './dot-flow-model.js'
+export * from './dot-globe-model.js'
+export * from './dot-image-options.js'
+export * from './dot-options.js'
+export * from './dot-progress-model.js'
+export * from './dot-snapshot.js'
+export * from './dot-status.js'
+export * from './dot-veil-options.js'
+export * from './dot-wave-options.js'
 export {
   type LumenErrorStateAnnouncement,
   type LumenErrorStateContent,
@@ -348,21 +365,45 @@ export {
   type LumenFloatingPanelOptions,
   type LumenFloatingPanelPlacement
 } from './floating-panel.js'
+export * from './form-appearance.js'
+export {
+  enhanceLumenForm,
+  focusLumenFormErrors,
+  followLumenFormErrorLink,
+  getLumenValidationMessageAttributes,
+  type LumenFormSubmitDetail,
+  type LumenFormValidator,
+  type LumenFormValidatorOptions,
+  type LumenValidationMessageAttributes,
+  linkLumenFormErrors,
+  lumenFormFailureMessage,
+  lumenFormSubmitEventName,
+  readLumenFormSubmitDetail,
+  runLumenFormValidator,
+  setLumenFormValidator
+} from './form-controller.js'
 export {
   bindLumenFormBlurValidation,
   createLumenFormFailure,
   createLumenFormSuccess,
+  createLumenSchemaValidator,
+  getLumenErrorSummaryMessage,
   getLumenFieldErrors,
   isLumenFieldErrorShown,
+  type LumenFieldControl,
   type LumenFieldError,
+  type LumenFormBlurValidationOptions,
   type LumenFormErrorInput,
   type LumenFormErrors,
   type LumenFormFailure,
   type LumenFormResult,
   type LumenFormStatus,
   type LumenFormSuccess,
+  type LumenFormValidationReason,
   type LumenSchemaIssue,
   type LumenSchemaIssuePathSegment,
+  type LumenSchemaResult,
+  type LumenStandardSchema,
   lumenFormStatuses,
   normalizeLumenFormErrors,
   normalizeLumenSchemaIssues
@@ -479,6 +520,33 @@ export {
   resolveLumenLanguageLinks
 } from './language.js'
 export {
+  getLumenLivingIconDefinition,
+  getLumenLivingIconNames,
+  isLumenLivingIconPreset,
+  type LumenLivingIconDefinition,
+  type LumenLivingIconLayer,
+  type LumenLivingIconLoop,
+  type LumenLivingIconOptions,
+  type LumenLivingIconPreset,
+  type LumenLivingIconResolved,
+  type LumenLivingIconResolvedLayer,
+  type LumenLivingIconSource,
+  type LumenLivingIconState,
+  type LumenLivingIconTransition,
+  type LumenLivingIconVariant,
+  lumenLivingIconClassName,
+  lumenLivingIconDefinitions,
+  lumenLivingIconLayerClassName,
+  lumenLivingIconMaxLayers,
+  lumenLivingIconPresets,
+  lumenLivingIconStates,
+  lumenLivingIconTransitions,
+  parseLumenLivingIconSource,
+  resolveLumenLivingIcon,
+  resolveLumenLivingIconLayerAttributes,
+  resolveLumenLivingIconProgress
+} from './living-icon.js'
+export {
   createLumenLoadMoreController,
   focusLumenLoadMoreItem,
   type LumenLoadMoreAnnouncementOptions,
@@ -506,14 +574,17 @@ export {
   type LumenLoadingSemanticsInput,
   type LumenProgressState,
   type LumenSkeletonAnimation,
+  type LumenSkeletonPattern,
   type LumenSkeletonShape,
   type LumenSkeletonSize,
   type LumenSkeletonState,
   lumenSkeletonAnimations,
+  lumenSkeletonPatterns,
   lumenSkeletonShapes,
   normalizeLumenProgress,
   resolveLumenLoadingSemantics,
   resolveLumenSkeletonAnimation,
+  resolveLumenSkeletonPattern,
   resolveLumenSkeletonSemantics,
   resolveLumenSkeletonShape,
   resolveLumenSkeletonSize,
@@ -522,9 +593,11 @@ export {
 export {
   type LumenLocale,
   type LumenMessages,
+  type LumenValidationMessages,
   lumenLocales,
   resolveLumenLocale,
-  resolveLumenMessages
+  resolveLumenMessages,
+  resolveLumenValidationMessages
 } from './locale.js'
 export {
   bindLumenMarqueeVelocity,
@@ -562,6 +635,7 @@ export {
   resolveLumenMediaSelection,
   toggleLumenMediaSelection
 } from './media-workspace.js'
+export { insertLumenMention, type LumenMentionMatch, matchLumenMention } from './mentions.js'
 export {
   createLumenMessageScrollerController,
   type LumenMessageScrollerController,
@@ -581,6 +655,7 @@ export {
   type LumenPresenceOptions
 } from './motion.js'
 export * from './motion-intensity.js'
+export * from './motion-pause.js'
 export * from './motion-workflows.js'
 export {
   isLumenDecimalInBounds,
@@ -615,6 +690,13 @@ export {
   type LumenGlass,
   resolveLumenAstroProps
 } from './props.js'
+export {
+  createLumenRatingController,
+  formatLumenRatingStarLabel,
+  getLumenRatingKeyStar,
+  type LumenRatingController,
+  lumenRatingDefaults
+} from './rating.js'
 export { bindLumenRecordTable } from './record-table.js'
 export {
   createLumenReorderableListController,
@@ -741,6 +823,66 @@ export {
   resolveLumenSearchResultHref,
   syncLumenSearchDialogTrigger
 } from './search-dialog.js'
+export {
+  countLumenSeats,
+  createLumenSeatCapacity,
+  createLumenSeatMapView,
+  createLumenSeatRows,
+  describeLumenSeat,
+  describeLumenSeatRow,
+  describeLumenSeatSelection,
+  findClosestLumenSeat,
+  type LumenNormalizedSeat,
+  type LumenNormalizedSeatRow,
+  type LumenNormalizedSeatSection,
+  type LumenSeat,
+  type LumenSeatCapacityOptions,
+  type LumenSeatCounts,
+  type LumenSeatDirection,
+  type LumenSeatMapGeometry,
+  type LumenSeatMapInput,
+  type LumenSeatMapLabels,
+  type LumenSeatMapLayout,
+  type LumenSeatMapView,
+  type LumenSeatMapViewGroup,
+  type LumenSeatMapViewKeyItem,
+  type LumenSeatMapViewMark,
+  type LumenSeatMapViewOptions,
+  type LumenSeatMapViewSeat,
+  type LumenSeatMapViewTone,
+  type LumenSeatMark,
+  type LumenSeatPlanOptions,
+  type LumenSeatPosition,
+  type LumenSeatRow,
+  type LumenSeatRowMark,
+  type LumenSeatRowsOptions,
+  type LumenSeatSection,
+  type LumenSeatStatus,
+  type LumenSeatTablePosition,
+  type LumenSeatTier,
+  type LumenSeatTierRange,
+  type LumenSeatToggle,
+  type LumenSeatToggleResult,
+  layoutLumenSeatMap,
+  lumenSeatMapLabels,
+  lumenSeatMapLayouts,
+  lumenSeatMapLimits,
+  lumenSeatStatuses,
+  moveLumenSeat,
+  normalizeLumenSeatMapLayout,
+  normalizeLumenSeatMax,
+  normalizeLumenSeatSections,
+  normalizeLumenSeatStatus,
+  parseLumenSeatPlan,
+  resolveLumenSeatMapLabels,
+  suggestLumenSeats,
+  toggleLumenSeat
+} from './seat-map.js'
+export {
+  bindLumenSeatMap,
+  type LumenSeatMapChangeDetail,
+  lumenSeatMapChangeEvent
+} from './seat-map-controller.js'
 export {
   createLumenSecretValueController,
   createLumenSecretValueMask,
@@ -1091,6 +1233,13 @@ export {
   restoreLumenStoredTheme
 } from './theme-toggle.js'
 export {
+  type LumenThemeTransition,
+  lumenThemeTransitions,
+  normalizeLumenThemeTransition,
+  runLumenThemeDots
+} from './theme-transition.js'
+export { bindLumenThread, type LumenThreadMotion, type LumenThreadVariant } from './thread.js'
+export {
   createLumenTimerController,
   createLumenTimerFormatter,
   createLumenTimerTicker,
@@ -1160,6 +1309,7 @@ export {
   lumenThemeAttribute,
   normalizeLumenTextRole
 } from './tokens.js'
+export { createLumenTransferController, type LumenTransferController } from './transfer.js'
 export {
   createLumenVirtualCollectionController,
   type LumenVirtualCollectionController,
@@ -1173,6 +1323,11 @@ export {
   observeLumenVirtualWindow
 } from './virtual-window.js'
 export * from './visual-effects.js'
+export type {
+  LumenVoiceRecorderChangeDetail,
+  LumenVoiceRecorderLabels,
+  LumenVoiceRecorderState
+} from './voice-recorder.js'
 export {
   createLumenWorldMapSelectDetail,
   findLumenWorldMapCountry,
@@ -1190,3 +1345,19 @@ export {
   projectLumenWorldMapCoordinate,
   resolveLumenWorldMapCountryLabel
 } from './world-map.js'
+export {
+  getLumenWorldMapRouteNearest,
+  getLumenWorldMapRoutePoint,
+  type LumenResolvedWorldMapRoute,
+  type LumenWorldMapPlace,
+  type LumenWorldMapRoute,
+  type LumenWorldMapRouteCurve,
+  type LumenWorldMapRouteLabels,
+  type LumenWorldMapRouteNearest,
+  type LumenWorldMapRouteOptions,
+  type LumenWorldMapRouteStatus,
+  lumenWorldMapRouteLabels,
+  lumenWorldMapRouteStatuses,
+  resolveLumenWorldMapRouteLabels,
+  resolveLumenWorldMapRoutes
+} from './world-map-routes.js'

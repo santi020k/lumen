@@ -4,8 +4,10 @@ import { checkBundleSize } from './lib/bundle-size.mjs'
 // selective consumer bundles retain enforced limits; see CONTRIBUTING.md.
 const measurements = [
   // 7ac2ff6f7 formatting (+469 raw bytes), the 426042152 reduced-motion zoom fit (+230), and the
-  // 7ef2dd51f zoom toolbar with country chips (+3,114), each with a changeset.
-  { file: 'packages/lumen/styles/world-map.css', gzip: 1_950, packageName: '@santi020k/lumen', raw: 7_700 },
+  // 7ef2dd51f zoom toolbar with country chips (+3,114), each with a changeset. Lumen 7.1 adds the canvas
+  // layer of animated="assemble" with its print and forced-colors fallbacks (+655), then planned and done
+  // routes, their room in the land and the lines a canvas draws instead (+870).
+  { file: 'packages/lumen/styles/world-map.css', gzip: 2_350, packageName: '@santi020k/lumen', raw: 9_200 },
   { file: 'packages/core/dist/world-map-pan.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
   { file: 'packages/core/dist/world-map-navigation.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
   { file: 'packages/core/dist/world-map-zoom.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
@@ -16,11 +18,13 @@ const measurements = [
     raw: 225_000
   },
   // tsc keeps source line breaks here; 7ac2ff6f7 formatting alone moved it from 13,981 to 14,369 raw bytes.
+  // Lumen 7.1 loads the dot module for animated="assemble" and stops it on removal: 15,337 raw bytes. Routes,
+  // and countries and markers that update without a new map, take it to 20,486.
   {
     file: 'packages/elements/dist/components/world-map.js',
-    gzip: 3_500,
+    gzip: 4_700,
     packageName: '@santi020k/lumen-elements',
-    raw: 15_100
+    raw: 21_000
   },
   { file: 'packages/core/dist/motion.js', gzip: 1_500, packageName: '@santi020k/lumen-core', raw: 4_500 },
   // 7ac2ff6f7 formatting and lint comments (+600 raw bytes) and the b90ac3742 reveal mask fix (+508, with a changeset).
@@ -32,6 +36,76 @@ const measurements = [
     gzip: 1_100,
     packageName: '@santi020k/lumen-elements',
     raw: 3_000
+  },
+  // Lumen 7.1 loads the dot modules on demand: the binder and engine, then one module per component.
+  // dot-model holds the math they share with the native adapters.
+  // The 7.1 measurements below use revision 226710ff7, with about 5% headroom for each limit.
+  // The binder exports touch previews alongside the drawing loaders (2,952 raw and 988 gzip bytes).
+  { file: 'packages/core/dist/dots.js', gzip: 1_040, packageName: '@santi020k/lumen-core', raw: 3_100 },
+  // The clock adapts detail to frame time (5,932 raw and 2,212 gzip bytes).
+  { file: 'packages/core/dist/dot-clock.js', gzip: 2_320, packageName: '@santi020k/lumen-core', raw: 6_250 },
+  // The shared engine handles tap ripples and motion preferences (11,811 raw and 3,921 gzip bytes).
+  { file: 'packages/core/dist/dot-engine.js', gzip: 4_120, packageName: '@santi020k/lumen-core', raw: 12_400 },
+  { file: 'packages/core/dist/dot-model.js', gzip: 5_000, packageName: '@santi020k/lumen-core', raw: 14_600 },
+  { file: 'packages/core/dist/dot-status-lattice.js', gzip: 950, packageName: '@santi020k/lumen-core', raw: 2_550 },
+  // Field patterns track pointer position and limit active ripples (7,444 raw and 2,574 gzip bytes).
+  { file: 'packages/core/dist/dot-field.js', gzip: 2_700, packageName: '@santi020k/lumen-core', raw: 7_800 },
+  { file: 'packages/core/dist/dot-surface.js', gzip: 2_050, packageName: '@santi020k/lumen-core', raw: 5_950 },
+  // Interactive shapes respond to taps (9,239 raw and 3,104 gzip bytes).
+  { file: 'packages/core/dist/dot-shape.js', gzip: 3_260, packageName: '@santi020k/lumen-core', raw: 9_700 },
+  { file: 'packages/core/dist/dot-map.js', gzip: 4_700, packageName: '@santi020k/lumen-core', raw: 14_850 },
+  { file: 'packages/core/dist/dot-route-model.js', gzip: 1_450, packageName: '@santi020k/lumen-core', raw: 3_550 },
+  // The veil returns keyboard focus to the toggle (7,570 raw and 2,439 gzip bytes).
+  { file: 'packages/core/dist/dot-veil.js', gzip: 2_560, packageName: '@santi020k/lumen-core', raw: 7_950 },
+  { file: 'packages/core/dist/dot-veil-model.js', gzip: 1_550, packageName: '@santi020k/lumen-core', raw: 3_750 },
+  { file: 'packages/core/dist/dot-image.js', gzip: 4_150, packageName: '@santi020k/lumen-core', raw: 13_650 },
+  { file: 'packages/core/dist/dot-progress.js', gzip: 2_750, packageName: '@santi020k/lumen-core', raw: 8_400 },
+  { file: 'packages/core/dist/dot-progress-model.js', gzip: 610, packageName: '@santi020k/lumen-core', raw: 1_300 },
+  { file: 'packages/core/dist/dot-globe.js', gzip: 5_120, packageName: '@santi020k/lumen-core', raw: 17_350 },
+  { file: 'packages/core/dist/dot-globe-model.js', gzip: 1_410, packageName: '@santi020k/lumen-core', raw: 4_100 },
+  {
+    file: 'packages/core/dist/dot-globe-land.generated.js',
+    gzip: 2_600,
+    packageName: '@santi020k/lumen-core',
+    raw: 6_200
+  },
+  {
+    file: 'packages/core/dist/dot-globe-places.generated.js',
+    gzip: 4_050,
+    packageName: '@santi020k/lumen-core',
+    raw: 9_850
+  },
+  { file: 'packages/core/dist/dot-flow.js', gzip: 2_900, packageName: '@santi020k/lumen-core', raw: 8_550 },
+  { file: 'packages/core/dist/dot-flow-model.js', gzip: 1_100, packageName: '@santi020k/lumen-core', raw: 2_550 },
+  // Chart exploration supports touch and screen readers (15,319 raw and 4,477 gzip bytes).
+  { file: 'packages/core/dist/dot-chart.js', gzip: 4_700, packageName: '@santi020k/lumen-core', raw: 16_100 },
+  { file: 'packages/core/dist/dot-chart-model.js', gzip: 1_720, packageName: '@santi020k/lumen-core', raw: 4_650 },
+  // Wave playback keeps the focused slider stable during updates (11,307 raw and 3,650 gzip bytes).
+  { file: 'packages/core/dist/dot-wave.js', gzip: 3_830, packageName: '@santi020k/lumen-core', raw: 11_850 },
+  { file: 'packages/core/dist/dot-wave-options.js', gzip: 810, packageName: '@santi020k/lumen-core', raw: 1_750 },
+  { file: 'packages/core/dist/dot-regions.js', gzip: 2_350, packageName: '@santi020k/lumen-core', raw: 6_450 },
+  { file: 'packages/core/dist/dot-status.js', gzip: 750, packageName: '@santi020k/lumen-core', raw: 1_750 },
+  { file: 'packages/core/dist/motion-pause.js', gzip: 1_250, packageName: '@santi020k/lumen-core', raw: 3_500 },
+  { file: 'packages/react/dist/dots.js', gzip: 1_800, packageName: '@santi020k/lumen-react', raw: 5_600 },
+  { file: 'packages/react/dist/dot-views.js', gzip: 2_780, packageName: '@santi020k/lumen-react', raw: 10_500 },
+  {
+    file: 'packages/elements/dist/components/dots.js',
+    gzip: 3_050,
+    packageName: '@santi020k/lumen-elements',
+    raw: 13_500
+  },
+  {
+    file: 'packages/elements/dist/components/dot-views.js',
+    gzip: 4_400,
+    packageName: '@santi020k/lumen-elements',
+    raw: 20_900
+  },
+  { file: 'packages/astro/runtime/controllers/dots.ts', gzip: 500, packageName: '@santi020k/lumen-astro', raw: 900 },
+  {
+    file: 'packages/astro/runtime/controllers/dot-veil.ts',
+    gzip: 1_000,
+    packageName: '@santi020k/lumen-astro',
+    raw: 2_100
   },
   { file: 'packages/core/dist/chart-activation.js', gzip: 1_300, packageName: '@santi020k/lumen-core', raw: 4_500 },
   { file: 'packages/react/dist/chart-recipes.js', gzip: 700, packageName: '@santi020k/lumen-react', raw: 1_800 },
@@ -63,7 +137,9 @@ const measurements = [
   // Lumen 7 also loads the phone engine, libphonenumber-js with its metadata (about 53 KB gzip), on
   // demand. A browser phone field loads these first: the loader, country helpers and calling codes.
   { file: 'packages/core/dist/phone-loader.js', gzip: 700, packageName: '@santi020k/lumen-core', raw: 1_400 },
-  { file: 'packages/core/dist/phone-countries.js', gzip: 1_400, packageName: '@santi020k/lumen-core', raw: 3_600 },
+  // 4020e294f shares Backspace and caret handling across phone fields. The country helpers grew
+  // from 3,097 raw and 1,136 gzip bytes to 4,684 raw and 1,639 gzip bytes. Allow about 5% headroom.
+  { file: 'packages/core/dist/phone-countries.js', gzip: 1_725, packageName: '@santi020k/lumen-core', raw: 4_920 },
   {
     file: 'packages/core/dist/phone-countries.generated.js',
     gzip: 1_600,
@@ -73,9 +149,10 @@ const measurements = [
 
   // Option objects, the clear button and no-match message (805514802, df01d5993) and select mode
   // (3e0214748) took React to 12,757 raw and 3,602 gzip bytes and core to 15,289 raw and 3,866 gzip
-  // bytes; the budgets keep about 5% headroom.
+  // bytes. Timing result announcements around rendering (4224534fa) brought core to 16,395 raw
+  // and 4,229 gzip bytes.
   { file: 'packages/react/dist/combobox.js', gzip: 3_800, packageName: '@santi020k/lumen-react', raw: 13_400 },
-  { file: 'packages/core/dist/combobox.js', gzip: 4_100, packageName: '@santi020k/lumen-core', raw: 16_100 },
+  { file: 'packages/core/dist/combobox.js', gzip: 4_440, packageName: '@santi020k/lumen-core', raw: 17_200 },
   { file: 'packages/core/dist/virtual-list.js', gzip: 2_200, packageName: '@santi020k/lumen-core', raw: 7_000 },
   { file: 'packages/react/dist/virtual-list.js', gzip: 1_000, packageName: '@santi020k/lumen-react', raw: 3_000 },
   { file: 'packages/react/dist/rich-text-editor.js', gzip: 2_500, packageName: '@santi020k/lumen-react', raw: 10_000 },
@@ -193,22 +270,25 @@ const measurements = [
     gzip: 2_500
   },
   // Internal icons use granular icon data. A name lookup here pulled the whole icon catalog (172 KB gzip).
+  // ThemeToggle includes 2,850 bytes of living-icon.js in its 10,113 raw bytes (4,007 gzip).
   {
     label: 'React ThemeToggle consumer',
     contents: "export { ThemeToggle } from '@santi020k/lumen-react'",
     resolveDirectory: 'packages/react',
     packageName: '@santi020k/lumen-react',
-    raw: 8_000,
-    gzip: 3_500
+    raw: 10_600,
+    gzip: 4_210
   },
   // Each of these drew a built-in icon by name; with the catalog the four came to about 180 KB gzip apiece.
+  // The four controls include living-icon.js (2,877 bytes) and liquid-button.js (969 bytes).
+  // Together the controls measure 57,708 raw and 20,358 gzip bytes.
   {
     label: 'React Code, DatePicker, FileUpload and PasswordField consumer',
     contents: "export { Code, DatePicker, FileUpload, PasswordField } from '@santi020k/lumen-react'",
     resolveDirectory: 'packages/react',
     packageName: '@santi020k/lumen-react',
-    raw: 54_000,
-    gzip: 19_500
+    raw: 60_600,
+    gzip: 21_380
   },
   {
     label: 'Elements VirtualList consumer',

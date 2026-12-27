@@ -2,14 +2,14 @@
 
 use std::rc::Rc;
 
-use gpui_kit::base::A11yDisabledExt as _;
-use gpui_kit::component::{ActiveTheme as _, Icon, Sizable as _, h_flex, v_flex};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     App, ClickEvent, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _,
-    TestSupportExt as _, Window, div, px,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, px,
 };
+use gpui_base::A11yDisabledExt as _;
+use gpui_base::TestSupportExt as _;
+use gpui_component::{ActiveTheme as _, Icon, Sizable as _, h_flex, v_flex};
 
 use super::ink_soft;
 
@@ -130,7 +130,7 @@ impl RenderOnce for SidebarItem {
             .py(px(6.))
             .rounded(theme.radius)
             .border_1()
-            .border_color(gpui_kit::transparent_black())
+            .border_color(gpui::transparent_black())
             .text_sm()
             .text_color(soft)
             .map(|d| {
@@ -152,7 +152,7 @@ impl RenderOnce for SidebarItem {
             })
             .when_some(tooltip, |d, tooltip| {
                 d.tooltip(move |window, cx| {
-                    gpui_kit::component::tooltip::Tooltip::new(tooltip.clone()).build(window, cx)
+                    gpui_component::tooltip::Tooltip::new(tooltip.clone()).build(window, cx)
                 })
             })
             .when_some(self.icon, |d, icon| d.child(icon.small().flex_none()))
@@ -164,7 +164,7 @@ impl RenderOnce for SidebarItem {
                     .child(
                         div()
                             .truncate()
-                            .font_weight(gpui_kit::FontWeight::MEDIUM)
+                            .font_weight(gpui::FontWeight::MEDIUM)
                             .line_height(px(18.))
                             .child(self.label),
                     )

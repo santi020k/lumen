@@ -9,7 +9,7 @@ export interface ComponentDoc {
   adapterNotes?: readonly FrameworkUsageNote[]
   apiReference: ComponentApiRow[]
   name: string
-  category: 'Actions' | 'Brand' | 'Data display' | 'Feedback' | 'Forms' | 'Layout' | 'Navigation' | 'Overlays'
+  category: 'Actions' | 'Brand' | 'Data display' | 'Feedback' | 'Forms' | 'Layout' | 'Media' | 'Navigation' | 'Overlays'
   figmaNodeId: string | undefined
   glass?: boolean
   guidance?: ComponentGuidance
@@ -330,6 +330,7 @@ const figmaNodeIdByComponent = {
   Checkbox: '15:6',
   CheckboxCard: undefined,
   CheckboxGroup: '512:213',
+  ChoiceList: undefined,
   Code: '53:28',
   CodeTabs: '472:2',
   Collapsible: '67:36',
@@ -358,6 +359,51 @@ const figmaNodeIdByComponent = {
   DialogHeader: '610:3078',
   DialogTitle: '610:3087',
   Direction: '51:127',
+  DotChart: undefined,
+  DotBorder: undefined,
+  DotBurst: undefined,
+  DotConstellation: undefined,
+  DotDrawing: undefined,
+  DotScroll: undefined,
+  DotCounter: undefined,
+  DotDissolve: undefined,
+  DotMagnet: undefined,
+  DotPageTransition: undefined,
+  DotPoster: undefined,
+  DotReadingProgress: undefined,
+  DotReveal: undefined,
+  DotScramble: undefined,
+  DotTicker: undefined,
+  DotTypography: undefined,
+  DotScene: undefined,
+  DotSequence: undefined,
+  DotGeometry: undefined,
+  DotAudio: undefined,
+  DotPhysics: undefined,
+  DotIllustration: undefined,
+  DotGradient: undefined,
+  DotSignature: undefined,
+  AnimationTimeline: undefined,
+  KeyframeEditor: undefined,
+  GradientEditor: undefined,
+  CanvasToolbar: undefined,
+  PresetGallery: undefined,
+  DotSpectrum: undefined,
+  DotTrail: undefined,
+  DotTransition: undefined,
+  DotCursor: undefined,
+  DotField: undefined,
+  DotFlow: undefined,
+  DotGlobe: undefined,
+  DotImage: undefined,
+  DotMorph: undefined,
+  DotProgress: undefined,
+  DotShape: undefined,
+  DotStatus: undefined,
+  DotSurface: undefined,
+  DotText: undefined,
+  DotVeil: undefined,
+  DotWave: undefined,
   Drawer: '45:34',
   DropdownMenu: '45:82',
   DumbbellChart: '610:6237',
@@ -368,12 +414,15 @@ const figmaNodeIdByComponent = {
   FeatureGrid: undefined,
   Field: '14:22',
   FieldError: '508:5',
+  FieldGroup: undefined,
   FileUpload: '290:22',
   FilterBar: '610:3427',
   FloatingBadge: '272:39',
   Form: '513:30',
+  FormActions: undefined,
   FormattedDate: '259:6',
   FormattedNumber: undefined,
+  FormSection: undefined,
   FunnelChart: '610:5903',
   GradientDivider: '250:7',
   Graphic: '610:1670',
@@ -415,6 +464,7 @@ const figmaNodeIdByComponent = {
   MessageScroller: '51:56',
   Meter: '267:28',
   MotionGroup: '610:6696',
+  MotionToggle: undefined,
   NativeSelect: '40:36',
   NavigationMenu: '45:109',
   Note: '282:23',
@@ -453,6 +503,7 @@ const figmaNodeIdByComponent = {
   SearchDialog: undefined,
   SearchDialogTrigger: undefined,
   SearchField: '40:18',
+  SeatMap: undefined,
   SecretValue: undefined,
   SectionHeader: undefined,
   Segmented: '291:28',
@@ -501,6 +552,7 @@ const figmaNodeIdByComponent = {
   ThemeBuilder: '53:126',
   ThemeToggle: '278:33',
   TimeField: '42:13',
+  Thread: undefined,
   Timeline: '296:4',
   Timer: undefined,
   Toast: '51:30',
@@ -517,6 +569,7 @@ const figmaNodeIdByComponent = {
   TreeSelect: '305:40',
   Typography: '53:10',
   ViewProgress: undefined,
+  VoiceRecorder: undefined,
   VirtualList: '44:24',
   VisualEffect: '610:2971',
   VisuallyHidden: '513:374',
@@ -571,7 +624,8 @@ export const componentCollections: ComponentCollection[] = [
       'Checkbox',
       'RadioGroup',
       'Switch',
-      'Segmented'
+      'Segmented',
+      'SeatMap'
     ]
   },
   {
@@ -726,10 +780,69 @@ export const componentCollections: ComponentCollection[] = [
     ]
   },
   {
+    title: 'Form layout',
+    description: 'Give a form its own look, group related fields, split long forms and present choices.',
+    names: ['Form', 'FieldGroup', 'FormSection', 'FormActions', 'ChoiceList', 'RadioCard', 'CheckboxCard']
+  },
+  {
+    title: 'Dots',
+    description:
+      'Use one dot style for backgrounds, waiting, covered content, pictures, amounts, routes and sound, with a control that pauses the page’s motion.',
+    names: [
+      'DotField',
+      'DotText',
+      'DotMorph',
+      'DotBorder',
+      'DotBurst',
+      'DotConstellation',
+      'DotDrawing',
+      'DotScroll',
+      'DotCounter',
+      'DotDissolve',
+      'DotMagnet',
+      'DotPageTransition',
+      'DotPoster',
+      'DotReadingProgress',
+      'DotReveal',
+      'DotScramble',
+      'DotTicker',
+      'DotTypography',
+      'DotScene',
+      'DotSequence',
+      'DotGeometry',
+      'DotAudio',
+      'DotPhysics',
+      'DotIllustration',
+      'DotGradient',
+      'DotSignature',
+      'AnimationTimeline',
+      'KeyframeEditor',
+      'GradientEditor',
+      'CanvasToolbar',
+      'PresetGallery',
+      'DotSpectrum',
+      'DotTrail',
+      'DotTransition',
+      'DotCursor',
+      'DotSurface',
+      'DotVeil',
+      'DotStatus',
+      'DotShape',
+      'DotImage',
+      'DotProgress',
+      'DotGlobe',
+      'DotFlow',
+      'DotChart',
+      'DotWave',
+      'MotionToggle'
+    ]
+  },
+  {
     title: 'Assistant conversations',
     description: 'Compose prompts, streaming answers, reasoning summaries, tools, approvals, and response actions.',
     names: [
       'PromptComposer',
+      'VoiceRecorder',
       'PromptSuggestions',
       'StreamMessage',
       'Reasoning',
@@ -1100,6 +1213,38 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Enter, Space', 'Request more items, or retry after an error. Focus stays on the button while loading.'],
     ['Tab', 'After a load with focusNewItems, focus starts at the first new item.']
   ),
+  DotDrawing: keyboardRows(
+    ['Arrow keys', 'Move the cursor. Hold Shift to draw while moving.'],
+    ['Space, Enter', 'Toggle the current point.'],
+    ['Delete', 'Clear the drawing.']
+  ),
+  DotConstellation: keyboardRows(
+    ['Arrow keys', 'Move to the next or previous visible item.'],
+    ['Enter', 'Activate the focused link or button.']
+  ),
+  DotVeil: keyboardRows(
+    ['Tab', 'Focus the button. While the veil is closed, links and controls under it are skipped.'],
+    ['Enter, Space', 'Show or hide the content. Focus stays on the button.']
+  ),
+  MotionToggle: keyboardRows(['Enter, Space', 'Pause or resume every Lumen animation on the page.']),
+  DotGlobe: keyboardRows(
+    ['Tab', 'Focus the globe when interactive is on.'],
+    ['Arrow keys', 'Turn the globe a step in that direction.']
+  ),
+  DotFlow: keyboardRows(
+    ['Tab', 'Reach each outgoing amount when interactive is on.'],
+    ['Enter, Space', 'Follow the stream of that amount, or show every stream again.']
+  ),
+  VoiceRecorder: keyboardRows(
+    ['Tab', 'Move between recording, playback and trimming controls.'],
+    ['Enter, Space', 'Activate the focused control. Recording starts only when you ask for it.'],
+    ['Arrow keys', 'Seek in the preview or adjust where the clip starts and ends.']
+  ),
+  DotWave: keyboardRows(
+    ['Enter, Space on the button', 'Play or pause the sound.'],
+    ['Arrow keys on the position', 'Move one second backward or forward.'],
+    ['Home, End on the position', 'Go to the start or the end.']
+  ),
   WorldMap: keyboardRows(
     ['Tab', 'Focus the country picker.'],
     [
@@ -1175,6 +1320,18 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
       'Move the native input selection to the start or end of the current value and sync the visible segments.'
     ]
   ),
+  SeatMap: keyboardRows(
+    [
+      'Tab',
+      'Move to the scrolling plan, then to the first selected seat or the first free one. The seats are one tab stop.'
+    ],
+    [
+      'Arrow keys',
+      'Move to the next free seat in that direction, as the plan is drawn. At an edge, focus stays and the page does not scroll.'
+    ],
+    ['Home, End', 'Move to the first or last free seat of the row or table.'],
+    ['Space', 'Select or clear the focused seat.']
+  ),
   ListBox: keyboardRows(
     ['Arrow Down / Arrow Up', 'Moves the active option, skipping disabled options.'],
     ['Home / End', 'Moves to the first or last enabled option.'],
@@ -1223,6 +1380,12 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Space', 'Select the focused choice.']
   ),
   RadioGroup: rovingGroupKeyboardInteractions,
+  Rating: keyboardRows(
+    ['Tab', 'Move to the selected star, or to the first star while nothing is selected.'],
+    ['Arrow keys', 'Select the next or previous star, wrapping at the ends and following the reading direction.'],
+    ['Home, End', 'Select the lowest or highest score.'],
+    ['Enter, Space', 'Select the focused star.']
+  ),
   ReorderableList: keyboardRows(
     ['Enter, Space on a handle', 'Grab the item, or drop a grabbed item at its current position.'],
     ['Arrow Up, Arrow Down', 'Move the grabbed item one position. Home and End move it to the first or last position.'],
@@ -1346,6 +1509,18 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after the reveal state changes. The event never includes the value.'
   },
   {
+    detail: 'LumenDotDrawingChangeDetail: { value: string, path: string }',
+    name: 'ui:dot-drawing-change',
+    target: 'DotDrawing root',
+    when: 'Bubbles after a pointer stroke or keyboard edit changes the grid. React also accepts onDrawingChange.'
+  },
+  {
+    detail: 'LumenDotVeilChangeDetail: { open: boolean }',
+    name: 'ui:dot-veil-change',
+    target: 'DotVeil root ([data-ui-dot-veil] or lumen-dot-veil)',
+    when: 'Bubbles after the button, or a press on the dots, shows or hides the content. Opening the veil from code does not fire it. React uses onOpenChange instead.'
+  },
+  {
     detail: 'LumenInlineEditChangeDetail: { name: string, previousValue: string, value: string, revert(): void }',
     name: 'ui:inline-edit-change',
     target: 'InlineEdit root ([data-ui-inline-edit] or lumen-inline-edit)',
@@ -1382,6 +1557,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Bubbles when the enabled Cancel action is activated, before the panel closes. Call preventDefault() synchronously to keep the panel open. Escape and outside dismissal do not emit this event.'
   },
   {
+    detail: '{ value: number }',
+    name: 'change',
+    target: 'Astro or Elements Rating root ([data-ui-rating] or lumen-rating)',
+    when: 'Bubbles after someone selects a different star. React uses onValueChange instead.'
+  },
+  {
     detail: '{ from: string, to: string, values: string[] }',
     name: 'ui:transfer-change',
     target: 'Transfer root ([data-ui-transfer])',
@@ -1398,6 +1579,18 @@ export const runtimeEvents: RuntimeEventRow[] = [
     name: 'ui:tree-select-change',
     target: 'TreeSelect root ([data-ui-tree-select])',
     when: 'Fires after a tree item is selected and committed to the hidden input.'
+  },
+  {
+    detail: '{ file: File | null, duration: number, peaks: number[] }',
+    name: 'ui:voice-recorder-change',
+    target: 'VoiceRecorder root ([data-slot="voice-recorder"])',
+    when: 'Fires when a voice note is ready or trimmed. Discarding it clears the file.'
+  },
+  {
+    detail: '{ selected: string[] }',
+    name: 'ui:seat-map-change',
+    target: 'SeatMap root ([data-ui-seat-map])',
+    when: 'Fires after the selection changes: a seat is selected, cleared or replaced, or a selected seat is no longer available. A refused press and a form reset do not fire it.'
   },
   {
     detail: '{ values: string[] }',
@@ -1454,6 +1647,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after pointer or keyboard activation changes the selected tab.'
   },
   {
+    detail: '{ paused: boolean, storageKey: string }',
+    name: 'ui:motion-change',
+    target: 'MotionToggle control ([data-ui-motion-toggle] or lumen-motion-toggle), or the button in React',
+    when: 'Fires after a visitor pauses or resumes motion and the choice is saved. It bubbles to window; restoring a saved pause on load does not fire it.'
+  },
+  {
     detail: '{ followsSystem?: boolean, previousTheme?: string, storageKey: string, theme: string }',
     name: 'ui:theme-change',
     target:
@@ -1492,6 +1691,13 @@ export const runtimeEvents: RuntimeEventRow[] = [
     name: 'ui:valid',
     target: 'Form ([data-ui-form])',
     when: 'Fires after blur or submit validation finds the checked control or form valid.'
+  },
+  {
+    detail:
+      'LumenFormSubmitDetail: { form: HTMLFormElement, submitter: HTMLElement | null, values: FormData, waitUntil(promise: PromiseLike<LumenFormErrorInput>): void }',
+    name: 'ui:form-submit',
+    target: 'Form ([data-ui-form])',
+    when: 'Cancelable. Bubbles after a valid submit. Call waitUntil synchronously: the promise resolves to field or form errors, or undefined for success, and a rejection shows failureMessage. Without waitUntil the form submits natively; preventDefault cancels that. React uses submit instead.'
   },
   {
     detail:
@@ -1538,6 +1744,9 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   Heatmap: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   RangeChart: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   AttachmentPreview: runtimeEvents.filter(event => event.name === 'ui:attachment-preview-change'),
+  DotDrawing: runtimeEvents.filter(event => event.name === 'ui:dot-drawing-change'),
+  DotVeil: runtimeEvents.filter(event => event.name === 'ui:dot-veil-change'),
+  MotionToggle: runtimeEvents.filter(event => event.name === 'ui:motion-change'),
   WorldMap: [
     {
       name: 'ui:world-map-select',
@@ -1602,8 +1811,11 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   Field: runtimeEvents.filter(
     event => event.name === 'ui:validate' || event.name === 'ui:invalid' || event.name === 'ui:valid'
   ),
+  Form: runtimeEvents.filter(event => event.target === 'Form ([data-ui-form])'),
   RichTextEditor: runtimeEvents.filter(event => event.name.startsWith('ui:editor-')),
   Schedule: runtimeEvents.filter(event => event.name === 'ui:schedule-change'),
+  VoiceRecorder: runtimeEvents.filter(event => event.name === 'ui:voice-recorder-change'),
+  SeatMap: runtimeEvents.filter(event => event.name === 'ui:seat-map-change'),
   TagGroup: runtimeEvents.filter(event => event.name === 'ui:tag-remove'),
   Tabs: runtimeEvents.filter(event => event.name === 'ui:tabs-change'),
   ThemeBuilder: runtimeEvents.filter(
@@ -1613,6 +1825,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   ThemeToggle: runtimeEvents.filter(
     event => event.name === 'ui:theme-change' && event.target.startsWith('ThemeToggle')
   ),
+  Rating: runtimeEvents.filter(event => event.name === 'change'),
   Transfer: runtimeEvents.filter(event => event.name === 'ui:transfer-change'),
   TreeSelect: runtimeEvents.filter(event => event.name === 'ui:tree-select-change'),
   Toast: runtimeEvents.filter(
@@ -1891,7 +2104,7 @@ const apiReferenceByComponent = {
       'revealAfter / reveal-after',
       'number (px)',
       '-',
-      'Starts hidden and inert, then appears once the page scrolls past this distance; the scroll listener is passive and frame-throttled.'
+      'Starts hidden and inert, then appears in the bottom end corner past this scroll distance. Set position and inset to move it.'
     ),
     apiRow(
       'focusTarget / focus-target',
@@ -1989,6 +2202,7 @@ const apiReferenceByComponent = {
     )
   ],
   Button: [
+    apiRow('liquid', 'boolean', 'false', 'Sends a wave from the press location or the center for keyboard activation.'),
     apiRow(
       'tone',
       '"danger" | "success"',
@@ -2120,6 +2334,7 @@ const apiReferenceByComponent = {
     apiRow('value', 'YYYY-MM-DD string', '""', 'Sets the selected date and hidden input value.')
   ],
   Callout: [
+    apiRow('label', 'string', '-', 'Adds an emphasized label above the content.', ['astro', 'react']),
     apiRow(
       'children',
       'phrasing or flow content',
@@ -2211,9 +2426,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'variant',
-      '"outline" | "soft"',
+      '"outline" | "soft" | "tile" | "chip"',
       '"outline"',
-      'Sets the unselected surface; selection remains visible through the native indicator and border.'
+      'outline and soft set the unselected surface. tile stacks a large icon over the text. chip is a compact pill for a label and an icon, whose fill shows the selection. All of them keep the native checkbox.'
     ),
     apiRow(
       'icon / icon slot',
@@ -2257,9 +2472,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'variant',
-      '"outline" | "soft"',
+      '"outline" | "soft" | "tile" | "chip"',
       '"outline"',
-      'Sets the unselected surface without replacing native radio selection behavior.'
+      'outline and soft set the unselected surface. tile stacks a large icon over the text. chip is a compact pill for a label and an icon, whose fill shows the selection. All of them keep the native radio.'
     ),
     apiRow(
       'icon / icon slot',
@@ -2855,6 +3070,20 @@ const apiReferenceByComponent = {
       'Runs after client validation passes. Resolve with field or form errors to keep the dialog open, or undefined to close it. Without submit, a valid form submits natively.',
       ['react']
     ),
+    apiRow(
+      'messages',
+      'Partial<LumenValidationMessages>',
+      '-',
+      'Text for native constraints in the language of the page, from resolveLumenValidationMessages(locale). A data-error-* attribute on a control wins. Elements writes the same data-error-* attributes on the form.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'validate',
+      '(values: FormData) => LumenFormErrorInput',
+      '-',
+      'Rules that involve more than one field, or a schema through createLumenSchemaValidator. Runs on every edit and answers synchronously. Astro and Elements use setLumenFormValidator(form, validator).',
+      ['react']
+    ),
     apiRow('onSuccess', '() => void', '-', 'Called when a submission resolves without errors.', ['react']),
     apiRow(
       'children({ errors, pending })',
@@ -3034,6 +3263,12 @@ const apiReferenceByComponent = {
     )
   ],
   FloatingBadge: [
+    apiRow(
+      'placement',
+      '"top-start" | "top-end" | "bottom-start" | "bottom-end"',
+      '-',
+      'Pins the badge over a corner of its nearest positioned ancestor. Without it, your own layout places the badge.'
+    ),
     apiRow('children', 'number | short text', 'required', 'Provides the compact overlaid notification value.')
   ],
   FormattedDate: [
@@ -3251,6 +3486,26 @@ const apiReferenceByComponent = {
   ],
   Icon: [
     apiRow(
+      'living',
+      '"copy" | "download" | "play" | "bookmark" | "microphone" | readonly string[]',
+      '-',
+      'Animates a preset or up to four catalog icons. In Elements separate icon names with spaces.'
+    ),
+    apiRow(
+      'state',
+      'string | number',
+      'first state',
+      'Selects a preset state, icon name or zero-based layer index. In Astro update data-ui-living-state on the rendered icon.'
+    ),
+    apiRow('progress', 'number', 'indeterminate', 'Fills the download ring from 0 to 100 in the progress state.'),
+    apiRow('paused', 'boolean', 'false', 'Stops continuous motion. Keep the current state visible.'),
+    apiRow(
+      'transition',
+      '"fade" | "scale" | "rotate" | "slide" | "drop" | "draw" | "pop"',
+      '"scale"',
+      'Chooses how a custom list of icons changes. Presets have their own transitions.'
+    ),
+    apiRow(
       'name',
       'string',
       '-',
@@ -3312,10 +3567,23 @@ const apiReferenceByComponent = {
       'Initial selection in Astro, reflected selected-country in Elements, controlled selection in React; React also supports defaultSelectedCountry.'
     ),
     apiRow(
-      'interactive / animated',
-      'boolean',
+      'routes',
+      'readonly LumenWorldMapRoute[]',
+      '[]',
+      'Lines between places as { from, to, status, label, id }. A place is the id of a country in countries, or { label, latitude, longitude }. A planned route is dotted and a done route is solid; planned is the default. With animated="assemble" on a dotted map, the dots of a planned route move along it and a done route stays still. Screen readers get the routes as a list. Elements accepts a property or a JSON attribute.'
+    ),
+    apiRow(
+      'routeLabels',
+      'Partial<LumenWorldMapRouteLabels>',
+      'English labels',
+      'Localizes list, planned, done, route, labeled and coordinates. Elements accepts route-labels JSON.'
+    ),
+    apiRow('interactive', 'boolean', 'true', 'Enables country selection by pointer and with the country picker.'),
+    apiRow(
+      'animated',
+      'boolean | "assemble"',
       'true',
-      'Enable country selection and motion separately. Reduced motion disables animation automatically.'
+      'Enables motion. "assemble" gathers dots into the countries the first time a dotted map is seen, sends a ripple from each chosen country and moves the dots of planned routes. Those keep moving, so add a MotionToggle to the page. Reduced motion shows the finished map.'
     ),
     apiRow(
       'onCountrySelect',
@@ -3332,7 +3600,7 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'CSS variables',
-      '--ui-world-map-land / --ui-world-map-highlight / --ui-world-map-marker / --ui-world-map-surface',
+      '--ui-world-map-land / --ui-world-map-highlight / --ui-world-map-marker / --ui-world-map-surface / --ui-world-map-route-planned / --ui-world-map-route-done',
       'semantic tokens',
       'Accept any CSS color to customize the map while preserving theme defaults.'
     )
@@ -3558,14 +3826,52 @@ const apiReferenceByComponent = {
     apiRow('label', 'string', '-', 'Exposes the illustration as one named image; without it the artwork is decorative.')
   ],
   Field: [
+    apiRow(
+      'label',
+      'string',
+      '-',
+      'Renders the label, required mark, hint and error, and connects them to the control. React also accepts a node. Without it, Field renders only its children.'
+    ),
+    apiRow('hint', 'string', '-', 'With label: help text under the control. It stays visible beside an error.'),
+    apiRow(
+      'error',
+      'string',
+      '-',
+      'With label: the message for this field. In Elements it is removed when the value changes.'
+    ),
+    apiRow(
+      'errors',
+      'LumenFormErrorInput',
+      '-',
+      'With label and name: the form errors. The field shows the first one for its name.',
+      ['astro']
+    ),
+    apiRow('name', 'string', '-', 'With label: the submitted name, passed to the control and matched against errors.', [
+      'astro',
+      'react'
+    ]),
+    apiRow('required', 'boolean', 'false', 'With label: marks the label and makes the control required.'),
+    apiRow(
+      'children',
+      '(control: LumenFieldControl) => content',
+      '-',
+      'With label: receives id, name, required, aria-describedby and aria-invalid for the control. React also wires a single control child without a function.',
+      ['astro', 'react']
+    ),
     apiRow('controlId', 'string', '-', 'Connects the field to a control elsewhere in the field root.'),
     apiRow('describedBy', 'space-separated ids', '-', 'Adds ids to the control aria-describedby value.'),
+    apiRow(
+      'span',
+      '"full" | "half" | "third"',
+      '"full"',
+      'Share of the row inside a FieldGroup. Elements uses data-ui-field-span on lumen-field.'
+    ),
     apiRow('data-ui-form', 'boolean attribute', '-', 'Opts a form into native Constraint Validation API enhancement.'),
     apiRow(
       'data-error-required, data-error-pattern, data-error-min, data-error-max, data-error-custom',
       'string',
       '-',
-      'Overrides browser validationMessage text for matching constraints.'
+      'Overrides browser validationMessage text for matching constraints. On the form it applies to every control. {min}, {max}, {minlength}, {maxlength} and {step} are replaced by the control attributes.'
     )
   ],
   InlineEdit: [
@@ -3678,6 +3984,109 @@ const apiReferenceByComponent = {
     apiRow('maxlength', 'number', 'length', 'Overrides the native maximum character count.'),
     apiRow('inputmode', 'HTML inputmode value', '"numeric"', 'Hints the preferred on-screen keyboard.'),
     apiRow('pattern', 'string', '"[0-9]*"', 'Sets the native input pattern for accepted characters.')
+  ],
+  SeatMap: [
+    apiRow('label', 'string', 'required', 'Names the map and its scrolling plan. It is shown above the seats.'),
+    apiRow(
+      'plan',
+      'string',
+      '-',
+      'Text with one line per row: o is available, x taken, h held, # blocked and w a wheelchair place. A space, _ or . is a gap, and an empty line is a walkway. Rows are A, B, C unless a line starts with a label such as "12:". Do not indent the lines, because leading spaces are gaps.'
+    ),
+    apiRow(
+      'rows',
+      'readonly LumenSeatRow[]',
+      '-',
+      'Rows as { label, seats, note, spaceBefore }. A seat is { id, label, status, tier, accessible, note } and null is a gap. createLumenSeatRows builds numbered rows from a pattern such as "ABC DEF". Elements accepts a property or a JSON attribute.'
+    ),
+    apiRow(
+      'sections',
+      'readonly LumenSeatSection[]',
+      '-',
+      'Blocks of rows as { id, label, rows }. In the tables layout each section is one table: label it "1", because its spoken name adds "Table". The map uses the first of sections, rows, plan and capacity that is set. Elements accepts a property or a JSON attribute.'
+    ),
+    apiRow(
+      'capacity',
+      '{ total: number; taken?: number; held?: number; blocked?: number; rows?: number }',
+      '-',
+      'Draws how full a place is from its totals, always read-only. Above 2,000 places the picture is drawn to scale and the text keeps the real numbers. Elements accepts a property or a JSON attribute.'
+    ),
+    apiRow(
+      'layout',
+      '"rows" | "arc" | "cabin" | "tables"',
+      '"rows"',
+      'Straight rows, rows around a stage, a cabin with aisles that line up, or one round table per section.'
+    ),
+    apiRow(
+      'tiers',
+      'readonly { id: string; label: string; price?: string; tone?: "brand" | "accent" | "neutral" }[]',
+      '-',
+      'Price groups that seats name with tier. Each tone has its own mark as well as its own color: a plain ring, a ring with a center dot, or a dashed ring. price is text you already formatted. Elements accepts a property or a JSON attribute.'
+    ),
+    apiRow('name', 'string', '-', 'Form field name. Each selected seat submits its id under it.'),
+    apiRow(
+      'max',
+      'number',
+      '-',
+      'The most seats a visitor can select. With 1, a new seat replaces the old one. With more, a press past the maximum is refused and the summary says why.'
+    ),
+    apiRow(
+      'defaultValue',
+      'readonly string[]',
+      '[]',
+      'Ids of the seats that start selected. A form reset returns to them. Elements uses default-value JSON.',
+      ['astro', 'elements']
+    ),
+    apiRow('value', 'string[] (property)', '-', 'Reads the selected ids, or sets them without firing an event.', [
+      'elements'
+    ]),
+    apiRow(
+      'value / defaultValue',
+      'readonly string[]',
+      '[]',
+      'Pass value with onValueChange to control the selection, or defaultValue to let the component hold it.',
+      ['react']
+    ),
+    apiRow(
+      'onValueChange',
+      '(selected: string[], details: { result: "added" | "removed" | "replaced" | "full" | "unavailable" }) => void',
+      '-',
+      'Runs after every press, with the selected ids in map order. A refused press reports "full" and leaves the selection as it was.',
+      ['react']
+    ),
+    apiRow(
+      'required',
+      'boolean',
+      'false',
+      'Asks for at least one seat before the form submits. Astro and Elements need their script for it.'
+    ),
+    apiRow('disabled', 'boolean', 'false', 'Disables every seat.'),
+    apiRow('form', 'string', '-', 'Id of a form elsewhere on the page that the seats belong to.', ['astro', 'react']),
+    apiRow('readOnly', 'boolean', 'false', 'Shows the map as a figure without controls. Elements uses read-only.'),
+    apiRow(
+      'stage',
+      'string | false',
+      '"Stage" in arc, none in the other layouts',
+      'Text on the stage or screen in front of the seats. Elements hides it with stage="false".'
+    ),
+    apiRow(
+      'showKey, showSummary',
+      'boolean',
+      'true',
+      'Hide the key or the summary. A hidden summary is still announced. Elements uses show-key="false" and show-summary="false".'
+    ),
+    apiRow(
+      'size',
+      '"sm" | "md" | "lg"',
+      '"md"',
+      'Sets the smallest seat target: 1.75, 2.25 or 2.75rem. Set --ui-seat-size for another size. On touch screens, seats grow up to 2.75rem while the plan fits. A read-only map shrinks to fit.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenSeatMapLabels>',
+      'English labels',
+      'Localizes the statuses, the key, the summary, and the row, table and seat names. Elements accepts a property or a JSON attribute.'
+    )
   ],
   Marker: [apiRow('variant', '"default" | "success" | "warning" | "danger"', '"default"', 'Controls the marker tone.')],
   Item: [
@@ -4296,8 +4705,15 @@ const apiReferenceByComponent = {
       'stepper',
       '{ decrement: string, increment: string }',
       '-',
-      'React adds native step buttons with these accessible names. The native min, max and step attributes control each move.',
-      ['react']
+      'Adds step buttons with localized accessible names. Native min, max and step control each move. Astro reveals the buttons when UIPrimitives loads.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'decrement-label / increment-label',
+      'string',
+      '-',
+      'Supply both accessible names to add step buttons to a number field.',
+      ['elements']
     )
   ],
   PageHeader: [
@@ -4505,6 +4921,12 @@ const apiReferenceByComponent = {
   ],
   Popover: [disclosureTriggerApiRow],
   Progress: [
+    apiRow(
+      'liquid',
+      'boolean',
+      'false',
+      'Fills a circle from the bottom up. The level follows the value. Set --ui-liquid-size to change its 7rem diameter.'
+    ),
     apiRow('value', 'number', '0', 'Sets the current progress value, clamped between 0 and max.'),
     apiRow('max', 'number', '100', 'Sets the upper bound for progress.'),
     apiRow(
@@ -5268,6 +5690,12 @@ const apiReferenceByComponent = {
       'Numbers are pixels. Strings accept lengths, percentages, and calc() or var() expressions; heights below the 1rem default are allowed.'
     ),
     apiRow(
+      'pattern',
+      '"solid" | "dots"',
+      'Theme',
+      'Defaults to dots in the Dots theme and solid elsewhere. An explicit pattern overrides the theme while content loads.'
+    ),
+    apiRow(
       'animation',
       '"shimmer" | "pulse" | "none"',
       '"shimmer"',
@@ -5299,6 +5727,12 @@ const apiReferenceByComponent = {
       'fragment URL',
       'required',
       'Points to the content ID that receives focus. Give a non-interactive target tabindex="-1" so it can receive native fragment focus.'
+    ),
+    apiRow(
+      '--ui-skip-link-color',
+      'CSS color',
+      'canvas color',
+      'Changes the text color. Pick one that contrasts with the ink background in light and dark. Global link rules cannot override it unless the link has a class of its own.'
     )
   ],
   InstallCommand: [
@@ -5589,6 +6023,7 @@ const apiReferenceByComponent = {
     )
   ],
   Tabs: [
+    apiRow('liquid', 'boolean', 'false', 'Stretches the selection marker between tabs. Includes the indicator.'),
     apiRow(
       'indicator',
       'boolean',
@@ -5660,6 +6095,12 @@ const apiReferenceByComponent = {
       'boolean',
       'false',
       'Disables automatic theme changes when the host application owns theme state.'
+    ),
+    apiRow(
+      'transition',
+      '"circle" | "dots" | "none"',
+      '"circle"',
+      'Moves the page to the new theme: circle shrinks the old page color toward the button, dots spreads the new theme from it as a halftone, and none switches at once. In React, pass it to useThemeToggle.'
     )
   ],
   Toast: [
@@ -5841,6 +6282,538 @@ const apiReferenceByComponent = {
     )
   ],
   Particles: [apiRow('density', '"low" | "medium" | "high"', '"medium"', 'Controls the density of the particles.')],
+  DotField: [
+    apiRow(
+      'children / default slot',
+      'content',
+      '-',
+      'Content the lattice wraps, such as a hero heading and its actions.'
+    ),
+    apiRow(
+      'backdrop',
+      'boolean',
+      'false',
+      'Fills the parent and stays behind its content, for a section you already have. The parent becomes the positioning context automatically.'
+    ),
+    apiRow(
+      'calm',
+      'boolean',
+      'true',
+      'Keeps dots away from text, pictures and controls so content stays readable. Turn it off only when nothing needs reading. Elements uses calm="false".'
+    ),
+    apiRow(
+      'interactive',
+      'boolean',
+      'true',
+      'Lets the pointer push dots apart and lets a press on an empty spot send a ripple. Elements uses interactive="false".'
+    ),
+    apiRow(
+      'pattern',
+      '"lattice" | "knot" | "orbit" | "wave"',
+      '"lattice"',
+      'Use a knot or a ring in a square area, or a wave across a wide section. Without JavaScript every pattern shows the CSS lattice.'
+    ),
+    apiRow(
+      'speed',
+      'number',
+      '1',
+      'Multiplies the ambient animation speed, clamped between 0.25 and 2. Reduced motion always wins.'
+    ),
+    apiRow('density', '"low" | "medium" | "high"', '"medium"', 'Sets the distance between dots.'),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotSurface: [
+    apiRow(
+      'children / default slot',
+      'content',
+      'required',
+      'The finished content. It keeps its size while pending, stays out of the accessibility tree and tab order until it is ready, and gives the dots their colors.'
+    ),
+    apiRow(
+      'status',
+      '"pending" | "ready" | "error"',
+      '"pending"',
+      'pending scatters the surface into dots, ready settles them into the content, and error settles them in the danger color. In Astro, set data-status on the root to change it later.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      '-',
+      'Announces the current status, such as "Adding your card". Change it with the status. In Astro, update the text of [data-slot="dot-surface-status"].'
+    ),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotVeil: [
+    apiRow(
+      'children / default slot',
+      'content',
+      'required',
+      'The spoiler, code or answer to cover. The dots follow its text and pictures. It stays in the page source, so the veil hides it from view and does not protect it.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      'required',
+      'Names what the veil covers, such as "the ending". The button then reads "Show the ending" or "Hide the ending".'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenDotVeilLabels>',
+      '"Show {label}", "Hide {label}"',
+      'Replaces the show and hide text of the button. {label} stands for the label. Elements uses show-label and hide-label.'
+    ),
+    apiRow(
+      'open',
+      'boolean',
+      'false',
+      'Shows the content. In Astro it is the starting state. In React it controls the veil. In Elements the attribute and property follow the button.'
+    ),
+    apiRow('defaultOpen', 'boolean', 'false', 'Shows the content from the start when open is not set.', ['react']),
+    apiRow(
+      'onOpenChange',
+      '(open: boolean) => void',
+      '-',
+      'Runs when the button, or a press on the dots, asks for a change. Update open from it. Astro and Elements emit ui:dot-veil-change.',
+      ['react']
+    ),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"neutral"', 'Chooses the theme color the dots use.')
+  ],
+  DotStatus: [
+    apiRow(
+      'status',
+      '"pending" | "success" | "error"',
+      '"pending"',
+      'Runs the loading pattern, or draws a check or a cross. In Astro, set data-status on the root to change it later.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      '-',
+      'Announces the status. Leave it out when nearby text, such as a button label, already says it.'
+    ),
+    apiRow('pattern', '"ripple" | "orbit" | "scan"', '"ripple"', 'Chooses how the dots move while pending.'),
+    apiRow(
+      'size',
+      '"sm" | "md" | "lg"',
+      '"md"',
+      'sm draws a 5 × 5 grid for buttons and table rows; md and lg draw 9 × 9.'
+    ),
+    apiRow(
+      'tone',
+      '"semantic" | "inherit"',
+      '"semantic"',
+      'semantic uses the brand, success and danger colors; inherit uses the text color, for buttons and colored surfaces.'
+    )
+  ],
+  DotBorder: [
+    apiRow('children / default slot', 'content', '-', 'Wrap a single action. Its normal focus ring stays visible.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotBurst: [
+    apiRow(
+      'children / default slot',
+      'content',
+      '-',
+      'Wrap an action for immediate feedback. For async work, use DotStatus to report the outcome.'
+    ),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotConstellation: [
+    apiRow(
+      'children / default slot',
+      'content',
+      '-',
+      'Pass named buttons or links with data-dot-group. Filter with hidden and keep the labels as a list fallback.'
+    ),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotDrawing: [
+    apiRow('label', 'string', 'required', 'Name the drawing area and provide keyboard instructions.'),
+    apiRow(
+      'value',
+      'string',
+      'empty',
+      'Pairs of base-36 column and row digits. Listen for ui:dot-drawing-change for the new value and SVG path.'
+    ),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotScroll: [
+    apiRow('paths', 'string', 'required', 'SVG outlines in a 100 by 100 view box, separated by a vertical bar.'),
+    apiRow('progress', 'number', 'automatic', 'Set a position from 0 to 1, or omit it to follow the viewport.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotCounter: [
+    apiRow('value', 'number', 'required', 'Number to display.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotDissolve: [apiRow('phase', 'string', 'none', 'Change the key to replay the effect.')],
+  DotMagnet: [
+    apiRow('text', 'string', 'required', 'Short text to draw.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotPageTransition: [
+    apiRow('text', 'string', 'required', 'Short text to draw.'),
+    apiRow('from', 'string', 'none', 'Title shown before the new word assembles.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotPoster: [
+    apiRow('seed', 'string', 'required', 'Stable key for the composition.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotReadingProgress: [
+    apiRow('target', 'string', 'document', 'ID of the article to track.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotReveal: [apiRow('phase', 'string', 'none', 'Change the key to replay the effect.')],
+  DotScramble: [
+    apiRow('text', 'string', 'required', 'Short text to draw.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotTicker: [
+    apiRow('text', 'string', 'required', 'Short text to draw.'),
+    apiRow('speed', 'number', '1', 'Motion multiplier from 0.25 to 2.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotTypography: [
+    apiRow('text', 'string', 'required', 'Short text to draw.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotScene: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotSequence: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotGeometry: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotAudio: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotPhysics: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotIllustration: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotGradient: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotSignature: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  AnimationTimeline: [apiRow('children / default slot', 'content', 'required', 'Controls to display in the editor.')],
+  KeyframeEditor: [apiRow('children / default slot', 'content', 'required', 'Controls to display in the editor.')],
+  GradientEditor: [apiRow('children / default slot', 'content', 'required', 'Controls to display in the editor.')],
+  CanvasToolbar: [apiRow('children / default slot', 'content', 'required', 'Controls to display in the editor.')],
+  PresetGallery: [apiRow('children / default slot', 'content', 'required', 'Controls to display in the editor.')],
+  DotSpectrum: [
+    apiRow('speed', 'number', '1', 'Motion multiplier, from 0.25 to 2.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotTrail: [
+    apiRow('path', 'string', 'required', 'SVG path in a 100 by 100 view box.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotTransition: [
+    apiRow('liquid', 'boolean', 'false', 'Reveals changed content with a flowing edge instead of a dot pattern.'),
+    apiRow(
+      'children / default slot',
+      'content',
+      '-',
+      'Keep the wrapper mounted while changing its children. Use MotionGroup for list reordering.'
+    ),
+    apiRow(
+      'phase',
+      'string',
+      'unset',
+      'Change this key to reveal the current content. Text and child changes also trigger a reveal.'
+    )
+  ],
+  DotCursor: [
+    apiRow('children / default slot', 'content', '-', 'The region in which the trail appears.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotMorph: [
+    apiRow('label', 'string', 'required', 'Accessible name of the current mark.'),
+    apiRow(
+      'path',
+      'string',
+      'required',
+      'Filled SVG path data. Change it in place to move the dots into another icon or logo.'
+    ),
+    apiRow('viewBox', 'string', '0 0 24 24', 'The coordinate system of the path. Elements uses view-box.'),
+    apiRow('count', 'number', '640', 'Dot count from 40 to 5,000.'),
+    apiRow('interactive', 'boolean', 'true', 'Lets a pointer push the dots apart.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotText: [
+    apiRow('text', 'string', 'required', 'A short word or number, kept as real text.'),
+    apiRow('reveal', 'sweep | rise', 'sweep', 'Reveal dots from left to right or from the baseline up.'),
+    apiRow('count', 'number', 'from the size', 'Exact dot count from 40 to 5,000.'),
+    apiRow('interactive', 'boolean', 'true', 'Lets a pointer push the dots apart.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotShape: [
+    apiRow(
+      'text',
+      'string',
+      '-',
+      'Short text or a number to draw. It stays real text for assistive technology, and its font and size set the shape.'
+    ),
+    apiRow(
+      'children / default slot',
+      'one inline svg',
+      '-',
+      'A mark to draw when text is unset. Filled paths work best; size the root to set the size.'
+    ),
+    apiRow('label', 'string', '-', 'Names the shape as an image. An svg needs it unless it is decorative.'),
+    apiRow(
+      'count',
+      'number',
+      'from the size',
+      'Draws an exact number of dots, from 40 to 5,000, for example one per member.'
+    ),
+    apiRow(
+      'interactive',
+      'boolean',
+      'true',
+      'Lets the pointer push the dots apart. Elements uses interactive="false".'
+    ),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotImage: [
+    apiRow('src', 'string', 'required', 'Address of the picture.'),
+    apiRow(
+      'alt',
+      'string',
+      'required',
+      'Describes the picture. Use an empty string when it is decoration. The img stays in the page for screen readers and for browsers without JavaScript.'
+    ),
+    apiRow(
+      'variant',
+      '"photo" | "dots" | "theme"',
+      '"photo"',
+      'photo settles into the picture itself, dots stays a halftone in its colors, and theme a halftone in one theme color.'
+    ),
+    apiRow(
+      'width / height',
+      'number | string',
+      '-',
+      'Size of the file in pixels. Pass both so the page keeps its place while the picture loads.'
+    ),
+    apiRow(
+      'crossorigin / crossOrigin',
+      '"anonymous" | "use-credentials"',
+      '-',
+      'Needed for a picture from another origin, which must also allow it with CORS. Without it, the plain picture shows.'
+    ),
+    apiRow(
+      'srcset, sizes, loading, decoding, fetchpriority',
+      'img attributes',
+      'loading="lazy", decoding="async"',
+      'Passed to the img. React uses srcSet and fetchPriority.'
+    ),
+    apiRow(
+      'interactive',
+      'boolean',
+      'true',
+      'Pulls the dots apart around the pointer. Elements uses interactive="false".'
+    ),
+    apiRow(
+      '--ui-dot-image-radius',
+      'CSS length',
+      'the theme’s large radius',
+      'Sets the corner radius of the picture and its dots.'
+    ),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotProgress: [
+    apiRow('value', 'number', '0', 'The amount that has arrived. Values outside 0 and max are clamped.'),
+    apiRow('max', 'number', '100', 'The goal.'),
+    apiRow(
+      'pending',
+      'number',
+      '0',
+      'An amount on its way. Its dots stay loose above the level, and it never counts toward value.'
+    ),
+    apiRow('label', 'string', '-', 'Names what is filling up, such as "Trip savings".'),
+    apiRow(
+      'valueLabel',
+      'string',
+      'the percentage',
+      'The spoken value, such as "€620 of €1,000, €80 on the way". Say the pending amount here. Elements uses value-label.'
+    ),
+    apiRow(
+      'count',
+      'number',
+      'from the size',
+      'Draws an exact number of dots, from 40 to 5,000, for example one for each seat.'
+    ),
+    apiRow('children / default slot', 'one inline svg', 'a circle', 'The shape to fill. Filled paths work best.'),
+    apiRow('--ui-dot-progress-size', 'CSS length', '18rem', 'Sets the largest width.'),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotGlobe: [
+    apiRow(
+      'routes',
+      'readonly LumenDotGlobeRoute[]',
+      'required',
+      'Each route has from, to, and an optional id, label and status, "planned" or "done". A place is a WorldMap country id or { latitude, longitude, label }. Up to 300; routes with an unknown place are dropped. Elements accepts JSON or the routes property.'
+    ),
+    apiRow('label', 'string', 'required', 'Names the globe, such as "Flights this year".'),
+    apiRow(
+      'selected',
+      'string',
+      '-',
+      'Id of the route to turn to. A route without an id gets one from its places, such as CO-JP. In Astro, set data-selected on the root to change it later.'
+    ),
+    apiRow(
+      'interactive',
+      'boolean',
+      'true',
+      'Lets people turn the globe by dragging or with the arrow keys. Elements uses interactive="false".'
+    ),
+    apiRow(
+      'countryLabels',
+      'Record<string, string>',
+      'English names',
+      'Country names by id, for other languages. Elements uses country-labels JSON.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenDotGlobeLabels>',
+      'English labels',
+      'Localizes list, route, labeled, planned, done and coordinates. Elements uses labels JSON.'
+    ),
+    apiRow('--ui-dot-globe-size', 'CSS length', '40rem', 'Sets the largest width.'),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotFlow: [
+    apiRow(
+      'from',
+      'readonly LumenDotFlowItem[]',
+      'required',
+      'Amounts that come in. Each has a label and a value, and an optional valueLabel, status and id. Up to 24 on each side. Elements accepts JSON or the property.'
+    ),
+    apiRow(
+      'to',
+      'readonly LumenDotFlowItem[]',
+      'required',
+      'Amounts that go out. Give one status: "pending" to keep its stream loose until the money moves.'
+    ),
+    apiRow('label', 'string', 'required', 'Names the whole flow, such as "Budget for July".'),
+    apiRow(
+      'unit',
+      'number',
+      'from the total',
+      'Value of one dot, such as 10 for one dot per €10. The stream has 3,000 dots at most.'
+    ),
+    apiRow(
+      'interactive',
+      'boolean',
+      'true',
+      'Makes each outgoing amount a button that follows its stream. Elements uses interactive="false".'
+    ),
+    apiRow(
+      'fromLabel / toLabel / pendingLabel',
+      'string',
+      '"From" / "To" / "Pending"',
+      'Names both lists and the text under a pending amount. Elements uses from-label, to-label and pending-label.'
+    ),
+    apiRow('--ui-dot-flow-height', 'CSS length', '26rem', 'Sets the smallest height.'),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotChart: [
+    apiRow(
+      'data',
+      'readonly LumenDotChartItem[]',
+      'required',
+      'One dot for each item, up to 2,000. Give each item a label to explore dots by touch, pointer or keyboard. pending: true keeps a dot loose. Elements accepts JSON or the property.'
+    ),
+    apiRow('label', 'string', 'required', 'Names the chart, such as "Replies by city".'),
+    apiRow(
+      'groupBy',
+      'string',
+      '-',
+      'Field that gathers the dots, largest group first. Change it and the same dots move to their new groups. In Astro, set data-group-by on the root. Elements uses group-by.'
+    ),
+    apiRow(
+      'colorBy',
+      'string',
+      '-',
+      'Field that picks each dot’s color and shape, with a legend. Six styles repeat after that. Elements uses color-by.'
+    ),
+    apiRow(
+      'fields (Astro)',
+      'readonly string[]',
+      '[]',
+      'Other fields a script on the page can set in data-group-by or data-color-by. Fields you don’t name never reach the page.'
+    ),
+    apiRow(
+      'totalLabel / otherLabel / pendingLabel',
+      'string',
+      '"Total" / "Other" / "Pending"',
+      'Names the single group, the items without the field and the loose dots in the legend.'
+    ),
+    apiRow('children / default slot', 'figcaption', '-', 'A caption or a source under the chart.'),
+    apiRow('--ui-dot-chart-height', 'CSS length', '28rem', 'Sets the smallest height.'),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  VoiceRecorder: [
+    apiRow('name', 'string', 'required', 'Field name for the WAV file in a multipart form.'),
+    apiRow('label', 'string', 'required', 'Accessible name for the recording controls.'),
+    apiRow(
+      'maxSeconds',
+      'number',
+      '120',
+      'Stops recording after this many seconds, up to 300. Elements uses max-seconds.'
+    ),
+    apiRow('disabled', 'boolean', 'false', 'Disables the recorder.'),
+    apiRow(
+      'fallback',
+      'string',
+      'English message',
+      'Shown when recording is unavailable. Offer a text field alongside it.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenVoiceRecorderLabels>',
+      'English labels',
+      'Localizes controls and status messages. Elements takes a JSON object.'
+    ),
+    apiRow(
+      'onRecordingChange',
+      '(detail: LumenVoiceRecorderChangeDetail) => void',
+      '-',
+      'React callback with the file, duration in seconds and waveform peaks.',
+      ['react']
+    ),
+    apiRow('--ui-voice-recorder-wave-height', 'CSS length', '4rem', 'Height of the recording and playback waveforms.')
+  ],
+  DotWave: [
+    apiRow('src', 'string', 'required', 'Address of the sound.'),
+    apiRow('label', 'string', 'required', 'Names the sound, such as "Rain in the old town".'),
+    apiRow('duration', 'number', '-', 'Length in seconds, to show it before the sound has loaded.'),
+    apiRow(
+      'peaks',
+      'readonly number[]',
+      'measured in the browser',
+      'Loudness from 0 to 1 along the sound. Without it, the browser downloads the whole sound to measure it, so pass it for long recordings. Elements uses JSON.'
+    ),
+    apiRow('preload', '"none" | "metadata" | "auto"', '"metadata"', 'Passed to the audio element.'),
+    apiRow(
+      'labels',
+      'Partial<LumenDotWaveLabels>',
+      'English labels',
+      'Localizes play, pause, seek and position. Elements uses labels JSON.'
+    ),
+    apiRow(
+      '--ui-dot-wave-height / --ui-dot-wave-button-size',
+      'CSS length',
+      '8rem / 3.5rem',
+      'Sets the height of the wave and the size of the button.'
+    ),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  MotionToggle: [
+    apiRow(
+      'label',
+      'string',
+      '"Pause motion"',
+      'Sets the accessible name. Keep it the same in both states, because aria-pressed carries the change.'
+    ),
+    apiRow(
+      'storageKey',
+      'string',
+      '"lumen-motion"',
+      'Sets the local-storage key for the saved pause. Give ThemeScript the same key as motionStorageKey to apply it before the first paint.'
+    )
+  ],
   AnimatedNumber: [
     apiRow(
       'value',
@@ -6088,9 +7061,38 @@ const apiReferenceByComponent = {
     apiRow('locale', 'BCP 47 string', '"en"', 'Formats the numbers in the value text.')
   ],
   Rating: [
-    apiRow('value', 'number', '0', 'Sets the selected or displayed score.'),
+    apiRow(
+      'value',
+      'number',
+      '0',
+      'Sets the initial or displayed score. In React it controls the score; use defaultValue for an initial one.'
+    ),
+    apiRow('defaultValue', 'number (React)', '0', 'Sets the initial score when React does not control it.'),
+    apiRow(
+      'onValueChange',
+      '(value: number) => void (React)',
+      '-',
+      'Runs when someone selects a star. Astro and Elements dispatch a change event with detail.value instead.'
+    ),
     apiRow('max', 'number', '5', 'Sets the highest available score.'),
-    apiRow('readonly', 'boolean', 'false', 'Presents the rating without interactive score controls.')
+    apiRow(
+      'name',
+      'string',
+      '-',
+      'Submits the score with a form under this name. An empty rating submits nothing, and a form reset restores the initial score.'
+    ),
+    apiRow(
+      'readonly',
+      'boolean',
+      'false',
+      'Presents the score as an image. Its accessible name is "{value} out of {max}" unless you set aria-label.'
+    ),
+    apiRow(
+      'starLabel, star-label',
+      'string',
+      '"Rate {star} out of {max}"',
+      'Localizes the accessible name of each star. Use starLabel in Astro/React and star-label in Elements.'
+    )
   ],
   Timeline: [
     apiRow(
@@ -6216,6 +7218,12 @@ const apiReferenceByComponent = {
       '"{count} files selected"',
       'Localizes the multiple-file announcement. Use {count} for the count; Elements uses selected-files-label.'
     ),
+    apiRow(
+      'rejectedFilesLabel',
+      'string',
+      '"Files of other types were not added"',
+      'Localizes the message shown when a drop includes files that accept excludes. Elements uses rejected-files-label.'
+    ),
     apiRow('label', 'string', '"Choose a file"', 'Sets the visible upload action label.'),
     apiRow('hint', 'string', '-', 'Adds supporting file type or size guidance.'),
     apiRow(
@@ -6274,7 +7282,12 @@ const apiReferenceByComponent = {
       'Defines the mutually exclusive visible options.'
     ),
     apiRow('value, defaultValue', 'string', '-', 'Controls or initializes the selected value.'),
-    apiRow('name', 'string', '-', 'Sets the submitted form field name.'),
+    apiRow(
+      'name',
+      'string',
+      '"segmented"',
+      'Sets the submitted form field name. Give each control in a form its own name.'
+    ),
     apiRow(
       'visualSize / visual-size',
       '"default" | "sm" | "lg"',
@@ -6350,7 +7363,12 @@ const apiReferenceByComponent = {
       '"No items"',
       'Text shown in a list with no items. Pass a translated label for other locales.'
     ),
-    apiRow('name', 'string', '-', 'Sets the submitted values field name.'),
+    apiRow(
+      'name',
+      'string',
+      '-',
+      'Submits one value per selected item under this name. A form reset restores the initial arrangement.'
+    ),
     apiRow(
       'value, defaultValue, onValueChange',
       'React target key state',
@@ -6386,28 +7404,92 @@ const apiReferenceByComponent = {
     apiRow('name', 'string', '-', 'Sets the submitted field name.'),
     apiRow('placeholder', 'string', '"Select"', 'Sets the trigger text before a node is selected.'),
     apiRow(
-      'value, defaultValue, onValueChange',
-      'React string selection state',
-      'unselected',
-      'React supports controlled or uncontrolled node selection, keyboard navigation, and named form submission.'
+      'value',
+      'string',
+      '-',
+      'Sets the initial selection in Astro and controls it in React. A form reset restores the initial selection.'
+    ),
+    apiRow(
+      'defaultValue, onValueChange',
+      'string, (value: string) => void (React)',
+      '-',
+      'Sets the initial selection and reports changes in React.'
     ),
     apiRow(
       'disabled, treeData[].disabled',
-      'boolean (React)',
+      'boolean',
       'false',
       'Disables the control or a node and its descendants. Disabled controls do not submit a form value.'
     )
   ],
   Mentions: [
     apiRow('options', 'Array<string | { label, value }>', '[]', 'Defines the mention suggestions.'),
-    apiRow('trigger', 'string', '"@"', 'Sets the character that opens suggestions.'),
+    apiRow(
+      'trigger',
+      'string',
+      '"@"',
+      'Sets the text that opens suggestions. Names can use letters, digits, _ and - in any script. An @ inside an email address opens nothing.'
+    ),
     apiRow('name, placeholder', 'string', '-', 'Sets the native textarea field name and hint.'),
     apiRow('label', 'string', '"Mentions"', 'Provides the textarea accessible name.')
   ],
   QRCode: [
     apiRow('value', 'string', 'required unless src is provided', 'Generates a QR code from the supplied value.'),
     apiRow('src', 'string', '-', 'Uses an existing QR image instead of generating one.'),
-    apiRow('size', 'number', '160', 'Sets the rendered square dimensions.')
+    apiRow('size', 'number', '160', 'Sets the rendered square dimensions.'),
+    apiRow(
+      'label',
+      'string',
+      '"QR code for" and the value',
+      'Sets the accessible name. Say what the code does, such as "Join the guest Wi-Fi".'
+    ),
+    apiRow('caption', 'string', '-', 'Replaces the encoded value under the code.'),
+    apiRow('showValue', 'boolean', 'true', 'Shows the encoded value under the code when there is no caption.'),
+    apiRow(
+      'shape',
+      '"square" | "rounded" | "dots" | "fluid" | "bars" | "leaf"',
+      '"square"',
+      'Selects how the data modules are drawn.'
+    ),
+    apiRow(
+      'corners',
+      '"square" | "rounded" | "circle" | "leaf"',
+      'matches shape',
+      'Selects how the position markers are drawn.'
+    ),
+    apiRow(
+      'color, cornerColor, background',
+      '#rgb | #rrggbb',
+      '"#000000", color, "#ffffff"',
+      'Colors the modules, the position markers and the area behind them. Unreadable pairs fall back to black on white.'
+    ),
+    apiRow('gradientColor', '#rgb | #rrggbb', '-', 'Blends the modules and markers from color to this color.'),
+    apiRow('gradient', '"linear" | "radial"', '"linear"', 'Blends corner to corner, or from the center out.'),
+    apiRow(
+      'logo',
+      'string',
+      '-',
+      'Shows a square image in the center and raises error correction to H. Keep the value under about 120 characters.'
+    ),
+    apiRow('logoSize', 'number', '0.2', 'Sets the logo width as a share of the code, from 0.1 to 0.22.'),
+    apiRow(
+      'correction',
+      '"L" | "M" | "Q" | "H"',
+      '"L"',
+      'Sets the weakest error correction to accept. A stronger level is used when it adds no modules.'
+    ),
+    apiRow(
+      'quietZone',
+      'number',
+      '1',
+      'Sets the light margin in modules, from 0 to 32. The frame adds its own padding around it.'
+    ),
+    apiRow(
+      'errorLabel',
+      'string',
+      '"Unable to generate QR code"',
+      'Replaces the code when the value is too long. Children, or the Astro default slot, replace this text.'
+    )
   ],
   Watermark: [
     apiRow('content, text', 'string', '"Lumen"', 'Sets the repeated watermark text.'),
@@ -6443,7 +7525,12 @@ const apiReferenceByComponent = {
     )
   ],
   ErrorSummary: [
-    apiRow('errors', 'LumenFormErrorInput', '-', 'Normalizes form and field errors into a linked summary.'),
+    apiRow(
+      'errors',
+      'LumenFormErrorInput',
+      '-',
+      'Normalizes form and field errors into a linked summary. A Form fills it after a failed submit; in React it reads the enclosing Form or DialogForm when errors is omitted.'
+    ),
     apiRow('heading', 'string', '"There is a problem"', 'Sets the summary heading.'),
     apiRow('id', 'string', '"ui-error-summary"', 'Sets the focus target and heading relationship.')
   ],
@@ -6461,9 +7548,157 @@ const apiReferenceByComponent = {
       'enhance',
       'boolean',
       'true',
-      'Enables Lumen constraint-validation enhancement. An invalid submit focuses the first invalid control, or a visible ErrorSummary in Astro. The browser validation bubble appears only when that control has no visible FieldError message.'
+      'Enables Lumen constraint-validation enhancement. An invalid submit fills and focuses the ErrorSummary, or focuses the first invalid control without one. The browser validation bubble appears only when no Lumen message is visible.'
     ),
-    apiRow('status', '"idle" | "submitting" | "success" | "error"', '"idle"', 'Exposes submission state and aria-busy.')
+    apiRow(
+      'submit',
+      '(values: FormData) => PromiseLike<LumenFormErrorInput>',
+      '-',
+      'Runs after validation passes. Resolve with field or form errors to show them, or with nothing for success. The form stays pending and ignores repeated submits until it settles.',
+      ['react']
+    ),
+    apiRow(
+      'errors',
+      'LumenFormErrorInput',
+      '-',
+      'Errors the page already has, such as server action state. Each shows until its value changes.',
+      ['react']
+    ),
+    apiRow('onSuccess', '(form: HTMLFormElement) => void', '-', 'Runs after a successful submit.', ['react']),
+    apiRow(
+      'children',
+      'ReactNode | ((state: { errors, pending, status }) => ReactNode)',
+      '-',
+      'A function receives the form state, for example to pass pending to the submit Button.',
+      ['react']
+    ),
+    apiRow(
+      'failureMessage',
+      'string',
+      '"Something went wrong. Try again."',
+      'Shown as a form error when a submission rejects. Elements uses data-failure-message on the form.'
+    ),
+    apiRow(
+      'messages',
+      'Partial<LumenValidationMessages>',
+      '-',
+      'Text for native constraints in the language of the page, from resolveLumenValidationMessages(locale). A data-error-* attribute on a control wins. Elements writes the same data-error-* attributes on the form.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'validate',
+      '(values: FormData) => LumenFormErrorInput',
+      '-',
+      'Rules that involve more than one field, or a schema through createLumenSchemaValidator. Runs on every edit and answers synchronously. Astro and Elements use setLumenFormValidator(form, validator).',
+      ['react']
+    ),
+    apiRow(
+      'status',
+      '"idle" | "submitting" | "success" | "error"',
+      '"idle"',
+      'Exposes submission state and aria-busy.'
+    ),
+    apiRow(
+      'fieldVariant',
+      '"outline" | "filled" | "underline" | "quiet" | "soft" | "inset"',
+      '-',
+      'Sets the look of every field in the form. Without it, fields use the theme default, which a style preset may change; outline always draws the box. soft is tinted, rounded and frameless until focus or error, and inset is a recessed surface with an inner shadow. Any other container, such as a Card or one Field, takes data-ui-field-variant with the same values; in Elements, put it on the native form. The nearest container wins.'
+    ),
+    apiRow(
+      'labelPlacement',
+      '"top" | "inside" | "start"',
+      '-',
+      'Puts labels above their field, inside its frame or beside it. start moves labels back on top in narrow containers. Any other container takes data-ui-label-placement; in Elements, put it on the native form.'
+    )
+  ],
+  FieldGroup: [
+    apiRow(
+      'legend',
+      'string | ReactNode / legend slot',
+      '-',
+      'Names the group. Without it, pass aria-label or aria-labelledby.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'children / default slot',
+      'Field',
+      'required',
+      'The fields to join. Give a Field span="half" or span="third" to share a row; a row holds six sixths.'
+    ),
+    apiRow(
+      'field-group-legend, field-group-fields',
+      'data-slot children',
+      'required',
+      'Author both parts as children, and point aria-labelledby at the legend.',
+      ['elements']
+    )
+  ],
+  FormSection: [
+    apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the section and labels its region.', [
+      'astro',
+      'react'
+    ]),
+    apiRow(
+      'description',
+      'string | ReactNode / description slot',
+      '-',
+      'Supporting sentence under the title. It sits beside the fields when the section is at least 40rem wide.',
+      ['astro', 'react']
+    ),
+    apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '2', 'Sets the heading element of the title.', ['astro', 'react']),
+    apiRow('children / default slot', 'Field, FieldGroup or ChoiceList', 'required', 'The fields of this section.'),
+    apiRow(
+      'form-section-header, form-section-title, form-section-description, form-section-fields',
+      'data-slot children',
+      'required',
+      'Author the parts as children, and point aria-labelledby at the title.',
+      ['elements']
+    )
+  ],
+  FormActions: [
+    apiRow(
+      'status',
+      'string | ReactNode / status slot',
+      '-',
+      'Short state before the buttons, such as "Unsaved changes". Changes are announced politely. Pass an empty string while there is nothing to say, so the live region already exists.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'sticky',
+      'boolean',
+      'false',
+      'Keeps the row at the bottom of the viewport while a long form scrolls. Set --ui-form-actions-background when the form is on a colored surface.'
+    ),
+    apiRow('children / default slot', 'Button', 'required', 'The actions, with the primary one last.'),
+    apiRow(
+      'form-actions-status',
+      'data-slot child',
+      '-',
+      'An optional first child with role="status" for the state text.',
+      ['elements']
+    )
+  ],
+  ChoiceList: [
+    apiRow(
+      'legend',
+      'string | ReactNode / legend slot',
+      '-',
+      'The question or name of the choices. Without it, pass aria-label or aria-labelledby.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'children / default slot',
+      'RadioCard | CheckboxCard',
+      'required',
+      'One card per row. Radio cards share a name; the native inputs keep their keyboard behavior.'
+    ),
+    apiRow(
+      'choice-list-legend, choice-list-items',
+      'data-slot children',
+      'required',
+      'Author both parts as children, and point aria-labelledby at the legend.',
+      ['elements']
+    )
   ],
   Grid: [
     apiRow('as', '"div" | "ol" | "section" | "ul"', '"div"', 'Changes the semantic root.'),
@@ -6566,6 +7801,12 @@ const apiReferenceByComponent = {
       'Sets the fixed placeholder shown while hidden. The mask never reflects the length of the secret. Elements uses mask and mask-length.'
     ),
     apiRow(
+      'dots',
+      'boolean',
+      'false',
+      'Draws the mask as loose dots that clear when the value is revealed. They take the place of the mask characters, so mask and maskLength set their width and they say nothing about the length of the secret.'
+    ),
+    apiRow(
       'labels',
       'Partial<LumenSecretValueLabels>',
       'English defaults',
@@ -6660,6 +7901,17 @@ const apiReferenceByComponent = {
       "'fast' | 'standard' | 'slow'",
       'standard',
       'Shared timing for decorative SVG updates. Accessible data updates immediately.'
+    )
+  ],
+  Thread: [
+    apiRow('from', 'string', 'required', 'ID of the source control, without a leading #.'),
+    apiRow('to', 'string', 'required', 'ID of the destination, without a leading #.'),
+    apiRow('variant', 'solid | dotted | dashed | glow', 'solid', 'Choose the stroke of the connecting line.'),
+    apiRow(
+      'motion',
+      'pulse | flow | none',
+      'pulse',
+      'Send a pulse on activation, flow continuously or keep the line still. Provide a MotionToggle for continuous movement.'
     )
   ],
   MotionGroup: [
@@ -7339,6 +8591,247 @@ const apiReferenceByComponent = {
 } satisfies Record<LumenComponentName, readonly ComponentApiRow[]>
 
 const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
+  Form: {
+    when: 'Use around fields that submit together. Set fieldVariant and labelPlacement here once, so every field in the form shares one look.',
+    distinction:
+      'Outline suits most forms. Use filled for short public forms, underline for editorial pages, soft for friendly sign-up and onboarding forms, inset for dense tools and settings panels, and quiet only for editing content that already exists, because an empty quiet field is hard to find.'
+  },
+  FieldGroup: {
+    when: 'Use for a few short fields people read as one thing, such as card details, an address or a date range.',
+    distinction:
+      'Use FormSection to split a long form into titled parts, and InputGroup to attach a prefix, unit or button to a single input.'
+  },
+  FormSection: {
+    when: 'Use in settings and long forms where each part needs a title and a sentence of context.',
+    distinction:
+      'Use SettingsRow when each setting is one control that applies on its own, and FieldGroup for short fields that belong in one frame.'
+  },
+  FormActions: {
+    when: 'Use as the last child of a form for its submit and cancel buttons. Add sticky when the form is taller than the screen.',
+    distinction:
+      'Use DialogFooter inside a Dialog and SelectionBar for actions on selected rows. FormActions only lays out buttons; saving stays in your form.'
+  },
+  ChoiceList: {
+    when: 'Use for three or more options that need a description, such as plans, delivery methods or permissions.',
+    distinction:
+      'Use tile cards when a picture helps people choose, chip cards for short labels, and Select when the list is long and needs no description.'
+  },
+  Particles: {
+    when: 'Keep it only where a Lumen 7 page already uses it. It is deprecated, and it still works for the rest of Lumen 7.',
+    distinction:
+      'Use DotField for new work. It replaces the drifting particles, keeps its content readable by assistive technology and follows the page theme.'
+  },
+  DotField: {
+    when: 'Use behind a hero, an empty state or a closing section that needs texture without competing with its text. One field per screen is enough.',
+    distinction:
+      'It is decoration, so it says nothing to assistive technology. Use VisualEffect for gradients, grain and borders, and DotSurface when the dots stand for something that is loading.'
+  },
+  DotSurface: {
+    when: 'Use when one object takes a moment to appear or be confirmed, such as adding a payment card, importing a file or issuing a ticket.',
+    distinction:
+      'Use Skeleton for page content that loads in ordinary requests, Progress when you can measure the task, and DotStatus for a small indicator. Always pass a label, because the dots alone say nothing to a screen reader.'
+  },
+  DotVeil: {
+    when: 'Use to keep a spoiler, a quiz answer or a guest Wi-Fi password out of view until someone asks for it.',
+    distinction:
+      'It hides content from view and does not protect it, because the page contains it. Use SecretValue for a value that must not be in the page, Collapsible for extra detail that needs no cover, and DotSurface for content that is still loading.'
+  },
+  DotStatus: {
+    when: 'Use for a short task that ends in success or failure, such as saving, syncing or verifying, inside a button, a row or a card.',
+    distinction:
+      'Use Spinner for a plain wait with no result, StatusDot for a lasting state and Progress for a measured task. Pair the check or cross with text when the result matters.'
+  },
+  DotBorder: {
+    when: 'Lights a dotted perimeter around content on hover and keyboard focus.',
+    distinction: 'Wrap a single action. Its normal focus ring stays visible.'
+  },
+  DotBurst: {
+    when: 'Sends a brief spray of dots from an action when activated.',
+    distinction: 'Wrap an action for immediate feedback. For async work, use DotStatus to report the outcome.'
+  },
+  DotConstellation: {
+    when: 'Groups links or buttons into an interactive map of connected dots.',
+    distinction:
+      'Pass named buttons or links with data-dot-group. Filter with hidden and keep the labels as a list fallback.'
+  },
+  DotDrawing: {
+    when: 'Turns a pointer or keyboard sketch into dots and exportable SVG path data.',
+    distinction: 'Use arrows to move, Space to toggle a point and Delete to clear. Listen for ui:dot-drawing-change.'
+  },
+  DotScroll: {
+    when: 'Moves dots between SVG outlines as the page scrolls.',
+    distinction: 'Use when the reading position controls the shape. Use DotMorph for a single changing icon.'
+  },
+  DotCounter: {
+    when: 'Displays a number that reforms from dots when its value changes.',
+    distinction:
+      'Keep the same root mounted and update value for a running count. Use AnimatedNumber for ordinary digits.'
+  },
+  DotDissolve: {
+    when: 'Scatters a surface into dots on hover or focus and restores it on exit.',
+    distinction: 'Wrap an illustration or preview. Keep interactive labels outside the dissolving surface.'
+  },
+  DotMagnet: {
+    when: 'Pulls dotted lettering toward the pointer and scatters it on press.',
+    distinction: 'Use on short playful words. Drag or tap to scatter the dots and release to see them return.'
+  },
+  DotPageTransition: {
+    when: 'Moves dots between the outgoing and incoming page titles.',
+    distinction:
+      'Pass the previous short title as from and the destination as text. Update text on a persistent root for in-place changes.'
+  },
+  DotPoster: {
+    when: 'Draws a repeatable composition of flowing dot ribbons from a seed.',
+    distinction: 'Use a stable article slug or project key. The same seed preserves the composition across visits.'
+  },
+  DotReadingProgress: {
+    when: 'Lights up a row of dots as the reader moves through a document.',
+    distinction: 'Place in a sticky header. Pass the article ID as target or omit it for the whole page.'
+  },
+  DotReveal: {
+    when: 'Assembles visible content through a field of expanding dots.',
+    distinction: 'Wrap a live preview or an image. Change phase to replay the reveal after an update.'
+  },
+  DotScramble: {
+    when: 'Resolves a shuffled grid of dotted letters into a readable word.',
+    distinction: 'Use for a short title. The actual text stays selectable throughout.'
+  },
+  DotTicker: {
+    when: 'Loops a dotted line of text across the available width.',
+    distinction: 'Pair with MotionToggle. Hover to pause or use reduced motion for a still line.'
+  },
+  DotTypography: {
+    when: 'Draws responsive multiline headings in dots using the surrounding font.',
+    distinction: 'Use a heading as the parent. Constrain the measure for automatic wrapping or insert a line break.'
+  },
+  DotScene: {
+    when: 'Combines multiple particle layers on one responsive canvas.',
+    distinction: 'Supply a scenes array and up to three background layers in config.'
+  },
+  DotSequence: {
+    when: 'Moves particles between a sequence of shapes, words and images.',
+    distinction: 'Use scenes with playback set to loop, once, reverse or ping-pong.'
+  },
+  DotGeometry: {
+    when: 'Projects rotating three-dimensional shapes into dots.',
+    distinction: 'Set pattern to torus, sphere, helix, terrain or galaxy.'
+  },
+  DotAudio: {
+    when: 'Paints a particle wave from audio levels.',
+    distinction: 'Supply levels between zero and one and seconds equal to the recording length.'
+  },
+  DotPhysics: {
+    when: 'Moves particles in response to pointer forces.',
+    distinction: 'Choose ripple, magnet, repel, explode, swirl or attract with gesture.'
+  },
+  DotIllustration: {
+    when: 'Draws a reusable dotted illustration.',
+    distinction: 'Choose dashboard, phone, code, book, palette or layers with pattern.'
+  },
+  DotGradient: {
+    when: 'Blends color stops through a moving dot field.',
+    distinction: 'Give colors an array of two to six hexadecimal colors.'
+  },
+  DotSignature: {
+    when: 'Captures handwriting as a dotted trace.',
+    distinction: 'Draw with a pointer or provide text in config. Delete clears the trace.'
+  },
+  AnimationTimeline: {
+    when: 'Arranges draggable scenes along a playback range.',
+    distinction: 'Use data-scene on numbered buttons. Alt and the arrow keys request a move.'
+  },
+  KeyframeEditor: {
+    when: 'Positions the playback position among property keyframes.',
+    distinction: 'Supply a range and buttons for the saved property values.'
+  },
+  GradientEditor: {
+    when: 'Previews a gradient from editable color stops.',
+    distinction: 'Place labeled color pickers inside to update the live preview.'
+  },
+  CanvasToolbar: {
+    when: 'Groups canvas actions with arrow key navigation.',
+    distinction: 'Give each action a name and use Home or End to move between actions.'
+  },
+  PresetGallery: {
+    when: 'Filters a collection of selectable visual presets.',
+    distinction: 'Use a search input followed by buttons marked with data-preset.'
+  },
+  DotSpectrum: {
+    when: 'Draws a flowing ribbon of dots in a gradient of theme colors.',
+    distinction: 'Place this decorative wave away from reading text. DotField supports a quiet zone behind content.'
+  },
+  Thread: {
+    when: 'Connect two live elements to show where an action takes effect.',
+    distinction:
+      'Place both endpoints and the thread inside a positioned parent. Keep action labels, results and focus on the controls. Use DotTrail for a fixed SVG path.'
+  },
+  DotTrail: {
+    when: 'Traces an SVG path with a stream of fading dots.',
+    distinction: 'Give a route in a 100 by 100 view box. Use DotCursor for free pointer movement.'
+  },
+  DotTransition: {
+    when: 'Reveals updated content through an expanding pattern of dots.',
+    distinction: 'Keep the wrapper mounted while changing its children. Use MotionGroup for list reordering.'
+  },
+  DotCursor: {
+    when: 'Use for an optional pointer effect on a demo or illustration.',
+    distinction:
+      'DotField moves existing dots. DotCursor leaves the pointer visible and stays off for touch or reduced motion.'
+  },
+  DotMorph: {
+    when: 'Use for a mark that changes with a choice, such as a favorite or a saved item.',
+    distinction: 'DotShape takes inline SVGs or text. DotMorph takes path data and keeps its dot count across changes.'
+  },
+  DotText: {
+    when: 'Use for one short display word or a number at a large size.',
+    distinction:
+      'Use regular text for paragraphs. DotText orders the arrival of the dots, while DotShape scatters them.'
+  },
+  DotShape: {
+    when: 'Use for a milestone number, a version or a simple mark that deserves a moment, such as a member count or a launch page.',
+    distinction:
+      'Use AnimatedNumber for figures inside a dashboard and AnimatedLogo for a brand mark. Keep the text to a few characters; long text is easier to read as text.'
+  },
+  DotImage: {
+    when: 'Use for one picture that deserves an entrance, such as a cover, a destination or a result that was just made.',
+    distinction:
+      'Use Image or CoverImage for pictures in lists and articles. One or two on a screen is enough, because each one reads and draws its picture.'
+  },
+  DotProgress: {
+    when: 'Use for a goal people care about, such as savings, donations or seats, especially when part of it is on its way.',
+    distinction:
+      'Use Progress for a task the app is running, and Meter for a level in a compact row. Show the confirmed and pending amounts beside the dots and include both in valueLabel for screen readers.'
+  },
+  DotGlobe: {
+    when: 'Use to show where a few routes go, such as trips taken and planned, on a page with room for one large drawing.',
+    distinction:
+      'Use WorldMap when people choose or compare countries, because a globe hides half of them. The routes are also a list for screen readers, so keep the names clear.'
+  },
+  DotFlow: {
+    when: 'Use to show how one total splits, such as a month of income going to rent, savings and food.',
+    distinction:
+      'Use BarChart or PieChart to compare exact shares, and Table when people need every number. Keep it to about seven amounts on each side so the labels fit.'
+  },
+  DotChart: {
+    when: 'Use when each dot is one thing people can picture, such as a guest, an order or a ticket, and they want to ask more than one question of the same list.',
+    distinction:
+      'Use BarChart for totals that change over time or have thousands of items. The counts are text, so the chart still answers the question without color.'
+  },
+  VoiceRecorder: {
+    when: 'Use for a short voice note in a message or feedback form. Include a text field so anyone can respond without a microphone.',
+    distinction:
+      'Use DotWave for playback alone. VoiceRecorder asks for microphone access after a press and prepares a WAV file for the surrounding form. Use HTTPS or localhost. The recorder never uploads a file on its own.'
+  },
+  DotWave: {
+    when: 'Use for one recording that people play on the page, such as a voice note, a field recording or a short episode.',
+    distinction:
+      'Use the browser’s audio controls for a long list of sounds. Give a transcript beside the player when the recording has speech.'
+  },
+  MotionToggle: {
+    when: 'Use on any page with motion that starts on its own and lasts more than five seconds, such as a DotField, a Marquee or an animated map.',
+    distinction:
+      'It covers people who have not turned on reduced motion in their system; that setting always wins and hides the toggle. Marquee’s own pause control stops one band.'
+  },
   CopyButton: {
     when: 'Use for copying links, commands, identifiers, or arbitrary text. Prefer this over a Button with a custom clipboard handler so success, failure, announcements, and manual recovery stay consistent.',
     distinction:
@@ -7357,7 +8850,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   SecretValue: {
     when: 'Use to show a stored credential, PIN, or key that people reveal only when needed. Load the value on reveal so the page source never contains it; the hidden state removes it from the DOM and accessibility tree.',
     distinction:
-      'Use PasswordField when people enter a secret. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners.'
+      'Use PasswordField when people enter a secret, and DotVeil for page content that only needs to stay out of view. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners. Set dots to draw the mask as loose dots.'
   },
   InlineEdit: {
     when: 'Use to change one value where people read it, such as a project name or description on a details page. Each save is its own change, and focus returns to Edit afterward.',
@@ -7469,14 +8962,15 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Callout: {
     when: 'Use to pull an important explanation, caveat, or instruction out of surrounding prose.',
-    distinction: 'Use Alert for a system status or outcome and Note for quieter supplementary information.'
+    distinction:
+      'Use Alert for a system status or outcome. Add a label to name a compatibility, scope or related-reading aside.'
   },
   Collapsible: {
     when: 'Use for one optional region such as advanced settings, details, or filters.',
     distinction: 'Use Accordion when several related disclosures need shared structure.'
   },
   Combobox: {
-    when: 'Use when people need to search and choose from a controlled list of options. Set mode="select" when the field must submit an option’s value rather than the typed text. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.',
+    when: 'Use for a searchable list of options when people need to find and select a value by typing. Set mode="select" to submit the chosen option’s value instead of the typed text. The option list opens below the field inside the nearest scrolling ancestor. It extends a Dialog’s scroll area, but an ancestor with overflow: hidden clips it.',
     distinction: 'Use Select for selection without text search or Autocomplete when free-form values are allowed.'
   },
   ContextNavigation: {
@@ -7519,14 +9013,14 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use Grid for arbitrary layouts and Card for a single framed surface. FeatureGrid adds list semantics, feature anatomy, and a column cap that collapses on narrow containers.'
   },
   Field: {
-    when: 'Use to group a form control with its label, description, and validation errors. Field owns their related spacing; associate labels and descriptions with the control.',
+    when: 'Use to group a form control with its label, description, and validation errors. Set label and Field renders and connects them; leave it out to compose Label and FieldError yourself.',
     distinction:
       'Use Field as the structural container and Input as the interactive control. Use Stack between separate fields; do not add another gap or child margin inside the same Field relationship.'
   },
   FloatingBadge: {
     when: 'Use for a high-emphasis count or notification positioned over an icon, avatar, or control.',
     distinction:
-      'Unlike Badge, it has notification styling and is intended for overlay placement; the parent layout controls its position.'
+      'Unlike Badge, it has notification styling and sits over another control. Give the parent position: relative and set placement to pin the badge to a corner.'
   },
   Hero: {
     when: 'Use once at the top of a landing or marketing page to state the offer and its main call to action.',
@@ -7554,8 +9048,8 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use BarChart for categorical magnitude comparisons and Sparkline when axes and exact values are unnecessary.'
   },
   Marker: {
-    when: 'Use for compact operational status where a colored dot should carry the visual signal.',
-    distinction: 'Use Badge for a filled metadata label and Pill for a label paired with a count.'
+    when: 'Keep it only where a Lumen 7 page already uses it. It is deprecated, and it still works for the rest of Lumen 7.',
+    distinction: 'Use Badge with dot for a status label, or StatusDot beside plain text.'
   },
   Meter: {
     when: 'Use to show a measurement within a known range, such as storage, signal, or score.',
@@ -7567,8 +9061,8 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction: 'Use Select for Lumen’s enhanced custom control or Combobox when people need to search the options.'
   },
   Note: {
-    when: 'Use for supplementary information that should stay attached to nearby content.',
-    distinction: 'Use Callout for stronger editorial emphasis and Alert for status that requires attention.'
+    when: 'Keep it only where a Lumen 7 page already uses it. It is deprecated, and it still works for the rest of Lumen 7.',
+    distinction: 'Use Callout, which takes the same label, and Alert for status that requires attention.'
   },
   PieChart: {
     when: 'Use for a part-to-whole breakdown with one series, non-negative values, and a small number of meaningful categories.',
@@ -7631,6 +9125,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use above a group of content inside a page, such as a list, table, or settings group, with an optional count and actions.',
     distinction:
       'It defaults to an h2 and a smaller title than PageHeader. Use Eyebrow alone when you only need a label above your own heading.'
+  },
+  SeatMap: {
+    when: 'Use when people choose a seat by where it is: a cinema, a theater, a plane or bus, or a table. With capacity, use it to show how full a place is.',
+    distinction:
+      'With fewer than about 10 options and no layout to show, use Checkbox or Select. For general admission, ask how many places with NumberField. A selection is not a reservation: check and hold every seat on the server.'
   },
   Segmented: {
     when: 'Use for a small set of mutually exclusive views or values that should remain visible at once.',
@@ -7825,6 +9324,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   TreeGrid: {
     when: 'Use when hierarchical rows also need aligned columns, such as a file tree with size and status.',
     distinction: 'Use Tree for hierarchy without columns and DataTable for flat interactive records.'
+  },
+  VirtualList: {
+    when: 'Use a virtualized list for a large collection of rows that people scroll through in one view.',
+    distinction:
+      'Use data mode to render a window of records. Use mounted mode for existing child elements or Pagination when people need links to individual pages.'
   }
 }
 
@@ -7839,6 +9343,26 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'React',
       text: 'The onPaste clipboard handler can call preventDefault to cancel Lumen paste handling. Otherwise sanitized paste invokes onChange and onValueChange once, including controlled and form-controller values.'
+    }
+  ],
+  VoiceRecorder: [
+    {
+      framework: 'React',
+      text: 'Pass onRecordingChange to keep a chat attachment in sync. A null file means the recording was discarded.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Use max-seconds and listen for ui:voice-recorder-change. A surrounding multipart form includes the current clip under name.'
+    }
+  ],
+  SeatMap: [
+    {
+      framework: 'React',
+      text: 'onValueChange runs after every press, also when the seat is refused, so read result before you react to it. A form reset does not call it. With React Hook Form, use a Controller and pass field.value and field.onChange as value and onValueChange.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Set rows, sections, tiers, capacity and labels as properties or JSON attributes. The seats are native checkboxes inside the element, so they belong to the form around it. Listen for ui:seat-map-change, which fires only when the selection changes.'
     }
   ],
   LollipopChart: [
@@ -7973,6 +9497,12 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
       text: 'Wrap an <a href> in <lumen-search-dialog-trigger target="site-search"> so the link works before the element upgrades, or set href and label on the host and let it create the link.'
     }
   ],
+  Callout: [
+    {
+      framework: 'Elements',
+      text: 'lumen-callout has no label attribute. Start it with <p class="ui-callout__label">, then add the content in its own paragraph.'
+    }
+  ],
   AnimatedPortrait: [
     {
       framework: 'React',
@@ -8085,14 +9615,44 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
       text: 'Use defaultValue for initial text and readOnly for a read-only field. Astro supplies initial text through the component slot.'
     }
   ],
-  ThemeToggle: [
+  DotSurface: [
     {
       framework: 'React',
-      text: 'Connect the button to useThemeToggle and pass isDark to aria-pressed. The hook takes the same lightTheme, darkTheme, and storageKey options. The Astro controlled prop does not supply React behavior.'
+      text: 'Drive status and label from your request state. The surface animates from one status to the next without an effect.'
     },
     {
       framework: 'Elements',
-      text: 'lumen-theme-toggle takes light-theme, dark-theme, and storage-key attributes and follows the same contract as the Astro runtime.'
+      text: 'Set the status and label attributes on lumen-dot-surface as your request changes. Its children stay in place.'
+    }
+  ],
+  DotVeil: [
+    {
+      framework: 'React',
+      text: 'DotVeil keeps its own state. Use defaultOpen for the starting state, or open with onOpenChange when your state decides.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Set label on lumen-dot-veil, and show-label or hide-label to replace the button text. Its children move inside the covered part, and the open attribute follows the button.'
+    }
+  ],
+  MotionToggle: [
+    {
+      framework: 'React',
+      text: 'MotionToggle works on its own. Use useMotionToggle for a custom control or to pause your own animation with the same choice.'
+    },
+    {
+      framework: 'Elements',
+      text: 'lumen-motion-toggle takes label and storage-key attributes and shares its choice with every other adapter on the page.'
+    }
+  ],
+  ThemeToggle: [
+    {
+      framework: 'React',
+      text: 'Connect the button to useThemeToggle and pass isDark to aria-pressed. The hook takes the same lightTheme, darkTheme, storageKey, and transition options. The Astro controlled prop does not supply React behavior.'
+    },
+    {
+      framework: 'Elements',
+      text: 'lumen-theme-toggle takes light-theme, dark-theme, storage-key, and transition attributes and follows the same contract as the Astro runtime.'
     }
   ],
   Toggle: [
@@ -8514,7 +10074,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Direction',
       'Layout',
-      'Controls directional layout and text flow.',
+      'Deprecated on the web in favor of the dir attribute. Sets the text direction of a subtree.',
       '<Direction dir="rtl"><p>Localized content</p></Direction>'
     ],
     [
@@ -8575,7 +10135,7 @@ export const componentDocs: ComponentDoc[] = (
       'FloatingBadge',
       'Data display',
       'Shows a high-emphasis notification count over an icon, avatar, or control.',
-      '<span style="position: relative"><Button aria-label="Inbox">Inbox</Button><FloatingBadge style="position: absolute; right: -0.5rem; top: -0.5rem">12</FloatingBadge></span>'
+      '<span style="display: inline-flex; position: relative"><Button aria-label="Inbox">Inbox</Button><FloatingBadge placement="top-end">12</FloatingBadge></span>'
     ],
     [
       'Form',
@@ -8693,6 +10253,12 @@ export const componentDocs: ComponentDoc[] = (
       '<InputOTP name="code" length={6} inputmode="numeric" />'
     ],
     [
+      'SeatMap',
+      'Forms',
+      'Lets people choose seats on a cinema, theater, cabin, or table plan, or shows how full a place is.',
+      `<SeatMap label="Choose your seats" name="seats" max={4} plan={'ooo xxoo\\nooo oooo'} />`
+    ],
+    [
       'InstallCommand',
       'Data display',
       'Shows a one-line install or setup command with a copy action that copies the command without its prompt.',
@@ -8755,7 +10321,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Marker',
       'Data display',
-      'Highlights status, position, or annotations.',
+      'Deprecated in favor of Badge with dot and StatusDot. Shows a colored dot before a short status.',
       '<Marker variant="success">Live</Marker>'
     ],
     [
@@ -8797,8 +10363,8 @@ export const componentDocs: ComponentDoc[] = (
     [
       'NumberField',
       'Forms',
-      'Captures constrained numeric values.',
-      '<NumberField min="1" max="10" step="1" aria-label="Seats" />'
+      'Captures constrained numeric values with optional step buttons.',
+      '<NumberField min="1" max="10" stepper={{ decrement: "Remove a seat", increment: "Add a seat" }} aria-label="Seats" />'
     ],
     [
       'PageHeader',
@@ -9153,8 +10719,274 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Particles',
       'Layout',
-      'Adds a density-controlled decorative particle field behind foreground content.',
+      'Deprecated in favor of DotField. Adds a density-controlled decorative particle field behind foreground content.',
       '<div style="position: relative"><Particles density="medium" /><h2>Launch faster</h2></div>'
+    ],
+    [
+      'DotChart',
+      'Data display',
+      'Shows one dot for each item and moves the same dots into new groups when the question changes.',
+      "<DotChart label=\"Replies by city\" groupBy=\"city\" colorBy=\"reply\" data={[{ city: 'Bogotá', reply: 'Yes' }, { city: 'Cali', reply: 'No' }]} />"
+    ],
+    [
+      'DotBorder',
+      'Layout',
+      'Lights a dotted perimeter around content on hover and keyboard focus.',
+      '<DotBorder>Explore</DotBorder>'
+    ],
+    [
+      'DotBurst',
+      'Feedback',
+      'Sends a brief spray of dots from an action when activated.',
+      '<DotBurst>Celebrate</DotBurst>'
+    ],
+    [
+      'DotConstellation',
+      'Navigation',
+      'Groups links or buttons into an interactive map of connected dots.',
+      '<DotConstellation><Link data-dot-group="Web" href="/docs/components/button">Button</Link><Link data-dot-group="Web" href="/docs/components/input">Input</Link><Link data-dot-group="Motion" href="/docs/components/dot-field">DotField</Link></DotConstellation>'
+    ],
+    [
+      'DotDrawing',
+      'Forms',
+      'Turns a pointer or keyboard sketch into dots and exportable SVG path data.',
+      '<DotDrawing label="Sketch with arrows and Space. Delete clears the drawing." value="33445566778899" />'
+    ],
+    [
+      'DotScroll',
+      'Data display',
+      'Moves dots between SVG outlines as the page scrolls.',
+      '<DotScroll paths="M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58" />'
+    ],
+    [
+      'DotCounter',
+      'Layout',
+      'Displays a number that reforms from dots when its value changes.',
+      '<DotCounter value={280} />'
+    ],
+    [
+      'DotDissolve',
+      'Layout',
+      'Scatters a surface into dots on hover or focus and restores it on exit.',
+      '<DotDissolve><span>Explore Lumen</span></DotDissolve>'
+    ],
+    [
+      'DotMagnet',
+      'Layout',
+      'Pulls dotted lettering toward the pointer and scatters it on press.',
+      '<DotMagnet text="Lumen" />'
+    ],
+    [
+      'DotPageTransition',
+      'Layout',
+      'Moves dots between the outgoing and incoming page titles.',
+      '<DotPageTransition text="Guides" from="Docs" />'
+    ],
+    [
+      'DotPoster',
+      'Layout',
+      'Draws a repeatable composition of flowing dot ribbons from a seed.',
+      '<DotPoster seed="Aurora" />'
+    ],
+    [
+      'DotReadingProgress',
+      'Layout',
+      'Lights up a row of dots as the reader moves through a document.',
+      '<DotReadingProgress />'
+    ],
+    [
+      'DotReveal',
+      'Layout',
+      'Assembles visible content through a field of expanding dots.',
+      '<DotReveal><span>Explore Lumen</span></DotReveal>'
+    ],
+    [
+      'DotScramble',
+      'Layout',
+      'Resolves a shuffled grid of dotted letters into a readable word.',
+      '<DotScramble text="Hello" />'
+    ],
+    [
+      'DotTicker',
+      'Layout',
+      'Loops a dotted line of text across the available width.',
+      '<DotTicker text="Design · Build · Share ·" />'
+    ],
+    [
+      'DotTypography',
+      'Layout',
+      'Draws responsive multiline headings in dots using the surrounding font.',
+      '<DotTypography text="Hello world" />'
+    ],
+    ['DotScene', 'Layout', 'Combines multiple particle layers on one responsive canvas.', '<DotScene />'],
+    ['DotSequence', 'Layout', 'Moves particles between a sequence of shapes, words and images.', '<DotSequence />'],
+    ['DotGeometry', 'Layout', 'Projects rotating three-dimensional shapes into dots.', '<DotGeometry />'],
+    ['DotAudio', 'Layout', 'Paints a particle wave from audio levels.', '<DotAudio />'],
+    ['DotPhysics', 'Layout', 'Moves particles in response to pointer forces.', '<DotPhysics />'],
+    ['DotIllustration', 'Layout', 'Draws a reusable dotted illustration.', '<DotIllustration />'],
+    ['DotGradient', 'Layout', 'Blends color stops through a moving dot field.', '<DotGradient />'],
+    ['DotSignature', 'Layout', 'Captures handwriting as a dotted trace.', '<DotSignature />'],
+    [
+      'AnimationTimeline',
+      'Layout',
+      'Arranges draggable scenes along a playback range.',
+      '<AnimationTimeline><Slider aria-label="Position" value="25" /><Button data-scene="0">First</Button><Button data-scene="1">Next</Button></AnimationTimeline>'
+    ],
+    [
+      'KeyframeEditor',
+      'Layout',
+      'Positions the playback position among property keyframes.',
+      '<KeyframeEditor><Slider aria-label="Key position" value="40" /><Button>Start</Button><Button>End</Button></KeyframeEditor>'
+    ],
+    [
+      'GradientEditor',
+      'Layout',
+      'Previews a gradient from editable color stops.',
+      '<GradientEditor><ColorPicker aria-label="Start" value="#9281ff" /><ColorPicker aria-label="End" value="#60efe4" /></GradientEditor>'
+    ],
+    [
+      'CanvasToolbar',
+      'Layout',
+      'Groups canvas actions with arrow key navigation.',
+      '<CanvasToolbar><Button>Undo</Button><Button>Redo</Button></CanvasToolbar>'
+    ],
+    [
+      'PresetGallery',
+      'Layout',
+      'Filters a collection of selectable visual presets.',
+      '<PresetGallery><Input type="search" aria-label="Filter presets" /><Button data-preset="sun">Sun</Button><Button data-preset="moon">Moon</Button></PresetGallery>'
+    ],
+    [
+      'DotSpectrum',
+      'Layout',
+      'Draws a flowing ribbon of dots in a gradient of theme colors.',
+      '<DotSpectrum speed={1} />'
+    ],
+    [
+      'DotTrail',
+      'Layout',
+      'Traces an SVG path with a stream of fading dots.',
+      '<DotTrail path="M4 73C19 73 17 15 40 24S56 94 78 52L96 19" />'
+    ],
+    [
+      'DotTransition',
+      'Layout',
+      'Reveals updated content through an expanding pattern of dots.',
+      '<DotTransition><p>Project saved</p></DotTransition>'
+    ],
+    [
+      'DotCursor',
+      'Layout',
+      'Draws a short, fading trail behind a mouse or pen inside one region.',
+      '<DotCursor>Move your pointer here</DotCursor>'
+    ],
+    [
+      'DotField',
+      'Layout',
+      'Draws a lattice, knot, orbit or wave of dots that follows the pointer and keeps clear of text.',
+      '<DotField><h1>Every trip, on one map</h1><Button>Start a trip</Button></DotField>'
+    ],
+    [
+      'DotFlow',
+      'Data display',
+      'Joins amounts into one stream of dots and splits it by where they go.',
+      "<DotFlow label=\"Budget for July\" from={[{ label: 'Salary', value: 3200 }]} to={[{ label: 'Rent', value: 1400 }, { label: 'Savings', value: 1800, status: 'pending' }]} />"
+    ],
+    [
+      'DotGlobe',
+      'Data display',
+      'Draws a globe of dots with settled lines for done routes and moving ones for planned routes.',
+      "<DotGlobe label=\"Trips so far and next\" routes={[{ from: 'CO', to: 'ES', status: 'done' }, { from: 'CO', to: 'JP' }]} />"
+    ],
+    [
+      'DotImage',
+      'Media',
+      'Gathers loose dots into a picture, or keeps the picture as a halftone in its own colors or a theme color.',
+      '<DotImage src="/demo-media/lake-dusk.webp" alt="A mountain lake at dusk" width={1440} height={960} />'
+    ],
+    [
+      'DotMorph',
+      'Data display',
+      'Moves a set of dots between filled SVG paths as the mark changes.',
+      '<DotMorph label="Diamond" path="M12 1 23 12 12 23 1 12Z" />'
+    ],
+    [
+      'DotProgress',
+      'Feedback',
+      'Fills a circle or your own shape with one dot for each part of a goal, and keeps what is on its way loose.',
+      '<DotProgress label="Trip savings" value={620} pending={80} max={1000} valueLabel="€620 of €1,000, €80 on the way" />'
+    ],
+    [
+      'DotShape',
+      'Data display',
+      'Draws short text, a number or an inline SVG mark in dots.',
+      '<DotShape text="100" />'
+    ],
+    [
+      'DotStatus',
+      'Feedback',
+      'Shows progress with dots that turn into a check or a cross, without JavaScript.',
+      '<DotStatus status="pending" label="Saving" />'
+    ],
+    [
+      'DotSurface',
+      'Feedback',
+      'Scatters a card or panel into dots while it is pending and settles them into the finished content.',
+      '<DotSurface status="pending" label="Adding your card"><Card>Lumen Pay •••• 4821</Card></DotSurface>'
+    ],
+    [
+      'DotText',
+      'Data display',
+      'Reveals a short word or number in dots while keeping the text selectable.',
+      '<DotText text="Hello" />'
+    ],
+    [
+      'DotVeil',
+      'Data display',
+      'Covers a spoiler, a code or an answer with loose dots until someone asks for it. It hides content from view and does not protect it.',
+      '<DotVeil label="the ending"><p>The butler did it.</p></DotVeil>'
+    ],
+    [
+      'VoiceRecorder',
+      'Media',
+      'Record a voice note, listen back, trim it and attach the audio to a form.',
+      '<VoiceRecorder label="Voice note" name="voice" maxSeconds={60} />'
+    ],
+    [
+      'DotWave',
+      'Media',
+      'Plays a sound with a wave of dots that settles as you listen.',
+      '<DotWave label="Arrival chime" src="/demo-media/chime.mp3" duration={9} />'
+    ],
+    [
+      'MotionToggle',
+      'Actions',
+      'Pauses every Lumen animation on the page and remembers the choice.',
+      '<MotionToggle />'
+    ],
+    [
+      'ChoiceList',
+      'Forms',
+      'Shows checkbox or radio cards as rows in one frame under a shared question.',
+      '<ChoiceList legend="Delivery"><RadioCard name="delivery" value="standard" label="Standard" description="Arrives in 3 to 5 days." /><RadioCard name="delivery" value="express" label="Express" description="Arrives tomorrow." /></ChoiceList>'
+    ],
+    [
+      'FieldGroup',
+      'Forms',
+      'Joins related fields, such as card number, expiry and code, in one frame.',
+      '<FieldGroup legend="Card details"><Field><Label for="card-number">Card number</Label><Input id="card-number" name="number" /></Field><Field span="half"><Label for="card-expiry">Expiry</Label><Input id="card-expiry" name="expiry" /></Field><Field span="half"><Label for="card-code">Code</Label><Input id="card-code" name="code" /></Field></FieldGroup>'
+    ],
+    [
+      'FormActions',
+      'Forms',
+      'Closes a form with its buttons and an optional announced status, and can stick to the viewport.',
+      '<FormActions status="Unsaved changes"><Button type="reset" variant="ghost">Discard</Button><Button type="submit">Save changes</Button></FormActions>'
+    ],
+    [
+      'FormSection',
+      'Forms',
+      'Titles a part of a form and sets its description beside the fields when there is room.',
+      '<FormSection title="Profile" description="People see this on your public page."><Field><Label for="display-name">Display name</Label><Input id="display-name" name="name" /></Field></FormSection>'
     ],
     [
       'AnimatedNumber',
@@ -9237,7 +11069,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Note',
       'Data display',
-      'Keeps supplementary information visually attached to nearby content.',
+      'Deprecated in favor of Callout. Keeps supplementary information visually attached to nearby content.',
       '<Note label="Compatibility">Requires Safari 16.4 or newer.</Note>'
     ],
     [
@@ -9267,7 +11099,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'AnimatedPortrait',
       'Brand',
-      'Presents a portrait with optional motion and floating profile facts.',
+      'Deprecated in favor of Image and Badge. Presents a portrait with optional motion and floating profile facts.',
       '<AnimatedPortrait src="/portrait.jpg" alt="Portrait of Ana" showFloatingBadges />'
     ],
     [
@@ -9387,8 +11219,8 @@ export const componentDocs: ComponentDoc[] = (
     [
       'QRCode',
       'Data display',
-      'Renders a scannable QR code for a URL or other short value.',
-      '<QRCode value="https://example.com" size={160} aria-label="Open example.com" />'
+      'Renders a scannable QR code for a URL or other short value, with module shapes, colors and a logo.',
+      '<QRCode value="https://example.com" label="Open example.com" shape="rounded" size={160} />'
     ],
     [
       'Watermark',
@@ -9399,7 +11231,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Affix',
       'Layout',
-      'Keeps important controls visible after their original position scrolls out of view.',
+      'Deprecated in favor of position: sticky in your own CSS. Keeps controls visible after their original position scrolls out of view.',
       '<Affix offset={64}><Button>Save draft</Button></Affix>'
     ],
     [
@@ -9510,6 +11342,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Animates stable SVG marks without delaying accessible chart values.',
       '<ChartMotion><LineChart heading="Weekly progress" series={[{ id: "completed", label: "Completed tasks", data: [{ id: "mon", x: "Mon", y: 12 }, { id: "tue", x: "Tue", y: 18 }] }]} /></ChartMotion>'
+    ],
+    [
+      'Thread',
+      'Layout',
+      'Connects two elements with a line that follows their positions.',
+      '<Thread from="save" to="saved" variant="dotted" />'
     ],
     [
       'MotionGroup',
@@ -10143,7 +11981,7 @@ export function App() {
   {
     name: 'useFormValidation',
     description:
-      'Enhances native HTML form validation with custom error messages via data-error-* attributes, live field description syncing, and programmatic validity control.',
+      'Enhances native HTML form validation with custom error messages via data-error-* attributes, live field description syncing, and programmatic validity control. Messages show in the FieldError inside each Field.',
     options: [
       hookApiRow(
         'onValidate',
@@ -10169,7 +12007,7 @@ export function App() {
         'formProps',
         'LumenProps<"form">',
         '-',
-        'Spread onto the <form> element. Adds native validation bypass and submit handler.'
+        'Spread onto the <form> element. Adds native validation bypass and the submit and reset handlers. Call formProps.onReset from your own onReset.'
       ),
       hookApiRow('formRef', 'RefObject<HTMLFormElement>', '-', 'Ref to the form element.'),
       hookApiRow(
@@ -10182,7 +12020,7 @@ export function App() {
         'setFieldValidity',
         '(control, invalid, message?) => void',
         '-',
-        'Programmatically set a field as valid or invalid with a custom message.'
+        'Programmatically set a field as valid or invalid with a custom message. Setting it valid also clears a message the server rendered.'
       ),
       hookApiRow(
         'validateControl',
@@ -10197,8 +12035,14 @@ export function App() {
         'Validate all controls and return the array of invalid controls.'
       )
     ],
-    code: `import { Button, Field, Input, Label } from '@santi020k/lumen-react'
-import { useFormValidation } from '@santi020k/lumen-react'
+    code: `import {
+  Button,
+  Field,
+  FieldError,
+  Input,
+  Label,
+  useFormValidation
+} from '@santi020k/lumen-react'
 
 export function SignupForm() {
   const form = useFormValidation({
@@ -10209,7 +12053,7 @@ export function SignupForm() {
 
   return (
     <form {...form.formProps}>
-      <Field>
+      <Field controlId="email">
         <Label htmlFor="email">Email</Label>
         <Input
           id="email"
@@ -10218,6 +12062,7 @@ export function SignupForm() {
           data-error-required="Please enter your email"
           data-error-type="Enter a valid email address"
         />
+        <FieldError />
       </Field>
       <Button type="submit">Sign up</Button>
     </form>
@@ -10700,6 +12545,33 @@ export function CustomThemeBuilder() {
 }`
   },
   {
+    name: 'useMotionToggle',
+    description:
+      'Reads and changes the page-wide motion pause that every MotionToggle shares. It restores a saved pause on mount, and the value updates when another toggle changes it.',
+    options: [hookApiRow('storageKey', 'string', '"lumen-motion"', 'Local-storage key for the saved pause.')],
+    controller: [
+      hookApiRow('paused', 'boolean', '-', 'Whether motion is paused. It is false during server rendering.'),
+      hookApiRow(
+        'setPaused',
+        '(paused: boolean, source?: EventTarget) => void',
+        '-',
+        'Applies the choice to the page, saves it and dispatches ui:motion-change from the source or from the root.'
+      )
+    ],
+    code: `import { Switch, useMotionToggle } from '@santi020k/lumen-react'
+
+export function MotionPreference() {
+  const { paused, setPaused } = useMotionToggle()
+
+  return (
+    <label>
+      <Switch checked={paused} onChange={event => setPaused(event.currentTarget.checked)} />
+      Pause motion
+    </label>
+  )
+}`
+  },
+  {
     name: 'useThemeToggle',
     description:
       'Reads the theme from the document root and switches it between a light and a dark theme with the contract the Astro ThemeToggle and lumen-theme-toggle share: the choice is saved under lumen-theme and announced with a bubbling ui:theme-change. On mount it only restores a saved choice, so a theme the page sets is left alone, and toggles from any adapter stay in sync. The optional pointer-origin transition respects reduced motion.',
@@ -10712,6 +12584,12 @@ export function CustomThemeBuilder() {
         'string',
         'lightTheme',
         'Theme reported when the root has no data-theme or dark class, and during server rendering. It is never written to the page.'
+      ),
+      hookApiRow(
+        'transition',
+        '"circle" | "dots" | "none"',
+        '"circle"',
+        'How toggleTheme moves the page to the new theme when given the click: circle shrinks the old page color toward the button, dots spreads the new theme from it as a halftone, and none switches at once.'
       )
     ],
     controller: [
@@ -10796,12 +12674,12 @@ export const elementsApiReference: ElementsApiDoc[] = [
     name: 'enhanceLumenForms',
     type: 'enhancement',
     description:
-      'Enhances forms marked with [data-ui-form] with native constraint validation, custom error messages via data-error-* attributes, and field description syncing. Works without registering custom elements.',
+      'Enhances forms marked with [data-ui-form] with native constraint validation, custom error messages via data-error-* attributes, and field description syncing. Messages show in the [data-ui-field-error] element inside each [data-ui-field]. Works without registering custom elements.',
     rows: [
       elementsRow(
         'root',
         'ParentNode (optional)',
-        'Root element to search for [data-ui-form] forms. Defaults to document.'
+        'Element or shadow root to search for [data-ui-form] forms. Fields and error summaries link to controls in the same root. Defaults to document.'
       ),
       elementsRow('data-error-required', 'attribute', 'Custom message shown when a required field is empty.'),
       elementsRow(
@@ -10823,17 +12701,55 @@ export const elementsApiReference: ElementsApiDoc[] = [
 </script>
 
 <form data-ui-form>
-  <label for="email">Email</label>
-  <input
-    id="email"
-    type="email"
-    required
-    data-error-required="Please enter your email"
-    data-error-type="Enter a valid email address"
-    class="ui-input"
-  />
+  <div class="ui-field" data-ui-field data-ui-field-control="email">
+    <label class="ui-label" for="email">Email</label>
+    <input
+      id="email"
+      type="email"
+      required
+      data-error-required="Please enter your email"
+      data-error-type="Enter a valid email address"
+      class="ui-input"
+    />
+    <p class="ui-field-error" data-ui-field-error hidden></p>
+  </div>
   <button type="submit" class="ui-button ui-button--default">Sign up</button>
 </form>`
+  },
+  {
+    name: 'enhanceLumenContextMenus',
+    type: 'enhancement',
+    description:
+      'Connects [data-ui-context-menu-trigger] elements to their [data-ui-context-menu] menus. Registration covers the document; call this for menus inside a shadow root.',
+    rows: [
+      elementsRow(
+        'root',
+        'ParentNode (optional)',
+        'Element or shadow root to search for triggers and menus. Defaults to document.'
+      ),
+      elementsRow(
+        'data-ui-context-menu-trigger',
+        'attribute',
+        'ID of the menu to open. The trigger looks in its own shadow root first, then in the document.'
+      ),
+      elementsRow('data-ui-context-menu', 'attribute', 'Marks the menu element.')
+    ],
+    code: `<div id="file-actions">
+  <template shadowrootmode="open">
+    <button data-ui-context-menu-trigger="file-menu">report.pdf</button>
+    <div data-ui-context-menu hidden id="file-menu" role="menu">
+      <button role="menuitem">Rename</button>
+      <button role="menuitem">Delete</button>
+    </div>
+  </template>
+</div>
+
+<script type="module">
+  import { defineLumenElements, enhanceLumenContextMenus } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+  enhanceLumenContextMenus(document.querySelector('#file-actions').shadowRoot)
+</script>`
   },
   {
     name: 'enhanceLumenCalendars',

@@ -2,4 +2,10 @@
 import { NumberField } from '@santi020k/lumen-astro'
 ---
 
-<NumberField aria-label="Seats" min="1" max="10" value="3" />
+<NumberField
+  aria-label="Seats"
+  min="1"
+  max="10"
+  stepper={{ decrement: 'Remove a seat', increment: 'Add a seat' }}
+  value="3"
+/>

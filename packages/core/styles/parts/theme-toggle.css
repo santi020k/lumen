@@ -205,3 +205,90 @@
     opacity: 1;
   }
 }
+
+@layer lumen.components {
+  html[data-ui-theme-dots]::view-transition-group(root) {
+    animation: none;
+  }
+}
+
+@layer lumen.components {
+  html[data-ui-theme-dots]::view-transition-old(root) {
+    animation: none;
+  }
+}
+
+@layer lumen.components {
+  html[data-ui-theme-dots]::view-transition-old(root) {
+    mix-blend-mode: normal;
+  }
+}
+
+@layer lumen.components {
+  html[data-ui-theme-dots]::view-transition-new(root) {
+    mix-blend-mode: normal;
+  }
+}
+
+@layer lumen.components {
+  html[data-ui-theme-dots]::view-transition-new(root) {
+    --_ui-theme-dots-origin: circle at var(--ui-theme-dots-x, 50%) var(--ui-theme-dots-y, 0%);
+    /* The bands trail the outer edge by 260px. The rest covers browser bars around a phone's viewport. */
+    --_ui-theme-dots-end: calc(var(--ui-theme-dots-reach, 150vmax) + 340px);
+    /* Open by default, so a page that replaces the animation below still shows its new theme. */
+    --_ui-theme-dots-radius: var(--_ui-theme-dots-end);
+
+    animation: ui-theme-dots 800ms cubic-bezier(0.35, 0.05, 0.5, 1) both;
+    mask:
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 calc(var(--_ui-theme-dots-radius) - 260px),
+        #0000 calc(var(--_ui-theme-dots-radius) - 259px)
+      ),
+      radial-gradient(circle, #000 10px, #0000 10.6px) 0 0 / 16px 16px,
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 calc(var(--_ui-theme-dots-radius) - 195px),
+        #0000 calc(var(--_ui-theme-dots-radius) - 194px)
+      ),
+      radial-gradient(circle, #000 7.4px, #0000 8px) 0 0 / 16px 16px,
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 calc(var(--_ui-theme-dots-radius) - 130px),
+        #0000 calc(var(--_ui-theme-dots-radius) - 129px)
+      ),
+      radial-gradient(circle, #000 5px, #0000 5.6px) 0 0 / 16px 16px,
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 calc(var(--_ui-theme-dots-radius) - 65px),
+        #0000 calc(var(--_ui-theme-dots-radius) - 64px)
+      ),
+      radial-gradient(circle, #000 2.4px, #0000 3px) 0 0 / 16px 16px,
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 var(--_ui-theme-dots-radius),
+        #0000 calc(var(--_ui-theme-dots-radius) + 1px)
+      );
+    mask-composite: add, intersect, add, intersect, add, intersect, add, intersect, add;
+  }
+}
+
+@layer lumen.components {
+  @property --_ui-theme-dots-radius {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-theme-dots {
+    from {
+      --_ui-theme-dots-radius: 0px;
+    }
+
+    to {
+      --_ui-theme-dots-radius: var(--_ui-theme-dots-end);
+    }
+  }
+}

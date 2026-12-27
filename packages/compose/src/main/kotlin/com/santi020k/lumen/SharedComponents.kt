@@ -21,7 +21,11 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PointMode
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -33,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.ceil
 
 enum class LumenCardVariant {
     Accent,
@@ -84,6 +89,68 @@ internal fun lumenCardPalette(
     return LumenCardPalette(background = surface.background, border = surface.border)
 }
 
+/** The height of the Dots halftone band at the top of a card. */
+internal val LumenCardHalftoneBand: Dp = 16.dp
+
+/** The distance between halftone dot centers. */
+internal val LumenCardHalftonePitch: Dp = 6.dp
+
+/** The solid core of the web's `radial-gradient(circle closest-side, … 70%, transparent)` tile. */
+internal const val LumenCardHalftoneDotScale: Float = 0.7f
+internal const val LumenCardHalftoneLightAlpha: Float = 0.3f
+internal const val LumenCardHalftoneDarkAlpha: Float = 0.38f
+
+/**
+ * The Dots halftone edge (`dots.css`): still brand dots that fade out over the top band of a
+ * standard raised card. Its color follows the scope's solid brand, so a palette recolors it.
+ */
+@Immutable
+internal data class LumenCardHalftone(val color: Color, val alpha: Float) {
+    /** The alpha of a dot centered [y] below the top edge, fading to zero at [band]. */
+    fun alphaAt(y: Float, band: Float): Float =
+        if (!y.isFinite() || y < 0f || !band.isFinite() || band <= 0f) 0f else alpha * (1f - y / band).coerceAtLeast(0f)
+}
+
+/**
+ * Only default cards on a solid appearance in a Dots scope take the halftone. Muted and tonal cards
+ * stay flat, and increased contrast drops the decoration.
+ */
+internal fun lumenCardHalftone(
+    named: LumenNamedTheme?,
+    values: LumenThemeValues,
+    variant: LumenCardVariant,
+    increasedContrast: Boolean
+): LumenCardHalftone? {
+    if (!named.hasDotsTreatments() || variant != LumenCardVariant.Default || increasedContrast) return null
+    if (values.appearance.material != LumenSurfaceMaterial.Solid) return null
+    val alpha = if (values.isDark) LumenCardHalftoneDarkAlpha else LumenCardHalftoneLightAlpha
+    return LumenCardHalftone(values.colors.brandSolid, alpha)
+}
+
+/** Dot centers tiled from the top-start corner across [width] and down through [band]. */
+internal fun lumenCardHalftoneGrid(width: Float, pitch: Float, band: Float): Pair<List<Float>, List<Float>> {
+    if (!width.isFinite() || width <= 0f || !pitch.isFinite() || pitch <= 0f || !band.isFinite() || band <= 0f) {
+        return emptyList<Float>() to emptyList()
+    }
+    val columns = List(ceil(width / pitch).toInt()) { pitch / 2 + it * pitch }
+    val rows = List(ceil(band / pitch).toInt()) { pitch / 2 + it * pitch }
+    return columns to rows
+}
+
+private fun Modifier.lumenCardHalftone(halftone: LumenCardHalftone): Modifier = drawWithCache {
+    val band = LumenCardHalftoneBand.toPx()
+    val pitch = LumenCardHalftonePitch.toPx()
+    val (columns, rows) = lumenCardHalftoneGrid(size.width, pitch, band)
+    val diameter = pitch * LumenCardHalftoneDotScale
+    val layers = rows.mapNotNull { y ->
+        val alpha = halftone.alphaAt(y, band)
+        if (alpha <= 0f) null else halftone.color.copy(alpha = alpha) to columns.map { Offset(it, y) }
+    }
+    onDrawBehind {
+        layers.forEach { (color, points) -> drawPoints(points, PointMode.Points, color, diameter, StrokeCap.Round) }
+    }
+}
+
 /** Tonal muted cards have no floating edge; every other card takes the small depth. */
 internal fun lumenCardShadowLevel(variant: LumenCardVariant, flatCards: Boolean = false): LumenShadowLevel? =
     if (flatCards || variant == LumenCardVariant.Muted) null else LumenShadowLevel.Sm
@@ -110,6 +177,9 @@ fun LumenCard(
 
     val shape = RoundedCornerShape(radius.scoped(theme.appearance.radiusScale))
     val depth = lumenCardShadowLevel(variant, named?.flatCards == true)?.let { lumenScopedDepth(it) } ?: LumenDepth.None
+    val halftone = lumenCardHalftone(named, theme, variant, LocalLumenIncreasedContrast.current)
+    // Drawn behind the content inside the clipped surface, so it never changes layout.
+    val halftoneModifier = halftone?.let { Modifier.lumenCardHalftone(it) } ?: Modifier
 
     Surface(
         modifier = modifier
@@ -123,7 +193,7 @@ fun LumenCard(
             palette.border
         )
     ) {
-        Box(modifier = Modifier.padding(padding.value * theme.appearance.spacingScale)) {
+        Box(modifier = halftoneModifier.padding(padding.value * theme.appearance.spacingScale)) {
             content()
         }
     }

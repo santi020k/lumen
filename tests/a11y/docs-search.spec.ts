@@ -107,7 +107,7 @@ test('keyboard handling prevents the native key action before a pending index re
   await expect(page.locator('#global-docs-search-results').getByRole('option').first()).toBeVisible()
 })
 
-test('an empty search pairs its message with a decorative Lu', async ({ page }) => {
+test('an empty search pairs its message with a decorative search mark', async ({ page }) => {
   await page.goto('/docs')
 
   const { dialog, input } = await openGlobalSearch(page)
@@ -116,8 +116,11 @@ test('an empty search pairs its message with a decorative Lu', async ({ page }) 
 
   await input.fill('kumquat')
   await expect(dialog.getByRole('status')).toHaveText('No results for “kumquat”. Try a component, prop, or task.')
-  await expect(empty.locator('img')).toHaveAttribute('alt', '')
-  await expect(empty.locator('img')).toBeVisible()
+  const mark = empty.locator('[data-slot="dot-morph"]')
+
+  await expect(mark).toHaveAttribute('aria-hidden', 'true')
+  await expect(mark).toBeVisible()
+  await expect(empty.getByRole('img')).toHaveCount(0)
   await expect(results.getByRole('option')).toHaveCount(0)
   await expect(input).toHaveAttribute('aria-expanded', 'false')
 })

@@ -1,5 +1,131 @@
 # @santi020k/lumen-react
 
+## 7.1.0
+
+### Minor Changes
+
+- Add `DotField`, a lattice of dots that breathes, thins out behind text and answers the pointer. Use `backdrop` to place it behind a section you already have. `Particles` keeps working and is now deprecated in favor of `DotField`; `lumen doctor` lists its imports, elements and stylesheets as a `deprecated-particles` notice.
+
+- Add DotBorder, DotBurst, DotConstellation, DotDrawing, DotScroll, DotSpectrum, DotTrail and DotTransition for interactive dot scenes and action feedback.
+
+- Add an optional dotted fill to Skeleton. Use `pattern="dots"` in Astro, React, Elements and React Native, `SkeletonPattern::Dots` in Dioxus, `.dots` in SwiftUI or `LumenSkeletonPattern.Dots` in Compose and ArkUI. The default stays solid. Both fills share the same sizing, motion and accessibility behavior.
+
+- Add DotText for ordered letter reveals, DotMorph for changing SVG marks and DotCursor for local mouse and pen trails. DotField now accepts a speed multiplier from 0.25 to 2.
+
+- Add Living Icons with five action presets, a download progress ring and transitions between selected catalog icons.
+
+- Add particle scenes, 3D geometry, audio visualization, signatures and reusable timeline, gradient and preset editors.
+
+- Add ten dot components for typography, title transitions, posters, preview effects and reading progress.
+
+- Add the Dots theme in light and dark. Import `styles/themes/dots.css` and set `data-lumen-preset="dots"` for orange actions, pill controls, halftone cards and dotted progress. Native adapters share the colors and Geist typography. Pair the theme with DotStatus and DotProgress for live feedback.
+
+- Add the opt-in `liquid` property to Button, Tabs, Progress and DotTransition for waves at the press location, a stretching tab indicator, a rising water level and a flowing reveal. All four respect reduced motion.
+
+- Add touch feedback to dots, reusable SVG icon previews and larger touch targets for segmented controls and sliders.
+
+- Add VoiceRecorder for short voice notes. Record, pause, preview with DotWave, trim the audio and include the WAV file in a form or chat attachment.
+
+- Accept `animated="assemble"` on `WorldMap` to gather a dotted map from loose dots when it scrolls into view and send a ripple from a selected country. The type of `animated` is now `boolean | 'assemble'`. A TypeScript wrapper that reads the prop as `boolean` needs the wider type.
+
+- Check rules that involve more than one field, and write validation messages in the page's language. React `Form` and `DialogForm` accept `validate`; Astro and Elements use `setLumenFormValidator(form, validator)`. Its errors show with the native ones and leave once any edit fixes them. `createLumenSchemaValidator(schema)` makes a validator from a Zod, Valibot or ArkType schema.
+
+  `resolveLumenValidationMessages(locale)` has texts for native constraints in five languages. Pass them to `Form messages` in Astro and React, or write `data-error-*` attributes on any enhanced form. `{min}`, `{max}`, `{minlength}`, `{maxlength}` and `{step}` in a message are replaced by the control's own limits.
+
+  Errors returned as `{ fields: [...] }` without `form` now show. They were read as no errors, so a rejected submission looked saved. `form` can also be a single message.
+
+  In Astro and Elements, a `DialogForm` error returned by field name now links to its field and focuses it, as React does. Focus goes to the ErrorSummary when there is a form-level message, which only the summary shows.
+
+  A `DialogForm` lists each `lumen-*` control once in its ErrorSummary, also when the form has no `data-ui-form`.
+
+  In Elements, an error a form returns for a `lumen-*` control also marks the element, so `lumen-input-group` shows it on its frame.
+
+- Add `SeatMap`, which lets people choose seats in rows, around a stage, in a cabin or at round tables, or shows how full a place is with `capacity`. Each seat is a native checkbox that submits its id, in Astro also without JavaScript. The script adds arrow keys, the maximum, the live summary and `ui:seat-map-change`; React reports `onValueChange`. `createLumenSeatRows` and `parseLumenSeatPlan` build the seats from a pattern or from text.
+
+- Connect two live elements with `Thread`. A solid, dotted, dashed or glowing line can pulse when the source is activated, flow continuously or stay still. The controls keep their normal actions and keyboard behavior.
+
+- Add `DotVeil`, which covers a spoiler, an answer or a guest Wi-Fi password with loose dots until someone presses its button or the dots. Covered content can't be seen, focused or read by a screen reader, and without JavaScript it simply shows. It hides content from view and does not protect it, because the page contains it. For a value that must not be in the page, use `SecretValue`, which now accepts `dots` to draw its mask the same way.
+
+- Deprecate `AnimatedPortrait`, `Affix`, `Direction`, `Marker` and `Note`. They keep working for the rest of Lumen 7. Use `Image` with `Badge`, `position: sticky`, the `dir` attribute, `Badge` with `dot` or `StatusDot`, and `Callout` instead. `lumen doctor` lists their imports, elements and stylesheets as `deprecated-component` notices.
+
+- Draw a knot, orbit or wave with the new `pattern` option on `DotField`. The default lattice stays the same. Each pattern follows the pointer and respects reduced motion.
+
+- Add `DotImage`, which gathers loose dots into a picture or keeps it as a halftone in its own colors or a theme color, and `DotProgress`, which fills a circle or your own SVG with dots and keeps an amount on its way loose above the level. Without JavaScript, the picture and the level still show.
+
+- Give `QRCode` six module shapes, four position marker styles, colors, gradients and a center logo. Add `label`, `caption`, `showValue`, `correction`, `quietZone` and `errorLabel`. Colors that scanners can't read fall back to black on white, and a value that is too long shows a message instead of throwing.
+
+  `<lumen-qr-code>` now draws its `value`. Before, it only showed the image or text you put inside it.
+
+  Add `@santi020k/lumen-core/qr-code` with `createLumenQRCode` for standalone SVG files and `createLumenQRCodeValue` for Wi-Fi, contact, email, phone, message and location codes.
+
+  Codes use spare room for stronger error correction, so the pattern for the same value can differ from earlier releases. It still opens the same content.
+
+- Add `routes` to `WorldMap` to draw lines between countries or coordinates, such as trips. A planned route is dotted and a done one is solid. With `animated="assemble"` on a dotted map, the dots of a planned route move along it until it is done. The land gives way under each line, and screen readers get a list you can translate with `routeLabels`. In Elements, new `markers` or `countries` no longer reset the zoom or the keyboard focus.
+
+- Give a form its own look. `Form` takes `fieldVariant` (`outline`, `filled`, `underline` or `quiet`) and `labelPlacement` (`top`, `inside` or `start`), and any container takes `data-ui-field-variant` and `data-ui-label-placement`. For a look of your own, set the new `--ui-field-*` variables. Forms that set neither look the same as before.
+
+- Give forms two more field styles. Choose `soft` for a rounded tint or `inset` for an inner shadow. Web fields now follow the theme preset by default. Set `fieldVariant="outline"` or `data-ui-field-variant="outline"` to keep boxed fields. Search, select, date and password fields have clearer visual cues. Astro and Elements now offer the same optional number step buttons as React.
+
+- Add `label` to `Callout` in Astro and React, so it can name an aside the way `Note` does. Add `placement` to `FloatingBadge`, which pins the badge over a corner of its positioned parent instead of leaving that to your own CSS. Without a placement, the badge stays where you put it.
+
+- Add `FieldGroup` to join short fields in one frame, `FormSection` to title a part of a long form, `FormActions` for its buttons and status, and `ChoiceList` to show selection cards as rows. `Field` takes `span="half"` or `span="third"` to share a row in a `FieldGroup`.
+
+- Add `MotionToggle`, a button that pauses motion on the whole page and remembers the choice, and `useMotionToggle` in React. `ThemeScript` and `createLumenThemeScript` take `motionStorageKey` to apply a saved pause before first paint.
+
+- Add `DotWave`, an audio player whose wave settles as you listen. Pass `peaks` for long recordings, or let the browser measure a short one. Without JavaScript it is the audio element of the browser.
+
+- Make `Rating` a working form control. Astro and React ratings now react to clicks, and every rating is one radio group with arrow keys, `Home` and `End`. Set `name` to submit the score, and `starLabel` to translate the stars. An empty `lumen-rating` draws its own stars.
+
+  In React, `value` now controls the score. Pass `defaultValue` for an initial score, or `onValueChange` to update `value`. In Astro, a rating people can change needs `UIPrimitives`. A read-only rating is exposed as an image named after its score, such as "4 out of 5".
+
+- Apply `accept` to files dropped on `FileUpload`, as the file picker does. The upload says when it left some out; translate that message with `rejectedFilesLabel`, or `rejected-files-label` in Elements. Dropping a file on a disabled upload no longer opens it in the browser, and the React upload highlights while you drag over it.
+
+- Let `Form` and `Field` run a whole form. `Field label` renders the label, required mark, hint and error and connects them to the control. React `Form submit` validates, stays pending, shows returned errors and moves focus; Astro and Elements do the same with a `ui:form-submit` event and `waitUntil`. `ErrorSummary` fills itself.
+
+  An invalid submit now fills and focuses an `ErrorSummary` that starts hidden, instead of focusing the first invalid control. A field with an error is checked again on every edit. A form no longer stays locked in `submitting` after an application cancels the submit, a `method="dialog"` or new-tab submit, or a return through the back button.
+
+- Add `DotSurface`, which shows its own content as loose dots while work is pending and settles into the content when it's ready, `DotStatus`, a small loader that settles into a check or a cross, and `DotShape`, which gathers dots into a short text or an SVG mark. Each one falls back to CSS, text or its content without JavaScript, in forced colors and under reduced motion.
+
+- `RadioCard` and `CheckboxCard` take `variant="tile"`, with a large icon over the text, and `variant="chip"`, a compact pill for short labels. Both keep the native input.
+
+- Add `DotGlobe`, which turns to done and planned routes between `WorldMap` countries or coordinates, `DotFlow`, which splits one total into where it goes, and `DotChart`, which shows one dot for each item and moves the same dots into new groups. The routes, amounts and counts are text, so they work without color and without JavaScript.
+
+- Add `transition` to `ThemeToggle`, `useThemeToggle` and `lumen-theme-toggle`. `dots` spreads the new theme from the button as a halftone, `none` switches at once, and the default `circle` keeps the shrinking circle.
+
+- Submit the selected items of an Astro or Elements `Transfer` under its `name`; they were left out of the form before. Resetting a form now restores the initial arrangement of `Transfer` and the initial choice of `TreeSelect`. The Astro `TreeSelect` accepts `value`, `disabled` and disabled nodes.
+
+- Use dotted loading placeholders by default in the Dots theme and add fading dot edges to standard native cards. Set the Skeleton pattern to solid to keep a continuous fill.
+
+### Patch Changes
+
+- Correct a full `InputOTP` code by clicking a digit or typing over it. In Safari, clicking a digit while the field has focus did nothing before. The caret stays in place when an invalid character is removed, keyboard shortcuts and text selection work, a paste without usable characters keeps the code, and the segments follow later changes to `disabled` and `aria-invalid`.
+
+- Explore labeled DotChart items with a tap, keyboard or screen reader. Identify the selected DotGlobe route and keep DotWave playback from repeatedly announcing the time over the recording.
+
+- Hide a visible password when its form is submitted, so the browser can offer to save it. `PasswordField` turns off automatic capitalization, correction and spell checking while the password shows, and disabling the field disables its toggle.
+
+- Keep the `min` and `max` you set on the inputs of a `DateRangePicker`. Choosing a date replaced them before, and clearing it removed them. The limits also follow a form reset.
+
+- Keep DotWave still when paused and seek one second with each arrow press. Draw DotGlobe and DotSurface with less work, slow DotField when the pointer rests, keep DotFlow visible in centered grids and update DotProgress in forced colors.
+
+- Keep an error your server rendered when a valid field loses focus, in Elements forms and React `useFormValidation`. Resetting a form now clears the errors validation added, and in Elements a canceled reset no longer changes the form's status. If you pass your own `onReset` after spreading `formProps`, call `formProps.onReset` from it.
+
+- Keep unavailable seats out of submitted `SeatMap` choices when they become free again. Apply the limit before form input listeners read the seats in Astro and Web Components. In React, clear an old limit announcement when the limit or the selected seats change.
+
+- Make selected chips and radio cards easier to recognize, give switches a clearer thumb, and improve hover, focus, disabled and error states on selection controls. Fields adapt to larger text, browser autofill and forced colors.
+
+- Suggest mentions with accents, hyphens and letters of any script, such as `@josé` or `@小明`. `Mentions` no longer opens while someone types an email address.
+
+- Read each DotChart group count and name together in one screen reader navigation step, including after regrouping.
+
+- Return focus to the `DotVeil` button when the focused content closes. Dot animations now follow changes to a parent’s motion setting and stay stopped after cleanup. `DotWave` follows right-to-left controls, cancels obsolete downloads and reuses the waveform when labels, duration or tone change.
+
+- Share one calendar, list box and rich text editor implementation across Astro, Elements and React through the new `@santi020k/lumen-core/calendar` and `@santi020k/lumen-core/list-box` entry points and new helpers in `@santi020k/lumen-core/rich-text`. Astro's `DeviceFrame` no longer loads its styles twice, which removes about 19 KB of minified CSS from pages that use it.
+
+- Let Backspace delete digits across `PhoneInput` formatting. Static `SearchDialog` search reuses the index download as you type.
+
+- Updated dependency: @santi020k/lumen-core@7.1.0
+
 ## 7.0.0
 
 ### Major Changes

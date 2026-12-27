@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-core",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "description": "Shared tokens, metadata, and behavior helpers for Lumen UI packages.",
   "keywords": [
     "accessible-ui",
@@ -82,6 +82,10 @@
       "types": "./dist/phone-flag-sources.d.ts",
       "import": "./dist/phone-flag-sources.js"
     },
+    "./qr-code": {
+      "types": "./dist/qr-code.d.ts",
+      "import": "./dist/qr-code.js"
+    },
     "./rich-text": {
       "types": "./dist/rich-text.d.ts",
       "import": "./dist/rich-text.js"
@@ -157,6 +161,35 @@
       "types": "./dist/timer.d.ts",
       "import": "./dist/timer.js"
     },
+    "./dot-model": {
+      "types": "./dist/dot-model.d.ts",
+      "import": "./dist/dot-model.js",
+      "react-native": "./dist/dot-model.js"
+    },
+    "./dot-studio": {
+      "types": "./dist/dot-studio.d.ts",
+      "import": "./dist/dot-studio.js"
+    },
+    "./dot-veil-model": {
+      "types": "./dist/dot-veil-model.d.ts",
+      "import": "./dist/dot-veil-model.js"
+    },
+    "./dot-veil-options": {
+      "types": "./dist/dot-veil-options.d.ts",
+      "import": "./dist/dot-veil-options.js"
+    },
+    "./dots": {
+      "types": "./dist/dots.d.ts",
+      "import": "./dist/dots.js"
+    },
+    "./liquid-button": {
+      "types": "./dist/liquid-button.d.ts",
+      "import": "./dist/liquid-button.js"
+    },
+    "./voice-recorder": {
+      "types": "./dist/voice-recorder.d.ts",
+      "import": "./dist/voice-recorder.js"
+    },
     "./motion-intensity": {
       "types": "./dist/motion-intensity.d.ts",
       "import": "./dist/motion-intensity.js"
@@ -181,9 +214,21 @@
       "types": "./dist/content-lists.d.ts",
       "import": "./dist/content-lists.js"
     },
+    "./form-appearance": {
+      "types": "./dist/form-appearance.d.ts",
+      "import": "./dist/form-appearance.js"
+    },
     "./forms": {
       "types": "./dist/forms.d.ts",
       "import": "./dist/forms.js"
+    },
+    "./list-box": {
+      "types": "./dist/list-box.d.ts",
+      "import": "./dist/list-box.js"
+    },
+    "./calendar": {
+      "types": "./dist/calendar.d.ts",
+      "import": "./dist/calendar.js"
     },
     "./selection-bar": {
       "types": "./dist/selection-bar.d.ts",
@@ -197,6 +242,10 @@
       "types": "./dist/dialog-form.d.ts",
       "import": "./dist/dialog-form.js"
     },
+    "./form-controller": {
+      "types": "./dist/form-controller.d.ts",
+      "import": "./dist/form-controller.js"
+    },
     "./text": {
       "types": "./dist/text.d.ts",
       "import": "./dist/text.js"
@@ -208,6 +257,7 @@
     "./styles/themes/studio.css": "./styles/themes/studio.css",
     "./styles/themes/mono.css": "./styles/themes/mono.css",
     "./styles/themes/aura.css": "./styles/themes/aura.css",
+    "./styles/themes/dots.css": "./styles/themes/dots.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/classic.css": "./styles/themes/classic.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
@@ -270,7 +320,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "libphonenumber-js": "catalog:"
+    "libphonenumber-js": "catalog:",
+    "uqr": "catalog:"
   },
   "devDependencies": {
     "@lucide/icons": "catalog:",

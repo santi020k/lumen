@@ -15,13 +15,10 @@ use std::time::Duration;
 use dioxus::prelude::*;
 
 use super::dialog::DialogHandle;
-use crate::FormErrors;
 use crate::class::compose;
+use crate::inputs::form_workflow::{DEFAULT_FAILURE_MESSAGE, failure_errors};
 use crate::time::sleep;
-
-/// The message a failed request shows by default, like lumen-core's
-/// `lumenDialogFormFailureMessage`.
-const DEFAULT_FAILURE_MESSAGE: &str = "Something went wrong. Try again.";
+use crate::{FormErrors, FormValues};
 
 /// Web, desktop, and mobile: focuses the first control among the ids that exists inside a dialog
 /// form and is enabled, like lumen-core's `resolveLumenFormErrorFocusTarget`. The ids arrive
@@ -45,30 +42,8 @@ return false;
 ///
 /// They come from the form's named controls when it submits. [`DialogFormState::submit`] runs a
 /// submission without a submit event, as Dioxus Native needs, and passes no values: read
-/// controlled values from your own signals there.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct DialogFormValues(Vec<(String, FormValue)>);
-
-impl DialogFormValues {
-    /// Every submitted entry, in form order, files included.
-    pub fn entries(&self) -> &[(String, FormValue)] {
-        &self.0
-    }
-
-    /// The first text value submitted under `name`.
-    pub fn get(&self, name: &str) -> Option<&str> {
-        self.0.iter().find_map(|(key, value)| match value {
-            FormValue::Text(text) if key == name => Some(text.as_str()),
-            _ => None,
-        })
-    }
-}
-
-impl From<Vec<(String, FormValue)>> for DialogFormValues {
-    fn from(entries: Vec<(String, FormValue)>) -> Self {
-        Self(entries)
-    }
-}
+/// controlled values from your own signals there. It is the same type as [`FormValues`].
+pub type DialogFormValues = FormValues;
 
 /// A failed [`DialogForm`] request, like a rejected `submit` promise in lumen-react. The dialog
 /// stays open, keeps every value, and shows its `failure_message`.
@@ -153,21 +128,6 @@ pub struct DialogFormProps {
     /// [`DialogHeader`](super::DialogHeader), [`DialogBody`](super::DialogBody), and
     /// [`DialogFooter`](super::DialogFooter), when `render` is not used.
     pub children: Element,
-}
-
-/// The form-level error a failed request shows; a blank message falls back to the default.
-fn failure_errors(message: &str) -> FormErrors {
-    let message = message.trim();
-    let message = if message.is_empty() {
-        DEFAULT_FAILURE_MESSAGE
-    } else {
-        message
-    };
-
-    FormErrors {
-        fields: Vec::new(),
-        form: vec![message.to_string()],
-    }
 }
 
 /// The `data-status` value: `submitting`, `error`, or `idle`.
@@ -341,7 +301,7 @@ pub fn DialogForm(props: DialogFormProps) -> Element {
                 }
 
                 event.prevent_default();
-                run.call(DialogFormValues(event.values()));
+                run.call(FormValues::from(event.values()));
             },
             ..props.attributes,
             {content}

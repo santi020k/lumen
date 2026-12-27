@@ -11,6 +11,9 @@ use crate::navigation::util::resolve_safe_href;
 /// Props for [`Callout`].
 #[derive(Props, Clone, PartialEq)]
 pub struct CalloutProps {
+    /// Optional emphasized label shown above the content.
+    #[props(into)]
+    pub label: Option<String>,
     /// Extra classes appended after the Lumen class.
     #[props(into)]
     pub class: Option<String>,
@@ -25,9 +28,17 @@ pub struct CalloutProps {
 #[component]
 pub fn Callout(props: CalloutProps) -> Element {
     let class = compose([Some("ui-callout"), props.class.as_deref()]);
+    let label = props.label.filter(|label| !label.is_empty());
 
     rsx! {
-        aside { class, ..props.attributes, {props.children} }
+        aside { class, ..props.attributes,
+            if let Some(label) = label {
+                p { class: "ui-callout__label", {label} }
+                div { class: "ui-callout__content", {props.children} }
+            } else {
+                {props.children}
+            }
+        }
     }
 }
 
@@ -514,6 +525,19 @@ impl SkeletonShape {
     }
 }
 
+/// Fill pattern of a [`Skeleton`], independent of shape and animation.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum SkeletonPattern {
+    /// Inherit the theme fill, solid except in Dots.
+    #[default]
+    Theme,
+    /// A continuous fill.
+    Solid,
+    /// A stationary grid of dots.
+    Dots,
+}
+
 /// Loading animation of a [`Skeleton`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
@@ -656,6 +680,9 @@ pub struct SkeletonProps {
     /// Shape.
     #[props(default)]
     pub shape: SkeletonShape,
+    /// Fill pattern.
+    #[props(default)]
+    pub pattern: SkeletonPattern,
     /// Loading animation.
     #[props(default)]
     pub animation: SkeletonAnimation,
@@ -714,6 +741,8 @@ pub fn Skeleton(props: SkeletonProps) -> Element {
     let class = compose([
         Some("ui-skeleton"),
         props.shape.class(),
+        (props.pattern == SkeletonPattern::Dots).then_some("ui-skeleton--dots"),
+        (props.pattern == SkeletonPattern::Solid).then_some("ui-skeleton--solid"),
         (props.animation == SkeletonAnimation::Pulse).then_some("ui-skeleton--pulse"),
         (props.animation == SkeletonAnimation::None).then_some("ui-skeleton--static"),
         props.class.as_deref(),

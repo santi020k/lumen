@@ -1,5 +1,5 @@
 ---
-import { Badge, Icon, Link, NavigationMenu, ThemeToggle } from '@santi020k/lumen-astro'
+import { Badge, DotReadingProgress, Icon, Link, NavigationMenu, ThemeToggle } from '@santi020k/lumen-astro'
 
 import { documentedComponentCount } from '../data/site-metadata'
 import { getActiveSiteNavigationIndex, siteNavigationItems } from '../data/site-navigation'
@@ -11,18 +11,19 @@ import ThemePicker from './ThemePicker.astro'
 const currentPath = Astro.url.pathname
 const activeIndex = getActiveSiteNavigationIndex(currentPath)
 const componentCount = documentedComponentCount
+const readingArticle = currentPath.startsWith('/blog/') || currentPath.startsWith('/guides/')
+const readingDocs = currentPath === '/docs' || currentPath.startsWith('/docs/') || currentPath === '/changelog'
 ---
 
 <div class="docs-site-header">
   <header class="docs-header-shell" data-site-header>
     {/* The name includes the visible count, so voice users can say what they see (WCAG 2.5.3). */}
-    <Link class="docs-header-brand no-underline" href="/" aria-label={`Lumen UI home, ${componentCount} components`}>
+    <Link class="docs-header-brand no-underline" href="/" title="Hold or press Space to draw in dots" aria-keyshortcuts="Space" aria-label={`Lumen UI home, ${componentCount} components`}>
       <LumenLogo markClass="size-7" />
       <Badge class="docs-header-count" variant="outline">{componentCount}</Badge>
     </Link>
 
-    <NavigationMenu class="docs-nav-track" aria-label="Primary" style={`--item-count:${siteNavigationItems.length};--active-index:${activeIndex};`}>
-      {activeIndex >= 0 && <span class="docs-nav-indicator" aria-hidden="true"></span>}
+    <NavigationMenu class="docs-nav-track" aria-label="Primary">
       {siteNavigationItems.map((link, index) => (
         <Link
           class:list={[
@@ -33,6 +34,7 @@ const componentCount = documentedComponentCount
           aria-current={index === activeIndex ? 'page' : undefined}
         >
           {link.label}
+          {index === activeIndex && <span class="docs-nav-indicator" aria-hidden="true"></span>}
         </Link>
       ))}
     </NavigationMenu>
@@ -56,6 +58,7 @@ const componentCount = documentedComponentCount
         <ThemeToggle
           class="docs-theme-toggle"
           controlled
+          transition="dots"
           data-theme-toggle
           aria-label="Switch color mode"
           title="Switch color mode"
@@ -63,6 +66,7 @@ const componentCount = documentedComponentCount
       </div>
     </div>
   </header>
+  {(readingDocs || readingArticle) && <DotReadingProgress class="docs-reading-progress" target={readingDocs ? 'docs-main-content' : 'main-content'} />}
 </div>
 
 <script>

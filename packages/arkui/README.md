@@ -31,8 +31,25 @@
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
-foundations generated from Lumen's canonical design tokens and all 120 phone/tablet components with the same
+foundations generated from Lumen's canonical design tokens and all 129 phone/tablet components with the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
+
+## Validate and submit a form
+
+Keep `@State form: LumenFormState = new LumenFormState()` beside the draft. Call
+`form.submit({ validate, submit, failureMessage })` with a synchronous check, an async save and a
+localized failure message. Both functions return `LumenFormErrors`. Empty `fields` and `form`
+arrays mean success. A failed check skips the save. While `form.pending` is true, another tap
+does nothing. Pass that flag to `LumenButton.loading`.
+
+Bind `form.errors` to `LumenErrorSummary` and `form.message('email')` to the field's
+`errorMessage`. Set `controlId` on `LumenTextField` and use `onSelectError` to request focus for the
+matching input. Call `form.edit('email')` when the value changes. Other fields keep their errors.
+Call `form.reset()` when discarding a draft or leaving the page. Either action discards a late
+result. The host still owns the request and the values.
+
+The [playground example](../../apps/playground-arkui/harmony/entry/src/main/ets/examples/ArkUIErrorSummaryExample.ets)
+shows a required field and a returned error for `taken@example.com`.
 
 ## Action hierarchy and semantic tone
 
@@ -57,8 +74,8 @@ The TypeScript palette resolver covers this contract; `.ets` rendering still req
 
 ## Status
 
-**Pilot.** Install the published package with ohpm or use a pinned checkout for the Lumen 7
-preview. The API can change in any release.
+**Pilot.** Install the published 6.0.0 package with ohpm or use a pinned checkout for Lumen 7.
+The API can change in any release.
 
 The full non-wearable native registry now has source implementations, including Tour, Mentions,
 complex forms, charts, data views, media, and AI surfaces. Inter, Manrope, Bricolage Grotesque,
@@ -66,7 +83,7 @@ Montserrat, and Geist are bundled and registered by `LumenTheme`. Source coverag
 stable support: native compilation and phone rendering/accessibility are separate gates.
 
 The [native ArkUI playground](../../apps/playground-arkui/README.md) builds the HAR and a consuming
-application with SDK 24 and API 12 compatibility. Its 120 canonical examples also supply the
+application with SDK 24 and API 12 compatibility. Its 129 canonical examples also supply the
 HarmonyOS documentation and MCP snippets. Every build records the exact source snapshot and
 artifact hashes. Phone emulator installation was attempted on December 3, 2026; Huawei's installer
 refused it because that capability is available only in the Chinese mainland. No phone runtime
@@ -92,11 +109,11 @@ Use the [6.0.0 examples](https://github.com/santi020k/lumen/tree/v6.0.0/packages
 with that release. Check the [registry](https://ohpm.openharmony.cn/ohpm/@santi020k/lumen-arkui)
 before changing the version to `7.0.0`.
 
-### Lumen 7 preview from source
+### Lumen 7 from source
 
-Until 7.0.0 is available on ohpm, pin a checkout of this repository to the preview revision you
-want. Set the dependency in the consuming module's `oh-package.json5` to the path of that
-checkout's `packages/arkui` directory, relative to the manifest.
+Until 7.0.0 is available on ohpm, pin a checkout of this repository to the `v7.0.0` tag. Set the
+dependency in the consuming module's `oh-package.json5` to the path of that checkout's
+`packages/arkui` directory, relative to the manifest.
 
 ```json5
 {
@@ -195,7 +212,9 @@ LumenTheme({ fontFamily: LumenFontFamily.Inter }) {
 
 Use `LumenTheme({ namedTheme: LumenNamedThemes.Mono })` for the paired colors and JetBrains Mono.
 The named theme takes precedence over `lightColors`, `darkColors` and `fontFamily`. The available
-families include Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura and Santi020k.
+families include Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Dots and Santi020k.
+Dots adds a fading dot pattern inside the top padding of standard cards and uses a dotted
+skeleton by default. Pass `LumenSkeletonPattern.Solid` to keep a continuous fill.
 ArkUI applies the palette and type family only. Aura uses a solid brand fill.
 
 Inter is the default. Use `LumenFontFamily.Manrope`, `.BricolageGrotesque`, `.Montserrat`,
@@ -249,6 +268,7 @@ build() {
 | `LumenButton`            | Intent, size, loading, and disabled states; SwiftUI supports semantic button roles                                                 |
 | `LumenTextField`         | Native text entry with error and disabled states                                                                                   |
 | `LumenTextarea`          | Multiline native text entry with supporting and error states                                                                       |
+| `LumenErrorSummary`      | Focusable heading, form errors and actions for moving to fields with errors                                                        |
 | `LumenFieldGroup`        | Label, description, required state, control content, and validation message                                                        |
 | `LumenToggle`            | Labeled native switch with supporting text and disabled state; full-row activation in React Native, SwiftUI, and Compose           |
 | `LumenSettingsRow`       | Title, supporting text, optional graphic, trailing control, and 56-unit minimum row height                                         |
@@ -272,6 +292,10 @@ build() {
 | `LumenSkeleton`          | Text, rectangle, and circle loading placeholders with normalized dimensions                                                        |
 | `LumenGraphic`           | Token-aware glow, grid, and orbit presets around application-provided artwork                                                      |
 | `LumenBackdrop`          | Ambient aurora, dots, grid, and rays behind application content with semantic tones and intensity                                  |
+| `LumenDotStatus`         | Small dot loader with three patterns that settles into a check or a cross                                                          |
+| `LumenDotSurface`        | Application content shown as loose dots while pending that settle into it when ready                                               |
+| `LumenDotField`          | Lattice of dots behind content that breathes, thins out behind text and answers a press                                            |
+| `LumenDotShape`          | Short text or a vector mark drawn in dots that flow to the next shape                                                              |
 | `LumenIllustration`      | Built-in empty, success, error, and offline scenes with shared semantic colors and sizes                                           |
 | `LumenImage`             | Native image source or content with shared contain and cover fitting, aspect ratio, radius, and labeling                           |
 | `LumenSparkline`         | Compact tokenized trend line with optional area fill                                                                               |
@@ -357,6 +381,10 @@ build() {
 | `LumenCheckboxGroup`     | Labeled group of checkboxes with multiple-value selection, orientation, and a group error                                          |
 | `LumenCheckboxCard`      | Checkbox presented as a selectable card with label, description, and optional icon                                                 |
 | `LumenRadioCardGroup`    | Single choice from options presented as selectable cards                                                                           |
+| `LumenFieldSet`          | Related fields in one frame with dividers, a legend, and full, half, or third row spans                                            |
+| `LumenFormSection`       | Title and description beside the fields in wide layouts and above them in narrow ones                                              |
+| `LumenFormActions`       | Final buttons with an announced status, optionally styled as a bottom bar                                                          |
+| `LumenChoiceList`        | Checkbox and radio cards as rows of one frame                                                                                      |
 | `LumenTagGroup`          | Wrapping list of tags that the host can remove by value                                                                            |
 | `LumenDescriptions`      | Term and detail pairs in a framed grid of one or more columns                                                                      |
 | `LumenStatusDot`         | Small toned status dot with an optional pulse                                                                                      |
@@ -373,7 +401,9 @@ as its description and ignores activation. An interactive `LumenCard` is a nativ
 Warning alerts retain their semantic fill and border while using readable text. Standalone warning
 text falls back to `ink` when the warning token fails 4.5:1 contrast against an opaque hex canvas
 or surface; custom color notations remain application-owned. Checkbox and radio boundaries and
-inactive switch tracks use `inkMuted`, keeping enabled controls visible in both default schemes.
+inactive switch tracks use `inkMuted`, keeping enabled controls visible in both default schemes. An
+inactive switch thumb uses `surface`, which keeps at least 3:1 contrast on that track in every
+packaged theme.
 Replacement palettes still need application-level contrast verification.
 
 ### Icons and icon actions
@@ -407,7 +437,7 @@ accessibility verification remain required before stable graduation.
 ```ts
 LumenBadge({ label: 'Saved', tone: LumenBadgeTone.Success })
 LumenDivider()
-LumenSkeleton({ blockWidth: 160, blockHeight: 16 })
+LumenSkeleton({ blockWidth: 160, blockHeight: 16, pattern: LumenSkeletonPattern.Dots })
 LumenSkeleton({ shape: LumenSkeletonShape.Circle, blockHeight: 40 })
 LumenSkeleton({ label: 'Account details', loadingLabel: 'Loading' })
 LumenSpinner({ label: 'Loading account details', indicatorSize: 24 })
@@ -418,7 +448,7 @@ Import these components and enums from the package root. Badge text follows nati
 and carries the status independently of its color. Skeleton dimensions use vp: invalid heights
 fall back to 16, invalid or omitted widths fill the parent, and circles always have equal width
 and height. `blockWidth` and `blockHeight` avoid ArkUI universal attribute name collisions.
-Skeletons are static, so they need no motion preference or timer. Nonblank `label` values expose
+All shapes accept a dotted fill. The default follows the theme. Both patterns are static. Nonblank `label` values expose
 one screen-reader node with the localized `loadingLabel` description; blank labels stay decorative.
 
 `LumenSpinner` wraps native `LoadingProgress`: `indicatorSize` is a positive finite vp diameter
@@ -434,6 +464,48 @@ Nonpositive or nonfinite maxima default to 100. Its fill and track use the activ
 `brandSolid` and `surfaceStrong` colors.
 
 These `.ets` additions passed SDK 24 compilation; device verification remains pending.
+
+### Dots
+
+Loose dots mean work is pending and settled dots mean it is done. The math matches the web components
+and is tested against their values. `LumenDotStatus` is a loader that becomes a check or a cross, and
+`LumenDotSurface` comes apart while its content is pending.
+
+```ts
+LumenDotStatus({ status: this.saveState, label: this.saveLabel, reducedMotion: this.reducedMotion })
+
+LumenDotSurface({ status: this.cardStatus, label: this.cardLabel, reducedMotion: this.reducedMotion }) {
+  LumenCard({ fillsWidth: true }) { LumenText({ text: 'Card ending in 4242' }) }
+}
+
+LumenDotField({ reducedMotion: this.reducedMotion }) {
+  LumenText({ text: 'Ship calmly', variant: LumenTextVariant.Title })
+}
+
+LumenDotShape({ text: `${this.people}`, label: `${this.people} people`, reducedMotion: this.reducedMotion })
+```
+
+API 12 has no system reduced-motion query, so `reducedMotion` is `true` by default: each change draws
+one still frame and no animation runs. Pass `false` once the app knows the preference. Nothing runs
+while a component is off screen or the app is in the background.
+
+- `LumenDotStatus` is decorative without a `label`. A new label is announced politely. In a button, set
+  `tone: LumenDotStatusTone.Inherit` and pass the text color as `currentColor`.
+- `LumenDotSurface` takes the size of its content in every status, so pass a placeholder of the final
+  size while there is no data. Touch, focus and screen readers can't reach the content until the status
+  is `Ready` and the dots have nearly settled. The dots settle in the tone and cross-fade to the content;
+  this package takes no snapshots of app content. Set `cornerRadius` to the radius of the content.
+- `LumenDotField` keeps dots away from the frame of its content while `calm`. Give the content its natural
+  size; it is centered. A press sends a ripple and a mouse or trackpad pushes the dots. Both only watch, so
+  controls and scrolling keep working. Without content it is a plain lattice, and `fillsParent` makes it a
+  background.
+- `LumenDotShape` draws `text`, or one filled SVG `path` with the `viewWidth` and `viewHeight` of its view
+  box. `shapeSize` is the font size or the height, and `count` asks for an exact number of dots from 40 to
+  5000. Text stays readable for screen readers. It uses the system font, because an API 12 canvas can't
+  draw fonts that an app registers. A path without a `label` is decorative.
+
+The dot math, the decisions and the frame loop have tests. The `.ets` components have not been compiled
+or run on a device yet.
 
 ### Boolean selection
 
@@ -467,6 +539,73 @@ isolates each instance in its own generated native `Radio` group by default so s
 (including groups with identical or blank labels) never deselect each other; pass an explicit
 `groupName` when shared grouping is intentional. These controls passed SDK 24 compilation and still
 need native interaction verification, including screen readers and touch-target behavior.
+
+### Form looks
+
+Every field keeps the outlined box with its label on top unless you choose another look. Set
+`fieldVariant` and `labelPlacement` on each field; the package has no container that passes them down.
+
+```ts
+LumenTextField({
+  label: 'Full name',
+  value: this.name,
+  fieldVariant: LumenFieldVariant.Filled,
+  labelPlacement: LumenLabelPlacement.Inside,
+  onValueChange: (value: string) => {
+    this.name = value
+  }
+})
+```
+
+- `LumenFieldVariant` has `Outline`, `Filled`, `Underline`, `Quiet`, `Soft` and `Inset`.
+  `Soft` adds a rounded tint. `Inset` darkens the top edge. `Quiet` suits content people
+  edit in place, because it shows no edge until the field has focus or an error.
+- `LumenLabelPlacement` has `Top`, `Inside` and `Start`. `Start` returns to `Top` below 400 vp and at
+  1.5 times the text size or more. The accessible name is the same in all three.
+- `LumenSearchField` and `LumenMentions` take only `fieldVariant`. `LumenFieldGroup` takes
+  `labelPlacement` and treats `Inside` as `Top`, because it can't see the frame of its control.
+
+`LumenFieldSet` joins related fields in one frame. List them in `fields` and return each one from
+`content`, with `inFieldSet: true`:
+
+```ts
+private readonly addressFields: LumenFieldSetItem[] = [
+  { id: 'street' },
+  { id: 'city', span: LumenFieldSpan.Half },
+  { id: 'postcode', span: LumenFieldSpan.Half }
+]
+
+@Builder
+addressField(field: LumenFieldSetItem) {
+  if (field.id === 'street') {
+    LumenTextField({ label: 'Street', value: this.street, inFieldSet: true,
+      onValueChange: (value: string) => { this.street = value } })
+  } else if (field.id === 'city') {
+    LumenTextField({ label: 'City', value: this.city, inFieldSet: true,
+      onValueChange: (value: string) => { this.city = value } })
+  } else {
+    LumenTextField({ label: 'Postcode', value: this.postcode, inFieldSet: true,
+      onValueChange: (value: string) => { this.postcode = value } })
+  }
+}
+
+LumenFieldSet({
+  legend: 'Address',
+  fields: this.addressFields,
+  content: (field: LumenFieldSetItem): void => { this.addressField(field) }
+})
+```
+
+Pass `content` as an arrow function, so `this` stays your component.
+
+`LumenFormSection` and `LumenFormActions` lay out longer forms. `sticky: true` styles the actions as a
+bottom bar with safe-area padding; place it after the scrolling content.
+
+Checkbox and radio cards also accept `LumenSelectionCardVariant.Tile` and
+`LumenSelectionCardVariant.Chip`. Chips show only a label and an optional icon. Set
+`inChoiceList: true` on the cards inside a `LumenChoiceList`.
+
+These `.ets` additions have not been compiled or checked on a device yet.
 
 ## Maintainer checks
 

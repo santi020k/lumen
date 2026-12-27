@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { defineLumenElements, LumenDataTableElement } from './define.js'
 
@@ -527,6 +527,19 @@ describe('lumen-data-table records', () => {
 })
 
 describe('lumen-data-table loading and empty states', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  const settleStatus = async (): Promise<void> => {
+    flushFrames()
+    await vi.advanceTimersByTimeAsync(100)
+  }
+
   it('renders skeleton rows that are never selectable, sortable or counted', async () => {
     const element = new LumenDataTableElement()
     const changes: unknown[] = []
@@ -554,7 +567,7 @@ describe('lumen-data-table loading and empty states', () => {
     expect(element.querySelector('table')?.getAttribute('aria-busy')).toBe('true')
     expect(status.className).toBe('ui-sr-only')
     expect(status.textContent).toBe('')
-    await Promise.resolve()
+    await settleStatus()
     expect(status.textContent).toBe('Loading rows')
     expect(status.nextElementSibling?.tagName).toBe('TABLE')
     expect(skeletons).toHaveLength(3)
@@ -590,7 +603,35 @@ describe('lumen-data-table loading and empty states', () => {
     expect(required(element.querySelector<HTMLInputElement>('[data-ui-datatable-select-all]')).disabled).toBe(false)
   })
 
-  it('does not announce a load cancelled during connection', async () => {
+  it('waits for a frame with an empty region before announcing the latest load once', async () => {
+    const element = new LumenDataTableElement()
+    const announcements: string[] = []
+    element.setAttribute('loading', '')
+    element.setAttribute('loading-label', 'Loading accounts')
+    element.columns = [{ key: 'name' }]
+    document.body.append(element)
+    const status = required(element.querySelector('[role="status"]'))
+    const observer = new MutationObserver(() => announcements.push(status.textContent))
+    observer.observe(status, { characterData: true, childList: true, subtree: true })
+    // Connecting and rendering can take longer than the announcement delay.
+    await vi.advanceTimersByTimeAsync(500)
+    element.rows = []
+    element.setAttribute('loading-label', 'Loading orders')
+    expect(element.querySelector('[role="status"]')).toBe(status)
+    expect(status.textContent).toBe('')
+    flushFrames()
+    expect(status.textContent).toBe('')
+    await vi.advanceTimersByTimeAsync(100)
+    expect(announcements).toEqual(['Loading orders'])
+
+    element.setAttribute('loading-label', 'Refreshing orders')
+    expect(status.textContent).toBe('Refreshing orders')
+    await Promise.resolve()
+    expect(announcements).toEqual(['Loading orders', 'Refreshing orders'])
+    observer.disconnect()
+  })
+
+  it.each(['before', 'after'])('does not announce a load cancelled %s the first frame', async timing => {
     const element = new LumenDataTableElement()
     element.setAttribute('loading', '')
     element.columns = [{ key: 'name' }]
@@ -598,9 +639,10 @@ describe('lumen-data-table loading and empty states', () => {
     const status = required(element.querySelector('[role="status"]'))
     element.setAttribute('loading-label', 'Fetching clients')
     element.rows = [{ id: 'a', name: 'Ada' }]
+    if (timing === 'after') flushFrames()
     expect(status.textContent).toBe('')
     element.removeAttribute('loading')
-    await Promise.resolve()
+    await settleStatus()
     expect(element.querySelector('table')?.hasAttribute('aria-busy')).toBe(false)
     expect(status.textContent).toBe('')
     expect(element.querySelector('tbody')?.textContent).toBe('Ada')
@@ -618,16 +660,33 @@ describe('lumen-data-table loading and empty states', () => {
     const table = required(element.querySelector('table'))
     element.setAttribute('loading', '')
     element.remove()
-    await Promise.resolve()
+    expect(frames.size).toBe(0)
+    await settleStatus()
     expect(status.textContent).toBe('')
 
     element.setAttribute('loading-label', 'Updating plans')
     document.body.append(element)
     expect(status.textContent).toBe('')
-    await Promise.resolve()
+    await settleStatus()
     expect(element.querySelector('[role="status"]')).toBe(status)
     expect(element.firstElementChild).toBe(table)
     expect(status.textContent).toBe('Updating plans')
+  })
+
+  it('cancels an old timer when a loading table reconnects before the next frame', async () => {
+    const element = new LumenDataTableElement()
+    element.columns = [{ key: 'name' }]
+    element.setAttribute('loading', '')
+    document.body.append(element)
+    flushFrames()
+    element.remove()
+    element.setAttribute('loading-label', 'Updating orders')
+    document.body.append(element)
+    const status = required(element.querySelector('[role="status"]'))
+    await vi.advanceTimersByTimeAsync(500)
+    expect(status.textContent).toBe('')
+    await settleStatus()
+    expect(status.textContent).toBe('Updating orders')
   })
 
   it('bounds loading-rows and updates the status label', async () => {
@@ -657,7 +716,7 @@ describe('lumen-data-table loading and empty states', () => {
     expect(element.querySelectorAll('[role="status"]')).toHaveLength(1)
     const status = required(element.querySelector('[role="status"]'))
     expect(status.textContent).toBe('')
-    await Promise.resolve()
+    await settleStatus()
     expect(status.textContent).toBe('Fetching teammates')
     element.setAttribute('loading-label', 'Still fetching')
     expect(status.textContent).toBe('Still fetching')
@@ -671,7 +730,7 @@ describe('lumen-data-table loading and empty states', () => {
     element.columns = [{ key: 'name' }, { key: 'team' }]
     document.body.append(element)
     element.removeAttribute('loading')
-    await Promise.resolve()
+    await settleStatus()
 
     const empty = required(element.querySelector<HTMLTableCellElement>('tbody td.ui-table__empty'))
     const status = required(element.querySelector('[role="status"]'))

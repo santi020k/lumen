@@ -49,14 +49,15 @@ primary destinations are Home, Examples, Components, and Settings:
   previews. Each section retains its filters and demo state when switching sections. Wearable
   previews use public app components and the shared theme; they do not emulate watchOS input or
   accessibility. Launch with `--destination components --section wearables` to open them directly.
-- Settings offers Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura and santi020k
-  with System, Light and Dark
-  appearance. Open **Harbor note** for a light preview of a custom theme, type a note and switch the app appearance
+- Settings offers Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura, Dots and
+  santi020k with System, Light and Dark
+  appearance. Dots fades brand halftone dots over the top of standard cards and draws dotted
+  skeletons; Increase Contrast removes the halftone. Open **Harbor note** for a light preview of a custom theme, type a note and switch the app appearance
   from the sheet. The draft persists while the playground is running. The settings also cover
   accessibility, runtime localization, app information and privacy resources.
 
 > This checkout uses the local Lumen 7 adapter. Search accepts component IDs and
-> supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#lumen-7-preview-workspace)
+> supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#repository-playground)
 > for release-version display and capture behavior.
 
 ## Run locally

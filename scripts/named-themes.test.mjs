@@ -240,6 +240,55 @@ test('Aura drops its gradient in nested color scopes that bring their own brand 
   )
 })
 
+test('Dots pairs Geist, pill controls and ring elevation with a solid orange brand', () => {
+  assert.deepEqual(themes.dots.radii, { sm: 8, md: 14, lg: 22 })
+  assert.equal(themes.dots.typography.family, 'Geist')
+  assert.equal(themes.dots.controlShape, 'pill')
+  assert.equal(themes.dots.elevation, 'ring')
+  assert.equal(themes.dots.borderWidth, 1)
+  assert.equal(themes.dots.density, 'comfortable')
+  assert.equal(themes.dots.motionIntensity, undefined)
+  assert.equal(themes.dots.serifHeadings, false)
+  assert.equal(themes.dots.inkActions, false)
+
+  // Quiet neutrals: porcelain and near-black carry almost no chroma, so only the orange reads as color.
+  for (const scheme of ['light', 'dark']) {
+    const [red, green, blue] = [1, 3, 5].map(start =>
+      Number.parseInt(themes.dots[scheme].canvas.slice(start, start + 2), 16)
+    )
+
+    assert.ok(Math.max(red, green, blue) - Math.min(red, green, blue) <= 8, `${scheme} canvas stays neutral`)
+
+    const brand = [1, 3, 5].map(start => Number.parseInt(themes.dots[scheme].brandSolid.slice(start, start + 2), 16))
+
+    assert.ok(brand[0] > brand[1] && brand[1] > brand[2], `${scheme} brand is orange`)
+  }
+
+  // The deep light orange carries a white label; the luminous dark orange carries a near-black one.
+  assert.equal(themes.dots.light.onBrand, '#FFFFFF')
+  assert.ok(luminance(themes.dots.dark.brandSolid) > luminance(themes.dots.light.brandSolid))
+})
+
+test('Dots keeps its dot treatments in its own stylesheet with solid focus and forced-color fallbacks', async () => {
+  // Documentation comments may name properties such as outline, so assertions read only active CSS.
+  const css = (await readFile(new URL('../packages/lumen/styles/themes/dots.css', import.meta.url), 'utf8')).replaceAll(
+    /\/\*[\s\S]*?\*\//gu,
+    ''
+  )
+
+  assert.match(css, /@scope \(\[data-lumen-preset="dots"\]\) to \(\[data-lumen-preset\]\)/u)
+  assert.match(css, /font-variant-numeric: tabular-nums;/u)
+  assert.match(css, /--ui-button-radius: 999px;/u)
+  // Halftone edge and indicators use brand, and the texture uses ink, so custom palettes recolor them.
+  assert.match(css, /--_dots-halftone: hsl\(var\(--brand-solid\)/u)
+  assert.match(css, /--_dots-texture: hsl\(var\(--ink\)/u)
+  assert.match(css, /\.ui-separator--horizontal \{[^}]*radial-gradient/u)
+  assert.match(css, /@media \(forced-colors: active\)/u)
+  // The theme keeps the original focus styles and delegates motion to Skeleton.
+  assert.match(css, /animation: var\(--_ui-skeleton-dot-motion\)/u)
+  assert.doesNotMatch(css, /:focus|outline|@keyframes|animation:(?! var\(--_ui-skeleton-dot-motion\))/u)
+})
+
 test('brand gradients gain an Oklab midpoint and keep the on-brand label legible at every sample', () => {
   const resolveAura = mutate => {
     const changed = structuredClone(source)

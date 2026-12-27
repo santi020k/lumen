@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import '../styles/foundation.css'
+import '../styles/components/dot-reading-progress.css'
+import { type LumenDotTone, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** ID of the article to track. */
+  target?: string
+  /** Theme color of the dots. */
+  tone?: LumenDotTone
+}
+
+const { class: classProp = '', className = '', target, tone = 'brand', ...rest } = Astro.props
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-reading-progress'], classProp, className)
+---
+
+<div
+  class:list={classList}
+  data-slot="dot-reading-progress"
+  data-ui-dots="effect"
+  data-target={target}
+  data-tone={tone}
+  aria-hidden="true"
+  {...passthrough}
+></div>

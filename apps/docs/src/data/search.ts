@@ -266,6 +266,26 @@ const recipeItems: DocsSearchItem[] = [
   })),
   {
     category: 'Motion',
+    description: 'Connect controls, animate icons, trim a voice note, design a dot sequence and style a form.',
+    href: '/playground',
+    keywords: normalizeKeywords(
+      'interactions animation motion thread liquid living icons voice recorder audio dots studio'
+    ),
+    title: 'Interaction playground',
+    type: 'Recipe'
+  },
+  {
+    category: 'Forms',
+    description: 'Compare six field styles and label positions on a login, checkout, settings page or dashboard.',
+    href: '/playground#forms',
+    keywords: normalizeKeywords(
+      'forms inputs field variants labels appearance controls states themes soft inset login checkout settings dashboard filters'
+    ),
+    title: 'Form playground',
+    type: 'Recipe'
+  },
+  {
+    category: 'Motion',
     description: 'Preview presence presets, disclosure transitions, feedback, and list changes with reduced motion.',
     href: '/docs/motion-playground',
     keywords: normalizeKeywords('motion animation presence enter exit fade scale slide reduced disclosure list'),
@@ -308,6 +328,14 @@ const recipeItems: DocsSearchItem[] = [
       'palette generator brand seed accent neutral monochrome ink createLumenPalette exportLumenPaletteCss data-lumen-palette starters field clay kinjar studio gradient'
     ),
     title: 'Palette generator',
+    type: 'Recipe'
+  },
+  {
+    category: 'Themes',
+    description: 'Preview Dots in light and dark with orange actions, a halftone edge and live progress.',
+    href: '/docs/dots',
+    keywords: normalizeKeywords('dots theme dot matrix halftone orange geist pill progress status skeleton loading'),
+    title: 'Dots theme',
     type: 'Recipe'
   },
   {
@@ -545,7 +573,7 @@ const recipeItems: DocsSearchItem[] = [
   },
   {
     category: 'Releases',
-    description: 'Preview the v7 release notes for web, React Native, SwiftUI, Compose, Dioxus, GPUI and MCP.',
+    description: 'Read the v7 release notes for web, React Native, SwiftUI, Compose, Dioxus, GPUI and MCP.',
     href: '/docs/whats-new/v7',
     keywords: normalizeKeywords(
       'whats new v7 lumen 7 version 7 release notes changes highlights language toggle site header search'

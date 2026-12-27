@@ -2,14 +2,15 @@ import {
   LumenButton,
   LumenCard,
   LumenDisclosure,
+  LumenProvider,
   LumenSheet,
   LumenStatusBar,
   LumenText,
   LumenToggle,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
-import { type ReactElement, useEffect, useState } from 'react'
-import { Animated, LayoutAnimation, Platform, View } from 'react-native'
+import { type ReactElement, useEffect, useMemo, useState } from 'react'
+import { Animated, Platform, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export const MotionExample = ({ reducedMotion }: { reducedMotion: boolean }): ReactElement => {
@@ -22,6 +23,12 @@ export const MotionExample = ({ reducedMotion }: { reducedMotion: boolean }): Re
   const [sheet, setSheet] = useState(false)
   const [opacity] = useState(() => new Animated.Value(1))
   const reduced = reducedMotion || reduceDemo
+
+  // The disclosure animates with the theme's standard duration, so the demo toggle zeroes it locally.
+  const disclosureTheme = useMemo(
+    () => (reduced ? { ...theme, durations: { ...theme.durations, standard: 0 } } : theme),
+    [reduced, theme]
+  )
 
   useEffect(() => {
     if (!saving) return
@@ -68,21 +75,11 @@ export const MotionExample = ({ reducedMotion }: { reducedMotion: boolean }): Re
         <LumenText tone="soft">Brief, optional transitions. This save is simulated; no data is sent.</LumenText>
         <LumenToggle label="Reduce demo effects" value={reduceDemo} onValueChange={setReduceDemo} />
         <LumenText>{reduced ? 'Demo effects are immediate.' : 'Demo effects follow the system preference.'}</LumenText>
-        <LumenDisclosure
-          title="Expandable details"
-          expanded={expanded}
-          onExpandedChange={value => {
-            if (!reduced)
-              LayoutAnimation.configureNext({
-                duration: theme.durations.standard,
-                update: { type: LayoutAnimation.Types.easeInEaseOut }
-              })
-
-            setExpanded(value)
-          }}
-        >
-          <LumenText>Content stays readable while its surrounding layout changes.</LumenText>
-        </LumenDisclosure>
+        <LumenProvider theme={disclosureTheme} safeAreaInsets={insets}>
+          <LumenDisclosure title="Expandable details" expanded={expanded} onExpandedChange={setExpanded}>
+            <LumenText>Content stays readable while its surrounding layout changes.</LumenText>
+          </LumenDisclosure>
+        </LumenProvider>
         <Animated.View style={{ opacity }} accessibilityLiveRegion="polite">
           <LumenStatusBar
             message={saved ? 'Demonstration saved.' : 'Ready to preview.'}

@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-react",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "description": "React primitive components for Lumen UI.",
   "keywords": [
     "accessible-ui",
@@ -136,6 +136,7 @@
     "./styles/themes/studio.css": "./styles/themes/studio.css",
     "./styles/themes/mono.css": "./styles/themes/mono.css",
     "./styles/themes/aura.css": "./styles/themes/aura.css",
+    "./styles/themes/dots.css": "./styles/themes/dots.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/classic.css": "./styles/themes/classic.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
@@ -243,8 +244,7 @@
   },
   "dependencies": {
     "@santi020k/lumen-core": "workspace:^",
-    "@tanstack/react-table": "catalog:",
-    "uqr": "catalog:"
+    "@tanstack/react-table": "catalog:"
   },
   "devDependencies": {
     "@types/react": "catalog:",

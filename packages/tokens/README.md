@@ -74,7 +74,7 @@ Platform packages expose native generated values, so most application code shoul
 `@santi020k/lumen-react-native`, `LumenUI`, or the Compose module instead of parsing this file.
 
 The `$extensions["com.santi020k.lumen"].readingThemes` object contains Paper, Luminous, Voltage,
-Signal, Classic, Studio and Aura light and dark colors as opaque HSL channels, corner radii in
+Signal, Classic, Studio, Mono, Aura and Dots light and dark colors as opaque HSL channels, corner radii in
 logical pixels, and the editorial heading preference. The optional `motionIntensity` field sets
 the default to `expressive` for Aura and Signal and `calm` for Studio. An omitted field means
 `standard`. A theme can also carry an optional

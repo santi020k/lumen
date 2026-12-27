@@ -51,19 +51,20 @@ const bundledReleaseVersions = async (): Promise<Readonly<Record<string, string>
   return releaseVersions(npmPackages(manifest))
 }
 
-// The initial v6 publication predates independent minor releases of its adapters.
-const initialV6Versions = {
-  '@santi020k/lumen': '6.0.0',
-  '@santi020k/lumen-astro': '6.0.0',
-  '@santi020k/lumen-core': '6.0.0',
-  '@santi020k/lumen-elements': '6.0.0',
-  '@santi020k/lumen-icons-brand': '6.0.0',
-  '@santi020k/lumen-mcp': '6.0.0',
-  '@santi020k/lumen-react': '6.0.0',
-  '@santi020k/lumen-react-hook-form': '6.0.0',
-  '@santi020k/lumen-react-native': '6.0.0',
-  '@santi020k/lumen-tokens': '6.0.0'
-}
+// The v6.0.0 and v7.0.0 release manifests list the same ten packages at the exact major version.
+// Keep this list independent of later releases, which can add packages or version them separately.
+const initialReleasePackages = [
+  '@santi020k/lumen',
+  '@santi020k/lumen-astro',
+  '@santi020k/lumen-core',
+  '@santi020k/lumen-elements',
+  '@santi020k/lumen-icons-brand',
+  '@santi020k/lumen-mcp',
+  '@santi020k/lumen-react',
+  '@santi020k/lumen-react-hook-form',
+  '@santi020k/lumen-react-native',
+  '@santi020k/lumen-tokens'
+]
 
 /** A release target identifies a release manifest, not a shared version for every npm package. */
 export const consumerReleaseVersions = async (
@@ -84,7 +85,9 @@ export const consumerReleaseVersions = async (
   const bundledTarget = consumerPackageVersion('@santi020k/lumen', targetVersion, versions)
 
   if (bundledTarget !== targetVersion) {
-    if (targetVersion === '6.0.0' && major(bundledTarget) >= 6) return initialV6Versions
+    if ((targetVersion === '6.0.0' || targetVersion === '7.0.0') && major(bundledTarget) >= major(targetVersion)) {
+      return Object.fromEntries(initialReleasePackages.map(name => [name, targetVersion]))
+    }
 
     throw new Error(`The bundled release manifest does not describe requested target ${targetVersion}.`)
   }

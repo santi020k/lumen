@@ -1,5 +1,28 @@
 import { queryScope } from '../scope.js'
 
+const hidePassword = new WeakMap<HTMLInputElement, () => void>()
+const submitScopes = new WeakSet<Node>()
+
+/**
+ * Hides shown passwords once a submission is accepted, so the browser saves them as passwords and not
+ * as text. Listening above the form runs after validation, which can still cancel the event.
+ */
+const listenForPasswordSubmits = (root: HTMLElement): void => {
+  const scope = root.getRootNode()
+
+  if (submitScopes.has(scope)) return
+
+  submitScopes.add(scope)
+
+  scope.addEventListener('submit', event => {
+    if (event.defaultPrevented || !(event.target instanceof HTMLFormElement)) return
+
+    for (const control of event.target.elements) {
+      if (control instanceof HTMLInputElement) hidePassword.get(control)?.()
+    }
+  })
+}
+
 const bindPasswordFields = (root: HTMLElement): void => {
   if (root.dataset.uiPasswordBound === 'true') return
 
@@ -45,6 +68,20 @@ const bindPasswordFields = (root: HTMLElement): void => {
 
     hideAfterSuccess()
   }
+
+  hidePassword.set(input, () => {
+    setVisible(false)
+  })
+
+  listenForPasswordSubmits(root)
+
+  const syncDisabled = (): void => {
+    toggle.disabled = input.disabled
+  }
+
+  new MutationObserver(syncDisabled).observe(input, { attributeFilter: ['disabled'], attributes: true })
+
+  syncDisabled()
 
   setVisible(false)
 }

@@ -1,0 +1,44 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-text.css'
+
+import { type LumenDotTone, normalizeLumenDotCount, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'span'> {
+  class?: string | null
+  className?: string
+  count?: number
+  interactive?: boolean
+  /** Gather the letters from left to right or from the baseline up. */
+  reveal?: 'sweep' | 'rise'
+  /** A short word or number, preserved as selectable text. */
+  text: string
+  tone?: LumenDotTone
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  count,
+  interactive = true,
+  reveal = 'sweep',
+  text,
+  tone = 'brand',
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-text', 'ui-dot-shape'], classProp, className)
+---
+
+<span
+  class:list={classList}
+  data-count={normalizeLumenDotCount(count)}
+  data-dot-reveal={reveal}
+  data-interactive={interactive ? '' : undefined}
+  data-slot="dot-text"
+  data-tone={tone}
+  data-ui-dots="shape"
+  {...passthrough}
+><span class="ui-dot-shape__text" data-slot="dot-text-value">{text}</span></span>

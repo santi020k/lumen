@@ -1,0 +1,24 @@
+---
+import { QRCode } from '@santi020k/lumen-astro'
+---
+
+<div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+  <QRCode value="https://lumen.santi020k.com" caption="Square" label="Lumen website, square design" size={120} />
+  <QRCode
+    value="https://lumen.santi020k.com"
+    caption="Rounded"
+    label="Lumen website, rounded design"
+    shape="rounded"
+    size={120}
+  />
+  <QRCode value="https://lumen.santi020k.com" caption="Dots" label="Lumen website, dots design" shape="dots" size={120} />
+  <QRCode
+    value="https://lumen.santi020k.com"
+    caption="Fluid"
+    label="Lumen website, fluid design"
+    shape="fluid"
+    size={120}
+  />
+  <QRCode value="https://lumen.santi020k.com" caption="Bars" label="Lumen website, bars design" shape="bars" size={120} />
+  <QRCode value="https://lumen.santi020k.com" caption="Leaf" label="Lumen website, leaf design" shape="leaf" size={120} />
+</div>

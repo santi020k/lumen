@@ -21,6 +21,8 @@ import {
   ToolActivity
 } from '@santi020k/lumen-astro'
 
+import HomeFilm from './HomeFilm.astro'
+
 const revenue = [
   { x: 'Feb', y: 12000 },
   { x: 'Mar', y: 24000 },
@@ -60,7 +62,10 @@ const usedComponents = [
 
 <div class="home-workbench" data-home-workbench>
   <section class="home-workbench__request" aria-labelledby="home-workbench-request">
-    <h2 class="home-workbench__step" id="home-workbench-request">Ask your coding agent</h2>
+    <div class="home-workbench__heading">
+      <h2 class="home-workbench__step" id="home-workbench-request">Ask your coding agent</h2>
+      <HomeFilm />
+    </div>
     <Bubble class="home-workbench__prompt" from="user">
       <p>
         Build a launch overview for Atlas. Chart six months of revenue, show new customers, track our
@@ -361,6 +366,14 @@ const usedComponents = [
     font-size: .875rem;
     font-weight: 600;
     line-height: 1.4;
+  }
+
+  .home-workbench__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem .5rem;
   }
 
   .home-workbench__prompt {

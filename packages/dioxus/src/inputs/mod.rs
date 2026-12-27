@@ -12,6 +12,8 @@ mod character_count_graphemes;
 mod checkbox_group;
 mod combobox;
 mod error_summary;
+mod form_layout;
+pub(crate) mod form_workflow;
 mod inline_edit;
 mod input_form;
 mod input_form_errors;
@@ -27,6 +29,7 @@ mod number_field_locale;
 mod password_field;
 mod radio_group;
 mod search_field;
+mod seat_map;
 mod segmented;
 mod select;
 mod select_keyboard;
@@ -51,8 +54,13 @@ pub use checkbox_group::{
 };
 pub use combobox::{Combobox, ComboboxMode, ComboboxProps};
 pub use error_summary::{ErrorSummary, ErrorSummaryProps};
+pub use form_layout::{
+    ChoiceList, ChoiceListProps, FieldGroup, FieldGroupProps, FormActions, FormActionsProps,
+    FormSection, FormSectionProps,
+};
+pub use form_workflow::{FormFailure, FormFuture, FormResult, FormState, FormValues};
 pub use inline_edit::{InlineEdit, InlineEditChangeDetail, InlineEditLabels, InlineEditProps};
-pub use input_form::{Form, FormProps, FormStatus};
+pub use input_form::{FieldVariant, Form, FormProps, FormStatus, LabelPlacement};
 pub use input_form_errors::{FormErrors, FormFieldError};
 pub use input_group::{InputGroup, InputGroupProps};
 pub use input_otp::{
@@ -71,6 +79,12 @@ pub use number_field_decimal::{
 pub use password_field::{PasswordField, PasswordFieldProps};
 pub use radio_group::{RadioGroup, RadioGroupItem, RadioGroupItemProps, RadioGroupProps};
 pub use search_field::{SearchField, SearchFieldProps};
+pub use seat_map::{
+    Seat, SeatCapacity, SeatCounts, SeatMap, SeatMapChange, SeatMapLabels, SeatMapLayout,
+    SeatMapProps, SeatMapSize, SeatPlanOptions, SeatRow, SeatRowsOptions, SeatSection, SeatStatus,
+    SeatTier, SeatTierRange, SeatTierTone, SeatToggleResult, count_seats, create_seat_capacity,
+    create_seat_rows, parse_seat_plan, suggest_seats,
+};
 pub use segmented::{Segmented, SegmentedProps};
 pub use select::{Select, SelectProps};
 pub use select_option::SelectOption;

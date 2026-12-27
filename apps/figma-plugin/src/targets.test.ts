@@ -14,7 +14,7 @@ import {
 } from './targets.js'
 
 test('defaults each web adapter to its exact v7 release contract and retains prior web releases', () => {
-  expect(versions).toEqual(['7.0.0', '6.2.0', '6.0.0', '5.0.0', '4.4.0'])
+  expect(versions).toEqual(['7.1.0', '7.0.0', '6.2.0', '6.0.0', '5.0.0', '4.4.0'])
   for (const platform of ['astro', 'react', 'elements'] as const) {
     const target = defaultFor(platform)
     expect(target.version).toBe(releaseManifest.release.npm.packages[`@santi020k/lumen-${platform}`].version)
@@ -71,14 +71,15 @@ test('offers current and retained native targets with matching setup', () => {
     const available = nativeVersionsFor(platform)
     expect(available).toContain('6.0.0')
     expect(available[0]).toBe(defaultFor(platform).version)
-    expect(available).toHaveLength(platform === 'react-native' ? 3 : 4)
+    expect(available.slice(0, 2)).toEqual(['7.1.0', '7.0.0'])
+    expect(available).toHaveLength(platform === 'react-native' ? 4 : 5)
     for (const version of available) {
       const target = readTarget(platform, version, 'project')
       if (!target || !isNativeTarget(target)) throw new Error('Missing advertised native export target.')
       expect(target).toEqual({ platform, version, appearance: 'project' })
       const setup = nativeSetupFor(target)
       expect(setup).toContain(version)
-      expect(targetSupportsV6Features(target)).toBe(version.startsWith('6.') || version === '7.0.0')
+      expect(targetSupportsV6Features(target)).toBe(version.startsWith('6.') || version.startsWith('7.'))
       expect(setup).not.toContain('release candidate')
     }
   }
@@ -157,10 +158,38 @@ test('uses split resources and the Swift mirror only on version 7', () => {
     ['react-native', 'lumen-react-native/phone']
   ] as const) {
     const current = defaultFor(platform)
+    const retained = readTarget(platform, '7.0.0', 'project')
     const previous = readTarget(platform, '6.0.0', 'project')
-    if (!isNativeTarget(current) || !previous || !isNativeTarget(previous)) throw new Error('Missing native setup')
-    expect(current.version).toBe('7.0.0')
+    if (!isNativeTarget(current) || !retained || !isNativeTarget(retained) || !previous || !isNativeTarget(previous))
+      throw new Error('Missing native setup')
+    expect(current.version).toBe('7.1.0')
     expect(nativeSetupFor(current)).toContain(guidance)
+    expect(nativeSetupFor(retained)).toContain(guidance)
     expect(nativeSetupFor(previous)).not.toContain(guidance)
+  }
+})
+
+test('offers the Dots appearance only on the Lumen 7.1 web contract', () => {
+  for (const platform of ['astro', 'react', 'elements'] as const) {
+    expect(appearancesFor('7.1.0').find(option => option.value === 'dots')?.label).toBe('Dots')
+    expect(readTarget(platform, '7.1.0', 'dots')).toEqual({ platform, version: '7.1.0', appearance: 'dots' })
+    expect(readTarget(platform, '7.1.0', 'dots', 'dark', 'field')).toEqual({
+      platform,
+      version: '7.1.0',
+      appearance: 'dots',
+      scheme: 'dark',
+      palette: 'field'
+    })
+    expect(readTarget(platform, '7.1.0', 'mono', 'light')).toMatchObject({ appearance: 'mono' })
+    for (const version of ['7.0.0', '6.2.0', '6.0.0', '5.0.0', '4.4.0'] as const) {
+      expect(appearancesFor(version).some(option => option.value === 'dots')).toBe(false)
+      expect(readTarget(platform, version, 'dots')).toBeNull()
+    }
+  }
+  for (const platform of ['react-native', 'compose', 'swiftui-ios', 'swiftui-macos'] as const) {
+    expect(readTarget(platform, '7.1.0', 'dots')).toBeNull()
+  }
+  for (const appearance of ['dots-light', 'dots-dark', 'Dots']) {
+    expect(readTarget('astro', '7.1.0', appearance)).toBeNull()
   }
 })

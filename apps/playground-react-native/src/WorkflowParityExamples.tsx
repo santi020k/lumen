@@ -9,6 +9,8 @@ import {
   LumenFilterBar,
   type LumenFilterBarFilter,
   LumenFloatingBadge,
+  LumenIcon,
+  LumenIconButton,
   LumenInputGroup,
   LumenSearchField,
   LumenSegmentedControl,
@@ -21,11 +23,17 @@ import {
   LumenTextarea,
   LumenTextField
 } from '@santi020k/lumen-react-native'
-import { LumenIcon, LumenIconButton } from '@santi020k/lumen-react-native/icons'
+import { LumenBellIconGraphic } from '@santi020k/lumen-react-native/icons/bell'
+import { LumenDownloadIconGraphic } from '@santi020k/lumen-react-native/icons/download'
 import { LumenFileTextIconGraphic } from '@santi020k/lumen-react-native/icons/file-text'
 import { LumenFolderIconGraphic } from '@santi020k/lumen-react-native/icons/folder'
 import { LumenImageIconGraphic } from '@santi020k/lumen-react-native/icons/image'
+import { LumenMailIconGraphic } from '@santi020k/lumen-react-native/icons/mail'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
+import { LumenShoppingCartIconGraphic } from '@santi020k/lumen-react-native/icons/shopping-cart'
+import { LumenTrashIconGraphic } from '@santi020k/lumen-react-native/icons/trash'
 import { LumenUploadIconGraphic } from '@santi020k/lumen-react-native/icons/upload'
+import { LumenXIconGraphic } from '@santi020k/lumen-react-native/icons/x'
 import { type ComponentRef, type ReactElement, useRef, useState } from 'react'
 import { AccessibilityInfo, Platform, type TextInput, View } from 'react-native'
 
@@ -61,13 +69,13 @@ export const InputGroupParityExample = (): ReactElement => {
       <LumenFieldGroup label="Search files">
         <LumenInputGroup
           label="Search files"
-          leading={<LumenIcon decorative name="search" size="sm" />}
+          leading={<LumenIcon decorative icon={LumenSearchIconGraphic} size="sm" />}
           onValueChange={setQuery}
           placeholder="Search"
           trailing={
             <LumenIconButton
               label="Clear search"
-              name="x"
+              icon={LumenXIconGraphic}
               onPress={() => {
                 setQuery('')
               }}
@@ -283,7 +291,7 @@ export const AttachmentParityExample = (): ReactElement => {
         trailing={
           <LumenIconButton
             label="Download Quarterly-report-2026.pdf"
-            name="download"
+            icon={LumenDownloadIconGraphic}
             onPress={() => {
               setOpened('Downloaded Quarterly-report-2026.pdf')
             }}
@@ -296,7 +304,14 @@ export const AttachmentParityExample = (): ReactElement => {
         icon={LumenFileTextIconGraphic}
         meta="Text · 18 KB"
         name="Meeting notes with a very long file name that truncates.txt"
-        trailing={<LumenIconButton label="Remove meeting notes" name="trash" onPress={() => undefined} size="sm" />}
+        trailing={
+          <LumenIconButton
+            label="Remove meeting notes"
+            icon={LumenTrashIconGraphic}
+            onPress={() => undefined}
+            size="sm"
+          />
+        }
       />
       <DemoControls>
         <DemoReadout text={opened} />
@@ -312,14 +327,14 @@ export const AttachmentListParityExample = (): ReactElement => (
         meta="Figma · 8.1 MB"
         name="Design-system.fig"
         onPress={() => undefined}
-        trailing={<LumenIconButton label="Download Design-system.fig" name="download" size="sm" />}
+        trailing={<LumenIconButton label="Download Design-system.fig" icon={LumenDownloadIconGraphic} size="sm" />}
       />
       <LumenAttachment busy icon={LumenImageIconGraphic} meta="Uploading · 32%" name="Onboarding-flow.png" />
       <LumenAttachment
         icon={LumenFileTextIconGraphic}
         meta="Text · 4 KB"
         name="Release-notes.md"
-        trailing={<LumenIconButton label="Remove Release-notes.md" name="trash" size="sm" />}
+        trailing={<LumenIconButton label="Remove Release-notes.md" icon={LumenTrashIconGraphic} size="sm" />}
       />
     </LumenAttachmentList>
   </View>
@@ -335,7 +350,7 @@ export const FloatingBadgeParityExample = (): ReactElement => {
           <LumenIconButton
             intent="outline"
             label={`Notifications, ${String(count)} unread`}
-            name="bell"
+            icon={LumenBellIconGraphic}
             onPress={() => undefined}
           />
         </LumenFloatingBadge>
@@ -343,7 +358,7 @@ export const FloatingBadgeParityExample = (): ReactElement => {
           <LumenIconButton
             intent="outline"
             label="Messages, more than 99 unread"
-            name="mail"
+            icon={LumenMailIconGraphic}
             onPress={() => undefined}
           />
         </LumenFloatingBadge>
@@ -351,7 +366,12 @@ export const FloatingBadgeParityExample = (): ReactElement => {
           <LumenAvatar fallback="SM" label="Santiago" />
         </LumenFloatingBadge>
         <LumenFloatingBadge count={0} showZero>
-          <LumenIconButton intent="outline" label="Cart, empty" name="shopping-cart" onPress={() => undefined} />
+          <LumenIconButton
+            intent="outline"
+            label="Cart, empty"
+            icon={LumenShoppingCartIconGraphic}
+            onPress={() => undefined}
+          />
         </LumenFloatingBadge>
       </View>
       <DemoControls>

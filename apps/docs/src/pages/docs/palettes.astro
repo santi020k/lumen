@@ -7,6 +7,7 @@ import {
   CardTitle,
   ColorPicker,
   CopyButton,
+  DotMagnet,
   Field,
   Grid,
   Input,
@@ -40,6 +41,7 @@ const styleOptions = [
   { label: 'Studio (dense)', value: 'studio' },
   { label: 'Mono (monospace)', value: 'mono' },
   { label: 'Aura (gradient)', value: 'aura' },
+  { label: 'Dots (halftone)', value: 'dots' },
   { label: 'Signal (graphic)', value: 'signal' },
   { label: 'Classic (Lumen 5)', value: 'classic' }
 ]
@@ -64,7 +66,7 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
 >
   <div class="palette-page">
     <DocsPageHero
-      description="Pick a brand color, tune the neutrals, and get light and dark palettes that meet contrast targets. Palettes change only colors, including an optional brand gradient, so they combine with any style preset: Paper, Luminous, Voltage, Studio, Aura, Signal or Classic."
+      description="Pick a brand color, tune the neutrals, and get light and dark palettes that meet contrast targets. Palettes change only colors, including an optional brand gradient, so you can combine them with any style preset, including Dots."
       eyebrow="Palettes"
       stats={[
         { label: 'Schemes per palette', value: 2 },
@@ -220,6 +222,7 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
             data-lumen-scheme="light"
             data-palette-preview
           >
+            <DotMagnet class="palette-word" text="Lumen" />
             <Card>
               <Stack gap="md">
                 <Stack direction="horizontal" wrap>

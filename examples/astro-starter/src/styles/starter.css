@@ -24,7 +24,7 @@
 
 .starter-body {
   margin: 0;
-  background: hsl(var(--canvas));
+  background-color: hsl(var(--canvas));
   color: hsl(var(--ink));
   font-family: var(--ui-font), system-ui, sans-serif;
   line-height: var(--ui-text-body-leading);
@@ -88,6 +88,7 @@
     padding-block: 0.5rem;
   }
 
+  [data-starter-menu-pending] .starter-header:not([data-collapsible]) .ui-site-header__panel,
   .starter-header[data-collapsible]:not([data-state="open"]) .ui-site-header__panel {
     display: none;
   }

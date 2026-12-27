@@ -160,6 +160,81 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
+  describe('with SiteDocument from @santi020k/site', () => {
+    const shellImport = "import SiteDocument from '@santi020k/site/astro/components/SiteDocument.astro'\n"
+    const runtimeImport = "import UIPrimitives from '@santi020k/lumen-astro/runtime'\n"
+    const shell = '<SiteDocument page={page} site={site}><slot /></SiteDocument>'
+
+    const inspectSite = async (files: Record<string, string>): Promise<LumenDiagnosticFinding[]> => {
+      const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-site-document-'))
+
+      try {
+        await mkdir(join(root, 'src', 'layouts'), { recursive: true })
+        await mkdir(join(root, 'src', 'pages'), { recursive: true })
+        await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
+        await writeFile(
+          join(root, 'src', 'pages', 'index.astro'),
+          "---\nimport { Dialog } from '@santi020k/lumen-astro'\nimport BaseLayout from '../layouts/BaseLayout.astro'\n---\n<BaseLayout><Dialog /></BaseLayout>\n"
+        )
+
+        for (const [name, source] of Object.entries(files)) await writeFile(join(root, 'src', name), source)
+
+        return (await inspectLumenIntegration(root)).findings
+      } finally {
+        await rm(root, { force: true, recursive: true })
+      }
+    }
+
+    it('counts the runtime the document shell mounts', async () => {
+      expect(await inspectSite({ 'layouts/BaseLayout.astro': `---\n${shellImport}---\n${shell}\n` })).toEqual([])
+    })
+
+    it('follows a renamed import and accepts two separate documents', async () => {
+      const renamed = shellImport.replace('import SiteDocument', 'import Shell')
+
+      expect(
+        await inspectSite({
+          'layouts/BaseLayout.astro': `---\n${renamed}---\n<Shell page={page}><slot /></Shell>\n`,
+          'pages/legal.astro': `---\n${shellImport}---\n${shell}\n`
+        })
+      ).toEqual([])
+    })
+
+    it('still reports a missing runtime when the shell is only imported or comes from elsewhere', async () => {
+      const missing = [expect.objectContaining({ rule: 'astro-runtime-missing' })]
+
+      expect(await inspectSite({ 'layouts/BaseLayout.astro': `---\n${shellImport}---\n<slot />\n` })).toEqual(missing)
+      expect(
+        await inspectSite({
+          'layouts/BaseLayout.astro': `---\nimport SiteDocument from './SiteDocument.astro'\n---\n${shell}\n`
+        })
+      ).toEqual(missing)
+    })
+
+    it('reports a second mount beside the shell or in a route under it', async () => {
+      expect(
+        await inspectSite({
+          'layouts/BaseLayout.astro': `---\n${shellImport}${runtimeImport}---\n<SiteDocument><UIPrimitives /></SiteDocument>\n`
+        })
+      ).toEqual([
+        expect.objectContaining({
+          file: join('src', 'layouts', 'BaseLayout.astro'),
+          message: 'UIPrimitives is mounted in a file that renders SiteDocument, which mounts it already.',
+          rule: 'astro-runtime-duplicate'
+        })
+      ])
+
+      expect(
+        await inspectSite({
+          'layouts/BaseLayout.astro': `---\n${shellImport}---\n${shell}\n`,
+          'pages/about.astro': `---\n${runtimeImport}---\n<UIPrimitives />\n`
+        })
+      ).toEqual([
+        expect.objectContaining({ file: join('src', 'pages', 'about.astro'), rule: 'astro-runtime-duplicate' })
+      ])
+    })
+  })
+
   it('does not count type-only runtime bindings or similarly prefixed tags', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-alias-boundary-'))
 
@@ -885,6 +960,16 @@ test.each([
     true
   ],
   [
+    'dots-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"dots\"><Card>Preview</Card></section>",
+    false
+  ],
+  [
+    'dots-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/dots.css'\nconst View = () => <section data-lumen-preset=\"dots\"><Card>Preview</Card></section>",
+    true
+  ],
+  [
     'mono-missing',
     "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"mono\"><Card>Preview</Card></section>",
     false
@@ -1412,6 +1497,66 @@ describe('Lumen 7 retired and moved exports', () => {
   })
 })
 
+describe('Lumen 7.1 deprecated Particles', () => {
+  const inspectFile = async (name: string, source: string) => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-particles-'))
+
+    try {
+      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
+      await writeFile(join(root, name), source)
+
+      const report = await inspectLumenIntegration(root)
+
+      return report.findings.filter(item => item.rule === 'deprecated-particles')
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+
+  it.each([
+    ['@santi020k/lumen-astro', 'Particles'],
+    ['@santi020k/lumen-elements', 'LumenParticlesElement'],
+    ['@santi020k/lumen-elements/define', 'LumenParticlesElement'],
+    ['@santi020k/lumen-react', 'Particles'],
+    ['@santi020k/lumen-react', 'ParticlesProps'],
+    ['@santi020k/lumen-react/server', 'Particles']
+  ])('suggests DotField for an aliased %s %s import without failing the check', async (moduleName, name) => {
+    const findings = await inspectFile('page.ts', `import { ${name} as Dust } from '${moduleName}'\n`)
+
+    expect(findings).toHaveLength(1)
+    expect(findings[0]?.severity).toBe('advisory')
+    expect(findings[0]?.message).toContain('still works')
+    expect(findings[0]?.remediation).toContain('DotField')
+  })
+
+  it('finds the direct Astro import, the element and the stylesheet', async () => {
+    const astro = "---\nimport Dust from '@santi020k/lumen-astro/components/Particles.astro'\n---\n<Dust />\n"
+
+    expect(await inspectFile('page.astro', astro)).toHaveLength(1)
+
+    const elements = await inspectFile('page.html', '<lumen-particles density="low"></lumen-particles>')
+
+    expect(elements).toMatchObject([{ file: 'page.html' }])
+    expect(elements[0]?.remediation).toContain('lumen-dot-field')
+
+    const sheets = await inspectFile('app.css', "@import '@santi020k/lumen-react/styles/components/particles.css';")
+
+    expect(sheets).toHaveLength(1)
+    expect(sheets[0]?.remediation).toContain('dot-field.css')
+  })
+
+  it('leaves the replacement and other particle libraries alone', async () => {
+    const source = [
+      "import { DotField } from '@santi020k/lumen-react'",
+      "import { Particles } from '@tsparticles/react'",
+      "import './styles/components/particles.css'",
+      'export const Hero = () => <lumen-particles-hero />'
+    ].join('\n')
+
+    expect(await inspectFile('hero.tsx', source)).toEqual([])
+  })
+})
+
 describe('Lumen 7 moved Elements imports', () => {
   const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-v7-elements-'))
@@ -1526,5 +1671,60 @@ describe('Lumen 7 moved React Native imports', () => {
     const rules = (await inspectFile('App.tsx', source)).map(item => item.rule)
 
     expect(rules).not.toContain('moved-react-native-export')
+  })
+})
+
+describe('components deprecated in Lumen 7.1', () => {
+  const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-deprecated-components-'))
+
+    try {
+      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
+      await writeFile(join(root, name), source)
+
+      const report = await inspectLumenIntegration(root)
+
+      return report.findings.filter(item => item.rule === 'deprecated-component')
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+
+  it.each([
+    ['@santi020k/lumen-astro', 'Marker', 'StatusDot'],
+    ['@santi020k/lumen-react', 'Note', 'Callout'],
+    ['@santi020k/lumen-react', 'AffixProps', 'position: sticky'],
+    ['@santi020k/lumen-react/server', 'Direction', 'dir attribute'],
+    ['@santi020k/lumen-elements', 'LumenAnimatedPortraitElement', 'Image with Badge'],
+    ['@santi020k/lumen-elements/components/foundations', 'LumenDirectionElement', 'dir attribute']
+  ])('suggests a replacement for an aliased %s %s import without failing the check', async (moduleName, name, hint) => {
+    const findings = await inspectFile('page.ts', `import { ${name} as Old } from '${moduleName}'\n`)
+
+    expect(findings).toHaveLength(1)
+    expect(findings[0]?.severity).toBe('advisory')
+    expect(findings[0]?.message).toContain('still works')
+    expect(findings[0]?.remediation).toContain(hint)
+  })
+
+  it('finds the direct Astro import, the element and the stylesheet', async () => {
+    const astro = "---\nimport Aside from '@santi020k/lumen-astro/components/Note.astro'\n---\n<Aside />\n"
+
+    expect(await inspectFile('page.astro', astro)).toHaveLength(1)
+    expect(await inspectFile('page.html', '<lumen-affix offset="8"></lumen-affix>')).toHaveLength(1)
+    expect(await inspectFile('app.css', "@import '@santi020k/lumen-react/styles/components/marker.css';")).toHaveLength(
+      1
+    )
+  })
+
+  it('leaves the replacements, other elements and other libraries alone', async () => {
+    const source = [
+      "import { Badge, Callout, StatusDot } from '@santi020k/lumen-react'",
+      "import { Marker } from 'react-map-gl'",
+      "import { Direction } from './compass'",
+      'export const view = <lumen-note-card />',
+      ''
+    ].join('\n')
+
+    expect(await inspectFile('page.tsx', source)).toEqual([])
   })
 })

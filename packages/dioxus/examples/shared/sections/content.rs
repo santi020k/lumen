@@ -49,6 +49,7 @@ pub fn ContentSection() -> Element {
 }
 
 /// Eyebrow, Typography, Kbd, Marker, Pill, `FloatingBadge`, Item, and Note.
+#[allow(deprecated)]
 #[component]
 fn TextParts() -> Element {
     let mut filter = use_signal(|| "all");
@@ -162,7 +163,7 @@ fn CodeSamples() -> Element {
     let mut manager = use_signal(|| "cargo".to_string());
     let items = vec![
         CodeTabsItem::new("cargo", "cargo add lumen-dioxus").language("bash"),
-        CodeTabsItem::new("toml", "lumen-dioxus = \"7.0\"").language("toml"),
+        CodeTabsItem::new("toml", "lumen-dioxus = \"7.1\"").language("toml"),
     ];
 
     rsx! {
@@ -440,7 +441,7 @@ fn Social() -> Element {
     }
 }
 
-/// `SecretValue` with a supplied value and with a loader.
+/// `SecretValue` with a supplied value, drawn in dots, and with a loader.
 #[component]
 fn Secrets() -> Element {
     let mut state = use_signal(|| "hidden".to_string());
@@ -451,6 +452,7 @@ fn Secrets() -> Element {
                 label: "API key",
                 value: "sk_test_example_key_1234",
                 auto_hide_after: 10_000.0,
+                dots: true,
                 on_state_change: move |next: SecretValueState| state.set(next.as_str().to_string()),
             }
             SecretValue {

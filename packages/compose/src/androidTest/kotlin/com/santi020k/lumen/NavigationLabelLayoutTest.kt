@@ -53,13 +53,13 @@ class NavigationLabelLayoutTest {
         }
         val normalLayouts = mutableListOf<TextLayoutResult>()
         rule.onNodeWithText("Components", useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(normalLayouts) }
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(normalLayouts)) }
         assertFalse(normalLayouts.single().isLineEllipsized(0))
 
         rule.runOnIdle { width.value = 320.dp; fontScale.value = 1.6f }
         val enlargedLayouts = mutableListOf<TextLayoutResult>()
         rule.onNodeWithText("Components", useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(enlargedLayouts) }
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(enlargedLayouts)) }
         assertTrue(enlargedLayouts.single().isLineEllipsized(0))
         assertEquals("Components", enlargedLayouts.single().layoutInput.text.text)
         rule.onNodeWithText("Components").performClick().assertIsSelected()

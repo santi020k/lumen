@@ -951,6 +951,66 @@
       }
     },
     {
+      "name": "question-form",
+      "description": "A form that asks one question at a time, with progress and Back and Next buttons",
+      "type": "recipe",
+      "components": ["Button", "ChoiceList", "Form", "Input", "Progress", "RadioCard", "Textarea"],
+      "files": ["docs/form-recipes.md"],
+      "setup": {
+        "astro": {
+          "dependencies": ["@santi020k/lumen-astro"],
+          "instructions": [
+            "Render question-form.astro with a unique id and your action URL, then replace the sample questions.",
+            "Keep data-question on each question, and validate every answer on the server."
+          ]
+        },
+        "react": {
+          "dependencies": ["@santi020k/lumen-react", "react", "react-dom"],
+          "instructions": [
+            "Render QuestionForm with your action URL and import the foundation stylesheet once. Update questionCount when you add or remove a question.",
+            "Validate every answer on the server."
+          ]
+        },
+        "elements": {
+          "dependencies": ["@santi020k/lumen-elements"],
+          "instructions": [
+            "Import the foundation stylesheet and question-form.ts. Replace the action URL and the sample questions in question-form.html.",
+            "Call bindQuestionForm(form) for forms you add later, and validate every answer on the server."
+          ]
+        }
+      }
+    },
+    {
+      "name": "sentence-form",
+      "description": "A short form written as sentences, with the fields inline in the text",
+      "type": "recipe",
+      "components": ["Button", "FieldError", "Form", "Input", "NativeSelect"],
+      "files": ["docs/form-recipes.md"],
+      "setup": {
+        "astro": {
+          "dependencies": ["@santi020k/lumen-astro"],
+          "instructions": [
+            "Render sentence-form.astro with a unique id and your action URL.",
+            "Validate on the server and return values and errors when the request fails."
+          ]
+        },
+        "react": {
+          "dependencies": ["@santi020k/lumen-react", "react", "react-dom"],
+          "instructions": [
+            "Render SentenceForm with your action URL and import the foundation stylesheet once.",
+            "Validate on the server and return values and errors when the request fails."
+          ]
+        },
+        "elements": {
+          "dependencies": ["@santi020k/lumen-elements"],
+          "instructions": [
+            "Import the foundation stylesheet and sentence-form.ts. Replace the action URL in sentence-form.html.",
+            "Validate on the server. Keep an aria-label on every field, because the sentence around it is not its name."
+          ]
+        }
+      }
+    },
+    {
       "name": "operational-records",
       "description": "Responsive records table with sort buttons, expandable rows, row action menu and edit dialog",
       "type": "recipe",
@@ -1612,7 +1672,7 @@
     {
       "name": "Callout",
       "type": "component",
-      "description": "Important notice or callout.",
+      "description": "Highlights an important explanation, caveat, or instruction within page content, with an optional label.",
       "category": "Feedback",
       "files": ["packages/astro/components/Callout.astro", "packages/astro/styles/lumen.css"],
       "dependencies": ["styles"]
@@ -1978,7 +2038,7 @@
     {
       "name": "Direction",
       "type": "component",
-      "description": "Controls directional layout and text flow.",
+      "description": "Deprecated on the web: set the dir attribute instead. Sets the text direction of a subtree.",
       "category": "Layout",
       "files": ["packages/astro/components/Direction.astro", "packages/astro/styles/lumen.css"],
       "dependencies": ["styles"]
@@ -2068,6 +2128,7 @@
       "files": [
         "packages/astro/components/Input.astro",
         "packages/astro/components/Label.astro",
+        "packages/astro/components/FieldError.astro",
         "packages/astro/components/Field.astro",
         "packages/astro/styles/lumen.css"
       ],
@@ -2084,7 +2145,7 @@
     {
       "name": "FloatingBadge",
       "type": "component",
-      "description": "A badge that floats above its container.",
+      "description": "Pins a notification count or short label over a corner of its positioned parent, such as an icon button or avatar.",
       "category": "Data display",
       "files": ["packages/astro/components/FloatingBadge.astro", "packages/astro/styles/lumen.css"],
       "dependencies": ["styles"]
@@ -2184,7 +2245,7 @@
     {
       "name": "Image",
       "type": "component",
-      "description": "Displays an image.",
+      "description": "Displays a responsive image with a chosen fit and corner radius, using Astro, Next.js or browser-native optimization.",
       "category": "Data display",
       "files": ["packages/astro/components/Image.astro", "packages/astro/styles/lumen.css"],
       "dependencies": ["styles"]
@@ -2369,6 +2430,118 @@
       "dependencies": ["styles", "runtime"]
     },
     {
+      "name": "SeatMap",
+      "type": "component",
+      "description": "Picks seats or shows how full a place is: cinema rows, a theater arc, a plane or bus cabin, or round tables, drawn as dots over native checkboxes.",
+      "category": "Forms",
+      "contract": {
+        "imports": {
+          "astro": "import { SeatMap } from '@santi020k/lumen-astro'",
+          "react": "import { SeatMap } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<SeatMap label=\"Choose your seats\" name=\"seats\" layout=\"rows\" plan={'ooo xxoo\\nooo oooo'} max={4} />",
+          "react": "<SeatMap label=\"Choose your seats\" name=\"seats\" plan={'ooo xxoo\\nooo oooo'} max={4} onValueChange={selected => setSeats(selected)} />",
+          "elements": "<lumen-seat-map label=\"Choose your seats\" name=\"seats\" max=\"4\" plan=\"ooo xxoo&#10;ooo oooo\"></lumen-seat-map>"
+        },
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "sections",
+            "type": "readonly LumenSeatSection[]"
+          },
+          {
+            "name": "rows",
+            "type": "readonly LumenSeatRow[]"
+          },
+          {
+            "name": "plan",
+            "type": "string"
+          },
+          {
+            "name": "capacity",
+            "type": "LumenSeatCapacityOptions"
+          },
+          {
+            "name": "layout",
+            "type": "'rows' | 'arc' | 'cabin' | 'tables'",
+            "default": "'rows'"
+          },
+          {
+            "name": "tiers",
+            "type": "readonly LumenSeatTier[]"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "max",
+            "type": "number"
+          },
+          {
+            "name": "defaultValue",
+            "type": "readonly string[]"
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "stage",
+            "type": "string | false"
+          },
+          {
+            "name": "showKey",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "showSummary",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "size",
+            "type": "'sm' | 'md' | 'lg'",
+            "default": "'md'"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<LumenSeatMapLabels>"
+          }
+        ],
+        "events": ["ui:seat-map-change"],
+        "runtime": "Mount the default export from @santi020k/lumen-astro/runtime once above the component. Seats are native checkboxes that submit under name without it; the runtime adds arrow keys, the maximum, the live summary and the ui:seat-map-change event with detail.selected. Check every seat again on the server before booking it.",
+        "stylingParts": ["seat-map", "seat-map-viewport", "seat-map-plan", "seat-map-key", "seat-map-summary"],
+        "tokens": ["ink", "ink-soft", "ink-muted", "surface", "line", "brand", "brand-solid", "on-brand", "accent"]
+      },
+      "files": [
+        "packages/core/src/seat-map.ts",
+        "packages/core/src/seat-map-controller.ts",
+        "packages/astro/components/SeatMap.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
       "name": "InstallCommand",
       "type": "component",
       "description": "Shows a one-line install or setup command with a copy action that copies the command without its prompt.",
@@ -2434,7 +2607,7 @@
     {
       "name": "Link",
       "type": "component",
-      "description": "A standard link.",
+      "description": "Styles inline text navigation as a native anchor, with an optional new-tab treatment.",
       "category": "Navigation",
       "files": ["packages/astro/components/Link.astro", "packages/astro/styles/lumen.css"],
       "dependencies": ["styles"]
@@ -2484,7 +2657,7 @@
     {
       "name": "Marker",
       "type": "component",
-      "description": "Highlights status, position, or annotations.",
+      "description": "Deprecated: use Badge with dot, or StatusDot beside plain text. Shows a colored dot before a short status.",
       "category": "Data display",
       "files": ["packages/astro/components/Marker.astro", "packages/astro/styles/lumen.css"],
       "dependencies": ["styles"]
@@ -2561,10 +2734,14 @@
     {
       "name": "NumberField",
       "type": "component",
-      "description": "Captures constrained numeric values.",
+      "description": "Captures constrained numeric values with optional step buttons.",
       "category": "Forms",
-      "files": ["packages/astro/components/NumberField.astro", "packages/astro/styles/lumen.css"],
-      "dependencies": ["styles"]
+      "files": [
+        "packages/astro/components/NumberField.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["Button", "styles", "runtime"]
     },
     {
       "name": "PageHeader",
@@ -3109,6 +3286,45 @@
       "type": "component",
       "description": "Toggles the color theme.",
       "category": "Actions",
+      "contract": {
+        "imports": {
+          "astro": "import { ThemeToggle } from '@santi020k/lumen-astro'",
+          "react": "import { ThemeToggle, useThemeToggle } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<ThemeToggle transition=\"dots\" />",
+          "react": "const { isDark, toggleTheme } = useThemeToggle({ transition: 'dots' }); <ThemeToggle aria-pressed={isDark} onClick={toggleTheme} />",
+          "elements": "<lumen-theme-toggle transition=\"dots\"></lumen-theme-toggle>"
+        },
+        "props": [
+          {
+            "name": "lightTheme",
+            "type": "string",
+            "default": "light"
+          },
+          {
+            "name": "darkTheme",
+            "type": "string",
+            "default": "dark"
+          },
+          {
+            "name": "storageKey",
+            "type": "string",
+            "default": "lumen-theme"
+          },
+          {
+            "name": "system",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "transition",
+            "type": "circle | dots | none",
+            "default": "circle"
+          }
+        ]
+      },
       "files": ["packages/astro/components/ThemeToggle.astro", "packages/astro/styles/lumen.css"],
       "dependencies": ["styles"]
     },
@@ -3217,15 +3433,2326 @@
       "name": "LanguageToggle",
       "type": "component",
       "category": "Actions",
-      "description": "A Language Toggle component.",
+      "description": "Switches the page language from a compact button or a segmented list of translated routes.",
       "files": ["packages/astro/components/LanguageToggle.astro", "packages/react/src/components.tsx"]
     },
     {
       "name": "Particles",
       "type": "component",
       "category": "Layout",
-      "description": "A particles component.",
+      "description": "Deprecated: use DotField. A field of particles that drift behind content.",
       "files": ["packages/astro/components/Particles.astro", "packages/react/src/components.tsx"]
+    },
+    {
+      "name": "DotChart",
+      "type": "component",
+      "category": "Data display",
+      "description": "Shows one dot for each item and packs the dots into groups, up to 2,000 items. A new question sends the same dots to their new groups, and loose dots mark the items that are still open.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotChart } from '@santi020k/lumen-astro'",
+          "react": "import { DotChart } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotChart label=\"Replies by city\" data={guests} groupBy=\"city\" colorBy=\"reply\" />",
+          "react": "<DotChart label=\"Replies by city\" data={guests} groupBy=\"city\" colorBy=\"reply\" />",
+          "elements": "<lumen-dot-chart label=\"Replies by city\" group-by=\"city\" color-by=\"reply\" data='[{\"city\":\"Lisbon\",\"reply\":\"Yes\"},{\"city\":\"Porto\",\"reply\":\"No\"}]'></lumen-dot-chart>"
+        },
+        "props": [
+          {
+            "name": "data",
+            "type": "readonly LumenDotChartItem[]",
+            "required": true
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "groupBy",
+            "type": "string"
+          },
+          {
+            "name": "colorBy",
+            "type": "string"
+          },
+          {
+            "name": "totalLabel",
+            "type": "string",
+            "default": "Total"
+          },
+          {
+            "name": "otherLabel",
+            "type": "string",
+            "default": "Other"
+          },
+          {
+            "name": "pendingLabel",
+            "type": "string",
+            "default": "Pending"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotChart.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-views.tsx",
+        "packages/elements/src/components/dot-views.ts",
+        "packages/core/src/dot-chart.ts",
+        "packages/core/src/dot-chart-model.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotBorder",
+      "type": "component",
+      "category": "Layout",
+      "description": "Lights a dotted perimeter around content on hover and keyboard focus.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotBorder } from '@santi020k/lumen-astro'",
+          "react": "import { DotBorder } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotBorder>Explore</DotBorder>",
+          "react": "<DotBorder>Explore</DotBorder>",
+          "elements": "<lumen-dot-border>Explore</lumen-dot-border>"
+        },
+        "props": [
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotBorder.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotBurst",
+      "type": "component",
+      "category": "Feedback",
+      "description": "Sends a brief spray of dots from an action when activated.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotBurst } from '@santi020k/lumen-astro'",
+          "react": "import { DotBurst } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotBurst>Celebrate</DotBurst>",
+          "react": "<DotBurst>Celebrate</DotBurst>",
+          "elements": "<lumen-dot-burst>Celebrate</lumen-dot-burst>"
+        },
+        "props": [
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotBurst.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotConstellation",
+      "type": "component",
+      "category": "Navigation",
+      "description": "Groups links or buttons into an interactive map of connected dots.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotConstellation } from '@santi020k/lumen-astro'",
+          "react": "import { DotConstellation } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotConstellation><Link data-dot-group=\"Web\" href=\"/docs/components/button\">Button</Link><Link data-dot-group=\"Web\" href=\"/docs/components/input\">Input</Link><Link data-dot-group=\"Motion\" href=\"/docs/components/dot-field\">DotField</Link></DotConstellation>",
+          "react": "<DotConstellation><Link data-dot-group=\"Web\" href=\"/docs/components/button\">Button</Link><Link data-dot-group=\"Web\" href=\"/docs/components/input\">Input</Link><Link data-dot-group=\"Motion\" href=\"/docs/components/dot-field\">DotField</Link></DotConstellation>",
+          "elements": "<lumen-dot-constellation><lumen-link data-dot-group=\"Web\" href=\"/docs/components/button\">Button</lumen-link><lumen-link data-dot-group=\"Web\" href=\"/docs/components/input\">Input</lumen-link><lumen-link data-dot-group=\"Motion\" href=\"/docs/components/dot-field\">DotField</lumen-link></lumen-dot-constellation>"
+        },
+        "props": [
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotConstellation.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotDrawing",
+      "type": "component",
+      "category": "Forms",
+      "description": "Turns a pointer or keyboard sketch into dots and exportable SVG path data.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotDrawing } from '@santi020k/lumen-astro'",
+          "react": "import { DotDrawing } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotDrawing label=\"Sketch with arrows and Space. Delete clears the drawing.\" value=\"33445566778899\" />",
+          "react": "<DotDrawing label=\"Sketch with arrows and Space. Delete clears the drawing.\" value=\"33445566778899\" />",
+          "elements": "<lumen-dot-drawing label=\"Sketch with arrows and Space. Delete clears the drawing.\" value=\"33445566778899\"></lumen-dot-drawing>"
+        },
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotDrawing.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotScroll",
+      "type": "component",
+      "category": "Data display",
+      "description": "Moves dots between SVG outlines as the page scrolls.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotScroll } from '@santi020k/lumen-astro'",
+          "react": "import { DotScroll } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotScroll paths=\"M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58\" />",
+          "react": "<DotScroll paths=\"M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58\" />",
+          "elements": "<lumen-dot-scroll paths=\"M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58\"></lumen-dot-scroll>"
+        },
+        "props": [
+          {
+            "name": "paths",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "progress",
+            "type": "number"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotScroll.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotCounter",
+      "type": "component",
+      "category": "Layout",
+      "description": "Displays a number that reforms from dots when its value changes.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotCounter } from '@santi020k/lumen-astro'",
+          "react": "import { DotCounter } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotCounter value={280} />",
+          "react": "<DotCounter value={280} />",
+          "elements": "<lumen-dot-counter value=\"280\"></lumen-dot-counter>"
+        },
+        "props": [
+          {
+            "name": "value",
+            "type": "number",
+            "required": true
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotCounter.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts",
+        "packages/core/src/dot-lettering.ts",
+        "packages/core/src/dot-scenes.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotDissolve",
+      "type": "component",
+      "category": "Layout",
+      "description": "Scatters a surface into dots on hover or focus and restores it on exit.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotDissolve } from '@santi020k/lumen-astro'",
+          "react": "import { DotDissolve } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotDissolve><span>Explore Lumen</span></DotDissolve>",
+          "react": "<DotDissolve><span>Explore Lumen</span></DotDissolve>",
+          "elements": "<lumen-dot-dissolve><span>Explore Lumen</span></lumen-dot-dissolve>"
+        },
+        "props": [
+          {
+            "name": "phase",
+            "type": "string",
+            "default": "none"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotDissolve.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts",
+        "packages/core/src/dot-lettering.ts",
+        "packages/core/src/dot-scenes.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotMagnet",
+      "type": "component",
+      "category": "Layout",
+      "description": "Pulls dotted lettering toward the pointer and scatters it on press.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotMagnet } from '@santi020k/lumen-astro'",
+          "react": "import { DotMagnet } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotMagnet text=\"Lumen\" />",
+          "react": "<DotMagnet text=\"Lumen\" />",
+          "elements": "<lumen-dot-magnet text=\"Lumen\"></lumen-dot-magnet>"
+        },
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotMagnet.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts",
+        "packages/core/src/dot-lettering.ts",
+        "packages/core/src/dot-scenes.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotPageTransition",
+      "type": "component",
+      "category": "Layout",
+      "description": "Moves dots between the outgoing and incoming page titles.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotPageTransition } from '@santi020k/lumen-astro'",
+          "react": "import { DotPageTransition } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotPageTransition text=\"Guides\" from=\"Docs\" />",
+          "react": "<DotPageTransition text=\"Guides\" from=\"Docs\" />",
+          "elements": "<lumen-dot-page-transition text=\"Guides\" from=\"Docs\"></lumen-dot-page-transition>"
+        },
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "from",
+            "type": "string",
+            "default": "none"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotPageTransition.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts",
+        "packages/core/src/dot-lettering.ts",
+        "packages/core/src/dot-scenes.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotPoster",
+      "type": "component",
+      "category": "Layout",
+      "description": "Draws a repeatable composition of flowing dot ribbons from a seed.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotPoster } from '@santi020k/lumen-astro'",
+          "react": "import { DotPoster } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotPoster seed=\"Aurora\" />",
+          "react": "<DotPoster seed=\"Aurora\" />",
+          "elements": "<lumen-dot-poster seed=\"Aurora\"></lumen-dot-poster>"
+        },
+        "props": [
+          {
+            "name": "seed",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotPoster.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts",
+        "packages/core/src/dot-lettering.ts",
+        "packages/core/src/dot-scenes.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotReadingProgress",
+      "type": "component",
+      "category": "Layout",
+      "description": "Lights up a row of dots as the reader moves through a document.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotReadingProgress } from '@santi020k/lumen-astro'",
+          "react": "import { DotReadingProgress } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotReadingProgress />",
+          "react": "<DotReadingProgress />",
+          "elements": "<lumen-dot-reading-progress></lumen-dot-reading-progress>"
+        },
+        "props": [
+          {
+            "name": "target",
+            "type": "string",
+            "default": "document"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotReadingProgress.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts",
+        "packages/core/src/dot-lettering.ts",
+        "packages/core/src/dot-scenes.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotReveal",
+      "type": "component",
+      "category": "Layout",
+      "description": "Assembles visible content through a field of expanding dots.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotReveal } from '@santi020k/lumen-astro'",
+          "react": "import { DotReveal } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotReveal><span>Explore Lumen</span></DotReveal>",
+          "react": "<DotReveal><span>Explore Lumen</span></DotReveal>",
+          "elements": "<lumen-dot-reveal><span>Explore Lumen</span></lumen-dot-reveal>"
+        },
+        "props": [
+          {
+            "name": "phase",
+            "type": "string",
+            "default": "none"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotReveal.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts",
+        "packages/core/src/dot-lettering.ts",
+        "packages/core/src/dot-scenes.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotScramble",
+      "type": "component",
+      "category": "Layout",
+      "description": "Resolves a shuffled grid of dotted letters into a readable word.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotScramble } from '@santi020k/lumen-astro'",
+          "react": "import { DotScramble } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotScramble text=\"Hello\" />",
+          "react": "<DotScramble text=\"Hello\" />",
+          "elements": "<lumen-dot-scramble text=\"Hello\"></lumen-dot-scramble>"
+        },
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotScramble.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts",
+        "packages/core/src/dot-lettering.ts",
+        "packages/core/src/dot-scenes.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotTicker",
+      "type": "component",
+      "category": "Layout",
+      "description": "Loops a dotted line of text across the available width.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotTicker } from '@santi020k/lumen-astro'",
+          "react": "import { DotTicker } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotTicker text=\"Design · Build · Share ·\" />",
+          "react": "<DotTicker text=\"Design · Build · Share ·\" />",
+          "elements": "<lumen-dot-ticker text=\"Design · Build · Share ·\"></lumen-dot-ticker>"
+        },
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "speed",
+            "type": "number",
+            "default": "1"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotTicker.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts",
+        "packages/core/src/dot-lettering.ts",
+        "packages/core/src/dot-scenes.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotTypography",
+      "type": "component",
+      "category": "Layout",
+      "description": "Draws responsive multiline headings in dots using the surrounding font.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotTypography } from '@santi020k/lumen-astro'",
+          "react": "import { DotTypography } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotTypography text=\"Hello world\" />",
+          "react": "<DotTypography text=\"Hello world\" />",
+          "elements": "<lumen-dot-typography text=\"Hello world\"></lumen-dot-typography>"
+        },
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotTypography.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts",
+        "packages/core/src/dot-lettering.ts",
+        "packages/core/src/dot-scenes.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotScene",
+      "type": "component",
+      "category": "Layout",
+      "description": "Combines multiple particle layers on one responsive canvas.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotScene } from '@santi020k/lumen-astro'",
+          "react": "import { DotScene } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotScene />",
+          "react": "<DotScene />",
+          "elements": "<lumen-dot-scene></lumen-dot-scene>"
+        },
+        "props": [
+          {
+            "name": "config",
+            "type": "string"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotScene.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-studio.ts",
+        "packages/core/src/dot-composition.ts",
+        "packages/core/src/dot-points.ts",
+        "packages/core/src/dot-renderer.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotSequence",
+      "type": "component",
+      "category": "Layout",
+      "description": "Moves particles between a sequence of shapes, words and images.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotSequence } from '@santi020k/lumen-astro'",
+          "react": "import { DotSequence } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotSequence />",
+          "react": "<DotSequence />",
+          "elements": "<lumen-dot-sequence></lumen-dot-sequence>"
+        },
+        "props": [
+          {
+            "name": "config",
+            "type": "string"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotSequence.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-studio.ts",
+        "packages/core/src/dot-composition.ts",
+        "packages/core/src/dot-points.ts",
+        "packages/core/src/dot-renderer.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotGeometry",
+      "type": "component",
+      "category": "Layout",
+      "description": "Projects rotating three-dimensional shapes into dots.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotGeometry } from '@santi020k/lumen-astro'",
+          "react": "import { DotGeometry } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotGeometry />",
+          "react": "<DotGeometry />",
+          "elements": "<lumen-dot-geometry></lumen-dot-geometry>"
+        },
+        "props": [
+          {
+            "name": "config",
+            "type": "string"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotGeometry.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-studio.ts",
+        "packages/core/src/dot-composition.ts",
+        "packages/core/src/dot-points.ts",
+        "packages/core/src/dot-renderer.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotAudio",
+      "type": "component",
+      "category": "Layout",
+      "description": "Paints a particle wave from audio levels.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotAudio } from '@santi020k/lumen-astro'",
+          "react": "import { DotAudio } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotAudio />",
+          "react": "<DotAudio />",
+          "elements": "<lumen-dot-audio></lumen-dot-audio>"
+        },
+        "props": [
+          {
+            "name": "config",
+            "type": "string"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotAudio.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-studio.ts",
+        "packages/core/src/dot-composition.ts",
+        "packages/core/src/dot-points.ts",
+        "packages/core/src/dot-renderer.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotPhysics",
+      "type": "component",
+      "category": "Layout",
+      "description": "Moves particles in response to pointer forces.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotPhysics } from '@santi020k/lumen-astro'",
+          "react": "import { DotPhysics } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotPhysics />",
+          "react": "<DotPhysics />",
+          "elements": "<lumen-dot-physics></lumen-dot-physics>"
+        },
+        "props": [
+          {
+            "name": "config",
+            "type": "string"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotPhysics.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-studio.ts",
+        "packages/core/src/dot-composition.ts",
+        "packages/core/src/dot-points.ts",
+        "packages/core/src/dot-renderer.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotIllustration",
+      "type": "component",
+      "category": "Layout",
+      "description": "Draws a reusable dotted illustration.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotIllustration } from '@santi020k/lumen-astro'",
+          "react": "import { DotIllustration } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotIllustration />",
+          "react": "<DotIllustration />",
+          "elements": "<lumen-dot-illustration></lumen-dot-illustration>"
+        },
+        "props": [
+          {
+            "name": "config",
+            "type": "string"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotIllustration.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-studio.ts",
+        "packages/core/src/dot-composition.ts",
+        "packages/core/src/dot-points.ts",
+        "packages/core/src/dot-renderer.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotGradient",
+      "type": "component",
+      "category": "Layout",
+      "description": "Blends color stops through a moving dot field.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotGradient } from '@santi020k/lumen-astro'",
+          "react": "import { DotGradient } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotGradient />",
+          "react": "<DotGradient />",
+          "elements": "<lumen-dot-gradient></lumen-dot-gradient>"
+        },
+        "props": [
+          {
+            "name": "config",
+            "type": "string"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotGradient.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-studio.ts",
+        "packages/core/src/dot-composition.ts",
+        "packages/core/src/dot-points.ts",
+        "packages/core/src/dot-renderer.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotSignature",
+      "type": "component",
+      "category": "Layout",
+      "description": "Captures handwriting as a dotted trace.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotSignature } from '@santi020k/lumen-astro'",
+          "react": "import { DotSignature } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotSignature />",
+          "react": "<DotSignature />",
+          "elements": "<lumen-dot-signature></lumen-dot-signature>"
+        },
+        "props": [
+          {
+            "name": "config",
+            "type": "string"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotSignature.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-studio.ts",
+        "packages/core/src/dot-composition.ts",
+        "packages/core/src/dot-points.ts",
+        "packages/core/src/dot-renderer.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "AnimationTimeline",
+      "type": "component",
+      "category": "Layout",
+      "description": "Arranges draggable scenes along a playback range.",
+      "contract": {
+        "imports": {
+          "astro": "import { AnimationTimeline, Slider, Button } from '@santi020k/lumen-astro'",
+          "react": "import { AnimationTimeline, Slider, Button } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<AnimationTimeline><Slider aria-label=\"Position\" value=\"25\" /><Button data-scene=\"0\">First</Button><Button data-scene=\"1\">Next</Button></AnimationTimeline>",
+          "react": "<AnimationTimeline><Slider aria-label=\"Position\" value=\"25\" /><Button data-scene=\"0\">First</Button><Button data-scene=\"1\">Next</Button></AnimationTimeline>",
+          "elements": "<lumen-animation-timeline>Editor</lumen-animation-timeline>"
+        },
+        "props": []
+      },
+      "files": [
+        "packages/astro/components/AnimationTimeline.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-editor.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "KeyframeEditor",
+      "type": "component",
+      "category": "Layout",
+      "description": "Positions the playback position among property keyframes.",
+      "contract": {
+        "imports": {
+          "astro": "import { KeyframeEditor, Slider, Button } from '@santi020k/lumen-astro'",
+          "react": "import { KeyframeEditor, Slider, Button } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<KeyframeEditor><Slider aria-label=\"Key position\" value=\"40\" /><Button>Start</Button><Button>End</Button></KeyframeEditor>",
+          "react": "<KeyframeEditor><Slider aria-label=\"Key position\" value=\"40\" /><Button>Start</Button><Button>End</Button></KeyframeEditor>",
+          "elements": "<lumen-keyframe-editor>Editor</lumen-keyframe-editor>"
+        },
+        "props": []
+      },
+      "files": [
+        "packages/astro/components/KeyframeEditor.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-editor.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "GradientEditor",
+      "type": "component",
+      "category": "Layout",
+      "description": "Previews a gradient from editable color stops.",
+      "contract": {
+        "imports": {
+          "astro": "import { GradientEditor, ColorPicker } from '@santi020k/lumen-astro'",
+          "react": "import { GradientEditor, ColorPicker } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<GradientEditor><ColorPicker aria-label=\"Start\" value=\"#9281ff\" /><ColorPicker aria-label=\"End\" value=\"#60efe4\" /></GradientEditor>",
+          "react": "<GradientEditor><ColorPicker aria-label=\"Start\" value=\"#9281ff\" /><ColorPicker aria-label=\"End\" value=\"#60efe4\" /></GradientEditor>",
+          "elements": "<lumen-gradient-editor>Editor</lumen-gradient-editor>"
+        },
+        "props": []
+      },
+      "files": [
+        "packages/astro/components/GradientEditor.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-editor.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "CanvasToolbar",
+      "type": "component",
+      "category": "Layout",
+      "description": "Groups canvas actions with arrow key navigation.",
+      "contract": {
+        "imports": {
+          "astro": "import { CanvasToolbar, Button } from '@santi020k/lumen-astro'",
+          "react": "import { CanvasToolbar, Button } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<CanvasToolbar><Button>Undo</Button><Button>Redo</Button></CanvasToolbar>",
+          "react": "<CanvasToolbar><Button>Undo</Button><Button>Redo</Button></CanvasToolbar>",
+          "elements": "<lumen-canvas-toolbar>Editor</lumen-canvas-toolbar>"
+        },
+        "props": []
+      },
+      "files": [
+        "packages/astro/components/CanvasToolbar.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-editor.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "PresetGallery",
+      "type": "component",
+      "category": "Layout",
+      "description": "Filters a collection of selectable visual presets.",
+      "contract": {
+        "imports": {
+          "astro": "import { PresetGallery, Input, Button } from '@santi020k/lumen-astro'",
+          "react": "import { PresetGallery, Input, Button } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<PresetGallery><Input type=\"search\" aria-label=\"Filter presets\" /><Button data-preset=\"sun\">Sun</Button><Button data-preset=\"moon\">Moon</Button></PresetGallery>",
+          "react": "<PresetGallery><Input type=\"search\" aria-label=\"Filter presets\" /><Button data-preset=\"sun\">Sun</Button><Button data-preset=\"moon\">Moon</Button></PresetGallery>",
+          "elements": "<lumen-preset-gallery>Editor</lumen-preset-gallery>"
+        },
+        "props": []
+      },
+      "files": [
+        "packages/astro/components/PresetGallery.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-editor.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotSpectrum",
+      "type": "component",
+      "category": "Layout",
+      "description": "Draws a flowing ribbon of dots in a gradient of theme colors.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotSpectrum } from '@santi020k/lumen-astro'",
+          "react": "import { DotSpectrum } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotSpectrum speed={1} />",
+          "react": "<DotSpectrum speed={1} />",
+          "elements": "<lumen-dot-spectrum speed=\"1\"></lumen-dot-spectrum>"
+        },
+        "props": [
+          {
+            "name": "speed",
+            "type": "number",
+            "default": "1"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotSpectrum.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotTrail",
+      "type": "component",
+      "category": "Layout",
+      "description": "Traces an SVG path with a stream of fading dots.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotTrail } from '@santi020k/lumen-astro'",
+          "react": "import { DotTrail } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotTrail path=\"M4 73C19 73 17 15 40 24S56 94 78 52L96 19\" />",
+          "react": "<DotTrail path=\"M4 73C19 73 17 15 40 24S56 94 78 52L96 19\" />",
+          "elements": "<lumen-dot-trail path=\"M4 73C19 73 17 15 40 24S56 94 78 52L96 19\"></lumen-dot-trail>"
+        },
+        "props": [
+          {
+            "name": "path",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotTrail.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotTransition",
+      "type": "component",
+      "category": "Layout",
+      "description": "Reveals updated content through an expanding pattern of dots.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotTransition } from '@santi020k/lumen-astro'",
+          "react": "import { DotTransition } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotTransition><p>Project saved</p></DotTransition>",
+          "react": "<DotTransition><p>Project saved</p></DotTransition>",
+          "elements": "<lumen-dot-transition><p>Project saved</p></lumen-dot-transition>"
+        },
+        "props": [
+          {
+            "name": "phase",
+            "type": "string"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotTransition.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-effects.tsx",
+        "packages/elements/src/components/dot-effects.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-effects.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css",
+        "packages/core/src/dot-constellation.ts",
+        "packages/core/src/dot-drawing.ts",
+        "packages/core/src/dot-cells.ts"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotCursor",
+      "type": "component",
+      "category": "Layout",
+      "description": "Draws a short, fading trail behind a mouse or pen inside one region.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotCursor } from '@santi020k/lumen-astro'",
+          "react": "import { DotCursor } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotCursor>Move your pointer here</DotCursor>",
+          "react": "<DotCursor>Move your pointer here</DotCursor>",
+          "elements": "<lumen-dot-cursor>Move your pointer here</lumen-dot-cursor>"
+        },
+        "props": [
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotCursor.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-art.tsx",
+        "packages/elements/src/components/dot-art.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-cursor.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotField",
+      "type": "component",
+      "category": "Layout",
+      "description": "Draws a lattice, knot, orbit or wave that follows the pointer and keeps clear of content.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotField } from '@santi020k/lumen-astro'",
+          "react": "import { DotField } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotField><h1>Every trip, on one map</h1></DotField>",
+          "react": "<DotField><h1>Every trip, on one map</h1></DotField>",
+          "elements": "<lumen-dot-field><h1>Every trip, on one map</h1></lumen-dot-field>"
+        },
+        "props": [
+          {
+            "name": "backdrop",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "calm",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "density",
+            "type": "low | medium | high",
+            "default": "medium"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "pattern",
+            "type": "lattice | knot | orbit | wave",
+            "default": "lattice"
+          },
+          {
+            "name": "speed",
+            "type": "number",
+            "default": "1"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotField.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dots.tsx",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-field.ts",
+        "packages/core/src/dot-field-pattern.ts",
+        "packages/core/src/dot-regions.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-status-lattice.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotFlow",
+      "type": "component",
+      "category": "Data display",
+      "description": "Shows where an amount comes from and where it goes as one stream of dots, with each band as wide as its share. Amounts that haven't moved stay loose.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotFlow } from '@santi020k/lumen-astro'",
+          "react": "import { DotFlow } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotFlow label=\"July budget\" from={income} to={costs} />",
+          "react": "<DotFlow label=\"July budget\" from={income} to={costs} />",
+          "elements": "<lumen-dot-flow label=\"July budget\" from='[{\"label\":\"Salary\",\"value\":3200}]' to='[{\"label\":\"Rent\",\"value\":1400},{\"label\":\"Travel\",\"value\":1800,\"status\":\"pending\"}]'></lumen-dot-flow>"
+        },
+        "props": [
+          {
+            "name": "from",
+            "type": "readonly LumenDotFlowItem[]",
+            "required": true
+          },
+          {
+            "name": "to",
+            "type": "readonly LumenDotFlowItem[]",
+            "required": true
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "unit",
+            "type": "number"
+          },
+          {
+            "name": "fromLabel",
+            "type": "string",
+            "default": "From"
+          },
+          {
+            "name": "toLabel",
+            "type": "string",
+            "default": "To"
+          },
+          {
+            "name": "pendingLabel",
+            "type": "string",
+            "default": "Pending"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotFlow.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-views.tsx",
+        "packages/elements/src/components/dot-views.ts",
+        "packages/core/src/dot-flow.ts",
+        "packages/core/src/dot-flow-model.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotGlobe",
+      "type": "component",
+      "category": "Data display",
+      "description": "Draws a turning globe of dots with routes between countries or coordinates. Done routes are settled lines and planned ones flow as loose dots. People can drag it or use the arrow keys, and screen readers get the routes as a list.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotGlobe } from '@santi020k/lumen-astro'",
+          "react": "import { DotGlobe } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotGlobe label=\"Trips\" routes={[{ from: 'CO', to: 'JP', status: 'planned' }]} selected=\"CO-JP\" />",
+          "react": "<DotGlobe label=\"Trips\" routes={[{ from: 'CO', to: 'JP', status: 'planned' }]} selected=\"CO-JP\" />",
+          "elements": "<lumen-dot-globe label=\"Trips\" routes='[{\"from\":\"CO\",\"to\":\"JP\",\"status\":\"planned\"}]' selected=\"CO-JP\"></lumen-dot-globe>"
+        },
+        "props": [
+          {
+            "name": "routes",
+            "type": "readonly LumenDotGlobeRoute[]",
+            "required": true
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "selected",
+            "type": "string"
+          },
+          {
+            "name": "countryLabels",
+            "type": "Readonly<Record<string, string>>"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<LumenDotGlobeLabels>"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotGlobe.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-views.tsx",
+        "packages/elements/src/components/dot-views.ts",
+        "packages/core/src/dot-globe.ts",
+        "packages/core/src/dot-globe-model.ts",
+        "packages/core/src/dot-globe-land.generated.ts",
+        "packages/core/src/dot-globe-places.generated.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotImage",
+      "type": "component",
+      "category": "Media",
+      "description": "Gathers loose dots into a picture while it arrives, then settles into the photo. It can also stay a halftone in the photo's colors or in one theme color.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotImage } from '@santi020k/lumen-astro'",
+          "react": "import { DotImage } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotImage src=\"/lisbon.jpg\" alt=\"Rooftops in Lisbon\" width={1600} height={900} />",
+          "react": "<DotImage src=\"/lisbon.jpg\" alt=\"Rooftops in Lisbon\" width={1600} height={900} />",
+          "elements": "<lumen-dot-image src=\"/lisbon.jpg\" alt=\"Rooftops in Lisbon\" width=\"1600\" height=\"900\"></lumen-dot-image>"
+        },
+        "props": [
+          {
+            "name": "src",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "alt",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "variant",
+            "type": "photo | dots | theme",
+            "default": "photo"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotImage.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-views.tsx",
+        "packages/elements/src/components/dot-views.ts",
+        "packages/core/src/dot-image.ts",
+        "packages/core/src/dot-image-options.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotMorph",
+      "type": "component",
+      "category": "Data display",
+      "description": "Moves a set of dots between filled SVG paths as the mark changes.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotMorph } from '@santi020k/lumen-astro'",
+          "react": "import { DotMorph } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotMorph label=\"Diamond\" path=\"M12 1 23 12 12 23 1 12Z\" />",
+          "react": "<DotMorph label=\"Diamond\" path=\"M12 1 23 12 12 23 1 12Z\" />",
+          "elements": "<lumen-dot-morph label=\"Diamond\" path=\"M12 1 23 12 12 23 1 12Z\"></lumen-dot-morph>"
+        },
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "path",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "viewBox",
+            "type": "string",
+            "default": "0 0 24 24"
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "default": "640"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotMorph.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-art.tsx",
+        "packages/elements/src/components/dot-art.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-shape.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotProgress",
+      "type": "component",
+      "category": "Feedback",
+      "description": "Fills a circle, or any inline SVG shape, with dots as a goal gets closer. Amounts on their way hover above the level as loose dots, and reaching the goal sends a ripple through the shape.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotProgress } from '@santi020k/lumen-astro'",
+          "react": "import { DotProgress } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotProgress label=\"Trip savings\" value={620} max={1000} pending={80} />",
+          "react": "<DotProgress label=\"Trip savings\" value={620} max={1000} pending={80} />",
+          "elements": "<lumen-dot-progress label=\"Trip savings\" value=\"620\" max=\"1000\" pending=\"80\"></lumen-dot-progress>"
+        },
+        "props": [
+          {
+            "name": "value",
+            "type": "number"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "100"
+          },
+          {
+            "name": "pending",
+            "type": "number",
+            "default": "0"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "valueLabel",
+            "type": "string"
+          },
+          {
+            "name": "count",
+            "type": "number"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotProgress.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-views.tsx",
+        "packages/elements/src/components/dot-views.ts",
+        "packages/core/src/dot-progress.ts",
+        "packages/core/src/dot-progress-model.ts",
+        "packages/core/src/dot-shape.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotShape",
+      "type": "component",
+      "category": "Data display",
+      "description": "Draws short text, a number or an inline SVG mark in dots, optionally with an exact dot count. A new value sends the same dots to the new shape.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotShape } from '@santi020k/lumen-astro'",
+          "react": "import { DotShape } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotShape text=\"100\" />",
+          "react": "<DotShape text=\"100\" />",
+          "elements": "<lumen-dot-shape text=\"100\"></lumen-dot-shape>"
+        },
+        "props": [
+          {
+            "name": "text",
+            "type": "string"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "count",
+            "type": "number"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotShape.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dots.tsx",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-shape.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-status-lattice.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotStatus",
+      "type": "component",
+      "category": "Feedback",
+      "description": "A small loader made of dots that turn into a check or a cross. CSS animates it, so it works without JavaScript and inside buttons.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotStatus } from '@santi020k/lumen-astro'",
+          "react": "import { DotStatus } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotStatus status=\"pending\" label=\"Saving\" />",
+          "react": "<DotStatus status=\"pending\" label=\"Saving\" />",
+          "elements": "<lumen-dot-status status=\"pending\" label=\"Saving\"></lumen-dot-status>"
+        },
+        "props": [
+          {
+            "name": "status",
+            "type": "pending | success | error",
+            "default": "pending"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "pattern",
+            "type": "ripple | orbit | scan",
+            "default": "ripple"
+          },
+          {
+            "name": "size",
+            "type": "sm | md | lg",
+            "default": "md"
+          },
+          {
+            "name": "tone",
+            "type": "semantic | inherit",
+            "default": "semantic"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotStatus.astro",
+        "packages/react/src/dots.tsx",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-status.ts",
+        "packages/core/src/dot-status-lattice.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles"]
+    },
+    {
+      "name": "DotSurface",
+      "type": "component",
+      "category": "Feedback",
+      "description": "Scatters a card or panel into dots while its content is pending, then settles the dots into the finished content or into the danger color. A label announces each change.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotSurface } from '@santi020k/lumen-astro'",
+          "react": "import { DotSurface } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotSurface status=\"pending\" label=\"Adding your card\"><Card>Lumen Pay •••• 4821</Card></DotSurface>",
+          "react": "<DotSurface status={status} label={statusLabel}><Card>Lumen Pay •••• 4821</Card></DotSurface>",
+          "elements": "<lumen-dot-surface status=\"pending\" label=\"Adding your card\"><lumen-card>Lumen Pay •••• 4821</lumen-card></lumen-dot-surface>"
+        },
+        "props": [
+          {
+            "name": "status",
+            "type": "pending | ready | error",
+            "default": "pending"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotSurface.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dots.tsx",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-surface.ts",
+        "packages/core/src/dot-regions.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-status-lattice.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotText",
+      "type": "component",
+      "category": "Data display",
+      "description": "Reveals a short word or number in dots while keeping the text selectable.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotText } from '@santi020k/lumen-astro'",
+          "react": "import { DotText } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotText text=\"Hello\" />",
+          "react": "<DotText text=\"Hello\" />",
+          "elements": "<lumen-dot-text text=\"Hello\"></lumen-dot-text>"
+        },
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "reveal",
+            "type": "sweep | rise",
+            "default": "sweep"
+          },
+          {
+            "name": "count",
+            "type": "number"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotText.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-art.tsx",
+        "packages/elements/src/components/dot-art.ts",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-shape.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotVeil",
+      "type": "component",
+      "category": "Data display",
+      "description": "Covers a spoiler, a code or an answer with loose dots until someone asks for it. The page still contains the content, so it hides from view and does not protect.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotVeil } from '@santi020k/lumen-astro'",
+          "react": "import { DotVeil } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotVeil label=\"the ending\"><p>The butler did it.</p></DotVeil>",
+          "react": "<DotVeil label=\"the ending\"><p>The butler did it.</p></DotVeil>",
+          "elements": "<lumen-dot-veil label=\"the ending\"><p>The butler did it.</p></lumen-dot-veil>"
+        },
+        "props": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<LumenDotVeilLabels>"
+          },
+          {
+            "name": "tone",
+            "type": "neutral | brand | accent",
+            "default": "neutral"
+          }
+        ],
+        "events": ["ui:dot-veil-change"]
+      },
+      "files": [
+        "packages/astro/components/DotVeil.astro",
+        "packages/astro/runtime/controllers/dot-veil.ts",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dots.tsx",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-veil.ts",
+        "packages/core/src/dot-veil-options.ts",
+        "packages/core/src/dot-veil-model.ts",
+        "packages/core/src/dot-regions.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-status-lattice.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["Button", "styles", "runtime"]
+    },
+    {
+      "name": "VoiceRecorder",
+      "type": "component",
+      "category": "Media",
+      "description": "Record a short voice note, pause, preview it with DotWave and trim the WAV file that a multipart form submits.",
+      "contract": {
+        "imports": {
+          "astro": "import { VoiceRecorder } from '@santi020k/lumen-astro'",
+          "react": "import { VoiceRecorder } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<VoiceRecorder label=\"Voice note\" name=\"voice\" />",
+          "react": "<VoiceRecorder label=\"Voice note\" name=\"voice\" />",
+          "elements": "<lumen-voice-recorder label=\"Voice note\" name=\"voice\"></lumen-voice-recorder>"
+        },
+        "props": [
+          { "name": "name", "type": "string", "required": true },
+          { "name": "label", "type": "string", "required": true },
+          { "name": "disabled", "type": "boolean", "default": "false" },
+          { "name": "maxSeconds", "type": "number", "default": "120" },
+          { "name": "fallback", "type": "string" },
+          { "name": "labels", "type": "Partial<LumenVoiceRecorderLabels>" },
+          { "name": "onRecordingChange", "type": "(detail: LumenVoiceRecorderChangeDetail) => void" }
+        ],
+        "events": ["ui:voice-recorder-change"],
+        "runtime": "Mount UIPrimitives once in Astro. Use HTTPS or localhost and provide a text field. Only an explicit press requests microphone access. The recording stays on this device until the host submits it.",
+        "stylingParts": [
+          "voice-recorder",
+          "voice-recorder-capture",
+          "voice-recorder-meter",
+          "voice-recorder-time",
+          "voice-recorder-actions",
+          "voice-recorder-review",
+          "voice-recorder-trim",
+          "voice-recorder-status"
+        ],
+        "tokens": ["ink", "ink-soft", "surface", "surface-muted", "line", "brand", "danger"]
+      },
+      "files": [
+        "packages/core/src/voice-audio.ts",
+        "packages/core/src/voice-recorder.ts",
+        "packages/astro/components/VoiceRecorder.astro",
+        "packages/astro/runtime/controllers/voice-recorder.ts",
+        "packages/react/src/voice-recorder.tsx",
+        "packages/elements/src/components/voice-recorder.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["Button", "DotWave", "styles", "runtime"]
+    },
+    {
+      "name": "DotWave",
+      "type": "component",
+      "category": "Media",
+      "description": "Plays a sound over a wave of dots that settle as you hear them. It has a play button, a position control and the time, and falls back to the browser's own player without JavaScript.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotWave } from '@santi020k/lumen-astro'",
+          "react": "import { DotWave } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotWave label=\"Rain in the old town\" src=\"/rain.mp3\" />",
+          "react": "<DotWave label=\"Rain in the old town\" src=\"/rain.mp3\" />",
+          "elements": "<lumen-dot-wave label=\"Rain in the old town\" src=\"/rain.mp3\"></lumen-dot-wave>"
+        },
+        "props": [
+          {
+            "name": "src",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "peaks",
+            "type": "readonly number[]"
+          },
+          {
+            "name": "duration",
+            "type": "number"
+          },
+          {
+            "name": "preload",
+            "type": "none | metadata | auto",
+            "default": "metadata"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<LumenDotWaveLabels>"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotWave.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dot-views.tsx",
+        "packages/elements/src/components/dot-views.ts",
+        "packages/core/src/dot-wave.ts",
+        "packages/core/src/dot-wave-options.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "MotionToggle",
+      "type": "component",
+      "category": "Actions",
+      "description": "Pauses every Lumen animation on the page and remembers the choice. It hides itself when the system already asks for reduced motion.",
+      "contract": {
+        "imports": {
+          "astro": "import { MotionToggle } from '@santi020k/lumen-astro'",
+          "react": "import { MotionToggle } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<MotionToggle />",
+          "react": "<MotionToggle />",
+          "elements": "<lumen-motion-toggle></lumen-motion-toggle>"
+        },
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "default": "Pause motion"
+          },
+          {
+            "name": "storageKey",
+            "type": "string",
+            "default": "lumen-motion"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/MotionToggle.astro",
+        "packages/astro/runtime/controllers/motion-toggle.ts",
+        "packages/react/src/motion-toggle.tsx",
+        "packages/elements/src/components/motion-toggle.ts",
+        "packages/core/src/motion-pause.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "ChoiceList",
+      "type": "component",
+      "description": "Shows checkbox or radio cards as rows in one frame under a shared question.",
+      "category": "Forms",
+      "files": ["packages/astro/components/ChoiceList.astro", "packages/astro/styles/lumen.css"],
+      "dependencies": ["CheckboxCard", "RadioCard", "styles"]
+    },
+    {
+      "name": "FieldGroup",
+      "type": "component",
+      "description": "Joins related fields, such as card number, expiry and code, in one frame.",
+      "category": "Forms",
+      "files": ["packages/astro/components/FieldGroup.astro", "packages/astro/styles/lumen.css"],
+      "dependencies": ["Field", "styles"]
+    },
+    {
+      "name": "FormActions",
+      "type": "component",
+      "description": "Closes a form with its buttons and an optional announced status, and can stick to the viewport.",
+      "category": "Forms",
+      "files": ["packages/astro/components/FormActions.astro", "packages/astro/styles/lumen.css"],
+      "dependencies": ["Button", "styles"]
+    },
+    {
+      "name": "FormSection",
+      "type": "component",
+      "description": "Titles a part of a form and sets its description beside the fields when there is room.",
+      "category": "Forms",
+      "files": ["packages/astro/components/FormSection.astro", "packages/astro/styles/lumen.css"],
+      "dependencies": ["Field", "styles"]
     },
     {
       "name": "AnimatedNumber",
@@ -3400,7 +5927,7 @@
       "name": "Stat",
       "type": "component",
       "category": "Data display",
-      "description": "A stat component.",
+      "description": "Pairs one prominent metric with a short label, or frames composed StatLabel, StatValue and StatTrend parts.",
       "contract": {
         "imports": {
           "astro": "import { Stat, StatLabel, StatValue } from '@santi020k/lumen-astro'",
@@ -3509,21 +6036,21 @@
       "name": "Note",
       "type": "component",
       "category": "Data display",
-      "description": "A note component.",
+      "description": "Deprecated: use Callout, which takes the same label. Keeps supplementary information beside nearby content.",
       "files": ["packages/astro/components/Note.astro", "packages/react/src/components.tsx"]
     },
     {
       "name": "Rating",
       "type": "component",
       "category": "Data display",
-      "description": "A rating component.",
+      "description": "Collects or shows a star score within a maximum, with a read-only mode.",
       "files": ["packages/astro/components/Rating.astro", "packages/react/src/components.tsx"]
     },
     {
       "name": "Timeline",
       "type": "component",
       "category": "Data display",
-      "description": "A timeline component.",
+      "description": "Orders milestones or activity events along a chronological track.",
       "files": ["packages/astro/components/Timeline.astro", "packages/react/src/components.tsx"]
     },
     {
@@ -3549,7 +6076,7 @@
       "name": "AnimatedPortrait",
       "type": "component",
       "category": "Brand",
-      "description": "An animated portrait component.",
+      "description": "Deprecated: compose Image with Badge. Frames one portrait with a fixed ratio and two profile facts.",
       "files": ["packages/astro/components/AnimatedPortrait.astro", "packages/react/src/components.tsx"]
     },
     {
@@ -3563,14 +6090,14 @@
       "name": "CoverImage",
       "type": "component",
       "category": "Data display",
-      "description": "A cover image component.",
+      "description": "Presents editorial artwork for a card or article header, with optional hover lift and gradient.",
       "files": ["packages/astro/components/CoverImage.astro", "packages/react/src/components.tsx"]
     },
     {
       "name": "GradientDivider",
       "type": "component",
       "category": "Layout",
-      "description": "A gradient divider component.",
+      "description": "Separates page sections with a decorative brand-colored gradient line.",
       "files": ["packages/astro/components/GradientDivider.astro", "packages/react/src/components.tsx"]
     },
     {
@@ -3698,8 +6225,8 @@
       "name": "QRCode",
       "type": "component",
       "category": "Data display",
-      "description": "A frame for a rendered QR code image.",
-      "files": ["packages/astro/components/QRCode.astro", "packages/react/src/components.tsx"]
+      "description": "A scannable QR code with module shapes, colors and a logo.",
+      "files": ["packages/astro/components/QRCode.astro", "packages/react/src/qr-code.tsx"]
     },
     {
       "name": "Watermark",
@@ -3712,7 +6239,7 @@
       "name": "Affix",
       "type": "component",
       "category": "Layout",
-      "description": "Sticks an element to a fixed position when scrolled past.",
+      "description": "Deprecated: use position: sticky in your own CSS. Sticks content to the top or bottom edge while it scrolls.",
       "files": ["packages/astro/components/Affix.astro", "packages/react/src/components.tsx"]
     },
     {
@@ -3943,6 +6470,55 @@
         "packages/elements/src/components/visual-interactions.ts"
       ],
       "dependencies": ["styles"]
+    },
+    {
+      "name": "Thread",
+      "type": "component",
+      "category": "Layout",
+      "description": "Connects two elements with a line that follows their positions.",
+      "contract": {
+        "imports": {
+          "astro": "import { Thread } from '@santi020k/lumen-astro'",
+          "react": "import { Thread } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<Thread from=\"save\" to=\"saved\" variant=\"dotted\" />",
+          "react": "<Thread from=\"save\" to=\"saved\" variant=\"dotted\" />",
+          "elements": "<lumen-thread from=\"save\" to=\"saved\" variant=\"dotted\"></lumen-thread>"
+        },
+        "props": [
+          {
+            "name": "from",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "variant",
+            "type": "solid | dotted | dashed | glow",
+            "default": "solid"
+          },
+          {
+            "name": "motion",
+            "type": "pulse | flow | none",
+            "default": "pulse"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/Thread.astro",
+        "packages/astro/runtime/controllers/thread.ts",
+        "packages/react/src/thread.tsx",
+        "packages/elements/src/components/thread.ts",
+        "packages/core/src/thread.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
     },
     {
       "name": "MotionGroup",
@@ -4223,7 +6799,7 @@
     {
       "name": "WorldMap",
       "type": "component",
-      "description": "An interactive dotted or solid world map with highlighted countries and location markers.",
+      "description": "An interactive dotted or solid world map with highlighted countries and location markers, and an optional entrance that assembles the dotted map.",
       "category": "Data display",
       "files": [
         "packages/astro/components/WorldMap.astro",
@@ -4257,6 +6833,11 @@
             "name": "maskLength",
             "type": "number",
             "default": "8"
+          },
+          {
+            "name": "dots",
+            "type": "boolean",
+            "default": "false"
           },
           {
             "name": "labels",

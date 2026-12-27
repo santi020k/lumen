@@ -158,6 +158,30 @@
     vector-effect: non-scaling-stroke;
     pointer-events: none;
   }
+  /* Routes lie between the land and the markers. A dotted line is planned and a solid one is done, so
+     the status doesn't depend on color. */
+  .ui-world-map__route {
+    fill: none;
+    stroke: var(--ui-world-map-route-done, hsl(var(--brand)));
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+  }
+  .ui-world-map__route[data-status="planned"] {
+    stroke: var(--ui-world-map-route-planned, hsl(var(--accent)));
+    stroke-width: 2.75;
+    stroke-dasharray: 0 5.5;
+  }
+  /* The mask on the land: a black stroke hides what is under it. */
+  .ui-world-map__route-room {
+    fill: none;
+    stroke: #000;
+    stroke-width: 9;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    forced-color-adjust: none;
+  }
   .ui-world-map__marker {
     fill: hsl(var(--on-brand));
     stroke: var(--ui-world-map-marker, hsl(var(--brand)));
@@ -205,6 +229,23 @@
     gap: 0.375rem;
     max-width: 24rem;
   }
+  /* Dots gather into the countries on a canvas, then the SVG takes over in the same place. */
+  .ui-world-map__frame > canvas {
+    position: absolute;
+    display: block;
+    max-width: none;
+    pointer-events: none;
+  }
+  .ui-world-map[data-dots="live"] :is(.ui-world-map__countries, .ui-world-map__markers) {
+    opacity: 0;
+  }
+  /* The canvas draws a route while its dots move; the line stays in place under them. */
+  .ui-world-map__route[data-dots] {
+    opacity: 0;
+  }
+  .ui-world-map[data-dots="settled"] .ui-world-map__markers {
+    transition: opacity 0.4s;
+  }
   .ui-world-map[data-animated="true"] .ui-world-map__countries {
     animation: ui-map-enter 0.6s;
   }
@@ -229,6 +270,15 @@
       transition: none;
     }
   }
+  @media print, (forced-colors: active) {
+    .ui-world-map__frame > canvas {
+      display: none;
+    }
+    .ui-world-map[data-dots="live"] :is(.ui-world-map__countries, .ui-world-map__markers),
+    .ui-world-map__route[data-dots] {
+      opacity: 1;
+    }
+  }
   @media (forced-colors: active) {
     .ui-world-map__country {
       stroke: CanvasText;
@@ -242,6 +292,9 @@
     }
     .ui-world-map__selection {
       stroke: Highlight;
+    }
+    .ui-world-map__route[data-status] {
+      stroke: CanvasText;
     }
   }
 }

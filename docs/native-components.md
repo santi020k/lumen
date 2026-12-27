@@ -7,8 +7,8 @@ each platform's rendering, image, focus, and accessibility systems. This referen
 the supported component surface, platform mappings, and the checks required for a component to be
 considered supported.
 
-> **Lumen 7 preview** — Check the [release manifest](../registry/release-manifest.json) and the
-> package registry for each target. The [v6 to v7 guide](migrating-v6-to-v7.md) covers changes to
+> **Lumen 7** — The [release manifest](../registry/release-manifest.json) lists the version of each
+> package. The [v6 to v7 guide](migrating-v6-to-v7.md) covers changes to
 > icons, phone fields, fonts and native resource dependencies.
 
 ## Install and consume
@@ -47,13 +47,12 @@ the font files and opts in with `fonts="bundled"`.
 
 ### SwiftUI
 
-These examples target the Lumen 7 preview. Check the tag before installing. For v6, keep the
-original `santi020k/lumen` repository. See the [SwiftUI migration](migrating-v6-to-v7.md#5-update-swiftui-apps)
+These examples target Lumen 7. For v6, keep the original `santi020k/lumen` repository. See the [SwiftUI migration](migrating-v6-to-v7.md#5-update-swiftui-apps)
 for the new repository, product names and font registration.
 
 In Xcode, choose **File → Add Package Dependencies**, paste
-`https://github.com/santi020k/lumen-swift`, and choose **Exact Version** `7.0.0` for a reproducible
-production build. Use **Up to Next Major Version** from `7.0.0` only when the application accepts
+`https://github.com/santi020k/lumen-swift`, and choose **Exact Version** `7.1.0` for a reproducible
+production build. Use **Up to Next Major Version** from `7.1.0` only when the application accepts
 compatible updates. Add the `LumenUI` product to the application target. The package is a mirror
 that each release updates with only the Swift sources, so no CocoaPod or npm package is involved.
 
@@ -63,12 +62,12 @@ Projects with their own Swift package manifest can declare the dependency direct
 dependencies: [
     .package(
         url: "https://github.com/santi020k/lumen-swift",
-        exact: "7.0.0"
+        exact: "7.1.0"
     )
 ]
 ```
 
-Use `from: "7.0.0"` instead of `exact: "7.0.0"` for a compatible-version policy. Commit
+Use `from: "7.1.0"` instead of `exact: "7.1.0"` for a compatible-version policy. Commit
 `Package.resolved` for application and CI builds and verify that its version and revision match the
 intended release tag. XcodeGen and other deterministic project generators should keep the package
 requirement in their checked-in configuration and regenerate project files from that source.
@@ -146,7 +145,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.santi020k:lumen-compose:7.0.0")
+    implementation("com.santi020k:lumen-compose:7.1.0")
 }
 ```
 
@@ -221,7 +220,7 @@ contracts. Its application module requires Android API 30 or newer:
 
 ```kotlin
 dependencies {
-    implementation("com.santi020k:lumen-compose-wear:7.0.0")
+    implementation("com.santi020k:lumen-compose-wear:7.1.0")
 }
 ```
 
@@ -246,15 +245,15 @@ The in-app input tier adds `LumenWearActionRow`, `LumenWearToggle`, and `LumenWe
 ### ArkUI (pilot)
 
 Install the HarmonyOS pilot with `ohpm install @santi020k/lumen-arkui@6.0.0`. For the Lumen 7
-preview, [pin the source module](../packages/arkui/README.md#install). It has source implementations for all 120
-incoming phone/tablet components, including the complete shared icon catalog and bundled Inter,
+preview, [pin the source module](../packages/arkui/README.md#install). It has source implementations for all 128
+phone/tablet components, including the complete shared icon catalog and bundled Inter,
 Manrope, Bricolage Grotesque, Montserrat, and Geist fonts. This includes
 `LumenAccordion`, `LumenPopover`, `LumenToggleButton`, `LumenToggleGroup`, `LumenCheckboxGroup`,
 `LumenCheckboxCard`, `LumenRadioCardGroup`, `LumenTagGroup`, `LumenDescriptions`, `LumenStatusDot`,
 and `LumenTimer`. Wearable components remain outside its scope.
 
-The [native ArkUI playground](../apps/playground-arkui/README.md) builds the HAR and all 120 consumer
-examples with SDK 24 and API 12 compatibility. Native compilation does not establish phone rendering
+The [native ArkUI playground](../apps/playground-arkui/README.md) builds the HAR and every consumer
+example with SDK 24 and API 12 compatibility. Native compilation does not establish phone rendering
 or accessibility. Huawei's emulator installer is region-blocked on this machine. See the
 [ArkUI contracts](../packages/arkui/docs/contracts.md) for platform-specific APIs and interaction
 limits.
@@ -331,6 +330,11 @@ The tables below describe the React Native, SwiftUI, and Compose adapters;
 | Wearable toggle        | —                       | `LumenWatchToggle`       | `LumenWearToggle`       | Controlled boolean setting with native toggle semantics                                    |
 | Wearable value stepper | —                       | `LumenWatchValueStepper` | `LumenWearValueStepper` | Bounded integer adjustment with named controls and safe arithmetic                         |
 
+An off `LumenToggle` draws its thumb in `inkMuted` over a `surfaceStrong` track, with an `inkMuted`
+edge where the platform switch has one. Both keep at least 3:1 contrast in every packaged theme, and
+the thumb position tells on from off without color. HarmonyOS switches have no edge and fill the off
+track with `inkMuted` instead, under a `surface` thumb.
+
 The web-only Card variants `glass` and `unstyled` are deliberately not shared. Blur, material, and
 unstyled layout behavior do not have a stable cross-platform meaning. Native Card interaction is
 enabled by an action or press callback instead of a visual-only `interactive` variant.
@@ -359,6 +363,8 @@ They use Lumen tokens and accessibility rules without promising artificial API p
 | `LumenScreen`                     | React Native | iOS, Android         | Safe-area, keyboard-aware screen with readable width and pinned slots  |
 | `LumenAdaptiveModal`              | React Native | iOS, Android         | Bottom sheet on compact windows and centered dialog from 768 points    |
 | `LumenEntrance`                   | React Native | iOS, Android         | Fade and rise entrance with staggering that honors reduced motion      |
+| `LumenDotVeil`                    | React Native | iOS, Android         | Dotted cover for an answer or spoiler with a persistent toggle         |
+| `LumenSwipeCard`                  | React Native | iOS, Android         | Two directional choices with button and screen reader equivalents      |
 | `LumenLink`                       | React Native | iOS, Android         | Theme-colored text link that opens only safe http or https URLs        |
 | `LumenLink`                       | SwiftUI      | iOS, macOS, visionOS | Token-aware URL action using native SwiftUI link opening               |
 | `LumenAboutHeader`                | SwiftUI      | iOS, macOS, visionOS | App mark, story, and version at the top of an About screen             |
@@ -896,7 +902,12 @@ a more specific symbol; keep the visible message responsible for the accessible 
 
 `LumenSkeleton` covers loading placeholders without announcing every visual block. Leave it
 unlabeled when the surrounding region already communicates loading, or provide one concise label to
-expose an indeterminate progress state. `LumenDisclosure` keeps expanded state in application code;
+expose an indeterminate progress state. For a dotted fill, pass `pattern="dots"` in React Native,
+`pattern: .dots` in SwiftUI or `pattern = LumenSkeletonPattern.Dots` in Compose. Both fills pulse
+unless the user prefers reduced motion. ArkUI accepts `pattern: LumenSkeletonPattern.Dots` and
+keeps both fills still.
+
+`LumenDisclosure` keeps expanded state in application code;
 collapsed content is removed from the accessibility tree on every adapter.
 
 ```swift
@@ -1652,6 +1663,48 @@ native child content; compose named sibling LumenButton actions for reorder.
 `LumenImageComparisonMode` adds reveal, side-by-side, before and after modes. Mode changes
 retain the host-controlled reveal value. Only reveal mode exposes an adjustable slider.
 
+## Dots
+
+Four components share one visual line: loose dots mean work is pending, settled dots mean it's done.
+Every adapter draws the same lattice with the same timing as the web components in
+[Dots](visual-interactions.md#dots). React Native also provides [`LumenDotVeil`](visual-interactions.md#dot-veil) for spoilers and answers.
+
+| Contract    | React Native      | SwiftUI           | Compose           | ArkUI (pilot)     |
+| ----------- | ----------------- | ----------------- | ----------------- | ----------------- |
+| Dot field   | `LumenDotField`   | `LumenDotField`   | `LumenDotField`   | `LumenDotField`   |
+| Dot surface | `LumenDotSurface` | `LumenDotSurface` | `LumenDotSurface` | `LumenDotSurface` |
+| Dot status  | `LumenDotStatus`  | `LumenDotStatus`  | `LumenDotStatus`  | `LumenDotStatus`  |
+| Dot shape   | `LumenDotShape`   | `LumenDotShape`   | `LumenDotShape`   | `LumenDotShape`   |
+
+The dots are decoration, so assistive technology skips them. Give a surface or a status a label when no
+visible text says what is happening. A surface takes the size of its content from the start, and the
+content can't be seen, pressed or read until the status is ready. Set the status from the real request,
+never from a timer, and put the reason and a retry button beside a surface that failed. Use one large
+field or surface per screen.
+
+Animation stops when nothing moves, off screen and in the background. React Native, SwiftUI and Compose
+show one still picture for each state when the system asks for reduced motion. ArkUI can't read that
+setting on API 12, so its dots hold still until you pass `reducedMotion: false`.
+
+The platforms differ where their drawing and input do:
+
+- **Settling:** on Compose, the dots of a surface take the colors of its content from Android 9. On
+  SwiftUI, React Native, ArkUI and earlier Android versions they settle in the tone and fade into the
+  content.
+- **Presses:** a field sends a ripple from a tap and leaves taps and scrolling to its content. tvOS and
+  watchOS have no ripples.
+- **Pointers:** a mouse or trackpad pushes dots apart on SwiftUI, Compose and ArkUI, not on React Native.
+- **Shapes:** SwiftUI draws a `Shape`, Compose a `Painter`, and React Native and ArkUI one SVG path. In
+  React Native Web, `LumenDotShape` shows the plain text or path.
+- **Long text:** a shape keeps its text on one line. The text gets smaller to fit, except in React Native,
+  so choose its `size` for the longest value there.
+- **Status names:** the type of a dot status is `LumenDotStatusState`, because `LumenDotStatus` is the
+  component.
+
+The GPUI crates have the same components as `DotField`, `DotSurface`, `DotStatus` and `DotShape`. See the
+dot components in [`lumen-gpui`](../packages/gpui/README.md#dot-components) and
+[`lumen-gpui-ce`](../packages/gpui-ce/README.md#dot-components).
+
 ## AI and chat
 
 The web AI components have shared native contracts in React Native, SwiftUI and Compose. They follow
@@ -1693,6 +1746,10 @@ validation, and the content of expandable or floating panels.
 | Checkbox group | `LumenCheckboxGroup`  | `LumenCheckboxGroup`  | `LumenCheckboxGroup`  | `LumenCheckboxGroup`  |
 | Checkbox card  | `LumenCheckboxCard`   | `LumenCheckboxCard`   | `LumenCheckboxCard`   | `LumenCheckboxCard`   |
 | Radio card     | `LumenRadioCardGroup` | `LumenRadioCardGroup` | `LumenRadioCardGroup` | `LumenRadioCardGroup` |
+| Field set      | `LumenFieldSet`       | `LumenFieldSet`       | `LumenFieldSet`       | `LumenFieldSet`       |
+| Form section   | `LumenFormSection`    | `LumenFormSection`    | `LumenFormSection`    | `LumenFormSection`    |
+| Form actions   | `LumenFormActions`    | `LumenFormActions`    | `LumenFormActions`    | `LumenFormActions`    |
+| Choice list    | `LumenChoiceList`     | `LumenChoiceList`     | `LumenChoiceList`     | `LumenChoiceList`     |
 | Tag group      | `LumenTagGroup`       | `LumenTagGroup`       | `LumenTagGroup`       | `LumenTagGroup`       |
 | Descriptions   | `LumenDescriptions`   | `LumenDescriptions`   | `LumenDescriptions`   | `LumenDescriptions`   |
 | Status dot     | `LumenStatusDot`      | `LumenStatusDot`      | `LumenStatusDot`      | `LumenStatusDot`      |
@@ -1748,6 +1805,32 @@ measured after removing the source card. Compose reports the core shape: `itemId
 Invalid, disabled, capacity-rejected, and unchanged moves produce no callback. It is a move request,
 not proof that persistence succeeded: applications own saving, authorization, failure recovery, and
 user-facing confirmation.
+
+## Form looks and layout
+
+Native forms support `outline`, `filled`, `underline`, `quiet`, `soft` and `inset`. Use `soft` for a
+rounded, tinted field and `inset` for a recessed field. Put the label at the `top`, `inside` or
+`start`. By default the field has a box with its label on top.
+
+| Setting        | SwiftUI                    | Compose                   | React Native          | ArkUI                          |
+| -------------- | -------------------------- | ------------------------- | --------------------- | ------------------------------ |
+| Look           | `.lumenFieldVariant(_:)`   | `LumenFormAppearance`     | `LumenFormAppearance` | `fieldVariant` on each field   |
+| Label position | `.lumenLabelPlacement(_:)` | `LumenFormAppearance`     | `LumenFormAppearance` | `labelPlacement` on each field |
+| Share of a row | `.lumenFieldSpan(_:)`      | `Modifier.lumenFieldSpan` | `LumenFieldSetItem`   | `span` on each set item        |
+| Section line   | `showsDivider`             | `showDivider`             | `divider`             | `divider`                      |
+
+- `LumenFieldGroup` still labels one control. `LumenFieldSet` is the frame that joins several, which
+  the web calls `FieldGroup`.
+- `LumenFormSection` puts its text beside the fields from 640 units of width. Turn its line off for
+  the last section, or before a sticky `LumenFormActions`.
+- `sticky` only draws the bar. Place it in the safe-area inset, bottom bar or footer of the screen.
+- `LumenChoiceList` shows checkbox and radio cards as rows. Outside a list, cards also take the `tile`
+  and `chip` variants. A chip shows only its label and icon.
+- Labels at the start need 400 units of width, and return to the top at accessibility text sizes.
+- Date fields and pickers that macOS draws keep the system look.
+
+GPUI's `Input` takes `field_variant`, and the crate has `LumenFieldSet`, `LumenFormSection` and
+`LumenFormActions`. The GPUI Community Edition crate has no form input.
 
 ## Forms, files and bulk actions
 

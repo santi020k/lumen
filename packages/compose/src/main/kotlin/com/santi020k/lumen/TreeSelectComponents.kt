@@ -1,8 +1,8 @@
 package com.santi020k.lumen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,8 +44,8 @@ fun LumenTreeSelect(
     loadingLabel: String = "Loading",
     emptyLabel: String = "No options",
     invalidLabel: String = "Invalid options",
-    expandedLabel: String = "Expanded",
-    collapsedLabel: String = "Collapsed",
+    expandedLabel: String = stringResource(R.string.lumen_expanded),
+    collapsedLabel: String = stringResource(R.string.lumen_collapsed),
     formatOption: (String, List<String>, Int) -> String = { _, path, level -> "${path.joinToString(" / ")}, level $level" }
 ) {
     val model = LumenTreeSelectModel(nodes)
@@ -55,25 +55,18 @@ fun LumenTreeSelect(
     val theme = LocalLumenTheme.current
     val colors = theme.colors
     val borderWidth = lumenStructuralBorderWidth(LocalLumenNamedTheme.current, 1.dp)
-    Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenFieldLabel(label)
-        if (status != null) LumenText(selection, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        if (status != null) LumenText(status, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        else {
-            LumenFieldTrigger(
-                text = selection,
-                trailingIcon = LumenChromeIcons.ChevronDown,
-                placeholder = value == null,
-                expanded = open,
-                enabled = enabled,
-                readOnly = readOnly,
-                onClick = { if (enabled) open = !open },
-                modifier = Modifier.semantics {
-                    contentDescription = "$label: $selection"
-                    stateDescription = if (open) expandedLabel else collapsedLabel
-                }
-            )
-            if (open) {
+    val expanded = status == null && open
+    // Without its trigger the field has no frame to hold the label.
+    val look = lumenFieldLook(framed = status == null)
+    val cell = rememberLumenFieldCell(look)
+    LumenTriggerFieldStack(
+        label = label,
+        look = look,
+        modifier = modifier.lumenFieldCell(cell).semantics { contentDescription = label },
+        below = if (!expanded) {
+            null
+        } else {
+            {
                 Box(
                     Modifier
                         .fillMaxWidth()
@@ -137,6 +130,27 @@ fun LumenTreeSelect(
                     }
                 }
             }
+        }
+    ) {
+        if (status != null) {
+            LumenText(selection, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            LumenText(status, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        } else {
+            LumenFieldTrigger(
+                text = selection,
+                trailingIcon = LumenChromeIcons.ChevronDown,
+                placeholder = value == null,
+                expanded = open,
+                enabled = enabled,
+                readOnly = readOnly,
+                labelInside = look.labelInside,
+                cell = cell,
+                onClick = { if (enabled) open = !open },
+                modifier = Modifier.semantics {
+                    contentDescription = "$label: $selection"
+                    stateDescription = if (open) expandedLabel else collapsedLabel
+                }
+            )
         }
     }
 }

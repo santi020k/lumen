@@ -3,6 +3,7 @@ import ts from 'typescript'
 
 import { getDioxusExample } from '../data/dioxus'
 import { reactHooksReference } from '../data/docs'
+import { iconSnippet } from '../data/snippets/interactions'
 
 export interface FrameworkSnippet {
   code: string
@@ -531,6 +532,15 @@ const elementsHeader = `<script type="module">
   defineLumenElements()
 </script>`
 
+const elementsRegistration = (registrations?: string[]): string =>
+  registrations
+    ? `<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements([${registrations.map(name => `'${name}'`).join(', ')}])
+</script>`
+    : elementsHeader
+
 const elementsTagName = (name: string): string => {
   if (name === 'Form') return 'form'
 
@@ -635,15 +645,7 @@ const toElementsSnippet = (body: string, registrations?: string[]): string => {
     return { end: tag.end, text: cell.text }
   })
 
-  const header = registrations
-    ? `<script type="module">
-  import { defineLumenElements } from '@santi020k/lumen-elements/define'
-
-  defineLumenElements([${registrations.map(name => `'${name}'`).join(', ')}])
-</script>`
-    : elementsHeader
-
-  return `${header}\n\n${output}\n`
+  return `${elementsRegistration(registrations)}\n\n${output}\n`
 }
 
 const elementsDataCharts = new Set([
@@ -852,6 +854,41 @@ export function Example() {
 `
 
 const reactOverrides: Record<string, string> = {
+  Thread: `'use client'
+
+import { useId, useState } from 'react'
+import { Badge, Button, Thread } from '@santi020k/lumen-react'
+
+export function Example() {
+  const from = useId()
+  const to = useId()
+  const [count, setCount] = useState(0)
+  return (
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Button id={from} onClick={() => setCount(value => value + 1)}>Add</Button>
+      <Thread from={from} to={to} variant="dotted" />
+      <Badge id={to} role="status">Cart {count}</Badge>
+    </div>
+  )
+}
+`,
+  VoiceRecorder: `'use client'
+
+import { useState } from 'react'
+import { Attachment, PromptComposer, VoiceRecorder } from '@santi020k/lumen-react'
+
+export function Example() {
+  const [note, setNote] = useState<File | null>(null)
+
+  return (
+    <PromptComposer action="/messages" encType="multipart/form-data" label="Message">
+      <VoiceRecorder label="Voice note" name="voice" maxSeconds={60}
+        onRecordingChange={({ file }) => setNote(file)} />
+      {note && <Attachment>{note.name}</Attachment>}
+    </PromptComposer>
+  )
+}
+`,
   ReorderableList: `'use client'
 
 import { ReorderableList } from '@santi020k/lumen-react'
@@ -911,6 +948,158 @@ export function Example() {
   )
 }
 `,
+  DotSurface: `'use client'
+
+import { useState } from 'react'
+import { Button, Card, DotSurface, type DotSurfaceProps } from '@santi020k/lumen-react'
+
+const labels = { error: 'The card could not be added', pending: 'Adding your card', ready: 'Card added' }
+
+export function Example() {
+  const [status, setStatus] = useState<NonNullable<DotSurfaceProps['status']>>('pending')
+
+  // Set the status from your own request instead of these buttons.
+  return (
+    <>
+      <DotSurface label={labels[status]} status={status}>
+        <Card>Lumen Pay •••• 4821</Card>
+      </DotSurface>
+      <span aria-hidden="true">{labels[status]}</span>
+      <Button onClick={() => setStatus('ready')}>Finish</Button>
+      <Button onClick={() => setStatus('error')} variant="secondary">Fail</Button>
+      <Button onClick={() => setStatus('pending')} variant="ghost">Start again</Button>
+    </>
+  )
+}
+`,
+  DotProgress: `'use client'
+
+import { useState } from 'react'
+import { Button, DotProgress } from '@santi020k/lumen-react'
+
+const euros = new Intl.NumberFormat('en', { currency: 'EUR', maximumFractionDigits: 0, style: 'currency' })
+
+export function Example() {
+  const [{ pending, saved }, setSavings] = useState({ pending: 80, saved: 620 })
+  const waiting = pending > 0 ? \`, \${euros.format(pending)} on the way\` : ''
+  const summary = \`\${euros.format(saved)} of \${euros.format(1000)}\${waiting}\`
+
+  return (
+    <>
+      <DotProgress
+        label="Trip savings"
+        max={1000}
+        pending={pending}
+        value={saved}
+        valueLabel={summary}
+      />
+      <span aria-hidden="true">{summary}</span>
+      <Button disabled={!pending} onClick={() => setSavings({ pending: 0, saved: saved + pending })}>Confirm €80</Button>
+      <Button onClick={() => setSavings({ pending: 0, saved: 1000 })} variant="secondary">Reach the goal</Button>
+      <Button onClick={() => setSavings({ pending: 80, saved: 620 })} variant="ghost">Start again</Button>
+    </>
+  )
+}
+`,
+  DotGlobe: `'use client'
+
+import { useState } from 'react'
+import type { LumenDotGlobeRoute } from '@santi020k/lumen-core'
+import { Button, DotGlobe } from '@santi020k/lumen-react'
+
+const routes: LumenDotGlobeRoute[] = [
+  { from: 'CO', to: 'ES', status: 'done' },
+  { from: 'CO', to: 'PE', status: 'done' },
+  { from: 'ES', to: 'MA', status: 'done' },
+  { from: 'CO', to: 'JP', status: 'planned' },
+  { from: 'JP', to: 'AU', status: 'planned' }
+]
+
+export function Example() {
+  const [selected, setSelected] = useState<string>()
+
+  return (
+    <>
+      <DotGlobe label="Trips so far and next" routes={routes} selected={selected} />
+      <Button onClick={() => setSelected('CO-ES')} variant="secondary">Spain</Button>
+      <Button onClick={() => setSelected('CO-JP')} variant="secondary">Japan</Button>
+    </>
+  )
+}
+`,
+  DotChart: `'use client'
+
+import { useState } from 'react'
+import { DotChart, Segmented } from '@santi020k/lumen-react'
+
+const replies = [
+  { city: 'Bogotá', label: 'Ana', reply: 'Yes' },
+  { city: 'Bogotá', label: 'Luis', reply: 'No' },
+  { city: 'Bogotá', label: 'Sofía', pending: true, reply: 'Yes' },
+  { city: 'Medellín', label: 'Marco', reply: 'Yes' },
+  { city: 'Medellín', label: 'Emma', reply: 'Maybe' },
+  { city: 'Cali', label: 'Lucía', reply: 'Yes' }
+]
+
+export function Example() {
+  const [groupBy, setGroupBy] = useState('city')
+
+  return (
+    <>
+      <DotChart
+        colorBy="reply"
+        data={replies}
+        {...(groupBy === 'none' ? {} : { groupBy })}
+        label="Replies to the invitation"
+      />
+      <Segmented
+        aria-label="Group the replies"
+        name="reply-groups"
+        onValueChange={setGroupBy}
+        options={[
+          { label: 'By city', value: 'city' },
+          { label: 'By reply', value: 'reply' },
+          { label: 'All together', value: 'none' }
+        ]}
+        value={groupBy}
+      />
+    </>
+  )
+}
+`,
+  DotVeil: `import { Card, CardContent, CardDescription, CardHeader, CardTitle, DotVeil } from '@santi020k/lumen-react'
+
+// The page contains the covered text. Use SecretValue for a value that must not be in the page.
+export const Example = () => (
+  <Card>
+    <CardHeader>
+      <CardTitle as="h3">The Last Lantern</CardTitle>
+      <CardDescription>A harbor town loses its light on the longest night of the year.</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <DotVeil label="the ending">
+        <p>The keeper never left the lighthouse. She wrote every letter herself and lit the lamp again once the last boat was home.</p>
+      </DotVeil>
+    </CardContent>
+  </Card>
+)
+`,
+  SecretValueDots: `import { SecretValue } from '@santi020k/lumen-react'
+
+// Illustrative only: request the value from your server when the user reveals it.
+const loadDemoCode = async () => 'demo-0000-0000'
+
+export const Example = () => (
+  <SecretValue autoHideAfter={30000} dots label="Recovery code" loadValue={loadDemoCode} maskLength={12} />
+)
+`,
+  WorldMapAssemble: `import { WorldMap } from '@santi020k/lumen-react'
+import { lumenWorldMapCountries } from '@santi020k/lumen-core/world-map-data'
+
+const Example = () => (
+  <WorldMap animated="assemble" countries={lumenWorldMapCountries} label="Sample destinations"
+    highlightedCountries={['CO', 'JP', 'PT']} />
+)`,
   LoadMore: `'use client'
 
 import { useEffect, useState } from 'react'
@@ -968,6 +1157,127 @@ export function Example() {
     </>
   )
 }
+`,
+  FormFieldVariants: `import { Field, Form, Grid, Input, Label, NativeSelect } from '@santi020k/lumen-react'
+
+const variants = ['outline', 'filled', 'underline', 'quiet', 'soft', 'inset'] as const
+
+export const Example = () => (
+  <Grid columns="auto" gap="xl" minItemWidth="13rem">
+    {variants.map(variant => (
+      <Form aria-label={\`\${variant} fields\`} fieldVariant={variant} key={variant}>
+        <Field>
+          <Label htmlFor={\`\${variant}-name\`}>Name</Label>
+          <Input defaultValue="Ada Lovelace" id={\`\${variant}-name\`} name="name" />
+        </Field>
+        <Field>
+          <Label htmlFor={\`\${variant}-role\`}>Role</Label>
+          <NativeSelect id={\`\${variant}-role\`} name="role" options={['Editor', 'Viewer', 'Owner']} />
+        </Field>
+      </Form>
+    ))}
+  </Grid>
+)
+`,
+  FormLabelPlacement: `import { Field, Form, Input, Label, Textarea } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <>
+    <Form aria-label="Labels inside the field" labelPlacement="inside">
+      <Field><Label htmlFor="inside-name">Full name</Label><Input id="inside-name" name="name" /></Field>
+      <Field><Label htmlFor="inside-notes">Delivery notes</Label><Textarea id="inside-notes" name="notes" /></Field>
+    </Form>
+    <Form aria-label="Labels beside the field" fieldVariant="filled" labelPlacement="start">
+      <Field><Label htmlFor="start-name">Full name</Label><Input id="start-name" name="name" /></Field>
+      <Field><Label htmlFor="start-email">Email</Label><Input id="start-email" name="email" type="email" /></Field>
+    </Form>
+  </>
+)
+`,
+  RadioCardTile: `import { Grid, Icon, RadioCard, RadioGroup } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <RadioGroup>
+    <legend>Who is this workspace for?</legend>
+    <Grid columns="auto" minItemWidth="11rem">
+      <RadioCard defaultChecked icon={<Icon decorative name="user" />} label="Personal" name="size" value="personal" variant="tile" />
+      <RadioCard icon={<Icon decorative name="users" />} label="Team" name="size" value="team" variant="tile" />
+      <RadioCard icon={<Icon decorative name="building" />} label="Company" name="size" value="company" variant="tile" />
+    </Grid>
+  </RadioGroup>
+)
+`,
+  CheckboxCardChip: `import { CheckboxCard, CheckboxGroup } from '@santi020k/lumen-react'
+
+const topics = ['Design', 'Engineering', 'Product', 'Research', 'Writing']
+
+export const Example = () => (
+  <CheckboxGroup legend="What do you want to read about?" orientation="horizontal">
+    {topics.map(topic => (
+      <CheckboxCard key={topic} label={topic} name="topics" value={topic.toLowerCase()} variant="chip" />
+    ))}
+  </CheckboxGroup>
+)
+`,
+  FieldGroup: `import { Field, FieldGroup, Input, Label } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <FieldGroup legend="Card details">
+    <Field>
+      <Label htmlFor="card-number">Card number</Label>
+      <Input autoComplete="cc-number" id="card-number" inputMode="numeric" name="number" />
+    </Field>
+    <Field span="half">
+      <Label htmlFor="card-expiry">Expiry</Label>
+      <Input autoComplete="cc-exp" id="card-expiry" inputMode="numeric" name="expiry" placeholder="MM / YY" />
+    </Field>
+    <Field span="half">
+      <Label htmlFor="card-code">Code</Label>
+      <Input autoComplete="cc-csc" id="card-code" inputMode="numeric" name="code" />
+    </Field>
+  </FieldGroup>
+)
+`,
+  FormSection: `import { Field, Form, FormSection, Input, Label, Textarea } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <Form>
+    <FormSection description="People see this on your public page." title="Profile">
+      <Field><Label htmlFor="display-name">Display name</Label><Input id="display-name" name="name" /></Field>
+      <Field><Label htmlFor="bio">Bio</Label><Textarea id="bio" name="bio" rows={3} /></Field>
+    </FormSection>
+    <FormSection description="We send receipts and security alerts here." title="Contact">
+      <Field><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" /></Field>
+    </FormSection>
+  </Form>
+)
+`,
+  FormActions: `import { Button, Field, Form, FormActions, Input, Label } from '@santi020k/lumen-react'
+import { useState } from 'react'
+
+export const Example = () => {
+  const [dirty, setDirty] = useState(false)
+
+  return (
+    <Form onChange={() => setDirty(true)} onReset={() => setDirty(false)}>
+      <Field><Label htmlFor="workspace">Workspace name</Label><Input id="workspace" name="workspace" /></Field>
+      <FormActions status={dirty ? 'Unsaved changes' : ''}>
+        <Button type="reset" variant="ghost">Discard</Button>
+        <Button type="submit">Save changes</Button>
+      </FormActions>
+    </Form>
+  )
+}
+`,
+  ChoiceList: `import { ChoiceList, RadioCard } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <ChoiceList legend="Delivery">
+    <RadioCard defaultChecked description="Arrives in 3 to 5 days." label="Standard" name="delivery" value="standard" />
+    <RadioCard description="Arrives tomorrow before noon." label="Express" name="delivery" value="express" />
+    <RadioCard description="Ready in two hours at the nearest shop." label="Pick up" name="delivery" value="pickup" />
+  </ChoiceList>
+)
 `,
   SettingsRow: `import { Button, Card, NativeSelect, SectionHeader, Segmented, SettingsRow, Switch } from '@santi020k/lumen-react'
 
@@ -1291,6 +1601,40 @@ const Example = () => (
     highlightedCountries={['CO', 'JP', 'PT']} variant="dotted"
     markers={[{ id: 'bogota', label: 'Bogotá', latitude: 4.71, longitude: -74.07 }]} />
 )`,
+  Field: `import { Button, Field, Form, type FormSubmit, Input } from '@santi020k/lumen-react'
+
+export const Example = ({ requestAccess }: { requestAccess: FormSubmit }) => (
+  <Form submit={requestAccess}>
+    <Field hint="We only use this for release notes." label="Email" name="email" required>
+      <Input data-error-required="Add an email address." type="email" />
+    </Field>
+    <Button type="submit">Request access</Button>
+  </Form>
+)`,
+  Form: `import { Button, ErrorSummary, Field, Form, type FormSubmit, Input } from '@santi020k/lumen-react'
+
+export const Example = ({ saveWorkspace }: { saveWorkspace: FormSubmit }) => (
+  <Form submit={saveWorkspace}>
+    {({ pending }) => (
+      <>
+        <ErrorSummary />
+        <Field label="Workspace name" name="name" required>
+          <Input data-error-required="Enter a workspace name." />
+        </Field>
+        <Button loading={pending} type="submit">Save workspace</Button>
+      </>
+    )}
+  </Form>
+)`,
+  NumberField: `import { NumberField } from '@santi020k/lumen-react'
+
+<NumberField
+  aria-label="Seats"
+  min={1}
+  max={10}
+  defaultValue={3}
+  stepper={{ decrement: 'Remove a seat', increment: 'Add a seat' }}
+/>`,
   AmountField: `import { AmountField } from '@santi020k/lumen-react'
 
 <AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />`,
@@ -1331,6 +1675,39 @@ export const Example = () => (
   DialogBody: compoundDialogReactExample,
   DialogFooter: compoundDialogReactExample,
   DialogClose: compoundDialogReactExample,
+  DotTransition: `'use client'
+
+import { useState } from 'react'
+import { Button, DotTransition } from '@santi020k/lumen-react'
+
+export function SaveMessage() {
+  const [shared, setShared] = useState(false)
+
+  return (
+    <div>
+      <DotTransition><p>{shared ? 'Project shared' : 'Project saved'}</p></DotTransition>
+      <Button onClick={() => setShared(value => !value)} variant="outline">Change message</Button>
+    </div>
+  )
+}`,
+  DotMorph: `'use client'
+
+import { useState } from 'react'
+import { Button, DotMorph } from '@santi020k/lumen-react'
+
+export function Example() {
+  const [star, setStar] = useState(false)
+
+  return (
+    <>
+      <DotMorph
+        label={star ? 'Star' : 'Diamond'}
+        path={star ? 'M12 1 15 8 23 9 17 15 19 23 12 19 5 23 7 15 1 9 9 8Z' : 'M12 1 23 12 12 23 1 12Z'}
+      />
+      <Button onClick={() => setStar(current => !current)}>Change shape</Button>
+    </>
+  )
+}`,
   DialogForm: `'use client'
 
 import { useState } from 'react'
@@ -1801,6 +2178,30 @@ const compoundDescriptionsElementsExample = `${elementsHeader}
 `
 
 const elementsOverrides: Record<string, string> = {
+  Thread: `${elementsHeader}
+<div style="position: relative; display: flex; align-items: center; justify-content: space-between">
+  <lumen-button id="add">Add</lumen-button>
+  <lumen-thread from="add" to="cart" variant="dotted"></lumen-thread>
+  <lumen-badge id="cart" role="status">Cart 0</lumen-badge>
+</div>
+<script type="module">
+  const cart = document.getElementById('cart')
+  let count = 0
+  document.getElementById('add').addEventListener('click', () => {
+    count += 1
+    cart.textContent = 'Cart ' + count
+  })
+</script>`,
+  VoiceRecorder: `${elementsHeader}
+
+<form method="post" action="/messages" enctype="multipart/form-data">
+  <lumen-field label="Message">
+    <lumen-textarea name="message"></lumen-textarea>
+  </lumen-field>
+  <lumen-voice-recorder label="Voice note" name="voice" max-seconds="60"></lumen-voice-recorder>
+  <lumen-button type="submit">Send</lumen-button>
+</form>
+`,
   SiteFooter: `${elementsHeader}
 
 <lumen-site-footer nav-label="Example footer">
@@ -1906,6 +2307,120 @@ const elementsOverrides: Record<string, string> = {
   bar?.addEventListener('ui:selection-clear', clearSelection)
 </script>
 `,
+  DotSurface: `${elementsHeader}
+
+<lumen-dot-surface id="new-card" label="Adding your card" status="pending">
+  <lumen-card>Lumen Pay •••• 4821</lumen-card>
+</lumen-dot-surface>
+<span aria-hidden="true" id="card-status">Adding your card</span>
+<lumen-button id="finish-card">Finish</lumen-button>
+
+<script type="module">
+  const surface = document.getElementById('new-card')
+
+  // Set the status from your own request instead of this button.
+  document.getElementById('finish-card')?.addEventListener('click', () => {
+    surface?.setAttribute('label', 'Card added')
+    surface?.setAttribute('status', 'ready')
+    document.getElementById('card-status').textContent = 'Card added'
+  })
+</script>
+`,
+  DotProgress: `${elementsHeader}
+
+<lumen-dot-progress
+  id="trip-savings"
+  label="Trip savings"
+  max="1000"
+  pending="80"
+  value="620"
+  value-label="€620 of €1,000, €80 on the way"
+></lumen-dot-progress>
+<span aria-hidden="true" id="saved">€620 of €1,000, €80 on the way</span>
+<lumen-button id="confirm-savings">Confirm €80</lumen-button>
+
+<script type="module">
+  const savings = document.getElementById('trip-savings')
+
+  // Update the amounts from your own data instead of this button.
+  document.getElementById('confirm-savings')?.addEventListener('click', () => {
+    savings?.setAttribute('pending', '0')
+    savings?.setAttribute('value', '700')
+    savings?.setAttribute('value-label', '€700 of €1,000')
+    document.getElementById('saved').textContent = '€700 of €1,000'
+  })
+</script>
+`,
+  DotGlobe: `${elementsHeader}
+
+<lumen-dot-globe id="trips" label="Trips so far and next"></lumen-dot-globe>
+<lumen-button id="show-japan">Japan</lumen-button>
+
+<script type="module">
+  const trips = document.getElementById('trips')
+
+  trips.routes = [
+    { from: 'CO', to: 'ES', status: 'done' },
+    { from: 'CO', to: 'PE', status: 'done' },
+    { from: 'ES', to: 'MA', status: 'done' },
+    { from: 'CO', to: 'JP', status: 'planned' },
+    { from: 'JP', to: 'AU', status: 'planned' }
+  ]
+
+  document.getElementById('show-japan')?.addEventListener('click', () => {
+    trips.selected = 'CO-JP'
+  })
+</script>
+`,
+  DotFlow: `${elementsHeader}
+
+<lumen-dot-flow from-label="Money in" id="july-budget" label="Budget for July" to-label="Money out"></lumen-dot-flow>
+
+<script type="module">
+  const budget = document.getElementById('july-budget')
+
+  budget.from = [
+    { label: 'Salary', value: 3200, valueLabel: '€3,200' },
+    { label: 'Freelance', value: 900, valueLabel: '€900' }
+  ]
+  budget.to = [
+    { label: 'Rent', value: 1400, valueLabel: '€1,400' },
+    { label: 'Savings', value: 1000, valueLabel: '€1,000' },
+    { label: 'Travel', status: 'pending', value: 800, valueLabel: '€800' },
+    { label: 'Food', value: 650, valueLabel: '€650' },
+    { label: 'Other', value: 250, valueLabel: '€250' }
+  ]
+</script>
+`,
+  DotChart: `${elementsRegistration(['DotChart', 'Button'])}
+
+<lumen-dot-chart color-by="reply" group-by="city" id="replies" label="Replies to the invitation"></lumen-dot-chart>
+<lumen-button id="group-by-reply">By reply</lumen-button>
+
+<script type="module">
+  const chart = document.getElementById('replies')
+
+  chart.data = [
+    { city: 'Bogotá', label: 'Ana', reply: 'Yes' },
+    { city: 'Bogotá', label: 'Luis', reply: 'No' },
+    { city: 'Bogotá', label: 'Sofía', pending: true, reply: 'Yes' },
+    { city: 'Medellín', label: 'Marco', reply: 'Yes' },
+    { city: 'Medellín', label: 'Emma', reply: 'Maybe' },
+    { city: 'Cali', label: 'Lucía', reply: 'Yes' }
+  ]
+
+  document.getElementById('group-by-reply')?.addEventListener('click', () => {
+    chart.setAttribute('group-by', 'reply')
+  })
+</script>
+`,
+  DotVeil: `${elementsHeader}
+
+<!-- The page contains the covered text. Use lumen-secret-value for a value that must not be in the page. -->
+<lumen-dot-veil label="the ending">
+  <p>The keeper never left the lighthouse. She wrote every letter herself and lit the lamp again once the last boat was home.</p>
+</lumen-dot-veil>
+`,
   LoadMore: `${elementsHeader}
 
 <ul id="posts-feed"><li>Post 1</li><li>Post 2</li><li>Post 3</li></ul>
@@ -1954,6 +2469,183 @@ const elementsOverrides: Record<string, string> = {
     visual-size="default"
   ></lumen-phone-input>
 </lumen-field>
+`,
+  FormFieldVariants: `${elementsHeader}
+
+<lumen-grid columns="auto" gap="xl" style="--ui-grid-min: 13rem">
+  <form data-ui-form aria-label="Outline fields" data-ui-field-variant="outline">
+    <lumen-field>
+      <lumen-label id="outline-name-label">Name</lumen-label>
+      <lumen-input aria-labelledby="outline-name-label" id="outline-name" name="name" value="Ada Lovelace"></lumen-input>
+    </lumen-field>
+  </form>
+  <form data-ui-form aria-label="Filled fields" data-ui-field-variant="filled">
+    <lumen-field>
+      <lumen-label id="filled-name-label">Name</lumen-label>
+      <lumen-input aria-labelledby="filled-name-label" id="filled-name" name="name" value="Ada Lovelace"></lumen-input>
+    </lumen-field>
+  </form>
+  <form data-ui-form aria-label="Underlined fields" data-ui-field-variant="underline">
+    <lumen-field>
+      <lumen-label id="underline-name-label">Name</lumen-label>
+      <lumen-input aria-labelledby="underline-name-label" id="underline-name" name="name" value="Ada Lovelace"></lumen-input>
+    </lumen-field>
+  </form>
+  <form data-ui-form aria-label="Quiet fields" data-ui-field-variant="quiet">
+    <lumen-field>
+      <lumen-label id="quiet-name-label">Name</lumen-label>
+      <lumen-input aria-labelledby="quiet-name-label" id="quiet-name" name="name" value="Ada Lovelace"></lumen-input>
+    </lumen-field>
+  </form>
+  <form data-ui-form aria-label="Soft fields" data-ui-field-variant="soft">
+    <lumen-field>
+      <lumen-label id="soft-name-label">Name</lumen-label>
+      <lumen-input aria-labelledby="soft-name-label" id="soft-name" name="name" value="Ada Lovelace"></lumen-input>
+    </lumen-field>
+  </form>
+  <form data-ui-form aria-label="Inset fields" data-ui-field-variant="inset">
+    <lumen-field>
+      <lumen-label id="inset-name-label">Name</lumen-label>
+      <lumen-input aria-labelledby="inset-name-label" id="inset-name" name="name" value="Ada Lovelace"></lumen-input>
+    </lumen-field>
+  </form>
+</lumen-grid>
+`,
+  FormLabelPlacement: `${elementsHeader}
+
+<form data-ui-form aria-label="Labels inside the field" data-ui-label-placement="inside">
+  <lumen-field>
+    <lumen-label id="inside-name-label">Full name</lumen-label>
+    <lumen-input aria-labelledby="inside-name-label" id="inside-name" name="name"></lumen-input>
+  </lumen-field>
+</form>
+<form data-ui-form aria-label="Labels beside the field" data-ui-field-variant="filled" data-ui-label-placement="start">
+  <lumen-field>
+    <lumen-label id="start-name-label">Full name</lumen-label>
+    <lumen-input aria-labelledby="start-name-label" id="start-name" name="name"></lumen-input>
+  </lumen-field>
+</form>
+`,
+  RadioCardTile: `${elementsHeader}
+
+<fieldset class="ui-radio-group">
+  <legend>Who is this workspace for?</legend>
+  <lumen-grid columns="auto" style="--ui-grid-min: 11rem">
+    <lumen-radio-card variant="tile">
+      <label>
+        <input checked name="size" type="radio" value="personal">
+        <span aria-hidden="true" data-slot="selection-card-icon"><lumen-icon decorative name="user"></lumen-icon></span>
+        <span data-slot="selection-card-content"><span data-slot="selection-card-label">Personal</span></span>
+      </label>
+    </lumen-radio-card>
+    <lumen-radio-card variant="tile">
+      <label>
+        <input name="size" type="radio" value="team">
+        <span aria-hidden="true" data-slot="selection-card-icon"><lumen-icon decorative name="users"></lumen-icon></span>
+        <span data-slot="selection-card-content"><span data-slot="selection-card-label">Team</span></span>
+      </label>
+    </lumen-radio-card>
+    <lumen-radio-card variant="tile">
+      <label>
+        <input name="size" type="radio" value="company">
+        <span aria-hidden="true" data-slot="selection-card-icon"><lumen-icon decorative name="building"></lumen-icon></span>
+        <span data-slot="selection-card-content"><span data-slot="selection-card-label">Company</span></span>
+      </label>
+    </lumen-radio-card>
+  </lumen-grid>
+</fieldset>
+`,
+  CheckboxCardChip: `${elementsHeader}
+
+<lumen-checkbox-group aria-label="What do you want to read about?" orientation="horizontal">
+    <lumen-checkbox-card variant="chip">
+      <label>
+        <input checked name="topics" type="checkbox" value="design">
+        <span data-slot="selection-card-content"><span data-slot="selection-card-label">Design</span></span>
+      </label>
+    </lumen-checkbox-card>
+    <lumen-checkbox-card variant="chip">
+      <label>
+        <input name="topics" type="checkbox" value="engineering">
+        <span data-slot="selection-card-content"><span data-slot="selection-card-label">Engineering</span></span>
+      </label>
+    </lumen-checkbox-card>
+    <lumen-checkbox-card variant="chip">
+      <label>
+        <input name="topics" type="checkbox" value="product">
+        <span data-slot="selection-card-content"><span data-slot="selection-card-label">Product</span></span>
+      </label>
+    </lumen-checkbox-card>
+</lumen-checkbox-group>
+`,
+  FieldGroup: `${elementsHeader}
+
+<lumen-field-group aria-labelledby="card-legend">
+  <div data-slot="field-group-legend" id="card-legend">Card details</div>
+  <div data-slot="field-group-fields">
+    <lumen-field>
+      <lumen-label id="card-number-label">Card number</lumen-label>
+      <lumen-input aria-labelledby="card-number-label" autocomplete="cc-number" id="card-number" inputmode="numeric" name="number"></lumen-input>
+    </lumen-field>
+    <lumen-field data-ui-field-span="half">
+      <lumen-label id="card-expiry-label">Expiry</lumen-label>
+      <lumen-input aria-labelledby="card-expiry-label" autocomplete="cc-exp" id="card-expiry" name="expiry" placeholder="MM / YY"></lumen-input>
+    </lumen-field>
+    <lumen-field data-ui-field-span="half">
+      <lumen-label id="card-code-label">Code</lumen-label>
+      <lumen-input aria-labelledby="card-code-label" autocomplete="cc-csc" id="card-code" name="code"></lumen-input>
+    </lumen-field>
+  </div>
+</lumen-field-group>
+`,
+  FormSection: `${elementsHeader}
+
+<lumen-form-section aria-labelledby="profile-title">
+  <div data-slot="form-section-header">
+    <h2 data-slot="form-section-title" id="profile-title">Profile</h2>
+    <p data-slot="form-section-description">People see this on your public page.</p>
+  </div>
+  <div data-slot="form-section-fields">
+    <lumen-field>
+      <lumen-label id="display-name-label">Display name</lumen-label>
+      <lumen-input aria-labelledby="display-name-label" id="display-name" name="name"></lumen-input>
+    </lumen-field>
+  </div>
+</lumen-form-section>
+`,
+  FormActions: `${elementsHeader}
+
+<lumen-form-actions>
+  <p data-slot="form-actions-status" role="status">Unsaved changes</p>
+  <lumen-button type="reset" variant="ghost">Discard</lumen-button>
+  <lumen-button type="submit">Save changes</lumen-button>
+</lumen-form-actions>
+`,
+  ChoiceList: `${elementsHeader}
+
+<lumen-choice-list aria-labelledby="delivery-legend">
+  <div data-slot="choice-list-legend" id="delivery-legend">Delivery</div>
+  <div data-slot="choice-list-items">
+    <lumen-radio-card>
+      <label>
+        <input checked name="delivery" type="radio" value="standard">
+        <span data-slot="selection-card-content">
+          <span data-slot="selection-card-label">Standard</span>
+          <span data-slot="selection-card-description">Arrives in 3 to 5 days.</span>
+        </span>
+      </label>
+    </lumen-radio-card>
+    <lumen-radio-card>
+      <label>
+        <input name="delivery" type="radio" value="express">
+        <span data-slot="selection-card-content">
+          <span data-slot="selection-card-label">Express</span>
+          <span data-slot="selection-card-description">Arrives tomorrow before noon.</span>
+        </span>
+      </label>
+    </lumen-radio-card>
+  </div>
+</lumen-choice-list>
 `,
   SettingsRow: `${elementsHeader}
 
@@ -2085,6 +2777,33 @@ const elementsOverrides: Record<string, string> = {
   </div>
 </lumen-section-header>
 `,
+  QRCodeWifi: `<script type="module">
+  import { createLumenQRCode, createLumenQRCodeValue } from '@santi020k/lumen-core/qr-code'
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+
+  const wifi = createLumenQRCodeValue({ type: 'wifi', ssid: 'Harbor Guest', password: 'see-you-soon' })
+  const file = createLumenQRCode(wifi, { shape: 'rounded' })
+
+  document.getElementById('guest-wifi').setAttribute('value', wifi)
+
+  if (file.status === 'ready') {
+    document.getElementById('guest-wifi-file').href = 'data:image/svg+xml,' + encodeURIComponent(file.svg)
+  }
+</script>
+
+<lumen-qr-code
+  id="guest-wifi"
+  caption="Harbor Guest"
+  label="Join the Harbor Guest Wi-Fi"
+  shape="rounded"
+  size="180"
+></lumen-qr-code>
+<lumen-button-link variant="secondary">
+  <a id="guest-wifi-file" download="harbor-guest-wifi.svg">Download SVG</a>
+</lumen-button-link>
+`,
   SectionHeaderInline: `${elementsHeader}
 
 <lumen-section-header
@@ -2137,6 +2856,136 @@ const elementsOverrides: Record<string, string> = {
     }))
   })
 </script>`,
+  SecretValueDots: `${elementsHeader}
+<lumen-secret-value auto-hide-after="30000" dots id="demo-recovery-code" label="Recovery code" mask-length="12"></lumen-secret-value>
+
+<script type="module">
+  // Illustrative only: request the value from your server on reveal.
+  document.querySelector('#demo-recovery-code').addEventListener('ui:secret-value-request', event => {
+    event.detail.respondWith('demo-0000-0000')
+  })
+</script>`,
+  SeatMap: `${elementsHeader}
+
+<lumen-seat-map
+  label="Choose your seats"
+  max="4"
+  name="seats"
+  plan="ooo oooooo ooo
+oox oooxxo ooo
+ooo oxxxxo hho
+oxx oooxxo ooo
+
+ooo oooooo ooo
+xxo xxooxx oox
+ooo oohhoo ooo
+ww   oooo   ww"
+  stage="Screen"
+></lumen-seat-map>
+`,
+  SeatMapPlane: `<script type="module">
+  import { createLumenSeatRows } from '@santi020k/lumen-core'
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+
+  document.querySelector('#cabin').rows = createLumenSeatRows({
+    pattern: 'ABC DEF',
+    start: 10,
+    rows: 8,
+    spaceBefore: [12],
+    notes: { 12: 'Exit' },
+    skip: ['12A', '12F'],
+    taken: ['10A', '10B', '11D', '13C', '14E', '14F', '16A', '16B', '16C', '17D'],
+    held: ['15A'],
+    tiers: [
+      { id: 'standard', from: 10, to: 11 },
+      { id: 'legroom', from: 12, to: 13 },
+      { id: 'standard', from: 14, to: 17 }
+    ]
+  })
+</script>
+
+<lumen-seat-map
+  id="cabin"
+  default-value='["15D", "15E"]'
+  label="Choose 2 seats"
+  layout="cabin"
+  max="2"
+  name="seats"
+  tiers='[
+    { "id": "standard", "label": "Standard", "price": "Included" },
+    { "id": "legroom", "label": "Extra legroom", "price": "$24", "tone": "accent" }
+  ]'
+></lumen-seat-map>
+`,
+  SeatMapTheater: `<script type="module">
+  import { parseLumenSeatPlan } from '@santi020k/lumen-core'
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+
+  const plan = [
+    'ooo xxxo ooo',
+    'oooo oxxoo oooo',
+    'xxoo ooooo ooxx',
+    'ooooo oooooo ooooo',
+    '',
+    'oooooo oooooo oooooo',
+    'wwoooo oooooo oooohh'
+  ].join('\\n')
+
+  document.querySelector('#theater').rows = parseLumenSeatPlan(plan, {
+    tiers: [
+      { id: 'front', from: 1, to: 2 },
+      { id: 'stalls', from: 3, to: 4 },
+      { id: 'back', from: 5, to: 6 }
+    ]
+  })
+</script>
+
+<lumen-seat-map
+  id="theater"
+  label="Choose your seats"
+  layout="arc"
+  max="6"
+  name="seats"
+  size="sm"
+  tiers='[
+    { "id": "front", "label": "Front", "price": "$60", "tone": "accent" },
+    { "id": "stalls", "label": "Stalls", "price": "$45" },
+    { "id": "back", "label": "Back", "price": "$30", "tone": "neutral" }
+  ]'
+></lumen-seat-map>
+`,
+  SeatMapTables: `<script type="module">
+  import { parseLumenSeatPlan } from '@santi020k/lumen-core'
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+
+  const tables = ['xxoooooo', 'oooohhoo', 'xxxxxxxx', 'ooooooww', 'oxxooooo']
+
+  document.querySelector('#tables').sections = tables.map((seats, index) => {
+    const label = String(index + 1)
+
+    return { id: 'table-' + label, label, rows: parseLumenSeatPlan(label + ': ' + seats) }
+  })
+</script>
+
+<lumen-seat-map
+  id="tables"
+  label="Choose where you sit"
+  layout="tables"
+  max="2"
+  name="seats"
+  stage="Dance floor"
+></lumen-seat-map>
+`,
+  SeatMapCapacity: `${elementsHeader}
+
+<lumen-seat-map capacity='{ "total": 80, "taken": 52 }' label="Main hall"></lumen-seat-map>
+`,
   DataTable: `${elementsHeader}
 
 <p aria-live="polite"><span data-selected-count>0</span> of 3 selected</p>
@@ -2282,6 +3131,8 @@ const elementsOverrides: Record<string, string> = {
 </script>
 
 <lumen-world-map label="Sample destinations" highlighted-countries='["CO", "JP", "PT"]'></lumen-world-map>`,
+  NumberField: `<lumen-number-field aria-label="Seats" min="1" max="10" value="3"
+  decrement-label="Remove a seat" increment-label="Add a seat"></lumen-number-field>`,
   AmountField: `<lumen-amount-field name="amount" locale="es-CO" default-value="1234.50"
   aria-label="Amount COP"></lumen-amount-field>`,
   FunnelChart: `<lumen-funnel-chart
@@ -2449,6 +3300,37 @@ if (chart instanceof LumenBulletChartElement) {
   DialogBody: compoundDialogElementsExample,
   DialogFooter: compoundDialogElementsExample,
   DialogClose: compoundDialogElementsExample,
+  DotTransition: `<lumen-dot-transition><p id="project-state">Project saved</p></lumen-dot-transition>
+<lumen-button id="change-message">Change message</lumen-button>
+
+<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements(['Button', 'DotTransition'])
+
+  const message = document.querySelector('#project-state')
+
+  document.querySelector('#change-message').addEventListener('click', () => {
+    message.textContent = message.textContent === 'Project saved' ? 'Project shared' : 'Project saved'
+  })
+</script>`,
+  DotMorph: `<lumen-dot-morph id="mark" label="Diamond" path="M12 1 23 12 12 23 1 12Z"></lumen-dot-morph>
+<lumen-button id="change-mark">Change shape</lumen-button>
+
+<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements(['Button', 'DotMorph'])
+
+  const mark = document.querySelector('#mark')
+
+  document.querySelector('#change-mark').addEventListener('click', () => {
+    const star = mark.getAttribute('label') === 'Diamond'
+
+    mark.setAttribute('label', star ? 'Star' : 'Diamond')
+    mark.setAttribute('path', star ? 'M12 1 15 8 23 9 17 15 19 23 12 19 5 23 7 15 1 9 9 8Z' : 'M12 1 23 12 12 23 1 12Z')
+  })
+</script>`,
   DialogForm: `<script type="module">
   import { defineLumenElements } from '@santi020k/lumen-elements/define'
 
@@ -2703,10 +3585,26 @@ const accent = "hsl(var(--accent))";</code></pre>
   <div class="ui-combobox__empty" data-message="No countries match" data-state="closed" data-ui-combobox-empty role="status"></div>
 </lumen-combobox>
 `,
+  Field: `${elementsHeader}
+
+<form data-ui-form>
+  <lumen-field label="Email" hint="We only use this for release notes." required>
+    <lumen-input name="email" type="email" data-error-required="Add an email address."></lumen-input>
+  </lumen-field>
+  <lumen-button type="submit">Request access</lumen-button>
+</form>
+`,
   Form: `${elementsHeader}
 
 <form data-ui-form>
-  <lumen-button type="submit">Save changes</lumen-button>
+  <section class="ui-error-summary" data-ui-error-summary hidden tabindex="-1" aria-labelledby="form-errors-heading">
+    <h2 id="form-errors-heading">There is a problem</h2>
+    <ul></ul>
+  </section>
+  <lumen-field label="Workspace name" required>
+    <lumen-input name="name" data-error-required="Enter a workspace name."></lumen-input>
+  </lumen-field>
+  <lumen-button type="submit">Save workspace</lumen-button>
 </form>
 `
 }
@@ -2738,6 +3636,25 @@ elementsOverrides.WorldMapRegions = elementsOverrides.WorldMapSolid.replaceAll(
   .replaceAll('["CO", "JP", "PT"]', '["PT", "ES", "CH", "DE", "IT"]')
   .replaceAll('Sample destinations with a solid map style', 'Sample European destinations')
 
+elementsOverrides.WorldMapAssemble = (elementsOverrides.WorldMap ?? '').replaceAll(
+  '<lumen-world-map label="Sample destinations"',
+  '<lumen-world-map animated="assemble" label="Sample destinations"'
+)
+
+elementsOverrides.WorldMapRoutes = (elementsOverrides.WorldMap ?? '').replaceAll(
+  `<lumen-world-map label="Sample destinations" highlighted-countries='["CO", "JP", "PT"]'></lumen-world-map>`,
+  `<lumen-world-map
+  animated="assemble"
+  highlighted-countries='["CO", "US", "ES", "JP"]'
+  label="World map showing sample trips"
+  routes='[
+    { "from": "CO", "to": "US", "status": "done" },
+    { "from": "CO", "to": "ES", "status": "done" },
+    { "from": "ES", "to": { "label": "Tokyo", "latitude": 35.68, "longitude": 139.69 } }
+  ]'
+></lumen-world-map>`
+)
+
 const toDioxusSnippets = (name: string, options: BuildSnippetsOptions): FrameworkSnippet[] => {
   const code = options.dioxus === false ? undefined : getDioxusExample(name)
 
@@ -2758,12 +3675,31 @@ const reactDataTableBody = `<DataTable
   selectable
 />`
 
-export const buildSnippets = (name: string, raw: string, options: BuildSnippetsOptions = {}): FrameworkSnippet[] => {
+export const buildSnippets = (
+  name: string,
+  example: string,
+  options: BuildSnippetsOptions = {}
+): FrameworkSnippet[] => {
+  // The playground belongs to the live preview. Copied examples use the public components.
+  const raw = name === 'Icon' && example.includes('LivingIconsPlayground') ? iconSnippet() : example
   const { body, frontmatter } = splitExample(raw)
+  // Only the Astro render-prop examples need hand-written adapters. Keep ordinary form markup intact.
+  const translateForm = (name === 'Field' || name === 'Form') && !/<Field\b[^>]*>\s*\{\s*\([^)]*\)\s*=>/u.test(body)
   let reactBody = body
 
   if (name === 'DataTable') reactBody = reactDataTableBody
   else if (name === 'Tabs') reactBody = body.replaceAll('initialValue=', 'defaultValue=')
+  else if (name === 'Rating')
+    // React controls `value`, so a rating people can change starts from `defaultValue`.
+    reactBody = transformMarkup(body, (tag, start) => {
+      const text = body.slice(start, tag.end)
+      const isReadonly = /\sreadonly(?=[\s/>])/u.test(text)
+
+      return {
+        end: tag.end,
+        text: tag.name === 'Rating' && !isReadonly ? text.replaceAll(' value=', ' defaultValue=') : text
+      }
+    })
   else if (name === 'PhoneInput')
     reactBody = transformMarkup(body, (tag, start) => ({
       end: tag.end,
@@ -2779,13 +3715,16 @@ export const buildSnippets = (name: string, raw: string, options: BuildSnippetsO
   return [
     { code: toAstroSnippet(raw), label: 'Astro', lang: 'astro' },
     {
-      code: reactOverrides[name] ?? getReactHookExample(name) ?? toReactSnippet(reactBody, frontmatter),
+      code:
+        (translateForm ? undefined : reactOverrides[name]) ??
+        getReactHookExample(name) ??
+        toReactSnippet(reactBody, frontmatter),
       label: 'React',
       lang: 'tsx'
     },
     {
       code:
-        elementsOverrides[name] ??
+        (translateForm ? undefined : elementsOverrides[name]) ??
         (elementsDataCharts.has(name) ? toElementsDataChartSnippet(name, body, frontmatter) : toElementsSnippet(body)),
       label: 'Elements',
       lang: 'html'

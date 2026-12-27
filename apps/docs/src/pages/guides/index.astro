@@ -1,6 +1,7 @@
 ---
-import { Badge, ButtonLink, Card, Icon, Marker } from '@santi020k/lumen-astro'
+import { Badge, ButtonLink, Card, DotPageTransition, Icon } from '@santi020k/lumen-astro'
 
+import SiteDotArt from '../../components/SiteDotArt.astro'
 import { guideDestinations } from '../../data/guides'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 ---
@@ -11,12 +12,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 >
   <main class="guides-page">
     <header class="guides-hero">
+      <SiteDotArt pattern="wave" />
       <div>
-        <Badge variant="outline">Practical guides</Badge>
-        <h1>Start with a product problem, not a component list.</h1>
+        <DotPageTransition class="route-word" data-route-word data-sweep="across" text="Guides" />
+        <h1>What do you want to build?</h1>
         <p>
-          Follow focused paths that combine Lumen primitives into real workflows, with setup,
-          accessibility, and verification included.
+          Build a settings screen, publish an article, or start an Astro project. Each guide
+          includes the code and the keyboard checks.
         </p>
         <ButtonLink href="/guides/rss.xml" variant="inline">
           <Icon decorative name="rss" size="sm" />
@@ -24,11 +26,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
         </ButtonLink>
       </div>
       <Card class="guides-hero__path" glass="subtle">
-        <Marker variant="success">Recommended first</Marker>
-        <h2>Evaluate Lumen on one representative screen.</h2>
-        <p>Forms, feedback, layout, tokens, and keyboard behavior in one bounded exercise.</p>
+        <Badge dot variant="success">Recommended first</Badge>
+        <h2>Build a settings screen.</h2>
+        <p>Connect fields, validation, and save feedback in 20 minutes.</p>
         <ButtonLink href="/guides/ship-a-settings-screen" showArrow>
-          Build the settings screen
+          Start the guide
         </ButtonLink>
       </Card>
     </header>
@@ -36,7 +38,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
     <section class="guides-section" aria-labelledby="guides-list-title">
       <div class="guides-section__heading">
         <span>Choose an outcome</span>
-        <h2 id="guides-list-title">Useful paths through the system</h2>
+        <h2 id="guides-list-title">Step-by-step guides</h2>
       </div>
       <div class="guides-grid">
         {guideDestinations.map(guide => (
@@ -73,29 +75,30 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
   .guides-page {
     width: min(100% - 2.5rem, 76rem);
     margin-inline: auto;
-    padding-block: clamp(3rem, 8vw, 7rem);
+    padding-block: clamp(2rem, 5vw, 4rem);
   }
 
   .guides-hero {
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
     display: grid;
     align-items: end;
     gap: 2rem;
     padding: clamp(2rem, 5vw, 4rem);
     border: 1px solid hsl(var(--line));
     border-radius: 1.5rem;
-    background:
-      radial-gradient(circle at 90% 5%, hsl(var(--accent) / 0.16), transparent 30%),
-      hsl(var(--surface));
+    background: hsl(var(--surface));
   }
 
   .guides-hero h1 {
     max-width: 14ch;
     margin-top: 1rem;
     color: hsl(var(--ink));
-    font-size: clamp(2.5rem, 7vw, 5rem);
-    font-weight: 900;
-    letter-spacing: -0.055em;
-    line-height: 0.98;
+    font-size: clamp(1.9rem, 4vw, 3rem);
+    font-weight: 740;
+    letter-spacing: -0.05em;
+    line-height: 1.04;
   }
 
   .guides-hero > div > p,

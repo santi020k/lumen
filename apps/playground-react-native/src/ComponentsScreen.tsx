@@ -31,6 +31,9 @@ import {
   LumenGraphic,
   LumenHeatmap,
   LumenHistogram,
+  LumenIcon,
+  LumenIconButton,
+  type LumenIconGraphic,
   LumenIllustration,
   LumenImage,
   LumenLineChart,
@@ -72,10 +75,26 @@ import {
   useLumenTheme
 } from '@santi020k/lumen-react-native'
 import { LumenDateField, LumenDateRangeField, type LumenDateRangeValue } from '@santi020k/lumen-react-native/datetime'
-import { LumenIcon, LumenIconButton } from '@santi020k/lumen-react-native/icons'
+import { LumenArchiveIconGraphic } from '@santi020k/lumen-react-native/icons/archive'
 import { LumenBellIconGraphic } from '@santi020k/lumen-react-native/icons/bell'
 import { LumenBlocksIconGraphic } from '@santi020k/lumen-react-native/icons/blocks'
+import { LumenBrandGithubIconGraphic } from '@santi020k/lumen-react-native/icons/brand-github'
+import { LumenChevronRightIconGraphic } from '@santi020k/lumen-react-native/icons/chevron-right'
+import { LumenCircleCheckIconGraphic } from '@santi020k/lumen-react-native/icons/circle-check'
+import { LumenEllipsisIconGraphic } from '@santi020k/lumen-react-native/icons/ellipsis'
+import { LumenFolderIconGraphic } from '@santi020k/lumen-react-native/icons/folder'
+import { LumenMoonIconGraphic } from '@santi020k/lumen-react-native/icons/moon'
+import { LumenPackageIconGraphic } from '@santi020k/lumen-react-native/icons/package'
+import { LumenPlusIconGraphic } from '@santi020k/lumen-react-native/icons/plus'
+import { LumenRefreshCwIconGraphic } from '@santi020k/lumen-react-native/icons/refresh-cw'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
+import { LumenSearchXIconGraphic } from '@santi020k/lumen-react-native/icons/search-x'
 import { LumenSettingsIconGraphic } from '@santi020k/lumen-react-native/icons/settings'
+import { LumenShareIconGraphic } from '@santi020k/lumen-react-native/icons/share'
+import { LumenSparklesIconGraphic } from '@santi020k/lumen-react-native/icons/sparkles'
+import { LumenSunIconGraphic } from '@santi020k/lumen-react-native/icons/sun'
+import { LumenSunMoonIconGraphic } from '@santi020k/lumen-react-native/icons/sun-moon'
+import { LumenTrashIconGraphic } from '@santi020k/lumen-react-native/icons/trash'
 import {
   createEmptyLumenPhoneNumber,
   getLumenPhoneCountry,
@@ -308,14 +327,14 @@ const ComponentSection = ({ children, description, title }: ComponentSectionProp
 const getThemeToggleState = (
   scheme: PlaygroundColorScheme
 ): {
-  icon: 'moon' | 'sun'
+  icon: LumenIconGraphic
   label: string
   scheme: PlaygroundColorScheme
 } => {
   const nextScheme = scheme === 'dark' ? 'light' : 'dark'
 
   return {
-    icon: nextScheme === 'dark' ? 'moon' : 'sun',
+    icon: nextScheme === 'dark' ? LumenMoonIconGraphic : LumenSunIconGraphic,
     label: `Use ${nextScheme} theme`,
     scheme: nextScheme
   }
@@ -694,7 +713,7 @@ const CatalogDiscovery = ({
       <AppBar
         trailing={
           <LumenIconButton
-            name={themeToggle.icon}
+            icon={themeToggle.icon}
             label={themeToggle.label}
             onPress={() => {
               onSchemeChange(themeToggle.scheme)
@@ -1036,18 +1055,18 @@ export const ComponentsScreen = ({
       content: (
         <View style={styles.row}>
           <Visibility visible={showExample('Icon')}>
-            <LumenIcon label="Search" name="search" />
-            <LumenIcon label="Complete" name="circle-check" />
-            <LumenIcon label="GitHub" name="brand:github" />
-            <LumenIcon label="Settings" name="settings" size="lg" />
+            <LumenIcon label="Search" icon={LumenSearchIconGraphic} />
+            <LumenIcon label="Complete" icon={LumenCircleCheckIconGraphic} />
+            <LumenIcon label="GitHub" icon={LumenBrandGithubIconGraphic} />
+            <LumenIcon label="Settings" icon={LumenSettingsIconGraphic} size="lg" />
           </Visibility>
           <Visibility visible={showExample('Icon button')}>
-            <LumenIconButton label="Search the catalog" name="search" onPress={clearCatalogFocus} />
-            <LumenIconButton intent="outline" label="Settings" name="settings" />
-            <LumenIconButton intent="secondary" label="Notifications" name="bell" />
-            <LumenIconButton intent="primary" label="Add component" name="plus" />
-            <LumenIconButton intent="quiet" label="Delete component" name="trash" tone="danger" />
-            <LumenIconButton disabled label="Share unavailable" name="share" />
+            <LumenIconButton label="Search the catalog" icon={LumenSearchIconGraphic} onPress={clearCatalogFocus} />
+            <LumenIconButton intent="outline" label="Settings" icon={LumenSettingsIconGraphic} />
+            <LumenIconButton intent="secondary" label="Notifications" icon={LumenBellIconGraphic} />
+            <LumenIconButton intent="primary" label="Add component" icon={LumenPlusIconGraphic} />
+            <LumenIconButton intent="quiet" label="Delete component" icon={LumenTrashIconGraphic} tone="danger" />
+            <LumenIconButton disabled label="Share unavailable" icon={LumenShareIconGraphic} />
           </Visibility>
         </View>
       )
@@ -1064,7 +1083,7 @@ export const ComponentsScreen = ({
               <Visibility visible={showExample('Graphic')}>
                 <LumenCard style={styles.visualCard} variant="muted">
                   <LumenGraphic label="Orbit graphic with a package icon" size="sm" tone="brand" variant="orbit">
-                    <LumenIcon decorative name="package" size="lg" />
+                    <LumenIcon decorative icon={LumenPackageIconGraphic} size="lg" />
                   </LumenGraphic>
                   <LumenText variant="label">Graphic</LumenText>
                 </LumenCard>
@@ -1073,7 +1092,7 @@ export const ComponentsScreen = ({
                 <LumenCard style={styles.visualCard} variant="muted">
                   <LumenBackdrop intensity="strong" style={{ width: '100%' }} tone="accent" variant="dots">
                     <View style={{ alignItems: 'center', gap: theme.spacing.sm, padding: theme.spacing.xl }}>
-                      <LumenIcon decorative name="sparkles" size="lg" />
+                      <LumenIcon decorative icon={LumenSparklesIconGraphic} size="lg" />
                       <LumenText variant="label">Backdrop</LumenText>
                     </View>
                   </LumenBackdrop>
@@ -1163,7 +1182,7 @@ export const ComponentsScreen = ({
                 <LumenButton size="sm">Small</LumenButton>
                 <LumenButton>Default size</LumenButton>
                 <LumenButton size="lg">Large</LumenButton>
-                <LumenIconButton intent="outline" label="Settings" name="settings" />
+                <LumenIconButton intent="outline" label="Settings" icon={LumenSettingsIconGraphic} />
               </View>
               <View style={styles.row}>
                 <LumenButton loading>Saving</LumenButton>
@@ -1286,7 +1305,7 @@ export const ComponentsScreen = ({
                     }
                   }
                 ]}
-                trigger={<LumenIcon decorative name="ellipsis" size="md" />}
+                trigger={<LumenIcon decorative icon={LumenEllipsisIconGraphic} size="md" />}
               />
             </Visibility>
             <Visibility visible={showExample('Share button')}>
@@ -1543,14 +1562,14 @@ export const ComponentsScreen = ({
                     />
                   }
                   description="Example state only. The playground does not download updates."
-                  graphic={<LumenIcon decorative name="refresh-cw" size="md" />}
+                  graphic={<LumenIcon decorative icon={LumenRefreshCwIconGraphic} size="md" />}
                   title="Demo automatic updates"
                 />
                 <LumenSettingsRow
                   title="Appearance"
                   description="Navigation row: press to cycle the demo value"
                   control={<LumenText tone="muted">{demoAppearanceValues[appearanceIndex]}</LumenText>}
-                  graphic={<LumenIcon decorative name="sun-moon" size="md" />}
+                  graphic={<LumenIcon decorative icon={LumenSunMoonIconGraphic} size="md" />}
                   onPress={() => {
                     setAppearanceIndex(index => (index + 1) % demoAppearanceValues.length)
                   }}
@@ -1989,7 +2008,7 @@ export const ComponentsScreen = ({
           <Visibility visible={showExample('List row')}>
             <View testID="component-list-row">
               <LumenListRow
-                leading={<LumenIcon decorative name="folder" />}
+                leading={<LumenIcon decorative icon={LumenFolderIconGraphic} />}
                 onPress={() => {
                   setSelectedListRow('lumen')
                 }}
@@ -2019,16 +2038,16 @@ export const ComponentsScreen = ({
                 </LumenText>
               </LumenListRow>
               <LumenListRow
-                leading={<LumenIcon decorative name="settings" />}
+                leading={<LumenIcon decorative icon={LumenSettingsIconGraphic} />}
                 onPress={() => {
                   setSelectedListRow('settings')
                 }}
                 selected={selectedListRow === 'settings'}
-                trailing={<LumenIcon decorative name="chevron-right" />}
+                trailing={<LumenIcon decorative icon={LumenChevronRightIconGraphic} />}
               >
                 <LumenText variant="label">Workspace settings</LumenText>
               </LumenListRow>
-              <LumenListRow leading={<LumenIcon decorative name="archive" />}>
+              <LumenListRow leading={<LumenIcon decorative icon={LumenArchiveIconGraphic} />}>
                 <LumenText variant="label">Archived projects</LumenText>
                 <LumenText tone="muted" variant="caption">
                   Static row: no press action
@@ -2159,7 +2178,7 @@ export const ComponentsScreen = ({
               </LumenButton>
             }
             description="Try another component name, or reset the search and category."
-            graphic={<LumenIcon decorative name="search-x" size="lg" />}
+            graphic={<LumenIcon decorative icon={LumenSearchXIconGraphic} size="lg" />}
             title="No matching component"
           />
         </Visibility>

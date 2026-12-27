@@ -1,5 +1,15 @@
 # Lumen for Figma
 
+## 7.1.0
+
+- All seven export targets default to Lumen 7.1.0. You can still select 7.0.0 and all earlier
+  supported versions.
+- Add the Dots web appearance for Lumen 7.1.0 targets. Exports import the Dots theme stylesheet and
+  set `data-lumen-preset="dots"`, with optional starting modes and brand palettes. Earlier targets
+  don't offer it.
+- The generated palette notice in the export settings uses `Callout` instead of the deprecated
+  `Note`. The exported colors are unchanged.
+
 ## 7.0.0
 
 All seven export targets default to Lumen 7. Native handoffs describe the Swift mirror and

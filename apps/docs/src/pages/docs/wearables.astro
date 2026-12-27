@@ -1,5 +1,5 @@
 ---
-import { Card, CodeTabs, Link, Note, Stack } from '@santi020k/lumen-astro'
+import { Callout, Card, CodeTabs, Link, Stack } from '@santi020k/lumen-astro'
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsGuideContent from '../../components/DocsGuideContent.astro'
@@ -36,7 +36,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
 
     <section aria-labelledby="setup">
       <h2 id="setup">Set up a watch target</h2>
-      <Note label="Release availability"><p>{wearableReleaseNote}</p></Note>
+      <Callout label="Release availability"><p>{wearableReleaseNote}</p></Callout>
       <div class="docs-resource-grid">
         <Card>
           <h3 id="apple-watch">Apple Watch · watchOS 9+</h3>
@@ -127,7 +127,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
       <p>Use the smallest supported screen as well as a larger watch. Check long translated labels, enlarged text, contrast, disabled actions, scrolling, and focus. Keep a single primary action and enough inset space to avoid clipping on a round display.</p>
       <p>On Apple Watch, inspect VoiceOver order and labels, Larger Text, Reduce Motion, Increase Contrast, and the transition into Always On. On Wear OS, inspect TalkBack, font scaling, remove-animations settings, rotary focus and scrolling, and ambient transitions. Confirm that the progress value and status remain understandable without color or decoration.</p>
       <p>The action is a native semantic button, progress values are clamped, and status meaning remains in text. App-authored slots still need appropriate accessibility semantics. Check that a progress ring around a button announces a useful range and a distinct action without duplicated labels.</p>
-      <Note label="Evidence scope"><p>Simulator captures show appearance. They do not prove physical-watch readability, screen-reader announcements, rotary behavior, power use, or Always On usability. Verify those behaviors in your actual app and record the tested revision and device. The repository's older device matrix is historical evidence, not a current release requirement.</p></Note>
+      <Callout label="Evidence scope"><p>Simulator captures show appearance. They do not prove physical-watch readability, screen-reader announcements, rotary behavior, power use, or Always On usability. Verify those behaviors in your actual app and record the tested revision and device. The repository's older device matrix is historical evidence, not a current release requirement.</p></Callout>
       <p><Link href="/docs/accessibility-evidence">How to record accessibility evidence</Link> · <Link href="https://github.com/santi020k/lumen/blob/main/docs/native-device-validation.md">Native device evidence history</Link> · <Link href="/docs/parity">Platform coverage and limits</Link></p>
     </section>
   </DocsGuideContent>

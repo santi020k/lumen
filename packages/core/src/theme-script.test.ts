@@ -176,6 +176,30 @@ describe('createLumenThemeScript', () => {
     expect(announced).toHaveLength(1)
   })
 
+  it('restores a saved motion pause before first paint only when it is asked to', () => {
+    localStorage.setItem('lumen-motion', 'paused')
+
+    run()
+
+    expect(root.hasAttribute('data-ui-motion')).toBe(false)
+
+    root.dataset.uiMotion = 'calm'
+
+    run({ motionStorageKey: 'lumen-motion' })
+
+    expect(root.dataset.uiMotion).toBe('reduce')
+    expect(root.dataset.uiMotionPrevious).toBe('calm')
+
+    // A second run, for example after a client-side navigation, keeps the intensity to go back to.
+    run({ motionStorageKey: 'lumen-motion' })
+
+    expect(root.dataset.uiMotionPrevious).toBe('calm')
+
+    root.removeAttribute('data-ui-motion')
+
+    root.removeAttribute('data-ui-motion-previous')
+  })
+
   it('prefers a saved choice under the shared storage key', () => {
     mediaQuery.matches = true
 

@@ -1,17 +1,33 @@
 ---
 import { getLumenRegistryItem } from '@santi020k/lumen/registry'
-import { Badge, Breadcrumb, Code, Icon, Link, Note, Pagination, Separator, Tabs } from '@santi020k/lumen-astro'
+import {
+  Badge,
+  Breadcrumb,
+  Callout,
+  Code,
+  DotPageTransition,
+  DotShape,
+  Icon,
+  Link,
+  Pagination,
+  Separator,
+  Tabs
+} from '@santi020k/lumen-astro'
 import { lumenComponentBehavior, lumenStylingContracts } from '@santi020k/lumen-core'
 import { chartGuides, getChartGuide } from '../data/chart-guides'
 import { componentExampleVariants } from '../data/component-example-variants'
 import { deviceFrameQuickStart } from '../data/device-frame'
 import { componentCollections, componentDocs, frameworkSetups, getFigmaComponentUrl } from '../data/docs'
 import { astroImageOptimizationExample } from '../data/snippets/component-image'
+import { iconSnippet, threadSnippet } from '../data/snippets/interactions'
 import DocsLayout from '../layouts/DocsLayout.astro'
+import { componentOutline } from '../lib/component-outline'
 import { getWebComponentMetadata } from '../lib/component-seo'
+import { encodeScenes, presetHref } from '../lib/dot-studio-scenes'
 import { createExampleLookup, type LiveExamples } from '../lib/examples'
 import { toSlug } from '../lib/routes'
 import { buildSnippets } from '../lib/snippets'
+import { motionScenes, sceneFromArt } from '../lib/studio-presets'
 import ChartUsageDetails from './ChartUsageDetails.astro'
 import CodeBlock from './CodeBlock.astro'
 import CommunityFeedback from './CommunityFeedback.astro'
@@ -19,6 +35,7 @@ import DeviceFrameUsage from './DeviceFrameUsage.astro'
 import DocsActionLink from './DocsActionLink.astro'
 import DocsReferenceTable from './DocsReferenceTable.astro'
 import FrameworkExample from './FrameworkExample.astro'
+import VoiceRecorderDemo from './VoiceRecorderDemo.astro'
 
 interface Props {
   /** The documented component's name. */
@@ -45,7 +62,13 @@ const variantExamples = (componentExampleVariants[component.name] ?? []).map(var
 
   return { ...variant, VariantExample, snippets: buildSnippets(variant.example, variantSource, { dioxus: false }) }
 })
-const snippets = buildSnippets(component.name, component.name === 'DeviceFrame' ? deviceFrameQuickStart : source)
+// Keep the copyable examples independent of the docs site's interactive controls.
+const starters: Partial<Record<string, string>> = {
+  DeviceFrame: deviceFrameQuickStart,
+  Icon: iconSnippet(),
+  Thread: threadSnippet()
+}
+const snippets = buildSnippets(component.name, starters[component.name] ?? source)
 const snippetFrameworks = snippets.map(snippet => snippet.label)
 const frameworkChoices = new Intl.ListFormat('en', { type: 'disjunction' }).format(snippetFrameworks)
 const registryEntry = getLumenRegistryItem(component.name)
@@ -149,6 +172,22 @@ export function HeroImage() {
     />
   )
 }`
+const remix: Record<string, string> = {
+  DotSequence: encodeScenes(motionScenes()),
+  DotScene: '#mode=field',
+  DotField: '#mode=field&pattern=knot',
+  DotSpectrum: '#mode=field',
+  DotText: '#mode=text',
+  DotAudio: '#mode=audio',
+  DotSignature: '#mode=signature',
+  DotImage: '#mode=image',
+  DotDrawing: '#mode=draw',
+  DotGeometry: encodeScenes([sceneFromArt({ pattern: 'torus' })]),
+  DotGradient: encodeScenes([sceneFromArt({ pattern: 'aurora' })]),
+  DotPhysics: encodeScenes([sceneFromArt({ pattern: 'sphere', gesture: 'repel', turbulence: 0.45 })]),
+  DotIllustration: encodeScenes([sceneFromArt({ pattern: 'dashboard' })])
+}
+const studioLink = remix[component.name]
 ---
 
 <DocsLayout
@@ -189,7 +228,9 @@ undefined}
           {component.glass && <Badge variant="outline">Glass surface</Badge>}
         </div>
         <h1 data-long-title={component.name.length >= 12 ? 'true' : undefined}>
-          {componentNameParts.map((part, index) => (
+          {component.name.length <= 10 ? (
+            <DotPageTransition text={component.name} class="component-word" tone="neutral" data-route-word />
+          ) : componentNameParts.map((part, index) => (
             <Fragment>{index > 0 && <wbr />}{part}</Fragment>
           ))}
         </h1>
@@ -222,9 +263,19 @@ undefined}
           <Icon decorative name="swatch-book" size="sm" />
           {component.figmaNodeId ? 'View in Figma' : 'Figma library'}
         </DocsActionLink>
+        <DotShape class="component-silhouette" count={305} aria-hidden="true">
+          <svg viewBox="0 0 100 60" aria-hidden="true">
+            <path stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" d={componentOutline(component.name,component.category)} />
+          </svg>
+        </DotShape>
       </div>
     </header>
 
+    {studioLink && <p><Link href={presetHref(studioLink)}>Remix in Studio ↗</Link></p>}
+    {['Form', 'Field', 'ChoiceList', 'CheckboxCard', 'RadioCard'].includes(component.name) && (
+      <p><Link href="/playground#forms">Open the form playground</Link> to try field styles, label positions and states on four example forms.</p>
+    )}
+    {component.name === 'DotField' && <p><Link href="/docs/motion-playground#dots">Open the dot playground</Link> to adjust pattern, density, color, speed and pointer interaction.</p>}
     {component.name === 'WorldMap' && <p>Explore <Link href="/docs/web/world-map">navigation guidance</Link> and <Link href="/docs/web/world-map/destinations">regional destination examples</Link>.</p>}
     {chartGuide && (
       <p class="text-sm text-ink-soft"><Link href="/docs/web/data-visualization"><Icon name="arrow-left" decorative size="sm" /> All chart guides</Link> · <Link href="/docs/web/data-visualization/setup">Framework setup</Link> · <Link href="/docs/web/data-visualization/native">Native counterparts</Link></p>
@@ -250,7 +301,7 @@ undefined}
         groupId={`code-${componentSlug}`}
         snippets={snippets}
       >
-        <Example />
+        {component.name === 'VoiceRecorder' ? <VoiceRecorderDemo><Example /></VoiceRecorderDemo> : <Example />}
       </FrameworkExample>
       {component.name === 'DeviceFrame' && <DeviceFrameUsage />}
       {SolidMapExample && solidMapSnippets && (
@@ -280,14 +331,14 @@ undefined}
         </>
       ))}
       {component.adapterNotes && (
-        <Note label="Framework differences">
+        <Callout label="Framework differences">
           {component.adapterNotes.map(note => (
             <p>
               <Link href={`/docs/frameworks/${note.framework.toLowerCase()}`}>{note.framework}</Link>
               {`: ${note.text}`}
             </p>
           ))}
-        </Note>
+        </Callout>
       )}
     </section>
 

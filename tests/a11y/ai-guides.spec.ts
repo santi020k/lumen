@@ -69,6 +69,8 @@ for (const theme of ['lumen-light', 'lumen-dark']) {
         const tab = tabs.getByRole('tab', { name, exact: true })
 
         await tab.click()
+        // The tabs script loads on demand, then links each tab to its panel.
+        await expect(tab).toHaveAttribute('aria-controls', /\S/u)
         const panelId = await tab.getAttribute('aria-controls')
 
         if (!panelId) throw new Error('Code tab is missing its panel relationship.')
@@ -89,6 +91,8 @@ for (const theme of ['lumen-light', 'lumen-dark']) {
         const tab = referenceTabs.getByRole('tab', { name, exact: true })
 
         await tab.click()
+        // The tabs script loads on demand, then links each tab to its panel.
+        await expect(tab).toHaveAttribute('aria-controls', /\S/u)
         const panelId = await tab.getAttribute('aria-controls')
 
         if (!panelId) throw new Error('Reference tab is missing its panel relationship.')

@@ -127,6 +127,7 @@ jobs:
     outputs:
       browser: ${{ steps.paths.outputs.browser }}
       # The ci-* outputs name gates the CI workflow already runs for this revision.
+      ci-accessibility: ${{ steps.paths.outputs.ci-accessibility }}
       ci-browser: ${{ steps.paths.outputs.ci-browser }}
       ci-compose: ${{ steps.paths.outputs.ci-compose }}
       ci-preflight: ${{ steps.paths.outputs.ci-preflight }}
@@ -153,6 +154,8 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: >-
           node scripts/classify-workflow-paths.mjs canary
@@ -172,13 +175,13 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
         with:
           cache-save: default-branch
           node-version: 22.x
       # The release workflow tests plan versions with quality release status.
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        uses: santi020k/quality/actions/setup-quality@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
       - name: Check repository and dependency security before builds
         # CI runs the same preflight for every pull request that targets main.
         if: needs.classify.outputs.ci-preflight != 'true'
@@ -227,7 +230,7 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -271,7 +274,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -308,7 +311,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -324,10 +327,8 @@ jobs:
           problem-matcher: true
           distribution: temurin
           java-version: 21
-          cache: gradle
-          cache-dependency-path: |
-            apps/playground-react-native/android/**/*.gradle*
-            pnpm-lock.yaml
+          # No Gradle cache: a pull request can't share the 1.4 GB it would save, and the job takes
+          # about 8 minutes with or without it.
       - name: Install Android platform
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -361,7 +362,7 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -385,7 +386,8 @@ jobs:
         with:
           browsers: chromium webkit
       - name: Verify release-candidate accessibility
-        if: needs.classify.outputs.browser == 'true'
+        # CI shards the same suite for every pull request except a release.
+        if: needs.classify.outputs.browser == 'true' && needs.classify.outputs.ci-accessibility != 'true'
         run: pnpm run test:a11y --shard=${{ matrix.shard }}/2 --max-failures=1
       - name: Verify installed editorial recipes
         if: needs.classify.outputs.browser == 'true'

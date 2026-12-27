@@ -58,6 +58,18 @@ describe('Skeleton', () => {
     )
   })
 
+  it('distinguishes both explicit patterns from the theme default', () => {
+    expect(render(createElement(Skeleton, { pattern: 'solid' }))).toBe(
+      '<div aria-hidden="true" class="ui-skeleton ui-skeleton--solid"></div>'
+    )
+    expect(render(createElement(ClientSkeleton, { animation: 'pulse', pattern: 'dots', shape: 'text' }))).toBe(
+      '<div aria-hidden="true" class="ui-skeleton ui-skeleton--text ui-skeleton--dots ui-skeleton--pulse"></div>'
+    )
+    expect(render(createElement(Skeleton, { loaded: true, pattern: 'dots' }, 'Ada'))).toBe(
+      '<div class="ui-skeleton ui-skeleton--dots" data-state="loaded">Ada</div>'
+    )
+  })
+
   it('drops unsafe sizes and lets consumer styles win', () => {
     expect(render(createElement(Skeleton, { height: '1rem; background: red' }))).toBe(
       '<div aria-hidden="true" class="ui-skeleton"></div>'

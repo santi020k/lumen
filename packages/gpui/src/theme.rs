@@ -6,8 +6,8 @@
 use std::fmt;
 use std::rc::Rc;
 
-use gpui_kit::component::{Theme, ThemeConfig, ThemeMode, ThemeRegistry, ThemeSet};
-use gpui_kit::{App, Global, SharedString, Window};
+use gpui::{App, Global, SharedString, Window};
+use gpui_component::{Theme, ThemeConfig, ThemeMode, ThemeRegistry, ThemeSet};
 use lumen_gpui_theme::{LumenColor, LumenCustomPalette, LumenPreset, LumenScheme, LumenThemeSpec};
 
 /// Why a Lumen theme could not be installed.
@@ -392,8 +392,8 @@ fn use_configs(light: Rc<ThemeConfig>, dark: Rc<ThemeConfig>, scheme: LumenSchem
 
 #[cfg(test)]
 mod tests {
-    use gpui_kit::component::ActiveTheme as _;
-    use gpui_kit::{Hsla, TestAppContext, rgba};
+    use gpui::{Hsla, TestAppContext, rgba};
+    use gpui_component::ActiveTheme as _;
     use lumen_gpui_theme::{create_palette, gpui_component_theme_name, palette::starters};
 
     use super::*;

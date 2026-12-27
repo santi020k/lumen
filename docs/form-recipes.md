@@ -1,8 +1,8 @@
 # Form recipes
 
-These recipes cover five gaps that consumer projects kept rebuilding: a character counter, a captcha
-slot, schema validation, feedback and a form inside a dialog. Only the counter is a library component. The
-rest are editable recipes built from public Lumen components. Captcha fields support Astro,
+These recipes cover gaps that consumer projects kept rebuilding: a character counter, a captcha
+slot, schema validation, feedback, a form inside a dialog, and two layouts for short public forms.
+Only the counter is a library component. The rest are editable recipes built from public Lumen components. Captcha fields support Astro,
 React and Elements. See the [live examples](https://lumen.santi020k.com/docs/web/consumer-workflows).
 
 ```bash
@@ -11,6 +11,8 @@ lumen add form-dialog --target react
 lumen add captcha-field --target react
 lumen add captcha-field --target astro
 lumen add captcha-field --target elements
+lumen add question-form --target astro
+lumen add sentence-form --target astro
 ```
 
 Every recipe leaves requests, authorization, idempotency, and business rules to the application.
@@ -79,8 +81,8 @@ Avoid the native `maxlength` attribute when you show an over-limit state. It sil
 text, and it counts UTF-16 code units, so an emoji can use two or more of the allowed characters.
 The server must enforce the same limit with the same counting rule.
 
-There is no `counter` prop on `Field`. `Field` is a plain wrapper that adds no children, and
-composing `CharacterCount` beside the hint and error keeps the order and the copy in your markup.
+There is no `counter` prop on `Field`. Compose `CharacterCount` beside the hint and error to keep the
+order and the copy in your markup.
 
 ## Captcha slot
 
@@ -204,6 +206,10 @@ Before adding a captcha:
 
 ## Schema-validated forms
 
+For a form with native constraints and server errors, use [`Form` with `submit`](powerful-forms.md#start-with-form)
+and no recipe. When the schema answers synchronously, add
+[`validate={createLumenSchemaValidator(schema)}`](../packages/react/README.md#rules-across-fields).
+Install this recipe for asynchronous schema rules or when `submit` needs the schema's typed output.
 `SchemaFormRecipe` validates submitted values with any schema that implements
 [Standard Schema](https://standardschema.dev), such as Zod, Valibot, or ArkType. The recipe reads the
 schema's `~standard.validate` and imports no schema library.
@@ -279,8 +285,9 @@ which owns the submit, pending, error, and close behavior.
 
 - While a request is pending, Escape and outside presses don't close the dialog, Cancel is disabled,
   and Submit shows its loading state. The form sets `aria-busy`.
-- Field or form errors returned from `submit` keep the dialog open, show the summary, and move focus
-  to the first invalid control. A thrown error shows `failureMessage` and keeps every value.
+- Field or form errors returned from `submit` keep the dialog open and show the summary. Focus moves
+  to the summary when it has a form-level message, else to the first invalid control. A thrown error
+  shows `failureMessage` and keeps every value.
 - Success closes the dialog and calls `onSuccess`. Closing or cancelling clears the errors.
 - `variant="destructive"` uses `AlertDialog` and a destructive submit button, and ignores outside
   presses. Name the action in the button ("Delete project", not "OK"), and describe the result in
@@ -327,6 +334,40 @@ export function mountResend(container: HTMLElement, request: RequestCode, availa
 Run the returned cleanup function when the screen unmounts. It aborts a pending request and
 stops the timer. Supply localized strings in `data-wait` (with `{seconds}`), `data-sent` and
 `data-failed` on the controls. Enforce the resend deadline on the server too.
+
+## One question at a time
+
+`lumen add question-form` installs a form that shows a single question with Back and Next. It suits
+onboarding, surveys and short applications. Use a normal form when people compare or edit
+their answers. Choose `astro`, `react` or `elements` with `--target`.
+
+- Without JavaScript every question and the submit button are visible, so the form still works.
+- Next and Enter check the current question with the browser's own validation before moving on.
+- Focus moves to the new question's field, so its text is announced.
+- Submitting returns to the first question that isn't valid. Answers stay in one native form.
+
+Edit the questions in place. In Astro and Elements, keep `data-question` on each one; in React,
+update `questionCount`. For forms added after the page loads in Elements, call `bindQuestionForm`:
+
+```ts
+import { bindQuestionForm } from './lumen/question-form'
+
+const form = document.querySelector<HTMLFormElement>('#project-questions')
+
+if (form) bindQuestionForm(form)
+```
+
+## Fill in the sentence
+
+`lumen add sentence-form` installs a contact form written as two sentences, with underlined fields
+that grow with their content. It works for up to about five short answers. Each field keeps an
+`aria-label`, because the words around it don't name it. Pass `values` and `errors` back to the Astro
+or React form when the server rejects it; messages appear under the text and are linked to their
+field.
+
+The project choice is a `NativeSelect`, so it can sit in a line of text and size to its option.
+Translate the sentences as a whole: word order changes between languages, so don't translate the
+fragments between the fields one by one.
 
 ## Support feedback
 

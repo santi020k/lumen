@@ -1,16 +1,17 @@
 import { type ReactElement, type ReactNode, useState } from 'react'
 import { FlatList, Platform, Pressable, Text, View, type ViewProps } from 'react-native'
-
+import { useLumenFieldCellInset, useLumenFieldFrame } from './field-frame-hook.js'
+import { LumenFieldFrameLabel, LumenFieldLayout } from './field-layout.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
+import { nativeLabels } from './native-labels.generated.js'
+import { nativeLanguage } from './native-language.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { LumenText } from './primitives.js'
 import {
   resolveLumenBorderWidth,
-  resolveLumenControlBorderWidth,
   resolveLumenControlMinHeight,
   resolveLumenControlPaddingVertical,
-  resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
   resolveLumenShadowStyle
 } from './recipes.js'
@@ -41,6 +42,7 @@ export interface LumenTreeSelectProps extends Pick<ViewProps, 'style' | 'testID'
   loadingLabel?: string | undefined
   emptyLabel?: string | undefined
   invalidLabel?: string | undefined
+  locale?: string | undefined
   expandedLabel?: string | undefined
   collapsedLabel?: string | undefined
   formatOption?: ((label: string, path: readonly string[], level: number) => string) | undefined
@@ -86,12 +88,10 @@ export const LumenTreeFieldTrigger = ({ ref, ...props }: LumenTreeFieldTriggerPr
   const theme = useLumenTheme()
   const invalid = props.invalid ?? false
 
-  const chrome = resolveLumenFieldChrome(theme, {
-    disabled: props.disabled,
-    focused: props.expanded,
-    invalid,
-    readOnly: props.readOnly
-  })
+  const frame = useLumenFieldFrame(
+    { disabled: props.disabled, focused: props.expanded, invalid, readOnly: props.readOnly },
+    resolveLumenControlMinHeight('md')
+  )
 
   return (
     <Pressable
@@ -107,23 +107,23 @@ export const LumenTreeFieldTrigger = ({ ref, ...props }: LumenTreeFieldTriggerPr
         if (!props.disabled) props.onPress()
       }}
       style={{
+        ...frame.container,
         alignItems: 'center',
-        backgroundColor: chrome.backgroundColor,
-        borderColor: chrome.borderColor,
-        borderRadius: theme.radii.sm,
-        borderWidth: resolveLumenControlBorderWidth(theme),
-        boxShadow: chrome.boxShadow,
         flexDirection: 'row',
         gap: theme.spacing.sm,
-        minHeight: resolveLumenControlMinHeight('md'),
-        paddingHorizontal: theme.spacing.md,
-        paddingVertical: resolveLumenControlPaddingVertical(theme)
+        minHeight: frame.minHeight,
+        paddingHorizontal: frame.inset,
+        paddingVertical: resolveLumenControlPaddingVertical(theme),
+        ...frame.labelSpace
       }}
     >
+      <LumenFieldFrameLabel end={frame.inset} start={frame.inset}>
+        {frame.insideLabel}
+      </LumenFieldFrameLabel>
       <Text
         accessibilityLiveRegion={props.liveRegion ? 'polite' : undefined}
         style={[
-          { color: props.placeholder ? theme.colors.inkMuted : chrome.color, flex: 1, fontSize: theme.fontSizes.md },
+          { color: props.placeholder ? theme.colors.inkMuted : frame.color, flex: 1, fontSize: theme.fontSizes.md },
           resolveLumenFontFamilyStyle(theme, Platform.OS)
         ]}
       >
@@ -147,6 +147,7 @@ export const LumenTreeFieldTrigger = ({ ref, ...props }: LumenTreeFieldTriggerPr
 /** The surface that holds picker options below a field trigger. Internal to the package. */
 export const LumenTreePanel = ({ children }: { children: ReactNode }): ReactElement => {
   const theme = useLumenTheme()
+  const inset = useLumenFieldCellInset()
 
   return (
     <View
@@ -160,7 +161,8 @@ export const LumenTreePanel = ({ children }: { children: ReactNode }): ReactElem
           marginTop: panelMetrics.offset,
           padding: panelMetrics.padding
         },
-        resolveLumenShadowStyle(theme, 'lg')
+        resolveLumenShadowStyle(theme, 'lg'),
+        inset
       ]}
     >
       {children}
@@ -304,6 +306,7 @@ const TreeSelectOption = ({
 export const LumenTreeSelect = (props: LumenTreeSelectProps): ReactElement => {
   const theme = useLumenTheme()
   const [open, setOpen] = useState(false)
+  const lang = nativeLanguage(props.locale)
   const model = new LumenTreeSelectModel(props.nodes)
   const status = statusLabel(props, model)
   const selection = model.selectionLabel(
@@ -313,21 +316,28 @@ export const LumenTreeSelect = (props: LumenTreeSelectProps): ReactElement => {
   )
 
   return (
-    <View
+    <LumenFieldLayout
       testID={props.testID}
       nativeID={props.nativeID}
       accessibilityLabel={props.label}
       accessibilityHint={props.accessibilityHint}
-      style={[{ gap: theme.spacing.sm }, props.style]}
+      gap={theme.spacing.sm}
+      label={caption => (
+        <LumenText numberOfLines={caption ? 1 : undefined} style={caption} variant="label">
+          {props.label}
+        </LumenText>
+      )}
+      style={props.style}
     >
-      <LumenText variant="label">{props.label}</LumenText>
       {status === null ? null : <LumenText accessibilityLiveRegion="polite">{selection}</LumenText>}
       {status === null ? (
         <View>
           <LumenTreeFieldTrigger
             accessibilityLabel={`${props.label}: ${selection}`}
             accessibilityValue={{
-              text: open ? (props.expandedLabel ?? 'Expanded') : (props.collapsedLabel ?? 'Collapsed')
+              text: open
+                ? (props.expandedLabel ?? nativeLabels.expanded[lang])
+                : (props.collapsedLabel ?? nativeLabels.collapsed[lang])
             }}
             disabled={props.disabled ?? false}
             expanded={open}
@@ -367,6 +377,6 @@ export const LumenTreeSelect = (props: LumenTreeSelectProps): ReactElement => {
       ) : (
         <LumenText accessibilityLiveRegion="polite">{status}</LumenText>
       )}
-    </View>
+    </LumenFieldLayout>
   )
 }

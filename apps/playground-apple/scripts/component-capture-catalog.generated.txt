@@ -5,7 +5,9 @@ Icon
 Icon button
 Graphic
 Backdrop
+Dot field
 Illustration
+Dot shape
 Image
 Button
 Button group
@@ -55,6 +57,10 @@ Mentions
 Checkbox group
 Checkbox card
 Radio card
+Field set
+Form section
+Form actions
+Choice list
 Input group
 Character count
 Error summary
@@ -65,10 +71,12 @@ Feedback form
 Badge
 Divider
 Spinner
+Dot status
 Alert
 Toast
 Progress
 Skeleton
+Dot surface
 Empty state
 Error state
 Banner

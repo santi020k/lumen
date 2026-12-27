@@ -274,6 +274,9 @@ public struct LumenInputGroup<Leading: View, Trailing: View>: View {
     @Binding private var text: String
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenControlDensity) private var density
+    @Environment(\.lumenFieldSetScope) private var scope
+    @Environment(\.lumenFieldVariant) private var variant
+    @Environment(\.lumenInsideFieldLabel) private var insideLabel
     @Environment(\.lumenTheme) private var theme
     @FocusState private var focused: Bool
 
@@ -321,14 +324,15 @@ public struct LumenInputGroup<Leading: View, Trailing: View>: View {
 
     public var body: some View {
         let enabled = isEnabled && !disabled
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: invalid, readOnly: readOnly,
-                                              disabled: !enabled)
+        let state = LumenFieldState(focused: focused, invalid: invalid, readOnly: readOnly, disabled: !enabled)
         HStack(spacing: 0) {
             if let leadingText { addon(leadingText, divider: .trailing) }
             if hasLeadingSlot {
-                slot(leading).padding(.leading, LumenInputGroupMetrics.leadingSlotInset)
+                slot(leading)
+                    .modifier(LumenFieldValueInset())
+                    .modifier(LumenFieldEdgeInset(.leading, resting: LumenInputGroupMetrics.leadingSlotInset))
             }
-            field(chrome: chrome, enabled: enabled)
+            field(foreground: state.foreground(theme), enabled: enabled)
                 .padding(.leading, hasLeadingSlot ? LumenInputGroupMetrics.slotGap : 0)
                 .padding(.trailing, hasTrailingSlot ? LumenInputGroupMetrics.slotGap : 0)
             if hasTrailingSlot {
@@ -337,23 +341,30 @@ public struct LumenInputGroup<Leading: View, Trailing: View>: View {
             if let trailingText { addon(trailingText, divider: .leading) }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
-        .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+        .modifier(LumenFieldFrame(state, horizontalPadding: 0, clips: true))
+        .modifier(LumenFieldCell())
         .disabled(!enabled)
     }
 
-    private func field(chrome: LumenFieldChrome, enabled: Bool) -> some View {
-        TextField(text: lumenEditableTextBinding($text, readOnly: readOnly, enabled: enabled),
+    /// Text beside an addon or a slot keeps its gap in every look; text at the edge follows the look.
+    private func field(foreground: Color, enabled: Bool) -> some View {
+        let edge = LumenFieldLook.horizontalPadding(resting: LumenInputGroupMetrics.fieldPadding, variant: variant,
+                                                    joined: scope != nil)
+        let resting = LumenFieldMetrics.minHeight(.md, density: density)
+        return TextField(text: lumenEditableTextBinding($text, readOnly: readOnly, enabled: enabled),
                   prompt: Text(verbatim: placeholder ?? "")) {
             Text(verbatim: label)
         }
         .textFieldStyle(.plain)
         .font(theme.font(.callout, weight: .regular))
-        .foregroundStyle(chrome.foreground)
+        .foregroundStyle(foreground)
         .focused($focused)
         .disabled(readOnly || !enabled)
-        .padding(.horizontal, LumenInputGroupMetrics.fieldPadding)
-        .frame(maxWidth: .infinity, minHeight: LumenFieldMetrics.minHeight(.md, density: density))
+        .padding(.leading, leadingText != nil || hasLeadingSlot ? LumenInputGroupMetrics.fieldPadding : edge)
+        .padding(.trailing, trailingText != nil || hasTrailingSlot ? LumenInputGroupMetrics.fieldPadding : edge)
+        .modifier(LumenFieldValueInset())
+        .frame(maxWidth: .infinity,
+               minHeight: LumenFieldMetrics.frameMinHeight(resting, labelInside: insideLabel != nil))
         .accessibilityLabel(Text(verbatim: label))
         .accessibilityValue(Text(verbatim: text))
         .accessibilityHint(hint ?? Text(verbatim: ""))
@@ -367,17 +378,23 @@ public struct LumenInputGroup<Leading: View, Trailing: View>: View {
         return parts.dropFirst().reduce(first) { $0 + Text(verbatim: ", ") + $1 }
     }
 
+    /// Only the default box fills its addons. A label inside the frame spans them, so it hides the
+    /// divider too.
     private func addon(_ value: String, divider: HorizontalEdge) -> some View {
-        Text(verbatim: value)
+        let filled = variant == .outline && scope == nil && insideLabel == nil
+        return Text(verbatim: value)
             .font(theme.font(.callout, weight: .regular))
             .foregroundStyle(theme.colors.inkMuted)
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
-            .padding(.horizontal, LumenInputGroupMetrics.addonPadding)
+            .padding(divider == .trailing ? .trailing : .leading, LumenInputGroupMetrics.addonPadding)
+            .modifier(LumenFieldEdgeInset(divider == .trailing ? .leading : .trailing,
+                                          resting: LumenInputGroupMetrics.addonPadding))
+            .modifier(LumenFieldValueInset())
             .frame(maxHeight: .infinity)
-            .background(theme.colors.surfaceMuted)
+            .background(filled ? theme.colors.surfaceMuted : .clear, in: Rectangle())
             .overlay(alignment: divider == .trailing ? .trailing : .leading) {
-                Rectangle().fill(theme.colors.line).frame(width: theme.controlBorderWidth)
+                Rectangle().fill(insideLabel == nil ? theme.colors.line : .clear).frame(width: theme.controlBorderWidth)
             }
             .accessibilityHidden(true)
     }
@@ -552,7 +569,7 @@ public struct LumenFilterBar<Controls: View, Actions: View>: View {
                 }
                 .buttonStyle(LumenFilterSummaryStyle())
                 .accessibilityLabel(Text(verbatim: label))
-                .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+                .accessibilityValue(expanded ? Text("Expanded") : Text("Collapsed"))
                 if let resultLabel {
                     Text(verbatim: resultLabel)
                         .lumenFont(size: LumenFilterBarMetrics.resultSize, relativeTo: .footnote, monospacedDigits: true)

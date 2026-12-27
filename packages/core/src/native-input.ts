@@ -1,7 +1,6 @@
 /** Bounded, ungrouped decimal drafts. Arithmetic never passes through a floating-point number. */
 export type LumenDecimalDraft =
-  | { kind: 'empty' | 'incomplete' | 'invalid' }
-  | { coefficient: bigint; kind: 'valid'; scale: number }
+  { kind: 'empty' | 'incomplete' | 'invalid' } | { coefficient: bigint; kind: 'valid'; scale: number }
 
 export interface LumenDecimalOptions {
   locale?: string

@@ -1,11 +1,12 @@
 //! `Progress`, like Lumen's web and Dioxus `Progress`.
 
-use gpui_kit::component::{ActiveTheme as _, h_flex};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     App, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled as _, TestSupportExt as _, Window, div, px, relative,
+    StatefulInteractiveElement, Styled as _, Window, div, px, relative,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_component::{ActiveTheme as _, h_flex};
 
 /// A determinate progress bar, such as captures taken of those planned.
 ///

@@ -16,8 +16,8 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-The 242 reviewed web entries include 137 counterparts, 54 compositions,
-49 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
+The 295 reviewed web entries include 145 counterparts, 70 compositions,
+76 platform/host boundaries and 4 gaps. The 23 counterparts added in Lumen 4 and the nine AI
 counterparts, ten everyday counterparts, eleven workflow counterparts and eight utility counterparts added in Lumen 6 have dedicated native contracts, controlled examples and focused
 behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
@@ -103,10 +103,10 @@ or store update is implied by this audit.
 | `ErrorSummary`        | Counterpart     | `error-summary`; host owns validation and moves focus to the field.                                                                                                   |
 | `Eyebrow`             | Composition     | `text` plus host slots/state; no matching standalone export.                                                                                                          |
 | `FeatureGrid`         | Composition     | `card` or `surface` rows in a native grid with consumer-owned icons, titles and links; no matching standalone export.                                                 |
-| `Field`               | Composition     | `field-group` plus host slots/state; no matching standalone export.                                                                                                   |
+| `Field`               | Composition     | `field-group` labels one control; looks and label placement come from its container.                                                                                  |
 | `FieldError`          | Composition     | `field-group` plus host slots/state; no matching standalone export.                                                                                                   |
 | `FloatingBadge`       | Counterpart     | `floating-badge`; host includes the count in the anchor name.                                                                                                         |
-| `Form`                | Composition     | `field-group` plus host slots/state; no matching standalone export.                                                                                                   |
+| `Form`                | Composition     | `field-group` labels each control; a container sets the look; host owns submission.                                                                                   |
 | `FormattedDate`       | Platform / host | Locale-aware platform date formatting.                                                                                                                                |
 | `FormattedNumber`     | Platform / host | Locale-aware platform number, currency and unit formatting with the full currency name in the accessibility label.                                                    |
 | `Graphic`             | Counterpart     | `graphic`                                                                                                                                                             |
@@ -125,6 +125,7 @@ or store update is implied by this audit.
 | `Input`               | Counterpart     | `text-field`                                                                                                                                                          |
 | `InputGroup`          | Counterpart     | `input-group`; host owns the value and validation.                                                                                                                    |
 | `InputOTP`            | Counterpart     | `input-otp`                                                                                                                                                           |
+| `SeatMap`             | Composition     | `checkbox` plus host layout, seat status and selection limit; no matching standalone export.                                                                          |
 | `InstallCommand`      | Platform / host | Native monospaced text with a named LumenButton; host owns the command and the clipboard operation.                                                                   |
 | `Item`                | Counterpart     | `list-row`                                                                                                                                                            |
 | `KanbanBoard`         | Counterpart     | `kanban-board`; Controlled move requests, drag and accessible alternatives; host owns persistence.                                                                    |
@@ -204,6 +205,57 @@ or store update is implied by this audit.
 | `VirtualList`         | Platform / host | Native scrolling/lazy-list containers with stable record identities.                                                                                                  |
 | `LanguageToggle`      | Counterpart     | `language-toggle`; host applies the chosen locale.                                                                                                                    |
 | `Particles`           | Composition     | `graphic` plus host slots/state; no matching standalone export.                                                                                                       |
+| `DotChart`            | Composition     | `bar-chart` with one count per group. Native charts do not draw individual dots.                                                                                      |
+| `DotBorder`           | Platform / host | Web hover and focus perimeter effect. Native focus indicators stay platform-owned.                                                                                    |
+| `DotBurst`            | Platform / host | Web canvas spray on activation. Native press feedback stays platform-owned.                                                                                           |
+| `DotConstellation`    | Composition     | `button` rows plus host links and routing. The connected-dot map stays web-only.                                                                                      |
+| `DotDrawing`          | Gap             | Web pointer and keyboard sketch input with SVG path export. No native drawing contract.                                                                               |
+| `DotScroll`           | Platform / host | Web scroll-driven outline morph. Native scroll effects remain adapter-owned.                                                                                          |
+| `DotCounter`          | Composition     | `dot-shape` with host-formatted number text flows to each new value. No matching standalone export.                                                                   |
+| `DotDissolve`         | Platform / host | Web hover and focus scatter effect. Native rendering uses platform drawing APIs.                                                                                      |
+| `DotMagnet`           | Platform / host | Web pointer-driven lettering effect. Native rendering uses platform drawing APIs.                                                                                     |
+| `DotPageTransition`   | Platform / host | Web page-title transition. Native navigation stacks own screen transitions.                                                                                           |
+| `DotPoster`           | Platform / host | Web seeded canvas artwork. Native apps show the picture with `graphic`.                                                                                               |
+| `DotReadingProgress`  | Composition     | `progress` with host-observed reading position. No matching standalone export.                                                                                        |
+| `DotReveal`           | Platform / host | Web content reveal motion. Native transitions remain adapter-owned.                                                                                                   |
+| `DotScramble`         | Composition     | `dot-shape` draws the resolved word. The letter shuffle stays web-only.                                                                                               |
+| `DotTicker`           | Platform / host | Web looping dotted text like `Marquee`. Native hosts own continuous-motion containers.                                                                                |
+| `DotTypography`       | Composition     | `dot-shape` draws short text in dots. Responsive multiline headings stay web-only.                                                                                    |
+| `DotScene`            | Platform / host | Web layered particle canvas. Native rendering uses platform drawing APIs.                                                                                             |
+| `DotSequence`         | Composition     | `dot-shape` flows between host-chosen words and marks. Image steps stay web-only.                                                                                     |
+| `DotGeometry`         | Platform / host | Web projected 3D canvas. Native rendering uses platform drawing APIs.                                                                                                 |
+| `DotAudio`            | Platform / host | Web audio-level canvas. Native apps own audio capture and metering.                                                                                                   |
+| `DotPhysics`          | Platform / host | Web pointer-force simulation. Native rendering uses platform drawing APIs.                                                                                            |
+| `DotIllustration`     | Platform / host | Web dotted artwork. Native apps show the picture with `graphic` or `illustration`.                                                                                    |
+| `DotGradient`         | Platform / host | Web moving gradient canvas. Native rendering uses platform drawing APIs.                                                                                              |
+| `DotSignature`        | Gap             | Web handwriting capture in dots. No native signature or drawing contract.                                                                                             |
+| `AnimationTimeline`   | Platform / host | Web motion-authoring control for the dot studio. Native editors remain app-owned.                                                                                     |
+| `KeyframeEditor`      | Platform / host | Web motion-authoring control for the dot studio. Native editors remain app-owned.                                                                                     |
+| `GradientEditor`      | Composition     | `color-picker` for each stop plus a host stop list and preview. No matching standalone export.                                                                        |
+| `CanvasToolbar`       | Composition     | `toolbar` with host canvas actions and state. No matching standalone export.                                                                                          |
+| `PresetGallery`       | Composition     | `radio-card` choices plus host filtering and previews. No matching standalone export.                                                                                 |
+| `DotSpectrum`         | Platform / host | Web theme-colored ribbon canvas. Native rendering uses platform drawing APIs.                                                                                         |
+| `DotTrail`            | Platform / host | Web SVG path trace. Native rendering uses platform drawing APIs.                                                                                                      |
+| `DotTransition`       | Platform / host | Web content-update reveal. Native transitions remain adapter-owned.                                                                                                   |
+| `DotCursor`           | Platform / host | Web mouse and pen trail. Native apps own pointer effects.                                                                                                             |
+| `DotField`            | Counterpart     | `dot-field`; same lattice, calm area and press ripple in the native view.                                                                                             |
+| `DotFlow`             | Composition     | `list-row` for each incoming and outgoing amount. The app groups the rows by direction.                                                                               |
+| `DotGlobe`            | Platform / host | Web and Dioxus canvas; native maps remain app-owned.                                                                                                                  |
+| `DotImage`            | Platform / host | Web and Dioxus canvas artwork; native apps show the picture with `graphic`.                                                                                           |
+| `DotMorph`            | Composition     | `dot-shape` flows between host-supplied vector marks. No matching standalone export.                                                                                  |
+| `DotProgress`         | Composition     | `progress` with the same amounts; no matching standalone export.                                                                                                      |
+| `DotShape`            | Counterpart     | `dot-shape`; short text or a vector mark drawn in dots.                                                                                                               |
+| `DotStatus`           | Counterpart     | `dot-status`; same patterns, check and cross.                                                                                                                         |
+| `DotSurface`          | Counterpart     | `dot-surface`; host supplies the content, status and label.                                                                                                           |
+| `DotText`             | Composition     | `dot-shape` draws the word as one labeled image. Native output is not selectable text.                                                                                |
+| `DotVeil`             | Composition     | `surface` and `button` with host open state and hidden content. React Native provides `LumenDotVeil`.                                                                 |
+| `VoiceRecorder`       | Platform / host | Platform audio recording. Host owns microphone permission, encoding, trimming and upload.                                                                             |
+| `DotWave`             | Platform / host | Web and Dioxus player; native apps use their platform media player.                                                                                                   |
+| `MotionToggle`        | Platform / host | Page-wide web preference; native apps follow the system reduced-motion setting.                                                                                       |
+| `ChoiceList`          | Counterpart     | `choice-list`; rows of checkbox or radio cards; host owns selection.                                                                                                  |
+| `FieldGroup`          | Counterpart     | `field-set` (`LumenFieldSet`); the native `field-group` is the label around one field.                                                                                |
+| `FormActions`         | Counterpart     | `form-actions`; host places the bar at the bottom edge.                                                                                                               |
+| `FormSection`         | Counterpart     | `form-section`; two columns from 640 units wide.                                                                                                                      |
 | `AnimatedNumber`      | Counterpart     | `animated-number`; host supplies the final value and format.                                                                                                          |
 | `RevealGroup`         | Composition     | `surface` plus host slots/state; no matching standalone export.                                                                                                       |
 | `ScrollReveal`        | Composition     | `surface` plus host slots/state; no matching standalone export.                                                                                                       |
@@ -263,6 +315,7 @@ or store update is implied by this audit.
 | `ChangeSummary`       | Counterpart     | `change-summary`; host decides what changed and the summary text.                                                                                                     |
 | `FilterBar`           | Counterpart     | `filter-bar`; host owns the filter controls, values and result text.                                                                                                  |
 | `ChartMotion`         | Platform / host | Web SVG interpolation; native chart animation remains adapter-owned.                                                                                                  |
+| `Thread`              | Platform / host | Web line between measured elements. Native hosts own coordinate measurement and overlay drawing.                                                                      |
 | `MotionGroup`         | Platform / host | Web keyed DOM geometry; native layout transitions remain adapter-owned.                                                                                               |
 | `VisualEffect`        | Platform / host | Web CSS and pointer effects; native rendering uses platform drawing APIs.                                                                                             |
 | `ApprovalCard`        | Counterpart     | `approval-card`; host owns the request, authorization and decision state.                                                                                             |

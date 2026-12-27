@@ -14,6 +14,7 @@ Runs an action. Defaults to `type="button"`, so it never submits a form by accid
 | `size`     | `ButtonSize`               | `Default`  | `Default`, `Sm`, `Lg`, or `Icon` (give icon buttons an `aria_label`) |
 | `disabled` | `bool`                     | `false`    | Disables the button                                                  |
 | `loading`  | `bool`                     | `false`    | Spinner, `aria-busy`, `aria-disabled`; keeps focus, ignores clicks   |
+| `liquid`   | `bool`                     | `false`    | Liquid press highlight; sets `data-ui-liquid="true"`                 |
 | `r#type`   | `String`                   | `"button"` | The native button type                                               |
 | `onclick`  | `EventHandler<MouseEvent>` |            | Click handler                                                        |
 
@@ -26,7 +27,11 @@ rsx! {
 }
 ```
 
-Renderer notes: identical on every renderer.
+With `liquid`, a primary pointer press starts the highlight where it lands, and Enter or Space
+start it in the center. Key repeats don't restart it. Clicks, focus and the button's role stay the
+same.
+
+Browsers and webviews animate the press. Dioxus Native keeps the regular button.
 
 ## Card
 
@@ -176,6 +181,7 @@ A determinate progress bar. Values are clamped like every Lumen adapter (`normal
 | `max`         | `f64`            | `100.0` | Maximum; invalid values fall back to 100                                                      |
 | `show_value`  | `bool`           | `false` | Shows the value beside the bar; the root keeps its `progressbar` values                       |
 | `value_label` | `Option<String>` | `None`  | With `show_value`, the visible value and `aria-valuetext`; defaults to the rounded percentage |
+| `liquid`      | `bool`           | `false` | Fills a circle from the bottom up, following the measured value                               |
 
 ```rust
 rsx! {
@@ -281,12 +287,36 @@ rsx! {
 Groups a label, a control, and its validation message. An invalid field sets `aria-invalid` on its
 control and links the `FieldError` with `aria-describedby`.
 
-| Prop           | Type             | Default | Description                                      |
-| -------------- | ---------------- | ------- | ------------------------------------------------ |
-| `control_id`   | `Option<String>` | `None`  | Id of the control the field labels and validates |
-| `invalid`      | `bool`           | `false` | Marks the field and its control as invalid       |
-| `described_by` | `Option<String>` | `None`  | Extra description ids                            |
-| `glass`        | `Glass`          | `Off`   | Glass intensity                                  |
+| Prop           | Type                                       | Default | Description                                                     |
+| -------------- | ------------------------------------------ | ------- | --------------------------------------------------------------- |
+| `control_id`   | `Option<String>`                           | `None`  | Id of the control; a labelled field generates one               |
+| `invalid`      | `bool`                                     | `false` | Marks the field and its control as invalid                      |
+| `described_by` | `Option<String>`                           | `None`  | Extra description ids                                           |
+| `label`        | `Option<String>`                           | `None`  | Renders the label, required mark, hint and error                |
+| `hint`         | `Option<String>`                           | `None`  | Help text of a labelled field, linked with `aria-describedby`   |
+| `error`        | `Option<String>`                           | `None`  | Explicit message; wins over the form's error for `name`         |
+| `name`         | `Option<String>`                           | `None`  | Field name in a `Form`; a labelled field also names its control |
+| `required`     | `bool`                                     | `false` | Required mark and flag; checked by a managed `Form`             |
+| `validate`     | `Option<Callback<String, Option<String>>>` | `None`  | The field's own rule in a managed `Form`                        |
+| `value`        | `Option<String>`                           | `None`  | Controlled value of a control that doesn't report to the form   |
+| `glass`        | `Glass`                                    | `Off`   | Glass intensity                                                 |
+| `span`         | `FieldSpan`                                | `Full`  | Share of a `FieldGroup` row: `Full`, `Half`, or `Third`         |
+
+With a `label`, the field renders its own `Label`, a required mark, the `hint` and a `FieldError`,
+and gives its control the `id`, `name`, `required` and `aria-describedby` it needs, like
+lumen-react's labelled `Field`. The control's own props win. Inside a `Form`, the field shows the
+form's error for its `name`; see [Form](inputs.md#run-the-whole-form) for the whole workflow.
+
+```rust
+rsx! {
+    Field { error: "Use at least 3 characters.", hint: "People see this on your profile.",
+        label: "Username", name: "username", required: true,
+        Input { value: "a" }
+    }
+}
+```
+
+Without a `label`, the field renders only its children:
 
 ```rust
 let mut name = use_signal(String::new);
@@ -369,12 +399,18 @@ Compose it with `TabsList`, `TabsTrigger`, and `TabsPanel`.
 On Dioxus Native, arrow keys continue from the selected tab while keyboard focus stays on the
 original trigger.
 
-| Prop              | Type                   | Default      | Description               |
-| ----------------- | ---------------------- | ------------ | ------------------------- |
-| `default_value`   | `String`               | `""`         | Initially selected tab    |
-| `on_value_change` | `EventHandler<String>` |              | Called with the new value |
-| `orientation`     | `Orientation`          | `Horizontal` | Arrow-key direction       |
-| `glass`           | `Glass`                | `Off`        | Glass intensity           |
+| Prop              | Type                   | Default      | Description                       |
+| ----------------- | ---------------------- | ------------ | --------------------------------- |
+| `default_value`   | `String`               | `""`         | Initially selected tab            |
+| `on_value_change` | `EventHandler<String>` |              | Called with the new value         |
+| `orientation`     | `Orientation`          | `Horizontal` | Arrow-key direction               |
+| `glass`           | `Glass`                | `Off`        | Glass intensity                   |
+| `indicator`       | `bool`                 | `false`      | Moving selection underline        |
+| `liquid`          | `bool`                 | `false`      | Liquid style; implies `indicator` |
+
+The `indicator` underline follows the selected tab. With `liquid`, it stretches across both tabs
+on the way. Reduced motion, from `data-ui-motion="reduce"` or the system setting, moves it at once.
+It is decorative: selection, focus and keyboard behavior are unchanged.
 
 ```rust
 rsx! {
@@ -403,10 +439,30 @@ so icons can use the theme ink and the foreground of a surrounding `Button` or `
 | `label` | `Option<String>`            | `None`    | Accessible name; unnamed icons are decorative |
 | `size`  | `IconSize`                  | `Default` | `Default`, `Sm`, `Lg`, or `Xl`                |
 
+Living icons swap between layered states. Pass a `LivingIconPreset` (`Copy`, `Download`, `Play`,
+`Bookmark`, `Microphone`) or `LivingIcon::icons([...])` with two to four icons, then set `state`.
+An unknown state shows the first one. Without `living`, `Icon` renders as before. On Native,
+the icon paints only the current state, without motion.
+
+| Prop                | Type                           | Default | Description                                        |
+| ------------------- | ------------------------------ | ------- | -------------------------------------------------- |
+| `living`            | `Option<LivingIcon>`           | `None`  | A preset or an icon list; takes precedence         |
+| `state`             | `Option<String>`               | `None`  | Preset state, or the icon index or name for a list |
+| `progress`          | `Option<f64>`                  | `None`  | `0` to `100` for the `Download` ring               |
+| `paused`            | `bool`                         | `false` | Stops loops while state changes stay visible       |
+| `living_transition` | `Option<LivingIconTransition>` | `Scale` | How an icon list swaps; presets keep their own     |
+
 ```rust
 rsx! {
     Icon { icon: &icons::lucide::SEARCH, label: "Search" }
     Icon { name: "trash", size: IconSize::Lg }
+    Icon { living: LivingIconPreset::Copy, state: "copied", label: "Copied" }
+    Icon { living: LivingIconPreset::Download, state: "progress", progress: 40.0 }
+    Icon {
+        living: LivingIcon::icons([&icons::lucide::SUN, &icons::lucide::MOON]),
+        state: "moon",
+        living_transition: LivingIconTransition::Rotate,
+    }
 }
 ```
 
@@ -418,11 +474,11 @@ and font. Lumen's stylesheet reads the same `data-theme`, `data-lumen-scheme`, a
 or nest it to theme one section. This component is specific to lumen-dioxus; on the web, other
 adapters set the same attributes on `<html>`.
 
-| Prop                 | Type                         | Default   | Description                                                                                 |
-| -------------------- | ---------------------------- | --------- | ------------------------------------------------------------------------------------------- |
-| `scheme`             | `LumenScheme`                | `Light`   | `Light` or `Dark`                                                                           |
-| `preset`             | `LumenPreset`                | `Default` | `Default`, `Classic`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Studio`, `Mono`, or `Aura` |
-| `native_svg_palette` | `Option<ThemeBuilderTokens>` | `None`    | Literal HSL token overrides for Native icons and charts.                                    |
+| Prop                 | Type                         | Default   | Description                                                                                         |
+| -------------------- | ---------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
+| `scheme`             | `LumenScheme`                | `Light`   | `Light` or `Dark`                                                                                   |
+| `preset`             | `LumenPreset`                | `Default` | `Default`, `Classic`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Studio`, `Mono`, `Aura`, or `Dots` |
+| `native_svg_palette` | `Option<ThemeBuilderTokens>` | `None`    | Literal HSL token overrides for Native icons and charts.                                            |
 
 ```rust
 let mut scheme = use_signal(|| LumenScheme::Light);

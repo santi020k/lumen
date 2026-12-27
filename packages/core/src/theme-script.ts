@@ -26,6 +26,11 @@ export interface LumenThemeScriptOptions {
   defaultTheme?: string | undefined
   /** Theme for light mode. Defaults to `light`. */
   lightTheme?: string | undefined
+  /**
+   * localStorage key of the site's `MotionToggle`, usually `lumen-motion`. The script then pauses motion
+   * before first paint on every page for a visitor who paused it, even where no toggle is shown.
+   */
+  motionStorageKey?: string | undefined
   /** localStorage key, matching the `ThemeToggle` on the page. Defaults to `lumen-theme`. */
   storageKey?: string | undefined
   /** Keeps a `theme-color` meta tag in step with the root's mode. */
@@ -47,6 +52,8 @@ interface SerializedThemeScriptOptions {
   k: string
   /** Light theme. */
   l: string
+  /** Motion storage key, or 0 when the script leaves motion alone. */
+  n: string | 0
   /** Accepted stored themes. */
   t: string[]
 }
@@ -91,6 +98,7 @@ const serializeOptions = (options: LumenThemeScriptOptions): SerializedThemeScri
     f: toText(options.defaultTheme, 'system'),
     k: toText(options.storageKey, lumenThemeStorageKey),
     l: lightTheme,
+    n: toText(options.motionStorageKey, '') || 0,
     // An alias always leads somewhere the script accepts.
     t: [...new Set([lightTheme, darkTheme, ...extraThemes.map(theme => theme.trim()), ...Object.values(aliases)])]
   }
@@ -126,7 +134,11 @@ const themeScriptBody = [
   'if(!h)return;if(!n){n=document.createElement("meta");n.name="theme-color";h.appendChild(n)}',
   'var t=k(r.getAttribute("data-theme")||"")||r.classList.contains("dark")?o.c.dark:o.c.light;',
   'if(n.content!==t)n.content=t}',
-  'function a(){w(r,p());c()}',
+  // A saved motion pause, written the way MotionToggle writes it so resuming finds the page's intensity.
+  'function z(e){if(!o.n)return;try{if(localStorage.getItem(o.n)!=="paused")return}catch(x){return}',
+  'var i=e.getAttribute("data-ui-motion");if(i==="reduce")return;',
+  'e.setAttribute("data-ui-motion-previous",i||"");e.setAttribute("data-ui-motion","reduce")}',
+  'function a(){w(r,p());z(r);c()}',
   'a();',
   `r[Symbol.for(${toInlineJson(themeScriptMarker)})]=o.k;`,
   'if(o.c&&window.MutationObserver)',
@@ -142,7 +154,7 @@ const themeScriptBody = [
   'if(q.addEventListener)q.addEventListener("change",g);else if(q.addListener)q.addListener(g)}',
   // Astro view transitions: theme the incoming page before it shows, then restore after the swap.
   'document.addEventListener("astro:before-swap",function(e){var n=e.newDocument;',
-  'if(n&&n.documentElement)w(n.documentElement,p())});',
+  'if(n&&n.documentElement){w(n.documentElement,p());z(n.documentElement)}});',
   'document.addEventListener("astro:after-swap",a)'
 ].join('')
 
@@ -155,6 +167,7 @@ const themeScriptBody = [
  *   `ui:theme-change` and `followsSystem: true`;
  * - remembers a toggle's choice for the page when storage is blocked;
  * - themes the incoming page during Astro view transitions;
+ * - with `motionStorageKey`, pauses motion for a visitor who paused it with a `MotionToggle`;
  * - with `themeColor`, keeps the `theme-color` meta tag without a `media` query in step with the
  *   root, adding one when the page has none.
  */

@@ -1,8 +1,8 @@
 # ArkUI component contracts
 
-ArkUI has source implementations for all 120 phone/tablet components in the Lumen 6 native
+ArkUI has source implementations for all 129 phone/tablet components in the Lumen 7 native
 catalog. [Install the published pilot with ohpm](../README.md#install) or use a pinned source
-checkout for the Lumen 7 preview. It remains a pilot until the final release revision passes native
+checkout for Lumen 7. It remains a pilot until the final release revision passes native
 builds plus phone rendering and accessibility verification, and later releases ship through an
 automated ohpm workflow. Wearable components are outside this adapter's declared scope.
 
@@ -36,6 +36,11 @@ The complete 2,782-icon catalog shares the canonical vector source. Graphic, Bac
 Illustration use native vector artwork; decorative content stays outside the accessibility tree.
 Images retain native loading/error callbacks and explicit accessible labels.
 
+The dot components keep their math in `DotModel.ts` and their decisions, scenes and frame loop in
+`Dots.ts`, both without UI. `DotCanvas.ets` connects them to one Canvas and a DisplaySync, which runs only
+while the component is visible, the app is in the foreground and a scene asks for more frames. Hidden
+DotSurface content keeps its size but leaves hit testing, focus and the accessibility tree.
+
 ## Forms, dates, phone numbers and colors
 
 Option collections require unique nonblank values and labels; numeric controls require valid
@@ -58,7 +63,12 @@ preconditions throw on invalid input. Validate remote datasets before supplying 
 - ColorPicker accepts supported hex/RGBA text, keeps invalid drafts visible, and provides HSV/alpha
   controls and named swatches. Alpha is opt-in. Immediate host echoes preserve latent hue, while
   later external changes replace the channels.
-- Checkbox cards and radio cards expose one native selection control across the measured card.
+- Every framed field resolves its look through `lumenFieldFrame`. The default outlined box is
+  unchanged. A field in a `LumenFieldSet` draws no frame; its cell shows the focus and error ring.
+- API 12 exposes no heading role and no increased-contrast setting. `LumenFormSection` titles read as
+  text, and the Filled and Quiet looks can't add a full border for that setting.
+- Checkbox cards and radio cards expose one native selection control across the measured card. Chips
+  keep that control without paint, so its role and checked state still reach a screen reader.
   ToggleGroup is independent multi-selection; use SegmentedControl for exclusive selection.
 
 ## Charts, tables and hierarchy

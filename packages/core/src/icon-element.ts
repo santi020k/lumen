@@ -49,12 +49,38 @@ export const resolveLumenIconSvgAttributes = (
   }
 }
 
+// An app can register a pack from data it does not control. Only elements that draw are rendered, so
+// a definition cannot add a script, a link or HTML to the page. Output uses the name from this map,
+// never the definition's string.
+const drawingElements = new Map(
+  (
+    'animate animateMotion animateTransform circle clipPath defs desc ellipse filter g line linearGradient marker mask ' +
+    'mpath path pattern polygon polyline radialGradient rect set stop symbol text textPath title tspan use ' +
+    'feBlend feColorMatrix feComponentTransfer feComposite feConvolveMatrix feDiffuseLighting feDisplacementMap ' +
+    'feDistantLight feDropShadow feFlood feFuncA feFuncB feFuncG feFuncR feGaussianBlur feImage feMerge feMergeNode ' +
+    'feMorphology feOffset fePointLight feSpecularLighting feSpotLight feTile feTurbulence'
+  )
+    .split(' ')
+    .map(name => [name, name])
+)
+
+/** Leaves out event handlers, names that are not attribute names, and references outside the icon. */
+const drawingAttributes = (attributes: LumenIconNode[1]) =>
+  Object.entries(attributes).filter(
+    ([name, value]) =>
+      /^(?!on)[a-z][\w:.-]*$/iu.test(name) && (!/(?:^|:)href$/iu.test(name) || String(value).startsWith('#'))
+  )
+
 const appendLumenIconNodes = (parent: Element, nodes: readonly LumenIconNode[]): void => {
-  for (const [tagName, attributes, children] of nodes) {
+  for (const [nodeName, attributes, children] of nodes) {
+    const tagName = drawingElements.get(nodeName)
+
+    if (!tagName) continue
+
     const element = parent.ownerDocument.createElementNS(svgNamespace, tagName)
 
     // `key` identifies a node for React; it is not an SVG attribute.
-    for (const [name, value] of Object.entries(attributes))
+    for (const [name, value] of drawingAttributes(attributes))
       if (name !== 'key') element.setAttribute(name, String(value))
 
     if (children?.length) appendLumenIconNodes(element, children)
@@ -66,12 +92,16 @@ const appendLumenIconNodes = (parent: Element, nodes: readonly LumenIconNode[]):
 const escapeHtmlAttribute = (value: string) =>
   value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
-const renderAttributes = (attributes: Readonly<Record<string, number | string>>) =>
-  Object.entries(attributes)
-    .map(([name, value]) => `${name}="${escapeHtmlAttribute(String(value))}"`)
+const renderAttributes = (attributes: LumenIconNode[1]) =>
+  drawingAttributes(attributes)
+    .map(([name, value]) => `${escapeHtmlAttribute(name)}="${escapeHtmlAttribute(String(value))}"`)
     .join(' ')
 
-const renderIconNode = ([tagName, attributes, children]: LumenIconNode): string => {
+const renderIconNode = ([nodeName, attributes, children]: LumenIconNode): string => {
+  const tagName = drawingElements.get(nodeName)
+
+  if (!tagName) return ''
+
   const renderedAttributes = renderAttributes(attributes)
 
   const openingTag = renderedAttributes ? `<${tagName} ${renderedAttributes}` : `<${tagName}`
@@ -80,8 +110,10 @@ const renderIconNode = ([tagName, attributes, children]: LumenIconNode): string 
     return `${openingTag} />`
   }
 
-  return `${openingTag}>${children.map(renderIconNode).join('')}</${tagName}>`
+  return `${openingTag}>${renderIconNodes(children)}</${tagName}>`
 }
+
+const renderIconNodes = (nodes: readonly LumenIconNode[]): string => nodes.map(renderIconNode).join('')
 
 /**
  * Renders one icon definition as a decorative `<svg>` string, without the catalog. Pass a definition
@@ -89,9 +121,7 @@ const renderIconNode = ([tagName, attributes, children]: LumenIconNode): string 
  * class and defaults to the definition's own name.
  */
 export const renderLumenIconDataSvg = (icon: LumenIconData, options: LumenIconSvgOptions & { name?: string } = {}) =>
-  `<svg ${renderAttributes(resolveLumenIconSvgAttributes(icon, options.name ?? icon.name ?? 'icon', options))}>${icon.node
-    .map(renderIconNode)
-    .join('')}</svg>`
+  `<svg ${renderAttributes(resolveLumenIconSvgAttributes(icon, options.name ?? icon.name ?? 'icon', options))}>${renderIconNodes(icon.node)}</svg>`
 
 /**
  * Builds a catalog icon as a decorative `<svg>` with DOM APIs, so client code can draw an icon

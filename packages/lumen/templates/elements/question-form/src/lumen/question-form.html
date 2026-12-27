@@ -1,0 +1,60 @@
+<!-- Replace the action with your route. Use distinct IDs when embedding more than one form. -->
+<form
+  action="/projects/new"
+  aria-label="Tell us about your project"
+  class="lumen-question-form"
+  data-question-form
+  data-ui-field-variant="underline"
+  method="post"
+>
+  <div class="lumen-question-form__progress">
+    <lumen-progress aria-label="Questions answered" data-question-progress hidden></lumen-progress>
+    <p data-question-status data-template="Question {current} of {total}" hidden></p>
+  </div>
+  <fieldset class="lumen-question-form__question" data-question>
+    <legend id="question-name-label">What should we call you?</legend>
+    <lumen-input aria-labelledby="question-name-label" autocomplete="name" name="name" required></lumen-input>
+  </fieldset>
+  <lumen-choice-list aria-labelledby="question-team-label" class="lumen-question-form__question" data-question>
+    <div data-slot="choice-list-legend" id="question-team-label">How big is your team?</div>
+    <div data-slot="choice-list-items">
+      <lumen-radio-card>
+        <label>
+          <input name="team" required type="radio" value="solo" />
+          <span data-slot="selection-card-content"><span data-slot="selection-card-label">Just me</span></span>
+        </label>
+      </lumen-radio-card>
+      <lumen-radio-card>
+        <label>
+          <input name="team" required type="radio" value="small" />
+          <span data-slot="selection-card-content"><span data-slot="selection-card-label">2 to 20 people</span></span>
+        </label>
+      </lumen-radio-card>
+      <lumen-radio-card>
+        <label>
+          <input name="team" required type="radio" value="large" />
+          <span data-slot="selection-card-content"><span data-slot="selection-card-label">More than 20 people</span></span>
+        </label>
+      </lumen-radio-card>
+    </div>
+  </lumen-choice-list>
+  <fieldset class="lumen-question-form__question" data-question>
+    <legend id="question-goal-label">What do you want to build first?</legend>
+    <lumen-textarea aria-labelledby="question-goal-label" maxlength="1000" name="goal" rows="3"></lumen-textarea>
+  </fieldset>
+  <fieldset class="lumen-question-form__question" data-question>
+    <legend id="question-email-label">Where can we write to you?</legend>
+    <lumen-input
+      aria-labelledby="question-email-label"
+      autocomplete="email"
+      name="email"
+      required
+      type="email"
+    ></lumen-input>
+  </fieldset>
+  <div class="lumen-question-form__actions">
+    <lumen-button data-question-back hidden type="button" variant="ghost">Back</lumen-button>
+    <lumen-button data-question-next hidden type="button">Next</lumen-button>
+    <lumen-button data-question-submit type="submit">Send answers</lumen-button>
+  </div>
+</form>

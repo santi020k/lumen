@@ -5,7 +5,8 @@ import {
   LumenSelectionMetrics,
   lumenSelectionMetrics,
   lumenSelectionPalette,
-  lumenSelectionShouldNotify
+  lumenSelectionShouldNotify,
+  lumenToggleThumbColor
 } from './Selection'
 import { LumenControlSize, lumenDisabledOpacity } from './Styles'
 
@@ -28,7 +29,7 @@ export struct LumenToggle {
     Row({ space: LumenSpacing.sm }) {
       Row() {
         Toggle({ type: ToggleType.Switch, isOn: this.value })
-        .switchPointColor(lumenSelectionPalette(this.lumenTheme.colors).selectedForeground)
+        .switchPointColor(lumenToggleThumbColor(this.lumenTheme.colors, this.value))
         .switchStyle({ unselectedColor: lumenSelectionPalette(this.lumenTheme.colors).unselectedBackground })
         .selectedColor(lumenSelectionPalette(this.lumenTheme.colors).selectedBackground)
         .width(this.metrics().width)

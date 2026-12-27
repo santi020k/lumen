@@ -4,7 +4,7 @@ import type { LumenComponentName } from '@santi020k/lumen-core'
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
-import { lumen7, lumen62Published } from '../../data/release-state'
+import { lumen7, lumen62Published, lumen71Published } from '../../data/release-state'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 import { toSlug } from '../../lib/routes'
 
@@ -82,7 +82,7 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
     >
       <Fragment slot="actions">
         <DocsActionLink href="/docs/whats-new/v7">{lumen7.title}</DocsActionLink>
-        <DocsActionLink href="#lumen-6" variant="outline">Explore Lumen 6</DocsActionLink>
+        <DocsActionLink href="#lumen-7-1" variant="outline">See Lumen 7.1</DocsActionLink>
       </Fragment>
     </DocsPageHero>
 
@@ -109,6 +109,109 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
           Explore <Link href="/docs/whats-new/v7#forms-publishing-and-native-layouts">Markdown publishing,
           sign-in controls and native layouts</Link>, or review the{' '}
           <Link href="/docs/whats-new/v7#gpui-desktop-controls">GPUI changes</Link>.
+        </li>
+      </ul>
+      <h3 id="lumen-7-1">Lumen 7.1{!lumen71Published && ' · Preview'}</h3>
+      <p>
+        Lumen 7.1 draws pending work as loose dots that settle when it's done, and gives forms six looks on the web. The{' '}
+        <Link href="/#platforms-title">home page</Link> uses the first dot components in real sections.
+      </p>
+      <ul>
+        <li>
+          Wrap content that arrives after a wait in{' '}
+          <Link href="/docs/components/dot-surface">DotSurface</Link>. Its dots settle into the
+          content's own shape and colors.
+        </li>
+        <li>
+          Show a small loader that turns into a check or a cross with{' '}
+          <Link href="/docs/components/dot-status">DotStatus</Link>, or draw a number, a word or a
+          mark with <Link href="/docs/components/dot-shape">DotShape</Link>.
+        </li>
+        <li>
+          Cover a spoiler, an answer or a guest Wi-Fi password with{' '}
+          <Link href="/docs/components/dot-veil">DotVeil</Link> until someone asks for it. It hides
+          content from view and does not protect it. For a value that must not be in the page, use{' '}
+          <Link href="/docs/components/secret-value#secret-value-dots">SecretValue</Link>, which can now
+          draw its mask in <code>dots</code>.
+        </li>
+        <li>
+          Settle a picture from dots with <Link href="/docs/components/dot-image">DotImage</Link>, and
+          fill a goal with <Link href="/docs/components/dot-progress">DotProgress</Link>, which keeps
+          the amount on its way loose.
+        </li>
+        <li>
+          Show where things go: routes on a{' '}
+          <Link href="/docs/components/dot-globe">DotGlobe</Link>, one total split in a{' '}
+          <Link href="/docs/components/dot-flow">DotFlow</Link>, and one dot for each item in a{' '}
+          <Link href="/docs/components/dot-chart">DotChart</Link>.
+        </li>
+        <li>
+          Play a recording with <Link href="/docs/components/dot-wave">DotWave</Link>. The part you
+          have heard is settled.
+        </li>
+        <li>
+          Put <Link href="/docs/components/dot-field">DotField</Link> behind a hero. It replaces{' '}
+          <Link href="/docs/components/particles">Particles</Link>, which is deprecated and keeps
+          working in Lumen 7.
+        </li>
+        <li>
+          Gather a <Link href="/docs/components/world-map">WorldMap</Link> from loose dots with{' '}
+          <code>animated="assemble"</code>. The prop is now typed{' '}
+          <code>{"boolean | 'assemble'"}</code>, so a TypeScript wrapper that reads it as{' '}
+          <code>boolean</code> needs the wider type.
+        </li>
+        <li>
+          Let visitors pause motion on every page with{' '}
+          <Link href="/docs/components/motion-toggle">MotionToggle</Link>. This site has one at the
+          end of its footer.
+        </li>
+        <li>
+          Let people choose places in a cinema, theater, cabin or wedding with{' '}
+          <Link href="/docs/components/seat-map">SeatMap</Link>. With{' '}
+          <code>capacity</code> it shows how full a place is, one dot per person.
+        </li>
+        <li>
+          Draw planned and finished trips on a{' '}
+          <Link href="/docs/components/world-map#world-map-routes">WorldMap</Link> with{' '}
+          <code>routes</code>. With <code>animated="assemble"</code>, the dots of a planned route move
+          along it.
+        </li>
+        <li>
+          Spread a new theme across the page in dots with{' '}
+          <code>transition="dots"</code> on{' '}
+          <Link href="/docs/components/theme-toggle">ThemeToggle</Link>.
+        </li>
+        <li>
+          Use DotField, DotSurface, DotStatus and DotShape in React Native, SwiftUI, Compose, GPUI and
+          the ArkUI pilot too. They draw the same dots with the same timing as the web.
+        </li>
+      </ul>
+      <p>
+        Web forms inherit their theme’s field style. Set <code>fieldVariant="outline"</code> to
+        keep a visible box across presets.
+      </p>
+      <ul>
+        <li>
+          Set <code>fieldVariant</code> on a <Link href="/docs/components/form">Form</Link> to use{' '}
+          <code>outline</code>, <code>filled</code>, <code>underline</code>, <code>quiet</code>,{' '}
+          <code>soft</code> or <code>inset</code> fields, and <code>labelPlacement</code> to put labels
+          inside the field or beside it. <code>soft</code> fields are tinted and rounded and show a frame
+          on focus or error. <code>inset</code> fields sit in a recessed surface with an inner shadow.
+        </li>
+        <li>
+          SwiftUI, Compose, GPUI and the ArkUI pilot now support all six looks alongside Dioxus and React Native.
+          Try the <Link href="/playground#forms">form playground</Link> to compare them on the web.
+        </li>
+        <li>
+          Join short fields in a <Link href="/docs/components/field-group">FieldGroup</Link>, split long
+          forms with <Link href="/docs/components/form-section">FormSection</Link> and close them with{' '}
+          <Link href="/docs/components/form-actions">FormActions</Link>.
+        </li>
+        <li>
+          Show options as rows in a <Link href="/docs/components/choice-list">ChoiceList</Link>, or as{' '}
+          <code>tile</code> and <code>chip</code> versions of{' '}
+          <Link href="/docs/components/radio-card">RadioCard</Link> and{' '}
+          <Link href="/docs/components/checkbox-card">CheckboxCard</Link>.
         </li>
       </ul>
       <h2 id="lumen-6">Lumen 6</h2>

@@ -1,0 +1,53 @@
+.lumen-sentence-form {
+  display: grid;
+  /* A long answer stops at the form's edge instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-xl, 1.5rem);
+  inline-size: min(100%, 44rem);
+  color: hsl(var(--ink));
+  font-family: var(--ui-font);
+}
+
+.lumen-sentence-form > p {
+  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);
+  line-height: 1.9;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.lumen-sentence-form > p :is(.ui-input, .ui-select) {
+  display: inline-block;
+  field-sizing: content;
+  font: inherit;
+  line-height: 1.4;
+  inline-size: auto;
+  max-inline-size: calc(100% - 1ch);
+  min-block-size: 0;
+  min-inline-size: 7ch;
+  padding-block: 0;
+  vertical-align: baseline;
+}
+
+/* Keeps the punctuation on the same line as its field. */
+.lumen-sentence-form__blank {
+  white-space: nowrap;
+}
+
+.lumen-sentence-form .ui-field-error {
+  margin-block-start: var(--ui-space-sm, 0.5rem);
+}
+
+.lumen-sentence-form > .ui-button {
+  justify-self: start;
+}
+
+/* Browsers without content sizing keep a width that fits a typical answer. */
+@supports not (field-sizing: content) {
+  .lumen-sentence-form > p .ui-input {
+    inline-size: 14ch;
+  }
+
+  .lumen-sentence-form > p .ui-input:is([type="date"], [type="email"]) {
+    inline-size: 18ch;
+  }
+}

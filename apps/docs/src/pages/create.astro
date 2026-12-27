@@ -7,6 +7,7 @@ import {
   Card,
   Checkbox,
   CopyButton,
+  DotReveal,
   Field,
   Form,
   Icon,
@@ -90,6 +91,7 @@ options={[
         <div class="create-preview-heading"><h2 id="create-preview-title">Your component preview</h2><Badge variant="outline" data-create-preview-label>Web preview</Badge></div>
         <div class="create-preview" data-create-preview data-theme="lumen-light" data-lumen-scheme="light">
           <Card class="create-preview-card">
+            <DotReveal data-create-assembly aria-hidden="true" />
             <Stack gap="group">
               <Badge variant="secondary">Your workspace</Badge>
               <div><h3 data-create-title>Your next idea starts here.</h3><p>Small details. A clear direction.</p></div>
@@ -153,7 +155,16 @@ options={[
   .create-preview-shell { min-inline-size: 0; display: grid; gap: var(--ui-space-group); }
   .create-preview-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--ui-space-related); }
   .create-preview { padding: clamp(1rem, 4vw, 3rem); border: var(--ui-border-width) solid hsl(var(--line)); border-radius: var(--ui-radius-lg); background: hsl(var(--canvas)); color: hsl(var(--ink)); }
-  .create-preview-card { padding: clamp(1rem, 3vw, 2rem); }
+  /* Reveal the surface behind the controls so text and focus rings stay legible during the animation. */
+  .create-preview-card { isolation: isolate; padding: clamp(1rem, 3vw, 2rem); background: transparent; }
+  .create-preview-card :global([data-create-assembly]) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: hsl(var(--surface));
+    pointer-events: none;
+  }
   .create-preview h3 { font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 700; line-height: 1.15; }
   .create-preview p { color: hsl(var(--ink-soft)); }
   .create-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-group); }

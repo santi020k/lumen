@@ -71,6 +71,7 @@ individually. Keep foreground/background contrast valid in both light and dark m
   `styles/themes/mono.css` for v7's square controls, flat cards and JetBrains Mono,
   `styles/themes/aura.css` for the bright Aura theme for AI products, developer tools and launch pages
   (Geist, `glow` elevation and a violet-to-blue gradient on filled brand surfaces),
+  `styles/themes/dots.css` for Dots (orange actions, pill controls and dotted progress tracks),
   `styles/themes/santi020k.css` for the docs palette and branded Code, or
   `styles/effects/glass.css` for glass surfaces. Full `styles.css` includes every appearance.
 

@@ -1,0 +1,17 @@
+---
+import { DotFlow } from '@santi020k/lumen-astro'
+
+const income = [
+  { label: 'Salary', value: 3200, valueLabel: '€3,200' },
+  { label: 'Freelance', value: 900, valueLabel: '€900' }
+]
+const spending = [
+  { label: 'Rent', value: 1400, valueLabel: '€1,400' },
+  { label: 'Savings', value: 1000, valueLabel: '€1,000' },
+  { label: 'Travel', status: 'pending', value: 800, valueLabel: '€800' },
+  { label: 'Food', value: 650, valueLabel: '€650' },
+  { label: 'Other', value: 250, valueLabel: '€250' }
+] as const
+---
+
+<DotFlow from={income} fromLabel="Money in" label="Budget for July" to={spending} toLabel="Money out" />

@@ -25,14 +25,14 @@ close controls and the component's keyboard paths remain available.
 
 A highlighted note set apart from the surrounding content.
 
-| Prop       | Type      | Default | Description     |
-| ---------- | --------- | ------- | --------------- |
-| `children` | `Element` |         | Callout content |
+| Prop       | Type             | Default | Description                           |
+| ---------- | ---------------- | ------- | ------------------------------------- |
+| `label`    | `Option<String>` | `None`  | Emphasized label shown above the text |
+| `children` | `Element`        |         | Callout content                       |
 
 ```rust
 rsx! {
-    Callout {
-        strong { "Heads up. " }
+    Callout { label: "Heads up",
         "Billing moves to the new plan on the first of next month."
     }
 }
@@ -152,6 +152,7 @@ A placeholder block shown while content loads. It is decorative unless named.
 | Prop              | Type                | Default     | Description                                                 |
 | ----------------- | ------------------- | ----------- | ----------------------------------------------------------- |
 | `shape`           | `SkeletonShape`     | `Rectangle` | `Rectangle`, `Text`, or `Circle`                            |
+| `pattern`         | `SkeletonPattern`   | `Solid`     | `Solid` or `Dots` for any shape and animation               |
 | `animation`       | `SkeletonAnimation` | `Shimmer`   | `Shimmer`, `Pulse`, or `None`                               |
 | `width`, `height` | `SkeletonSize`      | `Auto`      | Pixels (`48`) or a CSS length (`"60%"`)                     |
 | `aria_label`      | `Option<String>`    |             | Accessible name; a named skeleton becomes a `status` region |
@@ -165,13 +166,15 @@ rsx! {
     div { style: "display: flex; align-items: center; gap: 12px;",
         Skeleton {
             shape: SkeletonShape::Circle,
+            pattern: SkeletonPattern::Dots,
             width: 40,
             height: 40,
         }
         div { style: "display: flex; flex: 1; flex-direction: column; gap: 8px;",
-            Skeleton { shape: SkeletonShape::Text, width: "60%" }
+            Skeleton { shape: SkeletonShape::Text, pattern: SkeletonPattern::Dots, width: "60%" }
             Skeleton {
                 shape: SkeletonShape::Text,
+                pattern: SkeletonPattern::Dots,
                 width: "40%",
                 animation: SkeletonAnimation::Pulse,
             }

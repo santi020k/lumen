@@ -4,6 +4,7 @@ import {
   alignLumenChartSeries,
   bindLumenRecordTable,
   bindLumenTabIndicator,
+  blockLumenDisabledFileDrag,
   composeClassName,
   createLumenBarGeometry,
   createLumenChartDatumActivation,
@@ -18,9 +19,11 @@ import {
   createLumenRangeGeometry,
   createLumenScatterGeometry,
   createLumenScatterReferences,
+  dropLumenFiles,
   formatLumenChartSummary,
   formatLumenChartTicks,
   formatLumenLanguageLabel,
+  formatLumenRatingStarLabel,
   resolveLumenLocale as getCalendarLocale,
   getLumenChartAxisDomain,
   getLumenChartCategories,
@@ -29,12 +32,16 @@ import {
   getLumenChartMotionKey,
   getLumenChartTicks,
   getLumenChartToneClassName,
+  getLumenErrorSummaryMessage,
   getLumenHeatmapColor,
   getLumenLocalePair,
   getLumenPieChartVariantClassName,
+  getLumenRatingKeyStar,
   getLumenStatToneClassName,
+  getLumenValidationMessageAttributes,
   hasLumenChartData,
   hasLumenPieData,
+  insertLumenMention,
   type LumenAnimatedNumberVariant,
   type LumenBarChartLayout,
   type LumenBreadcrumbItem,
@@ -54,8 +61,10 @@ import {
   type LumenErrorStateCopy,
   type LumenErrorStateKind,
   type LumenErrorStateLayout,
+  type LumenFormAppearance,
   type LumenFormErrorInput,
   type LumenFormStatus,
+  type LumenFormValidator,
   type LumenHeatmapDatum,
   type LumenHeatmapOptions,
   type LumenIconData,
@@ -72,9 +81,12 @@ import {
   type LumenScatterScaleType,
   type LumenStatTone,
   type LumenTabsChangeDetail,
+  type LumenValidationMessages,
   lumenCodeTokenClassNames,
   lumenDataTableDefaults,
   lumenIllustrations,
+  lumenRatingDefaults,
+  matchLumenMention,
   normalizeLumenAnimatedNumberVariant,
   normalizeLumenButtonLinkVariant,
   normalizeLumenFormErrors,
@@ -86,9 +98,11 @@ import {
   resolveLumenChartSize,
   resolveLumenChartTone,
   resolveLumenErrorStateCopy,
+  resolveLumenFormAppearance,
   resolveLumenLanguageLinks,
   scaleLumenChartValue,
   splitLumenOdometer,
+  syncLumenDateRangeBounds,
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
 import {
@@ -108,6 +122,7 @@ import {
   Upload
 } from '@santi020k/lumen-core/component-icons'
 import { getLoadedLumenIcon, loadLumenIcon } from '@santi020k/lumen-core/icon-loader'
+import { isFirstInvalidLumenControl } from '@santi020k/lumen-core/list-box'
 import {
   getLoadedLumenPhoneFlagSource,
   hasLumenPhoneFlag,
@@ -121,7 +136,8 @@ import {
   type LumenPhoneCountryOptions,
   type LumenPhoneEngine,
   type LumenPhoneNumber,
-  loadLumenPhoneEngine
+  loadLumenPhoneEngine,
+  resolveLumenPhoneBackspace
 } from '@santi020k/lumen-core/phone-loader'
 import {
   createLumenRevealController,
@@ -138,6 +154,7 @@ import {
   cloneElement,
   createContext,
   createElement,
+  type DragEvent,
   type ElementType,
   Fragment,
   type FulfilledReactPromise,
@@ -159,7 +176,6 @@ import {
   useState,
   useSyncExternalStore
 } from 'react'
-import { renderSVG } from 'uqr'
 
 import {
   buildCascaderColumns,
@@ -191,8 +207,10 @@ import {
   readReactChartDatumActivation
 } from './chart-recipes.js'
 import { DataTableViewTableContext } from './data-table-view-context.js'
+import { useControllableState } from './dialog-controller.js'
 import { Button, type ButtonChildProps, type ButtonProps, type LumenGlassProp } from './editorial-controls.js'
 import { useFloatingPanel } from './floating-panel.js'
+import { FormContext, type FormState } from './form-context.js'
 import { Checkbox, Field, FieldError } from './form-primitives.js'
 import {
   type DialogOptions,
@@ -220,8 +238,10 @@ import {
   useTooltip
 } from './hooks.js'
 import { renderCatalogIconSvg, renderIconSvg } from './icon-svg.js'
-import { IconView } from './icon-view.js'
+import { IconFrame, IconView, type LivingIconProps } from './icon-view.js'
 import { ListMotion } from './list-motion.js'
+import { findLivingIconArtwork, renderLivingIconLayers, resolveLivingIconProps } from './living-icon-helpers.js'
+import { ManagedForm } from './managed-form.js'
 import {
   createReactPhoneResolver,
   isUnresolvedReactPhoneNumber,
@@ -252,6 +272,7 @@ import {
   useTourOpenerListener
 } from './tour-helpers.js'
 import { useCopyFeedback } from './use-copy-feedback.js'
+import type { FormSubmit } from './use-managed-form.js'
 
 export {
   Dialog,
@@ -3495,11 +3516,6 @@ export type DateRangePickerProps = ComponentPropsWithoutRef<'div'> & {
   onRangeChange?: (range: { end?: string; start?: string }) => void
 }
 
-const setDateRangeConstraint = (input: HTMLInputElement, property: 'max' | 'min', value: string): void => {
-  if (value) input[property] = value
-  else input.removeAttribute(property)
-}
-
 const getDateRangeState = (start: string, end: string): string => {
   if (!start) return 'empty'
 
@@ -3520,9 +3536,7 @@ const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start
 
   datePickers[datePickers.length - 1]?.setAttribute('data-range-part', 'end')
 
-  setDateRangeConstraint(end, 'min', start.value)
-
-  setDateRangeConstraint(start, 'max', end.value)
+  syncLumenDateRangeBounds(start, end)
 
   root.dataset.rangeState = getDateRangeState(start.value, end.value)
 
@@ -3537,10 +3551,28 @@ const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start
 
 export const DateRangePicker = ({ className, onInput, onRangeChange, ...props }: DateRangePickerProps) => {
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const [, countReset] = useState(0)
 
   useEffect(() => {
     if (rootRef.current) syncDateRangePickerElement(rootRef.current)
   })
+
+  useEffect(() => {
+    const form = rootRef.current?.querySelector<HTMLInputElement>('[data-ui-date-picker-native]')?.form
+
+    const reset = (event: Event): void => {
+      // Render again once the date pickers restored their dates, so the effect above reads them.
+      globalThis.setTimeout(() => {
+        if (!event.defaultPrevented) countReset(count => count + 1)
+      })
+    }
+
+    form?.addEventListener('reset', reset)
+
+    return () => {
+      form?.removeEventListener('reset', reset)
+    }
+  }, [])
 
   return (
     <div
@@ -3549,7 +3581,9 @@ export const DateRangePicker = ({ className, onInput, onRangeChange, ...props }:
       onInput={event => {
         onInput?.(event)
 
-        onRangeChange?.(syncDateRangePickerElement(event.currentTarget))
+        const range = syncDateRangePickerElement(event.currentTarget)
+
+        onRangeChange?.(range)
       }}
       ref={rootRef}
       {...props}
@@ -3968,6 +4002,7 @@ export const KanbanColumn = ({ className, value, ...props }: KanbanColumnProps) 
 )
 
 export interface ErrorSummaryProps extends ComponentPropsWithRef<'section'> {
+  /** Defaults to what the last attempt of the enclosing Form or DialogForm reported. */
   errors?: LumenFormErrorInput
   heading?: ReactNode
 }
@@ -3979,9 +4014,10 @@ export const ErrorSummary = ({
   id = 'ui-error-summary',
   ...props
 }: ErrorSummaryProps) => {
-  const normalizedErrors = normalizeLumenFormErrors(errors)
+  const form = use(FormContext)
+  const normalizedErrors = normalizeLumenFormErrors(errors ?? form?.summary)
 
-  const allErrors: { controlId?: string; message: string; name?: string }[] = [
+  const allErrors: { controlId?: string; label?: string; message: string; name?: string }[] = [
     ...normalizedErrors.form.map(message => ({ message })),
     ...normalizedErrors.fields
   ]
@@ -4002,7 +4038,11 @@ export const ErrorSummary = ({
       <ul>
         {allErrors.map(error => (
           <li key={`${error.name ?? 'form'}:${error.controlId ?? ''}:${error.message}`}>
-            {error.controlId ? <a href={`#${error.controlId}`}>{error.message}</a> : error.message}
+            {error.controlId ? (
+              <a href={`#${error.controlId}`}>{getLumenErrorSummaryMessage(error)}</a>
+            ) : (
+              getLumenErrorSummaryMessage(error)
+            )}
           </li>
         ))}
       </ul>
@@ -4010,20 +4050,101 @@ export const ErrorSummary = ({
   )
 }
 
-export interface FormProps extends ComponentPropsWithRef<'form'> {
+export interface FormProps extends Omit<ComponentPropsWithRef<'form'>, 'children'>, LumenFormAppearance {
+  children?: ReactNode | ((state: FormState) => ReactNode)
   enhance?: boolean
-  status?: LumenFormStatus
+  /**
+   * Errors the page already has, such as the state of a server action. They show until their value
+   * changes. Pass state that keeps its identity between renders.
+   */
+  errors?: LumenFormErrorInput
+  /** Shown as a form error when `submit` throws or rejects. Entered values stay in place. */
+  failureMessage?: string | undefined
+  /**
+   * The text for native constraints, such as `resolveLumenValidationMessages('es')`. Without it the
+   * browser's text shows, in the browser's language. A control's own `data-error-*` attribute wins.
+   */
+  messages?: Partial<LumenValidationMessages> | undefined
+  /** Runs after a successful `submit`. Call `form.reset()` here to empty the form. */
+  onSuccess?: ((form: HTMLFormElement) => void) | undefined
+  status?: LumenFormStatus | undefined
+  /**
+   * Receives the submitted values once the form is valid. Resolve with field or form errors to show
+   * them; resolve with nothing for success.
+   */
+  submit?: FormSubmit | undefined
+  /**
+   * Checks the values as a whole, such as an end date against its start date, or a schema through
+   * `createLumenSchemaValidator`. Its errors show with the native ones and leave once any edit fixes
+   * them. It runs on every edit and answers synchronously; return errors that need a request from
+   * `submit`.
+   */
+  validate?: LumenFormValidator | undefined
 }
 
-export const Form = ({ 'aria-busy': ariaBusy, className, enhance = false, status = 'idle', ...props }: FormProps) => (
-  <form
-    aria-busy={ariaBusy ?? (status === 'submitting' ? true : undefined)}
-    className={composeClassName('ui-form', className)}
-    data-status={status}
-    data-ui-form={enhance ? true : undefined}
-    {...props}
-  />
-)
+/**
+ * A form layout that can also run the submission. With `submit`, `errors`, `validate`, `messages` or
+ * a function child it checks each control when it loses focus, shows messages on its fields and in its ErrorSummary,
+ * and stays pending while the request runs. Without them it is a plain `<form>`.
+ */
+export const Form = (props: FormProps) => {
+  const {
+    'aria-busy': ariaBusy,
+    children,
+    className,
+    enhance = false,
+    errors,
+    failureMessage,
+    fieldVariant,
+    labelPlacement,
+    messages,
+    onSuccess,
+    status,
+    submit,
+    validate,
+    ...rest
+  } = props
+
+  // Presence, not value: a form whose errors start undefined must not remount when they arrive.
+  const managed = ['errors', 'messages', 'submit', 'validate'].some(name => name in props)
+
+  const appearance = resolveLumenFormAppearance({ fieldVariant, labelPlacement })
+
+  if (managed || typeof children === 'function') {
+    return (
+      <ManagedForm
+        {...getLumenValidationMessageAttributes(messages)}
+        {...appearance}
+        {...rest}
+        aria-busy={ariaBusy}
+        className={className}
+        errors={errors}
+        failureMessage={failureMessage}
+        status={status}
+        submit={submit}
+        validate={validate}
+        onSuccess={onSuccess}
+      >
+        {children}
+      </ManagedForm>
+    )
+  }
+
+  const currentStatus = status ?? 'idle'
+
+  return (
+    <form
+      aria-busy={ariaBusy ?? (currentStatus === 'submitting' ? true : undefined)}
+      className={composeClassName('ui-form', className)}
+      data-status={currentStatus}
+      data-ui-form={enhance ? true : undefined}
+      {...appearance}
+      {...rest}
+    >
+      {children}
+    </form>
+  )
+}
 
 export interface HoverCardProps extends ComponentPropsWithoutRef<'aside'>, SurfaceProps, Omit<PopoverOptions, 'id'> {}
 
@@ -4144,7 +4265,7 @@ export const HoverCard = ({
   )
 }
 
-export interface IconProps extends ComponentPropsWithoutRef<'span'> {
+export interface IconProps extends ComponentPropsWithoutRef<'span'>, LivingIconProps {
   decorative?: boolean
   /** Artwork to draw at once, such as `Search` from `@santi020k/lumen-core/icon-data`. Wins over `name`. */
   icon?: LumenIconData
@@ -4183,10 +4304,38 @@ const NamedIcon = ({ children, name }: { children: ReactNode; name: string }) =>
   )
 }
 
+// A Living Icon draws imported layer artwork at once and loads any other layer by name, each in its
+// own boundary, so one slow layer never blanks the others.
+const LivingIcon = ({
+  living,
+  livingIcons,
+  paused,
+  progress,
+  state,
+  transition,
+  ...props
+}: Omit<IconProps, 'children' | 'icon' | 'name'>) => {
+  const livingIcon = resolveLivingIconProps({ living, paused, progress, state, transition })
+
+  if (!livingIcon) return null
+
+  return (
+    <IconFrame {...props} livingIcon={livingIcon}>
+      {renderLivingIconLayers(livingIcon, layer => {
+        const artwork = findLivingIconArtwork(livingIcons, layer.name)
+
+        return artwork ? renderCatalogIconSvg(artwork) : <NamedIcon name={layer.name}>{null}</NamedIcon>
+      })}
+    </IconFrame>
+  )
+}
+
 // A named icon suspends inside its own boundary while it loads, so the rest of the page renders. A
 // streaming server waits for it, and hydration keeps the server's artwork until the icon loads.
-export const Icon = ({ children, icon, name, ...props }: IconProps) =>
-  icon || !name ? (
+export const Icon = ({ children, icon, name, ...props }: IconProps) => {
+  if (props.living && props.living.length > 0) return <LivingIcon {...props} />
+
+  return icon || !name ? (
     <IconView {...props} icon={icon}>
       {children}
     </IconView>
@@ -4195,6 +4344,7 @@ export const Icon = ({ children, icon, name, ...props }: IconProps) =>
       <NamedIcon name={name}>{children}</NamedIcon>
     </IconView>
   )
+}
 
 export interface PasswordFieldProps extends Omit<InputProps, 'type' | 'visualSize'> {
   error?: ReactNode
@@ -4226,7 +4376,17 @@ const usePasswordVisibility = (inputRef: RefObject<HTMLInputElement | null>) => 
       if (form.dataset.status === 'success') setVisible(false)
     }
 
+    // Listening above the form runs after validation, which can still cancel the submission. An accepted
+    // one hides the password, so the browser saves it as a password and not as text.
+    const hideAfterSubmit = (event: Event) => {
+      if (event.target === form && !event.defaultPrevented) setVisible(false)
+    }
+
+    const scope = form.getRootNode()
+
     form.addEventListener('reset', handleReset)
+
+    scope.addEventListener('submit', hideAfterSubmit)
 
     const observer = new MutationObserver(hideAfterSuccess)
 
@@ -4237,6 +4397,8 @@ const usePasswordVisibility = (inputRef: RefObject<HTMLInputElement | null>) => 
 
     return () => {
       form.removeEventListener('reset', handleReset)
+
+      scope.removeEventListener('submit', hideAfterSubmit)
 
       observer.disconnect()
     }
@@ -4280,9 +4442,12 @@ const PasswordFieldControl = ({
 }: PasswordFieldControlProps) => (
   <div className="ui-password-field__control" data-ui-password-field>
     <Input
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
       {...inputProps}
       aria-describedby={describedBy}
-      aria-invalid={error ? true : undefined}
+      aria-invalid={error ? true : inputProps['aria-invalid']}
       id={controlId}
       name={name}
       ref={node => {
@@ -4297,6 +4462,7 @@ const PasswordFieldControl = ({
       aria-label={visible ? hideLabel : showLabel}
       aria-pressed={visible}
       data-ui-password-toggle
+      disabled={inputProps.disabled}
       onClick={toggleVisibility}
       size="icon"
       type="button"
@@ -4491,10 +4657,12 @@ export const Item = ({ as = 'div', className, glass = false, ...props }: ItemPro
     ...props
   })
 
+/** @deprecated Use `BadgeProps` with `Badge`. */
 export interface MarkerProps extends ComponentPropsWithoutRef<'span'> {
   variant?: MarkerVariant
 }
 
+/** @deprecated Use `Badge` with `dot`, or `StatusDot` beside plain text. */
 export const Marker = ({ className, variant = 'default', ...props }: MarkerProps) => (
   <span
     className={composeClassName('ui-marker', variantClass('ui-marker', variant), className)}
@@ -4982,7 +5150,14 @@ const MetadataPhoneInput = ({
   }
 
   const handleNumberChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    commitValue(resolver.resolveOffered(phoneValue.country, event.currentTarget.value))
+    const input = event.currentTarget
+    const native = event.nativeEvent
+    const edit =
+      'inputType' in native && native.inputType === 'deleteContentBackward'
+        ? resolveLumenPhoneBackspace(phoneValue.nationalNumber, input.value, input.selectionStart ?? input.value.length)
+        : null
+
+    commitValue(resolver.resolveOffered(phoneValue.country, edit?.value ?? input.value))
   }
 
   // Until the phone engine loads, a number can't be checked, so it isn't reported invalid.
@@ -6080,19 +6255,6 @@ const isInsideListBox = (root: HTMLElement | null, target: EventTarget | null): 
   return NodeType !== undefined && target instanceof NodeType && root?.contains(target) === true
 }
 
-// The first invalid control owns focus so several invalid fields do not race for it.
-const isFirstInvalidControl = (select: HTMLSelectElement): boolean => {
-  const form = select.form
-
-  if (!form) return true
-
-  for (const element of form.elements) {
-    if (element.matches(':invalid') && element.tagName !== 'FIELDSET') return element === select
-  }
-
-  return true
-}
-
 const normalizeListBoxProps = ({
   disabled = false,
   emptyMessage = 'No options available',
@@ -6389,7 +6551,7 @@ export const ListBox = (inputProps: ListBoxProps) => {
 
           setGeneratedInvalid(true)
 
-          if (isFirstInvalidControl(event.currentTarget)) listRef.current?.focus()
+          if (isFirstInvalidLumenControl(event.currentTarget)) listRef.current?.focus()
         }}
         ref={node => {
           selectRef.current = node
@@ -6715,6 +6877,8 @@ export interface TabsProps
   extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>,
     Omit<TabsOptions, 'id'> {
   indicator?: boolean
+  /** Adds the liquid indicator motion. It implies `indicator` and changes no events or semantics. */
+  liquid?: boolean
   glass?: LumenGlassProp
 }
 export const Tabs = ({
@@ -6723,16 +6887,20 @@ export const Tabs = ({
   defaultValue,
   glass = false,
   indicator = false,
+  liquid = false,
   onValueChange,
   orientation,
   value,
   ...props
 }: TabsProps) => {
   const tabs = useTabs({ defaultValue, onValueChange, orientation, value })
+  const isLiquid = liquid
+  const showIndicator = indicator || isLiquid
 
+  // The binder reads `data-ui-liquid` live, so only `showIndicator` starts or stops it.
   useEffect(() => {
-    if (indicator && tabs.rootRef.current) return bindLumenTabIndicator(tabs.rootRef.current)
-  }, [indicator, tabs.rootRef])
+    if (showIndicator && tabs.rootRef.current) return bindLumenTabIndicator(tabs.rootRef.current)
+  }, [showIndicator, tabs.rootRef])
 
   return (
     <TabsContext value={tabs}>
@@ -6740,7 +6908,8 @@ export const Tabs = ({
         {...tabs.rootProps}
         {...props}
         className={composeClassName('ui-tabs', glassClass('ui-tabs', glass), className)}
-        data-ui-tab-indicator={indicator || undefined}
+        data-ui-tab-indicator={showIndicator || undefined}
+        {...(isLiquid ? { 'data-ui-liquid': 'true' } : undefined)}
       >
         {children}
       </div>
@@ -7134,7 +7303,10 @@ export type BackToTopProps = ComponentPropsWithoutRef<'button'> & {
    * Setting it, or `revealAfter`, makes the button scroll the page to the top when activated.
    */
   focusTarget?: string
-  /** Scroll distance in pixels after which the button appears. Omit to keep it always visible. */
+  /**
+   * Scroll distance in pixels after which the button appears, fixed to the bottom end corner unless
+   * your styles place it elsewhere. Omit to keep it always visible where you write it.
+   */
   revealAfter?: number
 }
 
@@ -7272,9 +7444,21 @@ export const BackToTop = ({
   )
 }
 
-export type CalloutProps = ComponentPropsWithoutRef<'aside'>
-export const Callout = ({ className, ...props }: CalloutProps) => (
-  <aside className={composeClassName('ui-callout', className)} {...props} />
+export interface CalloutProps extends ComponentPropsWithoutRef<'aside'> {
+  /** Adds an emphasized label above the content. */
+  label?: string
+}
+export const Callout = ({ children, className, label, ...props }: CalloutProps) => (
+  <aside className={composeClassName('ui-callout', className)} {...props}>
+    {label ? (
+      <>
+        <p className="ui-callout__label">{label}</p>
+        <div className="ui-callout__content">{children}</div>
+      </>
+    ) : (
+      children
+    )}
+  </aside>
 )
 
 export type EyebrowProps = ComponentPropsWithoutRef<'p'>
@@ -7282,9 +7466,16 @@ export const Eyebrow = ({ className, ...props }: EyebrowProps) => (
   <p className={composeClassName('ui-eyebrow', className)} {...props} />
 )
 
-export type FloatingBadgeProps = ComponentPropsWithoutRef<'span'>
-export const FloatingBadge = ({ className, ...props }: FloatingBadgeProps) => (
-  <span className={composeClassName('ui-floating-badge', className)} {...props} />
+export interface FloatingBadgeProps extends ComponentPropsWithoutRef<'span'> {
+  /** Pins the badge over a corner of its nearest positioned ancestor. Omit it to place the badge yourself. */
+  placement?: 'bottom-end' | 'bottom-start' | 'top-end' | 'top-start'
+}
+export const FloatingBadge = ({ className, placement, ...props }: FloatingBadgeProps) => (
+  <span
+    className={composeClassName('ui-floating-badge', placement && `ui-floating-badge--${placement}`, className)}
+    data-placement={placement}
+    {...props}
+  />
 )
 
 export type FormattedDateProps = ComponentPropsWithoutRef<'time'>
@@ -7489,6 +7680,7 @@ const LanguageButton = ({
   )
 }
 
+/** @deprecated Use `DotFieldProps` with `DotField`. */
 export interface ParticlesProps extends ComponentPropsWithoutRef<'div'> {
   density?: 'low' | 'medium' | 'high'
 }
@@ -7521,6 +7713,7 @@ const createParticles = (density: NonNullable<ParticlesProps['density']>): Parti
     }
   })
 
+/** @deprecated Use `DotField`. It keeps its content readable and follows the page theme. */
 export const Particles = ({ children, className, density = 'medium', ...props }: ParticlesProps) => {
   const [particles, setParticles] = useState<ParticleItem[]>([])
 
@@ -7930,10 +8123,12 @@ export const StatTrend = ({ className, tone = 'neutral', ...props }: StatTrendPr
   />
 )
 
+/** @deprecated Use `CalloutProps` with `Callout`. */
 export interface NoteProps extends ComponentPropsWithoutRef<'div'> {
   label?: string
   borderPosition?: 'left' | 'right' | 'none'
 }
+/** @deprecated Use `Callout`, which takes the same `label`. */
 export const Note = ({ className, label, borderPosition = 'left', children, ...props }: NoteProps) => (
   <div className={composeClassName('ui-note', `ui-note--border-${borderPosition}`, className)} {...props}>
     {label && <p className="ui-note__label">{label}</p>}
@@ -7941,35 +8136,144 @@ export const Note = ({ className, label, borderPosition = 'left', children, ...p
   </div>
 )
 
-export interface RatingProps extends ComponentPropsWithoutRef<'div'> {
-  value?: number
+export interface RatingProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
+  defaultValue?: number
   max?: number
+  /** Submits the selected score under this name. */
+  name?: string
+  onValueChange?: (value: number) => void
   readonly?: boolean
+  /** Names each star, with `{star}` and `{max}` placeholders. */
+  starLabel?: string
+  value?: number
 }
-export const Rating = ({ className, value = 0, max = 5, readonly = false, ...props }: RatingProps) => {
+
+const getRatingStars = (root: HTMLElement): HTMLButtonElement[] => [
+  ...root.querySelectorAll<HTMLButtonElement>('.ui-rating__star')
+]
+
+export const Rating = ({
+  className,
+  defaultValue = 0,
+  max = lumenRatingDefaults.max,
+  name,
+  onValueChange,
+  readonly = false,
+  starLabel,
+  value,
+  ...props
+}: RatingProps) => {
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const [score, setScore, restoreScore] = useControllableState<number>({ defaultValue, onChange: onValueChange, value })
+  const checkedStar = Math.floor(score)
+  // One tab stop: the selected star, or the first one while nothing is selected.
+  const tabStop = Math.max(1, checkedStar)
   const stars = Array.from({ length: max }, (_, i) => i + 1)
 
+  useEffect(() => {
+    const form = rootRef.current?.closest('form')
+    let resetTimer: ReturnType<typeof globalThis.setTimeout> | undefined
+
+    const reset = (event: Event): void => {
+      globalThis.clearTimeout(resetTimer)
+
+      resetTimer = globalThis.setTimeout(() => {
+        if (!event.defaultPrevented) restoreScore(defaultValue)
+      })
+    }
+
+    form?.addEventListener('reset', reset)
+
+    return () => {
+      globalThis.clearTimeout(resetTimer)
+
+      form?.removeEventListener('reset', reset)
+    }
+  }, [defaultValue, restoreScore])
+
+  const select = (star: number): void => {
+    if (star !== score) setScore(star)
+  }
+
+  const handleStarKeyDown = (event: KeyboardEvent<HTMLButtonElement>, star: number): void => {
+    const root = rootRef.current
+
+    if (!root || event.defaultPrevented || event.nativeEvent.isComposing) return
+
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+
+    const next = getLumenRatingKeyStar(root, event.key, star, max)
+
+    if (next === undefined) return
+
+    event.preventDefault()
+
+    select(next)
+
+    getRatingStars(root)[next - 1]?.focus()
+  }
+
+  const rootProps = {
+    className: composeClassName('ui-rating', readonly && 'ui-rating--readonly', className),
+    'data-ui-owner': 'react',
+    'data-ui-rating': true,
+    'data-value': score,
+    'data-max': max,
+    'data-readonly': readonly ? 'true' : 'false'
+  }
+
+  const formInput = name && <input data-ui-rating-input disabled={score <= 0} name={name} type="hidden" value={score} />
+
+  if (readonly) {
+    return (
+      <div
+        aria-label={props['aria-labelledby'] ? undefined : `${score} out of ${max}`}
+        {...rootProps}
+        role="img"
+        {...props}
+        ref={rootRef}
+      >
+        {stars.map(star => (
+          <button
+            key={star}
+            type="button"
+            className="ui-rating__star"
+            data-active={star <= score ? 'true' : 'false'}
+            disabled
+            aria-label={formatLumenRatingStarLabel(starLabel, star, max)}
+          >
+            <IconView icon={Star} />
+          </button>
+        ))}
+        {formInput}
+      </div>
+    )
+  }
+
   return (
-    <div
-      className={composeClassName('ui-rating', readonly && 'ui-rating--readonly', className)}
-      data-ui-rating
-      data-value={value}
-      data-max={max}
-      data-readonly={readonly ? 'true' : 'false'}
-      {...props}
-    >
+    <div {...rootProps} role="radiogroup" {...props} ref={rootRef}>
       {stars.map(star => (
+        // biome-ignore lint/a11y/useSemanticElements: the stars are buttons styled as a row; the group adds the arrow keys and form value of radio buttons.
         <button
           key={star}
           type="button"
           className="ui-rating__star"
-          data-active={star <= value ? 'true' : 'false'}
-          disabled={readonly}
-          aria-label={`Rate ${star} out of ${max}`}
+          data-active={star <= score ? 'true' : 'false'}
+          role="radio"
+          aria-checked={star === checkedStar}
+          aria-label={formatLumenRatingStarLabel(starLabel, star, max)}
+          onClick={event => {
+            if (!event.defaultPrevented) select(star)
+          }}
+          onKeyDown={event => {
+            handleStarKeyDown(event, star)
+          }}
+          tabIndex={star === tabStop ? 0 : -1}
         >
           <IconView icon={Star} />
         </button>
       ))}
+      {formInput}
     </div>
   )
 }
@@ -8068,7 +8372,9 @@ export const Backdrop = ({
   </div>
 )
 
+/** @deprecated Compose `Image` with `Badge` for the facts around it. */
 export type AnimatedPortraitProps = ComponentPropsWithoutRef<'div'>
+/** @deprecated Compose `Image` with `Badge` for the facts around it. */
 export const AnimatedPortrait = ({ className, ...props }: AnimatedPortraitProps) => (
   <div
     className={composeClassName(
@@ -8242,6 +8548,8 @@ export interface FileUploadProps
   hint?: ReactNode
   inputClassName?: string
   label?: ReactNode
+  /** Announced when a drop includes files that `accept` excludes. */
+  rejectedFilesLabel?: string
   selectedFilesLabel?: string
 }
 export const FileUpload = ({
@@ -8251,6 +8559,7 @@ export const FileUpload = ({
   id,
   inputClassName,
   label = 'Choose a file or drag it here',
+  rejectedFilesLabel = 'Files of other types were not added',
   selectedFilesLabel = '{count} files selected',
   onChange,
   ref,
@@ -8259,6 +8568,8 @@ export const FileUpload = ({
   const generatedId = useId()
   const inputId = id ?? `ui-file-upload-${generatedId.replaceAll(':', '')}`
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
+  const [dragging, setDragging] = useState(false)
+  const [rejected, setRejected] = useState(false)
   const inputRef = useRef<HTMLInputElement | null>(null)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the form prop changes which form resets the control.
@@ -8270,7 +8581,11 @@ export const FileUpload = ({
       if (event.target !== inputRef.current?.form) return
 
       queueMicrotask(() => {
-        if (active && !event.defaultPrevented) setSelectedFiles([])
+        if (!active || event.defaultPrevented) return
+
+        setSelectedFiles([])
+
+        setRejected(false)
       })
     }
 
@@ -8288,12 +8603,39 @@ export const FileUpload = ({
       ? selectedFilesLabel.replaceAll('{count}', String(selectedFiles.length))
       : (selectedFiles[0] ?? '')
 
+  const selectionState = selectedFiles.length > 0 ? 'selected' : 'idle'
+
+  const isBlocked = (event: DragEvent<HTMLLabelElement>): boolean =>
+    !inputRef.current || blockLumenDisabledFileDrag(inputRef.current, event.nativeEvent)
+
   return (
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: dropping files is a pointer shortcut; the file input inside is the keyboard path.
     <label
       className={composeClassName('ui-file-upload', className)}
-      data-state={selectedFiles.length > 0 ? 'selected' : 'idle'}
+      data-state={dragging ? 'drag-over' : selectionState}
       data-ui-file-upload
       htmlFor={inputId}
+      onDragLeave={event => {
+        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return
+
+        setDragging(false)
+      }}
+      onDragOver={event => {
+        if (isBlocked(event)) return
+
+        event.preventDefault()
+
+        setDragging(true)
+      }}
+      onDrop={event => {
+        setDragging(false)
+
+        if (event.defaultPrevented || !inputRef.current || isBlocked(event)) return
+
+        event.preventDefault()
+
+        setRejected(dropLumenFiles(inputRef.current, event.dataTransfer.files).rejected)
+      }}
     >
       <input
         className={composeClassName('ui-file-upload__input', inputClassName)}
@@ -8301,6 +8643,8 @@ export const FileUpload = ({
         id={inputId}
         onChange={event => {
           setSelectedFiles([...(event.currentTarget.files ?? [])].map(file => file.name))
+
+          setRejected(false)
 
           onChange?.(event)
         }}
@@ -8320,7 +8664,7 @@ export const FileUpload = ({
       <span className="ui-file-upload__prompt">{children ?? label}</span>
       {hint && <span className="ui-file-upload__hint">{hint}</span>}
       <span aria-live="polite" className="ui-file-upload__files" data-ui-file-upload-files>
-        {selectedFileText}
+        {[selectedFileText, rejected && rejectedFilesLabel].filter(Boolean).join('. ')}
       </span>
     </label>
   )
@@ -9055,6 +9399,7 @@ const TransferState = ({
     <div
       {...props}
       className={composeClassName('ui-transfer', className)}
+      data-ui-owner="react"
       data-ui-transfer
       data-ui-transfer-name={name}
       ref={rootRef}
@@ -9957,7 +10302,6 @@ export const Mentions = ({
   }, [currentValue])
 
   const listId = `ui-mentions-${generatedId}-list`
-  const escapedTrigger = trigger.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const normalizedOptions = options.map(normalizeOption)
 
   const visibleOptions =
@@ -9984,13 +10328,11 @@ export const Mentions = ({
   const insertMention = (mention: string): void => {
     const caret = inputRef.current?.selectionStart ?? currentValue.length
 
-    const before = currentValue.slice(0, caret).replace(new RegExp(`${escapedTrigger}\\w*$`), `${trigger}${mention} `)
+    const next = insertLumenMention(currentValue, caret, trigger, mention)
 
-    const nextValue = before + currentValue.slice(caret)
+    pendingCaretRef.current = { position: next.caret, value: next.text }
 
-    pendingCaretRef.current = { position: before.length, value: nextValue }
-
-    setNextValue(nextValue)
+    setNextValue(next.text)
 
     closeList()
   }
@@ -10055,11 +10397,9 @@ export const Mentions = ({
 
           const nextValue = event.currentTarget.value
 
-          const match = new RegExp(`${escapedTrigger}(\\w*)$`).exec(
-            nextValue.slice(0, event.currentTarget.selectionStart)
-          )
+          const match = matchLumenMention(nextValue, event.currentTarget.selectionStart, trigger)
 
-          const nextQuery = match ? (match[1] ?? '').toLowerCase() : null
+          const nextQuery = match ? match.query.toLowerCase() : null
 
           setNextValue(nextValue)
 
@@ -10100,41 +10440,6 @@ export const Mentions = ({
         ))}
       </ul>
     </div>
-  )
-}
-
-export interface QRCodeProps extends ComponentPropsWithoutRef<'figure'> {
-  size?: number
-  src?: string
-  value?: string
-}
-export const QRCode = ({ children, className, size = 160, src, style, value, ...props }: QRCodeProps) => {
-  const qrSvg = !src && value ? renderSVG(value) : null
-
-  const qrSrc = qrSvg ? `data:image/svg+xml;utf8,${encodeURIComponent(qrSvg)}` : src
-
-  return (
-    <figure
-      className={composeClassName('ui-qr-code', className)}
-      data-ui-qr-code
-      style={{ ['--ui-qr-code-size' as string]: `${size}px`, ...style }}
-      {...props}
-    >
-      <div className="ui-qr-code__frame">
-        {qrSrc ? (
-          <img
-            alt={value ? `QR code for ${value}` : 'QR code'}
-            className="ui-qr-code__image"
-            height={size}
-            src={qrSrc}
-            width={size}
-          />
-        ) : (
-          children
-        )}
-      </div>
-      {value && <figcaption className="ui-qr-code__value">{value}</figcaption>}
-    </figure>
   )
 }
 
@@ -10198,12 +10503,14 @@ export const Watermark = ({
   )
 }
 
+/** @deprecated Use `position: sticky` with an inset in your own CSS. */
 export interface AffixProps extends ComponentPropsWithoutRef<'div'> {
   offset?: number
   offsetBottom?: number
   offsetTop?: number
   position?: 'bottom' | 'top'
 }
+/** @deprecated Use `position: sticky` with an inset in your own CSS. */
 export const Affix = ({
   className,
   offset = 0,
@@ -10421,6 +10728,7 @@ export const DescriptionDetail = ({ className, ...props }: DescriptionDetailProp
   />
 )
 
+export type { FormState } from './form-context.js'
 export {
   Checkbox,
   type CheckboxProps,
@@ -10429,3 +10737,4 @@ export {
   type FieldErrorProps,
   type FieldProps
 } from './form-primitives.js'
+export type { FormSubmit } from './use-managed-form.js'

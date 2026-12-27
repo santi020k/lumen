@@ -1,5 +1,5 @@
 ---
-import { Button, Collapsible, Icon, Input, Label } from '@santi020k/lumen-astro'
+import { Button, Collapsible, DotShape, DotStatus, Icon, Input, Label } from '@santi020k/lumen-astro'
 
 import { type IconEntry, iconPageSize } from '../lib/icon-catalog'
 
@@ -53,15 +53,21 @@ const searchId = `${id}-search`
       spellcheck="false"
       type="search"
     />
-    <p data-icon-status aria-live="polite" aria-atomic="true">
-      Showing <span data-icon-visible-count>{Math.min(iconPageSize, entries.length)}</span> of {entries.length} icons
-    </p>
+    <div data-icon-status-row>
+      <p data-icon-status aria-live="polite" aria-atomic="true">
+        Showing <span data-icon-visible-count>{Math.min(iconPageSize, entries.length)}</span> of {entries.length} icons
+      </p>
+      <DotStatus data-icon-activity hidden size="sm" />
+    </div>
   </div>
 
   <p data-icon-empty hidden>
     {emptyMessage}
   </p>
 
+  <div data-icon-lens hidden aria-hidden="true">
+    <DotShape interactive={false} count={620}><svg aria-hidden="true" /></DotShape>
+  </div>
   <div data-icon-grid>
     {entries.slice(0, iconPageSize).map(entry => (
       <Button
@@ -99,6 +105,22 @@ const searchId = `${id}-search`
 </script>
 
 <style is:global>
+  [data-icon-lens] {
+    --ui-dot-shape-size: min(9.5rem, 31vw);
+    position: fixed;
+    pointer-events: none;
+    z-index: 60;
+    padding: 1.25rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: 1.5rem;
+    background: hsl(var(--surface));
+    box-shadow: 0 12px 46px hsl(var(--ink) / .14);
+    line-height: 0;
+  }
+  [data-icon-lens] .ui-dot-shape > svg {
+    width: 1em;
+    height: 1em;
+  }
   [data-icon-catalog] {
     display: grid;
     gap: 1.4rem;
@@ -156,6 +178,16 @@ const searchId = `${id}-search`
   [data-icon-catalog-search] p {
     color: hsl(var(--ink-soft));
     font-size: 0.8rem;
+  }
+
+  [data-icon-status-row] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  [data-icon-activity][hidden] {
+    display: none;
   }
 
   [data-icon-empty] {

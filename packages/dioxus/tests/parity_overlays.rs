@@ -183,6 +183,10 @@ fn cases() -> Vec<(&'static str, Element)> {
             "callout-labelled",
             rsx! { Callout { aria_label: "Tip", class: "extra", "Tip" } },
         ),
+        (
+            "callout-with-label",
+            rsx! { Callout { label: "Compatibility", "Requires Safari 16.4 or newer." } },
+        ),
         ("context-menu-controlled", rsx! { ContextMenuCase {} }),
         (
             "context-menu-glass",
@@ -460,6 +464,22 @@ fn cases() -> Vec<(&'static str, Element)> {
             },
         ),
         ("skeleton-default", rsx! { Skeleton {} }),
+        (
+            "skeleton-solid",
+            rsx! { Skeleton { pattern: SkeletonPattern::Solid } },
+        ),
+        (
+            "skeleton-dots",
+            rsx! {
+                Skeleton {
+                    animation: SkeletonAnimation::Pulse,
+                    loaded: false,
+                    pattern: SkeletonPattern::Dots,
+                    shape: SkeletonShape::Text,
+                    "Ada"
+                }
+            },
+        ),
         (
             "skeleton-text-pulse",
             rsx! {

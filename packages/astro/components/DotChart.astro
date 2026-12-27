@@ -1,0 +1,96 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-chart.css'
+
+import {
+  createLumenDotChartModel,
+  encodeLumenDotChartData,
+  type LumenDotChartItem,
+  type LumenDotTone,
+  lumenDotChartStyleCount,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'figure'> {
+  class?: string | null
+  className?: string
+  /** Field that picks each dot's color and shape. */
+  colorBy?: string
+  /** One dot for each item, up to 2,000. */
+  data: readonly LumenDotChartItem[]
+  /** Other fields a script on the page can set in `data-group-by` or `data-color-by`. */
+  fields?: readonly string[]
+  /** Field that gathers the dots. Without it they form one group. */
+  groupBy?: string
+  /** Names the chart, such as "Replies by city". */
+  label: string
+  /** Group for the items without the field. */
+  otherLabel?: string
+  /** Explains the loose dots in the legend. */
+  pendingLabel?: string
+  tone?: LumenDotTone
+  /** Name of the single group. */
+  totalLabel?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  colorBy,
+  data,
+  fields = [],
+  groupBy,
+  label,
+  otherLabel = 'Other',
+  pendingLabel = 'Pending',
+  tone = 'brand',
+  totalLabel = 'Total',
+  ...rest
+} = Astro.props
+
+const model = createLumenDotChartModel({ colorBy, data, groupBy, otherLabel, totalLabel })
+const items = encodeLumenDotChartData({ data, fields: [groupBy, colorBy, ...fields], otherLabel })
+const hasLegend = model.series.length > 0 || model.hasPending
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-chart'], classProp, className)
+---
+
+<figure
+  aria-label={label}
+  class:list={classList}
+  data-color-by={colorBy}
+  data-group-by={groupBy}
+  data-items={items}
+  data-other-label={otherLabel}
+  data-slot="dot-chart"
+  data-tone={tone}
+  data-total-label={totalLabel}
+  data-ui-dots="chart"
+  {...passthrough}
+>
+  <div class="ui-dot-chart__plot" data-slot="dot-chart-plot">
+    <ul class="ui-dot-chart__groups" data-slot="dot-chart-groups" role="list">
+      {
+        model.groups.map(group => (
+          <li data-count={group.count} data-group={group.name} style={`--ui-dot-chart-count:${group.count}`}>
+            <strong aria-hidden="true">{group.count}</strong> <span aria-hidden="true">{group.name}</span>
+            <span class="ui-sr-only">{`${group.count} ${group.name}`}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <span aria-hidden="true" class="ui-dot-chart__tag" data-slot="dot-chart-tag" hidden></span>
+  </div>
+  {
+    hasLegend && (
+      <ul class="ui-dot-chart__legend" data-slot="dot-chart-legend" role="list">
+        {model.series.map((name, index) => (
+          <li data-style={index % lumenDotChartStyleCount}>{name}</li>
+        ))}
+        {model.hasPending && <li data-style="pending">{pendingLabel}</li>}
+      </ul>
+    )
+  }
+  <slot />
+</figure>

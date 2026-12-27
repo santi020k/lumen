@@ -4,7 +4,11 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/radio-card.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  type LumenSelectionCardVariant,
+  normalizeLumenSelectionCardVariant,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
 
 interface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'children'> {
   class?: string | null
@@ -12,7 +16,8 @@ interface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'children'> {
   description?: string
   invalid?: boolean
   label: string
-  variant?: 'outline' | 'soft'
+  /** `tile` stacks its icon over the text; `chip` is a compact pill for a label and an icon. */
+  variant?: LumenSelectionCardVariant
 }
 
 const {
@@ -37,7 +42,7 @@ const describedBy = [ariaDescribedby, descriptionId].filter(Boolean).join(' ') |
 
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,
-  ['ui-selection-card', 'ui-radio-card', `ui-selection-card--${variant}`],
+  ['ui-selection-card', 'ui-radio-card', `ui-selection-card--${normalizeLumenSelectionCardVariant(variant)}`],
   classProp,
   className
 )

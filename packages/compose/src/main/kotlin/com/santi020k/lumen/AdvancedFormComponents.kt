@@ -131,8 +131,10 @@ fun LumenTimeField(
     val locale = LocalLocale.current.platformLocale
     val displayValue = value?.let { formatLumenTime(it, use24Hour, locale) }
 
-    LumenFieldGroup(label = label, description = description.takeIf { errorMessage == null }, modifier = modifier) {
-        // The select field chrome with a trailing clock, as a web time input shows its picker.
+    val look = lumenFieldLook()
+    val cell = rememberLumenFieldCell(look)
+    // The select field chrome with a trailing clock, as a web time input shows its picker.
+    val trigger: @Composable () -> Unit = {
         LumenFieldTrigger(
             text = displayValue ?: placeholder,
             trailingIcon = LumenChromeIcons.Clock,
@@ -142,15 +144,30 @@ fun LumenTimeField(
             readOnly = readOnly,
             invalid = errorMessage != null,
             clickEnabled = editable,
+            labelInside = look.labelInside,
+            cell = cell,
             onClick = { visible = true },
             modifier = Modifier.semantics {
                 contentDescription = "$label: ${displayValue ?: placeholder}"
                 if (errorMessage != null) error(errorMessage)
             }
         )
-        if (errorMessage != null) LumenText(
-            errorMessage,
-            modifier = Modifier.semantics { error(errorMessage); liveRegion = LiveRegionMode.Polite }
+    }
+    val errorText: (@Composable () -> Unit)? = errorMessage?.let { message ->
+        { LumenText(message, modifier = Modifier.semantics { error(message); liveRegion = LiveRegionMode.Polite }) }
+    }
+    if (look.placement == LumenLabelPlacement.Top) {
+        LumenFieldGroup(label = label, description = description.takeIf { errorMessage == null }, modifier = modifier) {
+            trigger()
+            errorText?.invoke()
+        }
+    } else {
+        LumenTriggerFieldStack(
+            label = label,
+            look = look,
+            modifier = modifier.lumenFieldCell(cell),
+            below = errorText ?: description?.let { text -> { LumenFieldMessage(text, isError = false) } },
+            trigger = trigger
         )
     }
     if (visible && editable) key(value, minTime, maxTime, use24Hour) {
@@ -230,6 +247,7 @@ fun <T : Any> LumenAutocomplete(
     require(options.map { it.value }.toSet().size == options.size) { "Autocomplete option values must be unique." }
     val colors = LocalLumenTheme.current.colors
     val list = lumenListSurfaceStyle()
+    val cell = rememberLumenFieldCell(lumenFieldLook())
     var expanded by remember { mutableStateOf(false) }
     val editable = enabled && !readOnly
     LaunchedEffect(editable) { if (!editable) expanded = false }
@@ -237,7 +255,7 @@ fun <T : Any> LumenAutocomplete(
     ExposedDropdownMenuBox(
         expanded = expanded && editable,
         onExpandedChange = { if (editable) expanded = it },
-        modifier = modifier
+        modifier = modifier.lumenFieldCell(cell)
     ) {
         LumenStackedTextField(
             value = query,
@@ -251,7 +269,8 @@ fun <T : Any> LumenAutocomplete(
             invalid = errorMessage != null,
             message = lumenFieldSupportingText(description, errorMessage),
             messageIsError = errorMessage != null,
-            leadingIcon = { LumenGlyph(LumenChromeIcons.Search, LumenSearchIconSize, colors.inkMuted) }
+            leadingIcon = { LumenGlyph(LumenChromeIcons.Search, LumenSearchIconSize, colors.inkMuted) },
+            cell = cell
         )
         LumenOverlayScope {
             ExposedDropdownMenu(
@@ -413,6 +432,8 @@ fun LumenNumberField(
     val decrease = stepLumenNumber(draft, -1, min, max, step)
     val increase = stepLumenNumber(draft, 1, min, max, step)
     val current = (draft as? LumenNumberDraft.Valid)?.number
+    val look = lumenFieldLook()
+    val cell = rememberLumenFieldCell(look)
     val field: @Composable (Modifier, Boolean) -> Unit = { fieldModifier, labelInside ->
         LumenStackedTextField(
             value = value,
@@ -425,35 +446,44 @@ fun LumenNumberField(
             invalid = message != null,
             message = lumenFieldSupportingText(description, message),
             messageIsError = message != null,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            cell = cell
         )
     }
     if (!showStepper) {
-        field(modifier.fillMaxWidth(), true)
+        field(modifier.fillMaxWidth().lumenFieldCell(cell), true)
         return
     }
     // The stepper sits in the field row as two bordered icon buttons beside the container; the
     // visible label is drawn above the row and the field keeps the label as its accessible name.
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenFieldGap)) {
-        LumenFieldLabel(label, modifier = Modifier.clearAndSetSemantics {})
-        Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalAlignment = Alignment.Top) {
-            field(Modifier.weight(1f), false)
+    // An inside label belongs to the field alone, and the taller field centers its buttons.
+    val stepperModifier = if (look.labelInside) Modifier.padding(top = LumenSpacing.Xs) else Modifier
+    val row: @Composable (Modifier) -> Unit = { rowModifier ->
+        Row(rowModifier, horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalAlignment = Alignment.Top) {
+            field(Modifier.weight(1f), look.labelInside)
             LumenIconButton(
                 name = LumenChromeIcons.Minus,
+                modifier = stepperModifier,
                 size = LumenControlSize.Lg,
-                intent = LumenButtonIntent.Outline,
+                intent = if (look.cell) LumenButtonIntent.Quiet else LumenButtonIntent.Outline,
                 contentDescription = decrementLabel,
                 enabled = editable && decrease != null && (current == null || decrease.compareTo(current) != 0),
                 onClick = { if (editable && decrease != null) onValueChange(formatLumenNumber(decrease, locale)) }
             )
             LumenIconButton(
                 name = LumenChromeIcons.Plus,
+                modifier = stepperModifier,
                 size = LumenControlSize.Lg,
-                intent = LumenButtonIntent.Outline,
+                intent = if (look.cell) LumenButtonIntent.Quiet else LumenButtonIntent.Outline,
                 contentDescription = incrementLabel,
                 enabled = editable && increase != null && (current == null || increase.compareTo(current) != 0),
                 onClick = { if (editable && increase != null) onValueChange(formatLumenNumber(increase, locale)) }
             )
         }
+    }
+    if (look.labelInside) {
+        row(modifier.lumenFieldCell(cell))
+    } else {
+        LumenTriggerFieldStack(label = label, look = look, modifier = modifier, hidesLabel = true) { row(Modifier) }
     }
 }

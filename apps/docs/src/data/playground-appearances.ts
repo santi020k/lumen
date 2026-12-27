@@ -15,6 +15,7 @@ const scopedFamilyIds = new Set([
   'studio',
   'mono',
   'aura',
+  'dots',
   'signal'
 ])
 

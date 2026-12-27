@@ -161,26 +161,33 @@ fallback bar of other renderers can differ.
 
 ## Rating
 
-A row of star buttons named `Rate {star} out of {max}`.
+A row of stars that works as one radio group: a click or an arrow key selects a star.
 
-| Prop              | Type                | Default | Description                      |
-| ----------------- | ------------------- | ------- | -------------------------------- |
-| `value`           | `Option<f64>`       | `None`  | Controlled rating                |
-| `default_value`   | `f64`               | `0`     | Initial rating when uncontrolled |
-| `max`             | `u32`               | `5`     | Number of stars                  |
-| `readonly`        | `bool`              | `false` | Disables the stars               |
-| `on_value_change` | `EventHandler<f64>` |         | Called with the picked star      |
+| Prop              | Type                | Default                    | Description                                        |
+| ----------------- | ------------------- | -------------------------- | -------------------------------------------------- |
+| `value`           | `Option<f64>`       | `None`                     | Controlled rating                                  |
+| `default_value`   | `f64`               | `0`                        | Initial rating when uncontrolled                   |
+| `max`             | `u32`               | `5`                        | Number of stars                                    |
+| `name`            | `Option<String>`    | `None`                     | Submits the score with a form                      |
+| `readonly`        | `bool`              | `false`                    | Shows the score as an image that nobody can change |
+| `star_label`      | `String`            | `Rate {star} out of {max}` | Accessible name of each star                       |
+| `on_value_change` | `EventHandler<f64>` |                            | Called with the picked star                        |
 
 ```rust
 let mut rating = use_signal(|| 3.0);
 
 rsx! {
-    Rating { value: rating(), on_value_change: move |next| rating.set(next) }
+    Rating {
+        aria_label: "Your rating",
+        value: rating(),
+        on_value_change: move |next| rating.set(next),
+    }
 }
 ```
 
-Renderer notes: lumen-react renders the stars without behavior; lumen-dioxus sets the rating on
-click so it works without the web runtime. Identical on every renderer.
+Renderer notes: the horizontal arrow keys follow a `dir: "rtl"` attribute on the rating, because
+Dioxus can't read an inherited direction. A form reset does not restore `default_value`; reset through
+the controlled `value` prop.
 
 ## Timeline
 
@@ -643,37 +650,57 @@ from Lumen core: presets, the Figma and design-token JSON exports, and CSS impor
 
 ## WorldMap
 
-An interactive dotted or solid world map with highlighted countries, markers, country selection,
-zoom, and pan. Country data from Natural Earth is bundled and returned by
+An interactive dotted or solid world map with highlighted countries, markers, routes, country
+selection, zoom, and pan. Country data from Natural Earth is bundled and returned by
 `world_map_countries()`.
 
-| Prop                                            | Type                                 | Default  | Description                                        |
-| ----------------------------------------------- | ------------------------------------ | -------- | -------------------------------------------------- |
-| `label`                                         | `String`                             | required | Accessible name                                    |
-| `countries`                                     | `Vec<WorldMapCountry>`               | required | Geometry, usually `world_map_countries().to_vec()` |
-| `highlighted_countries`                         | `Vec<String>`                        | `[]`     | Highlighted ids, case-insensitive                  |
-| `markers`                                       | `Vec<WorldMapMarker>`                | `[]`     | Points of interest                                 |
-| `variant`                                       | `WorldMapVariant`                    | `Dotted` | `Dotted` or `Solid`                                |
-| `interactive` / `zoomable`                      | `bool`                               | `true`   | Selection and zoom                                 |
-| `selected_country` / `default_selected_country` | `Option<String>`                     | `None`   | Selection                                          |
-| `on_country_select`                             | `EventHandler<WorldMapSelectDetail>` |          | A new selection                                    |
+| Prop                                            | Type                                 | Default    | Description                                        |
+| ----------------------------------------------- | ------------------------------------ | ---------- | -------------------------------------------------- |
+| `label`                                         | `String`                             | required   | Accessible name                                    |
+| `countries`                                     | `Vec<WorldMapCountry>`               | required   | Geometry, usually `world_map_countries().to_vec()` |
+| `highlighted_countries`                         | `Vec<String>`                        | `[]`       | Highlighted ids, case-insensitive                  |
+| `markers`                                       | `Vec<WorldMapMarker>`                | `[]`       | Points of interest                                 |
+| `routes`                                        | `Vec<WorldMapRoute>`                 | `[]`       | Lines between places, planned or done              |
+| `route_labels`                                  | `WorldMapRouteLabels`                | English    | Copy for the spoken route labels and their list    |
+| `variant`                                       | `WorldMapVariant`                    | `Dotted`   | `Dotted` or `Solid`                                |
+| `interactive` / `zoomable`                      | `bool`                               | `true`     | Selection and zoom                                 |
+| `animated`                                      | `bool`                               | `true`     | Entrance and marker motion                         |
+| `entrance`                                      | `WorldMapEntrance`                   | `Standard` | `Standard` fades in; `Assemble` gathers dots       |
+| `selected_country` / `default_selected_country` | `Option<String>`                     | `None`     | Selection                                          |
+| `on_country_select`                             | `EventHandler<WorldMapSelectDetail>` |            | A new selection                                    |
 
 ```rust
 rsx! {
     WorldMap {
+        entrance: WorldMapEntrance::Assemble,
         countries: world_map_countries().to_vec(),
         highlighted_countries: vec!["CO".to_string(), "BR".to_string()],
         label: "Offices",
         markers: vec![WorldMapMarker { id: "bog".into(), label: "Bogotá".into(), latitude: 4.7, longitude: -74.1 }],
+        routes: vec![
+            WorldMapRoute::new("CO", "BR").with_status(WorldMapRouteStatus::Done),
+            WorldMapRoute::new("CO", (38.7, -9.1, "Lisbon")),
+        ],
     }
 }
 ```
+
+A route joins two places. Each one is a country id, or a coordinate with an optional name:
+`(38.7, -9.1)` or `(38.7, -9.1, "Lisbon")`, latitude first. A planned route is dotted and a done one
+is solid, and screen readers get both as a list. `with_label` names a route, and its status is still
+added. Routes with an unknown country, a place outside the map, the same start and end, or a
+repeated id are dropped, and only the first 300 are read.
 
 Renderer notes: zoom and pan change the SVG `viewBox` instead of scrolling a scaled plot, so the
 buttons and the keyboard (`+`, `-`, `0`, and arrows on the focused viewport) work everywhere.
 Ctrl or Cmd with the wheel zooms and dragging pans on the web and desktop; Dioxus Native reports
 neither wheel events nor hover, so it relies on the buttons and keys. Like lumen-react, the zoom
-buttons stay disabled until the map is mounted.
+buttons stay disabled until the map is mounted. `WorldMapEntrance::Assemble` needs
+`animated`, the `Dotted` variant, and a browser or webview, and also sends a ripple from each chosen
+country. It moves the routes too: the dots of a planned route drift from its start to its end, and
+when its status changes to `Done` they settle into a solid line. With reduced motion the finished map
+shows right away, with still routes. Land gives way to a route through an SVG mask, which Dioxus
+Native doesn't support, so there the line is drawn over the land.
 
 ## ApprovalCard
 

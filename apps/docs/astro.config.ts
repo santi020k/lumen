@@ -5,6 +5,7 @@ import { santiSite } from '@santi020k/site/astro'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 
+import { lumenComponentStyles } from '../../examples/astro-starter/src/lib/lumen-styles'
 import { exampleRoutesIntegration } from './src/lib/example-routes'
 import { lumenAstroComponentImports } from './src/lib/lumen-astro-imports'
 import { cachedLumenThemes } from './src/lib/lumen-shiki-themes'
@@ -44,6 +45,6 @@ export default defineConfig({
         }
       ]
     },
-    plugins: [tailwindcss(), lumenAstroComponentImports()]
+    plugins: [lumenComponentStyles(import.meta.url), tailwindcss(), lumenAstroComponentImports()]
   }
 })

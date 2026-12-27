@@ -1,7 +1,7 @@
 # Lumen UI plugin
 
 This directory packages the public build, review, and migration skills for Codex, ChatGPT, and
-Claude Code. The 7.0.0 candidate targets Lumen 7. Check the connected catalog with
+Claude Code. The 7.1.0 candidate targets Lumen 7. Check the connected catalog with
 `lumen_get_meta` before using its contracts.
 
 ## Install in ChatGPT or Codex
@@ -33,7 +33,7 @@ Install the version available in the repository marketplace with this command.
 /plugin install lumen-ui --marketplace santi020k/lumen
 ```
 
-The candidate pins `@santi020k/lumen-mcp@7.0.0`. The plugin shares the Lumen major
+The candidate pins `@santi020k/lumen-mcp@7.1.0`. The plugin shares the Lumen major
 version and has independent minor and patch versions. Stable releases also update the Claude
 directory mirror with workflows for the hosted catalog. Directory listing updates need separate
 approval. See the
@@ -57,7 +57,7 @@ The Lumen 7 catalog and skills cover the following targets.
 | WidgetKit                    | `widgetkit`                  | Separate `LumenWidgetUI` presentation product for iOS, macOS, and watchOS      |
 | Jetpack Compose              | `compose`                    | Android phone/tablet components                                                |
 | Wear OS                      | `wearos`                     | Separate `lumen-compose-wear` artifact and focused wearable contracts          |
-| HarmonyOS ArkUI              | `harmonyos`                  | Phone/tablet pilot on ohpm, with pinned source for the Lumen 7 preview         |
+| HarmonyOS ArkUI              | `harmonyos`                  | Phone/tablet pilot: 6.0.0 on ohpm, Lumen 7 from pinned source                  |
 
 Native lookup uses `swiftui` for WidgetKit, `compose` for Wear OS, and `harmonyos` for ArkUI;
 React Native on HarmonyOS keeps the `react-native` platform. Inspect `supportedPlatforms` and the

@@ -19,13 +19,14 @@ import {
   useLumenFieldContext,
   useLumenFieldFocus
 } from './field-context.js'
+import { useLumenFieldFrame } from './field-frame-hook.js'
+import { LumenFieldFrameLabel, LumenFieldLayout } from './field-layout.js'
+import { lumenFieldLabelMetrics, lumenMultilineLabelSpace } from './form-look-recipes.js'
 import { LumenStaticIcon, LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenTextInputRef, LumenViewRef } from './native-ref-types.js'
 import {
   resolveLumenAriaInvalid,
   resolveLumenButtonOpacity,
-  resolveLumenControlBorderWidth,
-  resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
   resolveLumenShadowStyle,
   resolveLumenValidationHint
@@ -192,7 +193,9 @@ export interface LumenTextareaProps extends Omit<TextInputProps, 'multiline' | '
   value: string
 }
 
-export const LumenTextarea = ({
+const textareaMinHeight = 112
+
+const LumenTextareaControl = ({
   accessibilityHint,
   accessibilityLabel,
   accessibilityState,
@@ -221,72 +224,90 @@ export const LumenTextarea = ({
   const describedBy = resolveTextareaDescribedBy(ariaDescribedBy, field)
   const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
 
-  const chrome = resolveLumenFieldChrome(theme, {
-    disabled: !editable,
-    focused: focus.focused,
-    invalid: validation.invalid,
-    readOnly
-  })
-
-  const supportingColor = resolveTextareaSupportingColor(
-    errorMessage,
-    resolveStatusText(theme, 'danger'),
-    theme.colors.inkMuted
+  const frame = useLumenFieldFrame(
+    { disabled: !editable, focused: focus.focused, invalid: validation.invalid, readOnly },
+    textareaMinHeight
   )
 
-  const supportingMessage = resolveOptional(errorMessage, description)
+  const text = {
+    color: frame.color,
+    fontSize: theme.fontSizes.md,
+    padding: theme.spacing.md,
+    ...(frame.inset === theme.spacing.md ? {} : { paddingHorizontal: frame.inset }),
+    textAlignVertical: 'top'
+  } satisfies TextStyle
+
+  const input = (
+    <TextInput
+      ref={ref}
+      {...props}
+      accessibilityHint={validation.hint}
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ ...accessibilityState, disabled: !editable }}
+      aria-describedby={describedBy}
+      aria-invalid={resolveLumenAriaInvalid(validation.invalid)}
+      aria-required={ariaRequired ?? field?.required}
+      editable={editable}
+      multiline
+      numberOfLines={numberOfLines}
+      onBlur={focus.onBlur}
+      onChangeText={onChangeText}
+      onFocus={focus.onFocus}
+      placeholder={placeholder}
+      placeholderTextColor={resolveOptional(placeholderTextColor, theme.colors.inkMuted)}
+      // React Native lets a defined `readOnly` override `editable`, so pass it only when set.
+      readOnly={readOnly || undefined}
+      style={[
+        frame.hostsLabel
+          ? { ...text, ...lumenMultilineLabelSpace, flexGrow: 1 }
+          : { ...frame.container, ...text, minHeight: textareaMinHeight },
+        fontFamily,
+        style
+      ]}
+      value={value}
+    />
+  )
+
+  if (!frame.hostsLabel) return input
 
   return (
-    <View style={{ gap: theme.spacing.xs }}>
-      <Text
-        style={{
-          color: theme.colors.ink,
-          fontSize: theme.fontSizes.sm,
-          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
-          ...fontFamily
-        }}
-      >
-        {label}
-      </Text>
-      <TextInput
-        ref={ref}
-        {...props}
-        accessibilityHint={validation.hint}
-        accessibilityLabel={accessibilityLabel ?? label}
-        accessibilityState={{ ...accessibilityState, disabled: !editable }}
-        aria-describedby={describedBy}
-        aria-invalid={resolveLumenAriaInvalid(validation.invalid)}
-        aria-required={ariaRequired ?? field?.required}
-        editable={editable}
-        multiline
-        numberOfLines={numberOfLines}
-        onBlur={focus.onBlur}
-        onChangeText={onChangeText}
-        onFocus={focus.onFocus}
-        placeholder={placeholder}
-        placeholderTextColor={resolveOptional(placeholderTextColor, theme.colors.inkMuted)}
-        // React Native lets a defined `readOnly` override `editable`, so pass it only when set.
-        readOnly={readOnly || undefined}
-        style={[
-          {
-            backgroundColor: chrome.backgroundColor,
-            borderColor: chrome.borderColor,
-            borderRadius: theme.radii.sm,
-            borderWidth: resolveLumenControlBorderWidth(theme),
-            boxShadow: chrome.boxShadow,
-            color: chrome.color,
-            fontSize: theme.fontSizes.md,
-            minHeight: 112,
-            padding: theme.spacing.md,
-            textAlignVertical: 'top'
-          },
-          fontFamily,
-          style
-        ]}
-        value={value}
-      />
-      <LumenTextareaMessage color={supportingColor} fontSize={theme.fontSizes.xs} message={supportingMessage} />
+    <View style={{ ...frame.container, minHeight: lumenFieldLabelMetrics.insideMultilineMinHeight }}>
+      <LumenFieldFrameLabel end={frame.inset} multiline start={frame.inset}>
+        {frame.insideLabel}
+      </LumenFieldFrameLabel>
+      {input}
     </View>
+  )
+}
+
+export const LumenTextarea = (props: LumenTextareaProps): ReactElement => {
+  const theme = useLumenTheme()
+  const { description, errorMessage, label } = props
+  const message = resolveOptional(errorMessage, description)
+
+  const color = resolveTextareaSupportingColor(errorMessage, resolveStatusText(theme, 'danger'), theme.colors.inkMuted)
+
+  return (
+    <LumenFieldLayout
+      error={message ? <LumenTextareaMessage color={color} fontSize={theme.fontSizes.xs} message={message} /> : null}
+      gap={theme.spacing.xs}
+      label={caption => (
+        <Text
+          numberOfLines={caption ? 1 : undefined}
+          style={{
+            color: theme.colors.ink,
+            fontSize: theme.fontSizes.sm,
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+            ...resolveLumenFontFamilyStyle(theme, Platform.OS),
+            ...caption
+          }}
+        >
+          {label}
+        </Text>
+      )}
+    >
+      <LumenTextareaControl {...props} />
+    </LumenFieldLayout>
   )
 }
 
@@ -448,40 +469,53 @@ export const LumenFieldGroup = ({
 
   return (
     <LumenFieldContext value={createLumenFieldContextValue({ description, errorMessage, fieldId, label, required })}>
-      <View ref={ref} {...props} style={[{ gap: theme.spacing.sm }, style]}>
-        <Text
-          accessibilityLabel={requiredFieldLabel(label, required, requiredLabel)}
-          nativeID={labelId}
-          style={{
-            color: theme.colors.ink,
-            fontSize: theme.fontSizes.sm,
-            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
-            ...fontFamily
-          }}
-        >
-          {label}
-          {required ? ' *' : ''}
-        </Text>
-        {description ? (
+      <LumenFieldLayout
+        ref={ref}
+        {...props}
+        description={
+          description ? (
+            <Text
+              nativeID={descriptionId}
+              style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs, ...fontFamily }}
+            >
+              {description}
+            </Text>
+          ) : null
+        }
+        error={
+          errorMessage ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              accessibilityRole="alert"
+              nativeID={errorId}
+              style={{ color: resolveStatusText(theme, 'danger'), fontSize: theme.fontSizes.xs, ...fontFamily }}
+            >
+              {errorMessage}
+            </Text>
+          ) : null
+        }
+        gap={theme.spacing.sm}
+        label={caption => (
           <Text
-            nativeID={descriptionId}
-            style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs, ...fontFamily }}
+            accessibilityLabel={requiredFieldLabel(label, required, requiredLabel)}
+            nativeID={labelId}
+            numberOfLines={caption ? 1 : undefined}
+            style={{
+              color: theme.colors.ink,
+              fontSize: theme.fontSizes.sm,
+              fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+              ...fontFamily,
+              ...caption
+            }}
           >
-            {description}
+            {label}
+            {required ? ' *' : ''}
           </Text>
-        ) : null}
+        )}
+        style={style}
+      >
         {children}
-        {errorMessage ? (
-          <Text
-            accessibilityLiveRegion="polite"
-            accessibilityRole="alert"
-            nativeID={errorId}
-            style={{ color: resolveStatusText(theme, 'danger'), fontSize: theme.fontSizes.xs, ...fontFamily }}
-          >
-            {errorMessage}
-          </Text>
-        ) : null}
-      </View>
+      </LumenFieldLayout>
     </LumenFieldContext>
   )
 }

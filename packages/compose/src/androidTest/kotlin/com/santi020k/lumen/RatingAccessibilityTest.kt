@@ -31,9 +31,9 @@ class RatingAccessibilityTest {
         rule.runOnIdle { assertEquals(3, value.value) }
         rule.onNodeWithContentDescription("Calificar 3 de 5").assertIsSelected()
         rule.runOnIdle { readOnly.value = true }
-        rule.onNodeWithContentDescription("Calificar 4 de 5").assertIsNotEnabled().performSemanticsAction(SemanticsActions.OnClick) { it() }
+        rule.onNodeWithContentDescription("Calificar 4 de 5").assertIsNotEnabled().performSemanticsAction(SemanticsActions.OnClick)
         rule.runOnIdle { assertEquals(3, value.value); readOnly.value = false; enabled.value = false }
-        rule.onNodeWithContentDescription("Calificar 4 de 5").assertIsNotEnabled().performSemanticsAction(SemanticsActions.OnClick) { it() }
+        rule.onNodeWithContentDescription("Calificar 4 de 5").assertIsNotEnabled().performSemanticsAction(SemanticsActions.OnClick)
         rule.runOnIdle { assertEquals(3, value.value); enabled.value = true; maximum.value = 10; value.value = 10 }
         rule.onNodeWithContentDescription("Calificar 10 de 10").performScrollTo().assertIsSelected()
         val first = rule.onNodeWithContentDescription("Calificar 1 de 10").getUnclippedBoundsInRoot()

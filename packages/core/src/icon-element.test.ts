@@ -2,7 +2,7 @@
 import { describe, expect, test as it } from 'vitest'
 
 import { ChevronDown, Copy, GripVertical } from './icon-data.generated.js'
-import { createLumenIconElement, resolveLumenIconSvgAttributes } from './icon-element.js'
+import { createLumenIconElement, renderLumenIconDataSvg, resolveLumenIconSvgAttributes } from './icon-element.js'
 import { type LumenIconData, registerLumenIconPack, renderLumenIconSvg } from './icons.js'
 
 const parseSvg = (html: string): SVGSVGElement => {
@@ -52,6 +52,60 @@ describe('createLumenIconElement', () => {
     expect(plain.getAttribute('aria-hidden')).toBe('true')
     expect(plain.getAttribute('focusable')).toBe('false')
     expect(plain.getAttribute('width')).toBe('1em')
+  })
+
+  it('draws only shapes from a pack that holds scripts, links or event handlers', () => {
+    const icon: LumenIconData = {
+      name: 'untrusted',
+      node: [
+        ['script', {}],
+        ['a', { href: 'javascript:alert(1)' }, [['path', { d: 'M0 0' }]]],
+        ['foreignObject', {}, [['img', { onerror: 'alert(1)', src: 'x' }]]],
+        ['path onload=alert(1)', { d: 'M0 0' }],
+        [
+          'g',
+          { ONCLICK: 'alert(1)', fill: 'url(#shade)', onload: 'alert(1)' },
+          [
+            ['script', {}],
+            ['circle', { cx: 12, 'cy=1 onload': 'alert(1)', r: 4 }]
+          ]
+        ],
+        ['use', { href: '#dot', 'xlink:href': 'https://example.com/icon.svg#dot' }],
+        ['feGaussianBlur', { stdDeviation: 2 }]
+      ]
+    }
+    const shapes = [
+      ['g', { fill: 'url(#shade)' }],
+      ['circle', { cx: '12', r: '4' }],
+      ['use', { href: '#dot' }],
+      ['feGaussianBlur', { stdDeviation: '2' }]
+    ]
+
+    expect(shapesOf(createLumenIconElement(document, icon))).toEqual(shapes)
+    expect(shapesOf(parseSvg(renderLumenIconDataSvg(icon)))).toEqual(shapes)
+  })
+
+  it('serializes only known SVG tag names and escapes hostile names and values', () => {
+    const icon: LumenIconData = {
+      name: 'x" onload="alert(1)',
+      node: [
+        ['feFoo', {}],
+        ['fe<img src=x onerror=alert(1)>', {}],
+        ['path', { d: '"/><script>alert(1)</script>' }],
+        ['feTurbulence', { baseFrequency: 0.5 }]
+      ]
+    }
+
+    expect(renderLumenIconDataSvg(icon, { className: '"><script>' })).toBe(
+      '<svg aria-hidden="true" class="ui-icon__svg lucide-x&quot; onload=&quot;alert(1) &quot;&gt;&lt;script&gt;" ' +
+        'fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" ' +
+        'stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="&quot;/&gt;&lt;script&gt;alert(1)&lt;/script&gt;" /><feTurbulence baseFrequency="0.5" /></svg>'
+    )
+    expect(shapesOf(createLumenIconElement(document, icon))).toEqual([
+      ['path', { d: '"/><script>alert(1)</script>' }],
+      ['feTurbulence', { baseFrequency: '0.5' }]
+    ])
   })
 
   it('keeps React keys out of the DOM and draws filled icons without a stroke', () => {

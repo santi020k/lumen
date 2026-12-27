@@ -28,6 +28,12 @@ afterEach(() => {
 
   for (const style of document.head.querySelectorAll('style[data-theme-toggle-test]')) style.remove()
 
+  Reflect.deleteProperty(document, 'startViewTransition')
+
+  root.removeAttribute('data-ui-theme-dots')
+
+  root.removeAttribute('style')
+
   root.removeAttribute('data-theme')
 
   root.removeAttribute('class')
@@ -78,6 +84,36 @@ const recordThemeChanges = (): ThemeChangeRecord[] => {
   )
 
   return records
+}
+
+/** Lets a test run the update and finish the view transition, as the browser does. */
+const stubViewTransitions = () => {
+  const updates: (() => void)[] = []
+  let finish = (): void => undefined
+
+  const start = vi.fn((update: () => void) => {
+    updates.push(update)
+
+    return {
+      finished: new Promise<void>(resolve => {
+        finish = resolve
+      }),
+      ready: Promise.resolve(),
+      updateCallbackDone: Promise.resolve()
+    }
+  })
+
+  Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start })
+
+  return {
+    finish: () => {
+      finish()
+    },
+    start,
+    update: () => {
+      for (const update of updates.splice(0)) update()
+    }
+  }
 }
 
 const flushMutations = (): Promise<void> =>
@@ -410,4 +446,59 @@ test('touch devices switch the theme without the reveal overlay', () => {
   expect(root.dataset.theme).toBe('dark')
   expect(toggle.getAttribute('aria-checked')).toBe('true')
   expect(document.body.querySelector('div[aria-hidden="true"]')).toBeNull()
+})
+
+test('dots spread the theme with a view transition and switch it once', async () => {
+  stubMediaQueries()
+
+  const transitions = stubViewTransitions()
+  const changes = recordThemeChanges()
+  const toggle = mountToggle({ transition: 'dots' })
+
+  toggle.click()
+
+  // A second press while the dots run is ignored.
+  toggle.click()
+
+  expect(transitions.start).toHaveBeenCalledOnce()
+  expect(root.hasAttribute('data-ui-theme-dots')).toBe(true)
+  expect(changes).toEqual([])
+
+  transitions.update()
+
+  expect(root.dataset.theme).toBe('dark')
+  expect(localStorage.getItem('lumen-theme')).toBe('dark')
+  expect(toggle.getAttribute('aria-checked')).toBe('true')
+  expect(detailsOf(changes)).toEqual([{ previousTheme: undefined, storageKey: 'lumen-theme', theme: 'dark' }])
+  expect(bubbledFrom(changes, toggle)).toBe(true)
+
+  transitions.finish()
+
+  await flushMutations()
+
+  expect(root.hasAttribute('data-ui-theme-dots')).toBe(false)
+  expect(changes).toHaveLength(1)
+})
+
+test('dots switch the theme at once when the browser has no view transitions', () => {
+  stubMediaQueries()
+
+  const changes = recordThemeChanges()
+
+  mountToggle({ transition: 'dots' }).click()
+
+  expect(root.dataset.theme).toBe('dark')
+  expect(changes).toHaveLength(1)
+})
+
+test('a toggle without a transition switches the theme at once', () => {
+  stubMediaQueries()
+
+  const { start } = stubViewTransitions()
+
+  mountToggle({ transition: 'none' }).click()
+
+  expect(root.dataset.theme).toBe('dark')
+  expect(document.body.querySelector('div[aria-hidden="true"]')).toBeNull()
+  expect(start).not.toHaveBeenCalled()
 })

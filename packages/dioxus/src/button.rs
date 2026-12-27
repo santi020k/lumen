@@ -3,6 +3,7 @@
 use dioxus::prelude::*;
 
 use crate::class::compose;
+use crate::liquid::{WebBehavior, use_web_behavior};
 
 /// Visual treatment of a [`Button`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -101,6 +102,11 @@ pub struct ButtonProps {
     /// keyboard focus survives the request, and ignores clicks until loading ends.
     #[props(default)]
     pub loading: bool,
+    /// Opts into the liquid press highlight and sets `data-ui-liquid="true"`. Browsers and
+    /// webviews start the highlight at a primary pointer press, or in the center for Enter and
+    /// Space; Dioxus Native keeps the static style. Events and semantics are unchanged.
+    #[props(default)]
+    pub liquid: bool,
     /// The native button type. Defaults to `button`, so it never submits a form by accident.
     #[props(default = "button".to_string(), into)]
     pub r#type: String,
@@ -133,6 +139,8 @@ pub fn Button(props: ButtonProps) -> Element {
         props.class.as_deref(),
     ]);
     let onclick = props.onclick;
+    let liquid = props.liquid;
+    let behavior = use_web_behavior(liquid.then_some(WebBehavior::LiquidPress));
 
     // Loading uses `aria-disabled` rather than the native attribute, which would drop keyboard
     // focus mid-request. Canceling the click also cancels a submit button's form submission.
@@ -142,6 +150,8 @@ pub fn Button(props: ButtonProps) -> Element {
             aria_disabled: loading.then_some("true"),
             class,
             "data-slot": "button",
+            "data-ui-liquid": liquid.then_some("true"),
+            "data-ui-dioxus-behavior": behavior,
             disabled: props.disabled,
             r#type: props.r#type,
             onclick: move |event| {

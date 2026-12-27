@@ -1,0 +1,37 @@
+<!-- Replace the action with your route. -->
+<form
+  action="/projects/new"
+  aria-label="Start a project"
+  class="lumen-sentence-form"
+  data-ui-field-variant="underline"
+  method="post"
+>
+  <p>
+    Hi, I'm
+    <lumen-input aria-label="Your name" autocomplete="name" name="name" placeholder="your name" required></lumen-input>
+    and I'd like help with
+    <span class="lumen-sentence-form__blank">
+      <lumen-native-select aria-label="Project type" name="project">
+        <option value="website">a website</option>
+        <option value="app">an app</option>
+        <option value="brand">a brand</option>
+      </lumen-native-select>.
+    </span>
+  </p>
+  <p>
+    I'd like to start by
+    <span class="lumen-sentence-form__blank"><lumen-input aria-label="Start date" name="start" type="date"></lumen-input>.</span>
+    You can reach me at
+    <span class="lumen-sentence-form__blank">
+      <lumen-input
+        aria-label="Your email"
+        autocomplete="email"
+        name="email"
+        placeholder="name@example.com"
+        required
+        type="email"
+      ></lumen-input>.
+    </span>
+  </p>
+  <lumen-button type="submit">Send request</lumen-button>
+</form>

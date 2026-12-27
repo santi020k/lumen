@@ -32,13 +32,37 @@ jobs:
   plan:
     name: Plan docs deployment
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       deployments: read
-    uses: santi020k/quality/.github/workflows/reusable-deploy-plan.yml@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
-    with:
-      target: docs
-      force: ${{ inputs.force || false }}
+    outputs:
+      deploy: ${{ steps.plan.outputs.any }}
+    steps:
+      # Quality's reusable deploy plan downloads every old file version, which takes about 100 seconds
+      # here. The plan compares commits, so this job fetches the history without them.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Set up Quality
+        uses: santi020k/quality/actions/setup-quality@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+
+      - name: Compare against the last recorded deployment
+        id: plan
+        env:
+          FORCE: ${{ inputs.force || false }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          args=(--target=docs --github-output)
+          if [[ "$FORCE" == true ]]; then
+            args+=(--force)
+          fi
+          quality deploy plan "${args[@]}"
 
   build:
     needs: plan
@@ -59,7 +83,7 @@ jobs:
           filter: blob:none
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
         with:
           cache-save: default-branch
           node-version: ${{ env.NODE_VERSION }}
@@ -83,13 +107,21 @@ jobs:
       - name: Render fresh docs
         run: pnpm --filter @santi020k/lumen-docs exec astro build
 
-      # Restore only the image generator's index for this set of tracked card bytes.
-      # The generator still checks each route, renderer and asset before reuse.
-      - name: Restore the matching social card index
+      - name: Resolve the social card renderer versions
+        id: card-renderer
+        run: |
+          node apps/docs/scripts/social-card-renderer-versions.mjs > "$RUNNER_TEMP/card-renderer.txt"
+          echo "digest=$(sha256sum "$RUNNER_TEMP/card-renderer.txt" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+
+      # Restore the generator's index of the cards the last deployment drew. It reuses a tracked card only
+      # when its data, sources, configuration and bytes match the index, and redraws the rest. Each
+      # deployment saves its own index: a key that still matched after a redraw would keep the old one.
+      - name: Restore the social card index of the last deployment
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/docs/.og-cache.json
-          key: docs-og-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/docs/public/og/**', 'apps/docs/scripts/**', 'pnpm-lock.yaml') }}
+          key: docs-og-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.card-renderer.outputs.digest }}-${{ github.sha }}
+          restore-keys: docs-og-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.card-renderer.outputs.digest }}-
 
       - name: Generate and synchronize social images
         run: pnpm --filter @santi020k/lumen-docs run generate:og
@@ -141,7 +173,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up the lockfile-pinned deployment tool
-        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
         with:
           install-filter: "@santi020k/lumen-root>wrangler"
           install-ignore-scripts: "true"
@@ -149,7 +181,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        uses: santi020k/quality/actions/setup-quality@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
 
       - name: Restore this run's built docs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -186,7 +218,7 @@ jobs:
       # sitemap. The deployment is already recorded, so a failure here reports the live site and
       # does not hold the next deployment back.
       - name: Inspect the live docs metadata
-        uses: santi020k/quality/actions/inspect-metadata@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        uses: santi020k/quality/actions/inspect-metadata@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
         with:
           urls: https://lumen.santi020k.com/
           sitemap: true

@@ -105,8 +105,9 @@ serialized JSON, retaining the first valid occurrence of each key and discarding
 
 Loading helpers are available from the root export for custom web adapters:
 `normalizeLumenProgress(max, value)` produces finite, clamped progress values;
-`resolveLumenSkeletonShape`, `resolveLumenSkeletonAnimation`, and `resolveLumenSkeletonSize`
-normalize placeholder options. Numeric sizes become pixels, and bounded CSS size expressions retain
+`resolveLumenSkeletonShape`, `resolveLumenSkeletonAnimation`, `resolveLumenSkeletonPattern`, and
+`resolveLumenSkeletonSize` normalize placeholder options. The pattern defaults to `solid`
+unless the consumer requests `dots`. Numeric sizes become pixels, and bounded CSS size expressions retain
 custom-property casing. `resolveLumenLoadingSemantics` supplies decorative or named status defaults;
 adapters must preserve explicit consumer ARIA attributes when applying those defaults.
 
@@ -173,9 +174,29 @@ Bounded metric normalization and segmented-meter rules use `/status-display`.
 The DialogForm submit controller, its validation summary helpers, and the dialog dismissal lock use
 `/dialog-form`; `/text` trims optional author text such as labels and titles.
 
+`/qr-code` draws the QR codes behind the `QRCode` components. For a native renderer,
+`createLumenQRCodeDrawing` returns module and marker paths, fills, gradient coordinates and an
+optional logo rectangle in the same units as the SVG. Pass `logo: true` to reserve the center. `createLumenQRCode` returns a standalone
+SVG for downloads and print, and `createLumenQRCodeValue` writes Wi-Fi, contact, email, phone, message
+and location values:
+
+```ts
+import { createLumenQRCode, createLumenQRCodeValue } from '@santi020k/lumen-core/qr-code'
+
+const value = createLumenQRCodeValue({ type: 'wifi', ssid: 'Harbor Guest', password: 'see-you-soon' })
+const code = createLumenQRCode(value, { shape: 'fluid', color: '#4c1d95', gradientColor: '#be185d' })
+
+if (code.status === 'ready') await writeFile('guest-wifi.svg', code.svg)
+```
+
+A value that is empty or too long returns `status: 'error'` with a `reason` instead of throwing. The
+quiet zone defaults to the standard four modules here. The components use one, because their frame adds
+padding. With a `logo`, keep values under about 120 characters: denser codes stop scanning on some
+phones.
+
 ## Shared web styles
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/dots.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 Core publishes the generated web foundation, full stylesheet, and component CSS. Adapter exports
 forward these files without installing CLI tooling. `styles/manifest.json` records component style
@@ -318,6 +339,59 @@ maintains `--ui-site-header-offset` on the header’s parent and restores it on 
 `formatLumenInstallCommand("ui", "npm", "dev")` returns `npm install -D ui`. Use
 `lumenPackageManagers` for the available choices. The web adapters share the page’s preference
 through `readLumenInstallManager`, `selectLumenInstallManager` and `subscribeLumenInstallManager`.
+
+## Form workflow
+
+`enhanceLumenForm(form)` from the root entry or `@santi020k/lumen-core/form-controller` runs the Lumen
+form workflow on a native `<form>`: validation on blur and while an error shows, a filled
+`ErrorSummary`, focus, pending state and returned errors. Astro and Elements call it for every
+`data-ui-form`, so use it only in a custom adapter. The same entry exports `focusLumenFormErrors`,
+`followLumenFormErrorLink`, `linkLumenFormErrors` and `readLumenFormSubmitDetail`.
+
+### Rules across fields
+
+`setLumenFormValidator(form, validator)` gives an enhanced form rules that involve more than one
+field. The validator receives the `FormData` and returns field or form errors, or nothing:
+
+```ts
+import { setLumenFormValidator } from '@santi020k/lumen-core/form-controller'
+
+setLumenFormValidator(form, values => {
+  const start = String(values.get('start'))
+  const end = String(values.get('end'))
+
+  return { end: start && end && end < start ? 'Choose an end date after the start date.' : null }
+})
+```
+
+- Its field errors work like native constraints. They show when a field is left or a submit fails,
+  next to the native ones, and leave as soon as any edit fixes them. A control that breaks its own
+  constraint, such as `required`, reports that first.
+- Errors under `form`, and errors for a field without an editable control, show in the `ErrorSummary`.
+- It also runs while fields are still empty, so skip values that aren't there yet.
+- It runs on every edit and answers synchronously. Return errors that need a request from the
+  submission. A validator that throws blocks the submit and shows the failure message.
+- A `formnovalidate` button skips it. Pass `null` to remove it.
+
+`createLumenSchemaValidator(schema, toInput?)` makes a validator from a Zod, Valibot, ArkType or
+other [Standard Schema](https://standardschema.dev). The same function works on a server that receives
+the `FormData`. `toInput` maps repeated names, checkboxes, numbers or nested values for the schema.
+
+A custom adapter calls `runLumenFormValidator(form)` before `form.checkValidity()`. It returns the
+errors no control can show.
+
+### Validation messages for a form
+
+A browser writes its messages in its own language, which may not be the page's.
+`resolveLumenValidationMessages(locale, overrides?)` returns messages for native constraints in
+English, Spanish, French, Portuguese and Arabic. Pass them to `Form messages` in Astro or React, or
+write them on any `<form>` with `getLumenValidationMessageAttributes(messages)`.
+
+A form accepts every `data-error-*` attribute, plus `data-error-email`, `data-error-url`,
+`data-error-earliest` and `data-error-latest`. An attribute on a control or its `Field` wins.
+`{min}`, `{max}`, `{minlength}`, `{maxlength}` and `{step}` are replaced by the control's own
+attributes, with numbers and dates written for the nearest `lang`. They work in every `data-error-*`
+attribute.
 
 ## Date Helpers
 
@@ -861,6 +935,12 @@ exported from the main package without an animation SDK. See [visual interaction
 The optional `@santi020k/lumen-core/rive` entry requires the optional peer `@rive-app/canvas@^2.44.0`.
 It owns playback, data bindings, reduced motion, visibility, and cleanup for a consumer-owned asset.
 
+## Threads
+
+Call `bindLumenThread(root)` on a positioned overlay with `data-from` and `data-to` set to the endpoint IDs. Run the returned cleanup function on unmount.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
+
 ## Presence motion
 
 `animateLumenPresence(element, options)` animates a mounted DOM reference using the browser's Web
@@ -924,15 +1004,120 @@ When using Tailwind, import Lumen's layer order before either stylesheet:
 @import "@santi020k/lumen/styles/motion.css";
 ```
 
+## Form looks
+
+`@santi020k/lumen-core/form-appearance` holds the values the adapters accept for field looks, label
+placement, field spans and selection cards, with `resolveLumenFormAppearance`, which turns them into
+`data-ui-field-variant` and `data-ui-label-placement`. Use it when you write a form container of your
+own.
+
+## Voice notes
+
+`bindLumenVoiceRecorder` from `@santi020k/lumen-core/voice-recorder` enhances the adapter markup.
+Call its cleanup function on removal to release the microphone and any preview URL.
+See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
+
+## Dot Studio
+
+Import `readDotProject`, `dotFrameAt`, `createDotRenderer` and `bindDotComposition` from
+`@santi020k/lumen-core/dot-studio`. Pass a project through `readDotProject` to bound its scene
+and layer counts, timings, colors, shape, media samples and keyframes. Call
+`createDotRenderer(project)(canvas, seconds)` to render an individual frame in a browser.
+The component adapters handle visibility, reduced motion, pointer interaction and cleanup.
+See [Dot Studio and particle animations](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations).
+
+## Dots and paused motion
+
+Native renderers can import `layoutDotVeil` and `openDotVeil` from
+`@santi020k/lumen-core/dot-veil-model`. The `/dot-veil-options` entry provides
+`resolveLumenDotVeilLabels` to format the show and hide actions.
+
+The web adapters bind a liquid button with `bindLumenLiquidButton(root)` from
+`@santi020k/lumen-core/liquid-button`. Call the returned cleanup on removal. With
+`data-ui-liquid="true"` on their roots, `bindLumenTabIndicator` stretches the marker and
+`bindLumenDotEffect` reveals the changed contents of a DotTransition with a wave.
+
+`bindLumenDotEffect(root)` from `@santi020k/lumen-core/dots` reads the root's `data-slot`
+and loads the behavior for DotBorder, DotBurst, DotConstellation, DotDrawing, DotScroll,
+DotSpectrum, DotTrail, DotTransition, DotTypography, DotScramble, DotTicker, DotCounter,
+DotMagnet, DotReveal, DotDissolve, DotPoster, DotReadingProgress or DotPageTransition.
+Call the returned function when removing the root.
+
+The web dot runtime handles touch alongside hover and focus. Tapping interactive text, shapes or
+lettering sends a short ripple through the dots. A swipe keeps scrolling the page. Pausing motion
+or requesting reduced motion suppresses the ripple.
+
+For an SVG icon grid, import `bindLumenDotPreview` from `@santi020k/lumen-core/dots`. Call
+`const disconnect = bindLumenDotPreview(grid, preview, 'button')` with a grid of buttons containing
+trusted inline SVGs and a hidden, fixed-position preview containing a DotShape with an inline SVG.
+Set `aria-hidden="true"` and `pointer-events: none` on the preview. Hover and keyboard focus show the
+current icon. A tap keeps it visible for 1.8 seconds and leaves the button's click action intact.
+Escape, scrolling or tapping outside dismisses it. Call `disconnect()` when removing the grid.
+
+`createLumenDotDrawingPath(value)` converts saved drawing cells into a filled 36 × 36 SVG path.
+
+Use `renderLumenDotSnapshot` for a standalone SVG in a printed document or social image.
+It runs without a DOM. Supply a DotDrawing value in `cells`, a short `word`, or a `pattern`
+(`spectrum`, `knot`, `wave` or `orbit`), in that order of precedence. The default is a transparent
+1200 × 630 image. Set `background: true` for the dark studio background. Static text uses system fonts.
+
+```ts
+import { renderLumenDotSnapshot } from '@santi020k/lumen-core'
+
+const svg = renderLumenDotSnapshot({ background: true, pattern: 'knot', label: 'A trefoil' })
+```
+
+`@santi020k/lumen-core/dots` holds the canvas controllers behind DotCursor, DotField, DotShape,
+DotMorph, DotText, DotSurface,
+DotVeil, DotImage, DotProgress, DotGlobe, DotFlow, DotChart, DotWave, a SecretValue with `dots` and the
+assembling WorldMap. Each `bindLumenDotField(root)`-style function starts one root and returns its
+cleanup; `bindLumenDots(root)` picks the function from `data-ui-dots`. The adapters load this entry on
+demand, so import it only to drive markup they don't render. It needs a browser.
+
+The root entry exports the rest, which is safe on a server: the option normalizers,
+`createLumenDotStatusModel` for the DotStatus paths, `resolveLumenDotVeilLabels` for the DotVeil button
+text, the models that validate the data of the other components, such as `createLumenDotFlowModel`,
+`createLumenDotGlobeModel` and `createLumenDotChartModel`, and the helpers behind MotionToggle:
+`commitLumenMotionPause` pauses or resumes and saves the choice, `restoreLumenMotionPause` applies a
+saved one, and `isLumenMotionPaused` and `observeLumenMotionPause` read the page. See
+[visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots).
+
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `routes` draws planned and done trips between countries or coordinates.
+`animated="assemble"` gathers a dotted map from loose dots and moves the dots of planned routes. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Import geography explicitly from
 `@santi020k/lumen-core/world-map-data`; it is excluded from root exports. See the
 [WorldMap usage guide](https://github.com/santi020k/lumen/blob/main/docs/world-map.md) for adapter examples, events, localization,
 accessibility, and customization.
+
+## Seat maps
+
+The root entry exports the model behind SeatMap. It needs no browser, so a server can use it to build
+the seats and to check a submitted selection:
+
+```ts
+import { createLumenSeatRows } from '@santi020k/lumen-core'
+
+const rows = createLumenSeatRows({ pattern: 'ABC DEF', rows: 20, taken: ['3A', '3B'] })
+const free = new Set(rows.flatMap(row => row.seats.flatMap(seat => (seat?.status === 'available' ? [seat.id] : []))))
+
+const canBook = (ids: readonly string[], max: number) =>
+  ids.length > 0 && ids.length <= max && ids.every(id => free.has(id))
+```
+
+- `createLumenSeatRows`, `parseLumenSeatPlan` and `createLumenSeatCapacity` build seats from a pattern
+  of letters, from text, or from totals. `lumenSeatMapLimits` has the limits of a map and a row.
+- `countLumenSeats` counts seats by status, and `suggestLumenSeats` finds free seats next to each other.
+- `toggleLumenSeat`, `moveLumenSeat`, `layoutLumenSeatMap` and `createLumenSeatMapView` hold the
+  selection rules, the arrow keys, the positions and the spoken names that every adapter shares.
+- `bindLumenSeatMap(root)` adds the behavior to rendered markup in a browser and returns its cleanup.
+  Astro and Elements call it for you, and React has its own.
+
+See [seat maps](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#seat-maps) for the
+text format, the limits and the server check.
 
 ## Studio media workspace
 

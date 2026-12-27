@@ -199,7 +199,7 @@ describe('DialogForm runtime', () => {
     expect(dialog.hasAttribute('data-dismiss-locked')).toBe(false)
     expect(form.dataset.status).toBe('error')
     expect(summary.textContent).toContain('That name is taken.')
-    expect(document.activeElement).toBe(summary)
+    expect(document.activeElement).toBe(input)
     expect(input.value).toBe('taken')
 
     const fieldError = query('[data-ui-field-error]', HTMLElement)

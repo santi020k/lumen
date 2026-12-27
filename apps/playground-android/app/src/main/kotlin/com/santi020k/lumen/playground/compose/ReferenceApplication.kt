@@ -679,10 +679,13 @@ private fun SettingsScreen(
     }
 }
 
-private val harborTheme = LumenNamedThemes.Paper.copy(
-    light = LumenNamedThemes.Paper.light.copy(accent = LumenColors.Light.brand),
-    dark = LumenNamedThemes.Paper.dark.copy(accent = LumenColors.Dark.brand)
-)
+private val harborTheme by lazy {
+    val paper = LumenNamedThemes.Paper
+    paper.copy(
+        light = paper.light.copy(accent = LumenColors.Light.brand),
+        dark = paper.dark.copy(accent = LumenColors.Dark.brand)
+    )
+}
 
 @Composable
 private fun HarborPreview(

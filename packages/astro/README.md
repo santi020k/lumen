@@ -48,6 +48,7 @@
 - [Data visualization](#data-visualization)
 - [Code tabs](#code-tabs)
 - [Optimized images](#optimized-images)
+- [QR codes](#qr-codes)
 - [Kanban boards](#kanban-boards)
 - [Motion](#motion)
 - [Scroll-linked motion](#scroll-linked-motion)
@@ -82,9 +83,8 @@ including options inside a disabled `optgroup`, for pointer selection and keyboa
 ## Install
 
 Use Node.js 22.12 or newer and Astro 5 or newer. This command installs the
-published npm version. If it resolves v6, use the
-[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/astro#install)
-until Lumen 7 is available.
+latest npm version, Lumen 7. For an app that stays on v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/astro#install).
 
 ```bash
 pnpm add @santi020k/lumen-astro
@@ -159,7 +159,7 @@ error. Keep native fallbacks and provide a reload path for unavailable deploymen
 controller; `create` returns a stable ID immediately, and rendering follows asynchronously. Mount a
 `ToastViewport` and await initialization if an application needs the controller ready in advance.
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/dots.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available for legacy setup or application-generated markup:
 
@@ -174,7 +174,7 @@ assuming source stylesheet size equals transferred bytes.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
 loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
-Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura uses Geist. Browsers fetch the faces and
+Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura and Dots use Geist. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
 
@@ -283,6 +283,10 @@ and the page root is the source of truth, so toggles from any adapter on one pag
   the saved choice, so the page follows the system again. The event then carries `followsSystem: true`.
 - **Controlled:** with `controlled`, the toggle doesn't restore, save or switch the theme. Handle the
   press and set the theme yourself; the toggle still reflects it.
+- **Transition:** by default the old page color shrinks toward the toggle in a `circle`.
+  `transition="dots"` spreads the new theme from the toggle as a halftone, also on touch screens, and
+  `transition="none"` switches at once. See
+  [theme changes](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#theme-changes).
 
 ```astro
 <ThemeToggle darkTheme="paper-dark" lightTheme="paper-light" storageKey="docs-theme" />
@@ -437,15 +441,123 @@ import { ContextNavigation, NativeSelect, NavigationMenu } from '@santi020k/lume
 </ContextNavigation>
 ```
 
+## Voice notes
+
+Mount `UIPrimitives` once. Place `<VoiceRecorder name="voice" label="Voice note" />` beside a
+text field in a form with `method="post"` and `enctype="multipart/form-data"`. The chosen clip
+submits as a WAV file. Recording starts only after a press.
+See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
+
 ## Forms and Astro Actions
 
 `Form` renders a semantic form and preserves native `method`, `action`, `enctype`, autocomplete,
-reset, and no-JavaScript submission. Compose it with `Field`, `Label`, `FieldError`, and
-`ErrorSummary`.
+reset, and no-JavaScript submission. Give `Field` a `label` and it renders the label, the required
+mark, the `hint` and the error, and passes their wiring to the control:
 
-With `UIPrimitives` mounted, an invalid submit fills each `FieldError` and focuses a visible
-`ErrorSummary` or the first invalid control. The browser's own validation bubble appears only for a
-control whose `FieldError` shows no message, so the two never repeat each other.
+```astro
+---
+import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-astro'
+---
+
+<Form action="/invite" method="POST">
+  <ErrorSummary />
+  <Field label="Email" name="email" hint="We send the invite here." required>
+    {(control) => <Input {...control} type="email" />}
+  </Field>
+  <Button type="submit">Send invite</Button>
+</Form>
+```
+
+`control` holds `id`, `name`, `required`, `aria-describedby` and `aria-invalid`. To lay the parts out
+yourself, leave out `label` and compose `Label`, the control and `FieldError` as children.
+
+With `UIPrimitives` mounted:
+
+- A control validates when it loses focus. Once its error shows, it validates on every edit, so the
+  message goes away as soon as the value is fixed.
+- An invalid submit fills each `FieldError` and the `ErrorSummary`, and focuses the summary. Entries
+  link to their controls and leave the summary as they are fixed. Without an `ErrorSummary`, focus
+  goes to the first invalid control. A browser message such as "Please fill out this field" gets the
+  field's label in the summary.
+- A button with `formnovalidate`, such as Save draft, skips validation.
+- The browser's own validation bubble appears only for a control whose error shows nowhere else.
+
+To submit from script, listen for `ui:form-submit` and pass your request to `waitUntil`:
+
+```ts
+import { lumenFormSubmitEventName, readLumenFormSubmitDetail } from '@santi020k/lumen-core'
+
+document.addEventListener(lumenFormSubmitEventName, event => {
+  const detail = readLumenFormSubmitDetail(event)
+
+  if (detail?.form.id === 'invite') detail.waitUntil(sendInvite(detail.values))
+})
+```
+
+The form is busy until the promise settles, its submit buttons load, and repeated submits do
+nothing. Resolve with field or form errors, such as `{ email: 'That email is taken.' }`, to show them
+in place. A rejection shows `failureMessage` and keeps every value. Success sets
+`data-status="success"` until the next edit. Without a listener the form submits natively.
+
+For a rule that involves more than one field, or a whole schema, give the form a validator from the
+same script. Its errors show with the native ones and leave once any edit fixes them:
+
+```ts
+import { setLumenFormValidator } from '@santi020k/lumen-core'
+
+const form = document.querySelector<HTMLFormElement>('#trip')
+
+if (form) {
+  setLumenFormValidator(form, values => {
+    const start = String(values.get('start'))
+    const end = String(values.get('end'))
+
+    return { end: start && end && end < start ? 'Choose an end date after the start date.' : null }
+  })
+}
+```
+
+`createLumenSchemaValidator(schema)` makes that function from a Zod, Valibot or ArkType schema. See
+[rules across fields](../core/README.md#rules-across-fields).
+
+The browser writes its messages in its own language. Pass `messages` to write them in the page's:
+
+```astro
+---
+import { Form } from '@santi020k/lumen-astro'
+import { resolveLumenValidationMessages } from '@santi020k/lumen-core'
+---
+
+<Form messages={resolveLumenValidationMessages(Astro.currentLocale)}>…</Form>
+```
+
+A control's own `data-error-*` attribute still wins.
+
+For quantities, give `NumberField` localized button names with
+`stepper={{ decrement: 'Remove a seat', increment: 'Add a seat' }}`. Mount `UIPrimitives` to
+reveal the buttons. Without JavaScript or with `step="any"`, the native input stays usable.
+
+Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline`, `quiet`, `soft` or
+`inset`) and `labelPlacement` (`top`, `inside` or `start`). Another container takes
+`data-ui-field-variant` and `data-ui-label-placement`. Without a look, fields use the preset’s default.
+Set `outline` to keep a box across themes. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
+a long form, `FormActions` holds its buttons and status, and `ChoiceList` shows selection cards as
+rows. None of them needs JavaScript. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
+
+```astro
+<Form fieldVariant="filled" labelPlacement="inside">
+  <FieldGroup legend="Card details">
+    <Field><Label for="number">Card number</Label><Input id="number" name="number" /></Field>
+    <Field span="half"><Label for="expiry">Expiry</Label><Input id="expiry" name="expiry" /></Field>
+    <Field span="half"><Label for="code">Code</Label><Input id="code" name="code" /></Field>
+  </FieldGroup>
+  <FormActions><Button type="submit">Pay</Button></FormActions>
+</Form>
+```
+
+Validation clears only the errors it added. A message your server rendered in `FieldError` stays when
+its valid field loses focus and after a reset; if the field fails a native check, the new message
+replaces it. An accepted reset clears the added errors, and a canceled one changes nothing.
 
 Astro Actions remain application-owned. Use `accept: 'form'`, read the result with
 `Astro.getActionResult()`, and pass `ActionInputError` to `normalizeAstroActionErrors()` so field
@@ -454,7 +566,7 @@ errors receive stable control IDs.
 ```astro
 ---
 import { actions, isInputError } from 'astro:actions'
-import { ErrorSummary, Form, normalizeAstroActionErrors } from '@santi020k/lumen-astro'
+import { Button, ErrorSummary, Field, Form, Input, normalizeAstroActionErrors } from '@santi020k/lumen-astro'
 
 const result = Astro.getActionResult(actions.updateProfile)
 const errors = result?.error && isInputError(result.error)
@@ -464,9 +576,15 @@ const errors = result?.error && isInputError(result.error)
 
 <Form action={actions.updateProfile} method="POST">
   <ErrorSummary {errors} />
-  <!-- fields -->
+  <Field {errors} label="Display name" name="displayName" required>
+    {(control) => <Input {...control} />}
+  </Field>
+  <Button type="submit">Save</Button>
 </Form>
 ```
+
+`Field` shows the first error for its `name`. An error your server rendered stays until its control's
+value changes.
 
 See the [Astro Actions form guide](https://lumen.santi020k.com/docs/forms/astro-actions).
 
@@ -543,6 +661,11 @@ import { Button, Icon } from '@santi020k/lumen-astro'
 <Icon name="search" label="Search" />
 ```
 
+Give `Icon` a `living` preset to transition in place. For example,
+`<Icon living="copy" state="idle" decorative />` draws a check after you set
+`data-ui-living-state="copied"`. Keep the button label in sync with the copy result.
+See [living icons](../../docs/visual-interactions.md#living-icons) for the five presets and custom pairs.
+
 ## Long-form navigation
 
 `Anchor` accepts heading `depth`, `index`, and `description` metadata plus an `activationOffset`.
@@ -579,7 +702,9 @@ Valid updates and uncanceled resets clear generated validation feedback while pr
 application errors.
 
 `Skeleton` accepts `shape` (`rectangle`, `text`, `circle`), `width`, `height`, and `animation`
-(`shimmer`, `pulse`, `none`). Numeric sizes are pixels; CSS lengths, percentages, and math or
+(`shimmer`, `pulse`, `none`). Add `pattern="dots"` to any shape for a fixed grid of dots.
+The Dots theme uses this grid by default. Set `pattern="solid"` to keep a continuous fill.
+Numeric sizes are pixels; CSS lengths, percentages, and math or
 custom-property expressions also work. Explicit styles take precedence. Empty placeholders default
 to 1rem high, while text and element content can grow naturally. Reduced motion stops animations.
 Unnamed Skeletons and Spinners are decorative. Give a standalone indicator an accessible name, or
@@ -768,6 +893,47 @@ with `--ui-logo-delay`.
 
 The package ships the complete Astro primitive catalog plus a small progressive-enhancement runtime for dialogs, popovers, tabs, menus, command filtering, carousels, and toasts.
 
+## QR codes
+
+`QRCode` encodes `value` itself, with no request to an image service.
+
+```astro
+---
+import { QRCode } from '@santi020k/lumen-astro'
+---
+
+<QRCode
+  caption="Scan to join"
+  color="#4c1d95"
+  gradientColor="#be185d"
+  label="Join the workspace"
+  logo="/icon.svg"
+  shape="fluid"
+  value="https://example.com/join"
+/>
+```
+
+Set `label` to say what the code does. Without it, the accessible name repeats the encoded value.
+`caption` replaces the value under the code, and `showValue={false}` hides it.
+
+- `shape` draws the modules as `square`, `rounded`, `dots`, `fluid`, `bars` or `leaf`. `corners`
+  draws the position markers as `square`, `rounded`, `circle` or `leaf`, and matches `shape` by
+  default.
+- `color`, `cornerColor`, `gradientColor` and `background` take hex values, dark on light. A color
+  below 3:1 against the background falls back to black, and a background too dark to scan falls back
+  to white.
+- `logo` shows a square image in the center and raises error correction to `H`. Keep the value under
+  about 120 characters and scan the code at its final size.
+- A value too long for a QR code shows `errorLabel`, or the default slot, instead of throwing.
+
+Codes use spare room for stronger error correction, so the pattern for a value can differ from Lumen
+7.0.0. It still opens the same content.
+
+For Wi-Fi, contacts, email, calls, messages and places, build the value with `createLumenQRCodeValue`
+from `@santi020k/lumen-core/qr-code`. A Wi-Fi value holds the password, so set both `label` and
+`caption`. `createLumenQRCode` returns the same drawing as an SVG file for downloads and print. See the
+[QRCode examples](https://lumen.santi020k.com/docs/components/qrcode).
+
 ## Kanban boards
 
 Compose `KanbanBoard` and `KanbanColumn` with ordinary `Card` items. Give every item a stable
@@ -809,6 +975,12 @@ Theme the indicator with public custom properties instead of overriding internal
 `--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
 `--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
 The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
+
+## Threads
+
+Use `<Thread from="save" to="saved" />` in a positioned container with both endpoints. Mount `UIPrimitives` once.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
 
 ## Motion
 
@@ -885,6 +1057,86 @@ ownership of state, focus, and DOM removal. Set `data-ui-motion="reduce"` on a c
 reduced-motion preference; the system preference is always respected.
 Try dialogs, bottom drawers, and side sheets in the [motion playground](https://lumen.santi020k.com/docs/motion-playground).
 System reduced motion shortens both panel and backdrop transitions.
+
+## Dots and pausing motion
+
+`DotField`, `DotSurface`, `DotVeil` and `DotShape` draw a lattice of dots that `UIPrimitives` animates,
+and `DotStatus` is a loader that settles into a check or a cross with CSS alone. Each one shows a CSS
+lattice, its text or its content without JavaScript. `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`,
+`DotChart` and `DotWave` draw pictures, amounts, routes and sound the same way.
+
+`<DotText text="Hello" reveal="rise" />` draws a short word from the baseline up. The default
+`sweep` goes from left to right. For a changing mark, pass a filled SVG path to
+`<DotMorph label="Diamond" path="M12 1 23 12 12 23 1 12Z" />`. Change the child path's `d` and the mark's `aria-label` together to update the mark.
+Wrap a region in `DotCursor` to trace a mouse or pen. Touch and reduced motion skip the trail.
+`DotField` accepts `speed` from 0.25 to 2, with a default of 1.
+
+Use `DotTypography` for a wrapping heading, `DotScramble` for an entrance or `DotMagnet` for
+interactive lettering. Set `text` and size the letters with `--ui-dot-type-size`. Pass the
+previous title as `from` to `DotPageTransition`. Use `DotCounter` for a number and `DotTicker`
+for moving text. Wrap a preview in `DotReveal` or `DotDissolve`. Give each `DotPoster` a stable
+`seed` and point `DotReadingProgress` at the article ID with `target`. See
+[dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
+
+Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
+For a layered canvas or particle sequence, pass a JSON `config` to `DotScene` or `DotSequence`.
+The [Dot Studio guide](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations)
+covers geometry, audio levels, signatures, gestures, timelines and keyframes.
+Set `data-composition` with `data-config` on `DotText` or `DotMorph` to draw sampled lettering or
+marks with the same renderer. On `DotDrawing`, `data-brush` selects `paint`, `erase` or `auto`.
+
+Use `DotSpectrum` for a ribbon of color, `DotTrail` for a path and `DotScroll` for changing
+outlines. Wrap actions with `DotBorder` or `DotBurst` and changing content with `DotTransition`.
+`DotConstellation` groups links or buttons by `data-dot-group`. `DotDrawing` emits
+`ui:dot-drawing-change` with a grid value and SVG path. See
+[interactive dots](../../docs/visual-interactions.md#interactive-dots).
+
+Use `<DotField pattern="knot" />` for a trefoil, `pattern="orbit"` for a ring or
+`pattern="wave"` for a wide section. The default is `lattice`. Give a knot or ring a roughly
+square area. With reduced motion the field draws a still frame. Without the runtime it keeps the
+CSS lattice.
+
+Change `data-status` and the text of `[data-slot="dot-surface-status"]` to update a rendered surface.
+
+```astro
+---
+import { DotSurface } from '@santi020k/lumen-astro'
+---
+
+<DotSurface id="card" label="Adding your card"><article>•••• 4242</article></DotSurface>
+
+<script>
+  const surface = document.querySelector<HTMLElement>('#card')
+
+  document.addEventListener('card:added', () => {
+    if (!surface) return
+
+    surface.dataset.status = 'ready'
+
+    const status = surface.querySelector('[data-slot="dot-surface-status"]')
+
+    if (status) status.textContent = 'Card added'
+  })
+</script>
+```
+
+Move the others with one attribute on their root: `aria-valuenow` and `data-pending` for `DotProgress`,
+`data-selected` for `DotGlobe`, and `data-group-by` or `data-color-by` for `DotChart`. List the extra
+fields a script will use in `DotChart fields`, because no other field reaches the page.
+
+`DotVeil` covers a spoiler, an answer or a guest Wi-Fi password until someone asks for it. It hides
+content from view and does not protect it, because the page contains it; use
+[`SecretValue`](#secret-values) for a value that must not be in the page. `label` completes the "Show"
+and "Hide" button, `open` starts it open, and `ui:dot-veil-change` reports `detail.open`:
+
+```astro
+<DotVeil label="the ending"><p>The keeper wrote every letter herself.</p></DotVeil>
+```
+
+`MotionToggle` pauses motion on the whole page and saves the choice. Pass
+`motionStorageKey="lumen-motion"` to `ThemeScript` so a saved pause applies before first paint. See
+[dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
+[pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
 
 ## Scroll-linked motion
 
@@ -1437,7 +1689,61 @@ Call `event.detail.respondWith()` synchronously with a string or a Promise; call
 `value` requires `embedValue`, which writes the value into page source inside an inert template;
 use it only for values every viewer may read. Loaded values are discarded on hide unless
 `cacheOnHide` is set. `labels` localizes every visible and announced string. Lumen never logs the
-value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners.
+value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners. `dots`
+draws the mask as loose dots, as wide as `mask` or `maskLength` makes it.
+
+## Seat maps
+
+`SeatMap` picks seats or shows how full a place is. Pass the seats as `sections`, `rows`, or a text
+`plan` with one line per row: `o` is free, `x` taken, `h` held, `#` blocked, `w` a wheelchair place,
+and a space is an aisle. `layout` arranges them in one of four ways:
+
+```astro
+---
+import { SeatMap } from '@santi020k/lumen-astro'
+import { createLumenSeatRows } from '@santi020k/lumen-core'
+
+const cabin = createLumenSeatRows({
+  pattern: 'ABC DEF',
+  rows: 20,
+  notes: { 12: 'Exit' },
+  spaceBefore: [12],
+  taken: ['3A', '3B'],
+  tiers: [{ id: 'legroom', from: 12, to: 13 }]
+})
+
+const tables = [1, 2].map(table => ({
+  id: `table-${table}`,
+  label: String(table),
+  rows: [{ label: '', seats: [1, 2, 3, 4, 5, 6].map(seat => ({ id: `${table}-${seat}`, label: String(seat) })) }]
+}))
+---
+
+<form method="post">
+  <!-- Cinema rows -->
+  <SeatMap label="Choose your seats" name="seats" max={4} stage="Screen" plan={'ooo xxoo\nooo oooo'} />
+
+  <!-- A theater around its stage -->
+  <SeatMap label="Choose your seats" name="stalls" layout="arc" plan={'oooooo\noooooooo'} />
+
+  <!-- A plane or bus, with aisles that line up -->
+  <SeatMap
+    label="Choose your seats"
+    name="cabin"
+    layout="cabin"
+    rows={cabin}
+    tiers={[{ id: 'legroom', label: 'Extra legroom', price: '$24', tone: 'accent' }]}
+  />
+
+  <!-- Round tables, one section each -->
+  <SeatMap label="Choose your table" name="tables" layout="tables" sections={tables} />
+</form>
+```
+
+Each seat is a native checkbox inside a fieldset, so the map works and submits without JavaScript.
+`UIPrimitives` adds arrow keys, `max`, `required`, the live summary, and the `ui:seat-map-change`
+event with `detail.selected`. Check every seat again on the server before booking it. With `readOnly`
+or `capacity={{ total: 80, taken: 52 }}` the map is a figure without controls or a script.
 
 ## Translated pages and install commands in Lumen 7
 
@@ -1639,6 +1945,10 @@ document adoption to register destination reset delegation without duplicate inp
 
 ## Visual interactions and product blocks
 
+Pass `liquid` to `Button`, `Tabs`, `Progress` or `DotTransition` for press waves, a stretching
+selection underline, a rising water level or a flowing reveal. Mount `UIPrimitives` once.
+[Try the four effects](https://lumen.santi020k.com/docs/motion-playground#liquid).
+
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
 Import `@santi020k/lumen/styles/motion.css` alongside the base stylesheet to opt into native
@@ -1688,7 +1998,8 @@ The component bundles its resize behavior; `UIPrimitives` is not required for th
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `routes` draws planned and done trips between countries or coordinates.
+`animated="assemble"` gathers a dotted map from loose dots and moves the dots of planned routes. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Adopted maps emit selection events in their current document; reinitialization follows
 interaction mode changes without duplicating listeners or resetting zoom. Import geography explicitly from
@@ -1862,7 +2173,7 @@ import { Icon, RadioCard, RadioGroup } from '@santi020k/lumen-astro'
 ```
 
 Use `CheckboxGroup` and `CheckboxCard` for independent choices. Both cards support `outline`
-(default) and `soft` variants, `disabled`, `required`, `invalid`, and native input attributes.
+(default), `soft`, `tile` (a large icon over the text) and `chip` (a pill for a short label) variants, `disabled`, `required`, `invalid`, and native input attributes.
 Associate an external error with `aria-describedby`. The `class`/`className` styles the card;
 `id`, ARIA and remaining input attributes reach the native input. The named `icon` slot is
 hidden from assistive technology, and the default slot contains non-interactive metadata.

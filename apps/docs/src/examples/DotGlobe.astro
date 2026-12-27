@@ -1,0 +1,61 @@
+---
+import { DotGlobe, Toggle } from '@santi020k/lumen-astro'
+
+const routes = [
+  { from: 'CO', to: 'ES', status: 'done' },
+  { from: 'CO', to: 'PE', status: 'done' },
+  { from: 'ES', to: 'MA', status: 'done' },
+  { from: 'CO', to: 'JP', status: 'planned' },
+  { from: 'JP', to: 'AU', status: 'planned' }
+] as const
+---
+
+<div style="display: grid; gap: 1rem; justify-items: center;">
+  <DotGlobe id="demo-dot-globe" label="Trips so far and next" routes={routes} />
+  <span id="demo-dot-trip" role="status" aria-atomic="true" style="text-align: center;">Choose a trip to see its route</span>
+  <div aria-label="Highlight a trip" role="group" style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
+    <Toggle controlled data-dot-globe-route="CO-ES">Spain</Toggle>
+    <Toggle controlled data-dot-globe-route="CO-PE">Peru</Toggle>
+    <Toggle controlled data-dot-globe-route="ES-MA">Morocco</Toggle>
+    <Toggle controlled data-dot-globe-route="CO-JP">Japan</Toggle>
+    <Toggle controlled data-dot-globe-route="JP-AU">Australia</Toggle>
+  </div>
+</div>
+
+<style>
+  [data-dot-globe-route] {
+    min-height: 2.75rem;
+  }
+</style>
+
+<script>
+  const initDotGlobeExample = () => {
+    const globe = document.getElementById('demo-dot-globe')
+    const trip = document.getElementById('demo-dot-trip')
+    const instruction = trip?.textContent
+    const toggles = document.querySelectorAll<HTMLButtonElement>('[data-dot-globe-route]')
+
+    for (const button of toggles) {
+      button.addEventListener('click', () => {
+        const route = button.dataset.dotGlobeRoute
+
+        if (!globe || !route) return
+
+        if (globe.dataset.selected === route) delete globe.dataset.selected
+        else globe.dataset.selected = route
+
+        const selected = Array.from(globe.querySelectorAll<HTMLElement>('[data-route]')).find(
+          item => item.dataset.route === globe.dataset.selected
+        )
+
+        if (trip) trip.textContent = selected?.textContent ?? instruction ?? ''
+
+        for (const toggle of toggles)
+          toggle.setAttribute('aria-pressed', String(toggle.dataset.dotGlobeRoute === globe.dataset.selected))
+      })
+    }
+  }
+
+  initDotGlobeExample()
+  document.addEventListener('astro:after-swap', initDotGlobeExample)
+</script>

@@ -1,18 +1,22 @@
-import { type ReactElement, useEffect, useState } from 'react'
+import { type ReactElement, useState } from 'react'
+import { useWindowDimensions, View } from 'react-native'
 
-import { isLumenCommandGroupsValid, type LumenCommandItem } from './command-recipes.js'
+import type { LumenCommandItem } from './command-recipes.js'
 import { LumenSearchField } from './form-components.js'
 import { LumenButton, LumenText, LumenTextField } from './foundation-primitives.js'
 import { LumenStack } from './layout-primitives.js'
 import { nativeLabels } from './native-labels.generated.js'
+import { nativeLanguage as language } from './native-language.js'
 import {
   LumenAdaptiveModal,
   type LumenAdaptiveModalProps,
   LumenSheet,
   type LumenSheetProps
 } from './overlay-components.js'
-
-const language = (locale?: string) => (locale?.split(/[-_]/u, 1)[0]?.toLowerCase() === 'es' ? 'es' : 'en')
+import { type SearchDialogResultState, useSearchDialogResults } from './search-dialog-hooks.js'
+import { SearchDialogResultList } from './search-dialog-results.js'
+import { isSheetSpaceCompact } from './sheet-layout.js'
+import { useLumenTheme } from './theme-context.js'
 
 export interface LumenDialogFormProps extends Omit<LumenAdaptiveModalProps, 'confirmLoading' | 'onConfirm'> {
   locale?: string
@@ -130,109 +134,108 @@ export interface LumenSearchDialogProps
   onSelect: (item: LumenCommandItem) => void
 }
 
-const Results = ({ query, options }: { query: string; options: LumenSearchDialogProps }) => {
-  const [response, setResponse] = useState<{
-    attempt: number
-    provider: LumenSearchDialogProps['provider']
-    items: readonly LumenCommandItem[] | 'error'
-  } | null>(null)
-  const [attempt, setAttempt] = useState(0)
-  const { provider } = options
-  const items = response?.provider === provider && response.attempt === attempt ? response.items : null
+const noMatches: readonly LumenCommandItem[] = Object.freeze([])
+
+/** The hint, progress, empty or error message shown above the rows. */
+const SearchStatus = ({
+  options,
+  retry,
+  state
+}: {
+  options: LumenSearchDialogProps
+  retry: () => void
+  state: SearchDialogResultState
+}): ReactElement | null => {
   const lang = language(options.locale)
 
-  useEffect(() => {
-    const controller = new AbortController()
-    const { signal } = controller
-    const load = async () => {
-      try {
-        const matches = await provider(query, signal)
-        if (signal.aborted) return
-        const valid = isLumenCommandGroupsValid([{ id: 'results', label: '', items: matches }])
-        setResponse({ attempt, provider, items: valid ? matches : 'error' })
-      } catch {
-        if (!signal.aborted) setResponse({ attempt, provider, items: 'error' })
-      }
-    }
-    void load()
-    return () => {
-      controller.abort()
-    }
-  }, [attempt, provider, query])
+  if (state === 'idle') return options.hint ? <LumenText>{options.hint}</LumenText> : null
 
-  if (items === 'error') {
+  if (state === 'error') {
     return (
       <LumenStack gap="sm">
         <LumenText accessibilityRole="alert">{options.errorLabel ?? nativeLabels.search_unavailable[lang]}</LumenText>
-        <LumenButton
-          onPress={() => {
-            setAttempt(value => value + 1)
-          }}
-        >
-          {options.retryLabel ?? nativeLabels.retry[lang]}
-        </LumenButton>
+        <LumenButton onPress={retry}>{options.retryLabel ?? nativeLabels.retry[lang]}</LumenButton>
       </LumenStack>
     )
   }
 
-  if (!items?.length) {
-    const pending = options.loadingLabel ?? nativeLabels.searching[lang]
-    const empty = options.emptyLabel ?? nativeLabels.no_results[lang]
-    return <LumenText accessibilityLiveRegion="polite">{items ? empty : pending}</LumenText>
+  if (state === 'pending') {
+    return (
+      <LumenText accessibilityLiveRegion="polite">{options.loadingLabel ?? nativeLabels.searching[lang]}</LumenText>
+    )
   }
 
-  return (
-    <LumenStack gap="xs">
-      {items.map(item => {
-        const label = item.label.trim() || item.id
-        return (
-          <LumenButton
-            accessibilityLabel={item.detail ? `${label}, ${item.detail}` : label}
-            disabled={item.disabled === true}
-            intent="quiet"
-            key={item.id}
-            onPress={() => {
-              options.onSelect(item)
-            }}
-          >
-            {label}
-          </LumenButton>
-        )
-      })}
-    </LumenStack>
-  )
+  if (state.length === 0) {
+    return <LumenText accessibilityLiveRegion="polite">{options.emptyLabel ?? nativeLabels.no_results[lang]}</LumenText>
+  }
+
+  return null
 }
 
+/**
+ * The typed text lives here, so it survives the switch between the regular and compact layouts.
+ * Regular windows keep the search field above the list. Short windows and large text move it into
+ * the list header, so the field scrolls away with the rows and the list stays the only scroller.
+ */
 const SearchContent = (options: LumenSearchDialogProps) => {
+  const theme = useLumenTheme()
+  const window = useWindowDimensions()
   const [input, setInput] = useState('')
   const lang = language(options.locale)
-  const query = input.trim()
+  const trimmed = input.trim()
   const minimum = Math.max(0, Math.floor(options.minQueryLength ?? 1))
+  const query = trimmed.length >= minimum ? trimmed : null
+  const { retry, state } = useSearchDialogResults(query, options.provider)
   const label = options.searchLabel ?? nativeLabels.search[lang]
-  const hint = options.hint ? <LumenText>{options.hint}</LumenText> : null
+  const compact = isSheetSpaceCompact(window)
+
+  const field = (
+    <LumenSearchField
+      accessibilityLabel={label}
+      autoFocus
+      clearLabel={options.clearLabel ?? nativeLabels.clear_search[lang]}
+      onChangeText={setInput}
+      prompt={label}
+      value={input}
+    />
+  )
+
+  const status = <SearchStatus options={options} retry={retry} state={state} />
+  const gap = theme.spacing.sm
+
   return (
-    <LumenStack gap="sm">
-      <LumenSearchField
+    <View style={{ flexShrink: 1, gap, minHeight: 0 }}>
+      {compact ? null : field}
+      <SearchDialogResultList
         accessibilityLabel={label}
-        autoFocus
-        clearLabel={options.clearLabel ?? nativeLabels.clear_search[lang]}
-        onChangeText={setInput}
-        prompt={label}
-        value={input}
+        header={
+          compact ? (
+            <View style={{ gap, paddingBottom: gap }}>
+              {field}
+              {status}
+            </View>
+          ) : (
+            status
+          )
+        }
+        items={typeof state === 'string' ? noMatches : state}
+        onSelect={options.onSelect}
+        query={query ?? ''}
       />
-      {query.length >= minimum ? <Results key={query} query={query} options={options} /> : hint}
-    </LumenStack>
+    </View>
   )
 }
 
 export const LumenSearchDialog = (props: LumenSearchDialogProps): ReactElement => {
   const { visible, onDismiss, title, returnFocusRef, safeAreaInsets, closeLabel } = props
   return (
+    // The result list is the dialog's only vertical scroller, so the sheet body doesn't scroll.
     <LumenSheet
       avoidKeyboard
       closeLabel={closeLabel ?? nativeLabels.close[language(props.locale)]}
       onDismiss={onDismiss}
       presentation="adaptive"
+      scrollable={false}
       title={title}
       visible={visible}
       {...(returnFocusRef && { returnFocusRef })}

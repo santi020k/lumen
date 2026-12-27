@@ -1,5 +1,5 @@
 ---
-import { Badge, Breadcrumb, Link, Note, PageNav } from '@santi020k/lumen-astro'
+import { Badge, Breadcrumb, Callout, Link, PageNav } from '@santi020k/lumen-astro'
 import { reactHookGuides } from '../data/react-hooks'
 import DocsLayout from '../layouts/DocsLayout.astro'
 import { createExampleLookup, type LiveExamples } from '../lib/examples'
@@ -76,9 +76,9 @@ const breadcrumbs = [
         <p>Import from <code>@santi020k/lumen-react</code> and spread the controller props onto the matching components.</p>
       </div>
       <CodeBlock code={hook.code} lang="tsx" title={`${hook.name} example`} />
-      <Note>
+      <Callout>
         <p>Load <code>@santi020k/lumen-react/styles.css</code> once in your application. With React Server Components, put <code>'use client'</code> at the top of the module that calls the hook. Follow the <Link href="/docs/frameworks/react">React setup guide</Link> for the framework boundary.</p>
-      </Note>
+      </Callout>
     </section>
 
     <section class="hook-reference__section" aria-labelledby={hook.options.length > 0 ? undefined : 'options'}>

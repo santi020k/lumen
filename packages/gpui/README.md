@@ -21,17 +21,24 @@ requiring GPUI. This crate adds the runtime pieces that need `gpui-kit`.
   replace `gpui-component`'s light and dark themes, so its own mode switches and
   system-appearance sync keep Lumen's colors.
 - `LumenAssets` serves the Lucide catalog next to `gpui-kit`'s icons, and `LumenIcon` names one.
-- `LumenThemePicker` switches the nine presets and light or dark mode.
+- `LumenThemePicker` switches the ten presets and light or dark mode.
 - `Reasoning`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, `PromptComposer`, and `Stat`
   follow the same contracts as Lumen's web, Dioxus, and native components.
+- `DotField`, `DotSurface`, `DotStatus` and `DotShape` draw backgrounds, loading and text
+  with moving dots. See [Dot components](#dot-components).
 - Lumen 7 adds desktop controls for forms, navigation, [image comparison](#reviewing-images)
   and [code review](#reviewing-code).
 
 `gpui-kit` uses Zed's `gpui` 0.3, so this crate does not run on GPUI Community Edition
-(`gpui-ce`). On `gpui-ce`, use [`lumen-gpui-ce`](https://crates.io/crates/lumen-gpui-ce) for the theme picker
-and AI workbench widgets.
+(`gpui-ce`). On `gpui-ce`, use [`lumen-gpui-ce`](https://crates.io/crates/lumen-gpui-ce) for the theme picker,
+AI workbench widgets and dot components.
 
 ## Install
+
+On Linux and FreeBSD, check your application's desktop backend for
+[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
+zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
+in your workspace root. Cargo does not inherit patches from libraries.
 
 Use stable Rust for `gpui-kit` 1.0. The Linux backend depends on `oo7`, which requires Rust 1.95
 or newer. Install the published crate from crates.io.
@@ -40,18 +47,22 @@ or newer. Install the published crate from crates.io.
 cargo add lumen-gpui
 ```
 
-The `Cargo.toml` example below targets Lumen 7. If Cargo resolves v6, use the
+The `Cargo.toml` example below uses Lumen 7. For an app that stays on v6, use the
 [v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/gpui#install).
 
 ```toml
 [dependencies]
 gpui-kit = "1.0"
-lumen-gpui = "7.0"
+lumen-gpui = "7.1"
 ```
 
 The `fonts` and `icons` features are on by default. Turn them off with
 `default-features = false` to leave the fonts and Lucide SVGs out of the binary; the presets then
 fall back to the system font.
+
+Run the examples and tests from the
+[GitHub checkout](https://github.com/santi020k/lumen/tree/v7.1.0/packages/gpui).
+The published crate includes only the library and its documentation.
 
 ## Usage
 
@@ -172,6 +183,61 @@ opened or closed it themselves. `resolve_reasoning_open` gives the same answer a
 Status text defaults to English. Pass localized text with `status_label`, `approve_label`,
 `reject_label`, `send_label`, `stop_label`, and `LumenThemePicker::scheme_labels`.
 
+## Dot components
+
+Four components draw with moving dots, like their namesakes on the web and in Dioxus.
+
+| Component    | Usage                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| `DotField`   | A slow wave of dots behind a welcome screen or an empty area. The dots fade out around content. |
+| `DotSurface` | Loose dots in place of pending content. They settle into it, or turn red and shake on an error. |
+| `DotStatus`  | A mark that loads, then settles into a check or a cross. The small one fits a button.           |
+| `DotShape`   | A line of text or an SVG in dots. A new value sends the same dots to the new shape.             |
+
+```rust
+use gpui_kit::{ParentElement as _, Styled as _, px};
+use lumen_gpui::{
+    DotField, DotShape, DotStatus, DotStatusSize, DotStatusState, DotStatusTone, DotSurface,
+    DotSurfaceStatus,
+};
+
+let welcome = DotField::new("welcome")
+    .h(px(320.))
+    .items_center()
+    .justify_center()
+    .child(DotShape::text("total", "1,204").size(px(96.)));
+
+let card = DotSurface::new("card")
+    .status(DotSurfaceStatus::Pending)
+    .label("Adding card")
+    .child("Visa ending in 4242");
+
+let saved = DotStatus::new("save")
+    .size(DotStatusSize::Sm)
+    .tone(DotStatusTone::Inherit)
+    .status(DotStatusState::Success)
+    .label("Saved");
+```
+
+The id of each component keeps its motion between frames, so give it the same one for every status
+and value.
+
+- `DotField` without content fills its parent. Add `.absolute().inset_0()` to use it as a
+  background. The pointer pushes its dots and a press sends a ripple; its content and parents still
+  get every press and scroll.
+- `DotSurface` always has the size of its content. Until the content is ready, it can't be seen,
+  pressed, focused or read by a screen reader, so set a `label`. Pass its corner radius with
+  `radius`.
+- `DotStatus` and an SVG `DotShape` are decorative without a `label`. Text in a `DotShape` reads as
+  normal text.
+- With the `fonts` feature, `DotShape` draws text in the theme's font. Another font has to be
+  installed on the system, or the dots use a similar one.
+
+A scene asks for frames only while it moves and while it is in or near the visible part of the
+window. A slow wave runs at about 30 frames a second. With reduced motion, each component shows one
+still frame and each status at once. `gpui-kit` follows the system's reduced motion setting, and
+`cx.set_reduce_motion(true)` sets it for the app.
+
 ## Core controls in Lumen 7
 
 These controls ship in `lumen-gpui` 7 for `gpui-kit` 1.0. The 6.x crate and `lumen-gpui-ce`
@@ -205,29 +271,170 @@ let mode = Segmented::new("view")
     .on_value_change(|value, _, _| println!("Selected {value}"));
 ```
 
-| Component         | Usage                                                                                                       |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| `Button`          | Choose a variant, tone and size. Give icon-only actions an `aria_label`.                                    |
-| `DropdownMenu`    | Supply a `Button` and `DropdownMenuItem` actions with optional status, checked and disabled states.         |
-| `Segmented`       | Use the same `SelectOption` values in the full and compact layouts.                                         |
-| `Switch`          | Supply `checked` and handle the next state in `on_change`.                                                  |
-| `Input`           | Keep an `InputState` in the view and set `visual_size` with `ControlSize`.                                  |
-| `Card`            | Set the density and variant. Use `on_click` and `aria_label` for a whole-card action.                       |
-| `Tree`            | Supply stable node IDs, expanded branches and a selected leaf. Handle `on_expanded_change` and `on_select`. |
-| `SidebarItem`     | Mark a destination as current and add a description, icon or badge.                                         |
-| `Badge`           | Pair a short label with a variant and an optional dot.                                                      |
-| `Spinner`         | Give it a label to announce progress or leave it decorative beside visible text.                            |
-| `Progress`        | Pass a value, maximum and optional value label.                                                             |
-| `StatusDot`       | Set a tone and provide a label if nearby text doesn't name the state.                                       |
-| `Empty`           | Provide a title, description and an optional action.                                                        |
-| `Alert`           | Present a status or error with a title, description and optional icon.                                      |
-| `Eyebrow`         | Add a short label above a heading or group.                                                                 |
-| `Kbd`             | Show a key or shortcut.                                                                                     |
-| `ImageComparison` | Show a pair of images in reveal, overlay, side-by-side or single-image mode.                                |
-| `StepNavigation`  | Step through an ordered collection and announce the current position.                                       |
-| `Filmstrip`       | Pick a frame from a horizontal row of labeled thumbnails.                                                   |
-| `ChangeMinimap`   | Show the visible region of a document and jump to a change.                                                 |
-| `CodeDiff`        | Display a read-only unified diff with line numbers and inline highlights.                                   |
+| Component          | Usage                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `Button`           | Choose a variant, tone and size. Give icon-only actions an `aria_label`.                                    |
+| `DropdownMenu`     | Supply a `Button` and `DropdownMenuItem` actions with optional status, checked and disabled states.         |
+| `Segmented`        | Use the same `SelectOption` values in the full and compact layouts.                                         |
+| `Switch`           | Supply `checked` and handle the next state in `on_change`.                                                  |
+| `Input`            | Keep an `InputState` in the view. Set `visual_size`, `field_variant` and `invalid` as needed.               |
+| `LumenTextField`   | Give an `Input` a visible label, `hint`, `required` mark and inline `error`.                                |
+| `LumenFieldSet`    | Join related inputs in one frame. Give an item a half or third row with `span`.                             |
+| `LumenFormSection` | Set a title and description beside the fields. Pass `divider(false)` to the last section.                   |
+| `LumenFormActions` | Close a form with its buttons and an announced `status`.                                                    |
+| `Card`             | Set the density and variant. Use `on_click` and `aria_label` for a whole-card action.                       |
+| `Tree`             | Supply stable node IDs, expanded branches and a selected leaf. Handle `on_expanded_change` and `on_select`. |
+| `SidebarItem`      | Mark a destination as current and add a description, icon or badge.                                         |
+| `Badge`            | Pair a short label with a variant and an optional dot.                                                      |
+| `Spinner`          | Give it a label to announce progress or leave it decorative beside visible text.                            |
+| `Progress`         | Pass a value, maximum and optional value label.                                                             |
+| `StatusDot`        | Set a tone and provide a label if nearby text doesn't name the state.                                       |
+| `Empty`            | Provide a title, description and an optional action.                                                        |
+| `Alert`            | Present a status or error with a title, description and optional icon.                                      |
+| `Eyebrow`          | Add a short label above a heading or group.                                                                 |
+| `Kbd`              | Show a key or shortcut.                                                                                     |
+| `ImageComparison`  | Show a pair of images in reveal, overlay, side-by-side or single-image mode.                                |
+| `StepNavigation`   | Step through an ordered collection and announce the current position.                                       |
+| `Filmstrip`        | Pick a frame from a horizontal row of labeled thumbnails.                                                   |
+| `ChangeMinimap`    | Show the visible region of a document and jump to a change.                                                 |
+| `CodeDiff`         | Display a read-only unified diff with line numbers and inline highlights.                                   |
+
+### Form looks
+
+`field_variant` changes how an `Input` draws its frame. `Outline` is the default box, `Filled` is
+tinted with a line along the bottom, `Underline` is only a line, and `Quiet` shows no frame until
+the field is hovered or focused. `Soft` is a brand tint with rounder corners that deepens under the
+pointer and shows its frame on focus or an error. `Inset` keeps a stronger border and a shade along
+the top edge. Every look keeps its focus and `invalid` state visible. Color is
+the only sign an invalid field gives, so explain the problem in text beside it.
+
+`LumenFieldSet` joins related inputs in one frame. Each label sits above its text inside the frame
+and names the input. Half and third spans move to the next row when the form gets narrow.
+
+`LumenFormSection` puts a title and description beside its fields from about 640 px of width, and
+above them otherwise. Pass `divider(false)` to the last one. `LumenFormActions` announces its status
+politely and keeps the buttons at the end of the row. `sticky(true)` adds the background and
+hairline for a bar under a scrolling form. Place that bar outside the scrolling element.
+
+```rust
+use gpui_kit::{Entity, ParentElement as _};
+use lumen_gpui::{
+    Button, Input, InputState, LumenFieldSet, LumenFieldSetItem, LumenFieldSpan, LumenFieldVariant,
+    LumenFormActions, LumenFormSection,
+};
+
+fn shipping(city: &Entity<InputState>, code: &Entity<InputState>) -> LumenFormSection {
+    LumenFormSection::new("shipping", "Shipping address")
+        .description("Where we send the order.")
+        .divider(false)
+        .child(
+            LumenFieldSet::new("address")
+                .legend("Address")
+                .field(LumenFieldSetItem::new("City", Input::new(city)).span(LumenFieldSpan::Half))
+                .field(
+                    LumenFieldSetItem::new("Postal code", Input::new(code))
+                        .span(LumenFieldSpan::Half),
+                ),
+        )
+}
+
+fn note(state: &Entity<InputState>) -> Input {
+    Input::new(state)
+        .field_variant(LumenFieldVariant::Filled)
+        .aria_label("Delivery note")
+}
+
+fn actions() -> LumenFormActions {
+    LumenFormActions::new("actions")
+        .status("Unsaved changes")
+        .child(Button::new("save").label("Save"))
+}
+```
+
+### Labelled fields, errors and submit
+
+`LumenTextField` puts a visible label above an `Input`, with an optional `hint`, a `required`
+asterisk and an inline `error`. The label names the input and pressing it focuses the text. The error
+replaces the hint, turns the frame to the danger color in every look and is announced when it
+appears. Screen readers get the error, hint and required state as the field's description.
+
+`LumenFormState` holds a form's errors and its pending submit, while your app keeps the values,
+the validation and the request. `submit` takes your validation result and starts at most one
+submit, so a double click or a held Enter sends once. `finish` and `fail` end it with the server's
+result and ignore a result the form no longer waits for, after `reset` or a newer submit. `edit`
+clears a field's errors when the person changes it. `first_invalid_field` names the field to focus
+after a failed submit, and `first_error` is the message to show first. The state module is shared
+with `lumen-gpui-ce` word for word. Pass localized text to `LumenTextField::required_label`.
+
+```rust
+use gpui_kit::{AppContext as _, Context, Entity, ParentElement as _, Window};
+use lumen_gpui::prelude::*;
+
+struct Signup {
+    email: Entity<InputState>,
+    form: LumenFormState,
+}
+
+impl Signup {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let email = cx.new(|cx| InputState::new(window, cx));
+        cx.subscribe(&email, |signup, _, event: &InputEvent, cx| match event {
+            InputEvent::Change => {
+                if signup.form.edit("email") {
+                    cx.notify();
+                }
+            }
+            InputEvent::PressEnter { .. } => signup.submit(cx),
+            _ => {}
+        })
+        .detach();
+        Self { email, form: LumenFormState::new() }
+    }
+
+    fn submit(&mut self, cx: &mut Context<Self>) {
+        let email = self.email.read(cx).value().trim().to_owned();
+        let mut validation = LumenFormErrors::new();
+        if !email.contains('@') {
+            validation = validation.field("email", "Enter an email address.");
+        }
+        if let LumenFormSubmit::Started(submission) = self.form.submit(validation) {
+            cx.spawn(async move |signup, cx| {
+                // Your request: no errors on success, or the server's field and form errors.
+                let result = LumenFormErrors::new().field("email", "That address is taken.");
+                signup
+                    .update(cx, |signup, cx| {
+                        signup.form.finish(submission, result);
+                        cx.notify();
+                    })
+                    .ok();
+            })
+            .detach();
+        }
+        cx.notify();
+    }
+
+    fn fields(&self, cx: &mut Context<Self>) -> LumenFormSection {
+        LumenFormSection::new("account", "Account")
+            .divider(false)
+            .child(
+                LumenTextField::new("email", "Email", Input::new(&self.email))
+                    .required(true)
+                    .hint("We send one message a month.")
+                    .error(self.form.field_error("email")),
+            )
+            .child(
+                LumenFormActions::new("actions")
+                    .status(self.form.first_error().unwrap_or_default().to_owned())
+                    .child(
+                        Button::new("subscribe")
+                            .label("Subscribe")
+                            .loading(self.form.is_pending())
+                            .on_click(cx.listener(|signup, _, _, cx| signup.submit(cx))),
+                    ),
+            )
+    }
+}
+```
 
 ### Reviewing images
 
@@ -254,7 +461,7 @@ stops at either end. Use `labels` for the button names, `tooltips` for app short
 `value_label` for the announced position. A `center` element can replace the count with a
 `DropdownMenu` that jumps straight to an item.
 
-The [comparison example](examples/comparison.rs) combines these controls with a toolbar that
+The [comparison example](https://github.com/santi020k/lumen/blob/v7.1.0/packages/gpui/examples/comparison.rs) combines these controls with a toolbar that
 collapses to a menu on narrow windows. Run it with sample content, or append
 `-- before.png after.png next.png` to compare successive local images.
 

@@ -1,5 +1,6 @@
 import { LumenCalendarDay, LumenDateRangeValue, lumenCalendarDayKey, lumenCalendarOrdinal,
   lumenDateInBounds, lumenDateRangeStart } from './DateTime'
+import { LumenFieldVariant, LumenLabelPlacement } from './FormAppearance'
 import { lumenFormEditable } from './FormControls'
 import { LumenDateField } from './LumenDateField'
 import { LumenFieldGroup } from './LumenFieldGroup'
@@ -17,6 +18,9 @@ export struct LumenDateRangeField {
   @Prop errorMessage: string = ''
   @Prop isDisabled: boolean = false
   @Prop readOnly: boolean = false
+  /** Look and label placement of the two date fields. The range label stays on top. */
+  @Prop fieldVariant: LumenFieldVariant = LumenFieldVariant.Outline
+  @Prop labelPlacement: LumenLabelPlacement = LumenLabelPlacement.Top
   formatValue: (value: LumenCalendarDay) => string = lumenCalendarDayKey
   onValueChange: (value: LumenDateRangeValue) => void = (_value: LumenDateRangeValue) => {}
 
@@ -30,6 +34,7 @@ export struct LumenDateRangeField {
     LumenFieldGroup({ label: this.label, description: this.description, errorMessage: this.errorMessage }) {
       LumenDateField({ label: this.startLabel, value: this.start, min: this.min, max: this.max,
         isDisabled: this.isDisabled, readOnly: this.readOnly, formatValue: this.formatValue, errorMessage: this.errorMessage,
+        fieldVariant: this.fieldVariant, labelPlacement: this.labelPlacement,
         onValueChange: (date: LumenCalendarDay) => {
           if (lumenFormEditable(this.isDisabled, this.readOnly) && lumenDateInBounds(date, this.min, this.max)) {
             this.onValueChange(lumenDateRangeStart(date, this.end))
@@ -37,6 +42,7 @@ export struct LumenDateRangeField {
         } })
       LumenDateField({ label: this.endLabel, value: this.end, min: this.endMinimum(), max: this.max,
         isDisabled: this.isDisabled, readOnly: this.readOnly, formatValue: this.formatValue, errorMessage: this.errorMessage,
+        fieldVariant: this.fieldVariant, labelPlacement: this.labelPlacement,
         onValueChange: (date: LumenCalendarDay) => {
           if (lumenFormEditable(this.isDisabled, this.readOnly) && lumenDateInBounds(date, this.endMinimum(), this.max)) {
             this.onValueChange({ start: this.start, end: date })

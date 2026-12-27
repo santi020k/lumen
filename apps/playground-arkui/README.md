@@ -1,10 +1,10 @@
 # Lumen ArkUI native playground
 
-<!-- cspell:words DEVECO hvigorw ohpm openharmony ohpmrc -->
+<!-- cspell:words DEVECO fonttools FONTTOOLS hvigorw ohpm openharmony ohpmrc -->
 
 A native ArkTS consumer for `packages/arkui`, separate from the React Native
 [HarmonyOS playground](../playground-harmony/README.md). It exercises every public ArkUI component,
-including all 120 phone/tablet catalog examples, selection, editable fields, native overlays, charts,
+including all 129 phone/tablet catalog examples, selection, editable fields, native overlays, charts,
 media, AI surfaces, bundled fonts, and changes between system, light, and dark appearance.
 
 This is verification infrastructure for a pilot adapter. A successful unsigned build establishes
@@ -67,6 +67,31 @@ never changes `deviceVerification: "not-performed"`.
 The build uses the retained SDK 24 probe's two-project structure. Each revision requires its own
 source snapshot and compiler evidence; earlier probes do not validate later changes.
 
+## Preview Dots in DevEco Studio
+
+On macOS, the HarmonyOS 6.1.1 (API 24) Previewer can show garbled text with variable fonts
+and make colors look too saturated. Run this command from the repository root to prepare a local preview.
+
+```sh
+pnpm run playground:arkui:preview
+```
+
+The command uses fontTools from the local uv cache in offline mode. To use an existing Python
+environment with fontTools, set `LUMEN_FONTTOOLS_PYTHON` to its Python executable.
+
+Open the printed `consumer/` directory in DevEco Studio, let it sync, then open
+`entry/src/main/ets/pages/Index.ets` in Previewer. Choose **Dots** and switch between
+**Light**, **Dark** and **System**. The library is a local module in this project.
+
+Each run creates a new `.native-build/preview-*/` directory. Its copy of the library uses
+static instances of the bundled fonts at their default weights. On macOS, it also converts
+the built-in sRGB palettes to Display P3 for the Previewer. Runtime color values and SVG
+assets keep their original colors. The original font files and
+tokens stay unchanged in the source snapshot and in device builds.
+
+The on-screen snapshot label and `evidence.json` identify the preview. Release checks reject
+preview evidence. Check variable font weights and final colors on a device using the normal build.
+
 ## Verify on a device
 
 Open the prepared `consumer/` directory in DevEco Studio after the build succeeds. Configure
@@ -78,8 +103,9 @@ Record observations in `device-verification.md` beside the run's `evidence.json`
 revision, snapshot hash, signed HAP hash, device model, OS version, display size, text scale,
 assistive technology, screenshots, observed failures, and each scenario's result:
 
-1. Switch between system, light, and dark appearance. Confirm all controls update together and the
-   system choice follows an OS appearance change.
+1. Switch between system, light, and dark appearance in both the Default and Dots themes. Confirm
+   all controls update together and the system choice follows an OS appearance change. In the
+   theme preview, the default skeleton is dotted only in Dots and the solid one stays solid.
 2. Activate text buttons, the icon button, and the card with touch and keyboard. Confirm the count
    changes once per activation; disabled actions and loading buttons must not increment it.
 3. Enter and edit both text fields, then toggle errors and disabled state. Verify labels, entered
@@ -189,7 +215,7 @@ Edit `harmony/` templates and the package source, then prepare a fresh snapshot.
 consumer build profiles are separate so the consumer checks the packaged HAR's public exports
 instead of reaching into workspace source. `BuildEvidence.ets` is generated during preparation.
 
-Preparation and toolchain-validation regression tests run without DevEco:
+The preparation, preview and toolchain tests run without DevEco or Python.
 
 ```sh
 node --test apps/playground-arkui/scripts/*.test.mjs
@@ -204,6 +230,10 @@ Edit `registry/arkui-examples/*.json` and run `pnpm run generate:arkui-examples`
 creates the native example components, the catalog selector and documentation/MCP snippets from
 the same input. Do not edit generated `.ets` examples or the generated documentation API by hand.
 The app provides one root theme and a picker for all five bundled fonts plus the system font.
+A Theme choice switches between the default palette and `LumenNamedThemes.Dots`. `LumenTheme` reads
+`namedTheme` once, so each choice mounts its own root; the scroll position and the catalog's
+selection start over, while the page's own controls keep their values. Dots sets Geist, so the
+font picker is disabled while it is selected.
 EntryAbility publishes its typed context for the native ShareButton example.
 
 The canonical examples use local SVG resources, deterministic chart/data fixtures and explicit

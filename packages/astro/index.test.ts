@@ -156,10 +156,10 @@ describe('@santi020k/lumen-astro package surface', () => {
 
     expect(styles).toContain('padding-inline-end: 2.4rem;')
     expect(selectPosition.startsWith(fallback)).toBe(true)
-    expect(readInsets(ltrDefault)).toEqual(['1.05rem', '0.75rem'])
+    expect(readInsets(ltrDefault)).toEqual(['1.1rem', '0.75rem'])
     // Nested LTR regions must restore the default after an RTL ancestor.
     expect(ltrPosition).toBe(ltrDefault)
-    expect(readInsets(rtlPosition)).toEqual(['0.75rem', '1.05rem'])
+    expect(readInsets(rtlPosition)).toEqual(['0.75rem', '1.1rem'])
     // Consumer pipelines may compile :dir() into :lang() selectors, which ignore explicit dir attributes.
     expect(styles).not.toContain('.ui-select:dir(')
   })
@@ -523,11 +523,18 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(stat).toContain('<Tag')
     expect(stat).toContain('data-variant={variant}')
     expect(stat).toContain('</Tag>')
-    expect(css).toContain('.ui-stat--accent')
-    expect(css).toContain('.ui-stat--glass')
+
+    // Live dot words use transparent text fill. Check the Stat rules across all layers.
+    const statStyles = css
+      .split('}')
+      .filter(rule => rule.includes('.ui-stat'))
+      .join('}')
+
+    expect(statStyles).toContain('.ui-stat--accent')
+    expect(statStyles).toContain('.ui-stat--glass')
     expect(css).not.toContain('.ui-stat--accent::before')
     expect(css).not.toContain('.ui-stat--accent::after')
-    expect(css).not.toContain('-webkit-text-fill-color')
+    expect(statStyles).not.toContain('-webkit-text-fill-color')
   })
 
   it('ships stable compound Card and Stat parts across the public surface', async () => {
@@ -858,6 +865,8 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).toContain('.ui-particles')
     expect(styles).toContain('.ui-particles__particle')
     expect(styles).toContain('@keyframes ui-particle-drift')
+    expect(styles).toContain('.ui-dot-field__dots')
+    expect(styles).toContain('@keyframes ui-dot-status-pulse')
     expect(styles).toContain('.ui-scroll-reveal.is-revealed')
     expect(styles).toContain('.ui-sr-only')
     expect(styles).toContain('[data-theme$="-dark"]')
@@ -1121,9 +1130,18 @@ describe('@santi020k/lumen-astro package surface', () => {
   })
 
   it('enhances native form validation through Field error slots', async () => {
-    const [runtime, styles] = await Promise.all([readRuntimeSource(), readFile(sharedStylesUrl, 'utf8')])
+    const [adapter, styles, ...workflow] = await Promise.all([
+      readRuntimeSource(),
+      readFile(sharedStylesUrl, 'utf8'),
+      ...['form-controller', 'form-messages', 'forms'].map(name =>
+        readFile(new URL(`../core/src/${name}.ts`, packageRoot), 'utf8')
+      )
+    ])
 
-    expect(runtime).toContain('form[data-ui-form]')
+    const runtime = workflow.join('\n')
+
+    expect(adapter).toContain('form[data-ui-form]')
+    expect(adapter).toContain('enhanceLumenForm(form)')
     expect(runtime).toMatch(/form\.dispatchEvent\(\s*new CustomEvent\('ui:validate'/u)
     expect(runtime).toMatch(/form\.dispatchEvent\(\s*new CustomEvent\('ui:invalid'/u)
     expect(runtime).toMatch(/form\.dispatchEvent\(\s*new CustomEvent\('ui:valid'/u)
@@ -1131,7 +1149,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(runtime).toContain("'data-error-pattern'")
     expect(runtime).toContain("'data-error-custom'")
     expect(runtime).toContain("control.setAttribute('aria-invalid', 'true')")
-    expect(runtime).toContain('firstInvalid?.focus({ preventScroll: true })')
+    expect(runtime).toContain('target.focus({ preventScroll: true })')
     expect(styles).toContain('.ui-field > [data-ui-field-error]')
   })
 

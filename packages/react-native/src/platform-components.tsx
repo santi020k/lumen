@@ -2,6 +2,7 @@ import { type ComponentRef, type ReactElement, type ReactNode, type Ref, useEffe
 import {
   Animated,
   Easing,
+  type LayoutChangeEvent,
   Platform,
   Pressable,
   type PressableProps,
@@ -19,17 +20,21 @@ import {
 import type { LumenViewRef } from './native-ref-types.js'
 import {
   type LumenNavigationBadge,
+  type LumenNavigationLayout,
   type LumenRefreshIndicatorTone,
   type LumenResolvedNavigationBadge,
+  type LumenResolvedNavigationLayout,
   lumenNavigationMetrics,
   resolveLumenNavigationAction,
   resolveLumenNavigationBadge,
   resolveLumenNavigationItemState,
+  resolveLumenNavigationLayout,
   resolveLumenRefreshColors
 } from './platform-recipes.js'
 import { LumenIcon, type LumenIconGraphic } from './primitives.js'
 import { resolveLumenKeyName, useLumenRadioKeyboard } from './radio-keyboard.js'
 import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
+import { useLumenReducedMotion } from './reduced-motion.js'
 import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenControlMetrics } from './tokens.generated.js'
@@ -49,13 +54,25 @@ export interface LumenNavigationItem {
 const resolveNavigationItemGraphic = (item: LumenNavigationItem, selected: boolean): LumenIconGraphic | undefined =>
   (selected ? item.selectedIcon : undefined) ?? item.icon
 
+const useLumenNavigationLayout = (
+  layout: LumenNavigationLayout,
+  railMinWidth: number | undefined
+): LumenResolvedNavigationLayout => resolveLumenNavigationLayout(layout, useWindowDimensions().width, railMinWidth)
+
 export interface LumenNavigationBarProps extends Omit<ViewProps, 'children'> {
   accessibilityLabel?: string
   items: readonly LumenNavigationItem[]
-  /** Horizontal bottom bar by default; rail uses vertical, leading-aligned destination rows. */
-  layout?: 'bar' | 'rail'
+  /**
+   * Horizontal bottom bar by default; rail uses vertical, leading-aligned destination rows. `adaptive` switches
+   * from bar to rail at `railMinWidth`, keeping the same destinations mounted so selection and focus survive.
+   * The parent still places the result: resolve the same layout with `resolveLumenNavigationLayout` and put
+   * the bar below the content in a column, or the rail before it in a row.
+   */
+  layout?: LumenNavigationLayout
   onReselect?: (value: string) => void
   onValueChange: (value: string) => void
+  /** Window width, in density-independent pixels, where `layout="adaptive"` becomes a rail. Defaults to 768. */
+  railMinWidth?: number
   ref?: LumenViewRef
   value: string
 }
@@ -117,7 +134,7 @@ const LumenNavigationItemIcon = ({
 interface LumenNavigationDestinationProps {
   controlRef: Ref<ComponentRef<typeof Pressable>>
   item: LumenNavigationItem
-  layout: 'bar' | 'rail'
+  layout: LumenResolvedNavigationLayout
   onActivate: () => void
   onKeyDown: NonNullable<PressableProps['onKeyDown']>
   tabIndex: -1 | 0 | undefined
@@ -258,13 +275,15 @@ export const LumenNavigationBar = ({
   layout = 'bar',
   onReselect,
   onValueChange,
+  railMinWidth,
   ref,
   style,
   value,
   ...props
 }: LumenNavigationBarProps): ReactElement => {
   const theme = useLumenTheme()
-  const rail = layout === 'rail'
+  const resolvedLayout = useLumenNavigationLayout(layout, railMinWidth)
+  const rail = resolvedLayout === 'rail'
   const activate = (index: number): void => {
     const item = items[index]
 
@@ -311,7 +330,7 @@ export const LumenNavigationBar = ({
           }}
           item={item}
           key={item.value}
-          layout={layout}
+          layout={resolvedLayout}
           onActivate={() => {
             activate(index)
           }}
@@ -370,7 +389,7 @@ export const LumenNavigationAccessory = ({
           ...navigationEdgeStyle(theme),
           alignItems: 'center',
           flexDirection: 'row',
-          height: 48,
+          minHeight: 48,
           paddingHorizontal: theme.spacing.lg,
           paddingVertical: theme.spacing.sm
         },
@@ -385,20 +404,54 @@ export const LumenNavigationAccessory = ({
 export interface LumenCollapsibleNavigationBarProps extends LumenNavigationBarProps {
   accessory?: ReactNode
   containerStyle?: StyleProp<ViewStyle>
+  /**
+   * Shows or collapses a bar, animating to its measured natural height. With the adaptive layout the
+   * tablet rail stays visible. Explicit rails respect visibility without a height animation.
+   */
   visible: boolean
 }
+
+// Used only until the first layout pass reports the bar's natural height.
+const collapsibleNavigationFallbackHeight = (accessory: boolean): number => (accessory ? 112 : 64)
+
+// The bar lays out outside the animated height, anchored to the bottom edge, so it reports its natural
+// height while collapsed. A rail stays in normal flow and fills its parent's height.
+const collapsibleNavigationContentStyle = (layout: LumenResolvedNavigationLayout): ViewStyle =>
+  layout === 'rail' ? { flexGrow: 1 } : { bottom: 0, left: 0, position: 'absolute', right: 0 }
 
 /** An animated, layout-collapsing wrapper around LumenNavigationBar. */
 export const LumenCollapsibleNavigationBar = ({
   accessory,
   containerStyle,
+  layout = 'bar',
+  railMinWidth,
+  style,
   visible,
   ...props
 }: LumenCollapsibleNavigationBarProps): ReactElement => {
   const theme = useLumenTheme()
+  const reducedMotion = useLumenReducedMotion()
+  const resolvedLayout = useLumenNavigationLayout(layout, railMinWidth)
+  const rail = resolvedLayout === 'rail'
   const [progress] = useState(() => new Animated.Value(visible ? 1 : 0))
+  const [measuredHeight, setMeasuredHeight] = useState<number | null>(null)
+  const height = measuredHeight ?? collapsibleNavigationFallbackHeight(Boolean(accessory))
+
+  const measure = (event: LayoutChangeEvent): void => {
+    const next = event.nativeEvent.layout.height
+
+    if (Number.isFinite(next) && next >= 0 && next !== measuredHeight) setMeasuredHeight(next)
+  }
+
+  const extent = progress.interpolate({ inputRange: [0, 1], outputRange: [0, height] })
 
   useEffect(() => {
+    if (reducedMotion) {
+      progress.setValue(visible ? 1 : 0)
+
+      return
+    }
+
     const animation = Animated.timing(progress, {
       duration: theme.durations.standard,
       easing: Easing.bezier(0.32, 0.72, 0, 1),
@@ -411,27 +464,26 @@ export const LumenCollapsibleNavigationBar = ({
     return () => {
       animation.stop()
     }
-  }, [progress, theme.durations.standard, visible])
+  }, [progress, reducedMotion, theme.durations.standard, visible])
 
+  const shown = (rail && layout === 'adaptive') || visible
+
+  // The element tree is the same in both layouts, so crossing the rail width keeps destinations mounted.
   return (
     <Animated.View
-      accessibilityElementsHidden={!visible}
-      importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+      accessibilityElementsHidden={!shown}
+      importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
       style={[
         containerStyle,
-        {
-          height: progress.interpolate({
-            inputRange: [0, 1],
-            outputRange: [0, accessory ? 112 : 64]
-          }),
-          opacity: progress,
-          overflow: 'hidden',
-          pointerEvents: visible ? 'auto' : 'none'
-        }
+        rail
+          ? { flexDirection: 'column', ...(!shown && { display: 'none' }) }
+          : { height: extent, opacity: progress, overflow: 'hidden', pointerEvents: visible ? 'auto' : 'none' }
       ]}
     >
-      {accessory ? <LumenNavigationAccessory>{accessory}</LumenNavigationAccessory> : null}
-      <LumenNavigationBar {...props} />
+      <View onLayout={rail ? undefined : measure} style={collapsibleNavigationContentStyle(resolvedLayout)}>
+        {accessory ? <LumenNavigationAccessory>{accessory}</LumenNavigationAccessory> : null}
+        <LumenNavigationBar {...props} layout={resolvedLayout} style={[rail ? { flexGrow: 1 } : null, style]} />
+      </View>
     </Animated.View>
   )
 }

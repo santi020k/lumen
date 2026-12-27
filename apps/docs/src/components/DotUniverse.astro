@@ -1,0 +1,154 @@
+---
+import { Button, DotConstellation, Input, Label, Link, Select } from '@santi020k/lumen-astro'
+
+import { componentCategories, componentDocs } from '../data/docs'
+import { toSlug } from '../lib/routes'
+import CatalogPreview from './CatalogPreview.astro'
+
+const components = componentCategories.flatMap(category => componentDocs.filter(item => item.category === category))
+const first = components[0]
+---
+
+<section id="universe" data-component-catalog aria-labelledby="universe-title">
+  <div class="universe-intro">
+    <h2 id="universe-title">Component universe<span>.</span></h2>
+    <p>Each dot represents one of {components.length} components. Pick a dot to try its live example.</p>
+  </div>
+  <div class="universe-tools">
+    <div>
+      <Label for="star-search">Find a component</Label>
+      <Input type="search" id="star-search" placeholder="Search by name…" />
+    </div>
+    <div>
+      <Label for="star-category">Category</Label>
+      <Select id="star-category" value="all" options={[{ label:'All categories', value:'all' },...componentCategories.map(category => ({ label:category, value:category }))]} />
+    </div>
+    <output aria-live="polite" for="star-search star-category">{components.length} components</output>
+  </div>
+  <div class="universe-panel">
+    <div class="universe-sky">
+      <DotConstellation class="universe-stars" role="group" aria-label="Component map. Use arrow keys to explore and Enter for a preview.">
+        {components.map((component,index) => (
+          <Button
+            variant="ghost"
+            class="universe-star"
+            data-dot-group={component.category}
+            data-preview-name={component.name}
+            data-preview-href={`/docs/components/${toSlug(component.name)}`}
+            data-summary={component.summary}
+            data-ui-dialog-trigger="catalog-preview"
+            aria-label={component.name}
+            tabindex={index === 0 ? 0 : -1}
+            title={component.name}
+          >{component.name}</Button>
+        ))}
+      </DotConstellation>
+    </div>
+    <div class="universe-info">
+      <div data-star-detail>
+        <span data-group>{first?.category}</span>
+        <h3>{first?.name}</h3>
+        <p data-description>{first?.summary}</p>
+        <Button data-open-star data-ui-dialog-trigger="catalog-preview" data-preview-name={first?.name} data-preview-href={`/docs/components/${toSlug(first?.name ?? '')}`}>Live preview</Button>
+      </div>
+      <div data-no-star hidden>
+        <h3>No matches</h3>
+        <p>Try another name or category.</p>
+        <Button data-reset-stars>Clear filters</Button>
+      </div>
+      <Link href="/docs/components">Browse the catalog ↗</Link>
+    </div>
+  </div>
+  <CatalogPreview />
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('#universe[data-component-catalog]')
+    const search = root?.querySelector<HTMLInputElement>('#star-search')
+    const select = root?.querySelector<HTMLSelectElement>('#star-category')
+    const output = root?.querySelector('output')
+    const detail = root?.querySelector<HTMLElement>('[data-star-detail]')
+    const empty = root?.querySelector<HTMLElement>('[data-no-star]')
+    const group = detail?.querySelector('[data-group]')
+    const title = detail?.querySelector('h3')
+    const description = detail?.querySelector('[data-description]')
+    const open = detail?.querySelector<HTMLElement>('[data-open-star]')
+
+    if (!root || !search || !select || !output || !detail || !empty || !group || !title || !description || !open) return
+    const stars = [...root.querySelectorAll<HTMLButtonElement>('[data-dot-group]')]
+    let current: HTMLButtonElement | undefined
+
+    const show = (item: HTMLButtonElement) => {
+      if (current) {
+        current.tabIndex = -1
+        current.removeAttribute('aria-pressed')
+      }
+      current = item
+      current.tabIndex = 0
+      current.setAttribute('aria-pressed','true')
+      group.textContent = item.dataset.dotGroup ?? ''
+      title.textContent = item.dataset.previewName ?? ''
+      description.textContent = item.dataset.summary ?? ''
+      open.dataset.previewName = item.dataset.previewName ?? ''
+      open.dataset.previewHref = item.dataset.previewHref ?? ''
+    }
+    const filter = () => {
+      const term = search.value.trim().toLowerCase()
+      const visible = stars.filter(item => {
+        item.hidden = !(item.dataset.previewName ?? '').toLowerCase().includes(term) ||
+          (select.value !== 'all' && select.value !== item.dataset.dotGroup)
+        return !item.hidden
+      })
+
+      output.value = `${visible.length} component${visible.length === 1 ? '' : 's'}`
+      detail.hidden = !visible.length
+      empty.hidden = Boolean(visible.length)
+      if (visible[0]) show(visible[0])
+    }
+
+    for (const item of stars) {
+      item.addEventListener('pointerenter', () => show(item))
+      item.addEventListener('focus', () => show(item))
+    }
+    search.addEventListener('input', filter)
+    select.addEventListener('change', filter)
+    empty.querySelector('button')?.addEventListener('click', () => {
+      select.value = 'all'
+      select.dispatchEvent(new Event('change', {bubbles:true}))
+      search.value = ''
+      filter()
+      search.focus()
+    })
+    filter()
+  })
+</script>
+
+<style>
+  #universe { scroll-margin-top:7rem; margin-top:6rem; }
+  h2,h3 { color: hsl(var(--ink)); font-weight: 820; line-height:1.1; letter-spacing: -.05em; overflow-wrap:anywhere; }
+  h2 { font-size:clamp(2rem,4vw,3rem); }
+  h2 span { color:hsl(var(--brand)); }
+  p { line-height:1.55; color:hsl(var(--ink-soft)); margin-top:.7rem; }
+  .universe-tools { display:flex; gap:1rem; align-items:flex-end; flex-wrap:wrap; margin:1.6rem 0 1rem; }
+  .universe-tools > div { display:grid; gap:.45rem; flex: 1 1 14rem; min-width:0; max-width:21rem; }
+  output, [data-group] { font:500 .8rem var(--docs-font-mono); color:hsl(var(--brand)); }
+  output { margin-inline-start:auto; align-self:center; }
+  .universe-panel { display:grid; grid-template-columns:minmax(0,1fr) minmax(17rem,28%); background:hsl(var(--surface)); border-radius:1.5rem; overflow:clip; border:1px solid hsl(var(--line)); }
+  .universe-sky { background:radial-gradient(ellipse at 20% 40%,hsl(var(--brand) / .1),transparent 70%),hsl(var(--surface-muted) / .65); }
+  .universe-sky :global(.universe-stars) { height:33rem; }
+  .universe-sky :global(.universe-star[hidden]) { display:none; }
+  .universe-info { display:flex; flex-direction:column; justify-content:center; align-items:start; gap:1.5rem; padding:2rem; font-size:.9rem; }
+  .universe-info h3 { font-size:1.9rem; margin-top:.5rem; }
+  .universe-info p { margin-bottom:1.3rem; min-height:5rem; }
+  @media (any-pointer: coarse), (max-width:40rem) {
+    .universe-tools :global(input), .universe-tools :global(button), .universe-info :global(.ui-button) { min-height:2.75rem; }
+  }
+  @media(max-width:48rem){
+    .universe-panel { grid-template-columns:minmax(0,1fr); }
+    .universe-info { padding:1.25rem; }
+    .universe-info p { min-height:auto; }
+    .universe-tools > div { max-width:none; }
+    .universe-sky :global(.universe-stars) { height:35rem; }
+  }
+</style>

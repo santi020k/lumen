@@ -1,0 +1,995 @@
+import {
+  createLumenDotDrawingPath,
+  lumenDotDrawingChangeEvent,
+  lumenMotionChangeEventName
+} from '@santi020k/lumen-core'
+import {
+  createDotRenderer,
+  type DotComposition,
+  type DotProject,
+  type DotProperty,
+  dotFrameRanges,
+  dotPlaybackPosition,
+  dotProjectDuration,
+  dotProperties,
+  normalizeDotComposition
+} from '@santi020k/lumen-core/dot-studio'
+import {
+  decodePresetQuery,
+  decodeScenes,
+  encodeScenes,
+  maxStudioScenes,
+  modes,
+  type StudioScene,
+  sceneTitle
+} from './dot-studio-scenes.js'
+import { createCatalogSvg, filterIconEntries, type IconEntry, parseIconEntries } from './icon-catalog.js'
+import { studioCode, textAttribute } from './studio-code.js'
+import { importMark, sampleAudio, samplePicture } from './studio-input.js'
+import { initialScene, motionScenes, presets, projectFor, sceneFromArt, studioArt } from './studio-presets.js'
+
+export { studioCode } from './studio-code.js'
+
+const compositionCode = (project: DotProject, target: string, link: string) => {
+  if (target === 'embed')
+    return `<iframe title="Dot artwork" src="${textAttribute(link.replace('/dots#', '/dots/embed#'))}" width="100%" height="400" loading="lazy"></iframe>`
+  const json = JSON.stringify(project)
+  const name = project.scenes.length > 1 ? 'Sequence' : 'Scene'
+  if (target === 'elements') {
+    const tag = `lumen-dot-${name.toLowerCase()}`
+    return `<${tag} config="${textAttribute(json)}"></${tag}>`
+  }
+  return `<Dot${name} config={${JSON.stringify(json).replaceAll('<', '\\u003c')}} />`
+}
+
+export const initDotStudio = () => {
+  const studio = document.querySelector<HTMLElement>('[data-dot-studio]')
+  if (!studio || studio.dataset.ready) return
+  studio.dataset.ready = 'true'
+  const root = studio
+  const control = <T extends Element>(selector: string, ElementClass: new () => T): T => {
+    const node = root.querySelector(selector)
+    if (!(node instanceof ElementClass)) throw new Error(`Missing Studio control ${selector}`)
+    return node
+  }
+  const find = (selector: string) => control(selector, HTMLElement)
+  const all = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector))
+  const field = (id: string) => {
+    const node = find(`#${id}`)
+    if (node instanceof HTMLInputElement || node instanceof HTMLSelectElement || node instanceof HTMLTextAreaElement)
+      return node
+    throw new Error(`Invalid Studio field ${id}`)
+  }
+  const button = (selector: string) => control(selector, HTMLButtonElement)
+  const dialog = (selector: string) => control(`#studio-${selector}`, HTMLDialogElement)
+  const stage = find('[data-studio-stage]')
+  const pad = find('[data-slot=dot-drawing]')
+  const signature = find('[data-slot=dot-signature]')
+  const sequence = find('[data-slot=dot-sequence]')
+  const audio = control('audio', HTMLAudioElement)
+  const error = find('[data-studio-error]')
+  const abort = new AbortController()
+  const { signal } = abort
+  const media = matchMedia('(prefers-reduced-motion: reduce)')
+  const still = () => media.matches || Boolean(stage.closest('[data-ui-motion=reduce]'))
+  const setting = (name: string) => control(`input[name="${name}"]:checked`, HTMLInputElement).value
+  const pick = (name: string, value: string) => {
+    for (const option of Array.from(root.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)))
+      option.checked = option.value === value
+  }
+  const set = (id: string, value: string | number) => {
+    const el = field(id)
+    if (el.value !== String(value)) {
+      el.value = String(value)
+      if (el instanceof HTMLSelectElement) el.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+  }
+  const status = (message = '') => {
+    error.hidden = !message
+    error.textContent = message
+  }
+  const click = (selector: string, action: () => void) => {
+    button(selector).addEventListener('click', action, { signal })
+  }
+  const output = (id: string, text: string) => {
+    find(`output[for="${id}"]`).textContent = text
+  }
+  let scenes: StudioScene[] = [initialScene()]
+  let selected = 0
+  let playing = 0
+  let syncing = false
+  let animate = false
+  let request = 0
+  let localUrl = ''
+  let localLevels = ''
+  let pending = ''
+  let iconList: IconEntry[] = []
+  let visibleIcons: IconEntry[] = []
+  const undo: string[] = [],
+    redo: string[] = []
+  const current = () => scenes[selected] ?? initialScene()
+  const progress = () => Number(field('position').value) / 1000
+  const snapshot = () => `${selected}|${encodeScenes(scenes)}`
+  const previous = (id = '') => {
+    if (!id || pending !== id) {
+      undo.push(snapshot())
+      if (undo.length > 36) undo.shift()
+    }
+    pending = id
+    redo.length = 0
+  }
+  const updateHistory = () => {
+    button('[data-undo]').disabled = !undo.length
+    button('[data-redo]').disabled = !redo.length
+  }
+  const restore = (value: string) => {
+    const mark = value.indexOf('|')
+    scenes = decodeScenes(value.slice(mark + 1))
+    selected = Math.min(scenes.length - 1, Number(value.slice(0, mark)) || 0)
+    animate = true
+    pending = ''
+    refresh()
+  }
+  const travel = (back: boolean) => {
+    const value = (back ? undo : redo).pop()
+    if (!value) return
+    ;(back ? redo : undo).push(snapshot())
+    restore(value)
+  }
+  const showArt = (name: string) => {
+    for (const node of all('[data-art]')) node.hidden = node.dataset.art !== name
+  }
+  const stop = () => {
+    if (playing) cancelAnimationFrame(playing)
+    playing = 0
+    audio.pause()
+    button('[data-stop-preview]').hidden = true
+    find('[data-play-label]').textContent = still() ? 'Next' : 'Play'
+  }
+  const tab = () => {
+    for (const node of all('[data-tab]')) node.hidden = node.dataset.tab !== setting('inspector')
+    find('.inspector-scroll').scrollTop = 0
+  }
+  const paintThumb = (canvas: HTMLCanvasElement, art: DotComposition) => {
+    createDotRenderer({ scenes: [art], layers: [], playback: 'loop' }, 360)(canvas, 0)
+  }
+  const keys = () => {
+    const art = studioArt(current())
+    const prop = dotProperties.find(name => name === field('key-property').value) ?? 'size'
+    const slider = control('#key-value', HTMLInputElement)
+    const [lo, hi] = dotFrameRanges[prop]
+    slider.min = String(lo)
+    slider.max = String(hi)
+    slider.step = prop === 'density' ? '10' : '.05'
+    slider.value = String(art[prop])
+    output('key-value', slider.value)
+    const holder = find('[data-keys]')
+    holder.replaceChildren()
+    art.keyframes.forEach((key, index) => {
+      const prototype = control('[data-key-template]', HTMLTemplateElement).content.querySelector('button')
+      const entry = prototype?.cloneNode(true)
+      if (!(entry instanceof HTMLButtonElement)) return
+      entry.textContent = `${key.property} · ${Math.round(key.at * 100)}% · ${key.value} ×`
+      entry.title = 'Remove keyframe'
+      entry.addEventListener(
+        'click',
+        () => {
+          previous()
+          art.keyframes.splice(index, 1)
+          current().design = art
+          refresh()
+        },
+        { once: true }
+      )
+      holder.append(entry)
+    })
+  }
+  const clock = (head: number, length: number) => {
+    set('position', Math.round(head * 1000))
+    output('position', `${(length * head).toFixed(2)}s`)
+    find('[data-length]').textContent = `${length.toFixed(2)}s`
+  }
+  const configure = (element: HTMLElement, config: unknown) => {
+    const value = JSON.stringify(config)
+    if (element.dataset.config !== value) element.dataset.config = value
+  }
+  let activeProject: DotProject | undefined
+  const preview = (project: DotProject, head: number) => {
+    if (project !== activeProject || sequence.parentElement?.hidden) {
+      activeProject = project
+      showArt('sequence')
+      configure(sequence, project)
+    }
+    sequence.dataset.position = String(head)
+    clock(head, dotProjectDuration(project))
+  }
+  const updateCode = () => {
+    const project = projectFor(scenes)
+    const url = new URL(`/dots${encodeScenes(scenes)}`, location.origin).href
+    find('#studio-link').textContent = url
+    const target = setting('target')
+    const scene = current()
+    const example =
+      scenes.length === 1 && (scene.mode === 'draw' || scene.mode === 'svg') && scene.cells && target !== 'embed'
+        ? studioCode({ ...scene, target, config: JSON.stringify(project) })
+        : ''
+    find('#studio-code code').textContent = example || compositionCode(project, target, url)
+  }
+  const iconResults = () => {
+    visibleIcons = filterIconEntries(iconList, field('studio-icon').value).slice(0, 16)
+    Array.from(root.querySelectorAll<HTMLButtonElement>('[data-icon-choice]')).forEach((node, i) => {
+      const icon = visibleIcons[i]
+      node.hidden = !icon
+      if (!icon) return
+      node.setAttribute('aria-label', icon.name)
+      node.title = icon.name
+      node.replaceChildren(createCatalogSvg(icon.svg))
+    })
+    find('[data-icon-status]').textContent = visibleIcons.length ? 'Choose an icon.' : 'No matching icons.'
+  }
+  const fetchIcons = async () => {
+    if (iconList.length) {
+      iconResults()
+      return
+    }
+    find('[data-icon-status]').textContent = 'Loading icons…'
+    try {
+      const url = root.dataset.catalog
+      if (!url) throw new Error()
+      const response = await fetch(url, { signal })
+      if (!response.ok) throw new Error()
+      iconList = parseIconEntries(await response.json())
+      iconResults()
+    } catch {
+      find('[data-icon-status]').textContent = 'Unable to load icons.'
+    }
+  }
+  const refresh = () => {
+    syncing = true
+    stop()
+    status()
+    request++
+    const scene = current(),
+      art = studioArt(scene),
+      mode = scene.mode,
+      project = projectFor(scenes)
+    pick('source', mode)
+    pick('tone', scene.tone)
+    pick('align', art.align)
+    pick('effect', scene.effect)
+    for (const section of all('[data-options]')) section.hidden = section.dataset.options !== mode
+    const colorInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-color]'))
+    colorInputs.forEach((input, index) => {
+      input.value = art.colors[index] ?? art.colors.at(-1) ?? '#ffffff'
+    })
+    find('.ui-gradient-editor').style.setProperty(
+      '--ui-gradient-preview',
+      `linear-gradient(90deg,${art.colors.join(',')})`
+    )
+    const draw = mode === 'draw'
+    find('[data-studio-speed]').hidden = draw
+    const padVisible = draw && (!animate || !scene.cells)
+    if (draw && pad.dataset.value !== scene.cells) pad.dataset.value = scene.cells
+    const mark = mode === 'svg' || draw
+    let slot = 'scene'
+    if (mark) slot = 'mark'
+    if (mode === 'text' || mode === 'signature') slot = mode
+    if (padVisible) slot = 'draw'
+    showArt(slot)
+    const node = find(`[data-art="${slot}"] > [data-slot]`)
+    if (!padVisible) configure(node, art)
+    if (mark)
+      control('[data-slot=dot-morph] path', SVGPathElement).setAttribute(
+        'd',
+        createLumenDotDrawingPath(scene.cells) || 'M0 0'
+      )
+    if (mode === 'text') find('[data-slot=dot-text-value]').textContent = scene.word
+    const incomplete = scenes.some(
+      item =>
+        ((item.mode === 'svg' || item.mode === 'draw') && !item.cells) ||
+        ((item.mode === 'icon' || item.mode === 'image') && !item.design?.pixels) ||
+        (item.mode === 'audio' && !item.design?.levels.length)
+    )
+    const hint =
+      ((mode === 'icon' || mode === 'image') && !art.pixels.length) ||
+      (mode === 'audio' && !art.levels.length) ||
+      (mark && !scene.cells)
+    find('[data-studio-hint]').textContent = hint
+      ? 'Choose a source'
+      : `${new Intl.NumberFormat('en').format(art.density)} dots`
+    find('[data-scene-name]').textContent = sceneTitle(scene)
+    button('[data-preview-drawing]').textContent = padVisible ? 'Animate drawing' : 'Keep drawing'
+    button('[data-preview-drawing]').disabled = !scene.cells
+    button('[data-copy-target="#studio-link"]').disabled = incomplete
+    button('[data-open-export]').disabled = incomplete
+    button('[data-add-scene]').disabled = incomplete || scenes.length === maxStudioScenes
+    button('[data-play-scenes]').disabled = incomplete || (still() && scenes.length === 1)
+    audio.hidden = mode !== 'audio' || !localUrl || localLevels !== JSON.stringify(art.levels)
+    const multiple = scenes.length > 1
+    for (const el of all('[data-multi]')) el.hidden = !multiple
+    find('[data-transition-options]').hidden = !multiple || scene.effect !== 'morph'
+    find('[data-scene-count]').textContent = `${scenes.length} / ${maxStudioScenes}`
+    Array.from(root.querySelectorAll<HTMLButtonElement>('[data-scene]')).forEach((item, index) => {
+      const entry = scenes[index]
+      item.hidden = !entry
+      if (!entry) return
+      item.setAttribute('aria-pressed', String(index === selected))
+      const label = item.querySelector('[data-scene-title]'),
+        thumb = item.querySelector('canvas')
+      if (label) label.textContent = sceneTitle(entry)
+      if (thumb) {
+        const fingerprint = JSON.stringify(entry)
+        if (thumb.dataset.artwork !== fingerprint) {
+          paintThumb(thumb, studioArt(entry))
+          thumb.dataset.artwork = fingerprint
+        }
+      }
+    })
+    const values: Record<string, string | number> = {
+      pattern: scene.pattern,
+      text: scene.word,
+      signature: scene.word,
+      font: art.font,
+      weight: art.weight,
+      spacing: art.spacing,
+      gesture: art.gesture,
+      loop: project.playback,
+      brush: art.shape,
+      ease: art.ease,
+      direction: art.direction,
+      stagger: art.stagger,
+      scatter: art.scatter,
+      speed: art.speed
+    }
+    if (mode === 'shape') values.shape = art.pattern
+    for (const [id, value] of Object.entries(values)) set(`studio-${id}`, value)
+    for (const key of ['weight', 'spacing', 'stagger', 'scatter']) output(`studio-${key}`, field(`studio-${key}`).value)
+    output('studio-speed', `${art.speed}×`)
+    for (const key of dotProperties) {
+      if (key === 'speed') continue
+      set(`art-${key}`, art[key])
+      output(`art-${key}`, String(art[key]))
+    }
+    set('scene-duration', scene.duration)
+    output('scene-duration', `${scene.duration / 1000}s`)
+    field('scene-time').setAttribute('max', String(Math.max(15, Math.ceil(art.seconds))))
+    set('scene-time', art.seconds)
+    output('scene-time', `${Number(art.seconds.toFixed(2))}s`)
+    clock(
+      scenes.slice(0, selected).reduce((sum, item) => sum + studioArt(item).seconds, 0) / dotProjectDuration(project),
+      dotProjectDuration(project)
+    )
+    keys()
+    updateHistory()
+    updateCode()
+    syncing = false
+  }
+  const play = (transition = false) => {
+    if (playing) {
+      refresh()
+      return
+    }
+    if (stage.getBoundingClientRect().bottom < 100)
+      stage.scrollIntoView({ block: 'center', behavior: still() ? 'instant' : 'smooth' })
+    if (still()) {
+      selected = (selected + 1) % scenes.length
+      animate = true
+      refresh()
+      return
+    }
+    const project = projectFor(scenes)
+    if (transition && scenes.length > 1) {
+      const before = project.scenes[(selected + scenes.length - 1) % scenes.length]
+      const after = project.scenes[selected]
+      if (before && after) {
+        project.scenes = [
+          { ...before, seconds: after.duration + 0.35 },
+          { ...after, seconds: 0.75 }
+        ]
+        project.playback = 'once'
+      }
+    }
+    const length = dotProjectDuration(project),
+      start = performance.now()
+    const step = (now: number) => {
+      const seconds = (now - start) / 1000
+      if (still() || (project.playback === 'once' && seconds >= length)) {
+        stop()
+        if (!transition) selected = scenes.length - 1
+        animate = true
+        refresh()
+        return
+      }
+      preview(project, dotPlaybackPosition(seconds, length, project.playback))
+      playing = requestAnimationFrame(step)
+    }
+    find('[data-play-label]').textContent = 'Stop'
+    button('[data-stop-preview]').hidden = false
+    playing = requestAnimationFrame(step)
+  }
+  const activate = (index: number) => {
+    if (index < 0 || index >= scenes.length) return
+    selected = index
+    animate = true
+    pending = ''
+    refresh()
+  }
+  const changeMode = (mode: StudioScene['mode']) => {
+    const before = current(),
+      art = studioArt(before)
+    const pattern = mode === 'field' ? before.pattern : mode
+    const source = mode === 'shape' ? 'sphere' : pattern
+    const design = normalizeDotComposition({
+      ...art,
+      pattern: source,
+      pixels: '',
+      levels: [],
+      cells: '',
+      text: 'Lumen'
+    })
+    scenes[selected] = { ...before, mode, design, cells: '', word: 'Lumen' }
+    animate = false
+    pick('inspector', 'source')
+    tab()
+    if (mode === 'icon') void fetchIcons()
+  }
+  const update = (event: Event) => {
+    const el = event.target
+    if (
+      syncing ||
+      !(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)
+    )
+      return
+    if (el instanceof HTMLSelectElement ? event.type !== 'change' : event.type !== 'input') return
+    const { id, name, value } = el
+    if (el.type === 'file' || el.closest('dialog')) return
+    if (name === 'inspector') {
+      tab()
+      return
+    }
+    if (name === 'target') {
+      updateCode()
+      return
+    }
+    if (name === 'brush') {
+      pad.dataset.brush = value
+      return
+    }
+    if (id === 'studio-icon') {
+      iconResults()
+      return
+    }
+    if (id === 'position') {
+      stop()
+      preview(projectFor(scenes), progress())
+      return
+    }
+    if (id === 'key-property') {
+      keys()
+      return
+    }
+    if (id === 'key-position' || id === 'key-value') {
+      output(id, value + (id === 'key-position' ? '%' : ''))
+      if (id === 'key-position') {
+        stop()
+        preview(projectFor([current()]), Number(value) / 100)
+      }
+      return
+    }
+    if (!el.closest('.studio-panel')) return
+    const scene = current(),
+      art = studioArt(scene)
+    if (name === 'source') {
+      const mode = modes.find(item => item === value)
+      if (!mode || mode === scene.mode) return
+      previous()
+      changeMode(mode)
+      refresh()
+      return
+    }
+    previous(el.type === 'range' || id === 'studio-text' || id === 'studio-signature' ? id : '')
+    const property = dotProperties.find(item => item === el.dataset.property)
+    if (property) art[property] = Number(value)
+    else if (name === 'tone') {
+      scene.tone = value === 'neutral' || value === 'accent' ? value : 'brand'
+      art.colors = {
+        neutral: ['#9aa2b4', '#d5dbe9', '#ffffff'],
+        accent: ['#ff768e', '#ff9b60', '#ffec93'],
+        brand: ['#9581ff', '#ff76cd', '#60efe4']
+      }[scene.tone]
+    } else if (name === 'effect') {
+      scene.effect = normalizeDotComposition({ effect: value }).effect
+      art.effect = scene.effect
+    } else if (name === 'align') art.align = normalizeDotComposition({ align: value }).align
+    else if (el.hasAttribute('data-color'))
+      art.colors = Array.from(root.querySelectorAll<HTMLInputElement>('[data-color]')).map(item => item.value)
+    else if (id === 'studio-text' || id === 'studio-signature') {
+      scene.word = value
+      art.text = value
+      if (id === 'studio-signature') art.pixels = ''
+    } else if (id === 'studio-pattern') {
+      const pattern = normalizeDotComposition({ pattern: value }).pattern
+      if (pattern === 'knot' || pattern === 'orbit' || pattern === 'wave' || pattern === 'spectrum') {
+        scene.pattern = pattern
+        art.pattern = pattern
+      }
+    } else if (id === 'studio-loop') {
+      const first = scenes[0]
+      if (first) first.playback = value === 'once' || value === 'reverse' || value === 'ping-pong' ? value : 'loop'
+    } else if (id === 'scene-time') art.seconds = Number(value)
+    else if (id === 'scene-duration') {
+      scene.duration = Number(value)
+      art.duration = scene.duration / 1000
+    } else if (id === 'studio-speed') {
+      scene.speed = Number(value)
+      art.speed = scene.speed
+    } else {
+      const key =
+        new Map([
+          ['studio-brush', 'shape'],
+          ['studio-shape', 'pattern']
+        ]).get(id) ?? id.slice(7)
+      scene.design = normalizeDotComposition({ ...art, [key]: el.type === 'range' ? Number(value) : value })
+      refresh()
+      return
+    }
+    scene.design = art
+    refresh()
+  }
+  root.addEventListener('input', update, { signal })
+  root.addEventListener(
+    'change',
+    event => {
+      update(event)
+      if (!syncing) pending = ''
+    },
+    { signal }
+  )
+  root.addEventListener(
+    'focusout',
+    () => {
+      pending = ''
+    },
+    { signal }
+  )
+  const initial = root.dataset.initialScenes
+  const startingScenes = () =>
+    initial ? decodeScenes(initial) : (decodePresetQuery(location.pathname, location.search) ?? [initialScene()])
+  const readHash = () => {
+    if (initial && !location.hash.startsWith('#mode=') && root.dataset.initialized) return
+    root.dataset.initialized = 'true'
+    scenes = location.hash.startsWith('#mode=') ? decodeScenes(location.hash) : startingScenes()
+    selected = 0
+    animate = true
+    undo.length = 0
+    redo.length = 0
+    if (current().mode === 'icon') void fetchIcons()
+    refresh()
+  }
+  const importSource = async (work: () => Promise<Partial<DotComposition>>, file?: File) => {
+    const generation = ++request
+    try {
+      const result = await work()
+      if (generation !== request || signal.aborted) return
+      previous()
+      const scene = current()
+      if (result.cells) scene.cells = result.cells
+      if (result.levels && file) {
+        if (localUrl) URL.revokeObjectURL(localUrl)
+        localLevels = JSON.stringify(result.levels)
+        // The sampler has decoded these bytes. Never serve a user-supplied document type from our origin.
+        const type = /^audio\/[a-z0-9.+-]+$/iu.test(file.type) ? file.type : 'application/octet-stream'
+        localUrl = URL.createObjectURL(new Blob([file], { type }))
+        audio.src = localUrl
+      }
+      scene.design = normalizeDotComposition({ ...studioArt(scene), ...result })
+      animate = true
+      refresh()
+    } catch (reason) {
+      if (generation === request) status(reason instanceof Error ? reason.message : 'Could not read this file.')
+    }
+  }
+  const upload = (id: string, load: (file: File) => Promise<Partial<DotComposition>>) => {
+    const file = control(`#studio-${id}`, HTMLInputElement)
+    file.addEventListener(
+      'change',
+      () => {
+        const item = file.files?.[0]
+        if (item) void importSource(() => load(item), item)
+        file.value = ''
+      },
+      { signal }
+    )
+  }
+  upload('image', async file => ({ pixels: await samplePicture(file), density: 2304 }))
+  upload('file', async file => ({ cells: await importMark(file) }))
+  upload('audio', sampleAudio)
+  audio.addEventListener(
+    'timeupdate',
+    () => {
+      if (!audio.hidden && !still() && audio.duration)
+        preview(projectFor([current()]), audio.currentTime / audio.duration)
+    },
+    { signal }
+  )
+  for (const [i, node] of all('[data-icon-choice]').entries()) {
+    node.addEventListener(
+      'click',
+      () => {
+        const icon = visibleIcons[i]
+        if (!icon) return
+        const svg = createCatalogSvg(icon.svg)
+        svg.setAttribute('width', '240')
+        svg.setAttribute('height', '240')
+        const file = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' })
+        void importSource(async () => ({ pixels: await samplePicture(file) }))
+      },
+      { signal }
+    )
+  }
+  click('[data-clear-signature]', () => {
+    previous()
+    current().word = ''
+    current().design = { ...studioArt(current()), pixels: '', text: '' }
+    refresh()
+  })
+  signature.addEventListener(
+    'ui:signature-change',
+    () => {
+      previous()
+      current().design = normalizeDotComposition(JSON.parse(signature.dataset.config ?? '{}'))
+      refresh()
+    },
+    { signal }
+  )
+  pad.addEventListener(
+    lumenDotDrawingChangeEvent,
+    () => {
+      if (syncing || current().mode !== 'draw' || current().cells === pad.dataset.value) return
+      previous()
+      current().cells = pad.dataset.value ?? ''
+      animate = false
+      refresh()
+    },
+    { signal }
+  )
+  click('[data-clear]', () => {
+    previous()
+    current().cells = ''
+    animate = false
+    refresh()
+  })
+  click('[data-preview-drawing]', () => {
+    animate = !animate
+    refresh()
+  })
+  click('[data-undo]', () => {
+    travel(true)
+  })
+  click('[data-redo]', () => {
+    travel(false)
+  })
+  click('[data-reset]', () => {
+    previous()
+    scenes = startingScenes()
+    selected = 0
+    animate = true
+    pick('inspector', 'source')
+    tab()
+    refresh()
+  })
+  click('[data-add-scene]', () => {
+    if (scenes.length >= maxStudioScenes) return
+    previous()
+    scenes.splice(selected + 1, 0, structuredClone(current()))
+    activate(selected + 1)
+  })
+  click('[data-remove-scene]', () => {
+    if (scenes.length < 2) return
+    previous()
+    const playback = projectFor(scenes).playback
+    scenes.splice(selected, 1)
+    if (scenes[0]) scenes[0].playback = playback
+    activate(Math.min(selected, scenes.length - 1))
+  })
+  let moved = false
+  for (const [i, item] of all('[data-scene]').entries()) {
+    item.addEventListener(
+      'click',
+      () => {
+        if (!moved) activate(i)
+      },
+      { signal }
+    )
+  }
+  root.addEventListener(
+    'ui:timeline-reorder',
+    event => {
+      if (!(event instanceof CustomEvent)) return
+      const detail: unknown = event.detail
+      if (
+        !detail ||
+        typeof detail !== 'object' ||
+        !('from' in detail) ||
+        !('to' in detail) ||
+        typeof detail.from !== 'number' ||
+        typeof detail.to !== 'number'
+      )
+        return
+      const { from, to } = detail
+      if (!scenes[from] || !scenes[to] || from === to) return
+      previous()
+      const playback = projectFor(scenes).playback
+      const item = scenes.splice(from, 1)[0]
+      if (item) scenes.splice(to, 0, item)
+      if (scenes[0]) scenes[0].playback = playback
+      moved = true
+      window.setTimeout(() => {
+        moved = false
+      }, 150)
+      activate(to)
+      button(`[data-scene="${to}"]`).focus()
+    },
+    { signal }
+  )
+  click('[data-play-scenes]', () => {
+    play()
+  })
+  click('[data-test-transition]', () => {
+    play(true)
+  })
+  click('[data-stop-preview]', refresh)
+  click('[data-toggle-keys]', () => {
+    const editor = find('.ui-keyframe-editor')
+    editor.hidden = !editor.hidden
+    button('[data-toggle-keys]').setAttribute('aria-expanded', String(!editor.hidden))
+  })
+  click('[data-key-add]', () => {
+    const art = studioArt(current())
+    const property: DotProperty = dotProperties.find(item => item === field('key-property').value) ?? 'size'
+    const at = Number(field('key-position').value) / 100
+    art.keyframes = art.keyframes.filter(key => key.at !== at || key.property !== property)
+    if (art.keyframes.length >= 36) {
+      status('Remove a keyframe before adding another.')
+      return
+    }
+    previous()
+    art.keyframes.push({ property, at, value: Number(field('key-value').value) })
+    current().design = normalizeDotComposition(art)
+    refresh()
+  })
+  click('[data-gallery]', () => {
+    dialog('presets').showModal()
+    Array.from(root.querySelectorAll<HTMLCanvasElement>('[data-preset] canvas')).forEach((canvas, index) => {
+      const item = presets[index]
+      if (item) paintThumb(canvas, normalizeDotComposition(item.art))
+    })
+  })
+  for (const [index, node] of all('[data-preset]').entries()) {
+    node.addEventListener(
+      'click',
+      () => {
+        const preset = presets[index]
+        if (!preset) return
+        previous()
+        if (index === presets.length - 1) {
+          scenes = motionScenes()
+          selected = 0
+        } else scenes[selected] = sceneFromArt(preset.art)
+        animate = true
+        dialog('presets').close()
+        pick('inspector', 'source')
+        tab()
+        refresh()
+        if (index === presets.length - 1 && !still()) play()
+      },
+      { signal }
+    )
+  }
+  click('[data-project]', () => {
+    dialog('project').showModal()
+  })
+  click('[data-open-export]', () => {
+    dialog('export').showModal()
+  })
+  for (const item of all('[data-close]')) {
+    item.addEventListener(
+      'click',
+      () => {
+        item.closest('dialog')?.close()
+      },
+      { signal }
+    )
+  }
+  click('[data-save]', () => {
+    const file = JSON.stringify({ version: 1, scenes: encodeScenes(scenes), selected })
+    const anchor = document.createElement('a')
+    const url = URL.createObjectURL(new Blob([file], { type: 'application/json' }))
+    anchor.href = url
+    anchor.download = 'lumen.dots.json'
+    anchor.click()
+    setTimeout(() => {
+      URL.revokeObjectURL(url)
+    }, 4000)
+  })
+  const open = control('#studio-open', HTMLInputElement)
+  open.addEventListener(
+    'change',
+    () => {
+      const file = open.files?.[0]
+      open.value = ''
+      if (!file) return
+      const fail = () => {
+        find('[data-project-status]').textContent = 'Choose a valid Dot Studio project.'
+      }
+      if (file.size > 650000) {
+        fail()
+        return
+      }
+      file
+        .text()
+        .then(text => {
+          const value: unknown = JSON.parse(text)
+          if (signal.aborted) return false
+          if (
+            !value ||
+            typeof value !== 'object' ||
+            !('version' in value) ||
+            value.version !== 1 ||
+            !('scenes' in value) ||
+            typeof value.scenes !== 'string' ||
+            !value.scenes.startsWith('#mode=')
+          ) {
+            fail()
+            return false
+          }
+          previous()
+          scenes = decodeScenes(value.scenes)
+          const index = 'selected' in value && typeof value.selected === 'number' ? value.selected : 0
+          activate(scenes[index] ? index : 0)
+          if (current().mode === 'icon') void fetchIcons()
+          dialog('project').close()
+          return true
+        })
+        .catch(fail)
+    },
+    { signal }
+  )
+  const handle = button('[data-handle]')
+  let top = 0,
+    size = 0
+  const resize = (value: number) => {
+    stage.style.setProperty('--preview-height', `${Math.max(208, Math.min(innerHeight * 0.73, value))}px`)
+  }
+  handle.addEventListener(
+    'pointerdown',
+    event => {
+      handle.setPointerCapture(event.pointerId)
+      top = event.clientY
+      size = stage.offsetHeight
+    },
+    { signal }
+  )
+  handle.addEventListener(
+    'pointermove',
+    event => {
+      if (handle.hasPointerCapture(event.pointerId)) resize(size + event.clientY - top)
+    },
+    { signal }
+  )
+  handle.addEventListener(
+    'keydown',
+    event => {
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault()
+        resize(stage.offsetHeight + (event.key === 'ArrowUp' ? -30 : 30))
+      }
+    },
+    { signal }
+  )
+  const full = button('[data-fullscreen]')
+  full.hidden = !document.fullscreenEnabled
+  click('[data-fullscreen]', () => {
+    if (document.fullscreenElement) void document.exitFullscreen()
+    else void stage.requestFullscreen()
+  })
+  document.addEventListener(
+    'fullscreenchange',
+    () => {
+      full.setAttribute('aria-label', document.fullscreenElement ? 'Exit fullscreen' : 'Expand preview')
+    },
+    { signal }
+  )
+  document.addEventListener(
+    'keydown',
+    event => {
+      if (
+        !(event.metaKey || event.ctrlKey) ||
+        event.key.toLowerCase() !== 'z' ||
+        (event.target instanceof Element && event.target.matches('textarea,input,[contenteditable]'))
+      )
+        return
+      event.preventDefault()
+      travel(!event.shiftKey)
+    },
+    { signal }
+  )
+  media.addEventListener('change', refresh, { signal })
+  document.addEventListener(lumenMotionChangeEventName, refresh, { signal })
+  window.addEventListener('hashchange', readHash, { signal })
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      stop()
+      request++
+      abort.abort()
+      if (localUrl) URL.revokeObjectURL(localUrl)
+      delete root.dataset.initialized
+      delete root.dataset.ready
+    },
+    { once: true }
+  )
+  const print = find('[data-print-scene]')
+  window.addEventListener(
+    'beforeprint',
+    () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 1200
+      canvas.height = 630
+      createDotRenderer(projectFor([current()]))(canvas, 0)
+      const svg = new DOMParser().parseFromString(
+        '<svg viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg"><text opacity="0"></text><rect width="1200" height="630" fill="#0b0d1c"/><image width="1200" height="630"/></svg>',
+        'image/svg+xml'
+      )
+      const text = svg.querySelector('text')
+      if (text) text.textContent = sceneTitle(current())
+      svg.querySelector('image')?.setAttribute('href', canvas.toDataURL())
+      print.replaceChildren(document.importNode(svg.documentElement, true))
+      print.hidden = false
+    },
+    { signal }
+  )
+  window.addEventListener(
+    'afterprint',
+    () => {
+      print.hidden = true
+      print.replaceChildren()
+    },
+    { signal }
+  )
+  click('[data-print]', () => {
+    dialog('export').close()
+    window.print()
+  })
+  const exportArt = async (format: string) => {
+    const result = find('[data-export-status]')
+    const project = projectFor(scenes)
+    result.textContent = `Preparing ${format}…`
+    try {
+      const { downloadArt } = await import('./studio-export.js')
+      await downloadArt(
+        project,
+        selected,
+        format,
+        field('export-size').value,
+        setting('background') === 'transparent',
+        signal
+      )
+      result.textContent = 'Download ready.'
+    } catch (reason) {
+      result.textContent = reason instanceof Error ? reason.message : 'Unable to export.'
+    }
+  }
+  for (const node of all('[data-format]'))
+    node.addEventListener(
+      'click',
+      () => {
+        void exportArt(node.dataset.format ?? 'PNG')
+      },
+      { signal }
+    )
+  click('[data-social]', () => {
+    void exportArt('Social')
+  })
+  readHash()
+}

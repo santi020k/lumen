@@ -229,6 +229,19 @@ class AIComponentsAccessibilityTest {
     }
 
     @Test
+    fun messageActionsDropTheCopyResultWhenTheMessageChanges() {
+        val messageId = mutableStateOf("m1")
+        rule.setContent {
+            LumenTheme { LumenMessageActions(messageId = messageId.value, copyValue = "Answer") }
+        }
+
+        rule.onNodeWithContentDescription("Copy").performClick()
+        rule.onNodeWithContentDescription("Copied").assert(politeLiveRegion)
+        rule.runOnIdle { messageId.value = "m2" }
+        rule.onNodeWithContentDescription("Copy").assert(noLiveRegion)
+    }
+
+    @Test
     fun promptSuggestionsSendValuesAndRenderNothingWhenEmpty() {
         val suggestions = mutableStateOf(listOf(LumenPromptSuggestion(" Summarize "), LumenPromptSuggestion("Draft", "Draft a reply")))
         val disabled = mutableStateOf(false)

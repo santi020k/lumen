@@ -20,12 +20,17 @@ desktop or mobile webview, and in **Dioxus Native**, which draws HTML and CSS wi
 so they also work where there is no JavaScript.
 
 **On this page:** [Install](#install) · [Quick start](#quick-start) · [Renderers](#renderers) ·
-[Theming](#theming) · [Icons](#icons) · [Components](#components) ·
+[Theming](#theming) · [Forms](#forms) · [Icons](#icons) · [Components](#components) ·
 [Behavior and accessibility](#behavior-and-accessibility) ·
 [Dioxus Native support](#dioxus-native-support) · [Versioning](#versioning) ·
 [Development](#development)
 
 ## Install
+
+On Linux and FreeBSD, check your application's desktop backend for
+[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
+zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
+in your workspace root. Cargo does not inherit patches from libraries.
 
 In a Dioxus 0.7 project, install the published crate from crates.io.
 
@@ -33,13 +38,13 @@ In a Dioxus 0.7 project, install the published crate from crates.io.
 cargo add lumen-dioxus
 ```
 
-The `Cargo.toml` example below targets Lumen 7. If Cargo resolves v6, use the
+The `Cargo.toml` example below uses Lumen 7. For an app that stays on v6, use the
 [v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/dioxus#install).
 
 ```toml
 [dependencies]
 dioxus = { version = "0.7", features = ["web"] }
-lumen-dioxus = "7.0"
+lumen-dioxus = "7.1"
 ```
 
 Pick the renderer in your app's own `dioxus` dependency: `web`, `desktop`, `mobile`, or `native`.
@@ -117,7 +122,7 @@ To draw the theme fonts (Inter, Manrope, Bricolage Grotesque, Montserrat, Geist,
 `fonts` feature:
 
 ```toml
-lumen-dioxus = { version = "7.0", features = ["fonts"] }
+lumen-dioxus = { version = "7.1", features = ["fonts"] }
 ```
 
 `LumenStyles` then adds a second `<style>` element with the faces as WOFF2 data URLs, about 754 KB.
@@ -170,7 +175,8 @@ rsx! {
 ```
 
 Presets: `Default`, `Classic` (the Lumen 5 look), `Paper`, `Luminous`, `Voltage`, `Signal`,
-`Studio` (dense and quiet, for pro tools), `Mono` (JetBrains Mono and square corners), and
+`Studio` (dense and quiet, for pro tools), `Mono` (JetBrains Mono and square corners),
+`Dots` (Geist, orange actions and pill controls), and
 `Aura` (a violet-to-blue gradient on filled brand
 surfaces, brand-tinted glow elevation, and Geist type, for AI products and developer tools). Glass
 surfaces are opt-in per component with `glass`.
@@ -189,7 +195,47 @@ with `LumenPreset::Default`.
 On Dioxus Native or another CSS engine without `@scope`, repeat `data-lumen-palette` on each nested
 scheme or preset boundary; the direct palette rule works without scoped CSS support.
 
+## Forms
+
+Set `field_variant` and `label_placement` on `Form` to give every field one look. `FormSection`
+titles a part of the form, `FieldGroup` joins related fields in one frame, `ChoiceList` shows cards
+as rows, and `FormActions` holds the status and the buttons.
+
+```rust
+rsx! {
+    Form { field_variant: FieldVariant::Filled, label_placement: LabelPlacement::Inside,
+        FormSection { title: "Payment",
+            FieldGroup { legend: "Card details",
+                Field { control_id: "number",
+                    Label { r#for: "number", "Card number" }
+                    Input { id: "number", name: "number" }
+                }
+                Field { control_id: "expiry", span: FieldSpan::Half,
+                    Label { r#for: "expiry", "Expiry" }
+                    Input { id: "expiry", name: "expiry" }
+                }
+                Field { control_id: "code", span: FieldSpan::Half,
+                    Label { r#for: "code", "Security code" }
+                    Input { id: "code", name: "code" }
+                }
+            }
+        }
+        FormActions {
+            Button { r#type: "submit", "Pay" }
+        }
+    }
+}
+```
+
 ## Motion
+
+Every dot component except `DotStatus`, a `SecretValue` with `dots`, and a `WorldMap` with
+`WorldMapEntrance::Assemble` draw their dots on a canvas on the web and in desktop and mobile
+webviews. The crate embeds that code and loads it once per page with the first
+component that needs it. Elsewhere they show their CSS, text, picture, or finished content. The same
+code draws the SVG line of a `Thread`, which Dioxus Native leaves out. Where dots
+carry a state, loose ones are pending or covered and settled ones are done. Add a `MotionToggle` so
+people can pause every Lumen animation; it remembers the choice.
 
 On the web and in desktop and mobile webviews, `MotionGroup` animates changes to direct children
 with stable `key` and `"data-ui-motion-key"` values. Toast stacks, tag removals and client sorts
@@ -223,8 +269,32 @@ Runtime names stay enabled by default so an upgrade keeps existing `Icon { name:
 working. To drop the lookup table and keep localized display numbers, use this dependency.
 
 ```toml
-lumen-dioxus = { version = "7.0", default-features = false, features = ["locale-data"] }
+lumen-dioxus = { version = "7.1", default-features = false, features = ["locale-data"] }
 ```
+
+### Living icons
+
+Give `Icon` a `living` preset (`Copy`, `Download`, `Play`, `Bookmark` or `Microphone`) or a list
+of two to four icons, then change `state`. The markup matches the other Lumen adapters, and the
+stylesheet animates between states. Without `living`, `Icon` renders exactly as before. Presets
+and `LivingIcon::icons` use constants, so they work with `icon-names` off.
+
+```rust
+rsx! {
+    Icon { living: LivingIconPreset::Copy, state: if copied() { "copied" } else { "idle" }, label: "Copy" }
+    Icon { living: LivingIconPreset::Download, state: "progress", progress: 40.0 }
+    Icon {
+        living: LivingIcon::icons([&icons::lucide::SUN, &icons::lucide::MOON]),
+        state: if dark() { "moon" } else { "sun" },
+        living_transition: LivingIconTransition::Rotate,
+    }
+}
+```
+
+`paused: true` stops loops such as the microphone spinner. Layers are decorative, so label the
+icon or its button with the current action. Dioxus Native draws no CSS transitions on SVG, so
+there the icon paints only the current state as one static SVG: the download ring shows its
+progress (a quarter ring when indeterminate) and loops stay still.
 
 ## Number localization
 
@@ -292,11 +362,11 @@ new `dash: None` field. Dioxus Native embeds both automatic and explicit pattern
 
 **[Foundation components](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md)** (23): [`Button`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#button), [`Card`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#card), [`CardHeader`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#cardheader), [`CardTitle`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#cardtitle), [`CardDescription`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#carddescription), [`CardContent`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#cardcontent), [`CardFooter`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#cardfooter), [`Badge`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#badge), [`Alert`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#alert), [`Progress`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#progress), [`Spinner`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#spinner), [`Avatar`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#avatar), [`Separator`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#separator), [`Label`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#label), [`Input`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#input), [`Textarea`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#textarea), [`Field`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#field), [`FieldError`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#fielderror), [`Checkbox`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#checkbox), [`Switch`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#switch), [`Tabs`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#tabs), [`Icon`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#icon), [`LumenTheme`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#lumentheme)
 
-**[Inputs](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md)** (24): [`AmountField`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#amountfield), [`Autocomplete`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#autocomplete), [`CharacterCount`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#charactercount), [`CheckboxCard`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#checkboxcard), [`CheckboxGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#checkboxgroup), [`Combobox`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#combobox), [`ErrorSummary`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#errorsummary), [`Form`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#form), [`InlineEdit`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#inlineedit), [`InputGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#inputgroup), [`InputOTP`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#inputotp), [`ListBox`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#listbox), [`Mentions`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#mentions), [`NativeSelect`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#nativeselect), [`NumberField`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#numberfield), [`PasswordField`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#passwordfield), [`RadioCard`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#radiocard), [`RadioGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#radiogroup), [`SearchField`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#searchfield), [`Segmented`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#segmented), [`Select`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#select), [`SettingsRow`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#settingsrow), [`Slider`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#slider), [`TagGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#taggroup)
+**[Inputs](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md)** (29): [`AmountField`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#amountfield), [`Autocomplete`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#autocomplete), [`CharacterCount`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#charactercount), [`CheckboxCard`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#checkboxcard), [`CheckboxGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#checkboxgroup), [`ChoiceList`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#choicelist), [`Combobox`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#combobox), [`ErrorSummary`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#errorsummary), [`FieldGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#fieldgroup), [`Form`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#form), [`FormActions`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#formactions), [`FormSection`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#formsection), [`InlineEdit`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#inlineedit), [`InputGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#inputgroup), [`InputOTP`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#inputotp), [`ListBox`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#listbox), [`Mentions`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#mentions), [`NativeSelect`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#nativeselect), [`NumberField`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#numberfield), [`PasswordField`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#passwordfield), [`RadioCard`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#radiocard), [`RadioGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#radiogroup), [`SearchField`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#searchfield), [`SeatMap`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#seatmap), [`Segmented`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#segmented), [`Select`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#select), [`SettingsRow`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#settingsrow), [`Slider`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#slider), [`TagGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/inputs.md#taggroup)
 
 **[Layout components](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md)** (25): [`Accordion`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#accordion), [`AspectRatio`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#aspectratio), [`Collapsible`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#collapsible), [`Container`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#container), [`Direction`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#direction), [`FeatureGrid`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#featuregrid), [`Hero`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#hero), [`PageHeader`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#pageheader), [`Prose`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#prose), [`SectionHeader`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#sectionheader), [`Stack`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#stack), [`Grid`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#grid), [`Steps`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#steps), [`Toolbar`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#toolbar), [`VisuallyHidden`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#visuallyhidden), [`Watermark`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#watermark), [`WorkspacePanel`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#workspacepanel), [`Affix`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#affix), [`ScrollArea`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#scrollarea), [`Resizable`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#resizable), [`GradientDivider`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#gradientdivider), [`Carousel`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#carousel), [`KanbanBoard`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#kanbanboard), [`KanbanColumn`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#kanbancolumn), [`MessageScroller`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/layout.md#messagescroller)
 
-**[Motion components](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md)** (16): [`Particles`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#particles), [`ScrollReveal`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#scrollreveal), [`RevealGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#revealgroup), [`VisualEffect`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#visualeffect), [`Marquee`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#marquee), [`Parallax`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#parallax), [`ViewProgress`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#viewprogress), [`MotionGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#motiongroup), [`TextRoll`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#textroll), [`SplitText`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#splittext), [`AnimatedNumber`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#animatednumber), [`Backdrop`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#backdrop), [`Graphic`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#graphic), [`AnimatedLogo`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#animatedlogo), [`AnimatedPortrait`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#animatedportrait), [`Illustration`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#illustration)
+**[Motion components](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md)** (64): [`DotField`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotfield), [`DotSurface`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotsurface), [`DotVeil`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotveil), [`DotStatus`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotstatus), [`DotBorder`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotborder), [`DotBurst`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotburst), [`DotConstellation`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotconstellation), [`DotDrawing`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotdrawing), [`DotScroll`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotscroll), [`DotCounter`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotcounter), [`DotDissolve`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotdissolve), [`DotMagnet`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotmagnet), [`DotPageTransition`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotpagetransition), [`DotPoster`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotposter), [`DotReadingProgress`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotreadingprogress), [`DotReveal`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotreveal), [`DotScramble`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotscramble), [`DotTicker`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotticker), [`DotTypography`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dottypography), [`DotScene`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotscene), [`DotSequence`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotsequence), [`DotGeometry`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotgeometry), [`DotAudio`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotaudio), [`DotPhysics`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotphysics), [`DotIllustration`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotillustration), [`DotGradient`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotgradient), [`DotSignature`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotsignature), [`AnimationTimeline`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#animationtimeline), [`KeyframeEditor`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#keyframeeditor), [`GradientEditor`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#gradienteditor), [`CanvasToolbar`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#canvastoolbar), [`PresetGallery`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#presetgallery), [`DotSpectrum`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotspectrum), [`DotTrail`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dottrail), [`DotTransition`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dottransition), [`DotCursor`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotcursor), [`DotMorph`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotmorph), [`DotText`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dottext), [`DotShape`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotshape), [`DotImage`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotimage), [`DotProgress`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotprogress), [`DotGlobe`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotglobe), [`DotFlow`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotflow), [`DotChart`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotchart), [`DotWave`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotwave), [`Thread`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#thread), [`VoiceRecorder`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#voicerecorder), [`MotionToggle`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#motiontoggle), [`Particles`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#particles), [`ScrollReveal`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#scrollreveal), [`RevealGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#revealgroup), [`VisualEffect`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#visualeffect), [`Marquee`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#marquee), [`Parallax`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#parallax), [`ViewProgress`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#viewprogress), [`MotionGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#motiongroup), [`TextRoll`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#textroll), [`SplitText`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#splittext), [`AnimatedNumber`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#animatednumber), [`Backdrop`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#backdrop), [`Graphic`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#graphic), [`AnimatedLogo`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#animatedlogo), [`AnimatedPortrait`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#animatedportrait), [`Illustration`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#illustration)
 
 **[Navigation](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md)** (33): [`AppHeader`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#appheader), [`BackToTop`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#backtotop), [`Breadcrumb`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#breadcrumb), [`ButtonGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#buttongroup), [`ButtonLink`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#buttonlink), [`Command`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#command), [`ContextNavigation`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#contextnavigation), [`CopyButton`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#copybutton), [`HeadingAnchor`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#headinganchor), [`LanguageToggle`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#languagetoggle), [`Link`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#link), [`LoadMore`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#loadmore), [`Menubar`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#menubar), [`NavigationMenu`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#navigationmenu), [`PageNav`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#pagenav), [`Pagination`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#pagination), [`SelectionBar`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#selectionbar), [`ShareLinks`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sharelinks), [`Sidebar`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sidebar), [`SidebarItem`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sidebaritem), [`SidebarTrigger`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sidebartrigger), [`SiteFooter`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sitefooter), [`SiteFooterGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sitefootergroup), [`Banner`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#banner), [`SiteHeader`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#siteheader), [`SkipLink`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#skiplink), [`SpeedDial`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#speeddial), [`Stepper`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#stepper), [`Anchor`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#anchor), [`SwipeCard`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#swipecard), [`ThemeToggle`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#themetoggle), [`Toggle`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#toggle), [`ToggleGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#togglegroup)
 
@@ -371,10 +441,17 @@ with Dioxus Native 0.7, has these limits:
   web, desktop, and mobile, and fall back to a documented state on Native: for example, CopyButton
   calls your `on_copy` handler instead, PromptSuggestions leaves the composer to your
   `on_suggestion_select` handler, InlineEdit leaves `pattern` unchecked, and SearchDialog opens
-  only from its trigger.
+  only from its trigger. Dot canvases stay at their fallback, `Thread` draws no line,
+  `DotGlobe` shows its routes as a list,
+  `DotWave` disables its controls because there is no audio, `VoiceRecorder` keeps its fallback
+  text, `DotStatus` shows a still pattern, and
+  `MotionToggle` shares its state through `use_motion_toggle` instead of the document root.
 - **Native widgets.** Blitz has no `<select>` popup, so `NativeSelect` does not open there; use
   `Select`. Color and time inputs fall back to text fields, and FileUpload needs Blitz's file input
   support and has no drag and drop.
+- **Form looks.** Set `field_variant` and `label_placement` on `Form` itself. Native uses
+  dedicated selectors because Blitz drops `:has()` and `@scope`. `FormSection` keeps its text
+  above the fields because container queries don't apply.
 - **Dismissal.** Blitz lays out `position: fixed` like `absolute`, so a `DismissLayer` covers only
   the nearest positioned ancestor and some outside clicks may not close a panel. Use the panel's
   close controls and documented keyboard paths; focus trapping, focus restoration, document-wide

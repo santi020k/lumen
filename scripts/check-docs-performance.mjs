@@ -8,6 +8,8 @@ import { gzipSync } from 'node:zlib'
 
 import { chromium } from '@playwright/test'
 
+import { lcpLimits, measurePageSizes } from './lib/docs-performance.mjs'
+
 const root = fileURLToPath(new URL('../', import.meta.url))
 const directory = path.join(root, 'apps/docs/cloudflare/dist')
 const reports = path.join(root, 'apps/docs/.astro/lighthouse')
@@ -25,6 +27,38 @@ const mime = {
 await stat(path.join(directory, 'index.html'))
 
 await mkdir(reports, { recursive: true })
+
+const pages = await measurePageSizes(directory)
+const regressions = pages.filter(page => page.bytes >= page.limit)
+let failed = regressions.length > 0
+
+process.stdout.write(`Checked ${pages.length} pages against the docs gzip budgets.\n`)
+for (const { route, bytes, limit } of regressions) {
+  process.stderr.write(`FAIL ${route} HTML and linked CSS total ${bytes} gzip bytes, expected below ${limit}.\n`)
+}
+
+const chromePath = process.env.CHROME_PATH ?? chromium.executablePath()
+
+// On fresh runners, Chromium can stall on its first font and locale lookups. Check those
+// prerequisites offline in a disposable profile. Each Lighthouse audit still starts cold.
+const preflight = await chromium.launch({ executablePath: chromePath })
+
+try {
+  const page = await preflight.newPage({ offline: true })
+
+  await page.setContent('<span style="font:16px sans-serif">Sample text</span>')
+
+  const ready = await page.evaluate(() => {
+    const box = document.querySelector('span')?.getBoundingClientRect()
+    const price = new Intl.NumberFormat('en-US', { currency: 'USD', style: 'currency' }).format(1234.5)
+
+    return box && box.height > 0 && box.width > 0 && price === '$1,234.50'
+  })
+
+  if (!ready) throw new Error('Chromium failed the offline text and currency rendering check.')
+} finally {
+  await preflight.close()
+}
 
 /**
  * @param {import('node:http').IncomingMessage} request
@@ -70,9 +104,6 @@ const address = server.address()
 
 if (!address || typeof address === 'string') throw new Error('Cannot resolve performance server address.')
 
-const routes = ['/', '/docs/icons', '/docs/components/button', '/guides/build-ui-with-ai']
-let failed = false
-
 /**
  * @param {unknown} value
  * @param {string[]} keys
@@ -97,7 +128,7 @@ const readMetric = (value, keys) => {
 }
 
 try {
-  for (const route of routes) {
+  for (const [route, lcpLimit] of lcpLimits) {
     const reportPath = path.join(reports, `${route === '/' ? 'home' : route.slice(1).replaceAll('/', '-')}.json`)
 
     const args = [
@@ -106,7 +137,7 @@ try {
       'run',
       'audit:lighthouse',
       `http://127.0.0.1:${address.port}${route}`,
-      `--chrome-path=${process.env.CHROME_PATH ?? chromium.executablePath()}`,
+      `--chrome-path=${chromePath}`,
       '--chrome-flags=--headless --no-sandbox',
       '--only-categories=performance,accessibility,best-practices,seo',
       '--output=json',
@@ -137,16 +168,15 @@ try {
       tbt: readMetric(report, ['audits', 'total-blocking-time', 'numericValue'])
     }
 
-    // CI ceilings allow lab variance; they are not a claim about field Core Web Vitals.
     const healthy =
       metrics.performance >= 0.9 &&
       metrics.accessibility === 1 &&
       metrics.seo === 1 &&
-      metrics.lcp <= 3500 &&
+      metrics.lcp <= lcpLimit &&
       metrics.tbt <= 200 &&
       metrics.cls <= 0.1
 
-    process.stdout.write(`${healthy ? 'PASS' : 'FAIL'} ${route} ${JSON.stringify(metrics)}\n`)
+    process.stdout.write(`${healthy ? 'PASS' : 'FAIL'} ${route} ${JSON.stringify({ ...metrics, lcpLimit })}\n`)
 
     if (!healthy) failed = true
   }

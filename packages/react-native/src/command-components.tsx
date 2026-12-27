@@ -1,6 +1,21 @@
 import type { ReactElement } from 'react'
-import { Pressable, ScrollView, type TextInputKeyPressEvent, type TextStyle, View, type ViewProps } from 'react-native'
+import {
+  type LayoutChangeEvent,
+  Pressable,
+  ScrollView,
+  type TextInputKeyPressEvent,
+  type TextStyle,
+  useWindowDimensions,
+  View,
+  type ViewProps
+} from 'react-native'
 
+import { LumenAiLiveRegion } from './ai-shared.js'
+import {
+  resolveLumenCommandListMaxHeight,
+  useLumenCommandAnnouncement,
+  useLumenCommandScroll
+} from './command-hooks.js'
 import {
   type LumenCommandGroup,
   type LumenCommandItem,
@@ -12,6 +27,7 @@ import {
 import { LumenStaticIconButton } from './icon-primitives.js'
 import { LumenButton, LumenText, LumenTextField } from './primitives.js'
 import { resolveLumenBorderWidth, resolveLumenButtonOpacity, resolveLumenShadowStyle } from './recipes.js'
+import { useLumenReducedMotion } from './reduced-motion.js'
 import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
 import { LumenChevronUpIconGraphic } from './static-icons/chevron-up.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
@@ -91,10 +107,11 @@ interface CommandRowProps {
   locked: boolean
   onActivate: (id: string) => void
   onSelect: (id: string) => void
+  onLayout: (event: LayoutChangeEvent) => void
 }
 
 /** A quiet palette row: a neutral highlight for the active and pressed row instead of a filled button. */
-const CommandRow = ({ item, active, locked, onActivate, onSelect }: CommandRowProps): ReactElement => {
+const CommandRow = ({ item, active, locked, onActivate, onSelect, onLayout }: CommandRowProps): ReactElement => {
   const theme = useLumenTheme()
   const disabled = locked || item.disabled === true
   const label = item.label || item.id
@@ -106,6 +123,7 @@ const CommandRow = ({ item, active, locked, onActivate, onSelect }: CommandRowPr
       accessibilityState={{ selected: active, disabled }}
       disabled={disabled}
       hitSlop={commandRow.hitSlop}
+      onLayout={onLayout}
       onFocus={() => {
         if (!locked && !item.disabled) onActivate(item.id)
       }}
@@ -164,6 +182,22 @@ export const LumenCommand = (input: LumenCommandProps): ReactElement | null => {
   const count = groups?.reduce((total, group) => total + group.items.length, 0) ?? 0
   const borderWidth = resolveLumenBorderWidth(theme)
   const hairline = { borderBottomColor: theme.colors.line, borderBottomWidth: borderWidth }
+  const { height: windowHeight } = useWindowDimensions()
+  const reducedMotion = useLumenReducedMotion()
+  const listened = props.open && status === null
+  const { attach, onGroupLayout, onRowLayout, onScroll, onViewportLayout } = useLumenCommandScroll(
+    listened ? (active?.id ?? null) : null,
+    !reducedMotion,
+    commandRow.inset,
+    listened ? groups : null
+  )
+  const countText = props.formatCount(count)
+  const activeText = active ? props.formatActive(active) : props.noActiveLabel
+
+  // One combined polite message replaces separate live regions on the count and highlight captions.
+  const announcement = useLumenCommandAnnouncement(
+    listened ? { active: active ? activeText : '', count: countText } : null
+  )
 
   const navigate = (direction: LumenCommandNavigation): void => {
     if (locked) return
@@ -275,23 +309,13 @@ export const LumenCommand = (input: LumenCommandProps): ReactElement | null => {
               }}
             >
               <View style={{ alignItems: 'center', flex: 1, flexDirection: 'row', gap: theme.spacing.sm, minWidth: 0 }}>
-                <LumenText
-                  accessibilityLiveRegion="polite"
-                  tone="muted"
-                  variant="caption"
-                  style={{ fontVariant: ['tabular-nums'] }}
-                >
-                  {props.formatCount(count)}
+                <LumenText tone="muted" variant="caption" style={{ fontVariant: ['tabular-nums'] }}>
+                  {countText}
                 </LumenText>
-                <LumenText
-                  accessibilityLiveRegion="polite"
-                  tone="muted"
-                  variant="caption"
-                  numberOfLines={1}
-                  style={{ flexShrink: 1 }}
-                >
-                  {active ? props.formatActive(active) : props.noActiveLabel}
+                <LumenText tone="muted" variant="caption" numberOfLines={1} style={{ flexShrink: 1 }}>
+                  {activeText}
                 </LumenText>
+                <LumenAiLiveRegion message={announcement} />
               </View>
               {(['previous', 'next'] as const).map(direction => (
                 <LumenStaticIconButton
@@ -316,9 +340,23 @@ export const LumenCommand = (input: LumenCommandProps): ReactElement | null => {
                 {props.emptyLabel}
               </LumenText>
             )}
-            <ScrollView style={{ maxHeight: 240 }} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+            <ScrollView
+              ref={attach}
+              style={{ maxHeight: resolveLumenCommandListMaxHeight(windowHeight) }}
+              keyboardShouldPersistTaps="handled"
+              nestedScrollEnabled
+              scrollEventThrottle={16}
+              onLayout={onViewportLayout}
+              onScroll={onScroll}
+            >
               {groups?.map(group => (
-                <View key={group.id} style={{ gap: 2, paddingBottom: theme.spacing.xs }}>
+                <View
+                  key={group.id}
+                  style={{ gap: 2, paddingBottom: theme.spacing.xs }}
+                  onLayout={event => {
+                    onGroupLayout(group.id, event)
+                  }}
+                >
                   <LumenText
                     accessibilityRole="header"
                     tone="muted"
@@ -332,7 +370,7 @@ export const LumenCommand = (input: LumenCommandProps): ReactElement | null => {
                   >
                     {group.label || group.id}
                   </LumenText>
-                  {group.items.map(item => (
+                  {group.items.map((item, index) => (
                     <CommandRow
                       key={item.id}
                       item={item}
@@ -340,6 +378,9 @@ export const LumenCommand = (input: LumenCommandProps): ReactElement | null => {
                       locked={locked}
                       onActivate={activate}
                       onSelect={select}
+                      onLayout={event => {
+                        onRowLayout(item.id, group.id, index === 0, event)
+                      }}
                     />
                   ))}
                 </View>

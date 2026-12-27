@@ -1,7 +1,7 @@
 # Selective installation
 
 Install the adapter for your framework. You can keep full CSS or load only the styles your
-components need. In the **Lumen 7 preview**, several JavaScript exports move even if your
+components need. In **Lumen 7**, several JavaScript exports move even if your
 app keeps full CSS. Follow the [v6 to v7 guide](migrating-v6-to-v7.md) for the complete list
 or the [v5 to v6 guide](migrating-v5-to-v6.md) if you are starting on v5.
 

@@ -3,8 +3,9 @@ import { ClientRouter } from 'astro:transitions'
 
 import '../styles/global.css'
 
-import { Link, SkipLink } from '@santi020k/lumen-astro'
+import { DotStatus, Link, SkipLink } from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
+import { lumenMotionPausedValue, lumenMotionStorageKey } from '@santi020k/lumen-core'
 import { registerLumenBrandIcons } from '@santi020k/lumen-icons-brand'
 import MetadataHead from '@santi020k/og/astro/head'
 import {
@@ -19,6 +20,7 @@ import {
 } from '@santi020k/og/schema'
 import { defineSite } from '@santi020k/og/site'
 
+import DotFeedback from '../components/DotFeedback.astro'
 import ExposureMetrics from '../components/ExposureMetrics.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import SiteHeader from '../components/SiteHeader.astro'
@@ -230,7 +232,7 @@ const structuredData = composeJsonLd(
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={latinFontUrl} as="font" type="font/woff2" crossorigin />
     <ClientRouter />
-    <script define:vars={{ bootstrapThemePreferences, themeStorageKey }}>
+    <script define:vars={{ bootstrapThemePreferences, lumenMotionPausedValue, lumenMotionStorageKey, themeStorageKey }}>
       const systemMode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
       let key = `lumen-${systemMode}`
 
@@ -252,10 +254,25 @@ const structuredData = composeJsonLd(
       root.classList.toggle('dark', theme.mode === 'dark')
 
       if (theme.canvas) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.canvas)
+
+      // Apply a pause saved by the footer's MotionToggle before anything can move. ThemeScript's
+      // motionStorageKey does the same, but it also owns the theme, which this site resolves itself.
+      try {
+        if (localStorage.getItem(lumenMotionStorageKey) === lumenMotionPausedValue && root.dataset.uiMotion !== 'reduce') {
+          root.dataset.uiMotionPrevious = root.dataset.uiMotion ?? ''
+
+          root.dataset.uiMotion = 'reduce'
+        }
+      } catch {
+        // Motion keeps its default when storage is unavailable.
+      }
     </script>
   </head>
   <body class:list={[templatePreview && 'docs-template-preview']}>
     <UIPrimitives />
+    <div class="docs-loading" hidden>
+      <DotStatus pattern="ripple" label="Loading page" />
+    </div>
     <SkipLink class="docs-skip-link" href={`#${skipTargetId}`}>Skip to main content</SkipLink>
     <slot name="header">
       {templatePreview ? <TemplatePreviewToolbar title={templatePreview} /> : <SiteHeader />}
@@ -270,11 +287,16 @@ const structuredData = composeJsonLd(
         </footer>
       ) : <SiteFooter />}
     </slot>
+    <DotFeedback />
     <ExposureMetrics />
   </body>
 </html>
 
 <script>
+  import {initSiteArt, setDotOrigin} from '../lib/site-particles'
+  document.addEventListener('astro:page-load',initSiteArt)
+  import { applyLumenMotionPause, isLumenMotionPaused, runLumenThemeDots } from '@santi020k/lumen-core'
+
   import {
     defaultThemeFamily,
     type SiteTheme,
@@ -393,8 +415,6 @@ const structuredData = composeJsonLd(
     }
   }
 
-  let isThemeAnimating = false
-
   const commitTheme = (nextTheme: SiteTheme) => {
     sessionTheme = nextTheme
 
@@ -407,63 +427,6 @@ const structuredData = composeJsonLd(
     applyTheme(nextTheme)
   }
 
-  const circularRevealTheme = (toggle: HTMLElement, nextTheme: SiteTheme) => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
-
-    if (prefersReducedMotion || isTouchDevice) {
-      commitTheme(nextTheme)
-
-      return
-    }
-
-    isThemeAnimating = true
-
-    const rect = toggle.getBoundingClientRect()
-    const x = Math.round(rect.left + rect.width / 2)
-    const y = Math.round(rect.top + rect.height / 2)
-
-    const maxRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)
-    )
-
-    const overlay = document.createElement('div')
-
-    overlay.setAttribute('aria-hidden', 'true')
-
-    Object.assign(overlay.style, {
-      position: 'fixed',
-      inset: '0',
-      zIndex: '99999',
-      pointerEvents: 'none',
-      backgroundColor: getComputedStyle(document.documentElement).backgroundColor,
-      clipPath: `circle(${maxRadius}px at ${x}px ${y}px)`,
-      willChange: 'clip-path'
-    })
-
-    document.body.appendChild(overlay)
-
-    commitTheme(nextTheme)
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        overlay.style.transition = 'clip-path 580ms cubic-bezier(0.4, 0, 0.2, 1)'
-
-        overlay.style.clipPath = `circle(0px at ${x}px ${y}px)`
-
-        const done = () => {
-          overlay.remove()
-
-          isThemeAnimating = false
-        }
-
-        overlay.addEventListener('transitionend', done, { once: true })
-
-        setTimeout(done, 750)
-      })
-    })
-  }
-
   applyTheme(getPreferredTheme())
 
   revealCurrentDocsLink(getDocsSidebarScroller())
@@ -473,11 +436,11 @@ const structuredData = composeJsonLd(
       event.target.closest<HTMLElement>('[data-theme-toggle], [data-ui-theme-toggle]') :
       null
 
-    if (!toggle || isThemeAnimating) return
+    if (!toggle) return
 
     const currentTheme = getPreferredTheme()
 
-    circularRevealTheme(toggle, siteTheme(currentTheme.family, getNextMode(currentTheme)))
+    runLumenThemeDots(toggle, () => commitTheme(siteTheme(currentTheme.family, getNextMode(currentTheme))))
   })
 
   document.addEventListener('click', event => {
@@ -486,7 +449,7 @@ const structuredData = composeJsonLd(
 
     if (!choice || !family) return
 
-    commitTheme(siteTheme(family, getPreferredTheme().mode))
+    runLumenThemeDots(choice, () => commitTheme(siteTheme(family, getPreferredTheme().mode)))
 
     choice.closest('dialog')?.close()
   })
@@ -517,6 +480,24 @@ const structuredData = composeJsonLd(
   })
 
   document.addEventListener('astro:before-preparation', event => {
+    setDotOrigin('sourceElement' in event?event.sourceElement:null)
+    const indicator = document.querySelector<HTMLElement>('.docs-loading')
+
+    if (indicator && 'loader' in event && typeof event.loader === 'function') {
+      const load = event.loader
+
+      event.loader = async () => {
+        const timer = window.setTimeout(() => { indicator.hidden = false }, 220)
+
+        try {
+          await load()
+        } finally {
+          window.clearTimeout(timer)
+          indicator.hidden = true
+        }
+      }
+    }
+
     if (!('sourceElement' in event) || !isDocsNavigation(event.sourceElement)) {
       shouldScrollDocsContentToTop = false
 
@@ -533,7 +514,15 @@ const structuredData = composeJsonLd(
   document.addEventListener('astro:before-swap', event => {
     if (!('newDocument' in event)) return
 
+    const outgoing = document.querySelector('[data-route-word] [data-dot-word]')?.textContent
+    const incoming = event.newDocument.querySelector<HTMLElement>('[data-route-word]')
+
+    if (incoming && outgoing && outgoing !== incoming.textContent) incoming.dataset.from = outgoing
+    if (incoming && location.pathname === '/') incoming.dataset.from = 'Lumen'
     applyTheme(getPreferredTheme(), event.newDocument)
+
+    // The swap copies the new page's root attributes, so carry a pause over before anything shows.
+    applyLumenMotionPause(event.newDocument.documentElement, isLumenMotionPaused(document.documentElement))
   })
 
   document.addEventListener('astro:after-swap', () => {

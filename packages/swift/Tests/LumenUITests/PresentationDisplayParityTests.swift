@@ -112,6 +112,17 @@ private let roundedRadii = LumenNamedTheme(light: LumenColors.light, dark: Lumen
 #if os(iOS) || os(macOS) || os(visionOS)
 // MARK: - Skeleton
 
+@Test @MainActor func skeletonDotsStayCenteredOnShortLinesAndLargerBlocks() {
+    let thin = LumenSkeleton.dotPath(in: CGSize(width: 20, height: 3))
+    #expect(thin.contains(CGPoint(x: 2.5, y: 1.5)))
+    #expect(thin.contains(CGPoint(x: 17.5, y: 1.5)))
+    #expect(!thin.contains(CGPoint(x: 5, y: 1.5)))
+    let block = LumenSkeleton.dotPath(in: CGSize(width: 16, height: 16))
+    #expect(block.contains(CGPoint(x: 8, y: 8)))
+    #expect(block.contains(CGPoint(x: 13, y: 13)))
+    #expect(LumenSkeleton.dotPath(in: .zero).isEmpty)
+}
+
 @Test func skeletonsPulseFromFullOpacityTo55PercentOver1Point6Seconds() {
     let motion = LumenSkeletonMotion.resolve(reduceMotion: false)
     #expect(motion.animates)

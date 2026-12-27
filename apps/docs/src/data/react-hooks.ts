@@ -12,8 +12,8 @@ export const reactHookGroups = [
   {
     id: 'selection',
     title: 'Selection and preferences',
-    description: 'Connect selected values, language, and appearance to your application.',
-    names: ['useTabs', 'useSelect', 'useLanguageToggle', 'useThemeToggle']
+    description: 'Connect selected values, language, appearance, and motion to your application.',
+    names: ['useTabs', 'useSelect', 'useLanguageToggle', 'useThemeToggle', 'useMotionToggle']
   },
   {
     id: 'forms',
@@ -60,6 +60,8 @@ const searchDescriptions: Readonly<Record<string, string>> = {
     'useKanban React hook for accessible Kanban boards, with controlled move requests and drag handles that work with keyboard, mouse, and touch. Live example.',
   useLanguageToggle:
     'useLanguageToggle React hook for cycling locales, persisting the choice, and keeping the document language in sync. Options, return values, and a live example.',
+  useMotionToggle:
+    'useMotionToggle React hook that pauses motion on the whole page, saves the choice, and stays in step with other motion toggles. Options and a live example.',
   usePopover:
     'usePopover React hook for popovers that close on outside click or Escape and support arrow-key navigation through panel items. Options and a live example.',
   useResizable:

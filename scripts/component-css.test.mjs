@@ -163,7 +163,8 @@ test('all web packages resolve the public appearance styles', async () => {
       'themes/classic',
       'themes/studio',
       'themes/mono',
-      'themes/aura'
+      'themes/aura',
+      'themes/dots'
     ]) {
       const path = resolve(`${name}/styles/${entry}.css`)
       const css = await readFile(path, 'utf8')
@@ -179,7 +180,8 @@ test('all web packages resolve the public appearance styles', async () => {
             'themes/classic',
             'themes/studio',
             'themes/mono',
-            'themes/aura'
+            'themes/aura',
+            'themes/dots'
           ].includes(entry))
       )
         assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
@@ -495,6 +497,15 @@ test('field focus and border rules name one field each so their parts stay separ
   }
 })
 
+test('the phone country picker keeps its inset size when Select CSS loads last', async () => {
+  const phone = styleRules(await read('packages/core/styles/parts/phone-input.css'))
+  const picker = phone.find(rule => rule.selectors.includes('.ui-phone-input .ui-phone-input__country'))
+
+  assert.ok(picker)
+  assert.ok(picker.body.includes('height: calc(var(--ui-phone-height) - 2px)'))
+  assert.ok(picker.body.includes('border: 0'))
+})
+
 test('prompt composer rules ship with PromptComposer, not with every Form', async () => {
   const shared = partitionComponentCss([await read('packages/lumen/styles.css')])
 
@@ -630,6 +641,26 @@ test('particle animation keyframes travel with particles instead of the foundati
   assert.match(result.parts.get('particles'), /@keyframes ui-particle-drift/u)
 })
 
+test('dot status keyframes travel with the component instead of the foundation', () => {
+  const result = partitionComponentCss([
+    '.ui-dot-status path { animation: ui-dot-status-pulse 1s; } @keyframes ui-dot-status-pulse { to { opacity: 0; } }'
+  ])
+
+  assert.doesNotMatch(result.foundation, /ui-dot-status-pulse/u)
+
+  assert.match(result.parts.get('dot-status'), /@keyframes ui-dot-status-pulse/u)
+})
+
+test('held seat keyframes travel with the seat map instead of the foundation', () => {
+  const result = partitionComponentCss([
+    '.ui-seat-map__dot { animation: ui-seat-map-held 1s; } @keyframes ui-seat-map-held { to { opacity: 0; } }'
+  ])
+
+  assert.doesNotMatch(result.foundation, /ui-seat-map-held/u)
+
+  assert.match(result.parts.get('seat-map'), /@keyframes ui-seat-map-held/u)
+})
+
 const stripCssComments = css => css.replaceAll(/\/\*[\s\S]*?\*\//gu, '')
 
 const animationKeywords = new Set([
@@ -692,7 +723,7 @@ const rulesWithAncestors = (css, ancestors = []) =>
 
     if (node.header.startsWith('@')) return rulesWithAncestors(node.body, [...ancestors, node.header])
 
-    return [{ ancestors, body: node.body }]
+    return [{ ancestors, body: node.body, selectors: splitCssSelectors(node.header) }]
   })
 
 test('every component stylesheet defines the keyframes its animations run', async () => {
@@ -728,7 +759,7 @@ test('ThemeToggle ships the glow, angle and spin its hover border references', a
     []
   )
 
-  assert.deepEqual([...animationNames(part)], ['ui-theme-toggle-border-spin'])
+  assert.deepEqual([...animationNames(part)], ['ui-theme-toggle-border-spin', 'ui-theme-dots'])
 
   assert(keyframeNames(part).has('ui-theme-toggle-border-spin'))
 
@@ -759,6 +790,40 @@ test('ThemeToggle ships the glow, angle and spin its hover border references', a
 
     assert.match(css, /@property --_ui-theme-toggle-border-angle\b/u, bundle)
   }
+})
+
+test('the dots theme transition ships with ThemeToggle and leaves other view transitions alone', () => {
+  const root = 'html[data-ui-theme-dots]::view-transition'
+  const result = partitionComponentCss([
+    [
+      '@layer lumen.components {',
+      '.ui-theme-toggle { color: red; }',
+      `${root}-old(root), ${root}-new(root) { mix-blend-mode: normal; }`,
+      `${root}-new(root) { animation: ui-theme-dots 1s; }`,
+      '@property --_ui-theme-dots-radius { syntax: "<length>"; inherits: false; initial-value: 0px; }',
+      '@keyframes ui-theme-dots { to { --_ui-theme-dots-radius: 1px; } }',
+      '}'
+    ].join('\n')
+  ])
+  const part = result.parts.get('theme-toggle')
+
+  assert.doesNotMatch(result.foundation, /theme-dots|view-transition/u)
+
+  assert.match(part, /@property --_ui-theme-dots-radius/u)
+
+  assert.match(part, /@keyframes ui-theme-dots/u)
+})
+
+test('every view transition rule in the shared stylesheet waits for the dots attribute', async () => {
+  const css = stripCssComments(await read('packages/lumen/styles.css'))
+  const selectors = [...css.matchAll(/[^\s,{}]*::view-transition[\w-]*\([^)]*\)/gu)].map(([selector]) => selector)
+
+  assert(selectors.length > 0)
+
+  assert.deepEqual(
+    selectors.filter(selector => !selector.startsWith('html[data-ui-theme-dots]::')),
+    []
+  )
 })
 
 test('Anchor and WorldMap resolve every custom property they read without a fallback', async () => {
@@ -873,7 +938,7 @@ test('starter templates and docs read only custom properties that Lumen or the p
 
 test('theme font faces point at packaged woff2 files in the umbrella and Core packages', async () => {
   for (const pkg of ['lumen', 'core']) {
-    for (const theme of ['luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura']) {
+    for (const theme of ['luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura', 'dots']) {
       const path = new URL(`../packages/${pkg}/styles/themes/${theme}.css`, import.meta.url)
       const css = await readFile(path, 'utf8')
       const urls = [...css.matchAll(/url\("([^"]+)"\)/gu)].map(match => match[1])
@@ -1203,7 +1268,17 @@ test('surfaces share a softer, overridable line that each element mixes from its
 
   // Controls keep the full line, and the rich text editor is a field.
   assert.match(css, /\.ui-checkbox \{[^}]*border: var\(--ui-border-width, 1px\) solid hsl\(var\(--line\)\);/u)
-  assert.match(css, /\.ui-input-group \{[^}]*border: var\(--ui-border-width, 1px\) solid hsl\(var\(--line\)\);/u)
+  const group = styleRules(css).find(rule => rule.selectors.includes('.ui-input-group'))
+  assert.ok(group)
+  assert.ok(
+    group.body.includes('--_ui-field-edge: var(--ui-field-border-color, var(--_ui-field-rest-edge, hsl(var(--line))));')
+  )
+  assert.ok(group.body.includes('border: 0 solid var(--_ui-field-frame, var(--_ui-field-edge));'))
+  assert.ok(
+    group.body.includes(
+      'border-width: var(--ui-field-border-width, var(--_ui-field-border-width, var(--ui-border-width, 1px)));'
+    )
+  )
   assert.match(css, /\.ui-rich-text-editor \{\s*border-color: hsl\(var\(--line\)\);/u)
 })
 
@@ -1284,6 +1359,18 @@ test('read-only badges stay pills while interactive tags share the control radiu
   )
 })
 
+// A joined field can suppress its own ring and an underline can move it below the field.
+// Otherwise the border, attached ring and halo must all follow the current brand or danger color.
+const assertFieldFocusRing = body => {
+  const shadow = '0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18)'
+  const compact = body.replaceAll(/\s+/gu, ' ').replaceAll(/\( | \)/gu, match => match.trim())
+
+  assert.ok(body.includes('--_ui-field-ring: var(--brand);'))
+  assert.ok(body.includes('--_ui-field-edge: hsl(var(--_ui-field-ring));'))
+  assert.ok(body.includes('border-color: hsl(var(--_ui-field-ring));'))
+  assert.ok(compact.includes(`box-shadow: var(--ui-field-focus-shadow, var(--_ui-field-focus-shadow, ${shadow}));`))
+}
+
 test('open pickers keep the field focus ring', async () => {
   for (const [path, pickers] of [
     ['packages/lumen/styles.css', ['select', 'date-picker']],
@@ -1301,10 +1388,7 @@ test('open pickers keep the field focus ring', async () => {
       )
 
       assert.ok(open, `${path}: ${selector}`)
-      assert.match(
-        open.body,
-        /--_ui-field-ring: var\(--brand\);\s*border-color: hsl\(var\(--_ui-field-ring\)\);\s*box-shadow:\s*0 0 0 1px hsl\(var\(--_ui-field-ring\)\),\s*0 0 0 4px hsl\(var\(--_ui-field-ring\) \/ 0\.18\);/u
-      )
+      assertFieldFocusRing(open.body)
 
       // The open ring consumes this variable so invalid pickers retain their danger treatment.
       assert.ok(invalid && rules.indexOf(invalid) > rules.indexOf(open), `${path}: invalid ${picker}`)
@@ -1329,17 +1413,15 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
     ...fields.map(field => [`packages/core/styles/parts/${field}.css`, [field]])
   ]) {
     const css = await read(path)
-    const rules = styleRules(css)
+    const rules = rulesWithAncestors(css)
 
     for (const field of owned.map(name => `.ui-${name}`)) {
       const focus = rules.find(rule => rule.selectors.includes(`${field}:not(.ui-input-group > *):focus-visible`))
 
       assert.ok(focus, `${path}: focus ${field}`)
 
-      assert.match(
-        focus.body,
-        /--_ui-field-ring: var\(--brand\);\s*border-color: hsl\(var\(--_ui-field-ring\)\);\s*outline: 2px solid transparent;\s*outline-offset: 0;\s*box-shadow:\s*0 0 0 1px hsl\(var\(--_ui-field-ring\)\),\s*0 0 0 4px hsl\(var\(--_ui-field-ring\) \/ 0\.18\);/u
-      )
+      assertFieldFocusRing(focus.body)
+      assert.match(focus.body, /outline: 2px solid transparent;\s*outline-offset: 0;/u)
 
       // A Select has no read-only state. Elsewhere the ring must come after the read-only rule, which
       // clears the resting shadow.
@@ -1380,7 +1462,61 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
       if (field === '.ui-input' || field === '.ui-select') {
         assert.ok(exclusions.includes('[aria-expanded="true"]'), `${path}: ${field} hover excludes open pickers`)
       }
-      assert.match(hover.body, /border-color: color-mix\(in srgb, hsl\(var\(--line\)\), hsl\(var\(--ink\)\) 18%\);/u)
+      assert.match(
+        hover.body,
+        /--_ui-field-edge: var\(\s*--ui-field-border-color,\s*var\(--_ui-field-hover-edge, color-mix\(in srgb, hsl\(var\(--line\)\), hsl\(var\(--ink\)\) 18%\)\)\s*\);/u
+      )
+      assert.ok(hover.body.includes('border-color: var(--_ui-field-frame, var(--_ui-field-edge));'))
+
+      const variant = name => {
+        const scope = `@scope ([data-ui-field-variant="${name}"]) to ([data-ui-field-variant])`
+
+        return rules
+          .filter(rule => rule.selectors.includes(field) && rule.ancestors.includes(scope))
+          .map(rule => rule.body)
+          .join('\n')
+      }
+      const filled = variant('filled')
+      const underline = variant('underline')
+      const quiet = variant('quiet')
+
+      for (const body of [filled, underline]) {
+        assert.ok(
+          body.includes('--_ui-field-hover-edge: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);')
+        )
+      }
+      assert.ok(filled.includes('--_ui-field-frame: transparent;'))
+      assert.ok(filled.includes('--_ui-field-shadow: inset 0 -1.5px 0 var(--_ui-field-edge);'))
+      assert.ok(underline.includes('--_ui-field-border-width: 0 0 1.5px;'))
+      assert.ok(underline.includes('--_ui-field-focus-shadow: 0 1.5px 0 hsl(var(--_ui-field-ring));'))
+      assert.ok(quiet.includes('--_ui-field-frame: transparent;'))
+      assert.ok(quiet.includes('--_ui-field-shadow: none;'))
+
+      // Soft is a tinted, rounded field with no frame at rest; inset keeps the frame and adds a well.
+      const soft = variant('soft')
+      const inset = variant('inset')
+
+      assert.ok(soft.includes('--_ui-field-frame: transparent;'), `${path}: soft ${field} drops the frame`)
+      assert.ok(soft.includes('--_ui-field-radius: var(--ui-radius);'), `${path}: soft ${field} is rounded`)
+      assert.ok(soft.includes('--_ui-field-shadow: none;'), `${path}: soft ${field} is flat`)
+      assert.match(soft, /--_ui-field-bg: color-mix\(in srgb, hsl\(var\(--brand-soft\)\)/u)
+      assert.match(inset, /--_ui-field-shadow: var\(\s*--_ui-field-well,\s*inset 0 1px 2px/u)
+      assert.ok(!inset.includes('--_ui-field-frame: transparent;'), `${path}: inset ${field} keeps its frame`)
+
+      // Any explicit look first clears the values a theme preset sets as its default look.
+      const resetScope = '@scope ([data-ui-field-variant]) to ([data-ui-field-variant])'
+      const reset = rules.find(rule => rule.selectors.includes(field) && rule.ancestors.includes(resetScope))
+      const firstLook = rules.find(
+        rule =>
+          rule.selectors.includes(field) &&
+          rule.ancestors.includes('@scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant])')
+      )
+
+      assert.ok(reset && rules.indexOf(reset) < rules.indexOf(firstLook), `${path}: explicit looks reset ${field}`)
+
+      for (const value of ['bg', 'frame', 'shadow', 'focus-shadow', 'radius', 'rest-edge', 'border-width']) {
+        assert.ok(reset.body.includes(`--_ui-field-${value}: initial;`), `${path}: reset clears --_ui-field-${value}`)
+      }
     }
 
     // The old inset well and the violet hover are gone; hover yields to focus.
@@ -1407,6 +1543,254 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
     await read('packages/core/styles/effects/glass.css'),
     /0 0 0 1px hsl\(var\(--_ui-field-ring, var\(--brand\)\)\)/u
   )
+})
+
+test('theme presets give unnamed fields their own look and yield to any explicit look', async () => {
+  const looks = {
+    paper: ['--_ui-field-border-width: 0 0 1.5px;', '--_ui-field-shadow: none;'],
+    luminous: ['--_ui-field-radius: var(--ui-radius);', 'hsl(var(--brand-soft))'],
+    signal: ['--_ui-field-border-width: 2px;', '4px 4px 0 hsl(var(--_ui-field-ring))'],
+    voltage: ['--_ui-field-hover-edge: hsl(var(--ink-soft));', '--_ui-field-shadow: none;'],
+    aura: ['--_ui-field-frame: transparent;', '--_ui-field-radius: var(--ui-radius);'],
+    dots: ['--_ui-field-radius: var(--ui-radius);', '0 0 0 2px hsl(var(--surface))'],
+    mono: ['--_ui-field-shadow: none;', '--_ui-field-focus-shadow: 0 0 0 1px hsl(var(--_ui-field-ring));'],
+    studio: ['--_ui-field-shadow: var(--_ui-field-well);', '0 0 0 3px hsl(var(--_ui-field-ring) / 0.16)']
+  }
+
+  // The formatter may wrap a long scope header, so compare headers with their whitespace collapsed.
+  const normalize = header => header.replaceAll(/\s+/gu, ' ').replaceAll('( ', '(').replaceAll(' )', ')')
+
+  for (const [preset, expected] of Object.entries(looks)) {
+    for (const path of [`packages/lumen/styles/themes/${preset}.css`, `packages/core/styles/themes/${preset}.css`]) {
+      const rules = rulesWithAncestors(await read(path))
+      // The root skips an element that names a look, and the scope stops at one inside it.
+      const scope = `@scope ([data-lumen-preset="${preset}"]:not([data-ui-field-variant])) to ([data-lumen-preset], [data-ui-field-variant])`
+      const defaults = rules.filter(
+        rule =>
+          rule.ancestors[0] === '@layer lumen.components.field-defaults' &&
+          rule.ancestors.map(normalize).includes(scope) &&
+          rule.selectors.includes('.ui-input')
+      )
+      const body = defaults.map(rule => rule.body.replaceAll(/\s+/gu, ' ')).join('\n')
+
+      assert.ok(defaults.length > 0, `${path}: default field look`)
+
+      for (const declaration of expected) assert.ok(body.includes(declaration), `${path}: ${declaration}`)
+
+      // Theme defaults only set private values, so --ui-field-* overrides and state rules keep working.
+      assert.doesNotMatch(body, /(?:^|[\s;])(?:border|background|box-shadow|border-radius)(?:-[\w-]+)?:/u)
+    }
+  }
+
+  const css = await read('packages/lumen/styles.css')
+
+  // Frameless looks bring their frame back when more contrast is requested or colors are forced.
+  assert.match(
+    css,
+    /@media \(prefers-contrast: more\), \(forced-colors: active\) \{\s*@scope \(\[data-ui-field-variant="soft"\]\) to \(\[data-ui-field-variant\]\) \{[^}]*--_ui-field-frame: initial;/u
+  )
+
+  // Filled and Quiet draw no frame at rest, so forced colors bring it back as well.
+  assert.match(
+    css,
+    /@media \(prefers-contrast: more\), \(forced-colors: active\) \{\s*@scope \(\[data-ui-field-variant="filled"\], \[data-ui-field-variant="quiet"\]\) to \(\[data-ui-field-variant\]\) \{[^}]*--_ui-field-frame: initial;/u
+  )
+})
+
+test('fields keep their look with autofill, under forced colors and with enlarged text', async () => {
+  const css = await read('packages/lumen/styles.css')
+  const rules = rulesWithAncestors(css)
+  const find = (selector, media) =>
+    rules.filter(rule => rule.selectors.includes(selector) && (media ? rule.ancestors.includes(media) : true))
+  const body = (selector, media) =>
+    find(selector, media)
+      .map(rule => rule.body.replaceAll(/\s+/gu, ' '))
+      .join('\n')
+
+  // The height follows the text line, so scaled text never clips inside a single-line field.
+  for (const selector of ['.ui-input', '.ui-select', '.ui-input-otp']) {
+    assert.ok(body(selector).includes('calc(1lh + 0.75rem)'), `${selector} text floor`)
+  }
+
+  // Retain the browser's paired fill and ink, even when the user changes themes.
+  for (const selector of ['.ui-input:autofill', '.ui-textarea:autofill', '.ui-select:autofill']) {
+    const autofill = body(selector)
+
+    assert.ok(autofill.includes('caret-color: currentColor;'), `${selector} caret`)
+    assert.doesNotMatch(autofill, /(?:text-fill-color|transition|background):/u)
+    assert.ok(autofill.includes('--_ui-field-rest-edge:'), `${selector} cue`)
+  }
+
+  const forced = '@media (forced-colors: active)'
+
+  // Under forced colors, errors are dashed and disabled fields are GrayText.
+  for (const field of ['.ui-input', '.ui-textarea', '.ui-select', '.ui-input-otp']) {
+    assert.ok(
+      body(`${field}:is([aria-invalid="true"], :user-invalid)`, forced).includes('border-style: dashed;'),
+      field
+    )
+    assert.ok(body(`${field}:disabled`, forced).includes('border-color: GrayText;'), field)
+  }
+})
+
+test('selection controls show hover, error, disabled and forced-colors states', async () => {
+  const css = await read('packages/lumen/styles.css')
+  const rules = rulesWithAncestors(css)
+  const body = (selector, media) =>
+    rules
+      .filter(rule => rule.selectors.includes(selector) && (media ? rule.ancestors.includes(media) : true))
+      .map(rule => rule.body.replaceAll(/\s+/gu, ' '))
+      .join('\n')
+  const hover = '@media (hover: hover)'
+  const forced = '@media (forced-colors: active)'
+  const motion = '@media (prefers-reduced-motion: no-preference)'
+
+  // Hover adds a halo outside the box, so hit sizes and layout stay put.
+  for (const selector of [
+    '.ui-checkbox:not(:checked, :indeterminate, :disabled, [aria-invalid="true"], :user-invalid):hover',
+    '.ui-radio-group input[type="radio"]:not(:checked, :disabled, [aria-invalid="true"], :user-invalid):hover',
+    '.ui-switch:enabled:hover'
+  ]) {
+    assert.ok(body(selector, hover).includes('box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);'), selector)
+  }
+
+  // Invalid empty controls draw a 2px danger edge.
+  for (const selector of [
+    '.ui-checkbox:is([aria-invalid="true"], :user-invalid):not(:checked, :indeterminate)',
+    '.ui-switch:is([aria-invalid="true"], :user-invalid):not(:checked)',
+    '.ui-radio-group input[type="radio"]:is([aria-invalid="true"], :user-invalid):not(:checked)'
+  ]) {
+    assert.ok(body(selector).includes('box-shadow: inset 0 0 0 1px hsl(var(--danger));'), selector)
+  }
+
+  for (const selector of ['.ui-checkbox:disabled', '.ui-switch:disabled']) {
+    assert.ok(body(selector).includes('cursor: not-allowed;'), selector)
+  }
+
+  // Press travel only runs when motion is welcome.
+  assert.ok(body('.ui-checkbox:enabled:active', motion).includes('scale:'))
+  assert.ok(body('.ui-switch:enabled:active::before', motion).includes('scale:'))
+  assert.equal(body('.ui-checkbox:enabled:active'), body('.ui-checkbox:enabled:active', motion))
+
+  assert.ok(body('.ui-switch::before').includes('background: hsl(var(--ink-muted));'))
+  assert.ok(
+    body('.ui-selection-card--chip > label:has(> :is(input:checked, [aria-checked="true"]))::before').includes(
+      'clip-path: polygon('
+    )
+  )
+
+  // Forced colors keep the switch thumb visible against its track in both states.
+  assert.ok(body('.ui-switch', forced).includes('forced-color-adjust: none;'))
+  assert.ok(body('.ui-switch::before', forced).includes('background: CanvasText;'))
+  assert.ok(body('.ui-switch:checked:not(:disabled)', forced).includes('background: Highlight;'))
+  assert.ok(body('.ui-switch:checked:not(:disabled)::before', forced).includes('background: HighlightText;'))
+
+  // A chip hides its control, so its selected fill survives forced colors.
+  assert.ok(
+    body('.ui-selection-card.ui-selection-card--chip:has(> label > input:checked) > label', forced).includes(
+      'background: Highlight;'
+    )
+  )
+
+  // Selection cards mark errors with a dashed edge and disabled cards with GrayText.
+  assert.ok(
+    body('.ui-selection-card:has(> label > input:user-invalid) > label', forced).includes('border-style: dashed;')
+  )
+  assert.ok(body('.ui-selection-card:has(> label > input:disabled) > label', forced).includes('color: GrayText;'))
+})
+
+test('pickers, search, dates and passwords show their action cues', async () => {
+  const css = await read('packages/lumen/styles.css')
+  const rules = styleRules(css)
+  // A selector can also appear in shared lists, such as the font roots, so read every rule naming it.
+  const body = selector =>
+    rules
+      .filter(rule => rule.selectors.includes(selector))
+      .map(rule => rule.body)
+      .join('\n')
+
+  // Select and Combobox share a heavier chevron in a private ink that state rules darken.
+  for (const selector of ['.ui-select', '.ui-combobox > .ui-input[role="combobox"]']) {
+    const chevron = body(selector)
+
+    assert.ok(chevron.includes('--_ui-field-chevron-ink: var(--ink-soft);'), `${selector} chevron ink`)
+    assert.ok(chevron.includes('hsl(var(--_ui-field-chevron-ink)) calc(50% + 0.9px)'), `${selector} chevron weight`)
+    assert.match(chevron, /background-size:\s*0\.35rem 0\.35rem,\s*0\.35rem 0\.35rem;/u)
+  }
+
+  assert.ok(
+    rules.some(
+      rule =>
+        rule.selectors.some(selector => selector.startsWith('.ui-select:not(') && selector.includes(':hover')) &&
+        rule.body.includes('--_ui-field-chevron-ink: var(--ink);')
+    )
+  )
+
+  // An authored InputGroup icon replaces the standalone magnifier.
+  const search = body('input.ui-search-field:not(:where(.ui-input-group:has(> .ui-icon, > lumen-icon) *))')
+
+  assert.ok(search.includes('--_ui-field-radius: var(--_ui-search-radius, 999px);'))
+  assert.match(search, /radial-gradient\(\s*circle closest-side,/u)
+  assert.match(search, /background-position:\s*var\(--_ui-search-side, left\)/u)
+  assert.match(search, /padding-inline: calc\(var\(--_ui-search-inset\) \+ 1\.5rem\)/u)
+  assert.deepEqual(
+    selectorFamilies('input.ui-search-field:not(:where(.ui-input-group:has(> .ui-icon, > lumen-icon) *))'),
+    ['search-field']
+  )
+
+  assert.ok(search.includes("stroke='CanvasText'"))
+  assert.ok(body('.ui-number-field__stepper > button[type="button"]').includes('grid-area: 1 / 1;'))
+  assert.ok(
+    body('.ui-number-field__stepper:has(> button:not([hidden])) > .ui-number-field').includes('text-align: center;')
+  )
+
+  for (const owner of ['.ui-field', '.ui-field > lumen-number-field']) {
+    assert.ok(body(`${owner} > .ui-number-field__stepper`).includes('grid-area: 1 / 1;'))
+    assert.ok(
+      body(`${owner} > .ui-number-field__stepper > .ui-number-field`).includes(
+        'height: var(--_ui-field-inside-height);'
+      )
+    )
+  }
+
+  // The glyph keeps its shape in RTL; only its side and offsets change with the nearest dir attribute.
+  for (const [direction, side] of [
+    ['rtl', 'right'],
+    ['ltr', 'left']
+  ]) {
+    assert.ok(body(`[dir="${direction}"]`).includes(`--_ui-search-side: ${side};`), `${direction} search side`)
+  }
+
+  // A line can't follow a pill, so underline squares the search field.
+  const underline = rulesWithAncestors(css).find(
+    rule =>
+      rule.selectors.includes('.ui-search-field') &&
+      rule.ancestors.includes('@scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant])')
+  )
+
+  assert.ok(underline?.body.includes('--_ui-search-radius: 0px;'))
+
+  // The DatePicker glyph sits on its own tile, which turns brand while the calendar is open.
+  const icon = body('.ui-date-picker__icon')
+
+  assert.ok(icon.includes('background: hsl(var(--surface-muted));'))
+  assert.ok(icon.includes('color: hsl(var(--ink-soft));'))
+  assert.ok(
+    body('.ui-date-picker__trigger[aria-expanded="true"] .ui-date-picker__icon').includes(
+      'background: hsl(var(--brand-soft));'
+    )
+  )
+
+  // The password toggle reads as a button at rest and takes the brand tint once the value shows.
+  assert.ok(body('.ui-password-field__control > .ui-button').includes('background: hsl(var(--ink) / 0.06);'))
+  assert.ok(
+    body('.ui-password-field__control > .ui-button[aria-pressed="true"]:not(:disabled)').includes(
+      'background: hsl(var(--brand-soft));'
+    )
+  )
+
+  // A plain text field gains no glyph or tile: only search and pickers draw background images.
+  assert.doesNotMatch(body('.ui-input'), /background-image:\s*(?:radial|linear)-gradient/u)
 })
 
 test('generated theme wrappers expose exactly the declared public theme imports', async () => {

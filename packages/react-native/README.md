@@ -213,6 +213,107 @@ when invalid and focus in danger, and fill read-only and disabled fields with th
 at full opacity. `LumenTextField` treats `readOnly` as read-only, not disabled. The password field
 toggles visibility with an eye icon button inside the field.
 
+## Validate and submit a form
+
+`useLumenForm` works with the values already in your screen. Use `validate` to compare fields
+before saving. Both callbacks can return the same errors as `LumenErrorSummary`, immediately
+or in a promise. Return nothing or an empty result for success.
+
+```tsx
+const [email, setEmail] = useState('')
+const emailRef = useRef<TextInput>(null)
+const form = useLumenForm({
+  failureMessage: 'Could not save your email. Try again.',
+  validate: () => email.trim() ? null : { email: 'Enter your email.' },
+  submit: signal => saveEmail(email.trim(), signal)
+})
+
+return (
+  <LumenStack gap="md">
+    <LumenErrorSummary
+      errors={form.errors}
+      onSelectError={error => {
+        if (error.name === 'email') emailRef.current?.focus()
+      }}
+    />
+    <LumenFieldGroup label="Email" required {...form.field('email')}>
+      <LumenTextField
+        ref={emailRef}
+        value={email}
+        onChangeText={value => {
+          form.edit('email')
+          setEmail(value)
+        }}
+      />
+    </LumenFieldGroup>
+    <LumenButton loading={form.pending} onPress={() => { void form.submit() }}>Save</LumenButton>
+  </LumenStack>
+)
+```
+
+Import `TextInput` as a type from `react-native`. The summary receives accessibility focus when
+errors appear. A field shows its first message, and the summary lists every message. Use a
+`label` on a field error to name it in the summary. `edit(name)` clears that field's errors and
+keeps the others. Call `reset()` alongside a draft reset. Editing, resetting and unmounting abort
+the signal and discard late responses. A repeated submit while pending returns `false`.
+Only a successful save of the current draft returns `true`.
+
+## Form looks and layout
+
+Wrap a form, or the whole app, in `LumenFormAppearance` to change how every framed field looks.
+Nothing changes without it, the nearest one wins, and an omitted prop keeps the outer value.
+
+- `fieldVariant`: `outline` (default), `filled`, `underline`, `quiet`, `soft` or `inset`. Soft fields have
+  a rounded tint. Inset fields keep a border on devices without inner shadows. Focus, errors, and disabled
+  and read-only fields stay visible in every look. One-time-code cells always keep an edge.
+- `labelPlacement`: `top` (default), `inside` the frame, or `start`, beside the control from 400
+  points of field width. `start` returns to the top in narrow fields and at accessibility text
+  sizes. Checkboxes, switches, choices and code cells keep their label on top.
+
+`LumenFieldSet` joins related fields in one frame. Wrap a field in `LumenFieldSetItem` to give it a
+`half` or `third` of a row. `LumenFieldGroup` is still the label, description and error around one field.
+`LumenFormSection` puts its title beside the fields from 640 points of width, and `LumenFormActions` ends
+the form.
+
+```tsx
+;<LumenFormAppearance fieldVariant="filled" labelPlacement="inside">
+  <LumenFormSection description="Printed on every invoice." divider={false} title="Billing address">
+    <LumenFieldSet legend="Address">
+      <LumenFieldGroup label="Street">
+        <LumenTextField onChangeText={setStreet} value={street} />
+      </LumenFieldGroup>
+      <LumenFieldSetItem span="half">
+        <LumenFieldGroup label="City">
+          <LumenTextField onChangeText={setCity} value={city} />
+        </LumenFieldGroup>
+      </LumenFieldSetItem>
+      <LumenFieldSetItem span="half">
+        <LumenFieldGroup label="Postcode">
+          <LumenTextField onChangeText={setPostcode} value={postcode} />
+        </LumenFieldGroup>
+      </LumenFieldSetItem>
+    </LumenFieldSet>
+  </LumenFormSection>
+  <LumenFormActions status={status}>
+    <LumenButton onPress={save}>Save</LumenButton>
+  </LumenFormActions>
+</LumenFormAppearance>
+```
+
+Status changes are announced politely. `sticky` draws `LumenFormActions` as a bar with safe-area padding;
+render it below your `ScrollView`. In the `footer` of `LumenScreen`, which already clears the safe area,
+leave it off.
+
+`LumenCheckboxCard` and `LumenRadioCardGroup` also take `variant="tile"`, with a larger icon over the text,
+and `variant="chip"`, a compact pill with a label and icon. `LumenChoiceList` joins either one as rows in a
+single frame:
+
+```tsx
+;<LumenChoiceList legend="Delivery speed">
+  <LumenRadioCardGroup label="Delivery speed" onValueChange={setSpeed} options={speeds} value={speed} />
+</LumenChoiceList>
+```
+
 ## Option lists, codes and display states
 
 Picker, Autocomplete results and Mentions suggestions open an option list on the surface with the
@@ -232,8 +333,13 @@ stars in the warning tone, with the rest of the scale in the line color.
 `LumenStat` reads label, value and description on a neutral card with an optional icon tile. Its
 `tone` colors the value and tile; the default, `neutral`, keeps the value in ink. `LumenEmptyState`
 is a centered dashed panel, `LumenErrorState` a neutral framed panel whose graphic carries the tone,
-and `LumenDisclosure` a framed panel whose chevron turns in a neutral circle, respecting reduced
-motion.
+and `LumenDisclosure` a framed panel whose chevron turns in a neutral circle.
+
+`LumenDisclosure` and `LumenAccordion` animate height and opacity as they open and close. You can
+nest panels without calling `LayoutAnimation`. An open panel follows its content's natural height.
+Closing hides the content from touch, keyboard focus on web and assistive technology immediately,
+then unmounts it when the animation ends. Interactive `LumenCard` surfaces compress gently on press
+and spring back on release. With reduced motion, panels change immediately and cards stay still.
 
 `mixLumenColors(first, second, weight)` mixes two `#RRGGBB` colors like CSS
 `color-mix(in srgb, first weight, second)`, for product surfaces that match these tones.
@@ -265,7 +371,9 @@ ink label; other destinations stay muted, and the bar draws a surface-line hairl
 `LumenSectionHeader` titles sections at 18pt in the theme's heading face, weight and tracking (bold
 by default, serif in Paper) with a muted count pill, `LumenSettingsRow` uses a 15pt semibold label
 over a 13pt muted description, and `LumenSkeleton` pulses its strong-surface fill between full and
-55% opacity, holding still when reduce motion is on.
+55% opacity, holding still when reduce motion is on. Use `<LumenSkeleton pattern="dots" />`
+to apply the same pulse to a dotted grid. Without a `pattern`, the fill is dotted in the Dots theme
+and solid elsewhere; pass `pattern="solid"` to keep a solid fill there.
 
 ## Rows, links and segmented controls
 
@@ -374,6 +482,9 @@ Native `accessibilityLabelledBy` accepts one or more consumer-owned label IDs wi
 `aria-labelledby` overriding those references.
 Checkbox and Toggle expose their visible `description` as an accessibility hint unless the consumer
 supplies `accessibilityHint`, including an intentionally empty hint.
+While off, Toggle draws its thumb in `inkMuted` over a `surfaceStrong` track, which keeps at least
+3:1 contrast in every packaged theme. The web renderer adds an `inkMuted` edge; the iOS and Android
+system switches draw none.
 Cards accept semantic `padding` and `radius` roles while preserving the extra-large/large defaults.
 Status bars use a distinct decorative icon for every tone and accept an `icon` graphic, such as
 `LumenWifiOffIconGraphic` from `/icons/wifi-off`, when a product needs a more specific symbol, so
@@ -510,6 +621,13 @@ const destinations = [
   onReselect={scrollDestinationToTop}
 />
 ```
+
+Use `layout="adaptive"` to switch from a bottom bar to a vertical rail at 768 points. Set
+`railMinWidth` to change the breakpoint. For the parent, use
+`resolveLumenNavigationLayout('adaptive', width, railMinWidth)` to choose a row for the rail and
+a reversed column for the bottom bar. Keep the navigation first in both layouts. The collapsible
+bar measures the labels and accessory together so that wrapped text fits. The adaptive rail stays
+visible on tablets. An explicit `layout="rail"` respects `visible` without animating its height.
 
 Set `layout="rail"` for vertical, leading-aligned destination rows beside tablet or desktop
 content. The default `layout="bar"` keeps compact bottom navigation. Both layouts share item IDs,
@@ -756,10 +874,10 @@ a deep teal brand, a 10pt base radius and Montserrat with 700 headings. Classic 
 rounded controls, token depth and comfortable density. Register its bundled Montserrat font as
 described below and opt in with `fonts="bundled"`; otherwise it keeps the system font.
 
-### Luminous, Voltage, Signal, Studio and Aura
+### Luminous, Voltage, Signal, Studio, Aura and Dots
 
-Import `luminousTheme`, `voltageTheme`, `signalTheme`, `studioTheme` and `auraTheme` from
-`/themes/luminous`, `/themes/voltage`, `/themes/signal`, `/themes/studio`, `/themes/mono` and `/themes/aura`. Each one
+Import `luminousTheme`, `voltageTheme`, `signalTheme`, `studioTheme`, `monoTheme`, `auraTheme` and `dotsTheme` from
+`/themes/luminous`, `/themes/voltage`, `/themes/signal`, `/themes/studio`, `/themes/mono`, `/themes/aura` and `/themes/dots`. Each one
 also carries typography, control shape, depth, outline width and density:
 
 | Theme    | Font                              | Actions                        | Depth                       | Density     |
@@ -769,12 +887,17 @@ also carries typography, control shape, depth, outline width and density:
 | Signal   | Bricolage Grotesque, 800 headings | Outlined with an offset shadow | Hard offset, 1.5pt outlines | Comfortable |
 | Studio   | Inter, 600 headings               | Rounded, ink fill              | Hairline rings, flat cards  | Compact     |
 | Aura     | Geist, 600 headings               | Rounded, brand gradient fill   | Brand-tinted glow           | Comfortable |
+| Dots     | Geist, 600 headings               | Pill, orange actions           | Ring                        | Comfortable |
 
 Studio is a dense, quiet theme for pro tools. It uses pure grays and sets `brandSolid` to the ink
 color, so primary actions fill with ink. One blue, shared by `brand` and `chartBrand`, marks links,
 selection, focus and the first chart series, and a violet `accent` keeps the second series distinct.
 Radii are 4, 6 and 8pt. Its `flatCards` flag keeps cards at full-strength borders without a shadow,
 while menus, dialogs and sheets keep a ring and shadow.
+
+Dots fades still brand dots over the top 16pt of default cards without changing their layout. Muted
+and tonal cards stay flat, and Increase Contrast (iOS) or High contrast text (Android) removes the
+dots. Color overrides such as `colors: { brandSolid }` keep the treatment in the new brand.
 
 Aura is a bright product theme with violet-tinted neutrals, Geist type and 8, 12 and 20pt radii. Its
 primary fills run from violet to blue, and its `'glow'` elevation lifts surfaces with a brand-tinted
@@ -1258,6 +1381,26 @@ quiet zones and scanner-safe contrast. See the [QRCode contract](https://github.
 The Android adapter uses the Apache-2.0 ZXing core encoder; SwiftUI uses Core Image
 and React Native reuses the web catalog's uqr engine. No runtime request is needed.
 
+Set `shape` to `square`, `rounded`, `dots`, `fluid`, `bars` or `leaf`. Position markers match the
+shape unless you choose `corners` (`square`, `rounded`, `circle` or `leaf`). Use hex colors for
+`color`, `background`, `cornerColor` and `gradientColor`. A second color enables a linear gradient.
+Set `gradient="radial"` for a blend from the center. A `logo` accepts a local image, a URL or a
+React element. It raises error correction to H. Use a local asset for offline use and check the
+finished code with a scanner at its intended size.
+
+```tsx
+;<LumenQRCode
+  label="Project link"
+  value={url}
+  shape="rounded"
+  color="#1d4ed8"
+  gradientColor="#4c1d95"
+  corners="circle"
+  logo={projectIcon}
+  logoSize={0.16}
+/>
+```
+
 `LumenCascader` opens its drill-down panel from a field-style trigger and closes it after a leaf
 selection. It treats malformed decoded paths as unavailable selections, browses validated tree branches and emits controlled leaf paths,
 with localized navigation and safe loading/error states. See the
@@ -1289,7 +1432,7 @@ Both retain unknown host values and disabled records. See the
 [TreeSelect](https://github.com/santi020k/lumen/blob/main/docs/native-parity/tree-select.md) and [Transfer](https://github.com/santi020k/lumen/blob/main/docs/native-parity/transfer.md)
 contracts for localization, state guards and adapter APIs.
 
-`LumenCarousel` provides controlled native slide paging and localized navigation.
+`LumenCarousel` provides controlled native slide paging and localized navigation. Pass `locale="es"` for Spanish carousel labels and TreeSelect expansion states.
 Malformed decoded slide collections, IDs or labels resolve to the existing invalid state before
 identity and keyboard state derivation. Decoded tree, table, command, transfer, kanban, tour, stepper
 and mentions collections are validated before models, hooks or renderers access their fields.
@@ -1300,7 +1443,8 @@ Malformed optional color swatches are ignored without disabling the editable col
 See the [Carousel](https://github.com/santi020k/lumen/blob/main/docs/native-parity/carousel.md) and
 [Tooltip](https://github.com/santi020k/lumen/blob/main/docs/native-parity/tooltip.md) contracts for adapter-specific state APIs.
 
-`LumenCommand` provides controlled grouped command search and host activation.
+`LumenCommand` scrolls the highlighted command into view and announces a changed count and
+selection together. Use `formatCount` and `formatActive` to localize those messages.
 `LumenTreeGrid` presents controlled hierarchical records with labeled native cells.
 See the [Command](https://github.com/santi020k/lumen/blob/main/docs/native-parity/command.md) and
 [TreeGrid](https://github.com/santi020k/lumen/blob/main/docs/native-parity/tree-grid.md) contracts for state, localization and cell guards.
@@ -1571,7 +1715,72 @@ another provider or context bridge. Outside press, Escape, and Android Back requ
 Provide `initialFocusRef` for the first panel control; otherwise focus enters a named panel header.
 Focus returns to the trigger on close. Reduced motion disables its entrance animation.
 
+## Dots
+
+Use `LumenDotVeil` to hide a spoiler or answer until the reader taps the dots or the toggle.
+The toggle stays available to screen readers and keyboards. Set `defaultOpen` for the initial state
+or control it with `open` and `onOpenChange`. For translated actions pass
+`labels={{ show: 'Mostrar {label}', hide: 'Ocultar {label}' }}`. Native views unmount the
+covered children after measurement. Keep any draft state in the parent. For a sensitive value
+that must load only on request, use `LumenSecretValue`.
+
+```tsx
+;<LumenDotVeil label="the answer">
+  <LumenText>Jupiter</LumenText>
+</LumenDotVeil>
+```
+
+The other dot components share a lattice. Loose dots mean pending and settled dots mean done.
+
+```tsx
+import { LumenDotField, LumenDotShape, LumenDotStatus, LumenDotSurface } from '@santi020k/lumen-react-native'
+
+<LumenDotField>
+  <LumenText variant="title">No projects yet</LumenText>
+</LumenDotField>
+
+<LumenDotSurface label={isSaving ? 'Adding card' : 'Card added'} status={isSaving ? 'pending' : 'ready'}>
+  <PaymentCard />
+</LumenDotSurface>
+
+<LumenDotStatus label="Saving" status="pending" />
+
+<LumenDotShape count={online} label={`${online} people online`} text={String(online)} />
+<LumenDotShape label="Favorite" path="M12 2 15 9h7l-6 4 2 8-6-4-6 4 2-8-6-4h7Z" />
+```
+
+- `LumenDotField` puts a slow wave of dots behind its content and fades them out around it. A tap sends
+  a ripple; taps and scrolling still reach the content. Without children it is a plain background.
+- `LumenDotSurface` takes its size from its content. While it is `pending` or in `error` the content
+  can't be seen, pressed or reached by a screen reader. Set `cornerRadius` when the content doesn't use
+  the large theme radius. On Android a hardware keyboard can still focus a control inside hidden
+  content, so also disable the controls until the surface is ready.
+- `LumenDotStatus` is a loader whose dots become a check or a cross. Without a `label` it is
+  decorative. Use `tone="inherit"` and `size="sm"` inside a button.
+- `LumenDotShape` draws one line of text, or one vector `path`, in dots. A new value sends the same dots
+  to the new shape. Until the outline can be read, and on React Native Web, the plain text or path shows.
+
+A changed `label` is announced politely. The native animation driver runs the loops, which stop off
+screen, in the background and with reduced motion, where each component shows one still frame. The
+drawings of one field, surface or shape hold at most 24 MB of bitmaps: a field of 390 by 320 points
+holds 16 MB on a screen with three pixels a point, and each ripple adds 3 MB while it runs.
+
 ## Workflow components
+
+`LumenSwipeCard` offers two choices through a swipe, visible buttons or accessibility actions.
+The start edge follows reading direction. Use a new key for the next item because each card
+commits only once. Use `disabled` to lock every action.
+
+```tsx
+;<LumenSwipeCard
+  key={project.id}
+  startAction={{ label: 'Skip' }}
+  endAction={{ label: 'Save', announcement: 'Project saved' }}
+  onSwipe={direction => review(project.id, direction)}
+>
+  <LumenText>{project.title}</LumenText>
+</LumenSwipeCard>
+```
 
 `LumenInputGroup`, `LumenCharacterCount`, `LumenErrorSummary`, `LumenFilterBar`, `LumenSelectionBar`,
 `LumenAttachment`, `LumenAttachmentList`, `LumenFloatingBadge`, `LumenStatGroup`, `LumenSteps`, and
@@ -1726,7 +1935,7 @@ The stack, page header and insets hook also ship in the `/foundations` entry.
 `LumenWorkspacePanel` keeps heading actions independent of the body. Use `layout="rail"` to
 move the heading beside the content on wide panels at normal font scales. Use `padded={false}`
 for content with its own insets. For app destinations use `LumenNavigationBar` with
-`layout="bar"` or `layout="rail"`. `LumenCollapsibleNavigationBar` supports the same choices.
+`layout="bar"`, `layout="rail"` or `layout="adaptive"`. `LumenCollapsibleNavigationBar` supports the same choices.
 
 A definition's `typography.headingFamily` names an app-registered heading face. Use
 `androidHeadingFamily` for a family with static weights on Android. Both default to the
@@ -1760,7 +1969,10 @@ enable `fonts="bundled"` for JetBrains Mono. The system font remains the default
 `LumenSearchDialog` keeps the query visible while a provider loads. The provider receives the
 trimmed query and an `AbortSignal`. Return `LumenCommandItem` records with stable unique IDs in
 the order they should appear. The dialog cancels work when the query changes or the dialog closes,
-and ignores results from cancelled requests. An error exposes a retry action.
+and ignores results from cancelled requests. An error exposes a retry action. The dialog renders
+a window of results in ranked order and shows each optional `detail` below its label. Resizing the
+window keeps the query. Scrollable sheets keep their body mounted when the heading and actions
+move into the scroll area on short screens or at double text size.
 
 ```tsx
 import { LumenSearchDialog } from '@santi020k/lumen-react-native'

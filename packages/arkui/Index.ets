@@ -42,6 +42,7 @@ export {
   LumenBadgePalette,
   LumenBadgeTone,
   LumenSkeletonMetrics,
+  LumenSkeletonPattern,
   LumenSkeletonShape,
   lumenBadgePalette,
   lumenSkeletonAccessibilityLevel,
@@ -110,6 +111,8 @@ export {
   LumenSpacing,
   LumenTypography
 } from './src/main/ets/tokens/Tokens.generated'
+export { LumenFieldError, LumenFormErrors, LumenFormState, LumenFormSubmission, LumenSubmitStatus } from './src/main/ets/components/FormState'
+export { LumenErrorSummary } from './src/main/ets/components/LumenErrorSummary'
 export { LumenFieldGroup } from './src/main/ets/components/LumenFieldGroup'
 export { LumenSettingsRow } from './src/main/ets/components/LumenSettingsRow'
 export { LumenSearchField } from './src/main/ets/components/LumenSearchField'
@@ -123,6 +126,19 @@ export { LumenButtonGroup } from './src/main/ets/components/LumenButtonGroup'
 export { LumenToast } from './src/main/ets/components/LumenToast'
 export { LumenGraphic } from './src/main/ets/components/LumenGraphic'
 export { LumenBackdrop } from './src/main/ets/components/LumenBackdrop'
+export { LumenDotField } from './src/main/ets/components/LumenDotField'
+export { LumenDotShape } from './src/main/ets/components/LumenDotShape'
+export { LumenDotStatus } from './src/main/ets/components/LumenDotStatus'
+export { LumenDotSurface } from './src/main/ets/components/LumenDotSurface'
+export { LumenDotStatusPattern } from './src/main/ets/components/DotModel'
+export {
+  LumenDotDensity,
+  LumenDotStatusSize,
+  LumenDotStatusState,
+  LumenDotStatusTone,
+  LumenDotSurfaceStatus,
+  LumenDotTone
+} from './src/main/ets/components/Dots'
 export { LumenIllustration } from './src/main/ets/components/LumenIllustration'
 export { LumenImage } from './src/main/ets/components/LumenImage'
 export { LumenSparkline } from './src/main/ets/components/LumenSparkline'
@@ -241,6 +257,10 @@ export { LumenToggleGroup } from './src/main/ets/components/LumenToggleGroup'
 export { LumenCheckboxGroup } from './src/main/ets/components/LumenCheckboxGroup'
 export { LumenCheckboxCard } from './src/main/ets/components/LumenCheckboxCard'
 export { LumenRadioCardGroup } from './src/main/ets/components/LumenRadioCardGroup'
+export { LumenFieldSet } from './src/main/ets/components/LumenFieldSet'
+export { LumenFormSection } from './src/main/ets/components/LumenFormSection'
+export { LumenFormActions } from './src/main/ets/components/LumenFormActions'
+export { LumenChoiceList } from './src/main/ets/components/LumenChoiceList'
 export { LumenTagGroup } from './src/main/ets/components/LumenTagGroup'
 export { LumenDescriptions } from './src/main/ets/components/LumenDescriptions'
 export { LumenStatusDot } from './src/main/ets/components/LumenStatusDot'
@@ -256,3 +276,4 @@ export { LumenSelectionOrientation, LumenSelectionCardVariant, LumenRadioCardOpt
 export { LumenTimerUnit, LumenTimerMode, LumenTimerFormat, LumenTimerAnnounce, LumenTimerState, LumenTimerParts, LumenTimerFormatter, LumenTimerOptions, LumenTimerConfig, LumenTimerSnapshot, LumenTimerUpdate, LumenTimerSession, LumenTimerError } from './src/main/ets/components/Timer'
 export { lumenEmptyPhoneNumber } from './src/main/ets/components/Phone'
 export { LumenGaugeSegment } from './src/main/ets/components/Gauge'
+export { LumenFieldVariant, LumenLabelPlacement, LumenFieldSpan, LumenFieldSetItem } from './src/main/ets/components/FormAppearance'

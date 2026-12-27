@@ -79,7 +79,7 @@ jobs:
 
       # The generators format their output with the workspace's pinned Biome.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
         with:
           cache-save: default-branch
           node-version: 24
@@ -321,10 +321,15 @@ jobs:
           rustup toolchain install "$msrv" --profile minimal
           cargo "+$msrv" check --locked --lib --all-features
 
-      # The AI widget state is framework-independent and shared with lumen-gpui word for word.
-      - name: Check the shared widget state matches lumen-gpui
+      # Form state, AI widget state and dot math are framework-independent and shared with lumen-gpui
+      # word for word.
+      - name: Check the shared widget state and dot math match lumen-gpui
         working-directory: .
-        run: cmp packages/gpui/src/ai/state.rs packages/gpui-ce/src/ai/state.rs
+        run: |
+          cmp packages/gpui/src/ai/state.rs packages/gpui-ce/src/ai/state.rs
+          cmp packages/gpui/src/form/state.rs packages/gpui-ce/src/form/state.rs
+          cmp packages/gpui/src/dots/model.rs packages/gpui-ce/src/dots/model.rs
+          cmp packages/gpui/src/dots/scene.rs packages/gpui-ce/src/dots/scene.rs
 
       - name: Check formatting
         run: cargo fmt --check

@@ -46,12 +46,14 @@ const manifests = {
   react: {
     current: import.meta.resolve('@santi020k/lumen-react/package.json'),
     v6: import.meta.resolve('lumen-react-v6/package.json'),
+    v7: import.meta.resolve('lumen-react-v7/package.json'),
     baseline: import.meta.resolve('lumen-react-v5/package.json'),
     legacy: import.meta.resolve('lumen-react-v4/package.json')
   },
   elements: {
     current: import.meta.resolve('@santi020k/lumen-elements/package.json'),
     v6: import.meta.resolve('lumen-elements-v6/package.json'),
+    v7: import.meta.resolve('lumen-elements-v7/package.json'),
     baseline: import.meta.resolve('lumen-elements-v5/package.json'),
     legacy: import.meta.resolve('lumen-elements-v4/package.json')
   }
@@ -68,8 +70,7 @@ const verifiedAdapter = async (platform, pkg, source, expected) => {
   return adapter
 }
 
-// Older exports keep their published baselines. The v7 export uses the matching
-// workspace package; a passing consumer check does not establish publication.
+// Pin prior releases to their published adapters and check the candidate in this workspace.
 export const webConsumerAdapters = async (platform, version) => {
   const pkg = `@santi020k/lumen-${platform}`
 
@@ -77,11 +78,11 @@ export const webConsumerAdapters = async (platform, version) => {
   if (version === '6.0.0' || version === '6.2.0')
     return [{ adapter: await verifiedAdapter(platform, pkg, 'v6', '6.0.0'), version: '6.0.0', scope: 'baseline' }]
 
-  if (version === '7.0.0') {
-    const adapter = await verifiedAdapter(platform, pkg, 'current', version)
+  if (version === '7.0.0')
+    return [{ adapter: await verifiedAdapter(platform, pkg, 'v7', version), version, scope: 'baseline' }]
 
-    return [{ adapter, version, scope: 'workspace' }]
-  }
+  if (version === '7.1.0')
+    return [{ adapter: await verifiedAdapter(platform, pkg, 'current', version), version, scope: 'workspace' }]
 
   if (version !== '5.0.0' && version !== '4.4.0') throw new Error(`Unsupported Lumen export target: ${version}`)
 
@@ -148,13 +149,15 @@ const verifyWebConsumer = async ({
     await linkDependency(modules, name, join(root, 'node_modules', name))
   }
 
-  // The interactive v6 and v7 consumers also exercise santi020k Mono (Elements) and a generated palette (React).
-  const current = (version.startsWith('6.') || version === '7.0.0') && !scenario
+  // The interactive v6 and v7 consumers also exercise santi020k Mono (Elements) and a generated palette
+  // (React). The React 7.1 consumer applies that palette over the Dots theme introduced in 7.1.
+  const current = (version.startsWith('6.') || version.startsWith('7.')) && !scenario
   let target = { platform, version, appearance: legacy ? 'santi020k-dark' : 'paper' }
 
   if (current && platform === 'elements') target = { ...target, appearance: 'santi020k-mono-dark' }
 
-  if (current && platform === 'react') target = { ...target, palette: 'field' }
+  if (current && platform === 'react')
+    target = { ...target, ...(version === '7.1.0' ? { appearance: 'dots' } : {}), palette: 'field' }
 
   const result = analyzeSelection(selection, target)
   const react = platform === 'react'

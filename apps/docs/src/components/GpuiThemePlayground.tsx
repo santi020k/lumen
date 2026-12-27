@@ -4,6 +4,7 @@ import { useState } from 'react'
 import auraTheme from '../../../../packages/gpui-theme/themes/lumen-aura.json'
 import classicTheme from '../../../../packages/gpui-theme/themes/lumen-classic.json'
 import defaultTheme from '../../../../packages/gpui-theme/themes/lumen-default.json'
+import dotsTheme from '../../../../packages/gpui-theme/themes/lumen-dots.json'
 import luminousTheme from '../../../../packages/gpui-theme/themes/lumen-luminous.json'
 import monoTheme from '../../../../packages/gpui-theme/themes/lumen-mono.json'
 import paperTheme from '../../../../packages/gpui-theme/themes/lumen-paper.json'
@@ -48,7 +49,8 @@ const presets: readonly { id: string; label: string; set: GpuiThemeSet }[] = [
   { id: 'voltage', label: 'Voltage', set: voltageTheme },
   { id: 'signal', label: 'Signal', set: signalTheme },
   { id: 'classic', label: 'Classic', set: classicTheme },
-  { id: 'aura', label: 'Aura', set: auraTheme }
+  { id: 'aura', label: 'Aura', set: auraTheme },
+  { id: 'dots', label: 'Dots', set: dotsTheme }
 ]
 
 const swatchKeys = [

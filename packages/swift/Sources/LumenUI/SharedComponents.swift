@@ -55,9 +55,17 @@ public struct LumenCard<Content: View>: View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         let resolvedMaterial = variant == .default ? material : .solid
         let surface = LumenCardSurface.resolve(theme: theme, variant: variant, increasedContrast: contrast == .increased)
+        let halftone = LumenCardHalftone.resolve(theme: theme, variant: variant, material: resolvedMaterial,
+                                                 increasedContrast: contrast == .increased)
         let card = content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding.value * theme.appearance.spacingScale)
+            // Drawn between the fill and the content, so it never changes layout or covers text.
+            .background(alignment: .top) {
+                if let halftone {
+                    LumenCardHalftoneLayer(halftone: halftone)
+                }
+            }
             .modifier(LumenSurfaceBackground(color: surface.fill, material: resolvedMaterial))
             .clipShape(shape)
             // An inside border stays whole; a centered stroke lost its outer half to the clip.
@@ -92,6 +100,65 @@ struct LumenCardSurface: Equatable {
         }
         let surface = theme.toneSurface(role)
         return Self(fill: surface.fill, border: surface.border)
+    }
+}
+
+/// The Dots halftone edge (`dots.css`): still brand dots that fade out over the top band of a
+/// standard raised card. Muted, tonal and glass cards stay flat, and increased contrast drops it.
+struct LumenCardHalftone: Equatable {
+    static let band: CGFloat = 16
+    static let pitch: CGFloat = 6
+    /// The solid core of the web's `radial-gradient(circle closest-side, … 70%, transparent)` tile.
+    static let dotDiameter: CGFloat = pitch * 0.7
+    static let lightOpacity = 0.3
+    static let darkOpacity = 0.38
+
+    let color: Color
+    let opacity: Double
+
+    static func resolve(theme: LumenTheme, variant: LumenCardVariant, material: LumenSurfaceMaterial,
+                        increasedContrast: Bool) -> Self? {
+        guard theme.dotsTreatments, variant == .default, material == .solid,
+              theme.appearance.material == .solid, !increasedContrast, !theme.increasedContrast else { return nil }
+        return Self(color: theme.colors.brandSolid, opacity: theme.scheme == .dark ? darkOpacity : lightOpacity)
+    }
+
+    /// The opacity of a dot centered `y` points below the card's top edge; zero past the band.
+    func opacity(atY y: CGFloat) -> Double {
+        guard y.isFinite, y >= 0 else { return 0 }
+        return opacity * Double(max(0, 1 - y / Self.band))
+    }
+
+    /// Dot centers in rows from the top edge, as the web tiles its pattern from the top-left corner.
+    static func grid(width: CGFloat) -> (columns: [CGFloat], rows: [CGFloat]) {
+        guard width.isFinite, width > 0 else { return ([], []) }
+        let columns = (0..<Int((width / pitch).rounded(.up))).map { pitch / 2 + CGFloat($0) * pitch }
+        let rows = (0..<Int((band / pitch).rounded(.up))).map { pitch / 2 + CGFloat($0) * pitch }
+        return (columns, rows)
+    }
+}
+
+private struct LumenCardHalftoneLayer: View {
+    let halftone: LumenCardHalftone
+
+    var body: some View {
+        Canvas { context, size in
+            let grid = LumenCardHalftone.grid(width: size.width)
+            let diameter = LumenCardHalftone.dotDiameter
+            for y in grid.rows {
+                let opacity = halftone.opacity(atY: y)
+                guard opacity > 0 else { continue }
+                var path = Path()
+                for x in grid.columns {
+                    path.addEllipse(in: CGRect(x: x - diameter / 2, y: y - diameter / 2, width: diameter, height: diameter))
+                }
+                context.fill(path, with: .color(halftone.color.opacity(opacity)))
+            }
+        }
+        .frame(height: LumenCardHalftone.band)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

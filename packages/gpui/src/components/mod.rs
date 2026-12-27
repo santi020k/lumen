@@ -11,7 +11,10 @@ mod change_minimap;
 mod code_diff;
 mod dropdown_menu;
 mod empty;
+mod field_frame;
+mod field_set;
 mod filmstrip;
+mod form_layout;
 mod image_comparison;
 mod input;
 mod progress;
@@ -22,10 +25,11 @@ mod status_dot;
 mod step_navigation;
 mod switch;
 mod text;
+mod text_field;
 mod tree;
 
-use gpui_kit::component::{Size, Theme};
-use gpui_kit::{Hsla, Rgba, SharedString};
+use gpui::{Hsla, Rgba, SharedString};
+use gpui_component::{Size, Theme};
 
 pub use alert::{Alert, AlertVariant};
 pub use badge::{Badge, BadgeVariant};
@@ -35,7 +39,10 @@ pub use change_minimap::{ChangeMarker, ChangeMinimap};
 pub use code_diff::{CodeDiff, CodeDiffRow, CodeDiffState};
 pub use dropdown_menu::{DropdownMenu, DropdownMenuItem};
 pub use empty::{Empty, EmptyVariant};
+pub use field_frame::LumenFieldVariant;
+pub use field_set::{LumenFieldSet, LumenFieldSetItem, LumenFieldSpan};
 pub use filmstrip::{Filmstrip, FilmstripItem};
+pub use form_layout::{LumenFormActions, LumenFormSection};
 pub use image_comparison::{ImageComparison, ImageComparisonMode};
 pub use input::{Input, InputEvent, InputState};
 pub use progress::Progress;
@@ -46,9 +53,10 @@ pub use status_dot::{StatusDot, StatusDotTone};
 pub use step_navigation::StepNavigation;
 pub use switch::Switch;
 pub use text::{Eyebrow, Kbd};
+pub use text_field::LumenTextField;
 pub use tree::{Tree, TreeNode};
 
-fn non_blank(text: impl Into<SharedString>) -> Option<SharedString> {
+pub(crate) fn non_blank(text: impl Into<SharedString>) -> Option<SharedString> {
     let text = text.into();
     (!text.trim().is_empty()).then_some(text)
 }
@@ -102,10 +110,8 @@ mod tests {
 
     #[test]
     fn mix_blends_like_css_color_mix() {
-        let (red, blue): (Hsla, Hsla) = (
-            gpui_kit::rgb(0xff_00_00).into(),
-            gpui_kit::rgb(0x00_00_ff).into(),
-        );
+        let (red, blue): (Hsla, Hsla) =
+            (gpui::rgb(0xff_00_00).into(), gpui::rgb(0x00_00_ff).into());
         let half = mix(red, blue, 0.5).to_rgb();
         assert!((half.r - 0.5).abs() < 0.01 && half.g.abs() < 0.01 && (half.b - 0.5).abs() < 0.01);
         assert_eq!(mix(red, blue, 1.0).to_rgb(), red.to_rgb());

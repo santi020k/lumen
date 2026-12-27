@@ -336,13 +336,7 @@ export const lumenTextStyles = {
   micro: { fontSize: 11, fontWeight: 500, heading: false, lineHeight: 1.35 }
 } as const
 
-export const lumenDurations = {
-  fast: 120,
-  standard: 160,
-  slow: 300,
-  entrance: 700,
-  scene: 1000
-} as const
+export { lumenDurations } from './durations.generated.js'
 
 export const lumenEasings = {
   standard: [0.32,0.72,0,1],

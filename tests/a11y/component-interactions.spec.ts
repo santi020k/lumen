@@ -1129,6 +1129,53 @@ behaviorTest(['InputOTP'], 'InputOTP synchronizes typed digits with its visual s
   await expect(input).toHaveJSProperty('selectionStart', 2)
 })
 
+behaviorTest(['SeatMap'], 'SeatMap moves by the drawn plan and refuses seats past the maximum', async ({ page }) => {
+  await openPreview(page, 'seat-map')
+
+  // The variants on this page show more maps.
+  const root = page.locator('.component-doc-preview [data-ui-seat-map]').first()
+  const seat = (id: string) => root.locator(`input[value="${id}"]`)
+  const summary = root.locator('[data-slot="seat-map-summary"]')
+
+  await expect(root.getByRole('checkbox', { name: 'Seat 1', exact: true }).first()).toHaveValue('A1')
+  await expect(root.locator('input[tabindex="0"]')).toHaveCount(1)
+  await expect(summary).toHaveText('No seats selected')
+
+  await seat('A1').focus()
+  await seat('A1').press('ArrowUp')
+  await expect(seat('A1')).toBeFocused()
+  await seat('A1').press('ArrowRight')
+  await expect(seat('A2')).toBeFocused()
+  await seat('A2').press('ArrowDown')
+  await expect(seat('B2')).toBeFocused()
+  // B3 is taken, so it is skipped.
+  await expect(seat('B3')).toBeDisabled()
+  await seat('B2').press('ArrowRight')
+  await expect(seat('B4')).toBeFocused()
+  await seat('B4').press('End')
+  await expect(seat('B12')).toBeFocused()
+  await seat('B12').press('Home')
+  await expect(seat('B1')).toBeFocused()
+
+  for (const id of ['B1', 'B2', 'B4', 'B5']) {
+    await expect(seat(id)).toBeFocused()
+    await seat(id).press('Space')
+    await expect(seat(id)).toBeChecked()
+    await seat(id).press('ArrowRight')
+  }
+
+  await expect(summary).toHaveText('4 selected: B1, B2, B4, B5')
+  await seat('B6').press('Space')
+  await expect(seat('B6')).not.toBeChecked()
+  await expect(seat('B6')).toBeFocused()
+  await expect(summary).toHaveText('You can choose up to 4')
+  await expect(root.locator('input:checked')).toHaveCount(4)
+
+  await seat('B5').press('Space')
+  await expect(summary).toHaveText('3 selected: B1, B2, B4')
+  await expect(root.locator('input[tabindex="0"]')).toHaveCount(1)
+})
+
 behaviorTest(['DataTable'], 'DataTable sorts records and reports row selection', async ({ page }) => {
   await openPreview(page, 'data-table')
 
@@ -1618,6 +1665,41 @@ behaviorTest(
 )
 
 behaviorTest(
+  ['DotVeil'],
+  'DotVeil keeps its content out of reach until someone opens it, and covers it again',
+  async ({ page }) => {
+    await openPreview(page, 'dot-veil')
+
+    const root = page.locator('.component-doc-preview [data-ui-dot-veil]')
+    const content = root.locator('[data-slot="dot-veil-content"]')
+    const show = root.getByRole('button', { name: 'Show the ending', exact: true })
+    const hide = root.getByRole('button', { name: 'Hide the ending', exact: true })
+
+    await root.evaluate(element => {
+      element.addEventListener('ui:dot-veil-change', event => {
+        if (event instanceof CustomEvent) element.setAttribute('data-last-change', JSON.stringify(event.detail))
+      })
+    })
+    await expect(root).toHaveAttribute('data-state', 'closed')
+    await expect(content).toBeHidden()
+    await expect(show).toHaveAttribute('aria-expanded', 'false')
+
+    // The button opens it from the keyboard, keeps focus and changes its name.
+    await show.focus()
+    await page.keyboard.press('Enter')
+    await expect(content).toBeVisible()
+    await expect(hide).toBeFocused()
+    await expect(hide).toHaveAttribute('aria-expanded', 'true')
+    await expect(root).toHaveAttribute('data-last-change', '{"open":true}')
+
+    await page.keyboard.press('Space')
+    await expect(content).toBeHidden()
+    await expect(show).toBeFocused()
+    await expect(root).toHaveAttribute('data-last-change', '{"open":false}')
+  }
+)
+
+behaviorTest(
   ['InlineEdit'],
   'InlineEdit edits in place, cancels with Escape, keeps an invalid value open, and announces a save',
   async ({ page }) => {
@@ -1829,7 +1911,7 @@ behaviorTest(
   }
 )
 
-behaviorTest(['Form'], 'Form blocks invalid submission and focuses the first invalid control', async ({ page }) => {
+behaviorTest(['Form'], 'Form focuses the error summary and links to the invalid control', async ({ page }) => {
   await openPreview(page, 'form')
 
   const preview = page.locator('.component-doc-preview')
@@ -1840,6 +1922,10 @@ behaviorTest(['Form'], 'Form blocks invalid submission and focuses the first inv
 
   await expect(form).toHaveAttribute('data-ui-form-bound', 'true')
   await expect(form).toHaveAttribute('data-status', 'error')
+  await expect(name).toHaveAttribute('aria-invalid', 'true')
+  const summary = form.locator('[data-ui-error-summary]')
+  await expect(summary).toBeFocused()
+  await summary.getByRole('link', { name: /Enter a workspace name/ }).click()
   await expect(name).toBeFocused()
 })
 

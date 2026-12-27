@@ -7,9 +7,11 @@ import {
   lumenRadioShouldSelect,
   lumenSelectionMetrics,
   lumenSelectionPalette,
-  lumenSelectionShouldNotify
+  lumenSelectionShouldNotify,
+  lumenToggleThumbColor
 } from '../src/main/ets/components/Selection'
 import { LumenControlSize } from '../src/main/ets/components/Styles'
+import { LumenNamedTheme, LumenNamedThemes } from '../src/main/ets/theme/NamedThemes.generated'
 import { LumenColors } from '../src/main/ets/tokens/Tokens.generated'
 
 import { contrastRatio } from './color-contrast'
@@ -96,6 +98,40 @@ describe('radio group naming', () => {
     expect(lumenRadioGroupName('  density  ', secondFallback)).toBe('density')
     expect(lumenRadioGroupName('', '')).toBe('lumen-radio-group')
     expect(lumenRadioGroupName(' ', '\t')).toBe('lumen-radio-group')
+  })
+})
+
+// Every named theme joins through the generated class, so a new theme is measured without editing this list.
+const themePalettes = [
+  { theme: 'Lumen', light: LumenColors.light, dark: LumenColors.dark },
+  ...Object.entries(LumenNamedThemes)
+    .filter((entry): entry is [string, LumenNamedTheme] => entry[1] instanceof LumenNamedTheme)
+    .map(([theme, { light, dark }]) => ({ theme, light, dark }))
+].flatMap(({ theme, light, dark }) => [
+  { theme, scheme: 'light', colors: light },
+  { theme, scheme: 'dark', colors: dark }
+])
+
+describe('switch contrast', () => {
+  it('measures the default palette and every named theme', () => {
+    expect(new Set(themePalettes.map(({ theme }) => theme)).size).toBeGreaterThanOrEqual(10)
+  })
+
+  // WCAG 1.4.11 asks for 3:1 between a control's parts and what they sit on.
+  it.each(themePalettes)('keeps the inactive $theme $scheme switch at 3:1', ({ colors }) => {
+    const track = lumenSelectionPalette(colors).unselectedBackground
+
+    expect(contrastRatio(lumenToggleThumbColor(colors, false), track)).toBeGreaterThanOrEqual(3)
+
+    for (const background of [colors.canvas, colors.surface, colors.surfaceMuted, colors.surfaceStrong]) {
+      expect(contrastRatio(track, background)).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it.each(themePalettes)('keeps the active $theme $scheme thumb readable on its track', ({ colors }) => {
+    const track = lumenSelectionPalette(colors).selectedBackground
+
+    expect(contrastRatio(lumenToggleThumbColor(colors, true), track)).toBeGreaterThanOrEqual(3)
   })
 })
 

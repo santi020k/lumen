@@ -82,9 +82,8 @@ its native meaning. See the [v4 migration guide](https://github.com/santi020k/lu
 ## Install
 
 Use Node.js 22.12 or newer and a bundler that supports CSS imports. This command installs the
-published npm version. If it resolves v6, use the
-[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/elements#install)
-until Lumen 7 is available.
+latest npm version, Lumen 7. For an app that stays on v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/elements#install).
 
 ```bash
 pnpm add @santi020k/lumen-elements
@@ -129,7 +128,7 @@ for component imports, CSS and editable recipes.
 
 ### Styles
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/dots.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -143,7 +142,7 @@ complete stylesheet for the full element catalog.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
 loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
-Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura uses Geist. Browsers fetch the faces and
+Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura and Dots use Geist. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
 
@@ -335,6 +334,7 @@ the same contract as the Astro `ThemeToggle` and the React `useThemeToggle` hook
   Give it another value, such as `storage-key="site-theme"`, to keep a separate choice.
 - `system` makes choosing the theme that matches the system preference forget the saved choice, so
   the page follows the system again. The event then carries `followsSystem: true`.
+- `transition` picks how the page changes: `circle` (the default), `dots` or `none`.
 
 On mount, the toggle only puts back a choice saved under its key. It never writes a default, so a
 `data-theme` your page sets stays as it is until the visitor clicks. Restoring a choice doesn't fire
@@ -362,6 +362,10 @@ The toggle reveals the new theme with a circular transition that starts at the t
 uses the page's background from just before the change, so it fits any theme or palette. The theme
 switches at once when the visitor prefers reduced motion or uses a touch screen.
 
+With `transition="dots"`, the new theme spreads from the toggle as a halftone of dots, on touch screens
+too. It needs the View Transitions API and the ThemeToggle styles; without the API, with reduced motion
+or with forced colors, the theme switches at once. `transition="none"` always switches at once.
+
 A custom element defines itself after the page parses, so a visitor who chose dark sees a light
 flash first. Generate the head script with `createLumenThemeScript` from `@santi020k/lumen-core`
 when you build the page, and place it early in `<head>`:
@@ -376,6 +380,13 @@ It applies the saved choice, or the system preference when nothing is saved, bef
 Its options match the Astro `ThemeScript`: `lightTheme`, `darkTheme`, `storageKey`, `defaultTheme`,
 `themes`, `aliases` and `themeColor`.
 
+## Voice notes
+
+Register `VoiceRecorder`, import `@santi020k/lumen-elements/styles/components/voice-recorder.css`
+and place `<lumen-voice-recorder name="voice" label="Voice note"></lumen-voice-recorder>` inside a
+multipart form. Listen for `ui:voice-recorder-change` to update the attachment preview.
+See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
+
 ## Forms
 
 Use a native `<form data-ui-form>` as the container. Scalar Lumen controls are form-associated
@@ -383,6 +394,30 @@ custom elements: they expose `value`, `form`, `validity`, `validationMessage`, `
 `checkValidity()`, `reportValidity()`, and `setCustomValidity()`, plus `checked` where relevant.
 They participate in `FormData`, disabled state, reset, focus, and state restoration. A single
 internal native control provides the same contract when `ElementInternals` is unavailable.
+
+Set `label` on `lumen-field` and it renders the label, the required mark, the `hint` and the error
+message, and connects them to the control inside:
+
+```html
+<form data-ui-form data-failure-message="We could not send the invite. Try again." id="invite">
+  <section data-ui-error-summary class="ui-error-summary" hidden tabindex="-1" aria-labelledby="invite-errors">
+    <h2 id="invite-errors">There is a problem</h2>
+    <ul></ul>
+  </section>
+  <lumen-field label="Email" hint="We send the invite here." required>
+    <lumen-input name="email" type="email"></lumen-input>
+  </lumen-field>
+  <lumen-button type="submit">Send invite</lumen-button>
+</form>
+```
+
+Set `error` on `lumen-field` to show a message yourself. The field removes it when the value
+changes. Without `label`, `lumen-field` leaves its children as you wrote them.
+
+To submit from script, listen for `ui:form-submit` and call `event.detail.waitUntil(promise)` while
+the event dispatches. The form is busy until the promise settles. Resolve with field or form errors to
+show them, or with nothing for success; a rejection shows `data-failure-message`. Without a listener
+the form submits natively.
 
 Enhanced native fields defer blur feedback while a submit button is pressed, so an error cannot
 move the button before activation. Submission validates current values once; an abandoned or
@@ -397,6 +432,36 @@ timing when both runtimes initialize on the same page. Keyboard blur remains imm
 </form>
 ```
 
+Set both `decrement-label` and `increment-label` on `lumen-number-field` to add localized
+step buttons. A field with `step="any"` keeps the plain input.
+
+Give the form its own look with `data-ui-field-variant` (`outline`, `filled`, `underline`, `quiet`,
+`soft` or `inset`) and `data-ui-label-placement` (`top`, `inside` or `start`). Without a look, fields
+use the preset’s default. Set `outline` to keep a box across themes.
+`lumen-field-group`,
+`lumen-form-section`, `lumen-form-actions` and `lumen-choice-list` lay out its parts, which you author
+with their `data-slot` names. `lumen-radio-card` and `lumen-checkbox-card` also take
+`variant="tile"` and `variant="chip"`. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
+
+```html
+<form data-ui-form data-ui-field-variant="filled" data-ui-label-placement="inside">
+  <lumen-field-group aria-labelledby="card-legend">
+    <div data-slot="field-group-legend" id="card-legend">Card details</div>
+    <div data-slot="field-group-fields">
+      <lumen-field data-ui-field-span="half">
+        <lumen-label id="expiry-label">Expiry</lumen-label>
+        <lumen-input aria-labelledby="expiry-label" name="expiry"></lumen-input>
+      </lumen-field>
+      <lumen-field data-ui-field-span="half">
+        <lumen-label id="code-label">Code</lumen-label>
+        <lumen-input aria-labelledby="code-label" name="code"></lumen-input>
+      </lumen-field>
+    </div>
+  </lumen-field-group>
+  <lumen-form-actions><lumen-button type="submit">Pay</lumen-button></lumen-form-actions>
+</form>
+```
+
 `lumen-input` forwards the numeric `size` attribute to its internal native input. Use
 `visual-size="sm"` or `visual-size="lg"` for presentation.
 
@@ -408,8 +473,18 @@ timing when both runtimes initialize on the same page. Keyboard blur remains imm
 Write custom messages as `data-error-*` attributes on the control itself, such as
 `data-error-required` or `data-error-type`. Scalar controls such as `lumen-input`, `lumen-textarea`,
 and `lumen-native-select` forward them, including later changes, to the internal native control the
-form workflow validates. A `data-error-*` attribute on `lumen-field` applies when the control has no
-message for that constraint.
+form workflow validates. A `data-error-*` attribute on `lumen-field`, then on the `<form>`, applies when
+the control has no message for that constraint. On the form, `data-error-email`, `data-error-url`,
+`data-error-earliest` and `data-error-latest` cover the messages one text can't. `{min}`, `{max}`,
+`{minlength}`, `{maxlength}` and `{step}` are replaced by the control's own attributes:
+
+```html
+<form data-ui-form data-error-required="Este campo es obligatorio." data-error-min="Introduce {min} o más.">
+```
+
+`resolveLumenValidationMessages(locale)` from `@santi020k/lumen-core` has these texts in five languages.
+For a rule that involves more than one field, call `setLumenFormValidator(form, validator)` from the
+same package. See [rules across fields](../core/README.md#rules-across-fields).
 
 ```html
 <lumen-field>
@@ -426,9 +501,14 @@ message for that constraint.
 </lumen-field>
 ```
 
-On an invalid submit, the form focuses a visible `data-ui-error-summary`, or else the first invalid
-control. That control gets the browser's validation bubble only when no `lumen-field-error` already
+On an invalid submit, the form fills its `data-ui-error-summary` and focuses it, or focuses the first
+invalid control when there is no summary. A control with an error is checked again on every edit. That control gets the browser's validation bubble only when no `lumen-field-error` already
 shows its message, so the same error isn't shown twice.
+
+Validation clears only the errors it added. A message your server rendered in `lumen-field-error`
+stays when its valid field loses focus and after a reset; if the field fails a native check, the new
+message replaces it. An accepted reset clears the added errors and returns `data-status` to `idle`. A
+canceled reset changes neither.
 
 ## Breadcrumb trails
 
@@ -472,6 +552,10 @@ give each menu its own `aria-label` instead.
 ```
 
 See the [Elements form guide](https://lumen.santi020k.com/docs/forms/elements).
+
+Set `living="play"` on `lumen-icon` and change its `state` attribute between `paused` and `playing`.
+Update the control's label at the same time. For a pair of your own, use `living="sun moon"`
+and `state="moon"`. See [living icons](../../docs/visual-interactions.md#living-icons).
 
 Use `lumen-icon` for Lucide icons by name across framework adapters.
 
@@ -777,7 +861,9 @@ uncanceled form resets clear generated errors while preserving explicit applicat
 `lumen-skeleton` and `lumen-spinner` are decorative (`aria-hidden="true"`) until they have an
 `aria-label` or `aria-labelledby`, then they become `role="status"`; explicit `aria-hidden` and
 `role` values are kept. `lumen-skeleton` and `lumen-progress` render as blocks. Skeleton
-`shape`, `width`, `height`, and `animation` attributes update and reset when changed or removed.
+`shape`, `pattern`, `width`, `height`, and `animation` attributes update and reset when changed or removed.
+Use `<lumen-skeleton pattern="dots"></lumen-skeleton>` for a dotted fill. Removing the attribute
+restores the solid fill.
 A `loading` `lumen-button` also sets `aria-busy="true"`.
 
 `lumen-cascader` supports Arrow Up, Arrow Down, Home, and End within each column. Arrow Right
@@ -803,6 +889,25 @@ React and Elements can share a page. React DatePicker, Calendar, and InputOTP re
 `data-ui-owner="react"` because React owns their behavior, so the document-wide Elements enhancers
 skip them whether elements are registered before or after the React island mounts. Standards-based
 `data-ui-*` markup without an owner, and `lumen-*` elements, are enhanced as before.
+
+Registration finds `data-ui-form` forms and `data-ui-context-menu` menus in the document, not inside
+your own shadow roots. Pass each root to the enhancer it needs:
+
+```ts
+import { defineLumenElements, enhanceLumenContextMenus, enhanceLumenForms } from '@santi020k/lumen-elements/define'
+
+defineLumenElements()
+
+const root = host.attachShadow({ mode: 'open' })
+
+root.append(template.content.cloneNode(true))
+enhanceLumenForms(root)
+enhanceLumenContextMenus(root)
+```
+
+`Field` descriptions and `ErrorSummary` links then find their controls by ID in the same root. A
+context menu trigger looks for its menu in its own root first, then in the document. Arrow keys and
+outside clicks work in open and closed roots; closing on an outside click needs `defineLumenElements()`.
 
 Registering the elements wires behavior-heavy primitives without a framework runtime. DataTable,
 Dialog, Popover, DropdownMenu, ContextMenu, Tabs, Select, ThemeBuilder, Toast, Tooltip, forms,
@@ -1002,6 +1107,12 @@ Theme the indicator with public custom properties instead of overriding internal
 `--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
 The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
 
+## Threads
+
+Register `Thread` and place `<lumen-thread from="save" to="saved"></lumen-thread>` in a positioned container with both endpoints.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
+
 ## Motion
 
 The elements adapter exposes the same motion vocabulary as Astro and React. Use
@@ -1020,6 +1131,60 @@ The elements adapter exposes the same motion vocabulary as Astro and React. Use
 <lumen-animated-number decimals="1" suffix="%" value="99.8"></lumen-animated-number>
 <lumen-animated-number grouping="false" value="2026" variant="odometer"></lumen-animated-number>
 ```
+
+`lumen-dot-field`, `lumen-dot-surface`, `lumen-dot-veil` and `lumen-dot-shape` draw a lattice of dots,
+and `lumen-dot-status` is a loader that settles into a check or a cross. Set `status` and `label`
+together to move a surface or a status on. `lumen-dot-image`, `lumen-dot-progress`,
+`lumen-dot-globe`, `lumen-dot-flow`, `lumen-dot-chart` and `lumen-dot-wave` draw pictures, amounts,
+routes and sound. Lists such as `routes`, `from`, `to`, `data` and `peaks` are properties, and also
+JSON attributes. `calm="false"` and `interactive="false"` turn those defaults off. `lumen-motion-toggle` pauses motion on the whole page and saves the choice. See
+[dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
+[pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
+
+Use `<lumen-dot-text text="Hello" reveal="rise"></lumen-dot-text>` for a short word and
+`<lumen-dot-morph label="Diamond" path="M12 1 23 12 12 23 1 12Z"></lumen-dot-morph>` for a
+changing mark. Update the `path` and `label` attributes together. Wrap a region in
+`lumen-dot-cursor` to trace mouse or pen movements. Touch and reduced motion skip the trail.
+The `speed` attribute on `lumen-dot-field` ranges from 0.25 to 2 and defaults to 1.
+
+Use `lumen-dot-typography` for a wrapping heading, `lumen-dot-scramble` for an entrance or `lumen-dot-magnet` for
+interactive lettering. Set `text` and size the letters with `--ui-dot-type-size`. Pass the
+previous title as `from` to `lumen-dot-page-transition`. Use `lumen-dot-counter` for a number and `lumen-dot-ticker`
+for moving text. Wrap a preview in `lumen-dot-reveal` or `lumen-dot-dissolve`. Give each `lumen-dot-poster` a stable
+`seed` and point `lumen-dot-reading-progress` at the article ID with `target`. See
+[dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
+
+Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
+For a layered canvas or particle sequence, pass a JSON `config` to `lumen-dot-scene` or `lumen-dot-sequence`.
+The [Dot Studio guide](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations)
+covers geometry, audio levels, signatures, gestures, timelines and keyframes.
+Set `data-composition` with `data-config` on `lumen-dot-text` or `lumen-dot-morph` to draw sampled lettering or
+marks with the same renderer. On `lumen-dot-drawing`, `data-brush` selects `paint`, `erase` or `auto`.
+
+Use `lumen-dot-spectrum` for a ribbon of color, `lumen-dot-trail` for a path and `lumen-dot-scroll` for changing
+outlines. Wrap actions with `lumen-dot-border` or `lumen-dot-burst` and changing content with `lumen-dot-transition`.
+`lumen-dot-constellation` groups links or buttons by `data-dot-group`. `lumen-dot-drawing` emits
+`ui:dot-drawing-change` with a grid value and SVG path. See
+[interactive dots](../../docs/visual-interactions.md#interactive-dots).
+
+Use `<lumen-dot-field pattern="knot"></lumen-dot-field>` for a trefoil, `pattern="orbit"` for a ring or
+`pattern="wave"` for a wide section. The default is `lattice`. Give a knot or ring a roughly
+square area. With reduced motion the field draws a still frame. Without the runtime it keeps the
+CSS lattice.
+
+```html
+<lumen-dot-surface status="pending" label="Adding your card"><p>•••• 4242</p></lumen-dot-surface>
+<lumen-dot-veil label="the ending"><p>The keeper wrote every letter herself.</p></lumen-dot-veil>
+<lumen-dot-progress label="Trip savings" max="1000" pending="80" value="620"></lumen-dot-progress>
+<lumen-dot-globe label="Trips" routes='[{"from":"CO","to":"ES","status":"done"}]' selected="CO-ES"></lumen-dot-globe>
+<lumen-motion-toggle></lumen-motion-toggle>
+```
+
+`lumen-dot-veil` covers a spoiler, an answer or a guest Wi-Fi password until someone asks for it. It
+hides content from view and does not protect it, because the page contains it; use
+[`lumen-secret-value`](#secret-values) for a value that must not be in the page. `label` completes the
+"Show" and "Hide" button, and `show-label` and `hide-label` replace its text. The `open` attribute
+follows the button, and `ui:dot-veil-change` reports `detail.open`.
 
 `lumen-split-text` splits its `text` attribute (or initial text content) into masked word or
 character spans with one visually hidden accessible copy. Place it inside the heading; `trigger`
@@ -1515,6 +1680,42 @@ The `value` property returns the committed value. Setting the `value` attribute 
 replaces it without an event, even with the same text, so either one can also undo a save; the
 element never writes a user's save back to the attribute. `open()` and `cancel()` drive the editor.
 
+## Seat maps
+
+`lumen-seat-map` picks seats or shows how full a place is. Pass the seats as the `sections` or `rows`
+property, as the same data in a JSON attribute, or as a text `plan` with one line per row: `o` is free,
+`x` taken, `h` held, `#` blocked, `w` a wheelchair place, and a space is an aisle. `layout` is `rows`,
+`arc`, `cabin`, or `tables`, where each section is one round table.
+
+```html
+<form method="post">
+  <lumen-seat-map id="seats" label="Choose your seats" name="seats" layout="cabin" max="4"></lumen-seat-map>
+</form>
+
+<script type="module">
+  import { createLumenSeatRows } from '@santi020k/lumen-core'
+
+  const map = document.querySelector('#seats')
+  const plane = { pattern: 'ABC DEF', rows: 20, spaceBefore: [12] }
+
+  map.rows = createLumenSeatRows({ ...plane, taken: ['3A', '3B'] })
+
+  map.addEventListener('ui:seat-map-change', event => {
+    console.log(event.detail.selected)
+  })
+
+  // Later, when someone else takes a seat: the free choices, the focus and the scroll position stay.
+  map.rows = createLumenSeatRows({ ...plane, taken: ['3A', '3B', '4C'] })
+</script>
+```
+
+The seats are native checkboxes in the light DOM, so they submit with the form around the element.
+`value` reads and sets the selected ids without an event, and `default-value='["12A"]'` is what a form
+reset returns to. `tiers`, `labels`, and `capacity` are also properties or JSON attributes. `stage` takes
+text or `false`; `size` is `sm`, `md`, or `lg`; `required` and `disabled` work as on a form control; and
+`show-key="false"` and `show-summary="false"` hide those parts. With `read-only` or a `capacity` such as
+`{ total: 80, taken: 52 }`, the map is a figure without controls.
+
 ## Secret values
 
 `lumen-secret-value` masks a credential, key, or PIN until the user reveals it. Register it with
@@ -1543,7 +1744,8 @@ synchronously with a string or a Promise; `preventDefault()` cancels the reveal.
 An authored `<template data-slot="secret-value-source">` child supplies a value without a request,
 but its content is present in page source. Hidden values leave the DOM and accessibility tree;
 `cache-on-hide`, `mask`, `mask-length`, `copy="false"`, and `show-label`/`hide-label` with the
-other `*-label` attributes configure the element. `ui:secret-value-change` reports
+other `*-label` attributes configure the element. `dots` draws the mask as loose dots, as wide as
+`mask` or `mask-length` makes it. `ui:secret-value-change` reports
 `{ state }` and never includes the value. The element also exposes `reveal()` and `hide()`.
 
 ### Chart datum actions
@@ -1693,6 +1895,11 @@ append later content to `.ui-device-frame__screen`.
 
 ## Visual interactions and product blocks
 
+Add `liquid` to `lumen-button`, `lumen-tabs`, `lumen-progress` or `lumen-dot-transition` for
+press waves, a stretching selection underline, a rising water level or a flowing reveal.
+Remove the attribute or set `liquid="false"` to turn the effect off.
+[Try the four effects](https://lumen.santi020k.com/docs/motion-playground#liquid).
+
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
 
@@ -1737,7 +1944,8 @@ registers the `lumen-copy-button` it composes. Localize every label in the appli
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `routes` draws planned and done trips between countries or coordinates.
+`animated="assemble"` gathers a dotted map from loose dots and moves the dots of planned routes. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Import geography explicitly from
 `@santi020k/lumen-core/world-map-data`; it is excluded from root exports. See the
@@ -2089,6 +2297,30 @@ with accessible text from `sort-priority-label` (default `Sort priority {priorit
 The `{priority}` and `{direction}` placeholders use one-based priority and the localized
 `sort-ascending-label`/`sort-descending-label`, which default to `ascending`/`descending`.
 All copy remains text. Selection and expanded detail rows remain attached to their records.
+
+## QR codes
+
+`<lumen-qr-code>` encodes its `value` in the browser. The encoder loads the first time a code renders.
+
+```html
+<lumen-qr-code
+  value="https://example.com/join"
+  label="Join the workspace"
+  caption="Scan to join"
+  shape="fluid"
+  color="#4c1d95"
+  gradient-color="#be185d"
+  logo="/icon.svg"
+>
+  <a href="https://example.com/join">Join the workspace</a>
+</lumen-qr-code>
+```
+
+`shape`, `corners`, `color`, `corner-color`, `background`, `gradient-color`, `gradient`, `logo`,
+`logo-size`, `correction`, `quiet-zone` and `size` control the drawing. Set `show-value="false"` to
+hide the value under the code. The children show before the element is defined and when the value is
+too long for a QR code; without children, a long value shows `error-label`. Pass `src` to show an
+existing image instead.
 
 ## Page notices
 

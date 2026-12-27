@@ -3,32 +3,27 @@ import {
   getLumenDirectionalKey,
   parseLumenDate as parseCalendarDate
 } from '@santi020k/lumen-core'
+import {
+  addLumenCalendarDays as addCalendarDays,
+  addLumenCalendarMonths as addCalendarMonths,
+  clampLumenCalendarDate as clampCalendarDate,
+  compareLumenCalendarDates as compareCalendarDates,
+  formatLumenCalendarDate as formatCalendarDate,
+  formatLumenCalendarMonth as formatCalendarMonth,
+  parseLumenCalendarMonth as parseCalendarMonth
+} from '@santi020k/lumen-core/calendar'
 
 import { queryScope } from '../scope.js'
 
 import {
-  addCalendarDays,
-  addCalendarMonths,
-  compareCalendarDates,
-  formatCalendarDate,
-  formatCalendarMonth,
   getCalendarMax,
   getCalendarMin,
   isCalendarDateDisabled,
   isCalendarDisabled,
   isCalendarReadOnly,
-  parseCalendarMonth,
   renderCalendar
 } from './calendar-shared.js'
 import { isOwnedByAnotherAdapter } from './shared.js'
-
-const clampCalendarDate = (date: Date, min: Date | null, max: Date | null): Date => {
-  if (min && compareCalendarDates(date, min) < 0) return min
-
-  if (max && compareCalendarDates(date, max) > 0) return max
-
-  return date
-}
 
 const selectCalendarDate = (root: HTMLElement, date: Date): void => {
   const input = root.querySelector<HTMLInputElement>('[data-ui-calendar-input]')

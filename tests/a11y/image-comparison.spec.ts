@@ -99,6 +99,7 @@ test('image comparison follows native RTL range keys with reduced motion', async
   await comparison.evaluate(element => {
     element.setAttribute('dir', 'rtl')
   })
+  await expect(range).toBeEnabled()
   await range.press('Home')
   await expect(range).toHaveValue('0')
   await range.press('ArrowLeft')

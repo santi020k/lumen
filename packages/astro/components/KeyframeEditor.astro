@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/keyframe-editor.css'
+
+import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+}
+
+const { class: classProp = '', className = '', ...rest } = Astro.props
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-keyframe-editor'], classProp, className)
+---
+
+<div
+  class:list={classList}
+  data-slot="keyframe-editor"
+  data-ui-dots="effect"
+  {...passthrough}
+><slot /></div>

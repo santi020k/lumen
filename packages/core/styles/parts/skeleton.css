@@ -107,6 +107,65 @@
 }
 
 @layer lumen.components {
+  .ui-skeleton {
+    --_ui-skeleton-dot-fill:
+      radial-gradient(circle, hsl(var(--ink-muted) / 0.5) 0.9px, transparent 1.4px) center / 5px 5px repeat;
+    --_ui-skeleton-dot-motion: none;
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-skeleton--pulse {
+      --_ui-skeleton-dot-motion: ui-skeleton-pulse 1.6s ease-in-out infinite;
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (mask-image: radial-gradient(black, transparent)) {
+    .ui-skeleton {
+      --_ui-skeleton-dot-mask: radial-gradient(circle, black 0.9px, transparent 1.4px) center / 5px 5px repeat;
+      --_ui-skeleton-dot-fill: hsl(var(--ink-muted) / 0.5);
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (mask-image: radial-gradient(black, transparent)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-skeleton:where(:not(.ui-skeleton--pulse, .ui-skeleton--static)) {
+        --_ui-skeleton-dot-fill:
+          linear-gradient(
+            90deg,
+            hsl(var(--ink-muted) / 0.34) 25%,
+            hsl(var(--ink-muted) / 0.74) 50%,
+            hsl(var(--ink-muted) / 0.34) 75%
+          )
+          0 0 / 200% 100%;
+        --_ui-skeleton-dot-motion: ui-shimmer 4.4s linear infinite;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  .ui-skeleton--dots:where(:not([data-state])) {
+    mask: var(--_ui-skeleton-dot-mask, none);
+    background: var(--_ui-skeleton-dot-fill);
+    animation: var(--_ui-skeleton-dot-motion);
+  }
+}
+
+@layer lumen.components {
+  .ui-skeleton--dots[data-state]::before {
+    mask: var(--_ui-skeleton-dot-mask, none);
+    background: var(--_ui-skeleton-dot-fill);
+    animation: var(--_ui-skeleton-dot-motion);
+  }
+}
+
+@layer lumen.components {
   .ui-skeleton[data-state="loading"] {
     color: transparent;
   }
@@ -151,6 +210,18 @@
         opacity var(--ui-duration-slow) var(--ui-ease),
         visibility var(--ui-duration-slow);
     }
+  }
+}
+
+@layer lumen.components {
+  .ui-skeleton:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    animation: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-skeleton[data-state]:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::before {
+    animation: none;
   }
 }
 

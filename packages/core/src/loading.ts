@@ -2,6 +2,10 @@ export const lumenSkeletonShapes = ['rectangle', 'text', 'circle'] as const
 
 export type LumenSkeletonShape = (typeof lumenSkeletonShapes)[number]
 
+export const lumenSkeletonPatterns = ['solid', 'dots'] as const
+
+export type LumenSkeletonPattern = (typeof lumenSkeletonPatterns)[number]
+
 export const lumenSkeletonAnimations = ['shimmer', 'pulse', 'none'] as const
 
 export type LumenSkeletonAnimation = (typeof lumenSkeletonAnimations)[number]
@@ -53,6 +57,9 @@ export const normalizeLumenProgress = (max?: unknown, value?: unknown): LumenPro
 
 export const resolveLumenSkeletonShape = (value: unknown): LumenSkeletonShape =>
   lumenSkeletonShapes.find(shape => shape === value) ?? 'rectangle'
+
+export const resolveLumenSkeletonPattern = (value: unknown): LumenSkeletonPattern =>
+  lumenSkeletonPatterns.find(pattern => pattern === value) ?? 'solid'
 
 export const resolveLumenSkeletonAnimation = (value: unknown): LumenSkeletonAnimation =>
   lumenSkeletonAnimations.find(animation => animation === value) ?? 'shimmer'

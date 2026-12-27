@@ -50,9 +50,9 @@ enum LumenSwitchMetrics {
 
 /// Switch colors from the web `.ui-switch`. A checked switch fills its track with brand-solid and
 /// carries an on-brand knob, so the knob stays visible in dark mode where brand-solid is near white.
-/// An unchecked switch rests on surface-strong: the default theme draws its edge in muted ink with a
-/// flat knob, while named themes keep the line edge and the raised knob. A theme's brand gradient
-/// fills the checked track edge to edge.
+/// An unchecked switch rests on surface-strong with its edge and knob in muted ink, so both stand out
+/// at 3:1 or more in every theme (WCAG 1.4.11); named themes also raise the knob. A theme's brand
+/// gradient fills the checked track edge to edge.
 struct LumenSwitchPalette: Equatable {
     let track: Color
     let border: Color
@@ -67,11 +67,8 @@ struct LumenSwitchPalette: Equatable {
             return Self(track: colors.brandSolid, border: gradient == nil ? colors.brandSolid : .clear,
                         knob: colors.onBrand, knobShadow: nil, gradient: gradient)
         }
-        let defaultTreatment = theme.usesDefaultActionTreatment
-        return Self(track: colors.surfaceStrong,
-                    border: defaultTreatment ? colors.inkMuted : colors.line,
-                    knob: colors.surface,
-                    knobShadow: defaultTreatment ? nil : theme.depthShadow(.sm))
+        return Self(track: colors.surfaceStrong, border: colors.inkMuted, knob: colors.inkMuted,
+                    knobShadow: theme.usesDefaultActionTreatment ? nil : theme.depthShadow(.sm))
     }
 }
 
@@ -614,14 +611,16 @@ private struct LumenPickerField<Content: View>: View {
     }
 
     var body: some View {
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: false, invalid: false,
-                                              readOnly: false, disabled: !isEnabled)
+        let state = LumenFieldState(disabled: !isEnabled)
         content
-            .tint(chrome.foreground)
+            .tint(state.foreground(theme))
             .font(theme.font(.callout, weight: .regular))
-            .padding(.horizontal, LumenSpacing.xs)
-            .frame(maxWidth: .infinity, minHeight: LumenFieldMetrics.minHeight(.md, density: density), alignment: .leading)
-            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(LumenFieldValueInset())
+            // The system menu button pads its own label.
+            .modifier(LumenFieldFrame(state, minHeight: LumenFieldMetrics.minHeight(.md, density: density),
+                                      horizontalPadding: LumenSpacing.xs))
+            .modifier(LumenFieldCell())
     }
 }
 
@@ -1109,20 +1108,21 @@ public struct LumenSearchField: View {
     }
 
     public var body: some View {
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: false,
-                                              readOnly: false, disabled: !isEnabled)
+        let state = LumenFieldState(focused: focused, disabled: !isEnabled)
         let metrics = LumenSearchFieldMetrics.resolve(fieldHeight: LumenButtonMetrics.resolve(.md, density: density).minHeight)
 
         // The command palette's search glyph leads, and a ghost x clears the query, as on Compose.
         HStack(spacing: LumenSpacing.sm) {
             LumenGlyph(.search, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
                        color: theme.colors.inkMuted)
+                .modifier(LumenFieldValueInset())
 
             TextField(prompt, text: $text)
                 .textFieldStyle(.plain)
                 .font(theme.font(.callout, weight: .regular))
-                .foregroundStyle(chrome.foreground)
+                .foregroundStyle(state.foreground(theme))
                 .focused($focused)
+                .modifier(LumenFieldValueInset())
 
             if !text.isEmpty {
                 LumenGhostIconButton(icon: .x, label: clearLabel, visualSize: metrics.clearVisualSize) {
@@ -1132,10 +1132,10 @@ public struct LumenSearchField: View {
                 .padding(.vertical, -metrics.clearOverhang)
             }
         }
-        .frame(minHeight: metrics.fieldHeight)
-        .padding(.leading, LumenSpacing.md)
-        .padding(.trailing, text.isEmpty ? LumenSpacing.md : 0)
-        .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+        .modifier(LumenFieldEdgeInset(.leading))
+        .modifier(LumenFieldEdgeInset(.trailing, resting: text.isEmpty ? LumenSpacing.md : 0))
+        .modifier(LumenFieldFrame(state, minHeight: metrics.fieldHeight, horizontalPadding: 0))
+        .modifier(LumenFieldCell())
     }
 }
 

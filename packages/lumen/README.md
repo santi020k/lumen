@@ -85,6 +85,13 @@ pnpm add -D typescript@6
 pnpm exec lumen doctor
 ```
 
+Run through `npx`, the CLI uses the TypeScript of the project it checks. In a project without
+one, add the compiler to the command for that run.
+
+```bash
+npx -p @santi020k/lumen -p typescript@6 lumen doctor
+```
+
 The TypeScript 7 package entry point lacks `createSourceFile`, which these commands need.
 Projects using `tsc` 7 can keep both versions. With the following development dependencies,
 `tsc` comes from TypeScript 7 and tools that load `typescript` get the TypeScript 6 API.
@@ -153,7 +160,7 @@ only the faces and Latin or Latin Extended subsets used by the page.
 | Luminous                 | Manrope             |
 | Signal                   | Bricolage Grotesque |
 | Classic                  | Montserrat          |
-| Aura                     | Geist               |
+| Aura and Dots            | Geist               |
 
 The named-theme stylesheets register their own fonts. To use one of these families without adopting
 its palette, import its face stylesheet and set the existing font token:
@@ -272,7 +279,7 @@ Lumen 5 wrappers use verified selective component entries and their required CSS
 register only the selected constructor. Unavailable selective entries carry a catalog-fallback
 comment. See [selective installation](../../docs/selective-installation.md) for automatic Astro CSS,
 manual markup setup, source doctor version evidence, and the full stylesheet convenience option.
-For selective styles, add Paper, Luminous, Voltage, Signal, Classic, Studio, Aura, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
+For selective styles, add Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Dots, santi020k or glass using the [appearance imports](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#web).
 
 Use `lumen add <component>` for a local Astro wrapper, `--target react` for a React wrapper, or
 `--target elements` for a custom-elements starter. Recipe availability varies by family; the editorial family supports Astro. With `--fail-on-conflict`, existing target files are checked before any recipe
@@ -311,6 +318,9 @@ matching Lumen primitives for likely hand-built dropdown, theme, dialog-focus, a
 behavior. These suggestions stay advisory because product-specific composition can be intentional.
 Astro runtime mount detection follows default-import aliases, including `default as` imports.
 Type-only imports, front matter example strings, and HTML comments do not establish a runtime mount.
+A layout that renders `SiteDocument` from `@santi020k/site` counts as mounted, because `SiteDocument`
+mounts `UIPrimitives` itself. Doctor reports a second `<UIPrimitives />` beside it, or in a route below
+it, as a duplicate.
 Publishable shared UI libraries are not required to load global styles. Private wrapper packages
 can declare `"lumen": { "styleOwnership": "consumer" }` when their applications own adapter CSS,
 or `"application"` when the package itself owns setup.
@@ -473,7 +483,7 @@ lumen add validated-form --target react
 lumen add operational-records --target react
 ```
 
-For the v7 preview, use the v7 CLI and review the
+To upgrade to Lumen 7, use the v7 CLI and review the
 [v6 to v7 guide](https://lumen.santi020k.com/docs/migrations/v6-to-v7). The audit reads the
 bundled release manifest by default. For MCP migration guidance, specify `targetVersion: "7.0.0"`
 on a compatible server or `"6.0.0"` for the previous major.
@@ -606,6 +616,10 @@ its authentication service. See the [login and Auth integration reference](https
 
 ## Visual interactions and product blocks
 
+The [liquid interactions](https://lumen.santi020k.com/docs/motion-playground#liquid)
+on `Button`, `Tabs`, `Progress` and `DotTransition` are opt-in. Each takes `liquid` and
+respects reduced motion.
+
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
 
@@ -733,6 +747,12 @@ after the bridge. The aliases resolve against the current palette, including nes
 
 The `auth-onboarding` recipe includes InputOTP and a resend helper. See the
 [form recipes](../../docs/form-recipes.md#sign-in-codes-and-provider-slots) for OAuth and captcha slots.
+
+## Question and sentence forms
+
+`lumen add question-form` installs a form that asks one question at a time, and
+`lumen add sentence-form` one that reads as sentences with the fields inline. Both support
+`astro`, `react` and `elements`. See the [form recipes](../../docs/form-recipes.md#one-question-at-a-time).
 
 ## Support feedback
 

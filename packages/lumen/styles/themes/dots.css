@@ -1,0 +1,318 @@
+@layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
+
+/* Self-hosted OFL font; it downloads only when a themed element renders text. */
+/* BEGIN:generated-fonts */
+@font-face {
+  font-family: "Lumen Geist";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../fonts/geist-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Lumen Geist";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../fonts/geist-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* END:generated-fonts */
+
+@layer lumen.tokens {
+  /* Scheme values inherit from the nearest light or dark boundary. The dot alphas tune the canvas
+     texture and the halftone card edge per scheme; their colors follow ink and brand, so a palette
+     over Dots recolors them too. */
+  :where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"]) {
+    --_dots-scheme: light;
+    --_dots-texture-alpha: 0.07;
+    --_dots-halftone-alpha: 0.3;
+    /* BEGIN:generated-light */
+    --_dots-canvas: 36 20% 97%;
+    --_dots-surface: 0 0% 100%;
+    --_dots-surface-muted: 36 18% 95%;
+    --_dots-surface-strong: 34 12% 89%;
+    --_dots-line: 30 6% 52%;
+    --_dots-ink: 24 10% 9%;
+    --_dots-ink-soft: 24 6% 28%;
+    --_dots-ink-muted: 24 5% 38%;
+    --_dots-brand-solid: 22 96% 38%;
+    --_dots-brand-soft: 28 100% 95%;
+    --_dots-on-brand: 0 0% 100%;
+    --_dots-accent: 196 80% 26%;
+    --_dots-danger: 354 74% 42%;
+    --_dots-on-danger: 0 0% 100%;
+    --_dots-success: 152 64% 25%;
+    --_dots-warning: 40 96% 28%;
+    --_dots-base-shadow-sm: 0 1px 2px hsl(240 16% 12% / 0.05), 0 1px 3px -1px hsl(240 16% 12% / 0.06);
+    --_dots-base-shadow-md:
+      0 1px 2px hsl(240 16% 12% / 0.04), 0 4px 8px -2px hsl(240 16% 12% / 0.06), 0 12px 24px -6px hsl(240 16% 12% / 0.1);
+    --_dots-base-shadow-lg:
+      0 2px 4px hsl(240 16% 12% / 0.04), 0 12px 24px -6px hsl(240 16% 12% / 0.08),
+      0 32px 64px -16px hsl(240 16% 12% / 0.2);
+    /* END:generated-light */
+  }
+
+  :where(:is([data-theme="dark"], [data-theme$="-dark"]):not([data-lumen-scheme="light"]), [data-lumen-scheme="dark"]) {
+    --_dots-scheme: dark;
+    --_dots-texture-alpha: 0.09;
+    --_dots-halftone-alpha: 0.38;
+    /* BEGIN:generated-dark */
+    --_dots-canvas: 24 8% 5%;
+    --_dots-surface: 24 7% 8%;
+    --_dots-surface-muted: 24 6% 11%;
+    --_dots-surface-strong: 24 5% 16%;
+    --_dots-line: 28 6% 42%;
+    --_dots-ink: 36 20% 96%;
+    --_dots-ink-soft: 32 8% 78%;
+    --_dots-ink-muted: 30 6% 64%;
+    --_dots-brand-solid: 26 100% 60%;
+    --_dots-brand-soft: 24 60% 14%;
+    --_dots-on-brand: 20 60% 8%;
+    --_dots-accent: 196 70% 64%;
+    --_dots-danger: 356 88% 70%;
+    --_dots-on-danger: 354 50% 10%;
+    --_dots-success: 150 52% 56%;
+    --_dots-warning: 42 92% 62%;
+    --_dots-base-shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.32), inset 0 1px 0 hsl(0 0% 100% / 0.04);
+    --_dots-base-shadow-md:
+      0 2px 4px hsl(0 0% 0% / 0.2), 0 8px 20px -4px hsl(0 0% 0% / 0.4), inset 0 1px 0 hsl(0 0% 100% / 0.05);
+    --_dots-base-shadow-lg:
+      0 4px 8px hsl(0 0% 0% / 0.24), 0 24px 56px -12px hsl(0 0% 0% / 0.56), inset 0 1px 0 hsl(0 0% 100% / 0.06);
+    /* END:generated-dark */
+  }
+
+  /* Full CSS can set a base scheme on the same element as the preset. */
+  [data-lumen-preset="dots"],
+  :root[data-lumen-preset="dots"],
+  [data-theme][data-lumen-preset="dots"],
+  :root[data-theme][data-lumen-preset="dots"] {
+    color-scheme: var(--_dots-scheme);
+    --canvas: var(--_dots-canvas);
+    --surface: var(--_dots-surface);
+    --surface-muted: var(--_dots-surface-muted);
+    --surface-strong: var(--_dots-surface-strong);
+    --line: var(--_dots-line);
+    --ink: var(--_dots-ink);
+    --ink-soft: var(--_dots-ink-soft);
+    --ink-muted: var(--_dots-ink-muted);
+    --brand-solid: var(--_dots-brand-solid);
+    --brand-soft: var(--_dots-brand-soft);
+    --on-brand: var(--_dots-on-brand);
+    --accent: var(--_dots-accent);
+    --danger: var(--_dots-danger);
+    --on-danger: var(--_dots-on-danger);
+    --success: var(--_dots-success);
+    --warning: var(--_dots-warning);
+    --brand: var(--brand-solid);
+    --ui-on-danger: var(--on-danger);
+    /* BEGIN:generated-radii */
+    --ui-radius-sm: 0.5rem;
+    --ui-radius: 0.875rem;
+    --ui-radius-lg: 1.375rem;
+    /* END:generated-radii */
+    /* BEGIN:generated-appearance */
+    --ui-font: "Lumen Geist", "Geist", system-ui, sans-serif;
+    --ui-heading-weight: 600;
+    --ui-heading-tracking: -0.02em;
+    --ui-border-width: 1px;
+    --ui-shadow-sm: 0 0 0 1px hsl(var(--ink) / 0.06);
+    --ui-shadow-md: 0 0 0 1px hsl(var(--ink) / 0.07), 0 6px 16px -6px hsl(0 0% 0% / 0.2);
+    --ui-shadow-lg: 0 0 0 1px hsl(var(--ink) / 0.08), 0 20px 48px -16px hsl(0 0% 0% / 0.36);
+    /* END:generated-appearance */
+    /* Dot geometry shared by the texture, the halftone edge, dividers and indicators. */
+    --_dots-pitch: 14px;
+    --_dots-halftone-pitch: 6px;
+    --_dots-halftone-band: 1rem;
+    --_dots-texture: hsl(var(--ink) / var(--_dots-texture-alpha));
+    --_dots-halftone: hsl(var(--brand-solid) / var(--_dots-halftone-alpha));
+  }
+}
+
+/* Foundation layer: nested presets and explicit data-ui-density keep priority. */
+@layer lumen.tokens.foundation {
+  /* BEGIN:generated-nested */
+  :where([data-lumen-preset="dots"] [data-lumen-preset]:not([data-lumen-preset="dots"])) {
+    --ui-font: "Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif;
+    --ui-heading-weight: initial;
+    --ui-heading-tracking: initial;
+    --ui-border-width: 1px;
+    --ui-shadow-sm: var(--_dots-base-shadow-sm);
+    --ui-shadow-md: var(--_dots-base-shadow-md);
+    --ui-shadow-lg: var(--_dots-base-shadow-lg);
+  }
+  /* END:generated-nested */
+}
+
+@layer lumen.components {
+  @scope ([data-lumen-preset="dots"]) to ([data-lumen-preset]) {
+    /* Numbers line up in tables, stats, meters and timers; running prose keeps proportional figures. */
+    :scope {
+      font-variant-numeric: tabular-nums;
+    }
+
+    :where(.ui-prose, .ui-typography) {
+      font-variant-numeric: normal;
+    }
+
+    /* A still, light dot grid marks the page when Dots owns the document. Nested previews keep the
+       background their host gives them. */
+    :scope:root,
+    :scope:root > body,
+    :scope.ui-dioxus-theme {
+      background-color: hsl(var(--canvas));
+      background-image: radial-gradient(circle closest-side, var(--_dots-texture) 1px, transparent 1.5px);
+      background-size: var(--_dots-pitch) var(--_dots-pitch);
+    }
+
+    /* Phones: 16px field text avoids iOS focus zoom, touch targets stay 44px, and cards give
+       content more width. */
+    @media (any-pointer: coarse), (max-width: 40rem) {
+      :scope {
+        --ui-density-target-min: 2.75rem;
+        --ui-density-input-font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 40rem) {
+      :scope {
+        --ui-space-inset: var(--ui-space-lg);
+      }
+    }
+
+    :where(.ui-prose, .ui-typography) :is(h1, h2, h3, h4),
+    .ui-card__title,
+    .ui-dialog-title,
+    .ui-stat-value {
+      font-weight: var(--ui-heading-weight);
+      letter-spacing: var(--ui-heading-tracking);
+    }
+
+    /* Pill controls: actions, tabs and segmented choices share one round geometry. */
+    .ui-button {
+      --ui-button-radius: 999px;
+    }
+
+    .ui-tabs [role="tablist"],
+    .ui-tabs [role="tab"],
+    .ui-segmented,
+    .ui-segmented__label {
+      border-radius: 999px;
+    }
+
+    /* Halftone edge: brand dots fade down from the top of a raised card, still and decorative.
+       Tonal and unstyled cards stay flat. */
+    .ui-card:not(.ui-card--muted, .ui-card--unstyled, .ui-card--glass) {
+      background:
+        linear-gradient(hsl(var(--surface) / 0), hsl(var(--surface))) 0 0 / 100% var(--_dots-halftone-band) no-repeat,
+        linear-gradient(hsl(var(--surface)), hsl(var(--surface))) 0 var(--_dots-halftone-band) / 100% 100% no-repeat,
+        radial-gradient(circle closest-side, var(--_dots-halftone) 70%, transparent 100%) 0 0 /
+        var(--_dots-halftone-pitch) var(--_dots-halftone-pitch),
+        hsl(var(--surface));
+    }
+
+    /* Mask the track, including its fill, so fractional progress and custom palettes work
+       without clipping the optional value label. A spinner keeps its original timing. */
+    @media (forced-colors: none) and (prefers-contrast: no-preference) {
+      .ui-progress:not(.ui-progress--with-value),
+      .ui-progress__track {
+        mask:
+          radial-gradient(circle closest-side, #000 78%, transparent 100%) left center / 0.75rem 100% round no-repeat;
+      }
+
+      /* Leave explicit patterns to Skeleton. Its overlay masks only the loading layer. */
+      .ui-skeleton:where(:not(.ui-skeleton--solid, .ui-skeleton--dots, [data-state])),
+      .ui-skeleton[data-state]:where(:not(.ui-skeleton--solid, .ui-skeleton--dots))::before {
+        mask: var(--_ui-skeleton-dot-mask, none);
+        background: var(--_ui-skeleton-dot-fill);
+        animation: var(--_ui-skeleton-dot-motion);
+      }
+
+      .ui-spinner {
+        border-width: 3px;
+        border-style: dotted;
+      }
+    }
+
+    /* Dotted dividers. */
+    .ui-separator--horizontal {
+      height: 2px;
+      background: radial-gradient(circle closest-side, hsl(var(--line)) 90%, transparent) 0 0 / 6px 2px repeat-x;
+    }
+
+    .ui-separator--vertical {
+      width: 2px;
+      background: radial-gradient(circle closest-side, hsl(var(--line)) 90%, transparent) 0 0 / 2px 6px repeat-y;
+    }
+
+    /* Active indicators: a brand dot sits under the selected tab and the current page link.
+       Keyboard rings stay exactly as the base styles draw them. */
+    .ui-tabs [role="tab"][aria-selected="true"] {
+      background:
+        radial-gradient(circle closest-side, hsl(var(--brand-solid)) 90%, transparent) 50% calc(100% - 2px) / 4px 4px
+        no-repeat,
+        hsl(var(--surface));
+    }
+
+    .ui-navigation-menu :where(a, button)[aria-current="page"] {
+      background-image: radial-gradient(circle closest-side, hsl(var(--brand-solid)) 90%, transparent);
+      background-position: 50% calc(100% - 2px);
+      background-repeat: no-repeat;
+      background-size: 4px 4px;
+    }
+
+    .ui-segmented__input:checked + .ui-segmented__label {
+      background:
+        radial-gradient(circle closest-side, hsl(var(--brand-solid)) 90%, transparent) 50% calc(100% - 2px) / 4px 4px
+        no-repeat,
+        hsl(var(--surface));
+    }
+  }
+
+  /* More contrast keeps the text field clear of decorative patterns. */
+  @media (forced-colors: active), (prefers-contrast: more) {
+    @scope ([data-lumen-preset="dots"]) to ([data-lumen-preset]) {
+      :scope:root,
+      :scope:root > body,
+      :scope.ui-dioxus-theme,
+      .ui-card:not(.ui-card--muted, .ui-card--unstyled, .ui-card--glass),
+      .ui-tabs [role="tab"][aria-selected="true"],
+      .ui-navigation-menu :where(a, button)[aria-current="page"],
+      .ui-segmented__input:checked + .ui-segmented__label {
+        background-image: none;
+      }
+
+      .ui-separator--horizontal,
+      .ui-separator--vertical {
+        background: currentColor;
+      }
+    }
+  }
+}
+
+/* Fields that no container gives a look are playful: the theme's round corners to match the pill
+   controls, a flat face, and focus as a brand ring set off from the edge by a surface gap, like the
+   dot that marks a selected tab. The lower layer and the scope's end let any explicit look,
+   outline included, replace this on the same element, inside it, or around the preset root. */
+@layer lumen.components.field-defaults {
+  @scope ([data-lumen-preset="dots"]:not([data-ui-field-variant])) to ([data-lumen-preset], [data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 60%, hsl(var(--line)));
+      --_ui-field-radius: var(--ui-radius);
+      --_ui-field-shadow: none;
+      --_ui-field-focus-shadow: 0 0 0 2px hsl(var(--surface)), 0 0 0 4px hsl(var(--_ui-field-ring));
+    }
+
+    .ui-label {
+      --_ui-field-radius: var(--ui-radius);
+    }
+  }
+}

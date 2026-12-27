@@ -1,0 +1,64 @@
+---
+import { Button, ButtonLink, DotBorder, DotBurst, DotTrail, DotTransition, Icon, Link } from '@santi020k/lumen-astro'
+import DotStudio from '../components/DotStudio.astro'
+import DotUniverse from '../components/DotUniverse.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout title="Dot Studio – Interactive Motion Playground - Lumen UI" description="Turn type, icons, artwork and audio into animated dots. Design a sequence, remix a preset or export interactive artwork.">
+  <main>
+    <DotStudio />
+    <div class="studio-extras">
+      <nav aria-label="Explore dots">
+        <Link href="/playground">Interaction playground</Link>
+        <Link href="#universe">Component universe <Icon name="arrow-down" decorative size="sm" /></Link>
+        <Link href="#effects">Effects <Icon name="arrow-down" decorative size="sm" /></Link>
+      </nav>
+    <DotUniverse />
+
+    <section class="studio-effects" id="effects">
+      <h2>Small interactions<span>.</span></h2>
+      <p>Try each effect, then open its component guide for working code.</p>
+      <div class="studio-tiles">
+        <article>
+          <div><DotBorder><ButtonLink href="/docs/components/dot-border" variant="outline">Hover or focus</ButtonLink></DotBorder></div>
+          <Link href="/docs/components/dot-border">DotBorder ↗</Link>
+        </article>
+        <article>
+          <div><DotBurst><Button>Celebrate</Button></DotBurst></div>
+          <Link href="/docs/components/dot-burst">DotBurst ↗</Link>
+        </article>
+        <article>
+          <div><DotTransition><Button data-cycle>Change view</Button></DotTransition></div>
+          <Link href="/docs/components/dot-transition">DotTransition ↗</Link>
+        </article>
+        <article>
+          <div><DotTrail path="M3 74C30 -20 64 119 97 22" style="height: 8rem;" /></div>
+          <Link href="/docs/components/dot-trail">DotTrail ↗</Link>
+        </article>
+      </div>
+      <ButtonLink href="/docs/motion-playground#dots" variant="inline" showArrow>Explore DotField density and pointer controls</ButtonLink>
+    </section>
+    </div>
+  </main>
+</BaseLayout>
+<script>
+ document.addEventListener('astro:page-load', () => {
+   const cycle = document.querySelector('[data-cycle]')
+   cycle?.addEventListener('click', () => {
+     cycle.textContent = cycle.textContent?.trim() === 'Change view' ? 'View changed' : 'Change view'
+   })
+ })
+</script>
+
+<style>
+  .studio-extras {margin:auto;max-width:94rem;padding-inline:clamp(1rem,3.3vw,3.5rem)}
+  nav {display:flex;flex-wrap:wrap;gap:1.25rem}
+  @media print { .studio-extras { display:none } }
+  .studio-effects { margin-block:6rem; scroll-margin-top:7rem; }
+  .studio-effects > :global(a) { max-width:100%; white-space:normal; text-wrap:balance; }
+  .studio-effects h2 { font-size:clamp(2rem,4vw,3rem); }
+  .studio-tiles { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); margin:2rem 0 1rem; }
+  .studio-tiles article { display:grid; padding:1rem; border-radius:1rem; border:1px solid hsl(var(--line)); background:hsl(var(--surface)); font-size:.875rem; }
+  .studio-tiles article > div { display:grid; place-items:center; min-height:10rem; }
+</style>

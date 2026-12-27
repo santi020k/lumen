@@ -53,6 +53,8 @@ const phoneExampleSlugs = [
   'cascader',
   'tree',
   'qr-code',
+  'swipe-card',
+  'dot-veil',
   'message',
   'stream-message',
   'prompt-composer',
@@ -69,6 +71,10 @@ const phoneExampleSlugs = [
   'checkbox-group',
   'checkbox-card',
   'radio-card',
+  'field-set',
+  'form-section',
+  'form-actions',
+  'choice-list',
   'tag-group',
   'descriptions',
   'status-dot',
@@ -134,7 +140,7 @@ try {
     // A busy attachment's progress sweep is mid-flight at an arbitrary point when captured; reduced motion holds
     // it as a static bar so the capture is reproducible.
     await page.emulateMedia({
-      reducedMotion: ['attachment', 'attachment-list'].includes(component.slug) ? 'reduce' : 'no-preference'
+      reducedMotion: ['attachment', 'attachment-list', 'dot-veil'].includes(component.slug) ? 'reduce' : 'no-preference'
     })
 
     await page.goto(url.href, { waitUntil: 'load' })

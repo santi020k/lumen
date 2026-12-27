@@ -201,6 +201,12 @@ data class LumenNamedTheme(
 private val LocalLumenParentScheme = staticCompositionLocalOf<Boolean?> { null }
 internal val LocalLumenNamedTheme = staticCompositionLocalOf<LumenNamedTheme?> { null }
 
+/**
+ * Whether a scope's theme carries the built-in Dots treatments: halftone card edges and dotted
+ * loading placeholders. A palette override, `copy` of the colors or `withBundledFont()` keeps them.
+ */
+internal fun LumenNamedTheme?.hasDotsTreatments(): Boolean = this?.hasStyleOf(LumenNamedThemes.Dots) == true
+
 @Composable
 internal fun lumenStatusTextColor(fallback: Color): Color {
     val named = LocalLumenNamedTheme.current
@@ -603,8 +609,10 @@ fun LumenThemeScope(
     val resolvedShapes = remember(shapes, inheritsShapes, theme?.radii, radiusScale) {
         if (inheritsShapes) lumenMaterialShapes(theme?.radii, radiusScale) else shapes
     }
-    // Only a gradient theme follows Android's contrast settings, which draw its gradients solid.
-    val increasedContrast = if (theme?.brandGradient != null) rememberLumenIncreasedContrast() else false
+    // Only gradient and Dots themes follow Android's contrast settings, which draw gradients solid
+    // and drop the decorative halftone card edge.
+    val followsContrast = theme?.brandGradient != null || theme.hasDotsTreatments()
+    val increasedContrast = if (followsContrast) rememberLumenIncreasedContrast() else false
 
     CompositionLocalProvider(
         LocalLumenTheme provides resolvedValues,

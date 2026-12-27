@@ -1,6 +1,6 @@
 import { isPalette, type Palette, paletteCss, paletteName } from './palette.js'
 
-export const versions = ['7.0.0', '6.2.0', '6.0.0', '5.0.0', '4.4.0'] as const
+export const versions = ['7.1.0', '7.0.0', '6.2.0', '6.0.0', '5.0.0', '4.4.0'] as const
 export type LumenVersion = (typeof versions)[number]
 
 const appearanceOptions = {
@@ -15,6 +15,7 @@ const appearanceOptions = {
   studio: 'Studio',
   mono: 'Mono',
   aura: 'Aura',
+  dots: 'Dots',
   glass: 'Glass'
 } as const
 
@@ -76,10 +77,10 @@ export const platforms = {
 export type Platform = keyof typeof platforms
 export type NativePlatform = Exclude<Platform, WebPlatform>
 const nativeVersions = {
-  'react-native': ['7.0.0', '6.0.0', '4.1.0'],
-  compose: ['7.0.0', '6.1.0', '6.0.0', '4.1.0'],
-  'swiftui-ios': ['7.0.0', '6.2.0', '6.0.0', '5.0.0'],
-  'swiftui-macos': ['7.0.0', '6.2.0', '6.0.0', '5.0.0']
+  'react-native': ['7.1.0', '7.0.0', '6.0.0', '4.1.0'],
+  compose: ['7.1.0', '7.0.0', '6.1.0', '6.0.0', '4.1.0'],
+  'swiftui-ios': ['7.1.0', '7.0.0', '6.2.0', '6.0.0', '5.0.0'],
+  'swiftui-macos': ['7.1.0', '7.0.0', '6.2.0', '6.0.0', '5.0.0']
 } as const satisfies Record<NativePlatform, readonly string[]>
 
 export const nativeVersionsFor = (platform: NativePlatform) => nativeVersions[platform]
@@ -121,9 +122,13 @@ export const defaultFor = (platform: Platform): ExportTarget => {
   return { platform, version: nativeVersions[platform][0], appearance: 'project' }
 }
 
+/** Lumen 7 minors share the split native resources, the Swift mirror and the Mono preset. */
+const supportsV7Features = (version: unknown): version is '7.1.0' | '7.0.0' =>
+  version === '7.1.0' || version === '7.0.0'
+
 // Lumen 7 retains the independent tone, appearance and palette controls introduced in v6.
-export const supportsV6Features = (version: unknown): version is '7.0.0' | '6.0.0' | '6.1.0' | '6.2.0' =>
-  version === '7.0.0' || version === '6.0.0' || version === '6.1.0' || version === '6.2.0'
+export const supportsV6Features = (version: unknown): version is '7.1.0' | '7.0.0' | '6.0.0' | '6.1.0' | '6.2.0' =>
+  supportsV7Features(version) || version === '6.0.0' || version === '6.1.0' || version === '6.2.0'
 export const targetSupportsV6Features = (target: ExportTarget) => supportsV6Features(target.version)
 
 export const nativeBaseline = {
@@ -146,7 +151,7 @@ const nativeSetup = {
 export const nativeSetupFor = (target: NativeTarget) => {
   const setup = nativeSetup[target.platform](target.version)
 
-  if (target.version !== '7.0.0') return setup
+  if (!supportsV7Features(target.version)) return setup
 
   if (target.platform === 'react-native')
     return `${setup} Import phone controls from @santi020k/lumen-react-native/phone. Use static icon graphics from individual icon entries.`
@@ -160,7 +165,9 @@ export const nativeSetupFor = (target: NativeTarget) => {
 export const isVersion = (value: unknown): value is LumenVersion => versions.some(version => version === value)
 
 export const supportsAppearance = (version: LumenVersion, value: unknown): value is Appearance => {
-  if (value === 'mono') return version === '7.0.0'
+  if (value === 'mono') return supportsV7Features(version)
+  // Dots ships its theme stylesheet and preset with Lumen 7.1.
+  if (value === 'dots') return version === '7.1.0'
   if (isBrandMode(value)) return supportsV6Features(version) || brandFamilyOf(value) === 'santi020k'
 
   if (typeof value !== 'string' || !Object.hasOwn(appearanceOptions, value)) return false

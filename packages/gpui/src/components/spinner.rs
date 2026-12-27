@@ -1,11 +1,12 @@
 //! `Spinner`, like Lumen's web and Dioxus `Spinner`.
 
-use gpui_kit::component::spinner::Spinner as KitSpinner;
-use gpui_kit::component::{Sizable as _, Size};
-use gpui_kit::{
+use gpui::{
     AnyElement, App, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement as _, TestSupportExt as _, Window, div,
+    SharedString, StatefulInteractiveElement as _, Window, div,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_component::spinner::Spinner as KitSpinner;
+use gpui_component::{Sizable as _, Size};
 
 use super::ControlSize;
 

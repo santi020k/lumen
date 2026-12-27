@@ -46,7 +46,7 @@ use version `6.1.0` for the Wear dependency and skip the separate icon artifact.
 
 ```kotlin
 dependencies {
-    implementation("com.santi020k:lumen-compose-wear:7.0.0")
+    implementation("com.santi020k:lumen-compose-wear:7.1.0")
 }
 ```
 
@@ -54,7 +54,7 @@ Wear includes the Compose foundation. Sync Gradle and try the [first screen](#us
 In Lumen 7, add the following line inside `dependencies` only if you use the icon catalog.
 
 ```kotlin
-implementation("com.santi020k:lumen-compose-icons:7.0.0")
+implementation("com.santi020k:lumen-compose-icons:7.1.0")
 ```
 
 Add `lumen-compose-fonts` only for bundled theme fonts. Wear supports apps using either Wear

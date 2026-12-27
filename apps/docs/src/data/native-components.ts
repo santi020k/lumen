@@ -146,6 +146,7 @@ const applePhoneTabletAndMacOnlySlugs = new Set([
   'checkbox-group',
   'checkbox-card',
   'radio-card',
+  'choice-list',
   'tag-group',
   'descriptions',
   'status-dot',
@@ -2486,18 +2487,21 @@ export function PaymentAlert() {
     category: 'Feedback',
     examples: {
       android: `LumenSkeleton(
+    pattern = LumenSkeletonPattern.Dots,
     height = 16.dp,
     label = "Loading profile"
 )`,
       apple: `LumenSkeleton(
     height: 16,
+    pattern: .dots,
     label: "Loading profile"
 )`,
       harmonyos: `LumenTheme() {
-  LumenSkeleton({ blockHeight: 16, label: 'Loading profile' })
+  LumenSkeleton({ blockHeight: 16, pattern: LumenSkeletonPattern.Dots, label: 'Loading profile' })
 }`,
       'react-native': `<LumenSkeleton
   height={16}
+  pattern="dots"
   label="Loading profile"
 />`
     },
@@ -2512,6 +2516,12 @@ export function PaymentAlert() {
     name: 'Skeleton',
     properties: [
       property('shape', 'text · rectangle · circle', 'text', 'Selects the placeholder geometry.'),
+      property(
+        'pattern',
+        'solid · dots',
+        'Theme',
+        'Defaults to dots in the Dots theme and solid elsewhere. Set a pattern to override the theme.'
+      ),
       property(
         'width',
         { android: 'Dp?', apple: 'CGFloat?', 'react-native': 'DimensionValue' },
@@ -2533,6 +2543,12 @@ export function PaymentAlert() {
           'LumenSkeletonShape',
           'LumenSkeletonShape.Text',
           'Selects text, rectangle, or circle geometry.'
+        ),
+        property(
+          'pattern',
+          'LumenSkeletonPattern',
+          'LumenSkeletonPattern.Solid',
+          'Both solid and dotted fills stay still.'
         ),
         property(
           'blockWidth / blockHeight',
@@ -5354,6 +5370,17 @@ export function ProjectTabs() {
         'Names the destination group for assistive technology.'
       )
     ],
+    platformProperties: {
+      'react-native': [
+        property(
+          'layout',
+          'bar · rail · adaptive',
+          'bar',
+          'Switches from a bottom bar to a vertical rail at the chosen window width in adaptive mode.'
+        ),
+        property('railMinWidth', 'number', '768', 'Sets the minimum window width in points for an adaptive rail.')
+      ]
+    },
     slug: 'navigation-bar',
     summary: 'Select among peer application destinations with native visuals and controlled state.'
   },
@@ -6343,6 +6370,77 @@ export function TrialBanner() {
   },
   {
     accessibility:
+      'Both actions have visible buttons and screen reader actions. The card announces the choice and respects reduced motion.',
+    category: 'Actions',
+    examples: {
+      'react-native': `<LumenSwipeCard
+  key={project.id}
+  startAction={{ label: 'Skip' }}
+  endAction={{ label: 'Save' }}
+  onSwipe={direction => review(project.id, direction)}
+>
+  <LumenText>{project.title}</LumenText>
+</LumenSwipeCard>`
+    },
+    exports: { 'react-native': 'LumenSwipeCard' },
+    guidance:
+      'Use for two quick choices. Give each new card a stable key and keep links and other controls outside the swipe target.',
+    name: 'Swipe card',
+    properties: [
+      property(
+        'startAction / endAction',
+        'LumenSwipeCardAction',
+        'Required',
+        'Names the two actions in reading order. Each accepts a label, tone and announcement.'
+      ),
+      property(
+        'onSwipe',
+        '(direction: LumenSwipeCardDirection) => void',
+        'undefined',
+        'Receives start or end once per card, including button presses.'
+      ),
+      property('disabled', 'boolean', 'false', 'Blocks swiping, buttons and screen reader actions.'),
+      property('children', 'ReactNode', 'Required', 'Provides the content of the card.')
+    ],
+    slug: 'swipe-card',
+    summary: 'Review one item at a time by swiping or choosing a button.'
+  },
+  {
+    accessibility:
+      'The toggle reports its expanded state. Covered content stays hidden from screen readers and the keyboard.',
+    category: 'Feedback',
+    examples: {
+      'react-native': `<LumenDotVeil label="the answer">
+  <LumenText>Jupiter</LumenText>
+</LumenDotVeil>`
+    },
+    exports: { 'react-native': 'LumenDotVeil' },
+    guidance:
+      'Cover a spoiler or quiz answer. The app already has the content. Use Secret value to load a sensitive value only on demand.',
+    name: 'Dot veil',
+    properties: [
+      property('label', 'string', 'Required', 'Names the covered content in the show and hide buttons.'),
+      property('open / defaultOpen', 'boolean', 'undefined / false', 'Controls the veil or sets its initial state.'),
+      property('onOpenChange', '(open: boolean) => void', 'undefined', 'Receives the requested state.'),
+      property(
+        'labels',
+        'Partial<LumenDotVeilLabels>',
+        'Show {label} / Hide {label}',
+        'Translates the show and hide actions.'
+      ),
+      property('tone', 'neutral · brand · accent', 'neutral', 'Colors the covering dots.'),
+      property(
+        'children',
+        'ReactNode',
+        'undefined',
+        'Sets the covered area. Hoist any state that must survive closing.'
+      )
+    ],
+    slug: 'dot-veil',
+    summary: 'Cover a spoiler or an answer with dots until the reader reveals it.'
+  },
+  {
+    accessibility:
       'Hidden destinations stop receiving pointer input and are removed from the accessibility tree. The application keeps native list and router ownership.',
     category: 'Navigation',
     examples: {
@@ -6383,6 +6481,17 @@ export function TrialBanner() {
         'Adds compact application-owned content that collapses with the navigation bar.'
       )
     ],
+    platformProperties: {
+      'react-native': [
+        property(
+          'layout',
+          'bar · rail · adaptive',
+          'bar',
+          'Measures bar height with its accessory. A rail stays visible.'
+        ),
+        property('railMinWidth', 'number', '768', 'Sets the adaptive rail breakpoint in points.')
+      ]
+    },
     slug: 'collapsible-navigation-bar',
     summary: 'Animate a React Native destination bar in response to native vertical scroll travel.'
   },
@@ -6407,7 +6516,7 @@ export function TrialBanner() {
     name: 'Navigation accessory',
     properties: [
       property('children', 'ReactNode', 'Required', 'Provides compact status or independently accessible actions.'),
-      property('style', 'StyleProp<ViewStyle>', 'undefined', 'Extends the fixed compact native container.')
+      property('style', 'StyleProp<ViewStyle>', 'undefined', 'Styles a container with a minimum height of 48 points.')
     ],
     slug: 'navigation-accessory',
     summary: 'Place compact application status or actions above React Native bottom navigation.'
@@ -10896,6 +11005,40 @@ LumenQRCode(value = "https://lumen.santi020k.com", label = "Project link")`,
         'Controls error correction and accessible recovery.'
       )
     ],
+    platformProperties: {
+      'react-native': [
+        property(
+          'shape',
+          'square · rounded · dots · fluid · bars · leaf',
+          'square',
+          'Draws each data module in the chosen shape.'
+        ),
+        property(
+          'corners',
+          'square · rounded · circle · leaf',
+          'Matches shape',
+          'Styles the position and alignment markers.'
+        ),
+        property(
+          'color / cornerColor / background',
+          'Hex colors',
+          'Black on white',
+          'Sets module, marker and background colors with a contrast fallback.'
+        ),
+        property(
+          'gradient / gradientColor',
+          'linear · radial / hex color',
+          'linear / undefined',
+          'Blends the module color into the second color when supplied.'
+        ),
+        property(
+          'logo / logoSize',
+          'Image source, URL or React element / number',
+          'undefined / 0.2',
+          'Reserves the center for a logo and raises correction to H. The logo spans 10% to 22% of the code.'
+        )
+      ]
+    },
     slug: 'qr-code',
     summary: 'Render accessible offline QR codes from controlled Unicode values.'
   },
@@ -12344,7 +12487,7 @@ export function PrioritySupportOption() {
           apple: 'isOn / label / variant',
           'react-native': 'checked / label / variant'
         },
-        'controlled state / name / card style',
+        'controlled state / name / outline, soft, tile or chip',
         'required / required / outline',
         'Use it when each choice needs a description or an icon.'
       )
@@ -12441,9 +12584,412 @@ export function ShippingMethod() {
           apple: 'options / selection / variant',
           'react-native': 'options / value / variant'
         },
-        'choices / selected value / card style',
+        'choices / selected value / outline, soft, tile or chip',
         'required / required / outline',
         'Use it when options need descriptions or icons.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Group named by its legend; each field keeps its own name, focus ring and error.',
+    category: 'Forms',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.santi020k.lumen.*
+
+@Composable
+fun DeliveryAddress() {
+    var street by remember { mutableStateOf("") }
+    var city by remember { mutableStateOf("") }
+    var postcode by remember { mutableStateOf("") }
+    LumenFieldSet(legend = "Delivery address") {
+        LumenTextField(value = street, onValueChange = { street = it }, label = "Street")
+        LumenTextField(value = city, onValueChange = { city = it }, label = "City",
+            modifier = Modifier.lumenFieldSpan(LumenFieldSpan.Half))
+        LumenTextField(value = postcode, onValueChange = { postcode = it }, label = "Postcode",
+            modifier = Modifier.lumenFieldSpan(LumenFieldSpan.Half))
+    }
+}`,
+          description: 'Address fields in one frame, with two short fields sharing a row.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct DeliveryAddress: View {
+    @State private var street = ""
+    @State private var city = ""
+    @State private var postcode = ""
+
+    var body: some View {
+        LumenFieldSet(legend: "Delivery address") {
+            LumenFieldGroup("Street") { LumenTextField("Street and number", text: $street) }
+            LumenFieldGroup("City") { LumenTextField("City", text: $city) }
+                .lumenFieldSpan(.half)
+            LumenFieldGroup("Postcode") { LumenTextField("Postcode", text: $postcode) }
+                .lumenFieldSpan(.half)
+        }
+    }
+}`,
+          description: 'Address fields in one frame, with two short fields sharing a row.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenFieldGroup, LumenFieldSet, LumenFieldSetItem, LumenTextField } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function DeliveryAddress() {
+  const [city, setCity] = useState('')
+  const [postcode, setPostcode] = useState('')
+
+  return (
+    <LumenFieldSet legend="Delivery address">
+      <LumenFieldSetItem span="half">
+        <LumenFieldGroup label="City">
+          <LumenTextField accessibilityLabel="City" value={city} onChangeText={setCity} />
+        </LumenFieldGroup>
+      </LumenFieldSetItem>
+      <LumenFieldSetItem span="half">
+        <LumenFieldGroup label="Postcode">
+          <LumenTextField accessibilityLabel="Postcode" value={postcode} onChangeText={setPostcode} />
+        </LumenFieldGroup>
+      </LumenFieldSetItem>
+    </LumenFieldSet>
+  )
+}`,
+          description: 'Address fields in one frame, with two short fields sharing a row.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenFieldSet', apple: 'LumenFieldSet', 'react-native': 'LumenFieldSet' },
+    guidance: 'Use it for short fields that people fill in together. Use a field group to label one control.',
+    name: 'Field set',
+    slug: 'field-set',
+    summary: 'Join related fields, such as an address, in one frame.',
+    properties: [
+      property(
+        { android: 'legend', apple: 'legend', 'react-native': 'legend' },
+        'String',
+        'None',
+        'Names the group and is drawn above the frame.'
+      ),
+      property(
+        {
+          android: 'Modifier.lumenFieldSpan(span)',
+          apple: 'lumenFieldSpan(_:)',
+          'react-native': 'LumenFieldSetItem span'
+        },
+        'full, half or third',
+        'full',
+        'Sets the share of a row. Narrow frames and large text give every field its own row.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Group named by its title, which is a heading.',
+    category: 'Forms',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.santi020k.lumen.*
+
+@Composable
+fun ContactSection() {
+    var email by remember { mutableStateOf("") }
+    LumenFormAppearance(fieldVariant = LumenFieldVariant.Filled, labelPlacement = LumenLabelPlacement.Inside) {
+        LumenFormSection(
+            title = "Contact",
+            description = "We only use this for order updates.",
+            showDivider = false
+        ) {
+            LumenTextField(
+                value = email,
+                onValueChange = { email = it },
+                label = "Email",
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}`,
+          description: 'A titled section whose field uses the filled look with its label inside.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ContactSection: View {
+    @State private var email = ""
+
+    var body: some View {
+        LumenFormSection("Contact", description: "We only use this for order updates.", showsDivider: false) {
+            LumenFieldGroup("Email") { LumenTextField("name@example.com", text: $email) }
+        }
+        .lumenFieldVariant(.filled)
+        .lumenLabelPlacement(.inside)
+    }
+}`,
+          description: 'A titled section whose field uses the filled look with its label inside.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenFieldGroup, LumenFormAppearance, LumenFormSection, LumenTextField } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function ContactSection() {
+  const [email, setEmail] = useState('')
+
+  return (
+    <LumenFormAppearance fieldVariant="filled" labelPlacement="inside">
+      <LumenFormSection title="Contact" description="We only use this for order updates." divider={false}>
+        <LumenFieldGroup label="Email">
+          <LumenTextField accessibilityLabel="Email" value={email} onChangeText={setEmail} />
+        </LumenFieldGroup>
+      </LumenFormSection>
+    </LumenFormAppearance>
+  )
+}`,
+          description: 'A titled section whose field uses the filled look with its label inside.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenFormSection', apple: 'LumenFormSection', 'react-native': 'LumenFormSection' },
+    guidance: 'Use it when a form has two or more parts. Turn the divider off for the last one.',
+    name: 'Form section',
+    slug: 'form-section',
+    summary: 'Title one part of a longer form and place its fields beside or below the text.',
+    properties: [
+      property(
+        { android: 'title', apple: 'title', 'react-native': 'title' },
+        'String',
+        'Required',
+        'Heading that names the section.'
+      ),
+      property(
+        { android: 'description', apple: 'description', 'react-native': 'description' },
+        'String',
+        'None',
+        'Supporting sentence under the title.'
+      ),
+      property(
+        { android: 'showDivider', apple: 'showsDivider', 'react-native': 'divider' },
+        'Boolean',
+        'true',
+        'Draws a hairline under the section.'
+      ),
+      property(
+        {
+          android: 'LumenFormAppearance',
+          apple: 'lumenFieldVariant(_:) / lumenLabelPlacement(_:)',
+          'react-native': 'LumenFormAppearance'
+        },
+        'field look and label position',
+        'outline / top',
+        'Set on any container to change every field inside it.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Announces status changes politely and keeps the buttons in reading order.',
+    category: 'Forms',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ProfileActions() {
+    var status by remember { mutableStateOf("Unsaved changes") }
+    LumenFormActions(status = status) {
+        LumenButton(onClick = { status = "" }, intent = LumenButtonIntent.Quiet) { LumenText("Discard") }
+        LumenButton(onClick = { status = "Saved" }) { LumenText("Save") }
+    }
+}`,
+          description: 'A status that changes when the form is saved, with its two buttons.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ProfileActions: View {
+    @State private var status: String? = "Unsaved changes"
+
+    var body: some View {
+        LumenFormActions(status: status) {
+            LumenButton("Discard", intent: .quiet) { status = nil }
+            LumenButton("Save") { status = "Saved" }
+        }
+    }
+}`,
+          description: 'A status that changes when the form is saved, with its two buttons.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenButton, LumenFormActions } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function ProfileActions() {
+  const [status, setStatus] = useState('Unsaved changes')
+
+  return (
+    <LumenFormActions status={status}>
+      <LumenButton intent="quiet" onPress={() => setStatus('')}>Discard</LumenButton>
+      <LumenButton onPress={() => setStatus('Saved')}>Save</LumenButton>
+    </LumenFormActions>
+  )
+}`,
+          description: 'A status that changes when the form is saved, with its two buttons.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenFormActions', apple: 'LumenFormActions', 'react-native': 'LumenFormActions' },
+    guidance: 'Use it once at the end of a form. The host decides where a sticky bar goes.',
+    name: 'Form actions',
+    slug: 'form-actions',
+    summary: 'End a form with its buttons and an optional status.',
+    properties: [
+      property(
+        { android: 'status', apple: 'status', 'react-native': 'status' },
+        'String',
+        'None',
+        'Short state before the buttons, such as Saved.'
+      ),
+      property(
+        { android: 'sticky', apple: 'sticky', 'react-native': 'sticky' },
+        'Boolean',
+        'false',
+        'Draws the background and hairline of a bottom bar. The host places the bar.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Group named by its legend; each row keeps its checkbox or radio semantics.',
+    category: 'Forms',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun DeliveryUpdates() {
+    var email by remember { mutableStateOf(true) }
+    var sms by remember { mutableStateOf(false) }
+    LumenChoiceList(legend = "Delivery updates") {
+        LumenCheckboxCard(label = "Email", checked = email, onCheckedChange = { email = it },
+            description = "A summary when your order ships")
+        LumenCheckboxCard(label = "Text message", checked = sms, onCheckedChange = { sms = it },
+            description = "A short note on delivery day")
+    }
+}`,
+          description: 'Two notification choices joined in one frame.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct DeliveryUpdates: View {
+    @State private var email = true
+    @State private var sms = false
+
+    var body: some View {
+        LumenChoiceList(legend: "Delivery updates") {
+            LumenCheckboxCard("Email", isOn: $email, description: "A summary when your order ships")
+            LumenCheckboxCard("Text message", isOn: $sms, description: "A short note on delivery day")
+        }
+    }
+}`,
+          description: 'Two notification choices joined in one frame.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenCheckboxCard, LumenChoiceList } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function DeliveryUpdates() {
+  const [email, setEmail] = useState(true)
+  const [sms, setSms] = useState(false)
+
+  return (
+    <LumenChoiceList legend="Delivery updates">
+      <LumenCheckboxCard
+        label="Email"
+        description="A summary when your order ships"
+        checked={email}
+        onCheckedChange={setEmail}
+      />
+      <LumenCheckboxCard
+        label="Text message"
+        description="A short note on delivery day"
+        checked={sms}
+        onCheckedChange={setSms}
+      />
+    </LumenChoiceList>
+  )
+}`,
+          description: 'Two notification choices joined in one frame.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenChoiceList', apple: 'LumenChoiceList', 'react-native': 'LumenChoiceList' },
+    guidance: 'Use it for several choices with descriptions. Use separate cards when each choice needs more room.',
+    name: 'Choice list',
+    slug: 'choice-list',
+    summary: 'Show checkbox or radio cards as rows in one frame.',
+    properties: [
+      property(
+        { android: 'legend', apple: 'legend', 'react-native': 'legend' },
+        'String',
+        'None',
+        'Names the group and is drawn above the frame.'
+      ),
+      property(
+        { android: 'content', apple: 'content', 'react-native': 'children' },
+        'checkbox cards or one radio card group',
+        'Required',
+        'Each card becomes a row with its mark at the end.'
       )
     ]
   },
@@ -12718,6 +13264,251 @@ export function SyncStatus({ state }: { state: SyncState }) {
         'Pair it with visible text, or give it a label when it stands alone.'
       )
     ]
+  }
+]
+
+const dotDefinitions: ComponentDefinition[] = [
+  {
+    accessibility:
+      'The dots are decoration and assistive technology skips them. The content keeps its own names, reading order and controls.',
+    category: 'Data display',
+    examples: {
+      android: `LumenDotField(
+    modifier = Modifier.fillMaxWidth(),
+    density = LumenDotDensity.Low
+) {
+    LumenText("Plan your next trip", variant = LumenTextVariant.Title)
+}`,
+      apple: `LumenDotField(density: .low) {
+    LumenText("Plan your next trip", variant: .title)
+}`,
+      'react-native': `<LumenDotField density="low">
+  <LumenText variant="title">Plan your next trip</LumenText>
+</LumenDotField>`
+    },
+    exports: { android: 'LumenDotField', apple: 'LumenDotField', 'react-native': 'LumenDotField' },
+    guidance:
+      'Use one behind a hero or an empty area. Give the content its own size: with calm on, content that fills the field leaves no room for dots.',
+    name: 'Dot field',
+    properties: [
+      property(
+        'density',
+        'low · medium · high',
+        { android: 'LumenDotDensity.Medium', apple: '.medium', 'react-native': 'medium' },
+        'Sets the space between dots: 22, 16 or 12 units.'
+      ),
+      property(
+        'tone',
+        'brand · accent · neutral',
+        { android: 'LumenDotTone.Brand', apple: '.brand', 'react-native': 'brand' },
+        'Colors the dots the wave lifts.'
+      ),
+      property(
+        'calm',
+        { android: 'Boolean', apple: 'Bool', 'react-native': 'boolean' },
+        'true',
+        'Thins the dots out around the content so it stays easy to read.'
+      ),
+      property(
+        'interactive',
+        { android: 'Boolean', apple: 'Bool', 'react-native': 'boolean' },
+        'true',
+        'Sends a ripple from each tap. On SwiftUI and Compose a pointer also pushes dots apart.'
+      ),
+      property(
+        { android: 'content', apple: 'content', 'react-native': 'children' },
+        { android: '(@Composable BoxScope.() -> Unit)?', apple: '@ViewBuilder content', 'react-native': 'ReactNode' },
+        'None',
+        'Renders above the dots. Without it the field is a plain background.'
+      )
+    ],
+    slug: 'dot-field',
+    summary: 'Put a lattice of dots with a slow wave behind a hero or an empty area.'
+  },
+  {
+    accessibility:
+      "Content that is not ready can't be seen, pressed or read. The label describes the surface and is announced when it changes.",
+    category: 'Feedback',
+    examples: {
+      android: `LumenDotSurface(
+    status = if (added) LumenDotSurfaceStatus.Ready else LumenDotSurfaceStatus.Pending,
+    label = if (added) "Card added" else "Adding your card"
+) {
+    PaymentCard(card)
+}`,
+      apple: `LumenDotSurface(
+    status: added ? .ready : .pending,
+    label: added ? "Card added" : "Adding your card"
+) {
+    PaymentCard(card: card)
+}`,
+      'react-native': `<LumenDotSurface
+  label={added ? 'Card added' : 'Adding your card'}
+  status={added ? 'ready' : 'pending'}
+>
+  <PaymentCard card={card} />
+</LumenDotSurface>`
+    },
+    exports: { android: 'LumenDotSurface', apple: 'LumenDotSurface', 'react-native': 'LumenDotSurface' },
+    guidance:
+      'Use for content that arrives after a wait, such as a card being added to a wallet. Render the content at its final size and set the status from the real request. After an error, put the reason and a retry button beside the surface.',
+    name: 'Dot surface',
+    properties: [
+      property(
+        'status',
+        'pending · ready · error',
+        { android: 'LumenDotSurfaceStatus.Pending', apple: '.pending', 'react-native': 'pending' },
+        'Scatters the dots, settles them into the content, or holds them in the danger color.'
+      ),
+      property(
+        'label',
+        { android: 'String?', apple: 'String?', 'react-native': 'string' },
+        { android: 'null', apple: 'nil', 'react-native': 'undefined' },
+        'Says what the surface is doing. Change it together with the status.'
+      ),
+      property(
+        'tone',
+        'brand · accent · neutral',
+        { android: 'LumenDotTone.Brand', apple: '.brand', 'react-native': 'brand' },
+        'Colors most of the dots.'
+      ),
+      property(
+        { android: 'cornerRadius', apple: 'radius', 'react-native': 'cornerRadius' },
+        { android: 'Dp?', apple: 'LumenSurfaceRadius', 'react-native': 'number' },
+        { android: 'Large theme radius', apple: '.lg', 'react-native': 'Large theme radius' },
+        'Matches the corners of the content, so no dot sits outside them.'
+      ),
+      property(
+        { android: 'content', apple: 'content', 'react-native': 'children' },
+        { android: '@Composable BoxScope.() -> Unit', apple: '@ViewBuilder content', 'react-native': 'ReactNode' },
+        { android: 'Required', apple: 'Required', 'react-native': 'None' },
+        'Gives the surface its size, also while it is hidden.'
+      )
+    ],
+    slug: 'dot-surface',
+    summary: 'Hold a place with loose dots that settle into the content when it arrives.'
+  },
+  {
+    accessibility:
+      'Decorative next to visible text. A label names the current status and is announced when it changes.',
+    category: 'Feedback',
+    examples: {
+      android: `LumenDotStatus(
+    status = if (saved) LumenDotStatusState.Success else LumenDotStatusState.Pending,
+    label = if (saved) "Saved" else "Saving"
+)`,
+      apple: `LumenDotStatus(
+    status: saved ? .success : .pending,
+    label: saved ? "Saved" : "Saving"
+)`,
+      'react-native': `<LumenDotStatus
+  label={saved ? 'Saved' : 'Saving'}
+  status={saved ? 'success' : 'pending'}
+/>`
+    },
+    exports: { android: 'LumenDotStatus', apple: 'LumenDotStatus', 'react-native': 'LumenDotStatus' },
+    guidance:
+      'Use the small size inside a button or beside text, with the inherit tone on colored controls. Prefer Progress when you know how much is done.',
+    name: 'Dot status',
+    properties: [
+      property(
+        'status',
+        'pending · success · error',
+        { android: 'LumenDotStatusState.Pending', apple: '.pending', 'react-native': 'pending' },
+        'Loops, settles into a check, or settles into a cross.'
+      ),
+      property(
+        'label',
+        { android: 'String?', apple: 'String?', 'react-native': 'string' },
+        { android: 'null', apple: 'nil', 'react-native': 'undefined' },
+        'Names the current status for assistive technology.'
+      ),
+      property(
+        'pattern',
+        'ripple · orbit · scan',
+        { android: 'LumenDotStatusPattern.Ripple', apple: '.ripple', 'react-native': 'ripple' },
+        'Sets the order in which the loading dots light up.'
+      ),
+      property(
+        'size',
+        'sm · md · lg',
+        { android: 'LumenDotStatusSize.Md', apple: '.md', 'react-native': 'md' },
+        'Draws at 20, 48 or 96 units. The small size has fewer dots.'
+      ),
+      property(
+        'tone',
+        'semantic · inherit',
+        { android: 'LumenDotStatusTone.Semantic', apple: '.semantic', 'react-native': 'semantic' },
+        'Uses the status colors, or the content color of the control around it.'
+      )
+    ],
+    slug: 'dot-status',
+    summary: 'Show a small loader whose dots settle into a check or a cross.'
+  },
+  {
+    accessibility: 'Text is read as ordinary text. A drawing is decoration unless it has a label.',
+    category: 'Data display',
+    examples: {
+      android: `LumenDotShape(visitors.toString())
+LumenDotShape(
+    painter = painterResource(LumenIcons.Star.id),
+    label = "Favorite",
+    height = 120.dp
+)`,
+      apple: `LumenDotShape(text: visitors.formatted())
+LumenDotShape(shape: Star(), label: "Favorite")
+    .frame(width: 120, height: 120)`,
+      'react-native': `<LumenDotShape text={String(visitors)} />
+<LumenDotShape
+  label="Favorite"
+  path="M12 2 15 9h7l-6 4 2 8-6-4-6 4 2-8-6-4h7Z"
+  size={120}
+/>`
+    },
+    exports: { android: 'LumenDotShape', apple: 'LumenDotShape', 'react-native': 'LumenDotShape' },
+    guidance:
+      'Use for one number, word or mark that matters on the screen. Keep the text short, because it stays on one line.',
+    name: 'Dot shape',
+    properties: [
+      property(
+        { android: 'text / painter', apple: 'text / shape', 'react-native': 'text / path' },
+        { android: 'String / Painter', apple: 'String / Shape', 'react-native': 'string / SVG path data' },
+        'Required',
+        'Selects what the dots draw. Pass one of them.'
+      ),
+      property(
+        'label',
+        { android: 'String?', apple: 'String?', 'react-native': 'string' },
+        { android: 'null', apple: 'nil', 'react-native': 'undefined' },
+        'Names a drawing. Without it, the drawing is decoration.'
+      ),
+      property(
+        { android: 'fontSize / height', apple: 'Font and frame modifiers', 'react-native': 'size' },
+        { android: 'TextUnit / Dp', apple: 'SwiftUI modifiers', 'react-native': 'number' },
+        { android: '64.sp / 64.dp', apple: 'Bold theme font at 64 points', 'react-native': '64' },
+        'Sets the size of the text or the drawing.'
+      ),
+      property(
+        'count',
+        { android: 'Int?', apple: 'Int?', 'react-native': 'number' },
+        { android: 'null', apple: 'nil', 'react-native': 'undefined' },
+        'Fixes the number of dots, from 40 to 5,000. By default the size decides.'
+      ),
+      property(
+        'tone',
+        'brand · accent · neutral',
+        { android: 'LumenDotTone.Brand', apple: '.brand', 'react-native': 'brand' },
+        'Colors the dots.'
+      ),
+      property(
+        { android: 'interactive', apple: 'interactive' },
+        { android: 'Boolean', apple: 'Bool' },
+        { android: 'true', apple: 'true' },
+        'Lets a pointer push the dots apart.'
+      )
+    ],
+    slug: 'dot-shape',
+    summary: 'Draw a number, a word or a mark in dots that move to the next value.'
   }
 ]
 
@@ -14487,6 +15278,7 @@ const nativeDefinitions: ComponentDefinition[] = [
   ...catalogParityDefinitions,
   ...aiDefinitions,
   ...everydayDefinitions,
+  ...dotDefinitions,
   ...workflowDefinitions,
   ...utilityDefinitions
 ]
@@ -14500,6 +15292,10 @@ const arkuiAdditionalCategories: Record<string, NativeComponentCategory> = {
   'checkbox-group': 'Forms',
   'checkbox-card': 'Forms',
   'radio-card': 'Forms',
+  'field-set': 'Forms',
+  'form-section': 'Forms',
+  'form-actions': 'Forms',
+  'choice-list': 'Forms',
   'tag-group': 'Data display',
   descriptions: 'Data display',
   'status-dot': 'Feedback',

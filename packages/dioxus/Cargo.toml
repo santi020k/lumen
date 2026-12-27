@@ -1,6 +1,6 @@
 [package]
 name = "lumen-dioxus"
-version = "7.0.0"
+version = "7.1.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Lumen UI components for Dioxus: web, desktop, mobile, and Dioxus Native (Blitz)."
@@ -17,6 +17,8 @@ include = [
     "src/**",
     "assets/lumen.css",
     "assets/lumen-fonts.css",
+    "assets/lumen-dots.generated.js",
+    "assets/lumen-liquid.generated.js",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
@@ -120,3 +122,5 @@ must_use_candidate = "allow"
 # (RUSTSEC-2026-0194 and RUSTSEC-2026-0195). Drop this when Blitz moves off that stack.
 [patch.crates-io]
 zbus_xml = { path = "examples/renderer/zbus-xml" }
+# RUSTSEC-2026-0724. Remove when the Linux backend uses a fixed zbus.
+zbus = { path = "../../vendor/zbus/zbus-4.4.0" }

@@ -40,8 +40,11 @@ pub use message_scroller::{
 pub use resizable::{
     Resizable, ResizableDirection, ResizablePanel, ResizablePanelProps, ResizableProps,
 };
+// `Affix` stays available for the rest of Lumen 7.
+#[allow(deprecated)]
+pub use structure::Affix;
 pub use structure::{
-    Affix, AffixPosition, AffixProps, AspectRatio, AspectRatioProps, Container, ContainerProps,
+    AffixPosition, AffixProps, AspectRatio, AspectRatioProps, Container, ContainerProps,
     ContainerSize, Direction, DirectionProps, DirectionValue, GradientDivider,
     GradientDividerProps, Grid, GridColumns, GridGap, GridProps, Prose, ProseAppearance,
     ProseProps, ScrollArea, ScrollAreaProps, Stack, StackAlign, StackGap, StackJustify, StackProps,
@@ -49,3 +52,4 @@ pub use structure::{
     use_direction,
 };
 pub use util::{ContainerElement, GridElement, StackElement};
+pub(crate) use util::{attr, heading, heading_level};

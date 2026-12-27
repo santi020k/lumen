@@ -18,6 +18,8 @@ import {
 
 import { LumenBrandGradientFill } from './brand-fill.js'
 import { useLumenFieldFocus } from './field-context.js'
+import { useLumenFieldFrame } from './field-frame-hook.js'
+import { LumenFieldFrameLabel } from './field-layout.js'
 import { lumenSwitchMetrics, resolveLumenSearchFieldState, resolveLumenSwitchColors } from './form-recipes.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
@@ -28,7 +30,6 @@ import {
   resolveLumenBorderWidth,
   resolveLumenCardBorderColor,
   resolveLumenControlBorderWidth,
-  resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
   resolveLumenShadowStyle
 } from './recipes.js'
@@ -43,6 +44,7 @@ import { lumenControlMetrics } from './tokens.generated.js'
 const resolveSearchValue = <Value,>(value: Value | undefined, fallback: Value): Value => value ?? fallback
 
 const searchIconSize = 16
+const searchFieldMinHeight = 44
 
 export interface LumenToggleProps extends Omit<SwitchProps, 'onValueChange' | 'value'> {
   description?: string
@@ -145,7 +147,7 @@ export const LumenToggle = ({
           ? { height: '100%', left: 0, opacity: 0, position: 'absolute', top: 0, width: '100%' }
           : [{ opacity: disabled ? lumenControlMetrics.disabledOpacity : 1 }, style]
       }
-      thumbColor={value ? theme.colors.onBrand : theme.colors.surface}
+      thumbColor={resolveLumenSwitchColors(theme, value).knob}
       trackColor={{ false: theme.colors.surfaceStrong, true: theme.colors.brandSolid }}
       value={value}
     />
@@ -500,34 +502,34 @@ export const LumenSearchField = ({
   const theme = useLumenTheme()
   const focus = useLumenFieldFocus(onFocus, onBlur)
   const searchState = resolveLumenSearchFieldState(value, editable && !readOnly)
-  const chrome = resolveLumenFieldChrome(theme, {
-    disabled: !editable,
-    focused: focus.focused,
-    invalid: false,
-    readOnly
-  })
+  const frame = useLumenFieldFrame(
+    { disabled: !editable, focused: focus.focused, invalid: false, readOnly },
+    searchFieldMinHeight
+  )
+
+  const icon =
+    graphic === undefined ? (
+      <LumenGlyphIcon color={theme.colors.inkMuted} icon={LumenSearchIconGraphic} size={searchIconSize} />
+    ) : (
+      graphic
+    )
 
   return (
     <View
       style={{
+        ...frame.container,
         alignItems: 'center',
-        backgroundColor: chrome.backgroundColor,
-        borderColor: chrome.borderColor,
-        borderRadius: theme.radii.sm,
-        borderWidth: resolveLumenControlBorderWidth(theme),
-        boxShadow: chrome.boxShadow,
         flexDirection: 'row',
         gap: theme.spacing.sm,
-        minHeight: 44,
+        minHeight: frame.minHeight,
         paddingEnd: theme.spacing.xs,
-        paddingStart: theme.spacing.md
+        paddingStart: frame.inset
       }}
     >
-      {graphic === undefined ? (
-        <LumenGlyphIcon color={theme.colors.inkMuted} icon={LumenSearchIconGraphic} size={searchIconSize} />
-      ) : (
-        graphic
-      )}
+      <LumenFieldFrameLabel end={frame.inset} start={frame.inset}>
+        {frame.insideLabel}
+      </LumenFieldFrameLabel>
+      {frame.labelShift > 0 && icon !== null ? <View style={{ paddingTop: frame.labelShift }}>{icon}</View> : icon}
       <TextInput
         ref={ref}
         {...props}
@@ -544,11 +546,12 @@ export const LumenSearchField = ({
         returnKeyType={returnKeyType}
         style={[
           {
-            color: chrome.color,
+            color: frame.color,
             flex: 1,
             fontSize: theme.fontSizes.md,
-            minHeight: 42,
-            paddingVertical: theme.spacing.sm
+            minHeight: frame.minHeight - 2,
+            paddingVertical: theme.spacing.sm,
+            ...frame.labelSpace
           },
           resolveLumenFontFamilyStyle(theme, Platform.OS),
           style

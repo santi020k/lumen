@@ -303,10 +303,11 @@ export const lumenSeparatorElementConfig = {
 export const lumenSkeletonElementConfig = {
   attributeClasses: {
     animation: { none: 'ui-skeleton--static', pulse: 'ui-skeleton--pulse' },
+    pattern: { dots: 'ui-skeleton--dots', solid: 'ui-skeleton--solid' },
     shape: { circle: 'ui-skeleton--circle', text: 'ui-skeleton--text' }
   },
   baseClassName: 'ui-skeleton',
-  observedAttributes: ['animation', 'height', 'loaded', 'shape', 'width', ...loadingSemanticAttributes],
+  observedAttributes: ['animation', 'height', 'loaded', 'pattern', 'shape', 'width', ...loadingSemanticAttributes],
   tagName: 'lumen-skeleton'
 } as const satisfies LumenElementConfig
 
@@ -421,6 +422,7 @@ export const LumenCardFooterElement = cardFooter.element
 export const LumenCardHeaderElement = cardHeader.element
 export const LumenCardTitleElement = cardTitle.element
 export const LumenContainerElement = container.element
+/** @deprecated Set the `dir` attribute on the element that needs it. */
 export const LumenDirectionElement = direction.element
 export const LumenGridElement = grid.element
 export const LumenLabelElement = label.element

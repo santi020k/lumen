@@ -18,7 +18,7 @@ for (const direction of ['ltr', 'rtl']) {
 
     for (const text of [
       heading,
-      hero.getByText('Lumen documentation', { exact: true }),
+      heading.getByText('Docs', { exact: true }),
       summary,
       page.locator('#foundations-title')
     ]) {

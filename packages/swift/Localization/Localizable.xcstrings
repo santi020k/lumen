@@ -75,6 +75,12 @@
             "state": "translated",
             "value": "Approve"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobar"
+          }
         }
       }
     },
@@ -96,6 +102,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Assistant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asistente"
           }
         }
       }
@@ -129,6 +141,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bad response"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mala respuesta"
           }
         }
       }
@@ -434,6 +452,12 @@
             "state": "translated",
             "value": "Close tour"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar recorrido"
+          }
         }
       }
     },
@@ -455,6 +479,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Collapsed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraído"
           }
         }
       }
@@ -506,6 +536,12 @@
             "state": "translated",
             "value": "Copied"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiado"
+          }
         }
       }
     },
@@ -555,6 +591,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Could not copy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo copiar"
           }
         }
       }
@@ -882,6 +924,12 @@
             "state": "translated",
             "value": "Expanded"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expandido"
+          }
         }
       }
     },
@@ -936,6 +984,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finalizar"
           }
         }
       }
@@ -1002,6 +1056,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Good response"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buena respuesta"
           }
         }
       }
@@ -1168,6 +1228,12 @@
             "state": "translated",
             "value": "Invalid carousel selection"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selección del carrusel no válida"
+          }
         }
       }
     },
@@ -1244,6 +1310,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Invalid tour step"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso del recorrido no válido"
           }
         }
       }
@@ -1356,6 +1428,12 @@
             "state": "translated",
             "value": "Loading slides"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando diapositivas"
+          }
         }
       }
     },
@@ -1377,6 +1455,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loading tour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando recorrido"
           }
         }
       }
@@ -1455,6 +1539,12 @@
             "state": "translated",
             "value": "Message"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje"
+          }
         }
       }
     },
@@ -1465,6 +1555,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Message actions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acciones del mensaje"
           }
         }
       }
@@ -1648,6 +1744,12 @@
             "state": "translated",
             "value": "Next slide"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diapositiva siguiente"
+          }
         }
       }
     },
@@ -1830,6 +1932,12 @@
             "state": "translated",
             "value": "No slides"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay diapositivas"
+          }
         }
       }
     },
@@ -1851,6 +1959,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No tour steps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El recorrido no tiene pasos"
           }
         }
       }
@@ -2122,6 +2236,12 @@
             "state": "translated",
             "value": "Previous slide"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diapositiva anterior"
+          }
         }
       }
     },
@@ -2132,6 +2252,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Primary navigation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegación principal"
           }
         }
       }
@@ -2204,6 +2330,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reject"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazar"
           }
         }
       }
@@ -2544,6 +2676,12 @@
             "state": "translated",
             "value": "Send"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar"
+          }
         }
       }
     },
@@ -2704,6 +2842,12 @@
             "state": "translated",
             "value": "Stop"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener"
+          }
         }
       }
     },
@@ -2725,6 +2869,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suggested prompts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensajes sugeridos"
           }
         }
       }
@@ -2758,6 +2908,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Target unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elemento no disponible"
           }
         }
       }
@@ -2908,6 +3064,12 @@
             "state": "translated",
             "value": "Tour step unavailable"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso del recorrido no disponible"
+          }
         }
       }
     },
@@ -2995,6 +3157,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unable to load slides"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar las diapositivas"
           }
         }
       }
@@ -3226,6 +3394,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zoom out"
+          }
+        }
+      }
+    },
+    "slide {index} of {count}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slide {index} of {count}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diapositiva {index} de {count}"
           }
         }
       }

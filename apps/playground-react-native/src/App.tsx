@@ -9,6 +9,8 @@ import {
   LumenEmptyState,
   LumenErrorState,
   LumenFieldGroup,
+  LumenIcon,
+  type LumenIconGraphic,
   LumenLink,
   LumenListRow,
   LumenNavigationBar,
@@ -30,11 +32,26 @@ import {
   LumenToggle,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
-import { LumenIcon, type LumenIconName } from '@santi020k/lumen-react-native/icons'
+import { LumenALargeSmallIconGraphic } from '@santi020k/lumen-react-native/icons/a-large-small'
+import { LumenBadgeCheckIconGraphic } from '@santi020k/lumen-react-native/icons/badge-check'
 import { LumenBlocksIconGraphic } from '@santi020k/lumen-react-native/icons/blocks'
+import { LumenBookOpenTextIconGraphic } from '@santi020k/lumen-react-native/icons/book-open-text'
+import { LumenBrandGithubIconGraphic } from '@santi020k/lumen-react-native/icons/brand-github'
+import { LumenChartLineIconGraphic } from '@santi020k/lumen-react-native/icons/chart-line'
+import { LumenCircleCheckIconGraphic } from '@santi020k/lumen-react-native/icons/circle-check'
+import { LumenCircleUserIconGraphic } from '@santi020k/lumen-react-native/icons/circle-user'
+import { LumenEarIconGraphic } from '@santi020k/lumen-react-native/icons/ear'
+import { LumenHashIconGraphic } from '@santi020k/lumen-react-native/icons/hash'
 import { LumenHouseIconGraphic } from '@santi020k/lumen-react-native/icons/house'
+import { LumenInboxIconGraphic } from '@santi020k/lumen-react-native/icons/inbox'
 import { LumenLayersIconGraphic } from '@santi020k/lumen-react-native/icons/layers'
+import { LumenLayoutDashboardIconGraphic } from '@santi020k/lumen-react-native/icons/layout-dashboard'
+import { LumenLifeBuoyIconGraphic } from '@santi020k/lumen-react-native/icons/life-buoy'
 import { LumenSettingsIconGraphic } from '@santi020k/lumen-react-native/icons/settings'
+import { LumenShieldCheckIconGraphic } from '@santi020k/lumen-react-native/icons/shield-check'
+import { LumenSmartphoneIconGraphic } from '@santi020k/lumen-react-native/icons/smartphone'
+import { LumenSparklesIconGraphic } from '@santi020k/lumen-react-native/icons/sparkles'
+import { LumenZapOffIconGraphic } from '@santi020k/lumen-react-native/icons/zap-off'
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar'
 import { setBackgroundColorAsync } from 'expo-system-ui'
 import { type ReactElement, type ReactNode, useEffect, useMemo, useState } from 'react'
@@ -112,31 +129,31 @@ const appNavigationItems = [
 const examplePatternOptions = [
   {
     description: 'Checklist, validation, and completion states',
-    icon: 'badge-check',
+    icon: LumenBadgeCheckIconGraphic,
     label: 'Release',
     value: 'release'
   },
   {
     description: 'Catalog metrics, a chart, and recoverable states',
-    icon: 'chart-line',
+    icon: LumenChartLineIconGraphic,
     label: 'Health',
     value: 'health'
   },
   {
     description: 'Editable contributor details with saved feedback',
-    icon: 'circle-user',
+    icon: LumenCircleUserIconGraphic,
     label: 'Profile',
     value: 'profile'
   },
   {
     description: 'Search, edit, and chart records in one workspace',
-    icon: 'layout-dashboard',
+    icon: LumenLayoutDashboardIconGraphic,
     label: 'Workspace',
     value: 'workspace'
   },
   {
     description: 'Purposeful motion that honors reduced motion',
-    icon: 'sparkles',
+    icon: LumenSparklesIconGraphic,
     label: 'Motion',
     value: 'motion'
   }
@@ -403,7 +420,7 @@ const ExampleStatePreview = ({
               </LumenButton>
             }
             description="Add a sample entry to review the completed state."
-            graphic={<LumenIcon decorative name="inbox" size="lg" />}
+            graphic={<LumenIcon decorative icon={LumenInboxIconGraphic} size="lg" />}
             title="Nothing needs attention"
           />
         )}
@@ -425,7 +442,7 @@ const ExampleStatePreview = ({
         )}
         {state === 'success' && (
           <LumenListRow
-            leading={<LumenIcon color={theme.colors.success} decorative name="circle-check" size="md" />}
+            leading={<LumenIcon color={theme.colors.success} decorative icon={LumenCircleCheckIconGraphic} size="md" />}
             style={{ paddingHorizontal: 0 }}
             trailing={<LumenBadge tone="success">Ready</LumenBadge>}
           >
@@ -626,7 +643,7 @@ const ExamplesScreen = ({
 }
 
 // Every row carries a leading icon tile, so settings and resource groups share one text column.
-type SettingsGroupRow = Omit<LumenSettingsRowProps, 'graphic'> & { icon: LumenIconName; key: string }
+type SettingsGroupRow = Omit<LumenSettingsRowProps, 'graphic'> & { icon: LumenIconGraphic; key: string }
 
 /** One contained group of settings rows; Lumen insets the hairlines between them to the text. */
 const SettingsGroup = ({ rows }: { rows: readonly SettingsGroupRow[] }): ReactElement => {
@@ -637,7 +654,7 @@ const SettingsGroup = ({ rows }: { rows: readonly SettingsGroupRow[] }): ReactEl
       {rows.map(({ icon, key, ...row }) => (
         <LumenSettingsRow
           {...row}
-          graphic={<IconTile name={icon} />}
+          graphic={<IconTile icon={icon} />}
           key={key}
           // The grouped list rows' icon-to-text gap, so both kinds of group align on screen.
           style={{ gap: theme.spacing.md }}
@@ -721,7 +738,7 @@ const SettingsScreen = ({
                 </LumenBadge>
               ),
               description: 'VoiceOver, TalkBack, or the active web accessibility bridge',
-              icon: 'ear',
+              icon: LumenEarIconGraphic,
               key: 'screen-reader',
               title: 'Screen reader'
             },
@@ -732,14 +749,14 @@ const SettingsScreen = ({
                 </LumenBadge>
               ),
               description: 'System preference for quieter functional transitions',
-              icon: 'zap-off',
+              icon: LumenZapOffIconGraphic,
               key: 'reduce-motion',
               title: 'Reduce motion'
             },
             {
               control: <LumenBadge>{`${accessibility.fontScale.toFixed(2)}×`}</LumenBadge>,
               description: 'Current React Native font scale',
-              icon: 'a-large-small',
+              icon: LumenALargeSmallIconGraphic,
               key: 'text-scale',
               title: 'Text scale'
             }
@@ -801,28 +818,28 @@ const SettingsScreen = ({
             {
               control: <LumenBadge tone="accent">{platformLabels[Platform.OS] ?? Platform.OS}</LumenBadge>,
               description: 'React Native with Expo',
-              icon: 'smartphone',
+              icon: LumenSmartphoneIconGraphic,
               key: 'platform',
               title: 'Platform'
             },
             {
               control: <LumenBadge>{playgroundLumenVersion}</LumenBadge>,
               description: '@santi020k/lumen-react-native',
-              icon: 'hash',
+              icon: LumenHashIconGraphic,
               key: 'adapter',
               title: 'Adapter'
             },
             {
               control: <LumenBadge>{componentNames.length}</LumenBadge>,
               description: 'Generated playground entries',
-              icon: 'blocks',
+              icon: LumenBlocksIconGraphic,
               key: 'catalog',
               title: 'Catalog'
             },
             {
               control: <LumenBadge tone="success">None</LumenBadge>,
               description: 'No account, analytics, or remote storage',
-              icon: 'shield-check',
+              icon: LumenShieldCheckIconGraphic,
               key: 'data-collection',
               title: 'Data collection'
             }
@@ -837,7 +854,7 @@ const SettingsScreen = ({
             {
               accessibilityRole: 'link',
               affordance: 'external',
-              icon: 'book-open-text',
+              icon: LumenBookOpenTextIconGraphic,
               key: 'docs',
               onPress: () => {
                 openExternalURL('https://lumen.santi020k.com/docs/react-native')
@@ -848,7 +865,7 @@ const SettingsScreen = ({
             {
               accessibilityRole: 'link',
               affordance: 'external',
-              icon: 'brand:github',
+              icon: LumenBrandGithubIconGraphic,
               key: 'source',
               onPress: () => {
                 openExternalURL('https://github.com/santi020k/lumen')
@@ -859,7 +876,7 @@ const SettingsScreen = ({
             {
               accessibilityRole: 'link',
               affordance: 'external',
-              icon: 'life-buoy',
+              icon: LumenLifeBuoyIconGraphic,
               key: 'support',
               onPress: () => {
                 openExternalURL('https://lumen.santi020k.com/support')
@@ -870,7 +887,7 @@ const SettingsScreen = ({
             {
               accessibilityRole: 'link',
               affordance: 'external',
-              icon: 'shield-check',
+              icon: LumenShieldCheckIconGraphic,
               key: 'privacy',
               onPress: () => {
                 openExternalURL('https://lumen.santi020k.com/privacy')
@@ -986,7 +1003,7 @@ const AppShell = ({
                   <LumenNavigationBar
                     accessibilityLabel="Playground navigation"
                     items={appNavigationItems}
-                    layout={rail ? 'rail' : 'bar'}
+                    layout="adaptive"
                     onValueChange={value => {
                       if (isAppDestination(value)) navigate(value)
                     }}

@@ -514,6 +514,22 @@
       "width": 900
     },
     {
+      "alt": "Choice list rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/choice-list-dark.webp",
+        "sha256": "0b18c163dec4c71c6d19275a57f98e858be124023d6c383e7155dca9e73d2430",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "1f482300e301cebe9a88c5abe96b10566bd96dbfd319f93fe314b4ccc96c6aa6",
+      "slug": "choice-list",
+      "src": "/native-components/android/choice-list.webp",
+      "width": 900
+    },
+    {
       "alt": "Color picker rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
@@ -658,6 +674,70 @@
       "width": 900
     },
     {
+      "alt": "Dot field rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/dot-field-dark.webp",
+        "sha256": "981b803e227a43ee68582d3b6d33e3b2fe9443fd284ae54c136cdd616a8e5f4f",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "d3cc91deb3dd12fa11e883b555a214639796683dd2fac90c44e44d8d6904cb3c",
+      "slug": "dot-field",
+      "src": "/native-components/android/dot-field.webp",
+      "width": 900
+    },
+    {
+      "alt": "Dot shape rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/dot-shape-dark.webp",
+        "sha256": "ce8b5076310d0ca9df7e0a551f55a6392c5212c34070d18ca603a0c20a04a405",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "1cbb8a905121039b767226f68f3108d95f2a63f8f1359d46ea74214471e21ce0",
+      "slug": "dot-shape",
+      "src": "/native-components/android/dot-shape.webp",
+      "width": 900
+    },
+    {
+      "alt": "Dot status rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/dot-status-dark.webp",
+        "sha256": "cbcde922f26fc235661fc896fd182862586f3381059753f10f09422966d431ea",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "3cc867ad1cf793338ee38d4f4aeebc84d803cd1685cad8df099d19612453d6f4",
+      "slug": "dot-status",
+      "src": "/native-components/android/dot-status.webp",
+      "width": 900
+    },
+    {
+      "alt": "Dot surface rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/dot-surface-dark.webp",
+        "sha256": "8f0b2a0ad7a4efd492f51cc9d03e946b55e563f6e803cfc685543af886d8c726",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "8a3039488fdc0e89c768a586814bb846895b7830daf51983ea5ba9e2ff1eeb99",
+      "slug": "dot-surface",
+      "src": "/native-components/android/dot-surface.webp",
+      "width": 900
+    },
+    {
       "alt": "Dumbbell chart rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
@@ -738,17 +818,33 @@
       "width": 900
     },
     {
-      "alt": "Filter bar rendered in the Android phone emulator Lumen playground",
+      "alt": "Field set rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
-        "src": "/native-components/android/filter-bar-dark.webp",
-        "sha256": "fb58d1d9ec3d47a56eba2f91ba2fa988c0861a902b5c3051a1ddbedd9cb835e0",
+        "src": "/native-components/android/field-set-dark.webp",
+        "sha256": "ee7fc48aac9792c8035c9b9f14343a0725b9d85aeef714aaccf75d2338a92c7e",
         "width": 900,
         "height": 2004
       },
       "height": 2004,
       "platform": "android",
-      "sha256": "d4c6212cd7a36d2241a0dc4df95823daf24522b0a5410b98565409e765370efe",
+      "sha256": "ad5e226daab2fa809d36cd2ecad0ae7e98f7d8d965780b295a8153c9ae2f08a3",
+      "slug": "field-set",
+      "src": "/native-components/android/field-set.webp",
+      "width": 900
+    },
+    {
+      "alt": "Filter bar rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/filter-bar-dark.webp",
+        "sha256": "eae25e77a3325435542cbdd392d52d240003b6df94935f4261283c984b527ac9",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "db04052ba24d105ae6015275ee4902568f41f4487460f44af4d618c9fc0748a5",
       "slug": "filter-bar",
       "src": "/native-components/android/filter-bar.webp",
       "width": 900
@@ -783,6 +879,38 @@
       "sha256": "052e8f5fb4175eebc9aa9a15c427c1d43fb0bda5aee1c85bef050a4a2448c5f3",
       "slug": "floating-badge",
       "src": "/native-components/android/floating-badge.webp",
+      "width": 900
+    },
+    {
+      "alt": "Form actions rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/form-actions-dark.webp",
+        "sha256": "b96c1fff3b8c13aecb646da51280b6c5d5131f77398a9b67ec4b955b2c3f43af",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "5ace22ec97f739986642e34fd7930e3042f92a36b72f2cc4aa6daebd848c0119",
+      "slug": "form-actions",
+      "src": "/native-components/android/form-actions.webp",
+      "width": 900
+    },
+    {
+      "alt": "Form section rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/form-section-dark.webp",
+        "sha256": "3441790a504a1e79e62c4c00f3814d8acdf3bdd32c398f0a0bc6b34afe3bab00",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "28d26d6cae887bb113a994b09ab879760ff9633a08012fda8ffd716c486f5fbc",
+      "slug": "form-section",
+      "src": "/native-components/android/form-section.webp",
       "width": 900
     },
     {
@@ -2534,13 +2662,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/approval-card-dark.webp",
-        "sha256": "22ed896e18f43b26185505a7f46c5fb0d60c583f4d71adf421742d9b3225669d",
+        "sha256": "e183557a9969bcf379249b260d7b42f27cddad5f10f1dd24ac3faa7270f78f27",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "77e5eeae28b43b07649402feef232a47ae28d1cc148840636b27e74ebcfe1ace",
+      "sha256": "b807d634eaeaabe163f569671e661155a97ae98f483df15b728cb0b342206dc1",
       "slug": "approval-card",
       "src": "/native-components/apple/approval-card.webp",
       "width": 900
@@ -2582,13 +2710,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/autocomplete-dark.webp",
-        "sha256": "68a69eb16b6504d17dc07e27472effb7d1e189436f1c318e1e29bd589aa9e296",
+        "sha256": "f4be88720b95fedbd2d5fbbc4792732e32a499bbc080e00416333eb016a913ed",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "010eee7af871335febee34801de5b2940f59c7846f9e0d4f86e4e910f94ee078",
+      "sha256": "1124d462f56b1ecdc38b576b06ff9365836404ca8a76fdf4906ae40da1a35661",
       "slug": "autocomplete",
       "src": "/native-components/apple/autocomplete.webp",
       "width": 900
@@ -2930,6 +3058,22 @@
       "width": 900
     },
     {
+      "alt": "Choice list rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/choice-list-dark.webp",
+        "sha256": "7c07515f99fcfbe7768816021b5d6ba9ce4535e8080532e4357f8af177584805",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "c5f4135938af3119181021200b4288c3e5dc865d437706a968eac6f632a55f31",
+      "slug": "choice-list",
+      "src": "/native-components/apple/choice-list.webp",
+      "width": 900
+    },
+    {
       "alt": "Color picker rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3090,6 +3234,70 @@
       "width": 900
     },
     {
+      "alt": "Dot field rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/dot-field-dark.webp",
+        "sha256": "b769f024c49db6b05fa80bea82279472db72b3fefdd93a69f682b9397315d749",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "eedb91d9c43e409cf831605aca830126795699b23d65a313723e620b752b8a9c",
+      "slug": "dot-field",
+      "src": "/native-components/apple/dot-field.webp",
+      "width": 900
+    },
+    {
+      "alt": "Dot shape rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/dot-shape-dark.webp",
+        "sha256": "1b3189367c77ba00ee3b1a95af20dc6f312ceeed7920a20eb65dc9ae5a92349f",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "433f20841217957a40657821262f6f93713176aa538a7fcb0eb19a757926b782",
+      "slug": "dot-shape",
+      "src": "/native-components/apple/dot-shape.webp",
+      "width": 900
+    },
+    {
+      "alt": "Dot status rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/dot-status-dark.webp",
+        "sha256": "28d02efcfae4189bf3a79fbfa8997b512c1f978616691fe3f2eb320ad80f3d6f",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "f0d487771b0aad8f600bf99c964316b5eb3e486f89d361cfd7fa6031e66ad875",
+      "slug": "dot-status",
+      "src": "/native-components/apple/dot-status.webp",
+      "width": 900
+    },
+    {
+      "alt": "Dot surface rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/dot-surface-dark.webp",
+        "sha256": "0f283d5a8a72e0a489572ae373230d03a505c47125392b9d2fa23ab5301b1793",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "8d50fb08d895170597e6c8968580591a3d1d82d3ee35f15057458c066e1fd9ae",
+      "slug": "dot-surface",
+      "src": "/native-components/apple/dot-surface.webp",
+      "width": 900
+    },
+    {
       "alt": "Dumbbell chart rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3202,6 +3410,22 @@
       "width": 900
     },
     {
+      "alt": "Field set rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/field-set-dark.webp",
+        "sha256": "f4360a0ec5d65a6feb920f5b0ed4d387c2c18cca458d35de87ff11ad9192b33e",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "2d44cee58ab6626836d52a1c931c61091cf06201746874e5cd2b032aad130191",
+      "slug": "field-set",
+      "src": "/native-components/apple/field-set.webp",
+      "width": 900
+    },
+    {
       "alt": "Filter bar rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3231,6 +3455,38 @@
       "sha256": "b1c0d5ed13ec53484791f3f67a3da30f1b535eab019bbd1142a6ddd07e61907a",
       "slug": "floating-badge",
       "src": "/native-components/apple/floating-badge.webp",
+      "width": 900
+    },
+    {
+      "alt": "Form actions rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/form-actions-dark.webp",
+        "sha256": "2df938de689cf9d8f8b8145a6604b5db83bb413a0d601661699da52825c67a6e",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "3d13d4dedd05a2b78e2c040f86e9c93eb24f452433f9ac113c607b38b7eb7b8a",
+      "slug": "form-actions",
+      "src": "/native-components/apple/form-actions.webp",
+      "width": 900
+    },
+    {
+      "alt": "Form section rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/form-section-dark.webp",
+        "sha256": "4abb423939b3bb7f149968d8e7025c21bf80170cb1f5386a1138864fb867c01a",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "e71d911ba206c885f6acdcad7f1bd7c63551209fdc694d088533a169c58a5f14",
+      "slug": "form-section",
+      "src": "/native-components/apple/form-section.webp",
       "width": 900
     },
     {
@@ -3382,13 +3638,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/image-comparison-dark.webp",
-        "sha256": "beb74596dd68a7944e98ea2d5f634dfa3a603b9cbe9de5e9e2af62ef6f7fc439",
+        "sha256": "2e49247bba35eb8196915a4c6e6c0895411fde895dd3fcd3be9b1fa66c257e72",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "71c7069cde6e4203ab26c20e4033e471c0f9e864bed44ab7c3fd4ed9a3322b55",
+      "sha256": "e836b6db3e6777c9e9eaf939db7ce94a0ee8533020ba950f10d7b4da67384f91",
       "slug": "image-comparison",
       "src": "/native-components/apple/image-comparison.webp",
       "width": 900
@@ -3414,13 +3670,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/input-otp-dark.webp",
-        "sha256": "43326999c7cf6ab779f35fefa353853c8f57cd1d87b4d66edd65babba74b9cfc",
+        "sha256": "a2c5b42f0755e62ba1fb5750f86674a8f53ffcdadf459f6f5c4e65dd04888c2a",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "bf9cafce7026f352dba644223e1b5458effcae313d57adcac3105dba2b040e2e",
+      "sha256": "0a3c59a83e8e221bd1d26692b4619677d0b3bce227b2bc09c965e3fd728a8f70",
       "slug": "input-otp",
       "src": "/native-components/apple/input-otp.webp",
       "width": 900
@@ -3670,13 +3926,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/multi-select-dark.webp",
-        "sha256": "4988a1098811e3dc7032964cadab6985335a1ae301959e0140b4cb63525c91dd",
+        "sha256": "d88d81d823cdf8b6aaceff3b550197c06b9e78ec17d6fb48bedf22e9df8464a4",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "364a8f648c9f70a40fa66fcd6734f965aad551ca1c51a89933246e0466f3de18",
+      "sha256": "a11f6b8ff703afcf1b46eca1c9db1fc1e8778e7a45f712d77a7563ed47f14bce",
       "slug": "multi-select",
       "src": "/native-components/apple/multi-select.webp",
       "width": 900
@@ -3702,13 +3958,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/number-field-dark.webp",
-        "sha256": "c95599d3e99ba447959f1ba3759a49340372efbb1af05f7634affd2523b4ee79",
+        "sha256": "53d62894cf411ef208db51a6f89eace0b27c35e0c9f7c37308a5f4a3a6c3bf68",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "68cbaaeff93e3213511c1e707d36fb566ed7d2655c1efd0a77de84166c90828b",
+      "sha256": "81158a9cb593247b3ce16abef2f0b0b64143b68448631987831c1f190b2baf70",
       "slug": "number-field",
       "src": "/native-components/apple/number-field.webp",
       "width": 900
@@ -3718,13 +3974,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/password-field-dark.webp",
-        "sha256": "0cc9530490921c1b0f3308df3f61f74b6b9b44a9110f4a2d8d8f350cf6c88e2d",
+        "sha256": "56724e95d107617457f5d239fe55c49a74bba94860c006c291c9a477f07e7546",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "b2bb1fabf3dc115a50fca844da53c3e08b57d6fe9298b50175b4f0862c76031e",
+      "sha256": "8e9d601e9764b8228fc2e53b116dcde679d69f5341cebd5df33341ea898195ed",
       "slug": "password-field",
       "src": "/native-components/apple/password-field.webp",
       "width": 900
@@ -3814,13 +4070,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/prompt-composer-dark.webp",
-        "sha256": "d0b3a59ffb997ae853dc4ae07deb656c2b0b1e7ca3a77eef3d32284cf718b449",
+        "sha256": "9ab49d002d80e1c4deace7acfa86514689c4121a0bba3f23c01143fb3abd1d32",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "1c9c99569461cda02e63f48cd446d7283ab7fefe0e28682455a614ae4f065515",
+      "sha256": "08b4304668efa933bfca538e03523a779a800a5816fa276312f30439238d8372",
       "slug": "prompt-composer",
       "src": "/native-components/apple/prompt-composer.webp",
       "width": 900
@@ -3830,13 +4086,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/prompt-suggestions-dark.webp",
-        "sha256": "46f84f60678c82c933cc0714fad4bb4a5935836443c5f68eb39a69807d4978d3",
+        "sha256": "fc607bbf5c04fbc1c840007f74fd782d03ad3c1d246297a8766dd5d9b6e3f43c",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "1f947bac3235d3b7132abeabebf3824446fdb91cd17f6a54c0f5176c056b4c7b",
+      "sha256": "d41dd695a2bb779d313e943c4e8042377c3982184f00cab0a087be0de2ff5689",
       "slug": "prompt-suggestions",
       "src": "/native-components/apple/prompt-suggestions.webp",
       "width": 900
@@ -4070,13 +4326,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/settings-row-dark.webp",
-        "sha256": "18a4dcfb75ed727cc9ee3da884978ac894986154c8822d1a7c9ed3e79585b139",
+        "sha256": "eba727a66d1634b5ac86e6328c8351c7665d6e80f951347a1a96c0ad4172182d",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "9fb6d6077860ab9c4b476d878d3f5a89ebd2bb0ecba45d997ba7a40b1005cf6f",
+      "sha256": "8c7a7ed911b71fdff5e4abed3c4075a2392c8d03017cc7289840027c20e17c06",
       "slug": "settings-row",
       "src": "/native-components/apple/settings-row.webp",
       "width": 900
@@ -4522,13 +4778,13 @@
       "device": "iPhone simulator",
       "dark": {
         "src": "/native-components/apple/time-field-dark.webp",
-        "sha256": "556fa110054fa2d57d6622a5d3ae9ceb6df8cd6bff6888ab81582ee1ab9d5ae3",
+        "sha256": "71ba3a70cb92e12fc61458ff192c3abc402b696871523fa429e0fb0907f60d1a",
         "width": 900,
         "height": 1957
       },
       "height": 1957,
       "platform": "apple",
-      "sha256": "faef91723e62373e052435d9bfa537ff3a25f8b6b433ee63e971c48f3694af41",
+      "sha256": "d49a425c49d755053d92a554404fae8e54e750d3f92277676b786cafb308d980",
       "slug": "time-field",
       "src": "/native-components/apple/time-field.webp",
       "width": 900
@@ -5446,6 +5702,22 @@
       "width": 780
     },
     {
+      "alt": "Choice list rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/choice-list-dark.webp",
+        "sha256": "c8f7a3eefb2f554b825c239e4494dbf21175466c91f939f95cae1d577953556e",
+        "width": 652,
+        "height": 936
+      },
+      "height": 936,
+      "platform": "react-native",
+      "sha256": "48c9067863c1e584378df170926fed2e1acd44b15f681b038704af6a34a6d275",
+      "slug": "choice-list",
+      "src": "/native-components/react-native/choice-list.webp",
+      "width": 652
+    },
+    {
       "alt": "Collapsible navigation bar rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "dark": {
@@ -5606,6 +5878,86 @@
       "width": 780
     },
     {
+      "alt": "Dot field rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/dot-field-dark.webp",
+        "sha256": "8a41e228a0cece5791cd8a00ef7ec7ecc1741ff3d0ea2a9db690327728908380",
+        "width": 780,
+        "height": 1800
+      },
+      "height": 1800,
+      "platform": "react-native",
+      "sha256": "2e69ac0274f516ed66c83434e02c81b7d18e831b3e03c647952be08d03115487",
+      "slug": "dot-field",
+      "src": "/native-components/react-native/dot-field.webp",
+      "width": 780
+    },
+    {
+      "alt": "Dot shape rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/dot-shape-dark.webp",
+        "sha256": "4e113a0121772d1daacf0e69adf32a7432b46899ae09814d563cd5b9beb377ae",
+        "width": 780,
+        "height": 1800
+      },
+      "height": 1800,
+      "platform": "react-native",
+      "sha256": "07f9c6fb2fb50bd5428af08a064559a1b4324f5c72e37a3ca6654bbaed3b0514",
+      "slug": "dot-shape",
+      "src": "/native-components/react-native/dot-shape.webp",
+      "width": 780
+    },
+    {
+      "alt": "Dot status rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/dot-status-dark.webp",
+        "sha256": "f319e53944a0fac67b311bbb4a3c8a14dcf939634b1e7a1ff3c089c4f0de1e9c",
+        "width": 780,
+        "height": 1800
+      },
+      "height": 1800,
+      "platform": "react-native",
+      "sha256": "8850cf6290fcf0112eee57bfd85515a4b2039a87eeed984c845afc998ee9b631",
+      "slug": "dot-status",
+      "src": "/native-components/react-native/dot-status.webp",
+      "width": 780
+    },
+    {
+      "alt": "Dot surface rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/dot-surface-dark.webp",
+        "sha256": "47ff5465e94ce6cd8c5d85e705ee3500d945bbc659b68dc7baaaa7e6d01668a7",
+        "width": 780,
+        "height": 1800
+      },
+      "height": 1800,
+      "platform": "react-native",
+      "sha256": "c1aa435e8d47ccc8c62c042a5451d0831f85619d1e94574ee2bf96f0859113cf",
+      "slug": "dot-surface",
+      "src": "/native-components/react-native/dot-surface.webp",
+      "width": 780
+    },
+    {
+      "alt": "Dot veil rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/dot-veil-dark.webp",
+        "sha256": "a0b3f47ce6360b86b47d82afff5c8eab8e2f35ee1acc6b06be27211f2b19fb35",
+        "width": 652,
+        "height": 510
+      },
+      "height": 510,
+      "platform": "react-native",
+      "sha256": "0998d34c2b81c19dd4ee21be14477ab9527c9f5af2872e2d88cb7d11edc4ad98",
+      "slug": "dot-veil",
+      "src": "/native-components/react-native/dot-veil.webp",
+      "width": 652
+    },
+    {
       "alt": "Dumbbell chart rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "dark": {
@@ -5702,6 +6054,22 @@
       "width": 780
     },
     {
+      "alt": "Field set rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/field-set-dark.webp",
+        "sha256": "9f8bb1b1071d8542c91b0fbc3ce18a3a4b0c866772011abbc10233befe899712",
+        "width": 652,
+        "height": 288
+      },
+      "height": 288,
+      "platform": "react-native",
+      "sha256": "0fcc806b44327d163e727d30d21c1404cc02eb775304e6974395b7659e76e4b6",
+      "slug": "field-set",
+      "src": "/native-components/react-native/field-set.webp",
+      "width": 652
+    },
+    {
       "alt": "Filter bar rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "dark": {
@@ -5731,6 +6099,38 @@
       "sha256": "92ab157a5a28b1c3004cc7afa3e709eb2ff6496b817fc99137f8dc44c33232cb",
       "slug": "floating-badge",
       "src": "/native-components/react-native/floating-badge.webp",
+      "width": 652
+    },
+    {
+      "alt": "Form actions rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/form-actions-dark.webp",
+        "sha256": "13029778ad2c72367e5fc579e0a81e1ec3a0682b21cfb32ab262d828b1290bb2",
+        "width": 652,
+        "height": 98
+      },
+      "height": 98,
+      "platform": "react-native",
+      "sha256": "64ef2fcb1ccecef24492c5b89b7ec9a9dc54535169a6462a5ca6f2ae0cd36e01",
+      "slug": "form-actions",
+      "src": "/native-components/react-native/form-actions.webp",
+      "width": 652
+    },
+    {
+      "alt": "Form section rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/form-section-dark.webp",
+        "sha256": "89cc4363eb94e9352aee3c3d43adbaeb847541601f7c0c92a34b2dc6d5b3a7c5",
+        "width": 652,
+        "height": 1004
+      },
+      "height": 1004,
+      "platform": "react-native",
+      "sha256": "311965b555181abf6ea5d948de7fbdec417aad8af0c5384fb740c3455aa13e49",
+      "slug": "form-section",
+      "src": "/native-components/react-native/form-section.webp",
       "width": 652
     },
     {
@@ -6154,13 +6554,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/multi-select-dark.webp",
-        "sha256": "fa026a524fd8f6c1bcabe2ef9ddfcadb4f7afda324b3bca66b0e98c2fb1a20f8",
+        "sha256": "345676f69ac0f8e26fc59bb259575d01116193ca354afbcc99c03bf1e883c364",
         "width": 780,
         "height": 1800
       },
       "height": 1800,
       "platform": "react-native",
-      "sha256": "73a4e33439e759e9a637ee132f9590829a237edb34df9f3783753fba214b9702",
+      "sha256": "7ce3aa6299a0417a9d6e89b138560849970fe0df11f211955f602db1b5e8d3f2",
       "slug": "multi-select",
       "src": "/native-components/react-native/multi-select.webp",
       "width": 780
@@ -6346,13 +6746,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/qr-code-dark.webp",
-        "sha256": "976970cea4bdda00d7ba80b87cb0b4a956b01354a49e56e7e0112305fae05c87",
+        "sha256": "c39f38351993ab80c6ec5ac3425a00ecdf1406ab3d31e1b3041c459b8e10f500",
         "width": 652,
-        "height": 774
+        "height": 1284
       },
-      "height": 774,
+      "height": 1284,
       "platform": "react-native",
-      "sha256": "6465c86c085500a289ae700f707a66a628de1d9ced80509bb58ff9b878be61df",
+      "sha256": "509fe00e4734ea5d6278c84a207ba25f11bb2018aef1533a957b2f68aa353923",
       "slug": "qr-code",
       "src": "/native-components/react-native/qr-code.webp",
       "width": 652
@@ -6868,6 +7268,22 @@
       "slug": "surface",
       "src": "/native-components/react-native/surface.webp",
       "width": 780
+    },
+    {
+      "alt": "Swipe card rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/swipe-card-dark.webp",
+        "sha256": "303d7cf53839421f8c6e7e67f08a56725dab743c0a5f86b68d943a9d319b4713",
+        "width": 652,
+        "height": 768
+      },
+      "height": 768,
+      "platform": "react-native",
+      "sha256": "6a540abf9e04157a3b25956361604c4de13e583794b0fbc1af7871ea7da32c49",
+      "slug": "swipe-card",
+      "src": "/native-components/react-native/swipe-card.webp",
+      "width": 652
     },
     {
       "alt": "Table rendered in the Expo web renderer Lumen playground",

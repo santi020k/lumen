@@ -1,4 +1,4 @@
-import { ColorPicker, Field, Label, Note, RadioGroup, Select } from '@santi020k/lumen-react'
+import { Callout, ColorPicker, Field, Label, RadioGroup, Select } from '@santi020k/lumen-react'
 import { isBrandColor, isPaletteStarter, type Palette, paletteStarters } from './palette.js'
 import {
   adapterVersion,
@@ -119,11 +119,11 @@ const PaletteSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
         </Field>
       )}
       {palette && (
-        <Note borderPosition="none" className="palette-note" label="Generated palette">
+        <Callout className="palette-note" label="Generated palette">
           Exports contrast-checked light and dark colors with createLumenPalette.
           {target.appearance === 'aura' && " It replaces Aura's brand gradient with a solid brand fill."} The Figma
           selection keeps its library colors.
-        </Note>
+        </Callout>
       )}
     </>
   )

@@ -10,6 +10,7 @@ interface ToggleFixture {
   lightTheme?: string
   storageKey?: string
   system?: boolean
+  transition?: string
 }
 
 interface RecordedChange {
@@ -47,7 +48,8 @@ const renderToggle = ({
   darkTheme = 'dark',
   lightTheme = 'light',
   storageKey = 'lumen-theme',
-  system = false
+  system = false,
+  transition
 }: ToggleFixture = {}): HTMLButtonElement => {
   const toggle = document.createElement('button')
 
@@ -67,6 +69,8 @@ const renderToggle = ({
 
   if (system) toggle.dataset.system = ''
 
+  if (transition) toggle.dataset.transition = transition
+
   toggle.dataset.uiThemeToggle = ''
 
   toggle.textContent = 'Toggle color theme'
@@ -74,6 +78,36 @@ const renderToggle = ({
   document.body.append(toggle)
 
   return toggle
+}
+
+/** Lets a test run the update and finish the view transition, as the browser does. */
+const stubViewTransitions = () => {
+  const updates: (() => void)[] = []
+  let finish = (): void => undefined
+
+  const start = vi.fn((update: () => void) => {
+    updates.push(update)
+
+    return {
+      finished: new Promise<void>(resolve => {
+        finish = resolve
+      }),
+      ready: Promise.resolve(),
+      updateCallbackDone: Promise.resolve()
+    }
+  })
+
+  Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start })
+
+  return {
+    finish: () => {
+      finish()
+    },
+    start,
+    update: () => {
+      for (const update of updates.splice(0)) update()
+    }
+  }
 }
 
 /** MutationObserver callbacks run as microtasks, so let them deliver before asserting. */
@@ -107,6 +141,12 @@ afterEach(() => {
   document.body.replaceChildren()
 
   document.body.removeAttribute('style')
+
+  Reflect.deleteProperty(document, 'startViewTransition')
+
+  rootElement.removeAttribute('data-ui-theme-dots')
+
+  rootElement.removeAttribute('style')
 
   rootElement.removeAttribute('data-theme')
 
@@ -523,5 +563,90 @@ describe('ThemeToggle runtime', () => {
     toggle.click()
 
     expect(rootElement.dataset.theme).toBe('light')
+  })
+
+  it('spreads the theme with a view transition when the toggle asks for dots', async () => {
+    stubMotion(false)
+
+    const transitions = stubViewTransitions()
+    const toggle = renderToggle({ transition: 'dots' })
+
+    initThemeToggles(document)
+
+    toggle.focus()
+
+    toggle.click()
+
+    // A second press while the dots run is ignored.
+    toggle.click()
+
+    expect(transitions.start).toHaveBeenCalledOnce()
+    expect(rootElement.hasAttribute('data-ui-theme-dots')).toBe(true)
+    expect(announced).toEqual([])
+
+    transitions.update()
+
+    expect(rootElement.dataset.theme).toBe('dark')
+    expect(localStorage.getItem('lumen-theme')).toBe('dark')
+    expect(toggle.getAttribute('aria-pressed')).toBe('true')
+    expect(document.activeElement).toBe(toggle)
+    expect(document.querySelector('[data-ui-theme-transition]')).toBeNull()
+    expect(announced).toEqual([{ previousTheme: undefined, storageKey: 'lumen-theme', target: toggle, theme: 'dark' }])
+
+    transitions.finish()
+
+    await flushRootObserver()
+
+    expect(rootElement.hasAttribute('data-ui-theme-dots')).toBe(false)
+    expect(announced).toHaveLength(1)
+  })
+
+  it('switches at once with dots when the browser has no view transitions', () => {
+    stubMotion(false)
+
+    const toggle = renderToggle({ transition: 'dots' })
+
+    initThemeToggles(document)
+
+    toggle.click()
+
+    expect(rootElement.dataset.theme).toBe('dark')
+    expect(announced).toHaveLength(1)
+  })
+
+  it('switches at once without a transition, and keeps the circle for an unknown one', () => {
+    stubMotion(false)
+
+    const { start } = stubViewTransitions()
+    const plain = renderToggle({ transition: 'none' })
+    const unknown = renderToggle({ transition: 'squares' })
+
+    initThemeToggles(document)
+
+    plain.click()
+
+    expect(rootElement.dataset.theme).toBe('dark')
+    expect(document.querySelector('[data-ui-theme-transition]')).toBeNull()
+
+    unknown.click()
+
+    expect(rootElement.dataset.theme).toBe('light')
+    expect(document.querySelector('[data-ui-theme-transition]')).not.toBeNull()
+    expect(start).not.toHaveBeenCalled()
+  })
+
+  it('leaves the theme of a controlled toggle to its owner with every transition', () => {
+    stubMotion(false)
+
+    const { start } = stubViewTransitions()
+    const toggles = ['dots', 'none'].map(transition => renderToggle({ controlled: true, transition }))
+
+    initThemeToggles(document)
+
+    for (const toggle of toggles) toggle.click()
+
+    expect(start).not.toHaveBeenCalled()
+    expect(rootElement.hasAttribute('data-theme')).toBe(false)
+    expect(announced).toEqual([])
   })
 })

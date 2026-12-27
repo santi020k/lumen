@@ -73,8 +73,8 @@ describe('platform documentation', () => {
     const guide = getPlatformGuide('android')
     const examples = guide.codeExamples.map(example => example.code).join('\n')
 
-    expect(examples).toContain('com.santi020k:lumen-compose:7.0.0')
-    expect(examples).toContain('com.santi020k:lumen-compose-wear:7.0.0')
+    expect(examples).toContain('com.santi020k:lumen-compose:7.1.0')
+    expect(examples).toContain('com.santi020k:lumen-compose-wear:7.1.0')
     expect(examples).not.toContain('repositories {')
     expect(guide.setupSteps?.[0]?.description).toContain('settings.gradle.kts')
     expect(guide.installNote).toContain('only to a Wear OS module')
@@ -163,9 +163,11 @@ describe('platform documentation', () => {
       )
     }
 
-    expect(getPlatformGuide('react-native').components).toHaveLength(146)
-    expect(getPlatformGuide('android').components).toHaveLength(155)
-    expect(getPlatformGuide('apple').components).toHaveLength(161)
+    const reactNative = getPlatformGuide('react-native').components
+    expect(reactNative).toHaveLength(156)
+    expect(reactNative).toEqual(expect.arrayContaining(['Dot veil', 'Swipe card']))
+    expect(getPlatformGuide('android').components).toHaveLength(163)
+    expect(getPlatformGuide('apple').components).toHaveLength(169)
   })
 
   it('gives everyday native controls usable examples rather than empty declarations', () => {

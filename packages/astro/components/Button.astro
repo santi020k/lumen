@@ -9,6 +9,8 @@ import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 interface Props extends HTMLAttributes<'button'> {
   class?: string | null
   className?: string
+  /** Sends a wave from the press location or the center for keyboard activation. */
+  liquid?: boolean
   /**
    * Shows a spinner and sets `aria-busy` and `aria-disabled`. The button keeps keyboard focus; the
    * UIPrimitives runtime blocks its activation.
@@ -22,6 +24,7 @@ interface Props extends HTMLAttributes<'button'> {
 const {
   class: classProp = '',
   className = '',
+  liquid = false,
   disabled,
   loading = false,
   size = 'default',
@@ -70,6 +73,8 @@ const slot = typeof slotProp === 'string' && slotProp ? slotProp : 'button'
   aria-busy={loading || undefined}
   aria-disabled={loading ? 'true' : undefined}
   class:list={classList}
+  data-ui-liquid={liquid ? 'true' : undefined}
+  data-ui-liquid-button={liquid || undefined}
   data-slot={slot}
   disabled={isDisabled || undefined}
   type={type}

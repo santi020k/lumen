@@ -96,7 +96,7 @@
     "group": "content"
   },
   "CodeTabs": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CodeTabs {\n            storage_key: \"package-manager\",\n            items: vec![\n                CodeTabsItem::new(\"cargo\", \"cargo add lumen-dioxus\").language(\"bash\"),\n                CodeTabsItem::new(\"toml\", \"lumen-dioxus = \\\"7.0\\\"\").language(\"toml\"),\n            ],\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CodeTabs {\n            storage_key: \"package-manager\",\n            items: vec![\n                CodeTabsItem::new(\"cargo\", \"cargo add lumen-dioxus\").language(\"bash\"),\n                CodeTabsItem::new(\"toml\", \"lumen-dioxus = \\\"7.1\\\"\").language(\"toml\"),\n            ],\n        }\n    }\n}",
     "group": "content"
   },
   "CoverImage": {
@@ -112,7 +112,7 @@
     "group": "content"
   },
   "FloatingBadge": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        span { style: \"position: relative; display: inline-flex;\",\n            Avatar { fallback: \"SM\" }\n            FloatingBadge { \"3\" }\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        span { style: \"position: relative; display: inline-flex;\",\n            Avatar { fallback: \"SM\" }\n            FloatingBadge { placement: FloatingBadgePlacement::TopEnd, \"3\" }\n        }\n    }\n}",
     "group": "content"
   },
   "FormattedDate": {
@@ -172,7 +172,7 @@
     "group": "content"
   },
   "QRCode": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        QRCode { value: \"https://lumen.santi020k.com\", size: 140 }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        QRCode {\n            value: \"https://lumen.santi020k.com\",\n            label: \"Open the Lumen website\",\n            shape: QRCodeShape::Fluid,\n            color: \"#4c1d95\",\n            gradient_color: \"#be185d\",\n            size: 140,\n        }\n    }\n}",
     "group": "content"
   },
   "Schedule": {
@@ -232,7 +232,7 @@
     "group": "data"
   },
   "Rating": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut rating = use_signal(|| 3.0);\n\n    rsx! {\n        Rating { value: rating(), on_value_change: move |next| rating.set(next) }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut rating = use_signal(|| 3.0);\n\n    rsx! {\n        Rating {\n            aria_label: \"Your rating\",\n            value: rating(),\n            on_value_change: move |next| rating.set(next),\n        }\n    }\n}",
     "group": "data"
   },
   "Timeline": {
@@ -296,7 +296,7 @@
     "group": "data"
   },
   "WorldMap": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        WorldMap {\n            countries: world_map_countries().to_vec(),\n            highlighted_countries: vec![\"CO\".to_string(), \"BR\".to_string()],\n            label: \"Offices\",\n            markers: vec![WorldMapMarker { id: \"bog\".into(), label: \"Bogotá\".into(), latitude: 4.7, longitude: -74.1 }],\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        WorldMap {\n            entrance: WorldMapEntrance::Assemble,\n            countries: world_map_countries().to_vec(),\n            highlighted_countries: vec![\"CO\".to_string(), \"BR\".to_string()],\n            label: \"Offices\",\n            markers: vec![WorldMapMarker { id: \"bog\".into(), label: \"Bogotá\".into(), latitude: 4.7, longitude: -74.1 }],\n            routes: vec![\n                WorldMapRoute::new(\"CO\", \"BR\").with_status(WorldMapRouteStatus::Done),\n                WorldMapRoute::new(\"CO\", (38.7, -9.1, \"Lisbon\")),\n            ],\n        }\n    }\n}",
     "group": "data"
   },
   "ApprovalCard": {
@@ -396,7 +396,7 @@
     "group": "foundation"
   },
   "Field": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut name = use_signal(String::new);\n    let invalid = name().trim().is_empty();\n\n    rsx! {\n        Field { control_id: \"name\", invalid,\n            Label { r#for: \"name\", \"Name\" }\n            Input { id: \"name\", value: name(), oninput: move |event: FormEvent| name.set(event.value()) }\n            FieldError { message: invalid.then(|| \"Enter your name.\".to_string()) }\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Field { error: \"Use at least 3 characters.\", hint: \"People see this on your profile.\",\n            label: \"Username\", name: \"username\", required: true,\n            Input { value: \"a\" }\n        }\n    }\n}",
     "group": "foundation"
   },
   "FieldError": {
@@ -416,7 +416,7 @@
     "group": "foundation"
   },
   "Icon": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Icon { icon: &icons::lucide::SEARCH, label: \"Search\" }\n        Icon { name: \"trash\", size: IconSize::Lg }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Icon { icon: &icons::lucide::SEARCH, label: \"Search\" }\n        Icon { name: \"trash\", size: IconSize::Lg }\n        Icon { living: LivingIconPreset::Copy, state: \"copied\", label: \"Copied\" }\n        Icon { living: LivingIconPreset::Download, state: \"progress\", progress: 40.0 }\n        Icon {\n            living: LivingIcon::icons([&icons::lucide::SUN, &icons::lucide::MOON]),\n            state: \"moon\",\n            living_transition: LivingIconTransition::Rotate,\n        }\n    }\n}",
     "group": "foundation"
   },
   "LumenTheme": {
@@ -443,6 +443,10 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut product = use_signal(|| true);\n\n    rsx! {\n        CheckboxGroup { legend: \"Notifications\",\n            CheckboxGroupItem {\n                checked: product(),\n                name: \"alerts\",\n                onchange: move |next| product.set(next),\n                value: \"product\",\n                \"Product alerts\"\n            }\n            CheckboxGroupItem { name: \"alerts\", value: \"billing\", \"Billing updates\" }\n        }\n    }\n}",
     "group": "inputs"
   },
+  "ChoiceList": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut delivery = use_signal(|| \"standard\".to_string());\n\n    rsx! {\n        RadioGroup {\n            name: \"delivery\",\n            on_value_change: move |next| delivery.set(next),\n            value: delivery(),\n            ChoiceList { legend: \"Delivery\",\n                RadioCard { description: \"4 to 6 business days\", label: \"Standard\", value: \"standard\" }\n                RadioCard { description: \"Next business day\", label: \"Express\", value: \"express\" }\n            }\n        }\n    }\n}",
+    "group": "inputs"
+  },
   "Combobox": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut framework = use_signal(String::new);\n\n    rsx! {\n        Combobox {\n            label: \"Framework\",\n            list: \"frameworks\",\n            name: \"framework\",\n            options: vec![\n                \"Astro\".into(),\n                \"Dioxus\".into(),\n                SelectOption::from(\"Svelte\").disabled(true),\n                \"Web Components\".into(),\n            ],\n            value: framework(),\n            on_value_change: move |value: String| framework.set(value),\n        }\n    }\n}",
     "group": "inputs"
@@ -451,8 +455,20 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let errors = FormErrors::from(vec![\n        FormFieldError::new(\"email\", \"Enter an email address.\").control_id(\"email\"),\n    ]);\n\n    rsx! {\n        ErrorSummary { errors, id: \"sign-up-errors\" }\n    }\n}",
     "group": "inputs"
   },
+  "FieldGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        FieldGroup { legend: \"Card details\",\n            Field { control_id: \"card-number\",\n                Label { r#for: \"card-number\", \"Card number\" }\n                Input { id: \"card-number\", inputmode: \"numeric\", name: \"number\" }\n            }\n            Field { control_id: \"card-expiry\", span: FieldSpan::Half,\n                Label { r#for: \"card-expiry\", \"Expiry\" }\n                Input { id: \"card-expiry\", name: \"expiry\", placeholder: \"MM/YY\" }\n            }\n            Field { control_id: \"card-code\", span: FieldSpan::Half,\n                Label { r#for: \"card-code\", \"Security code\" }\n                Input { id: \"card-code\", inputmode: \"numeric\", name: \"code\" }\n            }\n        }\n    }\n}",
+    "group": "inputs"
+  },
   "Form": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(|| FormStatus::Idle);\n\n    rsx! {\n        Form {\n            onsubmit: move |event: FormEvent| {\n                event.prevent_default();\n                status.set(FormStatus::Success);\n            },\n            status: status(),\n            PasswordField { name: \"password\" }\n            Button { r#type: \"submit\", \"Save\" }\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "FormActions": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut dirty = use_signal(|| false);\n\n    rsx! {\n        Form { oninput: move |_| dirty.set(true),\n            Field { control_id: \"nickname\",\n                Label { r#for: \"nickname\", \"Nickname\" }\n                Input { id: \"nickname\", name: \"nickname\" }\n            }\n            FormActions { status: if dirty() { \"Unsaved changes\" } else { \"\" }, sticky: true,\n                Button { r#type: \"reset\", variant: ButtonVariant::Ghost, \"Discard\" }\n                Button { r#type: \"submit\", \"Save changes\" }\n            }\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "FormSection": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        FormSection {\n            description: \"People see this on your public page.\",\n            title: \"Profile\",\n            Field { control_id: \"display-name\",\n                Label { r#for: \"display-name\", \"Display name\" }\n                Input { id: \"display-name\", name: \"display_name\" }\n            }\n        }\n    }\n}",
     "group": "inputs"
   },
   "InlineEdit": {
@@ -497,6 +513,10 @@
   },
   "SearchField": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut query = use_signal(String::new);\n\n    rsx! {\n        SearchField {\n            aria_label: \"Search the docs\",\n            oninput: move |event: FormEvent| query.set(event.value()),\n            placeholder: \"Search\",\n            value: \"{query}\",\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "SeatMap": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut seats = use_signal(Vec::<String>::new);\n    let rows = create_seat_rows(\n        &SeatRowsOptions::new(\"ABC DEF\", 12)\n            .with_note(6, \"Exit\")\n            .with_space_before([6])\n            .with_taken([\"1A\", \"4C\", \"4D\"])\n            .with_tier(\"legroom\", 6..=6),\n    );\n\n    rsx! {\n        SeatMap {\n            label: \"Choose up to 2 seats\",\n            layout: SeatMapLayout::Cabin,\n            max: 2,\n            name: \"seats\",\n            on_value_change: move |change: SeatMapChange| seats.set(change.value),\n            rows,\n            tiers: vec![\n                SeatTier::new(\"legroom\", \"Extra legroom\").with_price(\"$24\").with_tone(SeatTierTone::Accent),\n            ],\n            value: seats(),\n        }\n        SeatMap { label: \"Screen 2\", layout: SeatMapLayout::Arc, plan: \"ooooo\\nooxxooo\\nooooooooo\" }\n        SeatMap { capacity: SeatCapacity::new(80).with_taken(52), label: \"Main hall\" }\n    }\n}",
     "group": "inputs"
   },
   "Segmented": {
@@ -618,6 +638,198 @@
   "MessageScroller": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut messages = use_signal(|| vec![\"Hello\".to_string()]);\n\n    rsx! {\n        MessageScroller { aria_label: \"Conversation\", auto_scroll: true, style: \"max-height: 12rem;\",\n            for (index, message) in messages.read().iter().enumerate() {\n                p { key: \"{index}\", \"{message}\" }\n            }\n            MessageScrollerJump {}\n        }\n        Button { onclick: move |_| messages.write().push(\"New message\".to_string()), \"Send\" }\n    }\n}",
     "group": "layout"
+  },
+  "DotField": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotField { density: DotDensity::High, style: \"padding: 48px;\",\n            h2 { \"Launch week\" }\n            p { \"Five days of releases.\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "DotSurface": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(DotSurfaceStatus::default);\n\n    rsx! {\n        DotSurface {\n            label: if status() == DotSurfaceStatus::Ready { \"Card added\" } else { \"Adding card\" },\n            status: status(),\n            Card { CardContent { \"Visa ending in 4242\" } }\n        }\n        Button { onclick: move |_| status.set(DotSurfaceStatus::Ready), \"Finish\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotVeil": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotVeil { label: \"the ending\",\n            p { \"The lighthouse keeper wrote every letter.\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "DotStatus": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(DotStatusState::default);\n\n    rsx! {\n        DotStatus {\n            label: match status() {\n                DotStatusState::Success => \"Published\",\n                _ => \"Publishing\",\n            },\n            pattern: DotStatusPattern::Orbit,\n            status: status(),\n        }\n        Button { onclick: move |_| status.set(DotStatusState::Success), \"Finish\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotBorder": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotBorder { \"Explore\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotBurst": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotBurst { \"Explore\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotConstellation": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotConstellation { a { href: \"#web\", \"data-dot-group\": \"Web\", \"Web\" } }\n    }\n}",
+    "group": "motion"
+  },
+  "DotDrawing": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotDrawing { label: \"Sketch\", value: \"33445566778899\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotScroll": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotScroll { paths: \"M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotCounter": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotCounter { value: 280 }\n    }\n}",
+    "group": "motion"
+  },
+  "DotDissolve": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotDissolve { \"Explore\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotMagnet": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotMagnet { text: \"Lumen\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotPageTransition": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotPageTransition { text: \"Guides\", from: \"Docs\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotPoster": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotPoster { seed: \"Aurora\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotReadingProgress": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotReadingProgress {  }\n    }\n}",
+    "group": "motion"
+  },
+  "DotReveal": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotReveal { \"Explore\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotScramble": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotScramble { text: \"Hello\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotTicker": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotTicker { text: \"Design · Build · Share ·\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotTypography": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotTypography { text: \"Hello world\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotScene": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotScene { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotSequence": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotSequence { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotGeometry": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotGeometry { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotAudio": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotAudio { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotPhysics": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotPhysics { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotIllustration": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotIllustration { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotGradient": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotGradient { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotSignature": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotSignature { }\n    }\n}",
+    "group": "motion"
+  },
+  "AnimationTimeline": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        AnimationTimeline { \"Editor\" }\n    }\n}",
+    "group": "motion"
+  },
+  "KeyframeEditor": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        KeyframeEditor { \"Editor\" }\n    }\n}",
+    "group": "motion"
+  },
+  "GradientEditor": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        GradientEditor { \"Editor\" }\n    }\n}",
+    "group": "motion"
+  },
+  "CanvasToolbar": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CanvasToolbar { \"Editor\" }\n    }\n}",
+    "group": "motion"
+  },
+  "PresetGallery": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        PresetGallery { \"Editor\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotSpectrum": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotSpectrum { speed: 1.5 }\n    }\n}",
+    "group": "motion"
+  },
+  "DotTrail": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotTrail { path: \"M4 73C19 73 17 15 40 24S56 94 78 52L96 19\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotTransition": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotTransition { \"Explore\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotCursor": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotCursor { tone: DotTone::Accent, p { \"Move here\" } }\n    }\n}",
+    "group": "motion"
+  },
+  "DotMorph": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotMorph { label: \"Diamond\", path: \"M12 1 23 12 12 23 1 12Z\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotText": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotText { text: \"Hello\", reveal: DotTextReveal::Rise }\n    }\n}",
+    "group": "motion"
+  },
+  "DotShape": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut attendees = use_signal(|| 248);\n\n    rsx! {\n        DotShape { style: \"font-size: 96px; font-weight: 800;\", text: attendees().to_string() }\n        Button { onclick: move |_| attendees += 1, \"Add an attendee\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotImage": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotImage { alt: \"Boats in the harbor\", height: \"800\", src: \"/images/harbor.jpg\", width: \"1200\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotProgress": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut saved = use_signal(|| 620.0);\n\n    rsx! {\n        DotProgress {\n            label: \"Trip savings\",\n            max: 1000.0,\n            pending: 80.0,\n            value: saved(),\n            value_label: \"€{saved} of €1000, €80 on the way\",\n        }\n        Button { onclick: move |_| saved += 40.0, \"Save €40\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotGlobe": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut selected = use_signal(|| \"CO-JP\".to_string());\n\n    rsx! {\n        DotGlobe {\n            label: \"Trips this year\",\n            routes: vec![\n                DotGlobeRoute::new(\"CO\", \"ES\").with_status(DotGlobeRouteStatus::Done),\n                DotGlobeRoute::new(\"CO\", \"JP\"),\n            ],\n            selected: selected(),\n        }\n        Button { onclick: move |_| selected.set(\"CO-ES\".to_string()), \"Show Spain\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotFlow": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotFlow {\n            label: \"Budget for July\",\n            from: vec![\n                DotFlowItem::new(\"Salary\", 3200.0).with_value_label(\"€3,200\"),\n                DotFlowItem::new(\"Refund\", 140.0)\n                    .with_status(DotFlowStatus::Pending)\n                    .with_value_label(\"€140\"),\n            ],\n            to: vec![\n                DotFlowItem::new(\"Rent\", 1100.0).with_value_label(\"€1,100\"),\n                DotFlowItem::new(\"Food\", 640.0).with_value_label(\"€640\"),\n                DotFlowItem::new(\"Savings\", 1600.0).with_value_label(\"€1,600\"),\n            ],\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "DotChart": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut group_by = use_signal(|| \"city\");\n    let guest = |name: &str, city: &str, answer: &str| {\n        DotChartItem::new()\n            .with_label(name)\n            .with_field(\"city\", city)\n            .with_field(\"answer\", answer)\n    };\n\n    rsx! {\n        DotChart {\n            label: \"Guests\",\n            color_by: \"answer\",\n            data: vec![\n                guest(\"Ana\", \"Bogotá\", \"Yes\"),\n                guest(\"Luis\", \"Lima\", \"No\"),\n                guest(\"Eva\", \"Lima\", \"Yes\"),\n                guest(\"Tom\", \"Quito\", \"Maybe\").with_pending(true),\n            ],\n            group_by: group_by(),\n        }\n        Button { onclick: move |_| group_by.set(\"answer\"), \"Group by answer\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotWave": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotWave {\n            duration: 42.0,\n            label: \"Rain in the old town\",\n            peaks: vec![0.1, 0.4, 0.7, 0.5, 0.9, 0.6, 0.3, 0.2],\n            src: \"/audio/rain.mp3\",\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "Thread": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut favorites = use_signal(|| 0);\n\n    rsx! {\n        div { style: \"position: relative; display: flex; gap: 96px; align-items: center;\",\n            Button { id: \"save\", onclick: move |_| favorites += 1, \"Save\" }\n            Badge { id: \"saved\", role: \"status\", \"Favorites {favorites}\" }\n            Thread { from: \"save\", to: \"saved\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "VoiceRecorder": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        form { action: \"/messages\", enctype: \"multipart/form-data\", method: \"post\",\n            Label { r#for: \"message\", \"Message\" }\n            Textarea { id: \"message\", name: \"message\" }\n            VoiceRecorder {\n                label: \"Voice note\",\n                max_seconds: 60.0,\n                name: \"voice\",\n            }\n            Button { r#type: \"submit\", \"Send\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "MotionToggle": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let motion = use_motion_toggle(None);\n\n    rsx! {\n        div { \"data-ui-motion\": motion.paused().then_some(\"reduce\"),\n            MotionToggle {}\n            DotStatus { label: \"Publishing\" }\n        }\n    }\n}",
+    "group": "motion"
   },
   "Particles": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Particles { density: ParticlesDensity::Low,\n            div { style: \"padding: 24px;\", \"Launch week\" }\n        }\n    }\n}",
@@ -816,7 +1028,7 @@
     "group": "navigation"
   },
   "Callout": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Callout {\n            strong { \"Heads up. \" }\n            \"Billing moves to the new plan on the first of next month.\"\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Callout { label: \"Heads up\",\n            \"Billing moves to the new plan on the first of next month.\"\n        }\n    }\n}",
     "group": "overlays"
   },
   "Empty": {
@@ -832,7 +1044,7 @@
     "group": "overlays"
   },
   "Skeleton": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        div { style: \"display: flex; align-items: center; gap: 12px;\",\n            Skeleton {\n                shape: SkeletonShape::Circle,\n                width: 40,\n                height: 40,\n            }\n            div { style: \"display: flex; flex: 1; flex-direction: column; gap: 8px;\",\n                Skeleton { shape: SkeletonShape::Text, width: \"60%\" }\n                Skeleton {\n                    shape: SkeletonShape::Text,\n                    width: \"40%\",\n                    animation: SkeletonAnimation::Pulse,\n                }\n            }\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        div { style: \"display: flex; align-items: center; gap: 12px;\",\n            Skeleton {\n                shape: SkeletonShape::Circle,\n                pattern: SkeletonPattern::Dots,\n                width: 40,\n                height: 40,\n            }\n            div { style: \"display: flex; flex: 1; flex-direction: column; gap: 8px;\",\n                Skeleton { shape: SkeletonShape::Text, pattern: SkeletonPattern::Dots, width: \"60%\" }\n                Skeleton {\n                    shape: SkeletonShape::Text,\n                    pattern: SkeletonPattern::Dots,\n                    width: \"40%\",\n                    animation: SkeletonAnimation::Pulse,\n                }\n            }\n        }\n    }\n}",
     "group": "overlays"
   },
   "RouteProgress": {

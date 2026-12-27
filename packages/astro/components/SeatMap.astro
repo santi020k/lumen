@@ -1,0 +1,175 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/seat-map.css'
+
+import {
+  createLumenSeatMapView,
+  type LumenSeatMapInput,
+  type LumenSeatMapLabels,
+  type LumenSeatMapLayout,
+  type LumenSeatTier,
+  resolveLumenAstroProps,
+  resolveLumenSeatMapLabels
+} from '@santi020k/lumen-core'
+
+interface Props extends Omit<HTMLAttributes<'fieldset'>, 'name'>, LumenSeatMapInput {
+  class?: string | null
+  className?: string
+  /** Ids of the seats that start selected. A form reset returns to them. */
+  defaultValue?: readonly string[]
+  /** Names the map and its scrolling plan. */
+  label: string
+  labels?: Partial<LumenSeatMapLabels>
+  layout?: LumenSeatMapLayout
+  /** The most seats a visitor can choose. With `1`, a new seat replaces the old one. */
+  max?: number
+  /** Form field name. Each selected seat submits its id under it. */
+  name?: string
+  /** Shows the map without inputs or a script. A map from `capacity` is always read-only. */
+  readOnly?: boolean
+  /** Asks for at least one seat. Needs the runtime. */
+  required?: boolean
+  showKey?: boolean
+  showSummary?: boolean
+  size?: 'sm' | 'md' | 'lg'
+  /** Defaults to the stage label in `arc` and to nothing in the other layouts. */
+  stage?: string | false
+  tiers?: readonly LumenSeatTier[]
+}
+
+const {
+  capacity,
+  class: classProp = '',
+  className = '',
+  defaultValue,
+  disabled = false,
+  form,
+  label,
+  labels,
+  layout,
+  max,
+  name,
+  plan,
+  readOnly = false,
+  required = false,
+  rows,
+  sections,
+  showKey = true,
+  showSummary = true,
+  size = 'md',
+  stage,
+  tiers,
+  ...rest
+} = Astro.props
+
+const view = createLumenSeatMapView({
+  capacity,
+  label,
+  labels,
+  layout,
+  max,
+  plan,
+  readOnly,
+  rows,
+  sections,
+  selected: defaultValue,
+  stage,
+  tiers
+})
+const isInteractive = !view.readOnly
+const Root = isInteractive ? 'fieldset' : 'figure'
+const Legend = isInteractive ? 'legend' : 'figcaption'
+const Seat = isInteractive ? 'label' : 'span'
+// The runtime writes the summary and the required message, so it reads these labels from the root.
+const templates = resolveLumenSeatMapLabels(labels)
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-seat-map'], classProp, className)
+const at = ({ x, y }: { x: string; y: string }): string => `--ui-seat-x:${x};--ui-seat-y:${y}`
+---
+
+<Root
+  class:list={classList}
+  data-full-label={isInteractive ? templates.full : undefined}
+  data-layout={view.layout}
+  data-max={isInteractive ? view.max : undefined}
+  data-none-label={isInteractive ? templates.none : undefined}
+  data-readonly={isInteractive ? undefined : ''}
+  data-required={isInteractive && required ? '' : undefined}
+  data-required-label={isInteractive ? templates.required : undefined}
+  data-selected-label={isInteractive ? templates.selected : undefined}
+  data-size={size}
+  data-slot="seat-map"
+  data-ui-seat-map={isInteractive ? '' : undefined}
+  disabled={isInteractive && disabled ? true : undefined}
+  form={isInteractive ? form : undefined}
+  {...passthrough}
+>
+  <Legend class="ui-seat-map__legend">{label}</Legend>
+  <div aria-label={label} class="ui-seat-map__viewport" data-slot="seat-map-viewport" role="region" tabindex="0">
+    <div
+      aria-label={isInteractive ? undefined : view.planName}
+      class="ui-seat-map__plan"
+      data-slot="seat-map-plan"
+      role={isInteractive ? undefined : 'img'}
+      style={`--ui-seat-map-width:${view.width};--ui-seat-map-height:${view.height}`}
+    >
+      {view.stage && <span aria-hidden="true" class="ui-seat-map__stage">{view.stage}</span>}
+      {view.columnLabels.map(mark => (
+        <span aria-hidden="true" class="ui-seat-map__column-label" style={at(mark)}>{mark.text}</span>
+      ))}
+      {view.tables.map(table => (
+        <span aria-hidden="true" class="ui-seat-map__table" style={`${at(table)};--ui-seat-radius:${table.radius}`}>{table.text}</span>
+      ))}
+      {view.groups.map(group => (
+        <div aria-label={group.name} class="ui-seat-map__row" role="group">
+          {group.label && (
+            <span aria-hidden="true" class="ui-seat-map__row-label" style={at(group.label)}>{group.label.text}</span>
+          )}
+          {group.notes.map(note => (
+            <span aria-hidden="true" class="ui-seat-map__note" style={at(note)}>{note.text}</span>
+          ))}
+          {group.seats.map(seat => (
+            <Seat
+              class="ui-seat-map__seat"
+              data-accessible={seat.accessible ? '' : undefined}
+              data-seat={seat.id}
+              data-status={seat.status}
+              data-tier-tone={seat.tone}
+              style={at(seat)}
+            >
+              {isInteractive && (
+                <input
+                  aria-label={seat.name}
+                  checked={seat.checked}
+                  class="ui-seat-map__input"
+                  disabled={seat.disabled}
+                  form={form}
+                  name={name}
+                  type="checkbox"
+                  value={seat.id}
+                />
+              )}
+              <span aria-hidden="true" class="ui-seat-map__dot"></span>
+            </Seat>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  {showKey && view.key.length > 0 && (
+    <div aria-hidden="true" class="ui-seat-map__key" data-slot="seat-map-key">
+      {view.key.map(item => (
+        <span class="ui-seat-map__key-item">
+          <span
+            class="ui-seat-map__seat"
+            data-accessible={item.accessible ? '' : undefined}
+            data-status={item.status}
+            data-tier-tone={item.tone}
+          ><span class="ui-seat-map__dot"></span></span>{item.text}
+        </span>
+      ))}
+    </div>
+  )}
+  <output class:list={['ui-seat-map__summary', !showSummary && 'ui-sr-only']} data-slot="seat-map-summary">{view.summary}</output>
+</Root>

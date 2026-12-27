@@ -16,8 +16,8 @@ use std::fmt::Write as _;
 use dioxus::prelude::*;
 
 const BOOLEAN_ATTRIBUTES: &[&str] = &[
-    "checked", "disabled", "hidden", "inert", "multiple", "open", "readonly", "required",
-    "selected",
+    "checked", "controls", "disabled", "hidden", "inert", "multiple", "open", "readonly",
+    "required", "selected",
 ];
 const VOID_ELEMENTS: &[&str] = &[
     "area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr",

@@ -21,6 +21,13 @@
 //!   [`Card`], [`Segmented`], [`DropdownMenu`], [`Empty`], [`Alert`], [`Progress`], [`SidebarItem`],
 //!   [`StatusDot`], [`Eyebrow`], [`Kbd`], [`Tree`]) follow the contracts of the Lumen components of the
 //!   same names.
+//! - Dot components draw with moving dots: [`DotField`] behind a welcome screen, [`DotSurface`] in
+//!   place of pending content, [`DotStatus`] for loading and its result, and [`DotShape`] for text
+//!   or a mark. They stay still when the user prefers reduced motion.
+//! - [`LumenFieldVariant`] changes how an [`Input`] draws its frame. [`LumenFieldSet`] joins related
+//!   fields in one frame, and [`LumenFormSection`] and [`LumenFormActions`] lay out the form.
+//! - [`LumenTextField`] gives an [`Input`] a visible label, hint, required mark and inline error,
+//!   and [`LumenFormState`] in the [`form`] module tracks a form's errors and pending submit.
 //!
 //! ```no_run
 //! use gpui_kit::{
@@ -57,13 +64,15 @@
 pub mod ai;
 mod assets;
 mod components;
+mod dots;
+pub mod form;
 #[cfg(feature = "icons")]
 mod icon;
 mod picker;
 mod stat;
 mod theme;
 
-use gpui_kit::App;
+use gpui::App;
 pub use lumen_gpui_theme;
 use lumen_gpui_theme::{LumenPreset, LumenScheme};
 
@@ -80,8 +89,17 @@ pub use components::{
     CardDensity, CardVariant, ChangeMarker, ChangeMinimap, CodeDiff, CodeDiffRow, CodeDiffState,
     ControlSize, DropdownMenu, DropdownMenuItem, Empty, EmptyVariant, Eyebrow, Filmstrip,
     FilmstripItem, ImageComparison, ImageComparisonMode, Input, InputEvent, InputState, Kbd,
-    Progress, Segmented, SelectOption, SidebarItem, Spinner, StatusDot, StatusDotTone,
-    StepNavigation, Switch, Tree, TreeNode,
+    LumenFieldSet, LumenFieldSetItem, LumenFieldSpan, LumenFieldVariant, LumenFormActions,
+    LumenFormSection, LumenTextField, Progress, Segmented, SelectOption, SidebarItem, Spinner,
+    StatusDot, StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
+};
+pub use dots::{
+    DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,
+    DotStatusTone, DotSurface, DotSurfaceStatus, DotTone,
+};
+pub use form::{
+    LUMEN_FORM_FAILURE_MESSAGE, LumenFieldError, LumenFormErrors, LumenFormState,
+    LumenFormSubmission, LumenFormSubmit,
 };
 #[cfg(feature = "icons")]
 pub use icon::LumenIcon;
@@ -141,7 +159,7 @@ pub fn init(cx: &mut App) {
 ///
 /// Panics only if the embedded theme data is corrupt, which the crate's tests rule out.
 pub fn init_with(options: LumenGpuiOptions, cx: &mut App) {
-    gpui_kit::init(cx);
+    gpui_component::init(cx);
 
     #[cfg(feature = "fonts")]
     if let Err(error) = register_fonts(cx) {
@@ -161,7 +179,7 @@ pub fn init_with(options: LumenGpuiOptions, cx: &mut App) {
 ///
 /// Returns the text system's error when a font cannot be loaded.
 #[cfg(feature = "fonts")]
-pub fn register_fonts(cx: &App) -> gpui_kit::Result<()> {
+pub fn register_fonts(cx: &App) -> gpui::Result<()> {
     cx.text_system()
         .add_fonts(lumen_gpui_theme::fonts::all_font_bytes())
 }
@@ -175,8 +193,9 @@ pub mod prelude {
         Card, CardDensity, CardVariant, ChangeMarker, ChangeMinimap, CodeDiff, CodeDiffRow,
         CodeDiffState, ControlSize, DropdownMenu, DropdownMenuItem, Empty, EmptyVariant, Eyebrow,
         Filmstrip, FilmstripItem, ImageComparison, ImageComparisonMode, Input, InputEvent,
-        InputState, Kbd, Progress, Segmented, SelectOption, SidebarItem, Spinner, StatusDot,
-        StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
+        InputState, Kbd, LumenFieldSet, LumenFieldSetItem, LumenFieldSpan, LumenFieldVariant,
+        LumenFormActions, LumenFormSection, LumenTextField, Progress, Segmented, SelectOption,
+        SidebarItem, Spinner, StatusDot, StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
     };
     pub use crate::{
         ApprovalCard, ApprovalCardResponse, ApprovalCardResponseDetail, ApprovalCardStatus,
@@ -185,6 +204,13 @@ pub mod prelude {
         ReasoningDisclosure, Stat, StatTone, StatTrendTone, StatVariant, StreamMessage,
         StreamMessageStatus, ToolActivity, ToolActivityStatus, apply_brand, apply_palette,
         apply_preset, current_theme, set_preset, set_scheme, toggle_scheme,
+    };
+    pub use crate::{
+        DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,
+        DotStatusTone, DotSurface, DotSurfaceStatus, DotTone,
+    };
+    pub use crate::{
+        LumenFieldError, LumenFormErrors, LumenFormState, LumenFormSubmission, LumenFormSubmit,
     };
     pub use crate::{
         MessageAction, MessageActions, MessageFeedback, PromptSuggestion, PromptSuggestionDetail,

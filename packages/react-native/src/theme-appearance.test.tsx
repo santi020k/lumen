@@ -10,15 +10,28 @@ import { LumenRadioGroup, LumenSegmentedControl } from './selection-components.j
 import { LumenAlert, LumenCard, LumenProgress } from './shared-components.js'
 import { createLumenTheme, type LumenTheme, type LumenThemeDefinition } from './theme.js'
 import { auraTheme } from './themes/aura.js'
+import { dotsTheme } from './themes/dots.js'
 import { luminousTheme } from './themes/luminous.js'
 import { signalTheme } from './themes/signal.js'
 import { studioTheme } from './themes/studio.js'
 import { voltageTheme } from './themes/voltage.js'
-import { lumenColorMix, lumenRadii, lumenSpacing } from './tokens.generated.js'
+import { lumenColorMix, lumenRadii, lumenSpacing, lumenSprings } from './tokens.generated.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const nativePlatform = vi.hoisted(() => ({ OS: 'ios' }))
+
+const motion = vi.hoisted(() => ({
+  reduced: false,
+  spring: vi.fn((value: { setValue: (next: number) => void }, config: { toValue: number }) => ({
+    start: () => {
+      value.setValue(config.toValue)
+    },
+    stop: vi.fn()
+  }))
+}))
+
+vi.mock('./reduced-motion.js', () => ({ useLumenReducedMotion: () => motion.reduced }))
 
 // The platform contrast setting and its change listeners, shared with the AccessibilityInfo mock.
 const contrast = vi.hoisted(() => {
@@ -49,9 +62,26 @@ vi.mock('react-native', async () => {
       isHighTextContrastEnabled: () => Promise.resolve(contrast.enabled)
     },
     ActivityIndicator: host('ActivityIndicator'),
+    // Interactive cards press through an animated Pressable.
+    Animated: {
+      createAnimatedComponent: (component: unknown) => component,
+      spring: motion.spring,
+      Value: class {
+        value: number
+
+        constructor(initial: number) {
+          this.value = initial
+        }
+
+        setValue(next: number): void {
+          this.value = next
+        }
+      }
+    },
     Image: host('Image'),
     Platform: nativePlatform,
     Pressable: host('Pressable'),
+    StyleSheet: { flatten: (style: unknown) => flatten(style) },
     Text: host('Text'),
     TextInput: host('TextInput'),
     useColorScheme: () => 'light',
@@ -67,7 +97,10 @@ vi.mock('react-native-svg', async () => {
       createElement(name, props)
 
   return Object.fromEntries(
-    ['Circle', 'G', 'Line', 'Path', 'Polygon', 'Polyline', 'Rect', 'Svg'].map(name => [name, host(name)])
+    ['Circle', 'Defs', 'G', 'Line', 'Path', 'Pattern', 'Polygon', 'Polyline', 'Rect', 'Svg'].map(name => [
+      name,
+      host(name)
+    ])
   )
 })
 
@@ -82,6 +115,8 @@ afterEach(() => {
 
   mountedRoots.length = 0
   nativePlatform.OS = 'ios'
+  motion.reduced = false
+  motion.spring.mockClear()
   contrast.enabled = false
   contrast.listeners.length = 0
 })
@@ -720,5 +755,190 @@ describe('aura brand gradient fills', () => {
     expect(styleOf(fillOf(first(root, 'Pressable'))).backgroundImage).toBe(imageOf(auraTheme.brandGradient.dark))
     expect(styleOf(first(root, 'Text'))).toMatchObject({ color: auraTheme.dark.onBrand })
     expect(styleOf(first(root, 'Pressable')).boxShadow).toEqual(resolveLumenShadowStyle(dark, 'sm').boxShadow)
+  })
+})
+
+describe('interactive card motion', () => {
+  const trigger = (root: Root, name: 'onFocus' | 'onHoverIn' | 'onPressIn' | 'onPressOut'): void => {
+    const handler = (first(root, 'Pressable').props as Record<string, unknown>)[name]
+
+    if (typeof handler !== 'function') throw new Error(`Expected ${name}`)
+
+    act(() => {
+      Reflect.apply(handler, undefined, ['event'])
+    })
+  }
+
+  it('uses the theme spring, preserves pressed translations and forwards both press events', () => {
+    const onPressIn = vi.fn()
+    const onPressOut = vi.fn()
+    const root = render(
+      lightTheme,
+      <LumenCard
+        onPress={vi.fn()}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        style={({ pressed }) => [{ minHeight: 120 }, pressed && { transform: [{ translateY: 2 }] }]}
+      >
+        <LumenText>Score</LumenText>
+      </LumenCard>
+    )
+
+    expect(motion.spring).not.toHaveBeenCalled()
+    trigger(root, 'onPressIn')
+    expect(onPressIn).toHaveBeenCalledWith('event')
+    expect(motion.spring).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ stiffness: lumenSprings.fast.stiffness, toValue: 0.9875, useNativeDriver: true })
+    )
+    expect(styleOf(first(root, 'Pressable'))).toMatchObject({
+      borderColor: lightTheme.colors.brand,
+      minHeight: 120,
+      opacity: 0.84,
+      transform: [{ translateY: 2 }, { scale: { value: 0.9875 } }]
+    })
+
+    trigger(root, 'onPressOut')
+    expect(onPressOut).toHaveBeenCalledWith('event')
+    expect(styleOf(first(root, 'Pressable'))).toMatchObject({ opacity: 1, transform: [{ scale: { value: 1 } }] })
+  })
+
+  it('keeps a caller scale and skips both halves of that press', () => {
+    const root = render(
+      lightTheme,
+      <LumenCard onPress={vi.fn()} style={({ pressed }) => pressed && { transform: [{ scale: 0.95 }] }}>
+        <LumenText>Open</LumenText>
+      </LumenCard>
+    )
+
+    trigger(root, 'onPressIn')
+    expect(styleOf(first(root, 'Pressable')).transform).toEqual([{ scale: 0.95 }])
+    trigger(root, 'onPressOut')
+    expect(motion.spring).not.toHaveBeenCalled()
+  })
+
+  it.each(['disabled', 'reduced'])('resets an active web press when %s', reason => {
+    nativePlatform.OS = 'web'
+
+    const theme = createLumenTheme('light', { motionIntensity: 'expressive' })
+    const style = vi.fn(() => ({ minHeight: 80 }))
+    const onFocus = vi.fn()
+    const card = (disabled: boolean): ReactElement => (
+      <LumenCard disabled={disabled} onFocus={onFocus} onLongPress={vi.fn()} style={style}>
+        <LumenText>Options</LumenText>
+      </LumenCard>
+    )
+    const root = render(theme, card(false))
+
+    trigger(root, 'onFocus')
+    trigger(root, 'onHoverIn')
+    trigger(root, 'onPressIn')
+    expect(onFocus).toHaveBeenCalledWith('event')
+    expect(style).toHaveBeenLastCalledWith({ focused: true, hovered: true, pressed: true })
+    expect(motion.spring).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ stiffness: lumenSprings.bouncy.stiffness, toValue: 0.975, useNativeDriver: false })
+    )
+
+    motion.reduced = reason === 'reduced'
+    act(() => {
+      root.render(<LumenProvider theme={theme}>{card(reason === 'disabled')}</LumenProvider>)
+    })
+
+    expect(styleOf(first(root, 'Pressable')).transform).toBeUndefined()
+    expect(motion.spring.mock.calls[0]?.[0]).toMatchObject({ value: 1 })
+    expect(styleOf(first(root, 'Pressable')).opacity).toBe(motion.reduced ? 0.84 : 0.55)
+
+    trigger(root, 'onPressOut')
+    expect(motion.spring).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('dots card halftone', () => {
+  const patternsOf = (root: Root): TestInstance[] => root.container.queryAll(candidate => candidate.type === 'Pattern')
+  const circlesOf = (root: Root): Record<string, unknown>[] =>
+    root.container
+      .queryAll(candidate => candidate.type === 'Circle')
+      .map(candidate => candidate.props as Record<string, unknown>)
+
+  it.each(['light', 'dark'] as const)('fades brand dots over the top band of a standard card in %s', scheme => {
+    const theme = createLumenTheme(scheme, { definition: dotsTheme })
+    const root = render(
+      theme,
+      <LumenCard testID="card">
+        <LumenText>Body</LumenText>
+      </LumenCard>
+    )
+    const circles = circlesOf(root)
+    const base = scheme === 'dark' ? 0.38 : 0.3
+
+    expect(patternsOf(root)).toHaveLength(3)
+    expect(circles.map(circle => circle.fill)).toEqual(Array.from({ length: 3 }, () => dotsTheme[scheme].brandSolid))
+    expect(circles[0]?.fillOpacity).toBeCloseTo(base * (1 - 3 / 16))
+    expect(circles[2]?.fillOpacity).toBeCloseTo(base * (1 - 15 / 16))
+    // The layer floats over the card's top edge without joining its layout or accessibility tree.
+    const layer = root.container.queryAll(
+      candidate => candidate.type === 'View' && (candidate.props as Record<string, unknown>).pointerEvents === 'none'
+    )[0]
+
+    if (!layer) throw new Error('Expected the halftone layer')
+
+    expect(styleOf(layer)).toMatchObject({ left: 0, position: 'absolute', right: 0, top: 0 })
+    expect(layer.props).toMatchObject({
+      accessibilityElementsHidden: true,
+      'aria-hidden': true,
+      importantForAccessibility: 'no-hide-descendants'
+    })
+  })
+
+  it('follows a recolored brand and an interactive card', () => {
+    const root = render(
+      createLumenTheme('light', { colors: { brandSolid: '#0F766E' }, definition: dotsTheme }),
+      <LumenCard onPress={vi.fn()}>
+        <LumenText>Open</LumenText>
+      </LumenCard>
+    )
+
+    expect(circlesOf(root)[0]?.fill).toBe('#0F766E')
+  })
+
+  it('keeps muted, tonal and other themes flat', () => {
+    const dots = render(
+      dotsTheme,
+      <>
+        <LumenCard variant="muted">
+          <LumenText>Grouped</LumenText>
+        </LumenCard>
+        <LumenCard variant="success">
+          <LumenText>Saved</LumenText>
+        </LumenCard>
+      </>
+    )
+    const aura = render(
+      auraTheme,
+      <LumenCard>
+        <LumenText>Body</LumenText>
+      </LumenCard>
+    )
+
+    expect(patternsOf(dots)).toHaveLength(0)
+    expect(patternsOf(aura)).toHaveLength(0)
+  })
+
+  it('drops the halftone while the platform asks for more contrast', async () => {
+    contrast.enabled = true
+
+    const root = render(
+      dotsTheme,
+      <LumenCard>
+        <LumenText>Body</LumenText>
+      </LumenCard>
+    )
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(patternsOf(root)).toHaveLength(0)
   })
 })

@@ -2,3 +2,10 @@
 
 export * from '@santi020k/lumen-core/icon-data'
 export { IconView as Icon, type IconViewProps as IconProps } from './icon-view.js'
+export {
+  bookmarkLivingIcons,
+  copyLivingIcons,
+  downloadLivingIcons,
+  microphoneLivingIcons,
+  playLivingIcons
+} from './living-icons.js'

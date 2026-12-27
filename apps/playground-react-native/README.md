@@ -49,7 +49,7 @@ Exact component links still open directly. Settings includes eleven themes, a lo
 localization, app details, privacy, and resources.
 
 > This checkout uses the local Lumen 7 React Native adapter. Search accepts component IDs and
-> supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#lumen-7-preview-workspace)
+> supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#repository-playground)
 > for release-version display and capture behavior.
 
 ## Run locally
@@ -150,7 +150,7 @@ http://localhost:8081/?destination=components&category=forms
 ```
 
 The existing `embed=true`, `scheme=light|dark|system`, and
-`theme=lumen|classic|glass|paper|luminous|voltage|signal|studio|mono|aura|santi020k` parameters are
+`theme=lumen|classic|glass|paper|luminous|voltage|signal|studio|mono|aura|dots|santi020k` parameters are
 available for documentation previews. Embedded component captures continue to match component names
 exactly and omit the application shell.
 
@@ -183,7 +183,7 @@ or Android because browser support is environment-dependent.
 
 ## Appearance comparison
 
-Open Settings to switch between Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Mono, Aura and santi020k while editing a note.
+Open Settings to switch between Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Mono, Aura, Dots and santi020k while editing a note.
 Classic retains full card borders without a card shadow.
 Studio also keeps cards flat and fully bordered. It fills primary actions with ink, keeps one blue for links, focus and
 the first chart series, and tightens control padding while touch targets stay 44pt.
@@ -191,6 +191,8 @@ Mono pairs square corners and compact controls with JetBrains Mono on hosts that
 Aura sets type in Geist, fills primary actions, badges, progress, selected days and the web switch track with a
 violet-to-blue gradient, and lifts surfaces with a brand-tinted glow. Native switches keep the solid brand track. Turn on Increase Contrast (iOS) or High contrast text (Android)
 to see the solid brand fallback.
+Dots fades still brand halftone dots over the top of standard cards and draws skeletons as dotted grids. Increase
+Contrast or High contrast text removes the halftone.
 The Harbor preview demonstrates an app-owned theme. Choose **Follow playground** or **Always light**, then open the sheet, edit its note, and reopen it to see the draft. Light, dark and system appearance remain independent. Glass keeps the adapter's opaque
 material fallback. See [the playground guide](../../docs/playgrounds.md#appearance-comparison)
 for browser regression checks and reproducible preview links.

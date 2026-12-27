@@ -16,7 +16,6 @@ import {
   hasLumenCalendarLostFocus,
   isLumenDateBoundsValid as isCalendarBoundsValid,
   isLumenDarkTheme,
-  isLumenFieldErrorShown,
   type LumenKanbanLabels,
   type LumenKanbanMoveDetail,
   type LumenKanbanMoveResultDetail,
@@ -29,7 +28,9 @@ import {
   type LumenThemePreset,
   type LumenThemeToggleOptions,
   type LumenThemeTokens,
+  type LumenThemeTransition,
   normalizeLumenLocales,
+  normalizeLumenThemeTransition,
   observeLumenRootTheme,
   parseLumenDate as parseCalendarDate,
   readLumenRootTheme,
@@ -37,8 +38,30 @@ import {
   resolveLumenNextTheme,
   resolveLumenThemeToggleOptions,
   restoreLumenStoredTheme,
-  scrollLumenTabIntoView
+  runLumenThemeDots,
+  scrollLumenTabIntoView,
+  syncLumenDateRangeBounds
 } from '@santi020k/lumen-core'
+import {
+  addLumenCalendarDays as addCalendarDays,
+  addLumenCalendarMonths as addCalendarMonths,
+  clampLumenCalendarDate as clampCalendarDate,
+  compareLumenCalendarDates as compareCalendarDates,
+  formatLumenCalendarDate as formatCalendarDate,
+  formatLumenCalendarMonth as formatCalendarMonth,
+  getLumenCalendarGridStart as getCalendarGridStart,
+  getLumenCalendarToday as getCalendarToday,
+  getLumenCalendarFocusDate,
+  isLumenCalendarDateDisabled,
+  parseLumenCalendarMonth as parseCalendarMonth,
+  startOfLumenCalendarMonth as startOfCalendarMonth
+} from '@santi020k/lumen-core/calendar'
+import {
+  handleLumenFormReset,
+  isLumenFieldErrorShown,
+  setLumenFieldValidity,
+  validateLumenFormControl
+} from '@santi020k/lumen-core/forms'
 import {
   type ComponentPropsWithRef,
   type CSSProperties,
@@ -162,6 +185,12 @@ export interface LanguageToggleController {
 export interface ThemeToggleOptions extends LumenThemeToggleOptions {
   /** Theme reported during server rendering and while the root declares none. Defaults to `lightTheme`. */
   defaultTheme?: string | undefined
+  /**
+   * How `toggleTheme` moves the page to the new theme when given the click: `circle` (the default)
+   * shrinks the old page color toward the button, `dots` spreads the new theme from it as a
+   * halftone, and `none` switches at once.
+   */
+  transition?: LumenThemeTransition | undefined
 }
 
 export interface ThemeToggleController {
@@ -1475,38 +1504,10 @@ const fieldControlSelector = [
 
 const fieldDescriptionSelector = '[data-ui-field-hint], [data-ui-field-error], .ui-field__hint, .ui-field__error'
 
-const fieldErrorSelector = '[data-ui-field-error], .ui-field__error'
-
 const formControlSelector = ['input:not([type="hidden"])', 'select', 'textarea'].join(',')
-
-const validityMessageAttributes = [
-  ['valueMissing', 'data-error-required'],
-  ['typeMismatch', 'data-error-type'],
-  ['patternMismatch', 'data-error-pattern'],
-  ['tooShort', 'data-error-too-short'],
-  ['tooLong', 'data-error-too-long'],
-  ['rangeUnderflow', 'data-error-min'],
-  ['rangeOverflow', 'data-error-max'],
-  ['stepMismatch', 'data-error-step'],
-  ['badInput', 'data-error-bad-input'],
-  ['customError', 'data-error-custom']
-] as const
 
 const isNativeFormControl = (element: EventTarget | null): element is NativeFormControl =>
   element !== null && isLumenFormControl(element)
-
-const getFieldRoot = (control: HTMLElement): HTMLElement | null =>
-  control.closest<HTMLElement>('.ui-field, [data-ui-field]')
-
-const getValidationMessage = (control: NativeFormControl, field: HTMLElement | null): string => {
-  for (const [validityKey, attributeName] of validityMessageAttributes) {
-    if (!control.validity[validityKey]) continue
-
-    return control.getAttribute(attributeName) ?? field?.getAttribute(attributeName) ?? control.validationMessage
-  }
-
-  return control.validationMessage
-}
 
 const getFieldDescriptionId = (element: HTMLElement): string => {
   if (!element.id) {
@@ -1540,41 +1541,19 @@ const syncFieldDescription = (field: HTMLElement): void => {
   }
 }
 
+/** Radios and checkboxes that share a name, where any of them can fix the error another one shows. */
+const isSameChoiceGroup = (control: NativeFormControl, edited: NativeFormControl): boolean =>
+  (edited.type === 'radio' || edited.type === 'checkbox') &&
+  control.type === edited.type &&
+  edited.name !== '' &&
+  control.name === edited.name
+
 export const useFormValidation = ({
   onInvalid,
   onValid,
   onValidate
 }: FormValidationOptions = {}): FormValidationController => {
   const formRef = useRef<HTMLFormElement | null>(null)
-
-  const setFieldValidity = useCallback<FormValidationController['setFieldValidity']>(
-    (control, invalid, message = '') => {
-      const field = getFieldRoot(control)
-
-      if (invalid) {
-        control.setAttribute('aria-invalid', 'true')
-
-        control.dataset.uiValidationInvalid = 'true'
-      } else if (control.dataset.uiValidationInvalid === 'true') {
-        control.removeAttribute('aria-invalid')
-
-        delete control.dataset.uiValidationInvalid
-      }
-
-      if (!field) return
-
-      field.dataset.invalid = String(invalid)
-
-      for (const error of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
-        error.dataset.uiValidationErrorBound = 'true'
-
-        error.hidden = !invalid
-
-        error.textContent = invalid ? message : ''
-      }
-    },
-    []
-  )
 
   const getControls = useCallback<FormValidationController['getControls']>((form = formRef.current) => {
     if (!form) return []
@@ -1585,29 +1564,9 @@ export const useFormValidation = ({
   }, [])
 
   const validateControl = useCallback<FormValidationController['validateControl']>(
-    (control, form = formRef.current ?? control.form) => {
-      if (!form) return true
-
-      const validateDetail = { control, form, value: control.value }
-
-      form.dispatchEvent(
-        new CustomEvent('ui:validate', {
-          bubbles: true,
-          detail: validateDetail
-        })
-      )
-
-      onValidate?.(validateDetail)
-
-      const invalid = !control.validity.valid
-
-      const message = invalid ? getValidationMessage(control, getFieldRoot(control)) : ''
-
-      setFieldValidity(control, invalid, message)
-
-      return !invalid
-    },
-    [onValidate, setFieldValidity]
+    (control, form = formRef.current ?? control.form) =>
+      form ? validateLumenFormControl(control, form, onValidate) : true,
+    [onValidate]
   )
 
   const validateForm = useCallback<FormValidationController['validateForm']>(
@@ -1660,6 +1619,32 @@ export const useFormValidation = ({
         valid ? { control: event.target, form } : { control: event.target, controls: [event.target], form }
       )
     },
+    // React's change event follows every edit, so a message goes away as soon as its value is fixed.
+    onChange: event => {
+      const form = event.currentTarget
+      const edited = event.target
+
+      if (!isNativeFormControl(edited) || edited.form !== form) return
+
+      const marked = getControls(form).filter(
+        control =>
+          control.dataset.uiValidationInvalid === 'true' && (control === edited || isSameChoiceGroup(control, edited))
+      )
+
+      if (!marked.length) return
+
+      // The next task sees the validity an application sets while it handles the same event.
+      globalThis.setTimeout(() => {
+        for (const control of marked) {
+          if (control.isConnected && control.form === form && validateControl(control, form)) {
+            emitState('ui:valid', { control, form })
+          }
+        }
+      })
+    },
+    onReset: event => {
+      if (event.target === event.currentTarget) handleLumenFormReset(event.currentTarget, event.nativeEvent)
+    },
     onSubmit: event => {
       const form = event.currentTarget
 
@@ -1697,103 +1682,14 @@ export const useFormValidation = ({
     formProps,
     formRef,
     getControls,
-    setFieldValidity,
+    setFieldValidity: setLumenFieldValidity,
     validateControl,
     validateForm
   }
 }
 
-const calendarMonthPattern = /^\d{4}-\d{2}$/
-
-const parseCalendarMonth = (value: string | null | undefined): Date | null => {
-  if (!value || !calendarMonthPattern.test(value)) return null
-
-  return parseCalendarDate(`${value}-01`)
-}
-
-const createCalendarDate = (year: number, month: number, day: number): Date => {
-  const date = new Date(0)
-
-  date.setUTCFullYear(year, month, day)
-
-  return date
-}
-
-const formatCalendarDate = (date: Date): string => date.toISOString().split('T')[0] ?? ''
-const formatCalendarMonth = (date: Date): string => formatCalendarDate(date).slice(0, -3)
-const startOfCalendarMonth = (date: Date): Date => createCalendarDate(date.getUTCFullYear(), date.getUTCMonth(), 1)
-
-const addCalendarDays = (date: Date, days: number): Date =>
-  createCalendarDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days)
-
-const getCalendarDaysInMonth = (date: Date): number =>
-  createCalendarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, 0).getUTCDate()
-
-const addCalendarMonths = (date: Date, months: number): Date => {
-  const targetMonth = createCalendarDate(date.getUTCFullYear(), date.getUTCMonth() + months, 1)
-
-  const day = Math.min(date.getUTCDate(), getCalendarDaysInMonth(targetMonth))
-
-  return createCalendarDate(targetMonth.getUTCFullYear(), targetMonth.getUTCMonth(), day)
-}
-
-const getCalendarToday = (): Date => {
-  const today = new Date()
-
-  return createCalendarDate(today.getFullYear(), today.getMonth(), today.getDate())
-}
-
-const compareCalendarDates = (date: Date, other: Date | null): number => {
-  if (!other) return 0
-
-  return Math.sign(date.getTime() - other.getTime())
-}
-
-const isCalendarDateDisabled = (disabled: boolean, date: Date, min: Date | null, max: Date | null): boolean =>
-  disabled || compareCalendarDates(date, min) < 0 || compareCalendarDates(date, max) > 0
-
-const clampCalendarDate = (date: Date, min: Date | null, max: Date | null): Date => {
-  if (min && compareCalendarDates(date, min) < 0) return min
-
-  if (max && compareCalendarDates(date, max) > 0) return max
-
-  return date
-}
-
-const getCalendarGridStart = (month: Date): Date => addCalendarDays(month, -((month.getUTCDay() + 6) % 7))
-
 const coerceCalendarDate = (value: string | Date): Date | null =>
   value instanceof Date ? value : parseCalendarDate(value)
-
-const getCalendarFocusDate = (
-  disabled: boolean,
-  month: Date,
-  min: Date | null,
-  max: Date | null,
-  selectedDate: Date | null,
-  requestedDate?: Date | null
-): Date => {
-  const today = getCalendarToday()
-  const candidates = [requestedDate, selectedDate, today, month]
-
-  for (const candidate of candidates) {
-    if (
-      candidate &&
-      formatCalendarMonth(candidate) === formatCalendarMonth(month) &&
-      !isCalendarDateDisabled(disabled, candidate, min, max)
-    ) {
-      return candidate
-    }
-  }
-
-  for (let index = 0; index < getCalendarDaysInMonth(month); index += 1) {
-    const date = addCalendarDays(month, index)
-
-    if (!isCalendarDateDisabled(disabled, date, min, max)) return date
-  }
-
-  return month
-}
 
 const formatSelectedCalendarDate = (value: Date | null): string => (value ? formatCalendarDate(value) : '')
 
@@ -1817,6 +1713,7 @@ export const useCalendar = ({
   const labelId = `${calendarId}-label`
   const minDate = parseCalendarDate(min ?? '0001-01-01')
   const maxDate = parseCalendarDate(max ?? '9999-12-31')
+  const availability = { disabled, max: maxDate, min: minDate }
   const defaultDate = parseCalendarDate(defaultValue)
   const controlledDate = parseCalendarDate(controlledValue)
   const [uncontrolledValue, setUncontrolledValue] = useState(() => (defaultDate ? formatCalendarDate(defaultDate) : ''))
@@ -1903,14 +1800,7 @@ export const useCalendar = ({
     }
   }, [controlledValue, defaultValue, month])
 
-  const focusDate = getCalendarFocusDate(
-    disabled,
-    visibleMonth,
-    minDate,
-    maxDate,
-    selectedDate,
-    parseCalendarDate(focusValue)
-  )
+  const focusDate = getLumenCalendarFocusDate(visibleMonth, availability, [parseCalendarDate(focusValue), selectedDate])
 
   const focusIso = formatCalendarDate(focusDate)
 
@@ -1977,7 +1867,7 @@ export const useCalendar = ({
         const date = addCalendarDays(firstCell, rowIndex * 7 + columnIndex)
         const dateIso = formatCalendarDate(date)
 
-        const unavailable = isCalendarDateDisabled(disabled, date, minDate, maxDate)
+        const unavailable = isLumenCalendarDateDisabled(date, { disabled, max: maxDate, min: minDate })
 
         return {
           date: dateIso,
@@ -2016,7 +1906,7 @@ export const useCalendar = ({
 
     const nextDate = clampCalendarDate(date, minDate, maxDate)
 
-    if (isCalendarDateDisabled(disabled, nextDate, minDate, maxDate)) return
+    if (isLumenCalendarDateDisabled(nextDate, availability)) return
 
     const nextValue = formatCalendarDate(nextDate)
 
@@ -2155,7 +2045,7 @@ export const useCalendar = ({
 
         setVisibleMonthValue(formatCalendarMonth(nextMonth))
 
-        setFocusValue(formatCalendarDate(getCalendarFocusDate(disabled, nextMonth, minDate, maxDate, selectedDate)))
+        setFocusValue(formatCalendarDate(getLumenCalendarFocusDate(nextMonth, availability, [selectedDate])))
       },
       type: 'button'
     },
@@ -2173,7 +2063,7 @@ export const useCalendar = ({
 
         setVisibleMonthValue(formatCalendarMonth(previousMonth))
 
-        setFocusValue(formatCalendarDate(getCalendarFocusDate(disabled, previousMonth, minDate, maxDate, selectedDate)))
+        setFocusValue(formatCalendarDate(getLumenCalendarFocusDate(previousMonth, availability, [selectedDate])))
       },
       type: 'button'
     },
@@ -2216,6 +2106,26 @@ const sanitizeInputOtpValue = (value: string, length: number, inputMode: InputMo
   return normalized.slice(0, length)
 }
 
+/** A full code leaves no room for another digit, so the digit at the caret is replaced instead. */
+const selectReplacedInputOtpDigit = (
+  input: HTMLInputElement,
+  key: string,
+  length: number,
+  inputMode: InputMode,
+  pattern: string
+): void => {
+  const { readOnly, selectionEnd, selectionStart, value } = input
+
+  if (readOnly || selectionStart === null || selectionStart !== selectionEnd || selectionStart >= value.length) return
+
+  if (value.length < length || key.length !== 1 || !sanitizeInputOtpValue(key, 1, inputMode, pattern)) return
+
+  input.setSelectionRange(selectionStart, selectionStart + 1)
+}
+
+const isInputOtpKeyIgnored = (event: KeyboardEvent<HTMLInputElement>): boolean =>
+  event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey
+
 const getInputOtpActiveIndex = (length: number, value: string, selectionStart: number | null): number =>
   Math.min(length - 1, Math.max(0, selectionStart ?? value.length))
 
@@ -2234,6 +2144,7 @@ export const useInputOTP = ({
   const rootRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [focused, setFocused] = useState(false)
+  const [markedInvalid, setMarkedInvalid] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [uncontrolledValue, setUncontrolledValue] = useState(() =>
     sanitizeInputOtpValue(defaultValue ?? '', length, inputMode, pattern)
@@ -2250,7 +2161,13 @@ export const useInputOTP = ({
       const nextValue = sanitizeInputOtpValue(input.value, length, inputMode, pattern)
 
       if (input.value !== nextValue) {
+        const accepted = input.value.slice(0, input.selectionStart ?? undefined)
+        const caret = sanitizeInputOtpValue(accepted, length, inputMode, pattern).length
+
         input.value = nextValue
+
+        // Keep the caret after the last accepted character instead of jumping to the end.
+        if (input.ownerDocument.activeElement === input) input.setSelectionRange(caret, caret)
       }
 
       if (controlledValue === undefined) {
@@ -2301,6 +2218,27 @@ export const useInputOTP = ({
     },
     [controlledValue, inputMode, length, onValueChange, pattern]
   )
+
+  // Form validation marks the native input directly, so the visible segments follow its attribute.
+  useEffect(() => {
+    const input = inputRef.current
+
+    if (!input) return
+
+    const syncInvalid = (): void => {
+      setMarkedInvalid(input.getAttribute('aria-invalid') === 'true')
+    }
+
+    const observer = new MutationObserver(syncInvalid)
+
+    observer.observe(input, { attributeFilter: ['aria-invalid'], attributes: true })
+
+    syncInvalid()
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [])
 
   const committedInputEventRef = useRef<Event | null>(null)
 
@@ -2430,6 +2368,12 @@ export const useInputOTP = ({
         commitInputValue(event.currentTarget, event.nativeEvent)
       }),
       onKeyDown: composeHandlers(props.onKeyDown, event => {
+        if (isInputOtpKeyIgnored(event)) return
+
+        selectReplacedInputOtpDigit(event.currentTarget, event.key, length, inputMode, pattern)
+
+        if (event.shiftKey) return
+
         if (event.key === 'ArrowLeft') {
           event.preventDefault()
 
@@ -2464,7 +2408,9 @@ export const useInputOTP = ({
         syncValue(event.currentTarget)
       }),
       onPaste: composeHandlers(props.onPaste, event => {
-        if (event.defaultPrevented) return
+        const input = event.currentTarget
+
+        if (event.defaultPrevented || input.readOnly) return
 
         const pasted = event.clipboardData.getData('text')
 
@@ -2472,8 +2418,10 @@ export const useInputOTP = ({
 
         event.preventDefault()
 
-        const input = event.currentTarget
         const sanitizedValue = sanitizeInputOtpValue(pasted, length, inputMode, pattern)
+
+        // Text without a single usable character would only erase the code.
+        if (!sanitizedValue) return
 
         // The native setter keeps React's value tracker honest, so the dispatched input event reaches
         // consumer onChange handlers and onValueChange exactly like typed input.
@@ -2524,7 +2472,7 @@ export const useInputOTP = ({
     rootProps: {
       className: 'ui-input-otp-field',
       'data-disabled': disabled ? 'true' : 'false',
-      'data-invalid': invalid ? 'true' : 'false',
+      'data-invalid': invalid || markedInvalid ? 'true' : 'false',
       'data-ui-input-otp': true,
       'data-ui-input-otp-length': length,
       'data-ui-owner': 'react',
@@ -2558,16 +2506,6 @@ const getDateRangeInputs = (
   return [start ?? inputs[0] ?? null, end ?? inputs.at(-1) ?? null]
 }
 
-const syncDateInputConstraint = (input: HTMLInputElement, property: 'max' | 'min', value: string): void => {
-  if (value) {
-    input[property] = value
-
-    return
-  }
-
-  input.removeAttribute(property)
-}
-
 const syncDateRangeInputs = (
   start: HTMLInputElement | null,
   end: HTMLInputElement | null
@@ -2578,9 +2516,7 @@ const syncDateRangeInputs = (
     end.value = start.value
   }
 
-  syncDateInputConstraint(end, 'min', start.value)
-
-  syncDateInputConstraint(start, 'max', end.value)
+  syncLumenDateRangeBounds(start, end)
 
   return {
     ...(end.value ? { end: end.value } : {}),
@@ -3755,6 +3691,7 @@ const subscribeToRootTheme = (onChange: () => void): (() => void) =>
 export const useThemeToggle = (options: ThemeToggleOptions = {}): ThemeToggleController => {
   const { darkTheme, lightTheme, storageKey, system } = resolveLumenThemeToggleOptions(options)
   const defaultTheme = options.defaultTheme || lightTheme
+  const transition = normalizeLumenThemeTransition(options.transition)
   const getSnapshot = useCallback(
     () => readLumenRootTheme(document.documentElement, darkTheme) ?? defaultTheme,
     [darkTheme, defaultTheme]
@@ -3789,11 +3726,19 @@ export const useThemeToggle = (options: ThemeToggleOptions = {}): ThemeToggleCon
         lightTheme
       })
 
+      if (transition === 'dots' && event) {
+        runLumenThemeDots(event.currentTarget, source => {
+          commitTheme(newTheme, source)
+        })
+
+        return
+      }
+
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
       const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
 
-      if (prefersReducedMotion || isTouchDevice || !event) {
+      if (prefersReducedMotion || isTouchDevice || transition === 'none' || !event) {
         commitTheme(newTheme, event?.currentTarget)
 
         return
@@ -3843,7 +3788,7 @@ export const useThemeToggle = (options: ThemeToggleOptions = {}): ThemeToggleCon
         })
       })
     },
-    [commitTheme, darkTheme, lightTheme]
+    [commitTheme, darkTheme, lightTheme, transition]
   )
 
   return { isDark: isLumenDarkTheme(theme, darkTheme), setTheme, theme, toggleTheme }

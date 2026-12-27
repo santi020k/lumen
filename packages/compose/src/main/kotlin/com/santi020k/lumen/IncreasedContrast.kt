@@ -19,7 +19,8 @@ import androidx.compose.ui.platform.LocalInspectionMode
 
 /**
  * Whether Android asks for more contrast in this scope. [LumenThemeScope] follows the system
- * settings only for a theme with a brand gradient, and [lumenBrandBrush] reads the result.
+ * settings only for a theme with a brand gradient or the Dots treatments; [lumenBrandBrush] and the
+ * Dots theme's card halftone and default skeleton pattern read the result.
  */
 internal val LocalLumenIncreasedContrast = staticCompositionLocalOf { false }
 

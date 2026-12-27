@@ -1,7 +1,7 @@
 # Lumen Astro Starter
 
 Five editable Astro templates use [Lumen UI 7](https://lumen.santi020k.com) components. The landing
-page, storefront, dashboard, portfolio, and blog share twelve theme families. Harbor opens with serif
+page, storefront, dashboard, portfolio, and blog share one theme picker. Harbor opens with serif
 headings and a coastal illustration that changes with the palette and light or dark mode.
 The MIT license covers personal and commercial projects.
 
@@ -9,19 +9,6 @@ The MIT license covers personal and commercial projects.
 [Astro Themes](https://astro.build/themes/details/lumen-astro-starter/) ·
 [Walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·
 [Lumen Astro docs](https://lumen.santi020k.com/docs/frameworks/astro)
-
-## Preview this revision
-
-The v7 source needs both `@santi020k/lumen-astro` and `@santi020k/lumen-core` at 7.0.0 or later
-in the same major. If this copy includes a `vendor/` directory, the local preview archives are
-already wired into the manifest. Run `pnpm install` and `pnpm dev` in the extracted folder.
-
-In a Lumen checkout with workspace dependencies installed, run
-`pnpm --filter @santi020k/lumen-docs exec astro dev` from the repository root and open
-`/starters/astro` on the printed address. This uses the checkout's Lumen packages.
-
-The repository's standalone lockfile still records the previous public release until the v7
-packages ship. The preview with `vendor/` has a separate lockfile for its local packages.
 
 ## Create a project
 
@@ -45,8 +32,13 @@ pnpm dev
 when prompted. If dependency installation is skipped, run `npm install` (or `pnpm install`)
 inside the generated project before starting the dev server.
 
-The generator fetches the starter from the remote repository's `main` branch. The commands above
-pick up this revision once it reaches `main` and both Lumen 7 packages are available on npm.
+The generator fetches the starter from the `main` branch of the Lumen repository. It installs
+`@santi020k/lumen-astro` and `@santi020k/lumen-core` 7 from npm. The 7.0 lockfile offers twelve families.
+With Dots support in the installed adapter, the picker and gallery also offer Dots in light and dark.
+
+To preview the starter inside a Lumen checkout with its workspace dependencies installed, run
+`pnpm --filter @santi020k/lumen-docs exec astro dev` from the repository root and open
+`/starters/astro` on the printed address. This uses the checkout's Lumen packages.
 
 The starter pins pnpm 12.30.1 in `packageManager`, but uses plain dependency version ranges:
 npm works without installing pnpm. Use the npm instructions if the native pnpm 12 executable
@@ -122,13 +114,15 @@ src/
   components/             One component per template, plus their parts
   content/blog/           Markdown posts
   content.config.ts       Blog schema
-  lib/                    Post queries, RSS feed
+  lib/                    Post queries, RSS feed, and shared style imports
   pages/                  Routes, 404 page, rss.xml, robots.txt
   scripts/                Theme, cart, and other small client scripts
   styles/                 starter.css for the shell, one stylesheet per template
 ```
 
-Lumen components style themselves. The stylesheets in `src/styles/` only place them and draw the
+Lumen components style themselves. During a production build, the Vite plugin in
+`src/lib/lumen-styles.ts` shares common CSS across components that use the same styles.
+The stylesheets in `src/styles/` only place them and draw the
 original artwork, and each template prefixes its classes (`starter-landing-`, `starter-folio-`, and
 so on). Every color is a semantic Lumen token such as `hsl(var(--brand))`, so your additions follow
 every theme.

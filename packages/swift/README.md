@@ -113,16 +113,16 @@ indicators use the resolved foreground, and disabled/loading semantics and targe
 
 ## Install
 
-Use Swift Package Manager with Swift 6. For the [published v6 release](https://github.com/santi020k/lumen/releases/tag/v6.1.0),
-add `https://github.com/santi020k/lumen` at **Exact Version** `6.1.0` in Xcode and select
-`LumenUI`. The [v6 guide](https://github.com/santi020k/lumen/blob/v6.1.0/packages/swift/README.md#install)
-has the matching manifest and product names.
+Use Swift Package Manager with Swift 6. Lumen 7 installs from
+`https://github.com/santi020k/lumen-swift`. An app that stays on Lumen 6 keeps
+`https://github.com/santi020k/lumen` at **Exact Version** `6.1.0`; the
+[v6 guide](https://github.com/santi020k/lumen/blob/v6.1.0/packages/swift/README.md#install) has the
+matching manifest and product names.
 
 ### Lumen 7 in Xcode
 
-During the v7 preview, check the [Swift mirror tags](https://github.com/santi020k/lumen-swift/tags)
-before using these steps. Each stable release from v7 onward copies only the Swift package into
-this smaller repository. When upgrading, [replace the old dependency](https://lumen.santi020k.com/docs/migrations/v6-to-v7#5-update-swiftui-apps)
+Each stable release from v7 onward copies only the Swift package into this smaller repository.
+Its [tags](https://github.com/santi020k/lumen-swift/tags) list the published versions. When upgrading, [replace the old dependency](https://lumen.santi020k.com/docs/migrations/v6-to-v7#5-update-swiftui-apps)
 so the app and its extensions use the same package.
 
 ```text
@@ -130,8 +130,8 @@ https://github.com/santi020k/lumen-swift
 ```
 
 In Xcode, choose **File → Add Package Dependencies** and paste
-`https://github.com/santi020k/lumen-swift`. Once the tag is available, choose **Exact Version**
-`7.0.0` for reproducible builds or **Up to Next Major Version** from `7.0.0` to accept compatible
+`https://github.com/santi020k/lumen-swift`. Choose **Exact Version**
+`7.1.0` for reproducible builds or **Up to Next Major Version** from `7.1.0` to accept compatible
 updates. Add `LumenUI` to your application target and use `import LumenUI` in your view. No npm
 package, CocoaPod, or copied source is required.
 
@@ -143,7 +143,7 @@ Merge these entries into your existing package and target dependencies.
 dependencies: [
     .package(
         url: "https://github.com/santi020k/lumen-swift",
-        exact: "7.0.0"
+        exact: "7.1.0"
     )
 ],
 targets: [
@@ -170,11 +170,11 @@ Link `LumenIcons`, `LumenPhone` or `LumenFonts` to include their files.
 `LumenIcons`, `LumenPhone` and `LumenFonts` depend on `LumenUI`. `LumenUI` and `LumenWidgetUI` share
 one token module, so `LumenColors`, `LumenSpacing` and `LumenRadius` are the same types in both.
 
-To accept compatible updates, use `.package(url: "https://github.com/santi020k/lumen-swift", from: "7.0.0")`.
+To accept compatible updates, use `.package(url: "https://github.com/santi020k/lumen-swift", from: "7.1.0")`.
 Commit `Package.resolved` for applications, generated Xcode projects and CI builds. With an exact
-pin, verify its `version` is `7.0.0` and its `revision` matches the mirror's `v7.0.0` tag before
+pin, verify its `version` is `7.1.0` and its `revision` matches the mirror's `v7.1.0` tag before
 shipping. XcodeGen projects use the same policy in
-`project.yml` with `version: 7.0.0` for compatible updates or `exactVersion: 7.0.0` for an exact
+`project.yml` with `version: 7.1.0` for compatible updates or `exactVersion: 7.1.0` for an exact
 pin. Deterministic project generators should declare the requirement in their checked-in source
 and regenerate the project instead of patching the generated `.xcodeproj`.
 
@@ -201,6 +201,66 @@ Use [`LumenDialogForm`](Recipes.md#edit-a-field-or-submit-a-dialog) in a sheet w
 finish before dismissal. The content builder receives a focus binding and `LumenFormErrors`.
 Use the same field names for both. For a single read or edit value, `LumenInlineEdit` keeps
 the draft local until validation succeeds and the user saves.
+
+### Submit a form with `LumenFormState`
+
+`LumenFormState` is an opt-in `ObservableObject` for a whole form outside a sheet. The values stay
+in your own state. The form keeps the returned errors, submission status and focus requests.
+
+- `submit(validate:action:)` runs your local checks first, including rules that compare fields,
+  then the async action. The action returns `LumenFormErrors`, empty for success. A second
+  submission while one runs is ignored, `reset()` drops a result that arrives later, a thrown
+  error sets `.failed` with `failure`, and a cancelled task leaves no outcome.
+- `message(for:)` gives a labelled field its messages, and `errors` feeds `LumenErrorSummary`.
+- `binding(for:_:)` clears a field's errors when its value changes. Other fields and form-level
+  messages stay. An edit also discards a late response for the previous draft.
+- After rejected input, focus moves to the first field that can take it. `lumenFormFocus(_:focusedField:)`
+  applies those requests and the summary links to your `@FocusState`.
+
+```swift
+struct SignUpForm: View {
+    @StateObject private var form = LumenFormState()
+    @FocusState private var focusedField: String?
+    @State private var email = ""
+    @State private var password = ""
+    @State private var confirmation = ""
+    let api: SignUpAPI
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.md) {
+            LumenErrorSummary(errors: form.errors, focusOnAppear: form.errors.firstFocusableField == nil) {
+                form.focus($0.name)
+            }
+            LumenTextField(.verbatim("Email"), text: form.binding(for: "email", $email),
+                           errorMessage: form.message(for: "email"))
+                .focused($focusedField, equals: "email")
+            LumenPasswordField("Password", text: form.binding(for: "password", $password),
+                               errorMessage: form.errors.message(for: "password"), newPassword: true)
+                .focused($focusedField, equals: "password")
+            LumenPasswordField("Confirm password", text: form.binding(for: "confirmation", $confirmation),
+                               errorMessage: form.errors.message(for: "confirmation"), newPassword: true)
+                .focused($focusedField, equals: "confirmation")
+            LumenButton("Create account", loading: form.isSubmitting) {
+                Task {
+                    await form.submit {
+                        password == confirmation ? LumenFormErrors() : LumenFormErrors(fields: [
+                            LumenFieldError(name: "confirmation", message: String(localized: "Passwords do not match"))
+                        ])
+                    } action: {
+                        try await api.signUp(email: email, password: password)
+                    }
+                }
+            }
+        }
+        .disabled(form.isSubmitting)
+        .lumenFormFocus(form, focusedField: $focusedField)
+    }
+}
+```
+
+The form adds no copy of its own. Show your own message for `.failed`, and announce success in
+the way your flow needs. `LumenFormErrors` also offers `messages(for:)`, `message(for:)`,
+`firstFocusableField` and `removingField(_:)` for hosts that keep errors themselves.
 
 ## Workspace panels and support feedback
 
@@ -370,6 +430,53 @@ field. A limit does not silently disable unrelated actions or discard an already
 Both orientations remain decorative and use the theme's line token. Keep SwiftUI's native `Divider`
 inside `Menu` and `contextMenu`, where the platform owns semantic command grouping.
 
+### Form looks and layout
+
+Set a form's look once on its container. Every setting is optional; without them, fields keep the
+default box with the label on top.
+
+```swift
+ScrollView {
+    LumenFormSection("Contact", description: "We only use this for order updates.") {
+        LumenFieldGroup("Email", errorMessage: emailError) {
+            LumenTextField("name@example.com", text: $email)
+        }
+        LumenFieldSet(legend: "Address") {
+            LumenFieldGroup("Street") { LumenTextField("Street", text: $street) }
+            LumenFieldGroup("City") { LumenTextField("City", text: $city) }.lumenFieldSpan(.half)
+            LumenFieldGroup("Postal code") { LumenTextField("Postal code", text: $code) }.lumenFieldSpan(.half)
+        }
+    }
+    LumenFormSection("Delivery", showsDivider: false) {
+        LumenChoiceList(legend: "Speed") {
+            LumenRadioCardGroup("Speed", selection: $speed, options: speeds)
+        }
+    }
+}
+.lumenFieldVariant(.filled)
+.lumenLabelPlacement(.inside)
+.safeAreaInset(edge: .bottom, spacing: 0) {
+    LumenFormActions(status: status, sticky: true) { LumenButton("Save", action: save) }
+}
+```
+
+- `lumenFieldVariant(_:)` takes `.outline`, `.filled`, `.underline`, `.quiet`, `.soft` or `.inset`.
+  The nearest container wins. Use `.quiet` to edit content that is already there: it shows its frame on
+  focus and errors. `.soft` is a brand-tinted field with rounder corners and no frame until focus or an
+  error; Increase Contrast brings the frame back. `.inset` keeps the frame and adds an inner shadow.
+- `lumenLabelPlacement(_:)` takes `.top`, `.inside` or `.start`. Controls without a single Lumen frame,
+  such as checkboxes, code cells, date ranges and native macOS pickers, keep the label on top. `.start`
+  needs 400 points of width and returns to the top at accessibility text sizes. A bare
+  `LumenTextField` has no visible label, so wrap it in `LumenFieldGroup`.
+- `LumenFieldGroup` labels one field. `LumenFieldSet` joins several in one frame, where
+  `lumenFieldSpan(_:)` takes a `.full`, `.half` or `.third` row.
+- `LumenFormSection` puts its text beside the fields from 640 points of width. Pass
+  `showsDivider: false` to the last one.
+- `LumenFormActions` announces status changes politely. `sticky` only draws the bar; place it with
+  `safeAreaInset`.
+- `LumenChoiceList` holds `LumenCheckboxCard` views or a `LumenRadioCardGroup` as rows, on iOS, macOS
+  and visionOS.
+
 ### Native composition
 
 Selection controls also use native localization keys for their accessibility state values.
@@ -497,7 +604,11 @@ stack their independent content and actions at accessibility text sizes. Section
 18 pt bold title, a muted 14 pt description, a capsule count pill, and quiet styling for plain
 trailing buttons. Settings rows use a 15 pt semibold label over a 13 pt muted description, and
 avatar initials are bold ink sized to the avatar. Skeletons pulse between full and 55% opacity
-every 1.6 seconds and hold still when Reduce Motion is on. `LumenTour` dims its surroundings with
+every 1.6 seconds and hold still when Reduce Motion is on. Use `LumenSkeleton(pattern: .dots)`
+to fill any shape with dots. Without a pattern, skeletons are dotted in the Dots theme and solid
+elsewhere. Increase Contrast makes the default fill solid in Dots too. An explicit
+`pattern: .dots` or `pattern: .solid` always wins.
+`LumenTour` dims its surroundings with
 the shared modal scrim: the web's ink tint at 48% in light schemes and black at 60% in dark schemes
 or with Reduce Transparency.
 `LumenNavigationBar` selects among a small set of peer destinations while the application retains
@@ -777,7 +888,7 @@ Swift, and Xcode baselines, and use the
 
 Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`,
 `.lumenThemeScope(.signal)`, `.lumenThemeScope(.classic)`, `.lumenThemeScope(.studio)`,
-`.lumenThemeScope(.aura)`, or `.lumenThemeScope(.santi020k)` on a view.
+`.lumenThemeScope(.aura)`, `.lumenThemeScope(.dots)`, or `.lumenThemeScope(.santi020k)` on a view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme.
 Pass `scheme: .system` to follow SwiftUI's local appearance when the parent uses a different
 Lumen palette. Pass
@@ -814,7 +925,7 @@ struct ReadingNotes: View {
 Paper uses a scalable serif title and tighter corners. The santi020k theme gives primary
 buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors.
 
-Luminous, Voltage, Signal, Studio, Aura and Mono also bundle a font family and component treatments. Luminous
+Luminous, Voltage, Signal, Studio, Aura, Dots and Mono also bundle a font family and component treatments. Luminous
 uses Manrope, pill buttons, and soft brand-tinted card shadows. Voltage uses Inter, hairline ink
 rings, and compact button chrome that keeps the full hit target. Signal uses Bricolage Grotesque,
 1.5 pt outlines, and solid offset shadows on cards and outlined actions. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
@@ -849,6 +960,10 @@ struct ExampleApp: App {
 ```
 
 The default and Glass presets and the santi020k theme then use Inter, as on the web.
+`LumenTheme(.dots, scheme: .system)` pairs Geist and pill controls with orange actions. Standard
+solid cards fade still brand dots over their top 16 points without changing layout; muted, tonal
+and glass cards stay flat, and Increase Contrast removes the dots from cards and default
+skeletons. Recolored Dots themes from `overridingColors(_:)` keep these treatments in the new brand.
 `LumenTheme(.mono, scheme: .system)` uses JetBrains Mono. An app that
 bundles a face itself can call `LumenFontRegistry.enable(family:)` after registering it. Text keeps
 Dynamic Type scaling either way. The fonts are licensed under the SIL Open Font License; see
@@ -1250,7 +1365,7 @@ The initial `LumenRichTextEditor` formatting subset supports controlled selectio
 and bold/italic/underline spans; full editor parity remains pending. See the
 [limited rich editor contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/rich-text-editor.md).
 
-`LumenCarousel` provides controlled native slide paging and localized navigation.
+`LumenCarousel` provides controlled native slide paging and localized navigation. Include the host string catalog for Spanish defaults.
 
 Use `LumenTooltip` for supplemental help. Pass `text:` for a single explanation or `topics:` for
 one or more sections with optional headings and icons. The `text:` version shows a text button
@@ -1407,7 +1522,9 @@ Accordion expansion uses a `Binding<Set<String>>`, or `defaultExpanded` for inte
 Single mode closes the previous section when another opens; disabled headers cannot change
 selection. Toggle groups are independent multiple selection; use `LumenSegmentedControl` for
 one choice. Groups use the platform's normal keyboard focus order rather than web roving arrows.
-Checkbox and radio-card groups can wrap with `orientation: .horizontal`. Required and error copy
+Checkbox and radio-card groups can wrap with `orientation: .horizontal`. Checkbox and radio cards
+also take `variant: .tile`, with a large icon above the text, and `variant: .chip`, a pill that shows
+only the label and icon and always wraps in a group. Required and error copy
 is descriptive; the host owns validation and selection. Multiple-selection updates preserve unrelated
 host IDs. A tag removal callback changes no data itself; after the host removes the tag, focus
 moves to the next available remove button, then the previous one, or the empty group.
@@ -1426,6 +1543,50 @@ content exceeds the available presentation space, with a 480-point preferred hei
 restores accessibility focus to the anchor. On iOS 16.0–16.3 compact widths retain the system's
 adaptive sheet; iOS 16.4+ requests a popover. Status dots inherit the foreground by default, are
 decorative without a nonblank label, and stop pulsing under Reduce Motion.
+
+## Dots
+
+Lumen 7.1 adds four views that share one visual language: loose dots mean work is pending, settled dots
+mean it's done. They run on every supported Apple platform and take their colors from the theme.
+
+```swift
+LumenDotField(density: .low, tone: .accent) {
+    LumenText("Where I have been", variant: .title)
+}
+
+LumenDotSurface(status: added ? .ready : .pending, label: added ? "Card added" : "Adding your card") {
+    PaymentCard(last4: "4242")
+}
+
+HStack {
+    LumenDotStatus(status: synced ? .success : .pending, size: .sm)
+    LumenText("Library sync")
+}
+
+LumenDotShape(text: visitors.formatted())
+LumenDotShape(shape: Star(), label: "Star", tone: .accent).frame(width: 120, height: 120)
+```
+
+- `LumenDotField` fills the space it's offered and centers its content. `calm`, on by default, keeps
+  dots away from the frame of the content, so let the content keep its own size. Without content the
+  field works as the background of another view. Presses send ripples and a pointer pushes the dots
+  on iOS, macOS and visionOS. The field never takes a touch from its content, a scroll view or a
+  button.
+- `LumenDotSurface` has the size of its content from the start, so render pending content at its final
+  size. Until the status is `.ready`, the content can't be seen, pressed, focused or read. Set
+  `status` from the real request, and `radius` to the corners of the content. `label` is announced when
+  it changes. The dots settle in the tone and fade into the content. After `.error`, put the reason and
+  a retry button beside the surface.
+- `LumenDotStatus` settles into a check or a cross. Choose a `.ripple`, `.orbit` or `.scan` pattern, and
+  `tone: .inherit` inside a button. It's decoration unless you pass a `label`.
+- `LumenDotShape` draws a short text or a SwiftUI `Shape`, and sends the same dots to the next value.
+  Text uses the surrounding `.font(...)` and follows Dynamic Type. `count` fixes the number of dots,
+  from 40 to 5,000. A shape is decoration unless you pass a `label`. `ImageRenderer` captures the first
+  frame, before the dots appear, so use plain text or the shape itself in shared images.
+
+Animation stops when the dots rest, scroll out of view, sit in a hidden window or move to the
+background. With Reduce Motion, each state is one still picture. Use one large field or surface per
+screen, and keep `LumenSkeleton` for ordinary loading and `LumenProgress` when you know how much is done.
 
 ## Workflow components
 
@@ -1709,9 +1870,11 @@ On iOS, macOS, and visionOS, `LumenEmptyState` accepts an explicit optional `ill
 `.empty`, replacing its decorative icon with the matching Lumen illustration. Passing `nil` keeps
 the icon. The original icon-based overloads remain available on all five Apple platforms, including
 tvOS and watchOS. Alerts include their tone's catalog icon; toned alerts
-use a flat fill. Switch knobs use on-brand over brand-solid in both appearances. Sliders use the
-brand track and thumb, with step ticks only when ten or fewer intervals fit. Field labels share
-the semibold treatment; date and time triggers retain the system picker behind a bordered field.
+use a flat fill. Switch knobs use on-brand over brand-solid while on, and ink-muted over
+surface-strong with an ink-muted edge while off, so both states keep at least 3:1 contrast in every
+packaged theme. Sliders use the brand track and thumb, with step ticks only when ten or fewer
+intervals fit. Field labels share the semibold treatment; date and time triggers retain the system
+picker behind a bordered field.
 
 `LumenCheckbox` accepts `isIndeterminate: true` for a mixed selection. Activation requests a checked
 value; the host clears its controlled indeterminate flag when updating the selection. `LumenTextField`

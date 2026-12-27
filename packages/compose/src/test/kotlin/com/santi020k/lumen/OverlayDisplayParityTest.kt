@@ -2,6 +2,8 @@ package com.santi020k.lumen
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -119,6 +121,18 @@ class OverlayDisplayParityTest {
         assertEquals(PaddingValues(horizontal = 8.dp), LumenCountPillPadding)
         // Section titles track as the web's -0.01em.
         assertEquals(-0.01f, LumenSectionTitleTracking, 0f)
+    }
+
+    @Test
+    fun skeletonDotsCenterThinLinesAndScaleWithDensity() {
+        val thin = lumenSkeletonDots(Size(20f, 3f), 5f)
+        assertEquals(4, thin.size)
+        assertEquals(Offset(2.5f, 1.5f), thin.first())
+        assertEquals(Offset(17.5f, 1.5f), thin.last())
+        val block = lumenSkeletonDots(Size(32f, 32f), 10f)
+        assertEquals(9, block.size)
+        assertEquals(Offset(16f, 16f), block[4])
+        assertTrue(lumenSkeletonDots(Size.Zero, 5f).isEmpty())
     }
 
     @Test

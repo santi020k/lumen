@@ -9,9 +9,11 @@ import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 interface Props extends HTMLAttributes<'aside'> {
   class?: string | null
   className?: string
+  /** Adds an emphasized label above the content. */
+  label?: string
 }
 
-const { class: classProp = '', className = '', ...rest } = Astro.props
+const { class: classProp = '', className = '', label, ...rest } = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-callout'], classProp, className)
 ---
@@ -20,5 +22,12 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-callout'], 
   class:list={classList}
   {...passthrough}
 >
-  <slot />
+  {label ?
+    (
+      <>
+        <p class="ui-callout__label">{label}</p>
+        <div class="ui-callout__content"><slot /></div>
+      </>
+    ) :
+    <slot />}
 </aside>

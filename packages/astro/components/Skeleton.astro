@@ -6,10 +6,12 @@ import '../styles/components/skeleton.css'
 
 import {
   type LumenSkeletonAnimation,
+  type LumenSkeletonPattern,
   type LumenSkeletonShape,
   type LumenSkeletonSize,
   resolveLumenAstroProps,
   resolveLumenSkeletonAnimation,
+  resolveLumenSkeletonPattern,
   resolveLumenSkeletonSemantics,
   resolveLumenSkeletonShape,
   resolveLumenSkeletonSize,
@@ -28,6 +30,8 @@ interface Props extends HTMLAttributes<'div'> {
    * placeholder from it, and `true` crossfades the content in. Leave it unset for a plain placeholder.
    */
   loaded?: boolean
+  /** Override the theme fill. Dots uses a stationary grid and other themes use a solid fill. */
+  pattern?: LumenSkeletonPattern
   shape?: LumenSkeletonShape
   width?: LumenSkeletonSize
 }
@@ -41,6 +45,7 @@ const {
   className = '',
   height,
   loaded,
+  pattern,
   role,
   shape,
   style,
@@ -76,6 +81,8 @@ const { classList, passthrough } = resolveLumenAstroProps(
   [
     'ui-skeleton',
     resolvedShape === 'rectangle' ? '' : `ui-skeleton--${resolvedShape}`,
+    resolveLumenSkeletonPattern(pattern) === 'dots' ? 'ui-skeleton--dots' : '',
+    pattern === 'solid' ? 'ui-skeleton--solid' : '',
     resolvedAnimation === 'pulse' ? 'ui-skeleton--pulse' : '',
     resolvedAnimation === 'none' ? 'ui-skeleton--static' : ''
   ],

@@ -16,6 +16,61 @@ import Testing
     }
 }
 
+private let switchNamedThemes: [String: LumenNamedTheme] = [
+    "paper": .paper, "luminous": .luminous, "voltage": .voltage, "signal": .signal, "classic": .classic,
+    "studio": .studio, "mono": .mono, "aura": .aura, "dots": .dots, "santi020k": .santi020k
+]
+
+/// The WCAG contrast ratio between two opaque colors.
+private func switchContrast(_ first: Color, _ second: Color) throws -> Double {
+    func luminance(_ color: Color) throws -> Double {
+        let rgb = try #require(LumenRGB(color))
+        let channels = [rgb.red, rgb.green, rgb.blue].map { channel in
+            let value = channel / 255
+            return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+    }
+    let (a, b) = (try luminance(first), try luminance(second))
+    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+}
+
+/// The generated source lists every theme, so a new one must join the contrast test below.
+@Test func switchContrastMeasuresEveryPackagedTheme() throws {
+    let package = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    let source = try String(contentsOf: package.appending(path: "Sources/LumenUI/NamedThemes.generated.swift"),
+                            encoding: .utf8)
+    let packaged = source.matches(of: #/static let (\w+) = LumenNamedTheme\(/#).map { String($0.1) }
+    #expect(Set(switchNamedThemes.keys) == Set(packaged))
+}
+
+/// WCAG 1.4.11 asks for 3:1 between a control's parts and what they sit on.
+@Test func uncheckedSwitchKeepsItsKnobAndEdgeAtThreeToOneInEveryTheme() throws {
+    for scheme in [LumenColorScheme.light, .dark] {
+        let named = switchNamedThemes.map { ($0.key, LumenTheme($0.value, scheme: scheme)) }
+        for (name, theme) in [("default", scheme == .dark ? LumenTheme.dark : .light)] + named {
+            let colors = theme.colors
+            let off = LumenSwitchPalette.resolve(theme: theme, isOn: false)
+            #expect(off.knob == colors.inkMuted)
+            #expect(off.border == colors.inkMuted)
+            #expect(off.track == colors.surfaceStrong)
+            #expect(try switchContrast(off.knob, off.track) >= 3, "\(name) \(scheme) knob")
+            for background in [colors.canvas, colors.surface, colors.surfaceMuted, colors.surfaceStrong] {
+                #expect(try switchContrast(off.border, background) >= 3, "\(name) \(scheme) edge")
+            }
+
+            let on = LumenSwitchPalette.resolve(theme: theme, isOn: true)
+            #expect(try switchContrast(on.knob, on.track) >= 3, "\(name) \(scheme) checked knob")
+        }
+    }
+}
+
+/// On and off differ by where the knob sits, not only by color.
+@Test func switchStatesDifferByKnobPosition() {
+    #expect(LumenSwitchMetrics.travel >= LumenSwitchMetrics.knobSize / 2)
+}
+
 @Test func sliderTonesUseTheInstalledPaletteAndMuteWhenDisabled() {
     for theme in [LumenTheme.light, LumenTheme.dark,
                   LumenTheme(colors: LumenColors.dark.overriding(warning: .purple), scheme: .dark)] {

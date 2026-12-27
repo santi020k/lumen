@@ -102,6 +102,36 @@ const click = (container: HTMLElement, action: string): void => {
   })
 }
 
+/** Lets a test run the update and finish the view transition, as the browser does. */
+const stubViewTransitions = () => {
+  const updates: (() => void)[] = []
+  let finish = (): void => undefined
+
+  const start = vi.fn((update: () => void) => {
+    updates.push(update)
+
+    return {
+      finished: new Promise<void>(resolve => {
+        finish = resolve
+      }),
+      ready: Promise.resolve(),
+      updateCallbackDone: Promise.resolve()
+    }
+  })
+
+  Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start })
+
+  return {
+    finish: () => {
+      finish()
+    },
+    start,
+    update: () => {
+      for (const update of updates.splice(0)) update()
+    }
+  }
+}
+
 /** MutationObserver callbacks run as microtasks, so let them reach React before asserting. */
 const flushRootObserver = async (): Promise<void> => {
   await act(async () => {
@@ -135,6 +165,12 @@ afterEach(() => {
   document.body.replaceChildren()
 
   document.body.removeAttribute('style')
+
+  Reflect.deleteProperty(document, 'startViewTransition')
+
+  rootElement.removeAttribute('data-ui-theme-dots')
+
+  rootElement.removeAttribute('style')
 
   vi.restoreAllMocks()
 
@@ -337,4 +373,63 @@ test('starts the reveal overlay from the current page color', () => {
   expect(overlay.getAttribute('aria-hidden')).toBe('true')
   expect(overlay.style.backgroundColor).toBe('rgb(12, 34, 56)')
   expect(rootElement.dataset.theme).toBe('dark')
+})
+
+test('spreads the theme with a view transition when asked for dots', async () => {
+  stubMotion(false)
+
+  const transitions = stubViewTransitions()
+  const container = mount({ transition: 'dots' })
+
+  click(container, 'toggle')
+
+  // A second press while the dots run is ignored.
+  click(container, 'toggle')
+
+  expect(transitions.start).toHaveBeenCalledOnce()
+  expect(rootElement.hasAttribute('data-ui-theme-dots')).toBe(true)
+  expect(announced).toEqual([])
+
+  act(() => {
+    transitions.update()
+  })
+
+  await flushRootObserver()
+
+  expect(reportedTheme(container)).toBe('dark')
+  expect(localStorage.getItem('lumen-theme')).toBe('dark')
+  expect(announced).toEqual([
+    { previousTheme: undefined, storageKey: 'lumen-theme', target: button(container, 'toggle'), theme: 'dark' }
+  ])
+
+  transitions.finish()
+
+  await flushRootObserver()
+
+  expect(rootElement.hasAttribute('data-ui-theme-dots')).toBe(false)
+  expect(announced).toHaveLength(1)
+})
+
+test('switches at once with dots when the browser has no view transitions', () => {
+  stubMotion(false)
+
+  const container = mount({ transition: 'dots' })
+
+  click(container, 'toggle')
+
+  expect(rootElement.dataset.theme).toBe('dark')
+  expect(announcedThemes()).toEqual(['dark'])
+})
+
+test('switches at once without a transition', () => {
+  stubMotion(false)
+
+  const { start } = stubViewTransitions()
+  const container = mount({ transition: 'none' })
+
+  click(container, 'toggle')
+
+  expect(rootElement.dataset.theme).toBe('dark')
+  expect(document.body.lastElementChild).toBe(container)
+  expect(start).not.toHaveBeenCalled()
 })

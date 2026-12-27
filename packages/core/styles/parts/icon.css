@@ -69,6 +69,370 @@
 }
 
 @layer lumen.components {
+  .ui-icon--living {
+    --_ui-living-duration: var(--ui-spring-move-duration, var(--ui-duration-slow, 300ms));
+    --_ui-living-ease: var(--ui-spring-move, var(--ui-ease-emphasized));
+    position: relative;
+    isolation: isolate;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition:
+      opacity var(--ui-duration, 160ms) var(--ui-ease),
+      scale var(--_ui-living-duration) var(--_ui-living-ease),
+      rotate var(--_ui-living-duration) var(--_ui-living-ease),
+      translate var(--_ui-living-duration) var(--_ui-living-ease);
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer:where([data-ui-living-enter="scale"]) {
+    scale: 0.4;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer:where([data-ui-living-enter="rotate"]) {
+    scale: 0.6;
+    rotate: -90deg;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer:where([data-ui-living-enter="slide"]) {
+    translate: 0 45%;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer:where([data-ui-living-enter="drop"]) {
+    translate: 0 -45%;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer:where([data-ui-living-enter="pop"]) {
+    scale: 0.3;
+    transition:
+      opacity var(--ui-duration, 160ms) var(--ui-ease),
+      scale var(--ui-spring-bouncy-duration, 400ms) var(--ui-spring-bouncy, var(--ui-ease-emphasized));
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer:where([data-ui-living-variant="track"]) {
+    --_ui-living-layer-opacity: 0.28;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="idle"]) > .ui-icon__layer:where([data-ui-living-layer~="idle"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="copied"]) > .ui-icon__layer:where([data-ui-living-layer~="copied"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="progress"])
+    > .ui-icon__layer:where([data-ui-living-layer~="progress"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="complete"])
+    > .ui-icon__layer:where([data-ui-living-layer~="complete"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="paused"]) > .ui-icon__layer:where([data-ui-living-layer~="paused"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="playing"]) > .ui-icon__layer:where([data-ui-living-layer~="playing"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="saved"]) > .ui-icon__layer:where([data-ui-living-layer~="saved"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="listening"])
+    > .ui-icon__layer:where([data-ui-living-layer~="listening"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="processing"])
+    > .ui-icon__layer:where([data-ui-living-layer~="processing"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="0"]) > .ui-icon__layer:where([data-ui-living-layer~="0"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="1"]) > .ui-icon__layer:where([data-ui-living-layer~="1"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="2"]) > .ui-icon__layer:where([data-ui-living-layer~="2"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-state="3"]) > .ui-icon__layer:where([data-ui-living-layer~="3"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer:where([data-ui-living-variant="filled"]) > .ui-icon__svg {
+    fill: currentColor;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer:where([data-ui-living-variant="inset"]) > .ui-icon__svg {
+    width: 50%;
+    height: 50%;
+    stroke-width: 3;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer:where([data-ui-living-variant="meter"]) > .ui-icon__svg {
+    rotate: -90deg;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer:where([data-ui-living-variant="meter"]) :where(circle) {
+    stroke-dasharray: calc(var(--ui-living-progress, 25) * 0.62832px) 62.832px;
+    transition: stroke-dasharray var(--ui-duration-slow, 300ms) var(--ui-ease);
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living="custom"]) > .ui-icon__layer:where([data-ui-living-enter="draw"]) {
+    clip-path: inset(0 calc((1 - var(--_ui-living-on, 0)) * 100%) 0 0);
+    transition: clip-path var(--_ui-living-duration) var(--_ui-living-ease);
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where(:not([data-ui-living="custom"]))
+    > .ui-icon__layer:where([data-ui-living-enter="draw"])
+    :where(path, polyline, line) {
+    stroke-dasharray: 24px;
+    stroke-dashoffset: calc((1 - var(--_ui-living-on, 0)) * 24px);
+    transition: stroke-dashoffset var(--ui-duration-slow, 300ms) var(--ui-ease-emphasized);
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer:where([data-ui-living-loop="spin"]) > .ui-icon__svg {
+    animation: ui-spin 0.9s linear infinite;
+    animation-play-state: var(--_ui-living-play, paused);
+  }
+}
+
+@layer lumen.components {
+  .ui-icon__layer:where([data-ui-living-loop="pulse"]) > .ui-icon__svg {
+    animation: ui-skeleton-pulse 1.4s var(--ui-ease-in-out) infinite;
+    animation-play-state: var(--_ui-living-play, paused);
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where(:not([data-ui-living-progress]))
+    > .ui-icon__layer:where([data-ui-living-variant="meter"])
+    > .ui-icon__svg {
+    animation: ui-spin 0.9s linear infinite;
+    animation-play-state: var(--_ui-living-play, paused);
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-living-paused]) > .ui-icon__layer > .ui-icon__svg {
+    animation-play-state: paused;
+  }
+}
+
+@layer lumen.components {
+  :where([data-ui-motion="reduce"]) .ui-icon--living > .ui-icon__layer:where([data-ui-living-enter="draw"]) {
+    clip-path: none;
+    transition: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-motion="reduce"]) > .ui-icon__layer:where([data-ui-living-enter="draw"]) {
+    clip-path: none;
+    transition: none;
+  }
+}
+
+@layer lumen.components {
+  :where([data-ui-motion="reduce"]) .ui-icon--living > .ui-icon__layer {
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+    transition: opacity var(--ui-duration-fast, 120ms) linear;
+  }
+}
+
+@layer lumen.components {
+  :where([data-ui-motion="reduce"]) .ui-icon--living > .ui-icon__layer :where(path, polyline, line, circle) {
+    stroke-dashoffset: 0px;
+    transition: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-icon--living:where([data-ui-motion="reduce"]) > .ui-icon__layer > .ui-icon__svg {
+    animation: none;
+  }
+}
+
+@layer lumen.components {
+  :where([data-ui-motion="reduce"]) .ui-icon--living > .ui-icon__layer > .ui-icon__svg {
+    animation: none;
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: reduce) {
+    .ui-icon--living > .ui-icon__layer:where([data-ui-living-enter="draw"]) {
+      clip-path: none;
+      transition: none;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: reduce) {
+    .ui-icon--living > .ui-icon__layer {
+      scale: 1;
+      rotate: 0deg;
+      translate: 0 0;
+      transition: opacity var(--ui-duration-fast, 120ms) linear;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: reduce) {
+    .ui-icon--living > .ui-icon__layer :where(path, polyline, line, circle) {
+      stroke-dashoffset: 0px;
+      transition: none;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: reduce) {
+    .ui-icon--living > .ui-icon__layer > .ui-icon__svg {
+      animation: none;
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-app-header__leading > .ui-button--icon .ui-icon:where(:not(.ui-icon--sm, .ui-icon--lg, .ui-icon--xl)) {
     --ui-icon-size: 1rem;
   }

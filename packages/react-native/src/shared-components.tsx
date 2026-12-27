@@ -1,10 +1,9 @@
-import { createContext, type ReactElement, type ReactNode, use } from 'react'
+import { createContext, type ReactElement, type ReactNode, use, useId } from 'react'
 import {
   type ColorValue,
   Image,
   type ImageSourcePropType,
   Platform,
-  Pressable,
   type PressableProps,
   Text,
   type TextProps,
@@ -12,10 +11,13 @@ import {
   View,
   type ViewProps
 } from 'react-native'
+import { Circle, Defs, Pattern, Rect, Svg } from 'react-native-svg'
 
 import { LumenBrandGradientFill } from './brand-fill.js'
+import { LumenPressableCard } from './card-press-motion.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
+import { useLumenIncreasedContrast } from './increased-contrast.js'
 import type { LumenTextRef, LumenViewRef } from './native-ref-types.js'
 import type { LumenSurfacePadding, LumenSurfaceRadius } from './primitives.js'
 import {
@@ -33,6 +35,7 @@ import {
   resolveLumenAlertIconColor,
   resolveLumenAvatarSize,
   resolveLumenCardColors,
+  resolveLumenCardHalftone,
   resolveLumenInlineAlertColors,
   resolveLumenProgressValue,
   resolveLumenSurfacePadding,
@@ -42,7 +45,57 @@ import { LumenCircleCheckIconGraphic } from './static-icons/circle-check.generat
 import { LumenCircleXIconGraphic } from './static-icons/circle-x.generated.js'
 import { LumenInfoIconGraphic } from './static-icons/info.generated.js'
 import { LumenTriangleExclamationPointIconGraphic } from './static-icons/triangle-exclamation-point.generated.js'
+import { hasLumenDotsTreatments } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
+
+/**
+ * The Dots halftone edge, drawn behind the card content at its top inside edge. It is absolutely
+ * positioned, so the card layout doesn't change, and hidden from assistive technology and touch.
+ * Increased contrast drops it.
+ */
+const LumenCardHalftoneLayer = ({ innerRadius }: { innerRadius: number }): ReactElement | null => {
+  const theme = useLumenTheme()
+  const increasedContrast = useLumenIncreasedContrast()
+  const id = `lumen-card-halftone-${useId().replaceAll(':', '')}`
+  const halftone = resolveLumenCardHalftone(theme, 'default', increasedContrast)
+
+  if (!halftone) return null
+
+  const { band, color, diameter, pitch, rows } = halftone
+
+  return (
+    <View
+      accessibilityElementsHidden
+      aria-hidden
+      importantForAccessibility="no-hide-descendants"
+      pointerEvents="none"
+      style={{
+        borderTopLeftRadius: innerRadius,
+        borderTopRightRadius: innerRadius,
+        // Tall enough for the corner curve, so dots follow the card's rounded top edge.
+        height: Math.max(band, innerRadius),
+        left: 0,
+        overflow: 'hidden',
+        position: 'absolute',
+        right: 0,
+        top: 0
+      }}
+    >
+      <Svg height={band} pointerEvents="none" width="100%">
+        <Defs>
+          {rows.map((row, index) => (
+            <Pattern height={pitch} id={`${id}-${index}`} key={row.y} patternUnits="userSpaceOnUse" width={pitch}>
+              <Circle cx={pitch / 2} cy={pitch / 2} fill={color} fillOpacity={row.opacity} r={diameter / 2} />
+            </Pattern>
+          ))}
+        </Defs>
+        {rows.map((row, index) => (
+          <Rect fill={`url(#${id}-${index})`} height={pitch} key={row.y} width="100%" y={row.y - pitch / 2} />
+        ))}
+      </Svg>
+    </View>
+  )
+}
 
 export interface LumenCardProps extends Omit<PressableProps, 'children'> {
   children: ReactNode
@@ -70,12 +123,19 @@ export const LumenCard = ({
   const isDisabled = disabled
   const interactive = Boolean(onPress ?? onLongPress)
   const colors = resolveLumenCardColors(theme, variant)
+  const borderRadius = resolveLumenSurfaceRadius(theme, radius)
+  const borderWidth = resolveLumenBorderWidth(theme)
+  // Only standard cards in the Dots theme mount the halftone and its contrast listener.
+  const halftone =
+    variant === 'default' && hasLumenDotsTreatments(theme) ? (
+      <LumenCardHalftoneLayer innerRadius={Math.max(0, borderRadius - borderWidth)} />
+    ) : null
 
   const cardStyle = {
     backgroundColor: colors.backgroundColor,
     borderColor: colors.borderColor,
-    borderRadius: resolveLumenSurfaceRadius(theme, radius),
-    borderWidth: resolveLumenBorderWidth(theme),
+    borderRadius,
+    borderWidth,
     gap: resolveLumenStackGap(theme),
     padding: resolveLumenSurfacePadding(theme, padding),
     // Muted cards group content tonally and carry no floating edge or depth.
@@ -91,13 +151,14 @@ export const LumenCard = ({
         accessibilityState={accessibilityState}
         style={[cardStyle, resolveLumenPressableStyle(style, { pressed: false })]}
       >
+        {halftone}
         {children}
       </View>
     )
   }
 
   return (
-    <Pressable
+    <LumenPressableCard
       ref={ref}
       {...props}
       accessibilityRole={accessibilityRole ?? 'button'}
@@ -117,8 +178,9 @@ export const LumenCard = ({
         resolveLumenPressableStyle(style, state)
       ]}
     >
+      {halftone}
       {children}
-    </Pressable>
+    </LumenPressableCard>
   )
 }
 

@@ -52,6 +52,7 @@
 - [Compatibility wrappers](#compatibility-wrappers)
 - [Context navigation](#context-navigation)
 - [Optimized images](#optimized-images)
+- [QR codes](#qr-codes)
 - [Kanban boards](#kanban-boards)
 - [Motion](#motion)
 - [Glass surfaces](#glass-surfaces)
@@ -91,9 +92,8 @@ its native meaning. See the [v4 migration guide](https://github.com/santi020k/lu
 ## Install
 
 Use Node.js 22.12 or newer and React 19 or newer. This command installs the
-published npm version. If it resolves v6, use the
-[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/react#install)
-until Lumen 7 is available.
+latest npm version, Lumen 7. For an app that stays on v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/react#install).
 
 ```bash
 pnpm add @santi020k/lumen-react
@@ -134,7 +134,7 @@ for component imports, CSS and editable recipes.
 
 ### Styles
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/dots.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -148,7 +148,7 @@ stylesheet and remains materially smaller than the complete catalog.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
 loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
-Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura uses Geist. Browsers fetch the faces and
+Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura and Dots use Geist. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
 
@@ -450,18 +450,132 @@ concerns alongside the controlled value. `useLanguageToggle` exposes the same co
 `value`, `currentLocale`, `nextLocale`, and `selectNext` for custom controls. Both forms use English
 and Spanish defaults when `locales` is omitted.
 
+## Voice notes
+
+Import `@santi020k/lumen-react/styles/components/voice-recorder.css` and render
+`<VoiceRecorder name="voice" label="Voice note" onRecordingChange={({ file }) => setNote(file)} />`.
+Use a multipart form to submit the file. Discarding a note clears it.
+See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
+
 ## Forms
 
-`Form`, `Field`, `Label`, `FieldError`, and `ErrorSummary` provide the presentation and
-accessibility contract without replacing form state. Native-backed controls forward refs to their
-submitted DOM controls and work directly with React Hook Form's `register()`.
+Give `Form` a `submit` function and it runs the whole form: validation, errors, pending state and
+focus. Give `Field` a `label` and it renders the label, the required mark, the `hint` and the error,
+and wires them to its one control.
+
+```tsx
+import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-react'
+
+export const InviteForm = () => (
+  <Form
+    failureMessage="We could not send the invite. Try again."
+    onSuccess={form => form.reset()}
+    submit={async values => sendInvite(values.get('email'))}
+  >
+    {({ pending }) => (
+      <>
+        <ErrorSummary />
+        <Field hint="We send the invite here." label="Email" name="email" required>
+          <Input type="email" />
+        </Field>
+        <Button loading={pending} type="submit">
+          Send invite
+        </Button>
+      </>
+    )}
+  </Form>
+)
+```
+
+- A control validates when it loses focus. Once its error shows, it validates on every edit.
+- An invalid submit shows every error, fills the `ErrorSummary` and focuses it. Without a summary,
+  focus goes to the first invalid control. `ErrorSummary` reads the form's errors by itself.
+- `submit` receives the `FormData`. Resolve with field or form errors, such as
+  `{ email: 'That email is taken.' }`, to show them; each stays until its value changes. Resolve with
+  nothing for success. A rejection shows `failureMessage` and keeps every value.
+- Repeated submits do nothing while a request is pending.
+- `validate` checks the values as a whole. Its errors show with the native ones and leave once any
+  edit fixes them. See [rules across fields](#rules-across-fields).
+- `messages` replaces the browser's text for native constraints, which follows the browser's language:
+  `<Form messages={resolveLumenValidationMessages('es')}>`. A control's own `data-error-*` attribute wins.
+- For a server action, pass its state as `errors` instead of `submit`: `<Form action={formAction}
+  errors={state.errors}>`. Keep the object's identity between renders, as `useActionState` does.
+
+A `Field` can also take a function child, `{control => <Input {...control} />}`, when the control is
+nested or isn't the only child. Without `label`, `Field` renders only its children. Without
+`submit`, `errors`, `validate`, `messages` or a function child, `Form` is a plain form for `useFormValidation`, React Hook Form
+or your own state. Native-backed controls forward refs to their submitted DOM controls and work
+directly with React Hook Form's `register()`. Choose one validation owner per form.
+
+### Rules across fields
+
+`validate` receives the `FormData` and returns field or form errors, or nothing. Pass a function, or a
+Zod, Valibot or ArkType schema through `createLumenSchemaValidator`:
+
+```tsx
+import { createLumenSchemaValidator } from '@santi020k/lumen-core'
+import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-react'
+import { z } from 'zod'
+
+const tripSchema = z
+  .object({ end: z.iso.date(), start: z.iso.date() })
+  .refine(trip => trip.end >= trip.start, { message: 'Choose an end date after the start date.', path: ['end'] })
+
+const validateTrip = createLumenSchemaValidator(tripSchema)
+
+export const TripForm = () => (
+  <Form submit={saveTrip} validate={validateTrip}>
+    <ErrorSummary />
+    <Field label="Start" name="start" required>
+      <Input type="date" />
+    </Field>
+    <Field label="End" name="end" required>
+      <Input type="date" />
+    </Field>
+    <Button type="submit">Save trip</Button>
+  </Form>
+)
+```
+
+It runs on every edit and answers synchronously, so return errors that need a request from `submit`.
+It also runs while fields are still empty. The schema reads one entry per field name; pass `toInput`
+as the second argument for lists, numbers, checkboxes or nested values. `DialogForm` accepts
+`validate` and `messages` too. For steps, repeatable rows or draft tracking, use the
+[workflow hooks](../../docs/powerful-forms.md).
+
+Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline`, `quiet`, `soft` or
+`inset`) and `labelPlacement` (`top`, `inside` or `start`). Another container takes
+`data-ui-field-variant` and `data-ui-label-placement`. Without a look, fields use the preset’s default.
+Set `outline` to keep a box across themes. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
+a long form, `FormActions` holds its buttons and status, and `ChoiceList` shows selection cards as
+rows. The four are also in the `/server` entry. Import `styles/components/field-group.css` and the
+matching file for each one you use. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
+
+```tsx
+;<Form fieldVariant="underline">
+  <FormSection title="Profile" description="People see this on your public page.">
+    <Field>
+      <Label htmlFor="name">Name</Label>
+      <Input id="name" name="name" />
+    </Field>
+  </FormSection>
+  <FormActions status={dirty ? 'Unsaved changes' : ''} sticky>
+    <Button type="submit">Save changes</Button>
+  </FormActions>
+</Form>
+```
 
 `useFormValidation` fills each `FieldError` on an invalid submit and focuses the first invalid
 control. The browser's own validation bubble appears only when that control's `FieldError` shows no
-message, so the two never repeat each other.
+message, so the two never repeat each other. A marked control is checked again on every edit.
+
+Validation clears only the errors it added. A message your server rendered stays when its valid field
+loses focus and after a reset; if the field fails a native check, the new message replaces it. An
+accepted reset clears the added errors, and a canceled one changes nothing. If you pass your own
+`onReset` after spreading `formProps`, call `formProps.onReset` from it.
 
 Native form resets defer past the browser's default action and honor a cancelled `reset` event:
-`DatePicker`, `DateRangeInput`, `PhoneInput`, `InputOTP`, and `Combobox` only restore uncontrolled defaults when
+`DatePicker`, `DateRangeInput`, `PhoneInput`, `InputOTP`, `SeatMap`, and `Combobox` only restore uncontrolled defaults when
 the reset is not prevented, and leave a controlled `value` untouched. `DatePicker` calendar
 selection fires the native `onChange` exactly once, matching typed input, and restores trigger focus
 only when the consumer has not moved focus elsewhere or reopened/disabled the control. `DateRangeInput` attaches
@@ -664,7 +778,7 @@ const series = [{
 ## Next.js and server components
 
 React Select (including custom `useSelect` roots), DatePicker, Calendar (including custom
-`useCalendar` roots), InputOTP, ListBox, and a `collapse="sheet"` Sidebar render
+`useCalendar` roots), InputOTP, SeatMap, ListBox, and a `collapse="sheet"` Sidebar render
 `data-ui-owner="react"`. The Astro runtime and Elements enhancers skip owned roots, so React islands
 keep their ids, labels, and state on pages that also load those runtimes.
 
@@ -708,7 +822,9 @@ export default function Status() {
 ```
 
 Skeleton accepts `shape` (`rectangle`, `text`, `circle`), `width`, `height`, and `animation`
-(`shimmer`, `pulse`, `none`). Numeric sizes are pixels, and explicit heights can be smaller than the
+(`shimmer`, `pulse`, `none`). Add `pattern="dots"` to any shape for a fixed grid of dots.
+The Dots theme uses this grid by default. Set `pattern="solid"` to keep a continuous fill.
+Numeric sizes are pixels, and explicit heights can be smaller than the
 1rem default. Unnamed Skeletons and Spinners are decorative; wrap a group in one `role="status"`
 region instead of naming each placeholder.
 
@@ -1057,6 +1173,9 @@ root, saves the visitor's choice under `lumen-theme`, and dispatches a bubbling 
 mount it only restores a saved choice, and it follows changes any other toggle makes. Pass `isDark`
 to the toggle's `aria-pressed`. With `system`, choosing the theme that matches the system preference
 forgets the saved choice, so the page follows the system again.
+Pass the click to `toggleTheme` to start the change at the button. `transition` picks how: `circle`
+(the default) shrinks the old page color toward it, `dots` spreads the new theme from it as a
+halftone, and `none` switches at once.
 Render `ThemeScript` from `@santi020k/lumen-react` or `@santi020k/lumen-react/server` in the
 document head to apply the saved or system theme before first paint. Give it the hook's theme names
 and storage key, and add `suppressHydrationWarning` to `<html>`, because the script sets its
@@ -1071,6 +1190,7 @@ attributes before React hydrates:
 ```
 
 It takes the same options as `createLumenThemeScript` from `@santi020k/lumen-core`, plus `nonce`.
+Add `motionStorageKey="lumen-motion"` when the page renders a `MotionToggle`.
 Toast timeouts pause while hovered or focused and resume only after both interactions end;
 moving focus between a toast's controls preserves its remaining duration. Updating a closing toast
 reopens it with a fresh lifetime using its current duration.
@@ -1092,6 +1212,47 @@ shared `ui:tabs-change` contract.
 
 Keyboard navigation stays within the current tab group when tabs are nested and skips disabled triggers.
 
+## QR codes
+
+`QRCode` encodes `value` itself, with no request to an image service.
+
+```tsx
+import { QRCode } from '@santi020k/lumen-react'
+
+export const JoinCode = () => (
+  <QRCode
+    caption="Scan to join"
+    color="#4c1d95"
+    gradientColor="#be185d"
+    label="Join the workspace"
+    logo="/icon.svg"
+    shape="fluid"
+    value="https://example.com/join"
+  />
+)
+```
+
+Set `label` to say what the code does. Without it, the accessible name repeats the encoded value.
+`caption` replaces the value under the code, and `showValue={false}` hides it.
+
+- `shape` draws the modules as `square`, `rounded`, `dots`, `fluid`, `bars` or `leaf`. `corners`
+  draws the position markers as `square`, `rounded`, `circle` or `leaf`, and matches `shape` by
+  default.
+- `color`, `cornerColor`, `gradientColor` and `background` take hex values, dark on light. A color
+  below 3:1 against the background falls back to black, and a background too dark to scan falls back
+  to white.
+- `logo` shows a square image in the center and raises error correction to `H`. Keep the value under
+  about 120 characters and scan the code at its final size.
+- A value too long for a QR code shows `errorLabel`, or `children`, instead of throwing.
+
+Codes use spare room for stronger error correction, so the pattern for a value can differ from Lumen
+7.0.0. It still opens the same content.
+
+For Wi-Fi, contacts, email, calls, messages and places, build the value with `createLumenQRCodeValue`
+from `@santi020k/lumen-core/qr-code`. A Wi-Fi value holds the password, so set both `label` and
+`caption`. `createLumenQRCode` returns the same drawing as an SVG file for downloads and print. See the
+[QRCode examples](https://lumen.santi020k.com/docs/components/qrcode).
+
 ## Kanban boards
 
 Use `KanbanBoard`, `KanbanColumn`, and ordinary `Card` items for status-based workspaces. The
@@ -1108,6 +1269,12 @@ After the host confirms the outcome, call `kanban.reportMoveResult({ ...move, st
 or `'failed'`. A callback returning or its promise resolving never implies success. Results can
 include `columnLabel` and `itemLabel`, and always use their own move detail instead of the latest request.
 See [Kanban feedback](https://github.com/santi020k/lumen/blob/main/docs/kanban.md#keyboard-moves-and-announcements).
+
+## Threads
+
+Use `<Thread from="save" to="saved" />` in a positioned container with both endpoints.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
 
 ## Motion
 
@@ -1218,6 +1385,11 @@ import { Icon, Search } from '@santi020k/lumen-react/icons'
 
 ;<Icon icon={Search} label="Search" />
 ```
+
+For a [living icon](../../docs/visual-interactions.md#living-icons), pass the current state
+to the root `Icon`, for example `<Icon living="bookmark" state={saved ? 'saved' : 'idle'} decorative />`.
+With the static entry point, import `Icon` and `bookmarkLivingIcons` from
+`@santi020k/lumen-react/icons` and pass `livingIcons={bookmarkLivingIcons}` as well.
 
 The root `Icon name="search"` still takes runtime-selected names and icon packs. Since Lumen 7 it
 loads a map with the first named icon and fetches each definition on demand. It shows its children
@@ -1600,7 +1772,7 @@ children can be a function that receives `errors` and `pending`.
 ```
 
 - Client validation runs first. Invalid fields fill the `ErrorSummary`, and focus moves to the
-  first one.
+  first one. A field with a `label` shows its own message, and each error leaves once it is fixed.
 - `submit` receives the `FormData`. Resolve with field or form errors to keep the dialog open and
   focus the first error that has a `controlId`. Resolve with `undefined` to close the dialog, return
   focus to the opener, and call `onSuccess`.
@@ -1843,11 +2015,75 @@ This component uses a client effect to maintain the scaled iframe viewport.
 
 ## Visual interactions
 
+Pass `liquid` to `Button`, `Tabs`, `Progress` or `DotTransition` for press waves, a stretching
+selection underline, a rising water level or a flowing reveal. Keep the wrapper mounted when
+updating the children of `DotTransition`.
+[Try the four effects](https://lumen.santi020k.com/docs/motion-playground#liquid).
+
 `MotionGroup`, `ChartMotion`, `VisualEffect`, `PromptComposer`, `StreamMessage`, `SourceCitation`,
 `ToolActivity`, and `ApprovalCard` are exported by the main package. `Tabs` accepts `indicator` for
 an optional moving selection underline. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
 Install `motion` 14 or 15 only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
 separate from normal imports.
+
+`DotField`, `DotSurface`, `DotVeil`, `DotStatus` and `DotShape` draw in dots, and `MotionToggle` pauses
+motion on the whole page. `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and `DotWave`
+draw pictures, amounts, routes and sound. Import `styles/components/dot-field.css` and the matching
+file for each component you use. All but `DotStatus` load their drawing code after they mount. See
+[dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
+[pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
+
+`<DotText text="Hello" reveal="rise" />` draws a short word from the baseline up. The default
+`sweep` goes from left to right. For a changing mark, pass a filled SVG path to
+`<DotMorph label="Diamond" path="M12 1 23 12 12 23 1 12Z" />`. Change `path` and `label` together to update the mark. Keep the component mounted across changes.
+Wrap a region in `DotCursor` to trace a mouse or pen. Touch and reduced motion skip the trail.
+`DotField` accepts `speed` from 0.25 to 2, with a default of 1.
+
+Use `DotTypography` for a wrapping heading, `DotScramble` for an entrance or `DotMagnet` for
+interactive lettering. Set `text` and size the letters with `--ui-dot-type-size`. Pass the
+previous title as `from` to `DotPageTransition`. Use `DotCounter` for a number and `DotTicker`
+for moving text. Wrap a preview in `DotReveal` or `DotDissolve`. Give each `DotPoster` a stable
+`seed` and point `DotReadingProgress` at the article ID with `target`. See
+[dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
+
+Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
+For a layered canvas or particle sequence, pass a JSON `config` to `DotScene` or `DotSequence`.
+The [Dot Studio guide](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations)
+covers geometry, audio levels, signatures, gestures, timelines and keyframes.
+Set `data-composition` with `data-config` on `DotText` or `DotMorph` to draw sampled lettering or
+marks with the same renderer. On `DotDrawing`, `data-brush` selects `paint`, `erase` or `auto`.
+
+Use `DotSpectrum` for a ribbon of color, `DotTrail` for a path and `DotScroll` for changing
+outlines. Wrap actions with `DotBorder` or `DotBurst` and changing content with `DotTransition`.
+`DotConstellation` groups links or buttons by `data-dot-group`. `DotDrawing` emits
+`ui:dot-drawing-change` with a grid value and SVG path. Pass `onDrawingChange` to receive both. See
+[interactive dots](../../docs/visual-interactions.md#interactive-dots).
+
+Use `<DotField pattern="knot" />` for a trefoil, `pattern="orbit"` for a ring or
+`pattern="wave"` for a wide section. The default is `lattice`. Give a knot or ring a roughly
+square area. With reduced motion the field draws a still frame. Without the runtime it keeps the
+CSS lattice.
+
+```tsx
+;<DotSurface label={added ? 'Card added' : 'Adding your card'} status={added ? 'ready' : 'pending'}>
+  <PaymentCard last4="4242" />
+</DotSurface>
+<DotProgress label="Trip savings" max={1000} pending={80} value={620} valueLabel="€620 of €1,000, €80 on the way" />
+```
+
+Keep `routes`, `from`, `to`, `data` and `peaks` in a constant or `useMemo`, so a render that doesn't
+change them does no work.
+
+`DotVeil` covers a spoiler, an answer or a guest Wi-Fi password until someone asks for it. It hides
+content from view and does not protect it, because the page contains it; use
+[`SecretValue`](#secret-values) for a value that must not be in the page. It keeps its own state from
+`defaultOpen`, or takes `open` with `onOpenChange(open)`. `label` completes the "Show" and "Hide" button:
+
+```tsx
+;<DotVeil label="the ending">
+  <p>The keeper wrote every letter herself.</p>
+</DotVeil>
+```
 
 `Reasoning`, `MessageActions`, and `PromptSuggestions` complete the assistant surfaces and render the
 same markup as their Astro counterparts. `Reasoning` opens while `status="streaming"` and closes once
@@ -1903,7 +2139,8 @@ small client binder, so a band without `velocity` still renders on the server.
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `routes` draws planned and done trips between countries or coordinates.
+`animated="assemble"` gathers a dotted map from loose dots and moves the dots of planned routes. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Import geography explicitly from
 `@santi020k/lumen-core/world-map-data`; it is excluded from root exports. See the
@@ -1953,7 +2190,8 @@ const loadKey = async (): Promise<string> => {
 
 Loaded values are discarded on hide unless `cacheOnHide` is set, and in-flight loads are ignored
 after hiding or unmounting. Lumen never logs the value or the load error; `onLoadError` lets the
-application decide how to report failures. `labels` localizes every visible and announced string.
+application decide how to report failures. `labels` localizes every visible and announced string. `dots`
+draws the mask as loose dots, as wide as `mask` or `maskLength` makes it.
 
 ## Inline editing
 
@@ -2083,7 +2321,7 @@ The subscribe-form components have individual entries under `/components/button`
 
 `components/field` exports Field and FieldError with their prop types; `components/checkbox` exports
 Checkbox and CheckboxProps. These entries share the catalog implementations and preserve native
-form values, refs, error visibility and glass styling. Import the foundation and matching `field.css`,
+form values, refs, error visibility and glass styling. A `Field` with a `label` is a client component. Import the foundation and matching `field.css`,
 `field-error.css`, and `checkbox.css` component styles used by the form. They support server rendering
 without pulling the interactive catalog into the module graph.
 
@@ -2160,12 +2398,48 @@ import '@santi020k/lumen-react/styles/components/radio-group.css'
 ```
 
 Use `CheckboxGroup` with `CheckboxCard` for independent choices. Both support `outline`
-(default) and `soft`, `invalid`, `disabled`, `required`, and native input props. `className`
+(default), `soft`, `tile` (a large icon over the text) and `chip` (a pill for a short label), `invalid`, `disabled`, `required`, and native input props. `className`
 styles the card; the `ref`, `id`, ARIA and remaining input props reach the native input.
 `icon` is decorative, and children are supplementary metadata. Keep all supplied content
 non-interactive. Labels and descriptions receive stable generated IDs; caller-supplied ARIA
 references are preserved. Cards support controlled `checked`/`onChange` or uncontrolled
 `defaultChecked` and are exported from the main React entry, not the server-only entry.
+
+## Seat maps
+
+`SeatMap` shows places to choose from as `rows`, an `arc` around a stage, a `cabin` or round `tables`.
+Every seat is a native checkbox, so the map submits its seat ids under `name`, also before hydration.
+
+```tsx
+import { createLumenSeatRows } from '@santi020k/lumen-core'
+import { SeatMap } from '@santi020k/lumen-react'
+
+const rows = createLumenSeatRows({ pattern: 'ABC DEF', rows: 12, taken: ['1A', '4C'], notes: { 6: 'Exit' } })
+
+;<SeatMap
+  label="Choose your seats"
+  layout="cabin"
+  max={2}
+  name="seats"
+  onValueChange={(selected, { result }) => {
+    setSeats(selected)
+
+    if (result === 'full') showUpgradeOffer()
+  }}
+  rows={rows}
+  value={seats}
+/>
+```
+
+Pass seats as `sections`, `rows` or a text `plan`, or pass `capacity={{ total: 80, taken: 52 }}` for a
+read-only picture of how full a place is. `readOnly` does the same for the other three. Set `value`
+to control the selection, or `defaultValue` to let the component hold it. With `max={1}` a new seat
+replaces the old one. With a higher `max`, a press past it is refused: the selection stays, `result`
+is `full` and the summary says why. `required` blocks the form until a seat is chosen.
+
+The seats are one tab stop. Arrow keys move by the drawn position, and Home and End go to the ends of
+a row. If the focused seat becomes taken, focus moves to the closest free seat. With React Hook Form,
+use a `Controller` and pass `field.value` and `field.onChange` as `value` and `onValueChange`.
 
 ## Record editing and collection workbenches
 

@@ -9,7 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.santi020k.lumen.*
 
-internal val everydayExampleNames = setOf("Accordion", "Popover", "Toggle button", "Toggle group", "Checkbox group", "Checkbox card", "Radio card", "Tag group", "Descriptions", "Status dot")
+internal val everydayExampleNames = setOf("Accordion", "Popover", "Toggle button", "Toggle group", "Checkbox group", "Checkbox card", "Radio card", "Field set", "Form section", "Form actions", "Choice list", "Tag group", "Descriptions", "Status dot")
 
 @Composable
 internal fun EverydayParityExample(name: String) {
@@ -77,6 +77,40 @@ internal fun EverydayParityExample(name: String) {
                     LumenSelectionCardOption("team", "Team", "For a shared workspace"), LumenSelectionCardOption("enterprise", "Enterprise", "Contact your administrator", disabled = true)),
                     value, { value = it })
             }
+            "Field set" -> {
+                var street by remember { mutableStateOf("221B Baker Street") }
+                var city by remember { mutableStateOf("London") }
+                var postcode by remember { mutableStateOf("") }
+                LumenFieldSet(legend = "Delivery address") {
+                    LumenTextField(street, { street = it }, "Street")
+                    LumenTextField(city, { city = it }, "City", Modifier.lumenFieldSpan(LumenFieldSpan.Half))
+                    LumenTextField(postcode, { postcode = it }, "Postcode", Modifier.lumenFieldSpan(LumenFieldSpan.Half))
+                }
+            }
+            "Form section" -> FormSectionExample()
+            "Form actions" -> {
+                var status by remember { mutableStateOf("Unsaved changes") }
+                LumenFormActions(status = status) {
+                    LumenButton(onClick = { status = "" }, intent = LumenButtonIntent.Quiet) { LumenText("Reset") }
+                    LumenButton(onClick = { status = "Saved" }) { LumenText("Save") }
+                }
+            }
+            "Choice list" -> {
+                var speed by remember { mutableStateOf<String?>("standard") }
+                var gift by remember { mutableStateOf(false) }
+                var receipt by remember { mutableStateOf(true) }
+                LumenChoiceList(legend = "Delivery speed") {
+                    LumenRadioCardGroup("Delivery speed", listOf(
+                        LumenSelectionCardOption("standard", "Standard", "Three to five days"),
+                        LumenSelectionCardOption("express", "Express", "The next working day"),
+                        LumenSelectionCardOption("pickup", "Pickup", "Not available here", disabled = true)
+                    ), speed, { speed = it })
+                }
+                LumenChoiceList(legend = "Extras") {
+                    LumenCheckboxCard("Gift wrap", gift, { gift = it }, description = "Wrapped in recycled paper.")
+                    LumenCheckboxCard("Email receipt", receipt, { receipt = it })
+                }
+            }
             "Tag group" -> {
                 var tags by remember { mutableStateOf(listOf(LumenTag("design", "Design"), LumenTag("mobile", "Mobile"), LumenTag("planned", "Planned"))) }
                 LumenTagGroup("Project filters", tags, onRemove = { value -> tags = tags.filter { it.value != value } })
@@ -94,6 +128,37 @@ internal fun EverydayParityExample(name: String) {
                     LumenText("Sync paused")
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun FormSectionExample() {
+    var look by remember { mutableStateOf(LumenFieldVariant.Filled) }
+    var placement by remember { mutableStateOf(LumenLabelPlacement.Inside) }
+    var email by remember { mutableStateOf("") }
+    var street by remember { mutableStateOf("221B Baker Street") }
+    LumenFieldGroup("Field look") {
+        LumenPicker(
+            label = "Field look",
+            options = LumenFieldVariant.entries.map { LumenPickerOption(it, it.name) },
+            value = look,
+            onValueChange = { look = it },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+    LumenSegmentedControl(
+        label = "Label position",
+        options = LumenLabelPlacement.entries.map { LumenSelectionOption(it.name, it.name) },
+        value = placement.name,
+        onValueChange = { placement = LumenLabelPlacement.valueOf(it) }
+    )
+    LumenFormAppearance(fieldVariant = look, labelPlacement = placement) {
+        LumenFormSection("Contact", description = "We only use this for order updates.") {
+            LumenTextField(email, { email = it }, "Email", Modifier.fillMaxWidth(), placeholder = "name@example.com")
+        }
+        LumenFormSection("Address", showDivider = false) {
+            LumenTextField(street, { street = it }, "Street", Modifier.fillMaxWidth())
         }
     }
 }

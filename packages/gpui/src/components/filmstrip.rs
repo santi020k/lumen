@@ -3,14 +3,15 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use gpui_kit::base::{A11yDisabledExt as _, LayoutDirection};
-use gpui_kit::component::{ActiveTheme as _, Theme, h_flex};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     AnyElement, App, Div, ElementId, FocusHandle, InteractiveElement as _, IntoElement,
     Orientation, ParentElement as _, Pixels, RenderOnce, Role, ScrollHandle, SharedString,
-    StatefulInteractiveElement as _, Styled, TestSupportExt as _, Window, div, px,
+    StatefulInteractiveElement as _, Styled, Window, div, px,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_base::{A11yDisabledExt as _, LayoutDirection};
+use gpui_component::{ActiveTheme as _, Theme, h_flex};
 
 use super::non_blank;
 

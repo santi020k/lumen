@@ -6,7 +6,7 @@ import type { PluginResult } from '../../apps/figma-plugin/src/model.js'
 
 const result: PluginResult = {
   target: 'astro',
-  lumenVersion: '7.0.0',
+  lumenVersion: '7.1.0',
   selectionName: 'Onboarding form',
   code: '<main>Workspace</main>',
   layout: '<html lang="en"><slot /></html>',
@@ -112,10 +112,16 @@ test('branded setup and all step actions fit a narrow panel', async ({ page }) =
   await page.evaluate(value => {
     window.postMessage({ pluginMessage: { type: 'result', result: value } }, '*')
   }, result)
-  await expect(page.getByText('Astro · 7.0.0 · santi020k Dark')).toBeVisible()
+  await expect(page.getByText('Astro · 7.1.0 · santi020k Dark')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Back to setup' })).toBeInViewport({ ratio: 1 })
   await page.getByRole('button', { name: 'Open handoff' }).click()
   await expect(page.getByRole('button', { name: 'Save layout' })).toBeInViewport({ ratio: 1 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true)
+})
+
+test('a retained Lumen 7.0.0 result keeps its own version in the review', async ({ page }) => {
+  await openReview(page, { ...result, lumenVersion: '7.0.0' })
+  await expect(page.getByText(/^Lumen 7\.0\.0 ·/u)).toBeVisible()
+  await expect(page.getByText(/· 7\.0\.0 ·/u)).toBeVisible()
 })

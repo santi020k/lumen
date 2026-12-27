@@ -195,6 +195,7 @@
       "parts": ["checkbox-group"],
       "dependencies": []
     },
+    "ChoiceList": { "parts": ["choice-list"], "dependencies": [] },
     "Code": {
       "parts": ["code", "scroll-cue"],
       "dependencies": ["Icon", "Textarea"]
@@ -365,12 +366,13 @@
     },
     "Field": {
       "parts": ["field"],
-      "dependencies": []
+      "dependencies": ["FieldError", "Label"]
     },
     "FieldError": {
       "parts": ["field-error"],
       "dependencies": []
     },
+    "FieldGroup": { "parts": ["field-group"], "dependencies": [] },
     "FileUpload": {
       "parts": ["file-upload"],
       "dependencies": ["Icon"]
@@ -387,6 +389,8 @@
       "parts": ["form"],
       "dependencies": []
     },
+    "FormActions": { "parts": ["form-actions"], "dependencies": [] },
+    "FormSection": { "parts": ["form-section"], "dependencies": [] },
     "FormattedDate": {
       "parts": ["formatted-date"],
       "dependencies": []
@@ -461,6 +465,11 @@
     },
     "InputOTP": {
       "parts": ["input-otp"],
+      "dependencies": []
+    },
+    "VoiceRecorder": { "parts": ["voice-recorder"], "dependencies": ["Button", "DotWave"] },
+    "SeatMap": {
+      "parts": ["seat-map"],
       "dependencies": []
     },
     "InstallCommand": {
@@ -595,6 +604,52 @@
       "parts": ["particles"],
       "dependencies": []
     },
+    "DotChart": { "parts": ["dot-chart"], "dependencies": [] },
+    "DotBorder": { "parts": ["dot-border"], "dependencies": [] },
+    "DotBurst": { "parts": ["dot-burst"], "dependencies": [] },
+    "DotConstellation": { "parts": ["dot-constellation"], "dependencies": [] },
+    "DotDrawing": { "parts": ["dot-drawing"], "dependencies": [] },
+    "DotScroll": { "parts": ["dot-scroll"], "dependencies": [] },
+    "DotCounter": { "parts": ["dot-counter"], "dependencies": [] },
+    "DotDissolve": { "parts": ["dot-dissolve"], "dependencies": [] },
+    "DotMagnet": { "parts": ["dot-magnet"], "dependencies": [] },
+    "DotPageTransition": { "parts": ["dot-page-transition"], "dependencies": [] },
+    "DotPoster": { "parts": ["dot-poster"], "dependencies": [] },
+    "DotReadingProgress": { "parts": ["dot-reading-progress"], "dependencies": [] },
+    "DotReveal": { "parts": ["dot-reveal"], "dependencies": [] },
+    "DotScramble": { "parts": ["dot-scramble"], "dependencies": [] },
+    "DotTicker": { "parts": ["dot-ticker"], "dependencies": [] },
+    "DotTypography": { "parts": ["dot-typography"], "dependencies": [] },
+    "DotScene": { "parts": ["dot-scene"], "dependencies": [] },
+    "DotSequence": { "parts": ["dot-sequence"], "dependencies": [] },
+    "DotGeometry": { "parts": ["dot-geometry"], "dependencies": [] },
+    "DotAudio": { "parts": ["dot-audio"], "dependencies": [] },
+    "DotPhysics": { "parts": ["dot-physics"], "dependencies": [] },
+    "DotIllustration": { "parts": ["dot-illustration"], "dependencies": [] },
+    "DotGradient": { "parts": ["dot-gradient"], "dependencies": [] },
+    "DotSignature": { "parts": ["dot-signature"], "dependencies": [] },
+    "AnimationTimeline": { "parts": ["animation-timeline"], "dependencies": [] },
+    "KeyframeEditor": { "parts": ["keyframe-editor"], "dependencies": [] },
+    "GradientEditor": { "parts": ["gradient-editor"], "dependencies": [] },
+    "CanvasToolbar": { "parts": ["canvas-toolbar"], "dependencies": [] },
+    "PresetGallery": { "parts": ["preset-gallery"], "dependencies": [] },
+    "DotSpectrum": { "parts": ["dot-spectrum"], "dependencies": [] },
+    "DotTrail": { "parts": ["dot-trail"], "dependencies": [] },
+    "DotTransition": { "parts": ["dot-transition"], "dependencies": [] },
+    "DotCursor": { "parts": ["dot-cursor"], "dependencies": [] },
+    "DotField": { "parts": ["dot-field"], "dependencies": [] },
+    "DotFlow": { "parts": ["dot-flow"], "dependencies": [] },
+    "DotGlobe": { "parts": ["dot-globe"], "dependencies": [] },
+    "DotImage": { "parts": ["dot-image"], "dependencies": [] },
+    "DotMorph": { "parts": ["dot-morph"], "dependencies": ["DotShape"] },
+    "DotProgress": { "parts": ["dot-progress"], "dependencies": [] },
+    "DotShape": { "parts": ["dot-shape"], "dependencies": [] },
+    "DotStatus": { "parts": ["dot-status"], "dependencies": [] },
+    "DotSurface": { "parts": ["dot-surface"], "dependencies": [] },
+    "DotText": { "parts": ["dot-text"], "dependencies": ["DotShape"] },
+    "DotVeil": { "parts": ["dot-veil"], "dependencies": ["Button"] },
+    "DotWave": { "parts": ["dot-wave"], "dependencies": ["Icon"] },
+    "MotionToggle": { "parts": ["motion-toggle"], "dependencies": ["Icon"] },
     "PasswordField": {
       "parts": ["field", "password-field"],
       "dependencies": ["Button", "Field", "FieldError", "Input", "Label"]
@@ -944,6 +999,7 @@
       "parts": ["input", "time-field"],
       "dependencies": []
     },
+    "Thread": { "parts": ["thread"], "dependencies": [] },
     "Timeline": {
       "parts": ["timeline"],
       "dependencies": ["TimelineItem"]

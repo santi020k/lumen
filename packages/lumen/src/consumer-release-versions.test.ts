@@ -120,6 +120,30 @@ test('uses the bundled release map and refuses unknown release/package guesses w
   expect(() => consumerPackageVersion('@santi020k/lumen-unknown', '7.0.0', expected)).toThrow('no npm target')
 })
 
+test('keeps the published v7.0 targets available when the bundled manifest advances', async () => {
+  const next = {
+    '@santi020k/lumen': '7.1.0',
+    '@santi020k/lumen-react': '7.1.0',
+    '@santi020k/lumen-react-hook-form': '7.0.0'
+  }
+  bundledManifest.source = releaseManifestSource(next)
+  expect(await consumerReleaseVersions('7.1.0')).toEqual(next)
+  const initial = await consumerReleaseVersions('7.0.0')
+  expect(initial).toEqual({
+    '@santi020k/lumen': '7.0.0',
+    '@santi020k/lumen-astro': '7.0.0',
+    '@santi020k/lumen-core': '7.0.0',
+    '@santi020k/lumen-elements': '7.0.0',
+    '@santi020k/lumen-icons-brand': '7.0.0',
+    '@santi020k/lumen-mcp': '7.0.0',
+    '@santi020k/lumen-react': '7.0.0',
+    '@santi020k/lumen-react-hook-form': '7.0.0',
+    '@santi020k/lumen-react-native': '7.0.0',
+    '@santi020k/lumen-tokens': '7.0.0'
+  })
+  await expect(consumerReleaseVersions('7.0.1')).rejects.toThrow('does not describe')
+})
+
 test('points Lumen 5 targets to the Lumen 6 CLI, which bundles their publication graph', async () => {
   await expect(consumerReleaseVersions('5.0.0')).rejects.toThrow('npx @santi020k/lumen@6')
   await expect(inspectLumenConsumerUpgrade(await fixture(), '5.0.0')).rejects.toThrow('npx @santi020k/lumen@6')

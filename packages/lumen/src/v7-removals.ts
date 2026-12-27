@@ -72,9 +72,7 @@ const lumen7ElementsModules: ReadonlySet<string> = new Set([
 const reactNativeModule = '@santi020k/lumen-react-native'
 
 type ReactNativeTarget =
-  | '@santi020k/lumen-core/phone'
-  | '@santi020k/lumen-react-native/icons'
-  | '@santi020k/lumen-react-native/phone'
+  '@santi020k/lumen-core/phone' | '@santi020k/lumen-react-native/icons' | '@santi020k/lumen-react-native/phone'
 
 /** Names the React Native root entry stopped exporting in Lumen 7, by the module that serves them. */
 const lumen7ReactNativeExports: ReadonlyMap<string, ReactNativeTarget> = new Map([

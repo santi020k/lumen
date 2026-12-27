@@ -1,4 +1,9 @@
-import { type LumenFieldError, type LumenFormErrorInput, normalizeLumenFormErrors } from '@santi020k/lumen-core/forms'
+import {
+  getLumenErrorSummaryMessage,
+  type LumenFieldError,
+  type LumenFormErrorInput,
+  normalizeLumenFormErrors
+} from '@santi020k/lumen-core/forms'
 import { Children, isValidElement, type ReactNode } from 'react'
 
 export interface LumenKeyedChild {
@@ -75,7 +80,7 @@ export const resolveLumenErrorSummaryEntries = (errors: LumenFormErrorInput): Lu
     ...normalized.fields.map(field => ({
       field,
       key: keyOf(`${field.name}:${field.controlId ?? ''}:${field.message}`),
-      message: field.message
+      message: getLumenErrorSummaryMessage(field)
     }))
   ]
 }

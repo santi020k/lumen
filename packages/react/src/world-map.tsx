@@ -1,5 +1,12 @@
 'use client'
 
+import {
+  type LumenResolvedWorldMapRoute,
+  type LumenWorldMapRoute,
+  type LumenWorldMapRouteLabels,
+  resolveLumenWorldMapRouteLabels,
+  resolveLumenWorldMapRoutes
+} from '@santi020k/lumen-core'
 import { Minus, Plus } from '@santi020k/lumen-core/component-icons'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
@@ -25,6 +32,7 @@ import { type ComponentPropsWithoutRef, type ReactNode, useEffect, useId, useMem
 
 import { Button } from './components.js'
 import { IconView } from './icon-view.js'
+import { useDots } from './use-dots.js'
 
 const ZoomControls = ({ enabled, labels }: { enabled: boolean; labels: LumenWorldMapZoomLabels }) =>
   enabled && (
@@ -128,18 +136,64 @@ const MarkerPoint = ({ marker }: MarkerPointProps) => {
   )
 }
 
+const MapLayer = ({ children, className }: { children: ReactNode; className: string }) => (
+  // biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVG groups are not focusable.
+  <g aria-hidden="true" className={className}>
+    {children}
+  </g>
+)
+
+interface RouteLayerProps {
+  routes: readonly LumenResolvedWorldMapRoute[]
+}
+
+/** Hides the land under each route, so a line stays visible over a country in its own color. */
+const RouteRoom = ({ id, routes }: RouteLayerProps & { id: string }) =>
+  routes.length > 0 && (
+    <mask id={id}>
+      <rect fill="white" height={LUMEN_WORLD_MAP_VIEW_BOX.height} width={LUMEN_WORLD_MAP_VIEW_BOX.width} />
+      {routes.map(route => (
+        <path key={route.id} className="ui-world-map__route-room" d={route.path} />
+      ))}
+    </mask>
+  )
+
+/** The lines have no title: they are hidden from screen readers and the pointer. `RouteList` names them. */
+const RouteLayer = ({ routes }: RouteLayerProps) =>
+  routes.length > 0 && (
+    <MapLayer className="ui-world-map__routes">
+      {routes.map(route => (
+        <path
+          key={route.id}
+          className="ui-world-map__route"
+          d={route.path}
+          data-status={route.status}
+          data-ui-world-map-route={route.id}
+        />
+      ))}
+    </MapLayer>
+  )
+
+const RouteList = ({ label, routes }: RouteLayerProps & { label: string }) =>
+  routes.length > 0 && (
+    <ul aria-label={label} className="ui-sr-only">
+      {routes.map(route => (
+        <li key={route.id}>{route.label}</li>
+      ))}
+    </ul>
+  )
+
 interface MarkerLayerProps {
   markers: readonly LumenWorldMapMarker[]
 }
 
 const MarkerLayer = ({ markers }: MarkerLayerProps) =>
   markers.length > 0 && (
-    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVG groups are not focusable.
-    <g aria-hidden="true" className="ui-world-map__markers">
+    <MapLayer className="ui-world-map__markers">
       {markers.map(marker => (
         <MarkerPoint key={marker.id} marker={marker} />
       ))}
-    </g>
+    </MapLayer>
   )
 
 const MarkerList = ({ markers }: MarkerLayerProps) =>
@@ -242,7 +296,8 @@ export interface WorldMapProps extends Omit<ComponentPropsWithoutRef<'figure'>, 
   initialView?: 'world' | 'highlighted'
   zoomable?: boolean
   zoomLabels?: Partial<LumenWorldMapZoomLabels>
-  animated?: boolean
+  /** `assemble` gathers dots into the countries once and sends a ripple from each chosen country. */
+  animated?: boolean | 'assemble'
   caption?: string
   countries: readonly LumenWorldMapCountryGeometry[]
   defaultSelectedCountry?: string
@@ -256,6 +311,10 @@ export interface WorldMapProps extends Omit<ComponentPropsWithoutRef<'figure'>, 
   markers?: readonly LumenWorldMapMarker[]
   onCountrySelect?: (detail: LumenWorldMapSelectDetail) => void
   onSelectedCountryChange?: (countryId: string) => void
+  /** Copy for the spoken route labels and the name of their list. */
+  routeLabels?: Partial<LumenWorldMapRouteLabels>
+  /** Lines between places, such as trips that are planned or done. */
+  routes?: readonly LumenWorldMapRoute[]
   selectedCountry?: string
   variant?: LumenWorldMapVariant
 }
@@ -276,6 +335,8 @@ export const WorldMap = ({
   markers,
   onCountrySelect,
   onSelectedCountryChange,
+  routeLabels,
+  routes,
   selectedCountry,
   variant = 'dotted',
   initialView,
@@ -286,6 +347,8 @@ export const WorldMap = ({
   const zoomable = zoomEnabled !== false
   const rootRef = useRef<HTMLElement>(null)
   const zoomText = { ...lumenWorldMapZoomLabels, ...zoomLabels }
+
+  useDots(rootRef, 'bindLumenWorldMapDots', animated === 'assemble')
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: zoom reads these settings from the rendered map, so it is set up again when they change.
   useEffect(() => {
@@ -303,6 +366,7 @@ export const WorldMap = ({
   const instanceId = useId().replaceAll(':', '')
   const neutralPatternId = `${instanceId}-dot-neutral`
   const highlightPatternId = `${instanceId}-dot-highlight`
+  const routeRoomId = `${instanceId}-route-room`
   const [internalSelectedId, setInternalSelectedId] = useState(defaultSelectedCountry)
   const [hoveredId, setHoveredId] = useState<string | undefined>(undefined)
   const selectedId = findLumenWorldMapCountry(countries, selectedCountry ?? internalSelectedId)?.id
@@ -324,6 +388,12 @@ export const WorldMap = ({
   }, [highlightedIds, zoomable])
 
   const normalizedMarkers = useMemo(() => normalizeLumenWorldMapMarkers(markers), [markers])
+
+  const resolvedRoutes = useMemo(
+    () => resolveLumenWorldMapRoutes(routes, countries, { countryLabels: labels, labels: routeLabels }),
+    [countries, labels, routeLabels, routes]
+  )
+
   const activeId = hoveredId ?? selectedId
   const activeCountry = findLumenWorldMapCountry(countries, activeId)
   const { height: viewBoxHeight, width: viewBoxWidth } = LUMEN_WORLD_MAP_VIEW_BOX
@@ -364,8 +434,13 @@ export const WorldMap = ({
             {variant === 'dotted' && (
               <DotPatterns highlightPatternId={highlightPatternId} neutralPatternId={neutralPatternId} />
             )}
+            <RouteRoom id={routeRoomId} routes={resolvedRoutes} />
             {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVG groups are not focusable. */}
-            <g aria-hidden="true" className="ui-world-map__countries">
+            <g
+              aria-hidden="true"
+              className="ui-world-map__countries"
+              mask={resolvedRoutes.length > 0 ? `url(#${routeRoomId})` : undefined}
+            >
               {countries.map(country => (
                 <CountryPath
                   key={country.id}
@@ -382,6 +457,7 @@ export const WorldMap = ({
                 />
               ))}
             </g>
+            <RouteLayer routes={resolvedRoutes} />
             <MarkerLayer markers={normalizedMarkers} />
 
             <SelectionOutline country={findLumenWorldMapCountry(countries, selectedId)} />
@@ -400,6 +476,7 @@ export const WorldMap = ({
       )}
       <HighlightedList countries={countries} highlightedIds={highlightedIds} labelOverrides={labels} />
       <MarkerList markers={normalizedMarkers} />
+      <RouteList label={resolveLumenWorldMapRouteLabels(routeLabels).list} routes={resolvedRoutes} />
       <MapCaption caption={caption} />
     </figure>
   )

@@ -40,6 +40,13 @@ describe('isIndexablePath', () => {
     expect(isIndexablePath('/docs/react-native/demos/button')).toBe(false)
   })
 
+  it('excludes the standalone Dot Studio embed with or without a trailing slash', () => {
+    expect(isIndexablePath('/dots/embed')).toBe(false)
+    expect(isIndexablePath('/dots/embed/')).toBe(false)
+    expect(isIndexablePath('/dots')).toBe(true)
+    expect(isIndexablePath('/dots/')).toBe(true)
+  })
+
   it('keeps documentation routes indexable', () => {
     expect(isIndexablePath('/docs/react-native/components/button')).toBe(true)
     expect(isIndexablePath('/docs/react-native')).toBe(true)

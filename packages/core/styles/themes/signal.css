@@ -230,3 +230,57 @@
     }
   }
 }
+
+/* Explicit field looks take the poster line: heavy ink at rest and an offset brand block in focus. */
+@layer lumen.components {
+  @scope ([data-lumen-preset="signal"]) to ([data-lumen-preset]) {
+    @scope ([data-ui-field-variant="outline"], :scope[data-ui-field-variant="outline"]) to ([data-ui-field-variant]) {
+      :scope :is(.ui-input, .ui-textarea, .ui-select, .ui-input-otp, .ui-input-group) {
+        --_ui-field-border-width: 2px;
+        --_ui-field-frame: hsl(var(--ink));
+        --_ui-field-shadow: none;
+        --_ui-field-focus-shadow: 4px 4px 0 hsl(var(--_ui-field-ring));
+      }
+
+      :scope :is(.ui-label) {
+        --_ui-field-label-inset: 2px;
+      }
+    }
+
+    @scope ([data-ui-field-variant="filled"], :scope[data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
+      :scope :is(.ui-input, .ui-textarea, .ui-select, .ui-input-otp, .ui-input-group) {
+        --_ui-field-rest-edge: hsl(var(--ink));
+        --_ui-field-shadow: inset 0 -2px 0 var(--_ui-field-edge);
+      }
+    }
+
+    @scope ([data-ui-field-variant="underline"], :scope[data-ui-field-variant="underline"]) to (
+      [data-ui-field-variant]
+    ) {
+      :scope :is(.ui-input, .ui-textarea, .ui-select, .ui-input-otp, .ui-input-group) {
+        --_ui-field-border-width: 0 0 2px;
+        --_ui-field-rest-edge: hsl(var(--ink));
+      }
+    }
+  }
+}
+
+/* Carry the poster outline and offset focus block through to unstyled fields. */
+@layer lumen.components.field-defaults {
+  @scope ([data-lumen-preset="signal"]:not([data-ui-field-variant])) to ([data-lumen-preset], [data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group {
+      --_ui-field-rest-edge: hsl(var(--ink));
+      --_ui-field-border-width: 2px;
+      --_ui-field-shadow: none;
+      --_ui-field-focus-shadow: 4px 4px 0 hsl(var(--_ui-field-ring));
+    }
+
+    .ui-label {
+      --_ui-field-label-inset: 2px;
+    }
+  }
+}

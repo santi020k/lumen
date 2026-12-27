@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, normalize } from 'node:path'
 import test from 'node:test'
 
 import {
   changedPaths,
+  ciRunsAccessibility,
   classifyApplePaths,
   classifyCanaryPaths,
   classifyChangedNpmPackages,
@@ -44,7 +45,7 @@ test('Apple scope expands shared, unknown and classification inputs conservative
     'icons/lumen.icons.json',
     'flags/catalog.json',
     'registry/native-playground-catalog.json',
-    'pnpm-lock.yaml',
+    'package.json',
     'quality.yml',
     'packages/core/src/index.ts',
     'scripts/classify-workflow-paths.mjs',
@@ -64,6 +65,85 @@ test('Apple scope expands shared, unknown and classification inputs conservative
   }
 
   assert.equal(classifyApplePaths(['new-toolchain.toml']).reason, 'unmapped-input')
+})
+
+/** Files the Swift gate runs, taken from the root scripts that run-native-checks.sh calls. */
+const swiftGateFiles = () => {
+  const nativeChecks = readFileSync('apps/playground-apple/ci_scripts/run-native-checks.sh', 'utf8')
+  const swiftPackage = nativeChecks.split('    swift-package)\n')[1].split('        ;;\n')[0]
+  const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))
+  const names = [...swiftPackage.matchAll(/pnpm run ([\w:-]+)/gu)].map(match => match[1])
+
+  assert.ok(names.length > 0)
+
+  return names.flatMap(name => scripts[name].match(/\S+\.mjs/gu) ?? [])
+}
+
+test('locked npm dependencies skip the Swift and capture gates, which install or import none', () => {
+  for (const path of ['pnpm-lock.yaml', 'pnpm-workspace.yaml']) {
+    const scope = classifyApplePaths([path])
+
+    assert.equal(scope.swift, false, path)
+
+    assert.equal(scope.captures, false, path)
+
+    for (const check of ['react-native', 'visual', 'framework-visual']) assert.equal(scope[check], true, path)
+  }
+
+  // An npm import in a script the Swift gate runs would make the lockfile an input of that gate.
+  const seen = new Set()
+  const pending = swiftGateFiles()
+
+  while (pending.length > 0) {
+    const file = normalize(pending.pop())
+
+    if (seen.has(file) || !existsSync(file)) continue
+
+    seen.add(file)
+
+    for (const [, specifier] of readFileSync(file, 'utf8').matchAll(/(?:\bfrom|\bimport\(?)\s*'([^'\n]+)'/gu)) {
+      if (specifier.startsWith('.')) pending.push(join(dirname(file), specifier))
+      else assert.match(specifier, /^node:/u, `${file} imports ${specifier}`)
+    }
+  }
+
+  assert.ok(seen.size > 10)
+
+  const workflow = readFileSync('.github/workflows/apple-native.yml', 'utf8')
+  const captures = workflow.slice(workflow.indexOf('\n  capture-build:\n'), workflow.indexOf('\n  captures:\n'))
+
+  assert.doesNotMatch(captures, /setup-pnpm|pnpm install|npm (?:ci|install)/u)
+})
+
+test('tests and spelling settings that no Apple gate reads select no Apple check', () => {
+  for (const path of ['scripts/security-patches.test.mjs', 'scripts/quality-impact.test.mjs', 'tilde.toml']) {
+    const scope = classifyApplePaths([path])
+
+    assert.equal(scope.reason, 'owned-inputs', path)
+
+    for (const check of ['swift', 'react-native', 'captures', 'visual', 'framework-visual'])
+      assert.equal(scope[check], false, `${path}: ${check}`)
+  }
+
+  // Every test the Swift gate runs still selects it.
+  for (const path of swiftGateFiles()) assert.equal(classifyApplePaths([path]).swift, true, path)
+})
+
+test('Rust crates select only the docs screenshots, because no Apple build compiles them', () => {
+  for (const path of [
+    'packages/dioxus/visual/Cargo.lock',
+    'packages/gpui/Cargo.toml',
+    'packages/gpui-ce/src/lib.rs',
+    'packages/gpui-fonts/Cargo.toml',
+    'packages/gpui-theme/themes/lumen.json'
+  ]) {
+    const scope = classifyApplePaths([path])
+
+    assert.equal(scope.visual, true, path)
+
+    for (const check of ['swift', 'react-native', 'captures', 'framework-visual'])
+      assert.equal(scope[check], false, `${path}: ${check}`)
+  }
 })
 
 test('Apple native owners and capture baselines select their dependent checks', () => {
@@ -814,6 +894,8 @@ test('canaries defer shared gates to CI only for pull requests CI validates', ()
     classifyCanaryPaths([], { manual: true }),
     classifyCanaryPaths(paths, { ciPullRequest: true, manual: true })
   ]) {
+    assert.equal(classification['ci-accessibility'], false)
+
     assert.equal(classification['ci-browser'], false)
 
     assert.equal(classification['ci-compose'], false)
@@ -846,4 +928,47 @@ test('canaries defer shared gates to CI only for pull requests CI validates', ()
   assert.equal(classifyCanaryPaths(['packages/tokens/src/index.ts'], { ciPullRequest: true })['ci-browser'], false)
 
   assert.equal(classifyCanaryPaths(['packages/tokens/src/index.ts'], { ciPullRequest: true }).browser, true)
+})
+
+test('canaries skip the accessibility suite only when CI runs it for the same pull request', () => {
+  const repository = 'santi020k/lumen'
+  const pullRequest = {
+    baseRef: 'main',
+    eventName: 'pull_request',
+    headRef: 'fix/button',
+    headRepository: repository,
+    repository
+  }
+
+  assert.equal(ciRunsAccessibility(pullRequest), true)
+
+  // CI treats a fork's release branch as an ordinary pull request.
+  assert.equal(
+    ciRunsAccessibility({ ...pullRequest, headRef: 'release/v7.1.0', headRepository: 'contributor/lumen' }),
+    true
+  )
+
+  for (const context of [
+    { ...pullRequest, headRef: 'release/v7.1.0' },
+    { ...pullRequest, headRef: 'release/next' },
+    { ...pullRequest, baseRef: 'release/v7.1.0' },
+    { ...pullRequest, eventName: 'workflow_dispatch' },
+    { ...pullRequest, headRef: undefined },
+    { ...pullRequest, headRepository: '' },
+    { ...pullRequest, repository: undefined },
+    {}
+  ]) {
+    assert.equal(ciRunsAccessibility(context), false, JSON.stringify(context))
+  }
+
+  for (const path of ['packages/react/src/Button.tsx', 'packages/tokens/src/index.ts', 'pnpm-lock.yaml']) {
+    const canary = classifyCanaryPaths([path], { ciAccessibility: true, ciPullRequest: true })
+
+    assert.equal(canary['ci-accessibility'], classifyCiPaths([path]).playwright, path)
+  }
+
+  assert.equal(
+    classifyCanaryPaths(['packages/react/src/Button.tsx'], { ciPullRequest: true })['ci-accessibility'],
+    false
+  )
 })

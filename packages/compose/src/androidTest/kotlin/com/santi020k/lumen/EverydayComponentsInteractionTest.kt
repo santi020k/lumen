@@ -211,7 +211,7 @@ class EverydayComponentsInteractionTest {
             LumenButton(onClick = {}) { LumenText("Next action") }
         } }
         rule.onNodeWithContentDescription("Remove Alpha")
-            .performSemanticsAction(SemanticsActions.RequestFocus) { it() }
+            .performSemanticsAction(SemanticsActions.RequestFocus)
         rule.onNodeWithContentDescription("Remove Alpha").assertIsFocused()
             .performKeyInput { pressKey(Key.Enter) }
         rule.onNodeWithContentDescription("Remove Alpha").assertDoesNotExist()
@@ -371,7 +371,7 @@ class EverydayComponentsInteractionTest {
 
     private fun renderedTextStyle(tag: String): TextStyle {
         val layouts = mutableListOf<TextLayoutResult>()
-        rule.onNodeWithTag(tag, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        rule.onNodeWithTag(tag, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
         return layouts.single().layoutInput.style
     }
 

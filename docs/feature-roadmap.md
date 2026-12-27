@@ -109,6 +109,134 @@ This section is the single list of open work. Add new items here instead of crea
 top-level backlog file. Each item links to the archived record that holds its original evidence
 and acceptance criteria. Remove an item once its acceptance work has landed.
 
+### Lumen 7.1 dots
+
+Lumen 7.1 adds `DotTypography`, `DotScramble`, `DotTicker`, `DotCounter`, `DotMagnet`, `DotReveal`,
+`DotDissolve`, `DotPoster`, `DotReadingProgress`, `DotPageTransition`,
+`DotBorder`, `DotBurst`, `DotConstellation`, `DotDrawing`, `DotScroll`, `DotSpectrum`,
+`DotTrail`, `DotTransition`, `DotCursor`, `DotText`, `DotMorph`, `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`, `DotImage`,
+`DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`, `SeatMap`,
+`SecretValue dots`, `ThemeToggle transition="dots"`, and `WorldMap` with `animated="assemble"` and
+`routes` on the web and in Dioxus, and deprecates `Particles`. `DotField`, `DotSurface`, `DotStatus`
+and `DotShape` also ship for React Native, SwiftUI, Compose, ArkUI and GPUI. `SeatMap capacity` also
+covers the idea of one dot per person.
+See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps) and
+[map routes](world-map.md#routes).
+
+- **P1: Finish the 7.1 docs assets.** Build the docs to add the social images of `SeatMap`, `DotVeil`
+  and the new dot drawings, add the catalog thumbnails of `SeatMap` and `DotVeil`, and record
+  visual baselines for the new component pages. Capture `DotField`, `DotSurface`, `DotStatus`
+  and `DotShape` in React Native, SwiftUI and Compose: the docs already list them, so
+  `native-component-captures.test.ts` and `native-live-preview.test.ts` fail until the images exist.
+- **P1: Measure the dots on phones.** Record frame times for `DotField density="high"`, a
+  full-width `DotSurface`, a `DotVeil` over a long text, a full-width `DotImage`, a turning `DotGlobe`
+  and an assembling map with planned routes on a mid-range Android phone and an older iPhone. Lower the
+  dot limits if a frame takes longer than 8 ms.
+- **P1: Check the status announcements.** With VoiceOver, NVDA and TalkBack, confirm that a
+  `DotSurface` says each `label` once and that its pending content can't be reached, and that a
+  `DotVeil` reads nothing under the dots until its button opens it. Check that `DotProgress` reads its
+  `valueLabel` and that the `DotWave` position reads as time.
+- **P1: Check `SeatMap` on devices.** Choose, refuse and reset seats with VoiceOver, NVDA and
+  TalkBack, in Firefox, on a phone, and in the Dioxus desktop and Native galleries. So far it was
+  tested in Chromium and WebKit, and the Dioxus port only in headless tests.
+- **P2: Migrate the first consumers.** Two sibling sites stretch `Particles` behind a hero with
+  classes, and one draws its own dot canvas. Move them to `DotField backdrop`.
+- **P2: Figma designs.** Add the dot components, `MotionToggle`, `SeatMap` and the 13 new Studio components
+  to the Lumen UI Library. Record their keys in the [plugin catalog](../apps/figma-plugin/src/library-catalog.ts)
+  and mark the Particles asset as deprecated.
+- **P2: Native `DotVeil`.** Port it to SwiftUI, Compose, ArkUI and GPUI, with covered
+  content out of reach of the platform's screen reader.
+- **P3: Native dot drawings.** Port `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and
+  `DotWave` to the native packages once an app needs one. Share the models in `packages/core/src`.
+- **P3: Remove `Particles` in the next major.** Delete the component, `lumen-particles`, its
+  stylesheets and the Dioxus port, and turn the `deprecated-particles` doctor notice into an error.
+
+### Lumen 7.1 threads
+
+[Thread](visual-interactions.md#threads) connects live controls in Astro, React, Elements and Dioxus.
+
+- **P2: Figma design.** Add Thread and its four stroke styles to the Lumen UI Library and record its key.
+
+### Voice notes
+
+- **P1: Check recording on devices.** Try recording, pausing, trimming and submitting a voice note in
+  Safari on an iPhone and Chrome on Android. Deny permission and confirm that the text field
+  remains usable with a screen reader.
+- **P2: Figma and previews.** Add the VoiceRecorder asset to the Lumen UI Library and capture its
+  catalog thumbnail and social image.
+
+### Lumen 7.1 forms
+
+Lumen 7.1 lets `Form` and `Field` run a whole form in Astro, React and Elements. See
+[powerful forms](powerful-forms.md#start-with-form).
+
+Dioxus supports labelled fields and managed submission. React Native, SwiftUI, Compose, ArkUI
+and both GPUI editions can show returned errors and track a pending save. See
+[native and Rust forms](form-controls.md#native-and-rust-forms).
+
+Lumen 7.1 adds six web field looks, three label positions, `FieldGroup`, `FormSection`, `FormActions`,
+`ChoiceList`, tile and chip selection cards, and the `question-form` and `sentence-form` recipes. A
+form inherits its preset unless it sets a field look. See [form looks](form-controls.md#form-looks).
+
+- **P1: Finish the 7.1 docs assets.** Capture the four component thumbnails, refresh the social
+  images, and record visual baselines for the form, choice list, field group and form section pages.
+- **P1: Check the looks with people's settings.** Test the six web looks and inside labels with forced
+  colors, 200% text and browser autofill in Chrome, Safari and Firefox, and listen to `FormActions`
+  status changes in VoiceOver, NVDA and TalkBack.
+- **P2: Figma designs.** Add the four components, the field looks and the tile and chip cards to the
+  Lumen UI Library and record their keys.
+
+### Lumen 7.2 motion and typography
+
+Use [santi020k.com](https://santi020k.com/) as the first consumer. Build on Lumen’s existing
+[motion controls](visual-interactions.md#motion-intensity) and [dots](visual-interactions.md#dots).
+Follow the [recipe or component rule](../CONTRIBUTING.md#recipe-or-component) for new APIs.
+
+- **Curved section divider.** As the reader scrolls down, the page background rises over the hero.
+  Its curved top edge flattens as it approaches the top of the viewport and deepens on the way
+  back. Make the curve depth and scroll range adjustable. Keep this usable between any two
+  sections, with a static curve when scroll timelines are unavailable or motion is reduced.
+- **Optional desktop hero transition.** Recreate the homepage sequence as a recipe. Pin the hero
+  and shrink it into a rounded card, revealing a mosaic whose columns drift in opposite directions.
+  Let the curved section rise over it. Skip pinning and loading the mosaic on phones or when motion
+  is off. The site references are `home-stage.ts` and the `mono-sheet` rules in `mono.css`.
+- **Heading effects.** Explore wave, ripple, cascade, blur, roll, scatter and dotted lettering with
+  `SplitText`, `TextRoll` and `ViewProgress`. Support both one-time entrances and effects that
+  follow scrolling in either direction. On the contact panel, let the violet period in “Let’s talk.”
+  send one ripple through the nearby `DotField`.
+- **Motion Studio.** Extend the [motion playground](../apps/docs/src/pages/docs/motion-playground.astro)
+  with a scrollable preview for desktop and phone and copyable examples. Let authors try their
+  own text, split it by character, word or line, and adjust trigger, direction, intensity, duration,
+  stagger and easing. Include the divider and the optional hero backdrop in the preview.
+- **Scrolling and accessibility.** Bring the site’s fast-scroll behavior into Lumen so flings and
+  anchor jumps show content immediately. Keep keyboard focus visible and preserve reading order.
+  Respect [paused motion](visual-interactions.md#pause-motion) and system reduced motion. Compare
+  English and Spanish in both themes on desktop and phone, and measure frame times on a phone.
+
+### Lumen 7.2 component and motion review
+
+Review every component and animation in each adapter that ships it. Start with the
+[December source inventory](archive/component-motion-2026-12.md) and refresh it for 7.2.
+Cover Astro, React, Elements, Dioxus, React Native, SwiftUI, Compose, ArkUI and both GPUI
+editions. Include standalone effects and the new 7.2 work above.
+
+- **P1. Check both directions.** Start with the nested “How to play” and “Trip rules” example.
+  Watch the body, indicator and surrounding rows together. Reverse the action mid-transition,
+  resize the content and repeat it quickly. Check presses and releases, selection, validation,
+  loading, overlays, list changes and navigation. Keep deliberate instant feedback.
+- **P1. Review the animations themselves.** Include icons, text, charts, dots, scroll effects,
+  route changes and continuous loops. Compare timing and easing against the motion tokens.
+  Capture intermediate frames on desktop and phone with motion enabled. Check light and dark
+  themes, long translations and large text. Measure frame times on devices.
+- **P1. Check accessibility.** Try each supported intensity, then change reduced motion or pause
+  during playback. Confirm that controls remain usable, hidden content leaves the focus order,
+  and assistive technology announces the result once. Check touch, pointer and keyboard input.
+
+Record the component or effect, adapter, interaction, expected behavior and evidence at the
+reviewed revision. Mark each result as verified, intentionally static, blocked or needing a fix.
+Track unresolved cases here and add a regression test for each fix. Reconcile the results with
+the live catalogs before closing the review.
+
 ### V6 rendered design follow-up
 
 The composition passes and default-foundation redesign implement curated visual directions, role-based materials, independent
@@ -145,7 +273,7 @@ composition when needed. Toast can disable its own announcement for a host-owned
 
 ### ArkUI graduation
 
-The ArkUI pilot has source coverage for all 120 incoming phone/tablet components, the shared icon
+The ArkUI pilot has source coverage for all 129 phone/tablet components, the shared icon
 catalog, six bundled font families, paired named palettes, and generated examples shared by documentation and the
 [native consumer harness](../apps/playground-arkui/README.md). The
 [6.0.0 pilot](../packages/arkui/README.md#install) is available on ohpm. Keep pilot maturity until the
@@ -164,9 +292,9 @@ catalog, six bundled font families, paired named palettes, and generated example
 - **P2: Publish the scheduled blog drafts.** Four posts in `apps/docs/src/data/blog.ts` are drafts
   planned for 2026-12-10, 2027-01-14, 2027-02-11, and 2027-03-11. Before removing each `draft`
   flag, confirm the Lumen 6 packages, Figma library, and plugin claims match what has shipped, and
-  that every linked route is live. Known gaps: "Six themes, one set of roles" leaves out Aura,
-  the seventh named theme, and its cover and `coverAlt` still show the retired Field and Clay
-  themes. "From Figma to code without a second palette" lists Field, Clay and Kinjar as Figma modes.
+  that every linked route is live. Known gap: the light cover of
+  `six-themes-one-set-of-roles` still says "Six themes" and shows the retired Field and Clay themes,
+  while the post now covers eight. Redraw the cover, check the dark one, then update `coverAlt`.
 
 ### Rust and Dioxus
 
@@ -195,8 +323,18 @@ Renderer-independent number localization is included in the
 
 ### Native components
 
+- **P2: Bring the QR code designs to the native adapters.** The web and Dioxus `QRCode` components
+  share module shapes, position markers, colors, gradients and a logo from
+  `packages/core/src/qr-code.ts`. React Native now uses the shared drawing model. SwiftUI, Compose and ArkUI still draw plain squares.
+  Port the drawing in its integer units, compare each port with the TypeScript output byte for byte,
+  and scan rendered samples on a device before documenting it.
+
 Carried from the [native consumer backlog](archive/native-consumer-backlog-v4.md). Items marked
 Recipe need examples and interaction tests, not a new primitive.
+
+- **P2: Localize Compose help topics.** `LumenHelpTopic` still defaults to English expansion
+  labels. Preserve explicit overrides when adding resource defaults to the plain data class.
+  [Carousel defaults](native-parity/carousel.md#localized-defaults) now use platform resources.
 
 #### Final native acceptance for 7.0.0
 
@@ -239,8 +377,9 @@ each item against the current catalog before starting. When existing components 
 apply the [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component) before adding a
 component.
 
-- **P2: React Native swipe card registration.** `LumenSwipeCard` is exported but not yet listed
-  in `registry/native-components.json`, because its registration needs a device capture.
+- **P2: React Native device checks.** Check Swipe card gestures in both reading directions, Dot veil
+  focus and spoken labels, and scan styled QR codes with a logo on iOS and Android. The gallery uses
+  the Expo web renderer.
 - **P2: Verify native navigation.** Exercise horizontal and rail layouts with the same selection
   at narrow widths, large text sizes and on devices with bottom insets. Include keyboard and
   screen-reader navigation on each platform.
@@ -278,14 +417,14 @@ Carried from the 6.0 release review; check each against the current branch befor
   instructions and conflict previews. Check that JSON preserves the original values.
 - Verify large MCP project and integration diagnostic reports against the output limits.
   Confirm that partial reports identify omissions and validation compares every scanned component.
-- Fix the initial loading announcement in the data-driven Elements `DataTable`. In macOS Safari,
-  VoiceOver skipped “Loading orders” when the table connected with `loading` set, then read
-  “Refreshing orders” when the label changed on the mounted table. Verify one announcement for
-  an active load and silence for a load cancelled during connection.
-- Fix the Astro `Combobox` empty-result announcement. In the Country example, filter to `ja`,
-  then `zz`, then `ja`, then `zzz`. Safari exposed both “No countries match” messages, but
-  VoiceOver announced the list state and skipped the messages. Recheck both components with
-  VoiceOver, NVDA and TalkBack.
+- Recheck the data-driven Elements `DataTable` with VoiceOver in Safari, NVDA and TalkBack.
+  It now waits for a rendering frame before scheduling its first loading message. Listen for
+  “Loading orders” once when the table connects with `loading` set, then “Refreshing orders”
+  when the label changes. A load cancelled during connection should stay silent.
+- Recheck the Astro `Combobox` with the same screen readers. It now announces empty results in a
+  separate status after typing pauses. In the Country example, filter to `ja`, then `zz`, then `ja`,
+  then `zzz`. Listen for “No countries match” once per empty search and check that returning to
+  `ja` immediately cancels a pending message.
 - Confirm the Dioxus `Table` scroll cue in a browser and desktop webview. The new observer
   tracks child row changes and table replacements. Verify that the hint appears and clears
   without a parent render, and that disabling the cue stops observation.
@@ -428,6 +567,18 @@ crate and dependency auditing.
   trusted publisher before releasing the theme.
 - After the first approved mirror sync publishes `v7.0.0` to `santi020k/lumen-swift`,
   [submit the mirror](native-release-runbook.md#swift-package-index) and add badges once listed.
+
+### Components deprecated in Lumen 7.1
+
+A survey of the sibling projects on 2026-12-25 found one live use of `Note` and none of
+`AnimatedPortrait`, `Affix`, `Direction` or `Marker`. `Callout` gained a `label` to replace `Note`.
+
+- **P2: Remove the deprecated components in the next major.** Drop their adapters, stylesheets and
+  Dioxus ports, and turn the `deprecated-component` doctor notice into an error. Keep the Dioxus
+  `Direction`: Carousel, Resizable and KanbanBoard read it through `use_direction`. The Figma
+  library still holds all five, and its plugin exports `Note` layers as `Note`, so update those first.
+- **P3: Pin `FloatingBadge` by default in the next major.** `placement` is opt-in in Lumen 7 because
+  existing pages position the badge themselves. The native adapters already pin it to the top end.
 
 ### Web delivery
 

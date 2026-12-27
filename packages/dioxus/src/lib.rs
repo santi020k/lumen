@@ -7,7 +7,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! lumen-dioxus = "7.0"
+//! lumen-dioxus = "7.1"
 //! ```
 //!
 //! Render [`LumenStyles`] once near the root, wrap the app in [`LumenTheme`], and use the
@@ -50,6 +50,8 @@ mod button;
 mod class;
 mod feedback;
 mod form;
+mod liquid;
+mod number;
 mod surface;
 mod tabs;
 
@@ -79,8 +81,8 @@ pub use feedback::{
     SeparatorProps, Spinner, SpinnerProps, normalize_progress,
 };
 pub use form::{
-    Checkbox, CheckboxProps, ControlSize, Field, FieldError, FieldErrorProps, FieldProps, Input,
-    InputProps, Label, LabelProps, Switch, SwitchProps, Textarea, TextareaProps,
+    Checkbox, CheckboxProps, ControlSize, Field, FieldError, FieldErrorProps, FieldProps,
+    FieldSpan, Input, InputProps, Label, LabelProps, Switch, SwitchProps, Textarea, TextareaProps,
 };
 pub use surface::{
     Alert, AlertProps, AlertVariant, Badge, BadgeProps, BadgeVariant, Card, CardContent,
@@ -92,7 +94,9 @@ pub use tabs::{
     TabsTriggerProps,
 };
 
-pub use icons::{Icon, IconData, IconProps, IconSize};
+pub use icons::{
+    Icon, IconData, IconProps, IconSize, LivingIcon, LivingIconPreset, LivingIconTransition,
+};
 pub use theme::{LumenPreset, LumenScheme, LumenTheme, LumenThemeProps};
 
 pub use charts::*;
@@ -140,13 +144,15 @@ pub fn LumenStyles() -> Element {
 /// Everything needed to build a Lumen interface: components, their props and option enums,
 /// icons, and [`LumenStyles`].
 pub mod prelude {
-    pub use crate::icons::{self, Icon, IconData, IconSize};
+    pub use crate::icons::{
+        self, Icon, IconData, IconSize, LivingIcon, LivingIconPreset, LivingIconTransition,
+    };
     pub use crate::{
         Alert, AlertVariant, Avatar, AvatarSize, Badge, BadgeVariant, Button, ButtonSize,
         ButtonTone, ButtonVariant, Card, CardContent, CardDensity, CardDescription, CardFooter,
-        CardHeader, CardTitle, CardVariant, Checkbox, ControlSize, Field, FieldError, Glass, Input,
-        Label, LumenStyles, Orientation, Progress, Separator, Spinner, Switch, Tabs, TabsList,
-        TabsPanel, TabsTrigger, Textarea,
+        CardHeader, CardTitle, CardVariant, Checkbox, ControlSize, Field, FieldError, FieldSpan,
+        Glass, Input, Label, LumenStyles, Orientation, Progress, Separator, Spinner, Switch, Tabs,
+        TabsList, TabsPanel, TabsTrigger, Textarea,
     };
     pub use crate::{LumenPreset, LumenScheme, LumenTheme};
 

@@ -1,0 +1,9 @@
+---
+import { ChoiceList, RadioCard } from '@santi020k/lumen-astro'
+---
+
+<ChoiceList legend="Delivery" style="max-width: 30rem;">
+  <RadioCard checked description="Arrives in 3 to 5 days." label="Standard" name="delivery" value="standard" />
+  <RadioCard description="Arrives tomorrow before noon." label="Express" name="delivery" value="express" />
+  <RadioCard description="Ready in two hours at the nearest shop." label="Pick up" name="delivery" value="pickup" />
+</ChoiceList>

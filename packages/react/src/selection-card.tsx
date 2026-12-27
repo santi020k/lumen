@@ -1,5 +1,9 @@
 'use client'
 
+import {
+  type LumenSelectionCardVariant,
+  normalizeLumenSelectionCardVariant
+} from '@santi020k/lumen-core/form-appearance'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import { type ComponentPropsWithRef, type ReactNode, useId } from 'react'
 
@@ -11,7 +15,8 @@ interface SelectionCardProps extends Omit<ComponentPropsWithRef<'input'>, 'child
   icon?: ReactNode
   invalid?: boolean
   label: ReactNode
-  variant?: 'outline' | 'soft'
+  /** `tile` stacks its icon over the text; `chip` is a compact pill for a label and an icon. */
+  variant?: LumenSelectionCardVariant
 }
 
 export type CheckboxCardProps = SelectionCardProps
@@ -55,7 +60,7 @@ const SelectionCard = ({
       className={composeClassName(
         'ui-selection-card',
         selectionCardClasses[type],
-        `ui-selection-card--${variant}`,
+        `ui-selection-card--${normalizeLumenSelectionCardVariant(variant)}`,
         className
       )}
       data-slot={`${type}-card`}

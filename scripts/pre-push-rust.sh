@@ -14,6 +14,7 @@ crates=(gpui-fonts gpui-theme gpui gpui-ce dioxus "${examples[@]}")
 
 if [[ ${1:-} == preflight ]]; then
   cmp packages/gpui/src/ai/state.rs packages/gpui-ce/src/ai/state.rs
+  cmp packages/gpui/src/form/state.rs packages/gpui-ce/src/form/state.rs
   node scripts/generate-dioxus-motion-illustrations.mjs --check
   node scripts/generate-dioxus-data-world-map.mjs --check
   for crate in "${crates[@]}"; do
@@ -33,6 +34,7 @@ if [[ ${1:-} == preflight ]]; then
   while IFS= read -r -d '' lock; do
     "$audit/bin/cargo-audit" audit --file "$lock"
   done < "$locks"
+  bash scripts/check-zbus-backports.sh
   exit 0
 fi
 [[ ${1:-} == crates ]] || exit 2

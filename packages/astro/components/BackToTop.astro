@@ -11,7 +11,10 @@ interface Props extends HTMLAttributes<'button'> {
   className?: string
   /** CSS selector focused after activation, and before a focused button hides (for example `#main`). */
   focusTarget?: string
-  /** Scroll distance in pixels after which the button appears. Omit to keep it always visible. */
+  /**
+   * Scroll distance in pixels after which the button appears, fixed to the bottom end corner unless
+   * your styles place it elsewhere. Omit to keep it always visible where you write it.
+   */
   revealAfter?: number
 }
 

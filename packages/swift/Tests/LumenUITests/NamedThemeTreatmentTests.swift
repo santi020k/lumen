@@ -17,6 +17,7 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     (.classic, LumenThemeTypography(family: "Montserrat", headingWeight: 700, headingTracking: 0)),
     (.studio, LumenThemeTypography(family: "Inter", headingWeight: 600, headingTracking: -0.02)),
     (.mono, LumenThemeTypography(family: "JetBrains Mono", headingWeight: 700, headingTracking: 0)),
+    (.dots, LumenThemeTypography(family: "Geist", headingWeight: 600, headingTracking: -0.02)),
     (.aura, LumenThemeTypography(family: "Geist", headingWeight: 600, headingTracking: -0.03))
 ]
 
@@ -79,6 +80,10 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     #expect(LumenNamedTheme.studio.density == .compact)
     #expect(LumenNamedTheme.studio.flatCards)
     #expect(!LumenNamedTheme.voltage.flatCards)
+    #expect(LumenNamedTheme.dots.controlShape == .pill)
+    #expect(LumenNamedTheme.dots.elevation == .ring)
+    #expect(LumenNamedTheme.dots.radii?.md == 14)
+    #expect(LumenNamedTheme.dots.light.brandSolid != LumenNamedTheme.dots.dark.brandSolid)
     #expect(LumenNamedTheme.aura.radii?.sm == 8)
     #expect(LumenNamedTheme.aura.radii?.md == 12)
     #expect(LumenNamedTheme.aura.radii?.lg == 20)
@@ -214,7 +219,7 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
 }
 
 @MainActor @Test func treatedComponentsRenderInEveryNewTheme() {
-    for definition in [LumenNamedTheme.luminous, .voltage, .signal, .studio, .mono, .aura] {
+    for definition in [LumenNamedTheme.luminous, .voltage, .signal, .studio, .mono, .aura, .dots] {
         for scheme in [LumenColorScheme.light, .dark] {
             let content = VStack {
                 LumenText("Heading", variant: .title)

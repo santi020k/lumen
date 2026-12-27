@@ -28,6 +28,7 @@ your web adapter, Core, or the umbrella package. Each entry works independently.
 | `styles/themes/studio.css`    | Use `data-lumen-preset="studio"` for dense, quiet pro tools such as editors, consoles and admin workspaces: pure grays, ink primary actions, one blue for links, selection, focus and the first chart series, a violet accent for the second series, Inter with tabular figures, 4/6/8px radii and flat surfaces with full-strength hairline borders. Menus, popovers and dialogs keep a ring and shadow. Controls are 32px with 13px text on fine pointers; touch screens keep 44px targets and 16px field text. Dark mode uses near-black surfaces. |
 | `styles/themes/mono.css`      | Use `data-lumen-preset="mono"` for JetBrains Mono, square corners, flat cards, teal selection and compact controls. Coarse pointers keep 44px targets. The existing `santi020k-mono-light` and `santi020k-mono-dark` color themes remain separate.                                                                                                                                                                                                                                                                                                    |
 | `styles/themes/aura.css`      | Use `data-lumen-preset="aura"` for AI products, developer tools and launch pages: a faintly violet canvas, a violet-to-blue [brand gradient](#brand-gradient-fills) on filled brand surfaces, a coral accent, Geist headings at weight 600, 8/12/20px radii, rounded controls, 1px borders, raised cards and the [`glow` elevation](#glow-elevation). Dark mode uses deep indigo-black surfaces and a light gradient with a dark label.                                                                                                               |
+| `styles/themes/dots.css`      | Use `data-lumen-preset="dots"` for orange actions on porcelain or near-black surfaces, Geist, pill controls and 8/14/22px corners. See [Dots](#dots) for the grid, halftone cards and progress indicators.                                                                                                                                                                                                                                                                                                                                            |
 | `styles/effects/glass.css`    | Set the component's `glass` prop for a translucent surface with any palette. This entry also supplies the `glass` appearance preset and glass variables.                                                                                                                                                                                                                                                                                                                                                                                              |
 | `styles/themes/santi020k.css` | Set `data-theme="santi020k-light"` or `data-theme="santi020k-dark"` on the document root for the website’s violet palette and editorial components. Set `data-theme="santi020k-mono-light"` or `data-theme="santi020k-mono-dark"` for the monochrome palette: ink on white, white on near-black, ink actions (`--brand-solid` is ink, not violet), and violet kept for charts through `--ui-website-brand`. This entry also styles `Code` with `theme="santi020k"`.                                                                                   |
 
@@ -50,13 +51,13 @@ import '@santi020k/lumen-astro/styles/effects/glass.css'
 </section>
 ```
 
-Paper, Luminous, Voltage, Signal, Classic, Studio and Aura have optional web stylesheets. Import any of them from the adapter already in the app.
+Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura and Dots have optional web stylesheets. Import any of them from the adapter already in the app.
 For example, import `@santi020k/lumen-react/styles/themes/paper.css` and set
 `data-lumen-preset="paper"` on the article or application root. Switch the surrounding
 `data-theme` between `lumen-light` and `lumen-dark`, or set `data-lumen-scheme="dark"`
 on the preset itself. The same markup works for a form. Paper uses system fonts and solid
 surfaces. The Core preset builder accepts `default` and `glass`. Mobile adapters also expose
-Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura and santi020k as named themes.
+Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Dots and santi020k as named themes.
 
 To choose a product theme, start from the interface rather than the brand color. Luminous is an
 optional bright, friendly look; the Lumen 6 default uses cool
@@ -64,20 +65,20 @@ neutrals, graphite primary actions, violet selection accents and Inter. Voltage 
 tools, tables and dashboards where density and aligned numbers matter. Studio suits pro tools such
 as editors, consoles and admin workspaces that want a quieter, monochrome interface with one blue for
 selection. Aura suits AI products, developer tools and launch pages that want a bright, lit look with
-a brand gradient. Signal suits marketing
+a brand gradient. Dots highlights selections and progress on dashboards with orange accents and dot patterns. Signal suits marketing
 pages, launches and other expressive surfaces. Classic keeps the Lumen 5 default look for apps that want
 to retain the earlier palette and typography while adopting v6 behavior and accessibility updates.
 Each keeps the same components and semantic token roles, so switching is a stylesheet and attribute
 change.
 
-Luminous, Voltage, Studio, Signal, Classic and Aura each self-host one open-licensed font with `@font-face`
+Luminous, Voltage, Studio, Signal, Classic, Mono, Aura and Dots each self-host one open-licensed font with `@font-face`
 (Manrope for Luminous, Inter for Voltage and Studio, Bricolage Grotesque for Signal, Montserrat
-for Classic and Geist for Aura, in latin
+for Classic, JetBrains Mono for Mono and Geist for Aura and Dots, in latin
 and latin-ext WOFF2 subsets with `font-display: swap`). The browser downloads a file only when
 text in that theme renders. The faces use private family names such as `Lumen Manrope`, so they
 never replace a font your app already loads or installs. The files ship in the `fonts/` directory
 of `@santi020k/lumen-core` and `@santi020k/lumen`, where the stylesheets reference them, and their
-licenses are listed in each package's `FONT_NOTICES.md`. The full `styles.css` includes these six font themes and the system-font Paper theme. The default foundation also bundles Inter, including with selective component imports.
+licenses are listed in each package's `FONT_NOTICES.md`. The full `styles.css` includes these eight font themes and the system-font Paper theme. The default foundation also bundles Inter, including with selective component imports.
 A preset nested inside one of these themes starts again from the foundation font, borders,
 shadows, density and solid brand fill.
 
@@ -194,7 +195,7 @@ so they use `brandSolid`. ArkUI named themes also use the solid fill.
 ### Glow elevation
 
 Named themes choose one of four elevation modes: `soft` blurred shadows (Luminous), `ring` 1px
-outlines (Voltage and Studio), `offset` solid shadows (Signal) and `glow` (Aura). Glow lights raised
+outlines (Voltage, Studio and Dots), `offset` solid shadows (Signal) and `glow` (Aura). Glow lights raised
 layers with brand-tinted light instead of only darkening below them:
 
 - **Light scheme:** a brand-tinted 1px hairline, a short neutral contact shadow, and brand-tinted
@@ -207,6 +208,30 @@ the larger levels. The glow follows `--brand-solid`, so a [palette](#custom-pale
 Aura changes the glow color along with the rest of the brand. The 1px hairline stays distinct from
 the 2px focus outline. In SwiftUI and Compose it's `LumenThemeElevation.glow` and
 `LumenThemeElevation.Glow`, in React Native `elevation: 'glow'`, and in GPUI `LumenElevation::Glow`.
+
+### Dots
+
+Import `styles/themes/dots.css` from your web adapter and set `data-lumen-preset="dots"`.
+The [interactive example](https://lumen.santi020k.com/docs/dots) shows both schemes.
+
+On the document root, Dots paints a faint grid on the canvas. Use `background-color` when
+painting your own page so the grid remains visible. A scoped section keeps its own background.
+Raised cards have a halftone edge. Dotted dividers, progress tracks and selection marks take
+their colors from the nearest palette. Focus rings stay solid. Higher contrast and forced
+colors remove decorative patterns.
+
+Geist sets the interface text. Use `DotText` for short display words, `DotStatus` for feedback
+and `DotProgress` for quantities. These components own their motion and reduced-motion behavior.
+The preset itself needs no JavaScript.
+
+Use `dotsTheme` from `@santi020k/lumen-react-native/themes/dots`, `LumenNamedTheme.dots` in SwiftUI,
+`LumenNamedThemes.Dots` in Compose and ArkUI, or `LumenPreset::Dots` in Dioxus and GPUI.
+Native themes use the shared colors and typography with the shape and elevation each adapter
+supports. SwiftUI, Compose, React Native and ArkUI also draw the fading dot band on standard
+cards. Web and these native adapters default to dotted skeletons in Dots. In SwiftUI and
+Compose, increasing system contrast removes the card band and makes default skeletons solid.
+An explicit solid or dotted pattern overrides the preset. Only the loading layer gets the
+pattern, so revealed text and images stay clear.
 
 ### Motion character
 

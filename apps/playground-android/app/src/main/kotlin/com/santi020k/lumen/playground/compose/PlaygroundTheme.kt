@@ -22,14 +22,14 @@ internal enum class PlaygroundThemePreset(
     val label: String,
     val description: String,
     val shared: LumenThemePreset = LumenThemePreset.Default,
-    val named: LumenNamedTheme? = null
+    private val resolveNamed: (() -> LumenNamedTheme)? = null
 ) {
     Lumen("lumen", "Lumen", "Cool neutrals, graphite actions, violet focus, Inter"),
     Classic(
         "classic",
         "Classic",
         "Lumen 5 look: warm paper, teal actions, Montserrat",
-        named = LumenNamedThemes.Classic
+        resolveNamed = { LumenNamedThemes.Classic }
     ),
     Glass(
         "glass",
@@ -37,43 +37,52 @@ internal enum class PlaygroundThemePreset(
         "Lumen colors with generous corners and glass material",
         shared = LumenThemePreset.Glass
     ),
-    Paper("paper", "Paper", "Warm ivory, burgundy actions, serif headings", named = LumenNamedThemes.Paper),
+    Paper("paper", "Paper", "Warm ivory, burgundy actions, serif headings", resolveNamed = { LumenNamedThemes.Paper }),
     Luminous(
         "luminous",
         "Luminous",
         "Cyan-teal actions, Manrope, pill buttons, soft shadows",
-        named = LumenNamedThemes.Luminous
+        resolveNamed = { LumenNamedThemes.Luminous }
     ),
     Voltage(
         "voltage",
         "Voltage",
         "Dense graphite UI, electric indigo, ring outlines",
-        named = LumenNamedThemes.Voltage
+        resolveNamed = { LumenNamedThemes.Voltage }
     ),
     Signal(
         "signal",
         "Signal",
         "Vermilion actions, Bricolage Grotesque, offset shadows",
-        named = LumenNamedThemes.Signal
+        resolveNamed = { LumenNamedThemes.Signal }
     ),
     Studio(
         "studio",
         "Studio",
         "Dense pro-tool grays, ink actions, blue focus, flat surfaces",
-        named = LumenNamedThemes.Studio
+        resolveNamed = { LumenNamedThemes.Studio }
     ),
     Aura(
         "aura",
         "Aura",
         "Geist, violet-to-blue gradient actions, glow elevation",
-        named = LumenNamedThemes.Aura
+        resolveNamed = { LumenNamedThemes.Aura }
+    ),
+    Dots(
+        "dots",
+        "Dots",
+        "Porcelain or near-black surfaces, orange actions, pill controls",
+        resolveNamed = { LumenNamedThemes.Dots }
     ),
     Santi020k(
         "santi020k",
         "santi020k",
         "Website palette: ink actions, violet emphasis",
-        named = LumenNamedThemes.Santi020k
+        resolveNamed = { LumenNamedThemes.Santi020k }
     );
+
+    // Defer the named palettes until the user opens a preset or the theme picker.
+    val named: LumenNamedTheme? get() = resolveNamed?.invoke()
 
     /** The accessible name of this theme's swatch: its name followed by its description. */
     val accessibilityLabel: String get() = "$label theme. $description"

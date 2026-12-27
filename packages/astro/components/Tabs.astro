@@ -9,6 +9,8 @@ import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
   className?: string
+  /** Stretches the selection marker between tabs. Includes the indicator. */
+  liquid?: boolean
   glass?: boolean | 'subtle' | 'strong'
   indicator?: boolean
   initialValue?: string
@@ -18,6 +20,7 @@ interface Props extends HTMLAttributes<'div'> {
 const {
   class: classProp = '',
   className = '',
+  liquid = false,
   glass = false,
   indicator = false,
   initialValue,
@@ -39,11 +42,12 @@ const { classList, passthrough } = resolveLumenAstroProps(
 ---
 
 <div
-  data-ui-tab-indicator={indicator || undefined}
+  data-ui-tab-indicator={indicator || liquid || undefined}
   data-initial-value={initialValue}
   data-storage-key={storageKey}
   data-ui-tabs
   class:list={classList}
+  data-ui-liquid={liquid ? 'true' : undefined}
   {...passthrough}
 >
   <slot />

@@ -834,12 +834,18 @@ rsx! {
 | `on_value_change`           | `Option<EventHandler<String>>` | none                 | Called with the next theme.                                                         |
 | `light_theme`, `dark_theme` | `String`                       | `light`, `dark`      | The two themes it switches between.                                                 |
 | `apply_to_root`             | `bool`                         | `false`              | Also sets `data-theme` and the `dark` class on the document root (web and desktop). |
+| `transition`                | `ThemeToggleTransition`        | `None`               | `Dots` spreads the new theme from the button as a halftone (web and desktop).       |
 | `label`                     | `String`                       | `Toggle color theme` | Screen-reader name.                                                                 |
 
 Unlike lumen-react's presentational button, it renders `aria-pressed` (true while the dark theme,
 or any `*-dark` preset, is active). Lumen's theme selectors match `data-theme` on any ancestor, so
 Native apps apply the theme by putting `data-theme` on their own root element, as above. The web
-runtime's circular reveal transition and `localStorage` persistence are not ported.
+runtime's circular reveal transition and `localStorage` persistence are not ported, so without
+`transition` the theme switches at once.
+
+With `ThemeToggleTransition::Dots`, `on_value_change` runs about a frame after the press, and presses
+are ignored while the dots run. The theme still switches at once without view transitions, with
+reduced motion, with forced colors and on Dioxus Native.
 
 ## Toggle
 

@@ -15,21 +15,24 @@
 
 **On this page:** [Build and try](#build-and-try) · [Supported conversion](#supported-conversion) · [Local preview and validation](#local-preview-and-validation) · [Maintenance](#maintenance) · [Automated candidates](#automated-candidates) · [Resources](#resources)
 
-**Plugin 7.0.0 · Local installation.** Inspect a frame, component definition, or instance from the canonical Lumen library, review its component matches, and export a framework starter, setup instructions, and structured agent handoff. The plugin runs offline. Only the user decides whether to share design text and properties.
+**Plugin 7.1.0 · Local installation.** Inspect a frame, component definition, or instance from the canonical Lumen library, review its component matches, and export a framework starter, setup instructions, and structured agent handoff. The plugin runs offline. Only the user decides whether to share design text and properties.
 
-Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on **Lumen 7.0.0**. From Lumen 6, every web and native adapter shares the Lumen major; earlier releases keep their published adapter versions. Lumen 6 minor releases share one contract, so a 6.1 web or SwiftUI project chooses the 6.0.0 target. The handoff asks the coding agent to check the installed version before using the bundled contract.
+Choose the framework and Lumen release used by your project. The offline selector defaults to Astro on **Lumen 7.1.0**. From Lumen 6, every web and native adapter shares the Lumen major; earlier releases keep their published adapter versions. Lumen 6 minor releases share one contract, so a 6.1 web or SwiftUI project chooses the 6.0.0 target. A 7.0 project keeps the 7.0.0 target, which omits the Dots appearance added in 7.1. The handoff asks the coding agent to check the installed version before using the bundled contract.
 
-| Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                                                                        |
-| ------------- | ------------- | ------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| 7.0.0         | 7.0.0         | 7.0.0         | 7.0.0                  | Project, Lumen, Paper, Classic, Luminous, Voltage, Signal, Studio, Aura, Glass, santi020k, santi020k Mono; optional brand palette |
-| 6.2.0         | 6.2.0         | 6.2.0         | 6.2.0                  | Project, Lumen, Paper, Classic, Luminous, Voltage, Signal, Studio, Aura, Glass, santi020k, santi020k Mono; optional brand palette |
-| 6.0.0         | 6.0.0         | 6.0.0         | 6.0.0                  | Project, Lumen, Paper, Classic, Luminous, Voltage, Signal, Studio, Aura, Glass, santi020k, santi020k Mono; optional brand palette |
-| 5.0.0         | 5.0.0         | 5.0.0         | 5.0.0                  | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode)                                                     |
-| 4.4.0         | 4.4.0         | 4.3.0         | 4.3.0                  | Project, Studio, Glass, santi020k (Light or Dark starting mode)                                                                   |
+| Lumen release | Astro adapter | React adapter | Web Components adapter | Appearance                                                                                                                                    |
+| ------------- | ------------- | ------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7.1.0         | 7.1.0         | 7.1.0         | 7.1.0                  | Project, Lumen, Paper, Classic, Luminous, Voltage, Signal, Studio, Mono, Aura, Dots, Glass, santi020k, santi020k Mono; optional brand palette |
+| 7.0.0         | 7.0.0         | 7.0.0         | 7.0.0                  | Project, Lumen, Paper, Classic, Luminous, Voltage, Signal, Studio, Mono, Aura, Glass, santi020k, santi020k Mono; optional brand palette       |
+| 6.2.0         | 6.2.0         | 6.2.0         | 6.2.0                  | Project, Lumen, Paper, Classic, Luminous, Voltage, Signal, Studio, Aura, Glass, santi020k, santi020k Mono; optional brand palette             |
+| 6.0.0         | 6.0.0         | 6.0.0         | 6.0.0                  | Project, Lumen, Paper, Classic, Luminous, Voltage, Signal, Studio, Aura, Glass, santi020k, santi020k Mono; optional brand palette             |
+| 5.0.0         | 5.0.0         | 5.0.0         | 5.0.0                  | Project, Paper, Field, Studio, Glass, santi020k (Light or Dark starting mode)                                                                 |
+| 4.4.0         | 4.4.0         | 4.3.0         | 4.3.0                  | Project, Studio, Glass, santi020k (Light or Dark starting mode)                                                                               |
 
 Astro exports a component and a root layout, adding the progressive runtime when the selected components need it. React exports a default TSX component and a setup module for its stylesheet imports. Lumen 5 through 7 use the React server entry for supported static primitives and add a client boundary when the generated selection uses hooks or event handlers. Web Components exports an HTML fragment and a browser module that registers its selected constructors through the shared selective entries, including compound children. Components without a selective entry use the catalog. Import the setup once in the receiving app. Lumen 5 through 7 load the foundation, styles for the selected components, and optional appearance CSS. Lumen 4.4 uses the full adapter stylesheet. **Use project appearance** keeps your existing palette.
 
 **Brand palette** (Lumen 6 and 7 web) recolors the chosen appearance with a generated palette. Start from the Field, Clay or KinJar palette that replaces those retired color-only themes, or choose **Custom color** and pick a brand color. The plugin runs Lumen's `createLumenPalette` offline: the export sets `data-lumen-palette` on the root (the starter name, or `brand-<hex>` for a custom color) and includes the contrast-checked light and dark CSS (inline in the Astro layout; injected once by the React and Web Components setup). Under a strict `style-src` policy, move that CSS into a global stylesheet. The exported palette has no gradient seed, so over Aura it replaces the brand gradient with a solid brand fill. The handoff records the seeds so the palette can be regenerated with `@santi020k/lumen-core`. Palettes don't apply to the fixed santi020k themes. Inside Figma the selection keeps its library colors.
+
+Dots (Lumen 7.1 web) imports the Dots theme stylesheet and sets `data-lumen-preset="dots"`. It supports starting modes and brand palettes like the other named appearances.
 
 Aura paints filled brand controls with a violet-to-blue gradient. Figma variables can only hold solid colors, so inside Figma Aura's brand is its solid `brandSolid` color; the exported code imports the Aura stylesheet, which draws the gradient and shows that solid color instead when a visitor asks for more contrast.
 
@@ -68,18 +71,19 @@ preset without an extra theme stylesheet, while santi020k uses `data-theme="sant
 `data-theme="santi020k-mono-dark"`, both from the santi020k stylesheet. A brand palette adds
 `data-lumen-palette`. React and Web Components setup preserves attributes already set by
 the application. Apply the supplied server-rendering attributes before first paint. Switching to
-Lumen 5, 4.4 or a native target removes the v6 and v7 scheme, Mono and palette choices.
+Lumen 5, 4.4 or a native target removes the v6 and v7 scheme, Mono and palette choices. Switching
+from 7.1.0 to an earlier target resets Dots to the project appearance.
 
 ## Supported conversion
 
 ### Native targets
 
-| Export target             | Exact contract                                                   | Deployment target and output                                                                                              |
-| ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| React Native              | `@santi020k/lumen-react-native@7.0.0`, plus 6.0.0 and 4.1.0      | React 19.2+, React Native 0.86.2+, iOS 15.1+ or Android API 24+. Import the named TSX component under your LumenProvider. |
-| Android · Jetpack Compose | `com.santi020k:lumen-compose:7.0.0`, plus 6.1.0, 6.0.0 and 4.1.0 | Android API 23+. Add the Kotlin file to your app package and call the composable inside LumenTheme.                       |
-| iPhone · SwiftUI          | `LumenUI`, Swift package v7.0.0, plus v6.2.0, v6.0.0 and v5.0.0  | Swift tools 6.0, iOS 16+. Present the generated View in your iPhone scene.                                                |
-| Mac · SwiftUI             | `LumenUI`, Swift package v7.0.0, plus v6.2.0, v6.0.0 and v5.0.0  | Swift tools 6.0, macOS 13+. Use the same shared primitives in a Mac window.                                               |
+| Export target             | Exact contract                                                          | Deployment target and output                                                                                              |
+| ------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| React Native              | `@santi020k/lumen-react-native@7.1.0`, plus 7.0.0, 6.0.0 and 4.1.0      | React 19.2+, React Native 0.86.2+, iOS 15.1+ or Android API 24+. Import the named TSX component under your LumenProvider. |
+| Android · Jetpack Compose | `com.santi020k:lumen-compose:7.1.0`, plus 7.0.0, 6.1.0, 6.0.0 and 4.1.0 | Android API 23+. Add the Kotlin file to your app package and call the composable inside LumenTheme.                       |
+| iPhone · SwiftUI          | `LumenUI`, Swift package v7.1.0, plus v7.0.0, v6.2.0, v6.0.0 and v5.0.0 | Swift tools 6.0, iOS 16+. Present the generated View in your iPhone scene.                                                |
+| Mac · SwiftUI             | `LumenUI`, Swift package v7.1.0, plus v7.0.0, v6.2.0, v6.0.0 and v5.0.0 | Swift tools 6.0, macOS 13+. Use the same shared primitives in a Mac window.                                               |
 
 The Lumen 6 and 7 contracts preserve independent Button `Tone=Danger` or `Tone=Success` alongside its prominence. The canonical **Button / Tone** wrapper exports one Button with the nested Button’s label, variant, size, loading and disabled settings. Icon swaps remain review items. `Tone=Default` keeps the variant’s standard treatment. Older targets retain their existing intent and flag a tone override for review.
 
@@ -181,9 +185,11 @@ tabs, dialog focus, downloads, and narrow/desktop layouts. Test the development 
 behavior, and downloads before distribution. Browser and mocked-host checks do not establish native
 Figma acceptance or Community publication.
 
-The v7 generated consumers use exact-version workspace adapters and exercise independent Button
+The v7 generated consumers exercise independent Button
 tones, an inline generated palette in the Astro layout, a Field palette in React and santi020k Mono
-in Web Components. Both retained 6.x web targets compile against the published 6.0.0 baseline
+in Web Components. The 7.1.0 consumers also apply the Dots theme in Astro and React. The 7.1.0 exports
+compile against the workspace adapters. The 7.0.0 exports compile against the published 7.0.0 adapters.
+Both retained 6.x web targets compile against the published 6.0.0 baseline
 for their shared export surface. This does not verify a 6.2.0 package install. Lumen 5.0.0 and 4.4.0 retain exact registry aliases (React and Web Components use 4.3.0 for
 the latter). Advancing a workspace adapter therefore does not silently change the retained export
 contract. React and Web Components also exercise the Lumen 5 starter against the current workspace
@@ -245,11 +251,12 @@ The Community ZIP contains the offline exporter and its release metadata.
 - **1.0.0** adds Astro starters for Lumen 5.0 and 4.4, appearance-specific setup, and fifteen additional verified component mappings. The v5 export preserves Card and Dialog overrides, Code appearance and copy labels, Tabs indicators and Stack gaps.
 - **1.1.0** adds React and Web Components for both Lumen releases, plus React Native, Android Compose and SwiftUI starters for iPhone and Mac. Native onboarding exports include labeled inputs, editable checkboxes, single-select workspace choices, determinate progress and validation for nonempty email fields. Back and Continue preserve the workspace and teammate-email drafts across Workspace, Preferences and Invite, including the Invite email format hint. In Figma Desktop, development builds receive the selection with or without a registered ID. Linked components inside ordinary frames retain their identity. Generated React theme switches preserve the project’s named light and dark palette. The editor-themed Setup, Design review and Handoff flow includes filterable findings, separate appearance and starting-mode settings, retained output tabs and scroll positions, and downloads for every generated file.
 - **6.0.0** follows the Lumen major version: the unpublished 1.2.0 build ships as 6.0.0, and later minor and patch releases stay independent of the library. It defaults every web and native target to Lumen 6.0.0 and retains the Lumen 5 and 4.4 web targets and the previous native targets. It adds the Lumen, Classic, Luminous, Voltage, Signal, Aura and santi020k Mono appearances, exports Studio as the v6 product theme, preserves independent danger/success Button tones and the Button / Tone wrapper, and offers explicit starting modes. Brand palettes replace the retired Field, Clay and KinJar themes: start from their palettes or generate one from a brand color. Every public library component is now recognized by key.
-- **7.0.0** defaults all seven export targets to Lumen 7 and retains the earlier versions. Native handoffs describe the Swift package mirror, optional Compose modules and React Native imports. See the [changelog](CHANGELOG.md) for the full release history.
+- **7.0.0** defaults all seven export targets to Lumen 7 and retains the earlier versions. Native handoffs describe the Swift package mirror, optional Compose modules and React Native imports.
+- **7.1.0** defaults all seven export targets to Lumen 7.1.0, keeps 7.0.0 and every earlier target selectable, and adds the Dots web appearance for 7.1.0. The palette notice uses `Callout`. See the [changelog](CHANGELOG.md) for the full release history.
 
 ## Figma Community publication
 
-Version 7 defaults all targets to 7.0.0 and retains the previous target choices. Figma Community submission, approval and public installation each require separate evidence. The Community design-library link opens the library file.
+Version 7.1 defaults all targets to 7.1.0 and retains the previous target choices. Figma Community submission, approval and public installation each require separate evidence. The Community design-library link opens the library file.
 
 1. Verify availability of each target package, Maven artifact or Swift tag and its public setup documentation. Keep the registered ID from the source manifest and select **Santi020k Individual creator** under **Author (Share as)** in Figma Desktop. The [@santi020k Community profile](https://www.figma.com/@santi020k) also publishes the Lumen UI Library.
 2. From the approved merged `main` revision, download the Actions candidate, check its ZIP against the adjacent SHA-256 file and verify the revision, plugin version, ID and clean status in `release.json`.

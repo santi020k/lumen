@@ -25,12 +25,12 @@ In your Rust project, install the published crate from crates.io.
 cargo add lumen-gpui-theme
 ```
 
-The `Cargo.toml` example below targets Lumen 7. If Cargo resolves v6, use the
+The `Cargo.toml` example below uses Lumen 7. For an app that stays on v6, use the
 [v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/gpui-theme#install).
 
 ```toml
 [dependencies]
-lumen-gpui-theme = "7.0"
+lumen-gpui-theme = "7.1"
 ```
 
 Optional Cargo features:
@@ -42,7 +42,7 @@ Optional Cargo features:
 
 ```toml
 [dependencies]
-lumen-gpui-theme = { version = "7.0", features = ["fonts", "icons"] }
+lumen-gpui-theme = { version = "7.1", features = ["fonts", "icons"] }
 ```
 
 The optional `lumen-gpui-fonts` crate holds Inter, Manrope, Bricolage Grotesque, Montserrat,
@@ -66,6 +66,7 @@ sliders, scrollbars, charts, status bar) plus a harmonized Zed/GPUI `highlight` 
 | `LumenPreset::Signal`   | `themes/lumen-signal.json`   | Bricolage Grotesque | Expressive preset with offset shadows                                |
 | `LumenPreset::Classic`  | `themes/lumen-classic.json`  | Montserrat          | Lumen 5 visual continuity                                            |
 | `LumenPreset::Aura`     | `themes/lumen-aura.json`     | Geist               | Bright AI and developer-tool look with glow elevation                |
+| `LumenPreset::Dots`     | `themes/lumen-dots.json`     | Geist               | Porcelain or near-black surfaces, orange actions and pill controls   |
 
 On the web, Aura paints filled brand surfaces with a violet-to-blue gradient. `gpui-component`
 colors are flat, so `button.primary.background` and the other primary fills use the solid
@@ -168,7 +169,7 @@ To style plain `gpui-ce` elements yourself, use the typed tokens:
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-theme = { version = "7.0", features = ["fonts", "icons"] }
+lumen-gpui-theme = { version = "7.1", features = ["fonts", "icons"] }
 ```
 
 ```rust

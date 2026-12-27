@@ -181,7 +181,7 @@ private struct AppleComponentCatalogFixture: View {
 
                 HStack {
                     LumenSkeleton(width: 44, height: 44, shape: .circle)
-                    LumenSkeleton(height: 16, label: "Loading profile")
+                    LumenSkeleton(height: 16, pattern: .dots, label: "Loading profile")
                 }
 
                 LumenDisclosure(

@@ -142,7 +142,7 @@
     {
       "id": "field-group",
       "tier": "shared",
-      "contract": "Label, description, required state, control content, and validation message",
+      "contract": "Label, description, required state, control content, and validation message, with the label above, inside, or beside the control",
       "accessibility": "Keeps child control semantics independent, presents readable field context, and announces validation updates",
       "symbols": {
         "reactNative": "LumenFieldGroup",
@@ -332,6 +332,18 @@
       }
     },
     {
+      "id": "dot-status",
+      "tier": "shared",
+      "contract": "Small dot loader with three patterns that settles into a check or a cross",
+      "accessibility": "Decorative unless labeled; a label exposes the status and announces its changes",
+      "symbols": {
+        "reactNative": "LumenDotStatus",
+        "swiftUI": "LumenDotStatus",
+        "compose": "LumenDotStatus",
+        "arkUI": "LumenDotStatus"
+      }
+    },
+    {
       "id": "card",
       "tier": "shared",
       "contract": "Neutral or semantic container with optional native action",
@@ -392,6 +404,18 @@
       }
     },
     {
+      "id": "dot-surface",
+      "tier": "shared",
+      "contract": "Application content shown as loose dots while pending that settle into it when ready",
+      "accessibility": "Announces the label when it changes and hides content that is not ready",
+      "symbols": {
+        "reactNative": "LumenDotSurface",
+        "swiftUI": "LumenDotSurface",
+        "compose": "LumenDotSurface",
+        "arkUI": "LumenDotSurface"
+      }
+    },
+    {
       "id": "graphic",
       "tier": "shared",
       "contract": "Token-aware glow, grid, and orbit presets around application-provided artwork",
@@ -416,6 +440,18 @@
       }
     },
     {
+      "id": "dot-field",
+      "tier": "shared",
+      "contract": "Lattice of dots behind content that breathes, thins out behind text and answers a press",
+      "accessibility": "The dots stay hidden from assistive technology while child content preserves its native semantics",
+      "symbols": {
+        "reactNative": "LumenDotField",
+        "swiftUI": "LumenDotField",
+        "compose": "LumenDotField",
+        "arkUI": "LumenDotField"
+      }
+    },
+    {
       "id": "illustration",
       "tier": "shared",
       "contract": "Built-in empty, success, error, and offline scenes with shared semantic colors and sizes",
@@ -425,6 +461,18 @@
         "swiftUI": "LumenIllustration",
         "compose": "LumenIllustration",
         "arkUI": "LumenIllustration"
+      }
+    },
+    {
+      "id": "dot-shape",
+      "tier": "shared",
+      "contract": "Short text or a vector mark drawn in dots that flow to the next shape",
+      "accessibility": "Exposed as one labeled image; text is its own default label",
+      "symbols": {
+        "reactNative": "LumenDotShape",
+        "swiftUI": "LumenDotShape",
+        "compose": "LumenDotShape",
+        "arkUI": "LumenDotShape"
       }
     },
     {
@@ -1514,7 +1562,7 @@
     {
       "id": "checkbox-card",
       "tier": "shared",
-      "contract": "Checkbox presented as a selectable card with label, description, and optional icon",
+      "contract": "Checkbox presented as a selectable card, tile, or chip with label, description, and optional icon",
       "accessibility": "The whole card toggles with checkbox semantics and reads its description as the hint",
       "symbols": {
         "arkUI": "LumenCheckboxCard",
@@ -1526,13 +1574,61 @@
     {
       "id": "radio-card",
       "tier": "shared",
-      "contract": "Single choice from options presented as selectable cards",
+      "contract": "Single choice from options presented as selectable cards, tiles, or chips",
       "accessibility": "Named radio group whose cards expose selected state and position",
       "symbols": {
         "arkUI": "LumenRadioCardGroup",
         "reactNative": "LumenRadioCardGroup",
         "swiftUI": "LumenRadioCardGroup",
         "compose": "LumenRadioCardGroup"
+      }
+    },
+    {
+      "id": "field-set",
+      "tier": "shared",
+      "contract": "Related fields joined in one frame, each taking a full, half, or third of a row",
+      "accessibility": "Group named by its legend; every field keeps its own name, focus indicator, and error",
+      "symbols": {
+        "reactNative": "LumenFieldSet",
+        "swiftUI": "LumenFieldSet",
+        "compose": "LumenFieldSet",
+        "arkUI": "LumenFieldSet"
+      }
+    },
+    {
+      "id": "form-section",
+      "tier": "shared",
+      "contract": "Titled part of a form with its text beside the fields when there is room and above them otherwise",
+      "accessibility": "Group named by its title, which is a heading where the platform has a heading role",
+      "symbols": {
+        "reactNative": "LumenFormSection",
+        "swiftUI": "LumenFormSection",
+        "compose": "LumenFormSection",
+        "arkUI": "LumenFormSection"
+      }
+    },
+    {
+      "id": "form-actions",
+      "tier": "shared",
+      "contract": "Closing buttons of a form with an optional status and a bar appearance for the bottom edge",
+      "accessibility": "Announces status changes politely and keeps buttons in reading order",
+      "symbols": {
+        "reactNative": "LumenFormActions",
+        "swiftUI": "LumenFormActions",
+        "compose": "LumenFormActions",
+        "arkUI": "LumenFormActions"
+      }
+    },
+    {
+      "id": "choice-list",
+      "tier": "shared",
+      "contract": "Checkbox and radio cards as rows in one frame with the indicator at the end of each row",
+      "accessibility": "Group named by its legend; each row keeps its checkbox or radio semantics",
+      "symbols": {
+        "reactNative": "LumenChoiceList",
+        "swiftUI": "LumenChoiceList",
+        "compose": "LumenChoiceList",
+        "arkUI": "LumenChoiceList"
       }
     },
     {
@@ -1601,7 +1697,8 @@
       "symbols": {
         "reactNative": "LumenErrorSummary",
         "swiftUI": "LumenErrorSummary",
-        "compose": "LumenErrorSummary"
+        "compose": "LumenErrorSummary",
+        "arkUI": "LumenErrorSummary"
       }
     },
     {
@@ -1853,6 +1950,22 @@
       "contract": "Adaptive expanded and compact content above or inline with a native tab bar",
       "accessibility": "Preserves the semantics of application-owned accessory content across native placements",
       "symbol": "LumenTabAccessory"
+    },
+    {
+      "id": "swipe-card",
+      "adapter": "reactNative",
+      "platforms": ["iOS", "Android"],
+      "contract": "A card with two directional actions, visible buttons and one result per card",
+      "accessibility": "Offers both actions without a gesture, follows the reading direction and announces the chosen action",
+      "symbol": "LumenSwipeCard"
+    },
+    {
+      "id": "dot-veil",
+      "adapter": "reactNative",
+      "platforms": ["iOS", "Android"],
+      "contract": "A dotted cover with a button to reveal or hide its content",
+      "accessibility": "Keeps covered content out of the focus order and accessibility tree and exposes the expanded state on the button",
+      "symbol": "LumenDotVeil"
     },
     {
       "id": "refresh-control",

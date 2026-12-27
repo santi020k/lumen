@@ -1,11 +1,11 @@
-use gpui_kit::assets::IconName;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
-use gpui_kit::component::{ActiveTheme as _, Disableable as _, Sizable as _, h_flex, v_flex};
-use gpui_kit::{
+use gpui::{
     App, AppContext as _, Context, Entity, EventEmitter, IntoElement, ParentElement as _, Render,
     SharedString, Styled as _, Subscription, Window, div, prelude::FluentBuilder as _,
 };
+use gpui_component::button::{Button, ButtonVariants as _};
+use gpui_component::input::{InputEvent, Textarea, TextareaState};
+use gpui_component::{ActiveTheme as _, Disableable as _, Sizable as _, h_flex, v_flex};
+use gpui_kit_assets::IconName;
 
 use super::state::{
     PromptComposerSubmitDetail, can_submit_prompt_composer, normalize_prompt_composer_limit,

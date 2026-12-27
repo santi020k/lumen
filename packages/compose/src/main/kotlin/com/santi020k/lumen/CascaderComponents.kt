@@ -1,5 +1,6 @@
 package com.santi020k.lumen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,7 +42,7 @@ fun LumenCascader(
     loading: Boolean = false, error: String? = null, loadingLabel: String = "Loading", emptyLabel: String = "No options",
     invalidLabel: String = "Invalid options", unknownSelectionLabel: String = "Unavailable selection",
     placeholder: String = "Select…", backLabel: String = "Back", formatDisclosure: (String) -> String = { "Open $it" },
-    expandedLabel: String = "Expanded", collapsedLabel: String = "Collapsed"
+    expandedLabel: String = stringResource(R.string.lumen_expanded), collapsedLabel: String = stringResource(R.string.lumen_collapsed)
 ) {
     val model = LumenCascaderModel(nodes)
     var open by rememberSaveable { mutableStateOf(false) }
@@ -57,14 +58,30 @@ fun LumenCascader(
         else -> null
     }
     LaunchedEffect(enabled) { if (!enabled) open = false }
-    Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenFieldLabel(label)
+    val expanded = status == null && lumenCascaderPanelVisible(open, enabled)
+    // Without its trigger the field has no frame to hold the label.
+    val look = lumenFieldLook(framed = status == null)
+    val cell = rememberLumenFieldCell(look)
+    LumenTriggerFieldStack(
+        label = label,
+        look = look,
+        modifier = modifier.lumenFieldCell(cell).semantics { contentDescription = label },
+        below = if (!expanded) {
+            null
+        } else {
+            {
+                LumenCascaderPanel(
+                    model, selectedPath, enabled, readOnly, emptyLabel, backLabel, formatDisclosure,
+                    onChoose = { path -> onSelectionChange(path); open = false }
+                )
+            }
+        }
+    ) {
         if (status != null) {
             // Status replaces the trigger, so no stale action stays reachable.
             LumenText(selectionLabel, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             LumenText(status, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         } else {
-            val expanded = lumenCascaderPanelVisible(open, enabled)
             LumenFieldTrigger(
                 text = selectionLabel,
                 trailingIcon = LumenChromeIcons.ChevronDown,
@@ -72,6 +89,8 @@ fun LumenCascader(
                 expanded = expanded,
                 enabled = enabled,
                 readOnly = readOnly,
+                labelInside = look.labelInside,
+                cell = cell,
                 onClick = { open = lumenCascaderToggled(open, enabled) },
                 modifier = Modifier.semantics {
                     contentDescription = "$label: $selectionLabel"
@@ -82,12 +101,6 @@ fun LumenCascader(
                     }
                 }
             )
-            if (expanded) {
-                LumenCascaderPanel(
-                    model, selectedPath, enabled, readOnly, emptyLabel, backLabel, formatDisclosure,
-                    onChoose = { path -> onSelectionChange(path); open = false }
-                )
-            }
         }
     }
 }

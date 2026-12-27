@@ -1,13 +1,15 @@
 //! `WorldMap`: an interactive dotted or solid world map with highlighted countries, location
-//! markers, country selection, and zoom and pan that work without JavaScript.
+//! markers, routes, country selection, and zoom and pan that work without JavaScript.
 
 // cspell:words figcaption onmousedown onmousemove onmouseup onresize onwheel
 
 #[rustfmt::skip]
 mod countries;
 mod model;
+mod routes;
 
 pub use model::*;
+pub use routes::*;
 
 use std::rc::Rc;
 
@@ -16,7 +18,9 @@ use dioxus::prelude::*;
 
 use crate::class::compose;
 use crate::hooks::{use_controllable, use_unique_id};
-use crate::icons::lucide;
+use crate::icons::{lucide, native_role_color};
+use crate::inputs::number_field_host::use_scripting;
+use crate::motion::{DotCanvas, use_dot_canvas};
 use crate::{Button, ButtonSize, ButtonVariant, Icon};
 
 /// Copy for the [`WorldMap`] zoom controls.
@@ -84,6 +88,10 @@ pub struct WorldMapProps {
     /// Location markers. Invalid markers are dropped.
     #[props(default)]
     pub markers: Vec<WorldMapMarker>,
+    /// Routes between places. Routes that can't be drawn are dropped, and the land under each
+    /// line gives way to it.
+    #[props(default)]
+    pub routes: Vec<WorldMapRoute>,
     /// Country label overrides as `(id, label)` pairs.
     #[props(default)]
     pub labels: Vec<(String, String)>,
@@ -101,6 +109,9 @@ pub struct WorldMapProps {
     /// Plays the entrance and marker animations (reduced motion turns them off).
     #[props(default = true)]
     pub animated: bool,
+    /// How the map arrives, and whether its planned routes move, while `animated` is set.
+    #[props(default)]
+    pub entrance: WorldMapEntrance,
     /// Controlled selected country id.
     #[props(into)]
     pub selected_country: Option<String>,
@@ -126,6 +137,9 @@ pub struct WorldMapProps {
     /// Copy for the zoom controls.
     #[props(default)]
     pub zoom_labels: WorldMapZoomLabels,
+    /// Copy for the spoken route labels and the name of their list.
+    #[props(default)]
+    pub route_labels: WorldMapRouteLabels,
     /// Extra classes appended after the Lumen class.
     #[props(into)]
     pub class: Option<String>,
@@ -142,6 +156,65 @@ struct Drag {
     moved: bool,
 }
 
+/// The lines of the routes, painted by the stylesheet.
+///
+/// Dioxus Native draws an inline SVG as an isolated image, which the stylesheet doesn't reach. A
+/// curve without paints would be a filled black shape there, so it gets literal ones.
+#[component]
+fn RouteLayer(routes: Rc<[WorldMapResolvedRoute]>) -> Element {
+    let native = use_scripting() == Some(false);
+
+    rsx! {
+        g { "aria-hidden": "true", class: "ui-world-map__routes",
+            for route in routes.iter() {
+                path {
+                    key: "{route.id}",
+                    class: "ui-world-map__route",
+                    d: "{route.path}",
+                    "data-status": route.status.as_str(),
+                    "data-ui-world-map-route": "{route.id}",
+                    ..route_paints(native, route.status),
+                }
+            }
+        }
+    }
+}
+
+/// Literal paints for Dioxus Native with the widths of the stylesheet, sorted by name like Dioxus
+/// compares them. A dash can't be empty there, so a dot is 0.1 long. Other renderers
+/// get none, so their markup stays the same as lumen-react's.
+fn route_paints(native: bool, status: WorldMapRouteStatus) -> Vec<Attribute> {
+    if !native {
+        return Vec::new();
+    }
+
+    let planned = status == WorldMapRouteStatus::Planned;
+    // Only a custom palette has a literal accent. The dots still tell a planned route apart.
+    // Outside a `LumenTheme`, Blitz replaces `currentColor` with the color of the text around it.
+    let color = planned
+        .then(|| native_role_color("accent"))
+        .flatten()
+        .or_else(|| native_role_color("brand"))
+        .unwrap_or_else(|| "currentColor".to_owned());
+    let mut paints = vec![
+        Attribute::new("fill", "none", None, false),
+        Attribute::new("stroke", color, None, false),
+    ];
+
+    if planned {
+        paints.push(Attribute::new("stroke-dasharray", "0.1 5.4", None, false));
+    }
+
+    paints.push(Attribute::new("stroke-linecap", "round", None, false));
+    paints.push(Attribute::new(
+        "stroke-width",
+        if planned { "2.75" } else { "2.25" },
+        None,
+        false,
+    ));
+    paints
+}
+
 /// An interactive world map.
 ///
 /// Zoom and pan change the SVG `viewBox` instead of scrolling a scaled plot, so they work on
@@ -152,9 +225,19 @@ struct Drag {
 #[component]
 #[allow(clippy::too_many_lines)]
 pub fn WorldMap(props: WorldMapProps) -> Element {
+    let assembles = props.animated && props.entrance == WorldMapEntrance::Assemble;
+    let animated = if assembles {
+        "assemble"
+    } else if props.animated {
+        "true"
+    } else {
+        "false"
+    };
+    let canvas = use_dot_canvas(assembles.then_some(DotCanvas::Map));
     let unique = use_unique_id();
     let neutral_pattern = format!("{unique}-dot-neutral");
     let highlight_pattern = format!("{unique}-dot-highlight");
+    let route_room = format!("{unique}-route-room");
     let countries: Rc<[WorldMapCountry]> =
         Rc::from(normalize_world_map_countries(&props.countries));
     let highlighted: Rc<[String]> = Rc::from(normalize_world_map_highlighted(
@@ -163,6 +246,13 @@ pub fn WorldMap(props: WorldMapProps) -> Element {
     ));
     let markers = normalize_world_map_markers(&props.markers);
     let labels: Rc<[(String, String)]> = Rc::from(props.labels.clone());
+    let route_labels = props.route_labels.or_defaults();
+    let routes: Rc<[WorldMapResolvedRoute]> = Rc::from(resolve_world_map_routes(
+        &props.routes,
+        &countries,
+        &labels,
+        &route_labels,
+    ));
     let selection = use_controllable(
         props.selected_country.clone(),
         || props.default_selected_country.clone().unwrap_or_default(),
@@ -239,10 +329,11 @@ pub fn WorldMap(props: WorldMapProps) -> Element {
     rsx! {
         figure {
             class,
-            "data-animated": "{props.animated}",
+            "data-animated": animated,
             "data-initial-view": initial_view.map(WorldMapInitialView::as_str),
             "data-interactive": "{interactive}",
             "data-slot": "world-map",
+            "data-ui-dots-root": canvas,
             "data-variant": variant.as_str(),
             ..props.attributes,
             if props.heading.is_some() || props.description.is_some() {
@@ -415,7 +506,18 @@ pub fn WorldMap(props: WorldMapProps) -> Element {
                                 }
                             }
                         }
-                        g { "aria-hidden": "true", class: "ui-world-map__countries",
+                        if !routes.is_empty() {
+                            mask { id: "{route_room}",
+                                rect { fill: "white", height: "400", width: "1000" }
+                                for route in routes.iter() {
+                                    path { key: "{route.id}", class: "ui-world-map__route-room", d: "{route.path}" }
+                                }
+                            }
+                        }
+                        g {
+                            "aria-hidden": "true",
+                            class: "ui-world-map__countries",
+                            "mask": (!routes.is_empty()).then(|| format!("url(#{route_room})")),
                             for country in countries.iter() {
                                 {
                                     let is_highlighted = highlighted.iter().any(|id| *id == country.id);
@@ -453,6 +555,9 @@ pub fn WorldMap(props: WorldMapProps) -> Element {
                                     }
                                 }
                             }
+                        }
+                        if !routes.is_empty() {
+                            RouteLayer { routes: routes.clone() }
                         }
                         if !markers.is_empty() {
                             g { "aria-hidden": "true", class: "ui-world-map__markers",
@@ -506,8 +611,109 @@ pub fn WorldMap(props: WorldMapProps) -> Element {
                     }
                 }
             }
+            if !routes.is_empty() {
+                ul { aria_label: "{route_labels.list}", class: "ui-sr-only",
+                    for route in routes.iter() {
+                        li { key: "{route.id}", "{route.label}" }
+                    }
+                }
+            }
             if let Some(caption) = props.caption.clone() {
                 figcaption { "{caption}" }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::LumenTheme;
+    use crate::inputs::number_field_host::set_scripting_for_tests;
+
+    /// A map with a planned and a done route, on a renderer with or without scripting.
+    fn trips(scripting: Option<bool>) -> String {
+        set_scripting_for_tests(scripting);
+        let html = dioxus_ssr::render_element(rsx! {
+            LumenTheme {
+                WorldMap {
+                    countries: Vec::new(),
+                    label: "Trips",
+                    routes: vec![
+                        WorldMapRoute::new((4.7, -74.1, "Bogotá"), (38.7, -9.1, "Lisbon")),
+                        WorldMapRoute::new((38.7, -9.1, "Lisbon"), (35.7, 139.7, "Tokyo"))
+                            .with_status(WorldMapRouteStatus::Done),
+                    ],
+                }
+            }
+        });
+        set_scripting_for_tests(None);
+        html
+    }
+
+    /// The tags with exactly this class, in order.
+    fn tags<'a>(html: &'a str, class: &str) -> Vec<&'a str> {
+        let class = format!("class=\"{class}\"");
+
+        html.split('<').filter(|tag| tag.contains(&class)).collect()
+    }
+
+    fn mask_id(html: &str) -> &str {
+        html.split_once("<mask id=\"")
+            .and_then(|(_, rest)| rest.split_once('"'))
+            .map(|(id, _)| id)
+            .expect("the map has a mask")
+    }
+
+    #[test]
+    fn the_land_gives_way_to_routes_through_a_mask_of_its_own() {
+        let html = trips(None);
+        let id = mask_id(&html);
+
+        assert!(id.ends_with("-route-room"), "{id}");
+        assert!(
+            tags(&html, "ui-world-map__countries")[0].contains(&format!("mask=\"url(#{id})\"")),
+            "{html}"
+        );
+        assert_eq!(tags(&html, "ui-world-map__route-room").len(), 2);
+        assert_eq!(tags(&html, "ui-world-map__route").len(), 2);
+        // Two maps on one page never share a mask.
+        assert_ne!(id, mask_id(&trips(None)));
+    }
+
+    #[test]
+    fn a_map_without_routes_has_no_route_markup() {
+        let html = dioxus_ssr::render_element(rsx! {
+            WorldMap {
+                countries: Vec::new(),
+                label: "Trips",
+                routes: vec![WorldMapRoute::new("ZZ", (f64::NAN, 0.0))],
+            }
+        });
+
+        assert!(!html.contains("mask"), "{html}");
+        assert!(!html.contains("route"), "{html}");
+        assert!(!html.contains("Routes"), "{html}");
+    }
+
+    #[test]
+    fn routes_have_literal_paints_on_native_only() {
+        let native = trips(Some(false));
+        let lines = tags(&native, "ui-world-map__route");
+
+        for line in &lines {
+            assert!(line.contains("fill=\"none\""), "{line}");
+            assert!(line.contains("stroke=\"rgb("), "{line}");
+        }
+
+        // The pattern tells the status apart, also in one color.
+        assert!(lines[0].contains("stroke-dasharray="), "{}", lines[0]);
+        assert!(!lines[1].contains("stroke-dasharray="), "{}", lines[1]);
+
+        for scripting in [None, Some(true)] {
+            for line in tags(&trips(scripting), "ui-world-map__route") {
+                assert!(!line.contains("stroke"), "{line}");
+                assert!(!line.contains("fill"), "{line}");
             }
         }
     }

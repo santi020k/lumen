@@ -14,8 +14,108 @@
 }
 
 @layer lumen.components {
+  input.ui-search-field:not(:where(.ui-input-group:has(> .ui-icon, > lumen-icon) *)) {
+    --_ui-search-ink: var(--ink-muted);
+    --_ui-search-inset: var(--ui-field-padding, var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem)));
+    --_ui-field-radius: var(--_ui-search-radius, 999px);
+
+    padding-inline: calc(var(--_ui-search-inset) + 1.5rem) max(var(--_ui-search-inset), 0.5rem);
+    text-overflow: ellipsis;
+    background-image:
+      radial-gradient(
+        circle closest-side,
+        transparent calc(100% - 1.85px),
+        hsl(var(--_ui-search-ink)) calc(100% - 1.35px),
+        hsl(var(--_ui-search-ink)) calc(100% - 0.35px),
+        transparent 100%
+      ),
+      linear-gradient(
+        45deg,
+        transparent calc(50% - 0.8px),
+        hsl(var(--_ui-search-ink)) calc(50% - 0.8px),
+        hsl(var(--_ui-search-ink)) calc(50% + 0.8px),
+        transparent calc(50% + 0.8px)
+      );
+    background-position:
+      var(--_ui-search-side, left) calc(var(--_ui-search-inset) + var(--_ui-search-ring-offset, 0.0833rem)) top
+      calc(50% + var(--_ui-search-shift, 0rem) - 0.0417rem),
+      var(--_ui-search-side, left) calc(var(--_ui-search-inset) + var(--_ui-search-handle-offset, 0.6667rem)) top
+      calc(50% + var(--_ui-search-shift, 0rem) + 0.2917rem);
+    background-size:
+      0.75rem 0.75rem,
+      0.25rem 0.25rem;
+    background-repeat: no-repeat;
+  }
+}
+
+@layer lumen.components {
+  input.ui-search-field:focus-visible {
+    --_ui-search-ink: var(--ink-soft);
+  }
+}
+
+@layer lumen.components {
+  .ui-search-field:placeholder-shown::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-search-field::-webkit-search-decoration {
+    appearance: none;
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    input.ui-search-field:not(:where(.ui-input-group:has(> .ui-icon, > lumen-icon) *)) {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='CanvasText' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m17 17 5 5'/%3E%3C/svg%3E");
+      background-position: var(--_ui-search-side, left) var(--_ui-search-inset) top
+        calc(50% + var(--_ui-search-shift, 0rem));
+      background-size: 1rem;
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-search-dialog__control > .ui-search-field {
     flex: 1;
     min-width: 0;
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
+    .ui-search-field {
+      --_ui-search-radius: var(--ui-radius);
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+    .ui-search-field {
+      --_ui-search-radius: 0px;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-search-field {
+        --_ui-search-shift: 0.55rem;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > lumen-search-field > .ui-search-field {
+        --_ui-search-shift: 0.55rem;
+      }
+    }
   }
 }

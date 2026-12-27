@@ -10,8 +10,15 @@ const astroControl = (hook: string, host: string) => ({
 
 export const amountFieldScope = astroControl('[data-ui-amount-field]', 'lumen-amount-field')
 export const comboboxScope = astroControl('[data-ui-combobox]', 'lumen-combobox')
+export const numberFieldScope = astroControl('[data-ui-number-field]', 'lumen-number-field')
 export const scrollCueScope = astroControl('[data-ui-scroll-cue]', 'lumen-table')
 export const shareButtonScope = astroControl('[data-ui-share-native]', 'lumen-share-links')
+// A read-only rating needs no behavior, so it doesn't load any.
+export const ratingScope = {
+  selector: '[data-ui-rating]:not([data-readonly="true"], [data-ui-owner], [data-ui-owner] *)',
+  refreshSelector: '[data-ui-rating]'
+}
+export const transferScope = astroControl('[data-ui-transfer]', 'lumen-transfer')
 
 export const matchesScope = (scope: ParentNode, selector: string): boolean =>
   (isElement(scope) && scope.matches(selector)) || scope.querySelector(selector) !== null

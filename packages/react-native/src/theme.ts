@@ -5,6 +5,7 @@ import {
   normalizeLumenMotionIntensity
 } from '@santi020k/lumen-core/motion-intensity'
 
+import { dotsTreatment } from './dots-treatment.js'
 import {
   type LumenSurfaceMaterial,
   type LumenThemePreset,
@@ -283,6 +284,15 @@ const recolorsBrandFill = (base: LumenColorPalette, overrides: Partial<LumenColo
   (overrides?.brandSolid !== undefined && !sameColor(overrides.brandSolid, base.brandSolid)) ||
   (overrides?.onBrand !== undefined && !sameColor(overrides.onBrand, base.onBrand))
 
+type LumenMarkedAppearance = LumenAppearance & { [dotsTreatment]?: true }
+
+/** Whether a resolved theme carries the built-in Dots treatments. Internal to the package. */
+export const hasLumenDotsTreatments = (theme: Pick<LumenTheme, 'appearance'>): boolean => {
+  const appearance = theme.appearance
+
+  return appearance !== undefined && dotsTreatment in appearance && appearance[dotsTreatment] === true
+}
+
 // With bundled fonts, every foundation preset (default and Glass) uses Inter, as on the web; a
 // definition brings its own typography.
 const defaultFontAppearance = (options: LumenThemeOptions): Pick<LumenAppearance, 'fontFamily'> => {
@@ -329,15 +339,20 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
       }
     : undefined
 
+  const appearance: LumenMarkedAppearance = {
+    borderWidth: preset.borderWidth,
+    material: preset.material,
+    ...defaultFontAppearance(options),
+    ...definitionAppearance(definition, scheme, { fonts, recolored }),
+    // An explicit `appearance.brandGradient` survives a recolor.
+    ...options.appearance
+  }
+
+  // Color overrides keep the marker, so a palette over Dots recolors its treatments.
+  if (definition && dotsTreatment in definition && definition[dotsTreatment] === true) appearance[dotsTreatment] = true
+
   return {
-    appearance: {
-      borderWidth: preset.borderWidth,
-      material: preset.material,
-      ...defaultFontAppearance(options),
-      ...definitionAppearance(definition, scheme, { fonts, recolored }),
-      // An explicit `appearance.brandGradient` survives a recolor.
-      ...options.appearance
-    },
+    appearance,
     chartColors: { ...lumenChartColorTokens[scheme], ...chartColors, ...options.chartColors },
     colors,
     durations: scaleLumenDurations(motion.durationScale),

@@ -198,6 +198,8 @@ test('local platform checks use the canonical tests and never update baselines o
 
   assert.ok(web.includes('pnpm --filter @santi020k/lumen-figma-plugin run package'))
 
+  assert.ok(rust.includes('bash scripts/check-zbus-backports.sh'))
+
   assert.ok(rust.includes('for features in none icon-names locale-data default'))
 
   assert.ok(rust.includes('cargo run --locked --release --example feature_size'))

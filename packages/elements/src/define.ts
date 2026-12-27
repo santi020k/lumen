@@ -1,8 +1,8 @@
 import {
   bindLumenCalendarPointerFocus,
-  bindLumenFormBlurValidation,
   bindLumenRecordTable,
   bindLumenTabIndicator,
+  blockLumenDisabledFileDrag,
   coerceThemeBuilderExportFormat,
   coerceThemeBuilderMode,
   coerceThemeBuilderScheme,
@@ -16,11 +16,14 @@ import {
   createLumenKanbanMoveDetail,
   createLumenMotionGroupController,
   createLumenPaginationModel,
+  createLumenRatingController,
+  createLumenTransferController,
   createThemeBuilderTokens,
-  executeLumenRichTextCommand,
+  dropLumenFiles,
   exportThemeBuilderValue,
   formatLumenDataTableCell,
   formatLumenLanguageLabel,
+  formatLumenRatingStarLabel,
   getLumenDataTableCellSortValue,
   getLumenDataTableColumnTitle,
   getLumenDataTableRecordRows,
@@ -29,10 +32,9 @@ import {
   getLumenRichTextShortcut,
   getLumenTableCellClasses,
   getLumenTableHeaderClasses,
+  insertLumenMention,
   isLumenDarkTheme,
   isLumenDateBoundsValid,
-  isLumenFieldErrorShown,
-  isLumenRichTextToggleCommand,
   type LumenAttachmentPreviewController,
   type LumenComponentName,
   type LumenDataTableColumn,
@@ -48,18 +50,21 @@ import {
   type LumenPaginationModel,
   type LumenPaginationModelItem,
   type LumenPaginationStep,
-  type LumenRichTextChangeDetail,
-  type LumenRichTextCommandDetail,
+  type LumenRatingController,
   type LumenTableRecordSlot,
   type LumenTabsChangeDetail,
   type LumenThemeBuilderExportFormat,
   type LumenThemeBuilderScheme,
   type LumenThemeTokens,
+  type LumenTransferController,
   lumenComponentNames,
   lumenDataTableDefaults,
+  lumenRatingDefaults,
+  matchLumenMention,
   normalizeLumenAnimatedNumberVariant,
   normalizeLumenLocales,
   normalizeLumenProgress,
+  normalizeLumenThemeTransition,
   normalizeThemeBuilderHex,
   observeLumenRootTheme,
   parseLumenDate as parseCalendarDate,
@@ -81,12 +86,30 @@ import {
   resolveLumenTableRecordSlots,
   resolveLumenThemeToggleOptions,
   restoreLumenStoredTheme,
+  runLumenThemeDots,
   scoreThemeContrast,
   scrollLumenTabIntoView,
   splitLumenOdometer,
+  syncLumenDateRangeBounds,
   tuneThemeContrast,
   widenLumenDataTableDetailRows
 } from '@santi020k/lumen-core'
+import {
+  addLumenCalendarDays as addCalendarDays,
+  addLumenCalendarMonths as addCalendarMonths,
+  clampLumenCalendarDate as clampCalendarDate,
+  compareLumenCalendarDates as compareCalendarDates,
+  createLumenCalendarDate as createCalendarDate,
+  formatLumenCalendarDate as formatCalendarDate,
+  formatLumenCalendarMonth as formatCalendarMonth,
+  getLumenCalendarGridStart as getCalendarGridStart,
+  getLumenCalendarToday as getCalendarToday,
+  getLumenCalendarFocusDate,
+  isLumenCalendarDateDisabled,
+  type LumenCalendarAvailability,
+  parseLumenCalendarMonth as parseCalendarMonth,
+  startOfLumenCalendarMonth as startOfCalendarMonth
+} from '@santi020k/lumen-core/calendar'
 import {
   Check,
   ChevronLeft,
@@ -97,10 +120,19 @@ import {
   EyeOff,
   Moon,
   MoveHorizontal,
+  Star,
   Sun
 } from '@santi020k/lumen-core/component-icons'
+import { enhanceLumenForm } from '@santi020k/lumen-core/form-controller'
 import { loadLumenIcon, renderLoadedLumenIconSvg } from '@santi020k/lumen-core/icon-loader'
+import { bindLumenListBoxProxy } from '@santi020k/lumen-core/list-box'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
+import {
+  dispatchLumenRichTextChange,
+  getLumenRichTextControlValue,
+  runLumenRichTextEditorCommand,
+  syncLumenRichTextControls
+} from '@santi020k/lumen-core/rich-text'
 import { LumenBreadcrumbBehaviorElement } from './breadcrumb-behavior.js'
 import { isLumenChartElementName, type LumenChartElementName } from './chart-element-names.js'
 import {
@@ -158,12 +190,122 @@ import {
   lumenDialogFormElementConfig
 } from './components/dialog-form.js'
 import {
+  LumenDotCursorElement as GranularLumenDotCursorElement,
+  LumenDotMorphElement as GranularLumenDotMorphElement,
+  LumenDotTextElement as GranularLumenDotTextElement,
+  lumenDotCursorElementConfig,
+  lumenDotMorphElementConfig,
+  lumenDotTextElementConfig
+} from './components/dot-art.js'
+import {
+  LumenAnimationTimelineElement as GranularLumenAnimationTimelineElement,
+  LumenCanvasToolbarElement as GranularLumenCanvasToolbarElement,
+  LumenDotAudioElement as GranularLumenDotAudioElement,
+  LumenDotBorderElement as GranularLumenDotBorderElement,
+  LumenDotBurstElement as GranularLumenDotBurstElement,
+  LumenDotConstellationElement as GranularLumenDotConstellationElement,
+  LumenDotCounterElement as GranularLumenDotCounterElement,
+  LumenDotDissolveElement as GranularLumenDotDissolveElement,
+  LumenDotDrawingElement as GranularLumenDotDrawingElement,
+  LumenDotGeometryElement as GranularLumenDotGeometryElement,
+  LumenDotGradientElement as GranularLumenDotGradientElement,
+  LumenDotIllustrationElement as GranularLumenDotIllustrationElement,
+  LumenDotMagnetElement as GranularLumenDotMagnetElement,
+  LumenDotPageTransitionElement as GranularLumenDotPageTransitionElement,
+  LumenDotPhysicsElement as GranularLumenDotPhysicsElement,
+  LumenDotPosterElement as GranularLumenDotPosterElement,
+  LumenDotReadingProgressElement as GranularLumenDotReadingProgressElement,
+  LumenDotRevealElement as GranularLumenDotRevealElement,
+  LumenDotSceneElement as GranularLumenDotSceneElement,
+  LumenDotScrambleElement as GranularLumenDotScrambleElement,
+  LumenDotScrollElement as GranularLumenDotScrollElement,
+  LumenDotSequenceElement as GranularLumenDotSequenceElement,
+  LumenDotSignatureElement as GranularLumenDotSignatureElement,
+  LumenDotSpectrumElement as GranularLumenDotSpectrumElement,
+  LumenDotTickerElement as GranularLumenDotTickerElement,
+  LumenDotTrailElement as GranularLumenDotTrailElement,
+  LumenDotTransitionElement as GranularLumenDotTransitionElement,
+  LumenDotTypographyElement as GranularLumenDotTypographyElement,
+  LumenGradientEditorElement as GranularLumenGradientEditorElement,
+  LumenKeyframeEditorElement as GranularLumenKeyframeEditorElement,
+  LumenPresetGalleryElement as GranularLumenPresetGalleryElement,
+  lumenAnimationTimelineElementConfig,
+  lumenCanvasToolbarElementConfig,
+  lumenDotAudioElementConfig,
+  lumenDotBorderElementConfig,
+  lumenDotBurstElementConfig,
+  lumenDotConstellationElementConfig,
+  lumenDotCounterElementConfig,
+  lumenDotDissolveElementConfig,
+  lumenDotDrawingElementConfig,
+  lumenDotGeometryElementConfig,
+  lumenDotGradientElementConfig,
+  lumenDotIllustrationElementConfig,
+  lumenDotMagnetElementConfig,
+  lumenDotPageTransitionElementConfig,
+  lumenDotPhysicsElementConfig,
+  lumenDotPosterElementConfig,
+  lumenDotReadingProgressElementConfig,
+  lumenDotRevealElementConfig,
+  lumenDotSceneElementConfig,
+  lumenDotScrambleElementConfig,
+  lumenDotScrollElementConfig,
+  lumenDotSequenceElementConfig,
+  lumenDotSignatureElementConfig,
+  lumenDotSpectrumElementConfig,
+  lumenDotTickerElementConfig,
+  lumenDotTrailElementConfig,
+  lumenDotTransitionElementConfig,
+  lumenDotTypographyElementConfig,
+  lumenGradientEditorElementConfig,
+  lumenKeyframeEditorElementConfig,
+  lumenPresetGalleryElementConfig
+} from './components/dot-effects.js'
+import {
+  LumenDotChartElement as GranularLumenDotChartElement,
+  LumenDotFlowElement as GranularLumenDotFlowElement,
+  LumenDotGlobeElement as GranularLumenDotGlobeElement,
+  LumenDotImageElement as GranularLumenDotImageElement,
+  LumenDotProgressElement as GranularLumenDotProgressElement,
+  LumenDotWaveElement as GranularLumenDotWaveElement,
+  lumenDotChartElementConfig,
+  lumenDotFlowElementConfig,
+  lumenDotGlobeElementConfig,
+  lumenDotImageElementConfig,
+  lumenDotProgressElementConfig,
+  lumenDotWaveElementConfig
+} from './components/dot-views.js'
+import {
+  LumenDotFieldElement as GranularLumenDotFieldElement,
+  LumenDotShapeElement as GranularLumenDotShapeElement,
+  LumenDotStatusElement as GranularLumenDotStatusElement,
+  LumenDotSurfaceElement as GranularLumenDotSurfaceElement,
+  LumenDotVeilElement as GranularLumenDotVeilElement,
+  lumenDotFieldElementConfig,
+  lumenDotShapeElementConfig,
+  lumenDotStatusElementConfig,
+  lumenDotSurfaceElementConfig,
+  lumenDotVeilElementConfig
+} from './components/dots.js'
+import { LumenFieldElement as GranularLumenFieldElement, lumenFieldElementConfig } from './components/field.js'
+import {
+  LumenChoiceListElement as GranularLumenChoiceListElement,
+  LumenFieldGroupElement as GranularLumenFieldGroupElement,
+  LumenFormActionsElement as GranularLumenFormActionsElement,
+  LumenFormSectionElement as GranularLumenFormSectionElement,
+  lumenChoiceListElementConfig,
+  lumenFieldGroupElementConfig,
+  lumenFormActionsElementConfig,
+  lumenFormSectionElementConfig
+} from './components/form-layout.js'
+import {
   LumenCardContentElement as GranularLumenCardContentElement,
   LumenCardDescriptionElement as GranularLumenCardDescriptionElement,
   LumenCardFooterElement as GranularLumenCardFooterElement,
   LumenCardHeaderElement as GranularLumenCardHeaderElement,
   LumenCardTitleElement as GranularLumenCardTitleElement,
   LumenContainerElement as GranularLumenContainerElement,
+  // biome-ignore lint/suspicious/noDeprecatedImports: the full catalog registers Direction for the rest of Lumen 7.
   LumenDirectionElement as GranularLumenDirectionElement,
   LumenGridElement as GranularLumenGridElement,
   LumenLabelElement as GranularLumenLabelElement,
@@ -229,7 +371,12 @@ import {
   LumenMediaViewportElement as GranularLumenMediaViewportElement,
   lumenMediaViewportElementConfig
 } from './components/media-viewport.js'
+import {
+  LumenMotionToggleElement as GranularLumenMotionToggleElement,
+  lumenMotionToggleElementConfig
+} from './components/motion-toggle.js'
 import { LumenPageNavElement as GranularLumenPageNavElement, lumenPageNavElementConfig } from './components/page-nav.js'
+import { LumenQRCodeElement as GranularLumenQRCodeElement, lumenQRCodeElementConfig } from './components/qr-code.js'
 import {
   LumenReorderableListElement as GranularLumenReorderableListElement,
   lumenReorderableListElementConfig
@@ -250,6 +397,7 @@ import {
   lumenSearchDialogElementConfig,
   lumenSearchDialogTriggerElementConfig
 } from './components/search-dialog.js'
+import { LumenSeatMapElement as GranularLumenSeatMapElement, lumenSeatMapElementConfig } from './components/seat-map.js'
 import {
   LumenSecretValueElement as GranularLumenSecretValueElement,
   lumenSecretValueElementConfig
@@ -330,6 +478,7 @@ import {
   LumenTextRollElement as GranularLumenTextRollElement,
   lumenTextRollElementConfig
 } from './components/text-roll.js'
+import { LumenThreadElement as GranularLumenThreadElement, lumenThreadElementConfig } from './components/thread.js'
 import {
   LumenTimelineElement as GranularLumenTimelineElement,
   lumenTimelineElementConfig
@@ -347,6 +496,10 @@ import {
   lumenMotionGroupElementConfig,
   lumenVisualEffectElementConfig
 } from './components/visual-interactions.js'
+import {
+  LumenVoiceRecorderElement as GranularLumenVoiceRecorderElement,
+  lumenVoiceRecorderElementConfig
+} from './components/voice-recorder.js'
 import {
   LumenWorkspacePanelElement as GranularLumenWorkspacePanelElement,
   lumenWorkspacePanelElementConfig
@@ -404,6 +557,14 @@ import {
   type LumenElementConstructor,
   setAttributeIfChanged
 } from './element-base.js'
+import { syncLumenLiquid } from './liquid.js'
+import {
+  clearLumenLivingIcon,
+  hasLumenLivingIcon,
+  lumenLivingIconAttributes,
+  readLumenLivingIcon,
+  syncLumenLivingIcon
+} from './living-icon.js'
 import { lumenMotionDurationClasses, lumenRevealDistanceClasses } from './motion-classes.js'
 import {
   observedAttributeNames,
@@ -420,14 +581,6 @@ export { LumenAmountFieldElement }
 type ToastPlacement = 'bottom-center' | 'bottom-left' | 'bottom-right' | 'top-center' | 'top-left' | 'top-right'
 
 type ToastVariant = string
-
-type NativeFormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-
-interface RichTextCommandDocument {
-  execCommand?: (command: string, showUi?: boolean, value?: string) => boolean
-  queryCommandState?: (command: string) => boolean
-  queryCommandValue?: (command: string) => string
-}
 
 export interface ToastAction {
   event?: string
@@ -468,7 +621,6 @@ const fieldControlSelector = [
 
 const fieldDescriptionSelector = '[data-ui-field-hint], [data-ui-field-error], .ui-field__hint, .ui-field__error'
 
-const fieldErrorSelector = '[data-ui-field-error], .ui-field__error'
 const richTextEditorSelector = '[data-ui-rich-text-editor]'
 const richTextEditorCommandSelector = '[data-ui-editor-command]'
 
@@ -856,12 +1008,7 @@ const elementConfigs = {
     tagName: 'lumen-error-summary'
   },
   Eyebrow: { baseClassName: 'ui-eyebrow', tagName: 'lumen-eyebrow' },
-  Field: {
-    attributeClasses: glassAttributeClasses('ui-field--glass'),
-    baseClassName: 'ui-field',
-    defaults: { 'data-ui-field': '' },
-    tagName: 'lumen-field'
-  },
+  Field: lumenFieldElementConfig,
   FieldError: {
     baseClassName: 'ui-field-error',
     defaults: { 'data-ui-field-error': '' },
@@ -869,6 +1016,14 @@ const elementConfigs = {
   },
   FeatureGrid: lumenFeatureGridElementConfig,
   FloatingBadge: {
+    attributeClasses: {
+      placement: {
+        'bottom-end': 'ui-floating-badge--bottom-end',
+        'bottom-start': 'ui-floating-badge--bottom-start',
+        'top-end': 'ui-floating-badge--top-end',
+        'top-start': 'ui-floating-badge--top-start'
+      }
+    },
     baseClassName: 'ui-floating-badge',
     tagName: 'lumen-floating-badge'
   },
@@ -953,9 +1108,12 @@ const elementConfigs = {
     defaults: { 'data-ui-input-otp': '', 'data-ui-input-otp-length': '6' },
     tagName: 'lumen-input-otp'
   },
+  VoiceRecorder: lumenVoiceRecorderElementConfig,
+  SeatMap: lumenSeatMapElementConfig,
   NumberField: {
     baseClassName: 'ui-input ui-number-field',
     defaults: { type: 'number' },
+    observedAttributes: ['decrement-label', 'increment-label'],
     tagName: 'lumen-number-field'
   },
   Item: {
@@ -1092,7 +1250,7 @@ const elementConfigs = {
       role: 'progressbar',
       value: '0'
     },
-    observedAttributes: ['value-label'],
+    observedAttributes: ['value-label', 'liquid'],
     tagName: 'lumen-progress'
   },
   Prose: {
@@ -1208,7 +1366,7 @@ const elementConfigs = {
     attributeClasses: glassAttributeClasses('ui-tabs--glass'),
     baseClassName: 'ui-tabs',
     defaults: { 'data-ui-tabs': '' },
-    observedAttributes: ['glass', 'indicator'],
+    observedAttributes: ['glass', 'indicator', 'liquid'],
     tagName: 'lumen-tabs'
   },
   TagGroup: {
@@ -1294,6 +1452,56 @@ const elementConfigs = {
     tagName: 'lumen-language-toggle'
   },
   Particles: { baseClassName: 'ui-particles', tagName: 'lumen-particles' },
+  DotChart: lumenDotChartElementConfig,
+  DotBorder: lumenDotBorderElementConfig,
+  DotBurst: lumenDotBurstElementConfig,
+  DotConstellation: lumenDotConstellationElementConfig,
+  DotDrawing: lumenDotDrawingElementConfig,
+  DotScroll: lumenDotScrollElementConfig,
+  DotCounter: lumenDotCounterElementConfig,
+  DotDissolve: lumenDotDissolveElementConfig,
+  DotMagnet: lumenDotMagnetElementConfig,
+  DotPageTransition: lumenDotPageTransitionElementConfig,
+  DotPoster: lumenDotPosterElementConfig,
+  DotReadingProgress: lumenDotReadingProgressElementConfig,
+  DotReveal: lumenDotRevealElementConfig,
+  DotScramble: lumenDotScrambleElementConfig,
+  DotTicker: lumenDotTickerElementConfig,
+  DotTypography: lumenDotTypographyElementConfig,
+  DotScene: lumenDotSceneElementConfig,
+  DotSequence: lumenDotSequenceElementConfig,
+  DotGeometry: lumenDotGeometryElementConfig,
+  DotAudio: lumenDotAudioElementConfig,
+  DotPhysics: lumenDotPhysicsElementConfig,
+  DotIllustration: lumenDotIllustrationElementConfig,
+  DotGradient: lumenDotGradientElementConfig,
+  DotSignature: lumenDotSignatureElementConfig,
+  AnimationTimeline: lumenAnimationTimelineElementConfig,
+  KeyframeEditor: lumenKeyframeEditorElementConfig,
+  GradientEditor: lumenGradientEditorElementConfig,
+  CanvasToolbar: lumenCanvasToolbarElementConfig,
+  PresetGallery: lumenPresetGalleryElementConfig,
+  DotSpectrum: lumenDotSpectrumElementConfig,
+  DotTrail: lumenDotTrailElementConfig,
+  DotTransition: lumenDotTransitionElementConfig,
+  DotCursor: lumenDotCursorElementConfig,
+  DotField: lumenDotFieldElementConfig,
+  DotFlow: lumenDotFlowElementConfig,
+  DotGlobe: lumenDotGlobeElementConfig,
+  DotImage: lumenDotImageElementConfig,
+  DotMorph: lumenDotMorphElementConfig,
+  DotProgress: lumenDotProgressElementConfig,
+  DotShape: lumenDotShapeElementConfig,
+  DotStatus: lumenDotStatusElementConfig,
+  DotSurface: lumenDotSurfaceElementConfig,
+  DotText: lumenDotTextElementConfig,
+  DotVeil: lumenDotVeilElementConfig,
+  DotWave: lumenDotWaveElementConfig,
+  MotionToggle: lumenMotionToggleElementConfig,
+  ChoiceList: lumenChoiceListElementConfig,
+  FieldGroup: lumenFieldGroupElementConfig,
+  FormActions: lumenFormActionsElementConfig,
+  FormSection: lumenFormSectionElementConfig,
   AnimatedNumber: {
     attributeClasses: {
       duration: lumenMotionDurationClasses,
@@ -1399,8 +1607,10 @@ const elementConfigs = {
   Rating: {
     attributeClasses: { readonly: { true: 'ui-rating--readonly' } },
     baseClassName: 'ui-rating',
+    observedAttributes: ['max', 'star-label', 'value'],
     tagName: 'lumen-rating'
   },
+  Thread: lumenThreadElementConfig,
   Timeline: lumenTimelineElementConfig,
   Timer: lumenTimerElementConfig,
   AnimatedLogo: {
@@ -1574,7 +1784,7 @@ const elementConfigs = {
     defaults: { 'data-ui-mentions': '' },
     tagName: 'lumen-mentions'
   },
-  QRCode: { baseClassName: 'ui-qr-code', tagName: 'lumen-qr-code' },
+  QRCode: lumenQRCodeElementConfig,
   Watermark: {
     baseClassName: 'ui-watermark',
     defaults: { 'data-ui-watermark': '' },
@@ -1611,228 +1821,10 @@ const parseMotionDuration = (value: string): number => {
 
 // Markup whose behavior another adapter owns, such as a React island, is never enhanced here.
 const isOwnedByAnotherAdapter = (root: Element): boolean => root.hasAttribute('data-ui-owner')
-const forwardedAttributes = ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-errormessage'] as const
-// A new select id changes which labels name it.
-const observedAttributes = [...forwardedAttributes, 'aria-invalid', 'disabled', 'form', 'id', 'required']
-
-// The first invalid control owns focus so several invalid fields do not race for it.
-const isFirstInvalidControl = (select: HTMLSelectElement): boolean => {
-  const form = select.form
-
-  if (!form) return true
-
-  for (const element of form.elements) {
-    if (element.matches(':invalid') && element.tagName !== 'FIELDSET') return element === select
-  }
-
-  return true
-}
 
 const setOptionalAttribute = (element: HTMLElement, name: string, value: string | null): void => {
   if (value === null) element.removeAttribute(name)
   else element.setAttribute(name, value)
-}
-
-const syncListBoxName = (
-  root: HTMLElement,
-  select: HTMLSelectElement,
-  list: HTMLElement,
-  listOwned: ReadonlySet<string>,
-  createLabelId: () => string
-): void => {
-  for (const name of forwardedAttributes) {
-    if (listOwned.has(name)) continue
-
-    setOptionalAttribute(
-      list,
-      name,
-      select.getAttribute(name) ?? (name === 'aria-label' ? root.getAttribute('aria-label') : null)
-    )
-  }
-
-  if (listOwned.has('aria-labelledby') || list.hasAttribute('aria-label') || list.hasAttribute('aria-labelledby'))
-    return
-
-  const labelIds = [...select.labels].map(label => {
-    label.id ||= createLabelId()
-
-    return label.id
-  })
-
-  if (labelIds.length) list.setAttribute('aria-labelledby', labelIds.join(' '))
-}
-
-const mayHoldListBoxLabel = (node: Node, root: HTMLElement): boolean => {
-  // Adoption preserves a node's original realm, so instanceof the destination Element is insufficient.
-  if (node.nodeType !== 1) return false
-
-  const element = node as Element
-
-  return (
-    ['LABEL', 'FORM'].includes(element.nodeName) ||
-    element.contains(root) ||
-    element.querySelector('label, form') !== null
-  )
-}
-
-// Only label insertions, removals, `for` or `id` changes, or moving the list itself can change its labels.
-const affectsListBoxLabels = (records: readonly MutationRecord[], root: HTMLElement): boolean =>
-  records.some(record =>
-    record.type === 'attributes'
-      ? ['LABEL', 'FORM', 'SELECT'].includes(record.target.nodeName)
-      : [...record.addedNodes, ...record.removedNodes].some(node => mayHoldListBoxLabel(node, root))
-  )
-
-/**
- * Once a list box is enhanced the visible list is its only focus stop and accessible control, while the
- * native select keeps form submission, validation, and reset. Naming, description, error, required, and
- * disabled semantics follow the select as they change, focus that reaches the select moves to the list,
- * and native invalid events mark the list invalid until a valid change or an accepted reset. Consumer
- * `aria-invalid` on the select always wins over generated state. External labels are followed while the root
- * is connected; the returned function resynchronizes a root that was removed and inserted again.
- */
-const bindListBoxProxy = (
-  root: HTMLElement,
-  select: HTMLSelectElement,
-  list: HTMLElement,
-  createLabelId: () => string,
-  onResetAccepted?: () => void
-): (() => void) => {
-  // Attributes authored on the list itself stay under the author's control.
-  const listOwned = new Set<string>(forwardedAttributes.filter(name => list.hasAttribute(name)))
-  let generatedInvalid = false
-  let resetForm: HTMLFormElement | null = null
-
-  const syncState = (): void => {
-    select.tabIndex = -1
-
-    select.setAttribute('aria-hidden', 'true')
-
-    syncListBoxName(root, select, list, listOwned, createLabelId)
-
-    setOptionalAttribute(list, 'aria-required', select.required ? 'true' : null)
-
-    // A select that is valid again or barred from validation, such as disabled or no longer required, is not invalid.
-    if (!select.willValidate || select.validity.valid) generatedInvalid = false
-
-    setOptionalAttribute(
-      list,
-      'aria-invalid',
-      select.getAttribute('aria-invalid') ?? (generatedInvalid ? 'true' : null)
-    )
-
-    list.tabIndex = select.disabled ? -1 : 0
-
-    setOptionalAttribute(list, 'aria-disabled', select.disabled ? 'true' : null)
-  }
-
-  const onReset = (event: Event): void => {
-    const form = event.currentTarget
-
-    globalThis.setTimeout(() => {
-      if (event.defaultPrevented || select.form !== form) return
-
-      generatedInvalid = false
-
-      syncState()
-
-      onResetAccepted?.()
-    })
-  }
-
-  const followForm = (): void => {
-    const next = root.isConnected ? select.form : null
-
-    if (next === resetForm) return
-
-    resetForm?.removeEventListener('reset', onReset)
-
-    resetForm = next
-
-    resetForm?.addEventListener('reset', onReset)
-  }
-
-  const sync = (): void => {
-    followForm()
-
-    syncState()
-  }
-
-  let labelObserver: MutationObserver | undefined
-  let observedDocument: Document | undefined
-
-  // The document observer stops once the root leaves, so a removed list box is not kept alive by it.
-  const followLabels = (): void => {
-    if (observedDocument !== root.ownerDocument) {
-      labelObserver?.disconnect()
-
-      labelObserver = undefined
-    }
-
-    const view = root.ownerDocument.defaultView
-
-    if (labelObserver || !view || !root.isConnected) return
-
-    observedDocument = root.ownerDocument
-
-    labelObserver = new view.MutationObserver(records => {
-      if (observedDocument !== root.ownerDocument) {
-        followLabels()
-
-        sync()
-      } else if (!root.isConnected) {
-        followForm()
-
-        labelObserver?.disconnect()
-
-        labelObserver = undefined
-      } else if (affectsListBoxLabels(records, root)) {
-        sync()
-      }
-    })
-
-    labelObserver.observe(root.ownerDocument, {
-      attributeFilter: ['for', 'form', 'id'],
-      attributes: true,
-      childList: true,
-      subtree: true
-    })
-  }
-
-  sync()
-
-  followLabels()
-
-  new MutationObserver(sync).observe(select, { attributeFilter: observedAttributes, attributes: true })
-
-  select.addEventListener('focus', () => {
-    // Only real select focus, such as a label click, moves to the list; focus moved elsewhere stays put.
-    if (select.ownerDocument.activeElement === select && !select.disabled) list.focus({ preventScroll: true })
-  })
-
-  select.addEventListener('invalid', event => {
-    event.preventDefault()
-
-    generatedInvalid = true
-
-    sync()
-
-    if (isFirstInvalidControl(select) && !select.disabled) list.focus()
-  })
-
-  select.addEventListener('change', () => {
-    if (!select.validity.valid) return
-
-    generatedInvalid = false
-
-    sync()
-  })
-
-  return () => {
-    followLabels()
-
-    sync()
-  }
 }
 
 const getScopedElements = <ScopedElement extends Element>(scope: ParentNode, selector: string): ScopedElement[] => {
@@ -1848,14 +1840,21 @@ const getScopedElements = <ScopedElement extends Element>(scope: ParentNode, sel
 const getClosestScopedElement = (scope: ParentNode, selector: string): Element | null =>
   scope instanceof Element ? scope.closest(selector) : null
 
-const isNativeFormControl = (element: EventTarget | null): element is NativeFormControl =>
-  element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement
+const getElementByIdInRoot = (node: Node, id: string): HTMLElement | null => {
+  const root = node.getRootNode()
+
+  if (root instanceof Document || root instanceof ShadowRoot) {
+    return root.getElementById(id)
+  }
+
+  return hasDocument() ? document.getElementById(id) : null
+}
 
 const getFieldControl = (root: HTMLElement): HTMLElement | null => {
   const controlId = root.dataset.uiFieldControl
 
-  if (controlId && hasDocument()) {
-    const control = document.getElementById(controlId)
+  if (controlId) {
+    const control = getElementByIdInRoot(root, controlId)
 
     if (control instanceof HTMLElement) return control
   }
@@ -1870,70 +1869,6 @@ const getFieldDescriptionId = (element: HTMLElement): string => {
 
   return element.id
 }
-
-const getFieldRoot = (control: HTMLElement): HTMLElement | null =>
-  control.closest<HTMLElement>('.ui-field, [data-ui-field]')
-
-const getValidationMessage = (control: NativeFormControl, field: HTMLElement | null): string => {
-  for (const [validityKey, attributeName] of validityMessageAttributes) {
-    if (!control.validity[validityKey]) continue
-
-    return control.getAttribute(attributeName) ?? field?.getAttribute(attributeName) ?? control.validationMessage
-  }
-
-  return control.validationMessage
-}
-
-const setFieldValidity = (control: NativeFormControl, invalid: boolean, message = ''): void => {
-  const field = getFieldRoot(control)
-
-  if (invalid) {
-    control.setAttribute('aria-invalid', 'true')
-
-    control.dataset.uiValidationInvalid = 'true'
-  } else if (control.dataset.uiValidationInvalid === 'true') {
-    control.removeAttribute('aria-invalid')
-
-    delete control.dataset.uiValidationInvalid
-  }
-
-  if (!field) return
-
-  field.dataset.invalid = String(invalid)
-
-  for (const error of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
-    error.dataset.uiValidationErrorBound = 'true'
-
-    error.hidden = !invalid
-
-    error.textContent = invalid ? message : ''
-  }
-}
-
-const validateControl = (control: NativeFormControl, form: HTMLFormElement): boolean => {
-  form.dispatchEvent(
-    new CustomEvent('ui:validate', {
-      bubbles: true,
-      detail: { control, form, value: control.value }
-    })
-  )
-
-  const invalid = !control.validity.valid
-
-  const message = invalid ? getValidationMessage(control, getFieldRoot(control)) : ''
-
-  setFieldValidity(control, invalid, message)
-
-  return !invalid
-}
-
-const getFormControls = (form: HTMLFormElement): NativeFormControl[] =>
-  [...form.elements]
-    .filter(isNativeFormControl)
-    .filter(control => !control.disabled && !(control instanceof HTMLInputElement && control.type === 'hidden'))
-
-const validateForm = (form: HTMLFormElement): NativeFormControl[] =>
-  getFormControls(form).filter(control => !validateControl(control, form))
 
 const initLumenFields = (scope: ParentNode): void => {
   for (const root of getScopedElements<HTMLElement>(scope, '.ui-field, [data-ui-field]')) {
@@ -1962,111 +1897,30 @@ const initLumenFields = (scope: ParentNode): void => {
 }
 
 const initLumenForms = (scope: ParentNode): void => {
-  for (const form of getScopedElements<HTMLFormElement>(scope, 'form[data-ui-form]')) {
-    bindLumenFormBlurValidation(form, control => {
-      const valid = validateControl(control, form)
+  for (const form of getScopedElements<HTMLFormElement>(scope, 'form[data-ui-form]')) enhanceLumenForm(form)
+}
 
-      form.dispatchEvent(
-        new CustomEvent(valid ? 'ui:valid' : 'ui:invalid', {
-          bubbles: true,
-          detail: valid ? { control, form } : { control, controls: [control], form }
-        })
-      )
-    })
+const hidePassword = new WeakMap<HTMLInputElement, () => void>()
+const passwordSubmitScopes = new WeakSet<Node>()
 
-    if (form.dataset.uiFormBound === 'true') continue
+/**
+ * Hides shown passwords once a submission is accepted, so the browser saves them as passwords and not
+ * as text. Listening above the form runs after validation, which can still cancel the event.
+ */
+const listenForPasswordSubmits = (root: HTMLElement): void => {
+  const scope = root.getRootNode()
 
-    form.dataset.uiFormBound = 'true'
+  if (passwordSubmitScopes.has(scope)) return
 
-    form.noValidate = true
+  passwordSubmitScopes.add(scope)
 
-    const setStatus = (status: 'error' | 'idle' | 'submitting'): void => {
-      form.dataset.status = status
+  scope.addEventListener('submit', event => {
+    if (event.defaultPrevented || !(event.target instanceof HTMLFormElement)) return
 
-      if (status === 'submitting') form.setAttribute('aria-busy', 'true')
-      else form.removeAttribute('aria-busy')
+    for (const control of event.target.elements) {
+      if (control instanceof HTMLInputElement) hidePassword.get(control)?.()
     }
-
-    form.addEventListener('click', event => {
-      const target = event.target
-
-      if (!(target instanceof Element)) return
-
-      const link = target.closest<HTMLAnchorElement>('[data-ui-error-summary] a[href^="#"]')
-
-      const controlId = link?.hash.slice(1)
-      const control = controlId ? document.getElementById(controlId) : null
-
-      const belongsToForm = isNativeFormControl(control)
-        ? control.form === form
-        : control instanceof HTMLElement && form.contains(control)
-
-      if (!link || !(control instanceof HTMLElement) || !belongsToForm) return
-
-      event.preventDefault()
-
-      control.focus({ preventScroll: true })
-
-      control.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    })
-
-    form.addEventListener('submit', event => {
-      if (form.dataset.status === 'submitting') {
-        event.preventDefault()
-
-        return
-      }
-
-      const invalidControls = validateForm(form)
-
-      if (invalidControls.length) {
-        event.preventDefault()
-
-        setStatus('error')
-
-        const firstInvalid = invalidControls[0]
-
-        const errorSummary = form.querySelector<HTMLElement>('[data-ui-error-summary]:not([hidden])')
-
-        if (!firstInvalid) return
-
-        form.dispatchEvent(
-          new CustomEvent('ui:invalid', {
-            bubbles: true,
-            detail: { control: firstInvalid, controls: invalidControls, form }
-          })
-        )
-
-        if (errorSummary) {
-          errorSummary.focus({ preventScroll: true })
-        } else {
-          firstInvalid.focus({ preventScroll: true })
-
-          // A field error already showing the message would be repeated by the browser's bubble.
-          if (!isLumenFieldErrorShown(firstInvalid)) firstInvalid.reportValidity()
-        }
-
-        return
-      }
-
-      form.dispatchEvent(
-        new CustomEvent('ui:valid', {
-          bubbles: true,
-          detail: { controls: getFormControls(form), form }
-        })
-      )
-
-      setStatus('submitting')
-
-      queueMicrotask(() => {
-        if (event.defaultPrevented) setStatus('idle')
-      })
-    })
-
-    form.addEventListener('reset', () => {
-      setStatus('idle')
-    })
-  }
+  })
 }
 
 const passwordToggleIconHtml = (state: 'hide' | 'show', icon: LumenIconData): string =>
@@ -2112,6 +1966,15 @@ export const enhanceLumenPasswordFields = (scope: ParentNode = document): void =
     }
 
     if (!input) continue
+
+    // Shown passwords are text fields, where browsers would otherwise correct or capitalize them.
+    for (const [attribute, value] of [
+      ['autocapitalize', 'none'],
+      ['autocorrect', 'off'],
+      ['spellcheck', 'false']
+    ] as const) {
+      if (!input.hasAttribute(attribute)) input.setAttribute(attribute, value)
+    }
 
     let toggle = root.querySelector<HTMLButtonElement>('[data-ui-password-toggle]')
 
@@ -2160,6 +2023,22 @@ export const enhanceLumenPasswordFields = (scope: ParentNode = document): void =
     input.form?.addEventListener('reset', () => {
       setVisible(false)
     })
+
+    hidePassword.set(input, () => {
+      setVisible(false)
+    })
+
+    listenForPasswordSubmits(root)
+
+    const syncDisabled = (): void => {
+      toggle.disabled = input.disabled
+    }
+
+    syncDisabled()
+
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(syncDisabled).observe(input, { attributeFilter: ['disabled'], attributes: true })
+    }
 
     const form = input.form
 
@@ -2313,7 +2192,7 @@ export const enhanceLumenListBoxes = (scope: ParentNode = document): void => {
     if (!options.length) {
       listBoxResyncs.set(
         root,
-        bindListBoxProxy(root, select, list, () => createId('ui-list-box-label'))
+        bindLumenListBoxProxy(root, select, list, () => createId('ui-list-box-label'))
       )
 
       const message = document.createElement('div')
@@ -2485,7 +2364,7 @@ export const enhanceLumenListBoxes = (scope: ParentNode = document): void => {
 
     listBoxResyncs.set(
       root,
-      bindListBoxProxy(
+      bindLumenListBoxProxy(
         root,
         select,
         list,
@@ -2544,89 +2423,6 @@ const installFormController = (): void => {
   })
 }
 
-const getRichTextCommandValue = (control: HTMLElement): string | undefined => {
-  if (control.dataset.uiEditorValue !== undefined) return control.dataset.uiEditorValue
-
-  if (isNativeFormControl(control)) return control.value
-
-  return undefined
-}
-
-const syncRichTextCommandStates = (root: HTMLElement): void => {
-  if (root.dataset.uiEditorNativeState === 'false') return
-
-  const commandDocument: RichTextCommandDocument = document
-
-  for (const control of root.querySelectorAll<HTMLElement>(richTextEditorCommandSelector)) {
-    const command = control.dataset.uiEditorCommand ?? ''
-    const value = getRichTextCommandValue(control)
-    let active = false
-
-    if (isLumenRichTextToggleCommand(command)) {
-      active = commandDocument.queryCommandState?.(command) ?? false
-
-      control.setAttribute('aria-pressed', String(active))
-    } else if (command === 'formatBlock' && value) {
-      const currentValue = commandDocument.queryCommandValue?.(command).replaceAll(/[<>]/g, '').toLowerCase()
-
-      active = currentValue === value.replaceAll(/[<>]/g, '').toLowerCase()
-    }
-
-    control.dataset.state = active ? 'on' : 'off'
-  }
-}
-
-const dispatchRichTextChange = (root: HTMLElement): void => {
-  const editable = root.querySelector<HTMLElement>(richTextEditorContentSelector)
-
-  if (!editable) return
-
-  const detail: LumenRichTextChangeDetail = {
-    html: editable.innerHTML,
-    text: editable.textContent
-  }
-
-  root.dispatchEvent(
-    new CustomEvent<LumenRichTextChangeDetail>('ui:editor-change', {
-      bubbles: true,
-      detail
-    })
-  )
-}
-
-const executeRichTextCommand = (root: HTMLElement, command: string, value?: string): boolean => {
-  if (!command) return false
-
-  const commandDocument: RichTextCommandDocument = document
-
-  const executed = executeLumenRichTextCommand(root, { command, ...(value === undefined ? {} : { value }) }, () => {
-    if (typeof commandDocument.execCommand !== 'function') return false
-
-    return value === undefined
-      ? commandDocument.execCommand(command)
-      : commandDocument.execCommand(command, false, value)
-  })
-
-  const detail: LumenRichTextCommandDetail = {
-    command,
-    executed,
-    ...(value === undefined ? {} : { value })
-  }
-
-  root.dispatchEvent(
-    new CustomEvent<LumenRichTextCommandDetail>('ui:editor-command', {
-      bubbles: true,
-      detail
-    })
-  )
-
-  syncRichTextCommandStates(root)
-
-  dispatchRichTextChange(root)
-
-  return executed
-}
-
 const initRichTextEditors = (scope: ParentNode): void => {
   const closestRoot = getClosestScopedElement(scope, richTextEditorSelector)
   const roots = getScopedElements<HTMLElement>(scope, richTextEditorSelector)
@@ -2644,7 +2440,11 @@ const initRichTextEditors = (scope: ParentNode): void => {
       control.dataset.uiEditorCommandBound = 'true'
 
       const execute = () => {
-        executeRichTextCommand(root, control.dataset.uiEditorCommand ?? '', getRichTextCommandValue(control))
+        runLumenRichTextEditorCommand(
+          root,
+          control.dataset.uiEditorCommand ?? '',
+          getLumenRichTextControlValue(control)
+        )
       }
 
       if (control instanceof HTMLSelectElement) control.addEventListener('change', execute)
@@ -2660,26 +2460,26 @@ const initRichTextEditors = (scope: ParentNode): void => {
 
       event.preventDefault()
 
-      executeRichTextCommand(root, command)
+      runLumenRichTextEditorCommand(root, command)
     })
 
     root.addEventListener('input', event => {
       if (!(event.target instanceof HTMLElement) || !event.target.closest(richTextEditorContentSelector)) return
 
-      syncRichTextCommandStates(root)
+      syncLumenRichTextControls(root)
 
-      dispatchRichTextChange(root)
+      dispatchLumenRichTextChange(root)
     })
 
     root.addEventListener('keyup', () => {
-      syncRichTextCommandStates(root)
+      syncLumenRichTextControls(root)
     })
 
     root.addEventListener('mouseup', () => {
-      syncRichTextCommandStates(root)
+      syncLumenRichTextControls(root)
     })
 
-    syncRichTextCommandStates(root)
+    syncLumenRichTextControls(root)
   }
 }
 
@@ -3159,17 +2959,7 @@ const syncDateRangePicker = (root: HTMLElement): void => {
 
   datePickers[datePickers.length - 1]?.setAttribute('data-range-part', 'end')
 
-  if (start.value) {
-    end.min = start.value
-  } else {
-    end.removeAttribute('min')
-  }
-
-  if (end.value) {
-    start.max = end.value
-  } else {
-    start.removeAttribute('max')
-  }
+  syncLumenDateRangeBounds(start, end)
 
   if (start.value && end.value && end.value < start.value) {
     end.value = start.value
@@ -3204,6 +2994,13 @@ const initDateRangePickers = (scope: ParentNode): void => {
 
       input.addEventListener('change', () => {
         syncDateRangePicker(root)
+      })
+
+      // The browser restores the dates after the reset event, without a change event.
+      input.form?.addEventListener('reset', event => {
+        globalThis.setTimeout(() => {
+          if (!event.defaultPrevented && root.isConnected) syncDateRangePicker(root)
+        })
       })
     }
 
@@ -3256,6 +3053,32 @@ const sanitizeInputOtpValue = (input: HTMLInputElement, value: string, length: n
   const normalized = numericOnly ? value.replaceAll(/\D/g, '') : value.replaceAll(/\s/g, '')
 
   return normalized.slice(0, length)
+}
+
+/** Removes characters the code can't contain, keeping the caret after the last accepted one. */
+const cleanInputOtp = (input: HTMLInputElement, length: number): string => {
+  const value = sanitizeInputOtpValue(input, input.value, length)
+
+  if (input.value === value) return value
+
+  const caret = sanitizeInputOtpValue(input, input.value.slice(0, input.selectionStart ?? undefined), length).length
+
+  input.value = value
+
+  if (document.activeElement === input) input.setSelectionRange(caret, caret)
+
+  return value
+}
+
+/** A full code leaves no room for another digit, so the digit at the caret is replaced instead. */
+const selectReplacedInputOtpDigit = (input: HTMLInputElement, key: string, length: number): void => {
+  const { selectionEnd, selectionStart, value } = input
+
+  if (selectionStart === null || selectionStart !== selectionEnd || selectionStart >= value.length) return
+
+  if (value.length < length || key.length !== 1 || !sanitizeInputOtpValue(input, key, 1)) return
+
+  input.setSelectionRange(selectionStart, selectionStart + 1)
 }
 
 const createInputOtpSegment = (index: number): HTMLButtonElement => {
@@ -3404,12 +3227,7 @@ const syncInputOtpSegments = (
   segments: HTMLButtonElement[],
   length: number
 ): void => {
-  const value = sanitizeInputOtpValue(input, input.value, length)
-
-  if (input.value !== value) {
-    input.value = value
-  }
-
+  const value = cleanInputOtp(input, length)
   const activeIndex = Math.min(length - 1, Math.max(0, input.selectionStart ?? value.length))
 
   root.dataset.disabled = input.disabled ? 'true' : 'false'
@@ -3423,9 +3241,10 @@ const syncInputOtpSegments = (
 
     segment.dataset.active = String(document.activeElement === input && index === activeIndex)
 
-    if (char) {
-      char.textContent = value[index] ?? '\u00a0'
-    }
+    const digit = value[index] ?? '\u00a0'
+
+    // Safari drops a click when the text under the pointer is replaced before the button is released.
+    if (char && char.textContent !== digit) char.textContent = digit
   }
 }
 
@@ -3457,12 +3276,12 @@ const initInputOtpFields = (scope: ParentNode): void => {
       syncInputOtpSegments(root, input, segments, length)
     }
 
-    const setSelection = (index: number): void => {
+    const setSelection = (index: number, selectDigit = false): void => {
       const position = Math.min(input.value.length, Math.max(0, index))
 
       input.focus({ preventScroll: true })
 
-      input.setSelectionRange(position, position)
+      input.setSelectionRange(position, selectDigit ? position + 1 : position)
 
       syncSegments()
     }
@@ -3493,8 +3312,20 @@ const initInputOtpFields = (scope: ParentNode): void => {
 
     input.addEventListener('keyup', syncSegments)
 
+    if (typeof MutationObserver !== 'undefined') {
+      // Validation marks the native input after setup; the visible segments show the same state.
+      new MutationObserver(syncSegments).observe(input, {
+        attributeFilter: ['aria-invalid', 'disabled'],
+        attributes: true
+      })
+    }
+
     input.addEventListener('keydown', event => {
       if (shouldIgnoreKeydown(event)) return
+
+      if (!input.readOnly) selectReplacedInputOtpDigit(input, event.key, length)
+
+      if (event.shiftKey) return
 
       if (event.key === 'ArrowLeft') {
         event.preventDefault()
@@ -3530,11 +3361,12 @@ const initInputOtpFields = (scope: ParentNode): void => {
     input.addEventListener('paste', event => {
       const pasted = event.clipboardData?.getData('text') ?? ''
 
-      if (!pasted) return
+      if (!pasted || event.defaultPrevented || input.readOnly) return
 
       event.preventDefault()
 
-      setValue(pasted)
+      // Text without a single usable character would only erase the code.
+      if (sanitizeInputOtpValue(input, pasted, length)) setValue(pasted)
     })
 
     input.form?.addEventListener('reset', () => {
@@ -3543,7 +3375,7 @@ const initInputOtpFields = (scope: ParentNode): void => {
 
     for (const [index, segment] of segments.entries()) {
       segment.addEventListener('click', () => {
-        setSelection(index)
+        setSelection(index, true)
       })
     }
   }
@@ -3578,38 +3410,6 @@ const installInputOtpController = (): void => {
   })
 }
 
-const createCalendarDate = (year: number, month: number, day: number): Date => {
-  const date = new Date(0)
-
-  date.setUTCFullYear(year, month, day)
-
-  return date
-}
-
-const parseCalendarMonth = (value: string | null | undefined): Date | null =>
-  value ? parseCalendarDate(`${value}-01`) : null
-const formatCalendarDate = (date: Date): string => date.toISOString().split('T')[0] ?? ''
-const formatCalendarMonth = (date: Date): string => formatCalendarDate(date).slice(0, -3)
-
-const addCalendarDays = (date: Date, days: number): Date =>
-  createCalendarDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days)
-
-const getCalendarDaysInMonth = (date: Date): number =>
-  createCalendarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, 0).getUTCDate()
-
-const addCalendarMonths = (date: Date, months: number): Date => {
-  const target = createCalendarDate(date.getUTCFullYear(), date.getUTCMonth() + months, 1)
-
-  return createCalendarDate(
-    target.getUTCFullYear(),
-    target.getUTCMonth(),
-    Math.min(date.getUTCDate(), getCalendarDaysInMonth(target))
-  )
-}
-
-const compareCalendarDates = (date: Date, other: Date | null): number =>
-  other ? Math.sign(date.getTime() - other.getTime()) : 0
-
 const getCalendarLocale = (root: HTMLElement): string =>
   resolveLumenLocale(
     root.getAttribute('locale') || root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined
@@ -3628,54 +3428,14 @@ const isCalendarDisabled = (root: HTMLElement): boolean =>
 const isCalendarReadOnly = (root: HTMLElement): boolean =>
   root.hasAttribute('readonly') || root.dataset.readonly === 'true'
 
-const getCalendarToday = (): Date => {
-  const today = new Date()
-
-  return createCalendarDate(today.getFullYear(), today.getMonth(), today.getDate())
-}
-
-const getCalendarGridStart = (month: Date): Date => addCalendarDays(month, -((month.getUTCDay() + 6) % 7))
+const getCalendarAvailability = (root: HTMLElement, min: Date | null, max: Date | null): LumenCalendarAvailability => ({
+  disabled: isCalendarDisabled(root),
+  max,
+  min
+})
 
 const isCalendarDateDisabled = (root: HTMLElement, date: Date, min: Date | null, max: Date | null): boolean =>
-  isCalendarDisabled(root) || compareCalendarDates(date, min) < 0 || compareCalendarDates(date, max) > 0
-
-const clampCalendarDate = (date: Date, min: Date | null, max: Date | null): Date => {
-  if (min && compareCalendarDates(date, min) < 0) return min
-
-  if (max && compareCalendarDates(date, max) > 0) return max
-
-  return date
-}
-
-const getCalendarFocusDate = (
-  root: HTMLElement,
-  month: Date,
-  min: Date | null,
-  max: Date | null,
-  requestedDate?: Date | null
-): Date => {
-  const selectedDate = parseCalendarDate(root.dataset.uiCalendarValue)
-  const today = getCalendarToday()
-  const candidates = [requestedDate, selectedDate, today, month]
-
-  for (const candidate of candidates) {
-    if (
-      candidate &&
-      formatCalendarMonth(candidate) === formatCalendarMonth(month) &&
-      !isCalendarDateDisabled(root, candidate, min, max)
-    ) {
-      return candidate
-    }
-  }
-
-  for (let index = 0; index < getCalendarDaysInMonth(month); index += 1) {
-    const date = addCalendarDays(month, index)
-
-    if (!isCalendarDateDisabled(root, date, min, max)) return date
-  }
-
-  return month
-}
+  isLumenCalendarDateDisabled(date, getCalendarAvailability(root, min, max))
 
 const ensureCalendarStructure = (root: HTMLElement): void => {
   root.id ||= createId('ui-calendar')
@@ -3686,8 +3446,8 @@ const ensureCalendarStructure = (root: HTMLElement): void => {
 
   const monthDate =
     parseCalendarMonth(root.getAttribute('month') ?? root.dataset.uiCalendarMonth) ??
-    (selectedDate ? createCalendarDate(selectedDate.getUTCFullYear(), selectedDate.getUTCMonth(), 1) : null) ??
-    createCalendarDate(getCalendarToday().getUTCFullYear(), getCalendarToday().getUTCMonth(), 1)
+    (selectedDate ? startOfCalendarMonth(selectedDate) : null) ??
+    startOfCalendarMonth(getCalendarToday())
 
   let input = root.querySelector<HTMLInputElement>(calendarInputSelector)
 
@@ -3821,12 +3581,15 @@ const renderCalendar = (root: HTMLElement, requestedFocusDate?: Date | null, sho
 
   const month =
     parseCalendarMonth(root.dataset.uiCalendarMonth) ??
-    (selectedDate ? createCalendarDate(selectedDate.getUTCFullYear(), selectedDate.getUTCMonth(), 1) : null) ??
+    (selectedDate ? startOfCalendarMonth(selectedDate) : null) ??
     getCalendarToday()
 
-  const visibleMonth = createCalendarDate(month.getUTCFullYear(), month.getUTCMonth(), 1)
+  const visibleMonth = startOfCalendarMonth(month)
 
-  const focusDate = getCalendarFocusDate(root, visibleMonth, min, max, requestedFocusDate)
+  const focusDate = getLumenCalendarFocusDate(visibleMonth, getCalendarAvailability(root, min, max), [
+    requestedFocusDate,
+    selectedDate
+  ])
 
   const focusIso = formatCalendarDate(focusDate)
   const selectedIso = selectedDate ? formatCalendarDate(selectedDate) : ''
@@ -4507,7 +4270,14 @@ const installDatePickerController = (): void => {
   })
 }
 
+// Document queries can't see into a shadow root, so remember the open menu itself.
+let openContextMenu: HTMLElement | undefined
+
+const contextMenuPresses = new WeakSet<Event>()
+
 const closeContextMenu = (menu: HTMLElement): void => {
+  if (openContextMenu === menu) openContextMenu = undefined
+
   if (menu.dataset.state !== 'open') return
 
   menu.dataset.state = 'closed'
@@ -4518,6 +4288,8 @@ const closeContextMenu = (menu: HTMLElement): void => {
 const closeOpenContextMenus = (except?: HTMLElement): void => {
   if (!hasDocument()) return
 
+  if (openContextMenu && openContextMenu !== except) closeContextMenu(openContextMenu)
+
   for (const menu of document.querySelectorAll<HTMLElement>(`${contextMenuSelector}[data-state="open"]`)) {
     if (menu !== except) {
       closeContextMenu(menu)
@@ -4527,6 +4299,8 @@ const closeOpenContextMenus = (except?: HTMLElement): void => {
 
 const openContextMenuAt = (menu: HTMLElement, x: number, y: number): void => {
   closeOpenContextMenus(menu)
+
+  openContextMenu = menu
 
   menu.hidden = false
 
@@ -4588,7 +4362,9 @@ const initContextMenus = (scope: ParentNode): void => {
 
     const menuId = trigger.getAttribute('data-ui-context-menu-trigger')
 
-    const menu = menuId && hasDocument() ? document.getElementById(menuId) : null
+    // A trigger in a shadow root can still open a menu that lives in the document.
+    const menu =
+      menuId && hasDocument() ? (getElementByIdInRoot(trigger, menuId) ?? document.getElementById(menuId)) : null
 
     if (!(menu instanceof HTMLElement)) continue
 
@@ -4626,6 +4402,11 @@ const initContextMenus = (scope: ParentNode): void => {
 
     menu.dataset.uiContextMenuMenuBound = 'true'
 
+    // Outside a shadow root the event is retargeted to the host, so note here that it began in the menu.
+    menu.addEventListener('pointerdown', event => {
+      contextMenuPresses.add(event)
+    })
+
     menu.addEventListener('keydown', event => {
       if (shouldIgnoreKeydown(event)) return
 
@@ -4647,7 +4428,7 @@ const initContextMenus = (scope: ParentNode): void => {
 
       event.preventDefault()
 
-      const currentIndex = activeItemIndex(items, menu.ownerDocument.activeElement)
+      const currentIndex = activeItemIndex(items, getScopeActiveElement(menu))
 
       const nextIndex =
         currentIndex < 0 && event.key === 'ArrowUp'
@@ -4692,6 +4473,8 @@ const installContextMenuController = (): void => {
     const target = getOwnedTarget(event)
 
     if (!target) return
+
+    if (openContextMenu && !contextMenuPresses.has(event)) closeContextMenu(openContextMenu)
 
     for (const menu of document.querySelectorAll<HTMLElement>(`${contextMenuSelector}[data-state="open"]`)) {
       if (!menu.contains(target)) {
@@ -4738,16 +4521,6 @@ const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => get
 
 const getDataTableRowValue = (row: HTMLTableRowElement, index: number): string =>
   row.dataset.value || row.id || String(index)
-
-const getElementByIdInRoot = (node: Node, id: string): HTMLElement | null => {
-  const root = node.getRootNode()
-
-  if (root instanceof Document || root instanceof ShadowRoot) {
-    return root.getElementById(id)
-  }
-
-  return hasDocument() ? document.getElementById(id) : null
-}
 
 const getControlledPanel = (trigger: HTMLElement): HTMLElement | null => {
   const controls = trigger.getAttribute('aria-controls')
@@ -5216,6 +4989,135 @@ class LumenNativeSelectFormControlElement extends LumenScalarFormControlElement 
   static override nativeTagName = 'select' as const
 }
 
+type LumenNumberFieldStepDirection = 'decrement' | 'increment'
+
+/**
+ * `<lumen-number-field decrement-label="Remove seat" increment-label="Add seat">` adds stepper buttons,
+ * matching React's `stepper` prop. Without both nonempty labels, or with `step="any"` or another
+ * `type`, it stays a plain number input.
+ */
+class LumenNumberFieldFormControlElement extends LumenScalarFormControlElement {
+  #stepper: HTMLSpanElement | undefined
+
+  override connectedCallback() {
+    super.connectedCallback()
+
+    // Listening on the element also serves a clone, whose copied buttons have no listeners.
+    this.addEventListener('click', this.#onClick)
+    this.#renderStepper()
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback()
+
+    this.removeEventListener('click', this.#onClick)
+  }
+
+  override attributeChangedCallback(name: string, previousValue: string | null, value: string | null) {
+    super.attributeChangedCallback(name, previousValue, value)
+
+    // Until the base element holds its control, `connectedCallback` renders the stepper.
+    if (previousValue !== value && hasScalarFormControl(this)) this.#renderStepper()
+  }
+
+  override formDisabledCallback(disabled: boolean): void {
+    super.formDisabledCallback(disabled)
+
+    this.#renderStepper()
+  }
+
+  #control(): HTMLInputElement | undefined {
+    const control = this.querySelector('[data-ui-element-control]')
+
+    return control instanceof HTMLInputElement ? control : undefined
+  }
+
+  #createStepButton(direction: LumenNumberFieldStepDirection): HTMLButtonElement {
+    const button = document.createElement('button')
+    const glyph = document.createElement('span')
+
+    // A button inside a form submits it by default; these only step the value.
+    button.type = 'button'
+    button.className = 'ui-button ui-button--outline ui-button--icon'
+    button.dataset.slot = 'button'
+    button.dataset.uiNumberFieldStep = direction
+    glyph.setAttribute('aria-hidden', 'true')
+    glyph.textContent = direction === 'increment' ? '+' : '−'
+    button.append(glyph)
+
+    return button
+  }
+
+  #onClick = (event: Event): void => {
+    const button = event.target instanceof Element ? event.target.closest('button[data-ui-number-field-step]') : null
+    const input = this.#control()
+
+    if (!button || !this.#stepper || button.parentElement !== this.#stepper || !input) return
+
+    if (input.readOnly || input.matches(':disabled')) return
+
+    const previous = input.value
+
+    if (button.getAttribute('data-ui-number-field-step') === 'decrement') input.stepDown()
+    else input.stepUp()
+
+    if (input.value === previous) return
+
+    // The scalar control repeats these on the element, as it does for a typed edit.
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+
+  #renderStepper(): void {
+    if (!hasDocument()) return
+
+    const control = this.#control()
+    const decrementLabel = this.getAttribute('decrement-label')?.trim()
+    const incrementLabel = this.getAttribute('increment-label')?.trim()
+    // A reconnected element or a clone keeps the stepper built before.
+    const stepper =
+      this.#stepper ??
+      Array.from(this.children).find(
+        (element): element is HTMLSpanElement =>
+          element instanceof HTMLSpanElement && element.classList.contains('ui-number-field__stepper')
+      )
+
+    if (
+      !control ||
+      !decrementLabel ||
+      !incrementLabel ||
+      control.type !== 'number' ||
+      control.step.toLowerCase() === 'any'
+    ) {
+      if (stepper && control) stepper.replaceWith(control)
+      else stepper?.remove()
+
+      this.#stepper = undefined
+
+      return
+    }
+
+    if (stepper) this.#stepper = stepper
+    else {
+      this.#stepper = document.createElement('span')
+      this.#stepper.className = 'ui-number-field__stepper'
+      this.#stepper.dataset.slot = 'number-field'
+      control.replaceWith(this.#stepper)
+      this.#stepper.append(this.#createStepButton('decrement'), control, this.#createStepButton('increment'))
+    }
+
+    for (const button of this.#stepper.querySelectorAll('button[data-ui-number-field-step]')) {
+      const decrement = button.getAttribute('data-ui-number-field-step') === 'decrement'
+
+      button.setAttribute('aria-label', decrement ? decrementLabel : incrementLabel)
+      button.toggleAttribute('disabled', control.disabled || control.readOnly)
+
+      if (control.id) button.setAttribute('aria-controls', control.id)
+      else button.removeAttribute('aria-controls')
+    }
+  }
+}
+
 class LumenPasswordFieldBehaviorElement extends LumenElement {
   override connectedCallback() {
     super.connectedCallback()
@@ -5233,6 +5135,10 @@ class LumenListBoxBehaviorElement extends LumenElement {
 }
 
 class LumenIconBehaviorElement extends LumenElement {
+  static override get observedAttributes(): string[] {
+    return [...new Set([...observedAttributeNames, ...lumenLivingIconAttributes])]
+  }
+
   override connectedCallback() {
     super.connectedCallback()
 
@@ -5243,7 +5149,7 @@ class LumenIconBehaviorElement extends LumenElement {
     super.attributeChangedCallback(name, previous, value)
 
     // Server artwork belongs to the first name, even if its request is still pending.
-    if (name === 'name' && previous && previous !== value) this.replaceChildren()
+    if (name === 'name' && previous && previous !== value && !hasLumenLivingIcon(this)) this.replaceChildren()
 
     this.#renderIcon()
   }
@@ -5264,16 +5170,25 @@ class LumenIconBehaviorElement extends LumenElement {
   async #loadIcon(name: string) {
     await loadLumenIcon(name)
 
-    // An unknown name, or an icon that can't load, leaves the element empty.
-    if (this.getAttribute('name') === name) this.#drawIcon(renderLoadedLumenIconSvg(name) ?? '')
+    // An unknown name, or an icon that can't load, leaves the element empty. A Living Icon owns the
+    // children once `living` is set.
+    if (this.getAttribute('name') === name && !hasLumenLivingIcon(this))
+      this.#drawIcon(renderLoadedLumenIconSvg(name) ?? '')
   }
 
   #renderIcon() {
     const name = this.getAttribute('name')
     const label = this.getAttribute('label') ?? this.getAttribute('aria-label')
     const isDecorative = this.hasAttribute('decorative') || !label
+    const livingIcon = readLumenLivingIcon(this)
 
-    if (name) this.#showIcon(name)
+    if (livingIcon) {
+      syncLumenLivingIcon(this, livingIcon)
+    } else {
+      clearLumenLivingIcon(this)
+
+      if (name) this.#showIcon(name)
+    }
 
     if (isDecorative) {
       setAttributeIfChanged(this, 'aria-hidden', 'true')
@@ -5745,6 +5660,11 @@ class LumenDisclosureBehaviorElement extends LumenElement {
 }
 
 class LumenTabsBehaviorElement extends LumenElement {
+  // The behavior class factory supplies the shared attributes. Watch the tab options as well.
+  static override get observedAttributes(): string[] {
+    return [...new Set([...observedAttributeNames, ...elementConfigs.Tabs.observedAttributes])]
+  }
+
   private indicatorCleanup: (() => void) | undefined
   private abortController: AbortController | undefined
 
@@ -5779,13 +5699,17 @@ class LumenTabsBehaviorElement extends LumenElement {
   }
 
   private updateIndicator(): void {
+    // Liquid tabs imply the moving indicator. The binder watches `data-ui-liquid` and redraws the
+    // marker when it changes, so a bound indicator only stops when neither attribute asks for it.
+    // The marker attribute is written before binding so a first bind already reads the liquid motion.
+    const liquid = syncLumenLiquid(this)
+    const show = liquid || (this.hasAttribute('indicator') && this.getAttribute('indicator') !== 'false')
+
+    if (show === (this.indicatorCleanup !== undefined)) return
+
     this.indicatorCleanup?.()
 
-    this.indicatorCleanup = undefined
-
-    if (this.hasAttribute('indicator') && this.getAttribute('indicator') !== 'false') {
-      this.indicatorCleanup = bindLumenTabIndicator(this)
-    }
+    this.indicatorCleanup = show ? bindLumenTabIndicator(this) : undefined
   }
 
   #setupTabs(signal: AbortSignal): void {
@@ -7013,6 +6937,9 @@ const createDataTableFoldedMeta = (
   return meta
 }
 
+/** Milliseconds an empty status stays mounted before its first text, so Safari registers the region. */
+const dataTableStatusDelay = 100
+
 class LumenDataTableBehaviorElement extends LumenElement {
   static override config = {
     ...elementConfigs.DataTable,
@@ -7036,7 +6963,8 @@ class LumenDataTableBehaviorElement extends LumenElement {
   #columns: readonly LumenDataTableColumn[] | undefined
   #rows: readonly LumenDataTableRow[] | undefined
   #status: HTMLSpanElement | undefined
-  #statusPending = false
+  #statusFrame: number | undefined
+  #statusTimer: ReturnType<typeof globalThis.setTimeout> | undefined
   readonly #stickyRegion = new Map<StickyRegionAttribute, string>()
   #syncingRegion = false
 
@@ -7229,17 +7157,25 @@ class LumenDataTableBehaviorElement extends LumenElement {
       else this.append(status)
     }
 
-    // Coalesce row, label and loading changes made while the host is connecting.
-    // The first text mutation should describe only the load that is still active.
-    if (this.#statusPending) return
-    if (inserted || connecting) {
-      if (status.textContent) status.textContent = ''
-      this.#statusPending = true
-      queueMicrotask(() => {
-        this.#statusPending = false
+    // Coalesce row, label and loading changes until the empty region has rendered.
+    if (this.#statusFrame !== undefined || this.#statusTimer !== undefined) return
+    if (!inserted && !connecting) {
+      this.#writeStatus(status)
+      return
+    }
+
+    if (status.textContent) status.textContent = ''
+    // A busy page can exhaust a timer started on connection before Safari renders the region.
+    const deferStatus = (): void => {
+      this.#statusFrame = undefined
+      this.#statusTimer = globalThis.setTimeout(() => {
+        this.#statusTimer = undefined
         if (this.isConnected && status.parentNode === this) this.#writeStatus(status)
-      })
-    } else this.#writeStatus(status)
+      }, dataTableStatusDelay)
+    }
+
+    if (typeof requestAnimationFrame === 'function') this.#statusFrame = requestAnimationFrame(deferStatus)
+    else deferStatus()
   }
 
   #writeStatus(status: HTMLSpanElement): void {
@@ -7308,6 +7244,12 @@ class LumenDataTableBehaviorElement extends LumenElement {
     this.abortController?.abort()
 
     this.abortController = undefined
+
+    if (this.#statusFrame !== undefined) cancelAnimationFrame(this.#statusFrame)
+    this.#statusFrame = undefined
+
+    globalThis.clearTimeout(this.#statusTimer)
+    this.#statusTimer = undefined
   }
 
   /** A sticky header makes the root a focusable, named region, as on `<lumen-table>`. */
@@ -8277,23 +8219,6 @@ class LumenToastBehaviorElement extends LumenElement {
   }
 }
 
-const resolveDroppedFiles = (files: FileList, multiple: boolean): FileList | null => {
-  if (multiple || files.length <= 1) return files
-
-  if (typeof DataTransfer !== 'function') return null
-
-  try {
-    const transfer = new DataTransfer()
-    const firstFile = files[0]
-
-    if (firstFile) transfer.items.add(firstFile)
-
-    return transfer.files
-  } catch {
-    return null
-  }
-}
-
 class LumenFileUploadBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
 
@@ -8310,23 +8235,34 @@ class LumenFileUploadBehaviorElement extends LumenElement {
 
     const files = this.querySelector<HTMLElement>('[data-ui-file-upload-files]')
 
-    const renderFiles = (): void => {
+    const getSummary = (): string => {
       const count = input.files?.length ?? 0
 
-      this.dataset.state = count ? 'selected' : 'idle'
+      if (count < 2) return input.files?.[0]?.name ?? ''
+
+      return (this.getAttribute('selected-files-label') ?? '{count} files selected').replaceAll(
+        '{count}',
+        String(count)
+      )
+    }
+
+    const renderFiles = (rejected = false): void => {
+      this.dataset.state = input.files?.length ? 'selected' : 'idle'
 
       if (!files) return
 
-      files.textContent =
-        count > 1
-          ? (this.getAttribute('selected-files-label')?.replaceAll('{count}', String(count)) ??
-            `${count} files selected`)
-          : (input.files?.[0]?.name ?? '')
+      const rejection = this.getAttribute('rejected-files-label') ?? 'Files of other types were not added'
+
+      files.textContent = [getSummary(), rejected && rejection].filter(Boolean).join('. ')
     }
 
-    input.addEventListener('change', renderFiles, {
-      signal: this.abortController.signal
-    })
+    input.addEventListener(
+      'change',
+      () => {
+        renderFiles()
+      },
+      { signal: this.abortController.signal }
+    )
 
     this.getRootNode().addEventListener(
       'reset',
@@ -8341,7 +8277,7 @@ class LumenFileUploadBehaviorElement extends LumenElement {
     this.addEventListener(
       'dragover',
       event => {
-        if (input.matches(':disabled')) return
+        if (blockLumenDisabledFileDrag(input, event)) return
 
         event.preventDefault()
 
@@ -8363,27 +8299,11 @@ class LumenFileUploadBehaviorElement extends LumenElement {
     this.addEventListener(
       'drop',
       event => {
-        if (input.matches(':disabled')) return
+        if (blockLumenDisabledFileDrag(input, event)) return
 
         event.preventDefault()
 
-        if (!event.dataTransfer?.files.length) {
-          renderFiles()
-
-          return
-        }
-
-        const nextFiles = resolveDroppedFiles(event.dataTransfer.files, input.multiple)
-
-        if (!nextFiles) {
-          renderFiles()
-
-          return
-        }
-
-        input.files = nextFiles
-
-        input.dispatchEvent(new Event('change', { bubbles: true }))
+        renderFiles(dropLumenFiles(input, event.dataTransfer?.files).rejected)
       },
       { signal: this.abortController.signal }
     )
@@ -8401,7 +8321,7 @@ class LumenFileUploadBehaviorElement extends LumenElement {
 class LumenProgressBehaviorElement extends LumenElement {
   static override config: LumenElementConfig = {
     ...elementConfigs.Progress,
-    observedAttributes: [...observedAttributeNames, 'show-value']
+    observedAttributes: [...observedAttributeNames, 'show-value', 'liquid']
   }
 
   /** The `aria-valuetext` this element set from `value-label`, so an authored value survives. */
@@ -8438,6 +8358,9 @@ class LumenProgressBehaviorElement extends LumenElement {
     this.setAttribute('aria-valuemax', String(max))
 
     this.setAttribute('aria-valuenow', String(value))
+
+    // The liquid fill is styled by CSS alone.
+    syncLumenLiquid(this)
 
     indicator.style.width = `${percentage}%`
 
@@ -9371,97 +9294,20 @@ class LumenTourBehaviorElement extends LumenElement {
 }
 
 class LumenTransferBehaviorElement extends LumenElement {
-  private abortController: AbortController | undefined
-  private listObserver: MutationObserver | undefined
+  private controller: LumenTransferController | undefined
 
   override connectedCallback() {
     super.connectedCallback()
 
-    this.abortController?.abort()
+    this.controller?.destroy()
 
-    this.abortController = new AbortController()
-
-    const lists = new Map<string, HTMLElement>()
-
-    for (const list of this.querySelectorAll<HTMLElement>('[data-ui-transfer-list]')) {
-      if (list.dataset.side) lists.set(list.dataset.side, list)
-    }
-
-    // Each empty message names its list's side and shows only while that list has no items.
-    const syncEmptyMessages = (): void => {
-      for (const message of this.querySelectorAll<HTMLElement>('[data-ui-transfer-empty]')) {
-        const list = lists.get(message.dataset.uiTransferEmpty ?? '')
-
-        if (list) message.hidden = list.querySelector('.ui-transfer__item') !== null
-      }
-    }
-
-    syncEmptyMessages()
-
-    // Application code can also add or remove items, for example after loading them.
-    this.listObserver?.disconnect()
-
-    this.listObserver = new MutationObserver(syncEmptyMessages)
-
-    for (const list of lists.values()) this.listObserver.observe(list, { childList: true, subtree: true })
-
-    const move = (fromSide: string, toSide: string): void => {
-      const from = lists.get(fromSide)
-      const to = lists.get(toSide)
-
-      if (!from || !to) return
-
-      const moved: string[] = []
-
-      for (const checkbox of from.querySelectorAll<HTMLInputElement>('[data-ui-transfer-item]')) {
-        if (!checkbox.checked) continue
-
-        const item = checkbox.closest<HTMLElement>('.ui-transfer__item')
-
-        if (item) {
-          checkbox.checked = false
-
-          to.append(item)
-
-          moved.push(checkbox.value)
-        }
-      }
-
-      if (moved.length) {
-        syncEmptyMessages()
-
-        this.dispatchEvent(
-          new CustomEvent('ui:transfer-change', {
-            bubbles: true,
-            detail: { from: fromSide, to: toSide, values: moved }
-          })
-        )
-      }
-    }
-
-    for (const button of this.querySelectorAll<HTMLButtonElement>('[data-ui-transfer-move]')) {
-      button.addEventListener(
-        'click',
-        () => {
-          if (button.dataset.uiTransferMove === 'target') {
-            move('source', 'target')
-          } else if (button.dataset.uiTransferMove === 'source') {
-            move('target', 'source')
-          }
-        },
-        { signal: this.abortController.signal }
-      )
-    }
+    this.controller = createLumenTransferController(this)
   }
 
   override disconnectedCallback() {
-    this.abortController?.abort()
+    this.controller?.destroy()
 
-    this.abortController = undefined
-
-    this.listObserver?.disconnect()
-
-    this.listObserver = undefined
+    this.controller = undefined
   }
 }
 
@@ -9495,7 +9341,6 @@ class LumenMentionsBehaviorElement extends LumenElement {
     input.setAttribute('role', 'combobox')
 
     const trigger = this.dataset.uiMentionsTrigger ?? '@'
-    const escapedTrigger = trigger.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
     const options = [...list.querySelectorAll<HTMLButtonElement>('[data-ui-mentions-option]')]
 
@@ -9509,8 +9354,11 @@ class LumenMentionsBehaviorElement extends LumenElement {
       option.tabIndex = -1
     }
 
+    const navigableOptions = (): HTMLButtonElement[] =>
+      options.filter(option => !option.hidden && !option.matches(':disabled, [aria-disabled="true"]'))
+
     const setActive = (index: number): void => {
-      const visibleOptions = options.filter(option => !option.hidden)
+      const visibleOptions = navigableOptions()
 
       activeIndex = visibleOptions.length && index >= 0 ? Math.min(index, visibleOptions.length - 1) : -1
 
@@ -9533,9 +9381,7 @@ class LumenMentionsBehaviorElement extends LumenElement {
     }
 
     const filter = (): void => {
-      const caret = input.selectionStart
-
-      const match = new RegExp(`${escapedTrigger}(\\w*)$`).exec(input.value.slice(0, caret))
+      const match = matchLumenMention(input.value, input.selectionStart, trigger)
 
       if (!match) {
         close()
@@ -9543,16 +9389,13 @@ class LumenMentionsBehaviorElement extends LumenElement {
         return
       }
 
-      const query = (match[1] ?? '').toLowerCase()
-      let visibleCount = 0
+      const query = match.query.toLowerCase()
 
       for (const option of options) {
-        const visible = (option.dataset.value ?? '').toLowerCase().startsWith(query)
-
-        option.hidden = !visible
-
-        if (visible) visibleCount += 1
+        option.hidden = !(option.dataset.value ?? '').toLowerCase().startsWith(query)
       }
+
+      const visibleCount = navigableOptions().length
 
       list.hidden = visibleCount === 0
 
@@ -9562,15 +9405,15 @@ class LumenMentionsBehaviorElement extends LumenElement {
     }
 
     const insert = (value: string): void => {
-      const caret = input.selectionStart
+      if (input.matches(':disabled, [readonly], [aria-disabled="true"]')) return
 
-      const before = input.value.slice(0, caret).replace(new RegExp(`${escapedTrigger}\\w*$`), `${trigger}${value} `)
+      const next = insertLumenMention(input.value, input.selectionStart, trigger, value)
 
-      input.value = before + input.value.slice(caret)
+      input.value = next.text
 
       input.focus()
 
-      input.setSelectionRange(before.length, before.length)
+      input.setSelectionRange(next.caret, next.caret)
 
       close()
 
@@ -9584,9 +9427,9 @@ class LumenMentionsBehaviorElement extends LumenElement {
     input.addEventListener(
       'keydown',
       event => {
-        const visibleOptions = options.filter(option => !option.hidden)
+        if (shouldIgnoreKeydown(event)) return
 
-        if (event.defaultPrevented || event.isComposing) return
+        const visibleOptions = list.hidden ? [] : navigableOptions()
 
         if (event.key === 'Escape' && !list.hidden) {
           event.preventDefault()
@@ -9626,7 +9469,9 @@ class LumenMentionsBehaviorElement extends LumenElement {
 
       option.addEventListener(
         'click',
-        () => {
+        event => {
+          if (event.defaultPrevented || !navigableOptions().includes(option)) return
+
           insert(option.dataset.value ?? '')
         },
         { signal: this.abortController.signal }
@@ -9996,6 +9841,7 @@ class LumenCascaderBehaviorElement extends LumenElement {
 
 class LumenTreeSelectBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
+  private initialSelection: { item: HTMLElement | undefined; label: string; value: string } | undefined
 
   override connectedCallback() {
     super.connectedCallback()
@@ -10012,6 +9858,42 @@ class LumenTreeSelectBehaviorElement extends LumenElement {
     const input = [...this.querySelectorAll<HTMLInputElement>('[data-ui-tree-select-input]')].find(disclosure.owns)
     const items = [...disclosure.panel.querySelectorAll<HTMLElement>('[data-value]')].filter(disclosure.owns)
 
+    const markSelected = (selected: HTMLElement | undefined): void => {
+      for (const item of items) {
+        item.setAttribute('aria-selected', String(item === selected))
+
+        item.dataset.active = String(item === selected)
+      }
+    }
+
+    const initial = this.initialSelection ?? {
+      item: items.find(item => item.getAttribute('aria-selected') === 'true'),
+      label: valueLabel?.textContent ?? '',
+      value: input?.value ?? ''
+    }
+
+    // Moving the element in the page reconnects it; the first selection is still the one to restore.
+    this.initialSelection = initial
+
+    const form = input ? input.form : this.closest('form')
+
+    // The browser leaves hidden inputs and page text alone when it resets a form.
+    form?.addEventListener(
+      'reset',
+      event => {
+        globalThis.setTimeout(() => {
+          if (event.defaultPrevented || !this.isConnected) return
+
+          markSelected(initial.item)
+
+          if (valueLabel) valueLabel.textContent = initial.label
+
+          if (input) input.value = initial.value
+        })
+      },
+      { signal: this.abortController.signal }
+    )
+
     for (const item of items) {
       item.addEventListener(
         'click',
@@ -10024,9 +9906,7 @@ class LumenTreeSelectBehaviorElement extends LumenElement {
             return
           }
 
-          for (const candidate of items) {
-            candidate.setAttribute('aria-selected', String(candidate === item))
-          }
+          markSelected(item)
 
           const value = item.dataset.value ?? ''
 
@@ -11110,55 +10990,71 @@ class LumenParticlesBehaviorElement extends LumenElement {
   }
 }
 
+const maxRatingStars = 100
+
+const parseRatingMax = (value: string | null): number => {
+  const max = Number(value)
+
+  return value !== null && Number.isInteger(max) && max > 0 && max <= maxRatingStars ? max : lumenRatingDefaults.max
+}
+
 class LumenRatingBehaviorElement extends LumenElement {
-  private abortController: AbortController | undefined
+  private controller: LumenRatingController | undefined
+  private drawnStars: HTMLButtonElement[] = []
 
   override connectedCallback() {
     super.connectedCallback()
 
-    this.abortController?.abort()
+    this.controller?.destroy()
 
-    this.abortController = new AbortController()
+    // The Astro runtime already runs this rating when the element registers later than it.
+    if (!hasDocument() || this.dataset.uiBound === 'true') return
 
-    this.addEventListener(
-      'click',
-      e => {
-        const isReadonly =
-          (this.hasAttribute('readonly') && this.getAttribute('readonly') !== 'false') ||
-          this.getAttribute('data-readonly') === 'true'
+    if (!this.querySelector('.ui-rating__star')) this.#drawStars()
 
-        if (isReadonly) return
+    this.controller = createLumenRatingController(this)
+  }
 
-        const button = (e.target as HTMLElement).closest<HTMLButtonElement>('.ui-rating__star')
+  override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null) {
+    super.attributeChangedCallback(name, previousValue, value)
 
-        if (!button) return
+    if (!this.controller || previousValue === value) return
 
-        const stars = [...this.querySelectorAll<HTMLButtonElement>('.ui-rating__star')]
+    if (name === 'value') this.dataset.value = value ?? '0'
+    else if (this.drawnStars.length && (name === 'max' || name === 'star-label')) this.#drawStars()
 
-        const index = stars.indexOf(button)
-
-        if (index === -1) return
-
-        const newValue = index + 1
-
-        this.setAttribute('data-value', newValue.toString())
-
-        for (const [i, star] of stars.entries()) {
-          star.setAttribute('data-active', i < newValue ? 'true' : 'false')
-        }
-
-        this.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { value: newValue } }))
-      },
-      { signal: this.abortController.signal }
-    )
+    this.controller.sync()
   }
 
   override disconnectedCallback() {
-    this.abortController?.abort()
+    this.controller?.destroy()
 
-    this.abortController = undefined
+    this.controller = undefined
 
     super.disconnectedCallback()
+  }
+
+  // Stars written by the page stay as they are; an empty rating draws its own.
+  #drawStars() {
+    const max = parseRatingMax(this.getAttribute('max'))
+
+    for (const star of this.drawnStars) star.remove()
+
+    this.drawnStars = Array.from({ length: max }, (_, index) => {
+      const star = document.createElement('button')
+
+      star.type = 'button'
+
+      star.className = 'ui-rating__star'
+
+      star.setAttribute('aria-label', formatLumenRatingStarLabel(this.getAttribute('star-label') ?? '', index + 1, max))
+
+      star.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconDataSvg(Star)}</span>`
+
+      return star
+    })
+
+    this.prepend(...this.drawnStars)
   }
 }
 
@@ -11502,9 +11398,19 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
       options
     )
 
+    const transition = normalizeLumenThemeTransition(this.getAttribute('transition'))
+
+    if (transition === 'dots') {
+      runLumenThemeDots(this, source => {
+        this.#commitTheme(newTheme, options, source)
+      })
+
+      return
+    }
+
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || transition === 'none') {
       this.#commitTheme(newTheme, options)
 
       return
@@ -11513,9 +11419,9 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
     this.#circularReveal(newTheme, options)
   }
 
-  #commitTheme(newTheme: string, options: ResolvedLumenThemeToggleOptions) {
-    // Applies, saves and announces the theme; `ui:theme-change` starts here and bubbles to `window`.
-    commitLumenTheme(this.ownerDocument.documentElement, newTheme, { ...options, source: this })
+  #commitTheme(newTheme: string, options: ResolvedLumenThemeToggleOptions, source: Element = this) {
+    // Applies, saves and announces the theme; `ui:theme-change` starts at `source` and bubbles to `window`.
+    commitLumenTheme(this.ownerDocument.documentElement, newTheme, { ...options, source })
 
     this.#syncChecked()
   }
@@ -12571,7 +12477,7 @@ const createLumenElementClass = (config: LumenElementConfig): LumenElementConstr
 
 const withScalarObservedAttributes = (config: LumenElementConfig): LumenElementConfig => ({
   ...config,
-  observedAttributes: scalarObservedAttributeNames
+  observedAttributes: [...scalarObservedAttributeNames, ...(config.observedAttributes ?? [])]
 })
 
 const createLumenBehaviorElementClass = (BaseElement: typeof LumenElement, config: LumenElementConfig) =>
@@ -12610,7 +12516,7 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
   Mentions: LumenMentionsBehaviorElement,
   MessageScroller: MessageElement,
   NativeSelect: LumenNativeSelectFormControlElement,
-  NumberField: LumenScalarFormControlElement,
+  NumberField: LumenNumberFieldFormControlElement,
   Pagination: LumenPaginationBehaviorElement,
   Particles: LumenParticlesBehaviorElement,
   Popover: LumenDisclosureBehaviorElement,
@@ -12656,6 +12562,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   Card: GranularLumenCardElement,
   CheckboxCard: LumenCheckboxCardElement,
   RadioCard: LumenRadioCardElement,
+  Thread: GranularLumenThreadElement,
   Timeline: GranularLumenTimelineElement,
   Timer: GranularLumenTimerElement,
   CharacterCount: GranularLumenCharacterCountElement,
@@ -12676,11 +12583,13 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DialogTitle: LumenDialogTitleElement,
   DialogClose: LumenDialogCloseElement,
   DialogForm: GranularLumenDialogFormElement,
+  Field: GranularLumenFieldElement,
   Anchor: LumenAnchorElement,
   ScrollProgress: LumenScrollProgressElement,
   SearchDialog: GranularLumenSearchDialogElement,
   SearchDialogTrigger: GranularLumenSearchDialogTriggerElement,
   SearchField: LumenSearchFieldElement,
+  QRCode: GranularLumenQRCodeElement,
   SecretValue: GranularLumenSecretValueElement,
   ReorderableList: GranularLumenReorderableListElement,
   SelectionBar: GranularLumenSelectionBarElement,
@@ -12706,6 +12615,58 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   ShareLinks: GranularLumenShareLinksElement,
   Testimonial: GranularLumenTestimonialElement,
   TestimonialGroup: GranularLumenTestimonialGroupElement,
+  DotChart: GranularLumenDotChartElement,
+  DotBorder: GranularLumenDotBorderElement,
+  DotBurst: GranularLumenDotBurstElement,
+  DotConstellation: GranularLumenDotConstellationElement,
+  DotDrawing: GranularLumenDotDrawingElement,
+  DotScroll: GranularLumenDotScrollElement,
+  DotCounter: GranularLumenDotCounterElement,
+  DotDissolve: GranularLumenDotDissolveElement,
+  DotMagnet: GranularLumenDotMagnetElement,
+  DotPageTransition: GranularLumenDotPageTransitionElement,
+  DotPoster: GranularLumenDotPosterElement,
+  DotReadingProgress: GranularLumenDotReadingProgressElement,
+  DotReveal: GranularLumenDotRevealElement,
+  DotScramble: GranularLumenDotScrambleElement,
+  DotTicker: GranularLumenDotTickerElement,
+  DotTypography: GranularLumenDotTypographyElement,
+  DotScene: GranularLumenDotSceneElement,
+  DotSequence: GranularLumenDotSequenceElement,
+  DotGeometry: GranularLumenDotGeometryElement,
+  DotAudio: GranularLumenDotAudioElement,
+  DotPhysics: GranularLumenDotPhysicsElement,
+  DotIllustration: GranularLumenDotIllustrationElement,
+  DotGradient: GranularLumenDotGradientElement,
+  DotSignature: GranularLumenDotSignatureElement,
+  AnimationTimeline: GranularLumenAnimationTimelineElement,
+  KeyframeEditor: GranularLumenKeyframeEditorElement,
+  GradientEditor: GranularLumenGradientEditorElement,
+  CanvasToolbar: GranularLumenCanvasToolbarElement,
+  PresetGallery: GranularLumenPresetGalleryElement,
+  DotSpectrum: GranularLumenDotSpectrumElement,
+  DotTrail: GranularLumenDotTrailElement,
+  DotTransition: GranularLumenDotTransitionElement,
+  DotCursor: GranularLumenDotCursorElement,
+  DotField: GranularLumenDotFieldElement,
+  DotFlow: GranularLumenDotFlowElement,
+  DotGlobe: GranularLumenDotGlobeElement,
+  DotImage: GranularLumenDotImageElement,
+  DotMorph: GranularLumenDotMorphElement,
+  DotProgress: GranularLumenDotProgressElement,
+  DotShape: GranularLumenDotShapeElement,
+  DotStatus: GranularLumenDotStatusElement,
+  DotSurface: GranularLumenDotSurfaceElement,
+  DotText: GranularLumenDotTextElement,
+  DotVeil: GranularLumenDotVeilElement,
+  DotWave: GranularLumenDotWaveElement,
+  MotionToggle: GranularLumenMotionToggleElement,
+  VoiceRecorder: GranularLumenVoiceRecorderElement,
+  SeatMap: GranularLumenSeatMapElement,
+  ChoiceList: GranularLumenChoiceListElement,
+  FieldGroup: GranularLumenFieldGroupElement,
+  FormActions: GranularLumenFormActionsElement,
+  FormSection: GranularLumenFormSectionElement,
   TextRoll: GranularLumenTextRollElement,
   Parallax: GranularLumenParallaxElement,
   ViewProgress: GranularLumenViewProgressElement,
@@ -13005,23 +12966,26 @@ export {
   LumenDialogHeaderElement,
   LumenDialogTitleElement
 } from './editorial-behaviors.js'
+/** @deprecated Set the `dir` attribute on the element that needs it. */
 export const LumenDirectionElement = elementClasses.Direction
 export const LumenDrawerElement = elementClasses.Drawer
 export const LumenDropdownMenuElement = elementClasses.DropdownMenu
 export { LumenEmptyElement } from './editorial-behaviors.js'
 export const LumenErrorStateElement = elementClasses.ErrorState
-export const LumenFieldElement = elementClasses.Field
 export const LumenHoverCardElement = elementClasses.HoverCard
 export const LumenIconElement = elementClasses.Icon
 export const LumenInputElement = elementClasses.Input
 export const LumenInputGroupElement = elementClasses.InputGroup
 export const LumenInputOTPElement = elementClasses.InputOTP
+export const LumenVoiceRecorderElement = GranularLumenVoiceRecorderElement
+export const LumenSeatMapElement = GranularLumenSeatMapElement
 export const LumenNumberFieldElement = elementClasses.NumberField
 export const LumenItemElement = elementClasses.Item
 export const LumenKanbanBoardElement = elementClasses.KanbanBoard
 export const LumenKanbanColumnElement = elementClasses.KanbanColumn
 export { LumenKbdElement } from './editorial-behaviors.js'
 export const LumenLabelElement = elementClasses.Label
+/** @deprecated Use `<lumen-badge dot>`, or `<lumen-status-dot>` beside plain text. */
 export const LumenMarkerElement = elementClasses.Marker
 export const LumenMenubarElement = elementClasses.Menubar
 export const LumenMessageElement = elementClasses.Message
@@ -13061,7 +13025,54 @@ export const LumenTreeGridElement = elementClasses.TreeGrid
 export const LumenTypographyElement = elementClasses.Typography
 export const LumenVirtualListElement = elementClasses.VirtualList
 export const LumenLanguageToggleElement = elementClasses.LanguageToggle
+/** @deprecated Use `LumenDotFieldElement` and `<lumen-dot-field>`. */
 export const LumenParticlesElement = elementClasses.Particles
+export const LumenDotChartElement = GranularLumenDotChartElement
+export const LumenDotBorderElement = GranularLumenDotBorderElement
+export const LumenDotBurstElement = GranularLumenDotBurstElement
+export const LumenDotConstellationElement = GranularLumenDotConstellationElement
+export const LumenDotDrawingElement = GranularLumenDotDrawingElement
+export const LumenDotScrollElement = GranularLumenDotScrollElement
+export const LumenDotCounterElement = GranularLumenDotCounterElement
+export const LumenDotDissolveElement = GranularLumenDotDissolveElement
+export const LumenDotMagnetElement = GranularLumenDotMagnetElement
+export const LumenDotPageTransitionElement = GranularLumenDotPageTransitionElement
+export const LumenDotPosterElement = GranularLumenDotPosterElement
+export const LumenDotReadingProgressElement = GranularLumenDotReadingProgressElement
+export const LumenDotRevealElement = GranularLumenDotRevealElement
+export const LumenDotScrambleElement = GranularLumenDotScrambleElement
+export const LumenDotTickerElement = GranularLumenDotTickerElement
+export const LumenDotTypographyElement = GranularLumenDotTypographyElement
+export const LumenDotSceneElement = GranularLumenDotSceneElement
+export const LumenDotSequenceElement = GranularLumenDotSequenceElement
+export const LumenDotGeometryElement = GranularLumenDotGeometryElement
+export const LumenDotAudioElement = GranularLumenDotAudioElement
+export const LumenDotPhysicsElement = GranularLumenDotPhysicsElement
+export const LumenDotIllustrationElement = GranularLumenDotIllustrationElement
+export const LumenDotGradientElement = GranularLumenDotGradientElement
+export const LumenDotSignatureElement = GranularLumenDotSignatureElement
+export const LumenAnimationTimelineElement = GranularLumenAnimationTimelineElement
+export const LumenKeyframeEditorElement = GranularLumenKeyframeEditorElement
+export const LumenGradientEditorElement = GranularLumenGradientEditorElement
+export const LumenCanvasToolbarElement = GranularLumenCanvasToolbarElement
+export const LumenPresetGalleryElement = GranularLumenPresetGalleryElement
+export const LumenDotSpectrumElement = GranularLumenDotSpectrumElement
+export const LumenDotTrailElement = GranularLumenDotTrailElement
+export const LumenDotTransitionElement = GranularLumenDotTransitionElement
+export const LumenDotCursorElement = GranularLumenDotCursorElement
+export const LumenDotFieldElement = GranularLumenDotFieldElement
+export const LumenDotFlowElement = GranularLumenDotFlowElement
+export const LumenDotGlobeElement = GranularLumenDotGlobeElement
+export const LumenDotImageElement = GranularLumenDotImageElement
+export const LumenDotMorphElement = GranularLumenDotMorphElement
+export const LumenDotProgressElement = GranularLumenDotProgressElement
+export const LumenDotShapeElement = GranularLumenDotShapeElement
+export const LumenDotStatusElement = GranularLumenDotStatusElement
+export const LumenDotSurfaceElement = GranularLumenDotSurfaceElement
+export const LumenDotTextElement = GranularLumenDotTextElement
+export const LumenDotVeilElement = GranularLumenDotVeilElement
+export const LumenDotWaveElement = GranularLumenDotWaveElement
+export const LumenMotionToggleElement = GranularLumenMotionToggleElement
 export const LumenAnimatedNumberElement = elementClasses.AnimatedNumber
 export const LumenRevealGroupElement = elementClasses.RevealGroup
 export const LumenScrollRevealElement = elementClasses.ScrollReveal
@@ -13072,10 +13083,13 @@ export const LumenStatLabelElement = elementClasses.StatLabel
 export const LumenStatTrendElement = elementClasses.StatTrend
 export const LumenStatValueElement = elementClasses.StatValue
 export const LumenMeterElement = elementClasses.Meter
+/** @deprecated Use `<lumen-callout>`. */
 export const LumenNoteElement = elementClasses.Note
 export const LumenRatingElement = elementClasses.Rating
+export const LumenThreadElement = GranularLumenThreadElement
 export const LumenTimelineElement = elementClasses.Timeline
 export const LumenAnimatedLogoElement = elementClasses.AnimatedLogo
+/** @deprecated Compose `<lumen-image>` with `<lumen-badge>` for the facts around it. */
 export const LumenAnimatedPortraitElement = elementClasses.AnimatedPortrait
 export const LumenButtonLinkElement = elementClasses.ButtonLink
 export const LumenCoverImageElement = elementClasses.CoverImage
@@ -13118,8 +13132,8 @@ export const LumenTransferElement = elementClasses.Transfer
 export const LumenCascaderElement = elementClasses.Cascader
 export const LumenTreeSelectElement = elementClasses.TreeSelect
 export const LumenMentionsElement = elementClasses.Mentions
-export const LumenQRCodeElement = elementClasses.QRCode
 export const LumenWatermarkElement = elementClasses.Watermark
+/** @deprecated Use `position: sticky` with an inset in your own CSS. */
 export const LumenAffixElement = elementClasses.Affix
 export const LumenSpeedDialElement = elementClasses.SpeedDial
 export const LumenDescriptionItemElement = elementClasses.DescriptionItem
@@ -13136,9 +13150,14 @@ export const LumenSplitTextElement = elementClasses.SplitText
 export {
   GranularLumenAppHeaderElement as LumenAppHeaderElement,
   GranularLumenCharacterCountElement as LumenCharacterCountElement,
+  GranularLumenChoiceListElement as LumenChoiceListElement,
   GranularLumenDialogFormElement as LumenDialogFormElement,
   GranularLumenFeatureGridElement as LumenFeatureGridElement,
+  GranularLumenFieldElement as LumenFieldElement,
+  GranularLumenFieldGroupElement as LumenFieldGroupElement,
+  GranularLumenFormActionsElement as LumenFormActionsElement,
   GranularLumenFormattedNumberElement as LumenFormattedNumberElement,
+  GranularLumenFormSectionElement as LumenFormSectionElement,
   GranularLumenHeadingAnchorElement as LumenHeadingAnchorElement,
   GranularLumenHeroElement as LumenHeroElement,
   GranularLumenInlineEditElement as LumenInlineEditElement,
@@ -13146,6 +13165,7 @@ export {
   GranularLumenLoadMoreElement as LumenLoadMoreElement,
   GranularLumenPageHeaderElement as LumenPageHeaderElement,
   GranularLumenPageNavElement as LumenPageNavElement,
+  GranularLumenQRCodeElement as LumenQRCodeElement,
   GranularLumenReorderableListElement as LumenReorderableListElement,
   GranularLumenRouteProgressElement as LumenRouteProgressElement,
   GranularLumenSearchDialogElement as LumenSearchDialogElement,

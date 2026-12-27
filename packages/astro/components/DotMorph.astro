@@ -1,0 +1,47 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-morph.css'
+
+import { type LumenDotTone, normalizeLumenDotCount, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'span'> {
+  class?: string | null
+  className?: string
+  count?: number
+  interactive?: boolean
+  /** Accessible name of the current mark. */
+  label: string
+  /** Filled SVG path data. Changing the path moves the same dots into the next mark. */
+  path: string
+  tone?: LumenDotTone
+  viewBox?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  count = 640,
+  interactive = true,
+  label,
+  path,
+  tone = 'brand',
+  viewBox = '0 0 24 24',
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-morph', 'ui-dot-shape'], classProp, className)
+---
+
+<span
+  aria-label={label}
+  class:list={classList}
+  data-count={normalizeLumenDotCount(count)}
+  data-interactive={interactive ? '' : undefined}
+  data-slot="dot-morph"
+  data-tone={tone}
+  data-ui-dots="shape"
+  role="img"
+  {...passthrough}
+><svg aria-hidden="true" data-slot="dot-morph-mark" fill="currentColor" viewBox={viewBox}><path d={path} fill-rule="evenodd" /></svg></span>

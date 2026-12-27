@@ -37,6 +37,22 @@ describe('framework snippets', () => {
     ])
   })
 
+  it('copies the public Icon starter instead of the docs-only living icon playground', () => {
+    const raw = readFileSync(new URL('../examples/Icon.astro', import.meta.url), 'utf8')
+    const snippets = buildSnippets('Icon', raw).filter(snippet => snippet.label !== 'Dioxus')
+
+    expect(raw).toContain('LivingIconsPlayground')
+    expect(snippets.map(snippet => snippet.label)).toEqual(['Astro', 'React', 'Elements'])
+
+    for (const { code } of snippets) {
+      expect(code).not.toContain('LivingIconsPlayground')
+      expect(code).not.toMatch(/from ['"]\.{1,2}\//u)
+    }
+
+    expect(snippets[0]?.code).toContain("import { Button, Icon } from '@santi020k/lumen-astro'")
+    expect(snippets[1]?.code).toContain('@santi020k/lumen-react')
+  })
+
   it('omits the Dioxus tab for variant examples that differ from the documented one', () => {
     const labels = buildSnippets('Card', '<Card glass>Glass</Card>', { dioxus: false }).map(snippet => snippet.label)
 
@@ -143,6 +159,17 @@ describe('framework snippets', () => {
 
     expect(elements).toContain('<lumen-grid gap="md" style="--ui-grid-min: 14rem">')
     expect(elements).not.toContain('min-item-width')
+  })
+
+  it.each(['Field', 'Form'])('adapts the %s render prop without leaking Astro bindings', name => {
+    const raw = readFileSync(new URL(`../examples/${name}.astro`, import.meta.url), 'utf8')
+    const [, react, elements] = buildSnippets(name, raw)
+
+    expect(react?.code).toContain('FormSubmit')
+    expect(react?.code).not.toContain('{...control}')
+    expect(elements?.code).toContain('<form data-ui-form>')
+    expect(elements?.code).toContain('<lumen-field label=')
+    expect(elements?.code).not.toContain('{...control}')
   })
 
   it('keeps Form as a native Elements submission boundary', () => {
@@ -367,6 +394,13 @@ test("keeps Rating's own readonly prop while native fields take React's readOnly
   expect(code).toContain('<Rating value={4} readonly />')
   expect(code).toContain('<p>A readonly note</p>')
   expect(code).toContain('<input readOnly />')
+})
+
+test('starts an editable React Rating from defaultValue', () => {
+  const code = buildSnippets('Rating', '<Rating value={3} max={5} />\n<Rating value={4} readonly />')[1]?.code
+
+  expect(code).toContain('<Rating defaultValue={3} max={5} />')
+  expect(code).toContain('<Rating value={4} readonly />')
 })
 
 test('maps the CopyButton copied and error slots to React content props', () => {

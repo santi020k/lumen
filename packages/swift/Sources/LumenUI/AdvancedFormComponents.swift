@@ -31,20 +31,18 @@ private struct LumenAdvancedInputStyle: ViewModifier {
     var leadingIcon: LumenIconSource? = nil
 
     func body(content: Content) -> some View {
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: error != nil,
-                                              readOnly: readOnly, disabled: !isEnabled)
+        let state = LumenFieldState(focused: focused, invalid: error != nil, readOnly: readOnly, disabled: !isEnabled)
         HStack(spacing: LumenSpacing.sm) {
             if let leadingIcon {
                 LumenGlyph(leadingIcon, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
                            color: theme.colors.inkMuted)
+                    .modifier(LumenFieldValueInset())
             }
             content
-                .modifier(LumenAdvancedInputText(label: label, error: error, foreground: chrome.foreground))
+                .modifier(LumenAdvancedInputText(label: label, error: error, foreground: state.foreground(theme)))
+                .modifier(LumenFieldValueInset(resting: LumenSpacing.sm))
         }
-        .padding(.horizontal, LumenSpacing.md)
-        .padding(.vertical, LumenSpacing.sm)
-        .frame(minHeight: 44)
-        .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+        .modifier(LumenFieldFrame(state, minHeight: 44))
     }
 }
 
@@ -93,8 +91,8 @@ public struct LumenPasswordField: View {
     }
 
     public var body: some View {
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: errorMessage != nil,
-                                              readOnly: readOnly, disabled: !isEnabled)
+        let state = LumenFieldState(focused: focused, invalid: errorMessage != nil, readOnly: readOnly,
+                                    disabled: !isEnabled)
         let shown = revealed && editable
 
         LumenFieldGroup(.verbatim(label), description: description.map(LumenTextContent.verbatim), errorMessage: errorMessage.map(LumenTextContent.verbatim)) {
@@ -111,10 +109,10 @@ public struct LumenPasswordField: View {
                 .autocorrectionDisabled()
                 .focused($focused)
                 .disabled(!editable)
-                .modifier(LumenAdvancedInputText(label: label, error: errorMessage, foreground: chrome.foreground))
-                .padding(.leading, LumenSpacing.md)
-                .padding(.vertical, LumenSpacing.sm)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .modifier(LumenAdvancedInputText(label: label, error: errorMessage, foreground: state.foreground(theme)))
+                .modifier(LumenFieldEdgeInset(.leading))
+                .modifier(LumenFieldValueInset(resting: LumenSpacing.sm))
+                .frame(maxWidth: .infinity, alignment: .leading)
 
                 Button {
                     revealed.toggle()
@@ -126,7 +124,7 @@ public struct LumenPasswordField: View {
                 .disabled(!editable)
                 .accessibilityLabel(Text(verbatim: shown ? hideLabel : showLabel))
             }
-            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+            .modifier(LumenFieldFrame(state, minHeight: 44, horizontalPadding: 0))
         }
         .task(id: editable) { if !editable { revealed = false } }
         .task(id: focused) { if !focused { revealed = false } }
@@ -139,7 +137,9 @@ public struct LumenPasswordField: View {
 public struct LumenInputOTP: View {
     @Binding private var text: String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenFieldVariant) private var variant
     @Environment(\.lumenTheme) private var theme
     @FocusState private var focused: Bool
     @ScaledMetric(relativeTo: .title3) private var digitSize: CGFloat = LumenOTPMetrics.digitSize
@@ -186,7 +186,12 @@ public struct LumenInputOTP: View {
                 .accessibilityHidden(true)
                 .background { editor }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // The cells draw their own edges, so a field set cell only adds its ring.
+                .preference(key: LumenFieldReportKey.self,
+                            value: LumenFieldReport(focused: focused && editable, invalid: errorMessage != nil))
         }
+        // Separate cells have no single frame for a label to sit in or beside.
+        .lumenLabelPlacement(.top)
     }
 
     /// The single real editor. Its text, caret and prompt are transparent or empty; the cells show
@@ -230,18 +235,30 @@ public struct LumenInputOTP: View {
 
     private func segment(_ cell: LumenOTPCell) -> some View {
         let style = LumenOTPCellStyle.resolve(theme: theme, active: cell.active, invalid: errorMessage != nil,
-                                              disabled: !isEnabled)
-        let shape = RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
+                                              disabled: !isEnabled, variant: variant,
+                                              increasedContrast: contrast == .increased)
+        let radius = style.cornerRadius(theme: theme)
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let halo = LumenControlMetrics.focusHaloWidth
         return Text(verbatim: cell.character ?? " ")
             .font(theme.font(size: digitSize, weight: .medium).monospacedDigit())
             .foregroundStyle(style.foreground)
             .lineLimit(1)
             .frame(maxWidth: cellWidth, minHeight: cellHeight)
-            .background { shape.fill(style.fill).lumenShadow(style.shadow) }
+            .background {
+                if let well = style.innerShadow {
+                    shape.fill(style.fill.shadow(.inner(color: well.color.opacity(well.opacity), radius: well.radius,
+                                                        x: well.x, y: well.y)))
+                } else {
+                    shape.fill(style.fill).lumenShadow(style.shadow)
+                }
+            }
             .overlay { shape.strokeBorder(style.border, lineWidth: style.borderWidth) }
+            .overlay(alignment: .bottom) {
+                if let line = style.bottomLine { Rectangle().fill(line.color).frame(height: line.width) }
+            }
             .overlay {
-                RoundedRectangle(cornerRadius: theme.controlRadius + halo, style: .continuous)
+                RoundedRectangle(cornerRadius: radius + halo, style: .continuous)
                     .strokeBorder((style.haloColor ?? .clear).opacity(LumenControlMetrics.focusHaloOpacity), lineWidth: halo)
                     .padding(-halo)
             }
@@ -318,7 +335,7 @@ public struct LumenNumberField: View {
         LumenFieldGroup(.verbatim(label), description: description.map(LumenTextContent.verbatim), errorMessage: message.map(LumenTextContent.verbatim)) {
             // The stepper sits in the field row: bordered minus and plus icon buttons after the
             // editor, named by the step labels, as on Compose.
-            HStack(alignment: .top, spacing: LumenSpacing.sm) {
+            LumenNumberFieldRow {
                 TextField(text: draftBinding) { Text(verbatim: label) }
                     #if os(iOS) || os(visionOS)
                     .keyboardType(.decimalPad)
@@ -340,6 +357,19 @@ public struct LumenNumberField: View {
                 }
             }
         }
+    }
+}
+
+/// A number editor and its steppers. The steppers center on a field that holds its label, and keep
+/// clear of the edge in a field set cell.
+private struct LumenNumberFieldRow<Content: View>: View {
+    @Environment(\.lumenFieldSetScope) private var scope
+    @Environment(\.lumenInsideFieldLabel) private var insideLabel
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        HStack(alignment: insideLabel == nil ? .top : .center, spacing: LumenSpacing.sm, content: content)
+            .padding(.trailing, scope == nil ? 0 : LumenSpacing.sm)
     }
 }
 
@@ -410,7 +440,7 @@ public struct LumenAutocomplete<Value: Hashable>: View {
                 .modifier(LumenAdvancedInputStyle(label: label, error: errorMessage, focused: focused,
                                                   readOnly: readOnly, leadingIcon: .search))
                 .onTapGesture { if editable { expanded = true } }
-            if expanded && editable { results }
+            if expanded && editable { results.modifier(LumenFieldCellInset()) }
         }
         .task(id: focused) { if focused && editable { expanded = true } }
         .task(id: editable) { if !editable { expanded = false } }
@@ -465,7 +495,6 @@ public struct LumenTimeField: View {
     @Binding private var selection: LumenTimeSelection?
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.locale) private var locale
-    @Environment(\.lumenTheme) private var theme
     @State private var presented = false
     @State private var draftSource: LumenTimeSelection?
     @State private var draft = LumenTimeSelection(hour: 0, minute: 0)
@@ -510,8 +539,8 @@ public struct LumenTimeField: View {
     private var dateBinding: Binding<Date> { Binding(get: { draft.date }, set: { draft = LumenTimeSelection(date: $0) }) }
 
     public var body: some View {
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: presented, invalid: errorMessage != nil,
-                                              readOnly: readOnly, disabled: !isEnabled)
+        let state = LumenFieldState(focused: presented, invalid: errorMessage != nil, readOnly: readOnly,
+                                    disabled: !isEnabled)
         LumenFieldGroup(.verbatim(label), description: description.map(LumenTextContent.verbatim), errorMessage: errorMessage.map(LumenTextContent.verbatim)) {
             // A field-styled trigger with a trailing clock opens the native time picker.
             Button {
@@ -519,7 +548,7 @@ public struct LumenTimeField: View {
                 draft = selection.flatMap { $0.isInBounds(min: minTime, max: maxTime) ? $0 : nil } ?? minTime ?? LumenTimeSelection(hour: 0, minute: 0)
                 presented = true
             } label: {
-                LumenFieldTrigger(text: display, isPlaceholder: selection == nil, icon: .clock, chrome: chrome)
+                LumenFieldTrigger(text: display, isPlaceholder: selection == nil, icon: .clock, state: state)
             }
             .buttonStyle(LumenFieldTriggerButtonStyle())
             .disabled(!editable)

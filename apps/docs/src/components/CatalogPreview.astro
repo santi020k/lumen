@@ -1,0 +1,159 @@
+---
+import { Dialog, DialogClose, DotStatus, Icon, Link } from '@santi020k/lumen-astro'
+---
+
+<Dialog id="catalog-preview" aria-labelledby="catalog-preview-title">
+  <header>
+    <h2 id="catalog-preview-title"></h2>
+    <DialogClose aria-label="Close preview" size="icon" variant="ghost">
+      <Icon decorative name="x" />
+    </DialogClose>
+  </header>
+  <div class="catalog-stage">
+    <div class="catalog-message" role="status">
+      <DotStatus pattern="orbit" />
+      <span>Loading example</span>
+    </div>
+    <div class="catalog-frame"></div>
+  </div>
+  <footer>
+    <Link href="/docs/components" data-preview-link>
+      View usage <Icon decorative name="arrow-right" size="sm" />
+    </Link>
+  </footer>
+</Dialog>
+
+<script>
+  // Keep each example's styles, IDs, scripts and keyboard handlers in its own document.
+  // Leave the demo in place so moving a custom element never resets its state.
+  const isolateExample = (frame: HTMLIFrameElement, dialog: HTMLDialogElement) => {
+    const doc = frame.contentDocument
+    const example = doc?.querySelector<HTMLElement>('.component-doc-preview')
+
+    if (!doc || !example) return false
+
+    let current = example
+
+    while (current.parentElement) {
+      const parent = current.parentElement
+
+      for (const sibling of parent.children) {
+        if (sibling !== current) sibling.setAttribute('hidden', '')
+      }
+
+      if (parent === doc.body) break
+
+      parent.style.display = 'contents'
+      current = parent
+    }
+
+    doc.body.style.display = 'block'
+    doc.documentElement.dataset.theme = document.documentElement.dataset.theme ?? 'light'
+    example.style.minHeight = '100dvh'
+    example.style.borderRadius = '0'
+    doc.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.defaultPrevented && !doc.querySelector(':modal')) dialog.close()
+    })
+    frame.contentWindow?.scrollTo(0, 0)
+
+    return true
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const dialog = document.querySelector<HTMLDialogElement>('#catalog-preview')
+    const title = dialog?.querySelector('#catalog-preview-title')
+    const stage = dialog?.querySelector('.catalog-frame')
+    const status = dialog?.querySelector<HTMLElement>('.catalog-message')
+    const message = status?.querySelector(':scope > span:last-child')
+    const link = dialog?.querySelector<HTMLAnchorElement>('[data-preview-link]')
+
+    if (!dialog || !stage || !title || !link || !status || !message) return
+
+    const clear = () => stage.replaceChildren()
+
+    dialog.addEventListener('close', clear)
+    document.addEventListener('astro:before-swap', clear, { once: true })
+    document.querySelector('[data-component-catalog]')?.addEventListener('click', event => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-preview-name]') : null
+      const url = button?.dataset.previewHref ?? button?.closest('[data-component-card]')?.querySelector('a')?.href
+      const name = button?.dataset.previewName
+
+      if (!name || !url) return
+
+      const frame = document.createElement('iframe')
+
+      title.textContent = name
+      link.href = url
+      message.textContent = 'Loading example'
+      status.hidden = false
+      status.removeAttribute('data-failed')
+      frame.title = `${name} live example`
+      frame.style.visibility = 'hidden'
+      frame.addEventListener('load', () => {
+        if (!frame.isConnected) return
+
+        if (isolateExample(frame, dialog)) {
+          status.hidden = true
+          frame.style.visibility = 'visible'
+        } else {
+          clear()
+          status.setAttribute('data-failed', '')
+          message.textContent = 'Preview unavailable. Open the usage guide to try again.'
+        }
+      }, { once: true })
+      frame.src = url
+      stage.replaceChildren(frame)
+    })
+  })
+</script>
+
+<style>
+  :global(#catalog-preview) {
+    width: min(43rem, calc(100vw - 2rem));
+    padding: 0;
+    overflow: auto;
+  }
+
+  header, footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .75rem 1.25rem;
+  }
+
+  h2 { font-size: 1.125rem; font-weight: 750; }
+  footer { justify-content: flex-end; padding-block: 1rem; font-size: .875rem; }
+  footer :global(a) { display: inline-flex; align-items: center; gap: .375rem; }
+
+  .catalog-stage {
+    display: grid;
+    height: clamp(12rem, 52dvh, 28rem);
+    border-block: 1px solid hsl(var(--line));
+    background: hsl(var(--surface-muted));
+  }
+
+  .catalog-message, .catalog-frame {
+    grid-area: 1 / 1;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .catalog-message:not([hidden]) {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: .75rem;
+    padding: 1rem;
+    font-size: .875rem;
+    color: hsl(var(--ink-soft));
+  }
+
+  .catalog-message[data-failed] :global(.ui-dot-status) { display: none; }
+
+  .catalog-frame :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+</style>

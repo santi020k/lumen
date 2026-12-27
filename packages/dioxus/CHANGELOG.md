@@ -4,6 +4,101 @@ All notable changes to `lumen-dioxus` are documented here. The crate follows
 [semantic versioning](https://semver.org) and shares the Lumen major version with every other
 published Lumen package.
 
+## 7.1.0
+
+### Added
+
+- Added living states to `Icon`, including five presets and custom transitions. Dioxus Native shows the current state without motion.
+
+- `Button`, `Tabs`, `Progress` and `DotTransition` accept `liquid: true` for a press wave,
+  a stretching underline, a rising water level and a flowing reveal.
+
+- `Thread` connects two live elements with an SVG line that pulses on activation, flows continuously
+  or stays still. Dioxus Native keeps both controls and omits the decorative line.
+
+- `Skeleton` accepts `pattern: SkeletonPattern::Dots` for a dotted fill on any shape.
+- Added `DotField`, `DotSurface`, `DotStatus` and `DotShape`. `DotSurface` shows its content as loose
+  dots while work is pending and settles into it when it's ready, `DotStatus` is a small loader that
+  settles into a check or a cross, `DotShape` draws a short text or an SVG mark, and `DotField` is a
+  lattice for heroes. Dioxus Native shows their CSS, text or finished content.
+- Added `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and `DotWave`. `DotImage` settles
+  into a photo, `DotProgress` fills a shape up to a goal, `DotGlobe` draws routes between countries or
+  coordinates, `DotFlow` shows where an amount comes from and goes, `DotChart` gathers one dot for each
+  item by any field, and `DotWave` plays a sound. Loose dots are pending and settled dots are done.
+  Dioxus Native shows their picture, text or CSS, and disables the player.
+- Added `VoiceRecorder`, which records a short voice note only when someone presses record, previews
+  it as a `DotWave`, and submits a trimmed WAV file with the form. It dispatches
+  `ui:voice-recorder-change`. Dioxus Native and server rendering show its fallback text.
+- Added `DotVeil`, which covers a spoiler, a code or an answer with loose dots until someone presses
+  the dots or its button. It hides content from view and doesn't protect it, because the content is
+  in the page.
+- `SecretValue` takes `dots` to draw its mask as loose dots that clear when the value is revealed.
+- Added `MotionToggle` and `use_motion_toggle`, which pause every Lumen animation on the page and
+  remember the choice.
+- `WorldMap` takes `entrance: WorldMapEntrance::Assemble` to gather the dotted map from loose dots.
+  The dots of its planned routes drift toward their end and settle into a line once the trip is done.
+- `WorldMap` takes `routes` to draw lines between countries or coordinates: dotted while a trip is
+  planned, solid once it's done, and listed for screen readers. `route_labels` translates their copy.
+- Added `SeatMap`, a plan of seats to choose from: rows, an arc around a stage, a cabin or round
+  tables. Each seat is a checkbox that submits with its form, arrow keys follow the drawn plan, and
+  `max` limits the selection. `create_seat_rows`, `parse_seat_plan`, `create_seat_capacity`,
+  `count_seats` and `suggest_seats` build and read the plans.
+- `ThemeToggle` takes `transition: ThemeToggleTransition::Dots` to spread the new theme from the button
+  as a halftone of dots, on the web and desktop.
+- `Callout` takes a `label`, shown above its content.
+- `FloatingBadge` takes a `placement` that pins it over a corner of its positioned parent. Without
+  one, your layout still places the badge.
+- `QRCode` draws six module shapes and four position marker styles, with colors, gradients and a
+  center logo. It also takes `label`, `caption`, `show_value`, `correction`, `quiet_zone` and
+  `error_label`. Colors that scanners can't read fall back to black on white.
+- `Form` takes `field_variant` (`Outline`, `Filled`, `Underline`, `Quiet`, `Soft` or `Inset`) and `label_placement`
+  (`Top`, `Inside` or `Start`) to give every field one look. Dioxus Native keeps the default box
+  with labels on top.
+- Added `FieldGroup`, `ChoiceList`, `FormSection` and `FormActions`. `FieldGroup` joins related
+  fields in one frame, where `Field` takes `span: FieldSpan::Half` or `FieldSpan::Third` to share a
+  row. `ChoiceList` shows `CheckboxCard` or `RadioCard` choices as rows, `FormSection` titles a part
+  of a form, and `FormActions` holds the status and the buttons.
+- `Form` takes `submit`, `validate` and `errors` to run the whole form, like lumen-react: fields
+  validate when they lose focus and then on every edit, an invalid submit fills the `ErrorSummary`
+  and focuses it, returned errors stay until their value changes, a failure shows `failure_message`
+  and keeps the values, and repeated submits, edits and resets can't land a stale response.
+  `required_message`, `on_success` and `render` with `FormState` complete it, and `FormValues`,
+  `FormFailure`, `FormResult` and `FormFuture` type the request. The rules run in Rust, so they work
+  on Dioxus Native too, where the submit button calls `FormState::submit`.
+  Disabled `FieldGroup` controls are excluded from validation and submission, including nested controls.
+- `Field` takes `label`, `hint`, `error`, `name`, `required`, `validate` and `value`. With a `label`
+  it renders its label, required mark, hint and error and wires them to its control.
+- `Input`, `Textarea`, `NativeSelect`, `PasswordField`, `Checkbox` and `Switch` report their values to
+  an enclosing `Form`, and `ErrorSummary` lists the form's errors and moves focus to a control from
+  its links.
+- `CheckboxCard` and `RadioCard` take the `Tile` and `Chip` variants.
+- `Rating` takes `name` to submit its score with a form and `star_label` to translate its stars.
+
+### Changed
+
+- `QRCode` uses spare room for stronger error correction, so the pattern for the same value can
+  differ from 7.0.0. A value that does not fit shows `error_label` when there are no children.
+- `Rating` is now one radio group with a single Tab stop, arrow keys, `Home` and `End`. A read-only
+  rating is exposed as an image named after its score, such as `4 out of 5`.
+- `Mentions` accepts letters, digits and marks of any script, plus hyphens, and no longer opens inside
+  an email address. An empty `trigger` never opens it.
+- `PasswordField` turns off automatic capitalization, correction and spell checking, and `disabled`
+  also disables its toggle.
+- `DialogFormValues` is now another name for `FormValues`, which adds `get_all` and `from_text`.
+- A `NativeSelect` inside an invalid `Field` sets `aria-invalid` and `aria-describedby`, like `Input`.
+
+### Fixed
+
+- A `CheckboxGroup` inside a disabled `CheckboxGroup` now stays disabled, as a nested `<fieldset>` does
+  in browsers.
+
+### Deprecated
+
+- `Particles` keeps working and is deprecated in favor of `DotField`, which takes the same densities
+  through `DotDensity`.
+- `Affix`, `AnimatedPortrait`, `Marker` and `Note` keep working for the rest of Lumen 7. Use
+  `position: sticky`, `Image` with `Badge`, `Badge` with `dot` or `StatusDot`, and `Callout` instead.
+
 ## 7.0.0
 
 ### Added

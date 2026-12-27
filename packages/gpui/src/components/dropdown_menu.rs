@@ -2,13 +2,13 @@
 
 use std::rc::Rc;
 
-use gpui_kit::base::{LayoutDirection, LogicalStyledExt as _};
-use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
-use gpui_kit::component::{ActiveTheme as _, h_flex};
-use gpui_kit::{
+use gpui::{
     Anchor, App, IntoElement, ParentElement as _, RenderOnce, SharedString, Styled as _, Window,
     div, px,
 };
+use gpui_base::{LayoutDirection, LogicalStyledExt as _};
+use gpui_component::menu::{DropdownMenu as _, PopupMenuItem};
+use gpui_component::{ActiveTheme as _, h_flex};
 
 use super::Button;
 

@@ -300,6 +300,7 @@ pub fn DataSection() -> Element {
             }
 
             WorldMap {
+                entrance: WorldMapEntrance::Assemble,
                 caption: "Selected: {country}",
                 countries: world_map_countries().to_vec(),
                 heading: "Offices",
@@ -311,6 +312,10 @@ pub fn DataSection() -> Element {
                     latitude: 4.7,
                     longitude: -74.1,
                 }],
+                routes: vec![
+                    WorldMapRoute::new("CO", "BR").with_status(WorldMapRouteStatus::Done),
+                    WorldMapRoute::new("CO", (38.7, -9.1, "Lisbon")),
+                ],
                 on_selected_country_change: move |id: String| country.set(id),
                 selected_country: country(),
             }

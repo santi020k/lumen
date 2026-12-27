@@ -70,6 +70,30 @@ describe('React Native entry graphs', () => {
     expect(root.files.filter(file => file.endsWith('.ttf'))).toEqual([])
   })
 
+  it('keeps the dot components out of the smaller entries', () => {
+    const isDots = (name: string): boolean => name.startsWith('dot-') || name.includes('dot-model')
+
+    for (const entry of ['foundations.ts', 'graphics.ts']) {
+      const { files, packages } = readEntryGraph(entry)
+
+      expect([...files, ...packages].filter(isDots)).toEqual([])
+    }
+
+    expect(root.files.filter(isDots)).not.toEqual([])
+  })
+
+  it('exposes the shared dot model to Metro even when it classifies an import as a require', () => {
+    const manifest = JSON.parse(readFileSync(join(sourceDirectory, '../../core/package.json'), 'utf8')) as {
+      exports: Record<string, { import?: string; 'react-native'?: string }>
+    }
+
+    const model = manifest.exports['./dot-model']
+
+    expect(root.packages).toContain('@santi020k/lumen-core/dot-model')
+    expect(model?.import).toBe('./dist/dot-model.js')
+    expect(model?.['react-native']).toBe(model?.import)
+  })
+
   it('serves the catalog from /icons and phone code from /phone', () => {
     const manifest = JSON.parse(readFileSync(join(sourceDirectory, '../package.json'), 'utf8')) as {
       exports: Record<string, { import?: string }>

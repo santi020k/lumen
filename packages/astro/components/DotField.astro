@@ -1,0 +1,62 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-field.css'
+
+import {
+  type LumenDotDensity,
+  type LumenDotFieldPattern,
+  type LumenDotTone,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  /** Fills the parent and stays behind its content instead of wrapping content of its own. */
+  backdrop?: boolean
+  /** Keeps dots away from text and pictures. */
+  calm?: boolean
+  class?: string | null
+  className?: string
+  density?: LumenDotDensity
+  /** Lets the pointer push dots and clicks send ripples. */
+  interactive?: boolean
+  /** The default lattice, a three-dimensional knot or orbit, or a wide wave. */
+  pattern?: LumenDotFieldPattern
+  /** Ambient motion multiplier, from 0.25 to 2. */
+  speed?: number
+  tone?: LumenDotTone
+}
+
+const {
+  backdrop = false,
+  calm = true,
+  class: classProp = '',
+  className = '',
+  density = 'medium',
+  interactive = true,
+  pattern,
+  speed,
+  tone = 'brand',
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-field'], classProp, className)
+---
+
+<div
+  class:list={classList}
+  data-backdrop={backdrop ? '' : undefined}
+  data-calm={String(calm)}
+  data-density={density}
+  data-interactive={String(interactive)}
+  data-pattern={pattern}
+  data-slot="dot-field"
+  data-speed={speed}
+  data-tone={tone}
+  data-ui-dots="field"
+  {...passthrough}
+>
+  <span aria-hidden="true" class="ui-dot-field__dots" data-slot="dot-field-dots"></span>
+  <slot />
+</div>

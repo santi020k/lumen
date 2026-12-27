@@ -104,8 +104,7 @@ export interface LumenSetupDetails {
 }
 
 export type LumenSetupResult =
-  | { found: false; message: string; suggestions: string[] }
-  | { found: true; setup: LumenSetupDetails }
+  { found: false; message: string; suggestions: string[] } | { found: true; setup: LumenSetupDetails }
 
 const textSchema = z.string().trim()
 const textsSchema = z.array(textSchema)

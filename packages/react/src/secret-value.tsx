@@ -15,6 +15,7 @@ import { CopyButton } from './components.js'
 import { Button } from './editorial-controls.js'
 import { reportLumenError } from './report-error.js'
 import { Spinner } from './server-components.js'
+import { useDots } from './use-dots.js'
 
 interface SecretValueBaseProps extends Omit<ComponentPropsWithoutRef<'div'>, 'aria-labelledby' | 'children' | 'role'> {
   /** Hides a revealed value after this many milliseconds. */
@@ -23,6 +24,8 @@ interface SecretValueBaseProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ar
   cacheOnHide?: boolean
   /** Offers a copy action after reveal. */
   copy?: boolean
+  /** Draws the mask as loose dots that clear when the value is revealed. */
+  dots?: boolean
   label: string
   labels?: Partial<LumenSecretValueLabels>
   mask?: string
@@ -55,6 +58,7 @@ export const SecretValue = ({
   cacheOnHide = false,
   className,
   copy = true,
+  dots = false,
   label,
   labels: labelOverrides,
   loadValue,
@@ -66,6 +70,7 @@ export const SecretValue = ({
   ...props
 }: SecretValueProps) => {
   const id = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
   const labelId = `${id}-label`
   const displayId = `${id}-display`
   const toggleLabelId = `${id}-toggle-label`
@@ -184,6 +189,8 @@ export const SecretValue = ({
     []
   )
 
+  useDots(rootRef, 'bindLumenSecretValueDots', dots)
+
   const revealed = state === 'revealed'
   const secret = revealed ? (value ?? loaded) : undefined
   const expanded = state !== 'hidden'
@@ -192,9 +199,11 @@ export const SecretValue = ({
     // biome-ignore lint/a11y/useSemanticElements: a labelled group of a value and its buttons, not a form fieldset.
     <div
       {...props}
+      ref={rootRef}
       aria-busy={state === 'loading' ? true : undefined}
       aria-labelledby={labelId}
       className={composeClassName('ui-secret-value', className)}
+      data-mask={dots ? 'dots' : undefined}
       data-slot="secret-value"
       data-state={state}
       data-ui-owner="react"

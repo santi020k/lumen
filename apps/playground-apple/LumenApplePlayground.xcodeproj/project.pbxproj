@@ -48,6 +48,7 @@
 		5A3B1829F40443C5D5FA6EC2 /* PlaygroundCatalog.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 665A7EE097F09530030DCF0D /* PlaygroundCatalog.generated.swift */; };
 		5BDA6D9FDFA3F1856259D5AA /* LumenApplePlaygroundApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE69F938031E87BABC3FCC66 /* LumenApplePlaygroundApp.swift */; };
 		5BE1BCD938D9E96C9D74CA4D /* LumenPhone in Frameworks */ = {isa = PBXBuildFile; productRef = 6B985E2976665EA82EFFC766 /* LumenPhone */; };
+		5D1F1A1E38FF3574E6F491A8 /* DotParityExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CE319FB40D7CC81BF64691 /* DotParityExamples.swift */; };
 		5D44BEDC71D11C2D620D83CF /* QRCodeParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8C59ED6B26980706A630860 /* QRCodeParityTests.swift */; };
 		5DC3FC97A4114A774113C43C /* MentionsParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1346B8612A775BBDCF663C53 /* MentionsParityExample.swift */; };
 		5E2A775AD4FDA189CC6BDDE2 /* PlaygroundWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B8880B20E69D9623FBE419 /* PlaygroundWorkspaceView.swift */; };
@@ -99,6 +100,7 @@
 		E2FF39D41C63B87410755362 /* DataTableParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B29A8B858A3D7AC3B468CF /* DataTableParityExample.swift */; };
 		E37A78B6EEFB51FBC4BCDEFC /* KanbanBoardParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33722FDCBB7E6F155C53D08D /* KanbanBoardParityExample.swift */; };
 		E5F6E24514C44B8D11DF7599 /* LumenIcons in Frameworks */ = {isa = PBXBuildFile; productRef = 2E0715607CBE84E12E780585 /* LumenIcons */; };
+		E62439BE4B4F0D9E05CC990F /* DotParityExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CE319FB40D7CC81BF64691 /* DotParityExamples.swift */; };
 		E6E453BDD94FE3ED53037917 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 63BB1942FA8B6D286F1A9EBE /* Assets.xcassets */; };
 		E6E58627404A9B46C9CEC582 /* TourParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = A14C5591BD6B49FBACC095C4 /* TourParityExample.swift */; };
 		E8C8495E7FF73558F9242C62 /* AgendaParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E7A36358D6E501DB29AA9C1 /* AgendaParityExample.swift */; };
@@ -156,6 +158,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		01CE319FB40D7CC81BF64691 /* DotParityExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DotParityExamples.swift; sourceTree = "<group>"; };
 		07C94294349F90ECEBB45956 /* WearablePreviewInteractionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WearablePreviewInteractionTests.swift; sourceTree = "<group>"; };
 		0BB0D085D401FD296278ADC6 /* WorkspacePerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspacePerformanceTests.swift; sourceTree = "<group>"; };
 		1346B8612A775BBDCF663C53 /* MentionsParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MentionsParityExample.swift; sourceTree = "<group>"; };
@@ -358,6 +361,7 @@
 				237EB6454952F828624C93F4 /* ColorPickerParityExample.swift */,
 				75CE65254E96890A73A14FCB /* CommandParityExample.swift */,
 				D0B29A8B858A3D7AC3B468CF /* DataTableParityExample.swift */,
+				01CE319FB40D7CC81BF64691 /* DotParityExamples.swift */,
 				A0782B27FD95ACAA982DF678 /* EverydayParityExamples.swift */,
 				33722FDCBB7E6F155C53D08D /* KanbanBoardParityExample.swift */,
 				3A6EC8792199429B0A3C6F02 /* KanbanColumnParityExample.swift */,
@@ -631,6 +635,7 @@
 				D1F56E1CDBE696DA8A9FC3E2 /* ColorPickerParityExample.swift in Sources */,
 				019C3E8E5EF979AF210970BC /* CommandParityExample.swift in Sources */,
 				E2FF39D41C63B87410755362 /* DataTableParityExample.swift in Sources */,
+				E62439BE4B4F0D9E05CC990F /* DotParityExamples.swift in Sources */,
 				FC07786A31265C44824BB300 /* EverydayParityExamples.swift in Sources */,
 				75194820256C6494D85D146E /* KanbanBoardParityExample.swift in Sources */,
 				62BB5CE88AF95E32F3E9EFD1 /* KanbanColumnParityExample.swift in Sources */,
@@ -679,6 +684,7 @@
 				BB9196312625E40B8BAC0768 /* ColorPickerParityExample.swift in Sources */,
 				4CDA689407D8CD8FC7256454 /* CommandParityExample.swift in Sources */,
 				79C1AE37F0029B77EC9381F7 /* DataTableParityExample.swift in Sources */,
+				5D1F1A1E38FF3574E6F491A8 /* DotParityExamples.swift in Sources */,
 				56EE03696C325D6C3D6F7694 /* EverydayParityExamples.swift in Sources */,
 				E37A78B6EEFB51FBC4BCDEFC /* KanbanBoardParityExample.swift in Sources */,
 				2A1662A587470DB05241B18D /* KanbanColumnParityExample.swift in Sources */,
@@ -841,7 +847,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 7.0.0;
+				MARKETING_VERSION = 7.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple.widget;
 				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_IOS_WIDGET_STORE_PROFILE)";
 				SDKROOT = iphoneos;
@@ -863,7 +869,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 7.0.0;
+				MARKETING_VERSION = 7.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple;
 				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_IOS_APP_STORE_PROFILE)";
 				SDKROOT = iphoneos;
@@ -905,7 +911,7 @@
 				INFOPLIST_KEY_WKApplication = YES;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.santi020k.lumen.playground.apple;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
-				MARKETING_VERSION = 7.0.0;
+				MARKETING_VERSION = 7.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple.watch;
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
@@ -929,7 +935,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 7.0.0;
+				MARKETING_VERSION = 7.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple;
 				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_IOS_APP_STORE_PROFILE)";
 				SDKROOT = iphoneos;
@@ -1015,7 +1021,7 @@
 					"@executable_path/../Frameworks",
 				);
 				LUMEN_MAC_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple;
-				MARKETING_VERSION = 7.0.0;
+				MARKETING_VERSION = 7.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(LUMEN_MAC_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "Lumen Playground";
 				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_MAC_APP_STORE_PROFILE)";
@@ -1042,7 +1048,7 @@
 					"@executable_path/../Frameworks",
 				);
 				LUMEN_MAC_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple;
-				MARKETING_VERSION = 7.0.0;
+				MARKETING_VERSION = 7.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(LUMEN_MAC_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "Lumen Playground";
 				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_MAC_APP_STORE_PROFILE)";
@@ -1121,7 +1127,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 7.0.0;
+				MARKETING_VERSION = 7.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple.widget;
 				PROVISIONING_PROFILE_SPECIFIER = "$(LUMEN_IOS_WIDGET_STORE_PROFILE)";
 				SDKROOT = iphoneos;
@@ -1143,7 +1149,7 @@
 				INFOPLIST_KEY_WKApplication = YES;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.santi020k.lumen.playground.apple;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
-				MARKETING_VERSION = 7.0.0;
+				MARKETING_VERSION = 7.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.santi020k.lumen.playground.apple.watch;
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;

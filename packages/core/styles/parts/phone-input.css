@@ -22,7 +22,7 @@
     align-items: stretch;
     gap: 0;
     padding: 0;
-    background: hsl(var(--surface));
+    background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
   }
 }
 
@@ -60,7 +60,7 @@
 }
 
 @layer lumen.components {
-  .ui-phone-input__country {
+  .ui-phone-input .ui-phone-input__country {
     width: 100%;
     height: calc(var(--ui-phone-height) - 2px);
     min-height: calc(var(--ui-phone-height) - 2px);
@@ -176,20 +176,27 @@
 
 @layer lumen.components {
   .ui-phone-input[data-invalid="true"] {
-    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+    --_ui-field-edge: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+
+    border-color: var(--_ui-field-edge);
   }
 }
 
 @layer lumen.components {
   .ui-phone-input:has(.ui-phone-input__number[aria-invalid="true"]) {
-    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+    --_ui-field-edge: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+
+    border-color: var(--_ui-field-edge);
   }
 }
 
 @layer lumen.components {
   .ui-phone-input[data-invalid="true"]:focus-within {
+    --_ui-field-ring: var(--danger);
+    --_ui-field-edge: hsl(var(--danger));
+
     border-color: hsl(var(--danger));
-    box-shadow: 0 0 0 3px hsl(var(--danger) / 0.18);
+    box-shadow: var(--ui-field-focus-shadow, var(--_ui-field-focus-shadow, 0 0 0 3px hsl(var(--danger) / 0.18)));
   }
 }
 
@@ -221,6 +228,26 @@
     .ui-phone-input__picker:has(select:focus-visible) {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+    .ui-phone-input[data-phone-enhanced="true"] .ui-phone-input__selection {
+      padding-inline-start: 0;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-phone-input {
+        --ui-phone-height: calc(var(--_ui-field-inside-height) - 1.45rem);
+
+        min-height: var(--_ui-field-inside-height);
+      }
     }
   }
 }

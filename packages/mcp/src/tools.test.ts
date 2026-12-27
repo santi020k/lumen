@@ -187,6 +187,24 @@ describe('lumen-mcp data snapshot', () => {
     expect(select.text).toContain('the enhanced trigger and list reuse that name')
   })
 
+  it('shortens batch hook descriptions without losing options or the full component guidance', () => {
+    const batch = getComponents({ framework: 'react', names: ['Select', 'Drawer'] }, undefined, { structured: true })
+    const [select, drawer] = batch.data.components
+    const single = getComponent({ detail: 'usage', framework: 'react', name: 'Select' })
+    const options = webComponentFramework(single).behavior?.options?.find(row => row.name === 'options')
+
+    expect(batch.data.hooks?.useSelect?.options?.find(row => row.name === 'options')).toEqual({
+      ...options,
+      description: 'Available options.'
+    })
+    expect(options?.description).toContain('Strings are converted')
+    expect(select?.guidance?.when).toContain('the enhanced trigger and list reuse that name')
+    expect(drawer?.guidance?.distinction).toBe(
+      'Use Sheet for a secondary detail workflow and Dialog for a centered, blocking task.'
+    )
+    expect(resolveComponent('Drawer')?.guidance?.distinction).toContain('Sidebar')
+  })
+
   it('wires the React ThemeToggle through useThemeToggle and prints hook defaults', () => {
     const batch = getComponents({ framework: 'react', names: ['ThemeToggle'] })
 
@@ -241,7 +259,7 @@ describe('lumen-mcp data snapshot', () => {
         expect.objectContaining({ name: 'label', optional: false }),
         expect.objectContaining({ name: 'description', optional: true }),
         expect.objectContaining({ name: 'invalid', optional: true }),
-        expect.objectContaining({ name: 'variant', type: "'outline' | 'soft'" })
+        expect.objectContaining({ name: 'variant', type: 'LumenSelectionCardVariant' })
       ])
     )
     expect(card?.frameworkDetails.elements.available).toBe(true)
@@ -697,8 +715,8 @@ describe('native component tools', () => {
         .map(component => component.id)
     )
 
-    expect(result.data.count).toBe(120)
-    expect(new Set(ids).size).toBe(120)
+    expect(result.data.count).toBe(129)
+    expect(new Set(ids).size).toBe(129)
     expect(ids).toEqual(
       expect.arrayContaining([
         'theme',
@@ -723,6 +741,7 @@ describe('native component tools', () => {
     ['Surface', 'LumenSurface'],
     ['Button', 'LumenButton'],
     ['Text field', 'LumenTextField'],
+    ['error-summary', 'LumenErrorSummary'],
     ['Textarea', 'LumenTextarea'],
     ['Toggle', 'LumenToggle'],
     ['Checkbox', 'LumenCheckbox'],
@@ -1088,6 +1107,47 @@ describe('listComponents', () => {
     expect(listedEntries(result).every(entry => !('recipes' in entry) && !('kebab' in entry))).toBe(true)
     expect(JSON.stringify(result.data).length).toBeLessThan(30_000)
     expect(listedNames(result)).toEqual(listedNames(listComponents({ framework: 'react' })))
+  })
+
+  it('shortens catalog descriptions to one meaningful line and keeps full text for narrowed lists', () => {
+    const data = loadLumenData()
+    const result = listComponents({ detail: 'descriptions' }, data)
+    const groups = result.data.detail === 'descriptions' ? result.data.categories : []
+    const entries = listedEntries(result)
+
+    expect(entries.map(entry => entry.name).sort()).toEqual(data.components.map(component => component.name).sort())
+    expect(
+      groups.every(group =>
+        group.components.every(entry => resolveComponent(entry.name, data)?.category === group.category)
+      )
+    ).toBe(true)
+    expect(entries.every(entry => entry.description.length >= 10 && entry.description.length <= 73)).toBe(true)
+    expect(entries.find(entry => entry.name === 'Particles')?.description).toBe('Deprecated in favor of DotField.')
+    expect(entries.find(entry => entry.name === 'Button')?.description).toBe(
+      resolveComponent('Button', data)?.description
+    )
+
+    const particles = resolveComponent('Particles', data)
+
+    expect(
+      listedEntries(listComponents({ query: 'Particles' }, data)).find(entry => entry.name === 'Particles')
+    ).toEqual(expect.objectContaining({ description: particles?.description }))
+  })
+
+  it('cuts long unbroken catalog descriptions in linear time', () => {
+    const snapshot = loadLumenData()
+    const button = resolveComponent('Button', snapshot)
+
+    if (!button) throw new Error('Missing Button fixture')
+    const unbroken = { ...snapshot, components: [{ ...button, description: 'x'.repeat(100_000) }] }
+    const spaced = { ...snapshot, components: [{ ...button, description: 'word, '.repeat(20_000) }] }
+
+    expect(listedEntries(listComponents({ detail: 'descriptions' }, unbroken))[0]?.description).toBe(
+      `${'x'.repeat(71)}…`
+    )
+    expect(listedEntries(listComponents({ detail: 'descriptions' }, spaced))[0]?.description).toBe(
+      `${'word, '.repeat(11)}word…`
+    )
   })
 
   it('describes matches when a query or recipe narrows the list', () => {
@@ -1501,8 +1561,15 @@ describe('search', () => {
     expect(focused.data.results[0]).toMatchObject({ kind: 'component', name: 'Button' })
     expect(focused.data.total).toBeGreaterThan(1)
     const all = search({ query: 'button', kind: 'component', limit: 100 })
-    expect(all.data.results).toEqual(expected)
-    expect(all.data.total).toBe(expected.length)
+    // The unfiltered list is capped at 100, so its components are the top filtered results, not all of them.
+    expect(all.data.results.slice(0, expected.length)).toEqual(expected)
+    expect(all.data.results).toHaveLength(Math.min(all.data.total, 100))
+    expect(search({ query: 'button', kind: 'component', limit: 1 }).data.total).toBe(all.data.total)
+    // Default searches return web components and reference kinds, so their filtered totals add up to the whole.
+    const kindTotals = (['component', 'recipe', 'rule', 'token'] as const).map(
+      kind => search({ query: 'button', kind, limit: 1 }).data.total
+    )
+    expect(kindTotals.reduce((sum, total) => sum + total, 0)).toBe(complete.data.total)
   })
 
   it.each([
@@ -1779,7 +1846,7 @@ describe('catalog freshness and diagnostics', () => {
     const result = diagnose()
 
     expect(result.data.status).toBe('healthy')
-    expect(result.data.nativeCoverage.harmonyos).toBe(120)
+    expect(result.data.nativeCoverage.harmonyos).toBe(129)
     expect(Object.keys(result.data.nativeCoverage).sort()).toEqual(['compose', 'harmonyos', 'react-native', 'swiftui'])
     expect(result.data.nativeCoverage.compose).toBe(
       data.nativeComponents.filter(component => component.implementations.compose).length
@@ -1787,7 +1854,7 @@ describe('catalog freshness and diagnostics', () => {
     expect(result.text).toContain(
       `Native coverage — React Native: ${result.data.nativeCoverage['react-native']}, ` +
         `SwiftUI: ${result.data.nativeCoverage.swiftui}, Compose: ${result.data.nativeCoverage.compose}, ` +
-        'ArkUI (pilot): 120'
+        'ArkUI (pilot): 129'
     )
   })
 
@@ -1896,8 +1963,13 @@ describe('Dioxus contracts', () => {
     ).not.toBe(data.catalogManifest.components.Button)
   })
 
-  it('returns Rust usage with crate setup, props, an example, and renderer notes', () => {
+  it('returns Rust usage with crate setup, props, an example, notes, and renderer notes', () => {
     const result = getComponent({ framework: 'dioxus', name: 'Button' })
+    // Button's reference section has plain notes only; Accordion documents renderer deviations.
+    const accordion = getComponent({ framework: 'dioxus', name: 'Accordion' })
+
+    expect(accordion.text).toContain('## Renderer notes')
+    expect(accordion.text).toContain('Blitz neither toggles nor hides `details` content')
 
     expect(result.isError).toBeFalsy()
     expect(result.text).toContain('# Button')
@@ -1907,7 +1979,8 @@ describe('Dioxus contracts', () => {
     expect(result.text).toContain('Import: use lumen_dioxus::prelude::*;')
     expect(result.text).toContain('- `variant`: `ButtonVariant` (default: Default)')
     expect(result.text).toContain('```rust')
-    expect(result.text).toContain('## Renderer notes')
+    expect(result.text).toContain('## Notes')
+    expect(result.text).toContain('Dioxus Native keeps the regular button.')
     expect(result.text).toContain('## Shared notes (Foundation components)')
     expect(result.text).not.toContain('## Rust source')
     expect(result.text).not.toContain('@santi020k/lumen-astro')
@@ -2449,6 +2522,34 @@ describe('getComponents', () => {
     expect(result.data.styles).toContain("import '@santi020k/lumen-elements/styles/components/dialog-title.css'")
     expect(result.text).not.toContain('Call defineLumenElements()')
     expect(result.text).toContain('`dot` boolean = false')
+  })
+
+  it('drops behavior sentences the combined setup covers and keeps component-specific ones', () => {
+    const snapshot = loadLumenData()
+    const dialog = resolveComponent('Dialog', snapshot)
+    const behavior = dialog?.frameworkDetails.elements.behavior
+
+    if (!dialog || !behavior) throw new Error('Missing Dialog Elements behavior fixture')
+    const setup = 'Call defineLumenElements() once before rendering Lumen custom elements. Focus returns to the opener.'
+    const data = {
+      ...snapshot,
+      components: snapshot.components.map(component =>
+        component.name === 'Dialog'
+          ? {
+              ...dialog,
+              frameworkDetails: {
+                ...dialog.frameworkDetails,
+                elements: { ...dialog.frameworkDetails.elements, behavior: { ...behavior, setup } }
+              }
+            }
+          : component
+      )
+    }
+    const result = getComponents({ framework: 'elements', includeSetup: true, names: ['Dialog'] }, data)
+
+    expect(result.data.setup).toContain('defineLumenElements([')
+    expect(result.text).toContain('## Behavior\nFocus returns to the opener.')
+    expect(result.text).not.toContain('Call defineLumenElements()')
   })
 
   it('preserves summary descriptions and leaves Dioxus setup alone', () => {

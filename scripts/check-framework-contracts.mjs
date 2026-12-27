@@ -41,15 +41,25 @@ const [
       'heading-anchor',
       'device-frame',
       'dialog-form',
+      'dots',
+      'dot-effects',
+      'dot-art',
+      'dot-views',
+      'field',
+      'form-layout',
       'image-comparison',
       'inline-edit',
       'media-viewport',
       'media-selection',
+      'motion-toggle',
       'load-more',
       'page-nav',
+      'qr-code',
       'reorderable-list',
       'route-progress',
       'search-dialog',
+      'seat-map',
+      'voice-recorder',
       'secret-value',
       'selection-bar',
       'selection-card',
@@ -68,6 +78,7 @@ const [
       'workspace-panel',
       'timeline',
       'virtual-list',
+      'thread',
       'visual-interactions',
       'marquee',
       'share-links',
@@ -96,14 +107,25 @@ const [
       'components',
       'data-table',
       'expanded-charts',
+      'field-error',
+      'labelled-field',
+      'managed-form',
       'dashboard',
       'change-summary',
       'character-count',
+      'dots',
+      'dot-effects',
+      'dot-art',
+      'dot-views',
+      'form-layout',
       'image-comparison',
       'inline-edit',
       'media-viewport',
       'media-selection',
+      'motion-toggle',
       'search-dialog',
+      'seat-map',
+      'voice-recorder',
       'secret-value',
       'sidebar',
       'site-header',
@@ -112,6 +134,7 @@ const [
       'world-map',
       'interval-charts',
       'virtual-list',
+      'thread',
       'visual-interactions',
       'marquee',
       'share-links',
@@ -121,6 +144,7 @@ const [
       'install-command-line',
       'install-managers',
       'terminal',
+      'qr-code',
       'reorderable-list',
       'selection-bar',
       'swipe-card',
@@ -212,6 +236,7 @@ const sharedBehaviorAttributes = [
   'data-ui-rich-text-editor',
   'data-ui-route-progress',
   'data-ui-schedule',
+  'data-ui-seat-map',
   'data-ui-select',
   'data-ui-selection-bar',
   'data-ui-sheet',
@@ -270,7 +295,29 @@ const importsSidebarResolver = sidebarFrontmatter.statements.some(statement => {
     )
   )
 })
-const sidebarMarkup = astroSidebarSource.slice(sidebarFrontmatterEnd + 4).replaceAll(/<!--[\s\S]*?-->/gu, '')
+// Leave a separator between fragments so a comment cannot join them into a new delimiter.
+const stripHtmlComments = source => {
+  let markup = ''
+  let cursor = 0
+
+  while (cursor < source.length) {
+    const open = source.indexOf('<!--', cursor)
+
+    if (open === -1) {
+      markup += source.slice(cursor)
+      break
+    }
+
+    markup += `${source.slice(cursor, open)} `
+    const close = source.indexOf('-->', open + 4)
+
+    if (close === -1) break
+    cursor = close + 3
+  }
+
+  return markup
+}
+const sidebarMarkup = stripHtmlComments(astroSidebarSource.slice(sidebarFrontmatterEnd + 4))
 const sidebarRootStart = sidebarMarkup.indexOf('<aside')
 const sidebarRoot = sidebarMarkup.slice(sidebarRootStart, sidebarMarkup.indexOf('>', sidebarRootStart) + 1)
 const spreadsSidebarResolver = /\{\s*\.\.\.resolveLumenSidebarCollapse\(\s*collapse\s*\)\s*\}/u.test(sidebarRoot)

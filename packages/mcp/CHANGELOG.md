@@ -1,5 +1,55 @@
 # @santi020k/lumen-mcp
 
+## 7.1.0
+
+### Minor Changes
+
+- Add DotBorder, DotBurst, DotConstellation, DotDrawing, DotScroll, DotSpectrum, DotTrail and DotTransition for interactive dot scenes and action feedback.
+
+- Add DotText for ordered letter reveals, DotMorph for changing SVG marks and DotCursor for local mouse and pen trails. DotField now accepts a speed multiplier from 0.25 to 2.
+
+- Add Living Icons with five action presets, a download progress ring and transitions between selected catalog icons.
+
+- Add particle scenes, 3D geometry, audio visualization, signatures and reusable timeline, gradient and preset editors.
+
+- Add Soft and Inset field styles to SwiftUI, Compose, ArkUI and both GPUI editions. Include the new cases in exhaustive field style switches and use the updated native examples in the component catalog.
+
+- Add ten dot components for typography, title transitions, posters, preview effects and reading progress.
+
+- Add the Dots theme in light and dark. Import `styles/themes/dots.css` and set `data-lumen-preset="dots"` for orange actions, pill controls, halftone cards and dotted progress. Native adapters share the colors and Geist typography. Pair the theme with DotStatus and DotProgress for live feedback.
+
+- Add the opt-in `liquid` property to Button, Tabs, Progress and DotTransition for waves at the press location, a stretching tab indicator, a rising water level and a flowing reveal. All four respect reduced motion.
+
+- Add VoiceRecorder for short voice notes. Record, pause, preview with DotWave, trim the audio and include the WAV file in a form or chat attachment.
+
+- Connect two live elements with `Thread`. A solid, dotted, dashed or glowing line can pulse when the source is activated, flow continuously or stay still. The controls keep their normal actions and keyboard behavior.
+
+- Describe `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`, `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave` and `MotionToggle`, with their props and usage for Astro, React, Elements and Dioxus. `Particles` is marked as deprecated, so agents choose `DotField` in new work.
+
+- Show agents how to connect HarmonyOS error summaries to labelled fields and focus a field that needs correction.
+
+- Describe labelled `Field`, `Form submit` and the `ui:form-submit` event, so agents stop hand-writing labels, error paragraphs and pending state.
+
+- Use dotted loading placeholders by default in the Dots theme and add fading dot edges to standard native cards. Set the Skeleton pattern to solid to keep a continuous fill.
+
+### Patch Changes
+
+- Count every finding in `lumen_validate` reports. A report still lists the first 200 findings, but its summary now includes the rest, and an error past the limit makes the code invalid.
+
+- Replace placeholder catalog descriptions, such as "A rating component.", with what each component does, and correct `QRCode`, which renders the code itself.
+
+- Component searches now surface `Combobox` for searchable options and `VirtualList` for large virtualized collections.
+
+- Keep the full component catalog concise while preserving complete descriptions for filtered results. Combined Elements examples now show registration instructions only once.
+
+- Refresh the bundled React Native sources for disclosure, accordion and card motion.
+
+- Refresh the bundled SwiftUI and Compose sources so default Dots skeletons use a solid fill with increased contrast. Explicit patterns still take precedence.
+
+- Keep web component batches smaller by shortening prop and hook descriptions and comparisons with other components. Use `lumen_get_component` for the full text.
+
+- Refresh the bundled native carousel and disclosure data with localized controls, slide positions and states.
+
 ## 7.0.0
 
 ### Major Changes
