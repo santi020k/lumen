@@ -1109,6 +1109,7 @@ export const initDotStudio = () => {
       const { downloadArt } = await import('./studio-export.js')
       await downloadArt(project, selected, format, field('export-size').value, setting('background'), signal)
       result.textContent = 'Download ready.'
+      root.dispatchEvent(new CustomEvent('dots:export-ready', { bubbles: true, detail: format }))
     } catch (reason) {
       result.textContent = reason instanceof Error ? reason.message : 'Unable to export.'
     }

@@ -13,8 +13,25 @@ test('the homepage routes unpublished designs to their Community previews', asyn
     const card = projects.nth(index)
 
     await expect(card.getByRole('heading')).toContainText(project.name)
-    await expect(card.getByRole('link')).toHaveAttribute('href', project.href ?? `/community#${project.id}`)
+    const link = card.getByRole('link')
+
+    await expect(link).toHaveAttribute('href', project.href ?? `/community#${project.id}`)
+
+    if (project.href) {
+      await expect(link).toHaveAttribute('target', '_blank')
+      await expect(link).toHaveAccessibleName(`Visit site for ${project.name} (opens in a new tab)`)
+    } else {
+      await expect(link).not.toHaveAttribute('target', '_blank')
+      await expect(link).toHaveAccessibleName(`View preview of ${project.name}`)
+    }
+
+    await expect(card.getByRole('img', { name: `${project.name} website on desktop` })).toBeVisible()
   }
+
+  await expect(page.locator('#showcase').getByRole('link', { name: 'See all projects' })).toHaveAttribute(
+    'href',
+    '/community#showcase'
+  )
 })
 
 test('Community provides both screenshots and distinguishes previews from live sites', async ({ page }) => {

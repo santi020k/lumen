@@ -1,0 +1,37 @@
+---
+import { pageViewEvent } from '../lib/page-view'
+
+const view = pageViewEvent(Astro.url.pathname)
+---
+{view && <meta name="dots-view" content={view.event === 'studio-view' ? 'studio' : view.component} />}
+<script>
+  import {
+    analyticsAllowed,
+    analyticsRequest,
+    type DotsAnalyticsEvent,
+    exportEvent,
+
+    resolveAnalyticsEndpoint
+  } from '../lib/analytics'
+
+  const endpoint = resolveAnalyticsEndpoint(import.meta.env.PUBLIC_DOTS_ANALYTICS_ENDPOINT, window.location.origin)
+
+  const send = (event: DotsAnalyticsEvent | undefined) => {
+    if (!event || !endpoint || !analyticsAllowed(navigator)) return
+
+    fetch(endpoint, analyticsRequest(event)).catch(() => {
+      // Counting is best effort and never affects the page.
+    })
+  }
+
+  if (endpoint) {
+    document.addEventListener('astro:page-load', () => {
+      const page = document.querySelector<HTMLMetaElement>('meta[name="dots-view"]')?.content
+      if (page) send(page === 'studio' ? {event:'studio-view'} : {event:'component-view',component:page})
+    })
+
+    document.addEventListener('dots:export-ready', event => {
+      if (event instanceof CustomEvent && typeof event.detail === 'string') send(exportEvent(event.detail))
+    })
+  }
+</script>

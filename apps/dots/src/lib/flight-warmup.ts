@@ -5,7 +5,7 @@ export type WarmSource = () => WarmJob | undefined
 /** Calls `run` once at the next quiet moment, with the milliseconds left in it. Returns a cancel function. */
 export type WarmSchedule = (run: (remaining: () => number) => void) => () => void
 
-/** Milliseconds a fallback slot may use after a frame has been rendered. */
+/** Milliseconds a preparation slot may use after a frame has been rendered. */
 const slice = 6
 /** A job that does not change what its source asks for can't spin through a whole slot. */
 const maxJobs = 12
@@ -18,7 +18,10 @@ export const quietMoment: WarmSchedule = run => {
   if (typeof window.requestIdleCallback === 'function') {
     const id = window.requestIdleCallback(
       deadline => {
-        run(() => deadline.timeRemaining())
+        // An idle deadline can be 50 ms. Yield between expensive scene preparations
+        // so scrolling and input do not have to wait for the entire queue.
+        const start = performance.now()
+        run(() => Math.min(deadline.timeRemaining(), slice - (performance.now() - start)))
       },
       { timeout: 400 }
     )

@@ -12,6 +12,7 @@ const { destination } = Astro.props
     <meta charset="utf-8" />
     <meta name="robots" content="noindex, follow" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Follow this link to the new location of the Lumen Dots guide." />
     <title>Moving to Dots documentation</title>
     <link rel="canonical" href={new URL(destination, Astro.site)} />
     <script is:inline define:vars={{ destination }}>
@@ -19,5 +20,5 @@ const { destination } = Astro.props
     </script>
     <noscript><meta http-equiv="refresh" content={`0;url=${destination}`} /></noscript>
   </head>
-  <body><Link href={destination}>Open Dots documentation</Link></body>
+  <body><main><h1>Dots documentation has moved</h1><Link href={destination}>Open Dots documentation</Link></main></body>
 </html>

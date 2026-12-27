@@ -68,7 +68,8 @@ const tide = { config: JSON.stringify(ribbon), href: openArt(ribbon) }
     [data-letter-dust]{display:none}
   }
   @media(scripting:enabled) and (prefers-reduced-motion:no-preference) {
-    :global([data-journey]:not([data-ready])) .lead,
+    :global([data-journey]:not([data-ready])) .lead p,
+    :global([data-journey]:not([data-ready])) .hero-actions:not(:focus-within),
     :global([data-journey]:not([data-ready])) .caption,
     :global([data-journey]:not([data-ready])) :global(.tide) {
       animation:wait-for-dots .9s both;

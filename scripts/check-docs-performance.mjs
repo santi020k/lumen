@@ -12,7 +12,7 @@ import { dotsLcpLimits, lcpLimits, measurePageSizes } from './lib/docs-performan
 import { recordResult } from './quality-test-reporter.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-// `--dots` audits the built dots site with the same Lighthouse budgets. It has no gzip budgets yet.
+// `--dots` audits the built dots site with the same Lighthouse budgets.
 const dots = process.argv.slice(2).includes('--dots')
 const siteName = dots ? 'Dots' : 'Docs'
 const directory = path.join(root, dots ? 'apps/dots/dist' : 'apps/docs/cloudflare/dist')
@@ -33,18 +33,14 @@ await stat(path.join(directory, 'index.html'))
 
 await mkdir(reports, { recursive: true })
 
-let failed = false
+const pages = await measurePageSizes(directory, dots)
+const regressions = pages.filter(page => page.bytes >= page.limit)
+recordResult('gzip budgets', regressions.length > 0 ? 'failed' : 'passed')
+let failed = regressions.length > 0
 
-if (!dots) {
-  const pages = await measurePageSizes(directory)
-  const regressions = pages.filter(page => page.bytes >= page.limit)
-  recordResult('gzip budgets', regressions.length > 0 ? 'failed' : 'passed')
-  failed = regressions.length > 0
-
-  process.stdout.write(`Checked ${pages.length} pages against the docs gzip budgets.\n`)
-  for (const { route, bytes, limit } of regressions) {
-    process.stderr.write(`FAIL ${route} HTML and linked CSS total ${bytes} gzip bytes, expected below ${limit}.\n`)
-  }
+process.stdout.write(`Checked ${pages.length} pages against the ${siteName} gzip budgets.\n`)
+for (const { route, bytes, limit } of regressions) {
+  process.stderr.write(`FAIL ${route} HTML and linked CSS total ${bytes} gzip bytes, expected below ${limit}.\n`)
 }
 
 const chromePath = process.env.CHROME_PATH ?? chromium.executablePath()
