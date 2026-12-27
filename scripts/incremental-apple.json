@@ -15,7 +15,8 @@
   "jobs": {
     "swift-checks": {
       "node": "swift",
-      "name": ["Run Apple swift-package", "Run Apple watch"]
+      "name": ["Run Apple swift-package", "Run Apple watch"],
+      "paths": ["docs/native-components.md", "docs/playgrounds.md"]
     },
     "captures": {
       "node": "apple-captures",

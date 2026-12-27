@@ -244,6 +244,8 @@ production build.
 
 ### Run on HarmonyOS NEXT (preview)
 
+Both HarmonyOS playgrounds are [experimental and paused](harmonyos.md).
+
 `apps/playground-harmony` hosts the same React Native playground on HarmonyOS through React Native
 for OpenHarmony. Run `pnpm run check:harmony-bundle` to verify the JavaScript bundle without
 HarmonyOS tooling. The [playground README](../apps/playground-harmony/README.md) covers DevEco

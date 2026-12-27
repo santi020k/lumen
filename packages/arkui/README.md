@@ -30,6 +30,9 @@
 **On this page:** [Status](#status) · [Install](#install) · [Usage](#usage) ·
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
+**Experimental · development paused.** The existing pilot remains available. New Lumen
+features may omit ArkUI. See the [resumption criteria](../../docs/harmonyos.md).
+
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
 foundations generated from Lumen's canonical design tokens and 132 phone and tablet components with the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.

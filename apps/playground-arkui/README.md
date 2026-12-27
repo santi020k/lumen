@@ -2,6 +2,10 @@
 
 <!-- cspell:words DEVECO fonttools FONTTOOLS hvigorw ohpm openharmony ohpmrc -->
 
+**Experimental · development paused.** These instructions preserve the existing project for
+future testing. No build, device check or store submission is due for a Lumen release.
+See the [HarmonyOS policy](../../docs/harmonyos.md).
+
 An offline, native ArkTS app for `packages/arkui`, separate from the React Native
 [HarmonyOS playground](../playground-harmony/README.md). It exercises every public ArkUI component,
 with 131 selectable examples and the app-wide theme, selection, editable fields, native overlays, charts,

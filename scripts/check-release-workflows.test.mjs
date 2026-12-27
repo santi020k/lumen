@@ -449,6 +449,8 @@ test('release pull requests run source checks and social-image regressions', asy
         'turbo',
         'run',
         ...tasks,
+        '--filter=!@santi020k/lumen-arkui',
+        '--filter=!@santi020k/lumen-playground-harmony',
         ...(release === 'false' ? ['--affected'] : []),
         '--concurrency=50%',
         ...lint.flatMap(script => ['run', script])

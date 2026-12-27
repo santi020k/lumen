@@ -32,6 +32,7 @@ const jobs = async (
     olderSuccess = false,
     stepResults = {},
     missingStep = '',
+    jobSha = previous,
     eventName = 'pull_request'
   } = {}
 ) => {
@@ -46,8 +47,9 @@ const jobs = async (
     runId: 3,
     labels
   }
-  const run = {
+  const original = {
     id: 2,
+    display_title: `PR #1 · base ${baseSha}`,
     event: 'pull_request',
     path: `.github/workflows/${config.workflow}`,
     head_sha: previous,
@@ -55,12 +57,12 @@ const jobs = async (
     head_repository: { full_name: repository },
     pull_requests: [{ number: 1, base: { sha: baseSha }, head: { sha: previous } }],
     created_at: new Date().toISOString(),
-    status: 'completed',
-    ...prior
+    status: 'completed'
   }
+  const run = { ...original, ...prior }
   const api = async path => {
     if (unavailable) throw new Error('offline')
-    if (path.includes('/runs?')) return { workflow_runs: olderSuccess ? [run, { ...run, id: 1 }] : [run] }
+    if (path.includes('/runs?')) return { workflow_runs: olderSuccess ? [run, { ...original, id: 1 }] : [run] }
     if (path.includes('/jobs?'))
       return {
         jobs: Object.values(config.jobs).flatMap(job =>
@@ -75,7 +77,7 @@ const jobs = async (
                       conclusion: path.includes('/runs/2/') ? (stepResults[name] ?? 'success') : 'success'
                     }
                   ],
-            head_sha: previous,
+            head_sha: jobSha,
             conclusion: name === failed && path.includes('/runs/2/') ? 'failure' : 'success'
           }))
         )
@@ -139,11 +141,11 @@ test('individual platform edits rerun only their jobs', async () => {
       ['accessibility', 'browser-contracts', 'mcp-node-20', 'react-native-captures']
     ],
     ['apps/playground-react-native/App.tsx', ['accessibility', 'browser-contracts', 'react-native-captures']],
-    ['apps/playground-harmony/index.ts', ['react-native-captures']],
+    ['apps/playground-harmony/index.ts', []],
     ['apps/playground-arkui/entry/src/main/ets/Index.ets', []],
     ['packages/dioxus/tests/doc_examples.rs', []],
     ['packages/dioxus/assets/lumen-dots.generated.js', ['accessibility', 'browser-contracts', 'mcp-node-20']],
-    ['packages/gpui/src/lib.rs', []],
+    ['packages/gpui/src/lib.rs', ['mcp-node-20']],
     ['packages/gpui-theme/themes/lumen-paper.json', ['accessibility', 'browser-contracts', 'mcp-node-20']],
     ['packages/mcp/src/index.ts', ['mcp-node-20']]
   ])
@@ -233,6 +235,7 @@ test('the initial scope and follow-up graph both cover native capture inputs', a
     assert.deepEqual(await jobs([path]), [
       'accessibility',
       'browser-contracts',
+      ...(path.endsWith('native-components.ts') ? ['mcp-node-20'] : []),
       'native-android-device',
       'react-native-captures'
     ])
@@ -333,5 +336,68 @@ test('standalone workflows only reuse on PRs with a successful plan and matching
       { labels: ['ci:full'] }
     ])
       assert.deepEqual(await run([], options), ids)
+  }
+})
+
+test('live PR links cannot replace the event base or the job head', async () => {
+  const pull_requests = [{ number: 1, base: { sha: baseSha }, head: { sha: headSha } }]
+  assert.deepEqual(await jobs([], 'feat/example', '', { prior: { pull_requests } }), [])
+  assert.deepEqual(await jobs([], 'feat/example', '', { jobSha: headSha }), all)
+  for (const prior of [
+    { display_title: undefined },
+    { display_title: `PR #1 · base ${previous}`, pull_requests },
+    { display_title: `PR #2 · base ${baseSha}`, pull_requests },
+    { pull_requests: [] },
+    { pull_requests: [...pull_requests, ...pull_requests] }
+  ])
+    assert.deepEqual(await jobs([], 'feat/example', '', { prior, olderSuccess: true }), all)
+  for (const config of [ci, apple, dioxus, gpui, figma]) {
+    const source = readFileSync(new URL(`../.github/workflows/${config.workflow}`, import.meta.url), 'utf8')
+    assert.ok(
+      source.includes(
+        "format('PR #{0} · base {1}', github.event.pull_request.number, github.event.pull_request.base.sha)"
+      )
+    )
+  }
+})
+
+test('MCP source readers and Swift version checks invalidate their previous results', async () => {
+  for (const path of [
+    'packages/swift-widget/README.md',
+    'packages/gpui/src/lib.rs',
+    'packages/gpui/README.md',
+    'apps/docs/src/data/docs.ts',
+    'apps/docs/src/data/arkui-components.generated.ts',
+    'apps/docs/src/data/native-components.ts',
+    'apps/playground-harmony/README.md',
+    'docs/harmonyos.md'
+  ]) {
+    assert.ok(classifyCiPaths([path]).mcp, path)
+    assert.ok((await jobs([path])).includes('mcp-node-20'), path)
+  }
+  for (const path of [
+    '.github/actions/setup-playwright/action.yml',
+    '.github/scripts/apple-capture-products.mjs',
+    '.github/scripts/apple-capture-shard.mjs'
+  ]) {
+    assert.deepEqual(await jobs([path], 'feat/apple', '', { config: apple }), Object.keys(apple.jobs).sort())
+  }
+  for (const path of ['docs/native-components.md', 'docs/playgrounds.md', 'docs/ai-usage.md']) {
+    assert.ok(classifyApplePaths([path]).swift, path)
+    assert.ok((await jobs([path], 'feat/apple', '', { config: apple })).includes('swift-checks'), path)
+  }
+})
+
+test('replay small follow-ups from release PRs 146 and 154', async () => {
+  for (const paths of [
+    ['tests/frameworks/framework-conformance.spec.ts', 'tests/frameworks/list-box.spec.ts'],
+    ['apps/docs/src/styles/global.css', 'scripts/check-docs-performance.mjs']
+  ]) {
+    for (const config of [gpui, dioxus, figma])
+      assert.deepEqual(await jobs(paths, 'release/v7.1.0', '', { config }), [])
+    assert.deepEqual(
+      await jobs(paths),
+      paths[0].startsWith('tests/') ? ['browser-contracts'] : ['accessibility', 'browser-contracts']
+    )
   }
 })
