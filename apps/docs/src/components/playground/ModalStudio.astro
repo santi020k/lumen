@@ -13,9 +13,13 @@ import {
   Icon,
   Input,
   Label,
+  Segmented,
+  Select,
   Spinner,
-  Switch
+  Switch,
+  Textarea
 } from '@santi020k/lumen-astro'
+import { modalFrameworks } from '../../lib/modal-code'
 import '../../styles/modal-studio.css'
 
 const flows = [
@@ -86,17 +90,51 @@ const preferences = [
   {flows.map(({ id, icon, title, action, result }) => {
     const destructive = id === 'delete'
     const Modal = destructive ? AlertDialog : Dialog
+    const tone = { delete: 'danger', settings: 'warning', share: 'accent', setup: 'brand', login: 'brand' }[id]
     const steps = id === 'setup' || id === 'login'
     return (
       <Modal {...(destructive ? {} : {layout: 'responsive' as const})} class="sample-modal" id={`sample-${id}`} aria-labelledby={`title-${id}`} data-flow={id}>
         <DialogHeader>
           <DialogTitle id={`title-${id}`} tabindex="-1">
-            <Icon name={icon} decorative data-flow-icon data-dialog-icon={destructive ? 'danger' : id === 'settings' ? 'warning' : id === 'share' ? 'accent' : 'brand'} />
+            <Icon name={icon} decorative data-flow-icon data-dialog-icon={tone} data-symbol={icon} />
             <Icon name="check" decorative data-complete-icon hidden />
             <span data-heading>{title}</span>
           </DialogTitle>
+          <div class="modal-tools">
+            <Button size="icon" variant="ghost" aria-label="Customize modal" title="Customize modal" aria-controls={`customize-${id}`} aria-expanded="false" data-panel="customize"><Icon name="sliders-horizontal" decorative /></Button>
+            <Button size="icon" variant="ghost" aria-label="View code" title="View code" aria-controls={`source-${id}`} aria-expanded="false" data-panel="source"><Icon name="code" decorative /></Button>
+          </div>
         </DialogHeader>
         <DialogBody>
+          <div class="modal-editor" id={`customize-${id}`} data-customize hidden>
+            <div class="modal-fields">
+              <Field><Label for={`custom-title-${id}`}>Title</Label><Input id={`custom-title-${id}`} data-custom-title maxlength={56} value={title} /></Field>
+              <Field><Label for={`custom-action-${id}`}>Action</Label><Input id={`custom-action-${id}`} data-custom-action maxlength={32} value={steps ? 'Continue' : action} /></Field>
+            </div>
+            {!destructive && <Segmented data-custom-layout name={`layout-${id}`} aria-label="Layout" visualSize="sm" defaultValue="responsive" options={[
+              {label:'Adaptive',value:'responsive'}, {label:'Center',value:'centered'}, {label:'Full screen',value:'fullscreen'}
+            ]} />}
+            <div class="modal-tools-row">
+              <div class="modal-tones" role="group" aria-label="Icon color">
+                {(['brand','accent','success','warning','danger'] as const).map(color =>
+                  <Button size="icon" variant="ghost" data-tone={color} aria-label={color} title={color} aria-pressed={color===tone}>
+                    <span class="modal-swatch" style={`background:hsl(var(--${color}))`}></span>
+                  </Button>)}
+              </div>
+              <Label><Switch data-custom-glass /> Glass</Label>
+              <Button size="sm" variant="ghost" data-reset-modal>Reset</Button>
+            </div>
+          </div>
+          <div class="modal-editor" id={`source-${id}`} data-source hidden>
+            <div class="modal-source-bar">
+              <Select visualSize="sm" aria-label="Framework" data-framework id={`framework-${id}`} options={[...modalFrameworks]} value="Astro" />
+              <CopyButton size="sm" target={`#snippet-${id}`} label="Copy code" copiedLabel="Copied" errorLabel="Copy failed" recoveryLabel="Select code">
+                <Icon name="copy" decorative size="sm" /> Copy code
+              </CopyButton>
+            </div>
+            <Textarea readonly rows={8} spellcheck="false" wrap="off" aria-label="Modal code" id={`snippet-${id}`} />
+            <small>Starter code for the first screen. Connect your own actions.</small>
+          </div>
           <div data-screen="0">
             {id === 'setup' && <Field>
               <Label for="workspace-title">Workspace name</Label>

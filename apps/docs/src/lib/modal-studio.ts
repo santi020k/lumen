@@ -1,3 +1,5 @@
+import { bindModalEditor } from './modal-editor'
+
 const outcomes: Record<string, string> = {
   delete: 'Harbor is still intact. No data was removed.',
   login: 'The demo session is complete.',
@@ -9,6 +11,17 @@ const outcomes: Record<string, string> = {
 export function bindModalStudio(root: HTMLElement) {
   if (root.dataset.ready) return
   root.dataset.ready = 'true'
+  const frameworks = root.querySelectorAll<HTMLSelectElement>('select[data-framework]')
+  for (const select of frameworks) {
+    select.addEventListener('change', event => {
+      if (!event.bubbles) return
+      for (const other of frameworks) {
+        if (other.value === select.value) continue
+        other.value = select.value
+        other.dispatchEvent(new Event('change'))
+      }
+    })
+  }
   const glass = root.querySelector<HTMLInputElement>('[data-glass]')
   const failure = root.querySelector<HTMLInputElement>('[data-failure]')
   for (const dialog of root.querySelectorAll<HTMLDialogElement>('dialog[data-flow]')) {
@@ -29,6 +42,7 @@ export function bindModalStudio(root: HTMLElement) {
       if (!(element instanceof HTMLInputElement)) throw new Error(`Expected an input: ${selector}`)
       return element
     }
+    const edit = bindModalEditor(dialog, flow, glass)
     const heading = get('[data-heading]')
     const icon = get('[data-flow-icon]')
     const check = get('[data-complete-icon]')
@@ -41,7 +55,7 @@ export function bindModalStudio(root: HTMLElement) {
     const progress = get('[data-progress]')
     const screens = [...body.querySelectorAll<HTMLElement>('[data-screen]')]
     const multi = screens.length === 3
-    const switches = [...body.querySelectorAll<HTMLInputElement>('input[type=checkbox]')]
+    const switches = [...body.querySelectorAll<HTMLInputElement>('[data-screen] input[type=checkbox]')]
     let step = 0
     let timer: number | undefined
     let failed = false
@@ -85,6 +99,7 @@ export function bindModalStudio(root: HTMLElement) {
         }
         get('[data-back-label]').textContent = next === 1 ? 'Back' : 'Cancel'
         get('[data-main-label]').textContent = next === 0 && multi ? 'Continue' : (primary.dataset.action ?? '')
+        edit(next === 0)
         body.scrollTop = 0
       }, direction)
       if (dialog.open) heading.closest('h2')?.focus({ preventScroll: true })
@@ -123,6 +138,7 @@ export function bindModalStudio(root: HTMLElement) {
         show(1)
         return
       }
+      edit(false)
       pending(true)
       timer = window.setTimeout(() => {
         timer = undefined
@@ -144,10 +160,16 @@ export function bindModalStudio(root: HTMLElement) {
         show(2)
       }, 700)
     }
-    get('[data-done]').addEventListener('click', () => { dialog.close(); })
+    get('[data-done]').addEventListener('click', () => {
+      dialog.close()
+    })
     primary.addEventListener('click', advance)
-    secondary.addEventListener('click', () => { step === 1 ? show(0) : dialog.close(); })
+    secondary.addEventListener('click', () => {
+      if (step === 1) show(0)
+      else dialog.close()
+    })
     body.addEventListener('input', event => {
+      if (!(event.target instanceof HTMLElement) || !event.target.closest('[data-screen]')) return
       if (event.target instanceof HTMLInputElement) {
         event.target.removeAttribute('aria-invalid')
         event.target.removeAttribute('aria-describedby')
@@ -159,6 +181,7 @@ export function bindModalStudio(root: HTMLElement) {
         event.key === 'Enter' &&
         !event.isComposing &&
         event.target instanceof HTMLInputElement &&
+        event.target.closest('[data-screen]') &&
         event.target.type !== 'checkbox'
       )
         advance()
@@ -172,7 +195,7 @@ export function bindModalStudio(root: HTMLElement) {
       () => {
         pending(false)
         failed = false
-        for (const input of dialog.querySelectorAll('input')) {
+        for (const input of dialog.querySelectorAll<HTMLInputElement>('[data-screen] input')) {
           input.value = input.defaultValue
           input.checked = input.defaultChecked
           input.removeAttribute('aria-invalid')
@@ -182,11 +205,5 @@ export function bindModalStudio(root: HTMLElement) {
       },
       { capture: true }
     )
-    const sync = () => {
-      dialog.classList.toggle('ui-dialog--glass', Boolean(glass?.checked))
-      dialog.dataset.surface = glass?.checked ? 'glass' : 'default'
-    }
-    glass?.addEventListener('change', sync)
-    sync()
   }
 }
