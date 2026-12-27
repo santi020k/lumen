@@ -14,6 +14,7 @@ class CarouselTest {
     }
     @Test fun invalidIdentityAndIndices() {
         assertEquals(LumenCarouselState.Empty, resolveLumenCarousel(emptyList(), 0))
+        assertEquals(LumenCarouselState.Invalid, resolveLumenCarousel(listOf(LumenCarouselSlide("  ", "Blank")), 0))
         listOf(-1, 3, Int.MAX_VALUE, Int.MIN_VALUE).forEach { assertEquals(LumenCarouselState.Invalid, resolveLumenCarousel(slides, it)) }
         assertEquals(LumenCarouselState.Invalid, resolveLumenCarousel(listOf(LumenCarouselSlide("", "Empty")), 0))
         assertEquals(LumenCarouselState.Invalid, resolveLumenCarousel(listOf(slides[0], slides[0]), 0))

@@ -1,5 +1,6 @@
 package com.santi020k.lumen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -514,6 +515,7 @@ internal val LumenChartLegendSwatchRadius = 2.dp
 internal fun LumenChartDataDisclosure(title: String, content: @Composable () -> Unit) {
     val colors = LocalLumenTheme.current.colors
     var expanded by rememberSaveable { mutableStateOf(false) }
+    val expansionState = stringResource(if (expanded) R.string.lumen_expanded else R.string.lumen_collapsed)
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
@@ -539,7 +541,7 @@ internal fun LumenChartDataDisclosure(title: String, content: @Composable () -> 
                 )
                 .semantics(mergeDescendants = true) {
                     contentDescription = title
-                    stateDescription = if (expanded) "Expanded" else "Collapsed"
+                    stateDescription = expansionState
                 },
             verticalAlignment = Alignment.CenterVertically
         ) {

@@ -332,10 +332,9 @@ Renderer-independent number localization is included in the
 Carried from the [native consumer backlog](archive/native-consumer-backlog-v4.md). Items marked
 Recipe need examples and interaction tests, not a new primitive.
 
-- **P2: Localize the Compose carousel labels.** `LumenCarouselLabels` keeps English defaults because a
-  plain data class can't read string resources. Give `LumenCarousel` localized defaults without
-  breaking the published constructor. Tooltip, TreeSelect, Cascader, Popover, Accordion, Workflow,
-  Chart and Content also hard-code "Expanded" and "Collapsed".
+- **P2: Localize Compose help topics.** `LumenHelpTopic` still defaults to English expansion
+  labels. Preserve explicit overrides when adding resource defaults to the plain data class.
+  [Carousel defaults](native-parity/carousel.md#localized-defaults) now use platform resources.
 
 #### Final native acceptance for 7.0.0
 

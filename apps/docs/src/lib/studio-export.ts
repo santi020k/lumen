@@ -19,7 +19,7 @@ const background = (ctx: CanvasRenderingContext2D) => {
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
   ctx.restore()
 }
-const glyph = (ink: DotInk) => {
+const mark = (ink: DotInk) => {
   const x = ink.x.toFixed(1),
     y = ink.y.toFixed(1),
     r = ink.radius.toFixed(2)
@@ -33,6 +33,15 @@ const glyph = (ink: DotInk) => {
     ring: 'M1 0A1 1 0 1 0-1 0A1 1 0 1 0 1 0M.56 0A.56.56 0 1 0-.56 0A.56.56 0 1 0 .56 0'
   }
   return `<path d="${paths[ink.shape]}" fill-rule="evenodd" transform="translate(${x} ${y}) scale(${r})" ${attrs}/>`
+}
+const glyph = (ink: DotInk) => {
+  const dot = mark(ink)
+  const stroke = ink.network
+  if (!stroke) return dot
+  const path = stroke.segments
+    .map(([x, y, u, v]) => `M${x.toFixed(1)} ${y.toFixed(1)}L${u.toFixed(1)} ${v.toFixed(1)}`)
+    .join('')
+  return `${dot}<path d="${path}" fill="none" stroke="${stroke.paint}" stroke-width="${stroke.width}" opacity="${stroke.alpha}"/>`
 }
 const html = (script: string, project: DotProject, transparent: boolean) =>
   `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumen artwork</title><style>body{margin:0;background:${transparent ? 'transparent' : midnight}}main,canvas{display:block;width:100vw;height:100dvh}</style><main data-slot="dot-sequence" data-config="${textAttribute(JSON.stringify(project))}"></main><script>${script.replaceAll('</script', '<\\/script')}\n globalThis.lumenDioxusDots.effect(document.querySelector("main"));</script></html>`

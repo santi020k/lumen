@@ -16,6 +16,34 @@ export const nativeLabels = {
     "en": "Cancel",
     "es": "Cancelar"
   },
+  "carousel_empty": {
+    "en": "No slides",
+    "es": "No hay diapositivas"
+  },
+  "carousel_error": {
+    "en": "Unable to load slides",
+    "es": "No se pudieron cargar las diapositivas"
+  },
+  "carousel_invalid": {
+    "en": "Invalid carousel selection",
+    "es": "Selección del carrusel no válida"
+  },
+  "carousel_loading": {
+    "en": "Loading slides",
+    "es": "Cargando diapositivas"
+  },
+  "carousel_next": {
+    "en": "Next slide",
+    "es": "Diapositiva siguiente"
+  },
+  "carousel_position": {
+    "en": "slide {index} of {count}",
+    "es": "diapositiva {index} de {count}"
+  },
+  "carousel_previous": {
+    "en": "Previous slide",
+    "es": "Diapositiva anterior"
+  },
   "clear_search": {
     "en": "Clear search",
     "es": "Borrar búsqueda"

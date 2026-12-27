@@ -220,8 +220,8 @@ export const bindDotComposition = (root: HTMLElement) => {
   )
   root.addEventListener(
     'lostpointercapture',
-    () => {
-      if (pen === undefined) return
+    event => {
+      if (!signature || pen === undefined || event.pointerId !== pen) return
       pen = undefined
       root.dispatchEvent(new CustomEvent('ui:signature-change', { bubbles: true, detail: { pixels: path } }))
     },

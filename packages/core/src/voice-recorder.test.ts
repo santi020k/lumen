@@ -697,12 +697,27 @@ describe('bindLumenVoiceRecorder', () => {
     expect(mounted.changes).toHaveLength(0)
   })
 
+  it.each(['recording', 'review'])('preserves %s on a cancelled reset', async state => {
+    const mounted = mount()
+    if (state === 'review') await recordClip(mounted)
+    else await record(mounted)
+    const form = mounted.root.closest('form')
+    form?.addEventListener('reset', event => {
+      event.preventDefault()
+    })
+    form?.reset()
+    await flush()
+    expect(mounted.root.dataset.state).toBe(state)
+    expect(mounted.attached()).toHaveLength(state === 'review' ? 1 : 0)
+  })
+
   it('discards on form reset', async () => {
     const mounted = mount()
 
     await recordClip(mounted)
 
     mounted.root.closest('form')?.reset()
+    await flush()
 
     expect(mounted.root.dataset.state).toBe('idle')
     expect(mounted.changes.at(-1)?.file).toBeNull()
