@@ -1792,7 +1792,9 @@ test('Compose library gates and device checks run as independent jobs', async ()
     '"system-images;android-35;google_apis;x86_64"',
     "run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest",
     "run_phase 'Android consumer install' ./gradlew -p ../../apps/playground-android :app:assembleDebug :app:installDebug",
-    '--compare --platform=android --source=default --tolerance=0.12',
+    'bash ../../scripts/verify-phone-captures.sh android',
+    "if: failure() && matrix.suite == 'captures'",
+    'path: test-results/android-captures.*',
     'name: compose-android-test-reports'
   ]) {
     assert.ok(device.includes(command), command)

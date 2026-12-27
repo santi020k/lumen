@@ -7,7 +7,7 @@ import test from 'node:test'
 import { classifyCanaryPaths } from './classify-workflow-paths.mjs'
 import { swiftApiBaselines } from './swift-api-products.mjs'
 
-// cspell:words bootstatus mktemp simctl xlarge keyevent keyguard stayon
+// cspell:words bootstatus mktemp simctl xlarge keyevent keyguard stayon shasum
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const workflowDirectory = resolve(repositoryRoot, '.github', 'workflows')
@@ -238,9 +238,53 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
 
   assert.match(appleWorkflow, /CODE_SIGNING_ALLOWED=NO build-for-testing/u)
 
-  assert.match(appleWorkflow, /name: apple-capture-products/u)
+  assert.match(appleWorkflow, /name: apple-capture-products-\$\{\{ github\.run_attempt \}\}/u)
 
   assert.match(appleWorkflow, /apple-capture-products\.mjs verify/u)
+
+  const captureShards = appleWorkflow.slice(
+    appleWorkflow.indexOf('\n  capture-shards:'),
+    appleWorkflow.indexOf('\n  captures:')
+  )
+
+  assertOrderedCommands(captureShards, 'per-group native comparison and evidence', [
+    `PRODUCTS_DIGEST: \${{ needs.capture-build.outputs.products-digest }}`,
+    'santi020k/quality/actions/setup-pnpm@',
+    `name: \${{ needs.capture-build.outputs.products-artifact }}`,
+    'test "$(shasum -a 256 "$archive" | cut -d \' \' -f 1)" = "$PRODUCTS_DIGEST"',
+    'tar -xzf "$archive"',
+    'navigation-only=true',
+    'apple-capture-shard.mjs "$CAPTURE_SHARD" "$count"',
+    "if: steps.capture.outputs.navigation-only != 'true'",
+    '--compare --platform=apple --source=default --tolerance=0.12 --components="$slugs"',
+    '--components="$slugs" --compare-dark',
+    'if: matrix.shard == 0 || matrix.shard == 1',
+    'apple-capture-evidence.mjs record',
+    'if: success()',
+    `name: apple-capture-evidence-a\${{ github.run_attempt }}-s\${{ matrix.shard }}`,
+    'if: failure()',
+    `name: apple-capture-failure-a\${{ github.run_attempt }}-s\${{ matrix.shard }}`,
+    'retention-days: 3'
+  ])
+
+  assert.doesNotMatch(captureShards, /apps\/playground-apple\/Screenshots\/\*\.png|apple-captures-/u)
+
+  const capturesGate = appleWorkflow.slice(
+    appleWorkflow.indexOf('\n  captures:'),
+    appleWorkflow.indexOf('\n  qualification:')
+  )
+
+  assertOrderedCommands(capturesGate, 'native capture evidence gate', [
+    'name: Apple captures',
+    'test "$BUILD_RESULT" = success',
+    'test "$CAPTURE_RESULT" = success',
+    'apps/docs/src/data/native-component-captures.json',
+    `pattern: apple-capture-evidence-a\${{ github.run_attempt }}-*`,
+    `PRODUCTS_DIGEST: \${{ needs.capture-build.outputs.products-digest }}`,
+    'apple-capture-evidence.mjs verify'
+  ])
+
+  assert.doesNotMatch(capturesGate, /setup-pnpm|sync-native-component-captures|apple-captures-/u)
 
   assertOrderedCommands(appleWorkflow, 'Components navigation on both device sizes', [
     'if: matrix.shard == 0 || matrix.shard == 1',
@@ -290,7 +334,7 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     'swift build --package-path apps/playground-apple',
     'pnpm run check:swift-package-candidate --check-api-baseline',
     'pnpm run check:react-native-native-package:ios',
-    'capture-component-screenshots.sh'
+    'bash scripts/verify-phone-captures.sh apple'
   ])
 
   assert.match(xcodeCloudChecks, /pnpm run "test:\$mode"/u)
@@ -347,15 +391,23 @@ test('iOS version bumps do not implicitly launch a macOS store upload', () => {
   assert.match(playgroundMacWorkflow, /workflow_dispatch:/u)
 })
 
-test('native capture jobs need Node and Xcode without installing the web workspace', async () => {
+test('only capture groups install the web workspace, for their own comparison', async () => {
   const workflow = await readWorkflow('apple-native.yml')
-  const captureJobs = workflow.slice(workflow.indexOf('\n  capture-build:'), workflow.indexOf('\n  captures:'))
+  const build = workflow.slice(workflow.indexOf('\n  capture-build:'), workflow.indexOf('\n  capture-shards:'))
+  const shards = workflow.slice(workflow.indexOf('\n  capture-shards:'), workflow.indexOf('\n  captures:'))
+  const gate = workflow.slice(workflow.indexOf('\n  captures:'), workflow.indexOf('\n  qualification:'))
 
-  assert.equal(captureJobs.match(/uses: actions\/setup-node@/gu)?.length, 2)
+  assert.equal(build.match(/uses: actions\/setup-node@/gu)?.length, 1)
 
-  assert.doesNotMatch(captureJobs, /setup-pnpm|pnpm install/u)
+  assert.doesNotMatch(build, /setup-pnpm|pnpm install/u)
 
-  assert.match(workflow.slice(workflow.indexOf('\n  captures:')), /setup-pnpm/u)
+  assert.equal(shards.match(/uses: santi020k\/quality\/actions\/setup-pnpm@/gu)?.length, 1)
+
+  assert.doesNotMatch(shards, /actions\/setup-node@/u)
+
+  assert.match(gate, /uses: actions\/setup-node@/u)
+
+  assert.doesNotMatch(gate, /setup-pnpm|pnpm install/u)
 })
 
 test('watch tests share one deadline and retry only before any test has started', async () => {

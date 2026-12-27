@@ -71,22 +71,31 @@ data_container="$(xcrun simctl get_app_container "${device_id}" "${bundle_id}" d
 ready_file="${data_container}/tmp/lumen-component-capture-ready"
 
 for component in "${components[@]}"; do
+  # The interaction test below supplies the only approved viewport for these examples.
+  if [[ "$theme" == lumen ]]; then
+    case "$component" in
+      Tour|"Kanban board"|"Kanban column") continue ;;
+    esac
+  fi
   slug="$(printf '%s' "${component}" | tr '[:upper:] ' '[:lower:]-')"
   xcrun simctl terminate "${device_id}" "${bundle_id}" 2>/dev/null || true
   rm -f "$ready_file"
   xcrun simctl launch "${device_id}" "${bundle_id}" --component "${component}" "${appearance_arguments[@]}" --capture-ready
   ready=false
-  for (( attempt=0; attempt<60; attempt++ )); do
+  for (( attempt=0; attempt<240; attempt++ )); do
     if [[ -s "$ready_file" ]]; then ready=true; break; fi
-    sleep 1
+    sleep 0.25
   done
   if [[ "$ready" != true ]]; then
     echo "The component view did not become ready for capture: ${component}" >&2
     exit 1
   fi
-  # Allow SwiftUI layout and the generated icon asset catalog to settle before capture.
-  sleep "${LUMEN_CAPTURE_SETTLE_SECONDS:-6}"
-  xcrun simctl io "${device_id}" screenshot "${output_dir}/${slug}.png"
+  if [[ -n "${LUMEN_CAPTURE_SETTLE_SECONDS:-}" ]]; then
+    sleep "$LUMEN_CAPTURE_SETTLE_SECONDS"
+    xcrun simctl io "${device_id}" screenshot "${output_dir}/${slug}.png"
+  else
+    node "$playground_dir/../docs/scripts/capture-stable-frame.mjs" "$device_id" "$output_dir/$slug.png"
+  fi
 done
 
 for interaction in "Tour" "Kanban board" "Kanban column"; do
@@ -156,6 +165,7 @@ if source.parent != root or source.suffix != ".png" or not source.is_file():
     raise SystemExit("Invalid exported native interaction screenshot")
 shutil.copyfile(source, sys.argv[2])
 PY
+  rm -rf "$interaction_dir"
 done
 
 printf 'Captured %s component screenshots in %s\n' "${#components[@]}" "${output_dir}"

@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "sets": {
+    "apple-iphone": {
+      "candidate": null,
+      "capture": null,
+      "note": "Existing listing images predate capture records for this release. Recapture and review before submission.",
+      "platform": "ios",
+      "review": null,
+      "screenshots": [
+        {
+          "appearance": "light",
+          "file": "iphone-01-home-light.png",
+          "height": 2868,
+          "order": 1,
+          "scene": "home",
+          "sha256": "3045e669a0f1a2a12bd19a32f513483cc8415568e5133ba02ca0fab7f0303404",
+          "width": 1320
+        },
+        {
+          "appearance": "light",
+          "file": "iphone-02-examples-light.png",
+          "height": 2868,
+          "order": 2,
+          "scene": "examples",
+          "sha256": "f57d0f25d3bda58fb8c2bbf6b8fd3be6f62b8625795f5b2446d0d22514131c9a",
+          "width": 1320
+        },
+        {
+          "appearance": "light",
+          "file": "iphone-03-components-light.png",
+          "height": 2868,
+          "order": 3,
+          "scene": "components",
+          "sha256": "6a8c5f3da81890370494283734e0d17beef22322a36204537a302252b67c7941",
+          "width": 1320
+        },
+        {
+          "appearance": "dark",
+          "file": "iphone-04-components-dark.png",
+          "height": 2868,
+          "order": 4,
+          "scene": "components",
+          "sha256": "44e399b5bf4cb49b1c10c83374495fc3f20888a96aedb356c3794bea593ed37a",
+          "width": 1320
+        },
+        {
+          "appearance": "light",
+          "file": "iphone-05-settings-light.png",
+          "height": 2868,
+          "order": 5,
+          "scene": "settings",
+          "sha256": "27aa76223faa845e51ca9ca94859e2292b8d78e5dcc183f35161d9149e1622e1",
+          "width": 1320
+        },
+        {
+          "appearance": "dark",
+          "file": "iphone-06-examples-dark.png",
+          "height": 2868,
+          "order": 6,
+          "scene": "examples",
+          "sha256": "f4006dfb0c0ec3a80ea85ae1f47182a2f59a1b5ea1aefbbe9469224555d39ca6",
+          "width": 1320
+        }
+      ],
+      "status": "legacy-unverified"
+    },
+    "apple-ipad": {
+      "candidate": null,
+      "capture": null,
+      "note": "Existing listing images predate capture records for this release. Recapture and review before submission.",
+      "platform": "ios",
+      "review": null,
+      "screenshots": [
+        {
+          "appearance": "light",
+          "file": "ipad-01-home-light.png",
+          "height": 2752,
+          "order": 1,
+          "scene": "home",
+          "sha256": "e5bfc85e16dfdedf3f3c7967cf7a8c2c2a251f0cb8e05a9ed14f0232077b4452",
+          "width": 2064
+        },
+        {
+          "appearance": "light",
+          "file": "ipad-02-examples-light.png",
+          "height": 2752,
+          "order": 2,
+          "scene": "examples",
+          "sha256": "dddac22275fdf19cc17dc2244a06e3245c51546a418c5a1f1049b8d8a95ab625",
+          "width": 2064
+        },
+        {
+          "appearance": "light",
+          "file": "ipad-03-components-light.png",
+          "height": 2752,
+          "order": 3,
+          "scene": "components",
+          "sha256": "6479e3ab5298416b348b709a306f70801da91817664ea381b3404687091a3837",
+          "width": 2064
+        },
+        {
+          "appearance": "dark",
+          "file": "ipad-04-components-dark.png",
+          "height": 2752,
+          "order": 4,
+          "scene": "components",
+          "sha256": "b990c097cd4d3a0c2f5b7878229149d12d43b955ed302ed30f021ba944043a18",
+          "width": 2064
+        },
+        {
+          "appearance": "light",
+          "file": "ipad-05-settings-light.png",
+          "height": 2752,
+          "order": 5,
+          "scene": "settings",
+          "sha256": "ae5c4a2dc404ec1f82c6d36ca4ca567f7392dab14df8747e9e3b04af9cb24228",
+          "width": 2064
+        },
+        {
+          "appearance": "dark",
+          "file": "ipad-06-examples-dark.png",
+          "height": 2752,
+          "order": 6,
+          "scene": "examples",
+          "sha256": "a0b6e453accf9fd6286cbd6d9586c225f80b4611fec1fb631d8bda308d66dfeb",
+          "width": 2064
+        }
+      ],
+      "status": "legacy-unverified"
+    },
+    "apple-mac": {
+      "candidate": null,
+      "capture": null,
+      "note": "Existing listing images predate capture records for this release. Recapture and review before submission.",
+      "platform": "macos",
+      "review": null,
+      "screenshots": [
+        {
+          "appearance": "light",
+          "file": "mac-home-light.png",
+          "height": 800,
+          "order": 1,
+          "scene": "home",
+          "sha256": "8b46516e7371550e9b529d2785fc5b7b86804b2988b6296f6431142fd4c4f91e",
+          "width": 1280
+        },
+        {
+          "appearance": "light",
+          "file": "mac-examples-light.png",
+          "height": 800,
+          "order": 2,
+          "scene": "examples",
+          "sha256": "8c78c365daad86ab1389d7529e3e5a18d047a573b53d93dd386ff0ce38baf49c",
+          "width": 1280
+        },
+        {
+          "appearance": "light",
+          "file": "mac-catalog-light.png",
+          "height": 800,
+          "order": 3,
+          "scene": "catalog",
+          "sha256": "9bede55e9abecb158334e3d67dfbe8f6c9a7ccac16c4ad04cdaff3537285ebfe",
+          "width": 1280
+        },
+        {
+          "appearance": "dark",
+          "file": "mac-catalog-dark.png",
+          "height": 800,
+          "order": 4,
+          "scene": "catalog",
+          "sha256": "d1abcad23a0bd1a13d6ca9001e7e90628c6b2f86374fe5d4151eb494504ab065",
+          "width": 1280
+        },
+        {
+          "appearance": "light",
+          "file": "mac-settings-light.png",
+          "height": 800,
+          "order": 5,
+          "scene": "settings",
+          "sha256": "dadbae78d8aeb8a8b146929e8736b89dbddc8b715c471113854d04c42b6e92df",
+          "width": 1280
+        },
+        {
+          "appearance": "dark",
+          "file": "mac-examples-dark.png",
+          "height": 800,
+          "order": 6,
+          "scene": "examples",
+          "sha256": "954a4a1674766dcef7325a5f26e17ee09ad71340afa8d407a11796d46b916d8f",
+          "width": 1280
+        }
+      ],
+      "status": "legacy-unverified"
+    },
+    "android-phone": {
+      "candidate": null,
+      "capture": null,
+      "note": "Existing listing images predate capture records for this release. Recapture and review before submission.",
+      "platform": "android",
+      "review": null,
+      "screenshots": [
+        {
+          "appearance": "light",
+          "file": "phone-01-home-light.png",
+          "height": 1920,
+          "order": 1,
+          "scene": "home",
+          "sha256": "2eaec9da54a029851217dd5d99703edf07295275f5dd71a09d4681e17cbf7f8d",
+          "width": 1080
+        },
+        {
+          "appearance": "light",
+          "file": "phone-02-examples-light.png",
+          "height": 1920,
+          "order": 2,
+          "scene": "examples",
+          "sha256": "d4d55ebaf9ce948c6e88dad6209a3bf94e682b9a22e25399af7caa37e12b1837",
+          "width": 1080
+        },
+        {
+          "appearance": "light",
+          "file": "phone-03-components-light.png",
+          "height": 1920,
+          "order": 3,
+          "scene": "components",
+          "sha256": "aff5c127e21c8e56baa70286a42bd131b401c83720be9e10d1285ef863c0b992",
+          "width": 1080
+        },
+        {
+          "appearance": "dark",
+          "file": "phone-04-components-dark.png",
+          "height": 1920,
+          "order": 4,
+          "scene": "components",
+          "sha256": "5338726d42001c3a489e892fc74984071d583dbed4ca73bfaea53742c12ad10c",
+          "width": 1080
+        },
+        {
+          "appearance": "light",
+          "file": "phone-05-settings-light.png",
+          "height": 1920,
+          "order": 5,
+          "scene": "settings",
+          "sha256": "21f86a6cc758871c5fcf908a5d7006784ea7a99be8b3590ed0c8cdf50df7149f",
+          "width": 1080
+        },
+        {
+          "appearance": "dark",
+          "file": "phone-06-examples-dark.png",
+          "height": 1920,
+          "order": 6,
+          "scene": "examples",
+          "sha256": "99dc1b82c146fade787cbfc4a9b3a31e3df6f8d0d38da745bf1c96f34f84ddec",
+          "width": 1080
+        }
+      ],
+      "status": "legacy-unverified"
+    }
+  }
+}

@@ -79,13 +79,13 @@ const swiftGateFiles = () => {
   return names.flatMap(name => scripts[name].match(/\S+\.mjs/gu) ?? [])
 }
 
-test('locked npm dependencies skip the Swift and capture gates, which install or import none', () => {
+test('locked npm dependencies select the capture comparator and skip the Swift gate', () => {
   for (const path of ['pnpm-lock.yaml', 'pnpm-workspace.yaml']) {
     const scope = classifyApplePaths([path])
 
     assert.equal(scope.swift, false, path)
 
-    assert.equal(scope.captures, false, path)
+    assert.equal(scope.captures, true, path)
 
     for (const check of ['react-native', 'visual', 'framework-visual']) assert.equal(scope[check], true, path)
   }
@@ -112,7 +112,7 @@ test('locked npm dependencies skip the Swift and capture gates, which install or
   const workflow = readFileSync('.github/workflows/apple-native.yml', 'utf8')
   const captures = workflow.slice(workflow.indexOf('\n  capture-build:\n'), workflow.indexOf('\n  captures:\n'))
 
-  assert.doesNotMatch(captures, /setup-pnpm|pnpm install|npm (?:ci|install)/u)
+  assert.match(captures, /setup-pnpm|pnpm install/u)
 })
 
 test('tests and spelling settings that no Apple gate reads select no Apple check', () => {
@@ -1026,4 +1026,16 @@ test('Apple development feedback isolates test targets and only known reference 
   assert.equal(referenceSlugs([image, manifest], catalog, before, { ...after, schemaVersion: 9 }), '')
   assert.equal(referenceSlugs([image, 'Package.swift'], catalog), '')
   assert.equal(referenceSlugs([image.replace('icon-button', 'unknown')], catalog), '')
+})
+
+test('isolated Swift implementations select their documented consumers and shared edits expand coverage', async () => {
+  const { implementationSlugs } = await import('./apple-feedback.mjs')
+  const source = 'packages/swift/Sources/LumenUI/'
+  const carousel = `${source}CarouselComponents.swift`
+  assert.equal(implementationSlugs([carousel]), 'carousel')
+  assert.equal(implementationSlugs([carousel, `${source}BreadcrumbComponents.swift`]), 'breadcrumb,carousel')
+  for (const shared of ['tokens/lumen.tokens.json', `${source}CarouselModels.swift`, 'Package.swift']) {
+    assert.equal(implementationSlugs([carousel, shared]), '')
+  }
+  assert.equal(classifyApplePaths(['apps/docs/scripts/capture-stable-frame.mjs']).captures, true)
 })

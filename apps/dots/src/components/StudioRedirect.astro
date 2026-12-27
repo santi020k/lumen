@@ -12,10 +12,11 @@ const { origin } = Astro.props
   <head>
     <meta charset="utf-8" /><meta name="robots" content="noindex, follow" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Open Dot Studio to continue working on your design at its new address." />
     <title>Open Dot Studio</title>
     <ClientRouter />
   </head>
-  <body><main><p><Link href={origin ? new URL('/studio', origin).href : '/studio'} data-studio-destination>Open Dot Studio</Link></p>
+  <body><main><h1><Link href={origin ? new URL('/studio', origin).href : '/studio'} data-studio-destination>Open Dot Studio</Link></h1>
 <script>
   import { legacyStudioPath } from '../lib/studio-links'
   document.addEventListener('astro:page-load', () => {
