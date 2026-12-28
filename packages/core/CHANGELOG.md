@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Customize Button motion timing, direction and colors with CSS variables and preview combinations in the docs mixer.
+
 - Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.
 
 - Add WaffleChart, SlopeChart, DataLegend, RadarChart, Treemap, ColorScale, GaugeChart, ProgressRing and MetricComparisonCard with shared summary chart models.

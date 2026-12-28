@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Customize Button motion timing, direction and colors with CSS variables and preview combinations in the docs mixer.
+
 - Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.
 
 - Coordinate fields and actions with five form presets and shared density settings. Compose responsive rows and labelled fields with the Astro and React form-controls entry points.
