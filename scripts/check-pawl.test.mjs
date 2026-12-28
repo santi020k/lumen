@@ -249,10 +249,17 @@ test('canonical validation and Quality run the Pawl gate', async () => {
 
   assert.equal(scripts['test:pawl'], 'node --test scripts/check-pawl.test.mjs')
 
-  // One ESLint run type-checks every workspace project; it outgrew an 8 GB heap in December 2026.
-  assert.equal(scripts.lint, 'NODE_OPTIONS=--max-old-space-size=12288 pawl check')
+  // Keep every workspace tree covered without holding all typed projects in one ESLint process.
+  for (const [name, action] of [
+    ['lint', 'check'],
+    ['lint:fix', 'fix']
+  ]) {
+    const commands = ['--scope root', 'apps', 'packages'].map(
+      scope => `NODE_OPTIONS=--max-old-space-size=12288 pawl ${action} ${scope}`
+    )
 
-  assert.equal(scripts['lint:fix'], 'NODE_OPTIONS=--max-old-space-size=12288 pawl fix')
+    assert.equal(scripts[name], commands.join(' && '))
+  }
 
   // The stamp brackets every gate, so pushing a validated tree can reuse workspace validation. Formatting
   // needs no build, so it fails before the repository lint builds the core package.
