@@ -720,8 +720,11 @@ test('publish dry runs target only changed packages unless shared tooling change
 
 test('packed consumer helpers select the same release and CI gates as their runner', () => {
   const runner = ['scripts/smoke-consumer-packages.mjs']
+  assert.equal(classifyCiPaths(runner).playwright, true)
   for (const path of [
     'scripts/consumer-cli-workflows.mjs',
+    'scripts/consumer-mcp-recipes.mjs',
+    'scripts/consumer-records-browser.mjs',
     'scripts/starter-consumer.mjs',
     'scripts/react-hook-form-consumer.mjs'
   ]) {
