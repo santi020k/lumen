@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from '@santi020k/og'
 import { auditSite } from '@santi020k/og/audit'
 
-import { decodeMetadataText } from '../../docs/scripts/seo-rules.mjs'
+import { decodeMetadataText } from '../../docs/scripts/decode-metadata-text.mjs'
 import { socialAlt, socialImageSize, socialPath } from '../src/lib/social.ts'
 import { renderer } from './card.mjs'
 

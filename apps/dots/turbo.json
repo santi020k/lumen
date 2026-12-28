@@ -7,6 +7,7 @@
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/apps/docs/src/**",
+        "$TURBO_ROOT$/apps/docs/scripts/decode-metadata-text.mjs",
         "$TURBO_ROOT$/apps/docs/scripts/seo-rules.mjs",
         "$TURBO_ROOT$/apps/figma-plugin/community/assets/source/fonts/Inter-*.ttf",
         "$TURBO_ROOT$/apps/docs/public/demo-media/**",
