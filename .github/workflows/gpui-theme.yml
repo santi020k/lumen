@@ -104,7 +104,7 @@ jobs:
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       # The generators format their output with the workspace's pinned Biome.
       - name: Set up pnpm workspace
@@ -225,7 +225,7 @@ jobs:
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       - name: Resolve the Rust cache identity
         id: rust-cache
@@ -276,7 +276,7 @@ jobs:
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       - name: Resolve the Rust cache identity
         id: rust-cache
@@ -334,7 +334,7 @@ jobs:
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       - name: Resolve the Rust cache identity
         id: rust-cache

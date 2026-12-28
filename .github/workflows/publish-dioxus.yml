@@ -108,7 +108,7 @@ jobs:
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       - name: Check for an existing crates.io release
         id: registry
@@ -159,7 +159,7 @@ jobs:
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       - name: Smoke-test the published crate
         run: |
