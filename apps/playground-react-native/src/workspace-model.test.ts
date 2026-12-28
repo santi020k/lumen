@@ -1,8 +1,29 @@
 import { describe, expect, test as it } from 'vitest'
 
-import { filterWorkspaceRecords, updateWorkspaceRecord, workspaceRecords } from './workspace-model'
+import {
+  filterWorkspaceRecords,
+  formatWorkspaceCount,
+  getWorkspaceSettingsSummary,
+  updateWorkspaceRecord,
+  workspaceRecords
+} from './workspace-model'
 
 describe('workspace workflow', () => {
+  it('summarizes the demo settings kept behind the settings sheet', () => {
+    expect(getWorkspaceSettingsSummary({ direction: 'ltr', locale: 'en', stateLabel: 'Ready' })).toBe(
+      'Ready · English · LTR'
+    )
+    expect(getWorkspaceSettingsSummary({ direction: 'rtl', locale: 'es', stateLabel: 'Vacío' })).toBe(
+      'Vacío · Español · RTL'
+    )
+  })
+
+  it('fills the record count into localized copy', () => {
+    expect(formatWorkspaceCount('{count} records', 200, 'en')).toBe('200 records')
+    expect(formatWorkspaceCount('{count} registros', 0, 'es')).toBe('0 registros')
+    expect(formatWorkspaceCount('No count', 3, 'en')).toBe('No count')
+  })
+
   it('searches the complete collection and preserves source order', () => {
     expect(filterWorkspaceRecords(workspaceRecords, ' lumen 200 ')).toEqual([workspaceRecords[199]])
     expect(filterWorkspaceRecords(workspaceRecords, 'missing')).toEqual([])

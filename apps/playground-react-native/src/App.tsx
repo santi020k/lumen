@@ -5,6 +5,7 @@ import {
   LumenButton,
   LumenCard,
   LumenCheckbox,
+  LumenChip,
   LumenEmptyState,
   LumenErrorState,
   LumenFieldGroup,
@@ -23,7 +24,6 @@ import {
   LumenSpinner,
   LumenStatusBar,
   LumenSurface,
-  LumenChip,
   LumenText,
   LumenTextarea,
   LumenTextField,
@@ -517,18 +517,23 @@ const ExamplesScreen = ({
   return (
     <ScreenScroll testID="examples-screen">
       <ScreenHeader title="Examples" />
-      <View accessibilityLabel="Example pattern" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+      <View
+        accessibilityLabel="Example pattern"
+        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}
+      >
         {examplePatternOptions.map(option => (
           <LumenChip
             key={option.value}
             label={option.label}
-            onPress={() => { onPatternChange(option.value) }}
+            onPress={() => {
+              onPatternChange(option.value)
+            }}
             selected={option.value === pattern}
           />
         ))}
       </View>
       <View style={{ gap: theme.spacing.xl }}>
-        {pattern === 'motion' &&<MotionExample reducedMotion={accessibility.reduceMotion} />}
+        {pattern === 'motion' && <MotionExample reducedMotion={accessibility.reduceMotion} />}
 
         {pattern === 'release' && (
           <View style={styles.patternStack}>

@@ -40,6 +40,27 @@ export const headingTextStyle = (theme: LumenTheme, fontSize: number): TextStyle
   }
 }
 
+/**
+ * Rows for a group of summary tiles. When the last row would hold a single tile, the first tile is
+ * featured on its own row instead, so no compact tile is left stretched alone at the end.
+ */
+export const getStatGroupRows = <Item>(items: readonly Item[], columns: number): Item[][] => {
+  const size = Math.max(1, Math.floor(columns))
+  const lead = size > 1 && items.length > 1 && items.length % size === 1 ? 1 : 0
+  const rows: Item[][] = lead > 0 ? [items.slice(0, lead)] : []
+
+  for (let index = lead; index < items.length; index += size) rows.push(items.slice(index, index + size))
+
+  return rows
+}
+
+/** Stat tiles per row: one at very large text, three beside a tablet column, otherwise two. */
+export const getStatGroupColumns = ({ fontScale, wide }: { fontScale: number; wide: boolean }): number => {
+  if (fontScale >= 1.6) return 1
+
+  return wide ? 3 : 2
+}
+
 const fontWeights = [100, 200, 300, 400, 500, 600, 700, 800, 900] as const
 
 /** A theme weight token as the nearest weight React Native accepts, without casting a number. */
