@@ -1,11 +1,12 @@
 ---
 import { Dialog, DialogClose, DotStatus, Icon, Link } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 ---
 
 <Dialog id="catalog-preview" aria-labelledby="catalog-preview-title">
   <header>
     <h2 id="catalog-preview-title"></h2>
-    <DialogClose aria-label="Close preview" size="icon" variant="ghost">
+    <DialogClose {...buttons.icon} aria-label="Close preview">
       <Icon decorative name="x" />
     </DialogClose>
   </header>

@@ -1,3 +1,4 @@
+import { lumenButtonPresets } from '@santi020k/lumen-core'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { describe, expect, test as it } from 'vitest'
@@ -8,6 +9,22 @@ import { TextRoll } from './text-roll.js'
 const effects = ['orbit', 'shine', 'launch'] as const
 
 describe('Button effects', () => {
+  it.each(Object.entries(lumenButtonPresets))(
+    'keeps %s composable with tone, effects and form behavior',
+    (_, preset) => {
+      const html = renderToStaticMarkup(
+        <Button {...preset} aria-label="Clear selection" shine tone="danger" type="reset" />
+      )
+
+      expect(html).toContain(`ui-button--${preset.size}`)
+      expect(html).toContain(`ui-button--${preset.variant}`)
+      expect(html).toContain('ui-button--tone-danger')
+      expect(html).toContain('ui-button--effect-shine')
+      expect(html).toContain('type="reset"')
+      expect(html).toContain('aria-label="Clear selection"')
+    }
+  )
+
   it('adds no effect class or attribute by default', () => {
     const html = renderToStaticMarkup(<Button>Save</Button>)
 

@@ -1,3 +1,4 @@
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import {
   Alert,
   Badge,
@@ -409,8 +410,7 @@ export const StarterApp = () => {
                               onClick={() => {
                                 setQuantity(line.variantId, line.quantity - 1)
                               }}
-                              size="icon"
-                              variant="outline"
+                              {...buttons.iconOutline}
                             >
                               −
                             </Button>
@@ -420,8 +420,7 @@ export const StarterApp = () => {
                               onClick={() => {
                                 setQuantity(line.variantId, line.quantity + 1)
                               }}
-                              size="icon"
-                              variant="outline"
+                              {...buttons.iconOutline}
                             >
                               +
                             </Button>
@@ -431,8 +430,7 @@ export const StarterApp = () => {
                               onClick={() => {
                                 setQuantity(line.variantId, 0)
                               }}
-                              size="sm"
-                              variant="ghost"
+                              {...buttons.compactGhost}
                             >
                               Remove
                             </Button>

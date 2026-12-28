@@ -17,6 +17,7 @@ import {
   ScrollReveal,
   VisuallyHidden
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 import { featuredShowcaseProjects } from '../data/showcase'
 
@@ -81,19 +82,17 @@ const projects = featuredShowcaseProjects.map(project => ({
       </p>
       <div class="home-showcase__buttons">
         <Button
+          {...buttons.iconOutline}
           aria-controls="home-showcase-rail"
           aria-disabled="true"
           aria-label="Previous project"
           data-home-showcase-prev
-          size="icon"
-          variant="outline"
         ><Icon decorative name="chevron-left" /></Button>
         <Button
+          {...buttons.iconOutline}
           aria-controls="home-showcase-rail"
           aria-label="Next project"
           data-home-showcase-next
-          size="icon"
-          variant="outline"
         ><Icon decorative name="chevron-right" /></Button>
       </div>
     </footer>

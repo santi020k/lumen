@@ -1540,6 +1540,9 @@ importers:
       '@santi020k/lumen-astro':
         specifier: workspace:^
         version: link:../astro
+      '@santi020k/lumen-core':
+        specifier: workspace:^
+        version: link:../core
     devDependencies:
       '@astrojs/ts-plugin':
         specifier: 'catalog:'

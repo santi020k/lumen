@@ -1,4 +1,5 @@
 ---
+import { buttons } from '../lib/buttons'
 import '../styles/storefront.css'
 
 import Badge from '@santi020k/lumen-astro/components/Badge'
@@ -100,8 +101,7 @@ const services = [
               <Button
                 aria-label={`Quick view, ${featured.name}`}
                 data-ui-dialog-trigger={`quick-view-${featured.id}`}
-                size="sm"
-                variant="secondary"
+                {...buttons.compactSecondary}
               >
                 Quick view
               </Button>
@@ -209,9 +209,8 @@ const services = [
             <Button
               aria-label={`Remove ${product.name}`}
               data-remove-product={product.id}
-              size="icon"
+              {...buttons.icon}
               tone="danger"
-              variant="ghost"
             >
               <Icon name="trash" />
             </Button>

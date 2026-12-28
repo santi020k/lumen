@@ -1,13 +1,14 @@
 ---
 import { Button, Dialog, Icon, Input, Label, Textarea } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import { scenes } from '../../lib/scene-options'
 ---
 <Dialog class="scene-tools" aria-labelledby="tools-title" id="scene-tools">
   <div class="row">
-    <Button size="icon" variant="ghost" aria-label="Back to tools" data-tool="home" hidden><Icon name="arrow-left" decorative/></Button>
+    <Button {...buttons.icon} aria-label="Back to tools" data-tool="home" hidden><Icon name="arrow-left" decorative/></Button>
     <Icon name="sliders-horizontal" decorative class="tools-mark" />
     <h3 id="tools-title">Studio tools</h3>
-    <Button size="icon" variant="ghost" data-ui-dialog-close aria-label="Close tools"><Icon name="x" decorative/></Button>
+    <Button {...buttons.icon} data-ui-dialog-close aria-label="Close tools"><Icon name="x" decorative/></Button>
   </div>
   <div data-tool-page="home">
     <div class="tiles">
@@ -15,13 +16,13 @@ import { scenes } from '../../lib/scene-options'
         <Button variant="ghost" data-tool={id}><span class="tool-symbol"><Icon name={icon} decorative/></span>{label}</Button>)}
     </div>
     <div class="field"><h4>Layout</h4><div class="choices" role="group" aria-label="Layout">
-      {['Stack','Row','Grid'].map(label=><Button variant="ghost" size="sm" data-arrange={label.toLowerCase()}>{label}</Button>)}
+      {['Stack','Row','Grid'].map(label=><Button {...buttons.compactGhost} data-arrange={label.toLowerCase()}>{label}</Button>)}
     </div></div>
     <div class="field"><h4>Spacing</h4><div class="choices" role="group" aria-label="Spacing">
-      {['Auto','Tight','Wide'].map(label=><Button variant="ghost" size="sm" data-gap={label.toLowerCase()}>{label}</Button>)}
+      {['Auto','Tight','Wide'].map(label=><Button {...buttons.compactGhost} data-gap={label.toLowerCase()}>{label}</Button>)}
     </div></div>
     <div class="field"><h4>Preview width</h4><div class="choices" role="group" aria-label="Preview width">
-      {['Desktop','Tablet','Phone'].map(label=><Button variant="ghost" size="sm" data-device={label.toLowerCase()}>{label}</Button>)}
+      {['Desktop','Tablet','Phone'].map(label=><Button {...buttons.compactGhost} data-device={label.toLowerCase()}>{label}</Button>)}
     </div></div>
     <Button data-ui-dialog-close><Icon decorative name="check" size="sm"/>Done</Button>
   </div>
@@ -35,14 +36,14 @@ import { scenes } from '../../lib/scene-options'
     <template data-saved-template>
       <div class="saved-entry">
         <Button variant="ghost" data-open-saved><span data-entry-name></span></Button>
-        <Button variant="ghost" size="icon" data-copy-saved title="Duplicate scene" aria-label="Duplicate scene"><Icon name="copy" decorative size="sm"/></Button>
-        <Button variant="ghost" size="icon" data-delete-saved title="Delete scene" aria-label="Delete scene"><Icon name="trash" decorative size="sm"/></Button>
+        <Button {...buttons.icon} data-copy-saved title="Duplicate scene" aria-label="Duplicate scene"><Icon name="copy" decorative size="sm"/></Button>
+        <Button {...buttons.icon} data-delete-saved title="Delete scene" aria-label="Delete scene"><Icon name="trash" decorative size="sm"/></Button>
       </div>
     </template>
   </div>
   <div data-tool-page="export" hidden>
     <div class="choices" data-platforms></div>
-    <template data-platform-template><Button size="sm" variant="outline" data-platform><span></span></Button></template>
+    <template data-platform-template><Button {...buttons.compact} data-platform><span></span></Button></template>
     <Textarea readonly rows={10} data-export-code aria-label="Scene code" spellcheck="false" wrap="off"/>
     <Button data-copy-code>Copy code</Button>
   </div>

@@ -1,4 +1,4 @@
-import type { LumenKanbanMoveDetail } from '@santi020k/lumen-core'
+import { lumenButtonPresets as buttons, type LumenKanbanMoveDetail } from '@santi020k/lumen-core'
 import {
   Agenda,
   Alert,
@@ -415,8 +415,7 @@ export const StarterApp = () => {
                     {recent.map(node => (
                       <Button
                         key={node.id}
-                        variant="outline"
-                        size="sm"
+                        {...buttons.compact}
                         onClick={() => {
                           run(node)
                         }}
@@ -461,8 +460,7 @@ export const StarterApp = () => {
                         <article key={task.id} {...kanban.getItemProps(task.id, { 'aria-label': task.title })}>
                           <span>{task.title}</span>
                           <Button
-                            size="sm"
-                            variant="ghost"
+                            {...buttons.compactGhost}
                             {...kanban.getHandleProps(task.id, { 'aria-label': `Move ${task.title}` })}
                           >
                             Move
@@ -521,8 +519,7 @@ export const StarterApp = () => {
                             <strong>{event.title}</strong>
                             <span>{event.hour}:00</span>
                             <Button
-                              size="sm"
-                              variant="ghost"
+                              {...buttons.compactGhost}
                               disabled={later === undefined}
                               aria-label={`Move ${event.title} later`}
                               onClick={() => {
@@ -532,8 +529,7 @@ export const StarterApp = () => {
                               Later
                             </Button>
                             <Button
-                              size="sm"
-                              variant="ghost"
+                              {...buttons.compactGhost}
                               aria-label={`Remove ${event.title}`}
                               onClick={() => {
                                 setEvents(current => current.filter(item => item.id !== event.id))

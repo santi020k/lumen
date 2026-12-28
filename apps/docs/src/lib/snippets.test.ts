@@ -172,6 +172,18 @@ describe('framework snippets', () => {
     expect(elements?.code).not.toContain('{...control}')
   })
 
+  it('shares Button presets with React and expands them to real Elements attributes', () => {
+    const source = readFileSync(new URL('../examples/ButtonPresets.astro', import.meta.url), 'utf8')
+    const [, react, elements] = buildSnippets('ButtonPresets', source)
+
+    expect(react?.code).toContain("import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'")
+    expect(react?.code).toContain('<Button {...buttons.compactGhost}>')
+    expect(elements?.code).not.toContain('...buttons.')
+    expect(elements?.code).toContain('size="sm" variant="outline"')
+    expect(elements?.code).toContain('aria-label="Delete draft"')
+    expect(elements?.code).toContain('tone="success" shine launch')
+  })
+
   it('keeps the Form preset and uses helpers supported by each adapter', () => {
     const source = readFileSync(new URL('../examples/Form.astro', import.meta.url), 'utf8')
     const [, react, elements] = buildSnippets('Form', source)

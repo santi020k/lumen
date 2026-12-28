@@ -1,3 +1,4 @@
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import {
   Alert,
   Badge,
@@ -432,7 +433,7 @@ export const StarterApp = () => {
                 {removed && (
                   <Alert role="status">
                     <p>{removed.member.name} was removed.</p>
-                    <Button id="saas-undo" onClick={undoRemove} size="sm" variant="outline">
+                    <Button id="saas-undo" onClick={undoRemove} {...buttons.compact}>
                       Undo
                     </Button>
                   </Alert>
@@ -482,8 +483,7 @@ export const StarterApp = () => {
                                 onClick={() => {
                                   removeMember(index)
                                 }}
-                                size="sm"
-                                variant="ghost"
+                                {...buttons.compactGhost}
                               >
                                 Remove
                               </Button>

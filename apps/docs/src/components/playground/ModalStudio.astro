@@ -19,6 +19,7 @@ import {
   Switch,
   Textarea
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import { modalFrameworks } from '../../lib/modal-code'
 import '../../styles/modal-studio.css'
 
@@ -101,8 +102,8 @@ const preferences = [
             <span data-heading>{title}</span>
           </DialogTitle>
           <div class="modal-tools">
-            <Button size="icon" variant="ghost" aria-label="Customize modal" title="Customize modal" aria-controls={`customize-${id}`} aria-expanded="false" data-panel="customize"><Icon name="sliders-horizontal" decorative /></Button>
-            <Button size="icon" variant="ghost" aria-label="View code" title="View code" aria-controls={`source-${id}`} aria-expanded="false" data-panel="source"><Icon name="code" decorative /></Button>
+            <Button {...buttons.icon} aria-label="Customize modal" title="Customize modal" aria-controls={`customize-${id}`} aria-expanded="false" data-panel="customize"><Icon name="sliders-horizontal" decorative /></Button>
+            <Button {...buttons.icon} aria-label="View code" title="View code" aria-controls={`source-${id}`} aria-expanded="false" data-panel="source"><Icon name="code" decorative /></Button>
           </div>
         </DialogHeader>
         <DialogBody>
@@ -117,12 +118,12 @@ const preferences = [
             <div class="modal-tools-row">
               <div class="modal-tones" role="group" aria-label="Icon color">
                 {(['brand','accent','success','warning','danger'] as const).map(color =>
-                  <Button size="icon" variant="ghost" data-tone={color} aria-label={color} title={color} aria-pressed={color===tone}>
+                  <Button {...buttons.icon} data-tone={color} aria-label={color} title={color} aria-pressed={color===tone}>
                     <span class="modal-swatch" style={`background:hsl(var(--${color}))`}></span>
                   </Button>)}
               </div>
               <Label><Switch data-custom-glass /> Glass</Label>
-              <Button size="sm" variant="ghost" data-reset-modal>Reset</Button>
+              <Button {...buttons.compactGhost} data-reset-modal>Reset</Button>
             </div>
           </div>
           <div class="modal-editor" id={`source-${id}`} data-source hidden>

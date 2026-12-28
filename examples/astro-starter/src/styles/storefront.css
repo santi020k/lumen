@@ -567,7 +567,8 @@
   margin-block-start: auto;
 }
 
-.starter-product-add > .ui-button {
+.starter-product-add > .ui-button,
+.starter-quick-view-add > .ui-button {
   flex: 1 1 auto;
 }
 
@@ -674,10 +675,6 @@
 
 .starter-quick-view-add {
   flex: 1 1 9rem;
-}
-
-.starter-quick-view-add > .ui-button {
-  flex: 1 1 auto;
 }
 
 .starter-quick-view-actions > .ui-button {

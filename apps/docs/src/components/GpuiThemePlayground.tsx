@@ -1,3 +1,4 @@
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import { Badge, Button, Card, Stack } from '@santi020k/lumen-react'
 import { useState } from 'react'
 
@@ -109,7 +110,6 @@ export const GpuiThemePlayground = () => {
             <Button
               key={entry.id}
               size="sm"
-              type="button"
               variant={entry.id === selected.id ? 'default' : 'outline'}
               onClick={() => {
                 setPresetId(entry.id)
@@ -120,16 +120,14 @@ export const GpuiThemePlayground = () => {
             </Button>
           ))}
           <Button
-            size="sm"
-            type="button"
-            variant="secondary"
+            {...buttons.compactSecondary}
             onClick={() => {
               setMode(current => (current === 'dark' ? 'light' : 'dark'))
             }}
           >
             {mode === 'dark' ? 'Mode: Dark' : 'Mode: Light'}
           </Button>
-          <Button size="sm" type="button" variant="outline" onClick={copyJson}>
+          <Button {...buttons.compact} onClick={copyJson}>
             {copied ? 'Copied JSON' : 'Copy ThemeSet JSON'}
           </Button>
         </Stack>

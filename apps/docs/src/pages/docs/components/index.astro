@@ -15,6 +15,7 @@ import {
   Switch,
   Tabs
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import CatalogMiniature from '../../../components/CatalogMiniature.astro'
 import CatalogPreview from '../../../components/CatalogPreview.astro'
 import ComponentFavorite from '../../../components/ComponentFavorite.astro'
@@ -195,7 +196,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
           <DotSearchMark />
           <h2>No components found</h2>
           <p>Try a component name, category, or a broader use case.</p>
-          <Button data-clear-filter size="sm" variant="outline">Clear search</Button>
+          <Button data-clear-filter {...buttons.compact}>Clear search</Button>
         </Empty>
       </div>
     </div>

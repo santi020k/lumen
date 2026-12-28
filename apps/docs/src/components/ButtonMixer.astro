@@ -1,5 +1,6 @@
 ---
 import { Button, Code, ColorPicker, Icon, Label, Segmented, Slider, Switch, TextRoll } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import { effects, initialSettings, mix, presets } from './button-mixer'
 
 const first = mix(presets[0], initialSettings(presets[0]))
@@ -8,12 +9,12 @@ const first = mix(presets[0], initialSettings(presets[0]))
 <section id="button-mixer" aria-labelledby="mixer-title">
   <header>
     <h3 id="mixer-title">Button mixer</h3>
-    <Button data-reset-mix size="sm" variant="ghost"><Icon name="rotate-ccw" decorative size="sm" /> Reset</Button>
-    <Button data-replay-mix size="sm" variant="outline"><Icon name="play" decorative size="sm" /> Replay</Button>
+    <Button data-reset-mix {...buttons.compactGhost}><Icon name="rotate-ccw" decorative size="sm" /> Reset</Button>
+    <Button data-replay-mix {...buttons.compact}><Icon name="play" decorative size="sm" /> Replay</Button>
   </header>
   <div class="presets" role="group" aria-label="Button presets">
     {presets.map(({ label,icon }, index) => (
-      <Button data-preset={index} aria-pressed={index === 0} size="sm" variant="ghost">
+      <Button data-preset={index} aria-pressed={index === 0} {...buttons.compactGhost}>
         <Icon name={icon} decorative size="sm" /> {label}
       </Button>
     ))}
@@ -23,8 +24,8 @@ const first = mix(presets[0], initialSettings(presets[0]))
     {(['light','dark'] as const).map(mode => (
       <div class="stage" data-theme={`lumen-${mode}`}>
         <span><Icon name={mode === 'light' ? 'sun' : 'moon'} size="sm" decorative />{mode === 'light' ? 'Light' : 'Dark'}</span>
-        {presets.map(({label,icon,pill,variant,success}, index) => (
-          <Button data-sample={index} hidden={index !== 0} size="lg" {...(pill ? {shape: 'pill' as const} : {})} {...(success ? {tone: 'success' as const} : {})} variant={variant} orbit shine launch>
+        {presets.map(({label,icon,button}, index) => (
+          <Button {...button} data-sample={index} hidden={index !== 0}>
             <TextRoll mode="chars" text={label} /><span data-plain hidden>{label}</span>
             <Icon name={icon} decorative />
           </Button>
@@ -44,7 +45,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
         <Segmented aria-label={`${label} direction`} name={`mix-${id}`} options={directions.map((name,index)=>({label:name,value:index ? 'reverse' : 'normal'}))} value="normal" visualSize="sm" />
         <div class="color">
           <ColorPicker aria-label={`${label} color`} value={color} />
-          <Button data-theme-color aria-pressed="true" aria-label={`Use theme color for ${label}`} size="sm" variant="ghost">Auto</Button>
+          <Button data-theme-color aria-pressed="true" aria-label={`Use theme color for ${label}`} {...buttons.compactGhost}>Auto</Button>
         </div>
       </div>
     ))}

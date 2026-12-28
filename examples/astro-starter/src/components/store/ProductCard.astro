@@ -5,6 +5,7 @@ import DotBurst from '@santi020k/lumen-astro/components/DotBurst'
 import FormattedNumber from '@santi020k/lumen-astro/components/FormattedNumber'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 import Link from '@santi020k/lumen-astro/components/Link'
+import { buttons } from '../../lib/buttons'
 
 import ProductArt from '../ProductArt.astro'
 
@@ -34,8 +35,7 @@ const nameId = `product-${product.id}-name`
           aria-label={`Quick view, ${product.name}`}
           class="starter-product-peek"
           data-ui-dialog-trigger={`quick-view-${product.id}`}
-          size="sm"
-          variant="secondary"
+          {...buttons.compactSecondary}
         >
           <Icon name="eye" size="sm" />
           <span class="starter-product-peek-label">Quick view</span>

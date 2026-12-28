@@ -17,7 +17,8 @@
     "typecheck": "astro sync && tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@santi020k/lumen-astro": "workspace:^"
+    "@santi020k/lumen-astro": "workspace:^",
+    "@santi020k/lumen-core": "workspace:^"
   },
   "devDependencies": {
     "@astrojs/ts-plugin": "catalog:",

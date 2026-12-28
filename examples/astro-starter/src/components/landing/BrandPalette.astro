@@ -1,4 +1,5 @@
 ---
+import { buttons } from '../../lib/buttons'
 import '../../styles/landing-palette.css'
 
 import Badge from '@santi020k/lumen-astro/components/Badge'
@@ -197,7 +198,7 @@ const swatchTokens = ['brand-solid', 'brand-soft', 'accent', 'surface-strong', '
               </p>
               <div class="starter-palette-pane-actions">
                 <Button size="sm">Get started</Button>
-                <Button size="sm" variant="outline">Tour</Button>
+                <Button {...buttons.compact}>Tour</Button>
               </div>
             </div>
             <div class="starter-palette-pane-status">

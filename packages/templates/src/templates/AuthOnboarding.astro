@@ -13,6 +13,7 @@ import {
   Stepper
 } from '@santi020k/lumen-astro'
 import { TextField } from '@santi020k/lumen-astro/form-controls'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 import LoginExamples from '../components/LoginExamples.astro'
 ---
@@ -107,7 +108,7 @@ import LoginExamples from '../components/LoginExamples.astro'
             <Icon name="arrow-left" size="sm" />
             Back
           </Button>
-          <Button type="submit">
+          <Button {...buttons.start} type="submit">
             Continue
             <Icon name="arrow-right" size="sm" />
           </Button>
