@@ -3,7 +3,9 @@
 @layer lumen.components {
   .ui-stat-value {
     color: var(--ui-stat-tone-color, hsl(var(--ink)));
-    font-size: min(var(--ui-text-headline), 1.75rem);
+    /* Dense dashboards on phones fit two Stats a row; the value eases down to 1.375rem there and
+       reaches the full 1.75rem at about 830px of viewport. */
+    font-size: clamp(1.375rem, 1.1rem + 1.25vw, min(var(--ui-text-headline), 1.75rem));
     font-weight: var(--ui-heading-weight, 600);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--ui-heading-tracking, -0.02em);

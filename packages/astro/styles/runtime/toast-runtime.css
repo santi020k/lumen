@@ -1395,6 +1395,13 @@
 
 @layer lumen.components {
   .ui-toast__body {
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+}
+
+@layer lumen.components {
+  .ui-toast__body {
     min-width: 0;
   }
 }

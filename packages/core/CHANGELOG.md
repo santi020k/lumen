@@ -42,6 +42,8 @@
 
 ### Patch Changes
 
+- Respect reduced motion on portraits and cover images, improve feedback on form controls and keep dashboard figures aligned on narrow screens.
+
 - Ignore unfinished nested filters and preserve saved filters that exceed the URL length limit.
 
 - Ignore stale field errors after edits, keep voice notes when a reset is cancelled, and stop drawing completed one-shot animations. Preserve network lines in SVG exports and limit signature events to the drawing pointer.

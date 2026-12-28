@@ -40,6 +40,8 @@
 
 ### Patch Changes
 
+- Respect reduced motion on portraits and cover images, improve feedback on form controls and keep dashboard figures aligned on narrow screens.
+
 - Use TypeScript 7.1.2 to check new Vite, desktop and Expo projects. Keep TypeScript 6 available for Expo SDK 58.
 
 - Keep newer profile edits during saves in the native settings starters, restore small SwiftUI drafts with the scene and protect notebook saves from stale windows.

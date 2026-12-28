@@ -20,6 +20,8 @@
 
 ### Patch Changes
 
+- Respect reduced motion on portraits and cover images, improve feedback on form controls and keep dashboard figures aligned on narrow screens.
+
 - Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
 
 - Keep date labels aligned with the Gregorian grid when the locale uses another calendar.
