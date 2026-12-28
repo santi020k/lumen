@@ -138,7 +138,10 @@ function setupMixer() {
       render()
     })
   }
-  for (const choice of choices) choice.addEventListener('click', () => { reset(Number(choice.dataset.preset)); })
+  for (const choice of choices)
+    choice.addEventListener('click', () => {
+      reset(Number(choice.dataset.preset))
+    })
   for (const button of icons)
     button.addEventListener('click', () => {
       icon = button.dataset.mixIcon ?? 'none'

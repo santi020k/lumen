@@ -118,5 +118,10 @@ export function setupShelf(root: HTMLElement, snapshot: () => SavedMix, load: (i
     name.focus()
   })
   remove.addEventListener('blur', updateActions)
-  return { clear: () => { select(); }, selected: () => active }
+  return {
+    clear: () => {
+      select()
+    },
+    selected: () => active
+  }
 }
