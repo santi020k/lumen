@@ -6,11 +6,9 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-  Field,
-  Input,
-  Label,
-  Stack
+  Form
 } from '@santi020k/lumen-react'
+import { TextField } from '@santi020k/lumen-react/form-controls'
 
 export const ContentFlowSettingsRecipe = () => (
   <Card as="section" aria-labelledby="notification-heading">
@@ -20,21 +18,17 @@ export const ContentFlowSettingsRecipe = () => (
       </CardTitle>
       <CardDescription>Choose where your team receives updates.</CardDescription>
     </CardHeader>
-    <CardContent>
-      <Stack gap="group">
-        <Field>
-          <Label htmlFor="team-name">Team name</Label>
-          <Input id="team-name" name="team" autoComplete="organization" />
-        </Field>
-        <Field>
-          <Label htmlFor="team-email">Team email</Label>
-          <Input id="team-email" name="email" type="email" autoComplete="email" />
-        </Field>
-      </Stack>
-    </CardContent>
-    <CardFooter>
-      <Button>Save preferences</Button>
-      <Button variant="secondary">Discard changes</Button>
-    </CardFooter>
+    <Form preset="soft" method="dialog">
+      <CardContent>
+        <TextField id="team-name" label="Team name" name="team" autoComplete="organization" />
+        <TextField id="team-email" label="Team email" name="email" type="email" autoComplete="email" />
+      </CardContent>
+      <CardFooter>
+        <Button type="submit">Save preferences</Button>
+        <Button type="reset" variant="secondary">
+          Discard changes
+        </Button>
+      </CardFooter>
+    </Form>
   </Card>
 )

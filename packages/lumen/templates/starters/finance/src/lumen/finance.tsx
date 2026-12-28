@@ -6,10 +6,9 @@ import {
   Card,
   Empty,
   Field,
-  Input,
+  Form,
   Label,
   RadioGroup,
-  Select,
   Stat,
   StatLabel,
   StatValue,
@@ -19,6 +18,7 @@ import {
   TableHeader,
   TableRow
 } from '@santi020k/lumen-react'
+import { SelectField, TextField } from '@santi020k/lumen-react/form-controls'
 import { type SubmitEvent, useState } from 'react'
 
 interface Transaction {
@@ -253,9 +253,7 @@ export const StarterApp = () => {
     <div className="starter-app" data-starter="finance">
       <header className="starter-app__header">
         <strong>Northwind Ledger</strong>
-        <Field label="Number format">
-          <Select onValueChange={setLocale} options={locales} value={locale} />
-        </Field>
+        <SelectField label="Number format" name="locale" onValueChange={setLocale} options={locales} value={locale} />
         <Button onClick={reset} variant="ghost">
           Reset demo
         </Button>
@@ -295,39 +293,45 @@ export const StarterApp = () => {
 
         <Card as="section" aria-labelledby="finance-add">
           <h2 id="finance-add">Add a transaction</h2>
-          <form className="starter-app__form" noValidate onSubmit={addTransaction}>
-            <Field error={errors.description} label="Description" required>
-              <Input
-                id="finance-description"
-                maxLength={80}
-                onChange={event => {
-                  setDraft({ ...draft, description: event.currentTarget.value })
-                }}
-                value={draft.description}
-              />
-            </Field>
-            <Field error={errors.category} label="Category" required>
-              <Select
-                id="finance-category"
-                onValueChange={category => {
-                  setDraft({ ...draft, category })
-                }}
-                options={categoryOptions}
-                placeholder="Choose a category"
-                value={draft.category}
-              />
-            </Field>
-            <Field error={errors.date} label="Date" required>
-              <Input
-                id="finance-date"
-                max={today}
-                onChange={event => {
-                  setDraft({ ...draft, date: event.currentTarget.value })
-                }}
-                type="date"
-                value={draft.date}
-              />
-            </Field>
+          <Form preset="default" className="starter-app__form" noValidate onSubmit={addTransaction}>
+            <TextField
+              error={errors.description}
+              label="Description"
+              required
+              name="description"
+              id="finance-description"
+              maxLength={80}
+              onChange={event => {
+                setDraft({ ...draft, description: event.currentTarget.value })
+              }}
+              value={draft.description}
+            />
+            <SelectField
+              error={errors.category}
+              label="Category"
+              required
+              name="category"
+              id="finance-category"
+              onValueChange={category => {
+                setDraft({ ...draft, category })
+              }}
+              options={categoryOptions}
+              placeholder="Choose a category"
+              value={draft.category}
+            />
+            <TextField
+              error={errors.date}
+              label="Date"
+              required
+              name="date"
+              id="finance-date"
+              max={today}
+              onChange={event => {
+                setDraft({ ...draft, date: event.currentTarget.value })
+              }}
+              type="date"
+              value={draft.date}
+            />
             <Field error={errors.amount} hint="Formatted for the selected locale." label="Amount (USD)" required>
               <AmountField
                 currencyPrefix="$"
@@ -358,7 +362,7 @@ export const StarterApp = () => {
               ))}
             </RadioGroup>
             <Button type="submit">Add transaction</Button>
-          </form>
+          </Form>
         </Card>
 
         <section aria-labelledby="finance-list" className="starter-app__ledger">
@@ -366,9 +370,13 @@ export const StarterApp = () => {
             <h2 id="finance-list" tabIndex={-1}>
               Ledger
             </h2>
-            <Field label="Category">
-              <Select onValueChange={setFilter} options={filterOptions} value={filter} />
-            </Field>
+            <SelectField
+              label="Category"
+              name="filter"
+              onValueChange={setFilter}
+              options={filterOptions}
+              value={filter}
+            />
             <Button onClick={exportCsv} variant="outline">
               Export CSV
             </Button>

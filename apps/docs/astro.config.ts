@@ -38,6 +38,10 @@ export default defineConfig({
       dedupe: ['@santi020k/lumen-astro'],
       alias: [
         {
+          find: '@santi020k/lumen-react/form-controls',
+          replacement: fileURLToPath(new URL('../../packages/react/src/form-controls.tsx', import.meta.url))
+        },
+        {
           find: '@santi020k/lumen-react/summary-charts',
           replacement: fileURLToPath(new URL('../../packages/react/src/summary-charts.ts', import.meta.url))
         },

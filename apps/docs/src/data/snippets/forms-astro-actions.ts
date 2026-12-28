@@ -1,15 +1,7 @@
 export const actionForm = `---
 import { actions, isInputError } from 'astro:actions'
-import {
-  Button,
-  ErrorSummary,
-  Field,
-  FieldError,
-  Form,
-  Input,
-  Label,
-  normalizeAstroActionErrors
-} from '@santi020k/lumen-astro'
+import { Button, ErrorSummary, Form, normalizeAstroActionErrors } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 
 const result = Astro.getActionResult(actions.updateProfile)
 const errors = result?.error && isInputError(result.error)
@@ -18,23 +10,11 @@ const errors = result?.error && isInputError(result.error)
       name: 'profile-name'
     })
   : normalizeAstroActionErrors(result?.error)
-
-const emailError = errors.fields.find(error => error.name === 'email')
 ---
 
-<Form action={actions.updateProfile} method="POST" status={result?.error ? 'error' : 'idle'}>
+<Form preset="soft" action={actions.updateProfile} method="POST" status={result?.error ? 'error' : 'idle'}>
   <ErrorSummary errors={errors} />
-  <Field controlId="profile-email" describedBy="profile-email-error">
-    <Label for="profile-email">Email</Label>
-    <Input
-      aria-describedby={emailError ? 'profile-email-error' : undefined}
-      aria-invalid={emailError ? 'true' : undefined}
-      id="profile-email"
-      name="email"
-      required
-      type="email"
-    />
-    <FieldError id="profile-email-error" message={emailError?.message} />
-  </Field>
+  <TextField id="profile-name" label="Name" name="name" errors={errors} minlength={2} required />
+  <TextField id="profile-email" label="Email" name="email" type="email" errors={errors} required />
   <Button type="submit">Save profile</Button>
 </Form>`

@@ -24,6 +24,8 @@
 
 ### Patch Changes
 
+- Use shared form presets and labelled controls in Astro and React recipes and starter apps.
+
 - Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
 
 - Refresh bundled component sources for motion and reduced motion.

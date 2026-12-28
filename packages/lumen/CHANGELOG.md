@@ -46,6 +46,8 @@
 
 ### Patch Changes
 
+- Use shared form presets and labelled controls in Astro and React recipes and starter apps.
+
 - Refresh web chart headings, legends, value panels and data disclosures, and give stat cards and sparkline endpoints clearer emphasis.
 
 - Keep row labels visible when scrolling wide chart and heatmap tables. Tap to inspect line charts without selecting points during a swipe, and use Left Arrow to start at the last point.

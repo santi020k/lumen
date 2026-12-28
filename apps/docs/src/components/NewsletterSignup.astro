@@ -18,7 +18,7 @@ const formAction = import.meta.env.PUBLIC_NEWSLETTER_FORM_ACTION?.trim() ?? ''
 
   {formAction ?
 (
-    <Form action={formAction} class="newsletter-signup__form" method="post">
+    <Form preset="rounded" action={formAction} class="newsletter-signup__form" method="post">
       <Field>
         <Label class="sr-only" for="community-newsletter-email">Email address</Label>
         <Input
