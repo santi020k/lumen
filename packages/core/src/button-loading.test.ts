@@ -363,6 +363,21 @@ describe('createLumenAsyncButton', () => {
     expect(controller.abort()).toBe(false)
   })
 
+  it('honors cancellation after the action settles but before the result is published', async () => {
+    const work = deferred<string>()
+    const onSuccess = vi.fn()
+    const controller = createLumenAsyncButton({ action: () => work.promise, onSuccess })
+    const result = controller.run()
+    await flush()
+
+    work.resolve('saved')
+    await Promise.resolve()
+    expect(controller.abort()).toBe(true)
+    await expect(result).resolves.toEqual({ status: 'aborted', attempts: 1 })
+    expect(controller.getState().status).toBe('aborted')
+    expect(onSuccess).not.toHaveBeenCalled()
+  })
+
   it('does not start work after cancellation in the first microtask', async () => {
     const action = vi.fn(() => 'saved')
     const controller = createLumenAsyncButton({ action })

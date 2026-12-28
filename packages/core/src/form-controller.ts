@@ -6,7 +6,7 @@ import {
   isFormHtmlElement,
   isNativeFormControl,
   type NativeFormControl,
-  readControlState
+  snapshotFormControls
 } from './form-dom.js'
 import {
   adoptRenderedErrors,
@@ -263,10 +263,10 @@ export const enhanceLumenForm = (form: HTMLFormElement): void => {
 
     pending = false
 
-    const current = [...form.elements].filter(isNativeFormControl)
+    const current = snapshotFormControls(form)
     const unchanged = (control: HTMLElement) =>
-      !isNativeFormControl(control) || submitted.get(control) === readControlState(control)
-    const changed = current.length !== submitted.size || !current.every(unchanged)
+      !isNativeFormControl(control) || submitted.get(control) === current.get(control)
+    const changed = current.size !== submitted.size || ![...current.keys()].every(unchanged)
     const errors = changed
       ? {
           form: result.form,
@@ -377,9 +377,7 @@ export const enhanceLumenForm = (form: HTMLFormElement): void => {
 
     if (!isDialogForm(form) && !event.defaultPrevented) {
       // Listeners can edit the form synchronously while handling the submission.
-      const submitted = new Map(
-        [...form.elements].filter(isNativeFormControl).map(control => [control, readControlState(control)] as const)
-      )
+      const submitted = snapshotFormControls(form)
       const { proceed, results } = requestSubmission(lumenFormSubmitEventName, form, submitter)
 
       if (results.length) {

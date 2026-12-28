@@ -277,6 +277,26 @@ describe('submission', () => {
     expect(links()).toEqual([])
   })
 
+  it.each(['checkbox', 'radio'])('drops stale errors when another %s in the group changes', async type => {
+    const { form, name, links } = fixture()
+    name.value = 'Ada'
+    const first = document.createElement('input')
+    first.type = type
+    first.name = 'choice'
+    const second = document.createElement('input')
+    second.type = type
+    second.name = first.name
+    form.append(first, second)
+    onSubmitRequest(({ waitUntil }) => {
+      waitUntil(Promise.resolve({ fields: [{ name: 'choice', message: 'Choose another option' }] }))
+    })
+    submit(form)
+    second.checked = true
+    await nextTask()
+    expect(form.dataset.status).toBe('idle')
+    expect(links()).toEqual([])
+  })
+
   it('shows returned errors until the value they describe changes', async () => {
     const { email, form, links, messages, name, summary } = fixture()
 

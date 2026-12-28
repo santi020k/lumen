@@ -68,6 +68,41 @@ describe('createLumenWaffleModel', () => {
     expect(model.total).toBe(10000)
   })
 
+  it('accepts a total that rounding puts just below the sum', () => {
+    // 0.1 + 0.2 is 0.30000000000000004, one rounding step above the stated whole.
+    const model = createLumenWaffleModel(
+      [
+        { label: 'A', value: 0.1 },
+        { label: 'B', value: 0.2 }
+      ],
+      { total: 0.3 }
+    )
+    expect(model.valid).toBe(true)
+    expect(model.rows.map(row => row.cells)).toEqual([33, 67])
+    expect(model.unfilled).toBe(0)
+    expect(model.total - sum(model.rows.map(row => row.value))).toBe(0)
+  })
+
+  it('leaves no phantom remainder when the sum rounds just below the total', () => {
+    const values = [0.7, 0.1, 0.1, 0.1]
+    expect(sum(values)).toBeLessThan(1)
+    const model = createLumenWaffleModel(
+      values.map((value, index) => ({ label: `Part ${index}`, value })),
+      { total: 1 }
+    )
+    expect(model.valid).toBe(true)
+    expect(model.rows.map(row => row.cells)).toEqual([70, 10, 10, 10])
+    expect(model.unfilled).toBe(0)
+    expect(model.total - sum(model.rows.map(row => row.value))).toBe(0)
+  })
+
+  it('keeps a real remainder and rejects a real shortfall near the sum', () => {
+    expect(createLumenWaffleModel([{ label: 'A', value: 1 }], { total: 1.001 }).total).toBe(1.001)
+    expect(createLumenWaffleModel([{ label: 'A', value: 1 }], { total: 0.999 })).toMatchObject({ valid: false })
+    const large = createLumenWaffleModel([{ label: 'A', value: 1e12 }], { total: 1e12 + 1 })
+    expect(large.total).toBe(1e12 + 1)
+  })
+
   it('reports empty data as valid but empty', () => {
     for (const data of [[], undefined, null]) {
       const model = createLumenWaffleModel(data)
@@ -131,6 +166,16 @@ describe('createLumenSlopeModel', () => {
     const model = createLumenSlopeModel([{ label: 'Flat', before: 5, after: 5 }])
     expect(model.domain).toEqual({ min: 5, max: 10 })
     expect(model.rows[0]).toMatchObject({ beforePosition: 1, afterPosition: 1, change: 0 })
+  })
+
+  it('pads a flat domain below an explicit max', () => {
+    const model = createLumenSlopeModel([{ label: 'Full', before: 100, after: 100 }], { domain: { max: 100 } })
+    expect(model.domain).toEqual({ min: 0, max: 100 })
+    expect(model.rows[0]).toMatchObject({ beforePosition: 0, afterPosition: 0 })
+    expect(createLumenSlopeModel([{ label: 'Low', before: 5, after: 5 }], { domain: { min: 5 } }).domain).toEqual({
+      min: 5,
+      max: 10
+    })
   })
 
   it('keeps rows with a missing value without a change', () => {

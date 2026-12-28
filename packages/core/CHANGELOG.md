@@ -56,6 +56,8 @@
 
 ### Patch Changes
 
+- Honor late button cancellations, group selection controls efficiently during form submission, and preserve decimal waffle totals and fixed slope chart limits.
+
 - Improve visual hierarchy across trees, lists, schedules and review panels. Clarify ratings, meters and filters, and give maps more space on small screens.
 
 - Make table headers, totals, sorted columns, and selected rows easier to scan. Align expanded details and loading placeholders, and give narrow tables more room for values.

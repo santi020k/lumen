@@ -442,7 +442,7 @@ export const createLumenAsyncButton = <T>(options: LumenAsyncButtonOptions<T>): 
 
   const finish = (run: PendingRun<T>, result: LumenAsyncButtonResult<T>): LumenAsyncButtonResult<T> => {
     // `abort()` and `dispose()` already settled a run they cancelled.
-    if (current !== run) return result
+    if (current !== run) return { status: 'aborted', attempts: run.attempt }
 
     current = undefined
 
