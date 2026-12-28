@@ -1,0 +1,59 @@
+---
+import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
+import Dialog from '@santi020k/lumen-astro/components/Dialog'
+import DialogClose from '@santi020k/lumen-astro/components/DialogClose'
+import DialogTitle from '@santi020k/lumen-astro/components/DialogTitle'
+import Eyebrow from '@santi020k/lumen-astro/components/Eyebrow'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import Pill from '@santi020k/lumen-astro/components/Pill'
+import type { ComponentProps } from 'astro/types'
+
+import ProjectArt from './ProjectArt.astro'
+
+interface Props {
+  project: {
+    id: string
+    title: string
+    category: string
+    client: string
+    year: string
+    description: string
+    outcome: string
+    scope: readonly string[]
+    art: ComponentProps<typeof ProjectArt>['kind']
+  }
+}
+
+const { project } = Astro.props
+const dialogId = `project-detail-${project.id}`
+const titleId = `${dialogId}-title`
+---
+
+<!-- The project's art and title morph from its card into this case study; see Portfolio.astro. -->
+<Dialog id={dialogId} aria-labelledby={titleId} class="starter-folio-detail" layout="responsive" data-project-detail>
+  <div class="starter-folio-detail-layout">
+    <ProjectArt id={`${dialogId}-art`} kind={project.art} />
+    <div class="starter-folio-detail-copy">
+      <div class="starter-folio-detail-top">
+        <Eyebrow>{project.client} · {project.category} · {project.year}</Eyebrow>
+        <DialogClose aria-label="Close case study" size="icon" variant="ghost">
+          <Icon name="x" />
+        </DialogClose>
+      </div>
+      <DialogTitle class="starter-folio-detail-title" id={titleId}>{project.title}</DialogTitle>
+      <p class="starter-folio-detail-lede">{project.description}</p>
+      <p class="starter-folio-detail-outcome">{project.outcome}</p>
+      <ul class="starter-folio-tags" aria-label={`Scope of ${project.title}`}>
+        {project.scope.map(item => (
+          <li>
+            <Pill variant="outline">{item}</Pill>
+          </li>
+        ))}
+      </ul>
+      <footer class="starter-folio-detail-actions">
+        <ButtonLink data-project-contact href="#contact" showArrow>Discuss a similar project</ButtonLink>
+        <DialogClose variant="secondary">Back to selected work</DialogClose>
+      </footer>
+    </div>
+  </div>
+</Dialog>
