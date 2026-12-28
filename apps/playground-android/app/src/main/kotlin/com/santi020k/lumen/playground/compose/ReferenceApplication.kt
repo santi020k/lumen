@@ -1,3 +1,4 @@
+// cspell:words patrones desliza pestañas verlos todos
 // cspell:words Explorar Crear Biblioteca Volver Patrones producto estado real validación respuesta
 // cspell:words Galería regresiones accesibilidad Previsualizar ancho estrecho texto cambios conexión pendientes sincronizar ediciones permanecen dispositivo hasta vuelva pierde cierras aplicación Reintentar sincronización Todos están sincronizados intento terminó ya guardadas dispositivos Simular Progreso revisión Pantallas revisadas lector pantalla Todavía faltan bienvenida revisar Controles cumplen área táctil mínima Traducciones hablantes nativos
 package com.santi020k.lumen.playground.compose
@@ -43,22 +44,18 @@ import com.santi020k.lumen.LumenBadge
 import com.santi020k.lumen.LumenBadgeTone
 import com.santi020k.lumen.LumenBanner
 import com.santi020k.lumen.LumenBannerVariant
-import com.santi020k.lumen.LumenBarChart
 import com.santi020k.lumen.LumenButton
 import com.santi020k.lumen.LumenButtonGroup
 import com.santi020k.lumen.LumenButtonIntent
 import com.santi020k.lumen.LumenButtonTone
 import com.santi020k.lumen.LumenCard
-import com.santi020k.lumen.LumenChartDatum
-import com.santi020k.lumen.LumenChartSeries
-import com.santi020k.lumen.LumenChartTone
-import com.santi020k.lumen.LumenChartX
 import com.santi020k.lumen.LumenCheckbox
 import com.santi020k.lumen.LumenColors
 import com.santi020k.lumen.LumenDivider
 import com.santi020k.lumen.LumenEmptyState
 import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconResource
+import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenIllustration
 import com.santi020k.lumen.LumenIllustrationSize
@@ -321,6 +318,25 @@ private fun ExamplesScreen(
                 )
             }
             item {
+                // The tab row scrolls horizontally on phones, so a hint names every pattern's count.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    LumenIcon(LumenIcons.MoveHorizontal, contentDescription = null, size = LumenIconSize.Sm)
+                    LumenText(
+                        tr(
+                            "${ExamplePattern.entries.size} patterns · swipe the tabs to see them all",
+                            "${ExamplePattern.entries.size} patrones · desliza las pestañas para verlos todos"
+                        ),
+                        modifier = Modifier.weight(1f),
+                        variant = LumenTextVariant.Caption,
+                        tone = LumenTextTone.Muted
+                    )
+                }
+            }
+            item {
                 LumenTabs(
                     label = "Example pattern",
                     options = ExamplePattern.entries.map { LumenSelectionOption(it.name, it.label) },
@@ -472,14 +488,21 @@ private fun ReleasePattern(
                     }
                 }
             ) {
-                LumenSurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    tone = LumenSurfaceTone.Muted,
-                    padding = LumenSurfacePadding.Lg
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
-                        ExampleStateControl("Release state", state, onStateChange)
+                var controlsExpanded by rememberSaveable { mutableStateOf(false) }
+                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                    LumenSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        tone = LumenSurfaceTone.Muted,
+                        padding = LumenSurfacePadding.Lg
+                    ) {
                         ExampleStateContent(state, onStateChange)
+                    }
+                    PlaygroundDemoControls(
+                        expanded = controlsExpanded,
+                        onExpandedChange = { controlsExpanded = it },
+                        description = "Simulate loading, empty, error and success"
+                    ) {
+                        ExampleStateControl("Release state", state, onStateChange)
                     }
                 }
             }
@@ -557,60 +580,21 @@ private fun HealthPattern(
     state: ExampleState,
     onStateChange: (ExampleState) -> Unit
 ) {
-    val largestCategories = catalog.sortedByDescending { it.componentCount }.take(6)
-    val largest = largestCategories.firstOrNull()
-    val series = remember(catalog) {
-        LumenChartSeries(
-            id = "catalog",
-            label = "Components",
-            tone = LumenChartTone.Accent,
-            data = largestCategories.map {
-                LumenChartDatum(it.name, LumenChartX.Category(it.name), it.componentCount.toDouble())
-            }
-        )
-    }
-    val componentCount = catalog.sumOf { it.componentCount }
+    var controlsExpanded by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        PlaygroundMetricStrip(
-            listOfNotNull(
-                PlaygroundMetric("Components", componentCount.toString()),
-                PlaygroundMetric("Categories", catalog.size.toString()),
-                largest?.let { category ->
-                    PlaygroundMetric("Largest", category.componentCount.toString(), detail = category.name)
-                }
-            )
-        )
-        PatternColumns(
-            wide,
-            first = {
-                PlaygroundOpenSection(
-                    title = "Catalog distribution",
-                    subtitle = "Largest six categories by checked-in component count"
+        CatalogHealthDashboard(wide, catalog)
+        PlaygroundOpenSection(title = "Health state", subtitle = "The operational outcome for this catalog") {
+            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                ExampleStateContent(state, onStateChange)
+                PlaygroundDemoControls(
+                    expanded = controlsExpanded,
+                    onExpandedChange = { controlsExpanded = it },
+                    description = "Simulate loading, empty, error and success"
                 ) {
-                    LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
-                        LumenBarChart(
-                            series = listOf(series),
-                            label = "Component counts for the six largest Android catalog categories",
-                            showData = false
-                        )
-                    }
-                }
-            },
-            second = {
-                PlaygroundOpenSection(title = "Health state", subtitle = "Change the operational outcome") {
-                    LumenSurface(
-                        modifier = Modifier.fillMaxWidth(),
-                        tone = LumenSurfaceTone.Muted,
-                        padding = LumenSurfacePadding.Lg
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
-                            ExampleStateControl("Catalog health state", state, onStateChange)
-                            ExampleStateContent(state, onStateChange)
-                        }
-                    }
+                    ExampleStateControl("Catalog health state", state, onStateChange)
                 }
             }
-        )
+        }
     }
 }
 

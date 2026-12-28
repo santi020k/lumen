@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# cspell:words bootstatus simctl udid UDID pathlib shutil startswith copyfile xctestrun
+# cspell:words UICT bootstatus simctl udid UDID pathlib shutil startswith copyfile xctestrun
 
 set -euo pipefail
 
@@ -11,6 +11,10 @@ bundle_id="com.santi020k.lumen.playground.apple"
 appearance="${LUMEN_CAPTURE_APPEARANCE:-light}"
 theme="${LUMEN_CAPTURE_THEME:-lumen}"
 appearance_arguments=(--theme "$theme")
+case "${LUMEN_CAPTURE_TEXT:-}" in
+  standard) appearance_arguments+=(-UIPreferredContentSizeCategoryName UICTContentSizeCategoryL) ;;
+  large) appearance_arguments+=(-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL) ;;
+esac
 case "$appearance" in
   light) ;;
   dark) appearance_arguments+=(--dark) ;;

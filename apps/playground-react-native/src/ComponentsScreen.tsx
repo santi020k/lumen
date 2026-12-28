@@ -103,6 +103,7 @@ import {
 } from '@santi020k/lumen-react-native/phone'
 import {
   type ComponentRef,
+  Fragment,
   type ReactElement,
   type ReactNode,
   type Ref,
@@ -123,14 +124,18 @@ import { EmbeddedShowcase } from './EmbeddedShowcase'
 import { MediaWorkspaceExamples } from './MediaWorkspaceExamples'
 import {
   type ComponentCategory,
+  type ComponentsBrowseMode,
   componentCategories,
   componentNames,
   getComponentCatalogIndex,
   getComponentCategory,
   getComponentName,
+  getComponentSlug,
+  getGalleryComponentNames,
   getInitialComponentsView,
   getVisibleComponentNames,
-  isComponentCategory
+  isComponentCategory,
+  isComponentsBrowseMode
 } from './playground-model'
 import type { PlaygroundColorScheme, ThemePreset } from './playground-theme'
 import { AppBar, GroupedList, ScreenHeader } from './playground-ui'
@@ -205,6 +210,10 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 2
   },
+  // Sibling choices sit closer than separate fields, but never touch.
+  choiceStack: {
+    gap: 8
+  },
   content: {
     alignSelf: 'center',
     gap: 32,
@@ -239,6 +248,31 @@ const styles = StyleSheet.create({
   },
   fieldStack: {
     gap: 16
+  },
+  // Badges, a divider and spinners each keep their own row instead of wrapping into one another.
+  feedbackStack: {
+    gap: 20
+  },
+  galleryCard: {
+    flexBasis: '100%',
+    flexGrow: 1,
+    minWidth: 0,
+    overflow: 'hidden'
+  },
+  galleryCardHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'space-between',
+    minHeight: 44
+  },
+  galleryCardTwoUp: {
+    flexBasis: 320
+  },
+  galleryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12
   },
   focusActions: {
     alignItems: 'center',
@@ -703,9 +737,13 @@ const CatalogFocusPanel = ({
 
 interface CatalogDiscoveryProps {
   backFocusRef: Ref<ComponentRef<typeof View>>
+  browseMode: ComponentsBrowseMode
   favorite?: CatalogFavoriteControl
   focusedComponent: string | undefined
+  /** Live examples the gallery shows for the selected category; undefined while search lists names. */
+  galleryCount: number | undefined
   onBack: () => void
+  onBrowseModeChange: (mode: ComponentsBrowseMode) => void
   onCategoryChange: (category: ComponentCategory | 'all') => void
   onClear: () => void
   onQueryChange: (value: string) => void
@@ -717,9 +755,12 @@ interface CatalogDiscoveryProps {
 
 const CatalogDiscovery = ({
   backFocusRef,
+  browseMode,
   favorite,
   focusedComponent,
+  galleryCount,
   onBack,
+  onBrowseModeChange,
   onCategoryChange,
   onClear,
   onQueryChange,
@@ -749,7 +790,9 @@ const CatalogDiscovery = ({
       <View style={styles.headerRow}>
         <View style={styles.headerCopy}>
           <ScreenHeader
-            description={focusedComponent ? undefined : 'Find a component, then try it in action.'}
+            description={
+              focusedComponent ? undefined : 'Find a component, or switch to the live gallery to try highlights in place.'
+            }
             title={focusedComponent ?? 'Components'}
           />
         </View>
@@ -764,6 +807,20 @@ const CatalogDiscovery = ({
         />
       ) : (
         <>
+          <LumenSegmentedControl
+            label="Browse components as"
+            onValueChange={value => {
+              if (isComponentsBrowseMode(value)) onBrowseModeChange(value)
+            }}
+            options={[
+              { label: 'Catalog list', value: 'list' },
+              { label: 'Live gallery', value: 'gallery' }
+            ]}
+            showLabel={false}
+            testID="components-browse-mode"
+            value={browseMode}
+          />
+
           <LumenSearchField onChangeText={onQueryChange} prompt="Search components" value={query} />
 
           <ScrollView
@@ -786,10 +843,22 @@ const CatalogDiscovery = ({
           </ScrollView>
 
           <View style={styles.catalogMeta}>
-            <LumenText accessibilityLiveRegion="polite" tone="soft" variant="label">
-              {visibleNames.length} {visibleNames.length === 1 ? 'component' : 'components'}
+            <LumenText accessibilityLiveRegion="polite" style={{ flexShrink: 1 }} tone="soft" variant="label">
+              {galleryCount === undefined
+                ? `${visibleNames.length} ${visibleNames.length === 1 ? 'component' : 'components'}`
+                : `${galleryCount} live ${galleryCount === 1 ? 'example' : 'examples'} · ${visibleNames.length} in catalog`}
             </LumenText>
-            {filtered ? (
+            {galleryCount !== undefined ? (
+              <LumenButton
+                intent="quiet"
+                onPress={() => {
+                  onBrowseModeChange('list')
+                }}
+                size="sm"
+              >
+                Full catalog
+              </LumenButton>
+            ) : filtered ? (
               <LumenButton intent="quiet" onPress={onClear} size="sm">
                 Reset filters
               </LumenButton>
@@ -847,6 +916,108 @@ const CatalogGroups = ({
           </View>
         )
       })}
+    </View>
+  )
+}
+
+interface GalleryCardProps {
+  children: ReactNode
+  focusRef: Ref<ComponentRef<typeof View>> | undefined
+  name: string
+  onOpen: () => void
+  twoUp: boolean
+}
+
+/** One live highlight: the interactive example in place, with a route to its full detail page. */
+const GalleryCard = ({ children, focusRef, name, onOpen, twoUp }: GalleryCardProps): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <LumenCard
+      padding="lg"
+      style={[styles.galleryCard, twoUp && styles.galleryCardTwoUp, { gap: theme.spacing.lg }]}
+      testID={`gallery-card-${getComponentSlug(name)}`}
+    >
+      <View style={styles.galleryCardHeader}>
+        <LumenText accessibilityRole="header" style={{ flexShrink: 1 }} variant="label">
+          {name}
+        </LumenText>
+        <LumenButton accessibilityLabel={`Open ${name} details`} intent="quiet" onPress={onOpen} ref={focusRef} size="sm">
+          Details
+        </LumenButton>
+      </View>
+      {children}
+    </LumenCard>
+  )
+}
+
+/**
+ * The live gallery: a few interactive highlights per category, mounted in place, each with its detail
+ * page, and every group ending in a route to that category's full catalog list.
+ */
+const CatalogGallery = ({
+  category,
+  onBrowseCategory,
+  onOpenComponent,
+  originName,
+  originRef,
+  renderExample
+}: {
+  category: ComponentCategory | 'all'
+  onBrowseCategory: (category: ComponentCategory) => void
+  onOpenComponent: (name: string) => void
+  originName: string | undefined
+  originRef: Ref<ComponentRef<typeof View>>
+  renderExample: (name: string) => ReactNode
+}): ReactElement => {
+  const wide = useWideLayout()
+  const { fontScale } = useWindowDimensions()
+  const twoUp = wide && fontScale < 2
+
+  return (
+    <View style={styles.sections} testID="components-gallery">
+      {componentCategories
+        .filter(definition => category === 'all' || definition.value === category)
+        .map(definition => {
+          const names = getGalleryComponentNames(definition.value)
+
+          if (names.length === 0) return null
+
+          return (
+            <View key={definition.value} style={styles.section}>
+              <LumenSectionHeader
+                count={String(definition.names.length)}
+                subtitle={definition.description}
+                title={definition.label}
+              />
+              <View style={styles.galleryGrid}>
+                {names.map(name => (
+                  <GalleryCard
+                    focusRef={name === originName ? originRef : undefined}
+                    key={name}
+                    name={name}
+                    onOpen={() => {
+                      onOpenComponent(name)
+                    }}
+                    twoUp={twoUp}
+                  >
+                    {renderExample(name)}
+                  </GalleryCard>
+                ))}
+              </View>
+              <LumenButton
+                intent="secondary"
+                onPress={() => {
+                  onBrowseCategory(definition.value)
+                }}
+                size="sm"
+                style={{ alignSelf: 'flex-start' }}
+              >
+                {`Browse all ${definition.names.length} ${definition.label} components`}
+              </LumenButton>
+            </View>
+          )
+        })}
     </View>
   )
 }
@@ -926,6 +1097,12 @@ export const ComponentsScreen = ({
     return isComponentCategory(category) ? category : initialCategory
   })
 
+  const [browseMode, setBrowseMode] = useState<ComponentsBrowseMode>(() => {
+    const mode = getWebQueryParameter('mode')
+
+    return isComponentsBrowseMode(mode) ? mode : 'list'
+  })
+
   const [saved, setSaved] = useState(false)
   const [notificationsEnabled, setNotificationsEnabled] = useState(true)
   const [termsAccepted, setTermsAccepted] = useState(false)
@@ -963,15 +1140,15 @@ export const ComponentsScreen = ({
     [exactQuery, query, selectedCategory]
   )
 
-  const isVisible = (name: string): boolean => {
+  const isCatalogVisible = (name: string): boolean => {
     if (focusedComponent) return name === focusedComponent
 
     return embedded && visibleNames.includes(name)
   }
-  const isAnyVisible = (...names: readonly string[]) => names.some(isVisible)
-  // A focused detail, in the app or an embedded preview, shows only the chosen control; category
-  // embeds keep the composed section.
-  const showExample = (...names: readonly string[]): boolean => !focusedComponent || names.includes(focusedComponent)
+
+  // Search always lists matching names, so the live gallery shows only while browsing without a query.
+  const galleryActive = !embedded && !focusedComponent && browseMode === 'gallery' && query.trim().length === 0
+  const galleryNames = getGalleryComponentNames(selectedCategory)
 
   useEffect(() => {
     const destination = pendingFocusRef.current
@@ -1079,7 +1256,31 @@ export const ComponentsScreen = ({
 
   const showDiscovery = !exactQuery
 
-  const sections: DemoSection[] = [
+  const changeBrowseMode = (mode: ComponentsBrowseMode): void => {
+    scrollRef.current?.scrollTo({ animated: false, y: 0 })
+
+    setBrowseMode(mode)
+
+    updateWebQueryParameter('mode', mode === 'gallery' ? 'gallery' : '')
+  }
+
+  /**
+   * Every demonstration, gated by `isVisible`. The catalog passes one predicate for the open detail or
+   * embed; each gallery card passes its own name with `scoped`, so composed sections show only that
+   * example instead of their whole group.
+   */
+  const createSections = (isVisible: (name: string) => boolean, scoped: boolean): DemoSection[] => {
+  const isAnyVisible = (...names: readonly string[]): boolean => names.some(isVisible)
+
+  // A focused detail, in the app or an embedded preview, shows only the chosen control; category
+  // embeds keep the composed section, and gallery cards keep only their own example.
+  const showExample = (...names: readonly string[]): boolean => {
+    if (focusedComponent) return names.includes(focusedComponent)
+
+    return !scoped || names.some(isVisible)
+  }
+
+  return [
     {
       key: 'foundations',
       names: ['Theme', 'Text', 'Surface'],
@@ -1552,7 +1753,7 @@ export const ComponentsScreen = ({
               </View>
             </Visibility>
             <Visibility visible={showExample('Range slider')}>
-              <View testID="component-range-slider">
+              <View style={styles.fieldStack} testID="component-range-slider">
                 <LumenRangeSlider
                   label="Speed range"
                   value={speedRange}
@@ -1622,7 +1823,7 @@ export const ComponentsScreen = ({
               </LumenSettingsGroup>
             </Visibility>
             <Visibility visible={showExample('Checkbox')}>
-              <View testID="component-checkbox">
+              <View style={styles.choiceStack} testID="component-checkbox">
                 <LumenCheckbox
                   checked={termsAccepted}
                   description="Required before publishing this native component set."
@@ -1706,7 +1907,7 @@ export const ComponentsScreen = ({
       title: 'Feedback primitives',
       description: 'Compact status, separation, and progress primitives.',
       content: (
-        <View style={styles.row}>
+        <View style={styles.feedbackStack}>
           <Visibility visible={showExample('Badge')}>
             <View style={styles.stack} testID="component-badge">
               <View style={styles.row}>
@@ -1735,11 +1936,13 @@ export const ComponentsScreen = ({
             </View>
           </Visibility>
           <Visibility visible={showExample('Spinner')}>
-            <LumenSpinner accessibilityLabel="Loading component data" />
-            <LumenSpinner accessibilityLabel="Loading the catalog" size="large" />
-            <LumenText tone="muted" variant="caption">
-              Loading component data
-            </LumenText>
+            <View style={styles.row}>
+              <LumenSpinner accessibilityLabel="Loading component data" />
+              <LumenSpinner accessibilityLabel="Loading the catalog" size="large" />
+              <LumenText tone="muted" variant="caption">
+                Loading component data
+              </LumenText>
+            </View>
           </Visibility>
         </View>
       )
@@ -2162,10 +2365,18 @@ export const ComponentsScreen = ({
       title: name
     }))
   ]
+  }
 
-  const visibleSections = sections
-    .filter(section => isAnyVisible(...section.names))
-    .sort((first, second) => getComponentCatalogIndex(first.names) - getComponentCatalogIndex(second.names))
+  const visibleSections = galleryActive
+    ? []
+    : createSections(isCatalogVisible, false)
+        .filter(section => section.names.some(isCatalogVisible))
+        .sort((first, second) => getComponentCatalogIndex(first.names) - getComponentCatalogIndex(second.names))
+
+  const renderGalleryExample = (name: string): ReactNode =>
+    createSections(candidate => candidate === name, true)
+      .filter(section => section.names.includes(name))
+      .map(section => <Fragment key={section.key}>{section.content}</Fragment>)
 
   return (
     <LumenSurface padding="none" radius="none" style={styles.screen} tone="canvas">
@@ -2191,6 +2402,9 @@ export const ComponentsScreen = ({
         <Visibility visible={showDiscovery}>
           <CatalogDiscovery
             backFocusRef={backFocusRef}
+            browseMode={browseMode}
+            galleryCount={galleryActive ? galleryNames.length : undefined}
+            onBrowseModeChange={changeBrowseMode}
             favorite={
               focusedComponent && onToggleFavorite
                 ? {
@@ -2239,14 +2453,29 @@ export const ComponentsScreen = ({
           />
         </Visibility>
 
-        {!embedded && !focusedComponent ? (
+        {galleryActive && (
+          <CatalogGallery
+            category={selectedCategory}
+            onBrowseCategory={category => {
+              changeBrowseMode('list')
+
+              selectCategory(category)
+            }}
+            onOpenComponent={openComponent}
+            originName={originName}
+            originRef={originRef}
+            renderExample={renderGalleryExample}
+          />
+        )}
+        {!galleryActive && !embedded && !focusedComponent && (
           <CatalogGroups
             onSelectComponent={openComponent}
             originName={originName}
             originRef={originRef}
             visibleNames={visibleNames}
           />
-        ) : (
+        )}
+        {(embedded || Boolean(focusedComponent)) && (
           <View style={styles.sections}>
             {visibleSections.map(section => (
               <ComponentSection description={section.description} key={section.key} title={section.title}>

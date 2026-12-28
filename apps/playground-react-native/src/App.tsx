@@ -2,10 +2,10 @@ import {
   LumenAlert,
   LumenAlertTitle,
   LumenBadge,
-  LumenBarChart,
   LumenButton,
   LumenCard,
   LumenCheckbox,
+  LumenChip,
   LumenEmptyState,
   LumenErrorState,
   LumenFieldGroup,
@@ -24,7 +24,6 @@ import {
   LumenSpinner,
   LumenStatusBar,
   LumenSurface,
-  LumenTabs,
   LumenText,
   LumenTextarea,
   LumenTextField,
@@ -71,13 +70,13 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-
 import { ButtonToneAudit } from './ButtonToneAudit'
 import { type ButtonToneAuditState, readButtonToneAuditLink } from './button-tone-audit-link'
 import { ComponentsScreen } from './ComponentsScreen'
+import { HealthDashboard } from './HealthDashboard'
 import { type ExamplePatternOption, HomeScreen } from './HomeScreen'
 import { MotionExample } from './MotionExample'
 import { isPlaygroundFontLoaded, PlaygroundFontsContext, usePlaygroundFonts } from './playground-fonts'
 import {
   type AppDestination,
   type ComponentCategory,
-  componentCategories,
   componentNames,
   type ExamplePattern,
   getPlaygroundShellLayout,
@@ -91,10 +90,9 @@ import {
   getThemePresetOption,
   isThemePreset,
   type PlaygroundColorScheme,
-  type ThemePreset,
-  themePresetOptions
+  type ThemePreset
 } from './playground-theme'
-import { GroupedList, IconTile, ScreenHeader, StatGroup } from './playground-ui'
+import { GroupedList, IconTile, ScreenHeader } from './playground-ui'
 import { PlaygroundContentWidthContext, toFontWeight, useWideLayout } from './playground-ui.internal'
 import {
   getInitialComponentQuery,
@@ -478,9 +476,11 @@ const ExampleStatePreview = ({
 }
 
 const ExamplesScreen = ({
+  onBrowseCategory,
   onPatternChange,
   pattern
 }: {
+  onBrowseCategory?: (category: ComponentCategory) => void
   onPatternChange: (pattern: ExamplePattern) => void
   pattern: ExamplePattern
 }): ReactElement => {
@@ -516,20 +516,23 @@ const ExamplesScreen = ({
 
   return (
     <ScreenScroll testID="examples-screen">
-      <ScreenHeader
-        description="Complete product patterns built from Lumen components. All state stays local and disposable."
-        title="Examples"
-      />
-
-      <LumenTabs
-        label="Example pattern"
-        onValueChange={value => {
-          if (isExamplePattern(value)) onPatternChange(value)
-        }}
-        options={examplePatternOptions.map(({ label, value }) => ({ label, value }))}
-        style={{ gap: theme.spacing.xl }}
-        value={pattern}
+      <ScreenHeader title="Examples" />
+      <View
+        accessibilityLabel="Example pattern"
+        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}
       >
+        {examplePatternOptions.map(option => (
+          <LumenChip
+            key={option.value}
+            label={option.label}
+            onPress={() => {
+              onPatternChange(option.value)
+            }}
+            selected={option.value === pattern}
+          />
+        ))}
+      </View>
+      <View style={{ gap: theme.spacing.xl }}>
         {pattern === 'motion' && <MotionExample reducedMotion={accessibility.reduceMotion} />}
 
         {pattern === 'release' && (
@@ -566,30 +569,7 @@ const ExamplesScreen = ({
 
         {pattern === 'health' && (
           <View style={styles.patternStack}>
-            <View style={styles.section}>
-              <LumenSectionHeader subtitle="The current public React Native catalog." title="Catalog health" />
-              <StatGroup
-                items={[
-                  { label: 'Components', value: String(componentNames.length) },
-                  { label: 'Categories', value: String(componentCategories.length) },
-                  { label: 'Themes', value: String(themePresetOptions.length) }
-                ]}
-              />
-              <LumenBarChart
-                heading="Catalog distribution"
-                label="React Native components by category"
-                series={[
-                  {
-                    data: componentCategories.map(category => ({
-                      x: category.label,
-                      y: category.names.length
-                    })),
-                    id: 'catalog',
-                    label: 'Components'
-                  }
-                ]}
-              />
-            </View>
+            <HealthDashboard onBrowseCategory={onBrowseCategory} />
             <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
           </View>
         )}
@@ -659,7 +639,7 @@ const ExamplesScreen = ({
             </LumenCard>
           </View>
         )}
-      </LumenTabs>
+      </View>
     </ScreenScroll>
   )
 }
@@ -1152,7 +1132,17 @@ const AppShell = ({
                 />
               )}
               {destination === 'examples' && (
-                <ExamplesScreen onPatternChange={changeExamplePattern} pattern={examplePattern} />
+                <ExamplesScreen
+                  onBrowseCategory={category => {
+                    setComponentCategory(category)
+
+                    navigate('components')
+
+                    updateWebQueryParameter('category', category)
+                  }}
+                  onPatternChange={changeExamplePattern}
+                  pattern={examplePattern}
+                />
               )}
               {destination === 'components' && (
                 <ComponentsScreen

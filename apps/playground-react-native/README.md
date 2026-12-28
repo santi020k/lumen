@@ -37,16 +37,23 @@ or `?studio=appearance` in the browser. The editable project preview lets you ch
 name, complete the review step, and compare the same composition across themes.
 Every preview uses the public adapter components.
 Examples provides Release, Health, Profile, and Workspace patterns with switchable loading, empty, error, and
-success states. The Motion pattern demonstrates expandable content, simulated save feedback, and
+success states. The pattern choices wrap so every example stays in view on phones.
+Health leads with a featured component total above the category count and mean components per category. It reads its
+categories from the live catalog, and a chip, list row or chart bar selects one for a share and
+comparison detail. On tablets the category list sits beside that detail. Workspace keeps compact
+record rows and moves its language, direction, and example-state controls into a settings sheet.
+The Motion pattern demonstrates expandable content, simulated save feedback, and
 a native sheet. Demo effects respect the system motion preference and a local reduction toggle;
 sheet presentation follows the operating system. Components combines
-search and category filters with compact grouped rows. Categories use two columns once the available
+search and category filters with compact grouped rows. Switch to the live gallery (`?destination=components&mode=gallery`)
+to try a few interactive highlights from each category in place, each with its detail page and a
+route to the category's full list. Searching always lists matching names. Categories use two columns once the available
 content reaches 900 points, returning to one column at doubled text size. Row order and focus stay
 stable as the layout changes. Open a row to mount its interactive detail.
 Back to catalog retains the search, category, scroll position, and originating control focus.
 Details and embedded component previews isolate the selected control; category embeds keep the
 composed section.
-Exact component links still open directly. Settings includes eleven themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
+Exact component links still open directly. Settings includes twelve themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
 localization, app details, privacy, and resources.
 
 > This checkout uses the local Lumen 7 React Native adapter. Search accepts component IDs and

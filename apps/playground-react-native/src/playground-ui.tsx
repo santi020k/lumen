@@ -12,10 +12,10 @@ import {
 import { LumenChevronRightIconGraphic } from '@santi020k/lumen-react-native/icons/chevron-right'
 import { LumenExternalLinkIconGraphic } from '@santi020k/lumen-react-native/icons/external-link'
 import type { ComponentRef, ReactElement, ReactNode, Ref } from 'react'
-import { type AccessibilityRole, StyleSheet, View } from 'react-native'
+import { type AccessibilityRole, StyleSheet, useWindowDimensions, View } from 'react-native'
 
 import playgroundMark from '../assets/favicon.png'
-import { headingTextStyle } from './playground-ui.internal'
+import { getStatGroupColumns, getStatGroupRows, headingTextStyle, useWideLayout } from './playground-ui.internal'
 
 const styles = StyleSheet.create({
   appBar: {
@@ -54,14 +54,16 @@ const styles = StyleSheet.create({
     gap: 8
   },
   stat: {
-    flexBasis: 140,
+    flexBasis: 0,
     flexGrow: 1,
     flexShrink: 1,
     minWidth: 0
   },
   statGroup: {
+    gap: 12
+  },
+  statRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 12
   }
 })
@@ -107,18 +109,41 @@ export const ScreenHeader = ({ description, size = 'title', title }: ScreenHeade
 }
 
 export interface StatGroupItem {
+  /** Supporting line, shown by a featured or compact tile alike. */
+  detail?: string
   label: string
   value: string
 }
 
-/** Summary values as Lumen stat tiles that wrap with large text instead of squeezing onto one line. */
-export const StatGroup = ({ items }: { items: readonly StatGroupItem[] }): ReactElement => (
-  <View style={styles.statGroup}>
-    {items.map(item => (
-      <LumenStat key={item.label} label={item.label} style={styles.stat} value={item.value} />
-    ))}
-  </View>
-)
+/**
+ * Summary values as Lumen stat tiles in even rows. An odd group features its first tile on a full row,
+ * so the last row never holds one stretched tile; very large text stacks every tile.
+ */
+export const StatGroup = ({ items }: { items: readonly StatGroupItem[] }): ReactElement => {
+  const wide = useWideLayout()
+  const { fontScale } = useWindowDimensions()
+  const rows = getStatGroupRows(items, getStatGroupColumns({ fontScale, wide }))
+  const featured = rows[0]?.length === 1 && (rows[1]?.length ?? 0) > 1
+
+  return (
+    <View style={styles.statGroup}>
+      {rows.map((row, rowIndex) => (
+        <View key={row.map(item => item.label).join('|')} style={styles.statRow}>
+          {row.map(item => (
+            <LumenStat
+              detail={item.detail}
+              key={item.label}
+              label={item.label}
+              style={styles.stat}
+              testID={featured && rowIndex === 0 ? 'stat-group-featured' : undefined}
+              value={item.value}
+            />
+          ))}
+        </View>
+      ))}
+    </View>
+  )
+}
 
 /** A small tonal tile that carries one decorative row icon at the shared leading-icon size. */
 export const IconTile = ({ icon }: { icon: LumenIconGraphic }): ReactElement => {

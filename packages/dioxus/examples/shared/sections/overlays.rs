@@ -43,7 +43,6 @@ const PAGES: [(&str, &str, &str); 5] = [
 pub fn OverlaysSection() -> Element {
     rsx! {
         section { style: "display: flex; flex-direction: column; gap: 20px;",
-            h2 { class: "ui-label", "Feedback and overlays" }
             FeedbackStates {}
             ProgressBars {}
             ToastProvider { max_count: 3,

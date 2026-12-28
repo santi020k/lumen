@@ -164,6 +164,7 @@ private fun LumenWearGallery(initialComponent: String, initialDark: Boolean, ini
                                 started = false
                             }
                         )
+                        WearGlanceMetrics(minutes)
                         WearSectionTitle("Explore components")
                         for (component in wearComponents) {
                             WearNavigationRow(component, onClick = { destination = component })
@@ -303,6 +304,40 @@ private fun WearSessionExample(
     LumenText("Start, then advance progress to try each state.", variant = LumenTextVariant.Caption, tone = LumenTextTone.Soft)
     WearNavigationRow("Add 5 minutes", enabled = running && !complete, onClick = onAdvance)
     WearNavigationRow("Reset session", onClick = onReset)
+}
+
+/** Glance values for the demo session's goal; local sample data only. */
+internal data class WearGlance(val goalPercent: Int, val remainingMinutes: Int)
+
+internal fun wearGlance(minutes: Int, goalMinutes: Int = 60): WearGlance {
+    val clamped = minutes.coerceIn(0, goalMinutes)
+    return WearGlance(
+        goalPercent = if (goalMinutes <= 0) 0 else clamped * 100 / goalMinutes,
+        remainingMinutes = goalMinutes - clamped
+    )
+}
+
+/**
+ * Two glanceable metrics derived from the session above: goal share first, then the time left.
+ * Each value keeps its meaning in text, so color only reinforces it.
+ */
+@Composable
+private fun WearGlanceMetrics(minutes: Int) {
+    val glance = wearGlance(minutes)
+    WearSectionTitle("At a glance")
+    LumenWearMetric(
+        "Goal",
+        "${glance.goalPercent}%",
+        modifier = Modifier.fillMaxWidth(),
+        detail = "of today's 60 min",
+        tone = if (glance.remainingMinutes == 0) LumenWearTone.Success else LumenWearTone.Accent
+    )
+    LumenWearMetric(
+        "Time left",
+        "${glance.remainingMinutes} min",
+        modifier = Modifier.fillMaxWidth(),
+        detail = if (glance.remainingMinutes == 0) "Goal reached" else "Until the goal"
+    )
 }
 
 @Composable

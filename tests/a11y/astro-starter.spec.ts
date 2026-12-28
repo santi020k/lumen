@@ -481,16 +481,34 @@ test('storefront filters categories and adds from a quick view', async ({ page }
   await expect(page.locator('[data-cart-total]')).toContainText('$89.00')
 })
 
-test('dashboard navigation opens as a sheet on phones', async ({ page }) => {
+test('phone dashboard sections share the site menu', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/starters/astro/dashboard')
-  const sections = page.getByRole('navigation', { name: 'Dashboard sections' })
+  const sections = page.locator('.starter-mobile-sections')
   await expect(sections).toBeHidden()
-  await page.getByRole('button', { name: 'Dashboard menu' }).click()
+  await page.locator('[data-slot="site-header-toggle"]').click()
   await expect(sections).toBeVisible()
   await sections.getByRole('link', { name: 'Orders' }).click()
   await expect(sections).toBeHidden()
   await expect(page).toHaveURL(/#orders$/u)
+})
+
+test('phone dashboard features the selected metric and preserves all four values', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/starters/astro/dashboard')
+  await page.evaluate(() => document.fonts.ready)
+  const panel = page.locator('[data-period-panel]:visible')
+  await expect(panel.locator('.starter-metrics')).toBeInViewport({ ratio: 1 })
+  await expect(panel.locator('.starter-plot:visible')).toContainText('$18,640')
+  await panel.locator('#chart-30-trigger').click()
+  await page.getByRole('option', { name: 'Average order' }).click()
+  await expect(panel.locator('.starter-plot:visible')).toContainText('$113.66')
+  await expect(panel.locator('[data-summary]:visible')).toHaveCount(3)
+  await expect(panel.locator('[data-summary="Revenue"]')).toBeVisible()
+  await expect(panel.locator('[data-summary="Average order"]')).toBeHidden()
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await expect(panel.locator('[data-summary]:visible')).toHaveCount(4)
 })
 
 test('blog tag filter narrows posts and opens from a shared link', async ({ page }) => {

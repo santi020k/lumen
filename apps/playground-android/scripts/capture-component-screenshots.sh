@@ -127,7 +127,7 @@ launch_phone_component() {
     $adb shell am force-stop "$phone_package"
     # CLEAR_TASK | NEW_TASK prevents a previous capture's saved scroll position
     # from being restored when the component activity restarts.
-    $adb shell am start -W -f 0x10008000 -n "$phone_activity" --es component "\"$1\"" --ez darkTheme "$capture_dark" --es theme "$capture_theme" >/dev/null
+    $adb shell am start -W -f 0x10008000 -n "$phone_activity" --es component "\"$1\"" --ez darkTheme "$capture_dark" --es theme "$capture_theme" --es captureText "${LUMEN_CAPTURE_TEXT:-system}" >/dev/null
     sleep "$capture_settle"
     for ((index = 0; index < $2; index += 1)); do
         $adb shell input swipe 100 1500 100 650 250

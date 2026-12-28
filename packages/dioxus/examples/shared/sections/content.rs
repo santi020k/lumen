@@ -35,7 +35,6 @@ fn placeholder(color: &str, label: &str) -> String {
 pub fn ContentSection() -> Element {
     rsx! {
         section { style: COLUMN,
-            h2 { class: "ui-label", "Content" }
             TextParts {}
             Conversation {}
             CodeSamples {}

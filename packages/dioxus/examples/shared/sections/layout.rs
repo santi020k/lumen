@@ -15,7 +15,6 @@ const KANBAN_COLUMNS: [(&str, &str); 3] = [
 pub fn LayoutSection() -> Element {
     rsx! {
         section { style: "display: flex; flex-direction: column; gap: 24px;",
-            h2 { class: "ui-label", "Layout" }
             HeadersDemo {}
             DisclosureDemo {}
             StructureDemo {}

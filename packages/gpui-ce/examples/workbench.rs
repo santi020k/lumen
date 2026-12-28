@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use gpui::{
     AppContext as _, AsyncApp, Bounds, ClipboardItem, Context, Entity, InteractiveElement as _,
-    IntoElement, ParentElement as _, QuitMode, Render, SharedString,
+    IntoElement, ParentElement as _, Pixels, QuitMode, Render, SharedString,
     StatefulInteractiveElement as _, Styled as _, Task, TitlebarOptions, Window, WindowBounds,
     WindowOptions, div, px, size,
 };
@@ -20,6 +20,20 @@ use lumen_gpui_ce::prelude::*;
 use lumen_gpui_theme::icons::lucide;
 
 const FIRST_PROMPT: &str = "Why did the release build fail?";
+
+/// Local sample questions for the simulated release review.
+const SAMPLE_PROMPTS: [&str; 3] = [
+    FIRST_PROMPT,
+    "Which checks are still pending?",
+    "Summarize today's merges.",
+];
+
+/// Below this window width the sidebar becomes a top bar.
+const COMPACT_WIDTH: f32 = 760.0;
+
+fn is_compact(width: Pixels) -> bool {
+    width < px(COMPACT_WIDTH)
+}
 
 const REPLY: &str = "The Compose ABI check failed. Yesterday's token rename moved \
 LumenColors.brandSoft, so the committed API dump no longer matches the code.\n\n\
@@ -71,6 +85,15 @@ impl Workbench {
 
     /// Streams the canned reply word by word, as a model response would arrive.
     fn start(&mut self, prompt: SharedString, cx: &mut Context<Self>) {
+        let reply = match prompt.as_ref() {
+            "Which checks are still pending?" => {
+                "The Compose retry is waiting for an updated API dump. All other checks finished."
+            }
+            "Summarize today's merges." => {
+                "Two changes landed today. The first renamed a theme token. The second updated the gallery examples."
+            }
+            _ => REPLY,
+        };
         self.prompt = prompt;
         self.reply.clear();
         self.reply_status = StreamMessageStatus::Streaming;
@@ -80,7 +103,7 @@ impl Workbench {
         self.composer
             .update(cx, |composer, cx| composer.set_pending(true, cx));
         self.stream = Some(cx.spawn(async move |view, cx| {
-            for word in REPLY.split_inclusive(' ') {
+            for word in reply.split_inclusive(' ') {
                 cx.background_executor()
                     .timer(Duration::from_millis(45))
                     .await;
@@ -116,11 +139,60 @@ impl Workbench {
 }
 
 impl Workbench {
-    fn sidebar(&self, cx: &Context<Self>) -> impl IntoElement {
+    fn agent_title(&self) -> impl IntoElement {
+        div()
+            .flex()
+            .items_center()
+            .gap_2()
+            .font_weight(gpui::FontWeight::SEMIBOLD)
+            .child(DotStatus::new("agent").size(DotStatusSize::Sm).status(
+                match self.reply_status {
+                    StreamMessageStatus::Complete => DotStatusState::Success,
+                    StreamMessageStatus::Canceled => DotStatusState::Error,
+                    _ => DotStatusState::Pending,
+                },
+            ))
+            .child("Release agent")
+    }
+
+    fn section_label(label: &'static str, cx: &Context<Self>) -> impl IntoElement {
         let theme = cx.theme();
-        let base = theme.typography.font_size_base;
 
         div()
+            .text_size(px(theme.typography.font_size_base - 2.))
+            .text_color(theme.colors.ink_muted)
+            .child(label)
+    }
+
+    /// One button per sample question. They wait while a reply streams.
+    fn sample_prompts(&self, cx: &Context<Self>) -> Vec<Button> {
+        let streaming = self.reply_status.is_streaming();
+
+        SAMPLE_PROMPTS
+            .iter()
+            .enumerate()
+            .map(|(index, &prompt)| {
+                Button::new(SharedString::from(format!("sample-prompt-{index}")))
+                    .variant(if prompt == self.prompt.as_ref() {
+                        ButtonVariant::Secondary
+                    } else {
+                        ButtonVariant::Ghost
+                    })
+                    .small()
+                    .label(prompt)
+                    .disabled(streaming)
+                    .on_click(cx.listener(move |workbench, _, _, cx| {
+                        workbench.start(prompt.into(), cx);
+                    }))
+            })
+            .collect()
+    }
+
+    fn sidebar(&self, cx: &Context<Self>) -> impl IntoElement {
+        let theme = cx.theme();
+
+        div()
+            .id("sidebar")
             .flex()
             .flex_col()
             .w(px(232.))
@@ -128,31 +200,60 @@ impl Workbench {
             .flex_none()
             .gap_3()
             .p_4()
+            .overflow_y_scroll()
             .bg(theme.colors.surface_muted)
             .border_r_1()
             .border_color(theme.colors.line)
+            .child(self.agent_title())
+            .child(Self::section_label("Theme", cx))
+            .child(LumenThemePicker::new("theme").vertical())
+            .child(Self::section_label("Try a question", cx))
             .child(
                 div()
                     .flex()
-                    .items_center()
-                    .gap_2()
-                    .font_weight(gpui::FontWeight::SEMIBOLD)
-                    .child(DotStatus::new("agent").size(DotStatusSize::Sm).status(
-                        match self.reply_status {
-                            StreamMessageStatus::Complete => DotStatusState::Success,
-                            StreamMessageStatus::Canceled => DotStatusState::Error,
-                            _ => DotStatusState::Pending,
-                        },
-                    ))
-                    .child("Release agent"),
+                    .flex_col()
+                    .items_start()
+                    .gap_1()
+                    .children(self.sample_prompts(cx)),
+            )
+    }
+
+    /// The narrow layout: the title, then scrolling rows of themes and sample questions.
+    fn top_bar(&self, cx: &Context<Self>) -> impl IntoElement {
+        let theme = cx.theme();
+
+        div()
+            .flex()
+            .flex_col()
+            .w_full()
+            .flex_none()
+            .gap_2()
+            .px_4()
+            .py_3()
+            .bg(theme.colors.surface_muted)
+            .border_b_1()
+            .border_color(theme.colors.line)
+            .child(self.agent_title())
+            .child(
+                div()
+                    .id("theme-strip")
+                    .w_full()
+                    .overflow_x_scroll()
+                    .child(LumenThemePicker::new("theme")),
             )
             .child(
                 div()
-                    .text_size(px(base - 2.))
-                    .text_color(theme.colors.ink_muted)
-                    .child("Theme"),
+                    .id("prompt-strip")
+                    .flex()
+                    .w_full()
+                    .gap_1()
+                    .overflow_x_scroll()
+                    .children(
+                        self.sample_prompts(cx)
+                            .into_iter()
+                            .map(|button| div().flex_none().child(button)),
+                    ),
             )
-            .child(LumenThemePicker::new("theme").vertical())
     }
 
     /// How the reply goes, in dots. The dots of one word fly to the next.
@@ -174,23 +275,24 @@ impl Workbench {
     fn stats() -> impl IntoElement {
         div()
             .flex()
+            .flex_wrap()
             .gap_3()
             .child(
-                div().flex_1().child(
+                div().flex_1().min_w(px(180.)).child(
                     Stat::new("Checks", "41 of 42")
                         .icon(LumenIcon::from_svg(&lucide::CIRCLE_CHECK))
                         .trend("1 failing", StatTrendTone::Danger),
                 ),
             )
             .child(
-                div().flex_1().child(
+                div().flex_1().min_w(px(180.)).child(
                     Stat::new("Build time", "6m 12s")
                         .icon(LumenIcon::from_svg(&lucide::TIMER))
                         .trend("−48s", StatTrendTone::Success),
                 ),
             )
             .child(
-                div().flex_1().child(
+                div().flex_1().min_w(px(180.)).child(
                     Stat::new("Agent tokens", "18.4k")
                         .icon(LumenIcon::from_svg(&lucide::BOT))
                         .variant(StatVariant::Accent)
@@ -293,12 +395,14 @@ impl Workbench {
 }
 
 impl Render for Workbench {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let compact = is_compact(window.viewport_size().width);
         let theme = cx.theme();
 
         let question = div().flex().justify_end().child(
             div()
                 .max_w(px(520.))
+                .min_w_0()
                 .px_4()
                 .py_2()
                 .rounded(theme.card_radius())
@@ -314,31 +418,39 @@ impl Render for Workbench {
             .min_h_0()
             .overflow_y_scroll()
             .gap_4()
-            .p_6()
+            .p(px(if compact { 16. } else { 24. }))
             .child(self.heading())
             .child(Self::stats())
             .child(question)
             .child(self.activity(cx));
 
-        lumen_gpui_ce::root(cx)
+        let navigation = if compact {
+            self.top_bar(cx).into_any_element()
+        } else {
+            self.sidebar(cx).into_any_element()
+        };
+        let main = div()
             .flex()
-            .child(self.sidebar(cx))
+            .flex_col()
+            .flex_1()
+            .min_w_0()
+            .min_h_0()
+            .child(transcript)
             .child(
                 div()
-                    .flex()
-                    .flex_col()
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .child(transcript)
-                    .child(
-                        div()
-                            .p_4()
-                            .border_t_1()
-                            .border_color(theme.colors.line)
-                            .child(self.composer.clone()),
-                    ),
-            )
+                    .p(px(if compact { 12. } else { 16. }))
+                    .border_t_1()
+                    .border_color(theme.colors.line)
+                    .child(self.composer.clone()),
+            );
+        let root = lumen_gpui_ce::root(cx).flex();
+        let (root, main) = if compact {
+            (root.flex_col(), main.w_full())
+        } else {
+            (root, main.h_full())
+        };
+
+        root.child(navigation).child(main)
     }
 }
 
@@ -376,6 +488,7 @@ fn main() {
                     cx.open_window(
                         WindowOptions {
                             window_bounds: Some(WindowBounds::Windowed(bounds)),
+                            window_min_size: Some(size(px(360.), px(520.))),
                             titlebar: Some(TitlebarOptions {
                                 title: Some("Lumen gpui-ce workbench".into()),
                                 ..TitlebarOptions::default()
@@ -390,4 +503,25 @@ fn main() {
             })
             .detach();
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn narrow_windows_use_the_top_bar() {
+        assert!(is_compact(px(COMPACT_WIDTH - 1.)));
+        assert!(!is_compact(px(COMPACT_WIDTH)));
+        assert!(!is_compact(px(1080.)));
+    }
+
+    #[test]
+    fn sample_prompts_start_with_the_first_prompt_and_are_unique() {
+        assert_eq!(SAMPLE_PROMPTS[0], FIRST_PROMPT);
+        for (index, prompt) in SAMPLE_PROMPTS.iter().enumerate() {
+            assert!(!prompt.trim().is_empty());
+            assert!(!SAMPLE_PROMPTS[index + 1..].contains(prompt));
+        }
+    }
 }
