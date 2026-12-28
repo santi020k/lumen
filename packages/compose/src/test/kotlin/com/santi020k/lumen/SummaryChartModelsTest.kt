@@ -1,6 +1,7 @@
 package com.santi020k.lumen
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -70,6 +71,13 @@ class SummaryChartModelsTest {
         assertEquals(0.0..1.0, flat.minimum..flat.maximum)
         val extreme = lumenSlopeModel(listOf(LumenSlopeDatum("A", -Double.MAX_VALUE, Double.MAX_VALUE)))
         assertFalse(extreme.valid)
+    }
+
+    @Test fun radarLimitsOnlyThePlotOnPortraitPhones() {
+        assertEquals(201.3f, lumenRadarPlotLimit(412.dp, 915.dp).value, 0.1f)
+        assertEquals(160.dp, lumenRadarPlotLimit(320.dp, 640.dp))
+        assertEquals(384.dp, lumenRadarPlotLimit(915.dp, 412.dp))
+        assertEquals(384.dp, lumenRadarPlotLimit(600.dp, 960.dp))
     }
 
     @Test fun radarClampsToMaxAndNeedsThreeLabeledFiniteSpokes() {

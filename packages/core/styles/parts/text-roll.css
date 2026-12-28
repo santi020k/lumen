@@ -42,7 +42,7 @@
 @layer lumen.components {
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     .ui-text-roll {
-      --ui-text-roll-distance: 1.25em;
+      --_ui-text-roll-distance: var(--ui-text-roll-distance, 1.25em);
       line-height: 1.25;
     }
   }
@@ -68,7 +68,7 @@
 @layer lumen.components {
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     .ui-text-roll__line {
-      text-shadow: 0 var(--ui-text-roll-distance) currentcolor;
+      text-shadow: 0 var(--_ui-text-roll-distance) var(--ui-text-roll-color, currentcolor);
       transition: translate var(--ui-text-roll-duration, 480ms) var(--ui-ease);
     }
   }
@@ -77,7 +77,7 @@
 @layer lumen.components {
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     .ui-text-roll__glyph {
-      text-shadow: 0 var(--ui-text-roll-distance) currentcolor;
+      text-shadow: 0 var(--_ui-text-roll-distance) var(--ui-text-roll-color, currentcolor);
       transition: translate var(--ui-text-roll-duration, 480ms) var(--ui-ease);
     }
   }
@@ -99,10 +99,10 @@
         [aria-busy="true"],
         [data-ui-motion="reduce"],
         [data-ui-motion="reduce"] *
-      ):focus-visible
+      ):is(:focus-visible, [data-ui-button-preview])
       .ui-text-roll
       :is(.ui-text-roll__line, .ui-text-roll__glyph) {
-      translate: 0 calc(-1 * var(--ui-text-roll-distance));
+      translate: 0 calc(-1 * var(--_ui-text-roll-distance));
     }
   }
 }
@@ -118,7 +118,7 @@
       ):hover
       .ui-text-roll
       :is(.ui-text-roll__line, .ui-text-roll__glyph) {
-      translate: 0 calc(-1 * var(--ui-text-roll-distance));
+      translate: 0 calc(-1 * var(--_ui-text-roll-distance));
     }
   }
 }

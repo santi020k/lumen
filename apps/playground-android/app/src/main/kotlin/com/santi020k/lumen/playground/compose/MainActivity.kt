@@ -350,6 +350,19 @@ private fun PlaygroundContentBody(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val gutter = maxOf(20.dp, (maxWidth - 880.dp) / 2)
         val catalogColumns = if (playgroundUsesPairedPanes((maxWidth - gutter * 2).value, LocalDensity.current.fontScale)) 2 else 1
+        // Leave the five radar values above the navigation bar on short screens.
+        val compactRadar = exactMatch && displayQuery == "Radar chart" && maxHeight < 900.dp
+        val searchField: @Composable (Modifier) -> Unit = { fieldModifier ->
+            LumenSearchField(
+                value = query,
+                onValueChange = { value ->
+                    query = value
+                    if (enhancedDiscovery && value.isNotBlank()) selectedCategory = ALL_CATEGORIES
+                },
+                prompt = "Search components",
+                modifier = fieldModifier
+            )
+        }
         LumenSurface(
             modifier = Modifier
                 .fillMaxSize()
@@ -372,7 +385,26 @@ private fun PlaygroundContentBody(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item {
-                    if (focusedComponent != null) {
+                    if (compactRadar) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (focusedComponent == null) {
+                                searchField(Modifier.weight(1f))
+                            } else {
+                                LumenIconButton(
+                                    name = LumenIcons.ArrowLeft,
+                                    contentDescription = "Back to components",
+                                    onClick = { focusedComponent = null },
+                                    intent = LumenButtonIntent.Quiet
+                                )
+                                Box(Modifier.weight(1f)) { PlaygroundDisplayTitle(component) }
+                            }
+                            SchemeToggle(darkTheme, onToggleTheme)
+                        }
+                    } else if (focusedComponent != null) {
                         Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                             LumenButton(onClick = { focusedComponent = null }, intent = LumenButtonIntent.Quiet) {
                                 LumenIcon(LumenIcons.ArrowLeft, contentDescription = null)
@@ -391,16 +423,8 @@ private fun PlaygroundContentBody(
                     }
                 }
 
-                if (focusedComponent == null) item {
-                    LumenSearchField(
-                        value = query,
-                        onValueChange = { value ->
-                            query = value
-                            if (enhancedDiscovery && value.isNotBlank()) selectedCategory = ALL_CATEGORIES
-                        },
-                        prompt = "Search components",
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                if (focusedComponent == null && !compactRadar) item {
+                    searchField(Modifier.fillMaxWidth())
                 }
 
                 if (enhancedDiscovery && focusedComponent == null) {
@@ -445,7 +469,7 @@ private fun PlaygroundContentBody(
                     }
                 }
 
-                if (focusedComponent == null) item {
+                if (focusedComponent == null && !compactRadar) item {
                     Row(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -470,7 +494,13 @@ private fun PlaygroundContentBody(
                     }
                 }
 
-                if (showGallery) {
+                if (compactRadar) {
+                    item {
+                        LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
+                            ChartExample(setOf(displayQuery))
+                        }
+                    }
+                } else if (showGallery) {
                     items(visibleSections, key = { "gallery:${it.title}" }) { section ->
                         PlaygroundGallerySection(
                             section = section,
