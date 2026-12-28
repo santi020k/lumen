@@ -36,6 +36,8 @@
 
 ### Patch Changes
 
+- Keep newer profile edits during saves in the native settings starters, restore small SwiftUI drafts with the scene and protect notebook saves from stale windows.
+
 - Keep customer records visible in resizable workspace panels and prevent the finance starter from overflowing after a narrow resize in WebKit.
 
 - Preserve opted-in draft answers when the page hides during a pending form submission so a failed send can be retried.

@@ -260,12 +260,15 @@ asks for no password and the commerce checkout collects no card details. `deskto
 shell in `src-tauri/` that loads the built `dist/`: with the Tauri prerequisites installed, run
 `pnpm run build`, then `cargo run --manifest-path src-tauri/Cargo.toml`. Its identifier is an
 example. The build creates missing PNG and ICO window icons. Replace them with your artwork and
-configure bundling and signing before distribution.
+configure bundling and signing before distribution. If the notebook detects a newer saved
+copy, it keeps the local edits in the editor so you can copy them before reloading.
 
 The `settings` template works with React Native, SwiftUI and Compose only. Each version has the
 same profile, notification and privacy screens with validation and pending, saved and offline
 failure states. React Native resets on restart. SwiftUI and Compose keep saved profiles and
-preferences locally in `UserDefaults` and `SharedPreferences`, respectively. Use sample data.
+preferences locally in `UserDefaults` and `SharedPreferences`, respectively. SwiftUI scene
+restoration and Compose activity restoration can also recover a small unsaved draft when
+the original profile still matches. Use sample data.
 See the [Create guide](../../docs/create.md) for supported combinations and validation.
 
 `lumen context [path]` (or `--cwd <path>`) prints what a new page or sibling app has to match in an

@@ -52,16 +52,18 @@ const readNotes = (raw: string | null): typeof initialNotes => {
 }
 
 export const StarterApp = () => {
-  const [{ stored, unreadable }] = useState(() => {
+  const [{ stored, unreadable, loadedRaw }] = useState(() => {
     let raw: string | null = null
     try {
       raw = localStorage.getItem(storageKey)
-      return { stored: readNotes(raw), unreadable: null }
+      return { stored: readNotes(raw), unreadable: null, loadedRaw: raw }
     } catch {
-      return { stored: initialNotes, unreadable: { raw } }
+      return { stored: initialNotes, unreadable: { raw }, loadedRaw: raw }
     }
   })
   const [recovery, setRecovery] = useState(unreadable)
+  // The stored text this window last read or wrote. Another window may have saved since.
+  const [storedRaw, setStoredRaw] = useState(loadedRaw)
   const [notes, setNotes] = useState(stored)
   const [selected, setSelected] = useState(stored[0]?.id ?? 1)
   const [saved, setSaved] = useState(stored)
@@ -102,22 +104,22 @@ export const StarterApp = () => {
 
   const save = () => {
     try {
-      if (recovery) {
-        if (localStorage.getItem(storageKey) !== recovery.raw) {
-          setMessage('Saved notes changed. Copy your edits before reloading.')
+      if (localStorage.getItem(storageKey) !== storedRaw) {
+        setMessage('Saved notes changed. Copy your edits before reloading.')
+        return
+      }
+      if (recovery && recovery.raw !== null) {
+        const backup = `${storageKey}.unreadable`
+        const original = localStorage.getItem(backup)
+        if (original !== null && original !== recovery.raw) {
+          setMessage('A different backup already exists. Copy your edits before clearing it.')
           return
         }
-        if (recovery.raw !== null) {
-          const backup = `${storageKey}.unreadable`
-          const original = localStorage.getItem(backup)
-          if (original !== null && original !== recovery.raw) {
-            setMessage('A different backup already exists. Copy your edits before clearing it.')
-            return
-          }
-          localStorage.setItem(backup, recovery.raw)
-        }
+        localStorage.setItem(backup, recovery.raw)
       }
-      localStorage.setItem(storageKey, JSON.stringify(notes))
+      const raw = JSON.stringify(notes)
+      localStorage.setItem(storageKey, raw)
+      setStoredRaw(raw)
       setRecovery(null)
       setSaved(notes)
       setMessage('Saved on this device.')

@@ -219,8 +219,13 @@ class ProfileFormState(private val store: SettingsStore, private val scope: Coro
             state = try {
                 val next = store.saveProfile(pending, offline)
                 saved = next
-                draft = next
-                SaveState.Saved
+                if (draft == pending) {
+                    draft = next
+                    SaveState.Saved
+                } else {
+                    // An edit arrived during the save: it stays as the dirty draft for the next save.
+                    SaveState.Idle
+                }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -293,7 +298,8 @@ fun ProfileForm(form: ProfileFormState, offline: Boolean, modifier: Modifier = M
     val failed = form.failed
     val dirty = form.dirty
 
-    fun update(next: Profile) = form.update(next)
+    // Read the latest draft so autofill can update several fields in one frame.
+    fun edit(change: Profile.() -> Profile) = form.update(form.draft.change())
 
     val status = when {
         saving -> ${literal(messages.saving)}
@@ -325,7 +331,7 @@ fun ProfileForm(form: ProfileFormState, offline: Boolean, modifier: Modifier = M
             LumenFormSection("Public profile", description = "People you work with see these details.") {
                 LumenTextField(
                     value = draft.displayName,
-                    onValueChange = { update(draft.copy(displayName = it)) },
+                    onValueChange = { value -> edit { copy(displayName = value) } },
                     label = "Display name",
                     modifier = Modifier.focusRequester(focus.getValue(ProfileField.DisplayName)),
                     error = errors.containsKey(ProfileField.DisplayName),
@@ -336,7 +342,7 @@ fun ProfileForm(form: ProfileFormState, offline: Boolean, modifier: Modifier = M
                 )
                 LumenTextField(
                     value = draft.email,
-                    onValueChange = { update(draft.copy(email = it)) },
+                    onValueChange = { value -> edit { copy(email = value) } },
                     label = "Email",
                     modifier = Modifier.focusRequester(focus.getValue(ProfileField.Email)),
                     error = errors.containsKey(ProfileField.Email),
@@ -353,7 +359,7 @@ fun ProfileForm(form: ProfileFormState, offline: Boolean, modifier: Modifier = M
             LumenFormSection("About you", showDivider = false) {
                 LumenTextField(
                     value = draft.bio,
-                    onValueChange = { update(draft.copy(bio = it)) },
+                    onValueChange = { value -> edit { copy(bio = value) } },
                     label = "Bio",
                     modifier = Modifier.focusRequester(focus.getValue(ProfileField.Bio)),
                     error = errors.containsKey(ProfileField.Bio),

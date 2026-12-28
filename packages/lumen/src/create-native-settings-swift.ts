@@ -208,12 +208,19 @@ final class ProfileFormModel: ObservableObject {
         submitted = true
         errors = validateProfile(draft)
         guard errors.isEmpty else { return }
+        // Set before the first suspension, so a second press finds the save already running.
         state = .saving
+        let pending = draft
         do {
-            let next = try await store.save(draft, offline: offline)
+            let next = try await store.save(pending, offline: offline)
             saved = next
-            draft = next
-            state = .saved
+            if draft == pending {
+                draft = next
+                state = .saved
+            } else {
+                // An edit arrived during the save: it stays as the dirty draft for the next save.
+                state = .idle
+            }
         } catch {
             // The draft stays as typed, so trying again sends the same edits.
             state = .failed(error.localizedDescription)
@@ -225,6 +232,31 @@ final class ProfileFormModel: ObservableObject {
         errors = [:]
         submitted = false
         state = .idle
+    }
+
+    struct DraftRestoration: Codable, Equatable {
+        var saved: Profile
+        var draft: Profile
+        var submitted: Bool
+    }
+
+    /// Only unsaved edits, and the profile they started from, go into scene storage.
+    var restoration: DraftRestoration? {
+        guard isDirty else { return nil }
+        let fields = [saved.displayName, saved.email, saved.bio, draft.displayName, draft.email, draft.bio]
+        guard fields.reduce(0, { $0 + $1.utf16.count }) <= 4_000 else { return nil }
+        return DraftRestoration(saved: saved, draft: draft, submitted: submitted)
+    }
+
+    /// Restores edits after the system ends the scene. A profile saved since then wins over the older
+    /// draft, and the form stays idle, so an interrupted save waits for an explicit retry.
+    func restore(from data: Data?) {
+        guard let data, !isDirty, !isSaving,
+              let value = try? JSONDecoder().decode(DraftRestoration.self, from: data),
+              value.saved == saved else { return }
+        submitted = value.submitted
+        draft = value.draft
+        if submitted { errors = validateProfile(draft) }
     }
 }
 
@@ -395,6 +427,8 @@ struct SettingsRootView: View {
     @State private var selection: SettingsSection? = .profile
     // The root owns the profile form, so unsaved edits and a pending save survive section changes.
     @StateObject private var profile = ProfileFormModel(store: ProfileStore())
+    // The system can restore a small draft with this scene.
+    @SceneStorage("lumen.settings.profileDraft") private var profileDraft: Data?
 
     var body: some View {
         NavigationSplitView {
@@ -410,6 +444,13 @@ struct SettingsRootView: View {
             } else {
                 LumenText("Choose a section.", tone: .muted)
             }
+        }
+        .onAppear {
+            profile.restore(from: profileDraft)
+            if profile.restoration == nil { profileDraft = nil }
+        }
+        .onChange(of: profile.restoration) { snapshot in
+            profileDraft = snapshot.flatMap { try? JSONEncoder().encode($0) }
         }
     }
 

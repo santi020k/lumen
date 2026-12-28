@@ -275,6 +275,143 @@ describe('native settings starter', () => {
     expect(source(settingsFiles('compose'), 'SettingsModel.kt')).not.toMatch(/draft/iu)
   })
 
+  it('keeps Expo edits to two fields made before one render', () => {
+    const form = source(settingsFiles('react-native'), 'src/settings/ProfileForm.tsx')
+    const update = form.slice(form.indexOf('const update = '), form.indexOf('const submit = '))
+
+    // The ref holds the latest draft instead of the render's copy.
+    expect(update).toContain('latestDraft.current = { ...latestDraft.current, [field]: value }')
+
+    expect(update).toContain('setDraft(latestDraft.current)')
+
+    expect(update).toContain("setSave(current => (current.status === 'saved' ? { status: 'idle' } : current))")
+
+    expect(update).not.toMatch(/\.\.\.draft|save\.status|submitted/u)
+
+    // Errors derive from the latest draft, so they can't drift from it.
+    expect(form).toContain('const errors: ProfileErrors = submitted ? validateProfile(draft) : {}')
+
+    expect(form).not.toContain('setErrors')
+  })
+
+  it('guards pending Expo saves and keeps edits that arrive during one', () => {
+    const form = source(settingsFiles('react-native'), 'src/settings/ProfileForm.tsx')
+    const submit = form.slice(form.indexOf('const submit = '), form.indexOf('const discard = '))
+    const discard = form.slice(form.indexOf('const discard = '), form.indexOf('return { dirty'))
+
+    // A ref guards the request, so two presses before a render start one save.
+    expect(submit).toContain('if (pending.current) return')
+    expect(submit.indexOf('if (pending.current) return')).toBeLessThan(submit.indexOf('pending.current = true'))
+
+    expect(submit.indexOf('pending.current = true')).toBeLessThan(submit.indexOf('saveProfile('))
+
+    expect(submit).toMatch(/finally \{\s+pending\.current = false/u)
+
+    // The latest draft is sent, even when the press comes in the same tick as an edit.
+    expect(submit).toContain('const sent = latestDraft.current')
+
+    expect(submit).toContain('profileStore.saveProfile(sent, { offline })')
+
+    expect(submit).not.toMatch(/validateProfile\(draft\)|saveProfile\(draft/u)
+
+    // The saved baseline moves, but a newer draft stays dirty and the form doesn't report saved.
+    expect(submit).toContain('setSaved(next)')
+
+    expect(submit).toContain('if (sameProfile(latestDraft.current, sent)) {')
+
+    expect(submit).toContain("setSave({ status: 'saved' })")
+    expect(submit.indexOf("setSave({ status: 'saved' })")).toBeLessThan(submit.indexOf('} else {'))
+
+    expect(submit.slice(submit.indexOf('} else {'))).toContain("setSave({ status: 'idle' })")
+
+    expect(discard).toContain('latestDraft.current = saved')
+  })
+
+  it.each([
+    {
+      framework: 'compose',
+      file: 'ProfileForm.kt',
+      start: 'fun submit(',
+      end: 'fun discard(',
+      markers: ['if (saving) return', 'store.saveProfile(pending, offline)', 'saved = next', 'if (draft == pending) {'],
+      saved: 'SaveState.Saved',
+      idle: 'SaveState.Idle'
+    },
+    {
+      framework: 'swiftui',
+      file: 'Sources/LumenStarter/ProfileFormView.swift',
+      start: 'func submit(',
+      end: 'func discard(',
+      markers: [
+        'guard !isSaving else { return }',
+        'store.save(pending, offline: offline)',
+        'saved = next',
+        'if draft == pending {'
+      ],
+      saved: 'state = .saved',
+      idle: 'state = .idle'
+    }
+  ] as const)(
+    'keeps $framework edits that arrive during a save',
+    ({ framework, file, start, end, markers, saved, idle }) => {
+      const form = source(settingsFiles(framework), file)
+      const submit = form.slice(form.indexOf(start), form.indexOf(end))
+      const newer = submit.slice(submit.indexOf('} else {'))
+
+      for (const marker of markers) expect(submit).toContain(marker)
+
+      // Only the draft that was sent is replaced; a newer one stays dirty and isn't reported saved.
+      expect(submit).toContain(saved)
+      expect(submit.indexOf(saved)).toBeLessThan(submit.indexOf('} else {'))
+
+      expect(newer).toContain(idle)
+
+      expect(newer).not.toContain('draft = next')
+    }
+  )
+
+  it('keeps Compose edits to two fields made in one frame', () => {
+    const form = source(settingsFiles('compose'), 'ProfileForm.kt')
+    const view = form.slice(form.indexOf('fun ProfileForm('))
+
+    expect(view).toContain('fun edit(change: Profile.() -> Profile) = form.update(form.draft.change())')
+
+    for (const field of ['displayName', 'email', 'bio']) {
+      expect(view).toContain(`onValueChange = { value -> edit { copy(${field} = value) } },`)
+    }
+
+    expect(view).not.toContain('draft.copy(')
+  })
+
+  it('restores only a dirty SwiftUI draft after the system ends the scene', () => {
+    const files = settingsFiles('swiftui')
+    const root = source(files, 'Sources/LumenStarter/SettingsRootView.swift')
+    const form = source(files, 'Sources/LumenStarter/ProfileFormView.swift')
+    const restoration = form.slice(form.indexOf('var restoration: DraftRestoration?'), form.indexOf('func restore('))
+    const restore = form.slice(form.indexOf('func restore('), form.indexOf('struct ProfileFormView'))
+
+    expect(root).toContain('@SceneStorage("lumen.settings.profileDraft") private var profileDraft: Data?')
+
+    expect(root).toContain('profile.restore(from: profileDraft)')
+
+    expect(root).toContain('.onChange(of: profile.restoration)')
+    expect(root).toContain('profileDraft = snapshot.flatMap { try? JSONEncoder().encode($0) }')
+    expect(restoration).toContain('$1.utf16.count }) <= 4_000 else { return nil }')
+
+    // Clean forms store nothing, which also clears the scene's copy after a save or discard.
+    expect(restoration).toContain('guard isDirty else { return nil }')
+
+    // A newer saved profile wins, validation is reapplied, and no save is started or replayed.
+    expect(restore).toContain('value.saved == saved else { return }')
+
+    expect(restore).toContain('if submitted { errors = validateProfile(draft) }')
+
+    expect(restore).not.toMatch(/submit\(|store\.save|state =/u)
+
+    // The draft lives only in scene storage, never in UserDefaults.
+    expect(source(files, 'Sources/LumenStarter/Profile.swift')).not.toMatch(/draft/iu)
+  })
+
   it('keeps the SwiftUI profile model in the root view across section changes', () => {
     const files = settingsFiles('swiftui')
     const root = source(files, 'Sources/LumenStarter/SettingsRootView.swift')

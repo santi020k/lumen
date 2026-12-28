@@ -85,6 +85,45 @@ test.each([null, 'other backup'])('recovery protects the original and any prior 
   }
 })
 
+const typeBody = (value: string) => {
+  const body = document.querySelector<HTMLTextAreaElement>('#note-body')
+  if (!body) throw new Error('Missing note body')
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(body, value)
+    body.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+}
+
+test('a stale window keeps its edits instead of overwriting a newer save', () => {
+  const app = mount(Notebook)
+  try {
+    const newer = JSON.stringify([{ id: 1, title: 'Other window', body: 'newer' }])
+    localStorage.setItem(key, newer)
+    typeBody('stale edit')
+    app.click('Save all')
+    expect(localStorage.getItem(key)).toBe(newer)
+    expect(document.querySelector('[role="status"]')?.textContent).toMatch(/Saved notes changed/u)
+    expect(document.querySelector<HTMLTextAreaElement>('#note-body')?.value).toBe('stale edit')
+  } finally {
+    app.unmount()
+  }
+})
+
+test('repeated saves from the same window succeed', () => {
+  const app = mount(Notebook)
+  try {
+    typeBody('first')
+    app.click('Save all')
+    expect(localStorage.getItem(key)).toMatch(/"body":"first"/u)
+    typeBody('second')
+    app.click('Save all')
+    expect(localStorage.getItem(key)).toMatch(/"body":"second"/u)
+    expect(document.querySelector('[role="status"]')?.textContent).toBe('Saved on this device.')
+  } finally {
+    app.unmount()
+  }
+})
+
 test('the command shortcut leaves Option+N available for typing accents', () => {
   const app = mount(Productivity)
   try {

@@ -187,3 +187,25 @@ below include those fixes. The release check still needs to run with compiled pa
 - In dark mode with reduced motion and a 20 px root font, both the records editor and
   finance form kept a long Spanish entry and input focus when narrowed to 390 px. The
   document stayed at 390 px in all three engines.
+
+## Starter recovery review from `bc00869d4`
+
+In two browser windows on the same origin, a save in the second window replaced the
+first window's newer notes. With the storage comparison in place, the second window
+kept its draft, reported the conflict and left the first window's saved text intact.
+Two consecutive saves in the same window and a save after reloading still worked.
+Chromium, Firefox and WebKit showed the same results at 1120 and 390 CSS pixels.
+
+In a separate 390 px dark viewport with reduced motion, all three engines kept the
+original unreadable text in a backup. A simulated storage failure preserved the edit.
+Retrying after storage recovered wrote the edit, and deleting the stored notebook
+before a subsequent save triggered the conflict message. These cases used the React
+starter in browsers. Simultaneous writes and the Tauri shell remain unverified.
+
+A Chromium fixture mounted the generated Expo form hook with its local profile store.
+Updating the name and email together originally lost the name. After the fix both
+fields survived a simulated offline failure. A bio edit during retry stayed unsaved
+when the first request finished. Two immediate submit calls after a name change made
+one request with the new name. This exercised the hook without React Native views.
+Native input events, SwiftUI scene restoration and Android activity recreation still
+need device review.
