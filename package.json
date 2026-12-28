@@ -272,6 +272,7 @@
     "@santi020k/commitprompt": "catalog:",
     "@santi020k/lumen-astro": "workspace:*",
     "@santi020k/lumen-core": "workspace:*",
+    "@santi020k/og": "catalog:",
     "@santi020k/pawl": "catalog:",
     "@santi020k/theme": "catalog:",
     "@santi020k/tilde": "catalog:",

@@ -267,3 +267,17 @@ fi
     await rm(directory, { recursive: true, force: true })
   }
 })
+
+test('motion readiness accepts a small moving region but rejects blank frames and layout shifts', async () => {
+  const { hasContinuousMotion, isSettled } = await import('../apps/docs/scripts/frame-stability.mjs')
+  const first = Buffer.alloc(10000, 220)
+  assert.equal(isSettled(first, first, true), false)
+  first.fill(30, 300, 900)
+  assert.equal(isSettled(first, undefined, true), false)
+  assert.equal(isSettled(first, first, false), true)
+  const moving = Buffer.from(first).fill(200, 1000, 1500)
+  assert.equal(isSettled(moving, first, hasContinuousMotion('dark/dot-field.png')), true)
+  assert.equal(isSettled(moving, first, hasContinuousMotion('button.png')), false)
+  assert.equal(isSettled(Buffer.from(first).fill(0, 1000, 1500), first, true), false)
+  assert.equal(isSettled(Buffer.from(first).fill(200, 1000, 1950), first, true), false)
+})

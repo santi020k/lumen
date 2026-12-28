@@ -13,7 +13,7 @@ const swiftApiTools =
 const packedConsumer =
   /^scripts\/(?:smoke-consumer-packages|react-hook-form-consumer|starter-consumer|consumer-cli-workflows|consumer-mcp-recipes|consumer-records-browser)\.mjs$/u
 const nativeCaptureInput =
-  /^(?:scripts\/verify-phone-captures\.sh$|apps\/docs\/(?:public\/native-components\/|scripts\/(?:sync-native-component-captures|capture-stable-frame)\.mjs$|src\/data\/(?:native-component-captures\.json|native-components\.ts|arkui-components\.generated\.ts)$))/u
+  /^(?:scripts\/verify-phone-captures\.sh$|apps\/docs\/(?:public\/native-components\/|scripts\/(?:sync-native-component-captures|capture-stable-frame|frame-stability)\.mjs$|src\/data\/(?:native-component-captures\.json|native-components\.ts|arkui-components\.generated\.ts)$))/u
 const astroStarter = /^examples\/astro-starter\//u
 
 const publicPackageNames = new Map([

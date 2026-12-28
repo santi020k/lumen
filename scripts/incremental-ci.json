@@ -41,6 +41,7 @@
         "apps/docs/scripts/sync-native-component-captures.mjs",
         "scripts/verify-phone-captures.sh",
         "apps/docs/scripts/capture-stable-frame.mjs",
+        "apps/docs/scripts/frame-stability.mjs",
         "apps/docs/src/data/native-component-captures.json",
         "apps/docs/src/data/native-components.ts",
         "apps/docs/src/data/arkui-components.generated.ts"
@@ -95,6 +96,7 @@
         "apps/docs/scripts/sync-native-component-captures.mjs",
         "scripts/verify-phone-captures.sh",
         "apps/docs/scripts/capture-stable-frame.mjs",
+        "apps/docs/scripts/frame-stability.mjs",
         "apps/docs/src/data/native-component-captures.json",
         "apps/docs/src/data/native-components.ts",
         "apps/docs/src/data/arkui-components.generated.ts"
