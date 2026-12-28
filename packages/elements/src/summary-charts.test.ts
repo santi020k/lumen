@@ -3,7 +3,9 @@ import { afterEach, expect, test } from 'vitest'
 
 import { defineLumenSummaryCharts, lumenSummaryTags } from './summary-charts.js'
 
-afterEach(() => { document.body.replaceChildren(); })
+afterEach(() => {
+  document.body.replaceChildren()
+})
 
 test('registers all nine once and updates a reading from attributes or options', () => {
   defineLumenSummaryCharts()
