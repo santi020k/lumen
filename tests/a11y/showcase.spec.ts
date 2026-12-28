@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 import { showcaseProjects } from '../../apps/docs/src/data/showcase.js'
 
-test('the homepage routes unpublished designs to their Community previews', async ({ page }) => {
+test('the homepage features the first three live projects in Community order', async ({ page }) => {
   await page.goto('/#showcase')
 
   const projects = page.locator('.home-use-case')
@@ -15,16 +15,10 @@ test('the homepage routes unpublished designs to their Community previews', asyn
     await expect(card.getByRole('heading')).toContainText(project.name)
     const link = card.getByRole('link')
 
-    await expect(link).toHaveAttribute('href', project.href ?? `/community#${project.id}`)
-
-    if (project.href) {
-      await expect(link).toHaveAttribute('target', '_blank')
-      await expect(link).toHaveAccessibleName(`Visit site for ${project.name} (opens in a new tab)`)
-    } else {
-      await expect(link).not.toHaveAttribute('target', '_blank')
-      await expect(link).toHaveAccessibleName(`View preview of ${project.name}`)
-    }
-
+    if (project.status !== 'site') throw new Error(`Featured project ${project.name} must be a live site`)
+    await expect(link).toHaveAttribute('href', project.href)
+    await expect(link).toHaveAttribute('target', '_blank')
+    await expect(link).toHaveAccessibleName(`Visit site for ${project.name} (opens in a new tab)`)
     await expect(card.getByRole('img', { name: `${project.name} website on desktop` })).toBeVisible()
   }
 
@@ -32,6 +26,18 @@ test('the homepage routes unpublished designs to their Community previews', asyn
     'href',
     '/community#showcase'
   )
+})
+
+test('keyboard users see the mobile capture when moving between featured projects', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#showcase')
+
+  const cards = page.locator('.home-use-case')
+  await cards.first().getByRole('link').focus()
+  await page.keyboard.press('Tab')
+  await expect(cards.nth(1).getByRole('link')).toBeFocused()
+  await expect(cards.nth(1).locator('.home-project__phone')).toBeVisible()
+  await expect(cards.first().locator('.home-project__phone')).toBeHidden()
 })
 
 test('Community provides both screenshots and distinguishes previews from live sites', async ({ page }) => {
