@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Add soft, dashed and raised Button variants and an optional pill shape across Astro, React, Web Components and Dioxus.
+
 - Add exact currency editing, nested filters, grid paste with undo and an async button controller with retry support.
 
 - Add scroll-driven section curves to ViewProgress and seven heading effects to SplitText. Show one-time reveals immediately after fast scrolling and anchor jumps.

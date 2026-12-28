@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Add soft, dashed and raised Button variants and an optional pill shape across Astro, React, Web Components and Dioxus.
+
 - Adapt native banners and statistics to larger text, handle pasted international phone numbers and share Spanish phone labels. Improve wearable progress and status readability.
 
 - Add a multi-step React form recipe with optional local drafts, navigation protection and retry after a failed request.

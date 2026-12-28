@@ -81,7 +81,17 @@ describe('Button disabled state', () => {
   })
 
   it('drops every disabled hook when a script enables a button rendered disabled', async () => {
-    for (const variant of ['default', 'secondary', 'outline', 'ghost', 'link', 'destructive']) {
+    for (const variant of [
+      'default',
+      'secondary',
+      'outline',
+      'ghost',
+      'link',
+      'destructive',
+      'soft',
+      'dashed',
+      'raised'
+    ]) {
       const disabled = await startTag({ disabled: true, variant })
 
       expect(withoutDisabled(disabled)).toBe(await startTag({ variant }))
@@ -120,6 +130,27 @@ describe('Button disabled state', () => {
     expect(tag).toMatch(/ disabled(?:="")?[ >]/u)
     expect(tag).toContain('aria-busy="true"')
     expect(tag).toContain('aria-disabled="true"')
+  })
+
+  it('keeps the default variant and radius when variant and shape are omitted', async () => {
+    const tag = await startTag({})
+
+    expect(tag).toContain('class="ui-button ui-button--default ui-button--default-size"')
+    expect(tag).not.toContain('ui-button--pill')
+  })
+
+  it.each(['soft', 'dashed', 'raised'])('maps the %s variant to its class', async variant => {
+    const tag = await startTag({ variant })
+
+    expect(tag).toContain(`ui-button--${variant}`)
+    expect(tag).not.toContain('ui-button--default ')
+  })
+
+  it('adds the pill shape after the size without leaking the prop', async () => {
+    const tag = await startTag({ shape: 'pill', size: 'sm', variant: 'raised' })
+
+    expect(tag).toContain('class="ui-button ui-button--raised ui-button--sm ui-button--pill"')
+    expect(tag).not.toContain(' shape=')
   })
 
   it('drops every loading hook when the button is not loading', async () => {

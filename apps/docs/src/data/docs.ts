@@ -2211,10 +2211,11 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'variant',
-      '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive"',
+      '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive" | "soft" | "dashed" | "raised"',
       '"default"',
-      'Controls the button emphasis.'
+      'Use soft for a tinted action, dashed to invite additions, and raised for a solid action with a pressable edge.'
     ),
+    apiRow('shape', '"pill"', 'undefined', 'Rounds both ends. Omit to use the theme radius.'),
     apiRow(
       'size',
       '"default" | "sm" | "lg" | "icon"',

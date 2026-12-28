@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Add soft, dashed and raised Button variants and an optional pill shape across Astro, React, Web Components and Dioxus.
+
 - Add segmented progress and rounded avatars across native and web components, animate native step changes with reduced motion support, and add a status dot to GPUI CE badges.
 
 - Add visual upgrade comparisons, Button API guidance, responsive overlay placement and editable React records.

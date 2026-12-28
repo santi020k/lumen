@@ -20,13 +20,16 @@ export type { LumenGlassProp } from './primitive-surface.js'
 
 type ButtonSize = 'default' | 'icon' | 'lg' | 'sm'
 
-type ButtonVariant = 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary'
+type ButtonVariant =
+  'dashed' | 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'raised' | 'secondary' | 'soft'
 
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   asChild?: boolean
   /** Adds the liquid press highlight. It changes no events or semantics. */
   liquid?: boolean
   loading?: boolean
+  /** Fully rounded ends. Omit it to keep the theme's button radius. */
+  shape?: 'pill'
   size?: ButtonSize
   tone?: 'danger' | 'success'
   variant?: ButtonVariant
@@ -169,13 +172,15 @@ const buttonClassName = (
   loading: boolean,
   size: ButtonSize,
   variant: ButtonVariant,
-  tone: ButtonProps['tone']
+  tone: ButtonProps['tone'],
+  shape: ButtonProps['shape']
 ): string =>
   composeClassName(
     'ui-button',
     tone && `ui-button--tone-${tone}`,
     `ui-button--${variant}`,
     size === 'default' ? 'ui-button--default-size' : `ui-button--${size}`,
+    shape === 'pill' && 'ui-button--pill',
     disabledClass && 'ui-button--disabled',
     loading && 'ui-button--loading',
     className
@@ -189,6 +194,7 @@ export const Button = ({
   liquid = false,
   loading = false,
   ref,
+  shape,
   size = 'default',
   type = 'button',
   tone,
@@ -199,7 +205,7 @@ export const Button = ({
   const isLiquid = liquid
   // A native button styles through `:disabled`, which follows the attribute when a script toggles
   // it. Only a slotted child, which may not support `disabled`, needs the class.
-  const classes = buttonClassName(className, asChild && isDisabled, loading, size, variant, tone)
+  const classes = buttonClassName(className, asChild && isDisabled, loading, size, variant, tone, shape)
 
   if (asChild)
     return (
