@@ -191,7 +191,15 @@ test('local platform checks use the canonical tests and never update baselines o
   const rust = read('scripts/pre-push-rust.sh')
   const web = read('scripts/pre-push-web.sh')
 
-  assert.ok(apple.includes('check-app-store-toolchain.sh'))
+  // Local Apple checks select the newest stable Xcode and its matching simulator runtime, and
+  // report whether that toolchain is also the verified App Store release toolchain.
+  assert.ok(apple.includes('DEVELOPER_DIR=$(node scripts/apple-toolchain.mjs developer-dir)'))
+
+  assert.ok(apple.includes('node scripts/apple-toolchain.mjs runtime "$2"'))
+
+  assert.ok(apple.includes('apps/playground-apple/scripts/check-app-store-toolchain.sh'))
+
+  assert.doesNotMatch(apple, /Xcode_\d|SimRuntime\.\$2-\d/u)
 
   assert.ok(web.includes('QUALITY_TASK_RUNTIME'))
 

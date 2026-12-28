@@ -1,10 +1,11 @@
 // cspell:words rustc
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { release } from 'node:os'
 import { join } from 'node:path'
 
+import { selectXcode } from '../apple-toolchain.mjs'
 import { cleanTree } from './validation-stamp.mjs'
 
 // A full local run can exceed 90 minutes. Never extend the lifetime on a hit.
@@ -18,12 +19,10 @@ const runtime = (script, env) => {
 
   if (script === 'scripts/pre-push-rust.sh') tools.push(version('rustc', ['+stable', '--version']))
 
-  if (script === 'scripts/pre-push-apple.sh' && process.platform === 'darwin') {
-    const developer = '/Applications/Xcode_27.2.app/Contents/Developer'
-    const selected = existsSync(developer) ? developer : version('xcode-select', ['-p'])
-    const developerDirectory =
-      env.DEVELOPER_DIR ||
-      (selected === '/Library/Developer/CommandLineTools' ? '/Applications/Xcode.app/Contents/Developer' : selected)
+  if (process.platform === 'darwin' && ['scripts/pre-push-apple.sh', 'scripts/pre-push-rust.sh'].includes(script)) {
+    // The same selection as the hook: an explicit stable DEVELOPER_DIR or the newest stable Xcode.
+    // Installing a newer Xcode changes the identity, so an earlier pass is never reused.
+    const { developerDirectory } = selectXcode({ env })
 
     tools.push(developerDirectory, version('xcodebuild', ['-version'], { ...env, DEVELOPER_DIR: developerDirectory }))
   }

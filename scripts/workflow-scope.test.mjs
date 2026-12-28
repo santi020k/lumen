@@ -1859,7 +1859,12 @@ test('main seeds the shared caches with the exact keys pull request jobs read', 
 
   assert.equal(seed.match(/lookup-only: true/gu).length, 2)
 
-  assert.match(seed, /DEVELOPER_DIR: \/Applications\/Xcode_27\.2\.app\/Contents\/Developer/u)
+  // Seeding and pull requests select the same newest stable Xcode, and the keys name its build.
+  assert.ok(seed.includes('node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"'))
+
+  assert.doesNotMatch(seed, /DEVELOPER_DIR: \/Applications\/Xcode_\d/u)
+
+  for (const key of keys(appleWorkflow)) assert.match(key, /-\$\{\{ env\.LUMEN_XCODE_BUILD \}\}-/u)
 
   assert.match(seed, /github\.event\.repository\.private == false\n\s+runs-on: xcode-27/u)
 

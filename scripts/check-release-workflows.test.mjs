@@ -179,6 +179,71 @@ test('the web canary executes every release gate', () => {
   ])
 })
 
+test('Apple checks select the newest stable Xcode while signed delivery keeps its verified pin', async () => {
+  const pinned = /DEVELOPER_DIR: \/Applications\/Xcode_\d/u
+  const selection = 'node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"'
+
+  for (const name of [
+    'apple-native.yml',
+    'ci-caches.yml',
+    'dioxus.yml',
+    'figma-plugin.yml',
+    'gpui-theme.yml',
+    'publish-gpui.yml',
+    'publish-gpui-ce.yml',
+    'verify-native-release.yml'
+  ]) {
+    const workflow = await readWorkflow(name)
+
+    assert.doesNotMatch(workflow, pinned, name)
+
+    assert.doesNotMatch(workflow, /SimRuntime\.(?:iOS|watchOS)-\d/u, name)
+
+    for (const job of workflow.split('\njobs:\n')[1].split(/\n(?= {2}[a-z][a-z0-9-]*:\n)/u)) {
+      if (!job.includes('xcode-27')) continue
+
+      assert.ok(job.includes(selection), `${name}: ${job.split('\n')[0]}`)
+
+      // The selection precedes every build, test and cache step that depends on Xcode.
+      const selected = job.indexOf(selection)
+
+      for (const step of [
+        'xcodebuild',
+        'swift build',
+        'cargo ',
+        'actions/cache',
+        'run-native-checks.sh',
+        'verify:native'
+      ]) {
+        const index = job.indexOf(step)
+
+        if (index !== -1) assert.ok(selected < index, `${name}: ${step}`)
+      }
+    }
+  }
+
+  const appleWorkflow = await readWorkflow('apple-native.yml')
+
+  assert.doesNotMatch(appleWorkflow, /-27\.2-/u, 'Swift cache keys name the selected Xcode build')
+
+  assert.equal(appleWorkflow.split('apps/playground-apple/scripts/check-app-store-toolchain.sh').length - 1, 4)
+
+  // Signed App Store delivery keeps its verified pin. Published consumers still require the guard.
+  const delivery = await readWorkflow('apple-store-release.yml')
+
+  assert.match(delivery, pinned)
+
+  assert.match(delivery, /apps\/playground-apple\/scripts\/check-app-store-toolchain\.sh/u)
+
+  assert.doesNotMatch(delivery, /apple-toolchain\.mjs/u)
+
+  assert.ok(
+    (await readWorkflow('verify-native-release.yml')).includes(
+      'apps/playground-apple/scripts/check-app-store-toolchain.sh'
+    )
+  )
+})
+
 test('the React Native package smoke builds its package outside the release scope', () => {
   assertOrderedCommands(canaryWorkflow, 'React Native package canary', [
     'pnpm --filter @santi020k/lumen-react-native... run build',
@@ -205,10 +270,11 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     `timeout-minutes: \${{ matrix.check == 'swift-package' && 90 || 60 }}`,
     'fail-fast: false',
     `check: \${{ fromJSON(needs.classify.outputs.swift-lanes || '["swift-package","watch"]') }}`,
+    'node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"',
     'apps/playground-apple/scripts/check-app-store-toolchain.sh',
     'xcodebuild -downloadPlatform watchOS',
     "if: matrix.check == 'watch'",
-    'com.apple.CoreSimulator.SimRuntime.watchOS-27-2',
+    'runtime="$(node scripts/apple-toolchain.mjs runtime watchOS)"',
     'LUMEN_WATCH_SIMULATOR_UDID=$device_id',
     `run: apps/playground-apple/ci_scripts/run-native-checks.sh "\${{ matrix.check }}"`,
     'apps/playground-apple/.build/watch-tests/Logs/Test'

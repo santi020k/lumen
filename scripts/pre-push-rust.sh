@@ -5,8 +5,9 @@ set -euo pipefail
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/lumen"
 export CARGO_TARGET_DIR="$cache/cargo-target" RUSTUP_TOOLCHAIN=stable
 export CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 RUSTDOCFLAGS='-D warnings'
-if [[ $(uname -s) == Darwin && -z ${DEVELOPER_DIR:-} && $(xcode-select -p) == /Library/Developer/CommandLineTools ]]; then
-  export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+if [[ $(uname -s) == Darwin ]]; then
+  DEVELOPER_DIR=$(node scripts/apple-toolchain.mjs developer-dir)
+  export DEVELOPER_DIR
 fi
 
 examples=(gpui-theme/examples/showcase gpui-theme/examples/gpui-ce)

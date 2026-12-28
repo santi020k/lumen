@@ -30,6 +30,15 @@ test('accepts the stable Xcode 27.2 App Store toolchain', () => {
   assert.match(result.stdout, /App Store toolchain accepted/u)
 })
 
+test('accepts only the verified Xcode 27.3 build with its matching SDK', () => {
+  const stable = { LUMEN_XCODE_VERSION_OUTPUT: 'Xcode 27.3\nBuild version 27C47', LUMEN_IPHONEOS_SDK_VERSION: '27.3' }
+  const result = runChecker(stable)
+
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(runChecker({ ...stable, LUMEN_IPHONEOS_SDK_VERSION: '27.2' }).status, 1)
+  assert.equal(runChecker({ ...stable, LUMEN_XCODE_VERSION_OUTPUT: 'Xcode 27.3\nBuild version 27C48' }).status, 1)
+})
+
 test('rejects a future Xcode and SDK before upload', () => {
   const result = runChecker({
     LUMEN_XCODE_VERSION_OUTPUT: 'Xcode 27.0 beta\nBuild version 18A5000a',

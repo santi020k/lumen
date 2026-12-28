@@ -264,7 +264,6 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 45
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       LUMEN_NATIVE_SETUP_READY: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -272,6 +271,8 @@ jobs:
         with:
           cache-save: default-branch
           node-version: 22.x
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
       - run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       - name: Verify exact public Apple artifacts
         env:
