@@ -96,6 +96,11 @@
   align-items: end;
 }
 
+/* Let the grid stretch the legend. WebKit can keep its old percentage width on resize. */
+.starter-app__form legend {
+  inline-size: auto;
+}
+
 .starter-app__filters,
 .starter-app__toolbar,
 .starter-app__inline-form {
