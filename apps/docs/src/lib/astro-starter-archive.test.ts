@@ -10,6 +10,7 @@ test('ships a standalone source project with every route, its content, and insta
 
   for (const file of [
     'AGENTS.md',
+    'CLAUDE.md',
     'pawl.config.ts',
     'quality.yml',
     'LICENSE',
@@ -99,6 +100,15 @@ test('distributed instructions match the shared CLI commands and Astro Themes li
   if (!readme) throw new Error('The starter README is missing from its download.')
 
   const instructions = strFromU8(readme)
+  const agents = archive['lumen-astro-starter/AGENTS.md']
+  const claude = archive['lumen-astro-starter/CLAUDE.md']
+  if (!agents || !claude) throw new Error('Missing starter agent guidance.')
+
+  expect(strFromU8(claude).trim()).toBe('@AGENTS.md')
+  for (const manager of ['npm', 'pnpm']) {
+    expect(instructions.split('\n')).toContain(`${manager} outdated`)
+    expect(strFromU8(agents)).toContain(`\`${manager} run validate\``)
+  }
 
   expect(instructions).toContain(astroThemesUrl)
   expect(starterTemplate).toBe('santi020k/lumen/examples/astro-starter')
