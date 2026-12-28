@@ -16,9 +16,10 @@ test('only the original Studio route moves, leaving the theme and Lumen componen
   expect(fromLumen('/studio')).toBeUndefined()
 })
 
-test('the homepage knot opens in Studio and the two gallery links keep their targets', () => {
+test('the homepage knot opens in Studio and the gallery links keep their targets', () => {
   expect(fromLumen('/dots#mode=field&pattern=knot')).toBe('/studio#mode=field&pattern=knot')
   expect(fromLumen('/dots#universe')).toBe('/explore#universe')
+  expect(fromLumen('/dots#charts')).toBe('/explore#charts')
   expect(fromLumen('/dots/#effects')).toBe('/explore#effects')
   expect(fromLumen('/dots?utm_source=mail#universe')).toBe('/explore#universe')
 })

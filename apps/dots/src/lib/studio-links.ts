@@ -17,7 +17,7 @@ const presetSearch = (search: string) => {
 export const legacyStudioPath = ({ pathname, search, hash }: URL): string | undefined => {
   if (pathname !== '/dots' && pathname !== '/dots/') return undefined
 
-  if (hash === '#universe' || hash === '#effects') return `/explore${hash}`
+  if (hash === '#universe' || hash === '#charts' || hash === '#effects') return `/explore${hash}`
 
   return `/studio${presetSearch(search)}${hash}`
 }

@@ -1,5 +1,6 @@
 ---
 import { Button, Input, Label, Link } from '@santi020k/lumen-astro'
+import DotCharts from '../../../docs/src/components/DotCharts.astro'
 import DotEffects from '../../../docs/src/components/DotEffects.astro'
 import DotUniverse from '../../../docs/src/components/DotUniverse.astro'
 import ArtGrid from '../components/ArtGrid.astro'
@@ -10,7 +11,7 @@ import { dotsCatalog } from '../lib/dots-catalog'
 const works = [...galleryPresets, ...studies]
 const stars = dotsCatalog.map(({ category, name, description }) => ({ category, name, summary: description }))
 ---
-<SiteLayout title="Explore" description="Remix interactive dot art, search the component universe and try small effects.">
+<SiteLayout title="Explore" description="Remix interactive dot art, search the component universe, explore dot charts and try small effects.">
   <div class="shell">
     <header class="page-intro">
       <p class="kicker">Preset gallery</p>
@@ -24,7 +25,7 @@ const stars = dotsCatalog.map(({ category, name, description }) => ({ category, 
           <Input type="search" placeholder="Search by name…" id="find-preset" />
           <output for="find-preset" aria-live="polite">{works.length} presets</output>
         </div>
-        <nav aria-label="More to explore"><Link href="#universe">Component universe ↓</Link><Link href="#effects">Effects ↓</Link></nav>
+        <nav aria-label="More to explore"><Link href="#universe">Component universe ↓</Link><Link href="#charts">Charts ↓</Link><Link href="#effects">Effects ↓</Link></nav>
       </div>
       <ArtGrid items={works} />
       <div hidden data-no-presets>
@@ -33,6 +34,7 @@ const stars = dotsCatalog.map(({ category, name, description }) => ({ category, 
       </div>
     </section>
     <DotUniverse entries={stars} catalogHref="/docs/components" />
+    <DotCharts />
     <DotEffects componentPath="/docs/components" controlsHref="/docs/components/dot-field"/>
   </div>
 </SiteLayout>
