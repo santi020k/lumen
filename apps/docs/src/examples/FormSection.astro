@@ -1,16 +1,14 @@
 ---
-import { Field, Form, FormSection, Input, Label, Textarea } from '@santi020k/lumen-astro'
+import { Form, FormSection } from '@santi020k/lumen-astro'
+import { TextareaField, TextField } from '@santi020k/lumen-astro/form-controls'
 ---
 
-<Form>
+<Form preset="soft">
   <FormSection description="People see this on your public page." headingLevel={3} title="Profile">
-    <Field><Label for="section-name">Display name</Label><Input id="section-name" name="name" value="Ada Lovelace" /></Field>
-    <Field><Label for="section-bio">Bio</Label><Textarea id="section-bio" name="bio" rows={3} /></Field>
+    <TextField label="Display name" id="section-name" name="name" value="Ada Lovelace" />
+    <TextareaField label="Bio" id="section-bio" name="bio" rows={3} />
   </FormSection>
   <FormSection description="We send receipts and security alerts here." headingLevel={3} title="Contact">
-    <Field>
-      <Label for="section-email">Email</Label>
-      <Input autocomplete="email" id="section-email" name="email" type="email" value="ada@example.com" />
-    </Field>
+    <TextField label="Email" autocomplete="email" id="section-email" name="email" type="email" value="ada@example.com" />
   </FormSection>
 </Form>

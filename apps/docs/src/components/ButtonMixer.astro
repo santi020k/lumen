@@ -1,0 +1,215 @@
+---
+import { Button, Code, ColorPicker, Icon, Label, Segmented, Slider, Switch, TextRoll } from '@santi020k/lumen-astro'
+import { effects, initialSettings, mix, presets } from './button-mixer'
+
+const first = mix(presets[0], initialSettings(presets[0]))
+---
+
+<section id="button-mixer" aria-labelledby="mixer-title">
+  <header>
+    <h3 id="mixer-title">Button mixer</h3>
+    <Button data-reset-mix size="sm" variant="ghost"><Icon name="rotate-ccw" decorative size="sm" /> Reset</Button>
+    <Button data-replay-mix size="sm" variant="outline"><Icon name="play" decorative size="sm" /> Replay</Button>
+  </header>
+  <div class="presets" role="group" aria-label="Button presets">
+    {presets.map(({ label,icon }, index) => (
+      <Button data-preset={index} aria-pressed={index === 0} size="sm" variant="ghost">
+        <Icon name={icon} decorative size="sm" /> {label}
+      </Button>
+    ))}
+  </div>
+  <div class="editor">
+  <div class="stages">
+    {(['light','dark'] as const).map(mode => (
+      <div class="stage" data-theme={`lumen-${mode}`}>
+        <span><Icon name={mode === 'light' ? 'sun' : 'moon'} size="sm" decorative />{mode === 'light' ? 'Light' : 'Dark'}</span>
+        {presets.map(({label,icon,pill,variant,success}, index) => (
+          <Button data-sample={index} hidden={index !== 0} size="lg" {...(pill ? {shape: 'pill' as const} : {})} {...(success ? {tone: 'success' as const} : {})} variant={variant} orbit shine launch>
+            <TextRoll mode="chars" text={label} /><span data-plain hidden>{label}</span>
+            <Icon name={icon} decorative />
+          </Button>
+        ))}
+      </div>
+    ))}
+  </div>
+  <div class="controls">
+    <div class="columns"><span>Effect</span><span>Duration</span><span>Direction</span><span>Color</span></div>
+    {effects.map(({id,label,directions,duration,color}) => (
+      <div class="track" data-effect={id}>
+        <Label class="toggle"><Switch checked />{label}</Label>
+        <div class="timing">
+          <Slider aria-label={`${label} duration in milliseconds`} min="150" max="2500" step="10" value={duration} />
+          <output>{duration} ms</output>
+        </div>
+        <Segmented aria-label={`${label} direction`} name={`mix-${id}`} options={directions.map((name,index)=>({label:name,value:index ? 'reverse' : 'normal'}))} value="normal" visualSize="sm" />
+        <div class="color">
+          <ColorPicker aria-label={`${label} color`} value={color} />
+          <Button data-theme-color aria-pressed="true" aria-label={`Use theme color for ${label}`} size="sm" variant="ghost">Auto</Button>
+        </div>
+      </div>
+    ))}
+  </div>
+  </div>
+  <p>Hover or focus a button to play. Auto uses the theme color. Shorter durations play faster.</p>
+  <Code id="mix-code" variant="block" language="astro" copy code={first.code} wrap />
+</section>
+
+<script>
+  import { initialSettings, mix, presets } from './button-mixer'
+
+  function setupMixer() {
+    const root = document.querySelector<HTMLElement>('#button-mixer')
+    if (!root || root.hasAttribute('data-ready')) return
+    root.setAttribute('data-ready','')
+    const samples = root.querySelectorAll<HTMLButtonElement>('[data-sample]')
+    const choices = root.querySelectorAll<HTMLButtonElement>('[data-preset]')
+    const code = root.querySelector('#mix-code code')
+    const tracks = root.querySelectorAll<HTMLElement>('[data-effect]')
+    let current = 0
+    let timer = 0
+    function render() {
+      const preset = presets[current]
+      if (!preset || !code) return
+      const settings = initialSettings(preset)
+      tracks.forEach((track,index) => {
+        const setting = settings[index]
+        const output = track.querySelector('output')
+        const color = track.querySelector<HTMLInputElement>('input[type=color]')
+        const duration = track.querySelector<HTMLInputElement>('input[type=range]')
+        if (!setting || !duration || !output || !color) return
+        setting.enabled = Boolean(track.querySelector('input[type=checkbox]:checked'))
+        setting.duration = duration.valueAsNumber
+        setting.reversed = Boolean(track.querySelector('input[value=reverse]:checked'))
+        if (color.hasAttribute('data-custom')) setting.color = color.value
+        const auto = track.querySelector<HTMLButtonElement>('[data-theme-color]')
+        if (auto) {
+          auto.disabled = !setting.enabled
+          auto.setAttribute('aria-pressed', String(!setting.color))
+        }
+        output.value = `${setting.duration} ms`
+        for (const input of track.querySelectorAll<HTMLInputElement>('input:not([type=checkbox])')) input.disabled = !setting.enabled
+      })
+      const result = mix(preset,settings)
+      code.textContent = result.code
+      for (const button of choices) button.setAttribute('aria-pressed',String(Number(button.dataset.preset) === current))
+      window.clearTimeout(timer)
+      for (const button of samples) {
+        button.removeAttribute('data-ui-button-preview')
+        button.hidden = Number(button.dataset.sample) !== current
+        if (button.hidden) continue
+        button.style.cssText = result.style
+        for (const {id, enabled} of settings) {
+          if (id === 'roll') {
+            button.querySelector('.ui-text-roll')?.toggleAttribute('hidden',!enabled)
+            button.querySelector('[data-plain]')?.toggleAttribute('hidden',enabled)
+          } else button.classList.toggle(`ui-button--effect-${id}`,enabled)
+        }
+        // Commit the resting state before replaying, including during a slider drag.
+        for (const animation of button.getAnimations({subtree:true})) {
+          if (animation instanceof CSSAnimation) animation.currentTime = 0
+          if (animation instanceof CSSTransition && animation.transitionProperty === 'translate') animation.finish()
+        }
+        button.setAttribute('data-ui-button-preview','')
+      }
+      const duration = Math.max(...settings.filter(s=>s.enabled).map(s=>s.duration),0)
+      timer = window.setTimeout(()=>{
+        for (const button of samples) button.removeAttribute('data-ui-button-preview')
+      },duration+350)
+    }
+
+    function reset(index: number) {
+      const preset = presets[index]
+      if (!preset) return
+      current = index
+      const settings = initialSettings(preset)
+      tracks.forEach((track,i)=>{
+        for (const input of track.querySelectorAll('input')) {
+          if (input.type === 'checkbox') input.checked = Boolean(settings[i]?.enabled)
+          else if (input.type === 'radio') input.checked = input.defaultChecked
+          else input.value = input.defaultValue
+          input.removeAttribute('data-custom')
+        }
+      })
+      render()
+    }
+
+    for (const track of tracks) {
+      track.querySelector('[data-theme-color]')?.addEventListener('click',()=>{
+        track.querySelector('input[type=color]')?.toggleAttribute('data-custom')
+        render()
+      })
+    }
+    for (const choice of choices) choice.addEventListener('click',()=>reset(Number(choice.dataset.preset)))
+    for (const button of samples) button.addEventListener('click',render)
+    root.querySelector('[data-replay-mix]')?.addEventListener('click',render)
+    root.querySelector('[data-reset-mix]')?.addEventListener('click',()=>reset(current))
+    root.addEventListener('input',event=>{
+      if (event.target instanceof HTMLInputElement && event.target.type === 'color') event.target.setAttribute('data-custom','')
+      render()
+    })
+  }
+  setupMixer()
+  document.addEventListener('astro:page-load',setupMixer)
+</script>
+
+<style>
+  #button-mixer {
+    container-type:inline-size;
+    scroll-margin-top:10rem;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:1rem;
+    padding:clamp(.75rem,2vw,1.5rem);
+    background:hsl(var(--surface));
+    border:1px solid hsl(var(--line));
+    border-radius:var(--ui-radius-lg,1rem);
+  }
+  header,.presets,.toggle,.timing,.color,.stage > span { display:flex; align-items:center; gap:.5rem; }
+  header { flex-wrap:wrap; }
+  #mixer-title { margin:0 auto 0 0; font-size:1.2rem; font-weight:700;letter-spacing:-.03em; }
+  .presets { flex-wrap:wrap; gap:.25rem; }
+  .color :global([aria-pressed=true]),.presets :global([aria-pressed=true]) { background:hsl(var(--brand-soft)); color:hsl(var(--brand)); }
+  .color { gap:.25rem; }
+  .color :global(button) { padding-inline:.4rem; }
+  .controls {margin-top:1rem}
+  .stages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:hidden; border:1px solid hsl(var(--line)); border-radius: .875rem; }
+  .stage {
+    display:grid;
+    place-items:center;
+    position:relative;
+    min-height:10.5rem;
+    padding:2rem .5rem 1rem;
+    color:hsl(var(--ink));
+    background:radial-gradient(hsl(var(--ink) / .1) .8px, transparent 1px) center / 14px 14px,hsl(var(--canvas));
+  }
+  .stage > span { position:absolute; top:.75rem; left:1rem; font-size:.8rem; font-weight:550; color:hsl(var(--ink-soft)); }
+  .stage :global([hidden]) {display:none}
+  .track,.columns {display:grid;grid-template-columns: minmax(8rem,1fr) minmax(9rem,1.4fr) 10.5rem 6rem;gap:1rem;align-items:center;}
+  .columns {font-size:.8rem;font-weight:550;color:hsl(var(--ink-soft));padding-bottom:.55rem}
+  .track {border-top:1px solid hsl(var(--line));padding:.7rem 0}
+  .track :global(.ui-segmented__option) {flex:1; justify-content:center}
+  .track :global(.ui-segmented__label){width:100%;text-align:center}
+  .toggle {cursor:pointer}
+  .timing {min-width:0;}
+  .timing :global(input){min-width:0;flex:1}
+  output {font-size:.8rem; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right; min-width:4rem;}
+  p {margin:0;color:hsl(var(--ink-soft));font-size:.875rem}
+  #button-mixer :global(figure) {margin:0; min-width:0}
+  @container (max-width: 650px) {
+    .columns {display:none}
+    .track {grid-template-columns:1fr 6rem;gap:.5rem}
+    .color {grid-column:2;grid-row:1}
+    .timing,.track :global(.ui-segmented){grid-column:1/-1}
+    .presets {display:grid;grid-template-columns:1fr 1fr}
+    .presets :global(button) {padding-inline:.25rem}
+    .stages {grid-template-columns:1fr}
+    .stage {min-height:6.75rem}
+    @media (min-height: 740px) {
+      .stages {position:sticky;top:10rem;z-index:2;box-shadow:var(--ui-shadow-sm)}
+      .track {scroll-margin-top:24rem}
+    }
+    #mixer-title {font-size:1.05rem}
+    header {gap:.25rem}
+    header :global(button){padding-inline:.4rem}
+  }
+</style>

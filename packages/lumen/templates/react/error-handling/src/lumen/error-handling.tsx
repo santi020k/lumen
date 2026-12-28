@@ -10,19 +10,16 @@ import {
   CardTitle,
   ErrorState,
   ErrorSummary,
-  Field,
-  FieldError,
   Form,
   Icon,
-  Input,
   Item,
-  Label,
   type LumenFormControl,
   SectionHeader,
   ToastProvider,
   useLumenFormWorkflow,
   useToast
 } from '@santi020k/lumen-react'
+import { TextField } from '@santi020k/lumen-react/form-controls'
 import { useEffect, useId, useRef, useState } from 'react'
 
 /** A failure your data layer has already classified and mapped. Every field is safe to show. */
@@ -367,6 +364,7 @@ const ErrorHandlingSection = ({
           </CardHeader>
           <CardContent>
             <Form
+              preset="soft"
               {...invite.formProps}
               aria-labelledby={inviteTitleId}
               className="lumen-error-handling__form"
@@ -382,31 +380,16 @@ const ErrorHandlingSection = ({
                 heading="Check the invite"
                 ref={summaryRef}
               />
-              <Field controlId={nameId} invalid={Boolean(nameError)}>
-                <Label htmlFor={nameId}>Name</Label>
-                <Input
-                  aria-describedby={nameError ? `${nameId}-error` : undefined}
-                  aria-invalid={nameError ? true : undefined}
-                  autoComplete="name"
-                  id={nameId}
-                  name="name"
-                  required
-                />
-                <FieldError id={`${nameId}-error`} message={nameError} />
-              </Field>
-              <Field controlId={emailId} invalid={Boolean(emailError)}>
-                <Label htmlFor={emailId}>Email</Label>
-                <Input
-                  aria-describedby={emailError ? `${emailId}-error` : undefined}
-                  aria-invalid={emailError ? true : undefined}
-                  autoComplete="email"
-                  id={emailId}
-                  name="email"
-                  required
-                  type="email"
-                />
-                <FieldError id={`${emailId}-error`} message={emailError} />
-              </Field>
+              <TextField autoComplete="name" error={nameError} id={nameId} label="Name" name="name" required />
+              <TextField
+                autoComplete="email"
+                error={emailError}
+                id={emailId}
+                label="Email"
+                name="email"
+                required
+                type="email"
+              />
               <Button className="lumen-error-handling__submit" loading={sending} type="submit">
                 Send invite
               </Button>

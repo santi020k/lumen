@@ -1,11 +1,12 @@
 ---
-import { Button, Card, Form, Input, Label, Stack, Typography } from '@santi020k/lumen-astro'
+import { Button, Card, Form, Stack, Typography } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 ---
 
 <section data-product-block="onboarding" aria-label="Workspace setup">
   <Card><Stack gap="group"><Typography><h2>Prepare your workspace</h2><p>This draft stays local until your application handles completion.</p></Typography>
-  <Form enhance={false} method="post"><Stack gap="group">
-    <section data-onboarding-step="0"><Typography><h3 tabindex="-1">Workspace</h3></Typography><Label>Workspace name<Input name="workspace" data-workspace-name required maxlength="80" /></Label></section>
+  <Form preset="soft" enhance={false} method="post"><Stack gap="group">
+    <section data-onboarding-step="0"><Typography><h3 tabindex="-1">Workspace</h3></Typography><TextField label="Workspace name" name="workspace" data-workspace-name required maxlength="80" /></section>
     <section data-onboarding-step="1" hidden><Typography><h3 tabindex="-1">Review your draft</h3><p>Workspace: <span data-workspace-review></span></p></Typography></section>
     <section data-onboarding-step="2" hidden><Typography><h3 tabindex="-1">Ready</h3><p>Workspace draft completed.</p></Typography><Button data-onboarding-edit type="button">Edit draft</Button></section>
     <Stack direction="horizontal" gap="related"><Button data-onboarding-back type="button" hidden variant="secondary">Back</Button><Button data-onboarding-next disabled type="submit">Continue</Button></Stack>

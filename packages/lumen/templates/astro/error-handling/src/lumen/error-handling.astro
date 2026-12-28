@@ -10,17 +10,14 @@ import {
   CardTitle,
   ErrorState,
   ErrorSummary,
-  Field,
-  FieldError,
   Form,
   Icon,
-  Input,
   Item,
-  Label,
   normalizeAstroActionErrors,
   SectionHeader,
   ToastViewport
 } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 
 interface Props {
   /** Invite form action. For an Astro Action, pass `actions.inviteTeammate.queryString`. */
@@ -64,9 +61,6 @@ const inviteErrors: ReturnType<typeof normalizeAstroActionErrors> = inviteError?
       fields: [],
       form: inviteError ? ['Could not send the invite. Check the details and try again in a moment.'] : []
     }
-
-const nameError = inviteErrors.fields.find(error => error.name === 'name')?.message
-const emailError = inviteErrors.fields.find(error => error.name === 'email')?.message
 
 // Mount UIPrimitives once in your root layout: it validates the form in the browser, filling each
 // FieldError and focusing the first invalid field, blocks activation of a loading button, and renders
@@ -133,7 +127,7 @@ const emailError = inviteErrors.fields.find(error => error.name === 'email')?.me
         <CardDescription>They get access to every project in Atlas.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Form
+        <Form preset="soft"
           action={action}
           aria-labelledby={`${id}-invite-title`}
           class="lumen-error-handling__form"
@@ -141,34 +135,26 @@ const emailError = inviteErrors.fields.find(error => error.name === 'email')?.me
           status={inviteError ? 'error' : 'idle'}
         >
           <ErrorSummary errors={inviteErrors} heading="Check the invite" id={`${id}-invite-errors`} />
-          <Field controlId={nameId}>
-            <Label for={nameId}>Name</Label>
-            <Input
-              aria-describedby={nameError ? `${nameId}-error` : undefined}
-              aria-invalid={nameError ? 'true' : undefined}
-              autocomplete="name"
-              data-error-required="Enter their name."
-              id={nameId}
-              name="name"
-              required
-            />
-            <FieldError id={`${nameId}-error`} {...(nameError ? { message: nameError } : {})} />
-          </Field>
-          <Field controlId={emailId}>
-            <Label for={emailId}>Email</Label>
-            <Input
-              aria-describedby={emailError ? `${emailId}-error` : undefined}
-              aria-invalid={emailError ? 'true' : undefined}
-              autocomplete="email"
-              data-error-required="Enter an email address."
-              data-error-type="Enter an email address like name@example.com."
-              id={emailId}
-              name="email"
-              required
-              type="email"
-            />
-            <FieldError id={`${emailId}-error`} {...(emailError ? { message: emailError } : {})} />
-          </Field>
+          <TextField
+            autocomplete="name"
+            data-error-required="Enter their name."
+            errors={inviteErrors}
+            id={nameId}
+            label="Name"
+            name="name"
+            required
+          />
+          <TextField
+            autocomplete="email"
+            data-error-required="Enter an email address."
+            data-error-type="Enter an email address like name@example.com."
+            errors={inviteErrors}
+            id={emailId}
+            label="Email"
+            name="email"
+            required
+            type="email"
+          />
           <Button class="lumen-error-handling__submit" type="submit">Send invite</Button>
         </Form>
       </CardContent>

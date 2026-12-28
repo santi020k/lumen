@@ -1,11 +1,12 @@
 ---
-import { Button, Field, Form, FormActions, Input, Label } from '@santi020k/lumen-astro'
+import { Button, Form, FormActions } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 ---
 
-<Form style="max-width: 34rem;">
-  <Field><Label for="actions-workspace">Workspace name</Label><Input id="actions-workspace" name="workspace" value="Lumen" /></Field>
+<Form preset="elevated" style="max-width: 34rem;">
+  <TextField label="Workspace name" id="actions-workspace" name="workspace" value="Lumen" />
   <FormActions status="Unsaved changes">
-    <Button type="reset" variant="ghost">Discard</Button>
+    <Button type="reset" variant="secondary">Discard</Button>
     <Button type="submit">Save changes</Button>
   </FormActions>
 </Form>

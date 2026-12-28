@@ -1005,8 +1005,7 @@
 /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated focus screen copy rule above; no cascade-safe reorder */
 
 .template-onboarding__form {
-  display: grid;
-  gap: var(--ui-space-xl);
+  --ui-form-gap: var(--ui-space-xl);
 }
 
 .template-onboarding__choices {
@@ -1023,7 +1022,6 @@
 }
 
 .template-onboarding__actions {
-  display: flex;
   justify-content: space-between;
   padding-block-start: var(--ui-space-md);
 }

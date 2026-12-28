@@ -8,17 +8,14 @@ import {
   Descriptions,
   DescriptionTerm,
   ErrorSummary,
-  Field,
   Form,
   FormActions,
   FormSection,
-  Grid,
   Icon,
-  Input,
   RadioCard,
-  Select,
   Typography
 } from '@santi020k/lumen-astro'
+import { FieldRow, SelectField, TextField } from '@santi020k/lumen-astro/form-controls'
 
 const countries = [
   { label: 'Canada', value: 'CA' },
@@ -64,73 +61,79 @@ const money = (cents: number) =>
     <div class="fd-checkout__layout">
       <div class="fd-checkout__main">
         <FormSection headingLevel={4} id="fp-checkout-contact" title="Contact">
-          <Field controlId="fp-checkout-email" label="Email" name="email" required hint="We send the receipt here.">
-            {(control) => (
-              <Input
-                {...control}
-                autocomplete="email"
-                data-error-required="Enter your email."
-                data-error-type="Enter an email like name@example.com."
-                data-invalid-sample="grace@"
-                inputmode="email"
-                spellcheck="false"
-                type="email"
-                value="grace@example.com"
-              />
-            )}
-          </Field>
+          <TextField
+            autocomplete="email"
+            data-error-required="Enter your email."
+            data-error-type="Enter an email like name@example.com."
+            data-invalid-sample="grace@"
+            hint="We send the receipt here."
+            id="fp-checkout-email"
+            inputmode="email"
+            label="Email"
+            name="email"
+            required
+            spellcheck="false"
+            type="email"
+            value="grace@example.com"
+          />
         </FormSection>
 
         <FormSection headingLevel={4} id="fp-checkout-shipping" title="Shipping">
-          <Field controlId="fp-checkout-name" label="Full name" name="name" required>
-            {(control) => (
-              <Input {...control} autocomplete="shipping name" data-error-required="Enter the name for delivery." data-invalid-sample="" value="Grace Hopper" />
-            )}
-          </Field>
-          <Field controlId="fp-checkout-address" label="Address" name="address" required>
-            {(control) => (
-              <Input
-                {...control}
-                autocomplete="shipping address-line1"
-                data-error-required="Enter a street address."
-                data-invalid-sample=""
-                value="Av. 7 # 71-21"
-              />
-            )}
-          </Field>
-          <Grid class="fd-pair" columns="auto" gap="related">
-            <Field controlId="fp-checkout-city" label="City" name="city" required>
-              {(control) => (
-                <Input {...control} autocomplete="shipping address-level2" data-error-required="Enter a city." value="Bogotá" />
-              )}
-            </Field>
-            <Field controlId="fp-checkout-postal" label="Postal code" name="postal" required>
-              {(control) => (
-                <Input
-                  {...control}
-                  autocomplete="shipping postal-code"
-                  data-error-pattern="Use 3 to 10 letters or numbers."
-                  data-error-required="Enter a postal code."
-                  data-invalid-sample="!"
-                  pattern="[A-Za-z0-9 \-]{3,10}"
-                  value="110231"
-                />
-              )}
-            </Field>
-          </Grid>
-          <Field controlId="fp-checkout-country" label="Country" name="country" required>
-            {(control) => (
-              <Select
-                {...control}
-                autocomplete="shipping country"
-                data-error-required="Choose a country."
-                data-invalid-sample=""
-                options={countries}
-                placeholder="Choose a country"
-                value="CO"
-              />
-            )}
-          </Field>
+          <TextField
+            autocomplete="shipping name"
+            data-error-required="Enter the name for delivery."
+            data-invalid-sample=""
+            id="fp-checkout-name"
+            label="Full name"
+            name="name"
+            required
+            value="Grace Hopper"
+          />
+          <TextField
+            autocomplete="shipping address-line1"
+            data-error-required="Enter a street address."
+            data-invalid-sample=""
+            id="fp-checkout-address"
+            label="Address"
+            name="address"
+            required
+            value="Av. 7 # 71-21"
+          />
+          <FieldRow class="fd-pair">
+            <TextField
+              autocomplete="shipping address-level2"
+              data-error-required="Enter a city."
+              id="fp-checkout-city"
+              label="City"
+              name="city"
+              required
+              value="Bogotá"
+            />
+            <TextField
+              autocomplete="shipping postal-code"
+              data-error-pattern="Use 3 to 10 letters or numbers."
+              data-error-required="Enter a postal code."
+              data-invalid-sample="!"
+              id="fp-checkout-postal"
+              label="Postal code"
+              name="postal"
+              pattern="[A-Za-z0-9 \-]{3,10}"
+              required
+              value="110231"
+            />
+          </FieldRow>
+          <SelectField
+            autocomplete="shipping country"
+            data-error-required="Choose a country."
+            data-invalid-sample=""
+            id="fp-checkout-country"
+            label="Country"
+            name="country"
+            options={countries}
+            placeholder="Choose a country"
+            required
+            value="CO"
+          />
         </FormSection>
 
         <FormSection headingLevel={4} id="fp-checkout-delivery" title="Delivery">
@@ -153,57 +156,51 @@ const money = (cents: number) =>
         </FormSection>
 
         <FormSection headingLevel={4} id="fp-checkout-payment" title="Payment">
-          <Field
-            controlId="fp-checkout-card"
+          <TextField
+            autocomplete="cc-number"
+            data-error-pattern="Enter 12 to 19 digits."
+            data-error-required="Enter a card number."
+            data-invalid-sample="4242"
             hint="Any test number works. 4000 0000 0000 0002 shows a decline."
+            id="fp-checkout-card"
+            inputmode="numeric"
             label="Card number"
             name="card"
+            pattern="(?:[0-9] ?){11,18}[0-9]"
             required
-          >
-            {(control) => (
-              <Input
-                {...control}
-                autocomplete="cc-number"
-                data-error-pattern="Enter 12 to 19 digits."
-                data-error-required="Enter a card number."
-                data-invalid-sample="4242"
-                inputmode="numeric"
-                pattern="(?:[0-9] ?){11,18}[0-9]"
-                spellcheck="false"
-                value="4242 4242 4242 4242"
-              />
-            )}
-          </Field>
-          <Grid class="fd-pair" columns="auto" gap="related">
-            <Field controlId="fp-checkout-expiry" label="Expiry" name="expiry" required hint="MM/YY">
-              {(control) => (
-                <Input
-                  {...control}
-                  autocomplete="cc-exp"
-                  data-error-pattern="Use MM/YY, like 08/29."
-                  data-error-required="Enter the expiry date."
-                  data-invalid-sample="13/2"
-                  inputmode="numeric"
-                  pattern="(0[1-9]|1[0-2])/[0-9]{2}"
-                  value="08/29"
-                />
-              )}
-            </Field>
-            <Field controlId="fp-checkout-cvc" label="Security code" name="cvc" required hint="3 or 4 digits">
-              {(control) => (
-                <Input
-                  {...control}
-                  autocomplete="cc-csc"
-                  data-error-pattern="Enter 3 or 4 digits."
-                  data-error-required="Enter the security code."
-                  data-invalid-sample=""
-                  inputmode="numeric"
-                  pattern="[0-9]{3,4}"
-                  value="123"
-                />
-              )}
-            </Field>
-          </Grid>
+            spellcheck="false"
+            value="4242 4242 4242 4242"
+          />
+          <FieldRow class="fd-pair">
+            <TextField
+              autocomplete="cc-exp"
+              data-error-pattern="Use MM/YY, like 08/29."
+              data-error-required="Enter the expiry date."
+              data-invalid-sample="13/2"
+              hint="MM/YY"
+              id="fp-checkout-expiry"
+              inputmode="numeric"
+              label="Expiry"
+              name="expiry"
+              pattern="(0[1-9]|1[0-2])/[0-9]{2}"
+              required
+              value="08/29"
+            />
+            <TextField
+              autocomplete="cc-csc"
+              data-error-pattern="Enter 3 or 4 digits."
+              data-error-required="Enter the security code."
+              data-invalid-sample=""
+              hint="3 or 4 digits"
+              id="fp-checkout-cvc"
+              inputmode="numeric"
+              label="Security code"
+              name="cvc"
+              pattern="[0-9]{3,4}"
+              required
+              value="123"
+            />
+          </FieldRow>
         </FormSection>
       </div>
 

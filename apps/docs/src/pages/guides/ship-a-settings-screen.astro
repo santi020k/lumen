@@ -30,20 +30,18 @@ const screenExamples = [
   },
   {
     code: `import '@santi020k/lumen-react/styles.css'
-import { Alert, Button, Card, Field, Input, Label, Switch } from '@santi020k/lumen-react'
+import { Alert, Button, Card, Form, Switch } from '@santi020k/lumen-react'
+import { TextField } from '@santi020k/lumen-react/form-controls'
 
 export function ProfileSettings() {
   return (
     <Card as="section" aria-labelledby="profile-title">
       <h2 id="profile-title">Profile</h2>
-      <form>
-        <Field>
-          <Label htmlFor="display-name">Display name</Label>
-          <Input id="display-name" name="displayName" required />
-        </Field>
+      <Form preset="soft">
+        <TextField label="Display name" name="displayName" required />
         <Switch name="productUpdates">Product updates</Switch>
         <Button type="submit">Save changes</Button>
-      </form>
+      </Form>
       <Alert role="status">Changes are saved after a successful response.</Alert>
     </Card>
   )
@@ -61,7 +59,7 @@ defineLumenElements()
 document.querySelector('#app').innerHTML = \
   \`<lumen-card aria-labelledby="profile-title">
     <h2 id="profile-title">Profile</h2>
-    <form>
+    <form data-ui-form-preset="soft">
       <label for="display-name">Display name</label>
       <lumen-input id="display-name" name="displayName" required></lumen-input>
       <lumen-switch name="productUpdates">Product updates</lumen-switch>

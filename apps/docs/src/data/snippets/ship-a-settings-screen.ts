@@ -1,17 +1,15 @@
 export const astroScreenExample = `---
 import '@santi020k/lumen-astro/styles.css'
-import { Alert, Button, Card, Field, Input, Label, Switch } from '@santi020k/lumen-astro'
+import { Alert, Button, Card, Form, Switch } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 ---
 
 <Card as="section" aria-labelledby="profile-title">
   <h2 id="profile-title">Profile</h2>
-  <form data-ui-form>
-    <Field>
-      <Label for="display-name">Display name</Label>
-      <Input id="display-name" name="displayName" required />
-    </Field>
+  <Form preset="soft">
+    <TextField label="Display name" name="displayName" required />
     <Switch name="productUpdates">Product updates</Switch>
     <Button type="submit">Save changes</Button>
-  </form>
+  </Form>
   <Alert role="status">Changes are saved after a successful response.</Alert>
 </Card>`

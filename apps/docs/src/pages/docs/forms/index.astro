@@ -6,16 +6,13 @@ import {
   Button,
   Card,
   ErrorSummary,
-  Field,
-  FieldError,
   Form,
-  Input,
-  Label,
   Link,
   PasswordField,
   Stack,
   Table
 } from '@santi020k/lumen-astro'
+import { FieldRow, TextField } from '@santi020k/lumen-astro/form-controls'
 import { resolveLumenValidationMessages } from '@santi020k/lumen-core'
 
 import CodeBlock from '../../../components/CodeBlock.astro'
@@ -31,6 +28,11 @@ import {
   scriptedExample
 } from '../../../data/snippets/forms-overview'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
+
+const serverErrors = {
+  fields: [{ controlId: 'server-mode-email', message: 'This email is already in use.', name: 'email' }],
+  form: []
+}
 
 const ownership = [
   ['Lumen', 'Controls, labels, hints, errors, summaries, pending presentation, native values, and reset behavior.'],
@@ -114,26 +116,26 @@ const serialization = [
       <div class="docs-section-heading">
         <h2 class="text-2xl font-bold text-ink" id="building-blocks">Building blocks</h2>
         <p class="max-w-3xl text-sm/7 text-ink-soft">
-          Form is a real form element. Give Field a label and it renders the label, hint and error,
-          and connects them to its control. ErrorSummary lists every error after a failed submit.
+          Form is a real form element. TextField connects the label, hint and error to the input.
+          Use Field directly for a custom control. ErrorSummary lists every error after a failed submit.
           Submit this form empty, then fix a field: its message goes away as soon as the value is valid.
         </p>
       </div>
 
       <Card>
-        <Form class="space-y-5" id="forms-demo">
+        <Form id="forms-demo" preset="soft">
           <ErrorSummary id="forms-demo-errors" />
-          <Field controlId="forms-demo-email" hint="Try taken@example.com to see a server error." label="Email" name="email" required>
-            {(control) => (
-              <Input
-                {...control}
-                autocomplete="email"
-                data-error-required="Enter an email address."
-                data-error-type="Enter an email address like name@example.com."
-                type="email"
-              />
-            )}
-          </Field>
+          <TextField
+            autocomplete="email"
+            data-error-required="Enter an email address."
+            data-error-type="Enter an email address like name@example.com."
+            hint="Try taken@example.com to see a server error."
+            id="forms-demo-email"
+            label="Email"
+            name="email"
+            required
+            type="email"
+          />
           <PasswordField
             autocomplete="new-password"
             hint="Use at least 12 characters."
@@ -172,14 +174,12 @@ const serialization = [
       </div>
 
       <Card>
-        <Form class="space-y-5" id="forms-rules-demo">
+        <Form id="forms-rules-demo" preset="default">
           <ErrorSummary id="forms-rules-demo-errors" />
-          <Field controlId="forms-rules-demo-start" label="Start date" name="start" required>
-            {(control) => <Input {...control} type="date" />}
-          </Field>
-          <Field controlId="forms-rules-demo-end" label="End date" name="end" required>
-            {(control) => <Input {...control} type="date" />}
-          </Field>
+          <FieldRow>
+            <TextField id="forms-rules-demo-start" label="Start date" name="start" required type="date" />
+            <TextField id="forms-rules-demo-end" label="End date" name="end" required type="date" />
+          </FieldRow>
           <Button type="submit">Check dates</Button>
           <p aria-live="polite" class="text-sm/6 text-ink-soft" data-forms-rules-demo-status></p>
         </Form>
@@ -204,14 +204,10 @@ const serialization = [
       </div>
 
       <Card>
-        <Form class="space-y-5" id="forms-messages-demo" lang="es" messages={resolveLumenValidationMessages('es')}>
+        <Form preset="elevated" id="forms-messages-demo" lang="es" messages={resolveLumenValidationMessages('es')}>
           <ErrorSummary heading="Revisa estos campos" id="forms-messages-demo-errors" />
-          <Field controlId="forms-messages-demo-email" label="Correo electrónico" name="email" required>
-            {(control) => <Input {...control} type="email" />}
-          </Field>
-          <Field controlId="forms-messages-demo-amount" label="Importe" name="amount" required>
-            {(control) => <Input {...control} min="1500" type="number" />}
-          </Field>
+          <TextField id="forms-messages-demo-email" label="Correo electrónico" name="email" required type="email" />
+          <TextField id="forms-messages-demo-amount" label="Importe" name="amount" required min="1500" type="number" />
           <Button type="submit">Enviar</Button>
         </Form>
       </Card>
@@ -231,11 +227,7 @@ const serialization = [
               <h3 class="font-bold text-ink">Native mode</h3>
               <p class="mt-2 text-sm/6 text-ink-soft">Start with required, pattern, min, and max. Astro and Elements enhance the form; in React, give Form a submit function.</p>
             </div>
-            <Field controlId="native-mode-email" data-invalid="true" describedBy="native-mode-error">
-              <Label for="native-mode-email">Email</Label>
-              <Input id="native-mode-email" type="email" required aria-invalid="true" aria-describedby="native-mode-error" placeholder="you@example.com" />
-              <FieldError id="native-mode-error" message="Email is required." />
-            </Field>
+            <TextField id="native-mode-email" name="email" label="Email" type="email" required placeholder="you@example.com" error="Email is required." />
             <Link href="#building-blocks">See the native form example</Link>
           </Stack>
         </Card>
@@ -246,11 +238,7 @@ const serialization = [
               <h3 class="font-bold text-ink">Managed React mode</h3>
               <p class="mt-2 text-sm/6 text-ink-soft">React Hook Form owns validation and touched/dirty state. Lumen reflects the result. Avoid a second validation controller.</p>
             </div>
-            <Field controlId="managed-mode-email" data-invalid="true" describedBy="managed-mode-error">
-              <Label for="managed-mode-email">Email</Label>
-              <Input id="managed-mode-email" type="email" value="maya@" aria-invalid="true" aria-describedby="managed-mode-error" />
-              <FieldError id="managed-mode-error" message="Enter a complete email address." />
-            </Field>
+            <TextField id="managed-mode-email" name="email" label="Email" type="email" value="maya@" error="Enter a complete email address." />
             <Link href="/docs/forms/react-hook-form">Copy the React Hook Form recipe</Link>
           </Stack>
         </Card>
@@ -261,12 +249,8 @@ const serialization = [
               <h3 class="font-bold text-ink">Server-first Astro mode</h3>
               <p class="mt-2 text-sm/6 text-ink-soft">Astro Actions validate the POST. Render returned values and normalized errors, then redirect after success.</p>
             </div>
-            <ErrorSummary errors={{ fields: [{ controlId: 'server-mode-email', message: 'This email is already in use.', name: 'email' }], form: [] }} />
-            <Field controlId="server-mode-email" data-invalid="true" describedBy="server-mode-error">
-              <Label for="server-mode-email">Email</Label>
-              <Input id="server-mode-email" type="email" value="maya@example.com" aria-invalid="true" aria-describedby="server-mode-error" />
-              <FieldError id="server-mode-error" message="This email is already in use." />
-            </Field>
+            <ErrorSummary errors={serverErrors} />
+            <TextField id="server-mode-email" name="email" label="Email" type="email" value="maya@example.com" errors={serverErrors} />
             <Link href="/docs/forms/astro-actions">Copy the Astro Actions recipe</Link>
           </Stack>
         </Card>
