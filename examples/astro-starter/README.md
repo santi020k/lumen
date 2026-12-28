@@ -41,7 +41,7 @@ To preview the starter inside a Lumen checkout with its workspace dependencies i
 `pnpm --filter @santi020k/lumen-docs exec astro dev` from the repository root and open
 `/starters/astro` on the printed address. This uses the checkout's Lumen packages.
 
-The starter pins pnpm 12.30.1 in `packageManager`, but uses plain dependency version ranges:
+The starter pins pnpm 12.31.0 in `packageManager`, but uses plain dependency version ranges:
 npm works without installing pnpm. Use the npm instructions if the native pnpm 12 executable
 is unavailable in your environment.
 
@@ -212,18 +212,27 @@ It looks for markers the starter ships with, so review your pages as well.
 
 ## Recommended workflow
 
-Run `npm run validate` before a pull request, then `npm run build` to check the static output.
-For pnpm, use `pnpm run` in place of `npm run`. The tools install with the project and leave Git
-hooks alone.
+Quality 5 runs Astro Check, Astro Doctor, Pawl and Tilde once each. Warnings fail validation.
+The project installs the CLI locally and leaves Git hooks alone.
 
-| Command            | What it does                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------- |
-| `npm run validate` | Quality runs Astro Check, Pawl and Astro Doctor together using `quality.yml`.         |
-| `npm run check`    | Astro Check reports type errors and template diagnostics.                             |
-| `npm run lint`     | Pawl checks code and formatting with Biome.                                           |
-| `npm run format`   | Pawl formats files and applies safe fixes. Review the diff before committing.         |
-| `npm run doctor`   | Astro Doctor reviews Astro-specific issues such as hydration and accessibility.       |
-| `npm run spell`    | Tilde checks source and documentation. Review brand names and sample copy separately. |
+| Task                            | npm                        | pnpm                        |
+| ------------------------------- | -------------------------- | --------------------------- |
+| Check installed tools           | `npm run quality:doctor`   | `pnpm run quality:doctor`   |
+| Check local changes in Git      | `npm run validate:changed` | `pnpm run validate:changed` |
+| Run all four checks             | `npm run validate`         | `pnpm run validate`         |
+| Check Astro types and templates | `npm run check`            | `pnpm run check`            |
+| Check lint and formatting       | `npm run lint`             | `pnpm run lint`             |
+| Apply safe fixes                | `npm run format`           | `pnpm run format`           |
+| Review Astro conventions        | `npm run doctor`           | `pnpm run doctor`           |
+| Check spelling                  | `npm run spell`            | `pnpm run spell`            |
+
+Use `validate:changed` while editing in a Git project with a first commit. Quality selects
+checks based on paths changed since HEAD. Run full validation and build before a pull request
+or when working from a ZIP without Git. To preview the check plan, run
+`npm run validate -- --dry-run` or `pnpm run validate --dry-run`.
+
+Run `quality:doctor` after editing `quality.yml` or changing its tools. Add project names and
+technical terms to `tilde.toml`. Review the diff after running `format`.
 
 Edit `pawl.config.ts` to change the style. The lint, format and validate scripts regenerate the
 local Biome configuration automatically. Teams that want conventional commit messages can also adopt
@@ -235,6 +244,16 @@ URL instructions below and run `npm run audit:site` against the built pages.
 Use the same package manager throughout a project. The ZIP includes `pnpm-lock.yaml`.
 If you chose npm, keep using the `package-lock.json` created by npm. Commit changes to
 the lockfile you use.
+
+Keep the exact `@santi020k/quality` version in `package.json` and `.quality-version` in sync.
+When adopting Quality 5 in a customized project, preview the migration with
+`npx @santi020k/quality@5.0.0 migrate` or `pnpm dlx @santi020k/quality@5.0.0 migrate`
+before changing these pins. Review the report and merge changes into your existing
+`quality.yml` and CI workflow. Keep any custom tasks and hooks. After installing, run
+`quality:doctor` and `validate` with your package manager.
+
+Keep TypeScript on 6.x while `@astrojs/check` requires TypeScript 5 or 6. Check Pawl's
+Biome peer version before updating either tool.
 
 Start with the first command to see what's installed and what's available. Read the release
 notes and check Node.js, Astro and peer dependency requirements. The second command updates
@@ -583,7 +602,9 @@ For a standalone project, copy [ci/verify.yml](ci/verify.yml) to an unused file 
 `.github/workflows/verify.yml`. Change `main` if your default branch has a different name.
 The workflow checks pull requests, pushes to that branch and manual runs. It has read-only
 permissions and does not deploy. It runs `npm ci` when you commit `package-lock.json`,
-otherwise it installs from `pnpm-lock.yaml` with pnpm. Use one package manager consistently.
+otherwise it installs the pnpm version from `packageManager` and uses `pnpm-lock.yaml`.
+Use one package manager consistently. It then runs `validate`, `build:production` and
+`audit:site`, the same commands you run locally.
 If you already have CI, adopt the relevant steps in your existing workflow.
 
 ### Social previews

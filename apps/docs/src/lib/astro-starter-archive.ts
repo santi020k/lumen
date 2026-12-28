@@ -4,7 +4,7 @@ import { strToU8, zipSync } from 'fflate'
 const sources = import.meta.glob<string>(
   [
     '../../../../examples/astro-starter/src/**/*.{astro,ts,css,svg,md}',
-    '../../../../examples/astro-starter/{AGENTS.md,CLAUDE.md,.env.example,env.mjs,ci/verify.yml,pawl.config.ts,quality.yml,site.config.json,site.config.schema.json,setup.mjs,production-check.mjs,audit.mjs,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}'
+    '../../../../examples/astro-starter/{AGENTS.md,CLAUDE.md,.quality-version,.env.example,env.mjs,ci/verify.yml,pawl.config.ts,tilde.toml,quality.yml,site.config.json,site.config.schema.json,setup.mjs,production-check.mjs,audit.mjs,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}'
   ],
   { eager: true, import: 'default', query: '?raw' }
 )

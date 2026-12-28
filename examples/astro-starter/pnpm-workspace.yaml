@@ -7,6 +7,12 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - "@santi020k/lumen-astro@7.1.0"
   - "@santi020k/lumen-core@7.1.0"
+  - "@santi020k/quality-darwin-arm64@5.0.0"
+  - "@santi020k/quality-darwin-x64@5.0.0"
+  - "@santi020k/quality-linux-arm64-gnu@5.0.0"
+  - "@santi020k/quality-linux-x64-gnu@5.0.0"
+  - "@santi020k/quality-win32-x64@5.0.0"
+  - "@santi020k/quality@5.0.0"
 overrides:
   "css-select@>=5.0.0 <7.0.0": 7.0.0
   "css-what@>=6.0.0 <8.1.0": 8.1.0

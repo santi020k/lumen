@@ -67,22 +67,21 @@ jobs:
     timeout-minutes: 5
     outputs:
       jobs: ${{ steps.plan.outputs.jobs }}
-      run-apple-exports: ${{ steps.plan.outputs.run-apple-exports }}
-      run-mobile-exports: ${{ steps.plan.outputs.run-mobile-exports }}
     steps:
+      # The planner reads only its configuration from the checkout.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: scripts
           persist-credentials: false
       - id: plan
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/incremental-ci.mjs plan --config scripts/incremental-figma-plugin.json
+        uses: santi020k/quality/actions/incremental-ci@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
+        with:
+          config: scripts/incremental-figma-plugin.json
 
   apple-exports:
     needs: plan
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
-    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-apple-exports != 'false') }}
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs)['apple-exports']) }}
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -92,7 +91,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -108,7 +107,7 @@ jobs:
 
   mobile-exports:
     needs: plan
-    if: ${{ !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-mobile-exports != 'false') }}
+    if: ${{ !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs)['mobile-exports']) }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -118,7 +117,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -150,7 +149,7 @@ jobs:
     steps:
       - name: Require both native exports or verified reuse
         if: github.event_name == 'pull_request'
-        uses: santi020k/quality/actions/incremental-ci@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/incremental-ci@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           command: gate
           needs: ${{ toJSON(needs) }}
@@ -166,7 +165,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 22.x

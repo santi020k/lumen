@@ -1,5 +1,8 @@
 {
   "workflow": "dioxus.yml",
+  "fullLabels": ["ci:full"],
+  "maxAgeHours": 4,
+  "baseFromRunName": true,
   "shared": [
     ".quality-version",
     "**/package.json",
@@ -51,10 +54,12 @@
   ],
   "jobs": {
     "compatibility": {
-      "name": "MSRV, WebAssembly and binary sizes"
+      "name": "MSRV, WebAssembly and binary sizes",
+      "paths": ["packages/dioxus/**"]
     },
     "renderers": {
-      "name": "Native and desktop gallery"
+      "name": "Native and desktop gallery",
+      "paths": ["packages/dioxus/**", "scripts/apple-toolchain.mjs"]
     }
   }
 }

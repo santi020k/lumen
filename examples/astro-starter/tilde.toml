@@ -1,0 +1,11 @@
+languages = ["en"]
+
+# Brand names and sample content
+words = [
+    "santi", "Commitprompt", "Northlight", "Tessel", "Priya", "Natarajan", "Okafor", "Halden",
+    # Design terms and browser events
+    "bento", "ecommerce", "lede", "sparkline", "pageswap", "pagereveal", "palettechange", "themechange",
+]
+
+[files]
+include = ["/src/", "/README.md", "/AGENTS.md", "/CLAUDE.md"]

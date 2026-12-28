@@ -1,21 +1,27 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { execFile, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
+import { promisify } from 'node:util'
 
 import { classifyApplePaths, classifyCiPaths } from './classify-workflow-paths.mjs'
-import { gate, loadConfig, plan } from './incremental-ci.mjs'
 
-const ci = loadConfig(JSON.parse(readFileSync(new URL('./incremental-ci.json', import.meta.url), 'utf8')))
-const apple = loadConfig(
-  JSON.parse(readFileSync(new URL('./incremental-apple.json', import.meta.url), 'utf8')),
-  JSON.parse(readFileSync(new URL('../quality-impact.json', import.meta.url), 'utf8'))
-)
-const policy = name =>
-  loadConfig(JSON.parse(readFileSync(new URL(`./incremental-${name}.json`, import.meta.url), 'utf8')))
+const execute = promisify(execFile)
+const policy = name => {
+  const path = `scripts/incremental-${name}.json`
+  return { path, ...JSON.parse(readFileSync(path, 'utf8')) }
+}
+const ci = policy('ci')
+const apple = policy('apple')
 const gpui = policy('gpui-theme')
 const dioxus = policy('dioxus')
 const figma = policy('figma-plugin')
 const all = Object.keys(ci.jobs).sort()
+const appleSurfaces = ['captures', 'framework-visual', 'react-native', 'swift-checks', 'visual']
 const previous = 'a'.repeat(40)
 const repository = 'example/lumen'
 const baseSha = 'b'.repeat(40)
@@ -37,16 +43,13 @@ const jobs = async (
     eventName = 'pull_request'
   } = {}
 ) => {
-  const context = {
-    eventName,
-    repository,
-    headRepo: repository,
-    headRef,
-    number: 1,
-    headSha,
-    baseSha,
-    runId: 3,
-    labels
+  const event = {
+    pull_request: {
+      number: 1,
+      head: { sha: headSha, ref: headRef, repo: { full_name: repository } },
+      base: { sha: baseSha },
+      labels: labels.map(name => ({ name }))
+    }
   }
   const original = {
     id: 2,
@@ -61,45 +64,85 @@ const jobs = async (
     status: 'completed'
   }
   const run = { ...original, ...prior }
-  const api = async path => {
-    if (unavailable) throw new Error('offline')
-    if (path.includes('/runs?')) return { workflow_runs: olderSuccess ? [run, { ...original, id: 1 }] : [run] }
-    if (path.includes('/jobs?'))
-      return {
-        jobs: Object.values(config.jobs).flatMap(job =>
-          [...job.names, ...(job.workspaceStep ? ['Build workspace (22.x)'] : [])].map(name => ({
-            name,
-            steps:
-              name === missingStep
-                ? []
-                : [
-                    {
-                      name: name === 'Build workspace (22.x)' ? job.workspaceStep : config.requiredSteps[name],
-                      conclusion: path.includes('/runs/2/') ? (stepResults[name] ?? 'success') : 'success'
-                    }
-                  ],
-            head_sha: jobSha,
-            conclusion: name === failed && path.includes('/runs/2/') ? 'failure' : 'success'
-          }))
-        )
-      }
-    if (path.endsWith(baseSha)) return { status: 'behind', files: [] }
-    assert.ok(path.endsWith(headSha))
-    return { status: 'ahead', files: paths.map(filename => ({ filename })) }
-  }
-  const result = await plan({
-    config,
-    context,
-    api,
-    inputs: [
-      config === apple ? 'scripts/incremental-apple.json' : `scripts/incremental-${config.workflow.slice(0, -4)}.json`,
-      'scripts/incremental-ci.mjs'
-    ]
+  // Replay GitHub responses locally against the same bundled planner as the pinned Action.
+  const server = createServer((request, response) => {
+    const path = request.url
+    response.setHeader('Content-Type', 'application/json')
+    if (unavailable) {
+      response.writeHead(503)
+      response.end('{}')
+    } else if (path.includes('/runs?')) {
+      response.end(JSON.stringify({ workflow_runs: olderSuccess ? [run, { ...original, id: 1 }] : [run] }))
+    } else if (path.includes('/jobs?')) {
+      const records = Object.entries(config.jobs).flatMap(([id, job]) => {
+        const names = job.lanes ? Object.values(job.lanes).map(lane => lane.name) : [job.name ?? id].flat()
+        return names.map(name => ({
+          name,
+          head_sha: jobSha,
+          steps:
+            name === missingStep
+              ? []
+              : Object.values(job.steps ?? {}).map(step => ({
+                  name: step.name,
+                  conclusion: path.includes('/runs/2/') ? (stepResults[name] ?? 'success') : 'success'
+                })),
+          conclusion: name === failed && path.includes('/runs/2/') ? 'failure' : 'success'
+        }))
+      })
+      response.end(JSON.stringify({ jobs: records }))
+    } else if (path.endsWith(headSha)) {
+      response.end(
+        JSON.stringify({
+          status: 'ahead',
+          files: paths.map(filename => (typeof filename === 'string' ? { filename } : filename))
+        })
+      )
+    } else {
+      response.writeHead(404)
+      response.end('{}')
+    }
   })
-  if (details) return result
-  return Object.keys(config.jobs)
-    .sort()
-    .filter(job => result.jobs[job])
+  const folder = mkdtempSync(join(tmpdir(), 'lumen-ci-'))
+  const eventPath = join(folder, 'event.json')
+  const output = join(folder, 'output')
+  try {
+    writeFileSync(eventPath, JSON.stringify(event))
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    await execute('quality', ['ci', 'incremental', 'plan', '--config', config.path], {
+      env: {
+        PATH: process.env.PATH,
+        HOME: process.env.HOME,
+        GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`,
+        GITHUB_TOKEN: 'fixture',
+        GITHUB_RUN_ID: '3',
+        GITHUB_REPOSITORY: repository,
+        GITHUB_EVENT_NAME: eventName,
+        GITHUB_EVENT_PATH: eventPath,
+        GITHUB_OUTPUT: output
+      }
+    })
+    const selection = readFileSync(output, 'utf8')
+      .split('\n')
+      .find(line => line.startsWith('selection='))
+    const result = JSON.parse(selection.slice('selection='.length))
+    if (details) return result
+    if (config === apple) {
+      const selected = Object.entries(result.steps.checks)
+        .filter(([, steps]) => steps.gate)
+        .map(([id]) => id)
+      if (result.jobs['swift-checks']) selected.push('swift-checks')
+      if (result.jobs.captures || result.jobs['capture-build'] || result.jobs['capture-shards'])
+        selected.push('captures')
+      return selected.sort()
+    }
+    return Object.keys(config.jobs)
+      .sort()
+      .filter(job => result.jobs[job])
+  } finally {
+    server.close()
+    rmSync(folder, { recursive: true, force: true })
+  }
 }
 
 test('ordinary and release PRs retry a failed matrix even for a workflow-only fix', async () => {
@@ -110,13 +153,26 @@ test('ordinary and release PRs retry a failed matrix even for a workflow-only fi
   }
 })
 
+test('renames invalidate both the old and new inputs', async () => {
+  assert.deepEqual(
+    await jobs([
+      {
+        status: 'renamed',
+        previous_filename: 'apps/docs/src/pages/index.astro',
+        filename: 'apps/playground-android/app/Main.kt'
+      }
+    ]),
+    ['accessibility', 'browser-contracts', 'native-android', 'native-android-device']
+  )
+})
+
 test('no change reuses every job', async () => {
   assert.deepEqual(await jobs([]), [])
 })
 
 test('unrelated workflows rerun nothing beyond their classified gates', async () => {
   assert.deepEqual(await jobs(['.github/workflows/stale.yml']), [])
-  assert.deepEqual(await jobs(['.github/workflows/deploy-mcp.yml']), ['mcp-node-20'])
+  assert.deepEqual(await jobs(['.github/workflows/deploy-mcp.yml']), ['mcp-evaluation', 'mcp-node-20'])
   assert.deepEqual(await jobs(['.github/workflows/publish-compose.yml']), ['native-android', 'native-android-device'])
 })
 
@@ -128,7 +184,10 @@ test('ci.yml calls no local reusable workflow, so other workflow files stay isol
 
 test('individual platform edits rerun only their jobs', async () => {
   const cases = new Map([
-    ['packages/compose/lumen/src/main/kotlin/Button.kt', ['mcp-node-20', 'native-android', 'native-android-device']],
+    [
+      'packages/compose/lumen/src/main/kotlin/Button.kt',
+      ['mcp-evaluation', 'mcp-node-20', 'native-android', 'native-android-device']
+    ],
     ['apps/playground-android/app/src/main/Main.kt', ['native-android', 'native-android-device']],
     [
       'apps/playground-android/Store/Screenshots/phone-04-components-dark.png',
@@ -137,24 +196,31 @@ test('individual platform edits rerun only their jobs', async () => {
     ['apps/playground-apple/Sources/App.swift', []],
     ['apps/playground-apple/Store/Screenshots/iphone-02-examples-light.png', ['accessibility', 'browser-contracts']],
     ['Package.resolved', []],
-    ['packages/swift/Sources/Lumen/Button.swift', ['mcp-node-20']],
+    ['packages/swift/Sources/Lumen/Button.swift', ['mcp-evaluation', 'mcp-node-20']],
     [
       'packages/react-native/src/Button.tsx',
-      ['accessibility', 'browser-contracts', 'mcp-node-20', 'react-native-captures']
+      ['accessibility', 'browser-contracts', 'mcp-evaluation', 'mcp-node-20', 'react-native-captures']
     ],
     ['apps/playground-react-native/App.tsx', ['accessibility', 'browser-contracts', 'react-native-captures']],
     ['apps/playground-harmony/index.ts', []],
     ['apps/playground-arkui/entry/src/main/ets/Index.ets', []],
     ['packages/dioxus/tests/doc_examples.rs', []],
-    ['packages/dioxus/assets/lumen-dots.generated.js', ['accessibility', 'browser-contracts', 'mcp-node-20']],
-    ['packages/gpui/src/lib.rs', ['mcp-node-20']],
-    ['packages/gpui-theme/themes/lumen-paper.json', ['accessibility', 'browser-contracts', 'mcp-node-20']],
-    ['packages/mcp/src/index.ts', ['mcp-node-20']]
+    [
+      'packages/dioxus/assets/lumen-dots.generated.js',
+      ['accessibility', 'browser-contracts', 'mcp-evaluation', 'mcp-node-20']
+    ],
+    ['packages/gpui/src/lib.rs', ['mcp-evaluation', 'mcp-node-20']],
+    [
+      'packages/gpui-theme/themes/lumen-paper.json',
+      ['accessibility', 'browser-contracts', 'mcp-evaluation', 'mcp-node-20']
+    ],
+    ['packages/mcp/src/index.ts', ['mcp-evaluation', 'mcp-node-20']]
   ])
 
   for (const [path, expected] of cases) assert.deepEqual(await jobs([path]), expected, path)
 
   assert.deepEqual(await jobs(['apps/playground-apple/Sources/App.swift', 'packages/mcp/src/index.ts']), [
+    'mcp-evaluation',
     'mcp-node-20'
   ])
 })
@@ -170,7 +236,7 @@ test('shared inputs, toolchains and unknown paths rerun every job', async () => 
     '.nvmrc',
     'turbo.json',
     'quality.yml',
-    'scripts/incremental-ci.mjs',
+    'scripts/incremental-ci.json',
     'scripts/classify-workflow-paths.mjs',
     'packages/core/src/index.ts',
     'tokens/lumen.tokens.json',
@@ -185,7 +251,12 @@ test('shared inputs, toolchains and unknown paths rerun every job', async () => 
 
 test('a follow-up selects web consumers and preserves independent native results', async () => {
   assert.deepEqual(await jobs(['apps/docs/src/pages/index.astro']), ['accessibility', 'browser-contracts'])
-  assert.deepEqual(await jobs(['packages/react/src/Button.tsx']), ['accessibility', 'browser-contracts', 'mcp-node-20'])
+  assert.deepEqual(await jobs(['packages/react/src/Button.tsx']), [
+    'accessibility',
+    'browser-contracts',
+    'mcp-evaluation',
+    'mcp-node-20'
+  ])
   assert.deepEqual(await jobs(['tests/a11y/component-interactions.spec.ts']), ['accessibility', 'browser-contracts'])
   assert.deepEqual(await jobs(['.changeset/fix-button.md']), [])
   assert.deepEqual(await jobs([], 'feat/button', 'Accessibility checks (2/2)', { olderSuccess: true }), [
@@ -199,7 +270,7 @@ test('no reuse for an uncertain comparison, different base or PR, stale run or f
     { labels: ['ci:full'] },
     { prior: { created_at: new Date(0).toISOString() } },
     { prior: { pull_requests: [{ number: 2, base: { sha: baseSha }, head: { sha: previous } }] } },
-    { prior: { pull_requests: [{ number: 1, base: { sha: previous }, head: { sha: previous } }] } }
+    { prior: { display_title: `PR #1 · base ${previous}` } }
   ])
     assert.deepEqual(await jobs([], 'feat/button', '', options), all)
   assert.deepEqual(await jobs(Array(300).fill('packages/mcp/index.ts')), all)
@@ -207,7 +278,7 @@ test('no reuse for an uncertain comparison, different base or PR, stale run or f
 
 test('Apple requires both Swift lanes and the complete capture pipeline, including comparison', async () => {
   const selected = (paths, failed = '') => jobs(paths, 'feat/apple', failed, { config: apple })
-  const every = Object.keys(apple.jobs).sort()
+  const every = appleSurfaces
   assert.deepEqual(await selected(['docs/guide.md']), ['visual'])
   assert.deepEqual(await selected(['packages/swift/Sources/Lumen/Button.swift']), [
     'captures',
@@ -220,9 +291,14 @@ test('Apple requires both Swift lanes and the complete capture pipeline, includi
   for (const name of ['Build native capture products', 'Apple capture group 3', 'Apple captures'])
     assert.deepEqual(await selected([], name), ['captures'])
   const workflow = readFileSync(new URL('../.github/workflows/apple-native.yml', import.meta.url), 'utf8')
-  for (const step of Object.values(apple.requiredSteps)) assert.ok(workflow.includes(`- name: ${step}\n`))
-  for (const id of every)
-    assert.ok(workflow.includes(`steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-${id} != 'false'`))
+  for (const job of Object.values(apple.jobs))
+    for (const step of Object.values(job.steps ?? {})) assert.ok(workflow.includes(`- name: ${step.name}\n`))
+  for (const id of ['capture-build', 'capture-shards', 'swift-checks']) {
+    assert.ok(workflow.includes(`fromJSON(steps.incremental.outputs.jobs)['${id}']`))
+  }
+  assert.ok(workflow.includes('fromJSON(steps.incremental.outputs.jobs).captures'))
+  assert.equal(apple.jobs.captures.steps.comparison.name, 'Compare the complete native catalog')
+  assert.equal(apple.jobs.checks.steps.gate.name, 'Run equivalent Apple gate')
 })
 
 test('the initial scope and follow-up graph both cover native capture inputs', async () => {
@@ -237,7 +313,7 @@ test('the initial scope and follow-up graph both cover native capture inputs', a
     assert.deepEqual(await jobs([path]), [
       'accessibility',
       'browser-contracts',
-      ...(path.endsWith('native-components.ts') ? ['mcp-node-20'] : []),
+      ...(path.endsWith('native-components.ts') ? ['mcp-evaluation', 'mcp-node-20'] : []),
       'native-android-device',
       'react-native-captures'
     ])
@@ -256,10 +332,7 @@ test('Apple placeholders require an older real execution and cannot conceal miss
   assert.deepEqual(await selected({ 'Apple visual': 'skipped' }, true), [])
   assert.deepEqual(await selected({ 'Apple visual': 'failure' }, true), ['visual'])
   assert.deepEqual(await selected({ 'Apple captures': 'skipped' }), ['captures'])
-  assert.deepEqual(
-    await jobs(['tests/visual/baselines.json'], 'feat/apple', '', { config: apple }),
-    Object.keys(apple.jobs).sort()
-  )
+  assert.deepEqual(await jobs(['tests/visual/baselines.json'], 'feat/apple', '', { config: apple }), appleSurfaces)
   assert.deepEqual(await jobs(['packages/react-native/src/Button.tsx'], 'feat/apple', '', { config: apple }), [
     'react-native',
     'visual'
@@ -292,24 +365,28 @@ test('Figma native exports are independent and the candidate requires selected r
   assert.deepEqual(await selected('apps/playground-android/app/build.gradle.kts'), ['mobile-exports'])
   assert.deepEqual(await selected('apps/figma-plugin/src/convert.ts'), ['apple-exports', 'mobile-exports'])
   assert.deepEqual(await selected('tests/figma/editor.spec.ts'), [])
-  const results = result =>
-    gate({
+  const results = result => {
+    const needs = {
       plan: {
         result: 'success',
         outputs: { jobs: JSON.stringify({ 'apple-exports': false, 'mobile-exports': true }) }
       },
       'apple-exports': { result: 'skipped' },
       'mobile-exports': { result }
-    })
-  assert.deepEqual(results('success'), [])
-  for (const result of ['failure', 'cancelled', 'skipped']) assert.equal(results(result).length, 1)
+    }
+    return spawnSync('quality', ['ci', 'incremental', 'gate'], {
+      env: { ...process.env, INCREMENTAL_CI_NEEDS: JSON.stringify(needs) }
+    }).status
+  }
+  assert.equal(results('success'), 0)
+  for (const result of ['failure', 'cancelled', 'skipped']) assert.equal(results(result), 1)
 })
 
 test('standalone workflows only reuse on PRs with a successful plan and matching inputs', async () => {
   for (const config of [figma, gpui, dioxus]) {
     const ids = Object.keys(config.jobs).sort()
     const workflow = readFileSync(new URL(`../.github/workflows/${config.workflow}`, import.meta.url), 'utf8')
-    assert.ok(workflow.includes(`plan --config scripts/incremental-${config.workflow.slice(0, -4)}.json`))
+    assert.ok(workflow.includes(`config: ${config.path}`))
     if (config === figma) {
       assert.ok(workflow.includes('needs: [plan, apple-exports, mobile-exports]'))
       assert.ok(workflow.includes('command: gate'))
@@ -320,16 +397,12 @@ test('standalone workflows only reuse on PRs with a successful plan and matching
     for (const id of ids) {
       const job = workflow.split(`\n  ${id}:\n`)[1].split('\n    runs-on:')[0]
       assert.ok(job.includes('needs: plan'))
-      assert.ok(job.includes(`needs.plan.result != 'success' || needs.plan.outputs.run-${id} != 'false'`))
+      const selector = id.includes('-') ? `['${id}']` : `.${id}`
+      assert.ok(job.includes(`needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs)${selector}`), id)
     }
     const run = (paths, options = {}) => jobs(paths, 'feat/pr', '', { config, ...options })
     assert.deepEqual(await run(['docs/guide.md']), [])
-    for (const path of [
-      'unknown.txt',
-      'pnpm-lock.yaml',
-      'scripts/incremental-ci.mjs',
-      `.github/workflows/${config.workflow}`
-    ])
+    for (const path of ['unknown.txt', 'pnpm-lock.yaml', config.path, `.github/workflows/${config.workflow}`])
       assert.deepEqual(await run([path]), ids)
     for (const options of [
       { eventName: 'push' },
@@ -348,12 +421,12 @@ test('live PR links cannot replace the event base or the job head', async () => 
   for (const prior of [
     { display_title: undefined },
     { display_title: `PR #1 · base ${previous}`, pull_requests },
-    { display_title: `PR #2 · base ${baseSha}`, pull_requests },
-    { pull_requests: [] },
-    { pull_requests: [...pull_requests, ...pull_requests] }
+    { display_title: 'unrecorded base', pull_requests }
   ])
     assert.deepEqual(await jobs([], 'feat/example', '', { prior, olderSuccess: true }), all)
+  assert.deepEqual(await jobs([], 'feat/example', '', { prior: { pull_requests: [] } }), all)
   for (const config of [ci, apple, dioxus, gpui, figma]) {
+    assert.equal(config.baseFromRunName, true)
     const source = readFileSync(new URL(`../.github/workflows/${config.workflow}`, import.meta.url), 'utf8')
     assert.ok(
       source.includes(
@@ -382,7 +455,7 @@ test('MCP source readers and Swift version checks invalidate their previous resu
     '.github/scripts/apple-capture-products.mjs',
     '.github/scripts/apple-capture-shard.mjs'
   ]) {
-    assert.deepEqual(await jobs([path], 'feat/apple', '', { config: apple }), Object.keys(apple.jobs).sort())
+    assert.deepEqual(await jobs([path], 'feat/apple', '', { config: apple }), appleSurfaces)
   }
   for (const path of ['docs/native-components.md', 'docs/playgrounds.md', 'docs/ai-usage.md']) {
     assert.ok(classifyApplePaths([path]).swift, path)
@@ -408,26 +481,29 @@ test('matrix retries isolate failed lanes and respect shared and lane-specific i
   const selected = (config, paths, failed = '', options = {}) =>
     jobs(paths, 'feat/example', failed, { config, details: true, ...options })
   const browser = 'browser-contracts'
+  const lanes = (result, id) => result.matrix[id].include.map(row => row.lane)
   const framework = await selected(ci, ['tests/frameworks/list-box.spec.ts'])
-  assert.deepEqual(framework.matrices[browser], ['frameworks'])
+  assert.deepEqual(lanes(framework, browser), ['frameworks'])
   const failed = await selected(ci, ['tests/frameworks/list-box.spec.ts'], 'Browser interaction contracts (motion)')
-  assert.deepEqual(failed.matrices[browser], ['frameworks', 'motion'])
+  assert.deepEqual(lanes(failed, browser), ['frameworks', 'motion'])
   const shared = await selected(ci, ['pnpm-lock.yaml'])
-  assert.deepEqual(shared.matrices[browser], ['interactions-1', 'interactions-2', 'frameworks', 'motion'])
+  assert.deepEqual(lanes(shared, browser), ['interactions-1', 'interactions-2', 'frameworks', 'motion'])
   const watch = await selected(apple, [], 'Run Apple watch')
-  assert.deepEqual(watch.matrices['swift-checks'], ['watch'])
+  assert.deepEqual(lanes(watch, 'swift-checks'), ['watch'])
   const examples = await selected(gpui, [], 'GPUI example (showcase)')
-  assert.deepEqual(examples.matrices.examples, ['showcase'])
+  assert.deepEqual(lanes(examples, 'examples'), ['showcase'])
   const fallback = await selected(ci, [], '', { unavailable: true })
   assert.equal(fallback.full, true)
   assert.equal(fallback.jobs[browser], true)
-  assert.equal(fallback.matrices, undefined)
+  assert.deepEqual(lanes(fallback, browser), lanes(shared, browser))
 })
 
 test('MCP evaluation requires a successful workspace step on its own matching revision', async () => {
   const run = (paths, options = {}) =>
-    jobs(paths, 'feat/mcp', '', { details: true, ...options }).then(result => result.jobs['mcp-node-20:workspace'])
+    jobs(paths, 'feat/mcp', '', { details: true, ...options }).then(result => result.jobs['mcp-evaluation'])
   const workspace = 'Build workspace (22.x)'
+  assert.deepEqual(ci.jobs['mcp-evaluation'].paths, ci.jobs['mcp-node-20'].paths)
+  assert.equal(ci.jobs['mcp-evaluation'].steps.evaluate.name, 'Run MCP quality evaluations')
   assert.equal(await run(['tests/frameworks/list-box.spec.ts']), false)
   assert.equal(await run(['packages/mcp/evaluations/search-cases.json']), true)
   assert.equal(await run([], { missingStep: workspace }), true)

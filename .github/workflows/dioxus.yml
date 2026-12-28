@@ -80,17 +80,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      run-compatibility: ${{ steps.plan.outputs.run-compatibility }}
-      run-renderers: ${{ steps.plan.outputs.run-renderers }}
+      jobs: ${{ steps.plan.outputs.jobs }}
     steps:
+      # The planner reads only its configuration from the checkout.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: scripts
           persist-credentials: false
       - id: plan
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/incremental-ci.mjs plan --config scripts/incremental-dioxus.json
+        uses: santi020k/quality/actions/incremental-ci@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
+        with:
+          config: scripts/incremental-dioxus.json
 
   crate:
     name: lumen-dioxus crate
@@ -128,7 +128,7 @@ jobs:
 
       # The generators format their output with the workspace's pinned Biome.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 24
@@ -172,7 +172,7 @@ jobs:
   compatibility:
     needs: plan
     name: MSRV, WebAssembly and binary sizes
-    if: ${{ !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-compatibility != 'false') }}
+    if: ${{ !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs).compatibility) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
@@ -236,7 +236,7 @@ jobs:
     needs: plan
     name: Native and desktop gallery
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
-    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-renderers != 'false') }}
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs).renderers) }}
     runs-on: xcode-27
     timeout-minutes: 40
     defaults:

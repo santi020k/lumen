@@ -25,13 +25,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      run-native-android: ${{ steps.paths.outputs.android == 'true' && steps.incremental.outputs.run-native-android != 'false' }}
-      run-native-android-device: ${{ steps.paths.outputs.android == 'true' && steps.incremental.outputs.run-native-android-device != 'false' }}
-      browser-lanes: ${{ steps.incremental.outputs.matrix-browser-contracts }}
-      run-mcp-evaluation: ${{ steps.incremental.outputs.run-mcp-node-20-workspace }}
-      run-browser-contracts: ${{ steps.paths.outputs.playwright == 'true' && steps.incremental.outputs.run-browser-contracts != 'false' }}
-      run-react-native-captures: ${{ steps.paths.outputs.react-native-captures == 'true' && steps.incremental.outputs.run-react-native-captures != 'false' }}
-      run-mcp-node-20: ${{ steps.paths.outputs.mcp == 'true' && steps.incremental.outputs.run-mcp-node-20 != 'false' }}
+      # Each job runs only when its paths apply and the planner found no reusable success.
+      run-native-android: ${{ steps.paths.outputs.android == 'true' && fromJSON(steps.incremental.outputs.jobs)['native-android'] }}
+      run-native-android-device: ${{ steps.paths.outputs.android == 'true' && fromJSON(steps.incremental.outputs.jobs)['native-android-device'] }}
+      matrix: ${{ steps.incremental.outputs.matrix }}
+      run-mcp-evaluation: ${{ fromJSON(steps.incremental.outputs.jobs)['mcp-evaluation'] }}
+      run-browser-contracts: ${{ steps.paths.outputs.playwright == 'true' && fromJSON(steps.incremental.outputs.jobs)['browser-contracts'] }}
+      run-react-native-captures: ${{ steps.paths.outputs.react-native-captures == 'true' && fromJSON(steps.incremental.outputs.jobs)['react-native-captures'] }}
+      run-mcp-node-20: ${{ steps.paths.outputs.mcp == 'true' && fromJSON(steps.incremental.outputs.jobs)['mcp-node-20'] }}
       bundle-size: ${{ steps.paths.outputs.bundle-size }}
       compatibility: ${{ steps.paths.outputs.compatibility }}
       consumer-packages: ${{ steps.paths.outputs.consumer-packages }}
@@ -40,7 +41,7 @@ jobs:
       mcp: ${{ steps.paths.outputs.mcp }}
       native-contracts: ${{ steps.paths.outputs.native-contracts }}
       npm-packages: ${{ steps.paths.outputs.npm-packages }}
-      run-accessibility: ${{ steps.paths.outputs.playwright == 'true' && steps.incremental.outputs.run-accessibility != 'false' }}
+      run-accessibility: ${{ steps.paths.outputs.playwright == 'true' && fromJSON(steps.incremental.outputs.jobs).accessibility }}
       react-native-captures: ${{ steps.paths.outputs.react-native-captures }}
       release-pr: ${{ steps.release.outputs.value }}
       skip-changelog: ${{ steps.release.outputs.skip-changelog }}
@@ -80,8 +81,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          # Path classification reads commit history and this script only: skip file
-          # contents for the history and check out just the classifier.
+          # Path classification reads commit history, the classifier and the planner
+          # configuration only: skip file contents for the history and check out scripts.
           filter: blob:none
           sparse-checkout: scripts
           persist-credentials: false
@@ -100,18 +101,19 @@ jobs:
 
       - name: Check earlier CI jobs for this pull request
         id: incremental
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/incremental-ci.mjs plan --config scripts/incremental-ci.json
+        uses: santi020k/quality/actions/incremental-ci@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
+        with:
+          config: scripts/incremental-ci.json
 
   preflight:
     name: Fast repository checks
     needs: classify
-    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
     with:
       cache-save: default-branch
       node-version: 22.x
       timeout-minutes: 10
+      version-file: .quality-version
       command: pnpm run ci:preflight
 
   native-android:
@@ -134,7 +136,7 @@ jobs:
         uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -188,7 +190,7 @@ jobs:
         uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -317,9 +319,9 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix:
-        # Independent suites run side by side; the interaction suite is split in two.
-        lane: ${{ fromJSON(needs.classify.outputs.browser-lanes || '["interactions-1","interactions-2","frameworks","motion"]') }}
+      # Independent suites run side by side; the interaction suite is split in two. The lanes
+      # live in scripts/incremental-ci.json, and the planner supplies each lane id as matrix.lane.
+      matrix: ${{ fromJSON(needs.classify.outputs.matrix)['browser-contracts'] }}
     env:
       # Reuse the package builds that the build job publishes for identical inputs.
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
@@ -328,7 +330,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -399,7 +401,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -462,7 +464,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -508,7 +510,7 @@ jobs:
 
       # pnpm and Vitest need a newer Node than the published server.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -558,7 +560,7 @@ jobs:
       # Turbo's remote cache serves the task outputs. A GitHub Actions copy of .turbo/cache saved here
       # would belong to this pull request alone and push main's shared caches out of the 10 GB limit.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: ${{ matrix.node-version }}
@@ -569,7 +571,7 @@ jobs:
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-quality@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
 
       - name: Resolve release pull request scope
         id: release-scope

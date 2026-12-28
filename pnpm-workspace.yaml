@@ -156,6 +156,11 @@ minimumReleaseAgeExclude:
   - "@santi020k/site@1.1.0"
   - "@santi020k/tilde"
   - "@santi020k/tilde-*"
+  # Exact first-party releases pinned only by the Figma export compatibility fixtures.
+  - "@santi020k/lumen-astro@7.1.0"
+  - "@santi020k/lumen-core@7.1.0"
+  - "@santi020k/lumen-elements@7.1.0"
+  - "@santi020k/lumen-react@7.1.0"
 minimumReleaseAgeStrict: true
 overrides:
   # The Figma export fixtures verify exact releases; keep each pinned adapter on the core it shipped with.
