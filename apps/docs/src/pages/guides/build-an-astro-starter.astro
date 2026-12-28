@@ -20,7 +20,7 @@ const verifyCommands = starterSetupCommands.map(({ value, label, language }) => 
   value,
   label,
   language,
-  code: ['validate', 'build', 'audit:site', 'preview'].map(script => `${value} run ${script}`).join('\n')
+  code: ['validate', 'build:production', 'audit:site', 'preview'].map(script => `${value} run ${script}`).join('\n')
 }))
 
 const guide = getGuide('/guides/build-an-astro-starter')
@@ -202,7 +202,9 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
           <p>
             Run <code>npm run check:production</code> or <code>pnpm run check:production</code>{' '}
             to find demo forms, sample data and placeholder links before launch.
-            Set <code>PUBLIC_SITE_URL</code> in your build environment to your production origin.{' '}
+            The production build runs this check before generating files.
+            Set <code>PUBLIC_SITE_URL</code> to your production origin and <code>PUBLIC_BASE_PATH</code>
+            if your host serves the site under a subdirectory.{' '}
             <Link href="https://og.santi020k.com/">Santi020k OG</Link> creates a social card for each
             page and post. <Link href="https://site.santi020k.com/">Santi020k Site</Link> checks
             metadata, internal links and sitemap coverage before deployment.
@@ -212,7 +214,9 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
         <Prose>
           <p>
             Deploy the generated <code>dist/</code> directory with a host that supports static Astro
-            sites. The MIT license allows personal and commercial use. Keep its copyright and license
+            sites. The README includes recipes for Cloudflare Pages, Vercel, Netlify and GitHub Pages.
+            To enable GitHub Actions checks, copy <code>ci/verify.yml</code> into an unused file
+            in <code>.github/workflows/</code>. The MIT license allows personal and commercial use. Keep its copyright and license
             notice with copies or substantial portions of the starter.
           </p>
         </Prose>

@@ -193,22 +193,26 @@ Mac application record.
 Xcode Cloud automatically runs `apps/playground-apple/ci_scripts/ci_post_clone.sh`. For release
 tags, the script derives `MARKETING_VERSION` from the tag and uses Xcode Cloud's positive integer
 `CI_BUILD_NUMBER` plus the documented one-build migration offset for `CURRENT_PROJECT_VERSION`.
-Before changing versions, it verifies a verified stable Xcode 27.0 or 27.2 toolchain with its matching iOS SDK and a
+Before changing versions, it checks for a verified Xcode 27.0, 27.2 or 27.3 build with its matching iOS SDK and a
 non-beta macOS image. Other private Xcode Cloud workflows retain the committed development versions.
 For that private-repository flow, GitHub holds no Apple certificates, provisioning profiles, or
 App Store Connect keys; the `app-store` environment is an approval boundary for creating the tag.
 Like the public delivery workflow, each launcher runs
 `check-approved-release-revision.mjs --require-current-approval` before it pushes the tag.
 
-Public open-source repositories use standard GitHub-hosted runners. Apple validation and store delivery use
-Xcode 27.2 on the `xcode-27` image, including the iOS 27.2 simulator for native captures. Private
-repositories use Xcode Cloud. The toolchain guard rejects prerelease tools.
+Public open-source repositories use standard GitHub-hosted runners on the `xcode-27` image.
+Apple checks run on the newest stable Xcode installed on the image, which
+`scripts/apple-toolchain.mjs` selects. It rejects betas and release candidates. Simulators use
+the newest installed runtime of the same major version that the selected SDK supports. Swift build
+caches use the exact Xcode build. Apple CI and published-package checks require a build and SDK
+pair accepted by `check-app-store-toolchain.sh`. Verify new builds against Apple's release notes
+before adding them to the guard. Signed store delivery retains its Xcode 27.2 pin. Private repositories use Xcode Cloud.
 
 `apple-native.yml` preserves the five required checks for Swift, the packed React Native iOS
 consumer, native component captures, docs visual regressions and framework visual regressions.
 When Swift is selected, two macOS jobs run in parallel. One runs Swift tests, API checks and clean
-consumers. The other runs the watch UI tests on a dedicated watchOS 27.2 simulator. The required
-`Apple swift` check runs on Linux and verifies that both jobs passed.
+consumers. The other runs the watch UI tests on a dedicated watchOS simulator for the selected
+Xcode. The required `Apple swift` check runs on Linux and verifies that both jobs passed.
 
 Native captures are split into four disjoint groups from the generated catalog. The required
 `Apple captures` check fails unless every group succeeds and the complete catalog passes the

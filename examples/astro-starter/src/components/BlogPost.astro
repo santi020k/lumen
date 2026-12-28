@@ -30,7 +30,7 @@ import {
   postDateTime,
   readingMinutes
 } from '../lib/posts'
-import { starterDetailHref, starterFeedHref, starterHref, starterPageHref } from '../site'
+import { site, starterDetailHref, starterFeedHref, starterHref, starterPageHref } from '../site'
 import PostCover from './blog/PostCover.astro'
 
 interface Props {
@@ -45,7 +45,7 @@ const { Content, headings } = await render(post.entry)
 const contents = postContents(headings)
 const { newer, older } = getAdjacentPosts(await getPublishedPosts(), post.id)
 
-const landingHref = starterPageHref(basePath, 'landing')
+const landingHref = site.features.starterPromo && starterPageHref(basePath, 'landing')
 const blogHref = starterPageHref(basePath, 'blog') ?? starterHref(basePath)
 const postHref = (id: string) => starterDetailHref(basePath, 'blog', id)
 const feedHref = starterFeedHref(basePath)

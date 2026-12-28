@@ -458,7 +458,7 @@ const latestPosts = blogHref ? (await getPublishedPosts()).slice(0, 3) : []
 
     // The contact link leaves the case study for the form below. Close first, wait for Lumen to return
     // focus to the card, then move the reader and their focus to the form.
-    dialog.querySelector('[data-project-contact]')?.addEventListener('click', event => {
+    dialog.querySelector<HTMLAnchorElement>('a[data-project-contact]')?.addEventListener('click', event => {
       if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
 
       event.preventDefault()

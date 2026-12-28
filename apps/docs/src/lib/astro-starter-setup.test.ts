@@ -28,12 +28,38 @@ const unpackStarter = () => {
       writeFileSync(join(cwd, file), contents)
     },
     run: (script: string, input = '') =>
-      spawnSync(process.execPath, [script], { cwd, encoding: 'utf8', input, timeout: 5000 })
+      spawnSync(process.execPath, [script], {
+        cwd,
+        env: { ...process.env, PUBLIC_SITE_URL: '', PUBLIC_BASE_PATH: '' },
+        encoding: 'utf8',
+        input,
+        timeout: 5000
+      })
   }
 }
 
 const portfolioSetup = (confirmation: string) =>
-  ['portfolio', 'Acacia', '', '', '', '', '', '', '', '', 'paper', 'dark', 'n', confirmation, ''].join('\n')
+  [
+    'portfolio',
+    'Acacia',
+    ...Array<string>(7).fill(''),
+    '',
+    '', // Branding and promotion
+    '',
+    '',
+    '',
+    'n', // Images and metadata
+    '',
+    '',
+    '',
+    '', // Footer
+    '',
+    'paper',
+    'dark',
+    'n',
+    confirmation,
+    ''
+  ].join('\n')
 
 test('setup previews the selection, waits for confirmation and preserves custom data on reruns', ({
   onTestFinished
@@ -42,6 +68,8 @@ test('setup previews the selection, waits for confirmation and preserves custom 
   onTestFinished(starter.cleanup)
   const file = 'site.config.json'
   const custom = {
+    pages: { portfolio: { title: 'Our work', custom: true }, about: { title: 'About us' } },
+    footer: { text: 'none', credit: false },
     brand: { extra: 'keep', author: { name: 'Acacia team' } },
     navigation: { labels: { portfolio: 'My projects' } },
     social: [{ label: 'Profile', href: 'https://acacia.test/a,b', extra: true }],
@@ -54,7 +82,10 @@ test('setup previews the selection, waits for confirmation and preserves custom 
   const declined = starter.run('setup.mjs', portfolioSetup('no'))
   expect(declined.status).toBe(0)
   expect(declined.stdout).toContain('Preview')
-  expect(declined.stdout).toContain('/portfolio')
+  expect(declined.stdout).toContain('  /  Portfolio (home)')
+  expect(declined.stdout).toContain('/work/[slug]')
+  expect(declined.stdout).not.toContain('/portfolio')
+  expect(declined.stdout).not.toContain('redirects to')
   expect(starter.read(file)).toBe(before)
   const accepted = starter.run('setup.mjs', portfolioSetup('yes'))
   expect(accepted.status).toBe(0)
@@ -67,7 +98,7 @@ test('setup previews the selection, waits for confirmation and preserves custom 
     appearance: { theme: 'paper', mode: 'dark' },
     features: { search: false }
   })
-  expect(starter.run('setup.mjs', '\n'.repeat(13)).stdout).toContain('No changes')
+  expect(starter.run('setup.mjs', '\n'.repeat(40)).stdout).toContain('No changes')
   expect(starter.read(file)).toBe(saved)
   expect(starter.read('src/routes/dashboard.astro')).toBe('My custom dashboard')
 })
@@ -93,4 +124,32 @@ test('readiness flags demo data and links only for selected templates', ({ onTes
     expect(result.stdout).toContain(value)
   expect(result.stdout).not.toContain('ContactForm.astro')
   expect(result.stdout).not.toContain('src/content/blog')
+})
+
+test('production checks rendered metadata and local files without flagging hidden landing demos', ({
+  onTestFinished
+}) => {
+  const starter = unpackStarter()
+  onTestFinished(starter.cleanup)
+  const config = {
+    templates: ['landing'],
+    branding: 'production',
+    url: 'https://acacia.studio',
+    brand: {
+      name: 'Acacia',
+      shortName: 'Studio',
+      description: 'Architecture studio in Bogotá',
+      author: { name: 'Acacia team', url: 'https://acacia.studio' }
+    },
+    navigation: { footerLinks: [] },
+    footer: { credit: false },
+    pages: { landing: { title: 'Free Astro Landing Page Template', image: '/missing.png' } }
+  }
+  starter.write('site.config.json', JSON.stringify(config))
+  const result = starter.run('production-check.mjs')
+  expect(result.status).toBe(1)
+  expect(result.stdout).toContain('Free Astro Landing Page Template')
+  expect(result.stdout).toContain('/missing.png')
+  starter.write('site.config.json', JSON.stringify({ ...config, pages: {} }))
+  expect(starter.run('production-check.mjs').status).toBe(0)
 })

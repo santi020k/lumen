@@ -13,7 +13,7 @@ import VisuallyHidden from '@santi020k/lumen-astro/components/VisuallyHidden'
 import { formatPostDate, getPublishedPosts, postDateTime } from '../lib/posts'
 import { getPublishedProjects } from '../lib/projects'
 import { starterThemes } from '../scripts/themes'
-import { isStarterPageEnabled, type StarterPageId, starterDetailHref, starterHref, starterPages } from '../site'
+import { isStarterPageEnabled, type StarterPageId, site, starterDetailHref, starterHref, starterPages } from '../site'
 import { products } from './store/products'
 
 interface Props {
@@ -68,7 +68,7 @@ const pageIcons: Record<StarterPageId, string> = {
   type. `src/scripts/command-menu.ts` adds the shortcut, arrow keys, group headings, and result count.
   The header trigger in `StarterLayout.astro` stays hidden until that script runs.
 -->
-<Dialog id="starter-command" class="starter-command-dialog" aria-label="Search the starter">
+<Dialog id="starter-command" class="starter-command-dialog" aria-label={site.features.starterPromo ? 'Search the starter' : 'Search the site'}>
   <Command class="starter-command">
     <div class="starter-command-search">
       <Icon name="search" decorative />
@@ -92,7 +92,7 @@ const pageIcons: Record<StarterPageId, string> = {
     <div class="starter-command-body" tabindex="-1" data-starter-command-body>
       <div id="starter-command-list" class="starter-command-list" role="listbox" aria-label="Results">
         <div class="starter-command-group" role="presentation" data-starter-command-group>
-          <div id="starter-command-heading-templates" class="starter-command-heading" aria-hidden="true">Templates</div>
+          <div id="starter-command-heading-templates" class="starter-command-heading" aria-hidden="true">{site.features.starterPromo ? 'Templates' : 'Pages'}</div>
           <div role="group" aria-labelledby="starter-command-heading-templates">
             {starterPages.map(page => (
               <a
@@ -105,7 +105,7 @@ const pageIcons: Record<StarterPageId, string> = {
               >
                 <Icon name={pageIcons[page.id]} decorative />
                 <span class="starter-command-label">
-                  {page.label}<VisuallyHidden> template</VisuallyHidden>
+                  {page.label}<VisuallyHidden>{site.features.starterPromo ? ' template' : ' page'}</VisuallyHidden>
                 </span>
                 <span class="starter-command-meta starter-command-meta-wide">{page.title}</span>
                 <Icon name="check" class="starter-command-check" decorative />

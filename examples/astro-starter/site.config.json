@@ -1,6 +1,7 @@
 {
   "version": 1,
   "url": null,
+  "branding": "starter",
   "templates": ["landing", "ecommerce", "dashboard", "portfolio", "blog"],
   "home": "landing",
   "brand": {
@@ -8,12 +9,16 @@
     "shortName": "Astro starter",
     "locale": "en",
     "logo": null,
+    "favicon": null,
+    "touchIcon": null,
+    "socialImage": null,
     "author": {
       "name": "Santiago Molina",
       "url": "https://santi020k.com"
     },
     "credit": "santi020k"
   },
+  "pages": {},
   "navigation": {
     "labels": {},
     "footerTitle": "Lumen UI",
@@ -24,6 +29,7 @@
       { "label": "Astro Themes listing", "href": "https://astro.build/themes/details/lumen-astro-starter/" }
     ]
   },
+  "footer": {},
   "social": [],
   "appearance": {
     "theme": "harbor",

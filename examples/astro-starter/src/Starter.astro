@@ -1,7 +1,7 @@
 ---
 import StarterLayout from './layouts/StarterLayout.astro'
 import type { BlogPost } from './lib/posts'
-import { findStarterPage, type StarterPageId, starterHref } from './site'
+import { findStarterPage, type StarterPageId, site, starterHref } from './site'
 
 interface CommonProps {
   /** Root-relative prefix of every starter link, without a trailing slash. */
@@ -37,10 +37,18 @@ const preview =
   Astro.site && page !== 'not-found' && (post !== undefined || pageMeta !== undefined)
     ? new URL(starterHref(basePath, `og/${path || 'index'}.png`), Astro.site).href
     : undefined
+// `pages.<id>.image` covers its template page; `brand.socialImage` covers every other page, detail pages included.
+const configuredImage =
+  post !== undefined || detail !== undefined ? site.socialImage : (pageMeta?.image ?? site.socialImage)
+const socialUrl = (image: string | undefined) => {
+  if (!image?.startsWith('/')) return image
+  return Astro.site ? new URL(starterHref(basePath, image), Astro.site).href : undefined
+}
 ---
 
 <StarterLayout
-  socialImage={socialImage ?? preview}
+  {...(configuredImage || socialImage ? {} : { socialImageWidth: 1200, socialImageHeight: 630 })}
+  socialImage={socialImage ?? socialUrl(configuredImage) ?? preview}
   {...layoutProps}
   article={post
     ? {

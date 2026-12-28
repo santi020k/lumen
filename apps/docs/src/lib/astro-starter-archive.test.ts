@@ -11,6 +11,9 @@ test('ships a standalone source project with every route, its content, and insta
   for (const file of [
     'AGENTS.md',
     'CLAUDE.md',
+    '.env.example',
+    'env.mjs',
+    'ci/verify.yml',
     'pawl.config.ts',
     'quality.yml',
     'LICENSE',
@@ -25,6 +28,7 @@ test('ships a standalone source project with every route, its content, and insta
     'production-check.mjs',
     'src/lib/site-config.ts',
     'src/lib/site-settings.ts',
+    'src/lib/site-metadata.ts',
     'src/lib/site-config-file.ts',
     'src/lib/starter-routes.ts',
     'src/pages/apple-touch-icon.png.ts',
@@ -77,7 +81,17 @@ test('ships a standalone source project with every route, its content, and insta
   const source = strFromU8(manifest)
   expect(source).not.toMatch(/(?:workspace|catalog|file|link):/u)
   const metadata: unknown = JSON.parse(source)
-  for (const script of ['setup', 'check:production', 'check', 'lint', 'format', 'doctor', 'spell', 'validate']) {
+  for (const script of [
+    'setup',
+    'build:production',
+    'check:production',
+    'check',
+    'lint',
+    'format',
+    'doctor',
+    'spell',
+    'validate'
+  ]) {
     expect(metadata).toHaveProperty(['scripts', script], expect.any(String))
   }
   for (const tool of ['astro-doctor', 'pawl', 'quality', 'tilde']) {
@@ -105,7 +119,9 @@ test('ships a standalone source project with every route, its content, and insta
     true
   )
   expect(Object.keys(archive).every(path => path.startsWith(prefix))).toBe(true)
-  expect(Object.keys(archive).some(path => /(?:node_modules|\.env|\/dist\/|\.astro\/)/u.test(path))).toBe(false)
+  const paths = Object.keys(archive)
+  expect(paths.filter(path => path.includes('.env'))).toEqual([`${prefix}.env.example`])
+  expect(paths.some(path => /(?:node_modules|\/dist\/|\.astro\/|\.github\/workflows\/)/u.test(path))).toBe(false)
   expect(buildAstroStarterArchive()).toEqual(buildAstroStarterArchive())
 })
 

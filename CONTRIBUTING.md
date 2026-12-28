@@ -162,11 +162,13 @@ preparation and performance budgets run on every push. GitHub still runs its ful
   against `origin/main`. A GitHub pull request label is unavailable to the local hook.
 - Install stable Rust with Clippy, rustfmt, the `wasm32-unknown-unknown` target and the crates'
   minimum toolchains. Build products stay under the user cache outside the checkout.
-- On macOS install CocoaPods and full Xcode with the iOS and watchOS 27.2 simulator runtimes.
-  Set `DEVELOPER_DIR` to choose an Xcode. The hook prefers Xcode 27.2 when available and creates
-  disposable devices for the Watch, iPhone and iPad checks. Other installed Xcode versions can
-  run the local tests. Release approval still requires the verified CI toolchain. Other systems
-  leave Apple and Darwin screenshot checks to macOS CI.
+- On macOS install CocoaPods and a stable full Xcode with its iOS and watchOS simulator runtimes.
+  The hook uses the newest installed stable Xcode, as Apple CI does, and never selects a beta or
+  release candidate. Set `DEVELOPER_DIR` to choose another stable Xcode. The hook creates
+  disposable Watch, iPhone and iPad devices on the newest installed runtime that the selected
+  SDK supports. The Swift package check also requires a verified App Store toolchain. Release
+  approval still requires the verified CI toolchain. Other systems leave Apple and Darwin
+  screenshot checks to macOS CI.
 - For Android install JDK 21, SDK command-line tools, platform-tools, platforms 37.0 and 37.1,
   build-tools 36.0.0, the React Native NDK, the emulator and the Android 35 Google APIs image
   for the host architecture. Set `ANDROID_HOME` and `JAVA_HOME` for custom installations.

@@ -27,6 +27,7 @@ import { starterThemes } from '../scripts/themes'
 import { type StarterPageId, site, starterHref, starterPages } from '../site'
 import BrandPalette from './landing/BrandPalette.astro'
 import HeroPreview from './landing/HeroPreview.astro'
+import Lighthouse from './landing/Lighthouse.astro'
 import Pricing from './landing/Pricing.astro'
 import TemplateArt from './landing/TemplateArt.astro'
 import ThemeGallery from './landing/ThemeGallery.astro'
@@ -93,6 +94,12 @@ const templateList = listFormat.format(templatePages.map(page => lowercase(page.
 const downloadHref = 'https://lumen.santi020k.com/downloads/lumen-astro-starter.zip'
 const guideHref = 'https://lumen.santi020k.com/guides/build-an-astro-starter'
 const docsHref = 'https://lumen.santi020k.com/docs/frameworks/astro'
+/** `features.starterPromo` in `site.config.json`: the starter's own pitch, FAQ, and setup commands. */
+const promo = site.features.starterPromo
+const demoDescription =
+  templatePages.length > 0
+    ? `${templateCount} editable Astro templates: this page, the ${templateList}. Pick a look below and every template follows.`
+    : 'One editable Astro landing page. Pick a look below and make it yours.'
 
 const features = [
   {
@@ -145,30 +152,40 @@ const features = [
 <Container size="lg" class="starter-landing-hero">
   <Hero
     layout="split"
-    eyebrow="Astro starter · Lumen UI 7"
-    footnote="Free for personal and commercial use · MIT"
+    {...(promo ? { eyebrow: 'Astro starter · Lumen UI 7', footnote: 'Free for personal and commercial use · MIT' } : {})}
   >
     <Fragment slot="title">
-      <SplitText as="span" text="Your next site," trigger="load" />{' '}
-      <SplitText as="span" class="starter-landing-emphasis" offset={3} text="in your colors." trigger="load" />
+      {promo ? (
+        <>
+          <SplitText as="span" text="Your next site," trigger="load" />{' '}
+          <SplitText as="span" class="starter-landing-emphasis" offset={3} text="in your colors." trigger="load" />
+        </>
+      ) : site.name}
     </Fragment>
     <Fragment slot="description">
-      {templatePages.length > 0
-        ? `${templateCount} editable Astro templates: this page, the ${templateList}. Pick a look below and every template follows.`
-        : 'One editable Astro landing page. Pick a look below and make it yours.'}
+      {promo ? demoDescription : landingPage?.description ?? site.description}
     </Fragment>
     <Fragment slot="actions">
-      <ButtonLink href="#get-started" showArrow>Use this starter</ButtonLink>
-      {templatePages.length > 0 && (
-        <ButtonLink href="#templates" variant="secondary">Browse templates</ButtonLink>
-      )}
-      <ButtonLink href="#themes" variant="outline">Customize the look</ButtonLink>
+      {promo ? (
+        <>
+          <ButtonLink href="#get-started" showArrow>Use this starter</ButtonLink>
+          {templatePages.length > 0 && (
+            <ButtonLink href="#templates" variant="secondary">Browse templates</ButtonLink>
+          )}
+          <ButtonLink href="#themes" variant="outline">Customize the look</ButtonLink>
+        </>
+      ) : templatePages.map(page => (
+        <ButtonLink href={starterHref(basePath, page.path)} showArrow>{page.label}</ButtonLink>
+      ))}
     </Fragment>
-    <HeroPreview slot="aside" />
+    <Fragment slot="aside">
+      {promo ? <HeroPreview /> : <Lighthouse />}
+    </Fragment>
   </Hero>
 </Container>
 
-{/* Customization sits right after the hero, so the lighthouse preview and the controls that change it stay close. */}
+{/* Keep the demo sections editable when the site switches to production branding. */}
+{promo && <Fragment>
 <Container as="section" size="lg" class="starter-section starter-landing-section starter-landing-customize" id="themes">
   <ScrollReveal>
     <SectionHeader
@@ -399,3 +416,4 @@ const features = [
     </VisualEffect>
   </ScrollReveal>
 </Container>
+</Fragment>}
