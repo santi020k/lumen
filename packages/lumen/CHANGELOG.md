@@ -46,6 +46,8 @@
 
 ### Patch Changes
 
+- Make table headers, totals, sorted columns, and selected rows easier to scan. Align expanded details and loading placeholders, and give narrow tables more room for values.
+
 - Use shared form presets and labelled controls in Astro and React recipes and starter apps.
 
 - Refresh web chart headings, legends, value panels and data disclosures, and give stat cards and sparkline endpoints clearer emphasis.

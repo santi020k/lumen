@@ -13507,7 +13507,11 @@ lumen-search-dialog-trigger {
   .ui-data-table {
     --ui-table-cell-padding: var(--ui-density-table-padding, 0.625rem 1rem);
     /* Opaque, so a sticky header covers the rows that scroll under it. */
-    --_ui-table-head-fill: color-mix(in srgb, hsl(var(--surface-muted)) 64%, hsl(var(--surface)));
+    --_ui-table-head-fill: color-mix(in srgb, hsl(var(--surface-muted)) 76%, hsl(var(--surface)));
+    /* Sorted headers and totals take opaque tints too, so stuck and pinned cells still cover rows. */
+    --_ui-table-sorted-fill: color-mix(in srgb, hsl(var(--brand-soft)) 64%, var(--_ui-table-head-fill));
+    --_ui-table-total-fill: color-mix(in srgb, hsl(var(--surface-muted)) 44%, hsl(var(--surface)));
+    --_ui-table-row-line: hsl(var(--line) / 0.56);
     /* Avatars in rows default one step smaller, beside a name on a 1.25rem line. */
     --ui-avatar-size: 2rem;
 
@@ -13516,6 +13520,7 @@ lumen-search-dialog-trigger {
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-sm);
   }
 
 .ui-table-wrap:focus-visible,
@@ -13702,6 +13707,7 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-sm);
   }
 
 .ui-table-scroll > .ui-scroll-cue {
@@ -13711,6 +13717,7 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
 .ui-table-scroll > :is(.ui-table-wrap, .ui-data-table) {
     border: 0;
     border-radius: inherit;
+    box-shadow: none;
   }
 
 .ui-table-scroll:has(> .ui-scroll-cue:not([hidden])) > :is(.ui-table-wrap, .ui-data-table) {
@@ -13726,7 +13733,7 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
 
 :is(.ui-table-wrap, .ui-data-table) tbody .ui-table__cell--title {
     color: hsl(var(--ink));
-    font-weight: 500;
+    font-weight: 550;
   }
 
 :is(.ui-table-wrap, .ui-data-table) tbody .ui-table__cell--title:has(.ui-table__meta) {
@@ -13797,6 +13804,10 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
       flex-basis: 100%;
       order: -2;
       content: "";
+    }
+
+    .ui-table-wrap--records tfoot tr {
+      background: var(--_ui-table-total-fill);
     }
 
     .ui-table-wrap--records :is(tbody, tfoot) tr + tr,
@@ -13870,6 +13881,7 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
     .ui-table-wrap--records tfoot tr > :is(th, td) {
       flex: 0 1 auto;
       border-top: 0;
+      background: transparent;
     }
 
     .ui-table-wrap--records tfoot tr > th {
@@ -14077,7 +14089,7 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
 
 .ui-table-wrap td,
   .ui-data-table td {
-    border-bottom: 1px solid hsl(var(--line) / 0.72);
+    border-bottom: 1px solid var(--_ui-table-row-line);
     color: hsl(var(--ink-soft));
     padding: var(--ui-table-cell-padding);
   }
@@ -14091,7 +14103,7 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
     tr:where(:not([data-ui-datatable-detail], :has(> .ui-table__cell--title)))
     > td:where(:first-child:not(.ui-data-table__selection), .ui-data-table__selection + td) {
     color: hsl(var(--ink));
-    font-weight: 500;
+    font-weight: 550;
   }
 
 .ui-data-table th[data-numeric="true"] .ui-data-table__sort {
@@ -14133,6 +14145,7 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
   .ui-data-table tfoot :is(th, td) {
     border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-bottom: 0;
+    background: var(--_ui-table-total-fill);
     color: hsl(var(--ink));
     font-weight: 600;
     /* Totals are figures; tabular digits keep them under the column's values. */
@@ -14218,6 +14231,29 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
     line-height: 1;
   }
 
+.ui-data-table .ui-table__value:has(> .ui-data-table__expand:not([hidden])),
+  .ui-data-table .ui-table__value:has(> .ui-data-table__expand:not([hidden])) + .ui-table__meta {
+    padding-inline-start: calc(max(1.5rem, var(--ui-density-target-min, 0rem)) + 0.125rem);
+  }
+
+.ui-data-table :where(tr:has(> .ui-data-table__selection)) + tr[data-ui-datatable-detail] > :where(td) {
+    padding-inline-start: 3rem;
+  }
+
+@container ui-table (width < 30rem) {
+    .ui-table-wrap--condensed table {
+      --ui-table-cell-padding: var(--ui-density-table-padding, 0.625rem);
+    }
+
+    .ui-table-wrap--condensed .ui-data-table__sort {
+      gap: 0.25rem;
+    }
+  }
+
+.ui-table__skeleton-row :is(.ui-table__cell--trailing, [data-numeric="true"]) > :where(.ui-skeleton) {
+    margin-inline-start: auto;
+  }
+
 .ui-data-table__expand {
     margin-inline-end: 0.25rem;
     vertical-align: middle;
@@ -14231,11 +14267,22 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
     color: hsl(var(--ink-muted));
   }
 
+.ui-data-table .ui-table__value > .ui-data-table__expand {
+    float: inline-start;
+    margin-block: -0.125rem;
+    margin-inline-start: calc(-1 * max(1.5rem, var(--ui-density-target-min, 0rem)) - 0.375rem);
+  }
+
 @media (hover: hover) {
     .ui-data-table .ui-data-table__expand:hover {
       background: hsl(var(--surface-strong));
       color: hsl(var(--ink));
     }
+  }
+
+.ui-data-table .ui-data-table__expand[aria-expanded="true"] {
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--ink));
   }
 
 .ui-data-table__expand :where(.ui-icon) {
@@ -14252,7 +14299,12 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
     border-bottom-color: transparent;
   }
 
+.ui-data-table tbody tr:where([data-expanded="true"]) > :is(th, td) {
+    background: hsl(var(--surface-muted) / 0.5);
+  }
+
 .ui-data-table tbody tr[data-ui-datatable-detail] > td {
+    padding-block-start: 0.125rem;
     background: hsl(var(--surface-muted) / 0.5);
     color: hsl(var(--ink-soft));
   }
@@ -14280,12 +14332,22 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
   }
 
 .ui-data-table tbody tr[data-state="selected"] {
+    --_ui-table-selection-mark: linear-gradient(to right, hsl(var(--brand-solid)) 2px, transparent 2px);
+
     background: hsl(var(--brand-soft));
+  }
+
+.ui-data-table:dir(rtl) tbody tr[data-state="selected"] {
+    --_ui-table-selection-mark: linear-gradient(to left, hsl(var(--brand-solid)) 2px, transparent 2px);
   }
 
 .ui-data-table tbody tr[data-state="selected"] > :is(th, td) {
     background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
+  }
+
+.ui-data-table tbody tr[data-state="selected"] > :first-child {
+    background-image: var(--_ui-table-selection-mark);
   }
 
 .ui-data-table tbody:last-child > tr:has(+ tr[data-ui-datatable-detail][hidden]:last-child) > :is(th, td) {
@@ -14337,6 +14399,20 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
 
     .ui-table-wrap--records tbody tr:has(.ui-table__row-link):hover {
       background: hsl(var(--surface-muted));
+    }
+
+    /* Cards keep the open record's cells clear; the detail block below carries the fill. */
+    .ui-table-wrap--records table tbody tr:where([data-expanded="true"]) > :is(th, td) {
+      background: transparent;
+    }
+
+    /* In a stacked layout the whole card carries the selection marker. */
+    .ui-table-wrap--records table tbody tr[data-state="selected"] {
+      background-image: var(--_ui-table-selection-mark);
+    }
+
+    .ui-table-wrap--records table tbody tr[data-state="selected"] > :first-child {
+      background-image: none;
     }
 
     .ui-table-wrap--records tbody tr[data-ui-datatable-detail] > td {
@@ -18345,7 +18421,7 @@ lumen-sidebar-trigger {
 
 .ui-table-wrap tbody th,
   .ui-data-table tbody th {
-    border-bottom-color: hsl(var(--line) / 0.72);
+    border-bottom-color: var(--_ui-table-row-line);
   }
 
 .ui-table-wrap tr:last-child td,
@@ -18432,6 +18508,7 @@ lumen-sidebar-trigger {
   }
 
 .ui-data-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
+    background: var(--_ui-table-sorted-fill);
     color: hsl(var(--ink));
   }
 
@@ -18440,11 +18517,16 @@ lumen-sidebar-trigger {
   }
 
 .ui-table-wrap thead th:is([aria-sort="ascending"], [aria-sort="descending"]):not(:has(.ui-data-table__sort)) {
+    background: var(--_ui-table-sorted-fill);
     color: hsl(var(--ink));
   }
 
 .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > th:first-child {
     background: var(--_ui-table-head-fill);
+  }
+
+.ui-table-wrap--sticky-column:not(.ui-table-wrap--records) :where(tfoot) tr > :is(th, td):first-child {
+    background: var(--_ui-table-total-fill);
   }
 
 .ui-chart__data tbody tr:nth-child(even) > th:first-child {
@@ -18458,6 +18540,13 @@ lumen-sidebar-trigger {
 .ui-table-wrap tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th,
   .ui-data-table tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th {
     border-bottom: 0;
+  }
+
+.ui-table-wrap--sticky-column:not(.ui-table-wrap--records)
+    thead
+    tr
+    > th:first-child:where([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
+    background: var(--_ui-table-sorted-fill);
   }
 
 .ui-table-wrap--sticky-header.ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > th:first-child {
