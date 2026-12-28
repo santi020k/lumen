@@ -38,6 +38,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -387,6 +389,14 @@ private fun DrawScope.drawSummaryDot(center: Offset, color: Color, ring: Color) 
     drawCircle(color, radius - 2.dp.toPx(), center)
 }
 
+private val radarSplitWidth = 496.dp
+
+// On portrait phones the square plot sits above the legend. Reserve room for the
+// value rows without narrowing them or scaling their text.
+internal fun lumenRadarPlotLimit(width: Dp, height: Dp): Dp =
+    if (width < radarSplitWidth && height > width) (height * 0.22f).coerceIn(160.dp, 384.dp)
+    else 384.dp
+
 /**
  * One spoke per value around a shared scale from zero to [max] (default 100); values are clamped to
  * it. Needs three or more labeled finite values. Numbered spokes match a visible value list.
@@ -412,10 +422,14 @@ fun LumenRadarChart(
         val color = theme.chartColor(tone)
         val tickStyle = lumenTextStyle(11.sp, lineHeight = 11.sp).copy(color = theme.colors.inkSoft, fontFeatureSettings = "tnum")
         LumenSummarySplit(
-            496.dp, 3f, 2f,
+            radarSplitWidth, 3f, 2f,
             first = {
+                val window = LocalWindowInfo.current.containerSize
+                val plotMax = with(LocalDensity.current) {
+                    lumenRadarPlotLimit(window.width.toDp(), window.height.toDp())
+                }
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Canvas(Modifier.widthIn(max = 384.dp).fillMaxWidth().aspectRatio(1f).clearAndSetSemantics {}) {
+                    Canvas(Modifier.widthIn(max = plotMax).fillMaxWidth().aspectRatio(1f).clearAndSetSemantics {}) {
                         val scale = size.minDimension / 200f
                         val center = Offset(size.width / 2, size.height / 2)
                         val point = { angle: Double, radius: Float ->
