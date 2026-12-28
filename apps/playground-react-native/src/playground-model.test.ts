@@ -1,5 +1,17 @@
+// cspell:words Tarjeta seleccionable
 import { describe, expect, test as it } from 'vitest'
-import { appearances, hasAppearance } from './gallery-appearances'
+import {
+  appearances,
+  appearanceTitles,
+  galleryRanges,
+  getAppearancePosition,
+  getAppearanceTitle,
+  getComparisonIndex,
+  hasAppearance,
+  initialGallerySample,
+  isGallerySampleModified,
+  selectAppearance
+} from './gallery-appearances'
 
 import {
   componentCategories,
@@ -36,6 +48,67 @@ describe('React Native playground model', () => {
     for (const choices of Object.values(appearances)) {
       expect(new Set<string>(choices).size).toBe(choices.length)
     }
+  })
+
+  it('names every control appearance in English and Spanish', () => {
+    for (const [name, choices] of Object.entries(appearances)) {
+      if (!hasAppearance(name)) throw new Error(`Unknown control ${name}`)
+
+      const titles: Record<string, unknown> = appearanceTitles[name]
+
+      expect(Object.keys(titles).sort()).toEqual([...choices].sort())
+
+      for (const locale of ['en', 'es'] as const) {
+        const named = choices.map((_, index) => getAppearanceTitle(name, index, locale))
+
+        expect(named.every(title => title.length > 0)).toBe(true)
+        expect(new Set(named).size).toBe(named.length)
+      }
+    }
+
+    expect(getAppearanceTitle('Tabs', 4, 'en')).toBe('Icon and label')
+    expect(getAppearanceTitle('Checkbox', 6, 'es')).toBe('Tarjeta seleccionable')
+    expect(getAppearancePosition(1, 9, 'en')).toBe('2 of 9')
+    expect(getAppearancePosition(1, 9, 'es')).toBe('2 de 9')
+    expect(getAppearancePosition(20, 4, 'en')).toBe('4 of 4')
+    expect(getAppearancePosition(-1, 4, 'en')).toBe('1 of 4')
+  })
+
+  it('never compares a look with itself', () => {
+    expect(getComparisonIndex(0, 1, 3)).toBe(1)
+    expect(getComparisonIndex(1, 1, 3)).toBe(2)
+    expect(getComparisonIndex(2, 2, 3)).toBe(0)
+    expect(getComparisonIndex(0, 7, 3)).toBe(1)
+    expect(getComparisonIndex(0, 0, 1)).toBe(0)
+
+    // Picking the compared look swaps the pair instead of duplicating it.
+    expect(selectAppearance(1, { compared: 1, selected: 0 }, 3)).toEqual({ compared: 0, selected: 1 })
+    expect(selectAppearance(2, { compared: 1, selected: 0 }, 3)).toEqual({ compared: 1, selected: 2 })
+
+    for (const choices of Object.values(appearances)) {
+      for (let selected = 0; selected < choices.length; selected += 1) {
+        for (let compared = 0; compared < choices.length; compared += 1) {
+          const next = selectAppearance(selected, { compared, selected: compared === 0 ? 1 : 0 }, choices.length)
+
+          expect(next.compared).not.toBe(next.selected)
+        }
+      }
+    }
+  })
+
+  it('starts each sample with one selected and one unchecked checkbox and resets cleanly', () => {
+    expect(initialGallerySample.notifications).toBe(true)
+    expect(initialGallerySample.digest).toBe(false)
+    expect(isGallerySampleModified({ ...initialGallerySample, digest: true })).toBe(true)
+    expect(initialGallerySample.contrastReviewed).toBe(true)
+    expect(initialGallerySample.layoutReviewed).toBe(false)
+    expect(galleryRanges).toEqual(['day', 'week', 'month'])
+    expect(galleryRanges).toContain(initialGallerySample.range)
+    expect(isGallerySampleModified(initialGallerySample)).toBe(false)
+    expect(isGallerySampleModified({ ...initialGallerySample, formats: ['bold'] })).toBe(false)
+    expect(isGallerySampleModified({ ...initialGallerySample, formats: ['italic', 'bold'] })).toBe(true)
+    expect(isGallerySampleModified({ ...initialGallerySample, range: 'month' })).toBe(true)
+    expect(isGallerySampleModified({ ...initialGallerySample, text: 'Atlas' })).toBe(true)
   })
 
   it('lists gallery highlights in catalog order and filters them by category', () => {

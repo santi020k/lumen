@@ -160,6 +160,7 @@ import {
   openExternalURL,
   updateWebQueryParameter
 } from './playground-web'
+import type { PlaygroundLocale } from './studio-model'
 
 const defaultPhoneCountry = getLumenPhoneCountry('CO', { locale: 'en-US' })
 
@@ -1044,13 +1045,14 @@ const CatalogGroups = ({
 interface GalleryCardProps {
   children: ReactNode
   focusRef: Ref<ComponentRef<typeof View>> | undefined
+  locale: PlaygroundLocale
   name: string
   onOpen: () => void
   twoUp: boolean
 }
 
 /** One live highlight: the interactive example in place, with a route to its full detail page. */
-const GalleryCard = ({ children, focusRef, name, onOpen, twoUp }: GalleryCardProps): ReactElement => {
+const GalleryCard = ({ children, focusRef, locale, name, onOpen, twoUp }: GalleryCardProps): ReactElement => {
   const theme = useLumenTheme()
   const [expanded, expand] = useState(false)
   const details = (
@@ -1070,7 +1072,7 @@ const GalleryCard = ({ children, focusRef, name, onOpen, twoUp }: GalleryCardPro
       testID={`gallery-card-${getComponentSlug(name)}`}
     >
       {hasAppearance(name) ? (
-        <GalleryAppearance name={name} expanded={expanded} expand={expand} details={details} />
+        <GalleryAppearance name={name} expanded={expanded} expand={expand} details={details} locale={locale} />
       ) : (
         <>
           <View style={styles.galleryCardHeader}>
@@ -1092,6 +1094,7 @@ const GalleryCard = ({ children, focusRef, name, onOpen, twoUp }: GalleryCardPro
  */
 const CatalogGallery = ({
   category,
+  locale,
   onBrowseCategory,
   onOpenComponent,
   originName,
@@ -1099,6 +1102,7 @@ const CatalogGallery = ({
   renderExample
 }: {
   category: ComponentCategory | 'all'
+  locale: PlaygroundLocale
   onBrowseCategory: (category: ComponentCategory) => void
   onOpenComponent: (name: string) => void
   originName: string | undefined
@@ -1111,7 +1115,7 @@ const CatalogGallery = ({
 
   return (
     <View style={styles.sections} testID="components-gallery">
-      <GalleryPreview>
+      <GalleryPreview locale={locale}>
         {componentCategories
           .filter(definition => category === 'all' || definition.value === category)
           .map(definition => {
@@ -1129,6 +1133,7 @@ const CatalogGallery = ({
                     <GalleryCard
                       focusRef={name === originName ? originRef : undefined}
                       key={name}
+                      locale={locale}
                       name={name}
                       onOpen={() => {
                         onOpenComponent(name)
@@ -1172,6 +1177,8 @@ export interface ComponentsScreenProps {
   initialCategory: ComponentCategory | 'all'
   /** Opens this component's detail on mount, as a Home shortcut does. Web launch links still win. */
   initialComponent?: string
+  /** Language of the gallery's style names and sample labels. Defaults to English. */
+  locale?: PlaygroundLocale
   onCategoryChange: (category: ComponentCategory | 'all') => void
   /** Called whenever a detail page opens, so the app can list recent components. */
   onOpenComponent?: (name: string) => void
@@ -1186,6 +1193,7 @@ export const ComponentsScreen = ({
   favorites = [],
   initialCategory,
   initialComponent: shortcutComponent = '',
+  locale = 'en',
   onCategoryChange,
   onOpenComponent,
   onSchemeChange,
@@ -2609,6 +2617,7 @@ export const ComponentsScreen = ({
           >
             <CatalogGallery
               category={selectedCategory}
+              locale={locale}
               onBrowseCategory={category => {
                 changeBrowseMode('list')
 
