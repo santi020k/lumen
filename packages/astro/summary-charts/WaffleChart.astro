@@ -1,0 +1,176 @@
+---
+import { type LumenChartLabels, resolveLumenChartLabels } from '@santi020k/lumen-core'
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+
+import { createLumenAstroRenderId } from '../internal/render-id.js'
+import {
+  createLumenWaffleModel,
+  formatLumenSummaryPercent,
+  getLumenSummaryToneColor,
+  type LumenWaffleDatum
+} from '../internal/summary-charts.js'
+import DataLegend from './DataLegend.astro'
+
+interface Props extends Omit<HTMLAttributes<'figure'>, 'aria-label' | 'aria-labelledby'> {
+  /** Visible chart title and accessible name of the figure. */
+  label: string
+  /**
+   * Parts of the whole. Values must be finite and non-negative. Each part receives whole cells out
+   * of 100 with the largest remainder method, so the cells always add up to the filled share.
+   */
+  data: readonly LumenWaffleDatum[]
+  /** Whole the values belong to. Defaults to their sum; a larger total leaves cells unfilled. */
+  total?: number
+  className?: string
+  /** Optional text shown under the title and linked as the figure description. */
+  description?: string
+  /** Formats each value in the legend. The share of the total follows in parentheses. */
+  formatValue?: (value: number) => string
+  /** Visible name for the unfilled share when `total` exceeds the sum of the values. */
+  remainderLabel?: string
+  /** Shows the legend with visible labels, values and shares. Defaults to true. */
+  showLegend?: boolean
+  labels?: Partial<LumenChartLabels>
+}
+
+const {
+  label,
+  data,
+  total,
+  description,
+  formatValue = String,
+  remainderLabel = 'Remaining',
+  showLegend = true,
+  labels,
+  id,
+  class: classProp,
+  className,
+  ...props
+} = Astro.props
+const text = resolveLumenChartLabels(labels)
+const model = createLumenWaffleModel(data, total === undefined ? {} : { total })
+const baseId = id || createLumenAstroRenderId(Astro.request, 'ui-waffle-chart')
+const titleId = `${baseId}-title`
+const descriptionId = `${baseId}-description`
+const describe = (value: number, share: number): string => `${formatValue(value)} (${formatLumenSummaryPercent(share)})`
+const remainderValue = model.total - model.rows.reduce((sum, row) => sum + row.value, 0)
+const legend = [
+  ...model.rows.map(row => ({ label: row.label, value: describe(row.value, row.share), tone: row.tone })),
+  ...(model.unfilled > 0 && remainderValue > 0
+    ? [{ label: remainderLabel, value: describe(remainderValue, remainderValue / model.total), muted: true }]
+    : [])
+]
+const summary = legend.map(entry => `${entry.label}: ${entry.value}`).join('; ')
+---
+<figure
+{...props}
+id={baseId}
+class:list={['ui-waffle-chart', classProp, className]}
+aria-labelledby={titleId}
+aria-describedby={description ? descriptionId : undefined}
+>
+  <figcaption class="ui-waffle-chart__header">
+    <span class="ui-waffle-chart__title" id={titleId}>{label}</span>
+    {description && <span class="ui-waffle-chart__description" id={descriptionId}>{description}</span>}
+  </figcaption>
+  {!model.valid || model.empty ?
+<p class="ui-waffle-chart__empty" role="status">{model.valid ? text.empty : text.invalidData}</p> :
+(
+<div class="ui-waffle-chart__body">
+    <div class="ui-waffle-chart__grid" role="img" aria-label={`${label}. ${summary}`}>
+      {model.rows.map((row, index) => (
+<span class="ui-waffle-chart__group" style={{ '--ui-waffle-color': getLumenSummaryToneColor(row.tone, index) }}>
+        {Array.from({ length: row.cells }, () => <span class="ui-waffle-chart__cell" />)}
+      </span>
+))}
+      {Array.from({ length: model.unfilled }, () => <span class="ui-waffle-chart__cell ui-waffle-chart__cell--unfilled" />)}
+    </div>
+    {showLegend && <DataLegend class="ui-waffle-chart__legend" label={`${label}: ${text.chartLegend}`} data={legend} labels={text} />}
+  </div>
+)}
+</figure>
+
+<style>
+  .ui-waffle-chart {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+    margin: 0;
+    color: hsl(var(--ink));
+    container-type: inline-size;
+  }
+
+  .ui-waffle-chart__header {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .ui-waffle-chart__title {
+    font-weight: 600;
+  }
+
+  .ui-waffle-chart__description {
+    color: hsl(var(--ink-muted));
+    font-size: 0.875rem;
+  }
+
+  .ui-waffle-chart__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+  }
+
+  @container (min-width: 28rem) {
+    .ui-waffle-chart__body {
+      grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+    }
+  }
+
+  .ui-waffle-chart__grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 0.1875rem;
+    width: 100%;
+    max-width: 16rem;
+  }
+
+  /* Groups only carry the color; their cells join the parent grid. */
+  .ui-waffle-chart__group {
+    display: contents;
+  }
+
+  .ui-waffle-chart__cell {
+    aspect-ratio: 1;
+    border-radius: 0.125rem;
+    background: var(--ui-waffle-color, hsl(var(--chart-series-1)));
+  }
+
+  .ui-waffle-chart__cell--unfilled {
+    background: hsl(var(--surface-muted));
+    box-shadow: inset 0 0 0 1px hsl(var(--line));
+  }
+
+  .ui-waffle-chart__empty {
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed hsl(var(--line));
+    border-radius: 0.5rem;
+    color: hsl(var(--ink-muted));
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  @media (forced-colors: active) {
+    .ui-waffle-chart__cell {
+      background: CanvasText;
+    }
+
+    .ui-waffle-chart__cell--unfilled {
+      background: Canvas;
+      box-shadow: inset 0 0 0 1px CanvasText;
+    }
+  }
+</style>

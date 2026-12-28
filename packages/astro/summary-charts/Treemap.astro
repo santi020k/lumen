@@ -1,0 +1,196 @@
+---
+import '../styles/foundation.css'
+
+import type { HTMLAttributes } from 'astro/types'
+
+import { createTreemapLayout, defaultSummaryFormat, type LumenSummaryDatum } from '../internal/radar-treemap.js'
+
+interface Props extends HTMLAttributes<'figure'> {
+  /** Visible chart title; also names the value list. */
+  label: string
+  /** Non-negative values. Each positive value gets a tile whose area matches its share. */
+  data: readonly LumenSummaryDatum[]
+  /** Formats the visible values. */
+  formatValue?: (value: number) => string
+  /** Shown when there is nothing to draw. */
+  emptyLabel?: string
+}
+
+const {
+  label,
+  data,
+  formatValue = defaultSummaryFormat,
+  emptyLabel = 'No data to show.',
+  class: classProp,
+  ...props
+} = Astro.props
+const layout = createTreemapLayout(data)
+const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 })
+const toneOf = (index: number) => `hsl(var(--chart-series-${(index % 8) + 1}, var(--brand)))`
+---
+<figure {...props} class:list={['lumen-treemap', classProp]}>
+  <figcaption class="lumen-treemap__label">{label}</figcaption>
+  {layout.valid && layout.tiles.length > 0 ?
+(
+<>
+    <div class="lumen-treemap__plot" aria-hidden="true">
+      {layout.tiles.map(tile => (
+<div
+class="lumen-treemap__tile"
+style={{
+  left: `${tile.x}%`,
+  top: `${tile.y}%`,
+  width: `${tile.width}%`,
+  height: `${tile.height}%`,
+  '--lumen-treemap-tone': toneOf(tile.key - 1)
+}}
+>
+        <span class="lumen-treemap__tile-text">
+          <span class="lumen-treemap__key">{tile.key}</span>
+          <span class="lumen-treemap__tile-detail"><span class="lumen-treemap__tile-name">{tile.label}</span> <strong>{formatValue(tile.value)}</strong></span>
+        </span>
+      </div>
+))}
+    </div>
+    <ol class="lumen-treemap__legend">
+      {layout.tiles.map(tile => (
+<li class="lumen-treemap__entry" style={{ '--lumen-treemap-tone': toneOf(tile.key - 1) }}>
+        <span class="lumen-treemap__key" aria-hidden="true">{tile.key}</span>
+        <span class="lumen-treemap__entry-name">{tile.label}</span>
+        <span class="lumen-treemap__entry-value"><strong>{formatValue(tile.value)}</strong> <span class="lumen-treemap__share">({percent.format(tile.share)})</span></span>
+      </li>
+))}
+    </ol>
+  </>
+) :
+<p class="lumen-treemap__empty" role="status">{emptyLabel}</p>}
+</figure>
+
+<style>
+  .lumen-treemap {
+    display: grid;
+    gap: var(--ui-space-md, 0.75rem);
+    margin: 0;
+    min-inline-size: 0;
+    color: hsl(var(--ink));
+    font-family: var(--ui-font, inherit);
+  }
+
+  .lumen-treemap__label {
+    font-size: var(--ui-text-title-sm, 1rem);
+    font-weight: 600;
+    line-height: var(--ui-text-title-sm-leading, 1.4);
+  }
+
+  .lumen-treemap__plot {
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--ui-radius, 0.5rem);
+    background: hsl(var(--surface-muted));
+  }
+
+  .lumen-treemap__tile {
+    position: absolute;
+    box-sizing: border-box;
+    container-type: size;
+    border: 1px solid hsl(var(--surface));
+    background: color-mix(in srgb, var(--lumen-treemap-tone) 24%, hsl(var(--surface)));
+    box-shadow: inset 0 3px 0 var(--lumen-treemap-tone);
+    overflow: hidden;
+  }
+
+  .lumen-treemap__tile-text {
+    display: grid;
+    gap: 0.125rem;
+    align-content: start;
+    justify-items: start;
+    padding: var(--ui-space-xs, 0.25rem) var(--ui-space-sm, 0.5rem);
+    font-size: var(--ui-text-caption, 0.75rem);
+    line-height: var(--ui-text-caption-leading, 1.3);
+  }
+
+  .lumen-treemap__tile-detail {
+    display: grid;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .lumen-treemap__tile-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lumen-treemap__tile-detail strong {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @container (max-width: 5.5rem) or (max-height: 3.25rem) {
+    .lumen-treemap__tile-detail {
+      display: none;
+    }
+  }
+
+  @container (max-width: 1.5rem) or (max-height: 1.25rem) {
+    .lumen-treemap__tile-text {
+      display: none;
+    }
+  }
+
+  .lumen-treemap__key {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.25rem;
+    block-size: 1.25rem;
+    padding-inline: 0.25rem;
+    box-sizing: border-box;
+    border-radius: var(--ui-radius-sm, 0.25rem);
+    background: hsl(var(--surface));
+    color: hsl(var(--ink));
+    box-shadow: inset 0 0 0 1.5px var(--lumen-treemap-tone);
+    font-size: var(--ui-text-micro, 0.6875rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lumen-treemap__legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--ui-space-xs, 0.25rem) var(--ui-space-md, 0.75rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lumen-treemap__entry {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--ui-space-sm, 0.5rem);
+    align-items: center;
+    padding-block: var(--ui-space-xs, 0.25rem);
+    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    font-size: var(--ui-text-body-sm, 0.875rem);
+  }
+
+  .lumen-treemap__entry-name {
+    color: hsl(var(--ink-soft));
+    overflow-wrap: anywhere;
+  }
+
+  .lumen-treemap__entry-value {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .lumen-treemap__share,
+  .lumen-treemap__empty {
+    color: hsl(var(--ink-muted));
+  }
+
+  .lumen-treemap__empty {
+    margin: 0;
+    font-size: var(--ui-text-body-sm, 0.875rem);
+  }
+</style>

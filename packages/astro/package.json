@@ -78,6 +78,10 @@
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
     "./styles/effects/glass.css": "./styles/effects/glass.css",
     "./styles/components/*.css": "./styles/components/*.css",
+    "./summary-charts": {
+      "types": "./summary-charts.ts",
+      "import": "./summary-charts.ts"
+    },
     "./scenes": {
       "types": "./scenes.ts",
       "import": "./scenes.ts"
@@ -97,6 +101,8 @@
     "AGENTS.md",
     "README.md",
     "LICENSE",
+    "summary-charts",
+    "summary-charts.ts",
     "scenes",
     "scenes.ts"
   ],
