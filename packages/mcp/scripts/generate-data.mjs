@@ -207,15 +207,40 @@ const parseProps = source => {
   if (!extracted?.body) return { extends: null, props: [] }
 
   const props = []
+  const lines = extracted.body.split('\n')
 
-  for (const line of extracted.body.split('\n')) {
-    const trimmed = line.trim()
+  for (let index = 0; index < lines.length; index += 1) {
+    const trimmed = lines[index].trim()
 
     if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) continue
 
     const m = trimmed.match(/^([A-Za-z_][\w-]*)(\?)?\s*:\s*(.+?);?$/)
 
-    if (m) props.push({ name: m[1], optional: Boolean(m[2]), type: m[3].trim() })
+    if (m) {
+      props.push({ name: m[1], optional: Boolean(m[2]), type: m[3].trim() })
+
+      continue
+    }
+
+    // A formatter-wrapped union puts `name?:` alone on its line and each member
+    // on a following `| member` line. Consume those lines in one forward pass.
+    const head = trimmed.match(/^([A-Za-z_][\w-]*)(\?)?\s*:$/)
+
+    if (!head) continue
+
+    const members = []
+
+    while (index + 1 < lines.length && lines[index + 1].trim().startsWith('|')) {
+      index += 1
+
+      let member = lines[index].trim().slice(1).trim()
+
+      if (member.endsWith(';')) member = member.slice(0, -1).trim()
+
+      if (member) members.push(member)
+    }
+
+    if (members.length > 0) props.push({ name: head[1], optional: Boolean(head[2]), type: members.join(' | ') })
   }
 
   return { extends: extracted.extendsClause, props }

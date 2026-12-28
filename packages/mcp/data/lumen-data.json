@@ -19,7 +19,7 @@
       "BarChart": "3d3545c9c5272fcd8c6022aec3b3e0db55890f97ae22406d9beed44f7d75dfde",
       "Breadcrumb": "05d0dbd86e5248bef8210e64ffed0b7f2f026fc90f0438fc53a1de5674c2e60d",
       "Bubble": "396ce7a13b2aeff530c374235693e81de1cc654e4a9e13902daf9bd3142de625",
-      "Button": "d709eef9566124cb19b484dee48e3316c4e4e9f01e92c8607d2a86009adc99a9",
+      "Button": "bf3a2eb4124dafa3785c76e0aea9d69adab3a74ea2d22cb8417a922152f30582",
       "ButtonGroup": "bd4ac2db88ba628f0dc0a077692b3b506895b5d6d279614933485b7ba800e29c",
       "Calendar": "82fcc8da26f1fcf9a9c461be9549929fa959b7cbc5eded14f56a87809aa0e8ea",
       "Callout": "f7c2ace32f1dcf29a220074e0d2a2e9ccc9b7a06333b328101028c9fe17249f9",
@@ -78,7 +78,7 @@
       "DeviceFrame": "94df7c81c718f2e3b741e56fc8caecc3bffc3148ebb0801fddb13ccefa91a480",
       "ImageComparison": "466dc83a485ecc3eaca523b40333e4a768a8d878adc895b55949c8ac0246a339",
       "MediaViewport": "fe2284a4e2b1aa3963666dc5277a0fea6b2178c833421b1d420a364a2d5331a9",
-      "MediaThumbnail": "ea46f13ad50b2a64404d90a75b8f19bf61c65cf98b8cdaec83a97b3107b6ab52",
+      "MediaThumbnail": "5037fddcf5aa78b11689065fec3349fd833eb577c929d942acb4d3ac9bbd8ac3",
       "MediaFilmstrip": "60143309a77984ffef23ccc5e5ff6878dcce7f893e65c99e952b4204f31d31d8",
       "Illustration": "8cd8eb049826978649039dd611fcb1bcfa62f2f6ac7aa90d65f1e0289290f2b5",
       "InlineEdit": "f383f53851d4a2d6008868c9d4fd47fbda6d5531074d704480cd4b5b8c5d43ff",
@@ -227,7 +227,7 @@
       "StatLabel": "ebb91057cc9b87fa4231ceb6b5000948423f3beb736e045cc9ffd699fa913d25",
       "StatTrend": "84280cdb0b8aa41e81f7d3a3157572dc7dcfb2ed4952405bf12d1b67948fdeb3",
       "StatValue": "8d696f6ed4bc8f7e3665881b2810f624d19a032268e329c4567ff235710098bc",
-      "Stack": "e22fae8712e2c6762e5797dbd858648e115c8332000fb1c2d03e6a07f90aad9a",
+      "Stack": "ee17bb9dd9b42ce8ad32efd693dcbe9a753fd1d7ae4c98e32ef2090b2a0cd619",
       "Meter": "7f96ca6d4ed558bd3c6e3ac5195eb49a1e424e70662c812e08fb703295599e10",
       "Note": "36ca19c22921140131d9b2e015d9a035ae1c44ef60b9fa9d181ad2bc76c30690",
       "Rating": "1f857e355bc737f5f27e794eba957c2e2816d5d3038394a84b26feb7d66d6695",
@@ -258,7 +258,7 @@
       "Watermark": "3a208fd496832665fe8770979f6e8de9dbc6b45a5d2f2d7de1449ca2de309449",
       "Affix": "d5387da83b2c2ed0c0c7f8eed877f0572c34299b0d38a8de6b6510d14c3ccf1e",
       "SpeedDial": "937744c598c3f34e4c20d58125f3daa8cd2ff13589e7f83ba673fe391d72ca07",
-      "Grid": "958ec7f11e50b2d0486bd5e4241fac930ee307a76bbd509278f8b39038a1f449",
+      "Grid": "e3fbf2ab6c08831e503e7947b5280b167efc93c9f0f74fe3b721496e805adee8",
       "ScatterChart": "bb069ee4834562a3841260292e09c0716f349215f57cd24f06c54dcc04f4ac6c",
       "Heatmap": "4cf9b2128a60f96d16a2ca212647d401e26788cab249f6910ac05fa536262afa",
       "RangeChart": "4da1c1ec987284ce0b4b489b1033c8b7bbde3db50751a847e70a680fb105168e",
@@ -5471,8 +5471,8 @@
         {
           "attribute": "variant",
           "defaultValue": "\"default\"",
-          "description": "Use soft for a tinted action, dashed to invite additions, and raised for a solid action with a pressable edge.",
-          "values": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"link\" | \"destructive\" | \"soft\" | \"dashed\" | \"raised\""
+          "description": "Use soft for a tinted action, dashed to invite additions, raised for a solid action with a pressable edge, wave for an outlined action that fills on hover, and iris for a solid brand action that inverts to the surface on hover.",
+          "values": "\"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"link\" | \"destructive\" | \"soft\" | \"dashed\" | \"raised\" | \"wave\" | \"iris\""
         },
         {
           "attribute": "shape",
@@ -5517,7 +5517,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/button.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'button'> {\n  class?: string | null\n  className?: string\n  /** Sends a wave from the press location or the center for keyboard activation. */\n  liquid?: boolean\n  /**\n   * Shows a spinner and sets `aria-busy` and `aria-disabled`. The button keeps keyboard focus; the\n   * UIPrimitives runtime blocks its activation.\n   */\n  loading?: boolean\n  /** Fully rounded ends. Omit it to keep the theme's button radius. */\n  shape?: 'pill'\n  size?: 'default' | 'sm' | 'lg' | 'icon'\n  tone?: 'danger' | 'success'\n  variant?: 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  liquid = false,\n  disabled,\n  loading = false,\n  shape,\n  size = 'default',\n  type = 'button',\n  tone,\n  variant = 'default',\n  ...rest\n} = Astro.props\n\nconst isDisabled = Boolean(disabled)\n\n// The disabled look comes from `:disabled`, so a script that toggles `button.disabled` restyles\n// the button. A `ui-button--disabled` class here would outlive the attribute.\n// Loading uses `aria-disabled` instead of the native attribute: the browser drops focus from a\n// disabled button, so a keyboard user would land on the page body mid-request. The UIPrimitives\n// runtime cancels activation of an `aria-disabled` button; scripts toggle the same state with\n// `setLumenButtonLoading` from `@santi020k/lumen-core`.\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-button',\n    tone && `ui-button--tone-${tone}`,\n    variant === 'default' && 'ui-button--default',\n    variant === 'destructive' && 'ui-button--destructive',\n    variant === 'ghost' && 'ui-button--ghost',\n    variant === 'link' && 'ui-button--link',\n    variant === 'outline' && 'ui-button--outline',\n    variant === 'secondary' && 'ui-button--secondary',\n    variant === 'soft' && 'ui-button--soft',\n    variant === 'dashed' && 'ui-button--dashed',\n    variant === 'raised' && 'ui-button--raised',\n    size === 'default' && 'ui-button--default-size',\n    size === 'sm' && 'ui-button--sm',\n    size === 'lg' && 'ui-button--lg',\n    size === 'icon' && 'ui-button--icon',\n    shape === 'pill' && 'ui-button--pill',\n    loading && 'ui-button--loading'\n  ],\n  classProp,\n  className\n)\n\n// Astro writes a spread attribute next to a literal one instead of replacing it, and the parser\n// keeps the first copy, so a composed button (DialogClose, SidebarTrigger) passes its slot here.\nconst { 'data-slot': slotProp, ...attributes } = passthrough\nconst slot = typeof slotProp === 'string' && slotProp ? slotProp : 'button'\n---\n\n<button\n  aria-busy={loading || undefined}\n  aria-disabled={loading ? 'true' : undefined}\n  class:list={classList}\n  data-ui-liquid={liquid ? 'true' : undefined}\n  data-ui-liquid-button={liquid || undefined}\n  data-slot={slot}\n  disabled={isDisabled || undefined}\n  type={type}\n  {...attributes}\n>\n  {loading && <span aria-hidden=\"true\" class=\"ui-spinner\"></span>}\n  <span class=\"ui-button__content\"><slot /></span>\n</button>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/button.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'button'> {\n  class?: string | null\n  className?: string\n  /** Sends a wave from the press location or the center for keyboard activation. */\n  liquid?: boolean\n  /**\n   * Shows a spinner and sets `aria-busy` and `aria-disabled`. The button keeps keyboard focus; the\n   * UIPrimitives runtime blocks its activation.\n   */\n  loading?: boolean\n  /** Fully rounded ends. Omit it to keep the theme's button radius. */\n  shape?: 'pill'\n  size?: 'default' | 'sm' | 'lg' | 'icon'\n  tone?: 'danger' | 'success'\n  variant?:\n    | 'default'\n    | 'destructive'\n    | 'ghost'\n    | 'link'\n    | 'outline'\n    | 'secondary'\n    | 'soft'\n    | 'dashed'\n    | 'raised'\n    | 'wave'\n    | 'iris'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  liquid = false,\n  disabled,\n  loading = false,\n  shape,\n  size = 'default',\n  type = 'button',\n  tone,\n  variant = 'default',\n  ...rest\n} = Astro.props\n\nconst isDisabled = Boolean(disabled)\n\n// The disabled look comes from `:disabled`, so a script that toggles `button.disabled` restyles\n// the button. A `ui-button--disabled` class here would outlive the attribute.\n// Loading uses `aria-disabled` instead of the native attribute: the browser drops focus from a\n// disabled button, so a keyboard user would land on the page body mid-request. The UIPrimitives\n// runtime cancels activation of an `aria-disabled` button; scripts toggle the same state with\n// `setLumenButtonLoading` from `@santi020k/lumen-core`.\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-button',\n    tone && `ui-button--tone-${tone}`,\n    variant === 'default' && 'ui-button--default',\n    variant === 'destructive' && 'ui-button--destructive',\n    variant === 'ghost' && 'ui-button--ghost',\n    variant === 'link' && 'ui-button--link',\n    variant === 'outline' && 'ui-button--outline',\n    variant === 'secondary' && 'ui-button--secondary',\n    variant === 'soft' && 'ui-button--soft',\n    variant === 'dashed' && 'ui-button--dashed',\n    variant === 'raised' && 'ui-button--raised',\n    variant === 'wave' && 'ui-button--wave',\n    variant === 'iris' && 'ui-button--iris',\n    size === 'default' && 'ui-button--default-size',\n    size === 'sm' && 'ui-button--sm',\n    size === 'lg' && 'ui-button--lg',\n    size === 'icon' && 'ui-button--icon',\n    shape === 'pill' && 'ui-button--pill',\n    loading && 'ui-button--loading'\n  ],\n  classProp,\n  className\n)\n\n// Astro writes a spread attribute next to a literal one instead of replacing it, and the parser\n// keeps the first copy, so a composed button (DialogClose, SidebarTrigger) passes its slot here.\nconst { 'data-slot': slotProp, ...attributes } = passthrough\nconst slot = typeof slotProp === 'string' && slotProp ? slotProp : 'button'\n---\n\n<button\n  aria-busy={loading || undefined}\n  aria-disabled={loading ? 'true' : undefined}\n  class:list={classList}\n  data-ui-liquid={liquid ? 'true' : undefined}\n  data-ui-liquid-button={liquid || undefined}\n  data-slot={slot}\n  disabled={isDisabled || undefined}\n  type={type}\n  {...attributes}\n>\n  {loading && <span aria-hidden=\"true\" class=\"ui-spinner\"></span>}\n  <span class=\"ui-button__content\"><slot /></span>\n</button>\n",
       "category": "Actions",
       "collections": [
         "Buttons and actions"
@@ -5536,7 +5536,7 @@
         "props": [
           {
             "name": "variant",
-            "type": "default | destructive | ghost | link | outline | secondary | soft | dashed | raised",
+            "type": "default | destructive | ghost | link | outline | secondary | soft | dashed | raised | wave | iris",
             "default": "default"
           },
           {
@@ -5633,11 +5633,11 @@
             {
               "name": "variant",
               "optional": true,
-              "type": "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised'"
+              "type": "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised' | 'wave' | 'iris'"
             }
           ],
           "propsExtends": "HTMLAttributes<'button'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/button.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'button'> {\n  class?: string | null\n  className?: string\n  /** Sends a wave from the press location or the center for keyboard activation. */\n  liquid?: boolean\n  /**\n   * Shows a spinner and sets `aria-busy` and `aria-disabled`. The button keeps keyboard focus; the\n   * UIPrimitives runtime blocks its activation.\n   */\n  loading?: boolean\n  /** Fully rounded ends. Omit it to keep the theme's button radius. */\n  shape?: 'pill'\n  size?: 'default' | 'sm' | 'lg' | 'icon'\n  tone?: 'danger' | 'success'\n  variant?: 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  liquid = false,\n  disabled,\n  loading = false,\n  shape,\n  size = 'default',\n  type = 'button',\n  tone,\n  variant = 'default',\n  ...rest\n} = Astro.props\n\nconst isDisabled = Boolean(disabled)\n\n// The disabled look comes from `:disabled`, so a script that toggles `button.disabled` restyles\n// the button. A `ui-button--disabled` class here would outlive the attribute.\n// Loading uses `aria-disabled` instead of the native attribute: the browser drops focus from a\n// disabled button, so a keyboard user would land on the page body mid-request. The UIPrimitives\n// runtime cancels activation of an `aria-disabled` button; scripts toggle the same state with\n// `setLumenButtonLoading` from `@santi020k/lumen-core`.\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-button',\n    tone && `ui-button--tone-${tone}`,\n    variant === 'default' && 'ui-button--default',\n    variant === 'destructive' && 'ui-button--destructive',\n    variant === 'ghost' && 'ui-button--ghost',\n    variant === 'link' && 'ui-button--link',\n    variant === 'outline' && 'ui-button--outline',\n    variant === 'secondary' && 'ui-button--secondary',\n    variant === 'soft' && 'ui-button--soft',\n    variant === 'dashed' && 'ui-button--dashed',\n    variant === 'raised' && 'ui-button--raised',\n    size === 'default' && 'ui-button--default-size',\n    size === 'sm' && 'ui-button--sm',\n    size === 'lg' && 'ui-button--lg',\n    size === 'icon' && 'ui-button--icon',\n    shape === 'pill' && 'ui-button--pill',\n    loading && 'ui-button--loading'\n  ],\n  classProp,\n  className\n)\n\n// Astro writes a spread attribute next to a literal one instead of replacing it, and the parser\n// keeps the first copy, so a composed button (DialogClose, SidebarTrigger) passes its slot here.\nconst { 'data-slot': slotProp, ...attributes } = passthrough\nconst slot = typeof slotProp === 'string' && slotProp ? slotProp : 'button'\n---\n\n<button\n  aria-busy={loading || undefined}\n  aria-disabled={loading ? 'true' : undefined}\n  class:list={classList}\n  data-ui-liquid={liquid ? 'true' : undefined}\n  data-ui-liquid-button={liquid || undefined}\n  data-slot={slot}\n  disabled={isDisabled || undefined}\n  type={type}\n  {...attributes}\n>\n  {loading && <span aria-hidden=\"true\" class=\"ui-spinner\"></span>}\n  <span class=\"ui-button__content\"><slot /></span>\n</button>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/button.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'button'> {\n  class?: string | null\n  className?: string\n  /** Sends a wave from the press location or the center for keyboard activation. */\n  liquid?: boolean\n  /**\n   * Shows a spinner and sets `aria-busy` and `aria-disabled`. The button keeps keyboard focus; the\n   * UIPrimitives runtime blocks its activation.\n   */\n  loading?: boolean\n  /** Fully rounded ends. Omit it to keep the theme's button radius. */\n  shape?: 'pill'\n  size?: 'default' | 'sm' | 'lg' | 'icon'\n  tone?: 'danger' | 'success'\n  variant?:\n    | 'default'\n    | 'destructive'\n    | 'ghost'\n    | 'link'\n    | 'outline'\n    | 'secondary'\n    | 'soft'\n    | 'dashed'\n    | 'raised'\n    | 'wave'\n    | 'iris'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  liquid = false,\n  disabled,\n  loading = false,\n  shape,\n  size = 'default',\n  type = 'button',\n  tone,\n  variant = 'default',\n  ...rest\n} = Astro.props\n\nconst isDisabled = Boolean(disabled)\n\n// The disabled look comes from `:disabled`, so a script that toggles `button.disabled` restyles\n// the button. A `ui-button--disabled` class here would outlive the attribute.\n// Loading uses `aria-disabled` instead of the native attribute: the browser drops focus from a\n// disabled button, so a keyboard user would land on the page body mid-request. The UIPrimitives\n// runtime cancels activation of an `aria-disabled` button; scripts toggle the same state with\n// `setLumenButtonLoading` from `@santi020k/lumen-core`.\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-button',\n    tone && `ui-button--tone-${tone}`,\n    variant === 'default' && 'ui-button--default',\n    variant === 'destructive' && 'ui-button--destructive',\n    variant === 'ghost' && 'ui-button--ghost',\n    variant === 'link' && 'ui-button--link',\n    variant === 'outline' && 'ui-button--outline',\n    variant === 'secondary' && 'ui-button--secondary',\n    variant === 'soft' && 'ui-button--soft',\n    variant === 'dashed' && 'ui-button--dashed',\n    variant === 'raised' && 'ui-button--raised',\n    variant === 'wave' && 'ui-button--wave',\n    variant === 'iris' && 'ui-button--iris',\n    size === 'default' && 'ui-button--default-size',\n    size === 'sm' && 'ui-button--sm',\n    size === 'lg' && 'ui-button--lg',\n    size === 'icon' && 'ui-button--icon',\n    shape === 'pill' && 'ui-button--pill',\n    loading && 'ui-button--loading'\n  ],\n  classProp,\n  className\n)\n\n// Astro writes a spread attribute next to a literal one instead of replacing it, and the parser\n// keeps the first copy, so a composed button (DialogClose, SidebarTrigger) passes its slot here.\nconst { 'data-slot': slotProp, ...attributes } = passthrough\nconst slot = typeof slotProp === 'string' && slotProp ? slotProp : 'button'\n---\n\n<button\n  aria-busy={loading || undefined}\n  aria-disabled={loading ? 'true' : undefined}\n  class:list={classList}\n  data-ui-liquid={liquid ? 'true' : undefined}\n  data-ui-liquid-button={liquid || undefined}\n  data-slot={slot}\n  disabled={isDisabled || undefined}\n  type={type}\n  {...attributes}\n>\n  {loading && <span aria-hidden=\"true\" class=\"ui-spinner\"></span>}\n  <span class=\"ui-button__content\"><slot /></span>\n</button>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -5670,7 +5670,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenButtonElementConfig = {\n  attributeClasses: {\n    tone: { danger: 'ui-button--tone-danger', success: 'ui-button--tone-success' },\n    variant: {\n      dashed: 'ui-button--dashed',\n      default: 'ui-button--default',\n      destructive: 'ui-button--destructive',\n      ghost: 'ui-button--ghost',\n      link: 'ui-button--link',\n      outline: 'ui-button--outline',\n      raised: 'ui-button--raised',\n      secondary: 'ui-button--secondary',\n      soft: 'ui-button--soft'\n    },\n    size: {\n      default: 'ui-button--default-size',\n      icon: 'ui-button--icon',\n      lg: 'ui-button--lg',\n      sm: 'ui-button--sm'\n    },\n    shape: { pill: 'ui-button--pill' },\n    disabled: { true: 'ui-button--disabled' },\n    loading: { true: 'ui-button--loading' }\n  },\n  baseClassName: 'ui-button',\n  defaults: {\n    'data-slot': 'button',\n    role: 'button',\n    size: 'default',\n    tabindex: '0',\n    variant: 'default'\n  },\n  observedAttributes: [\n    'tone',\n    'variant',\n    'size',\n    'shape',\n    'disabled',\n    'loading',\n    'liquid',\n    'aria-busy',\n    'aria-disabled'\n  ],\n  role: 'button',\n  tagName: 'lumen-button'\n} as const satisfies LumenElementConfig",
+          "source": "lumenButtonElementConfig = {\n  attributeClasses: {\n    tone: { danger: 'ui-button--tone-danger', success: 'ui-button--tone-success' },\n    variant: {\n      dashed: 'ui-button--dashed',\n      default: 'ui-button--default',\n      destructive: 'ui-button--destructive',\n      ghost: 'ui-button--ghost',\n      iris: 'ui-button--iris',\n      link: 'ui-button--link',\n      outline: 'ui-button--outline',\n      raised: 'ui-button--raised',\n      secondary: 'ui-button--secondary',\n      soft: 'ui-button--soft',\n      wave: 'ui-button--wave'\n    },\n    size: {\n      default: 'ui-button--default-size',\n      icon: 'ui-button--icon',\n      lg: 'ui-button--lg',\n      sm: 'ui-button--sm'\n    },\n    shape: { pill: 'ui-button--pill' },\n    disabled: { true: 'ui-button--disabled' },\n    loading: { true: 'ui-button--loading' }\n  },\n  baseClassName: 'ui-button',\n  defaults: {\n    'data-slot': 'button',\n    role: 'button',\n    size: 'default',\n    tabindex: '0',\n    variant: 'default'\n  },\n  observedAttributes: [\n    'tone',\n    'variant',\n    'size',\n    'shape',\n    'disabled',\n    'loading',\n    'liquid',\n    'aria-busy',\n    'aria-disabled'\n  ],\n  role: 'button',\n  tagName: 'lumen-button'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-button"
         },
@@ -5736,7 +5736,7 @@
           "types": {
             "ButtonProps": "interface ButtonProps extends ComponentPropsWithRef<'button'> { asChild?: boolean; liquid?: boolean; loading?: boolean; shape?: 'pill'; size?: ButtonSize; tone?: 'danger' | 'success'; variant?: ButtonVariant; }",
             "ButtonSize": "type ButtonSize = 'default' | 'icon' | 'lg' | 'sm';",
-            "ButtonVariant": "type ButtonVariant = 'dashed' | 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'raised' | 'secondary' | 'soft';"
+            "ButtonVariant": "type ButtonVariant = 'dashed' | 'default' | 'destructive' | 'ghost' | 'iris' | 'link' | 'outline' | 'raised' | 'secondary' | 'soft' | 'wave';"
           }
         }
       },
@@ -5841,7 +5841,7 @@
         {
           "name": "variant",
           "optional": true,
-          "type": "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised'"
+          "type": "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised' | 'wave' | 'iris'"
         }
       ],
       "propsExtends": "HTMLAttributes<'button'>",
@@ -6049,7 +6049,7 @@
         "props": [
           {
             "default": "Default",
-            "description": "`Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, `Link`, `Soft`, `Dashed`, or `Raised`",
+            "description": "`Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, `Link`, `Soft`, `Dashed`, `Raised`, `Wave`, or `Iris`",
             "name": "variant",
             "type": "ButtonVariant"
           },
@@ -26201,7 +26201,7 @@
           "types": {
             "ButtonProps": "interface ButtonProps extends ComponentPropsWithRef<'button'> { asChild?: boolean; liquid?: boolean; loading?: boolean; shape?: 'pill'; size?: ButtonSize; tone?: 'danger' | 'success'; variant?: ButtonVariant; }",
             "ButtonSize": "type ButtonSize = 'default' | 'icon' | 'lg' | 'sm';",
-            "ButtonVariant": "type ButtonVariant = 'dashed' | 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'raised' | 'secondary' | 'soft';"
+            "ButtonVariant": "type ButtonVariant = 'dashed' | 'default' | 'destructive' | 'ghost' | 'iris' | 'link' | 'outline' | 'raised' | 'secondary' | 'soft' | 'wave';"
           }
         }
       },
@@ -74960,6 +74960,11 @@
               "type": "'horizontal' | 'vertical'"
             },
             {
+              "name": "gap",
+              "optional": true,
+              "type": "'2xl' | '3xl' | '4xl' | '5xl' | 'group' | 'lg' | 'md' | 'none' | 'page' | 'related' | 'section' | 'sm' | 'xl' | 'xs'"
+            },
+            {
               "name": "justify",
               "optional": true,
               "type": "'between' | 'center' | 'end' | 'start'"
@@ -75131,6 +75136,11 @@
           "name": "direction",
           "optional": true,
           "type": "'horizontal' | 'vertical'"
+        },
+        {
+          "name": "gap",
+          "optional": true,
+          "type": "'2xl' | '3xl' | '4xl' | '5xl' | 'group' | 'lg' | 'md' | 'none' | 'page' | 'related' | 'section' | 'sm' | 'xl' | 'xs'"
         },
         {
           "name": "justify",
@@ -84078,6 +84088,11 @@
               "type": "1 | 2 | 3 | 4 | 6 | 12 | 'auto'"
             },
             {
+              "name": "gap",
+              "optional": true,
+              "type": "'2xl' | '3xl' | '4xl' | '5xl' | 'group' | 'lg' | 'md' | 'none' | 'page' | 'related' | 'section' | 'sm' | 'xl' | 'xs'"
+            },
+            {
               "name": "minItemWidth",
               "optional": true,
               "type": "string"
@@ -84237,6 +84252,11 @@
           "name": "columns",
           "optional": true,
           "type": "1 | 2 | 3 | 4 | 6 | 12 | 'auto'"
+        },
+        {
+          "name": "gap",
+          "optional": true,
+          "type": "'2xl' | '3xl' | '4xl' | '5xl' | 'group' | 'lg' | 'md' | 'none' | 'page' | 'related' | 'section' | 'sm' | 'xl' | 'xs'"
         },
         {
           "name": "minItemWidth",
@@ -101729,7 +101749,7 @@
     }
   },
   "meta": {
-    "catalogHash": "29f4afa74ce30ae64e7b399e64e6cb2db5b44e50c9505cce8af0fec68fbe6bcc",
+    "catalogHash": "f94d1e376f78647376085e58d2c507f9ecfdf7fab3b57b66a7cd6c5668338393",
     "componentCount": 295,
     "nativeComponentCount": 186,
     "packages": [

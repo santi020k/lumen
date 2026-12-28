@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Add wave and iris Button fills for pointer hover and keyboard focus, with a static color change for reduced motion.
+
 - Add soft, dashed and raised Button variants and an optional pill shape across Astro, React, Web Components and Dioxus.
 
 - Adapt native banners and statistics to larger text, handle pasted international phone numbers and share Spanish phone labels. Improve wearable progress and status readability.

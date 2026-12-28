@@ -1,5 +1,5 @@
 ---
-import { Button, Icon, Stack } from '@santi020k/lumen-astro'
+import { Button, Icon, Stack, TextRoll } from '@santi020k/lumen-astro'
 ---
 
 <Stack align="center" direction="horizontal" gap="sm" wrap>
@@ -14,6 +14,16 @@ import { Button, Icon, Stack } from '@santi020k/lumen-astro'
   <Button variant="soft"><Icon name="check" decorative /> Accept invite</Button>
   <Button variant="dashed"><Icon name="plus" decorative /> Add item</Button>
   <Button shape="pill" variant="raised">Continue <Icon name="arrow-right" decorative /></Button>
+</Stack>
+<Stack align="center" direction="horizontal" gap="sm" wrap>
+  <Button shape="pill" size="lg" variant="wave">
+    <TextRoll text="Let's talk" /> <Icon name="arrow-up-right" decorative />
+  </Button>
+  <Button shape="pill" size="lg" variant="iris">
+    <TextRoll mode="chars" text="Explore" /> <Icon name="arrow-right" decorative />
+  </Button>
+  <Button tone="success" variant="wave"><Icon name="check" decorative /> Approve</Button>
+  <Button tone="danger" variant="iris">Discard</Button>
 </Stack>
 <Stack align="center" direction="horizontal" gap="sm" wrap>
   <Button size="sm">Small</Button>

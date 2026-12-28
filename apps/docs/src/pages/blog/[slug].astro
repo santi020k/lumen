@@ -261,11 +261,6 @@ const documentTitle = headline.length + siteTitleSuffix.length > 60 ? headline :
     .blog-article {
       --blog-header-height: 6rem;
     }
-
-    /* The site header slides away while reading down on phones; keep the progress bar at the top. */
-    :global(:root[data-docs-header-hidden="true"]) .blog-body :global(.article-progress) {
-      top: 0;
-    }
   }
 
   /* Stage: centered copy over a soft brand and accent wash, as on the docs home. */
@@ -394,23 +389,9 @@ const documentTitle = headline.length + siteTitleSuffix.length > 60 ? headline :
     --article-reading-heading-offset: calc(var(--blog-header-height) + 2.5rem);
   }
 
-  /* One measure for everything in the article: prose, code, the progress bar, and the closing. */
+  /* One measure for everything in the article: prose, code, and the closing. */
   .blog-body :global(.article-text) {
     max-inline-size: var(--blog-measure);
-  }
-
-  /* Clip the track so the filled dots stay round as the reader scrolls. */
-  .blog-body :global(.article-progress) {
-    top: var(--blog-header-height);
-    z-index: 2;
-    height: 4px;
-    mask-image: var(--docs-dot-rule);
-    mask-size: 7px 100%;
-    background: hsl(var(--line) / 0.5);
-  }
-
-  .blog-body :global(.article-progress .ui-scroll-progress__bar) {
-    background: hsl(var(--brand));
   }
 
   .blog-body :global(.chapter-rail)::before {

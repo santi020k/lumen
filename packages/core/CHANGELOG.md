@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Add wave and iris Button fills for pointer hover and keyboard focus, with a static color change for reduced motion.
+
 - Add soft, dashed and raised Button variants and an optional pill shape across Astro, React, Web Components and Dioxus.
 
 - Add exact currency editing, nested filters, grid paste with undo and an async button controller with retry support.

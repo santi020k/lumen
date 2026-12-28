@@ -357,6 +357,16 @@ describe('lumen-mcp data snapshot', () => {
     expect(table?.frameworkDetails.elements.attributes).not.toContain('expandedRowIds')
   })
 
+  it('parses the formatter-wrapped Astro Button variant union', () => {
+    const button = resolveComponent('Button', loadLumenData())
+
+    expect(button?.frameworkDetails.astro.props).toContainEqual({
+      name: 'variant',
+      optional: true,
+      type: "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised' | 'wave' | 'iris'"
+    })
+  })
+
   it('documents wrapped code and Astro motion runtime requirements', () => {
     const data = loadLumenData()
     const accordion = resolveComponent('Accordion', data)

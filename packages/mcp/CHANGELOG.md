@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Add wave and iris Button fills for pointer hover and keyboard focus, with a static color change for reduced motion.
+
 - Add soft, dashed and raised Button variants and an optional pill shape across Astro, React, Web Components and Dioxus.
 
 - Add segmented progress and rounded avatars across native and web components, animate native step changes with reduced motion support, and add a status dot to GPUI CE badges.
