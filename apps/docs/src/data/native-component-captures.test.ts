@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 
 import { describe, expect, test as it } from 'vitest'
 
@@ -32,22 +32,16 @@ describe('native component captures', () => {
     }
   })
 
-  it('keeps every published image aligned with its manifest digest', async () => {
+  it('keeps every published image aligned with its manifest digest', () => {
     const publicRoot = new URL('../../public/', import.meta.url)
-
+    // Avoid a round trip through the worker pool for each small local file.
     for (const capture of nativeComponentCaptures) {
-      const contents = await readFile(new URL(capture.src.slice(1), publicRoot))
-      const digest = createHash('sha256').update(contents).digest('hex')
-
-      expect(digest).toBe(capture.sha256)
-    }
-
-    const darkCaptures = nativeComponentCaptures.flatMap(capture => (capture.dark ? [capture.dark] : []))
-    for (const capture of darkCaptures) {
-      const contents = await readFile(new URL(capture.src.slice(1), publicRoot))
-      expect(createHash('sha256').update(contents).digest('hex')).toBe(capture.sha256)
-      expect(capture.width).toBeGreaterThan(0)
-      expect(capture.height).toBeGreaterThan(0)
+      for (const image of capture.dark ? [capture, capture.dark] : [capture]) {
+        const contents = readFileSync(new URL(image.src.slice(1), publicRoot))
+        expect(createHash('sha256').update(contents).digest('hex')).toBe(image.sha256)
+        expect(image.width).toBeGreaterThan(0)
+        expect(image.height).toBeGreaterThan(0)
+      }
     }
   })
 })
