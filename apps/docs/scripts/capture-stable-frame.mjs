@@ -19,9 +19,9 @@ let previous
 let stable = 0
 try {
   // Permit small animated indicators, but never accept a blank launch frame.
-  while (Date.now() - start < 20_000) {
+  while (Date.now() - start < 60_000) {
     await delay(400)
-    await run('xcrun', ['simctl', 'io', device, 'screenshot', temporary], { timeout: 10_000 })
+    await run('xcrun', ['simctl', 'io', device, 'screenshot', temporary], { timeout: 30_000 })
     const sample = sharp(temporary).resize(180, 400, { fit: 'fill' }).removeAlpha().grayscale()
     if (animated) sample.blur(3)
     const frame = await sample.raw().toBuffer()
