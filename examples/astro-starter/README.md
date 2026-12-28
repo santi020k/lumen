@@ -194,6 +194,10 @@ carry over into the post, including back/forward navigation. Route motion lives 
 whole-page theme dissolve live in `src/styles/theme-picker.css`. Browsers without View Transitions,
 and visitors who prefer reduced motion, get instant navigation.
 
+Use **Copy theme link** in the footer to share the current page, family, light or dark mode,
+and applied palette. A link previews these choices on that page without replacing the recipient's
+saved settings. The link contains color values only. Lumen recreates the palette in the browser.
+
 ## Sample data
 
 The portfolio identity, posts, products, pricing plans, and dashboard figures are fictional. Replace them before
@@ -203,13 +207,16 @@ demos that never send data. The starter adds no analytics, cookies, or third-par
 
 ## Deploy
 
-Run `pnpm build` and serve `dist/` with any static host. Before deploying, set Astro's `site`
-option in `astro.config.mjs` to your production URL. The starter then emits canonical URLs,
+Run `pnpm build` and serve `dist/` with any static host. Before deploying, set the
+`PUBLIC_SITE_URL` environment variable to your production URL or set `site` in `astro.config.mjs`. The starter then emits canonical URLs,
 structured data, a sitemap, absolute feed links, and a `robots.txt` that points to the sitemap. For
 deployment under a path prefix, also set Astro's `base`; the pages pass it to every link.
 
-Pass an absolute image URL as `socialImage` to `Starter` for social previews. The default size is
-1200 by 630 pixels; set `socialImageWidth` and `socialImageHeight` for another size.
+The build generates a 1200 × 630 PNG for each enabled page, published article, case study and
+product. Preview the homepage card at `/og/index.png`. Set the site URL as described above to
+include absolute image links in the page metadata. To customize the design, edit
+`src/pages/og/[...slug].png.ts`. To override a card, pass an absolute `socialImage` URL to
+`Starter`, with `socialImageWidth` and `socialImageHeight` if its dimensions differ.
 
 ## Resources
 

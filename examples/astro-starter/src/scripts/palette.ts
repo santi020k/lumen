@@ -1,23 +1,32 @@
 import {
   auditLumenPalette,
-  createLumenPalette,
   exportLumenPaletteCss,
   getContrastRatio,
-  hslTokenToHexColor,
   type LumenPalette,
-  type LumenPaletteSeeds,
-  lumenPaletteStarters,
   lumenPaletteToThemePack,
   lumenSemanticColorTokenNames,
   serializeLumenThemePack
 } from '@santi020k/lumen-core'
+import {
+  createPalette,
+  type Draft,
+  findStarter,
+  parseStoredStarterPalette,
+  type StoredStarterPalette,
+  starterDraft,
+  starterPaletteName,
+  starterPaletteStorageKey,
+  storedDraft,
+  storedPalette,
+  toHex
+} from './palette-model'
 
 import {
+  activeStarterPalette,
   hasStarterPalette,
   readStarterTheme,
   resetStarterPalette,
   starterPaletteChangeEvent,
-  starterPaletteStorageKey,
   starterPaletteStyleId,
   starterThemeChangeEvent
 } from './theme'
@@ -25,65 +34,14 @@ import { findStarterTheme } from './themes'
 
 /**
  * "Bring your brand" on the landing page: preview a palette from one brand color and apply it on top of any
- * theme family. `theme.ts` owns the storage key, style id, change event, and reset; the layout re-applies the
+ * theme family. `theme.ts` owns the style id, change event, and reset; the layout re-applies the
  * saved palette before paint, so every template opens in the visitor's colors.
  */
-
-/** `data-lumen-palette` value on `<html>`, and the palette name in the applied CSS. */
-const starterPaletteName = 'starter'
-
-/** The saved palette and detail of `starterPaletteChangeEvent`. A reset sends `null`. */
-export interface StoredStarterPalette {
-  /** Unlayered output of `exportLumenPaletteCss('starter', palette)`. */
-  css: string
-  /** Brand seed as lowercase `#rrggbb`. */
-  brand: string
-  /** Accent seed as lowercase `#rrggbb`. Absent when the accent derives from the brand. */
-  accent?: string
-  /** Blend the brand into the custom accent. Older saved palettes use a solid fill. */
-  gradient?: boolean
-}
 
 /** Palette name in the copied CSS, for use in your own project. */
 const copyPaletteName = 'brand'
 const customNote = 'Your own color. Neutrals take a light tint of its hue.'
-const maxCssLength = 16_384
-const hexPattern = /^#[\da-f]{6}$/u
 const looseHexPattern = /^#?(?:[\da-f]{3}|[\da-f]{6})$/iu
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
-const isHex = (value: unknown): value is string => typeof value === 'string' && hexPattern.test(value)
-
-/** Validates an untrusted saved palette. Returns `null` for anything that does not match the contract. */
-const parseStoredStarterPalette = (value: unknown): StoredStarterPalette | null => {
-  if (!isRecord(value)) return null
-
-  const { css, brand, accent, gradient = false } = value
-
-  if (typeof css !== 'string' || css.trim() === '' || css.length > maxCssLength || !isHex(brand)) return null
-
-  if (typeof gradient !== 'boolean') return null
-
-  if (accent === undefined) return gradient ? null : { css, brand }
-
-  return isHex(accent) ? { css, brand, accent, gradient } : null
-}
-
-const readStoredStarterPalette = (): StoredStarterPalette | null => {
-  try {
-    const saved = localStorage.getItem(starterPaletteStorageKey)
-
-    if (!saved) return null
-
-    const parsed: unknown = JSON.parse(saved)
-
-    return parseStoredStarterPalette(parsed)
-  } catch {
-    return null
-  }
-}
 
 const appliedStyle = (): HTMLStyleElement | null => {
   const style = document.getElementById(starterPaletteStyleId)
@@ -116,64 +74,6 @@ const applyStarterPalette = (palette: StoredStarterPalette) => {
 }
 
 type ColorRole = 'accent' | 'brand'
-
-type PaletteStarter = (typeof lumenPaletteStarters)[keyof typeof lumenPaletteStarters]
-
-interface Draft {
-  brand: string
-  /** `null` derives the accent from the brand. */
-  accent: string | null
-  gradient: boolean
-  /** Starting point whose full seeds (neutrals, action style) apply until a color is edited. */
-  starter: string | null
-}
-
-const starterEntries: readonly [string, PaletteStarter][] = Object.entries(lumenPaletteStarters)
-
-const toHex = (channels: string) => hslTokenToHexColor(channels).toLowerCase()
-
-const findStarter = (name: string | null | undefined) => starterEntries.find(([key]) => key === name)?.[1]
-
-const starterDraft = (name: string | undefined, gradient = false): Draft | null => {
-  const starter = findStarter(name)
-
-  if (!starter || name === undefined) return null
-
-  const { seeds } = starter
-  const accent = 'accent' in seeds ? toHex(seeds.accent) : null
-
-  return { brand: toHex(seeds.brand), accent, gradient: gradient && accent !== null, starter: name }
-}
-
-/** A saved palette made from a starting point reopens as that starting point. */
-const storedDraft = ({ brand, accent: storedAccent, gradient = false }: StoredStarterPalette): Draft => {
-  const accent = storedAccent ?? null
-
-  const match = starterEntries.find(([name]) => {
-    const draft = starterDraft(name)
-
-    return draft?.brand === brand && draft.accent === accent
-  })
-
-  return { brand, accent, gradient, starter: match?.[0] ?? null }
-}
-
-const draftSeeds = ({ brand, accent, gradient, starter }: Draft): LumenPaletteSeeds => {
-  const seeds = findStarter(starter)?.seeds ?? (accent ? { brand, accent } : { brand })
-
-  return gradient && accent ? { ...seeds, brandGradient: { to: accent } } : seeds
-}
-
-const createPalette = (draft: Draft): LumenPalette | null => {
-  try {
-    return createLumenPalette(draftSeeds(draft))
-  } catch {
-    return null
-  }
-}
-
-const storedPalette = ({ brand, accent, gradient }: Draft, css: string): StoredStarterPalette =>
-  accent ? { css, brand, accent, gradient } : { css, brand }
 
 /** Accepts `#rgb`, `#rrggbb`, or either without `#`, and returns lowercase `#rrggbb`. */
 const normalizeHex = (value: string): string | null => {
@@ -220,7 +120,7 @@ export const initBrandPalette = (root: HTMLElement) => {
   const hexInput = (role: ColorRole) =>
     root.querySelector<HTMLInputElement>(`input[data-starter-palette-hex="${role}"]`)
 
-  const stored = readStoredStarterPalette()
+  const stored = activeStarterPalette()
 
   let draft: Draft = (stored ? storedDraft(stored) : starterDraft(root.dataset.starterPaletteDefault)) ?? {
     brand: normalizeHex(colorInput('brand')?.value ?? '') ?? '#9c4a1a',
@@ -325,8 +225,14 @@ export const initBrandPalette = (root: HTMLElement) => {
     resetButton?.setAttribute('aria-disabled', String(!applied))
 
     if (!applied) setText(status, 'Preview only. Apply it to recolor every template.')
-    else if (appliedStyle()?.textContent === draftCss) setText(status, 'Applied to every template in this browser.')
-    else setText(status, 'Your edits are not applied yet. Apply them to update every template.')
+    else if (appliedStyle()?.textContent === draftCss) {
+      setText(
+        status,
+        document.documentElement.hasAttribute('data-starter-preview')
+          ? 'Previewing shared colors. Apply them to save in this browser.'
+          : 'Applied to every template in this browser.'
+      )
+    } else setText(status, 'Your edits are not applied yet. Apply them to update every template.')
   }
 
   const render = () => {

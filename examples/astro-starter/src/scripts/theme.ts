@@ -6,6 +6,13 @@ import {
 } from '@santi020k/lumen-core'
 
 import {
+  parseStoredStarterPalette,
+  readStoredStarterPalette,
+  sharedPalette,
+  starterPaletteStorageKey,
+  themeLink
+} from './palette-model'
+import {
   defaultStarterTheme,
   findStarterTheme,
   type StarterTheme,
@@ -148,12 +155,6 @@ export const toggleStarterMode = () => {
   changeTheme(requestedTheme, requestedMode === 'dark' ? 'light' : 'dark')
 }
 
-/**
- * Saved brand palette: JSON `{ css, brand, accent?, gradient? }`. The layout's
- * before-paint script applies it; keep the key and style id there in step with these.
- */
-export const starterPaletteStorageKey = 'lumen-starter-palette'
-
 /** `id` of the `<style>` element that holds the active brand palette. */
 export const starterPaletteStyleId = 'starter-palette-style'
 
@@ -204,7 +205,33 @@ document.addEventListener(lumenThemeChangeEventName, event => {
   syncAppearance(currentTheme(), requestedMode)
 })
 
-document.addEventListener(starterPaletteChangeEvent, syncThemeColor)
+// Shared links preview this page only. Never write a visitor's preferences on arrival.
+const preview = root.hasAttribute('data-starter-preview')
+let activePalette = preview ? sharedPalette(new URLSearchParams(location.search)) : readStoredStarterPalette()
+export const activeStarterPalette = () => activePalette
+
+if (preview && activePalette) {
+  const style = document.createElement('style')
+  style.id = starterPaletteStyleId
+  style.textContent = activePalette.css
+  document.head.append(style)
+  root.dataset.lumenPalette = 'starter'
+}
+
+const share = document.querySelector<HTMLButtonElement>('[data-starter-share]')
+const syncShare = () => {
+  if (!share) return
+  const { family, mode } = readStarterTheme()
+  share.dataset.copyValue = themeLink(new URL(location.href), family, mode, activePalette)
+  share.hidden = false
+}
+document.addEventListener(starterThemeChangeEvent, syncShare)
+document.addEventListener(starterPaletteChangeEvent, event => {
+  delete root.dataset.starterPreview
+  activePalette = parseStoredStarterPalette(event instanceof CustomEvent ? event.detail : null)
+  syncThemeColor()
+  syncShare()
+})
 syncAppearance(currentTheme(), requestedMode)
 
 themeSelect?.addEventListener('change', () => {
