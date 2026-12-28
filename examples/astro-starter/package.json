@@ -30,7 +30,7 @@
     "format": "pawl sync && pawl fix",
     "lint": "pawl sync && pawl check",
     "preview": "astro preview",
-    "spell": "tilde check src README.md AGENTS.md",
+    "spell": "tilde check src README.md AGENTS.md CLAUDE.md",
     "validate": "pawl sync && quality check"
   },
   "overrides": {
