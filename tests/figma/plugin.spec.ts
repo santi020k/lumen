@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 
-// The newest contract compiles the Dots theme it introduces; 4.4.0 compiles Studio.
+// The 7.1 and 7.2 contracts compile the Dots theme that 7.1 introduced; 4.4.0 compiles Studio.
 const astroPreset = (version: string) => {
   if (version === '4.4.0') return 'studio'
 
-  return version === '7.1.0' ? 'dots' : 'paper'
+  return version === '7.2.0' || version === '7.1.0' ? 'dots' : 'paper'
 }
 
 for (const width of [390, 1440]) {
@@ -12,7 +12,7 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
     await expect(page.getByText('Local preview · Synthetic settings screen. No Figma file is connected.')).toBeVisible()
-    await expect(page.getByRole('combobox', { name: 'Target version' })).toHaveText('Lumen Astro 7.1.0')
+    await expect(page.getByRole('combobox', { name: 'Target version' })).toHaveText('Lumen Astro 7.2.0')
     await page.getByRole('button', { name: 'Inspect selection' }).click()
     await expect(page.getByRole('heading', { name: 'Design review' })).toBeFocused()
     await expect(page.getByText('6 verified')).toBeVisible()
@@ -58,6 +58,7 @@ for (const width of [390, 1440]) {
   })
 
   for (const [version, port] of [
+    ['7.2.0', 4768],
     ['7.1.0', 4767],
     ['7.0.0', 4766],
     ['6.2.0', 4765],
@@ -132,7 +133,7 @@ test('keeps the starting mode across appearances and clears it for older and nat
   await page.getByRole('option', { name: 'Lumen', exact: true }).click()
   await expect(dark).toBeChecked()
   await page.getByRole('button', { name: 'Inspect selection' }).click()
-  await expect(page.getByText('Astro · 7.1.0 · Lumen · Dark')).toBeVisible()
+  await expect(page.getByText('Astro · 7.2.0 · Lumen · Dark')).toBeVisible()
   await page.getByRole('button', { name: 'Open handoff' }).click()
   await page.getByRole('tab', { name: 'Layout', exact: true }).click()
   await expect(page.getByRole('tabpanel')).toContainText('data-lumen-preset="default" data-theme="dark"')
@@ -215,7 +216,7 @@ test('exports santi020k Mono in either starting mode', async ({ page }) => {
   await expect(appearance).toHaveText('Use project appearance')
 })
 
-test('offers Dots only for Lumen 7.1.0 and keeps Mono on 7.0.0', async ({ page }) => {
+test('offers Dots for Lumen 7.2.0 and 7.1.0 and keeps Mono on 7.0.0', async ({ page }) => {
   await page.setViewportSize({ width: 480, height: 720 })
   await page.goto('/')
   const appearance = page.getByRole('combobox', { name: 'Project appearance' })
@@ -223,13 +224,22 @@ test('offers Dots only for Lumen 7.1.0 and keeps Mono on 7.0.0', async ({ page }
   await appearance.click()
   await page.getByRole('option', { name: 'Dots', exact: true }).click()
   await expect(appearance).toHaveText('Dots')
-  await page.getByRole('button', { name: 'Inspect selection' }).click()
-  await page.getByRole('button', { name: 'Open handoff' }).click()
-  await page.getByRole('tab', { name: 'Layout' }).click()
-  await expect(page.getByRole('tabpanel')).toContainText('data-lumen-preset="dots"')
-  await expect(page.getByRole('tabpanel')).toContainText('@santi020k/lumen-astro/styles/themes/dots.css')
-  await page.getByRole('button', { name: 'Back to review' }).click()
-  await page.getByRole('button', { name: 'Back to setup' }).click()
+  for (const selected of ['7.2.0', '7.1.0'] as const) {
+    if (selected !== '7.2.0') {
+      await version.click()
+      await page.getByRole('option', { name: `Lumen Astro ${selected}`, exact: true }).click()
+      // Dots stays selected on the retained 7.1 contract.
+      await expect(appearance).toHaveText('Dots')
+    }
+    await page.getByRole('button', { name: 'Inspect selection' }).click()
+    await expect(page.getByText(new RegExp(`Lumen ${selected.replaceAll('.', '\\.')} ·`, 'u'))).toBeVisible()
+    await page.getByRole('button', { name: 'Open handoff' }).click()
+    await page.getByRole('tab', { name: 'Layout' }).click()
+    await expect(page.getByRole('tabpanel')).toContainText('data-lumen-preset="dots"')
+    await expect(page.getByRole('tabpanel')).toContainText('@santi020k/lumen-astro/styles/themes/dots.css')
+    await page.getByRole('button', { name: 'Back to review' }).click()
+    await page.getByRole('button', { name: 'Back to setup' }).click()
+  }
   await version.click()
   await page.getByRole('option', { name: 'Lumen Astro 7.0.0', exact: true }).click()
   await expect(appearance).toHaveText('Use project appearance')

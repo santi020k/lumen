@@ -91,6 +91,21 @@ describe.each(webTargets)('%s catalog identity', platform => {
     expect(code).not.toContain('onerror')
   })
 
+  test('exports linked motion layers on 7.2 and keeps ambiguous text for review', () => {
+    const title = designNode({ type: 'TEXT', text: 'Summer <sale>', layout: null })
+    const heading = instance('SplitText', { children: [title] })
+    const section = instance('ViewProgress', { children: [heading] })
+    const result = analyzeSelection(section, { platform, version: '7.2.0', appearance: 'project' })
+    expect(result.code).toContain(platform === 'elements' ? '<lumen-view-progress>' : '<ViewProgress>')
+    expect(result.code).toContain(platform === 'elements' ? '<lumen-split-text>' : '<SplitText ')
+    expect(result.code).not.toContain('<sale>')
+    expect(result.handoff).toContain('--ui-view-progress')
+    expect(analyzeSelection({ ...heading, children: [title, title] }, target).code).toContain('SplitText placeholder')
+    expect(analyzeSelection(section, { platform, version: '7.1.0', appearance: 'project' }).code).toContain(
+      'ViewProgress placeholder'
+    )
+  })
+
   test('keeps rendered components ahead of the catalog', () => {
     const button = instance('Button', { properties: { Label: 'Save', Variant: 'Default', Size: 'Default' } })
     const badge = variantOf('Badge', {

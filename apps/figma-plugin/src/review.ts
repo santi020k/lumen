@@ -6,7 +6,7 @@ export const createReview = () => {
   const findings: Finding[] = []
   const seen = new Set<string>()
 
-  const issue = (node: DesignNode, message: string, status: Finding['status'] = 'review') => {
+  const issue = (node: DesignNode, message: string, status: Finding['status'] = 'review', deprecated = false) => {
     const key = JSON.stringify([node.id, status, message])
 
     if (seen.has(key)) return
@@ -15,7 +15,7 @@ export const createReview = () => {
 
     if (findings.length >= 10_000) throw new Error('Too many findings to display. Inspect a smaller selection.')
 
-    findings.push({ nodeId: node.id, name: node.name, status, message })
+    findings.push({ nodeId: node.id, name: node.name, status, message, ...(deprecated ? { deprecated: true } : {}) })
   }
 
   const text = (node: DesignNode, prop: string, fallback: string) => {

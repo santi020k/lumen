@@ -60,8 +60,31 @@ beforeAll(async () => {
   script = new Script(source)
 })
 
-const host = (selection: MockNode[], pluginId?: string) => {
+interface HostOptions {
+  stored?: Map<string, unknown>
+  nodes?: MockNode[]
+  storage?: { get?: () => Promise<unknown>; set?: () => Promise<void> }
+}
+
+const host = (selection: MockNode[], pluginId?: string, options: HostOptions = {}) => {
   const relaunchCommands: string[] = []
+  const stored = options.stored ?? new Map<string, unknown>()
+  const storageWrites: unknown[] = []
+  const located: string[][] = []
+  const lookups = new Map((options.nodes ?? []).map(entry => [entry.id, entry]))
+  const clientStorage = {
+    getAsync: (key: string) => options.storage?.get?.() ?? Promise.resolve(stored.get(key)),
+    setAsync: (key: string, value: unknown) => {
+      storageWrites.push(value)
+      if (options.storage?.set) return options.storage.set()
+      stored.set(key, structuredClone(value))
+      return Promise.resolve()
+    },
+    deleteAsync: (key: string) => {
+      stored.delete(key)
+      return Promise.resolve()
+    }
+  }
   const messages: PluginMessage[] = []
   const events = new Map<string, () => void>()
   const pageEvents = new Map<string, () => void>()
@@ -99,14 +122,25 @@ const host = (selection: MockNode[], pluginId?: string) => {
       on: (type: string, callback: () => void) => {
         events.set(type, callback)
       },
-      variables: { getVariableByIdAsync: () => Promise.resolve(null) }
+      variables: { getVariableByIdAsync: () => Promise.resolve(null) },
+      clientStorage,
+      getNodeByIdAsync: (id: string) => Promise.resolve(lookups.get(id) ?? null),
+      viewport: {
+        scrollAndZoomIntoView: (targets: MockNode[]) => {
+          located.push(targets.map(target => target.id))
+        }
+      }
     }
   })
   const send = async (message: unknown) => {
     ui.onmessage(message)
-    await new Promise<void>(resolve => setImmediate(resolve))
+    await settle()
   }
-  return { messages, events, pageEvents, page, send, relaunchCommands }
+  return { messages, events, pageEvents, page, send, relaunchCommands, stored, storageWrites, located, lookups }
+}
+
+const settle = async () => {
+  for (let turn = 0; turn < 5; turn += 1) await new Promise<void>(resolve => setImmediate(resolve))
 }
 
 describe('Figma host lifecycle', () => {
@@ -330,6 +364,157 @@ describe('Figma host lifecycle', () => {
     expect(app.messages.at(-1)?.type).toBe('selection')
     const manifest: unknown = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'))
     expect(manifest).toMatchObject({ documentAccess: 'dynamic-page', networkAccess: { allowedDomains: ['none'] } })
+  })
+})
+
+const preferencesKey = 'lumen.export-target.v1'
+
+describe('export preferences', () => {
+  it('restores a stored target after the handshake, rebuilt from known fields only', async () => {
+    const stored = new Map<string, unknown>([
+      [preferencesKey, { platform: 'react', version: '6.0.0', appearance: 'aura', palette: '#be185d', code: 'x' }]
+    ])
+    const app = host([], undefined, { stored })
+    expect(app.messages).toEqual([])
+    await app.send({ type: 'ready' })
+    expect(app.messages).toEqual([
+      { type: 'selection', name: null },
+      { type: 'preferences', target: { platform: 'react', version: '6.0.0', appearance: 'aura', palette: '#be185d' } }
+    ])
+  })
+
+  it('drops unreadable stored values without sending them to the panel', async () => {
+    for (const value of [{ platform: 'astro', version: '3.0.0', appearance: 'project' }, 'astro', null]) {
+      const stored = new Map<string, unknown>([[preferencesKey, value]])
+      const app = host([], undefined, { stored })
+      await app.send({ type: 'ready' })
+      expect(app.messages.map(message => message.type)).toEqual(['selection'])
+      expect(stored.has(preferencesKey)).toBe(false)
+    }
+  })
+
+  it('stores only validated export choices and never design data', async () => {
+    const app = host([node({ type: 'TEXT', characters: 'Private copy' })])
+    await app.send({ type: 'remember', target: { platform: 'react', version: '3.0.0', appearance: 'project' } })
+    await app.send({ type: 'remember', target: 'astro' })
+    await app.send({ type: 'remember' })
+    expect(app.storageWrites).toEqual([])
+    await app.send({ type: 'analyze', version: '5.0.0', appearance: 'project' })
+    await app.send({
+      type: 'remember',
+      target: { platform: 'astro', version: '6.0.0', appearance: 'signal', scheme: 'dark', selection: 'Private copy' }
+    })
+    expect(app.stored.get(preferencesKey)).toEqual({
+      platform: 'astro',
+      version: '6.0.0',
+      appearance: 'signal',
+      scheme: 'dark'
+    })
+    expect(JSON.stringify(app.storageWrites)).not.toContain('Private copy')
+  })
+
+  it('keeps the newest choice when writes overlap', async () => {
+    const app = host([])
+    // Each send posts synchronously, so all three writes are queued before any of them settles.
+    await Promise.all([
+      app.send({ type: 'remember', target: { platform: 'astro', version: '7.1.0', appearance: 'paper' } }),
+      app.send({ type: 'remember', target: { platform: 'react', version: '7.1.0', appearance: 'mono' } }),
+      app.send({ type: 'remember', target: { platform: 'compose', version: '7.1.0', appearance: 'project' } })
+    ])
+    expect(app.stored.get(preferencesKey)).toEqual({ platform: 'compose', version: '7.1.0', appearance: 'project' })
+    expect(app.storageWrites.at(-1)).toEqual({ platform: 'compose', version: '7.1.0', appearance: 'project' })
+  })
+
+  it('does not let a slow read replace a choice the panel made after opening', async () => {
+    const pending: { release?: (value: unknown) => void } = {}
+    const app = host([], undefined, {
+      storage: {
+        get: () =>
+          new Promise(resolve => {
+            pending.release = resolve
+          })
+      }
+    })
+    await app.send({ type: 'ready' })
+    await app.send({ type: 'remember', target: { platform: 'react', version: '7.1.0', appearance: 'project' } })
+    pending.release?.({ platform: 'astro', version: '7.0.0', appearance: 'paper' })
+    await settle()
+    expect(app.messages.some(message => message.type === 'preferences')).toBe(false)
+    expect(app.stored.get(preferencesKey)).toEqual({ platform: 'react', version: '7.1.0', appearance: 'project' })
+  })
+
+  it('reports a failed write as a notice', async () => {
+    const app = host([], undefined, { storage: { set: () => Promise.reject(new Error('quota')) } })
+    await app.send({ type: 'remember', target: { platform: 'astro', version: '7.1.0', appearance: 'project' } })
+    expect(app.messages.at(-1)?.type).toBe('notice')
+  })
+
+  it('treats a failed read as no saved choice', async () => {
+    const app = host([], undefined, { storage: { get: () => Promise.reject(new Error('unavailable')) } })
+    await app.send({ type: 'ready' })
+    expect(app.messages.map(message => message.type)).toEqual(['selection'])
+  })
+})
+
+describe('locating findings', () => {
+  const paints: readonly Paint[] = [{ type: 'SOLID', color: { r: 1, g: 0, b: 0 } }]
+
+  const inspectedHost = async () => {
+    const child = node({ id: '2:1', name: 'Detached fill', fills: paints })
+    const root = node({ id: '1:1', children: [child] })
+    const app = host([root], undefined, { nodes: [root, child] })
+    await app.send({ type: 'analyze', version: '5.0.0', appearance: 'project' })
+    const result = app.messages.at(-1)
+    if (result?.type !== 'result') throw new Error('Expected an inspection result.')
+    expect(result.result.findings.some(finding => finding.nodeId === '2:1')).toBe(true)
+    return { app, root, child }
+  }
+
+  it('scrolls to a finding from the latest inspection without changing the selection', async () => {
+    const { app, root } = await inspectedHost()
+    const count = app.messages.length
+    await app.send({ type: 'locate', nodeId: '2:1' })
+    expect(app.located).toEqual([['2:1']])
+    expect(app.page.selection).toEqual([root])
+    expect(app.messages).toHaveLength(count)
+  })
+
+  it('requires an inspection and ignores malformed node IDs', async () => {
+    const app = host([node()], undefined, { nodes: [node()] })
+    await app.send({ type: 'locate', nodeId: '1:1' })
+    expect(app.messages.at(-1)?.type).toBe('notice')
+    const count = app.messages.length
+    for (const nodeId of [undefined, 12, '', 'x'.repeat(10_000)]) await app.send({ type: 'locate', nodeId })
+    expect(app.messages).toHaveLength(count)
+    expect(app.located).toEqual([])
+  })
+
+  it('invalidates the previous findings on a page edit even if the selection stays the same', async () => {
+    const { app } = await inspectedHost()
+    app.pageEvents.get('nodechange')?.()
+    await app.send({ type: 'locate', nodeId: '2:1' })
+    expect(app.located).toEqual([])
+    expect(app.messages.at(-1)?.type).toBe('notice')
+  })
+
+  it('limits locating to layers in the latest findings', async () => {
+    const { app } = await inspectedHost()
+    app.lookups.set('9:9', node({ id: '9:9' }))
+    await app.send({ type: 'locate', nodeId: '9:9' })
+    expect(app.messages.at(-1)?.type).toBe('notice')
+    expect(app.located).toEqual([])
+  })
+
+  it('reports a changed selection or a removed layer instead of scrolling', async () => {
+    const { app, root } = await inspectedHost()
+    app.page.selection = [node({ id: '5:5' })]
+    await app.send({ type: 'locate', nodeId: '2:1' })
+    expect(app.messages.at(-1)?.type).toBe('notice')
+    app.page.selection = [root]
+    app.lookups.delete('2:1')
+    await app.send({ type: 'locate', nodeId: '2:1' })
+    expect(app.messages.at(-1)?.type).toBe('notice')
+    expect(app.located).toEqual([])
   })
 })
 

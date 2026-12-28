@@ -44,6 +44,7 @@ describe.each(webTargets)('%s deprecated components', platform => {
 
     expect(result.findings).toContainEqual({
       nodeId: 'catalog-Particles',
+      deprecated: true,
       name: 'Hero background',
       status: 'review',
       message: deprecationMessage('Particles', '7.1.0')
