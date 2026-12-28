@@ -29,16 +29,19 @@ describe('Button semantic tone', () => {
     expect(button.classList.contains('ui-button--ghost')).toBe(true)
   })
 
-  it.each(['soft', 'dashed', 'raised', 'wave', 'iris'])('maps the %s variant to its class', variant => {
-    const button = document.createElement('lumen-button')
+  it.each(['soft', 'dashed', 'raised', 'wave', 'iris', 'orbit', 'shine', 'launch'])(
+    'maps the %s variant to its class',
+    variant => {
+      const button = document.createElement('lumen-button')
 
-    button.setAttribute('variant', variant)
-    document.body.append(button)
+      button.setAttribute('variant', variant)
+      document.body.append(button)
 
-    expect(button.classList.contains(`ui-button--${variant}`)).toBe(true)
-    expect(button.classList.contains('ui-button--default')).toBe(false)
-    expect(button.classList.contains('ui-button--pill')).toBe(false)
-  })
+      expect(button.classList.contains(`ui-button--${variant}`)).toBe(true)
+      expect(button.classList.contains('ui-button--default')).toBe(false)
+      expect(button.classList.contains('ui-button--pill')).toBe(false)
+    }
+  )
 
   it('keeps the default variant and adds the pill shape only on request', () => {
     const button = document.createElement('lumen-button')

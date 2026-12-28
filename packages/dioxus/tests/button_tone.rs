@@ -23,6 +23,9 @@ fn new_variants_map_to_their_classes() {
         (ButtonVariant::Raised, "ui-button--raised"),
         (ButtonVariant::Wave, "ui-button--wave"),
         (ButtonVariant::Iris, "ui-button--iris"),
+        (ButtonVariant::Orbit, "ui-button--orbit"),
+        (ButtonVariant::Shine, "ui-button--shine"),
+        (ButtonVariant::Launch, "ui-button--launch"),
     ] {
         let html = dioxus_ssr::render_element(rsx! {
             Button { variant, "Add" }
