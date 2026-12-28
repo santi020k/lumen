@@ -97,6 +97,10 @@ placeholder icons that are missing. It doesn't replace icons you add yourself. T
 3. Run `cargo run --manifest-path src-tauri/Cargo.toml`. Rebuild the web app after changes.
 4. Replace `com.example.lumen.notebook` with your own identifier before distribution.
 
+If another window saves first, the notebook checks the stored copy before writing. When it
+detects a change, it keeps your edits in the editor. Copy them before reloading the newer
+notes. This local example has no locking or automatic merge for simultaneous writes.
+
 Before distributing the app, replace the sample artwork, enable bundling and configure signing. `pnpm run dev` still runs the same screens in a browser.
 
 ## Native settings starters
@@ -121,6 +125,12 @@ bio fields, and a save with visible pending, saved, unsaved and failure states. 
 Use sample data. The save delay makes the pending state visible. React Native keeps changes in
 memory until restart. SwiftUI uses `UserDefaults` and Compose uses `SharedPreferences` for saved
 profiles and preferences, including the simulated offline setting. Turn it off before retrying.
+
+When the system restores a SwiftUI scene, `SceneStorage` can bring back a draft if its
+original profile still matches the saved one. The two profiles together must fit within
+4,000 UTF-16 code units. Saving or discarding clears the draft. An interrupted save needs
+an explicit retry. Scene restoration depends on the system, so save important edits before
+closing a window.
 
 For Compose, copy all four Kotlin files into the same package and include both dependencies from
 the snippet. The adaptive navigation needs `lumen-compose-icons`.

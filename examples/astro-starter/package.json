@@ -25,11 +25,13 @@
     "audit:site": "node audit.mjs",
     "build": "astro build",
     "check": "astro check",
+    "check:production": "node production-check.mjs",
     "dev": "astro dev",
     "doctor": "astro-doctor --require-files --no-telemetry",
     "format": "pawl sync && pawl fix",
     "lint": "pawl sync && pawl check",
     "preview": "astro preview",
+    "setup": "node setup.mjs",
     "spell": "tilde check src README.md AGENTS.md CLAUDE.md",
     "validate": "pawl sync && quality check"
   },

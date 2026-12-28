@@ -179,7 +179,9 @@ export const planLumenProject = async (input: LumenCreateConfig): Promise<LumenC
     if (config.framework === 'compose')
       instructions.push('Saved profiles and preferences stay on this device in SharedPreferences. Use sample data.')
     if (config.framework === 'swiftui')
-      instructions.push('Saved profiles and preferences stay on this device in UserDefaults. Use sample data.')
+      instructions.push(
+        'Saved profiles and preferences stay on this device in UserDefaults. SceneStorage may restore small unsaved drafts. Use sample data.'
+      )
     if (config.framework === 'react-native')
       instructions.push('Profiles and preferences stay in memory and reset when the app restarts.')
   }

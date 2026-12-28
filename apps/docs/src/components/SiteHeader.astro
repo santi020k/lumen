@@ -32,6 +32,7 @@ const readingDocs = currentPath === '/docs' || currentPath.startsWith('/docs/') 
           ]}
           href={link.href}
           aria-current={index === activeIndex ? 'page' : undefined}
+          data-ui-route-section
         >
           {link.label}
           {index === activeIndex && <span class="docs-nav-indicator" aria-hidden="true"></span>}

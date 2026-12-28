@@ -158,3 +158,54 @@ MCP result characters but took 18 seconds longer and used 27,092 more total toke
 median than the original Lumen 7 configuration. Only three runs informed each median.
 These runs predate the 7.2 candidate. A comparison with 7.2 needs matching runs and a
 blind review of the new output.
+
+## React starter and records playback from `cf1331efc`
+
+Local Vite pages loaded the React and core JavaScript from workspace source. The templates
+and styles came from local package archives, repacked after each CSS fix. The observations
+below include those fixes. The release check still needs to run with compiled packages.
+
+- Chromium, Firefox and WebKit kept the value and focus when changing the viewport from
+  1280 to 390 CSS pixels and back. The fields were the sign-in email, transaction description,
+  product search, message draft, command search and notebook text. After a simulated outage,
+  retrying sign-in opened workspace setup. Retrying a failed local AI response completed it,
+  and saved notebook text survived a reload in the browser.
+- In WebKit the finance form legend kept its desktop width after a resize, making the page
+  442 px wide at 390 px. Letting the grid size the legend kept the page at 390 px.
+- In all three engines, opening a broken filter showed four of six customers. The repaired
+  address kept an unrelated query parameter and fragment. Reloading cleared the warning.
+  An invalid email exposed a field error. Escape restored the original value.
+- With records in the primary workspace panel, the table initially had zero width. After
+  sizing the section to its grid area, End set the panel to 75% and the table measured
+  1,006 px at a 1600 px viewport. Home set it to 25% and displayed cards. Shift and Right
+  Arrow moved it to 35%. The separator kept focus and the email edit stayed in place.
+  Reloading restored the 35% split.
+- A synthetic paste with a negative revenue left both rows unchanged. Pasting two valid
+  amounts changed both together. Keyboard undo and redo restored both sets of values.
+  Firefox needed a synthetic event carrying the data explicitly. These observations do
+  not cover operating system clipboard access.
+- In dark mode with reduced motion and a 20 px root font, both the records editor and
+  finance form kept a long Spanish entry and input focus when narrowed to 390 px. The
+  document stayed at 390 px in all three engines.
+
+## Starter recovery review from `bc00869d4`
+
+In two browser windows on the same origin, a save in the second window replaced the
+first window's newer notes. With the storage comparison in place, the second window
+kept its draft, reported the conflict and left the first window's saved text intact.
+Two consecutive saves in the same window and a save after reloading still worked.
+Chromium, Firefox and WebKit showed the same results at 1120 and 390 CSS pixels.
+
+In a separate 390 px dark viewport with reduced motion, all three engines kept the
+original unreadable text in a backup. A simulated storage failure preserved the edit.
+Retrying after storage recovered wrote the edit, and deleting the stored notebook
+before a subsequent save triggered the conflict message. These cases used the React
+starter in browsers. Simultaneous writes and the Tauri shell remain unverified.
+
+A Chromium fixture mounted the generated Expo form hook with its local profile store.
+Updating the name and email together originally lost the name. After the fix both
+fields survived a simulated offline failure. A bio edit during retry stayed unsaved
+when the first request finished. Two immediate submit calls after a name change made
+one request with the new name. This exercised the hook without React Native views.
+Native input events, SwiftUI scene restoration and Android activity recreation still
+need device review.

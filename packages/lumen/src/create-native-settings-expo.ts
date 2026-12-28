@@ -149,50 +149,61 @@ type SaveState = { status: 'idle' } | { status: 'saving' } | { status: 'saved' }
 export function useProfileForm(initial: Profile) {
   const [saved, setSaved] = useState(initial)
   const [draft, setDraft] = useState(initial)
-  const [errors, setErrors] = useState<ProfileErrors>({})
   const [submitted, setSubmitted] = useState(false)
   const [save, setSave] = useState<SaveState>({ status: 'idle' })
   const saving = save.status === 'saving'
   const dirty = !sameProfile(draft, saved)
+  // After the first submit, errors follow each edit so a fixed field clears at once.
+  const errors: ProfileErrors = submitted ? validateProfile(draft) : {}
+  // Refs see changes before the next render: the latest draft, and whether a save is running.
+  const latestDraft = useRef(initial)
+  const pending = useRef(false)
 
   const update = (field: ProfileField, value: string) => {
-    const next = { ...draft, [field]: value }
-
-    setDraft(next)
-
-    // After the first submit, errors follow each edit so a fixed field clears at once.
-    if (submitted) setErrors(validateProfile(next))
-
-    if (save.status === 'saved') setSave({ status: 'idle' })
+    // Builds on the latest draft, so edits to two fields before a render, such as AutoFill, both stay.
+    latestDraft.current = { ...latestDraft.current, [field]: value }
+    setDraft(latestDraft.current)
+    setSave(current => (current.status === 'saved' ? { status: 'idle' } : current))
   }
 
   const submit = async (offline: boolean) => {
-    if (saving) return
+    // A second press before the next render must not start another request.
+    if (pending.current) return
 
-    const found = validateProfile(draft)
+    const sent = latestDraft.current
+    const found = validateProfile(sent)
 
     setSubmitted(true)
-    setErrors(found)
 
     if (Object.keys(found).length > 0) return
 
+    pending.current = true
     setSave({ status: 'saving' })
 
     try {
-      const next = await profileStore.saveProfile(draft, { offline })
+      const next = await profileStore.saveProfile(sent, { offline })
 
       setSaved(next)
-      setDraft(next)
-      setSave({ status: 'saved' })
+
+      if (sameProfile(latestDraft.current, sent)) {
+        latestDraft.current = next
+        setDraft(next)
+        setSave({ status: 'saved' })
+      } else {
+        // An edit arrived during the save: it stays as the dirty draft for the next save.
+        setSave({ status: 'idle' })
+      }
     } catch (error) {
       // The draft stays as typed, so trying again sends the same edits.
       setSave({ status: 'failed', message: error instanceof Error ? error.message : String(error) })
+    } finally {
+      pending.current = false
     }
   }
 
   const discard = () => {
+    latestDraft.current = saved
     setDraft(saved)
-    setErrors({})
     setSubmitted(false)
     setSave({ status: 'idle' })
   }

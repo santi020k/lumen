@@ -36,8 +36,8 @@ import ThemeScript from '@santi020k/lumen-astro/theme-script'
 
 import lumenIcon from '../assets/lumen-icon.svg?url'
 import CommandMenu from '../components/CommandMenu.astro'
-import { defaultStarterTheme, starterFamilyKey, starterModeKey, starterThemes } from '../scripts/themes'
-import { type StarterPageId, site, starterHref, starterPages } from '../site'
+import { starterFamilyKey, starterModeKey, starterThemes } from '../scripts/themes'
+import { initialTheme, type StarterPageId, site, starterHomeHref, starterHref, starterPages } from '../site'
 
 interface Article {
   author: string
@@ -81,6 +81,7 @@ const {
 
 const title = `${pageTitle} · ${site.name}`
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined
+const logo = site.logo ? starterHref(basePath, site.logo) : lumenIcon
 const feedHref = starterHref(basePath, 'rss.xml')
 const imageAlt = `${title} social preview`
 const themeOptions = starterThemes.map(({ label, value }) => ({ label, value }))
@@ -93,6 +94,9 @@ const starterMotionKey = 'lumen-starter-motion'
 /** Short word the Dots theme assembles on arrival; `route-motion.ts` hands the previous one over. */
 const fallbackLabel = page === 'post' ? 'Article' : 'Not found'
 const routeLabel = starterPages.find(item => item.id === page)?.label ?? fallbackLabel
+/** `appearance.mode` in `site.config.json`. `system` keeps ThemeScript's default of following the device. */
+const themeScriptMode = site.appearanceMode === 'system' ? {} : { defaultTheme: site.appearanceMode }
+const templateLinks = site.features.rss ? [...destinations, { href: feedHref, label: 'RSS feed' }] : destinations
 
 const structuredData = JSON.stringify(
   article
@@ -125,23 +129,23 @@ const structuredData = JSON.stringify(
 <!doctype html>
 <html
   lang={site.locale}
-  data-theme={`${defaultStarterTheme.root}-light`}
-  data-lumen-preset={defaultStarterTheme.preset}
-  data-starter-family={defaultStarterTheme.value}
+  data-theme={`${initialTheme.root}-${site.appearanceMode === 'dark' ? 'dark' : 'light'}`}
+  data-lumen-preset={initialTheme.preset}
+  data-starter-family={initialTheme.value}
 >
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fcfbf8" />
-    <ThemeScript storageKey={starterModeKey} motionStorageKey={starterMotionKey} />
+    <ThemeScript storageKey={starterModeKey} motionStorageKey={starterMotionKey} {...themeScriptMode} />
     <link rel="apple-touch-icon" href={starterHref(showStarterLinks ? '' : basePath, 'apple-touch-icon.png')} sizes="180x180" />
-    <link rel="icon" href={lumenIcon} type="image/svg+xml" />
+    <link rel="icon" href={logo} type={site.logo ? undefined : 'image/svg+xml'} />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     {canonical && !noindex && <link rel="canonical" href={canonical} />}
-    <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href={feedHref} />
+    {site.features.rss && <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href={feedHref} />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -271,24 +275,26 @@ const structuredData = JSON.stringify(
       menuLabel="Pages and themes"
       navLabel="Template previews"
     >
-      <a slot="brand" class="starter-brand" href={starterHref(basePath)}>
-        <img src={lumenIcon} alt="" width="28" height="28" />
+      <a slot="brand" class="starter-brand" href={starterHomeHref(basePath)}>
+        <img src={logo} alt="" width="28" height="28" />
         <span>{site.shortName}</span>
       </a>
       <div slot="actions" class="starter-appearance">
-        <Button
-          id="starter-command-trigger"
-          class="starter-command-trigger"
-          variant="outline"
-          size="sm"
-          aria-haspopup="dialog"
-          aria-controls="starter-command"
-          hidden
-        >
-          <Icon name="search" decorative />
-          <span class="starter-command-trigger-label">Search</span>
-          <Kbd class="starter-command-trigger-kbd" data-starter-command-shortcut>⌘K</Kbd>
-        </Button>
+        {site.features.search && (
+          <Button
+            id="starter-command-trigger"
+            class="starter-command-trigger"
+            variant="outline"
+            size="sm"
+            aria-haspopup="dialog"
+            aria-controls="starter-command"
+            hidden
+          >
+            <Icon name="search" decorative />
+            <span class="starter-command-trigger-label">Search</span>
+            <Kbd class="starter-command-trigger-kbd" data-starter-command-shortcut>⌘K</Kbd>
+          </Button>
+        )}
         <div class="starter-theme-picker">
           <Icon name="palette" size="sm" decorative />
           <VisuallyHidden>
@@ -299,7 +305,7 @@ const structuredData = JSON.stringify(
             id="starter-theme"
             aria-describedby="starter-theme-hint"
             options={themeOptions}
-            value={defaultStarterTheme.value}
+            value={initialTheme.value}
             visualSize="sm"
           />
         </div>
@@ -329,14 +335,14 @@ const structuredData = JSON.stringify(
         }
       }
     </script>
-    <CommandMenu basePath={basePath} />
+    {site.features.search && <CommandMenu basePath={basePath} />}
     <main id="main" tabindex="-1" class="starter-main">
       <slot />
     </main>
     <SiteFooter class="starter-footer" navLabel="Starter links">
       <strong slot="brand">Make it yours.</strong>
       <p slot="brand">
-        {starterPages.length} templates, {starterThemes.length} themes, light and dark. Free for personal and commercial
+        {starterPages.length} {starterPages.length === 1 ? 'template' : 'templates'}, {starterThemes.length} themes, light and dark. Free for personal and commercial
         projects.
       </p>
       {showStarterLinks && (
@@ -349,8 +355,17 @@ const structuredData = JSON.stringify(
           Use this starter
         </ButtonLink>
       )}
-      <SiteFooterGroup title="Templates" links={[...destinations, { href: feedHref, label: 'RSS feed' }]} />
-      <SiteFooterGroup title="Lumen UI">
+      <SiteFooterGroup title="Templates" links={templateLinks} />
+      {site.socialLinks.length > 0 && (
+        <SiteFooterGroup title="Follow">
+          {site.socialLinks.map(link => (
+            <li>
+              <a href={link.href} rel="me noopener">{link.label}</a>
+            </li>
+          ))}
+        </SiteFooterGroup>
+      )}
+      <SiteFooterGroup title={site.footerTitle}>
         {site.footerLinks.map(link => (
           <li>
             <a href={link.href}>{link.label}</a>
@@ -368,7 +383,7 @@ const structuredData = JSON.stringify(
         )}
       </SiteFooterGroup>
       <p slot="colophon">MIT license · Built with Astro and Lumen UI</p>
-      <p slot="legal">Made by <a href={site.author.url}>santi020k</a></p>
+      <p slot="legal">Made by <a href={site.author.url}>{site.credit}</a></p>
     </SiteFooter>
     <UIPrimitives />
     <script>

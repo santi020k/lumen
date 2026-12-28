@@ -38,7 +38,7 @@ interface Props {
 const { basePath } = Astro.props
 
 type StarterPage = (typeof starterPages)[number]
-type TemplatePage = Exclude<StarterPage, { id: 'landing' }>
+type TemplatePage = StarterPage & { id: TemplateId }
 type TemplateId = Exclude<StarterPageId, 'landing'>
 
 const isTemplatePage = (page: StarterPage): page is TemplatePage => page.id !== 'landing'
@@ -153,48 +153,51 @@ const features = [
       <SplitText as="span" class="starter-landing-emphasis" offset={3} text="in your colors." trigger="load" />
     </Fragment>
     <Fragment slot="description">
-      {templateCount} editable Astro templates in {familyCount} themes. Pick a look for this landing page, then try
-      it on the {templateList}.
+      {templatePages.length > 0
+        ? `${templateCount} editable Astro templates in ${familyCount} themes. Pick a look for this landing page, then try it on the ${templateList}.`
+        : `One editable Astro landing page in ${familyCount} themes. Pick a look for your site.`}
     </Fragment>
     <Fragment slot="actions">
       <ButtonLink href="#get-started" showArrow>Use this starter</ButtonLink>
-      <ButtonLink href="#templates" variant="outline">Browse templates</ButtonLink>
+      {templatePages.length > 0 && <ButtonLink href="#templates" variant="outline">Browse templates</ButtonLink>}
     </Fragment>
     <HeroPreview slot="aside" />
   </Hero>
 </Container>
 
-<Container as="section" size="lg" class="starter-section starter-landing-section" id="templates">
-  <ScrollReveal>
-    <SectionHeader
-      class="starter-section-header"
-      eyebrow="Templates"
-      title="Choose a starting point"
-      description="Open a template to see how your theme looks on a different page."
-    />
-  </ScrollReveal>
-  <ScrollReveal>
-    <FeatureGrid class="starter-landing-template-grid" columns={2} variant="card">
-      {templatePages.map(page => (
-        <FeatureGridItem
-          class="starter-landing-template-card"
-          description={templateDetails[page.id].pitch}
-          href={starterHref(basePath, page.path)}
-          title={page.label}
-        >
-          <TemplateArt page={page.id} />
-          <ul class="starter-landing-tag-list" aria-label={`${page.label} template highlights`}>
-            {templateDetails[page.id].highlights.map(highlight => (
-              <li>
-                <Pill variant="outline">{highlight}</Pill>
-              </li>
-            ))}
-          </ul>
-        </FeatureGridItem>
-      ))}
-    </FeatureGrid>
-  </ScrollReveal>
-</Container>
+{templatePages.length > 0 && (
+  <Container as="section" size="lg" class="starter-section starter-landing-section" id="templates">
+    <ScrollReveal>
+      <SectionHeader
+        class="starter-section-header"
+        eyebrow="Templates"
+        title="Choose a starting point"
+        description="Open a template to see how your theme looks on a different page."
+      />
+    </ScrollReveal>
+    <ScrollReveal>
+      <FeatureGrid class="starter-landing-template-grid" columns={2} variant="card">
+        {templatePages.map(page => (
+          <FeatureGridItem
+            class="starter-landing-template-card"
+            description={templateDetails[page.id].pitch}
+            href={starterHref(basePath, page.path)}
+            title={page.label}
+          >
+            <TemplateArt page={page.id} />
+            <ul class="starter-landing-tag-list" aria-label={`${page.label} template highlights`}>
+              {templateDetails[page.id].highlights.map(highlight => (
+                <li>
+                  <Pill variant="outline">{highlight}</Pill>
+                </li>
+              ))}
+            </ul>
+          </FeatureGridItem>
+        ))}
+      </FeatureGrid>
+    </ScrollReveal>
+  </Container>
+)}
 
 <Container as="section" size="lg" class="starter-section starter-landing-section" id="themes">
   <ScrollReveal>
