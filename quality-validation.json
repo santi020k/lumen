@@ -39,11 +39,14 @@
       ]
     },
     "ci-contract-tests": {
-      "inputs": ["scripts/", ".github/", "quality.yml", "quality-impact.json", "turbo.json"],
+      "inputs": ["scripts/", ".github/", "quality.yml", "quality-impact.json", "quality-readiness.json", "turbo.json"],
       "command": "node",
       "args": [
         "--test",
         "--test-reporter=./scripts/quality-test-reporter.mjs",
+        ".github/scripts/deployment-guard.test.mjs",
+        ".github/scripts/retry-deployments.test.mjs",
+        "scripts/quality-pilots.test.mjs",
         "scripts/workflow-scope.test.mjs",
         "scripts/classify-workflow-paths.test.mjs",
         "scripts/ci-reuse-policy.test.mjs",

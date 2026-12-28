@@ -42,7 +42,7 @@ jobs:
       contents: read
       deployments: read
     outputs:
-      deploy: ${{ steps.plan.outputs.any == 'true' || steps.dots.outputs.changed == 'true' }}
+      deploy: ${{ steps.guard.outputs.action == 'deploy' && (steps.plan.outputs.any == 'true' || steps.dots.outputs.changed == 'true') }}
     steps:
       # Quality compares commits and reads the workspace graph. Leave site assets for the build job.
       - name: Checkout
@@ -58,7 +58,12 @@ jobs:
             **/turbo.json
             **/turbo.jsonc
             /.github/scripts/docs-dots-switch.mjs
+            /.github/scripts/deployment-guard.mjs
           persist-credentials: false
+
+      - name: Skip outdated revisions before building
+        id: guard
+        run: node .github/scripts/deployment-guard.mjs --target docs --on-stale skip
 
       - name: Set up Quality
         uses: santi020k/quality/actions/setup-quality@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
@@ -193,6 +198,10 @@ jobs:
           filter: blob:none
           persist-credentials: false
 
+      # A retry can restore an archive days after the original run.
+      - name: Reject outdated archives before delivery
+        run: node .github/scripts/deployment-guard.mjs --target docs
+
       - name: Set up the lockfile-pinned deployment tool
         uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
@@ -233,7 +242,26 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           quality deploy run --target docs --skip-build --force
+
+  # A metadata or navigation failure should retry just the public checks.
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Confirm the public revision before inspecting it
+        run: |
+          live="$(curl --fail --silent --show-error --max-time 30 https://lumen.santi020k.com/release.json)"
+          test "$(jq -r .revision <<< "$live")" = "$GITHUB_SHA"
 
       - name: Confirm the live /dots page follows PUBLIC_DOTS_URL
         run: |
@@ -252,6 +280,6 @@ jobs:
         with:
           urls: https://lumen.santi020k.com/
           sitemap: true
-          # The OG version that pnpm-workspace.yaml's catalog pins, on the Node.js already set up.
+          # The OG version that pnpm-workspace.yaml's catalog pins, with the same Node.js as the build.
           og-version: 2.0.1
-          node-version: ""
+          node-version: ${{ env.NODE_VERSION }}

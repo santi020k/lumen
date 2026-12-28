@@ -1,15 +1,22 @@
 name: Continuous validation
-# Pilot: repeats the commands in quality-validation.json on release/v7.2.0 and records flaky results.
-# It is read-only and independent: no other workflow, release approval or tag depends on it.
-# See docs/continuous-validation.md.
+# cspell:words elif
+# Repeats the commands in quality-validation.json on the open release branch and records flaky results.
+# It is read-only and independent: no other workflow, required check, release approval or tag depends
+# on it. See docs/continuous-validation.md.
 
 on:
   push:
-    branches: [release/v7.2.0]
+    branches: ["release/v*"]
   schedule:
     # Nightly full run, 03:17 UTC.
     - cron: "17 3 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Release branch, such as release/vX.Y.Z. Empty selects the open release branch.
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -19,11 +26,8 @@ permissions:
 # Never cancel: each push run compares with the last successful push run, so a pending run that GitHub
 # replaces is still covered by the next one. Full runs queue separately and never displace push runs.
 concurrency:
-  group: continuous-validation-${{ github.event_name == 'push' && 'push' || 'full' }}
+  group: continuous-validation-${{ github.event_name == 'push' && format('push-{0}', github.ref_name) || 'full' }}
   cancel-in-progress: false
-
-env:
-  RELEASE_BRANCH: release/v7.2.0
 
 jobs:
   validate:
@@ -34,33 +38,62 @@ jobs:
       # Fresh commands: no remote task cache and no local cache hits between attempts.
       TURBO_FORCE: "true"
     steps:
-      - name: Confirm the release branch exists
+      - name: Choose the release branch
         id: branch
         env:
           EVENT_NAME: ${{ github.event_name }}
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
+          PUSH_BRANCH: ${{ github.ref_name }}
+          INPUT_BRANCH: ${{ inputs.branch }}
         run: |
           echo "OUT_DIR=$RUNNER_TEMP/continuous-validation" >> "$GITHUB_ENV"
-          if [[ "$EVENT_NAME" == 'push' ]]; then
-            echo 'skip=false' >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if error="$(gh api "repos/$REPOSITORY/branches/${RELEASE_BRANCH//\//%2F}" --silent 2>&1)"; then
-            echo 'skip=false' >> "$GITHUB_OUTPUT"
-          elif [[ "$error" == *'HTTP 404'* ]]; then
-            echo "::notice::$RELEASE_BRANCH no longer exists; nothing to validate."
+          pattern='^release/v[0-9]+\.[0-9]+\.[0-9]+$'
+          skip() {
+            echo "::notice::$1"
+            echo "Skipped: $1" >> "$GITHUB_STEP_SUMMARY"
             echo 'skip=true' >> "$GITHUB_OUTPUT"
-            echo "Skipped: \`$RELEASE_BRANCH\` no longer exists." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          }
+          if [[ "$EVENT_NAME" == 'push' ]]; then
+            branch="$PUSH_BRANCH"
+            [[ "$branch" =~ $pattern ]] || skip "$branch is not a release branch."
+          elif [[ -n "$INPUT_BRANCH" ]]; then
+            branch="$INPUT_BRANCH"
+            if [[ ! "$branch" =~ $pattern ]]; then
+              echo "::error::$branch is not a release branch name such as release/vX.Y.Z."
+              exit 1
+            fi
+            if error="$(gh api "repos/$REPOSITORY/branches/${branch//\//%2F}" --silent 2>&1)"; then
+              :
+            elif [[ "$error" == *'HTTP 404'* ]]; then
+              skip "$branch no longer exists; nothing to validate."
+            else
+              echo "::error::Could not read $branch: $error"
+              exit 1
+            fi
           else
-            echo "::error::Could not read $RELEASE_BRANCH: $error"
-            exit 1
+            # Nightly and default manual runs follow the open release branch, so opening the next
+            # release needs no workflow edit.
+            refs="$(gh api --paginate "repos/$REPOSITORY/git/matching-refs/heads/release/v" --jq '.[].ref')"
+            list="$(sed -n 's#^refs/heads/##p' <<< "$refs" | grep -E "$pattern" || true)"
+            [[ -n "$list" ]] || skip 'No release branch is open; nothing to validate.'
+            # Compare each version field numerically.
+            sorted="$(awk -F'[v.]' '{ printf "%d %d %d %s\n", $2, $3, $4, $0 }' <<< "$list" \
+              | sort -n -k1,1 -k2,2 -k3,3 | cut -d' ' -f4)"
+            branch="$(tail -n 1 <<< "$sorted")"
+            if [[ "$(wc -l <<< "$sorted" | tr -d ' ')" -gt 1 ]]; then
+              echo "::warning::Several release branches are open ($(tr '\n' ' ' <<< "$sorted")); validating the newest, $branch."
+            fi
           fi
+          echo 'skip=false' >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" | tee -a "$GITHUB_OUTPUT"
+          echo "RELEASE_BRANCH=$branch" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.branch.outputs.skip != 'true'
         with:
-          ref: ${{ github.event_name == 'push' && github.sha || env.RELEASE_BRANCH }}
+          ref: ${{ github.event_name == 'push' && github.sha || steps.branch.outputs.branch }}
           fetch-depth: 0
           # The base check needs history, not old file contents.
           filter: blob:none
@@ -159,6 +192,7 @@ jobs:
       - name: Write summary
         if: always() && steps.branch.outputs.skip != 'true'
         env:
+          BRANCH: ${{ steps.branch.outputs.branch }}
           MODE: ${{ steps.scope.outputs.mode }}
           BASE: ${{ steps.scope.outputs.base }}
           HEAD_SHA: ${{ steps.scope.outputs.head }}
@@ -185,6 +219,7 @@ jobs:
             echo
             echo "| Field | Value |"
             echo "| --- | --- |"
+            echo "| Branch | \`${BRANCH:-unknown}\` |"
             echo "| Commit | \`${HEAD_SHA:-unknown}\` |"
             echo "| Scope | ${MODE:-unknown} (${REASON:-scope not chosen}) |"
             echo "| Base | \`${BASE:-none}\` |"

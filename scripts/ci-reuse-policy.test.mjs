@@ -37,6 +37,7 @@ const jobs = async (
     unavailable = false,
     olderSuccess = false,
     stepResults = {},
+    jobResults = {},
     missingStep = '',
     details = false,
     jobSha = previous,
@@ -86,7 +87,9 @@ const jobs = async (
                   name: step.name,
                   conclusion: path.includes('/runs/2/') ? (stepResults[name] ?? 'success') : 'success'
                 })),
-          conclusion: name === failed && path.includes('/runs/2/') ? 'failure' : 'success'
+          conclusion: path.includes('/runs/2/')
+            ? (jobResults[name] ?? (name === failed ? 'failure' : 'success'))
+            : 'success'
         }))
       })
       response.end(JSON.stringify({ jobs: records }))
@@ -496,6 +499,73 @@ test('matrix retries isolate failed lanes and respect shared and lane-specific i
   assert.equal(fallback.full, true)
   assert.equal(fallback.jobs[browser], true)
   assert.deepEqual(lanes(fallback, browser), lanes(shared, browser))
+})
+
+test('retry only failed accessibility shards unless shared inputs changed', async () => {
+  const shards = async (paths, failed) => {
+    const result = await jobs(paths, 'feat/example', failed, { details: true })
+    return result.matrix.accessibility.include.map(row => row.shard)
+  }
+  assert.deepEqual(await shards([], 'Accessibility checks (1/2)'), [1])
+  assert.deepEqual(await shards([], 'Accessibility checks (2/2)'), [2])
+  assert.deepEqual(await shards(['tests/a11y/button.spec.ts'], ''), [1, 2])
+})
+
+test('Compose device suites retry independently and keep the full fallback', async () => {
+  const device = 'native-android-device'
+  const instrumentation = 'Compose device checks (instrumentation)'
+  const captures = 'Compose device checks (captures)'
+  const suites = async (paths, failed = '', options = {}) => {
+    const result = await jobs(paths, 'feat/compose', failed, { details: true, ...options })
+    if (!result.jobs[device]) return []
+    return result.matrix[device].include.map(row => {
+      assert.equal(row.suite, row.lane)
+      return row.suite
+    })
+  }
+  const both = ['instrumentation', 'captures']
+
+  assert.deepEqual(await suites([]), [])
+  assert.deepEqual(await suites(['packages/compose/lumen/src/main/kotlin/Button.kt']), both)
+  assert.deepEqual(await suites(['.github/workflows/publish-compose.yml']), both)
+  for (const path of [
+    'apps/playground-android/app/src/main/Main.kt',
+    'scripts/verify-phone-captures.sh',
+    'apps/docs/public/native-components/a.png',
+    'apps/docs/src/data/native-components.ts'
+  ])
+    assert.deepEqual(await suites([path]), ['captures'], path)
+
+  // A failed suite reruns alone and never drags its successful sibling into an unrelated follow-up.
+  assert.deepEqual(await suites([], captures), ['captures'])
+  assert.deepEqual(await suites([], instrumentation), ['instrumentation'])
+  assert.deepEqual(await suites(['packages/mcp/src/index.ts'], instrumentation), ['instrumentation'])
+  assert.deepEqual(await suites(['apps/docs/src/pages/index.astro'], captures), ['captures'])
+  assert.deepEqual(await suites(['scripts/verify-phone-captures.sh'], instrumentation), both)
+  for (const result of ['cancelled', 'timed_out'])
+    assert.deepEqual(await suites([], '', { jobResults: { [instrumentation]: result } }), ['instrumentation'])
+
+  // A skipped suite is not proof: it needs an older real success on the same inputs.
+  assert.deepEqual(await suites([], '', { jobResults: { [captures]: 'skipped' } }), ['captures'])
+  assert.deepEqual(await suites([], '', { jobResults: { [captures]: 'skipped' }, olderSuccess: true }), [])
+
+  // Shared inputs, an uncertain comparison and the full label select both suites.
+  for (const options of [{ unavailable: true }, { labels: ['ci:full'] }])
+    assert.deepEqual(await suites([], '', options), both)
+  for (const path of ['pnpm-lock.yaml', '.github/workflows/ci.yml', 'scripts/incremental-ci.json'])
+    assert.deepEqual(await suites([path]), both, path)
+
+  // The required gate still sees one job, and the display names match the planner lanes.
+  const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8')
+  const job = workflow.slice(workflow.indexOf(`\n  ${device}:\n`), workflow.indexOf('\n  browser-contracts:\n'))
+  assert.ok(job.includes(`matrix: \${{ fromJSON(needs.classify.outputs.matrix)['${device}'] }}`))
+  assert.ok(job.includes(`name: Compose device checks (\${{ matrix.suite }})`))
+  assert.ok(job.includes(`if: needs.classify.outputs.run-${device} == 'true'`))
+  assert.ok(workflow.includes(`for (const job of ['native-android', '${device}',`))
+  for (const [id, lane] of Object.entries(ci.jobs[device].lanes)) {
+    assert.equal(lane.matrix.suite, id)
+    assert.equal(lane.name, `Compose device checks (${id})`)
+  }
 })
 
 test('MCP evaluation requires a successful workspace step on its own matching revision', async () => {

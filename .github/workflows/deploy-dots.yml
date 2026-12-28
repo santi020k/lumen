@@ -1,7 +1,10 @@
 name: Deploy Dots
 
-# Manual only. The production environment's reviewers approve each run, and the run deploys the exact
-# main revision that the dispatcher names, after the repository's release approval check.
+# Manual only. The plan rejects a revision that is not the head of main and skips one the live site
+# already serves, before approval or installs. The build job renders and archives the site once. The
+# delivery job verifies that archive, checks main again, uploads it and checks the live site. "Re-run
+# failed jobs" repeats only delivery with the same archive. When the first attempt's upload already
+# reached production, the retry skips the upload and repeats only the live checks.
 on:
   workflow_dispatch:
     inputs:
@@ -9,6 +12,10 @@ on:
         description: Full 40-character main commit SHA to deploy. It must be the current head of main.
         type: string
         required: true
+      force:
+        description: Deploy even if the live site already serves this revision, for example after rotating a secret.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,17 +33,14 @@ env:
   PUBLIC_DOTS_ANALYTICS_ENDPOINT: ${{ vars.PUBLIC_DOTS_ANALYTICS_ENDPOINT }}
 
 jobs:
-  deploy:
-    name: Build, deploy and verify Dots
+  plan:
+    name: Plan Dots deployment
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    environment:
-      name: production
-      url: https://dots.santi020k.com
-    permissions:
-      contents: read
-      deployments: write
+    timeout-minutes: 5
+    outputs:
+      action: ${{ steps.guard.outputs.action }}
+      revision: ${{ steps.guard.outputs.revision }}
     steps:
       - name: Validate the requested revision
         env:
@@ -45,6 +49,41 @@ jobs:
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::revision must be a full lowercase commit SHA"; exit 1; }
           test "$REVISION" = "$GITHUB_SHA" || { echo "::error::revision $REVISION is not the dispatched main head $GITHUB_SHA"; exit 1; }
 
+      # The guard compares the revision with origin/main and the live release record.
+      - name: Check out the guard
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/deployment-guard.mjs
+          persist-credentials: false
+          ref: ${{ inputs.revision }}
+
+      - name: Reject outdated revisions and skip a live one
+        id: guard
+        env:
+          FORCE: ${{ inputs.force || false }}
+        run: |
+          force=()
+          if [[ "$FORCE" == true ]]; then
+            force+=(--force)
+          fi
+          node .github/scripts/deployment-guard.mjs --target dots --on-stale fail \
+            --live-url "$PUBLIC_DOTS_URL/release.json" "${force[@]}"
+
+  build:
+    name: Build Dots artifact
+    needs: plan
+    if: needs.plan.outputs.action == 'deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      archive-sha256: ${{ steps.archive.outputs.sha256 }}
+    steps:
       - name: Check out the requested revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,14 +91,13 @@ jobs:
           # Release approval reads tags and commit history, not old file contents.
           filter: blob:none
           persist-credentials: false
-          ref: ${{ inputs.revision }}
+          ref: ${{ needs.plan.outputs.revision }}
 
-      - name: Verify main head and release approval
+      - name: Verify the revision and release approval
         env:
-          REVISION: ${{ inputs.revision }}
+          REVISION: ${{ needs.plan.outputs.revision }}
         run: |
           test "$(git rev-parse HEAD)" = "$REVISION"
-          test "$(git rev-parse origin/main)" = "$REVISION"
           node scripts/check-approved-release-revision.mjs
 
       - name: Set up pnpm workspace
@@ -73,21 +111,123 @@ jobs:
 
       # The site build also runs the SEO audit.
       - name: Build and audit the Dots site
+        env:
+          REVISION: ${{ needs.plan.outputs.revision }}
         run: |
           pnpm --filter @santi020k/lumen-dots-site build
           test -s "$DOTS_DIST_DIR/index.html"
           test -s "$DOTS_DIST_DIR/sitemap-index.xml"
-          printf '{"revision":"%s"}\n' "$GITHUB_SHA" > "$DOTS_DIST_DIR/release.json"
+          printf '{"revision":"%s"}\n' "$REVISION" > "$DOTS_DIST_DIR/release.json"
+
+      - name: Bind the built archive to this revision
+        id: archive
+        run: |
+          tar -czf "$RUNNER_TEMP/dots.tar.gz" -C "$DOTS_DIST_DIR" .
+          digest="$(node .github/scripts/docs-deployment-artifact.mjs record \
+            "$RUNNER_TEMP/dots.tar.gz" "$RUNNER_TEMP/dots-manifest.json")"
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Save Dots for deployment retries
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dots-deployment-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/dots.tar.gz
+            ${{ runner.temp }}/dots-manifest.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  deploy:
+    name: Deploy and verify Dots
+    needs: [plan, build]
+    if: github.ref == 'refs/heads/main' && needs.plan.outputs.action == 'deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://dots.santi020k.com
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Check out the same source revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          # Approval uses history; delivery restores the verified build artifact.
+          filter: blob:none
+          persist-credentials: false
+          ref: ${{ needs.plan.outputs.revision }}
+
+      - name: Verify the revision and release approval
+        env:
+          REVISION: ${{ needs.plan.outputs.revision }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          node scripts/check-approved-release-revision.mjs
+
+      # A retry can run days after the plan. It fails when main moved and selects verify when the
+      # live site already serves this revision. `force` applies to the first attempt only, so a
+      # retry after a successful upload does not upload again.
+      - name: Reject outdated archives and skip a repeated upload
+        id: guard
+        env:
+          FORCE: ${{ inputs.force == true && github.run_attempt == '1' }}
+        run: |
+          force=()
+          if [[ "$FORCE" == true ]]; then
+            force+=(--force)
+          fi
+          node .github/scripts/deployment-guard.mjs --target dots --on-stale fail \
+            --live-url "$PUBLIC_DOTS_URL/release.json" "${force[@]}"
+
+      # Wrangler uploads the site; jsdom parses pages in the live checks. No workspace build runs here.
+      - name: Set up the lockfile-pinned deployment tools
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
+        with:
+          install-ignore-scripts: "true"
+          cache-save: default-branch
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Restore this run's built Dots site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: ${{ runner.temp }}/dots-deployment
+          merge-multiple: true
+
+      # The live checks compare the site with this archive, so verify-only attempts restore it too.
+      - name: Verify archive integrity before extraction
+        env:
+          EXPECTED_ARCHIVE_SHA256: ${{ needs.build.outputs.archive-sha256 }}
+          REVISION: ${{ needs.plan.outputs.revision }}
+        run: |
+          node .github/scripts/docs-deployment-artifact.mjs verify \
+            "$RUNNER_TEMP/dots-deployment/dots.tar.gz" "$RUNNER_TEMP/dots-deployment/dots-manifest.json" "$EXPECTED_ARCHIVE_SHA256"
+          mkdir -p "$DOTS_DIST_DIR"
+          tar -xzf "$RUNNER_TEMP/dots-deployment/dots.tar.gz" -C "$DOTS_DIST_DIR"
+          test -s "$DOTS_DIST_DIR/index.html"
+          test -s "$DOTS_DIST_DIR/sitemap-index.xml"
+          test "$(node -p "require('./$DOTS_DIST_DIR/release.json').revision")" = "$REVISION"
 
       - name: Deploy to Cloudflare Pages
+        if: steps.guard.outputs.action == 'deploy'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          REVISION: ${{ inputs.revision }}
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ needs.plan.outputs.revision }}
         run: |
           node .agents/guard-live.mjs lumen/apps/dots:deploy
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
+          # Main can move while the archive is restored; never upload over a newer revision.
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$REVISION" || {
+            echo "::error::main moved past $REVISION; this run must not replace a newer deployment"
+            exit 1
+          }
           pnpm exec wrangler pages deploy "$DOTS_DIST_DIR" \
             --project-name="$CLOUDFLARE_PAGES_PROJECT_NAME" \
             --branch="$CLOUDFLARE_PAGES_PRODUCTION_BRANCH" \
@@ -96,6 +236,7 @@ jobs:
 
       # Read-only GET requests to the custom domain and the Pages project domain only: availability,
       # internal links, social images, a 404 probe and a matching release.json on both domains.
+      # Runs on every delivery attempt, including attempts that skipped the upload.
       - name: Verify the public site serves this build
         timeout-minutes: 10
         run: |

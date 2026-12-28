@@ -1,20 +1,27 @@
 # Continuous validation
 
-The continuous validation pilot runs `.github/workflows/continuous-validation.yml` against
-`release/v7.2.0`, so release and CI contract problems surface early and flaky checks are recorded.
-It's read-only and independent: no other workflow, required check, release approval or tag depends on
-it. It doesn't replace `pnpm run validate` or CI.
+`.github/workflows/continuous-validation.yml` runs against the open release branch, so release and
+CI contract problems surface early and flaky checks are recorded. It's read-only and independent: no
+other workflow, required check, release approval or tag depends on it. It doesn't replace
+`pnpm run validate` or CI.
 
 ## When it runs
 
 | Trigger                      | Scope                                             | Attempts |
 | ---------------------------- | ------------------------------------------------- | -------- |
-| Push to `release/v7.2.0`     | Nodes affected since the last successful push run | 1        |
+| Push to `release/vX.Y.Z`     | Nodes affected since the last successful push run | 1        |
 | Nightly, 03:17 UTC           | Full graph                                        | 2        |
 | Manual (`workflow_dispatch`) | Full graph                                        | 2        |
 
-Nightly and manual runs always check out `release/v7.2.0`, whatever ref started them. If the branch
-no longer exists, the run ends successfully with a notice.
+A release branch is named `release/vX.Y.Z`. The push filter matches `release/v*`, and the first
+step skips other names, such as `release/v7-notes`. Push runs on different release branches queue
+separately.
+
+Nightly runs and manual runs without a `branch` input check out the open release branch, whatever
+ref started them. When several are open, the run takes the highest version in numeric order and
+warns. When none is open, it ends successfully with a notice. A manual run can name a release
+branch instead. The name must match `release/vX.Y.Z`, and a branch that no longer exists ends the
+run with a notice.
 
 A push run asks the GitHub API for the newest successful push run of this workflow on the branch. That
 commit becomes the base only when it is an ancestor of the pushed commit. The run validates the full
@@ -31,7 +38,7 @@ schedules and manual dispatch once this workflow exists on the default branch.
 | Node                     | Command                                                                                      | Inputs                                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `release-contract-tests` | `node --test` on the release contract, workflow, revision, manifest, scope and version tests | `scripts/`, `.github/`, `.changeset/`, `registry/`, `packages/`, `apps/`, Quality configuration |
-| `ci-contract-tests`      | `node --test` on the workflow scope, path classification, CI reuse and affected-file tests   | `scripts/`, `.github/`, Quality configuration, `turbo.json`                                     |
+| `ci-contract-tests`      | `node --test` on the pilot, workflow scope, path, CI reuse and affected-file tests           | `scripts/`, `.github/`, Quality configuration, `quality-readiness.json`, `turbo.json`           |
 | `docs-build`             | `pnpm run docs:build`                                                                        | Docs app, Astro starter, `packages/astro`, `packages/core`, Lumen styles, performance scripts   |
 | `docs-performance`       | `pnpm run check:docs-performance` (mobile Lighthouse budgets)                                | Follows `docs-build`                                                                            |
 
@@ -59,5 +66,10 @@ every run that wrote one, even when validation failed. The job fails when any at
   nightly repeats, not proof of a regression.
 - Push runs select nodes from changed files only. Unknown inputs trigger a full plan. Runner image
   changes alone do not trigger a push run.
-- The release branch is hard-coded. Point `RELEASE_BRANCH`, the push filter and this page at the next
-  release branch when it opens.
+- Nightly runs validate one release branch. A second open branch gets push runs, but no nightly
+  repeats until it is the newest.
+- `scripts/quality-pilots.test.mjs` replays the branch selection with a mock GitHub CLI. Run it
+  with `pnpm run test:release-workflows`.
+
+Exact-revision readiness for release pull requests is a separate report. See
+[release readiness](release-readiness.md).

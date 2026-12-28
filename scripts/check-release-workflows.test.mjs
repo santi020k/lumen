@@ -601,7 +601,12 @@ test('release pull requests run source checks and social-image regressions', asy
     'pnpm run test:portable-editorial --project=chromium',
     'pnpm run test:rendered-audit --project=chromium'
   ])
-  assert.match(accessibilityJob, /shard: \[1, 2\]/u)
+  assert.ok(accessibilityJob.includes(`matrix: \${{ fromJSON(needs.classify.outputs.matrix).accessibility }}`))
+  const policy = JSON.parse(await readFile(resolve(repositoryRoot, 'scripts/incremental-ci.json'), 'utf8'))
+  assert.deepEqual(
+    Object.values(policy.jobs.accessibility.lanes).map(lane => lane.matrix.shard),
+    [1, 2]
+  )
   assert.match(accessibilityJob, /test:a11y --shard=\$\{\{ matrix\.shard \}\}\/2\n/u)
   assert.match(
     accessibilityJob,
