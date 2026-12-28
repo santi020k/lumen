@@ -2,14 +2,24 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { type DotScrollFrame, DotSequence, type DotSequenceFrame } from '../../../../packages/dots/src/index.js'
 import { createWarmup } from './flight-warmup.js'
-import { journeyTransitions, sceneFlight, sceneLayers } from './scene-flight.js'
+import {
+  journeyTransitions,
+  mobileJourneyTransitions,
+  sceneFlight,
+  sceneLayers,
+  transitionsFor
+} from './scene-flight.js'
 
 // Record every sample, ranking and first paint the flight asks the scenes for.
 const studio = vi.hoisted(() => ({ reads: [] as string[], primes: [] as string[], tracks: 0 }))
 
 // Sample an initial landing at each position, independent of any preceding flick.
 let reading: DotScrollFrame
-const landed = (progress: number, change: Partial<DotScrollFrame> = {}) => {
+const landed = (
+  progress: number,
+  change: Partial<DotScrollFrame> = {},
+  transitions: ReturnType<typeof transitionsFor> = journeyTransitions
+) => {
   reading = { intro: 1, progress, reduced: false, width: 390, height: 800, ...change }
   let result: DotSequenceFrame | undefined
   const dispose = DotSequence(
@@ -17,7 +27,7 @@ const landed = (progress: number, change: Partial<DotScrollFrame> = {}) => {
     frame => {
       result = frame
     },
-    { transitions: journeyTransitions }
+    { transitions }
   )
   dispose()
   if (!result) throw new Error('Missing sequence frame.')
@@ -73,7 +83,7 @@ afterEach(() => {
 
 const count = (node: string) => studio.reads.filter(read => read === node).length
 
-const stage = (phone = true) => {
+const stage = (phone = true, windows: ReturnType<typeof transitionsFor> = journeyTransitions) => {
   vi.stubGlobal('ResizeObserver', FakeResizeObserver)
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
@@ -138,7 +148,7 @@ const stage = (phone = true) => {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('The stub context is missing.')
   const frame = (progress: number, change: Partial<DotScrollFrame> = {}) => {
-    flight.draw(ctx, landed(progress, { width: phone ? 390 : 1280, ...change }), stages)
+    flight.draw(ctx, landed(progress, { width: phone ? 390 : 1280, ...change }, windows), stages)
   }
   const flush = () => {
     for (let turn = 0; slots.length; turn++) {
@@ -266,6 +276,9 @@ test('holds a full frame at touch down and lets a keyboard user interrupt a flig
   const slider = document.createElement('input')
   slider.className = 'ui-image-comparison__caption'
   root.append(slider)
+  slider.dispatchEvent(touch)
+  frame(1.4)
+  expect(root.dataset.flight).toBe('2')
   slider.focus()
   frame(1.4)
   expect(root.dataset.flight).toBeUndefined()
@@ -397,6 +410,65 @@ test('hands scenes back to their controls at all six stops', () => {
   for (const position of [0, 0.08, 0.9, 1, 1.1, 1.9, 2, 2.1, 2.9, 3, 4, 5]) {
     expect(landed(position).transition).toBeUndefined()
   }
+})
+
+test('flies phone legs almost from center to center but keeps every stop still', () => {
+  expect(transitionsFor(false)).toBe(journeyTransitions)
+  expect(transitionsFor(true)).toBe(mobileJourneyTransitions)
+  for (const stop of [0, 1, 2, 3, 4, 5]) {
+    for (const offset of [-0.04, 0, 0.04]) {
+      const progress = stop + offset
+      if (progress < 0 || progress > 5) continue
+      expect(landed(progress, {}, mobileJourneyTransitions).transition).toBeUndefined()
+    }
+  }
+  for (const leg of [1, 2, 3, 4, 5]) {
+    const near = landed(leg - 0.94, {}, mobileJourneyTransitions).transition
+    const far = landed(leg - 0.06, {}, mobileJourneyTransitions).transition
+    expect(near?.leg).toBe(leg)
+    expect(far?.leg).toBe(leg)
+    expect(near?.t).toBeLessThan(0.02)
+    expect(far?.t).toBeGreaterThan(0.98)
+  }
+  // Desktop keeps its still band before each stop.
+  expect(landed(0.9).transition).toBeUndefined()
+  expect(landed(0.9, {}, mobileJourneyTransitions).transition?.leg).toBe(1)
+})
+
+test('hands a quick phone reversal across a stop to the opening leg without waking the shared scene', () => {
+  vi.useFakeTimers()
+  const { root, tide, portrait, frame, flush, scroll } = stage(true, mobileJourneyTransitions)
+  frame(0)
+  flush()
+  scroll()
+  frame(0.04)
+  flush()
+  expect(count('tide')).toBe(1)
+  scroll()
+  frame(0.5)
+  expect(root.dataset.flight).toBe('1')
+  // The wave wakes between swipes, then a flick reaches the second leg without landing at the top.
+  vi.advanceTimersByTime(125)
+  scroll()
+  frame(1.5)
+  expect(root.dataset.flight).toBe('2')
+  expect(portrait.style.opacity).toBe('0')
+  const toggles = vi.spyOn(portrait, 'toggleAttribute')
+  const clears = vi.spyOn(portrait.style, 'removeProperty')
+  scroll()
+  frame(0.7)
+  expect(root.dataset.flight).toBe('1')
+  // The opening leg flies from the wave this hold froze, not the earlier one.
+  expect(count('tide')).toBe(2)
+  // The portrait stays faded out through the handoff, so its runtime never redraws in between.
+  expect(toggles).not.toHaveBeenCalled()
+  expect(clears).not.toHaveBeenCalled()
+  expect(portrait.style.opacity).toBe('0')
+  expect(tide.style.opacity).toBe('0')
+  // Landing on a stop still hands every scene back in full.
+  frame(1)
+  expect(root.dataset.flight).toBeUndefined()
+  for (const node of root.children) expect(node.getAttribute('style') ?? '').not.toContain('opacity')
 })
 
 test('maps the same scroll distance to the same particles on the opening legs and in reverse', () => {

@@ -3,7 +3,7 @@ import { encodePicture } from '@santi020k/lumen-core/dot-studio'
 import { type DotScrollFrame, DotSequence, type DotSequenceFrame, mountDots } from '@santi020k/lumen-dots'
 
 import { createWarmup } from './flight-warmup'
-import { journeyTransitions, sceneFlight } from './scene-flight'
+import { journeyQuery, sceneFlight, transitionsFor } from './scene-flight'
 import { lumenColors } from './wordmark'
 
 const circle = Math.PI * 2
@@ -282,30 +282,40 @@ export const bindParticleJourney = (root: HTMLElement) => {
     cancelAnimationFrame(animation)
     clearTimeout(rest)
   }
-  const dispose = DotSequence(
-    root,
-    frame => {
-      cancel()
-      current = frame
-      const moving = paint(frame, 0)
-      if (!moving || frame.settling || frame.intro < 1 || frame.reduced || !frame.progress) return
-      rest = window.setTimeout(() => {
-        const start = performance.now()
-        const tick = (now: number) => {
-          const t = rampDot(0, 420, now - start)
-          if (!current || current.settling) return
-          const pending = paint(current, t)
-          if (pending && t < 1 && !document.hidden) animation = requestAnimationFrame(tick)
-        }
-        animation = requestAnimationFrame(tick)
-      }, 125)
-    },
-    { transitions: journeyTransitions }
-  )
+  const follow = (reading: DotSequenceFrame) => {
+    cancel()
+    // Rebinding on rotation must not replay the opening animation.
+    const frame = current && current.intro > reading.intro ? { ...reading, intro: current.intro } : reading
+    current = frame
+    const moving = paint(frame, 0)
+    if (!moving || frame.settling || frame.intro < 1 || frame.reduced || !frame.progress) return
+    rest = window.setTimeout(() => {
+      const start = performance.now()
+      const tick = (now: number) => {
+        const t = rampDot(0, 420, now - start)
+        if (!current || current.settling) return
+        const pending = paint(current, t)
+        if (pending && t < 1 && !document.hidden) animation = requestAnimationFrame(tick)
+      }
+      animation = requestAnimationFrame(tick)
+    }, 125)
+  }
+  // Phones fly nearly from center to center. Crossing the breakpoint swaps the
+  // windows; the new sequence starts where the page is, with one reading loop.
+  const phone = window.matchMedia(journeyQuery)
+  const bind = () => DotSequence(root, follow, { transitions: transitionsFor(phone.matches) })
+  let dispose = bind()
+  const rebind = () => {
+    cancel()
+    dispose()
+    dispose = bind()
+  }
+  phone.addEventListener('change', rebind)
   document.addEventListener(
     'astro:before-swap',
     () => {
       cancel()
+      phone.removeEventListener('change', rebind)
       dispose()
       flight?.dispose()
       warmup.dispose()
