@@ -1,4 +1,4 @@
-// cspell:words Puesto
+// cspell:words Puesto Empata componente
 // cspell:words Componentes categorías categoría Promedio Distribución Toca compararla Proporción Muestra comparación Comparación elegida frente catálogo promedio sobre bajo detrás más grande Categoría componentes
 import LumenIcons
 import LumenUI
@@ -96,6 +96,45 @@ struct PlaygroundHealthSummary: Equatable {
         return LumenChartSelection(seriesID: "components", x: .category(category.title))
     }
 
+    /// The category the comparison measures against: the first ranked entry.
+    var leader: Entry? { rankedEntries.first }
+
+    /// "1 component" or "12.5 components", with a locale-formatted amount.
+    static func components(_ amount: Double, locale: PlaygroundRuntimeLocale) -> String {
+        let number = amount.formatted(.number.precision(.fractionLength(0...1)).locale(locale.formattingLocale))
+        return amount == 1
+            ? locale.text("\(number) component", "\(number) componente")
+            : locale.text("\(number) components", "\(number) componentes")
+    }
+
+    /// How a category sits against the per-category average, with units and the average itself.
+    func averageComparison(_ category: PlaygroundComponentCategory, locale: PlaygroundRuntimeLocale) -> String {
+        let difference = differenceFromAverage(category)
+        let average = average.formatted(.number.precision(.fractionLength(0...1)).locale(locale.formattingLocale))
+        let amount = Self.components(abs(difference), locale: locale)
+        if difference == 0 {
+            return locale.text("At the average of \(average)", "En el promedio de \(average)")
+        }
+        return difference > 0
+            ? locale.text("\(amount) above the average of \(average)", "\(amount) sobre el promedio de \(average)")
+            : locale.text("\(amount) below the average of \(average)", "\(amount) bajo el promedio de \(average)")
+    }
+
+    /// How a category sits against the largest one, naming that leader.
+    func leaderComparison(_ category: PlaygroundComponentCategory, locale: PlaygroundRuntimeLocale) -> String {
+        guard let leader, entry(for: category) != nil else { return "" }
+        let name = leader.category.localizedTitle(locale)
+        if leader.category == category {
+            return locale.text("Largest category", "Categoría más grande")
+        }
+        let gap = gapToLargest(category)
+        if gap == 0 {
+            return locale.text("Tied with \(name), the largest", "Empata con \(name), la más grande")
+        }
+        let amount = Self.components(Double(gap), locale: locale)
+        return locale.text("\(amount) behind \(name), the largest", "\(amount) detrás de \(name), la más grande")
+    }
+
     var chartSeries: [LumenChartSeries] {
         [LumenChartSeries(
             id: "components",
@@ -109,9 +148,9 @@ struct PlaygroundHealthSummary: Equatable {
     }
 }
 
-/// The Health pattern: one adaptive summary of the catalog, a touch-selectable distribution of
-/// horizontal bars with full category names, and a comparison of the chosen category with the
-/// rest of the catalog. Wide layouts place the distribution and its comparison side by side.
+/// The Health pattern: one adaptive summary of the catalog with the chosen category's comparison
+/// beside it, then a touch-selectable distribution of horizontal bars with full category names.
+/// The comparison stays compact and above the bars, so the distribution starts on the first screen.
 struct PlaygroundHealthDashboard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.lumenTheme) private var theme
@@ -127,18 +166,39 @@ struct PlaygroundHealthDashboard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.xl) {
-            catalogSummary
-            AdaptiveColumns {
-                distribution
-            } secondary: {
-                categoryDetail
-            }
+            overview
+            distribution
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("health-dashboard")
     }
 
     // MARK: Summary
+
+    /// The summary and comparison share a row when both fit at a readable width, and stack with a
+    /// small gap otherwise, so neither pushes the distribution far down.
+    @ViewBuilder
+    private var overview: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            stackedOverview
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: LumenSpacing.md) {
+                    catalogSummary.frame(minWidth: 300, maxHeight: .infinity, alignment: .top)
+                    categoryDetail.frame(minWidth: 300, maxHeight: .infinity, alignment: .top)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                stackedOverview
+            }
+        }
+    }
+
+    private var stackedOverview: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+            catalogSummary
+            categoryDetail
+        }
+    }
 
     /// Total, categories and average in one card: a row on phones and tablets, a stack at
     /// accessibility text sizes so values never truncate.
@@ -159,7 +219,7 @@ struct PlaygroundHealthDashboard: View {
                             label: locale.text("Categories", "Categorías"), tint: theme.colors.accent)
                     .accessibilityIdentifier("health-metric-categories")
                 summaryItem(icon: .chartColumn, value: average,
-                            label: locale.text("Average", "Promedio"),
+                            label: locale.text("Average per category", "Promedio por categoría"),
                             tint: theme.colors.inkSoft)
                     .accessibilityIdentifier("health-metric-average")
             }
@@ -264,55 +324,56 @@ struct PlaygroundHealthDashboard: View {
 
     // MARK: Comparison
 
+    /// A compact card: the selected category with its count, then how it compares with the
+    /// average and with the named largest category, each with units.
+    @ViewBuilder
     private var categoryDetail: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            LumenSectionHeader(
-                .verbatim(locale.text("Comparison", "Comparación")),
-                subtitle: .verbatim(locale.text("The selected category against the catalog.",
-                                                "La categoría elegida frente al catálogo."))
-            )
-            if let category = selectedCategory, let entry = summary.entry(for: category) {
-                LumenCard(padding: .lg, radius: .lg) {
-                    comparison(entry)
-                }
+        if let category = selectedCategory, let entry = summary.entry(for: category) {
+            LumenCard(padding: .md, radius: .lg) {
+                comparison(entry)
             }
+            .accessibilityIdentifier("health-category-detail")
         }
-        .accessibilityIdentifier("health-category-detail")
     }
 
     private func comparison(_ entry: PlaygroundHealthSummary.Entry) -> some View {
         let difference = summary.differenceFromAverage(entry.category)
-        let gap = summary.gapToLargest(entry.category)
-        let amount = abs(difference).formatted(
-            .number.precision(.fractionLength(0...1)).locale(locale.formattingLocale)
-        )
-        let averageText = difference == 0
-            ? locale.text("At the average", "En el promedio")
-            : difference > 0
-                ? locale.text("\(amount) above average", "\(amount) sobre el promedio")
-                : locale.text("\(amount) below average", "\(amount) bajo el promedio")
         let rank = summary.rank(of: entry.category) ?? 0
-        return VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            HStack(alignment: .center, spacing: LumenSpacing.sm) {
-                LumenIcon(name: entry.category.showcaseIcon, size: .md, color: theme.colors.accent)
+        let title = entry.category.localizedTitle(locale)
+        return VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+            LumenText(.verbatim(locale.text("Comparison", "Comparación")), variant: .caption, tone: .muted)
+                .accessibilityAddTraits(.isHeader)
+            FlowLayout(spacing: LumenSpacing.xs) {
+                LumenIcon(name: entry.category.showcaseIcon, size: .sm, color: theme.colors.accent)
                     .accessibilityHidden(true)
-                LumenText(.verbatim(entry.category.localizedTitle(locale)), variant: .title)
+                LumenText(.verbatim(title), variant: .label)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-            FlowLayout {
+                LumenText(.verbatim(PlaygroundHealthSummary.components(Double(entry.count), locale: locale)),
+                          variant: .caption, tone: .soft)
+                    .monospacedDigit()
                 LumenBadge(.verbatim(locale.text("Rank \(rank) of \(summary.categoryCount)",
                                                  "Puesto \(rank) de \(summary.categoryCount)")),
                            tone: .accent)
                     .monospacedDigit()
-                LumenBadge(.verbatim(averageText), tone: difference >= 0 ? .success : .warning, variant: .outline)
-                LumenBadge(.verbatim(gap == 0
-                    ? locale.text("Largest category", "Categoría más grande")
-                    : locale.text("\(gap) behind the largest", "\(gap) detrás de la más grande")),
-                           tone: .neutral, variant: .outline)
             }
+            comparisonLine(icon: difference >= 0 ? .trendingUp : .trendingDown,
+                           text: summary.averageComparison(entry.category, locale: locale))
+                .accessibilityIdentifier("health-comparison-average")
+            comparisonLine(icon: .trophy, text: summary.leaderComparison(entry.category, locale: locale))
+                .accessibilityIdentifier("health-comparison-leader")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("health-comparison")
+    }
+
+    private func comparisonLine(icon: LumenIconName, text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.xs) {
+            LumenIcon(name: icon, size: .sm, color: theme.colors.inkSoft)
+                .accessibilityHidden(true)
+            LumenText(.verbatim(text), variant: .caption, tone: .soft)
+                .monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
