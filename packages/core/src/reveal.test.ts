@@ -550,10 +550,10 @@ test('repeating reveals keep waiting for the threshold during a jump', () => {
 
 test('catch-up never shows a partly visible pressed target early', () => {
   const { root, report } = reveal()
-  const matches = Element.prototype.matches
+  const matches = root.matches.bind(root)
 
   // A press held on the content without moving focus into it.
-  vi.spyOn(root, 'matches').mockImplementation(selector => selector === ':active' || matches.call(root, selector))
+  vi.spyOn(root, 'matches').mockImplementation(selector => selector === ':active' || matches(selector))
   scrollWindowTo(window.innerHeight * 2)
   report(0.06)
 

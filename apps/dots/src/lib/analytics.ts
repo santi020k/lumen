@@ -11,7 +11,7 @@ export type DotsAnalyticsEvent =
 
 export const dotsExportFormats = ['PNG', 'SVG', 'Animated SVG', 'GIF', 'Video', 'HTML', 'Social'] as const
 
-export type DotsExportFormat = (typeof dotsExportFormats)[number]
+type DotsExportFormat = (typeof dotsExportFormats)[number]
 
 /**
  * The endpoint path when the configured value is on the page's own origin, otherwise an empty string.

@@ -2,10 +2,10 @@
  * The sample bag's browser storage, shared by the storefront (`cart.ts`) and product pages (`product.ts`).
  * It maps bag keys from `cartLineId` in `components/store/products.ts` to whole quantities.
  */
-export const cartStorageKey = 'lumen-starter-cart'
+const cartStorageKey = 'lumen-starter-cart'
 export const maxCartQuantity = 99
 
-export const isCartQuantity = (value: unknown): value is number =>
+const isCartQuantity = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= maxCartQuantity
 
 /** Saved quantities whose keys pass `isKnownLine`. Invalid or unavailable storage reads as an empty bag. */

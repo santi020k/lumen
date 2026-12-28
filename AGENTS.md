@@ -156,15 +156,15 @@ those tools support 7.
 
 ### Linting and formatting
 
-[Pawl](https://pawl.santi020k.com) runs once from the repo root; packages have no `lint` scripts.
+[Pawl](https://pawl.santi020k.com) runs from the repo root; packages have no `lint` scripts.
 
 - Biome lints and formats JavaScript, TypeScript, JSON and CSS. ESLint runs only the Pawl packs
   Biome can't cover, such as typed TypeScript rules, Astro, Tailwind, YAML and Markdown.
 - Change rules in `pawl.config.ts`. `biome.json` and `.pawl/` are written by `pnpm exec pawl sync`,
   and `eslint.config.js` is a one-line bridge; don't edit them by hand.
 - `pnpm run lint` checks the whole repo and `pnpm run lint:fix` applies safe fixes. Run `lint` after
-  `pnpm run build`, because the typed rules read built workspace declarations. Both give Node a 12 GB
-  heap: one ESLint run type-checks every workspace project and outgrew 8 GB in December 2026.
+  `pnpm run build`, because the typed rules read built workspace declarations. Both check the root, apps and
+  packages sequentially so ESLint can release typed projects between runs within a 12 GB heap.
 - `pnpm run lint:affected` checks changed files with Pawl and Tilde, and changed docs templates with
   Astro Doctor. `pnpm run check:pawl` is the repository-level gate for files outside `apps/` and
   `packages/`; it runs before the full build and first builds only `@santi020k/lumen-core`, which

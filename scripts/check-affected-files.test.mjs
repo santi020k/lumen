@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { lintScopes } from './lint-workspace.mjs'
+
 const scriptPath = fileURLToPath(new URL('./check-affected-files.mjs', import.meta.url))
 
 const run = (command, args, cwd, env = process.env) => {
@@ -16,11 +18,17 @@ const run = (command, args, cwd, env = process.env) => {
   return result.stdout
 }
 
+test('only splits lint passes when no affected paths were supplied', () => {
+  assert.deepEqual(lintScopes([]), [['--scope', 'root'], ['apps'], ['packages']])
+  const files = ['scripts/check-pawl.mjs', 'packages/core', 'apps/docs']
+  assert.deepEqual(lintScopes(files), [files])
+})
+
 test('lints through the lint script, which carries the heap a whole-repository check needs', () => {
   const source = readFileSync(scriptPath, 'utf8')
   const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
-  assert.match(scripts.lint, /--max-old-space-size=\d+ pawl check$/u)
+  assert.match(scripts.lint, /--max-old-space-size=\d+ node scripts\/lint-workspace\.mjs check$/u)
   assert.match(source, /run\('pnpm', \['run', 'lint'\]\)/u)
   assert.match(source, /run\('pnpm', \['run', 'lint', \.\.\.repositoryFiles, \.\.\.workspaces\]\)/u)
   assert.doesNotMatch(source, /'exec', 'pawl'/u)

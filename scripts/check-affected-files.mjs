@@ -117,7 +117,7 @@ const affectedWorkspaces = () => {
 }
 
 // Pawl skips files no engine reads, and its policy sets the zero-warning limit. The lint script runs `pawl check`
-// with the heap one ESLint run over every workspace project needs; Node's default heap aborts it.
+// with a bounded heap and splits full runs across the root, apps and packages.
 if (largeChange || files.some(file => sharedLintInput.test(file))) run('pnpm', ['run', 'lint'])
 else {
   const workspaces = files.some(file => workspaceFile.test(file)) ? affectedWorkspaces() : []

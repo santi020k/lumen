@@ -20,9 +20,13 @@ const unpackStarter = () => {
   }
 
   return {
-    cleanup: () => { rmSync(directory, { recursive: true, force: true }); },
+    cleanup: () => {
+      rmSync(directory, { recursive: true, force: true })
+    },
     read: (file: string) => readFileSync(join(cwd, file), 'utf8'),
-    write: (file: string, contents: string) => { writeFileSync(join(cwd, file), contents); },
+    write: (file: string, contents: string) => {
+      writeFileSync(join(cwd, file), contents)
+    },
     run: (script: string, input = '') =>
       spawnSync(process.execPath, [script], { cwd, encoding: 'utf8', input, timeout: 5000 })
   }

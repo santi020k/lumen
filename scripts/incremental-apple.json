@@ -21,7 +21,11 @@
     },
     "captures": {
       "node": "apple-captures",
-      "paths": ["apps/docs/scripts/capture-stable-frame.mjs", "scripts/verify-phone-captures.sh"],
+      "paths": [
+        "apps/docs/scripts/capture-stable-frame.mjs",
+        "apps/docs/scripts/frame-stability.mjs",
+        "scripts/verify-phone-captures.sh"
+      ],
       "name": [
         "Build native capture products",
         "Apple capture group 0",

@@ -20,9 +20,9 @@ export const templatePaths: Readonly<Record<TemplateId, string>> = {
 
 export const appearanceModes = ['system', 'light', 'dark'] as const
 
-export type AppearanceMode = (typeof appearanceModes)[number]
+type AppearanceMode = (typeof appearanceModes)[number]
 
-export interface SiteLink {
+interface SiteLink {
   label: string
   href: string
 }

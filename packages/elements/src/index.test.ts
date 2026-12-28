@@ -642,9 +642,8 @@ describe('@santi020k/lumen-elements', () => {
     expect([...icon.classList]).toEqual(['ui-icon'])
     expect(icon.getAttribute('role')).toBe('img')
     expect(icon.getAttribute('aria-label')).toBe('Search')
-    await vi.waitFor(() => {
-      expect(icon.querySelector('svg')?.classList.contains('lucide-search')).toBe(true)
-    })
+    await vi.dynamicImportSettled()
+    expect(icon.querySelector('svg')?.classList.contains('lucide-search')).toBe(true)
 
     icon.setAttribute('decorative', '')
     expect(icon.getAttribute('aria-hidden')).toBe('true')

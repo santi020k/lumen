@@ -9,7 +9,7 @@ import nativeCaptureManifest from '../src/data/native-component-captures.json' w
 import { getSocialCardMetadata } from '../src/lib/social-cards.ts'
 import { socialImageSize } from '../src/lib/social-image.ts'
 
-import { decodeMetadataText } from './seo-rules.mjs'
+import { decodeMetadataText } from './decode-metadata-text.mjs'
 import { socialCardRenderer, socialCardSources } from './social-card-renderer.mjs'
 
 const directory = path.dirname(fileURLToPath(import.meta.url))

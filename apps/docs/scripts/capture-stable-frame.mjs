@@ -6,7 +6,12 @@ import { promisify } from 'node:util'
 
 import sharp from 'sharp'
 
+import { hasContinuousMotion, isSettled } from './frame-stability.mjs'
+
 const [device, output] = process.argv.slice(2)
+// These examples animate continuously. Check layout stability on a smoothed sample
+// while retaining every original pixel for the independent gallery comparison.
+const animated = hasContinuousMotion(output)
 const temporary = `${output}.${process.pid}.png`
 const run = promisify(execFile)
 const start = Date.now()
@@ -14,18 +19,14 @@ let previous
 let stable = 0
 try {
   // Permit small animated indicators, but never accept a blank launch frame.
-  while (Date.now() - start < 20_000) {
+  while (Date.now() - start < 60_000) {
     await delay(400)
-    await run('xcrun', ['simctl', 'io', device, 'screenshot', temporary], { timeout: 10_000 })
-    const frame = await sharp(temporary).resize(180, 400, { fit: 'fill' }).grayscale().raw().toBuffer()
+    await run('xcrun', ['simctl', 'io', device, 'screenshot', temporary], { timeout: 30_000 })
+    const sample = sharp(temporary).resize(180, 400, { fit: 'fill' }).removeAlpha().grayscale()
+    if (animated) sample.blur(3)
+    const frame = await sample.raw().toBuffer()
     const content = frame.subarray(180 * 32, 180 * 380)
-    let changed = 0
-    let contrast = 0
-    for (const [index, value] of content.entries()) {
-      if (Math.abs(value - content[0]) > 24) contrast++
-      if (previous && Math.abs(value - previous[index]) > 12) changed++
-    }
-    stable = previous && contrast > 100 && changed < content.length * 0.003 ? stable + 1 : 0
+    stable = isSettled(content, previous, animated) ? stable + 1 : 0
     if (stable >= 2) break
     previous = content
   }

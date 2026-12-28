@@ -59,7 +59,7 @@ export interface StarterPage {
 }
 
 /** Every template the starter ships, in its default order. Choose the published ones in `site.config.json`. */
-export const allStarterPages = [
+const allStarterPages = [
   {
     id: 'landing',
     label: 'Landing',
