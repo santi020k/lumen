@@ -17,10 +17,13 @@ export const lumenButtonElementConfig = {
       destructive: 'ui-button--destructive',
       ghost: 'ui-button--ghost',
       iris: 'ui-button--iris',
+      launch: 'ui-button--launch',
       link: 'ui-button--link',
+      orbit: 'ui-button--orbit',
       outline: 'ui-button--outline',
       raised: 'ui-button--raised',
       secondary: 'ui-button--secondary',
+      shine: 'ui-button--shine',
       soft: 'ui-button--soft',
       wave: 'ui-button--wave'
     },

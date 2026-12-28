@@ -32,6 +32,9 @@ interface Props extends HTMLAttributes<'button'> {
     | 'raised'
     | 'wave'
     | 'iris'
+    | 'orbit'
+    | 'shine'
+    | 'launch'
 }
 
 const {
@@ -72,6 +75,9 @@ const { classList, passthrough } = resolveLumenAstroProps(
     variant === 'raised' && 'ui-button--raised',
     variant === 'wave' && 'ui-button--wave',
     variant === 'iris' && 'ui-button--iris',
+    variant === 'orbit' && 'ui-button--orbit',
+    variant === 'shine' && 'ui-button--shine',
+    variant === 'launch' && 'ui-button--launch',
     size === 'default' && 'ui-button--default-size',
     size === 'sm' && 'ui-button--sm',
     size === 'lg' && 'ui-button--lg',
