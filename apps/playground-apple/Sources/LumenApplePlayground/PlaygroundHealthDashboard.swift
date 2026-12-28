@@ -196,7 +196,7 @@ struct PlaygroundHealthDashboard: View {
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 LumenText(.verbatim(title), variant: .label)
                 LumenProgress(value: summary.relativeSize(of: entry.category),
-                              label: LocalizedStringKey(locale.text("\(title) share", "Proporción de \(title)")))
+                              label: .verbatim(locale.text("\(title) share", "Proporción de \(title)")))
                     .accessibilityHidden(true)
             }
         } trailing: {
