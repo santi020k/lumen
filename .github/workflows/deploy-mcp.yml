@@ -1,11 +1,20 @@
 name: Deploy MCP
 
+# Runs after Release. Before production approval, the publication job skips revisions that published
+# no MCP package, fails when main moved past the revision, and skips delivery when the hosted catalog
+# already serves this release. The delivery job repeats those checks, because "Re-run failed jobs"
+# can run it days later, and then builds, deploys and verifies the catalog.
 on:
   workflow_run:
     workflows: [Release]
     branches: [main]
     types: [completed]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Deploy even if the hosted catalog already serves this release, for example after rotating a secret.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,9 +29,10 @@ jobs:
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       published: ${{ steps.publication.outputs.published }}
+      current: ${{ steps.live.outputs.current }}
     steps:
       - name: Check out the released revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,7 +40,11 @@ jobs:
           fetch-depth: 0
           # Publication checks read tags and commit history, not old file contents.
           filter: blob:none
-          sparse-checkout: packages/mcp
+          sparse-checkout: |
+            packages/mcp
+            scripts
+            .github/scripts
+          persist-credentials: false
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Check publication tag before deployment approval
@@ -45,9 +59,30 @@ jobs:
             echo "No MCP package publication at this revision. Skipping MCP deployment."
           fi
 
+      - name: Reject revisions that main has moved past
+        if: steps.publication.outputs.published == 'true'
+        run: node .github/scripts/deployment-guard.mjs --target mcp --on-stale fail
+
+      # Read-only requests to npm and the hosted catalog. Any failure means the release is not live yet.
+      - name: Check whether the hosted catalog already serves this release
+        id: live
+        if: steps.publication.outputs.published == 'true'
+        env:
+          FORCE: ${{ inputs.force || false }}
+        run: |
+          if [[ "$FORCE" == true ]]; then
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Forced MCP deployment."
+          elif node scripts/check-hosted-mcp.mjs; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::The hosted catalog already serves this release. Skipping MCP deployment."
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
   deploy:
     needs: publication
-    if: needs.publication.outputs.published == 'true'
+    if: needs.publication.outputs.published == 'true' && needs.publication.outputs.current != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
@@ -58,26 +93,51 @@ jobs:
           fetch-depth: 0
           # Publication checks read tags and commit history, not old file contents.
           filter: blob:none
+          persist-credentials: false
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
+      - name: Verify approval and immutable release revision
+        env:
+          REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          node scripts/check-release-contract.mjs --require-approved
+          node scripts/check-approved-release-revision.mjs
+          version="$(node -p "require('./packages/mcp/package.json').version")"
+          test "$(git rev-parse --verify "refs/tags/@santi020k/lumen-mcp@${version}^{commit}")" = "$REVISION"
+
+      - name: Reject revisions that main has moved past
+        run: node .github/scripts/deployment-guard.mjs --target mcp --on-stale fail
+
+      # A retry after a successful upload only repeats the final live checks. `force` applies to the
+      # first attempt only.
+      - name: Check whether the hosted catalog already serves this release
+        id: hosted
+        env:
+          FORCE: ${{ inputs.force == true && github.run_attempt == '1' }}
+        run: |
+          if [[ "$FORCE" == true ]]; then
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          elif node scripts/check-hosted-mcp.mjs; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::The hosted catalog already serves this release. Skipping the rebuild and upload."
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up pnpm workspace
+        if: steps.hosted.outputs.current != 'true'
         uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
 
-      - name: Verify approval and immutable release revision
-        run: |
-          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
-          node scripts/check-release-contract.mjs --require-approved
-          node scripts/check-approved-release-revision.mjs
-          version="$(node -p "require('./packages/mcp/package.json').version")"
-          test "$(git rev-parse --verify "refs/tags/@santi020k/lumen-mcp@${version}^{commit}")" = "$(git rev-parse HEAD)"
-
       - name: Verify the catalog package is published
+        if: steps.hosted.outputs.current != 'true'
         run: node scripts/check-hosted-mcp.mjs --published-only
 
       - name: Validate and build the MCP catalog
+        if: steps.hosted.outputs.current != 'true'
         run: |
           pnpm run check:mcp-snapshot
           # Build the catalog and the workspace declarations Pawl needs.
@@ -88,12 +148,20 @@ jobs:
           node packages/mcp/scripts/evaluate.mjs
 
       - name: Deploy the approved catalog
+        if: steps.hosted.outputs.current != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
+          # Main can move during the build; never upload over a newer revision.
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$REVISION" || {
+            echo "::error::main moved past $REVISION; this run must not replace a newer deployment"
+            exit 1
+          }
           pnpm exec wrangler deploy --config wrangler.mcp.jsonc
 
       - name: Verify hosted version, catalog, tools, and components

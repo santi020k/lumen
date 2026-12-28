@@ -80,11 +80,18 @@ The [Deploy Dots workflow](../../.github/workflows/deploy-dots.yml) publishes th
 Start it from `main` with the full SHA of the current `main` head. The `production` environment
 holds the Cloudflare credentials and asks for approval before the job starts.
 
-The job stops unless the SHA is the head of `main` and passes the release approval check. It builds
-the site, which runs the SEO audit, and deploys `apps/dots/dist` with that commit hash. Then
-[the verification script](scripts/verify-deploy.mjs) retries for about a minute until the public pages
+A planning job runs before approval. It stops unless the SHA is the head of `main`. If the live
+`release.json` already names that SHA, it builds and deploys nothing. Check `force` to redeploy it
+anyway. Otherwise the build job checks release approval and builds the site, which runs the SEO
+audit. It writes the revision file and saves the output as an archive bound to that SHA and its
+checksum. The delivery job verifies the archive and checks `main` again just before the upload.
+It deploys `apps/dots/dist` with that commit hash.
+[The verification script](scripts/verify-deploy.mjs) retries for about a minute until the public pages
 reference this build's bundles. The revision, a sample asset, the sitemap index, robots file and
-two social images must match byte for byte. The workflow creates the revision file before upload.
+two social images must match byte for byte. Use "Re-run failed jobs" to retry a failed delivery with
+the same archive for up to seven days. If the first upload already reached production, the retry
+only repeats the live checks. The build and delivery jobs each use the production environment
+and may each require approval.
 Configure the Pages project with `main` as its production branch, attach the custom domain and
 require reviewers on the production environment before the first deployment.
 

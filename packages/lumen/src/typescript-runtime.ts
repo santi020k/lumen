@@ -8,7 +8,7 @@ export type TypeScriptRuntime = typeof TypeScriptApi
 const installHint =
   'Lumen needs the TypeScript 5.9 or 6 compiler API. If missing, run `npm install --save-dev typescript@6`. ' +
   'For a single check without installing it, run `npx -p @santi020k/lumen -p typescript@6 lumen doctor`. ' +
-  'For tsc 7, keep the compiler under a separate alias with `npm install --save-dev typescript@npm:@typescript/typescript6@~6.0.2 typescript-7@npm:typescript@7`.'
+  'For tsc 7, keep the compiler under a separate alias with `npm install --save-dev typescript@npm:@typescript/typescript6@~6.0.2 typescript-7@npm:typescript@~7.1.2`.'
 
 export const missingTypeScriptMessage = `Lumen could not load the typescript package. ${installHint}`
 export const incompatibleTypeScriptMessage = `The installed typescript package lacks createSourceFile. ${installHint}`

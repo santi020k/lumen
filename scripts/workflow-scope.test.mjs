@@ -622,8 +622,10 @@ test('MCP deployment skips unpublished and stale-tag revisions before production
 
   assert.match(deployment, /environment: production/u)
 
+  // The tag check is the first script; the stale guard and hosted check follow it.
   const script = publication
     .split('        run: |\n')[1]
+    ?.split('\n\n')[0]
     ?.trimEnd()
     .split('\n')
     .map(line => line.slice(10))
@@ -1337,7 +1339,7 @@ test('docs deployment runs for a Quality change or a changed live Dots switch', 
 
   assert.match(
     plan,
-    /deploy: \$\{\{ steps\.plan\.outputs\.any == 'true' \|\| steps\.dots\.outputs\.changed == 'true' \}\}/u
+    /deploy: \$\{\{ steps\.guard\.outputs\.action == 'deploy' && \(steps\.plan\.outputs\.any == 'true' \|\| steps\.dots\.outputs\.changed == 'true'\) \}\}/u
   )
 
   // The history holds gigabytes of old images and generated files that the plan never reads.
@@ -1823,7 +1825,18 @@ test('Compose library gates and device checks run as independent jobs', async ()
   }
 
   // Instrumentation and captures each boot an emulator, so they run as two suites side by side.
-  assert.match(device, /suite: \[instrumentation, captures\]/u)
+  // The planner supplies the suites as lanes, so a follow-up reruns only the suite it needs.
+  assert.ok(device.includes(`matrix: \${{ fromJSON(needs.classify.outputs.matrix)['native-android-device'] }}`))
+  assert.match(device, /fail-fast: false/u)
+  assert.match(device, /name: Compose device checks \(\$\{\{ matrix\.suite \}\}\)/u)
+  const devicePolicy = JSON.parse(await readRepositoryFile('scripts/incremental-ci.json')).jobs['native-android-device']
+  assert.deepEqual(
+    Object.entries(devicePolicy.lanes).map(([id, lane]) => [id, lane.name, lane.matrix.suite]),
+    [
+      ['instrumentation', 'Compose device checks (instrumentation)', 'instrumentation'],
+      ['captures', 'Compose device checks (captures)', 'captures']
+    ]
+  )
 
   assert.match(device, /name: compose-android-test-reports-\$\{\{ matrix\.suite \}\}/u)
 

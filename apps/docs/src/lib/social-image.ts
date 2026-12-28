@@ -30,3 +30,13 @@ export const getSocialImageUrl = (pathname: string, baseUrl: string | URL | unde
  * generator, Open Graph metadata, and structured data all read it from here.
  */
 export const socialImageSize = { height: 630, width: 1200 } as const
+
+/**
+ * Social image props for the hosted Astro starter demo. The starter omits dimensions for a custom
+ * image it cannot measure, so the docs pass the generated card's size along with its URL.
+ */
+export const getStarterSocialImage = (pathname: string, baseUrl: string | URL | undefined) => ({
+  socialImage: getSocialImageUrl(pathname, baseUrl),
+  socialImageHeight: socialImageSize.height,
+  socialImageWidth: socialImageSize.width
+})

@@ -4,7 +4,7 @@ import type { GetStaticPaths } from 'astro'
 import CaseStudy from '../../../../../../../examples/astro-starter/src/components/portfolio/CaseStudy.astro'
 import { getPublishedProjects, type Project } from '../../../../../../../examples/astro-starter/src/lib/projects'
 import Starter from '../../../../../../../examples/astro-starter/src/Starter.astro'
-import { getSocialImageUrl } from '../../../../lib/social-image'
+import { getStarterSocialImage } from '../../../../lib/social-image'
 
 export const getStaticPaths = (async () =>
   (await getPublishedProjects()).map(project => ({
@@ -25,7 +25,7 @@ const basePath = '/starters/astro'
   detail={project.data}
   page="portfolio"
   showStarterLinks
-  socialImage={getSocialImageUrl(Astro.url.pathname, Astro.site)}
+  {...getStarterSocialImage(Astro.url.pathname, Astro.site)}
 >
   <CaseStudy basePath={basePath} project={project} />
 </Starter>

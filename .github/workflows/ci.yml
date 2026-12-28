@@ -174,8 +174,10 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      matrix:
-        suite: [instrumentation, captures]
+      # The suites live as lanes in scripts/incremental-ci.json, so a follow-up reruns only the
+      # suite whose inputs changed or that failed. The planner supplies matrix.suite and matrix.lane,
+      # and selects both suites for a full run.
+      matrix: ${{ fromJSON(needs.classify.outputs.matrix)['native-android-device'] }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -455,8 +457,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix:
-        shard: [1, 2]
+      matrix: ${{ fromJSON(needs.classify.outputs.matrix).accessibility }}
     env:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ secrets.TURBO_TEAM }}

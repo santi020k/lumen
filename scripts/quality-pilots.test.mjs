@@ -1,0 +1,419 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import test from 'node:test'
+
+// Release readiness and continuous validation stay repeatable: no release version is hard-coded,
+// no pull request code runs with a token, and the report never becomes a gate of its own.
+
+const repositoryRoot = resolve(import.meta.dirname, '..')
+const read = path => readFile(resolve(repositoryRoot, path), 'utf8')
+
+const [readiness, validation, policies, graph] = await Promise.all([
+  read('.github/workflows/release-readiness.yml'),
+  read('.github/workflows/continuous-validation.yml'),
+  read('quality-readiness.json').then(JSON.parse),
+  read('quality-validation.json').then(JSON.parse)
+])
+
+const sha = 'a'.repeat(40)
+const otherSha = 'b'.repeat(40)
+
+/** Returns the named step’s shell script without YAML indentation. */
+function stepScript(source, name) {
+  const lines = source.split('\n')
+  const start = lines.findIndex(line => line.trim() === `- name: ${name}`)
+
+  assert.notEqual(start, -1, `step ${name}`)
+
+  const run = lines.findIndex((line, index) => index > start && /^\s+run: \|$/u.test(line))
+  const next = lines.findIndex((line, index) => index > start && /^\s+- (?:name|uses):/u.test(line))
+
+  assert.ok(run > start && (next === -1 || run < next), `run block of ${name}`)
+
+  const indent = /^ */u.exec(lines[run + 1])[0].length
+  const body = []
+
+  for (const line of lines.slice(run + 1)) {
+    if (line.trim() && /^ */u.exec(line)[0].length < indent) break
+
+    body.push(line.slice(indent))
+  }
+
+  return body.join('\n')
+}
+
+/** Runs a workflow step with a mock `gh` and returns its outputs, environment and calls. */
+async function runStep(script, env, gh = {}) {
+  const root = await mkdtemp(join(tmpdir(), 'lumen-quality-pilot-'))
+
+  try {
+    const bin = join(root, 'bin')
+    const files = Object.fromEntries(
+      ['output', 'env', 'summary', 'calls', 'step.sh'].map(name => [name, join(root, name)])
+    )
+
+    await writeFile(files['step.sh'], script)
+
+    await mkdir(bin)
+
+    await writeFile(
+      join(bin, 'gh'),
+      `#!/bin/bash
+printf '%s\\n' "$*" >> "$MOCK_CALLS"
+if [[ -n "$MOCK_GH_ERROR" ]]; then printf '%s\\n' "$MOCK_GH_ERROR" >&2; exit 1; fi
+if [[ -n "$MOCK_GH_OUTPUT" ]]; then printf '%s\\n' "$MOCK_GH_OUTPUT"; fi
+`,
+      { mode: 0o755 }
+    )
+
+    for (const name of ['output', 'env', 'summary', 'calls']) await writeFile(files[name], '')
+
+    const result = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', files['step.sh']], {
+      encoding: 'utf8',
+      env: {
+        PATH: `${bin}:${process.env.PATH}`,
+        GITHUB_OUTPUT: files.output,
+        GITHUB_ENV: files.env,
+        GITHUB_STEP_SUMMARY: files.summary,
+        MOCK_CALLS: files.calls,
+        MOCK_GH_OUTPUT: gh.output ?? '',
+        MOCK_GH_ERROR: gh.error ?? '',
+        RUNNER_TEMP: root,
+        ...env
+      }
+    })
+    const parse = text =>
+      Object.fromEntries(
+        text
+          .split('\n')
+          .filter(Boolean)
+          .map(line => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)])
+      )
+
+    return {
+      status: result.status,
+      stdout: result.stdout,
+      stderr: result.stderr,
+      outputs: parse(await readFile(files.output, 'utf8')),
+      environment: parse(await readFile(files.env, 'utf8')),
+      calls: (await readFile(files.calls, 'utf8')).split('\n').filter(Boolean)
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+}
+
+test('readiness policies name existing workflows and jobs', async () => {
+  for (const policy of policies) {
+    const source = await read(policy.workflow.path)
+
+    assert.match(source, new RegExp(`^name: ${policy.workflow.name}$`, 'mu'), policy.workflow.path)
+
+    assert.equal(policy.workflow.event, 'pull_request')
+
+    assert.ok(policy.max_evidence_age_hours <= 4, policy.workflow.name)
+
+    for (const job of policy.jobs) {
+      // Matrix and reusable jobs render "Name (value)", "Name value" or "Caller / Callee".
+      const stem = job.name.split(' / ')[0].replace(/ \([^)]*\)$/u, '')
+      const templated = job.name.replace(/ [^ ]+$/u, '')
+      const candidates = [`name: ${job.name}\n`, `name: ${stem}\n`, `name: ${templated} \${{`, `\n  ${job.name}:\n`]
+
+      assert.ok(
+        candidates.some(candidate => source.includes(candidate)),
+        `${policy.workflow.name}: ${job.name}`
+      )
+
+      for (const need of job.needs ?? []) {
+        assert.ok(
+          policy.jobs.some(other => other.name === need),
+          `${job.name} needs ${need}`
+        )
+      }
+    }
+  }
+})
+
+test('full Apple qualification stays mandatory release evidence', () => {
+  const apple = policies.find(policy => policy.workflow.path === '.github/workflows/apple-native.yml')
+  const full = apple.jobs.find(job => job.name === 'Apple full qualification')
+
+  assert.equal(full.hosted_only, true)
+
+  assert.deepEqual([...full.needs].sort(), [
+    'Apple captures',
+    'Apple framework-visual',
+    'Apple react-native',
+    'Apple swift',
+    'Apple visual',
+    'Classify Apple impact'
+  ])
+
+  assert.ok(apple.tools.some(tool => tool.name === 'xcode' && tool.compare === 'exact'))
+})
+
+test('readiness reports follow every policy workflow without becoming a gate', async () => {
+  const triggers = /workflow_run:\n\s+#[^\n]*\n\s+workflows: \[([^\]]+)\]/u.exec(readiness)
+
+  assert.ok(triggers)
+
+  assert.deepEqual(
+    triggers[1].split(', '),
+    policies.map(policy => policy.workflow.name)
+  )
+
+  assert.match(readiness, /types: \[completed\]/u)
+
+  // Read-only token, no secrets, and nothing that installs or runs pull request code.
+  assert.doesNotMatch(readiness, /: write\b/u)
+
+  assert.doesNotMatch(readiness, /secrets\./u)
+
+  assert.doesNotMatch(readiness, /pull_request_target/u)
+
+  assert.doesNotMatch(readiness, /setup-pnpm|pnpm (?:install|run|exec)|npm (?:ci|install)|node scripts\//u)
+
+  assert.doesNotMatch(readiness, /ref: \$\{\{[^}]*(?:head_sha|head_branch|head\.sha|steps\.pr)/u)
+
+  assert.match(readiness, /sparse-checkout: \|\n\s+\.quality-version\n\s+quality-readiness\.json\n/u)
+
+  assert.match(readiness, /persist-credentials: false/u)
+
+  // Only same-repository release pull requests, never superseded runs.
+  for (const condition of [
+    "github.event.workflow_run.event == 'pull_request'",
+    "github.event.workflow_run.conclusion != 'cancelled'",
+    'github.event.workflow_run.head_repository.full_name == github.repository',
+    "startsWith(github.event.workflow_run.head_branch, 'release/')"
+  ]) {
+    assert.ok(readiness.includes(condition), condition)
+  }
+
+  // Concurrency sits on the job so filtered-out triggers cannot cancel a real report.
+  assert.doesNotMatch(readiness, /^concurrency:/mu)
+
+  assert.match(readiness, /^ {4}concurrency:\n {6}group: release-readiness-[^\n]+\n {6}cancel-in-progress: true$/mu)
+
+  // Event values reach the shell only through the environment.
+  for (const [, body] of readiness.matchAll(/run: \|\n((?: {10}[^\n]*\n|\n)+)/gu)) {
+    assert.doesNotMatch(body, /\$\{\{/u)
+  }
+
+  // No other workflow waits for the report, so required checks and approvals are unchanged.
+  for (const name of ['ci.yml', 'apple-native.yml', 'release.yml', 'release-canary.yml']) {
+    assert.doesNotMatch(await read(`.github/workflows/${name}`), /release-readiness|Release readiness/u, name)
+  }
+})
+
+test('readiness resolves only the exact head of an open release pull request', async () => {
+  const script = stepScript(readiness, 'Resolve the release pull request')
+  const base = { REPOSITORY: 'owner/repo', DEFAULT_BRANCH: 'main', RUN_NAME: 'CI' }
+  const row = fields => fields.join('\t')
+  const release = (overrides = {}) =>
+    row(
+      Object.values({
+        number: 42,
+        state: 'OPEN',
+        branch: 'release/v9.4.0',
+        head: sha,
+        base: 'main',
+        draft: 'false',
+        cross: 'false',
+        ...overrides
+      })
+    )
+  const fromRun = (output, extra = {}) =>
+    runStep(
+      script,
+      { ...base, EVENT_NAME: 'workflow_run', RUN_BRANCH: 'release/v9.4.0', RUN_SHA: sha, ...extra },
+      { output }
+    )
+
+  const ready = await fromRun(release())
+
+  assert.equal(ready.status, 0, ready.stderr)
+
+  assert.deepEqual(ready.outputs, {
+    skip: 'false',
+    number: '42',
+    head: sha,
+    branch: 'release/v9.4.0',
+    draft: 'false'
+  })
+
+  assert.match(ready.calls[0], /^pr list --repo owner\/repo --head release\/v9\.4\.0 --state open --json /u)
+
+  assert.match(ready.calls[0], /isCrossRepository == false/u)
+
+  assert.equal((await fromRun(release({ draft: 'true' }))).outputs.draft, 'true')
+
+  for (const [label, output, extra] of [
+    ['moved head', release(), { RUN_SHA: otherSha }],
+    ['no pull request', '', {}],
+    ['fork', release({ cross: 'true' }), {}],
+    ['closed', release({ state: 'MERGED' }), {}],
+    ['feature branch', release({ branch: 'feature/readiness' }), {}],
+    ['other base', release({ base: 'develop' }), {}]
+  ]) {
+    const skipped = await fromRun(output, extra)
+
+    assert.equal(skipped.status, 0, `${label}: ${skipped.stderr}`)
+
+    assert.equal(skipped.outputs.skip, 'true', label)
+
+    assert.equal(skipped.outputs.number, undefined, label)
+  }
+
+  const invalidHead = await fromRun(release({ head: 'not-a-sha' }))
+
+  assert.equal(invalidHead.status, 1)
+
+  const manual = await runStep(
+    script,
+    { ...base, EVENT_NAME: 'workflow_dispatch', INPUT_PR: '42' },
+    { output: release() }
+  )
+
+  assert.equal(manual.status, 0, manual.stderr)
+
+  assert.equal(manual.outputs.head, sha)
+
+  assert.match(manual.calls[0], /^pr view 42 --repo owner\/repo --json /u)
+
+  for (const input of ['', '0', '42; echo injected', '$(id)', '1234567890']) {
+    const rejected = await runStep(script, { ...base, EVENT_NAME: 'workflow_dispatch', INPUT_PR: input })
+
+    assert.equal(rejected.status, 1, input)
+
+    assert.deepEqual(rejected.calls, [], input)
+  }
+})
+
+test('readiness treats "not ready" as a failure only for manual requests', () => {
+  const doctor = stepScript(readiness, 'Check readiness')
+
+  assert.match(doctor, /quality release doctor --pr "\$PR" --format json/u)
+
+  assert.match(doctor, /quality ci diagnose --pr "\$PR" --format json/u)
+
+  assert.ok(doctor.includes('if [[ "$current" != "$HEAD_SHA" ]]'))
+  // Exit 1 means "not ready"; any other failure is a tool error.
+  assert.match(doctor, /if \[\[ "\$status" -gt 1 \]\]/u)
+
+  assert.match(
+    readiness,
+    /- name: Require readiness for manual requests\n\s+if: github\.event_name == 'workflow_dispatch' && [^\n]*steps\.doctor\.outputs\.ready != 'true'/u
+  )
+})
+
+test('continuous validation follows the open release branch', async () => {
+  // Action pins carry their own "# vN" comments, so only release branch names are checked.
+  assert.doesNotMatch(validation, /release\/v\d/u)
+
+  assert.doesNotMatch(readiness, /release\/v\d/u)
+
+  assert.match(validation, /push:\n\s+branches: \["release\/v\*"\]/u)
+
+  assert.doesNotMatch(validation, /: write\b/u)
+
+  assert.doesNotMatch(validation, /^env:\n\s+RELEASE_BRANCH:/mu)
+
+  // Push runs on different release branches never share a queue with each other or with full runs.
+  assert.match(validation, /format\('push-\{0\}', github\.ref_name\)/u)
+
+  const script = stepScript(validation, 'Choose the release branch')
+  const base = { REPOSITORY: 'owner/repo' }
+  const scheduled = refs => runStep(script, { ...base, EVENT_NAME: 'schedule' }, { output: refs })
+
+  const newest = await scheduled(
+    [
+      'refs/heads/release/v7.9.0',
+      'refs/heads/release/v7.10.0',
+      'refs/heads/release/v7.10.0-notes',
+      'refs/heads/release/v10.0.0-rc'
+    ].join('\n')
+  )
+
+  assert.equal(newest.status, 0, newest.stderr)
+
+  assert.equal(newest.outputs.branch, 'release/v7.10.0')
+
+  assert.equal(newest.environment.RELEASE_BRANCH, 'release/v7.10.0')
+
+  assert.match(newest.stdout, /::warning::Several release branches are open \(release\/v7\.9\.0 release\/v7\.10\.0 \)/u)
+
+  assert.deepEqual(newest.calls, ['api --paginate repos/owner/repo/git/matching-refs/heads/release/v --jq .[].ref'])
+
+  const single = await scheduled('refs/heads/release/v8.1.0')
+
+  assert.equal(single.outputs.branch, 'release/v8.1.0')
+
+  assert.doesNotMatch(single.stdout, /::warning::/u)
+
+  for (const refs of ['', 'refs/heads/release/v8-notes']) {
+    const none = await scheduled(refs)
+
+    assert.equal(none.status, 0, none.stderr)
+
+    assert.equal(none.outputs.skip, 'true')
+
+    assert.equal(none.environment.RELEASE_BRANCH, undefined)
+  }
+
+  const pushed = await runStep(script, { ...base, EVENT_NAME: 'push', PUSH_BRANCH: 'release/v8.0.0' })
+
+  assert.equal(pushed.outputs.branch, 'release/v8.0.0')
+
+  assert.deepEqual(pushed.calls, [])
+
+  assert.equal(
+    (await runStep(script, { ...base, EVENT_NAME: 'push', PUSH_BRANCH: 'release/v8-notes' })).outputs.skip,
+    'true'
+  )
+
+  const manual = await runStep(script, { ...base, EVENT_NAME: 'workflow_dispatch', INPUT_BRANCH: 'release/v8.0.0' })
+
+  assert.equal(manual.outputs.branch, 'release/v8.0.0')
+
+  assert.deepEqual(manual.calls, ['api repos/owner/repo/branches/release%2Fv8.0.0 --silent'])
+
+  const gone = await runStep(
+    script,
+    { ...base, EVENT_NAME: 'workflow_dispatch', INPUT_BRANCH: 'release/v8.0.0' },
+    { error: 'gh: Not Found (HTTP 404)' }
+  )
+
+  assert.equal(gone.status, 0, gone.stderr)
+
+  assert.equal(gone.outputs.skip, 'true')
+
+  const unavailable = await runStep(
+    script,
+    { ...base, EVENT_NAME: 'workflow_dispatch', INPUT_BRANCH: 'release/v8.0.0' },
+    { error: 'gh: Server Error (HTTP 502)' }
+  )
+
+  assert.equal(unavailable.status, 1)
+
+  for (const input of ['main', 'release/v8.0.0; id', 'release/v8.0.0\nmain', '../release/v8.0.0']) {
+    const rejected = await runStep(script, { ...base, EVENT_NAME: 'workflow_dispatch', INPUT_BRANCH: input })
+
+    assert.equal(rejected.status, 1, input)
+
+    assert.deepEqual(rejected.calls, [], input)
+  }
+})
+
+test('continuous validation runs these pilot regressions', () => {
+  assert.ok(graph.nodes['ci-contract-tests'].args.includes('scripts/quality-pilots.test.mjs'))
+
+  assert.ok(graph.global_inputs.includes('.github/workflows/continuous-validation.yml'))
+
+  // Editing the readiness workflow or policy reruns these tests without rebuilding the docs.
+  for (const input of ['.github/', 'scripts/', 'quality-readiness.json', 'quality-validation.json']) {
+    assert.ok(graph.nodes['ci-contract-tests'].inputs.includes(input) || graph.global_inputs.includes(input), input)
+  }
+})

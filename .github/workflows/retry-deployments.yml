@@ -1,0 +1,81 @@
+name: Retry failed deployments
+
+# This can only retry a deployment that its original trigger already authorized.
+# A new Dots publication still requires an explicit Deploy Dots dispatch.
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full commit SHA at the head of main
+        type: string
+        required: true
+      target:
+        description: Retry failed jobs in the latest run for each selected target
+        type: choice
+        options: [all, docs, dots, mcp]
+        default: all
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: retry-deployments
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Find failed targets for the approved revision
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
+          TARGET: ${{ inputs.target }}
+        run: node .github/scripts/retry-deployments.mjs
+
+  retry:
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    name: Request retry for ${{ matrix.target }}
+    permissions:
+      actions: write
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      # No checkout or package install in the job with write permissions.
+      - name: Recheck the latest attempt and request only failed jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ matrix.target }}
+          RUN_ID: ${{ matrix.id }}
+          ATTEMPT: ${{ matrix.attempt }}
+        run: |
+          case "$TARGET" in docs|dots|mcp) ;; *) exit 1 ;; esac
+          api="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$api/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          latest="$(gh api "$api/actions/workflows/deploy-$TARGET.yml/runs?branch=main&head_sha=$GITHUB_SHA&per_page=1")"
+          if ! jq -e --arg id "$RUN_ID" --arg attempt "$ATTEMPT" --arg sha "$GITHUB_SHA" '
+            .workflow_runs[0] |
+            (.id | tostring) == $id and (.run_attempt | tostring) == $attempt and
+            .head_sha == $sha and .status == "completed" and .conclusion == "failure"
+          ' <<< "$latest" >/dev/null; then
+            echo "::notice::The planned failure is no longer current. No retry requested."
+            exit 0
+          fi
+          gh api --method POST "$api/actions/runs/$RUN_ID/rerun-failed-jobs"
+          echo "Retry requested. Follow the [deployment run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID) for its result." >> "$GITHUB_STEP_SUMMARY"

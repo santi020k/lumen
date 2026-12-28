@@ -100,7 +100,7 @@ Projects using `tsc` 7 can keep both versions. With the following development de
 {
   "devDependencies": {
     "typescript": "npm:@typescript/typescript6@~6.0.2",
-    "typescript-7": "npm:typescript@^7.0.0"
+    "typescript-7": "npm:typescript@~7.1.2"
   }
 }
 ```

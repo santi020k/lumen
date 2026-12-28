@@ -1,0 +1,205 @@
+name: Release readiness
+# Reports `quality release doctor` for the exact head of an open release pull request after one of
+# the workflows in quality-readiness.json finishes. It is read-only and advisory: it never checks
+# out or runs pull request code, and no required check, release approval or tag depends on it.
+# See docs/release-readiness.md.
+
+on:
+  workflow_run:
+    # Keep this list equal to the workflow names in quality-readiness.json.
+    workflows: [CI, Apple native checks, Docs Performance, Release candidate canaries]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Release pull request number
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  # Reads the workflow runs and jobs that form the readiness evidence.
+  actions: read
+  pull-requests: read
+
+jobs:
+  report:
+    name: Report release readiness
+    # Only same-repository release branches. Cancelled runs were superseded by a newer push.
+    if: >-
+      github.event_name == 'workflow_dispatch' || (
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.conclusion != 'cancelled' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        startsWith(github.event.workflow_run.head_branch, 'release/')
+      )
+    # Job-level, so skipped triggers never cancel a real report. A later report for the same branch
+    # sees at least as much evidence, so it replaces a pending one.
+    concurrency:
+      group: release-readiness-${{ github.event_name == 'workflow_dispatch' && format('pr-{0}', inputs.pr) || format('head-{0}', github.event.workflow_run.head_sha) }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Resolve the release pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_PR: ${{ inputs.pr }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_NAME: ${{ github.event.workflow_run.name }}
+        run: |
+          fields=number,state,headRefName,headRefOid,baseRefName,isDraft,isCrossRepository
+          row='[.number, .state, .headRefName, .headRefOid, .baseRefName, .isDraft, .isCrossRepository] | @tsv'
+          if [[ "$EVENT_NAME" == 'workflow_dispatch' ]]; then
+            if [[ ! "$INPUT_PR" =~ ^[1-9][0-9]{0,8}$ ]]; then
+              echo '::error::The pr input must be a pull request number.'
+              exit 1
+            fi
+            pr="$(gh pr view "$INPUT_PR" --repo "$REPOSITORY" --json "$fields" --jq "$row")"
+          else
+            pr="$(gh pr list --repo "$REPOSITORY" --head "$RUN_BRANCH" --state open --json "$fields" \
+              --jq "[.[] | select(.isCrossRepository == false)] | first // empty | $row")"
+          fi
+          skip() {
+            echo "::notice::$1"
+            echo "Skipped: $1" >> "$GITHUB_STEP_SUMMARY"
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          [[ -n "$pr" ]] || skip "No open pull request for $RUN_BRANCH."
+          IFS=$'\t' read -r number state branch head base draft cross <<< "$pr"
+          [[ "$state" == 'OPEN' ]] || skip "Pull request #$number is not open."
+          [[ "$cross" == 'false' ]] || skip "Pull request #$number comes from a fork."
+          [[ "$branch" == release/* ]] || skip "Pull request #$number is not a release branch."
+          [[ "$base" == "$DEFAULT_BRANCH" ]] || skip "Pull request #$number does not target $DEFAULT_BRANCH."
+          [[ "$head" =~ ^[0-9a-f]{40}$ ]] || { echo '::error::The pull request head is not a commit SHA.'; exit 1; }
+          # Evidence belongs to one revision. A report for an older head would describe the wrong commit;
+          # the run for the new head triggers its own report.
+          if [[ "$EVENT_NAME" == 'workflow_run' && "$head" != "$RUN_SHA" ]]; then
+            skip "$RUN_NAME finished for $RUN_SHA, but #$number now points at $head."
+          fi
+          {
+            echo 'skip=false'
+            echo "number=$number"
+            echo "head=$head"
+            echo "branch=$branch"
+            echo "draft=$draft"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      # Trusted policy only: the default branch for workflow_run, or the ref a maintainer dispatched.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.pr.outputs.skip != 'true'
+        with:
+          sparse-checkout: |
+            .quality-version
+            quality-readiness.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.pr.outputs.skip != 'true'
+        with:
+          node-version: 22.x
+
+      - name: Install the pinned Quality CLI
+        if: steps.pr.outputs.skip != 'true'
+        uses: santi020k/quality/actions/setup-quality@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
+
+      - name: Check readiness
+        id: doctor
+        if: steps.pr.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.pr.outputs.number }}
+          HEAD_SHA: ${{ steps.pr.outputs.head }}
+        run: |
+          out="$RUNNER_TEMP/release-readiness"
+          mkdir -p "$out"
+          set +e
+          quality release doctor --pr "$PR" --format json > "$out/doctor.json"
+          status=$?
+          set -e
+          if [[ "$status" -gt 1 ]]; then
+            echo "::error::quality release doctor exited with $status."
+            exit "$status"
+          fi
+          ready=false
+          if [[ "$status" -eq 0 ]]; then ready=true; fi
+          if [[ "$ready" == 'false' ]]; then
+            # Diagnosis separates the first failing job from the jobs that only failed because of it.
+            quality ci diagnose --pr "$PR" --format json > "$out/diagnose.json" || true
+          fi
+          # The PR may have advanced between the first lookup and the doctor command.
+          current="$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json headRefOid,state --jq 'select(.state == "OPEN") | .headRefOid')"
+          if [[ "$current" != "$HEAD_SHA" ]]; then
+            echo '::error::The release PR changed during collection. Discarding the report.'
+            rm -f "$out/doctor.json" "$out/diagnose.json"
+            exit 1
+          fi
+          echo "ready=$ready" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Write summary
+        if: always() && steps.pr.outputs.skip != 'true'
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+          HEAD_SHA: ${{ steps.pr.outputs.head }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
+          DRAFT: ${{ steps.pr.outputs.draft }}
+          READY: ${{ steps.doctor.outputs.ready }}
+          TRIGGER: ${{ github.event.workflow_run.name || 'manual dispatch' }}
+        run: |
+          out="$RUNNER_TEMP/release-readiness"
+          section() {
+            local title="$1" file="$2"
+            [[ -s "$file" ]] || return 0
+            echo "<details><summary>$title</summary>"
+            echo
+            echo '```json'
+            head -c 30000 "$file"
+            echo
+            echo '```'
+            echo '</details>'
+            echo
+          }
+          {
+            echo '## Release readiness'
+            echo
+            echo '| Field | Value |'
+            echo '| --- | --- |'
+            echo "| Pull request | #${PR} (\`${BRANCH}\`) |"
+            echo "| Revision | \`${HEAD_SHA}\` |"
+            echo "| Draft | ${DRAFT} |"
+            echo "| Triggered by | ${TRIGGER} |"
+            echo "| Ready | ${READY:-not checked} |"
+            echo
+            if [[ "$DRAFT" == 'true' ]]; then
+              echo 'Apple qualification waits for a non-draft pull request, so its evidence is missing until then.'
+              echo
+            fi
+            echo 'Advisory only. Release approvals, required checks and publication gates are unchanged.'
+            echo
+            section 'Doctor report' "$out/doctor.json"
+            section 'Diagnosis' "$out/diagnose.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload readiness report
+        if: always() && steps.pr.outputs.skip != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-readiness-${{ steps.pr.outputs.number }}-${{ steps.pr.outputs.head }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-readiness/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # A report triggered by one finished workflow usually precedes the others, so only a manual
+      # request treats "not ready" as a failure.
+      - name: Require readiness for manual requests
+        if: github.event_name == 'workflow_dispatch' && steps.pr.outputs.skip != 'true' && steps.doctor.outputs.ready != 'true'
+        run: |
+          echo '::error::The release pull request is not ready. See the summary for missing or failing evidence.'
+          exit 1

@@ -316,8 +316,9 @@ to the same v5.0.0 commit as the other Quality actions. Each workflow reads its
 existing classification jobs. The path classifier still decides which checks apply, and the planner
 only decides whether a selected check can reuse an earlier success.
 
-The configurations use the v5 `lanes`, `steps` and `needs` fields. Browser, Swift and GPUI example
-lanes are reused one by one, and the planner's `matrix` output lists the lanes to run. A framework
+The configurations use the v5 `lanes`, `steps` and `needs` fields. Android device suites,
+accessibility shards, browser tests, Swift checks and GPUI examples each reuse successful lanes.
+The planner's `matrix` output lists the lanes to run. A framework
 test edit reruns only the framework lane. MCP evaluations share the compatibility inputs. The
 `mcp-evaluation` entry requires a successful evaluation step in the `Build workspace (22.x)` job.
 The workspace build, snapshot and security checks keep their existing gates.
@@ -394,6 +395,21 @@ absolute path in `QUALITY_BIN`.
 They cover consumers, shared foundations, unknown paths, renames, deletions, empty changes, full
 selection, and malformed policies. Restore the existing full workflow if a selection cannot be proven;
 an empty or failed plan must never stand in for passing validation.
+
+### Retrying deployments
+
+Run **Retry failed deployments** on `main` with the full current commit SHA. Choose one target or
+leave `all` selected. The plan checks the latest run of each deployment workflow for that commit.
+Only failed targets enter the matrix. A missing, successful, cancelled or active run is left alone.
+Each lane rechecks the main head and run attempt before requesting GitHub's failed-job retry.
+The summary links to the original runs. Check those runs for production approval and final delivery
+status. A successful retry request only confirms that GitHub accepted the request.
+
+The matrix never starts a first deployment. **Deploy Dots** still requires a manual request.
+**Deploy MCP** still follows **Release** and checks the publication tag. For an expired archive,
+start a fresh run of the affected workflow at the current approved revision.
+
+### Docs deployment
 
 Docs deployment starts with `quality deploy plan`, which compares the docs with their last
 recorded deployment before anything is installed. The `deploy` section of `quality.yml` lists the

@@ -36,6 +36,8 @@
 
 ### Patch Changes
 
+- Use TypeScript 7.1.2 to check new Vite, desktop and Expo projects. Keep TypeScript 6 available for Expo SDK 58.
+
 - Keep newer profile edits during saves in the native settings starters, restore small SwiftUI drafts with the scene and protect notebook saves from stale windows.
 
 - Keep customer records visible in resizable workspace panels and prevent the finance starter from overflowing after a narrow resize in WebKit.

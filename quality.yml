@@ -210,6 +210,8 @@ hooks:
         args:
           - --test
           - .github/scripts/docs-deployment-artifact.test.mjs
+          - .github/scripts/deployment-guard.test.mjs
+          - .github/scripts/retry-deployments.test.mjs
           - scripts/generate-release-manifest.test.mjs
           - scripts/quality-impact.test.mjs
           - scripts/pre-push.test.mjs
