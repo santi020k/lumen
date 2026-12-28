@@ -116,6 +116,17 @@
     },
     {
       "id": "data",
+      "previewIds": [
+        "waffle-chart",
+        "slope-chart",
+        "data-legend",
+        "radar-chart",
+        "treemap",
+        "color-scale",
+        "gauge-chart",
+        "progress-ring",
+        "metric-comparison-card"
+      ],
       "label": "Data",
       "description": "Cards, charts, rows, metrics, disclosure, and identity.",
       "componentIds": [

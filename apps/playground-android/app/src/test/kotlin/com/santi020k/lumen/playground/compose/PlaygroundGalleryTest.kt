@@ -16,6 +16,18 @@ class PlaygroundGalleryTest {
     }
 
     @Test
+    fun summaryChartsAreAvailableInData() {
+        val names = playgroundSections.single { it.title == "Data" }.names
+        val previews = listOf(
+            "Waffle chart", "Slope chart", "Data legend",
+            "Radar chart", "Treemap", "Color scale",
+            "Gauge chart", "Progress ring", "Metric comparison card"
+        )
+        assertTrue(names.containsAll(previews))
+        assertTrue(chartExampleNames.containsAll(previews))
+    }
+
+    @Test
     fun everyCategoryReachesItsFullList() {
         val total = playgroundSections.sumOf { section ->
             playgroundGalleryEntries(section.title).size + playgroundGalleryRemaining(section.title)
