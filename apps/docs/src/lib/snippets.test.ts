@@ -161,15 +161,34 @@ describe('framework snippets', () => {
     expect(elements).not.toContain('min-item-width')
   })
 
-  it.each(['Field', 'Form'])('adapts the %s render prop without leaking Astro bindings', name => {
+  it.each(['Field', 'Form'])('adapts the %s example without leaking Astro bindings', name => {
     const raw = readFileSync(new URL(`../examples/${name}.astro`, import.meta.url), 'utf8')
     const [, react, elements] = buildSnippets(name, raw)
 
     expect(react?.code).toContain('FormSubmit')
     expect(react?.code).not.toContain('{...control}')
-    expect(elements?.code).toContain('<form data-ui-form>')
+    expect(elements?.code).toContain('<form data-ui-form')
     expect(elements?.code).toContain('<lumen-field label=')
     expect(elements?.code).not.toContain('{...control}')
+  })
+
+  it('keeps the Form preset and uses helpers supported by each adapter', () => {
+    const source = readFileSync(new URL('../examples/Form.astro', import.meta.url), 'utf8')
+    const [, react, elements] = buildSnippets('Form', source)
+
+    expect(react?.code).toContain('@santi020k/lumen-react/form-controls')
+    expect(elements?.code).toContain('data-ui-form-preset="soft"')
+    expect(elements?.code).not.toContain('<lumen-text-field')
+  })
+
+  it.each(['FormSection', 'FieldGroup', 'FormLabelPlacement'])('shares %s fields with the React snippet', name => {
+    const source = readFileSync(new URL(`../examples/${name}.astro`, import.meta.url), 'utf8')
+    const react = buildSnippets(name, source)[1]?.code
+
+    expect(react).toContain('@santi020k/lumen-react/form-controls')
+    expect(react).toContain('<TextField')
+    expect(react).not.toContain('lumen-astro')
+    expect(react).not.toContain(' value="')
   })
 
   it('keeps Form as a native Elements submission boundary', () => {

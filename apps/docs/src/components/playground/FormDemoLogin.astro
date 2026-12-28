@@ -3,15 +3,14 @@ import {
   Button,
   Checkbox,
   ErrorSummary,
-  Field,
   Form,
   FormActions,
-  Input,
   Label,
   PasswordField,
   Separator,
   Typography
 } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 
 // data-invalid-sample holds the value the Invalid preview writes before Lumen validates the field.
 // Browsers check minlength only after a user edit, so the samples break required, type or pattern.
@@ -32,21 +31,21 @@ import {
       <Typography class="fd-soft" variant="body-sm"><p>Sign in to Atlas to pick up where you left off.</p></Typography>
     </div>
     <ErrorSummary heading="Check these fields" id="fp-login-errors" />
-    <Field controlId="fp-login-email" hint="Try locked@example.com to see a server error." label="Email" name="email" required>
-      {(control) => (
-        <Input
-          {...control}
-          autocomplete="username"
-          data-error-required="Enter your email."
-          data-error-type="Enter an email like name@example.com."
-          data-invalid-sample="ada.example.com"
-          inputmode="email"
-          spellcheck="false"
-          type="email"
-          value="ada@example.com"
-        />
-      )}
-    </Field>
+    <TextField
+      autocomplete="username"
+      data-error-required="Enter your email."
+      data-error-type="Enter an email like name@example.com."
+      data-invalid-sample="ada.example.com"
+      hint="Try locked@example.com to see a server error."
+      id="fp-login-email"
+      inputmode="email"
+      label="Email"
+      name="email"
+      required
+      spellcheck="false"
+      type="email"
+      value="ada@example.com"
+    />
     <PasswordField
       autocomplete="current-password"
       data-error-required="Enter your password."

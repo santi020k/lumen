@@ -1,6 +1,8 @@
-import { Button, Field, FieldError, Label, SectionHeader, Textarea } from '@santi020k/lumen-react'
-import { type ReactNode, useId } from 'react'
+import { Button, Form, SectionHeader } from '@santi020k/lumen-react'
+import { TextareaField } from '@santi020k/lumen-react/form-controls'
+import type { ReactNode } from 'react'
 
+import '@santi020k/lumen-react/styles/components/form.css'
 import '@santi020k/lumen-react/styles/components/button.css'
 import '@santi020k/lumen-react/styles/components/field.css'
 import '@santi020k/lumen-react/styles/components/field-error.css'
@@ -17,31 +19,23 @@ interface SupportFeedbackProps {
 }
 
 export function SupportFeedback({ action, children, error, message = '' }: SupportFeedbackProps) {
-  const control = useId()
-  const errorId = `${control}-error`
-
   return (
-    <form action={action} aria-label="Send feedback" className="lumen-support-feedback" method="post">
+    <Form preset="soft" action={action} aria-label="Send feedback" className="lumen-support-feedback" method="post">
       <SectionHeader
         title="Send feedback"
         description="Tell us what you were doing and what happened. Leave out passwords and personal information."
       />
-      <Field controlId={control}>
-        <Label htmlFor={control}>Message</Label>
-        <Textarea
-          aria-describedby={error ? errorId : undefined}
-          aria-invalid={error ? true : undefined}
-          defaultValue={message}
-          id={control}
-          maxLength={2000}
-          name="message"
-          required
-          rows={6}
-        />
-        {error && <FieldError id={errorId} message={error} />}
-      </Field>
+      <TextareaField
+        defaultValue={message}
+        error={error}
+        label="Message"
+        maxLength={2000}
+        name="message"
+        required
+        rows={6}
+      />
       {children}
       <Button type="submit">Send feedback</Button>
-    </form>
+    </Form>
   )
 }

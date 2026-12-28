@@ -1,15 +1,5 @@
-import {
-  Badge,
-  Button,
-  DropdownMenuItem,
-  DropdownMenuRowActions,
-  Field,
-  Input,
-  Label,
-  Resizable,
-  Stack,
-  Textarea
-} from '@santi020k/lumen-react'
+import { Badge, Button, DropdownMenuItem, DropdownMenuRowActions, Resizable, Stack } from '@santi020k/lumen-react'
+import { TextareaField, TextField } from '@santi020k/lumen-react/form-controls'
 import { useEffect, useRef, useState } from 'react'
 
 const initialNotes = [
@@ -201,29 +191,27 @@ export const StarterApp = () => {
           </nav>
           <section aria-label="Editor">
             <Stack gap="lg">
-              <Field>
-                <Label htmlFor="note-title">Title</Label>
-                <Input
-                  id="note-title"
-                  ref={titleRef}
-                  value={note.title}
-                  maxLength={120}
-                  onChange={event => {
-                    update({ title: event.currentTarget.value })
-                  }}
-                />
-              </Field>
-              <Field>
-                <Label htmlFor="note-body">Note</Label>
-                <Textarea
-                  id="note-body"
-                  value={note.body}
-                  rows={vertical ? 5 : 14}
-                  onChange={event => {
-                    update({ body: event.currentTarget.value })
-                  }}
-                />
-              </Field>
+              <TextField
+                label="Title"
+                name="title"
+                id="note-title"
+                ref={titleRef}
+                value={note.title}
+                maxLength={120}
+                onChange={event => {
+                  update({ title: event.currentTarget.value })
+                }}
+              />
+              <TextareaField
+                label="Note"
+                name="body"
+                id="note-body"
+                value={note.body}
+                rows={vertical ? 5 : 14}
+                onChange={event => {
+                  update({ body: event.currentTarget.value })
+                }}
+              />
             </Stack>
           </section>
           {inspecting && (

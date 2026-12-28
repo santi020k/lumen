@@ -25,7 +25,18 @@ describe.each(starters)('%s starter app', name => {
     const sources = importSources(source)
 
     expect(sources.length).toBeGreaterThan(0)
-    expect(sources.every(from => from === 'react' || /^@santi020k\/lumen-(react|core)$/u.test(from))).toBe(true)
+    const allowed = new Set([
+      'react',
+      '@santi020k/lumen-react',
+      '@santi020k/lumen-core',
+      '@santi020k/lumen-react/form-controls'
+    ])
+
+    expect(sources.every(from => allowed.has(from))).toBe(true)
+    expect(sources).toContain('@santi020k/lumen-react/form-controls')
+    expect(source).toMatch(/<Form\s+preset=/u)
+    expect(source).toContain('<TextField')
+    expect(source).toContain('<SelectField')
     expect(source).not.toMatch(/import '[^']*\.css'/u)
   })
 

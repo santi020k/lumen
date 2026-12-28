@@ -8,12 +8,12 @@ import {
   Field,
   Grid,
   Icon,
-  Input,
   InputOTP,
   Label,
   Link,
   Separator
 } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 
 const authExamples = [
   {
@@ -81,10 +81,7 @@ export async function signInWithPasskey() {
           Sign in with a passkey
         </Button>
         <Separator />
-        <Field>
-          <Label for="login-email">Email address</Label>
-          <Input autocomplete="email" id="login-email" name="login-email" readonly type="email" value="member@example.com" />
-        </Field>
+        <TextField label="Email address" autocomplete="email" id="login-email" name="login-email" readonly type="email" value="member@example.com" />
         <Button type="button" variant="secondary">Send sign-in code</Button>
       </div>
       <p class="lumen-login-examples__note">No password to remember.</p>
