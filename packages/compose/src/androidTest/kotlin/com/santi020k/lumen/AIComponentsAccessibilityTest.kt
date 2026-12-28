@@ -25,7 +25,6 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -206,9 +205,7 @@ class AIComponentsAccessibilityTest {
         rule.onNodeWithContentDescription("Copy").assertIsEnabled().assert(noLiveRegion).performClick()
         // The copy result is announced once; the reset to "Copy" after two seconds is silent.
         rule.onNodeWithContentDescription("Copied").assert(politeLiveRegion)
-        rule.waitUntil(timeoutMillis = 5_000) {
-            rule.onAllNodesWithContentDescription("Copy").fetchSemanticsNodes().isNotEmpty()
-        }
+        rule.mainClock.advanceTimeBy(2_000)
         rule.onNodeWithContentDescription("Copy").assert(noLiveRegion)
     }
 
