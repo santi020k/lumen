@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "url": null,
+  "templates": ["landing", "ecommerce", "dashboard", "portfolio", "blog"],
+  "home": "landing",
+  "brand": {
+    "name": "Lumen Astro Starter",
+    "shortName": "Astro starter",
+    "locale": "en",
+    "logo": null,
+    "author": {
+      "name": "Santiago Molina",
+      "url": "https://santi020k.com"
+    },
+    "credit": "santi020k"
+  },
+  "navigation": {
+    "labels": {},
+    "footerTitle": "Lumen UI",
+    "footerLinks": [
+      { "label": "Astro documentation", "href": "https://lumen.santi020k.com/docs/frameworks/astro" },
+      { "label": "Components", "href": "https://lumen.santi020k.com/docs/components" },
+      { "label": "Lumen themes", "href": "https://lumen.santi020k.com/docs/web/themes" },
+      { "label": "Astro Themes listing", "href": "https://astro.build/themes/details/lumen-astro-starter/" }
+    ]
+  },
+  "social": [],
+  "appearance": {
+    "theme": "harbor",
+    "mode": "system"
+  },
+  "features": {
+    "rss": true,
+    "search": true
+  }
+}

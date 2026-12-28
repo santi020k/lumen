@@ -4,22 +4,21 @@ import Container from '@santi020k/lumen-astro/components/Container'
 import ErrorState from '@santi020k/lumen-astro/components/ErrorState'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 
-import { getStarterPages, starterHref } from '../site'
+import { homePage, starterHomeHref, starterHref, starterPages } from '../site'
 
 interface Props {
   basePath: string
 }
 
 const { basePath } = Astro.props
-// "Back to the start" already links to `/`; list the other templates in this build.
-const otherPages = getStarterPages().filter(page => page.path !== '')
+const otherPages = starterPages.filter(page => page.id !== homePage.id)
 ---
 
 <Container size="md">
   <ErrorState
     description="This page may have moved. Return to the start or open another template."
     headingLevel={1}
-    homeHref={starterHref(basePath)}
+    homeHref={starterHomeHref(basePath)}
     homeLabel="Back to the start"
     id="starter-not-found"
     kind="not-found"

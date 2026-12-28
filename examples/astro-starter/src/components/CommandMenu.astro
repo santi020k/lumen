@@ -13,7 +13,7 @@ import VisuallyHidden from '@santi020k/lumen-astro/components/VisuallyHidden'
 import { formatPostDate, getPublishedPosts, postDateTime } from '../lib/posts'
 import { getPublishedProjects } from '../lib/projects'
 import { starterThemes } from '../scripts/themes'
-import { getStarterPages, isStarterPageEnabled, type StarterPageId, starterDetailHref, starterHref } from '../site'
+import { isStarterPageEnabled, type StarterPageId, starterDetailHref, starterHref, starterPages } from '../site'
 import { products } from './store/products'
 
 interface Props {
@@ -24,7 +24,6 @@ interface Props {
 const { basePath } = Astro.props
 
 // Search only offers what this build publishes, so a removed template leaves no dead result.
-const starterPages = getStarterPages()
 const posts = isStarterPageEnabled('blog') ? await getPublishedPosts() : []
 const projects = isStarterPageEnabled('portfolio') ? await getPublishedProjects() : []
 const storeProducts = isStarterPageEnabled('ecommerce') ? products : []

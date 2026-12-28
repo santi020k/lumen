@@ -9,13 +9,14 @@ scope: [Research, Data design, Design system]
 art: analytics
 role: Design lead
 duration: 12 weeks
+outcome: Interviews showed the team checked three numbers every morning. We put those first, moved the rest one click away, and gave every chart a plain-language summary.
+order: 3
 outcomes:
 
 - value: 9 → 4
   label: Charts on the home screen
 - value: 30 min
   label: Saved in every Monday planning meeting
-  order: 3
 
 ---
 

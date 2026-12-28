@@ -24,7 +24,7 @@ import VisualEffect from '@santi020k/lumen-astro/components/VisualEffect'
 
 import { astroThemesUrl, starterSetupCommands } from '../lib/setup'
 import { starterThemes } from '../scripts/themes'
-import { findStarterPage, getStarterPages, type StarterPage, type StarterPageId, site, starterHref } from '../site'
+import { type StarterPageId, site, starterHref, starterPages } from '../site'
 import BrandPalette from './landing/BrandPalette.astro'
 import HeroPreview from './landing/HeroPreview.astro'
 import Pricing from './landing/Pricing.astro'
@@ -37,9 +37,11 @@ interface Props {
 
 const { basePath } = Astro.props
 
+type StarterPage = (typeof starterPages)[number]
+type TemplatePage = StarterPage & { id: TemplateId }
 type TemplateId = Exclude<StarterPageId, 'landing'>
 
-const isTemplatePage = (page: StarterPage): page is StarterPage & { id: TemplateId } => page.id !== 'landing'
+const isTemplatePage = (page: StarterPage): page is TemplatePage => page.id !== 'landing'
 
 /** What each template card says. Its title, link, and order come from `starterPages` in `src/site.ts`. */
 const templateDetails: Record<TemplateId, { pitch: string; highlights: readonly string[] }> = {
@@ -61,10 +63,8 @@ const templateDetails: Record<TemplateId, { pitch: string; highlights: readonly 
   }
 }
 
-// In single-template mode the landing page stands alone, so the template cards and links drop out.
-const starterPages = getStarterPages()
 const templatePages = starterPages.filter(isTemplatePage)
-const landingPage = findStarterPage('landing')
+const landingPage = starterPages.find(page => page.id === 'landing')
 
 const numberWords = [
   'zero',
@@ -153,14 +153,9 @@ const features = [
       <SplitText as="span" class="starter-landing-emphasis" offset={3} text="in your colors." trigger="load" />
     </Fragment>
     <Fragment slot="description">
-      {templatePages.length > 0 ? (
-        <>
-          {templateCount} editable Astro templates in {familyCount} themes. Pick a look for this landing page, then
-          try it on the {templateList}.
-        </>
-      ) : (
-        <>An editable Astro landing page in {familyCount} themes. Pick a look and make it yours.</>
-      )}
+      {templatePages.length > 0
+        ? `${templateCount} editable Astro templates in ${familyCount} themes. Pick a look for this landing page, then try it on the ${templateList}.`
+        : `One editable Astro landing page in ${familyCount} themes. Pick a look for your site.`}
     </Fragment>
     <Fragment slot="actions">
       <ButtonLink href="#get-started" showArrow>Use this starter</ButtonLink>
@@ -171,37 +166,37 @@ const features = [
 </Container>
 
 {templatePages.length > 0 && (
-<Container as="section" size="lg" class="starter-section starter-landing-section" id="templates">
-  <ScrollReveal>
-    <SectionHeader
-      class="starter-section-header"
-      eyebrow="Templates"
-      title="Choose a starting point"
-      description="Open a template to see how your theme looks on a different page."
-    />
-  </ScrollReveal>
-  <ScrollReveal>
-    <FeatureGrid class="starter-landing-template-grid" columns={2} variant="card">
-      {templatePages.map(page => (
-        <FeatureGridItem
-          class="starter-landing-template-card"
-          description={templateDetails[page.id].pitch}
-          href={starterHref(basePath, page.path)}
-          title={page.label}
-        >
-          <TemplateArt page={page.id} />
-          <ul class="starter-landing-tag-list" aria-label={`${page.label} template highlights`}>
-            {templateDetails[page.id].highlights.map(highlight => (
-              <li>
-                <Pill variant="outline">{highlight}</Pill>
-              </li>
-            ))}
-          </ul>
-        </FeatureGridItem>
-      ))}
-    </FeatureGrid>
-  </ScrollReveal>
-</Container>
+  <Container as="section" size="lg" class="starter-section starter-landing-section" id="templates">
+    <ScrollReveal>
+      <SectionHeader
+        class="starter-section-header"
+        eyebrow="Templates"
+        title="Choose a starting point"
+        description="Open a template to see how your theme looks on a different page."
+      />
+    </ScrollReveal>
+    <ScrollReveal>
+      <FeatureGrid class="starter-landing-template-grid" columns={2} variant="card">
+        {templatePages.map(page => (
+          <FeatureGridItem
+            class="starter-landing-template-card"
+            description={templateDetails[page.id].pitch}
+            href={starterHref(basePath, page.path)}
+            title={page.label}
+          >
+            <TemplateArt page={page.id} />
+            <ul class="starter-landing-tag-list" aria-label={`${page.label} template highlights`}>
+              {templateDetails[page.id].highlights.map(highlight => (
+                <li>
+                  <Pill variant="outline">{highlight}</Pill>
+                </li>
+              ))}
+            </ul>
+          </FeatureGridItem>
+        ))}
+      </FeatureGrid>
+    </ScrollReveal>
+  </Container>
 )}
 
 <Container as="section" size="lg" class="starter-section starter-landing-section" id="themes">
@@ -282,7 +277,7 @@ const features = [
                     <span class="starter-landing-search-url">example.com</span>
                   </span>
                 </span>
-                <span class="starter-landing-search-title">{landingPage.title}</span>
+                <span class="starter-landing-search-title">{landingPage?.title ?? site.name}</span>
                 <span class="starter-landing-search-description">{site.description}</span>
               </span>
             )}

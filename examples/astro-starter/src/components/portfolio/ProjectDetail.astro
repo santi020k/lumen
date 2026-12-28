@@ -1,0 +1,63 @@
+---
+import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
+import Dialog from '@santi020k/lumen-astro/components/Dialog'
+import DialogClose from '@santi020k/lumen-astro/components/DialogClose'
+import DialogTitle from '@santi020k/lumen-astro/components/DialogTitle'
+import Eyebrow from '@santi020k/lumen-astro/components/Eyebrow'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import Link from '@santi020k/lumen-astro/components/Link'
+import Pill from '@santi020k/lumen-astro/components/Pill'
+
+import type { ProjectData } from '../../content.config'
+import { starterDetailHref } from '../../site'
+import ProjectArt from './ProjectArt.astro'
+
+interface Props {
+  basePath: string
+  /** A case study from `src/content/projects/`. */
+  project: {
+    id: string
+    data: ProjectData
+  }
+}
+
+const { basePath, project } = Astro.props
+const { id, data } = project
+const dialogId = `project-detail-${id}`
+const titleId = `${dialogId}-title`
+const caseStudyHref = starterDetailHref(basePath, 'portfolio', id)
+---
+
+<!-- The project's art and title morph from its card into this preview; see Portfolio.astro. -->
+<Dialog id={dialogId} aria-labelledby={titleId} class="starter-folio-detail" layout="responsive" data-project-detail>
+  <div class="starter-folio-detail-layout">
+    <ProjectArt id={`${dialogId}-art`} kind={data.art} />
+    <div class="starter-folio-detail-copy">
+      <div class="starter-folio-detail-top">
+        <Eyebrow>{data.client} · {data.category} · {data.year}</Eyebrow>
+        <DialogClose aria-label="Close case study" size="icon" variant="ghost">
+          <Icon name="x" />
+        </DialogClose>
+      </div>
+      <DialogTitle class="starter-folio-detail-title" id={titleId}>{data.title}</DialogTitle>
+      <p class="starter-folio-detail-lede">{data.description}</p>
+      {data.outcome && <p class="starter-folio-detail-outcome">{data.outcome}</p>}
+      {data.scope.length > 0 && (
+        <ul class="starter-folio-tags" aria-label={`Scope of ${data.title}`}>
+          {data.scope.map(item => (
+            <li>
+              <Pill variant="outline">{item}</Pill>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link class="starter-folio-detail-more" href={caseStudyHref}>
+        Read the full case study<Icon name="arrow-right" size="sm" decorative />
+      </Link>
+      <footer class="starter-folio-detail-actions">
+        <ButtonLink data-project-contact href="#contact" showArrow>Discuss a similar project</ButtonLink>
+        <DialogClose variant="secondary">Back to selected work</DialogClose>
+      </footer>
+    </div>
+  </div>
+</Dialog>

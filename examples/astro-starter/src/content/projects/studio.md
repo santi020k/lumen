@@ -9,14 +9,15 @@ scope: [Naming, Identity, Guidelines]
 art: identity
 role: Brand designer
 duration: 6 weeks
+outcome: A name, a mark that works from a favicon to a shop sign, and guidelines short enough to read in one sitting. The team applies it confidently without a designer in the room.
+wide: true
+order: 4
 outcomes:
 
 - value: 1
   label: Mark that works from favicon to shop sign
 - value: 24
   label: Pages of guidelines the team actually uses
-  wide: true
-  order: 4
 
 ---
 

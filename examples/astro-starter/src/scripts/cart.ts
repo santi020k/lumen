@@ -5,6 +5,7 @@
  */
 import { cartLineId, findProduct, finishLabel, isProductFinish, parseCartLineId } from '../components/store/products'
 import { maxCartQuantity, readCart, showCartToast, writeCart } from './cart-store'
+import { flyStarterToken } from './shared-motion'
 
 /** One server-rendered row per product, in its default finish. Other finishes clone it on demand. */
 const baseRows = new Map(
@@ -158,6 +159,18 @@ const renderCart = (): number => {
   return total
 }
 
+/** Aim at the visible bag action, even when the store header is far above the collection. */
+const flyToBag = (button: HTMLElement) => {
+  const dialog = button.closest('[data-quick-view]')
+  const art = (dialog ?? button.closest('.starter-product-card'))?.querySelector('.starter-product-art')
+  const target =
+    dialog?.querySelector('[data-view-bag]') ??
+    document.getElementById(toastId)?.querySelector('.ui-toast__action') ??
+    document.querySelector('[data-store-bag]')
+
+  if (art && target) flyStarterToken(art, button, target)
+}
+
 /** Add buttons name their product, and the finish when a quick view picker set one. */
 const addLine = (button: HTMLElement) => {
   const productId = button.dataset.addProduct
@@ -202,6 +215,7 @@ const addLine = (button: HTMLElement) => {
   announce('')
 
   if (quickViewStatus) {
+    flyToBag(button)
     quickViewStatus.replaceChildren(`Added. ${current + 1} in your bag, subtotal ${currency.format(total)}.`)
 
     return
@@ -213,6 +227,11 @@ const addLine = (button: HTMLElement) => {
     description: `${name}. Subtotal ${currency.format(total)}.`,
     variant: 'default',
     action: viewBag
+  })
+
+  // Fly after the toast renders, so its View bag action can be the target.
+  requestAnimationFrame(() => {
+    flyToBag(button)
   })
 }
 

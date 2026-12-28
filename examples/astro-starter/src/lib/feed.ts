@@ -1,4 +1,4 @@
-import { findStarterPage, getStarterPage, site, starterDetailHref, starterHref } from '../site'
+import { findStarterPage, site, starterDetailHref, starterHref } from '../site'
 import { getPublishedPosts } from './posts'
 import { renderRssFeed } from './rss'
 
@@ -13,7 +13,7 @@ interface FeedOptions {
 export const createStarterFeed = async ({ basePath, origin }: FeedOptions): Promise<Response> => {
   const absolute = (path: string) => new URL(starterHref(basePath, path), origin).href
   // The feed route only exists when the build has a blog; the fallback keeps direct callers working.
-  const blog = getStarterPage('blog') ?? findStarterPage('blog')
+  const blog = findStarterPage('blog')
 
   const posts = await getPublishedPosts()
 

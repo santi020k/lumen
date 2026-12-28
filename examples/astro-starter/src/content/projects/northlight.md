@@ -9,13 +9,14 @@ scope: [Editorial design, Type system, Web]
 art: editorial
 role: Editorial and type designer
 duration: 8 weeks
+outcome: A calm measure, generous leading, and footnotes that stay beside the text. Editors now shape each issue from a small set of templates instead of starting from scratch.
+order: 2
 outcomes:
 
 - value: 2×
   label: Longer average reading time
 - value: 3
   label: Templates editors use for every story
-  order: 2
 
 ---
 

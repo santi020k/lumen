@@ -9,6 +9,9 @@ scope: [Strategy, UX and UI, Prototype]
 art: storefront
 role: Lead designer
 duration: 10 weeks
+outcome: We cut the product page to what helps someone choose, then rebuilt checkout around one clear step at a time. Returning customers found their way back to favorites in a single tap.
+wide: true
+order: 1
 outcomes:
 
 - value: 18%
@@ -17,8 +20,6 @@ outcomes:
   label: Shoppers who open a product's care notes
 - value: 4.8
   label: Average rating in launch interviews
-  wide: true
-  order: 1
 
 ---
 

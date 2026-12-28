@@ -4,6 +4,7 @@ import '../styles/portfolio.css'
 import AnimatedNumber from '@santi020k/lumen-astro/components/AnimatedNumber'
 import Avatar from '@santi020k/lumen-astro/components/Avatar'
 import Badge from '@santi020k/lumen-astro/components/Badge'
+import Button from '@santi020k/lumen-astro/components/Button'
 import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
 import Card from '@santi020k/lumen-astro/components/Card'
 import Container from '@santi020k/lumen-astro/components/Container'
@@ -42,6 +43,7 @@ import { getPublishedProjects } from '../lib/projects'
 import { starterDetailHref, starterPageHref } from '../site'
 import ContactForm from './portfolio/ContactForm.astro'
 import ProjectArt from './portfolio/ProjectArt.astro'
+import ProjectDetail from './portfolio/ProjectDetail.astro'
 
 interface Props {
   basePath: string
@@ -271,7 +273,19 @@ const latestPosts = blogHref ? (await getPublishedPosts()).slice(0, 3) : []
         <!-- Dots brings the art in through a dot mask and breaks it into dots on hover; other themes cancel both in portfolio.css. -->
         <DotReveal class="starter-folio-art-reveal">
           <DotDissolve class="starter-folio-art-dissolve" data-project-dissolve>
-            <ProjectArt id={`project-art-${id}`} kind={project.art} />
+            <div class="starter-folio-thumbnail">
+              <ProjectArt id={`project-art-${id}`} kind={project.art} />
+              <Button
+                aria-label={`Case study for ${project.title}`}
+                class="starter-folio-project-open"
+                data-project-open={id}
+                data-ui-dialog-trigger={`project-detail-${id}`}
+                size="sm"
+                variant="secondary"
+              >
+                <span>Case study <Icon name="arrow-up-right" size="sm" /></span>
+              </Button>
+            </div>
           </DotDissolve>
         </DotReveal>
         <div class="starter-folio-project-copy">
@@ -303,6 +317,7 @@ const latestPosts = blogHref ? (await getPublishedPosts()).slice(0, 3) : []
       </article>
     ))}
   </MotionGroup>
+  {projects.map(project => <ProjectDetail basePath={basePath} project={project} />)}
 </Container>
 <!-- In Dots the services band opens and closes on curved edges that flatten as it scrolls in. -->
 <ViewProgress class="starter-folio-curve" data-curve="both" data-surface="surface-muted">
@@ -459,6 +474,55 @@ const latestPosts = blogHref ? (await getPublishedPosts()).slice(0, 3) : []
   </VisualEffect>
 </Container>
 <script>
+  import { motionName } from '../lib/motion'
+  import { bindDialogMorph, isStarterMotionOff } from '../scripts/shared-motion'
+
+  // A project's art and title morph from its card into the case study, and back when it closes.
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-project-detail]')) {
+    bindDialogMorph(dialog, trigger => {
+      const project = trigger.closest('[data-project-category]')
+      const key = trigger.dataset.projectOpen ?? dialog.id
+
+      return [
+        {
+          from: project?.querySelector('.starter-folio-art'),
+          kind: 'media',
+          name: motionName('starter-folio', key, 'art'),
+          to: dialog.querySelector('.starter-folio-art')
+        },
+        {
+          from: project?.querySelector('h3'),
+          kind: 'text',
+          name: motionName('starter-folio', key, 'title'),
+          to: dialog.querySelector('.starter-folio-detail-title')
+        }
+      ]
+    })
+
+    // The contact link leaves the case study for the form below. Close first, wait for Lumen to return
+    // focus to the card, then move the reader and their focus to the form.
+    dialog.querySelector('[data-project-contact]')?.addEventListener('click', event => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+
+      event.preventDefault()
+
+      dialog.addEventListener(
+        'close',
+        () => {
+          requestAnimationFrame(() => {
+            const contact = document.getElementById('contact')
+
+            contact?.scrollIntoView({ behavior: isStarterMotionOff() ? 'auto' : 'smooth', block: 'start' })
+            contact?.querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true })
+          })
+        },
+        { once: true }
+      )
+
+      dialog.close()
+    })
+  }
+
   const filters = document.querySelector<HTMLElement>('[data-project-filters]')
 
   const list = document.querySelector<HTMLElement>('[data-project-list]')

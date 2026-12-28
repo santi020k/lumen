@@ -42,6 +42,8 @@ export const projectSchema = z.object({
   /** Your part in the project, such as "Lead designer". */
   role: z.string().optional(),
   duration: z.string().optional(),
+  /** A short note on what changed, shown in the portfolio's case study preview. */
+  outcome: z.string().optional(),
   /** Up to four short results the case study leads with. */
   outcomes: z
     // YAML reads `value: 24` as a number; coercing keeps every value printable as written.

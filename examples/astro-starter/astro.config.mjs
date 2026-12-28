@@ -4,7 +4,8 @@ import sitemap from '@astrojs/sitemap'
 import { defineConfig } from 'astro/config'
 
 import { lumenComponentStyles } from './src/lib/lumen-styles.ts'
-import { starterRoutes } from './src/lib/routes.ts'
+import { siteSettings } from './src/lib/site-settings.ts'
+import { starterRoutes } from './src/lib/starter-routes.ts'
 
 export default defineConfig({
   vite: {
@@ -13,8 +14,7 @@ export default defineConfig({
     plugins: [lumenComponentStyles(import.meta.url)]
   },
   // Set your production URL to emit canonical links, a sitemap, and absolute feed links.
-  site: process.env.PUBLIC_SITE_URL || undefined,
+  site: process.env.PUBLIC_SITE_URL || siteSettings.url,
   output: 'static',
-  // Template routes come from `starterConfig` and `starterPages` in `src/site.ts`.
-  integrations: [starterRoutes(), sitemap()]
+  integrations: [starterRoutes(siteSettings), sitemap()]
 })

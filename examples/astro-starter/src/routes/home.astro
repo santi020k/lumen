@@ -1,0 +1,6 @@
+---
+import { starterHomeHref } from '../site'
+
+// Several named templates without a landing page keep the configured homepage redirect.
+return Astro.redirect(starterHomeHref(import.meta.env.BASE_URL))
+---

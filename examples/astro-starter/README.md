@@ -79,6 +79,60 @@ npm run preview
 Browser editors are not a supported setup. In particular, WebContainers cannot run the native
 pnpm 12 executable; use npm in a local Node.js environment instead.
 
+## Set up your site
+
+Run the setup wizard after installing dependencies. Use `pnpm run setup` with pnpm, because
+`pnpm setup` is a different, built-in pnpm command.
+
+```sh
+npm run setup
+```
+
+It asks which templates to publish, your brand, social links, default theme and color mode,
+and whether to publish RSS and ⌘K search. Press Enter to keep the value in brackets. The
+wizard shows every change and the resulting pages, and writes `site.config.json` only after
+you type `yes`. Running it again keeps your earlier answers and any keys it does not know.
+It stops without writing if the file is invalid or changes while it runs. For a preview that cannot write, use
+`npm run setup -- --dry-run` or `pnpm run setup --dry-run`. Restart the dev server after changing
+routes. Keep private values in environment variables outside the public site configuration.
+
+You can also edit `site.config.json` directly. An invalid value stops `dev` and `build` with
+a message instead of publishing the wrong pages.
+
+| Key          | What it controls                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| `templates`  | Published templates in navigation order: `landing`, `ecommerce`, `dashboard`, `portfolio`, `blog` |
+| `home`       | Where `/` leads when `landing` is left out. With the landing page selected, it is always home     |
+| `url`        | Production origin, such as `https://example.org`. `PUBLIC_SITE_URL` overrides it                  |
+| `brand`      | Name, header short name, optional description and `logo` from `public/`, locale, author, credit   |
+| `navigation` | Custom template `labels`, plus the footer link group's `footerTitle` and `footerLinks`            |
+| `social`     | Footer profile links as `{ "label": "…", "href": "https://…" }`                                   |
+| `appearance` | Default `theme` from `src/scripts/themes.ts`, and `mode`: `system`, `light`, or `dark`            |
+| `features`   | `rss` for the blog feed and `search` for the ⌘K command menu                                      |
+
+Any subset of templates works, including a portfolio or blog on its own. Left-out templates
+keep their files in `src/` but get no route, navigation link, command menu entry, social card,
+or sitemap entry. Links to them disappear too: without the blog, the portfolio drops its
+latest writing and the feed is not built. Add a template back to `templates` to publish it again.
+
+Choose just one template in setup to serve it at `/`. Product pages then use `/products/<id>`,
+case studies use `/work/<case-study>` and posts use `/posts/<post>`. For example, a portfolio-only
+site has `"templates": ["portfolio"]` and `"home": "portfolio"`. When you select several
+templates without the landing page, `/` redirects to the chosen home template. Restart the dev
+server after changing the selection.
+
+### Check before launch
+
+Run `npm run check:production` or `pnpm run check:production`.
+
+The check reads `site.config.json` and the published templates. It reports a missing or
+placeholder production URL, the starter's name and author, sample products, prices,
+dashboard figures, posts and portfolio content, demo forms and checkout, and placeholder
+links such as `href="#"` or addresses on `example.com`. It exits with an error until those
+are replaced, and lists softer warnings such as the default logo. For CI, use
+`npm run --silent check:production -- --json` or `pnpm --silent run check:production --json`.
+It looks for markers the starter ships with, so review your pages as well.
+
 ## Recommended workflow
 
 Run `npm run validate` before a pull request, then `npm run build` to check the static output.
@@ -166,35 +220,15 @@ compatibility with the installed packages before using the Astro examples.
 | `/portfolio`, `/portfolio/<case-study>` | `src/components/Portfolio.astro`, `portfolio/CaseStudy.astro`  | Editorial portfolio with project filters, Markdown case studies, services, experience, testimonials, latest posts, and a demo contact form  |
 | `/blog`, `/blog/<post>`                 | `src/components/Blog.astro`, `BlogPost.astro`                  | Content-collection blog with a featured post, tag filter, reading time, contents, reading progress, and RSS                                 |
 
-Each route file in `src/routes/` wraps one template in `src/Starter.astro`. Direct imports such as
+Each template route in `src/routes/` wraps one template in `src/Starter.astro`.
+`astro.config.mjs` adds only the selected ones; your own pages in `src/pages/` always build. Direct imports such as
 `@santi020k/lumen-astro/components/Hero` keep component CSS tied to the pages that use it.
 Sample data sits at the top of each template, in `src/components/store/products.ts` for the store,
 or in `src/components/dashboard/data.ts` for the dashboard.
 
-### Build one template, or leave some out
-
-`src/lib/routes.ts` adds only the routes of the templates in the build, so a template that is left
-out has no page, navigation entry, footer link, search result, sitemap entry or feed. Set the build in
-`starterConfig` in `src/site.ts`:
-
-```ts
-export const starterConfig: StarterConfig = {
-  // Serve the portfolio at `/` and build nothing else.
-  template: 'portfolio',
-  // Or keep several templates and leave some out, such as the blog and its RSS feed.
-  omit: []
-}
-```
-
-To keep all templates except the blog, set `omit: ['blog']` and leave `template` undefined.
-Restart the dev server after changing the route configuration.
-
-With `template`, the chosen page moves to `/` and its detail pages move to `/products/<id>`,
-`/work/<case-study>` or `/posts/<post>`. Without the landing page, the first remaining template
-answers at `/`. The portfolio's latest writing, the RSS links, and the post results in search
-appear only when the build has a blog. Calls to action that point at a missing template fall back
-to a section on the same page. To delete a template for good, remove its entry from `starterPages`
-and then its route file, component and stylesheet.
+Choose the published templates with `npm run setup` or `templates` in `site.config.json`;
+see [Set up your site](#set-up-your-site). Left-out templates keep their source, so you can
+add them back later.
 
 Layouts adapt from narrow 320px phones through tablets, laptops, desktops, and 2560px widescreens.
 The header collapses below 960px; its navigation and theme list scroll within short screens.
@@ -206,19 +240,22 @@ headlines, prices, and filter labels.
 ## Project structure
 
 ```text
+site.config.json          Templates, brand, navigation, social links, appearance, and features
+setup.mjs                 Interactive setup (npm run setup)
+production-check.mjs      Launch check for demo content and placeholders (npm run check:production)
 src/
-  site.ts                 Site name, description, links, and the template list
+  site.ts                 Reads site.config.json; page titles, descriptions, and links
   Starter.astro           Wraps a template in the shell with its title and metadata
   layouts/StarterLayout.astro
                           Document, header, footer, theme picker, and the Lumen runtime
   components/             One component per template, plus their parts
   content/blog/           Markdown posts
   content/projects/       Markdown portfolio case studies
-  content.config.ts       Blog and case study schemas
-  lib/                    Post and project queries, routes, RSS feed, and shared style imports
-  routes/                 Template routes, added by `lib/routes.ts` for the templates in the build
-  pages/                  404 page, robots.txt, and social cards
-  scripts/                Theme, cart, product page, and other small client scripts
+  content.config.ts       Blog and project schemas
+  lib/                    Site config, post and project queries, RSS feed, and shared style imports
+  pages/                  404 page, social cards, robots.txt, and your own pages
+  routes/                 Template routes and rss.xml, added when selected
+  scripts/                Theme, cart, and other small client scripts
   styles/                 starter.css for the shell, one stylesheet per template
 ```
 
@@ -256,26 +293,24 @@ those controls with your canonical URLs in production.
 Each Markdown file in `src/content/projects/` is a project card in the portfolio and a case study at
 `/portfolio/<file name>`. `src/content.config.ts` validates its front matter:
 
-```md
+```yaml
 ---
-
 title: Form, a quieter kind of commerce
 description: One or two sentences for the card, the page, and search results.
 client: Form
 category: Product # Product, Editorial, or Brand
-year: '2026'
+year: "2026"
 scope: [Strategy, UX and UI]
 art: storefront # analytics, editorial, identity, or storefront
 role: Lead designer
 duration: 10 weeks
+outcome: We simplified checkout and made returning to favorites a single tap.
+wide: true
+order: 1
+draft: false
 outcomes:
-
-- value: 18%
-  label: More visits that reach checkout
-  wide: true
-  order: 1
-  draft: false
-
+  - value: 18%
+    label: More visits that reach checkout
 ---
 ```
 
@@ -298,9 +333,9 @@ Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Aura, Dots
 Lumen 7's `ThemeScript` applies the saved mode before paint. The page follows your device's light
 or dark preference even when you change families. Use the header toggle to override it. Switching
 back to your device's mode resumes automatic changes. The header picker includes miniature previews and
-short descriptions, with keyboard typeahead and a native select fallback. Family and mode changes
-use a brief whole-page View Transition dissolve when supported; reduced-motion preferences apply
-changes immediately.
+short descriptions, with keyboard typeahead and a native select fallback. In browsers with View
+Transitions, switching light or dark mode reveals the new colors in a circle from the toggle.
+Switching into or out of Dots uses a halftone pattern.
 
 Harbor is the starter default. Lumen Classic keeps the Lumen 5 look. Classic, Luminous, Voltage,
 Studio, Aura, and Signal load their open-licensed fonts only when selected, or when the landing
@@ -310,7 +345,7 @@ menus and a violet-to-blue gradient on primary buttons, badges, switches and pro
 visitor asks for more contrast, those fills fall back to the solid brand color. Harbor is an MIT-licensed community example in
 `src/styles/harbor.css`; copy it to build your own family.
 
-Set `defaultStarterTheme` in `src/scripts/themes.ts` to change what new visitors see, including
+Set `appearance.theme` in `site.config.json` to change what new visitors see, including
 visitors without JavaScript. This file also lists the families. To add or remove one, edit that list
 and the matching stylesheet import in `src/layouts/StarterLayout.astro`. The picker, illustration,
 gallery and command menu share the selection through `src/scripts/theme.ts`.
@@ -344,12 +379,15 @@ palette saves it across pages in this browser. **Copy CSS** exports a stylesheet
 Lumen with `data-lumen-palette="brand"` on `html`. **Copy theme pack** exports JSON with both
 color modes and any gradient stops for Figma and native apps.
 
-Pages use native cross-document View Transitions without a client-side router: the header and canvas
-stay in place while the main content makes a short, directional slide. A blog card's cover and title
-carry over into the post, including back/forward navigation. Route motion lives in
-`src/scripts/route-motion.ts` and `src/styles/route-motion.css`; theme picker presentation and the
-whole-page theme dissolve live in `src/styles/theme-picker.css`. Browsers without View Transitions,
-and visitors who prefer reduced motion, get instant navigation.
+Pages use native cross-document View Transitions. The header stays in place as the main content
+slides into view. A blog card's cover and title carry over into the post and back again. Edit
+`src/scripts/route-motion.ts` and `src/styles/route-motion.css` for navigation, or
+`src/scripts/theme.ts` and `src/styles/theme-picker.css` for theme changes.
+
+To preview the other effects, watch the landing page title and lighthouse appear together, open
+a portfolio project or a product quick view, then add a product to the bag. On the dashboard,
+change the reporting period to see the numbers and charts update. Choose **Pause motion** or
+enable reduced motion on your device to skip these animations.
 
 Use **Copy theme link** in the footer to share the current page, family, light or dark mode,
 and applied palette. A link previews these choices on that page without replacing the recipient's
@@ -361,11 +399,11 @@ The portfolio identity, posts, products, pricing plans, and dashboard figures ar
 publishing. The storefront keeps product ids, finishes, and quantities in this browser only; connect your
 commerce provider for checkout, server-validated prices, inventory, shipping, and tax. Forms are
 demos that never send data. The starter adds no analytics, cookies, or third-party requests.
+`npm run check:production` lists what still needs replacing; see [Check before launch](#check-before-launch).
 
 ## Deploy
 
-Set `PUBLIC_SITE_URL` in your build environment to your production origin, or set `site` in
-`astro.config.mjs`. For a subdirectory deployment, also set Astro's `base` and pass the full URL
+Set `url` in `site.config.json`, or `PUBLIC_SITE_URL` in your build environment, to your production origin. For a subdirectory deployment, also set Astro's `base` and pass the full URL
 including that path to the audit. Replace the sample domain below with your own.
 
 ```sh

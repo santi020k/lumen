@@ -5,11 +5,11 @@ import type { APIRoute, GetStaticPaths } from 'astro'
 import { products } from '../../components/store/products'
 import { getPublishedPosts } from '../../lib/posts'
 import { getPublishedProjects } from '../../lib/projects'
-import { getStarterPages, isStarterPageEnabled, site, starterDetailPath } from '../../site'
+import { isStarterPageEnabled, site, starterDetailPath, starterPages } from '../../site'
 
 // Render at build time. Drafts never get public cards.
 export const getStaticPaths = (async () => [
-  ...getStarterPages().map(page => ({
+  ...starterPages.map(page => ({
     params: { slug: page.path || 'index' },
     props: { title: page.title, description: page.description, badge: page.label }
   })),

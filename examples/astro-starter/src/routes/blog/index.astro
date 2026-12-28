@@ -1,0 +1,10 @@
+---
+import Blog from '../../components/Blog.astro'
+import Starter from '../../Starter.astro'
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '')
+---
+
+<Starter page="blog" basePath={basePath}>
+  <Blog basePath={basePath} />
+</Starter>

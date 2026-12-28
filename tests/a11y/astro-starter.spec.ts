@@ -1,5 +1,5 @@
 // cspell:words spinbutton
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 import { astroThemesUrl, starterSetupCommands } from '../../examples/astro-starter/src/lib/setup.js'
 import { defaultStarterTheme, starterModeKey, starterThemes } from '../../examples/astro-starter/src/scripts/themes.js'
@@ -654,6 +654,280 @@ test('view transition names stay unique on every template', async ({ page }) => 
     )
     expect(new Set(names).size, `duplicate view-transition-name on ${route || '/'}`).toBe(names.length)
   }
+})
+
+/** Marks `<html data-test-morph-seen>` once a same-document morph starts, however briefly it runs. */
+const watchMorphs = async (page: Page) => {
+  await page.evaluate(() => {
+    const root = document.documentElement
+
+    new MutationObserver(() => {
+      if (root.hasAttribute('data-starter-morph')) root.dataset.testMorphSeen = 'true'
+    }).observe(root, { attributeFilter: ['data-starter-morph'] })
+  })
+}
+
+test('the mode toggle reveals the new mode as a circle from the toggle', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' })
+  await page.goto('/starters/astro')
+  const toggle = page.getByRole('button', { name: 'Switch to dark mode' })
+  await expect(toggle).toBeVisible()
+
+  const reveal = await toggle.evaluate(button => {
+    const root = document.documentElement
+
+    if (!(button instanceof HTMLButtonElement)) throw new Error('Expected a mode toggle button')
+
+    button.click()
+
+    const rect = button.getBoundingClientRect()
+
+    return {
+      style: root.dataset.starterThemeTransition,
+      x: Number.parseFloat(root.style.getPropertyValue('--starter-reveal-x')),
+      y: Number.parseFloat(root.style.getPropertyValue('--starter-reveal-y')),
+      radius: Number.parseFloat(root.style.getPropertyValue('--starter-reveal-radius')),
+      centerX: rect.left + rect.width / 2,
+      centerY: rect.top + rect.height / 2,
+      corner: Math.hypot(root.clientWidth, root.clientHeight)
+    }
+  })
+
+  expect(reveal.style).toBe('reveal')
+  expect(Math.abs(reveal.x - reveal.centerX)).toBeLessThanOrEqual(1)
+  expect(Math.abs(reveal.y - reveal.centerY)).toBeLessThanOrEqual(1)
+  expect(reveal.radius).toBeGreaterThan(reveal.corner / 2)
+  expect(reveal.radius).toBeLessThanOrEqual(Math.ceil(reveal.corner))
+
+  const root = page.locator('html')
+  await expect(root).toHaveAttribute('data-lumen-scheme', 'dark')
+  await expect(root).not.toHaveAttribute('data-starter-theme-transition')
+  expect(await root.evaluate(element => element.style.getPropertyValue('--starter-reveal-radius'))).toBe('')
+
+  // A family change keeps its own dissolve instead of a circle.
+  await page.evaluate(() => {
+    const select = document.querySelector<HTMLSelectElement>('#starter-theme')
+
+    if (!select) throw new Error('Missing the theme picker')
+
+    select.value = 'paper'
+    select.dispatchEvent(new Event('change'))
+  })
+  await expect(root).toHaveAttribute('data-lumen-preset', 'paper')
+  await expect(root).not.toHaveAttribute('data-starter-theme-transition')
+})
+
+test('reduced motion and a motion pause switch modes without the circular reveal', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await page.goto('/starters/astro')
+  const root = page.locator('html')
+
+  const reduced = await page.getByRole('button', { name: 'Switch to dark mode' }).evaluate(button => {
+    if (!(button instanceof HTMLButtonElement)) throw new Error('Expected a mode toggle button')
+
+    button.click()
+
+    return {
+      style: document.documentElement.dataset.starterThemeTransition ?? null,
+      radius: document.documentElement.style.getPropertyValue('--starter-reveal-radius')
+    }
+  })
+
+  expect(reduced).toEqual({ style: null, radius: '' })
+  await expect(root).toHaveAttribute('data-lumen-scheme', 'dark')
+
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' })
+  await page.getByRole('button', { name: 'Pause motion' }).click()
+  await expect(root).toHaveAttribute('data-ui-motion', 'reduce')
+
+  const paused = await page.getByRole('button', { name: 'Switch to light mode' }).evaluate(button => {
+    if (!(button instanceof HTMLButtonElement)) throw new Error('Expected a mode toggle button')
+
+    button.click()
+
+    return document.documentElement.dataset.starterThemeTransition ?? null
+  })
+
+  expect(paused).toBeNull()
+  await expect(root).toHaveAttribute('data-lumen-scheme', 'light')
+})
+
+test('portfolio case studies morph from their card and keep keyboard focus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/starters/astro/portfolio')
+  const trigger = page.getByRole('button', { name: 'Case study for Form, a quieter kind of commerce' })
+  await expect(trigger).toHaveAttribute('data-ui-bound', 'true')
+  await trigger.scrollIntoViewIfNeeded()
+  await watchMorphs(page)
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+
+  const dialog = page.getByRole('dialog', { name: 'Form, a quieter kind of commerce' })
+  const root = page.locator('html')
+  await expect(dialog).toBeVisible()
+  await expect(root).toHaveAttribute('data-test-morph-seen', 'true')
+  await expect(root).not.toHaveAttribute('data-starter-morph')
+  await expect(dialog.locator(':focus')).toHaveCount(1)
+  // Shared names exist only while the morph runs, so the page keeps one name per element.
+  expect(
+    await dialog.locator('.starter-folio-art').evaluate(element => getComputedStyle(element).viewTransitionName)
+  ).toBe('none')
+
+  await root.evaluate(element => {
+    delete element.dataset.testMorphSeen
+  })
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+  await expect(root).toHaveAttribute('data-test-morph-seen', 'true')
+  await expect(root).not.toHaveAttribute('data-starter-morph')
+})
+
+test('portfolio case studies open without a morph under reduced motion and lead to the contact form', async ({
+  page
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/starters/astro/portfolio')
+  await watchMorphs(page)
+  const trigger = page.getByRole('button', { name: 'Case study for Field notes, collected' })
+  await expect(trigger).toHaveAttribute('data-ui-bound', 'true')
+  await trigger.click()
+
+  const dialog = page.getByRole('dialog', { name: 'Field notes, collected' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('list', { name: 'Scope of Field notes, collected' })).toBeVisible()
+  await dialog.getByRole('link', { name: 'Discuss a similar project' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('#contact :focus')).toHaveCount(1)
+  await expect(page.locator('html')).not.toHaveAttribute('data-test-morph-seen')
+})
+
+test('a storefront quick view morphs from its product and back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/starters/astro/ecommerce')
+  const trigger = page.locator('.starter-product-card').getByRole('button', { name: 'Quick view, Arc table lamp' })
+  await expect(trigger).toHaveAttribute('data-ui-bound', 'true')
+  await trigger.scrollIntoViewIfNeeded()
+  await watchMorphs(page)
+  await trigger.click()
+
+  const quickView = page.getByRole('dialog', { name: 'Arc table lamp' })
+  const root = page.locator('html')
+  await expect(quickView).toBeVisible()
+  await expect(root).toHaveAttribute('data-test-morph-seen', 'true')
+  await expect(root).not.toHaveAttribute('data-starter-morph')
+
+  await quickView.getByRole('button', { name: 'Close quick view' }).click()
+  await expect(quickView).toBeHidden()
+  await expect(trigger).toBeFocused()
+  await expect(root).not.toHaveAttribute('data-starter-morph')
+})
+
+test('adding to the bag flies a decorative token only when motion is allowed', async ({ page }) => {
+  const watchFlights = () =>
+    page.evaluate(() => {
+      new MutationObserver(records => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (node instanceof HTMLElement && node.classList.contains('starter-flight-token')) {
+              document.documentElement.dataset.testFlight = node.getAttribute('aria-hidden') ?? 'exposed'
+            }
+          }
+        }
+      }).observe(document.body, { childList: true })
+    })
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/starters/astro/ecommerce')
+  await page.getByRole('button', { name: 'Quick view, Arc table lamp' }).first().click()
+  const quickView = page.getByRole('dialog', { name: 'Arc table lamp' })
+  await expect(quickView).toBeVisible()
+  await expect(page.locator('html')).not.toHaveAttribute('data-starter-morph')
+  await watchFlights()
+  await quickView.getByRole('button', { name: 'Add to bag, Arc table lamp' }).click()
+  // The count and status never wait for the flight.
+  await expect(quickView.getByRole('status')).toContainText('1 in your bag')
+  await expect(page.locator('[data-cart-count]')).toHaveText('1')
+  await expect(page.locator('html')).toHaveAttribute('data-test-flight', 'true')
+  await expect(page.locator('.starter-flight-token')).toHaveCount(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await watchFlights()
+  await page.locator('.starter-product-card').getByRole('button', { name: 'Add to bag, Arc table lamp' }).click()
+  await expect(page.locator('[data-cart-count]')).toHaveText('2')
+  // The card path starts its flight on the next frame; let two frames pass before checking.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await expect(page.locator('html')).not.toHaveAttribute('data-test-flight')
+})
+
+test('dashboard periods animate their charts and counters, and settle instantly with reduced motion', async ({
+  page
+}) => {
+  const switchPeriod = (period: string) =>
+    page.evaluate(value => {
+      const select = document.querySelector<HTMLSelectElement>('#starter-period')
+      const panel = document.querySelector(`[data-period-panel="${value}"]`)
+
+      if (!select || !panel) throw new Error('Missing the reporting period')
+
+      select.value = value
+      select.dispatchEvent(new Event('change'))
+
+      const scripted = panel
+        .getAnimations({ subtree: true })
+        .filter(animation => !(animation instanceof CSSAnimation) && !(animation instanceof CSSTransition))
+      const targetOf = (animation: Animation) =>
+        animation.effect instanceof KeyframeEffect ? animation.effect.target : null
+
+      return {
+        total: scripted.length,
+        bars: scripted.filter(animation => targetOf(animation)?.matches('.ui-bar-chart rect') ?? false).length
+      }
+    }, period)
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/starters/astro/dashboard')
+  await expect(page.locator('#starter-period-trigger')).toBeVisible()
+  const moving = await switchPeriod('7')
+  expect(moving.total).toBeGreaterThan(0)
+  expect(moving.bars).toBeGreaterThan(0)
+  // The data is final at once; only the decoration moves.
+  await expect(page.locator('[data-period-panel="7"]')).toBeVisible()
+  await expect(page.locator('[data-period-panel="7"]')).toContainText('$4,820')
+  await expect(page.locator('[data-period-status]')).toContainText('last 7 days')
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await switchPeriod('30')).toEqual({ total: 0, bars: 0 })
+  await expect(page.locator('[data-period-panel="30"]')).toBeVisible()
+  await expect(page.locator('[data-period-panel="7"]')).toBeHidden()
+})
+
+test('the landing hero enters in one sequence and appears at once with reduced motion', async ({ page }) => {
+  // Computed names stay readable after the short entrance has finished.
+  const heroAnimations = () =>
+    page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          '.starter-landing-hero :is(.ui-hero__eyebrow, .ui-hero__description, .ui-hero__actions, .starter-print)'
+        )
+      ].map(element => getComputedStyle(element).animationName)
+    )
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/starters/astro')
+  expect(await heroAnimations()).toEqual([
+    'starter-hero-rise',
+    'starter-hero-rise',
+    'starter-hero-rise',
+    'starter-hero-print'
+  ])
+  await expect(page.getByRole('link', { name: 'Use this starter' }).first()).toBeVisible()
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  expect(await heroAnimations()).toEqual(['none', 'none', 'none', 'none'])
+  await expect(page.locator('.starter-landing-hero .ui-hero__actions')).toHaveCSS('opacity', '1')
 })
 
 for (const width of [320, 390, 480, 640, 768, 1024, 1280, 1440, 1920, 2560]) {
