@@ -98,7 +98,7 @@ const GROUPS: [GalleryGroup; 13] = [
     GalleryGroup {
         slug: "inputs",
         title: "Inputs",
-        description: "Every specialised input, one demo per component.",
+        description: "Every specialized input, one demo per component.",
         keywords: "combobox select slider otp password number search tag radio",
     },
     GalleryGroup {
@@ -154,7 +154,7 @@ fn group(slug: &str) -> GalleryGroup {
         .unwrap_or(GROUPS[0])
 }
 
-/// One headed, anchorable group. It stays mounted while hidden so its demos keep their state.
+/// A link can target this group. Hidden demos stay mounted to preserve their state.
 #[component]
 fn GallerySection(slug: &'static str, selected: String, query: String, children: Element) -> Element {
     let info = group(slug);
