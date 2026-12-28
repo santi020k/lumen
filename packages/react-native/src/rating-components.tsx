@@ -2,12 +2,24 @@ import type { ReactElement } from 'react'
 import { Pressable, View, type ViewProps } from 'react-native'
 import { LumenText } from './primitives.js'
 import { useLumenRadioKeyboard } from './radio-keyboard.js'
-import { lumenRatingStarSize, resolveLumenRating, resolveLumenRatingStarColor } from './rating-recipes.js'
-import { LumenSolidStarGraphic } from './rating-star.js'
+import {
+  type LumenRatingAppearance,
+  lumenRatingStarSize,
+  resolveLumenRating,
+  resolveLumenRatingGlyphColor,
+  resolveLumenRatingNumber
+} from './rating-recipes.js'
+import { LumenSolidHeartGraphic, LumenSolidStarGraphic } from './rating-star.js'
+import { resolveLumenControlBorderWidth } from './recipes.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenControlMetrics } from './tokens.generated.js'
 
+// Numbered chips are 36pt inside their 44pt targets.
+const ratingNumberSize = 36
+
 export interface LumenRatingProps extends Omit<ViewProps, 'children'> {
+  /** Scale style: `stars` (default), `hearts` or `numbers`. Each option keeps its `formatOption` name. */
+  appearance?: LumenRatingAppearance
   label: string
   value: number
   onValueChange: (value: number) => void
@@ -19,7 +31,33 @@ export interface LumenRatingProps extends Omit<ViewProps, 'children'> {
 
 const formatRatingOption = (rating: number, total: number): string => `${rating} / ${total}`
 
+const RatingNumber = ({ option, selected }: { option: number; selected: boolean }): ReactElement => {
+  const theme = useLumenTheme()
+  const chip = resolveLumenRatingNumber(theme, selected)
+
+  return (
+    <View
+      style={{
+        alignItems: 'center',
+        backgroundColor: chip.backgroundColor,
+        borderColor: chip.borderColor,
+        borderRadius: theme.radii.sm,
+        borderWidth: Math.max(1, resolveLumenControlBorderWidth(theme)),
+        height: ratingNumberSize,
+        justifyContent: 'center',
+        minWidth: ratingNumberSize,
+        paddingHorizontal: theme.spacing.xs
+      }}
+    >
+      <LumenText style={{ color: chip.color, fontSize: theme.fontSizes.sm, fontWeight: '600' }}>
+        {String(option)}
+      </LumenText>
+    </View>
+  )
+}
+
 export const LumenRating = ({
+  appearance = 'stars',
   label,
   value,
   onValueChange,
@@ -32,6 +70,7 @@ export const LumenRating = ({
 }: LumenRatingProps): ReactElement => {
   const theme = useLumenTheme()
   const rating = resolveLumenRating(value, max)
+  const Glyph = appearance === 'hearts' ? LumenSolidHeartGraphic : LumenSolidStarGraphic
 
   const keyboard = useLumenRadioKeyboard(
     Array.from({ length: rating.max }, () => disabled || readOnly),
@@ -80,10 +119,14 @@ export const LumenRating = ({
             }}
           >
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <LumenSolidStarGraphic
-                color={resolveLumenRatingStarColor(theme.colors, option <= rating.value)}
-                size={lumenRatingStarSize}
-              />
+              {appearance === 'numbers' ? (
+                <RatingNumber option={option} selected={rating.value === option} />
+              ) : (
+                <Glyph
+                  color={resolveLumenRatingGlyphColor(theme.colors, appearance, option <= rating.value)}
+                  size={lumenRatingStarSize}
+                />
+              )}
             </View>
           </Pressable>
         ))}

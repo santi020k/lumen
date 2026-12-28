@@ -311,6 +311,8 @@ private fun PlaygroundContentBody(
         mutableStateOf(resolveCatalogCategory(initialCategory))
     }
     var focusedComponent by rememberSaveable(initialCategory, initialDetail) { mutableStateOf(initialDetail) }
+    var largeGallery by rememberSaveable { mutableStateOf(false) }
+    var compactGallery by rememberSaveable { mutableStateOf(false) }
     var catalogView by rememberSaveable { mutableStateOf(PlaygroundCatalogView.List.name) }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -369,7 +371,7 @@ private fun PlaygroundContentBody(
                     top = 16.dp,
                     bottom = 40.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(if (showGallery) 8.dp else 16.dp)
             ) {
                 item {
                     if (focusedComponent != null) {
@@ -385,7 +387,22 @@ private fun PlaygroundContentBody(
                             )
                         }
                     } else if (enhancedDiscovery) {
-                        CatalogHeader(darkTheme = darkTheme, onToggleTheme = onToggleTheme)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                            LumenText(tr("Library", "Biblioteca"), variant = LumenTextVariant.Title, modifier = Modifier.weight(1f))
+                            LumenSegmentedControl(
+                                label = "Catalog view",
+                                options = PlaygroundCatalogView.entries.map { LumenSelectionOption(it.name, it.label) },
+                                value = if (showGallery) "Gallery" else "List",
+                                onValueChange = {
+                                    catalogView = it
+                                    if (it == PlaygroundCatalogView.Gallery.name) query = ""
+                                },
+                                modifier = Modifier.weight(1.6f),
+                                showLabel = false
+                            )
+                            SchemeToggle(darkTheme, onToggleTheme)
+                        }
                     } else {
                         CaptureCatalogHeader(darkTheme = darkTheme, onToggleTheme = onToggleTheme)
                     }
@@ -421,28 +438,6 @@ private fun PlaygroundContentBody(
                             }
                         }
                     }
-                    // Gallery and List switch how the catalog is browsed; a search always lists results.
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                            LumenSegmentedControl(
-                                label = "Catalog view",
-                                options = PlaygroundCatalogView.entries.map { LumenSelectionOption(it.name, it.label) },
-                                value = PlaygroundCatalogView.fromSaved(catalogView).name,
-                                onValueChange = { catalogView = it },
-                                modifier = Modifier.fillMaxWidth(),
-                                showLabel = false
-                            )
-                            LumenText(
-                                when {
-                                    query.isNotBlank() -> "Showing search results as a list."
-                                    showGallery -> "Try live examples, then open any component for its full demo."
-                                    else -> "Every component, grouped by category."
-                                },
-                                variant = LumenTextVariant.Caption,
-                                tone = LumenTextTone.Muted
-                            )
-                        }
-                    }
                 }
 
                 if (focusedComponent == null) item {
@@ -471,10 +466,16 @@ private fun PlaygroundContentBody(
                 }
 
                 if (showGallery) {
+                    item {
+                        GallerySettings(largeGallery, compactGallery, { largeGallery = it }, { compactGallery = it })
+                    }
                     items(visibleSections, key = { "gallery:${it.title}" }) { section ->
                         PlaygroundGallerySection(
                             section = section,
-                            columns = catalogColumns,
+                            columns = if (largeGallery) 1 else catalogColumns,
+                            showHeading = visibleSections.size > 1,
+                            compact = compactGallery,
+                            largeText = largeGallery,
                             onOpenComponent = openComponent,
                             onBrowseCategory = {
                                 selectedCategory = section.title
@@ -664,20 +665,6 @@ private fun PlaygroundContentBody(
             }
         }
     }
-}
-
-@Composable
-private fun CatalogHeader(darkTheme: Boolean, onToggleTheme: () -> Unit) {
-    val componentCount = playgroundSections.sumOf { it.names.size }
-    PlaygroundPageHeader(
-        title = tr("Library", "Biblioteca"),
-        description = tr(
-            "Search $componentCount components across ${playgroundSections.size} categories.",
-            "Busca $componentCount componentes en ${playgroundSections.size} categorías."
-        ),
-        meta = "lumen-compose $playgroundLumenVersion",
-        trailing = { SchemeToggle(darkTheme, onToggleTheme) }
-    )
 }
 
 @Composable

@@ -1021,6 +1021,7 @@ public struct LumenTextField: View {
     private let readOnly: Bool
     private let size: LumenControlSize
     private let title: LumenTextContent
+    private let appearance: LumenTextFieldAppearance?
 
     public init(
         _ title: String,
@@ -1032,6 +1033,23 @@ public struct LumenTextField: View {
         characterLimit: Int? = nil,
         characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil
     ) {
+        self.init(title, text: text, size: size, error: error, errorMessage: errorMessage, readOnly: readOnly,
+                  appearance: nil, characterLimit: characterLimit, characterCountLabel: characterCountLabel)
+    }
+
+    /// `appearance` nil follows the surrounding `lumenFieldVariant`; a value overrides it for this field.
+    public init(
+        _ title: String,
+        text: Binding<String>,
+        size: LumenControlSize = .md,
+        error: Bool = false,
+        errorMessage: String? = nil,
+        readOnly: Bool = false,
+        appearance: LumenTextFieldAppearance?,
+        characterLimit: Int? = nil,
+        characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil
+    ) {
+        self.appearance = appearance
         self.title = .verbatim(title)
         _text = text
         self.characterLimit = characterLimit
@@ -1052,6 +1070,22 @@ public struct LumenTextField: View {
         characterLimit: Int? = nil,
         characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil
     ) {
+        self.init(title, text: text, size: size, error: error, errorMessage: errorMessage, readOnly: readOnly,
+                  appearance: nil, characterLimit: characterLimit, characterCountLabel: characterCountLabel)
+    }
+
+    public init(
+        _ title: LumenTextContent,
+        text: Binding<String>,
+        size: LumenControlSize = .md,
+        error: Bool = false,
+        errorMessage: LumenTextContent? = nil,
+        readOnly: Bool = false,
+        appearance: LumenTextFieldAppearance?,
+        characterLimit: Int? = nil,
+        characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil
+    ) {
+        self.appearance = appearance
         self.title = title
         _text = text
         self.characterLimit = characterLimit
@@ -1086,6 +1120,7 @@ public struct LumenTextField: View {
             }
         }
         .modifier(LumenFieldCell())
+        .modifier(LumenTextFieldAppearanceModifier(appearance: appearance))
     }
 
     private var field: some View {
@@ -1104,6 +1139,17 @@ public struct LumenTextField: View {
             .accessibilityValue(Text(verbatim: text))
             .modifier(LumenFieldValueInset())
             .modifier(LumenFieldFrame(state, minHeight: LumenFieldMetrics.minHeight(size, density: density)))
+    }
+}
+
+/// Sets the field variant for one field when it has an explicit appearance; nil leaves the
+/// surrounding variant in place.
+private struct LumenTextFieldAppearanceModifier: ViewModifier {
+    @Environment(\.lumenFieldVariant) private var inherited
+    let appearance: LumenTextFieldAppearance?
+
+    func body(content: Content) -> some View {
+        content.environment(\.lumenFieldVariant, appearance?.fieldVariant ?? inherited)
     }
 }
 

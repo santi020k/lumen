@@ -97,10 +97,16 @@ private struct LumenEverydayToggleStyle: ButtonStyle {
         }
     }
 
+    @Environment(\.lumenToggleGroupItemAppearance) private var itemAppearance
+
     @ViewBuilder
     private func standardBody(configuration: Configuration) -> some View {
         let active = selected || configuration.isPressed
-        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous)
+        // SwiftUI clamps an oversized radius to half the height, which draws a pill item as a capsule.
+        let shape = itemAppearance == .pill
+            ? RoundedRectangle(cornerRadius: 999, style: .circular)
+            : RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous)
+        let border = LumenToggleGroupItemPalette.border(theme: theme, appearance: itemAppearance, active: active)
         configuration.label
             .font(theme.font(.callout, weight: .semibold))
             .foregroundStyle(active ? theme.colors.ink : theme.colors.inkSoft)
@@ -109,7 +115,7 @@ private struct LumenEverydayToggleStyle: ButtonStyle {
             .padding(.vertical, 7)
             .frame(minWidth: 36, minHeight: 36)
             .background(shape.fill(active ? theme.colors.brandSoft : .clear))
-            .overlay(shape.strokeBorder(active ? theme.colors.brand.opacity(0.28) : .clear, lineWidth: 1))
+            .overlay(shape.strokeBorder(border, lineWidth: 1))
             .padding(.vertical, 4)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
@@ -125,9 +131,16 @@ public struct LumenToggleGroup: View {
     @Environment(\.lumenToolbarScope) private var toolbar
     private let label: String
     private let items: [LumenSelectionCardOption]
+    private let appearance: LumenToggleGroupAppearance?
 
     public init(_ label: String, selection: Binding<Set<String>>, items: [LumenSelectionCardOption]) {
-        self.label = label; _selection = selection; self.items = items
+        self.init(label, selection: selection, items: items, appearance: nil)
+    }
+
+    /// `appearance` nil and `connected` keep the framed bar. Inside a toolbar the toolbar's look wins.
+    public init(_ label: String, selection: Binding<Set<String>>, items: [LumenSelectionCardOption],
+                appearance: LumenToggleGroupAppearance?) {
+        self.label = label; _selection = selection; self.items = items; self.appearance = appearance
     }
 
     public var body: some View {
@@ -139,6 +152,10 @@ public struct LumenToggleGroup: View {
                 } else {
                     HStack(spacing: LumenToolbarMetrics.gap) { toggles }
                 }
+            } else if appearance == .separated || appearance == .pill {
+                // Each item draws its own frame.
+                LumenFlowLayout(spacing: LumenSpacing.sm) { toggles }
+                    .environment(\.lumenToggleGroupItemAppearance, appearance)
             } else {
                 LumenFlowLayout(spacing: LumenSpacing.xs) { toggles }
                     .padding(LumenSpacing.xs)
@@ -160,6 +177,27 @@ public struct LumenToggleGroup: View {
                                                           enabled: isEnabled && !item.isDisabled) }
             ), source: item.icon, disabled: item.isDisabled)
         }
+    }
+}
+
+/// Item edges for separated and pill toggle groups: the line at rest and a soft brand edge when
+/// pressed. Items of a connected group, and lone toggle buttons, keep a clear edge at rest.
+enum LumenToggleGroupItemPalette {
+    static func border(theme: LumenTheme, appearance: LumenToggleGroupAppearance?, active: Bool) -> Color {
+        if active { return theme.colors.brand.opacity(0.28) }
+        return appearance == .separated || appearance == .pill ? theme.colors.line : .clear
+    }
+}
+
+private struct LumenToggleGroupItemAppearanceKey: EnvironmentKey {
+    static let defaultValue: LumenToggleGroupAppearance? = nil
+}
+
+extension EnvironmentValues {
+    /// The appearance of the toggle group around a toggle button, when it frames each item.
+    var lumenToggleGroupItemAppearance: LumenToggleGroupAppearance? {
+        get { self[LumenToggleGroupItemAppearanceKey.self] }
+        set { self[LumenToggleGroupItemAppearanceKey.self] = newValue }
     }
 }
 

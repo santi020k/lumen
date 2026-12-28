@@ -69,15 +69,24 @@ public struct LumenCheckbox: View {
     private let description: String?
     private let label: String
     private let isIndeterminate: Bool
+    private let appearance: LumenCheckboxAppearance?
     private var customLabel: AnyView?
     private var optionValue: LumenTextContent?
 
     public init(_ label: String, isChecked: Binding<Bool>, description: String? = nil,
                 isIndeterminate: Bool = false) {
+        self.init(label, isChecked: isChecked, description: description, isIndeterminate: isIndeterminate,
+                  appearance: nil)
+    }
+
+    /// `appearance` nil keeps the default mark.
+    public init(_ label: String, isChecked: Binding<Bool>, description: String? = nil,
+                isIndeterminate: Bool = false, appearance: LumenCheckboxAppearance?) {
         self.label = label
         _isChecked = isChecked
         self.description = description
         self.isIndeterminate = isIndeterminate
+        self.appearance = appearance
     }
 
     init(_ option: LumenSelectionOption<String>, isChecked: Binding<Bool>) {
@@ -88,8 +97,8 @@ public struct LumenCheckbox: View {
 
     public var body: some View {
         Button { isChecked = lumenCheckboxNextValue(isChecked: isChecked, isIndeterminate: isIndeterminate) } label: {
-            HStack(alignment: .top, spacing: LumenSpacing.md) {
-                LumenCheckIndicator(checked: isChecked, indeterminate: isIndeterminate)
+            HStack(alignment: .top, spacing: appearance == .compact ? LumenSpacing.sm : LumenSpacing.md) {
+                LumenCheckIndicator(checked: isChecked, indeterminate: isIndeterminate, appearance: appearance)
                     .frame(width: LumenSelectionMarkMetrics.width, height: markLineHeight)
 
                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
@@ -126,6 +135,20 @@ func lumenCheckboxNextValue(isChecked: Bool, isIndeterminate: Bool) -> Bool {
     isIndeterminate || !isChecked
 }
 
+/// The framed row behind each option of a `row` radio group: a line-edged surface at rest and a
+/// brand-soft fill with a brand edge when selected. Other appearances draw no row.
+struct LumenRadioRowPalette: Equatable {
+    let fill: Color
+    let border: Color
+
+    static func resolve(theme: LumenTheme, appearance: LumenRadioGroupAppearance?, selected: Bool) -> Self? {
+        guard appearance == .row else { return nil }
+        return selected
+            ? Self(fill: theme.colors.brandSoft, border: theme.colors.brand)
+            : Self(fill: theme.colors.surface, border: theme.colors.line)
+    }
+}
+
 public struct LumenRadioGroup<Value: Hashable>: View {
     @Binding private var selection: Value
     @Environment(\.isEnabled) private var isEnabled
@@ -135,11 +158,19 @@ public struct LumenRadioGroup<Value: Hashable>: View {
 
     private let label: String
     private let options: [LumenSelectionOption<Value>]
+    private let appearance: LumenRadioGroupAppearance?
 
     public init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>]) {
+        self.init(label, selection: selection, options: options, appearance: nil)
+    }
+
+    /// `appearance` nil keeps the default ring marks.
+    public init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>],
+                appearance: LumenRadioGroupAppearance?) {
         self.label = label
         _selection = selection
         self.options = options
+        self.appearance = appearance
     }
 
     public var body: some View {
@@ -147,11 +178,13 @@ public struct LumenRadioGroup<Value: Hashable>: View {
             Text(label).font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)
             ForEach(options) { option in
                 let isSelected = selection == option.id
+                let mark = LumenRadioIndicator(selected: isSelected, showsCheck: appearance == .solid)
+                    .frame(width: LumenSelectionMarkMetrics.width, height: markLineHeight)
+                let row = LumenRadioRowPalette.resolve(theme: theme, appearance: appearance, selected: isSelected)
 
                 Button { selection = option.id } label: {
                     HStack(alignment: .top, spacing: LumenSpacing.md) {
-                        LumenRadioIndicator(selected: isSelected)
-                            .frame(width: LumenSelectionMarkMetrics.width, height: markLineHeight)
+                        if appearance != .trailing { mark }
                         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                             option.label.font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.ink)
                             if let description = option.description {
@@ -162,11 +195,20 @@ public struct LumenRadioGroup<Value: Hashable>: View {
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        if appearance == .trailing { mark }
                     }
+                    .padding(row == nil ? 0 : LumenSpacing.md)
                     .frame(
                         minHeight: LumenButtonMetrics.resolve(.md, density: density).minHeight,
                         alignment: .topLeading
                     )
+                    .background {
+                        if let row {
+                            let shape = RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
+                            shape.fill(row.fill)
+                                .overlay { shape.strokeBorder(row.border, lineWidth: theme.controlBorderWidth) }
+                        }
+                    }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -198,6 +240,34 @@ enum LumenSegmentedMetrics {
     static let labelSize: CGFloat = 14
     /// How far a label may shrink before it truncates, when options outgrow a narrow track.
     static let minimumLabelScale: CGFloat = 0.8
+
+    /// Option geometry per appearance. Compact options are 4 points shorter and take the difference
+    /// back as hit outset, so the target doesn't shrink; icon options are square.
+    struct Option: Equatable {
+        let minHeight: CGFloat
+        let minWidth: CGFloat?
+        let verticalPadding: CGFloat
+        let horizontalPadding: CGFloat
+        let hitOutset: CGFloat
+        let labelSize: CGFloat
+
+        static func resolve(_ appearance: LumenSegmentedControlAppearance?) -> Self {
+            typealias M = LumenSegmentedMetrics
+            switch appearance {
+            case .compact:
+                return Self(minHeight: 28, minWidth: nil, verticalPadding: 4, horizontalPadding: 10,
+                            hitOutset: M.hitOutset + 2, labelSize: 13)
+            case .icons:
+                return Self(minHeight: M.optionMinHeight, minWidth: M.optionMinHeight,
+                            verticalPadding: M.optionVerticalPadding, horizontalPadding: M.optionVerticalPadding,
+                            hitOutset: M.hitOutset, labelSize: M.labelSize)
+            case nil, .fill:
+                return Self(minHeight: M.optionMinHeight, minWidth: nil, verticalPadding: M.optionVerticalPadding,
+                            horizontalPadding: M.optionHorizontalPadding, hitOutset: M.hitOutset,
+                            labelSize: M.labelSize)
+            }
+        }
+    }
 
     /// The selected option's lift: `0 1px 2px` ink at 12%, absent in flat and outline themes.
     static func selectedShadow(theme: LumenTheme) -> LumenResolvedShadow? {
@@ -265,6 +335,7 @@ public struct LumenSegmentedControl<Value: Hashable>: View {
     private let label: String
     private let options: [LumenSelectionOption<Value>]
     private let showsLabel: Bool
+    private let appearance: LumenSegmentedControlAppearance?
 
     public init(
         _ label: String,
@@ -272,16 +343,30 @@ public struct LumenSegmentedControl<Value: Hashable>: View {
         options: [LumenSelectionOption<Value>],
         showsLabel: Bool = true
     ) {
+        self.init(label, selection: selection, options: options, showsLabel: showsLabel, appearance: nil)
+    }
+
+    /// `appearance` nil keeps options at their natural widths. For `icons`, build each option with
+    /// the label initializer and a title: the title stays the option's accessible name.
+    public init(
+        _ label: String,
+        selection: Binding<Value>,
+        options: [LumenSelectionOption<Value>],
+        showsLabel: Bool = true,
+        appearance: LumenSegmentedControlAppearance?
+    ) {
         self.label = label
         _selection = selection
         self.options = options
         self.showsLabel = showsLabel
+        self.appearance = appearance
     }
 
     public var body: some View {
         let border = theme.controlBorderWidth
         let inset = LumenSegmentedMetrics.trackPadding + border
-        let outset = LumenSegmentedMetrics.hitOutset
+        let geometry = LumenSegmentedMetrics.Option.resolve(appearance)
+        let outset = geometry.hitOutset
         let trackShape = RoundedRectangle(cornerRadius: LumenSegmentedMetrics.trackRadius, style: .continuous)
 
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
@@ -290,9 +375,19 @@ public struct LumenSegmentedControl<Value: Hashable>: View {
             }
             ViewThatFits(in: .horizontal) {
                 if !dynamicTypeSize.isAccessibilitySize {
-                    LumenSegmentedLayout(spacing: LumenSegmentedMetrics.gap) {
-                        ForEach(options) { option in
-                            segment(option, inset: inset, outset: outset, stacked: false)
+                    if appearance == .fill {
+                        // Equal shares of the offered width.
+                        HStack(spacing: LumenSegmentedMetrics.gap) {
+                            ForEach(options) { option in
+                                segment(option, inset: inset, outset: outset, stacked: false)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                    } else {
+                        LumenSegmentedLayout(spacing: LumenSegmentedMetrics.gap) {
+                            ForEach(options) { option in
+                                segment(option, inset: inset, outset: outset, stacked: false)
+                            }
                         }
                     }
                 }
@@ -316,14 +411,15 @@ public struct LumenSegmentedControl<Value: Hashable>: View {
 
     private func segment(_ option: LumenSelectionOption<Value>, inset: CGFloat, outset: CGFloat, stacked: Bool) -> some View {
         let isSelected = selection == option.id
+        let geometry = LumenSegmentedMetrics.Option.resolve(appearance)
         return Button { selection = option.id } label: {
             option.label
-                .lumenFont(size: LumenSegmentedMetrics.labelSize, weight: .medium, relativeTo: .subheadline)
+                .lumenFont(size: geometry.labelSize, weight: .medium, relativeTo: .subheadline)
                 .lineLimit(stacked ? nil : 1)
                 .minimumScaleFactor(LumenSegmentedMetrics.minimumLabelScale)
-                .padding(.vertical, LumenSegmentedMetrics.optionVerticalPadding)
-                .padding(.horizontal, LumenSegmentedMetrics.optionHorizontalPadding)
-                .frame(maxWidth: .infinity, minHeight: LumenSegmentedMetrics.optionMinHeight)
+                .padding(.vertical, geometry.verticalPadding)
+                .padding(.horizontal, geometry.horizontalPadding)
+                .frame(minWidth: geometry.minWidth, maxWidth: .infinity, minHeight: geometry.minHeight)
         }
         .buttonStyle(LumenSelectionButtonStyle(
             isSelected: isSelected,
@@ -366,6 +462,7 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
     private let content: (Value) -> Content
     private let label: String
     private let options: [LumenSelectionOption<Value>]
+    private let appearance: LumenTabsAppearance?
 
     public init(
         _ label: String,
@@ -373,11 +470,25 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
         options: [LumenSelectionOption<Value>],
         @ViewBuilder content: @escaping (Value) -> Content
     ) {
+        self.init(label, selection: selection, options: options, appearance: nil, content: content)
+    }
+
+    /// `appearance` nil keeps the default track.
+    public init(
+        _ label: String,
+        selection: Binding<Value>,
+        options: [LumenSelectionOption<Value>],
+        appearance: LumenTabsAppearance?,
+        @ViewBuilder content: @escaping (Value) -> Content
+    ) {
         self.label = label
         _selection = selection
         self.options = options
+        self.appearance = appearance
         self.content = content
     }
+
+    private var resolvedAppearance: LumenTabsAppearance { appearance ?? .track }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: LumenTabsMetrics.panelSpacing) {
@@ -417,14 +528,26 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
                 tab(option)
             }
         }
-        .padding(.horizontal, LumenTabsMetrics.trackInset)
+        .padding(.horizontal, resolvedAppearance == .track ? LumenTabsMetrics.trackInset : 0)
         .background {
-            track.fill(theme.colors.surfaceMuted)
-                // The web track keeps a transparent edge; increased contrast makes it visible.
-                .overlay {
-                    track.strokeBorder(contrast == .increased ? theme.colors.line : .clear,
-                                       lineWidth: theme.appearance.borderWidth)
+            switch resolvedAppearance {
+            case .track:
+                track.fill(theme.colors.surfaceMuted)
+                    // The web track keeps a transparent edge; increased contrast makes it visible.
+                    .overlay {
+                        track.strokeBorder(contrast == .increased ? theme.colors.line : .clear,
+                                           lineWidth: theme.appearance.borderWidth)
+                    }
+            case .underline:
+                // A hairline under the whole list; the selected tab draws its brand line over it.
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    Rectangle().fill(theme.colors.line).frame(height: theme.appearance.borderWidth)
                 }
+                .padding(.bottom, LumenTabsMetrics.trackInset)
+            case .pill:
+                EmptyView()
+            }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.fastDuration), value: selection)
         .accessibilityElement(children: .contain)
@@ -447,8 +570,9 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
             isSelected: isSelected,
             cornerRadius: theme.surfaceRadius(.sm),
             verticalHitPadding: LumenTabsMetrics.trackInset,
-            trackFill: theme.colors.surfaceMuted,
-            selectedShadow: theme.depthShadow(.sm)
+            trackFill: resolvedAppearance == .track ? theme.colors.surfaceMuted : theme.colors.surface,
+            selectedShadow: resolvedAppearance == .track ? theme.depthShadow(.sm) : nil,
+            tabsAppearance: appearance
         ))
         .disabled(option.isDisabled)
         .opacity(option.isDisabled || !isEnabled ? 0.52 : 1)
@@ -560,9 +684,32 @@ private struct LumenSelectionButtonStyle: ButtonStyle {
     let verticalHitPadding: CGFloat
     let trackFill: Color
     let selectedShadow: LumenResolvedShadow?
+    /// Nil and `track` keep the raised segment; `underline` and `pill` draw tab-specific selection.
+    var tabsAppearance: LumenTabsAppearance? = nil
 
     func makeBody(configuration: Configuration) -> some View {
         LumenSelectionButtonBody(configuration: configuration, style: self)
+    }
+}
+
+/// Selection colors for tabs drawn without a track. An underline tab keeps a clear fill and marks
+/// selection with a brand line; a pill tab fills brand-soft with brand text. Hover keeps the
+/// neutral tint of the track palette.
+enum LumenTabSelectionPalette {
+    static let underlineHeight: CGFloat = 2
+
+    static func resolve(theme: LumenTheme, appearance: LumenTabsAppearance, base: LumenSelectionInteractionPalette,
+                        selected: Bool) -> LumenSelectionInteractionPalette {
+        guard selected else { return base }
+        switch appearance {
+        case .track:
+            return base
+        case .underline:
+            return LumenSelectionInteractionPalette(fill: .clear, border: .clear, foreground: theme.colors.ink)
+        case .pill:
+            return LumenSelectionInteractionPalette(fill: theme.colors.brandSoft, border: .clear,
+                                                    foreground: theme.colors.brand)
+        }
     }
 }
 
@@ -574,11 +721,17 @@ private struct LumenSelectionButtonBody: View {
     let style: LumenSelectionButtonStyle
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: style.cornerRadius, style: .continuous)
-        let palette = LumenSelectionInteractionPalette.resolve(
+        // SwiftUI clamps an oversized radius to half the height, which draws a pill tab as a capsule.
+        let shape = style.tabsAppearance == .pill
+            ? RoundedRectangle(cornerRadius: 999, style: .circular)
+            : RoundedRectangle(cornerRadius: style.cornerRadius, style: .continuous)
+        let base = LumenSelectionInteractionPalette.resolve(
             theme: theme, trackFill: style.trackFill, selected: style.isSelected,
             enabled: isEnabled, hovered: hovering, pressed: configuration.isPressed
         )
+        let palette = style.tabsAppearance.map {
+            LumenTabSelectionPalette.resolve(theme: theme, appearance: $0, base: base, selected: style.isSelected)
+        } ?? base
         configuration.label
             .foregroundStyle(palette.foreground)
             .background {
@@ -586,6 +739,11 @@ private struct LumenSelectionButtonBody: View {
                     .lumenShadow(style.isSelected ? style.selectedShadow : nil)
             }
             .overlay { shape.strokeBorder(palette.border, lineWidth: theme.controlBorderWidth) }
+            .overlay(alignment: .bottom) {
+                if style.tabsAppearance == .underline && style.isSelected {
+                    Rectangle().fill(theme.colors.brand).frame(height: LumenTabSelectionPalette.underlineHeight)
+                }
+            }
             // The surrounding track inset stays part of the target, outside the visible chrome.
             .padding(.vertical, style.verticalHitPadding)
             .contentShape(Rectangle())

@@ -93,7 +93,7 @@ export const galleryHighlights: Readonly<Record<ComponentCategory, readonly stri
   ai: ['Message', 'Prompt suggestions', 'Approval card'],
   data: ['Stat', 'Bar chart', 'List row', 'Disclosure'],
   feedback: ['Badge', 'Alert', 'Progress', 'Empty state'],
-  forms: ['Toggle', 'Segmented control', 'Slider', 'Checkbox'],
+  forms: ['Text field', 'Toggle', 'Checkbox', 'Radio group', 'Segmented control', 'Tabs', 'Slider', 'Rating'],
   foundations: ['Icon button', 'Illustration', 'Dot shape'],
   navigation: ['Sheet', 'Navigation bar', 'Breadcrumb']
 }

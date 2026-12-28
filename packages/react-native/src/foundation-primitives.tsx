@@ -19,7 +19,7 @@ import { LumenControlContentContext, useLumenControlContentColor } from './contr
 import { type LumenFieldContextValue, useLumenFieldContext, useLumenFieldFocus } from './field-context.js'
 import { useLumenFieldFrame } from './field-frame-hook.js'
 import { LumenFieldFrameLabel } from './field-layout.js'
-import { lumenMultilineLabelSpace } from './form-look-recipes.js'
+import { type LumenTextFieldAppearance, lumenMultilineLabelSpace } from './form-look-recipes.js'
 import type { LumenActivityIndicatorRef, LumenTextInputRef, LumenTextRef, LumenViewRef } from './native-ref-types.js'
 import { LumenActionPressable } from './press-motion.js'
 import { useLumenPressedContent } from './pressed-content.js'
@@ -265,6 +265,12 @@ export const LumenButton = ({
 }
 
 export interface LumenTextFieldProps extends TextInputProps {
+  /**
+   * Frame style: `outlined`, `filled` or `minimal` (a bottom line only). Unset keeps the surrounding
+   * `LumenFormAppearance` look, which is `outlined` by default. A field inside a joined field set keeps the set's
+   * cell frame.
+   */
+  appearance?: LumenTextFieldAppearance
   'aria-describedby'?: string
   'aria-required'?: boolean
   error?: boolean
@@ -318,6 +324,7 @@ interface LumenTextFieldControlProps extends LumenTextFieldProps {
 }
 
 const LumenTextFieldControl = ({
+  appearance,
   'aria-describedby': ariaDescribedBy,
   'aria-required': ariaRequired,
   accessibilityState,
@@ -343,7 +350,8 @@ const LumenTextFieldControl = ({
 
   const frame = useLumenFieldFrame(
     { disabled: !editable, focused: focus.focused, invalid: isInvalid, readOnly },
-    resolveLumenControlMinHeight(size)
+    resolveLumenControlMinHeight(size),
+    appearance
   )
 
   const container = { ...frame.container, minHeight: frame.minHeight } satisfies ViewStyle

@@ -248,6 +248,7 @@ export {
   LumenTagGroup,
   type LumenTagGroupProps
 } from './everyday-data.js'
+export type { LumenToggleGroupAppearance } from './everyday-recipes.js'
 export {
   LumenSearchField,
   type LumenSearchFieldProps,
@@ -272,6 +273,8 @@ export {
   LumenFormSection,
   type LumenFormSectionProps
 } from './form-layout.js'
+export type { LumenTextFieldAppearance } from './form-look-recipes.js'
+export type { LumenToggleAppearance } from './form-recipes.js'
 export {
   LumenDialogForm,
   type LumenDialogFormProps,
@@ -433,7 +436,7 @@ export {
   lumenQRCodePath
 } from './qrcode-recipes.js'
 export { LumenRating, type LumenRatingProps } from './rating-components.js'
-export { resolveLumenRating } from './rating-recipes.js'
+export { type LumenRatingAppearance, resolveLumenRating } from './rating-recipes.js'
 export { mixLumenColors } from './recipes.js'
 export { LumenRewardReveal, type LumenRewardRevealProps } from './reward-reveal.js'
 export { useLumenSafeAreaInsets } from './safe-area.js'
@@ -451,6 +454,12 @@ export {
   LumenTabs,
   type LumenTabsProps
 } from './selection-components.js'
+export type {
+  LumenCheckboxAppearance,
+  LumenRadioAppearance,
+  LumenSegmentedControlAppearance,
+  LumenTabsAppearance
+} from './selection-recipes.js'
 export {
   LumenAlert,
   LumenAlertDescription,
@@ -662,6 +671,7 @@ export {
   LumenSlider,
   type LumenSliderProps
 } from './value-components.js'
+export type { LumenSliderAppearance } from './value-recipes.js'
 export {
   LumenSelectionBar,
   type LumenSelectionBarProps,

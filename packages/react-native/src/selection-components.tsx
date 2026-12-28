@@ -12,6 +12,7 @@ import {
 } from 'react-native'
 
 import { LumenGlyphIcon } from './glyph-icon.js'
+import type { LumenIconGraphic } from './icon-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { resolveLumenKeyName, useLumenRadioKeyboard } from './radio-keyboard.js'
 import {
@@ -22,26 +23,35 @@ import {
 } from './recipes.js'
 import { useLumenReducedMotion } from './reduced-motion.js'
 import {
+  type LumenCheckboxAppearance,
+  type LumenRadioAppearance,
+  type LumenSegmentedControlAppearance,
+  type LumenTabsAppearance,
   lumenSegmentDisabledOpacity,
-  resolveLumenCheckboxBox,
+  resolveLumenCheckboxBoxAppearance,
+  resolveLumenRadioIndicator,
+  resolveLumenRadioRowStyle,
   resolveLumenSegmentAppearance,
   resolveLumenSegmentedLayout,
   resolveLumenSegmentedLayoutStyles,
+  resolveLumenSegmentMetrics,
   resolveLumenSelectionState,
-  resolveLumenTabAppearance
+  resolveLumenTabItemAppearance,
+  resolveLumenTabListAppearance
 } from './selection-recipes.js'
 import { LumenCheckIconGraphic } from './static-icons/check.generated.js'
 import { LumenMinusIconGraphic } from './static-icons/minus.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
-// Web checkboxes are a 1rem box; native draws an 18pt box inside the 44pt row target.
-const checkboxBoxSize = 18
-const checkboxCheckSize = 12
+// Web checkboxes are a 1rem box; native draws an 18pt box (16pt compact) inside the 44pt row target.
 const checkboxLabelLineHeight = 20
+
+// Ring, solid and trailing radio indicators share one 22pt ring.
+const radioRingSize = 22
+const radioDotSize = 10
 
 // Web `.ui-segmented` insets options 3px from the track and from each other.
 const segmentTrackInset = 3
-const segmentHitSlop = { bottom: 6, top: 6 }
 
 // Web `.ui-tabs [role="tablist"]` insets 36px tabs 4px inside a muted track.
 const tabTrackInset = 4
@@ -51,11 +61,18 @@ const tabHitSlop = { bottom: tabTrackInset, top: tabTrackInset }
 export interface LumenSelectionOption {
   description?: string
   disabled?: boolean
+  /**
+   * Icon drawn before the label. The `icons` segmented-control appearance draws only the icon and keeps the label
+   * as the accessible name, so it stays meaningful to screen readers.
+   */
+  icon?: LumenIconGraphic
   label: string
   value: string
 }
 
 export interface LumenCheckboxProps extends Omit<PressableProps, 'children' | 'disabled' | 'onPress'> {
+  /** Box style: `solid` (default), `tinted`, `outlined` or `compact`. */
+  appearance?: LumenCheckboxAppearance
   checked: boolean
   description?: string
   disabled?: boolean
@@ -70,6 +87,7 @@ export interface LumenCheckboxProps extends Omit<PressableProps, 'children' | 'd
 }
 
 export const LumenCheckbox = ({
+  appearance = 'solid',
   checked,
   description,
   disabled = false,
@@ -86,6 +104,8 @@ export const LumenCheckbox = ({
   const ariaChecked = indeterminate ? 'mixed' : checked
   const nextChecked = indeterminate || !checked
   const marked = indeterminate || checked
+  const box = resolveLumenCheckboxBoxAppearance(theme, appearance, marked, disabled)
+  const compact = appearance === 'compact'
 
   return (
     <Pressable
@@ -119,10 +139,10 @@ export const LumenCheckbox = ({
         {
           alignItems: 'flex-start',
           flexDirection: 'row',
-          gap: theme.spacing.sm,
+          gap: compact ? theme.spacing.xs + 2 : theme.spacing.sm,
           minHeight: 44,
           opacity: state.opacity,
-          paddingVertical: theme.spacing.sm
+          paddingVertical: compact ? theme.spacing.xs : theme.spacing.sm
         },
         typeof style === 'function' ? style(pressState) : style
       ]}
@@ -134,22 +154,23 @@ export const LumenCheckbox = ({
             importantForAccessibility="no-hide-descendants"
             style={{
               alignItems: 'center',
-              ...resolveLumenCheckboxBox(theme, marked),
+              backgroundColor: box.backgroundColor,
+              borderColor: box.borderColor,
               borderRadius: Math.min(4, theme.radii.sm),
               borderWidth: resolveLumenControlBorderWidth(theme),
-              height: checkboxBoxSize,
+              height: box.size,
               justifyContent: 'center',
-              marginTop: (checkboxLabelLineHeight - checkboxBoxSize) / 2,
+              marginTop: (checkboxLabelLineHeight - box.size) / 2,
               // The row already carries the disabled fade; the box only adds press feedback.
               opacity: resolveLumenButtonOpacity(false, pressed),
-              width: checkboxBoxSize
+              width: box.size
             }}
           >
             {marked ? (
               <LumenGlyphIcon
-                color={theme.colors.onBrand}
+                color={box.markColor}
                 icon={indeterminate ? LumenMinusIconGraphic : LumenCheckIconGraphic}
-                size={checkboxCheckSize}
+                size={box.markSize}
                 strokeWidth={3}
               />
             ) : null}
@@ -226,6 +247,8 @@ const useLumenOptionRadioKeyboard = (
 }
 
 export interface LumenRadioGroupProps extends Omit<ViewProps, 'children'> {
+  /** Option style: `ring` (default), `solid`, `trailing` or `row`. */
+  appearance?: LumenRadioAppearance
   label: string
   onValueChange: (value: string) => void
   options: readonly LumenSelectionOption[]
@@ -234,6 +257,7 @@ export interface LumenRadioGroupProps extends Omit<ViewProps, 'children'> {
 }
 
 export const LumenRadioGroup = ({
+  appearance = 'ring',
   label,
   onValueChange,
   options,
@@ -270,6 +294,47 @@ export const LumenRadioGroup = ({
         const descriptionId = option.description ? `${groupId}-description-${optionIndex}` : undefined
         const selected = value === option.value
         const state = resolveLumenSelectionState(selected, option.disabled ?? false)
+        const indicator = resolveLumenRadioIndicator(theme, appearance, selected)
+        const row = appearance === 'row'
+
+        const ring = row ? (
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ alignItems: 'center', height: radioRingSize, justifyContent: 'center', width: radioRingSize }}
+          >
+            {selected ? <LumenGlyphIcon color={theme.colors.brand} icon={LumenCheckIconGraphic} size={16} /> : null}
+          </View>
+        ) : (
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{
+              alignItems: 'center',
+              backgroundColor: indicator.backgroundColor,
+              borderColor: indicator.borderColor,
+              borderRadius: radioRingSize / 2,
+              borderWidth: 2,
+              height: radioRingSize,
+              justifyContent: 'center',
+              marginTop: 1,
+              width: radioRingSize
+            }}
+          >
+            {selected ? (
+              <View
+                style={{
+                  backgroundColor: indicator.dotColor,
+                  borderRadius: radioDotSize / 2,
+                  height: radioDotSize,
+                  width: radioDotSize
+                }}
+              />
+            ) : null}
+          </View>
+        )
+
+        const leading = appearance === 'ring' || appearance === 'solid'
 
         return (
           <Pressable
@@ -292,33 +357,19 @@ export const LumenRadioGroup = ({
             onPress={() => {
               if (!state.disabled) onValueChange(option.value)
             }}
-            style={({ pressed }) => ({
-              alignItems: 'flex-start',
-              flexDirection: 'row',
-              gap: theme.spacing.md,
-              minHeight: 44,
-              opacity: state.opacity * resolveLumenButtonOpacity(state.disabled, pressed),
-              paddingVertical: theme.spacing.sm
-            })}
+            style={({ pressed }) => [
+              {
+                alignItems: 'flex-start',
+                flexDirection: 'row',
+                gap: theme.spacing.md,
+                minHeight: 44,
+                opacity: state.opacity * resolveLumenButtonOpacity(state.disabled, pressed),
+                paddingVertical: theme.spacing.sm
+              },
+              row ? resolveLumenRadioRowStyle(theme, selected) : null
+            ]}
           >
-            <View
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              style={{
-                alignItems: 'center',
-                borderColor: selected ? theme.colors.brandSolid : theme.colors.line,
-                borderRadius: 11,
-                borderWidth: 2,
-                height: 22,
-                justifyContent: 'center',
-                marginTop: 1,
-                width: 22
-              }}
-            >
-              {selected ? (
-                <View style={{ backgroundColor: theme.colors.brandSolid, borderRadius: 5, height: 10, width: 10 }} />
-              ) : null}
-            </View>
+            {leading ? ring : null}
             <View style={{ flex: 1, gap: theme.spacing.xs }}>
               <Text
                 style={[
@@ -340,6 +391,7 @@ export const LumenRadioGroup = ({
                 </Text>
               ) : null}
             </View>
+            {leading ? null : ring}
           </Pressable>
         )
       })}
@@ -348,6 +400,13 @@ export const LumenRadioGroup = ({
 }
 
 export interface LumenSegmentedControlProps extends Omit<ViewProps, 'children'> {
+  /**
+   * Segment style. Unset keeps the standard segments, which hug their labels unless `style` stretches the control.
+   * `fill` always stretches the track and shares it equally, `compact` draws shorter, tighter segments, and `icons`
+   * draws each option's `icon` alone with its label as the accessible name; an option without an icon keeps its
+   * visible label.
+   */
+  appearance?: LumenSegmentedControlAppearance
   label: string
   onValueChange: (value: string) => void
   options: readonly LumenSelectionOption[]
@@ -357,6 +416,7 @@ export interface LumenSegmentedControlProps extends Omit<ViewProps, 'children'> 
 }
 
 export const LumenSegmentedControl = ({
+  appearance,
   label,
   onValueChange,
   options,
@@ -367,8 +427,9 @@ export const LumenSegmentedControl = ({
   ...props
 }: LumenSegmentedControlProps): ReactElement => {
   const theme = useLumenTheme()
+  const metrics = resolveLumenSegmentMetrics(theme, appearance)
   const keyboard = useLumenOptionRadioKeyboard(options, value, onValueChange)
-  const layout = resolveLumenSegmentedLayoutStyles(resolveLumenSegmentedLayout(style))
+  const layout = resolveLumenSegmentedLayoutStyles(appearance === 'fill' ? 'fill' : resolveLumenSegmentedLayout(style))
 
   return (
     <View ref={ref} {...props} style={[{ gap: theme.spacing.sm }, layout.root, style]}>
@@ -405,7 +466,8 @@ export const LumenSegmentedControl = ({
         {options.map((option, optionIndex) => {
           const selected = value === option.value
           const state = resolveLumenSelectionState(selected, option.disabled ?? false)
-          const appearance = resolveLumenSegmentAppearance(theme, selected)
+          const look = resolveLumenSegmentAppearance(theme, selected)
+          const iconOnly = appearance === 'icons' && option.icon !== undefined
 
           return (
             <Pressable
@@ -419,8 +481,8 @@ export const LumenSegmentedControl = ({
               accessibilityRole="radio"
               accessibilityState={{ checked: selected, disabled: state.disabled }}
               disabled={state.disabled}
-              // The visible segment is about 32pt tall; the slop keeps the 44pt touch target.
-              hitSlop={segmentHitSlop}
+              // The visible segment is 24 to 32pt tall; the slop keeps the 44pt touch target.
+              hitSlop={metrics.hitSlop}
               tabIndex={keyboard.tabIndex(optionIndex)}
               onKeyDown={event => {
                 keyboard.onKeyDown(optionIndex, event)
@@ -431,31 +493,37 @@ export const LumenSegmentedControl = ({
               style={({ pressed }) => [
                 {
                   alignItems: 'center',
-                  backgroundColor: appearance.backgroundColor,
+                  backgroundColor: look.backgroundColor,
                   borderRadius: Math.max(0, theme.radii.sm - 2),
+                  flexDirection: 'row',
+                  gap: theme.spacing.xs,
                   justifyContent: 'center',
                   opacity: state.disabled ? lumenSegmentDisabledOpacity : resolveLumenButtonOpacity(false, pressed),
-                  paddingHorizontal: 14,
-                  paddingVertical: 6
+                  paddingHorizontal: metrics.paddingHorizontal,
+                  paddingVertical: metrics.paddingVertical
                 },
                 layout.segment,
-                appearance.shadow
+                look.shadow
               ]}
             >
-              <Text
-                numberOfLines={1}
-                style={[
-                  {
-                    color: appearance.color,
-                    fontSize: theme.fontSizes.sm,
-                    fontWeight: String(theme.fontWeights.medium) as TextStyle['fontWeight'],
-                    lineHeight: 20
-                  },
-                  resolveLumenFontFamilyStyle(theme, Platform.OS)
-                ]}
-              >
-                {option.label}
-              </Text>
+              {option.icon ? <LumenGlyphIcon color={look.color} icon={option.icon} size={metrics.iconSize} /> : null}
+              {iconOnly ? null : (
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    {
+                      color: look.color,
+                      flexShrink: 1,
+                      fontSize: metrics.fontSize,
+                      fontWeight: String(theme.fontWeights.medium) as TextStyle['fontWeight'],
+                      lineHeight: metrics.lineHeight
+                    },
+                    resolveLumenFontFamilyStyle(theme, Platform.OS)
+                  ]}
+                >
+                  {option.label}
+                </Text>
+              )}
             </Pressable>
           )
         })}
@@ -465,6 +533,8 @@ export const LumenSegmentedControl = ({
 }
 
 export interface LumenTabsProps extends Omit<ViewProps, 'children'> {
+  /** Tab list style: `track` (default), `underline` or `pill`. */
+  appearance?: LumenTabsAppearance
   children: ReactNode
   label: string
   onValueChange: (value: string) => void
@@ -476,6 +546,7 @@ export interface LumenTabsProps extends Omit<ViewProps, 'children'> {
 }
 
 export const LumenTabs = ({
+  appearance = 'track',
   children,
   label,
   onValueChange,
@@ -497,6 +568,10 @@ export const LumenTabs = ({
   const viewportWidthRef = useRef(0)
   const reducedMotion = useLumenReducedMotion()
   const reducedMotionRef = useRef(reducedMotion)
+  const list = resolveLumenTabListAppearance(theme, appearance)
+  const underline = appearance === 'underline'
+  // Underline tabs sit on the list's line, so they drop the track inset and grow to keep the 44pt target.
+  const listInset = underline ? 0 : tabTrackInset
 
   const scrollTabIntoView = useCallback((index: number, animated: boolean): void => {
     const layout = tabLayoutsRef.current.get(index)
@@ -556,7 +631,7 @@ export const LumenTabs = ({
       <ScrollView
         accessibilityLabel={label}
         accessibilityRole="tablist"
-        contentContainerStyle={{ gap: tabTrackInset, padding: tabTrackInset }}
+        contentContainerStyle={{ gap: underline ? theme.spacing.sm : tabTrackInset, padding: listInset }}
         horizontal
         onLayout={event => {
           viewportWidthRef.current = event.nativeEvent.layout.width
@@ -566,20 +641,30 @@ export const LumenTabs = ({
         ref={tabListRef}
         showsHorizontalScrollIndicator={false}
         // The muted track hugs its tabs and scrolls once they outgrow the available width.
-        style={{
-          alignSelf: 'flex-start',
-          backgroundColor: theme.colors.surfaceMuted,
-          borderColor: 'transparent',
-          borderRadius: theme.radii.md,
-          borderWidth: resolveLumenBorderWidth(theme),
-          flexGrow: 0,
-          maxWidth: '100%'
-        }}
+        style={[
+          {
+            alignSelf: 'flex-start',
+            backgroundColor: list.backgroundColor,
+            borderColor: 'transparent',
+            borderRadius: list.borderRadius,
+            borderWidth: resolveLumenBorderWidth(theme),
+            flexGrow: 0,
+            maxWidth: '100%'
+          },
+          underline
+            ? {
+                alignSelf: 'stretch',
+                borderBottomColor: list.borderBottomColor,
+                borderBottomWidth: list.borderBottomWidth,
+                borderWidth: 0
+              }
+            : null
+        ]}
       >
         {options.map((option, optionIndex) => {
           const selected = option.value === value
           const state = resolveLumenSelectionState(selected, option.disabled ?? false)
-          const appearance = resolveLumenTabAppearance(theme, selected)
+          const look = resolveLumenTabItemAppearance(theme, appearance, selected)
           const tabId = `${tabsId}-tab-${optionIndex}`
 
           return (
@@ -616,24 +701,25 @@ export const LumenTabs = ({
                 tabInstancesRef.current[optionIndex] = instance
               }}
               // A 36pt tab plus the 4pt track inset keeps the 44pt touch target.
-              hitSlop={tabHitSlop}
+              hitSlop={underline ? undefined : tabHitSlop}
               style={({ pressed }) => [
                 {
-                  backgroundColor: appearance.backgroundColor,
-                  borderRadius: theme.radii.sm,
+                  backgroundColor: look.backgroundColor,
+                  borderRadius: look.borderRadius,
                   justifyContent: 'center',
-                  minHeight: tabMinHeight,
+                  minHeight: underline ? 44 : tabMinHeight,
                   opacity: state.opacity * resolveLumenButtonOpacity(state.disabled, pressed),
                   paddingHorizontal: theme.spacing.md,
                   paddingVertical: 7
                 },
-                appearance.shadow
+                underline ? { borderBottomColor: look.indicatorColor, borderBottomWidth: 2, paddingBottom: 5 } : null,
+                look.shadow
               ]}
             >
               <Text
                 style={[
                   {
-                    color: appearance.color,
+                    color: look.color,
                     fontSize: theme.fontSizes.sm,
                     // Web tabs use weight 650; native font weights step by 100, so tabs use semibold.
                     fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],

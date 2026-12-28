@@ -132,6 +132,8 @@ import { AdaptiveModalExample, EntranceExample, ScreenExample } from './AppStruc
 import { catalogParityExamples } from './CatalogParityExamples'
 import { useDemoArt } from './demo-art'
 import { EmbeddedShowcase } from './EmbeddedShowcase'
+import { GalleryAppearance, GalleryControl, GalleryPreview } from './GalleryControls'
+import { hasAppearance } from './gallery-appearances'
 import { MediaWorkspaceExamples } from './MediaWorkspaceExamples'
 import {
   type ComponentCategory,
@@ -249,7 +251,7 @@ const styles = StyleSheet.create({
     paddingTop: 24
   },
   discovery: {
-    gap: 16
+    gap: 8
   },
   cardFooter: {
     alignItems: 'center',
@@ -919,18 +921,7 @@ const CatalogDiscovery = ({
           />
         }
       />
-      <View style={styles.headerRow}>
-        <View style={styles.headerCopy}>
-          <ScreenHeader
-            description={
-              focusedComponent
-                ? undefined
-                : 'Find a component, or switch to the live gallery to try highlights in place.'
-            }
-            title={focusedComponent ?? 'Components'}
-          />
-        </View>
-      </View>
+      {focusedComponent && <ScreenHeader title={focusedComponent} />}
 
       {focusedComponent ? (
         <CatalogFocusPanel
@@ -941,19 +932,24 @@ const CatalogDiscovery = ({
         />
       ) : (
         <>
-          <LumenSegmentedControl
-            label="Browse components as"
-            onValueChange={value => {
-              if (isComponentsBrowseMode(value)) onBrowseModeChange(value)
-            }}
-            options={[
-              { label: 'Catalog list', value: 'list' },
-              { label: 'Live gallery', value: 'gallery' }
-            ]}
-            showLabel={false}
-            testID="components-browse-mode"
-            value={browseMode}
-          />
+          <View style={styles.catalogMeta}>
+            <LumenText variant="title" accessibilityRole="header">
+              Library
+            </LumenText>
+            <LumenSegmentedControl
+              label="Browse components as"
+              onValueChange={value => {
+                if (isComponentsBrowseMode(value)) onBrowseModeChange(value)
+              }}
+              options={[
+                { label: 'List', value: 'list' },
+                { label: 'Gallery', value: 'gallery' }
+              ]}
+              showLabel={false}
+              testID="components-browse-mode"
+              value={browseMode}
+            />
+          </View>
 
           <LumenSearchField onChangeText={onQueryChange} prompt="Search components" value={query} />
 
@@ -982,18 +978,7 @@ const CatalogDiscovery = ({
                 ? `${visibleNames.length} ${visibleNames.length === 1 ? 'component' : 'components'}`
                 : `${galleryCount} live ${galleryCount === 1 ? 'example' : 'examples'} · ${visibleNames.length} in catalog`}
             </LumenText>
-            {galleryCount !== undefined && (
-              <LumenButton
-                intent="quiet"
-                onPress={() => {
-                  onBrowseModeChange('list')
-                }}
-                size="sm"
-              >
-                Full catalog
-              </LumenButton>
-            )}
-            {galleryCount === undefined && filtered && (
+            {filtered && (
               <LumenButton intent="quiet" onPress={onClear} size="sm">
                 Reset filters
               </LumenButton>
@@ -1067,28 +1052,28 @@ interface GalleryCardProps {
 /** One live highlight: the interactive example in place, with a route to its full detail page. */
 const GalleryCard = ({ children, focusRef, name, onOpen, twoUp }: GalleryCardProps): ReactElement => {
   const theme = useLumenTheme()
-
+  const [index, select] = useState(0)
   return (
     <LumenCard
-      padding="lg"
-      style={[styles.galleryCard, twoUp && styles.galleryCardTwoUp, { gap: theme.spacing.lg }]}
+      padding="md"
+      style={[styles.galleryCard, twoUp && styles.galleryCardTwoUp, { gap: theme.spacing.sm }]}
       testID={`gallery-card-${getComponentSlug(name)}`}
     >
       <View style={styles.galleryCardHeader}>
         <LumenText accessibilityRole="header" style={{ flexShrink: 1 }} variant="label">
           {name}
         </LumenText>
-        <LumenButton
-          accessibilityLabel={`Open ${name} details`}
+        {hasAppearance(name) && <GalleryAppearance name={name} index={index} select={select} />}
+        <LumenIconButton
+          icon={LumenChevronRightIconGraphic}
+          label={`Open ${name} details`}
           intent="quiet"
           onPress={onOpen}
           ref={focusRef}
           size="sm"
-        >
-          Details
-        </LumenButton>
+        />
       </View>
-      {children}
+      {hasAppearance(name) ? <GalleryControl name={name} index={index} /> : children}
     </LumenCard>
   )
 }
@@ -1118,48 +1103,48 @@ const CatalogGallery = ({
 
   return (
     <View style={styles.sections} testID="components-gallery">
-      {componentCategories
-        .filter(definition => category === 'all' || definition.value === category)
-        .map(definition => {
-          const names = getGalleryComponentNames(definition.value)
+      <GalleryPreview>
+        {componentCategories
+          .filter(definition => category === 'all' || definition.value === category)
+          .map(definition => {
+            const names = getGalleryComponentNames(definition.value)
 
-          if (names.length === 0) return null
+            if (names.length === 0) return null
 
-          return (
-            <View key={definition.value} style={styles.section}>
-              <LumenSectionHeader
-                count={String(definition.names.length)}
-                subtitle={definition.description}
-                title={definition.label}
-              />
-              <View style={styles.galleryGrid}>
-                {names.map(name => (
-                  <GalleryCard
-                    focusRef={name === originName ? originRef : undefined}
-                    key={name}
-                    name={name}
-                    onOpen={() => {
-                      onOpenComponent(name)
-                    }}
-                    twoUp={twoUp}
-                  >
-                    {renderExample(name)}
-                  </GalleryCard>
-                ))}
+            return (
+              <View key={definition.value} style={styles.section}>
+                {category === 'all' && (
+                  <LumenSectionHeader count={String(definition.names.length)} title={definition.label} />
+                )}
+                <View style={styles.galleryGrid}>
+                  {names.map(name => (
+                    <GalleryCard
+                      focusRef={name === originName ? originRef : undefined}
+                      key={name}
+                      name={name}
+                      onOpen={() => {
+                        onOpenComponent(name)
+                      }}
+                      twoUp={twoUp}
+                    >
+                      {hasAppearance(name) ? null : renderExample(name)}
+                    </GalleryCard>
+                  ))}
+                </View>
+                <LumenButton
+                  intent="secondary"
+                  onPress={() => {
+                    onBrowseCategory(definition.value)
+                  }}
+                  size="sm"
+                  style={{ alignSelf: 'flex-start' }}
+                >
+                  {`Browse all ${definition.names.length} ${definition.label} components`}
+                </LumenButton>
               </View>
-              <LumenButton
-                intent="secondary"
-                onPress={() => {
-                  onBrowseCategory(definition.value)
-                }}
-                size="sm"
-                style={{ alignSelf: 'flex-start' }}
-              >
-                {`Browse all ${definition.names.length} ${definition.label} components`}
-              </LumenButton>
-            </View>
-          )
-        })}
+            )
+          })}
+      </GalleryPreview>
     </View>
   )
 }

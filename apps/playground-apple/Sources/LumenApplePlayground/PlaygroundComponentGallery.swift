@@ -1,3 +1,4 @@
+// cspell:words Ajustes vista previa Texto grande Espaciado compacto Comparar estados Siguiente estilo
 // cspell:words Lista Galería Controles demostración Abrir ejemplo vivo Abre completo probar cada estado Mostrar lista completa Solo envía nada
 import LumenIcons
 import LumenUI
@@ -33,7 +34,7 @@ enum PlaygroundGallery {
     /// Components drawn live inside their gallery card. Every name is a catalog entry.
     static let liveSamples: [String] = [
         "Button", "Chip", "Toggle", "Checkbox", "Slider", "Segmented control", "Search field", "Rating",
-        "Badge", "Spinner", "Progress", "Toast", "Sparkline", "Avatar", "Stat", "Gauge"
+        "Radio group", "Tabs", "Toggle group", "Text field", "Badge", "Spinner", "Progress", "Toast", "Sparkline", "Avatar", "Stat", "Gauge"
     ]
 
     static func hasLiveSample(_ name: String) -> Bool {
@@ -59,21 +60,41 @@ struct PlaygroundComponentGallery: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.playgroundLocale) private var locale
 
+    @State private var expanded = false
+    @State private var largeText = false
+    @State private var compact = false
+    @State private var compare = false
     let names: [String]
     let open: (String) -> Void
     let showList: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
-            ForEach(PlaygroundGallery.sections(for: names), id: \.category) { section in
+        let sections = PlaygroundGallery.sections(for: names)
+        VStack(alignment: .leading, spacing: LumenSpacing.md) {
+            LumenDisclosure(locale.text("Preview settings", "Ajustes de vista previa"), isExpanded: $expanded) {
+                VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                    LumenToggle(LocalizedStringKey(locale.text("Compact spacing", "Espaciado compacto")), isOn: $compact)
+                    LumenToggle(LocalizedStringKey(locale.text("Larger text", "Texto grande")), isOn: $largeText)
+                    LumenToggle(LocalizedStringKey(locale.text("Compare states", "Comparar estados")), isOn: $compare)
+                    if compare {
+                        LumenCheckbox("Default", isChecked: .constant(false), appearance: .solid)
+                        LumenCheckbox("Selected", isChecked: .constant(true), appearance: .solid)
+                        LumenCheckbox("Mixed", isChecked: .constant(false), isIndeterminate: true)
+                        LumenCheckbox("Disabled", isChecked: .constant(false)).disabled(true)
+                        LumenTextField("Email", text: .constant("demo"), errorMessage: "Enter a complete email address.")
+                        LumenButton("Saving changes", loading: true) {}
+                    }
+                }
+            }
+            ForEach(sections, id: \.category) { section in
                 VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                    LumenSectionHeader(
-                        .verbatim(section.category.localizedTitle(locale)),
-                        count: String(section.names.count)
-                    )
+                    if sections.count > 1 {
+                        LumenSectionHeader(.verbatim(section.category.localizedTitle(locale)), count: String(section.names.count))
+                    }
                     LazyVGrid(columns: columns, alignment: .leading, spacing: LumenSpacing.md) {
                         ForEach(section.names, id: \.self) { name in
-                            PlaygroundGalleryCard(name: name, open: { open(name) })
+                            PlaygroundGalleryCard(name: name, compact: compact, open: { open(name) })
+                                .dynamicTypeSize(largeText ? max(dynamicTypeSize, .xxxLarge) : dynamicTypeSize)
                         }
                     }
                 }
@@ -89,51 +110,57 @@ struct PlaygroundComponentGallery: View {
     }
 
     private var columns: [GridItem] {
-        let minimum: CGFloat = dynamicTypeSize.isAccessibilitySize ? 320 : 240
+        let minimum: CGFloat = dynamicTypeSize.isAccessibilitySize || largeText ? 320 : 260
         return [GridItem(.adaptive(minimum: minimum), spacing: LumenSpacing.md, alignment: .top)]
     }
 }
 
 private struct PlaygroundGalleryCard: View {
-    @Environment(\.lumenTheme) private var theme
     @Environment(\.playgroundLocale) private var locale
 
     let name: String
+    let compact: Bool
     let open: () -> Void
+    @State private var index = 0
+
+    private var looks: [String] {
+        switch name {
+        case "Checkbox": LumenCheckboxAppearance.allCases.map(\.rawValue)
+        case "Radio group": LumenRadioGroupAppearance.allCases.map(\.rawValue)
+        case "Tabs": LumenTabsAppearance.allCases.map(\.rawValue)
+        case "Segmented control": LumenSegmentedControlAppearance.allCases.map(\.rawValue)
+        case "Toggle": LumenToggleAppearance.allCases.map(\.rawValue)
+        case "Toggle group": LumenToggleGroupAppearance.allCases.map(\.rawValue)
+        case "Slider": LumenSliderAppearance.allCases.map(\.rawValue)
+        case "Rating": LumenRatingAppearance.allCases.map(\.rawValue)
+        case "Text field": LumenTextFieldAppearance.allCases.map(\.rawValue)
+        default: []
+        }
+    }
 
     var body: some View {
-        let live = PlaygroundGallery.hasLiveSample(name)
-        LumenCard(padding: .md, radius: .lg) {
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.sm) {
+        let look = looks.isEmpty ? "" : looks[index]
+        LumenCard(padding: compact ? .sm : .md, radius: .lg) {
+            VStack(alignment: .leading, spacing: compact ? LumenSpacing.xs : LumenSpacing.sm) {
+                HStack(spacing: LumenSpacing.xs) {
                     LumenText(.verbatim(name), variant: .label)
                         .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: LumenSpacing.xs)
-                    if live {
-                        LumenBadge(.verbatim(locale.text("Live", "En vivo")), tone: .accent)
-                    }
-                }
-                LumenSurface(tone: .muted, padding: .md, radius: .md) {
-                    Group {
-                        if live {
-                            PlaygroundGallerySample(name: name)
-                        } else {
-                            VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                                LumenIcon(name: PlaygroundCatalog.category(for: name).showcaseIcon, size: .md,
-                                          color: theme.colors.brand)
-                                LumenText(.verbatim(locale.text("Open the full example to try every state.",
-                                                                "Abre el ejemplo completo para probar cada estado.")),
-                                          variant: .caption, tone: .soft)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
+                    Spacer(minLength: 0)
+                    if !looks.isEmpty {
+                        LumenButton(.verbatim(look.capitalized + " ↻"), intent: .quiet, size: .sm) {
+                            index = (index + 1) % looks.count
                         }
+                        .accessibilityHint(Text(verbatim: locale.text("Next appearance", "Siguiente estilo")))
+                        .accessibilityIdentifier("gallery-style-" + PlaygroundComponentSearch.normalized(name))
                     }
-                    .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+                    LumenIconButton(name: .chevronRight, label: "Open example", action: open)
+                        .accessibilityLabel(Text(verbatim: locale.text("Open \(name) example", "Abrir ejemplo de \(name)")))
+                        .accessibilityIdentifier("gallery-entry-" + PlaygroundComponentSearch.normalized(name))
                 }
-                LumenButton(.verbatim(locale.text("Open example", "Abrir ejemplo")), intent: .quiet, size: .sm,
-                            action: open)
-                    .accessibilityLabel(Text(verbatim: locale.text("Open \(name) example", "Abrir ejemplo de \(name)")))
-                    .accessibilityIdentifier("gallery-entry-" + PlaygroundComponentSearch.normalized(name))
+                if PlaygroundGallery.hasLiveSample(name) {
+                    PlaygroundGallerySample(name: name, look: look)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
         }
         .accessibilityElement(children: .contain)
@@ -143,9 +170,11 @@ private struct PlaygroundGalleryCard: View {
 /// Small, local samples. State lives in each card and is never persisted.
 private struct PlaygroundGallerySample: View {
     let name: String
+    let look: String
+    @State private var formats: Set<String> = ["bold"]
     @State private var count = 0
     @State private var isOn = true
-    @State private var value = 64.0
+    @State private var value = 60.0
     @State private var choice = "week"
     @State private var text = ""
     @State private var rating = 4
@@ -165,21 +194,39 @@ private struct PlaygroundGallerySample: View {
                 LumenChip("Research", selected: !isOn, onPress: { isOn.toggle() })
             }
         case "Toggle":
-            LumenToggle("Notifications", isOn: $isOn)
+            LumenToggle("Notifications", isOn: $isOn, appearance: LumenToggleAppearance(rawValue: look))
         case "Checkbox":
-            LumenCheckbox("Reviewed", isChecked: $isOn)
+            LumenCheckbox("Reviewed", isChecked: $isOn, appearance: LumenCheckboxAppearance(rawValue: look))
+        case "Radio group":
+            LumenRadioGroup("Frequency", selection: $choice, options: [
+                LumenSelectionOption("Daily", value: "day"), LumenSelectionOption("Weekly", value: "week")
+            ], appearance: LumenRadioGroupAppearance(rawValue: look))
+        case "Tabs":
+            LumenTabs("Range", selection: $choice, options: [
+                LumenSelectionOption("Day", value: "day"), LumenSelectionOption("Week", value: "week")
+            ], appearance: LumenTabsAppearance(rawValue: look)) { selected in
+                LumenText(.verbatim(selected == "day" ? "3 updates today" : "12 updates this week"), tone: .soft)
+            }
+        case "Toggle group":
+            LumenToggleGroup("Formatting", selection: $formats, items: [
+                .init(id: "bold", label: "Bold"), .init(id: "italic", label: "Italic")
+            ], appearance: LumenToggleGroupAppearance(rawValue: look))
+        case "Text field":
+            LumenTextField("Project name", text: $text, appearance: LumenTextFieldAppearance(rawValue: look))
         case "Slider":
-            LumenSlider("Volume", value: $value, in: 0...100, step: 1, valueLabel: "\(Int(value))%")
+            LumenSlider("Volume", value: $value, in: 0...100, step: look == "continuous" ? 1 : 10,
+                        valueLabel: "\(Int(value))%", appearance: LumenSliderAppearance(rawValue: look))
         case "Segmented control":
-            LumenSegmentedControl("Range", selection: $choice, options: [
-                LumenSelectionOption("Day", value: "day"),
-                LumenSelectionOption("Week", value: "week"),
-                LumenSelectionOption("Month", value: "month")
-            ])
+            LumenSegmentedControl("Range", selection: $choice, options: look == "icons" ? [
+                LumenSelectionOption("Day", value: "day") { LumenIcon(name: .sun, size: .sm) },
+                LumenSelectionOption("Week", value: "week") { LumenIcon(name: .calendar, size: .sm) }
+            ] : [
+                LumenSelectionOption("Day", value: "day"), LumenSelectionOption("Week", value: "week")
+            ], showsLabel: false, appearance: LumenSegmentedControlAppearance(rawValue: look))
         case "Search field":
             LumenSearchField("Search samples", text: $text)
         case "Rating":
-            LumenRating("Sample rating", value: $rating)
+            LumenRating("Sample rating", value: $rating, appearance: LumenRatingAppearance(rawValue: look))
         case "Badge":
             FlowLayout {
                 LumenBadge("Ready", tone: .success)

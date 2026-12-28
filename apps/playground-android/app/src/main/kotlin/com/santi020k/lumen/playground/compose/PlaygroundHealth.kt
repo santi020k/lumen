@@ -1,40 +1,40 @@
+// cspell:words Categorías promedio sobre bajo salud Toca compararla frente detrás
 package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenBadge
 import com.santi020k.lumen.LumenBadgeTone
-import com.santi020k.lumen.LumenBarChart
+import com.santi020k.lumen.LumenBadgeVariant
 import com.santi020k.lumen.LumenCard
-import com.santi020k.lumen.LumenChartDatum
-import com.santi020k.lumen.LumenChartSelection
-import com.santi020k.lumen.LumenChartSeries
-import com.santi020k.lumen.LumenChartTone
-import com.santi020k.lumen.LumenChartX
-import com.santi020k.lumen.LumenChip
-import com.santi020k.lumen.LumenMetricTone
+import com.santi020k.lumen.LumenIcon
+import com.santi020k.lumen.LumenIconResource
+import com.santi020k.lumen.LumenIconSize
+import com.santi020k.lumen.LumenIcons
+import com.santi020k.lumen.LumenListRow
 import com.santi020k.lumen.LumenProgress
 import com.santi020k.lumen.LumenSpacing
-import com.santi020k.lumen.LumenStat
-import com.santi020k.lumen.LumenStatDensity
 import com.santi020k.lumen.LumenSurfacePadding
 import com.santi020k.lumen.LumenText
 import com.santi020k.lumen.LumenTextTone
@@ -88,19 +88,20 @@ internal fun compareCatalogCategory(catalog: List<CatalogCategorySummary>, name:
 }
 
 /** Readable comparison copy, such as "6.4 above average" or "Matches the average". */
-internal fun catalogAverageDifferenceLabel(difference: Double): String {
-    val rounded = String.format(Locale.US, "%.1f", kotlin.math.abs(difference))
+internal fun catalogAverageDifferenceLabel(difference: Double, spanish: Boolean = false): String {
+    val locale = if (spanish) Locale.forLanguageTag("es") else Locale.US
+    val rounded = String.format(locale, "%.1f", kotlin.math.abs(difference))
     return when {
-        rounded == "0.0" -> "Matches the average"
-        difference > 0 -> "$rounded above average"
-        else -> "$rounded below average"
+        kotlin.math.abs(difference) < 0.05 -> if (spanish) "En el promedio" else "Matches the average"
+        difference > 0 -> if (spanish) "$rounded sobre el promedio" else "$rounded above average"
+        else -> if (spanish) "$rounded bajo el promedio" else "$rounded below average"
     }
 }
 
 /**
- * The Health dashboard: one featured metric with compact companions, live catalog categories
- * that select the chart's detail, and a comparison of the selected category with the catalog.
- * Wide windows pair the chart with its detail; phones stack them.
+ * The Health dashboard: one adaptive summary of the catalog, a touch-selectable distribution of
+ * horizontal bars with full category names, and a comparison of the selected category with the
+ * catalog. Wide windows pair the distribution with its comparison; phones stack them.
  */
 @Composable
 internal fun CatalogHealthDashboard(wide: Boolean, catalog: List<CatalogCategorySummary>) {
@@ -110,145 +111,195 @@ internal fun CatalogHealthDashboard(wide: Boolean, catalog: List<CatalogCategory
     val onSelect: (String) -> Unit = { selectedName = it }
 
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xl)) {
-        HealthMetrics(wide, summary)
-        PlaygroundOpenSection(
-            title = "Categories",
-            subtitle = "Tap a category to compare it with the catalog",
-            count = catalog.size.toString()
-        ) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Health categories" },
-                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
-                verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
-            ) {
-                catalog.forEach { category ->
-                    val isSelected = category.name == comparison?.name
-                    LumenChip(
-                        label = category.name,
-                        modifier = Modifier.semantics { selected = isSelected },
-                        selected = isSelected,
-                        onClick = { onSelect(category.name) }
-                    )
-                }
-            }
-        }
-        val chart: @Composable () -> Unit = { HealthDistributionChart(catalog, comparison?.name, onSelect) }
-        val detail: @Composable () -> Unit = { if (comparison != null) HealthCategoryDetail(comparison, summary) }
+        HealthSummary(summary)
+        val distribution: @Composable () -> Unit = { HealthDistribution(catalog, comparison, onSelect) }
+        val detail: @Composable () -> Unit = { if (comparison != null) HealthCategoryDetail(comparison) }
         if (wide) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xl)) {
-                Box(Modifier.weight(1.2f)) { chart() }
+                Box(Modifier.weight(1.2f)) { distribution() }
                 Box(Modifier.weight(1f)) { detail() }
             }
         } else {
-            chart()
+            distribution()
             detail()
         }
     }
 }
 
+/** Total, categories and average in one card: one row normally, stacked at large text sizes. */
 @Composable
-private fun HealthMetrics(wide: Boolean, summary: CatalogHealthSummary) {
-    val largeText = LocalDensity.current.fontScale >= 1.5f
-    val featured: @Composable (Modifier) -> Unit = { modifier ->
-        LumenStat(
-            label = "Components",
-            value = summary.total.toString(),
-            modifier = modifier,
-            detail = "Across ${summary.categories} categories in lumen-compose $playgroundLumenVersion",
-            tone = LumenMetricTone.Brand
-        )
-    }
-    val compact = listOf(
-        PlaygroundMetric("Categories", summary.categories.toString()),
-        PlaygroundMetric("Average", String.format(Locale.US, "%.1f", summary.average), detail = "Per category")
+private fun HealthSummary(summary: CatalogHealthSummary) {
+    val colors = LocalLumenTheme.current.colors
+    val largeText = LocalDensity.current.fontScale >= 1.2f
+    val spanish = LocalPlaygroundLanguage.current == PlaygroundLanguage.Spanish
+    val average = String.format(if (spanish) Locale.forLanguageTag("es") else Locale.US, "%.1f", summary.average)
+    val items = listOf(
+        HealthSummaryItem(LumenIcons.Blocks, summary.total.toString(), tr("Components", "Componentes"), colors.brand),
+        HealthSummaryItem(LumenIcons.Tags, summary.categories.toString(), tr("Categories", "Categorías"), colors.accent),
+        HealthSummaryItem(LumenIcons.ChartColumn, average, tr("Average", "Promedio"), colors.inkSoft)
     )
-    if (wide && !largeText) {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-            featured(Modifier.weight(1f).fillMaxHeight())
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                compact.forEach { metric -> HealthCompactStat(metric, Modifier.fillMaxWidth()) }
+    LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Md) {
+        if (largeText) {
+            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                items.forEach { HealthSummaryCell(it, Modifier.fillMaxWidth()) }
             }
-        }
-    } else {
-        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-            featured(Modifier.fillMaxWidth())
-            // Phones pair the compact metrics; accessibility text sizes give each its own row.
-            compact.chunked(if (largeText) 1 else 2).forEach { row ->
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                    row.forEach { metric -> HealthCompactStat(metric, Modifier.weight(1f).fillMaxHeight()) }
-                }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                items.forEach { HealthSummaryCell(it, Modifier.weight(1f)) }
             }
         }
     }
 }
 
-@Composable
-private fun HealthCompactStat(metric: PlaygroundMetric, modifier: Modifier) {
-    LumenStat(metric.label, metric.value, modifier, detail = metric.detail, density = LumenStatDensity.Compact)
-}
+private data class HealthSummaryItem(val icon: LumenIconResource, val value: String, val label: String, val tint: Color)
 
 @Composable
-private fun HealthDistributionChart(
+private fun HealthSummaryCell(item: HealthSummaryItem, modifier: Modifier) {
+    Column(
+        modifier = modifier.clearAndSetSemantics { contentDescription = "${item.label}: ${item.value}" },
+        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+            LumenIcon(item.icon, contentDescription = null, size = LumenIconSize.Sm, tint = item.tint)
+            LumenText(item.value, variant = LumenTextVariant.Title)
+        }
+        LumenText(item.label, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+    }
+}
+
+/**
+ * Horizontal bars, largest first, so every full category name stays readable instead of
+ * colliding on an x-axis. The selected category's count and share sit beside the title.
+ */
+@Composable
+private fun HealthDistribution(
     catalog: List<CatalogCategorySummary>,
-    selectedName: String?,
+    selected: CatalogCategoryComparison?,
     onSelect: (String) -> Unit
 ) {
     val ordered = remember(catalog) { catalog.sortedByDescending { it.componentCount } }
-    val series = remember(ordered) {
-        LumenChartSeries(
-            id = "catalog",
-            label = "Components",
-            tone = LumenChartTone.Accent,
-            data = ordered.map { LumenChartDatum(it.name, LumenChartX.Category(it.name), it.componentCount.toDouble()) }
+    val largest = (ordered.firstOrNull()?.componentCount ?: 0).coerceAtLeast(1)
+    val total = catalog.sumOf { it.componentCount }
+    val colors = LocalLumenTheme.current.colors
+    val listDescription = tr("Health categories", "Categorías de salud")
+    val selectedBadge: (@Composable () -> Unit)? = selected?.let { current ->
+        val badge = tr("${current.count} · ${current.sharePercent}%", "${current.count} · ${current.sharePercent} %")
+        val spoken = tr(
+            "${current.name}: ${current.count} components, ${current.sharePercent}% of the catalog",
+            "${current.name}: ${current.count} componentes, ${current.sharePercent} % del catálogo"
         )
-    }
-    PlaygroundOpenSection(title = "Catalog distribution", subtitle = "Components per category, largest first") {
-        LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
-            LumenBarChart(
-                series = listOf(series),
-                label = "Component counts for every Android catalog category",
-                showData = false,
-                selection = selectedName?.let { LumenChartSelection("catalog", LumenChartX.Category(it)) },
-                onSelectionChange = { selection ->
-                    (selection.x as? LumenChartX.Category)?.let { onSelect(it.value) }
-                }
+        val content: @Composable () -> Unit = {
+            LumenBadge(
+                badge,
+                modifier = Modifier.semantics {
+                    contentDescription = spoken
+                    liveRegion = LiveRegionMode.Polite
+                },
+                tone = LumenBadgeTone.Accent
             )
+        }
+        content
+    }
+    PlaygroundOpenSection(
+        title = tr("Distribution", "Distribución"),
+        subtitle = tr("Tap a category to compare it with the catalog", "Toca una categoría para compararla con el catálogo"),
+        actions = selectedBadge
+    ) {
+        LumenCard(
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = listDescription },
+            padding = LumenSurfacePadding.Sm
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+                ordered.forEach { category ->
+                    val isSelected = category.name == selected?.name
+                    val share = if (total == 0) 0 else (category.componentCount * 100.0 / total).roundToInt()
+                    val shareText = tr("$share% of the catalog", "$share % del catálogo")
+                    LumenListRow(
+                        modifier = Modifier.semantics { stateDescription = shareText },
+                        leading = {
+                            LumenIcon(
+                                catalogCategoryIcon(category.name),
+                                contentDescription = null,
+                                size = LumenIconSize.Md,
+                                tint = if (isSelected) colors.brand else colors.inkSoft
+                            )
+                        },
+                        trailing = {
+                            LumenText(
+                                category.componentCount.toString(),
+                                variant = LumenTextVariant.Label,
+                                tone = if (isSelected) LumenTextTone.Default else LumenTextTone.Muted
+                            )
+                        },
+                        selected = isSelected,
+                        onClick = { onSelect(category.name) }
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+                            LumenText(
+                                category.name,
+                                variant = LumenTextVariant.Label,
+                                tone = if (isSelected) LumenTextTone.Default else LumenTextTone.Soft
+                            )
+                            Box(Modifier.clearAndSetSemantics { }) {
+                                LumenProgress(
+                                    value = category.componentCount.toFloat(),
+                                    max = largest.toFloat()
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun HealthCategoryDetail(comparison: CatalogCategoryComparison, summary: CatalogHealthSummary) {
+private fun HealthCategoryDetail(comparison: CatalogCategoryComparison) {
+    val spanish = LocalPlaygroundLanguage.current == PlaygroundLanguage.Spanish
     val description = playgroundSections.firstOrNull { it.title == comparison.name }?.description
+    val gap = comparison.largestCount - comparison.count
     PlaygroundOpenSection(
-        title = comparison.name,
-        subtitle = description,
-        actions = { LumenBadge("#${comparison.rank} of ${comparison.categories}", tone = LumenBadgeTone.Accent) }
+        title = tr("Comparison", "Comparación"),
+        subtitle = tr("The selected category against the catalog", "La categoría elegida frente al catálogo")
     ) {
         LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
-            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                    HealthCompactStat(
-                        PlaygroundMetric("Components", comparison.count.toString()),
-                        Modifier.weight(1f).fillMaxHeight()
+            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    LumenIcon(
+                        catalogCategoryIcon(comparison.name),
+                        contentDescription = null,
+                        size = LumenIconSize.Lg,
+                        tint = LocalLumenTheme.current.colors.brand
                     )
-                    HealthCompactStat(
-                        PlaygroundMetric("Share", "${comparison.sharePercent}%", detail = "of ${summary.total}"),
-                        Modifier.weight(1f).fillMaxHeight()
+                    LumenText(comparison.name, Modifier.weight(1f), variant = LumenTextVariant.Title)
+                    LumenBadge(
+                        tr("#${comparison.rank} of ${comparison.categories}", "#${comparison.rank} de ${comparison.categories}"),
+                        tone = LumenBadgeTone.Accent
                     )
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                    LumenText("Compared with the largest category", variant = LumenTextVariant.Label)
-                    LumenProgress(
-                        value = comparison.count.toFloat(),
-                        max = comparison.largestCount.coerceAtLeast(1).toFloat(),
-                        label = "${comparison.name} compared with the largest category"
+                if (description != null) {
+                    LumenText(description, tone = LumenTextTone.Soft)
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                    verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+                ) {
+                    LumenBadge(
+                        catalogAverageDifferenceLabel(comparison.differenceFromAverage, spanish),
+                        tone = if (comparison.differenceFromAverage >= 0) LumenBadgeTone.Success else LumenBadgeTone.Warning,
+                        variant = LumenBadgeVariant.Outline
                     )
-                    LumenText(
-                        "${comparison.count} of ${comparison.largestCount} · " +
-                            catalogAverageDifferenceLabel(comparison.differenceFromAverage),
-                        variant = LumenTextVariant.Caption,
-                        tone = LumenTextTone.Muted
+                    LumenBadge(
+                        if (gap == 0) {
+                            tr("Largest category", "Categoría más grande")
+                        } else {
+                            tr("$gap behind the largest", "$gap detrás de la más grande")
+                        },
+                        variant = LumenBadgeVariant.Outline
                     )
                 }
             }

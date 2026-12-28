@@ -5,7 +5,6 @@ import {
   LumenButton,
   LumenCard,
   LumenCheckbox,
-  LumenChip,
   LumenEmptyState,
   LumenErrorState,
   LumenFieldGroup,
@@ -24,6 +23,7 @@ import {
   LumenSpinner,
   LumenStatusBar,
   LumenSurface,
+  LumenTabs,
   LumenText,
   LumenTextarea,
   LumenTextField,
@@ -517,129 +517,125 @@ const ExamplesScreen = ({
   return (
     <ScreenScroll testID="examples-screen">
       <ScreenHeader title="Examples" />
-      <View
-        accessibilityLabel="Example pattern"
-        style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}
+      <LumenTabs
+        appearance="underline"
+        label="Example pattern"
+        value={pattern}
+        options={examplePatternOptions.map(({ label, value }) => ({ label, value }))}
+        onValueChange={next => {
+          const option = examplePatternOptions.find(item => item.value === next)
+          if (option) onPatternChange(option.value)
+        }}
       >
-        {examplePatternOptions.map(option => (
-          <LumenChip
-            key={option.value}
-            label={option.label}
-            onPress={() => {
-              onPatternChange(option.value)
-            }}
-            selected={option.value === pattern}
-          />
-        ))}
-      </View>
-      <View style={{ gap: theme.spacing.xl }}>
-        {pattern === 'motion' && <MotionExample reducedMotion={accessibility.reduceMotion} />}
+        <View style={{ gap: theme.spacing.xl }}>
+          {pattern === 'motion' && <MotionExample reducedMotion={accessibility.reduceMotion} />}
 
-        {pattern === 'release' && (
-          <View style={styles.patternStack}>
+          {pattern === 'release' && (
+            <View style={styles.patternStack}>
+              <View style={styles.section}>
+                <LumenSectionHeader
+                  subtitle="Prepare a local package review with explicit validation and completion feedback."
+                  title="Release checklist"
+                />
+                <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
+                  <LumenCheckbox
+                    checked={approved}
+                    description="Review labels, focus order, touch targets, and status announcements."
+                    label="Accessibility review complete"
+                    onCheckedChange={setApproved}
+                  />
+                  <LumenStatusBar
+                    message={approved ? 'Release ready for final review' : 'Accessibility review required'}
+                    tone={approved ? 'success' : 'warning'}
+                  />
+                  <LumenButton
+                    disabled={!approved}
+                    onPress={() => {
+                      updateExampleState('success')
+                    }}
+                  >
+                    Prepare release
+                  </LumenButton>
+                </LumenCard>
+              </View>
+              <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
+            </View>
+          )}
+
+          {pattern === 'health' && (
+            <View style={styles.patternStack}>
+              <HealthDashboard onBrowseCategory={onBrowseCategory} />
+              <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
+            </View>
+          )}
+
+          {pattern === 'profile' && (
             <View style={styles.section}>
               <LumenSectionHeader
-                subtitle="Prepare a local package review with explicit validation and completion feedback."
-                title="Release checklist"
+                subtitle="Profile details and local preferences remain editable and recoverable."
+                title="Contributor onboarding"
               />
               <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
-                <LumenCheckbox
-                  checked={approved}
-                  description="Review labels, focus order, touch targets, and status announcements."
-                  label="Accessibility review complete"
-                  onCheckedChange={setApproved}
+                <LumenFieldGroup
+                  errorMessage={profileName.trim().length === 0 ? 'Enter a display name.' : undefined}
+                  label="Display name"
+                >
+                  <LumenTextField
+                    onChangeText={value => {
+                      setProfileName(value)
+
+                      setProfileSaved(false)
+                    }}
+                    value={profileName}
+                  />
+                </LumenFieldGroup>
+                <LumenSegmentedControl
+                  label="Primary role"
+                  onValueChange={value => {
+                    setProfileRole(value)
+
+                    setProfileSaved(false)
+                  }}
+                  options={[
+                    { label: 'Design', value: 'designer' },
+                    { label: 'Develop', value: 'developer' },
+                    { label: 'Review', value: 'reviewer' }
+                  ]}
+                  value={profileRole}
                 />
-                <LumenStatusBar
-                  message={approved ? 'Release ready for final review' : 'Accessibility review required'}
-                  tone={approved ? 'success' : 'warning'}
+                <LumenToggle
+                  description="This changes local demonstration state only."
+                  label="Show release update examples"
+                  onValueChange={value => {
+                    setUpdatesEnabled(value)
+
+                    setProfileSaved(false)
+                  }}
+                  value={updatesEnabled}
                 />
                 <LumenButton
-                  disabled={!approved}
+                  disabled={profileName.trim().length === 0}
                   onPress={() => {
-                    updateExampleState('success')
+                    setProfileSaved(true)
                   }}
                 >
-                  Prepare release
+                  Save profile
                 </LumenButton>
+                {profileSaved && (
+                  <LumenToast
+                    description={`${profileName} is ready to ${profileRole}.`}
+                    onDismiss={() => {
+                      setProfileSaved(false)
+                    }}
+                    title="Contributor profile saved"
+                    variant="success"
+                  />
+                )}
               </LumenCard>
             </View>
-            <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
-          </View>
-        )}
-
-        {pattern === 'health' && (
-          <View style={styles.patternStack}>
-            <HealthDashboard onBrowseCategory={onBrowseCategory} />
-            <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
-          </View>
-        )}
-
-        {pattern === 'profile' && (
-          <View style={styles.section}>
-            <LumenSectionHeader
-              subtitle="Profile details and local preferences remain editable and recoverable."
-              title="Contributor onboarding"
-            />
-            <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
-              <LumenFieldGroup
-                errorMessage={profileName.trim().length === 0 ? 'Enter a display name.' : undefined}
-                label="Display name"
-              >
-                <LumenTextField
-                  onChangeText={value => {
-                    setProfileName(value)
-
-                    setProfileSaved(false)
-                  }}
-                  value={profileName}
-                />
-              </LumenFieldGroup>
-              <LumenSegmentedControl
-                label="Primary role"
-                onValueChange={value => {
-                  setProfileRole(value)
-
-                  setProfileSaved(false)
-                }}
-                options={[
-                  { label: 'Design', value: 'designer' },
-                  { label: 'Develop', value: 'developer' },
-                  { label: 'Review', value: 'reviewer' }
-                ]}
-                value={profileRole}
-              />
-              <LumenToggle
-                description="This changes local demonstration state only."
-                label="Show release update examples"
-                onValueChange={value => {
-                  setUpdatesEnabled(value)
-
-                  setProfileSaved(false)
-                }}
-                value={updatesEnabled}
-              />
-              <LumenButton
-                disabled={profileName.trim().length === 0}
-                onPress={() => {
-                  setProfileSaved(true)
-                }}
-              >
-                Save profile
-              </LumenButton>
-              {profileSaved && (
-                <LumenToast
-                  description={`${profileName} is ready to ${profileRole}.`}
-                  onDismiss={() => {
-                    setProfileSaved(false)
-                  }}
-                  title="Contributor profile saved"
-                  variant="success"
-                />
-              )}
-            </LumenCard>
-          </View>
-        )}
-      </View>
+          )}
+        </View>
+      </LumenTabs>
     </ScreenScroll>
   )
 }

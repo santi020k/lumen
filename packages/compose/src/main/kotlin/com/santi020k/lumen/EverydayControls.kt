@@ -200,6 +200,15 @@ fun LumenToggleButton(
     label: String, pressed: Boolean, onPressedChange: (Boolean) -> Unit, modifier: Modifier = Modifier,
     icon: LumenIconResource? = null, iconOnly: Boolean = false, enabled: Boolean = true
 ) {
+    LumenToggleButtonImpl(label, pressed, onPressedChange, modifier, icon, iconOnly, enabled, LumenToggleGroupAppearance.Connected)
+}
+
+/** The toggle button, drawn for one group [appearance]; [LumenToggleGroupAppearance.Connected] is the standalone look. */
+@Composable
+private fun LumenToggleButtonImpl(
+    label: String, pressed: Boolean, onPressedChange: (Boolean) -> Unit, modifier: Modifier,
+    icon: LumenIconResource?, iconOnly: Boolean, enabled: Boolean, appearance: LumenToggleGroupAppearance
+) {
     val disabled = !enabled
     if (lumenInToolbar()) {
         LumenToolbarToggleButton(label, pressed, onPressedChange, modifier, icon, iconOnly, disabled)
@@ -210,10 +219,10 @@ fun LumenToggleButton(
     val down by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
     val active = pressed || down
-    val shape = lumenScopedShape(LumenSurfaceRadius.Sm)
+    val shape = if (appearance == LumenToggleGroupAppearance.Pill) CircleShape else lumenScopedShape(LumenSurfaceRadius.Sm)
     val fill by animateColorAsState(if (active) colors.brandSoft else Color.Transparent, lumenTween(LumenMotion.StandardDurationMillis), label = "toggle fill")
     Row(modifier.heightIn(min = LumenMinTouchTarget).widthIn(min = LumenMinTouchTarget)
-        .clip(shape).background(fill).border(1.dp, if (active) colors.brand.copy(alpha = 0.28f) else Color.Transparent, shape)
+        .clip(shape).background(fill).border(1.dp, lumenToggleButtonBorder(colors, appearance, active), shape)
         .toggleable(pressed, interactionSource = interaction, indication = null, enabled = !disabled, role = Role.Button, onValueChange = onPressedChange)
         .semantics(mergeDescendants = true) { contentDescription = label }
         .lumenFocusRing(focused && !disabled, colors.brand, shape).alpha(if (disabled) 0.6f else 1f)
@@ -226,23 +235,35 @@ fun LumenToggleButton(
     }
 }
 
-/** Independent pressed values; native Tab/directional focus skips disabled buttons. */
+/**
+ * Independent pressed values; native Tab/directional focus skips disabled buttons. [appearance]
+ * changes only how the group is drawn: [LumenToggleGroupAppearance.Connected] frames the buttons in
+ * one box, [LumenToggleGroupAppearance.Separated] gives each button its own edge, and
+ * [LumenToggleGroupAppearance.Pill] draws separate rounded buttons. Inside a toolbar every appearance
+ * takes the toolbar look.
+ */
 @Composable
 fun LumenToggleGroup(label: String, items: List<LumenToggleOption>, pressed: Set<String>, onPressedChange: (Set<String>) -> Unit,
-    modifier: Modifier = Modifier, enabled: Boolean = true) {
+    modifier: Modifier = Modifier, enabled: Boolean = true,
+    appearance: LumenToggleGroupAppearance = LumenToggleGroupAppearance.Connected) {
     val disabled = !enabled
     require(items.map { it.value }.distinct().size == items.size) { "Toggle values must be unique." }
     val colors = LocalLumenTheme.current.colors
     val shape = lumenScopedShape(LumenSurfaceRadius.Md)
     // Inside a toolbar the group is spacing, not a box: it drops its frame and sits 2 dp apart.
     val toolbar = lumenInToolbar()
-    val gap = if (toolbar) LumenToolbarMetrics.Gap else LumenSpacing.Xs
-    FlowRow(modifier.then(if (toolbar) Modifier else Modifier.background(colors.surface, shape).border(1.dp, colors.line, shape).padding(LumenSpacing.Xs))
+    val framed = !toolbar && appearance == LumenToggleGroupAppearance.Connected
+    val gap = when {
+        toolbar -> LumenToolbarMetrics.Gap
+        framed -> LumenSpacing.Xs
+        else -> LumenSpacing.Sm
+    }
+    FlowRow(modifier.then(if (framed) Modifier.background(colors.surface, shape).border(1.dp, colors.line, shape).padding(LumenSpacing.Xs) else Modifier)
         .semantics { contentDescription = label; isTraversalGroup = true },
         horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
         items.forEach { item -> key(item.value) {
-            LumenToggleButton(item.label, item.value in pressed, { onPressedChange(lumenToggleSelection(pressed, item.value)) }, icon = item.icon,
-                enabled = !disabled && !item.disabled)
+            LumenToggleButtonImpl(item.label, item.value in pressed, { onPressedChange(lumenToggleSelection(pressed, item.value)) }, Modifier,
+                item.icon, false, !disabled && !item.disabled, appearance)
         } }
     }
 }

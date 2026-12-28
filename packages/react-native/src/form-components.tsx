@@ -20,7 +20,13 @@ import { LumenBrandGradientFill } from './brand-fill.js'
 import { useLumenFieldFocus } from './field-context.js'
 import { useLumenFieldFrame } from './field-frame-hook.js'
 import { LumenFieldFrameLabel } from './field-layout.js'
-import { lumenSwitchMetrics, resolveLumenSearchFieldState, resolveLumenSwitchColors } from './form-recipes.js'
+import {
+  type LumenToggleAppearance,
+  resolveLumenSearchFieldState,
+  resolveLumenSwitchColors,
+  resolveLumenSwitchGlyphColor,
+  resolveLumenSwitchMetrics
+} from './form-recipes.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenSwitchRef, LumenTextInputRef, LumenViewRef } from './native-ref-types.js'
@@ -33,6 +39,7 @@ import {
   resolveLumenFontFamilyStyle,
   resolveLumenShadowStyle
 } from './recipes.js'
+import { LumenCheckIconGraphic } from './static-icons/check.generated.js'
 import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.generated.js'
 import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
@@ -47,6 +54,11 @@ const searchIconSize = 16
 const searchFieldMinHeight = 44
 
 export interface LumenToggleProps extends Omit<SwitchProps, 'onValueChange' | 'value'> {
+  /**
+   * Switch style: `standard` (default, the platform switch on iOS and Android), `compact` or `icon`. `compact` and
+   * `icon` draw the Lumen switch on every platform; the hidden `Switch` still receives `ref`.
+   */
+  appearance?: LumenToggleAppearance
   description?: string
   label: string
   onValueChange: (value: boolean) => void
@@ -60,16 +72,19 @@ export interface LumenToggleProps extends Omit<SwitchProps, 'onValueChange' | 'v
  * web renderer draws the Lumen switch itself. The row stays the single interactive switch.
  */
 const LumenWebSwitchVisual = ({
+  appearance,
   disabled,
   style,
   value
 }: {
+  appearance: LumenToggleAppearance
   disabled: boolean
   style: SwitchProps['style']
   value: boolean
 }): ReactElement => {
   const theme = useLumenTheme()
   const colors = resolveLumenSwitchColors(theme, value)
+  const metrics = resolveLumenSwitchMetrics(appearance)
   const borderWidth = resolveLumenControlBorderWidth(theme)
   // The checked track takes the brand gradient under a transparent edge; a disabled track stays solid.
   const gradient = value && !disabled ? theme.appearance?.brandGradient : undefined
@@ -88,12 +103,12 @@ const LumenWebSwitchVisual = ({
           borderRadius: theme.radii.full,
           borderWidth,
           flexDirection: 'row',
-          height: lumenSwitchMetrics.trackHeight,
+          height: metrics.trackHeight,
           // Flex alignment mirrors the knob in right-to-left layouts without reading the direction.
           justifyContent: value ? 'flex-end' : 'flex-start',
           opacity: disabled ? lumenControlMetrics.disabledOpacity : 1,
-          paddingHorizontal: (lumenSwitchMetrics.trackHeight - 2 * borderWidth - lumenSwitchMetrics.knob) / 2,
-          width: lumenSwitchMetrics.trackWidth
+          paddingHorizontal: (metrics.trackHeight - 2 * borderWidth - metrics.knob) / 2,
+          width: metrics.trackWidth
         },
         style
       ]}
@@ -104,20 +119,32 @@ const LumenWebSwitchVisual = ({
       <View
         style={[
           {
+            alignItems: 'center',
             backgroundColor: colors.knob,
             borderRadius: theme.radii.full,
-            height: lumenSwitchMetrics.knob,
-            width: lumenSwitchMetrics.knob
+            height: metrics.knob,
+            justifyContent: 'center',
+            width: metrics.knob
           },
           colors.knobShadow ? resolveLumenShadowStyle(theme, 'sm') : null
         ]}
-      />
+      >
+        {metrics.glyph > 0 ? (
+          <LumenGlyphIcon
+            color={resolveLumenSwitchGlyphColor(theme, value)}
+            icon={value ? LumenCheckIconGraphic : LumenXIconGraphic}
+            size={metrics.glyph}
+            strokeWidth={3}
+          />
+        ) : null}
+      </View>
     </View>
   )
 }
 
 export const LumenToggle = ({
   accessibilityHint,
+  appearance = 'standard',
   description,
   disabled = false,
   label,
@@ -130,6 +157,7 @@ export const LumenToggle = ({
 }: LumenToggleProps): ReactElement => {
   const theme = useLumenTheme()
   const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
+  const drawn = Platform.OS === 'web' || appearance !== 'standard'
   // Keep the real Switch on web for the existing ref and SwitchProps contract. Its custom visual
   // covers it; the outer Pressable remains the only interactive and accessible control.
   const control = (
@@ -138,12 +166,12 @@ export const LumenToggle = ({
       {...props}
       accessibilityElementsHidden
       aria-hidden
-      disabled={disabled || Platform.OS === 'web'}
+      disabled={disabled || drawn}
       importantForAccessibility="no-hide-descendants"
       ios_backgroundColor={theme.colors.surfaceStrong}
       pointerEvents="none"
       style={
-        Platform.OS === 'web'
+        drawn
           ? { height: '100%', left: 0, opacity: 0, position: 'absolute', top: 0, width: '100%' }
           : [{ opacity: disabled ? lumenControlMetrics.disabledOpacity : 1 }, style]
       }
@@ -190,9 +218,9 @@ export const LumenToggle = ({
           ) : null}
         </View>
       ) : null}
-      {Platform.OS === 'web' ? (
+      {drawn ? (
         <View>
-          <LumenWebSwitchVisual disabled={disabled} style={style} value={value} />
+          <LumenWebSwitchVisual appearance={appearance} disabled={disabled} style={style} value={value} />
           {control}
         </View>
       ) : (
