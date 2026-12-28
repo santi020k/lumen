@@ -48,6 +48,7 @@
       "outputLogs": "errors-only"
     },
     "//#check:registry": {
+      "dependsOn": ["@santi020k/lumen#build"],
       "outputLogs": "errors-only"
     },
     "clean": {
