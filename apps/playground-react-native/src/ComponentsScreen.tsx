@@ -102,6 +102,17 @@ import {
   type LumenPhoneNumber
 } from '@santi020k/lumen-react-native/phone'
 import {
+  LumenColorScale,
+  LumenDataLegend,
+  LumenGaugeChart,
+  LumenMetricComparisonCard,
+  LumenProgressRing,
+  LumenRadarChart,
+  LumenSlopeChart,
+  LumenTreemap,
+  LumenWaffleChart
+} from '@santi020k/lumen-react-native/summary-charts'
+import {
   type ComponentRef,
   Fragment,
   type ReactElement,
@@ -195,7 +206,16 @@ const chartNames = [
   'Dumbbell chart',
   'Heatmap',
   'Range chart',
-  'Combo chart'
+  'Combo chart',
+  'Waffle chart',
+  'Slope chart',
+  'Data legend',
+  'Radar chart',
+  'Treemap',
+  'Color scale',
+  'Gauge chart',
+  'Progress ring',
+  'Metric comparison card'
 ] as const
 
 const styles = StyleSheet.create({
@@ -494,6 +514,117 @@ const IntervalChartExamples = ({ isVisible }: { isVisible: (name: string) => boo
   </>
 )
 
+/** One traffic scenario keeps the summary charts comparable across examples. */
+const trafficSources = [
+  { label: 'Search', value: 48, tone: 'series-1' },
+  { label: 'Direct', value: 32, tone: 'series-2' },
+  { label: 'Referral', value: 20, tone: 'series-3' }
+] as const
+
+const formatPercent = (value: number): string => `${value}%`
+
+const SummaryChartExamples = ({ isVisible }: { isVisible: (name: string) => boolean }): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <>
+      {isVisible('Waffle chart') && (
+        <LumenWaffleChart
+          testID="component-waffle-chart"
+          label="Traffic by source"
+          description="Share of weekly visits · each cell is one percent"
+          data={trafficSources}
+          formatValue={value => `${value} visits`}
+        />
+      )}
+      {isVisible('Slope chart') && (
+        <LumenSlopeChart
+          testID="component-slope-chart"
+          label="Weekly traffic change"
+          description="Share of visits · last week to this week"
+          formatValue={formatPercent}
+          beforeLabel="Last week"
+          afterLabel="This week"
+          data={[
+            { label: 'Search', before: 42, after: 48, tone: 'series-1' },
+            { label: 'Direct', before: 35, after: 32, tone: 'series-2' },
+            { label: 'Referral', before: 23, after: 20, tone: 'series-3' }
+          ]}
+        />
+      )}
+      {isVisible('Data legend') && (
+        <LumenDataLegend
+          testID="component-data-legend"
+          label="Traffic by source"
+          data={[...trafficSources, { label: 'Unattributed', value: null, muted: true }]}
+          formatValue={formatPercent}
+        />
+      )}
+      {isVisible('Radar chart') && (
+        <LumenRadarChart
+          testID="component-radar-chart"
+          label="Release readiness"
+          max={100}
+          data={[
+            { label: 'Tests', value: 92 },
+            { label: 'Docs', value: 74 },
+            { label: 'Access', value: 88 },
+            { label: 'Speed', value: 66 },
+            { label: 'Design', value: 80 }
+          ]}
+          formatValue={formatPercent}
+        />
+      )}
+      {isVisible('Treemap') && (
+        <LumenTreemap
+          testID="component-treemap"
+          label="Storage by type"
+          data={[
+            { label: 'Photos', value: 28 },
+            { label: 'Video', value: 18 },
+            { label: 'Documents', value: 12 },
+            { label: 'Apps', value: 6 }
+          ]}
+          formatValue={value => `${value} GB`}
+        />
+      )}
+      {isVisible('Color scale') && (
+        <LumenColorScale
+          testID="component-color-scale"
+          label="Server load"
+          stops={[
+            { label: 'Low', color: theme.colors.success },
+            { label: 'Moderate', color: theme.colors.warning },
+            { label: 'High', color: theme.colors.danger }
+          ]}
+        />
+      )}
+      {isVisible('Gauge chart') && (
+        <LumenGaugeChart testID="component-gauge-chart" label="Storage used" value={64} formatValue={formatPercent} />
+      )}
+      {isVisible('Progress ring') && (
+        <LumenProgressRing
+          testID="component-progress-ring"
+          label="Tasks complete"
+          value={18}
+          max={24}
+          formatValue={value => `${value} of 24`}
+        />
+      )}
+      {isVisible('Metric comparison card') && (
+        <LumenMetricComparisonCard
+          testID="component-metric-comparison-card"
+          label="Weekly visits"
+          value={1284}
+          previous={1190}
+          previousLabel="Last week"
+          better="higher"
+        />
+      )}
+    </>
+  )
+}
+
 const ChartExamples = ({ isVisible }: { isVisible: (name: string) => boolean }): ReactElement => (
   <>
     {isVisible('Sparkline') && <LumenSparkline area label="Weekly adoption trend" values={[12, 18, 16, 27, 35]} />}
@@ -635,6 +766,7 @@ const ChartExamples = ({ isVisible }: { isVisible: (name: string) => boolean }):
         ]}
       />
     )}
+    <SummaryChartExamples isVisible={isVisible} />
   </>
 )
 
@@ -773,15 +905,6 @@ const CatalogDiscovery = ({
   const themeToggle = getThemeToggleState(theme.scheme)
 
   const filtered = query.trim().length > 0 || selectedCategory !== 'all'
-  const catalogAction = filtered ? (
-    <LumenButton intent="quiet" onPress={onClear} size="sm">
-      Reset filters
-    </LumenButton>
-  ) : (
-    <LumenText tone="muted" variant="caption">
-      Web · iOS · Android
-    </LumenText>
-  )
 
   return (
     <View style={styles.discovery}>
@@ -859,9 +982,7 @@ const CatalogDiscovery = ({
                 ? `${visibleNames.length} ${visibleNames.length === 1 ? 'component' : 'components'}`
                 : `${galleryCount} live ${galleryCount === 1 ? 'example' : 'examples'} · ${visibleNames.length} in catalog`}
             </LumenText>
-            {galleryCount === undefined ? (
-              catalogAction
-            ) : (
+            {galleryCount !== undefined && (
               <LumenButton
                 intent="quiet"
                 onPress={() => {
@@ -871,6 +992,16 @@ const CatalogDiscovery = ({
               >
                 Full catalog
               </LumenButton>
+            )}
+            {galleryCount === undefined && filtered && (
+              <LumenButton intent="quiet" onPress={onClear} size="sm">
+                Reset filters
+              </LumenButton>
+            )}
+            {galleryCount === undefined && !filtered && (
+              <LumenText tone="muted" variant="caption">
+                Web · iOS · Android
+              </LumenText>
             )}
           </View>
         </>

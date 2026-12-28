@@ -74,6 +74,9 @@ const readCatalog = async () => {
       componentIds: requiredArray(category.componentIds, `categories.${categoryIndex}.componentIds`).map(
         (id, componentIndex) => requiredString(id, `categories.${categoryIndex}.componentIds.${componentIndex}`)
       ),
+      previewIds: requiredArray(category.previewIds ?? [], `categories.${categoryIndex}.previewIds`).map((id, index) =>
+        requiredString(id, `categories.${categoryIndex}.previewIds.${index}`)
+      ),
       description: requiredString(category.description, `categories.${categoryIndex}.description`),
       id: requiredString(category.id, `categories.${categoryIndex}.id`),
       label: requiredString(category.label, `categories.${categoryIndex}.label`)
@@ -88,7 +91,8 @@ const readCatalog = async () => {
 
   const sharedComponentIds = categories.flatMap(category => category.componentIds)
 
-  if (new Set(sharedComponentIds).size !== sharedComponentIds.length) {
+  const allIds = [...sharedComponentIds, ...categories.flatMap(category => category.previewIds)]
+  if (new Set(allIds).size !== allIds.length) {
     throw new Error('Each shared native playground component must have exactly one category.')
   }
 
@@ -159,6 +163,7 @@ const entriesForPlatform = (catalog, platform) =>
     ...category,
     names: [
       ...category.componentIds.map(componentLabel),
+      ...category.previewIds.map(componentLabel),
       ...catalog.platforms[platform]
         .filter(component => component.category === category.id)
         .map(component => component.label)
