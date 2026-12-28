@@ -1810,6 +1810,17 @@
         }
       }
     },
+    "No change": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No change"
+          }
+        }
+      }
+    },
     "No chart data available.": {
       "extractionState": "manual",
       "localizations": {
@@ -1828,6 +1839,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "No command highlighted"
+          }
+        }
+      }
+    },
+    "No data to show.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data to show."
           }
         }
       }
@@ -2033,6 +2055,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not checked"
+          }
+        }
+      }
+    },
+    "Not enough data to draw this chart.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough data to draw this chart."
           }
         }
       }
@@ -2388,6 +2421,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechazar"
+          }
+        }
+      }
+    },
+    "Remaining": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remaining"
           }
         }
       }
@@ -3050,6 +3094,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "This permanently removes the diagnostic events stored on this device."
+          }
+        }
+      }
+    },
+    "This scale needs two or more valid colors.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This scale needs two or more valid colors."
           }
         }
       }
