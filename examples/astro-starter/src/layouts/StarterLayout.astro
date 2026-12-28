@@ -38,7 +38,15 @@ import ThemeScript from '@santi020k/lumen-astro/theme-script'
 import lumenIcon from '../assets/lumen-icon.svg?url'
 import CommandMenu from '../components/CommandMenu.astro'
 import { starterFamilyKey, starterModeKey, starterThemes } from '../scripts/themes'
-import { initialTheme, type StarterPageId, site, starterHomeHref, starterHref, starterPages } from '../site'
+import {
+  configuredHref,
+  initialTheme,
+  type StarterPageId,
+  site,
+  starterHomeHref,
+  starterHref,
+  starterPages
+} from '../site'
 
 interface Article {
   author: string
@@ -387,7 +395,7 @@ const structuredData = JSON.stringify(
         <SiteFooterGroup title="Follow">
           {site.socialLinks.map(link => (
             <li>
-              <a href={link.href} rel="me noopener">{link.label}</a>
+              <a href={configuredHref(basePath, link.href)} rel="me noopener">{link.label}</a>
             </li>
           ))}
         </SiteFooterGroup>
@@ -396,7 +404,7 @@ const structuredData = JSON.stringify(
         <SiteFooterGroup title={site.footerTitle}>
           {site.footerLinks.map(link => (
             <li>
-              <a href={link.href}>{link.label}</a>
+              <a href={configuredHref(basePath, link.href)}>{link.label}</a>
             </li>
           ))}
           {showStarterLinks && promo && (
@@ -415,7 +423,7 @@ const structuredData = JSON.stringify(
         Copy theme link
       </CopyButton>
       {footer.colophon && <p slot="colophon">{footer.colophon}</p>}
-      {footer.credit && <p slot="legal">Made by <a href={site.author.url}>{site.credit}</a></p>}
+      {footer.credit && <p slot="legal">Made by <a href={configuredHref(basePath, site.author.url)}>{site.credit}</a></p>}
     </SiteFooter>
     <UIPrimitives />
     <script>

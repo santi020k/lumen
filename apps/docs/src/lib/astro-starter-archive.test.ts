@@ -1,8 +1,51 @@
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { strFromU8, unzipSync } from 'fflate'
 import { expect, test } from 'vitest'
 
 import { astroThemesUrl, starterSetupCommands, starterTemplate } from '../../../../examples/astro-starter/src/lib/setup'
+import { appearanceModes, brandingModes, templateIds } from '../../../../examples/astro-starter/src/lib/site-config'
+import { starterThemes } from '../../../../examples/astro-starter/src/scripts/themes'
 import { buildAstroStarterArchive } from './astro-starter-archive'
+
+// Use the Git index independently of the download allowlist. New files must be
+// reviewed for inclusion, including binary assets that cannot go through ?raw.
+test('the ZIP matches every tracked starter file byte for byte', () => {
+  const root = fileURLToPath(new URL('../../../../examples/astro-starter/', import.meta.url))
+  const paths = execFileSync('git', ['ls-files', '-z', '--', '.'], { cwd: root, encoding: 'utf8' })
+    .split('\0')
+    .filter(Boolean)
+  const archive = unzipSync(buildAstroStarterArchive())
+  const prefix = 'lumen-astro-starter/'
+
+  expect(Object.keys(archive).sort()).toEqual(paths.map(path => prefix + path).sort())
+  const mismatches = paths.filter(path => {
+    const bytes = archive[prefix + path]
+    return !bytes || !readFileSync(join(root, path)).equals(bytes)
+  })
+  expect(mismatches).toEqual([])
+})
+
+test('the downloaded config references a local schema with the current starter options', () => {
+  const archive = unzipSync(buildAstroStarterArchive())
+  const json = (file: string): unknown => {
+    const bytes = archive[`lumen-astro-starter/${file}`]
+    if (!bytes) throw new Error(`Missing ${file}`)
+    return JSON.parse(strFromU8(bytes))
+  }
+  const schema = json('site.config.schema.json')
+  expect(json('site.config.json')).toHaveProperty('$schema', './site.config.schema.json')
+  expect(schema).toHaveProperty('$defs.templateId.enum', templateIds)
+  expect(schema).toHaveProperty('properties.branding.enum', brandingModes)
+  expect(schema).toHaveProperty('properties.appearance.properties.mode.enum', appearanceModes)
+  expect(schema).toHaveProperty(
+    'properties.appearance.properties.theme.enum',
+    starterThemes.map(theme => theme.value)
+  )
+})
 
 test('ships a standalone source project with every route, its content, and installable dependencies', () => {
   const archive = unzipSync(buildAstroStarterArchive())
@@ -24,6 +67,7 @@ test('ships a standalone source project with every route, its content, and insta
     'astro.config.mjs',
     'audit.mjs',
     'site.config.json',
+    'site.config.schema.json',
     'setup.mjs',
     'production-check.mjs',
     'src/lib/site-config.ts',

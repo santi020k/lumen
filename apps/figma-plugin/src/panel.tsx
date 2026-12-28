@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import '@santi020k/lumen-react/styles/foundation.css'
 import '@santi020k/lumen-react/styles/components/badge.css'
@@ -80,6 +80,25 @@ const appearanceName = (target: ExportTarget) => {
   return `${label}${scheme}${target.palette ? ` · ${paletteLabel(target.palette)}` : ''}`
 }
 
+// Figma Desktop caches the initial accessible values. Remount only for a changed
+// restore, never when someone adjusts an export setting.
+const restoreKeyFor = (target: ExportTarget) =>
+  [
+    target.platform ?? 'astro',
+    target.version,
+    target.appearance,
+    isNativeTarget(target) ? '' : target.scheme,
+    isNativeTarget(target) ? '' : target.palette
+  ].join('|')
+
+const focusedSetting = () => {
+  const active = document.activeElement
+  if (!active?.closest('.settings-fields')) return null
+  if (active.matches('input[type="radio"]')) return 'starting-mode'
+  // If the list was open, return to the trigger instead of a now hidden option.
+  return active.closest('[data-ui-select]')?.querySelector('[data-ui-select-trigger]')?.id ?? active.id
+}
+
 const SelectionSummary = ({ editorDark, step, selection, target }: SelectionSummaryProps) => {
   if (step.page !== 'setup') {
     return (
@@ -128,6 +147,10 @@ export const Panel = ({
   editorDark: boolean
 }) => {
   const [target, setTarget] = useState<ExportTarget>(defaultTarget)
+  const [restore, setRestore] = useState<{ key: string; focus: string | null }>(() => ({
+    key: restoreKeyFor(defaultTarget),
+    focus: null
+  }))
   const [selection, setSelection] = useState<string | null>(null)
   const [step, setStep] = useState<InspectorStep>(initialStep)
   const [handoffVisited, setHandoffVisited] = useState(false)
@@ -153,11 +176,29 @@ export const Panel = ({
     previousPageRef.current = step.page
   }, [step.page])
 
+  useLayoutEffect(() => {
+    const id = restore.focus
+    if (id === null) return
+
+    const control =
+      id === 'starting-mode'
+        ? document.querySelector<HTMLInputElement>('input[name="starting-mode"]:checked')
+        : document.getElementById(id)
+    // Switching to a native target can remove the previously focused web option.
+    const destination = control ?? setupHeadingRef.current
+    destination?.focus({ preventScroll: true })
+  }, [restore])
+
   useEffect(
     () =>
       bridge.subscribe(message => {
         if (message.type === 'preferences') {
-          if (canRestore.current) setTarget(message.target)
+          if (canRestore.current) {
+            const key = restoreKeyFor(message.target)
+            const focus = focusedSetting()
+            setTarget(message.target)
+            setRestore(previous => (previous.key === key ? previous : { key, focus }))
+          }
           return
         }
         if (message.type === 'notice') {
@@ -249,7 +290,7 @@ export const Panel = ({
             <Icon icon={SlidersHorizontal} />
             Export settings
           </h2>
-          <ExportSettings busy={busy} changeTarget={changeTarget} target={target} />
+          <ExportSettings busy={busy} changeTarget={changeTarget} key={restore.key} target={target} />
           <div className="setup-actions">
             <Button className="inspect-action" disabled={!selection || busy} loading={busy} onClick={inspect}>
               <Icon icon={action.icon} />

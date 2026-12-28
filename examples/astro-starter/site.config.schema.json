@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lumen Astro Starter site configuration",
+  "description": "Settings for site.config.json. The build and setup also check URLs, locales and files. Keys not listed here are allowed and kept by setup.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "$schema": {
+      "description": "Path to this schema, for editor autocomplete and validation. The starter ignores it.",
+      "type": "string"
+    },
+    "version": {
+      "description": "Configuration format version.",
+      "const": 1
+    },
+    "url": {
+      "description": "Production origin, such as https://example.org, without a path. PUBLIC_SITE_URL overrides it. null leaves it unset.",
+      "anyOf": [{ "type": "string", "pattern": "^https?://[^/?#@\\s]+/?$" }, { "type": "null" }]
+    },
+    "branding": {
+      "description": "starter keeps the demo titles, footer copy and promotion. production uses your brand wherever this file does not set a value.",
+      "enum": ["starter", "production"],
+      "default": "starter"
+    },
+    "templates": {
+      "description": "Published templates in navigation order. Left-out templates keep their files but get no route.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/templateId" },
+      "minItems": 1,
+      "uniqueItems": true,
+      "default": ["landing", "ecommerce", "dashboard", "portfolio", "blog"]
+    },
+    "home": {
+      "description": "Template that / leads to. Must be one of templates, and must be landing while landing is selected.",
+      "$ref": "#/$defs/templateId"
+    },
+    "brand": {
+      "description": "Site identity used in the header, metadata and footer.",
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "name": { "description": "Site name in titles and metadata.", "$ref": "#/$defs/text" },
+        "shortName": { "description": "Short name shown in the header.", "$ref": "#/$defs/text" },
+        "description": {
+          "description": "Site description for pages without their own. null uses the branding default.",
+          "$ref": "#/$defs/optionalText"
+        },
+        "locale": {
+          "description": "Language tag, such as en or es-CO.",
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$"
+        },
+        "logo": {
+          "description": "Header logo in public/, such as /logo.svg. null shows the Lumen icon.",
+          "$ref": "#/$defs/localPath"
+        },
+        "favicon": {
+          "description": "Browser tab icon in public/, such as /favicon.svg. null uses the logo, then the Lumen icon.",
+          "$ref": "#/$defs/localPath"
+        },
+        "touchIcon": {
+          "description": "180×180 PNG in public/ for home screens. null uses the generated Lumen icon.",
+          "$ref": "#/$defs/localPath"
+        },
+        "socialImage": {
+          "description": "1200×630 social preview image for every page without pages.<id>.image: a path in public/ or an https:// URL. null uses generated cards.",
+          "$ref": "#/$defs/imageSource"
+        },
+        "author": {
+          "description": "Author or company credited in metadata and the footer.",
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "name": { "description": "Author or company name.", "$ref": "#/$defs/text" },
+            "url": { "description": "Author link: an http(s) URL or a path starting with /.", "$ref": "#/$defs/href" }
+          }
+        },
+        "credit": {
+          "description": "Name in the footer \"Made by\" credit. Defaults to the author name when author is set.",
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "pages": {
+      "description": "Per-template metadata. Keys for your own pages are allowed and ignored by the starter.",
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "landing": { "$ref": "#/$defs/page" },
+        "ecommerce": { "$ref": "#/$defs/page" },
+        "dashboard": { "$ref": "#/$defs/page" },
+        "portfolio": { "$ref": "#/$defs/page" },
+        "blog": { "$ref": "#/$defs/page" }
+      }
+    },
+    "navigation": {
+      "description": "Navigation labels and the footer link group.",
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "labels": {
+          "description": "Custom navigation label per template.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/templateId" },
+          "additionalProperties": { "$ref": "#/$defs/text" }
+        },
+        "footerTitle": { "description": "Title of the footer link group.", "$ref": "#/$defs/text" },
+        "footerLinks": {
+          "description": "Footer link group. An empty list hides the group in production branding.",
+          "$ref": "#/$defs/links"
+        }
+      }
+    },
+    "footer": {
+      "description": "Footer copy. A missing value uses the branding default; false hides the item.",
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "tagline": { "description": "Short line under the brand.", "$ref": "#/$defs/textOrHidden" },
+        "text": { "description": "Paragraph under the tagline.", "$ref": "#/$defs/textOrHidden" },
+        "colophon": { "description": "Copyright or license line.", "$ref": "#/$defs/textOrHidden" },
+        "credit": { "description": "Shows the \"Made by\" credit.", "type": "boolean", "default": true }
+      }
+    },
+    "social": {
+      "description": "Profile links shown in the footer.",
+      "$ref": "#/$defs/links"
+    },
+    "appearance": {
+      "description": "What new visitors see first.",
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "theme": {
+          "description": "Default theme from src/scripts/themes.ts. Add new theme names here too.",
+          "type": "string",
+          "enum": [
+            "lumen",
+            "classic",
+            "santi020k",
+            "santi020k-mono",
+            "paper",
+            "luminous",
+            "voltage",
+            "studio",
+            "aura",
+            "dots",
+            "signal",
+            "glass",
+            "harbor"
+          ],
+          "default": "harbor"
+        },
+        "mode": {
+          "description": "Default color mode. system follows the device until the visitor picks one.",
+          "enum": ["system", "light", "dark"],
+          "default": "system"
+        }
+      }
+    },
+    "features": {
+      "description": "Optional site features.",
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "rss": { "description": "Publishes the blog RSS feed.", "type": "boolean", "default": true },
+        "search": { "description": "Shows the ⌘K command menu.", "type": "boolean", "default": true },
+        "starterPromo": {
+          "description": "Shows the starter promotion: setup commands, FAQ and \"Use this starter\" links. Defaults to true in starter branding and false in production branding.",
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "templates": { "contains": { "const": "landing" } } } },
+      "then": { "properties": { "home": { "const": "landing" } } }
+    },
+    {
+      "if": { "required": ["home"], "properties": { "home": { "const": "landing" } } },
+      "then": { "properties": { "templates": { "contains": { "const": "landing" } } } }
+    },
+    {
+      "if": { "required": ["home"], "properties": { "home": { "const": "ecommerce" } } },
+      "then": { "properties": { "templates": { "contains": { "const": "ecommerce" } } } }
+    },
+    {
+      "if": { "required": ["home"], "properties": { "home": { "const": "dashboard" } } },
+      "then": { "properties": { "templates": { "contains": { "const": "dashboard" } } } }
+    },
+    {
+      "if": { "required": ["home"], "properties": { "home": { "const": "portfolio" } } },
+      "then": { "properties": { "templates": { "contains": { "const": "portfolio" } } } }
+    },
+    {
+      "if": { "required": ["home"], "properties": { "home": { "const": "blog" } } },
+      "then": { "properties": { "templates": { "contains": { "const": "blog" } } } }
+    }
+  ],
+  "$defs": {
+    "templateId": {
+      "enum": ["landing", "ecommerce", "dashboard", "portfolio", "blog"]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "\\S"
+    },
+    "optionalText": {
+      "anyOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }]
+    },
+    "textOrHidden": {
+      "anyOf": [{ "$ref": "#/$defs/text" }, { "const": false }, { "type": "null" }]
+    },
+    "href": {
+      "description": "An http(s) or mailto: URL, a path starting with /, or a #fragment.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^(?:https?://|mailto:|#|/(?!/))[^\\\\]*$"
+    },
+    "localPath": {
+      "description": "A file in public/, written as a path starting with /, such as /logo.svg.",
+      "anyOf": [
+        { "type": "string", "maxLength": 300, "pattern": "^(?:/(?!\\.\\.?(?:/|\\?|$))[^/?#\\\\]+)+(?:\\?[^#\\\\]*)?$" },
+        { "type": "null" }
+      ]
+    },
+    "imageSource": {
+      "description": "A file in public/, such as /social.png, or an https:// URL.",
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^(?:https://[^\\\\]+|(?:/(?!\\.\\.?(?:/|\\?|$))[^/?#\\\\]+)+(?:\\?[^#\\\\]*)?)$"
+        },
+        { "type": "null" }
+      ]
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "title": { "description": "Document title before the site name.", "$ref": "#/$defs/optionalText" },
+        "description": {
+          "description": "Page description, ideally under 160 characters.",
+          "$ref": "#/$defs/optionalText"
+        },
+        "image": { "description": "1200×630 social preview image for this page.", "$ref": "#/$defs/imageSource" }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "href"],
+        "additionalProperties": true,
+        "properties": {
+          "label": { "description": "Link text.", "$ref": "#/$defs/text" },
+          "href": { "$ref": "#/$defs/href" }
+        }
+      }
+    }
+  }
+}

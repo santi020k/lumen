@@ -3,7 +3,7 @@ import { describe, expect, test as it } from 'vitest'
 import { getNextProject, sortProjects } from '../../../../examples/astro-starter/src/lib/project-order'
 import { resolveSiteConfig } from '../../../../examples/astro-starter/src/lib/site-config'
 import { selectedRoutes } from '../../../../examples/astro-starter/src/lib/starter-routes'
-import { starterDetailHref, starterHref } from '../../../../examples/astro-starter/src/site'
+import { configuredHref, starterDetailHref, starterHref } from '../../../../examples/astro-starter/src/site'
 
 describe('Astro starter routes', () => {
   const patterns = (templates: string[]) => selectedRoutes(resolveSiteConfig({ templates })).map(route => route.pattern)
@@ -25,6 +25,23 @@ describe('Astro starter routes', () => {
       '/portfolio/[slug]',
       '/'
     ])
+  })
+
+  it('prefixes configured local links once and preserves external URLs and anchors', () => {
+    expect(configuredHref('/studio/', '/')).toBe('/studio/')
+    expect(configuredHref('/studio', '/about/?a=1#team')).toBe('/studio/about/?a=1#team')
+    expect(configuredHref('/studio/', '/studio-news')).toBe('/studio/studio-news')
+    expect(configuredHref('/', '/about/')).toBe('/about/')
+    for (const href of [
+      '/studio/about/',
+      '/studio?lang=es',
+      '/studio#team',
+      '#team',
+      'mailto:hi@acacia.studio',
+      'https://acacia.studio/'
+    ]) {
+      expect(configuredHref('/studio/', href)).toBe(href)
+    }
   })
 
   it('joins base paths without doubled or trailing slashes and encodes slugs', () => {
