@@ -751,10 +751,11 @@ private fun PlaygroundGalleryExample(name: String, look: String) {
         }
         "Rating" -> {
             var score by rememberSaveable { mutableIntStateOf(4) }
+            val spanish = LocalPlaygroundLanguage.current == PlaygroundLanguage.Spanish
             LumenRating(
                 tr("Sample rating", "Puntuación de ejemplo"), score, { score = it },
                 appearance = enumOr(look, LumenRatingAppearance.Stars),
-                formatOption = { rating, total -> tr("$rating of $total", "$rating de $total") }
+                formatOption = { rating, total -> if (spanish) "$rating de $total" else "$rating of $total" }
             )
         }
         "Text field" -> {
