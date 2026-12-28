@@ -181,9 +181,13 @@ test('swiping the phone rail updates the position count', async ({ page }) => {
   const rail = page.locator('#home-showcase-rail')
   const current = page.locator('#showcase [data-home-showcase-current]')
 
-  await rail.evaluate(element => { element.scrollTo({ left: element.scrollWidth }); })
+  await rail.evaluate(element => {
+    element.scrollTo({ left: element.scrollWidth })
+  })
   await expect(current).toHaveText(String(featured.length))
-  await rail.evaluate(element => { element.scrollTo({ left: 0 }); })
+  await rail.evaluate(element => {
+    element.scrollTo({ left: 0 })
+  })
   await expect(current).toHaveText('1')
 })
 

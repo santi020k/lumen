@@ -71,98 +71,103 @@ test.each(['widget-text', 'widget-icon', 'widget-badge', 'widget-compact-stat'])
 test.each([
   { name: 'focused', arguments: ['--platform=android', '--components=stat'] },
   { name: 'full', arguments: [] }
-])('$name light sync preserves a committed dark capture until a new dark PNG exists', async fixture => {
-  const root = await mkdtemp(join(tmpdir(), 'lumen-light-capture-'))
-  const docs = join(root, 'apps/docs')
-  const script = join(docs, 'scripts/sync-native-component-captures.mjs')
-  const manifest = join(docs, 'src/data/native-component-captures.json')
-  const publicDirectory = join(docs, 'public/native-components/android')
-  const sourceDirectory = join(root, 'apps/playground-android/build/screenshots/phone')
-  const darkPath = join(publicDirectory, 'stat-dark.webp')
+])(
+  '$name light sync preserves a committed dark capture until a new dark PNG exists',
+  { timeout: 30_000 },
+  async fixture => {
+    // Each case runs seven clean Node processes to exercise on-disk cache and comparison behavior.
+    const root = await mkdtemp(join(tmpdir(), 'lumen-light-capture-'))
+    const docs = join(root, 'apps/docs')
+    const script = join(docs, 'scripts/sync-native-component-captures.mjs')
+    const manifest = join(docs, 'src/data/native-component-captures.json')
+    const publicDirectory = join(docs, 'public/native-components/android')
+    const sourceDirectory = join(root, 'apps/playground-android/build/screenshots/phone')
+    const darkPath = join(publicDirectory, 'stat-dark.webp')
 
-  try {
-    for (const directory of [dirname(script), dirname(manifest), publicDirectory, sourceDirectory]) {
-      await mkdir(directory, { recursive: true })
-    }
-    await writeFile(
-      script,
-      await readFile(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
-    )
-    await symlink(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(docs, 'node_modules'), 'dir')
-    await writeFile(
-      join(dirname(manifest), 'native-components.ts'),
-      "export const getNativeComponentsForPlatform = (platform: string) => platform === 'android' ? [{ name: 'Stat', slug: 'stat' }] : []\n"
-    )
-
-    const previousLight = await sharp({ create: { width: 40, height: 60, channels: 3, background: '#ffffff' } })
-      .webp()
-      .toBuffer()
-    const previousDark = await sharp({ create: { width: 40, height: 60, channels: 3, background: '#223344' } })
-      .webp()
-      .toBuffer()
-    const capture = {
-      alt: 'Stat rendered in the Android phone emulator Lumen playground',
-      device: 'Android phone emulator',
-      height: 60,
-      platform: 'android',
-      sha256: digest(previousLight),
-      slug: 'stat',
-      src: '/native-components/android/stat.webp',
-      width: 40,
-      dark: {
-        src: '/native-components/android/stat-dark.webp',
-        sha256: digest(previousDark),
-        width: 40,
-        height: 60
+    try {
+      for (const directory of [dirname(script), dirname(manifest), publicDirectory, sourceDirectory]) {
+        await mkdir(directory, { recursive: true })
       }
+      await writeFile(
+        script,
+        await readFile(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
+      )
+      await symlink(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(docs, 'node_modules'), 'dir')
+      await writeFile(
+        join(dirname(manifest), 'native-components.ts'),
+        "export const getNativeComponentsForPlatform = (platform: string) => platform === 'android' ? [{ name: 'Stat', slug: 'stat' }] : []\n"
+      )
+
+      const previousLight = await sharp({ create: { width: 40, height: 60, channels: 3, background: '#ffffff' } })
+        .webp()
+        .toBuffer()
+      const previousDark = await sharp({ create: { width: 40, height: 60, channels: 3, background: '#223344' } })
+        .webp()
+        .toBuffer()
+      const capture = {
+        alt: 'Stat rendered in the Android phone emulator Lumen playground',
+        device: 'Android phone emulator',
+        height: 60,
+        platform: 'android',
+        sha256: digest(previousLight),
+        slug: 'stat',
+        src: '/native-components/android/stat.webp',
+        width: 40,
+        dark: {
+          src: '/native-components/android/stat-dark.webp',
+          sha256: digest(previousDark),
+          width: 40,
+          height: 60
+        }
+      }
+      await writeFile(join(publicDirectory, 'stat.webp'), previousLight)
+      await writeFile(darkPath, previousDark)
+      await utimes(darkPath, 0, 0)
+      await writeFile(join(publicDirectory, 'unreferenced.webp'), previousLight)
+      await writeFile(manifest, JSON.stringify({ schemaVersion: 1, captures: [capture] }))
+      await sharp({ create: { width: 48, height: 72, channels: 3, background: '#eeffee' } })
+        .png()
+        .toFile(join(sourceDirectory, 'stat.png'))
+
+      await execute(process.execPath, [script, ...fixture.arguments])
+      const light = await readFile(join(publicDirectory, 'stat.webp'))
+      const refreshed = { ...capture, sha256: digest(light), width: 48, height: 72 }
+      const updated: unknown = JSON.parse(await readFile(manifest, 'utf8'))
+      expect(updated).toEqual({ schemaVersion: 1, captures: [refreshed] })
+      expect(await readFile(darkPath)).toEqual(previousDark)
+      expect((await stat(darkPath)).mtimeMs).toBe(0)
+      await expect(readFile(join(publicDirectory, 'unreferenced.webp'))).rejects.toMatchObject({ code: 'ENOENT' })
+
+      await mkdir(join(sourceDirectory, 'dark'))
+      await sharp({ create: { width: 48, height: 72, channels: 3, background: '#111111' } })
+        .png()
+        .toFile(join(sourceDirectory, 'dark/stat.png'))
+      await execute(process.execPath, [script, ...fixture.arguments])
+      const dark = await readFile(darkPath)
+      const updatedDark: unknown = JSON.parse(await readFile(manifest, 'utf8'))
+      expect(updatedDark).toEqual({
+        schemaVersion: 1,
+        captures: [{ ...refreshed, dark: { ...capture.dark, sha256: digest(dark), width: 48, height: 72 } }]
+      })
+      expect(dark).not.toEqual(previousDark)
+      await utimes(darkPath, 0, 0)
+      await execute(process.execPath, [script, ...fixture.arguments])
+      expect((await stat(darkPath)).mtimeMs).toBe(0)
+      await writeFile(darkPath, previousDark)
+      await execute(process.execPath, [script, ...fixture.arguments])
+      expect(await readFile(darkPath)).toEqual(dark)
+      const compare = [script, '--compare', '--compare-dark', '--platform=android', '--source=default', '--tolerance=0']
+      expect((await execute(process.execPath, compare)).stdout).toContain('Compared 1')
+      await writeFile(join(sourceDirectory, 'dark/stat.png'), previousLight)
+      await expect(execute(process.execPath, compare)).rejects.toThrow('beyond tolerance')
+      expect((await stat(join(sourceDirectory, 'dark/differences/stat-diff.png'))).size).toBeGreaterThan(0)
+      await rm(join(sourceDirectory, 'dark/stat.png'))
+      await expect(execute(process.execPath, compare)).rejects.toThrow('coverage is incomplete')
+    } finally {
+      await rm(root, { force: true, recursive: true })
     }
-    await writeFile(join(publicDirectory, 'stat.webp'), previousLight)
-    await writeFile(darkPath, previousDark)
-    await utimes(darkPath, 0, 0)
-    await writeFile(join(publicDirectory, 'unreferenced.webp'), previousLight)
-    await writeFile(manifest, JSON.stringify({ schemaVersion: 1, captures: [capture] }))
-    await sharp({ create: { width: 48, height: 72, channels: 3, background: '#eeffee' } })
-      .png()
-      .toFile(join(sourceDirectory, 'stat.png'))
-
-    await execute(process.execPath, [script, ...fixture.arguments])
-    const light = await readFile(join(publicDirectory, 'stat.webp'))
-    const refreshed = { ...capture, sha256: digest(light), width: 48, height: 72 }
-    const updated: unknown = JSON.parse(await readFile(manifest, 'utf8'))
-    expect(updated).toEqual({ schemaVersion: 1, captures: [refreshed] })
-    expect(await readFile(darkPath)).toEqual(previousDark)
-    expect((await stat(darkPath)).mtimeMs).toBe(0)
-    await expect(readFile(join(publicDirectory, 'unreferenced.webp'))).rejects.toMatchObject({ code: 'ENOENT' })
-
-    await mkdir(join(sourceDirectory, 'dark'))
-    await sharp({ create: { width: 48, height: 72, channels: 3, background: '#111111' } })
-      .png()
-      .toFile(join(sourceDirectory, 'dark/stat.png'))
-    await execute(process.execPath, [script, ...fixture.arguments])
-    const dark = await readFile(darkPath)
-    const updatedDark: unknown = JSON.parse(await readFile(manifest, 'utf8'))
-    expect(updatedDark).toEqual({
-      schemaVersion: 1,
-      captures: [{ ...refreshed, dark: { ...capture.dark, sha256: digest(dark), width: 48, height: 72 } }]
-    })
-    expect(dark).not.toEqual(previousDark)
-    await utimes(darkPath, 0, 0)
-    await execute(process.execPath, [script, ...fixture.arguments])
-    expect((await stat(darkPath)).mtimeMs).toBe(0)
-    await writeFile(darkPath, previousDark)
-    await execute(process.execPath, [script, ...fixture.arguments])
-    expect(await readFile(darkPath)).toEqual(dark)
-    const compare = [script, '--compare', '--compare-dark', '--platform=android', '--source=default', '--tolerance=0']
-    expect((await execute(process.execPath, compare)).stdout).toContain('Compared 1')
-    await writeFile(join(sourceDirectory, 'dark/stat.png'), previousLight)
-    await expect(execute(process.execPath, compare)).rejects.toThrow('beyond tolerance')
-    expect((await stat(join(sourceDirectory, 'dark/differences/stat-diff.png'))).size).toBeGreaterThan(0)
-    await rm(join(sourceDirectory, 'dark/stat.png'))
-    await expect(execute(process.execPath, compare)).rejects.toThrow('coverage is incomplete')
-  } finally {
-    await rm(root, { force: true, recursive: true })
   }
-})
+)
 
 test('dark-only sync preserves the light gallery and requires a real dark capture', async () => {
   const root = await mkdtemp(join(tmpdir(), 'lumen-dark-capture-'))

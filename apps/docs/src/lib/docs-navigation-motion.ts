@@ -65,9 +65,15 @@ export const bindDocsNavigationMotion = (): void => {
   document.addEventListener('astro:before-preparation', event => {
     if (!(event instanceof TransitionBeforePreparationEvent)) return
 
-    document.addEventListener('astro:after-preparation', () => { prepareTitle(event); }, {
-      once: true,
-      signal: event.signal
-    })
+    document.addEventListener(
+      'astro:after-preparation',
+      () => {
+        prepareTitle(event)
+      },
+      {
+        once: true,
+        signal: event.signal
+      }
+    )
   })
 }
