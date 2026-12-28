@@ -107,7 +107,7 @@ jobs:
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       - name: Resolve the Rust cache identity
         id: rust-cache
@@ -188,7 +188,7 @@ jobs:
           msrv="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)"
           rustup toolchain install "$msrv" --profile minimal
           rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
           echo "LUMEN_DIOXUS_MSRV=$msrv" >> "$GITHUB_ENV"
 
       - name: Resolve the Rust cache identity
@@ -255,7 +255,7 @@ jobs:
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       - name: Resolve the Rust cache identity
         id: rust-cache
