@@ -1578,13 +1578,24 @@
     user-select: none;
   }
 
-  /* Keep independent timelines so effects can run together on the same interaction. */
+  /* Keep independent timelines so effects can run together on the same interaction.
+     Public knobs: --ui-button-{orbit,shine,launch}-{duration,direction,color}.
+     [data-ui-button-preview] plays the hover state for documentation replays. */
   .ui-button:where(
-    :focus-visible:not(:disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading)
+    :is(:focus-visible, [data-ui-button-preview]):not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    )
   ) {
-    --_ui-button-orbit: ui-button-orbit 1.25s ease-in-out;
-    --_ui-button-shine: ui-button-shine 850ms ease-in-out;
-    --_ui-button-launch: ui-button-launch 620ms linear;
+    --_ui-button-orbit: ui-button-orbit var(--ui-button-orbit-duration, 1.25s) ease-in-out
+      var(--ui-button-orbit-direction, normal);
+    --_ui-button-shine: ui-button-shine var(--ui-button-shine-duration, 850ms) ease-in-out
+      var(--ui-button-shine-direction, normal);
+    --_ui-button-launch: ui-button-launch var(--ui-button-launch-duration, 620ms) linear
+      var(--ui-button-launch-direction, normal);
     --_ui-button-hover-shadow: var(--ui-shadow-md);
   }
 
@@ -1592,9 +1603,12 @@
     .ui-button:where(
       :hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading)
     ) {
-      --_ui-button-orbit: ui-button-orbit 1.25s ease-in-out;
-      --_ui-button-shine: ui-button-shine 850ms ease-in-out;
-      --_ui-button-launch: ui-button-launch 620ms linear;
+      --_ui-button-orbit: ui-button-orbit var(--ui-button-orbit-duration, 1.25s) ease-in-out
+        var(--ui-button-orbit-direction, normal);
+      --_ui-button-shine: ui-button-shine var(--ui-button-shine-duration, 850ms) ease-in-out
+        var(--ui-button-shine-direction, normal);
+      --_ui-button-launch: ui-button-launch var(--ui-button-launch-duration, 620ms) linear
+        var(--ui-button-launch-direction, normal);
       --_ui-button-hover-shadow: var(--ui-shadow-md);
     }
   }
@@ -1868,7 +1882,13 @@
   }
 
   .ui-button:is(.ui-button--wave, .ui-button--iris):where(
-    :focus-visible:not(:disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading)
+    :is(:focus-visible, [data-ui-button-preview]):not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    )
   ) {
     --_ui-button-clip: var(--_ui-button-open);
     color: var(--_ui-button-inverse);
@@ -1969,16 +1989,17 @@
   /* Resolve the angle on the painted layer. The standalone border leaves the base fill intact. */
   .ui-button--orbit,
   .ui-button--effect-orbit::before {
-    --_ui-button-spark: hsl(var(--_ui-button-tone, var(--chart-series-2, var(--accent))));
+    --_ui-button-spark: var(--ui-button-orbit-color, hsl(var(--_ui-button-tone, var(--chart-series-2, var(--accent)))));
+    --_ui-button-orbit-accent: var(--ui-button-orbit-color, var(--_ui-button-accent));
     --_ui-button-ring: conic-gradient(
       from var(--_ui-button-angle, 0deg),
-      var(--_ui-button-accent),
+      var(--_ui-button-orbit-accent),
       var(--_ui-button-spark) 13%,
       hsl(var(--line)) 30%,
-      var(--_ui-button-accent) 50%,
+      var(--_ui-button-orbit-accent) 50%,
       var(--_ui-button-spark) 63%,
       hsl(var(--line)) 80%,
-      var(--_ui-button-accent)
+      var(--_ui-button-orbit-accent)
     );
   }
 
@@ -2070,6 +2091,25 @@
     overflow: hidden;
   }
 
+  /* Without --ui-button-launch-color the glyph keeps its icon's color. */
+  .ui-button:is(.ui-button--launch, .ui-button--effect-launch):not(
+      :disabled,
+      [aria-disabled="true"],
+      .ui-button--disabled
+    )
+    > :where(.ui-icon):last-child
+    > :where(svg),
+  .ui-button:is(.ui-button--launch, .ui-button--effect-launch):not(
+      :disabled,
+      [aria-disabled="true"],
+      .ui-button--disabled
+    )
+    > .ui-button__content
+    > :where(.ui-icon):last-child
+    > :where(svg) {
+    color: var(--ui-button-launch-color, currentcolor);
+  }
+
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     .ui-button--orbit:not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)),
     .ui-button--effect-orbit:not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *))::before {
@@ -2080,7 +2120,7 @@
     .ui-button:is(.ui-button--shine, .ui-button--effect-shine):not(
       :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
     )::after {
-      --_ui-button-glint: color-mix(in srgb, currentColor 26%, transparent);
+      --_ui-button-glint: var(--ui-button-shine-color, color-mix(in srgb, currentColor 26%, transparent));
       position: absolute;
       inset: 0;
       border-radius: inherit;
@@ -26962,8 +27002,9 @@
   }
 
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    /* --ui-text-roll-distance is signed and inherits, so an ancestor can set -1.25em to roll down. */
     .ui-text-roll {
-      --ui-text-roll-distance: 1.25em;
+      --_ui-text-roll-distance: var(--ui-text-roll-distance, 1.25em);
       line-height: 1.25;
     }
 
@@ -26978,7 +27019,7 @@
 
     .ui-text-roll__line,
     .ui-text-roll__glyph {
-      text-shadow: 0 var(--ui-text-roll-distance) currentcolor;
+      text-shadow: 0 var(--_ui-text-roll-distance) var(--ui-text-roll-color, currentcolor);
       transition: translate var(--ui-text-roll-duration, 480ms) var(--ui-ease);
     }
 
@@ -26992,10 +27033,10 @@
         [aria-busy="true"],
         [data-ui-motion="reduce"],
         [data-ui-motion="reduce"] *
-      ):focus-visible
+      ):is(:focus-visible, [data-ui-button-preview])
       .ui-text-roll
       :is(.ui-text-roll__line, .ui-text-roll__glyph) {
-      translate: 0 calc(-1 * var(--ui-text-roll-distance));
+      translate: 0 calc(-1 * var(--_ui-text-roll-distance));
     }
   }
 
@@ -27009,7 +27050,7 @@
       ):hover
       .ui-text-roll
       :is(.ui-text-roll__line, .ui-text-roll__glyph) {
-      translate: 0 calc(-1 * var(--ui-text-roll-distance));
+      translate: 0 calc(-1 * var(--_ui-text-roll-distance));
     }
   }
 
