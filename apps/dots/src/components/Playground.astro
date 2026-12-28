@@ -5,29 +5,31 @@ import { palettes, sampleWord, wordmark } from '../lib/wordmark'
 const sample = wordmark(sampleWord, 0)
 ---
 <section data-dot-stop id="playground" class="playground" aria-labelledby="playground-title">
-  <div class="intro">
-    <span class="label"><span>03</span> Magnetic type</span>
-    <h2 id="playground-title">Words with <em>gravity.</em></h2>
-    <p>Type your name and choose a palette.<span class="motion-hint"> Move across the letters to pull the dots along.</span></p>
-  </div>
-  <div class="screen">
-    <DotScene config={sample.config} data-lettering />
-  </div>
-  <div class="settings">
-    <div class="entry">
-      <div class="word">
-        <Label for="sample-word">Your text</Label>
-        <Input id="sample-word" value={sampleWord} placeholder={sampleWord} maxlength={20} autocomplete="off" spellcheck="false" />
-      </div>
-      <div class="colors" role="group" aria-label="Color palette">
-        {palettes.map(({name,colors},index) => (
-          <Button variant="ghost" size="icon" data-palette={index} aria-label={name} aria-pressed={index === 0} title={name}>
-            <span style={{ background: `linear-gradient(125deg, ${colors.join(', ')})` }}></span>
-          </Button>
-        ))}
-      </div>
+  <div class="shell layout">
+    <div class="intro">
+      <span class="label"><span class="num">03</span> / Type</span>
+      <h2 id="playground-title">Words with <em>gravity.</em></h2>
+      <p>Type a name and pick a palette.<span class="motion-hint"> Then sweep across the letters.</span></p>
     </div>
-    <ButtonLink class="edit" href={sample.href} data-edit-wordmark>Continue in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+    <div class="screen">
+      <DotScene config={sample.config} data-lettering />
+    </div>
+    <div class="settings">
+      <div class="entry">
+        <div class="word">
+          <Label for="sample-word">Your text</Label>
+          <Input id="sample-word" value={sampleWord} placeholder={sampleWord} maxlength={20} autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="colors" role="group" aria-label="Color palette">
+          {palettes.map(({name,colors},index) => (
+            <Button variant="ghost" size="icon" data-palette={index} aria-label={name} aria-pressed={index === 0} title={name}>
+              <span style={{ background: `linear-gradient(125deg, ${colors.join(', ')})` }}></span>
+            </Button>
+          ))}
+        </div>
+      </div>
+      <ButtonLink class="edit" href={sample.href} data-edit-wordmark>Continue in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+    </div>
   </div>
 </section>
 
@@ -93,90 +95,129 @@ const sample = wordmark(sampleWord, 0)
 
 <style>
   .playground {
+    padding-block:clamp(4rem,6vw,6.5rem) clamp(4.5rem,7vw,8rem);
+    min-height:92svh;
     display:grid;
-    justify-items:center;
-    text-align:center;
-    padding-block:clamp(4rem,6vw,6.5rem) clamp(5rem,8vw,9rem);
-    min-height:92svh;align-content:center;
+    align-content:center;
     overflow:clip;
   }
-  .intro {width:min(92%,60rem)}
+  /* Text left, wide lettering field right. */
+  .layout {
+    display:grid;
+    grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+    grid-template-areas:"intro screen" "settings screen";
+    grid-template-rows:1fr auto;
+    column-gap:clamp(2rem,5vw,5rem);
+    row-gap:clamp(1.75rem,3vw,2.75rem);
+    align-items:end;
+  }
+  .intro {grid-area:intro;text-align:left}
   .label {
     display:flex;
-    justify-content:center;align-items:center;gap:.8rem;
-    font:500 .74rem/1.4 var(--mono);letter-spacing:.095em;
+    align-items:center;gap:.55rem;
+    font:500 .7rem/1.4 var(--mono);letter-spacing:.1em;
     text-transform:uppercase;
-    margin-bottom:1.55rem;
+    color:hsl(var(--ink-soft));
+    margin-bottom:clamp(1.1rem,2vw,1.9rem);
   }
-  .label span {display:inline-flex;align-items:center;gap:.8rem;color:hsl(var(--brand))}
-  .label span::after {content:"";width:2.5rem;height:1px;background:hsl(var(--line))}
-  em {color:hsl(var(--brand))}
-  p {margin:1.45rem auto 0;text-wrap:balance}
+  .label .num {color:hsl(var(--brand))}
+  .label::after {content:"";width:clamp(1.75rem,4vw,3.5rem);height:1px;margin-left:.15rem;background:hsl(var(--line))}
+  .playground h2 {
+    margin:0 0 0 -.04em;
+    font:700 clamp(2.6rem,5.2vw,5.4rem)/.92 var(--ui-font);
+    letter-spacing:-.06em;
+    text-align:left;
+    text-wrap:balance;
+  }
+  .playground h2 em {
+    display:inline-block;
+    padding-right:.08em;
+    font:italic 400 1.1em/.9 "Times New Roman",Times,serif;
+    letter-spacing:-.045em;
+    color:hsl(var(--brand));
+  }
+  .intro p {margin:clamp(1.2rem,2vw,1.8rem) 0 0;max-width:22em;text-align:left;text-wrap:pretty}
   .screen {
+    grid-area:screen;
     position:relative;
-    width:min(100%,78rem);
-    height:clamp(13rem,32vw,29rem);
+    align-self:stretch;
+    min-height:clamp(16rem,34vw,32rem);
+    margin-right:-4%;
     --ui-dot-height:100%;
     cursor:crosshair;
   }
   .screen :global([data-lettering]) {position:absolute;inset:0}
   :global([data-ui-motion="reduce"]) .motion-hint{display:none}
   @media(prefers-reduced-motion:reduce) {.motion-hint{display:none}}
-  .settings,.entry {display:flex;gap:1.5rem;align-items:center;justify-content:center}
+
+  /* Controls sit on a single ruled line, no card. */
   .settings {
-    max-width:92%;
-    flex-wrap:wrap;
-    border:1px solid hsl(var(--line));
-    border-radius:4rem;
-    background:hsl(var(--surface));
-    padding:.62rem;
+    grid-area:settings;
+    display:grid;
+    gap:1.1rem;
+    justify-items:start;
+    padding-top:1.1rem;
+    border-top:1px solid hsl(var(--line));
   }
-  .word {position:relative}
+  .entry {display:flex;gap:1rem;align-items:center;flex-wrap:wrap;width:100%}
+  .word {position:relative;flex:1 1 11rem;min-width:0}
   .word :global(label){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .word :global(input){
-    width:13rem;
-    height:3.2rem;
-    padding-inline:1.25rem;
-    font-size:1.09rem;
-    background:hsl(var(--canvas));
+    width:100%;
+    height:3rem;
+    padding-inline:0;
+    font-size:clamp(1.1rem,1.5vw,1.35rem);
+    font-weight:550;
+    letter-spacing:-.02em;
+    background:transparent;
     color:hsl(var(--ink));
-    border:1px solid hsl(var(--line));
-    border-radius:3rem;
+    border:0;
+    border-bottom:1px solid hsl(var(--ink-muted));
+    border-radius:0;
+    box-shadow:none;
   }
+  .word :global(input:focus-visible){border-bottom-color:hsl(var(--brand))}
   .colors {display:flex;align-items:center}
   .colors :global(button) {
-    width:2.65rem;height:2.75rem;
+    width:2.5rem;height:2.75rem;
     padding:0;
     background:transparent;
     border:0;box-shadow:none;
     border-radius:50%;
   }
-  .colors span {display:block;width:1.67rem;height:1.67rem;border-radius:50%}
+  .colors span {display:block;width:1.4rem;height:1.4rem;border-radius:50%}
   .colors :global(button:hover) span {outline:1px solid hsl(var(--ink));outline-offset:3px}
   .colors :global(button[aria-pressed=true]) span {outline:1.5px solid hsl(var(--brand));outline-offset:3px}
   .settings :global(.edit) {
     background:hsl(var(--brand-solid));color:hsl(var(--on-brand));
     border-color:transparent;
-    min-height:3.2rem;
-    padding-inline:1.5rem;
-    border-radius:3rem;
+    min-height:3.1rem;
+    padding-inline:1.4rem;
     letter-spacing:-.02em;
-    gap:.8rem;
+    gap:.7rem;
   }
   .settings :global(.edit:hover) {background:hsl(var(--ink-soft))}
+
+  @media(max-width:56rem) {
+    .layout {grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "screen" "settings";grid-template-rows:auto;row-gap:1.25rem}
+    .screen {min-height:0;height:clamp(10rem,34vw,18rem);margin-inline:-2%}
+  }
+  /* Phone: heading, lettering and input share one view. */
   @media(max-width:48rem) {
-    .settings {gap:.65rem;flex-direction:column;border-radius:1.85rem}
-    .entry {gap:.5rem;width:100%}
-    .word {flex:1;min-width:0}
-    .word :global(input) {width:100%;padding-inline:1rem;font-size:1rem}
-    .colors :global(button){width:clamp(2.2rem,11.25vw,2.75rem)}
-    .colors span {width:1.38rem;height:1.38rem}
-    .settings :global(.edit){width:100%}
-    .intro p{max-width:25em}
+    .playground {min-height:0;padding-block:3rem 3.5rem}
+    .label {margin-bottom:.75rem;font-size:.64rem}
+    .playground h2 {font-size:clamp(2.2rem,10vw,3.4rem)}
+    .intro p {margin-top:.8rem;font-size:.98rem}
+    .screen {height:clamp(8.5rem,38vw,13rem)}
+    .settings {gap:.8rem;padding-top:.8rem;justify-items:stretch}
+    .entry {gap:.5rem}
+    .colors :global(button){width:clamp(2.2rem,11vw,2.75rem)}
+    .colors span {width:1.3rem;height:1.3rem}
+    .settings :global(.edit){width:100%;justify-content:center}
   }
   @media(max-width:23rem) {
-    .entry {flex-direction:column}
-    .word {width:100%}
+    .entry {flex-direction:column;align-items:stretch}
+    .word {flex:none;width:100%}
     .colors :global(button){width:2.75rem}
   }
 </style>

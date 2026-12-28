@@ -1,151 +1,112 @@
 ---
-import { ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
-import { galleryPresets, openArt } from '../data/art'
-import { lumenColors } from '../lib/wordmark'
+import { Button, ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
+import { sculptures } from '../data/art'
 
-const preset = galleryPresets.find(item => item.name === 'Solar Tide')
-if (!preset) throw new Error('Missing Solar Tide preset')
-const ribbon = { ...preset.art, colors: lumenColors }
-const tide = { config: JSON.stringify(ribbon), href: openArt(ribbon) }
+const first = sculptures[0]
+if (!first) throw new Error('Missing opening artwork')
 ---
-<section class="overture" data-dot-stop aria-labelledby="headline">
-  <DotScene config={tide.config} class="tide" data-tide />
+<section class="overture shell" data-dot-stop aria-labelledby="headline">
   <div class="lead">
-    <h1 id="headline">Everything is<br /> made of <span class="signature"><em>dots.</em><span data-letter-dust aria-hidden="true"></span></span></h1>
-    <p>Turn a portrait, a word and a beat into your own particle art.</p>
+    <div class="folio"><span>01</span> / Interactive art</div>
+    <h1 id="headline">Play with<br /><span class="signature"><em>particles.</em><span data-letter-dust aria-hidden="true"></span></span></h1>
+    <p>Turn photos, words and sound into moving art with Lumen Dots.</p>
     <div class="hero-actions">
-      <ButtonLink href={tide.href}>Remix in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
-      <Link href="#playground" variant="inherit">Try your name <Icon name="arrow-down" decorative /></Link>
+      <ButtonLink href={first.href} data-open-art>Remix in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+      <Link href="/explore" variant="inherit">Explore gallery</Link>
     </div>
   </div>
-  <div class="shell caption">
+  <div class="exhibit">
+    {sculptures.map(item => <span hidden data-sculpture-name={item.name} data-config={item.config} data-href={item.href}></span>)}
+    <DotScene config={first.config} class="sculpture" data-tide />
+  </div>
+  <div class="caption">
     <Link href="#afterglow" variant="inherit"><Icon name="arrow-down" decorative /> Scroll to explore</Link>
-    <Link href={tide.href} variant="inherit"><span>01</span> Solar Tide <Icon name="arrow-up-right" decorative /></Link>
+    <div class="switcher" role="group" aria-label="Opening sculpture">
+      <Button variant="ghost" size="icon" aria-label="Previous sculpture" data-step="-1"><Icon name="arrow-left" decorative /></Button>
+      <span aria-live="polite" aria-atomic="true" data-art-name>{first.name}</span>
+      <Button variant="ghost" size="icon" aria-label="Next sculpture" data-step="1"><Icon name="arrow-right" decorative /></Button>
+    </div>
   </div>
 </section>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const section = document.querySelector('.overture')
+    const scene = section?.querySelector<HTMLElement>('[data-tide]')
+    const action = section?.querySelector<HTMLAnchorElement>('[data-open-art]')
+    const label = section?.querySelector<HTMLElement>('[data-art-name]')
+    if (!section || !scene || !action || !label) return
+    const sculptures = section.querySelectorAll<HTMLElement>('[data-sculpture-name]')
+    let index = 0
+    for (const button of section.querySelectorAll<HTMLElement>('[data-step]')) {
+      button.addEventListener('click', () => {
+        index = (index + Number(button.dataset.step) + sculptures.length) % sculptures.length
+        const item = sculptures[index]?.dataset
+        if (!item?.config || !item.href || !item.sculptureName) return
+        scene.dataset.config = item.config
+        action.href = item.href
+        label.textContent = item.sculptureName
+      })
+    }
+  })
+</script>
 <style>
   .overture {
-    position:relative;
     display:grid;
+    grid-template-columns:43% 57%;
+    grid-template-rows:1fr auto;
+    align-items:center;
     min-height:max(42rem,100svh);
-    isolation:isolate;
-    overflow:clip;
+    padding-top:5.25rem;
   }
-  .overture :global(.tide) {
-    position:absolute;
-    inset:39% 0 0;
-    height:auto;
-    width:auto;
-    z-index:-1;
-    mask-image:linear-gradient(transparent,black 18%,black 77%,transparent 97%),radial-gradient(ellipse 39% 52% at 50% 0%,transparent 47%,black);
-    mask-composite:intersect;
-  }
-  .lead {
-    align-self:start;
-    padding:clamp(7rem,15svh,14rem) 1.1rem 8rem;
-    text-align:center;
-    pointer-events:none;
-  }
-  h1 {
-    font-size:clamp(5rem,min(10.7vw,15svh),13rem);
-    font-weight:560;
-    line-height:.94;
-    letter-spacing:-.064em;word-spacing:.052em;
-    white-space:nowrap;
-  }
+  .lead {position:relative;z-index:3;pointer-events:none}
+  .folio,.caption {font:500 .74rem/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+  .folio {display:flex;gap:.8rem;align-items:center;margin-bottom:clamp(1.4rem,4svh,3rem)}
+  .folio::after {content:"";width:3.5rem;height:1px;background:hsl(var(--line))}
+  .folio span {color:hsl(var(--brand))}
+  h1 {font-size:clamp(4rem,min(9.2vw,16svh),9.2rem);font-weight:555;line-height:.92;letter-spacing:-.065em;word-spacing:.04em;white-space:nowrap}
+  em {display:inline-block;font:italic 400 1.13em/.95 "Times New Roman",Times,serif;letter-spacing:-.072em;color:hsl(var(--brand))}
   .signature {position:relative;display:inline-block}
-  [data-letter-dust] {
-    position:absolute;pointer-events:none;
-    top:50%;left:-21%;
-    width:182%;aspect-ratio:1;
-    transform:translateY(-50%);
-  }
-  .signature:has([data-dots=live]) em {
-    mask-image:linear-gradient(to right, black 24%, #000a 63%,#0004 98%);
-  }
+  [data-letter-dust] {position:absolute;top:50%;left:-21%;width:182%;aspect-ratio:1;transform:translateY(-50%);pointer-events:none}
+  .signature:has([data-dots=live]) em {mask-image:linear-gradient(to right,black 42%,#0006)}
   @media(forced-colors:active){
     .signature:has([data-dots=live]) em {mask-image:none}
     [data-letter-dust]{display:none}
   }
-  @media(scripting:enabled) and (prefers-reduced-motion:no-preference) {
-    :global([data-journey]:not([data-ready])) .lead p,
-    :global([data-journey]:not([data-ready])) .hero-actions:not(:focus-within),
-    :global([data-journey]:not([data-ready])) .caption,
-    :global([data-journey]:not([data-ready])) :global(.tide) {
-      animation:wait-for-dots .9s both;
-    }
-    @keyframes wait-for-dots {0%,65%{opacity:0}100%{opacity:1}}
-  }
-  em {
-    display:inline-block;
-    font:italic 400 1.18em/.92 "Times New Roman",Times,serif;
-    letter-spacing:-.064em;
-    color:hsl(var(--brand));
-  }
-  .lead p,.hero-actions,.caption {opacity:var(--arrival,1)}
-  .lead:focus-within .hero-actions,.caption:focus-within {opacity:1}
-  .lead p {
-    font-size:clamp(1.1rem,1.52vw,1.6rem);
-    color:hsl(var(--ink-soft));
-    text-wrap:balance;
-    letter-spacing:-.025em;
-    margin:clamp(1.2rem,2.45svh,2.25rem) auto 1.5rem;
-  }
-  .hero-actions,.caption,.caption :global(a) {display:flex;align-items:center}
-  .hero-actions {justify-content:center;gap:clamp(1.35rem,2vw,2.35rem)}
-  .hero-actions :global(a) {
-    pointer-events:auto;
-    display:inline-flex;
-    align-items:center;
-    min-height:3.4rem;
-    gap:.55rem;
-    font-weight:560;
-    font-size:1.03rem;
-    text-decoration:none;
-    letter-spacing:-.023em;
-  }
-  .hero-actions :global(a:first-child) {background:hsl(var(--brand-solid));border:0;color:hsl(var(--on-brand));padding:0 1.6rem}
+  .lead p,.hero-actions,.folio {opacity:var(--arrival,1)}
+  .lead p {max-width:30ch;font-size:clamp(1.12rem,1.52vw,1.45rem);letter-spacing:-.028em;line-height:1.42;color:hsl(var(--ink-soft));margin:clamp(1.45rem,4svh,2.8rem) 0 1.65rem}
+  .hero-actions,.caption,.switcher,.caption :global(a) {display:flex;align-items:center}
+  .hero-actions {gap:clamp(1rem,2vw,2rem);pointer-events:auto;flex-wrap:wrap}
+  .hero-actions:focus-within {opacity:1}
+  .hero-actions :global(a){display:inline-flex;align-items:center;min-height:3.3rem;font-weight:540;letter-spacing:-.02em;text-underline-offset:.35rem}
+  .hero-actions :global(a:first-child) {background:hsl(var(--ink));border:0;color:hsl(var(--canvas));padding-inline:1.4rem;gap:.65rem;text-decoration:none}
   .hero-actions :global(a:first-child:hover) {background:hsl(var(--ink-soft))}
-  .caption {
-    position:absolute;
-    bottom:clamp(1rem,3svh,2.5rem);
-    inset-inline:0;
-    justify-content:space-between;
-  }
-  .caption :global(a) {
-    gap:.78rem;
-    text-decoration:none;
-    font:500 .71rem/1.5 var(--mono);
-    letter-spacing:.09em;
-    text-transform:uppercase;
-    min-height:2.75rem;
-    color:hsl(var(--ink-soft));
-  }
-  .caption :global(a){text-shadow:0 1px 5px hsl(var(--canvas))}
-  .caption span {color:hsl(var(--brand));display:inline-flex;align-items:center;gap:.85rem}
-  .caption span::after {content:'';height:1px;width:2.75rem;background:hsl(var(--line))}
+  .exhibit {position:relative;align-self:stretch}
+  .exhibit :global(.sculpture) {position:absolute;inset:0 -8%;width:auto;height:auto}
+  .caption {grid-column:1/-1;justify-content:space-between;border-block:1px solid hsl(var(--line));padding-block:.85rem;position:relative;z-index:3}
+  .caption :global(a){gap:.8rem;min-height:2.75rem;text-decoration:none}
   .caption :global(a:hover),.hero-actions :global(a+a:hover){color:hsl(var(--brand))}
-  @media(max-width:56rem) {
-    .overture {min-height:max(44rem,100svh)}
-    .lead {padding-top:max(8.7rem,16svh)}
-    h1 {font-size:min(14.2vw,12svh)}
-    .lead p {max-width:24em}
-    .overture :global(.tide){inset:37% -8% 0}
+  .switcher :global(svg),.caption :global(svg){width:1.1rem;height:1.1rem}
+  .switcher {text-align:center;gap:.75rem}
+  .switcher span {min-width:8ch}
+  .switcher :global(button) {width:2.75rem;height:2.75rem;border:1px solid hsl(var(--line));border-radius:50%;color:hsl(var(--ink))}
+  .switcher :global(button:hover){background:hsl(var(--surface-muted))}
+  @media(max-width:56rem){
+    .overture {padding-top:6.25rem}
+    .hero-actions {font-size:.9rem}
   }
-  @media(max-width:38rem){
-    .lead {padding: max(8.6rem,17svh) .9rem 5.5rem}
-    .lead p {font-size:1.07rem;max-width:20em;margin-block:1.25rem}
-    .hero-actions{gap:1.1rem}
-    .hero-actions :global(a){font-size:.91rem;min-height:3rem;gap:.35rem}
-    .hero-actions :global(a:first-child){padding-inline:.9rem}
-    .caption :global(a) {gap:.42rem;font-size:.64rem;letter-spacing:.045em}
-    .caption span{gap:.5rem}
-    .caption span::after{width:1rem}
-    .overture :global(.tide){inset:47% -4% 1%;mask-image:linear-gradient(transparent,black 22%,black 82%,transparent)}
+  @media(max-width:48rem){
+    .overture {grid-template-columns:100%;grid-template-rows:auto 1fr auto;padding-top:7.6rem;min-height:100svh}
+    .lead {padding-inline:1.5%}
+    .folio {margin-bottom:1rem;font-size:.67rem}
+    h1 {font-size:clamp(3.65rem,min(18.6vw,9.7svh),6rem)}
+    .lead p {font-size:1.05rem;margin:1.2rem 0 1rem;max-width:32ch}
+    .hero-actions :global(a){min-height:2.9rem;font-size:.9rem}
+    .hero-actions :global(a:first-child){padding-inline:1rem}
+    .exhibit {min-height:clamp(16rem,37svh,32rem)}
+    .exhibit :global(.sculpture){inset:0 -4%}
+    .caption {font-size:.62rem;letter-spacing:.04em;padding-block:.55rem}
+    .caption :global(a),.switcher {gap:.35rem}
+    .switcher span{min-width:7ch}
   }
-  @media(max-width:23rem){
-    .hero-actions{gap:.72rem}
-    .hero-actions :global(a){font-size:.82rem}
-    .hero-actions :global(a:first-child){padding-inline:.72rem}
-  }
+  @media(max-width:23rem){.hero-actions {gap:.65rem}.hero-actions :global(a){font-size:.82rem}}
 </style>

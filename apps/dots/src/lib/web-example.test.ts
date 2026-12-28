@@ -1,7 +1,7 @@
 import { pictureCount, readDotProject } from '@santi020k/lumen-core/dot-studio'
 import { expect, test } from 'vitest'
 import { imagePalettes } from '../../../docs/src/lib/studio-photo-controls.js'
-import { galleryPresets } from '../data/art.js'
+import { galleryPresets, sculptures } from '../data/art.js'
 import { readSharedProject, webExample } from './web-example.js'
 
 test('pasted projects keep private scenes ahead of public presets and retain the sequence', () => {
@@ -37,6 +37,13 @@ test('previews the same layers and scenes as Studio for both gallery and shared 
   expect(custom?.scenes[0]?.text).toBe('Hi')
   expect(custom?.layers.map(layer => layer.pattern)).toEqual(['knot'])
   expect(readSharedProject('/studio?preset=missing')).toBeUndefined()
+})
+
+test('each opening sculpture carries its shape and palette into Studio', () => {
+  for (const item of sculptures) {
+    const scene = readSharedProject(item.href)?.scenes[0]
+    expect(scene).toMatchObject({ pattern: item.art.pattern, colors: item.art.colors })
+  }
 })
 
 test('Solar Tide opens the same full-density ribbon in Studio', () => {

@@ -2,6 +2,8 @@ import type { DotCompositionInput } from '@santi020k/lumen-core/dot-studio'
 import { encodeScenes } from '../../../docs/src/lib/dot-studio-scenes'
 import { presetProject, presets, projectFor, sceneFromArt } from '../../../docs/src/lib/studio-presets'
 
+import { lumenColors } from '../lib/wordmark'
+
 export const openArt = (art: DotCompositionInput) => `/studio?${encodeScenes([sceneFromArt(art)]).slice(1)}`
 const gallery = (name: string, art: DotCompositionInput) => ({
   name,
@@ -45,6 +47,17 @@ export const studies = [
     colors: ['#b91b66', '#fa4c81', '#7344ff']
   })
 ] as const
+
+export const sculptures = [studies[0], studies[3], studies[1]].map(({ name, art }) =>
+  gallery(name, {
+    ...art,
+    colors: lumenColors,
+    density: 9400,
+    size: 2.05,
+    scale: art.pattern === 'torus' ? 1.12 : 0.92,
+    speed: 0.54
+  })
+)
 
 export const galleryPresets = presets.map(preset => {
   const { scenes, layers } = presetProject(preset)

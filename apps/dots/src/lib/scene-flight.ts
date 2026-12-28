@@ -187,7 +187,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
       !leg ||
       !(event.target instanceof Element) ||
       !event.target.closest(
-        '.settings,.sound-study :is(button,input,audio,label),.forms,.reel,.swatches,.ui-image-comparison__caption'
+        '.switcher,.settings,.sound-study :is(button,input,audio,label),.forms,.reel,.swatches,.ui-image-comparison__caption'
       )
     )
       return
