@@ -205,8 +205,6 @@ jobs:
     # gpui-component (gpui-kit on gpui 0.3), and the gpui-ce example runs a headless gpui-ce app.
     runs-on: xcode-27
     timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     strategy:
       fail-fast: false
       matrix:
@@ -218,6 +216,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # The runner image's Node selects the newest installed stable Xcode; betas are rejected.
+      - name: Select the newest stable Xcode
+        working-directory: ${{ github.workspace }}
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
 
       - name: Install the stable Rust toolchain
         run: |
@@ -258,8 +261,6 @@ jobs:
     # lumen-gpui builds on gpui-kit (gpui-component on gpui 0.3), which compiles a real GPUI backend.
     runs-on: xcode-27
     timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     defaults:
       run:
         working-directory: packages/gpui
@@ -267,6 +268,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Select the newest stable Xcode
+        working-directory: ${{ github.workspace }}
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
 
       - name: Install the stable Rust toolchain
         run: |
@@ -314,8 +319,6 @@ jobs:
     # lumen-gpui-ce builds on gpui-ce and runs its widget tests in gpui-ce's headless test windows.
     runs-on: xcode-27
     timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     defaults:
       run:
         working-directory: packages/gpui-ce
@@ -323,6 +326,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Select the newest stable Xcode
+        working-directory: ${{ github.workspace }}
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
 
       - name: Install the stable Rust toolchain
         run: |

@@ -8,10 +8,13 @@ has a package-lock.json from npm, keep using npm. Update only the chosen lockfil
 
 - Start with `site.config.json` for published templates, brand, navigation, social links,
   appearance and features (`npm run setup` or `pnpm run setup`). `src/site.ts` reads it and
-  holds page titles. Template routes live in `src/routes/` and are added only when selected;
+  applies the page metadata in `pages`. Template routes live in `src/routes/` and are added only when selected;
   other pages live in `src/pages/`. Both wrap templates from `src/components/` in `src/Starter.astro`.
 - Leave unselected templates in place instead of deleting them. Before launch, run
   `npm run check:production` or `pnpm run check:production` and replace the demo content it reports.
+- Use `branding: "production"` for a branded site. Keep custom values in `pages`, `brand`
+  and `footer`. Review the setup preview before confirming. Never overwrite existing
+  environment or workflow files when adopting the examples in the [deployment guide](README.md#deploy).
 - Keep navigation, theme controls and the single Lumen runtime in
   `src/layouts/StarterLayout.astro`. Keep page-specific styles with their templates.
 - Use public Lumen components. Import each from its own path, such as
@@ -32,13 +35,14 @@ has a package-lock.json from npm, keep using npm. Update only the chosen lockfil
 
 ## Verify changes
 
-| Task                                    | npm                | pnpm                |
-| --------------------------------------- | ------------------ | ------------------- |
-| Preview edits                           | `npm run dev`      | `pnpm run dev`      |
-| Check types, lint and Astro conventions | `npm run validate` | `pnpm run validate` |
-| Build static pages                      | `npm run build`    | `pnpm run build`    |
-| Check copy                              | `npm run spell`    | `pnpm run spell`    |
-| Format and apply safe fixes             | `npm run format`   | `pnpm run format`   |
+| Task                                    | npm                        | pnpm                        |
+| --------------------------------------- | -------------------------- | --------------------------- |
+| Preview edits                           | `npm run dev`              | `pnpm run dev`              |
+| Check types, lint and Astro conventions | `npm run validate`         | `pnpm run validate`         |
+| Build static pages                      | `npm run build`            | `pnpm run build`            |
+| Build for launch                        | `npm run build:production` | `pnpm run build:production` |
+| Check copy                              | `npm run spell`            | `pnpm run spell`            |
+| Format and apply safe fixes             | `npm run format`           | `pnpm run format`           |
 
 Review the diff after formatting. Run validation and build before handoff, plus spelling
 after copy edits. Check changed pages on a phone and desktop in light and dark modes.

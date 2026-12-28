@@ -99,16 +99,17 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && github.event.repository.private == false
     runs-on: xcode-27
     timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Verify stable Apple toolchain
-        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       - uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
         with:
           cache-save: default-branch
           node-version: 22.x
+      # Seed with the same Xcode that pull request Apple checks select.
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
+      - name: Verify stable Apple toolchain
+        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       - uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
@@ -118,7 +119,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
-          key: swift-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift') }}
+          key: swift-${{ runner.os }}-${{ runner.arch }}-${{ env.LUMEN_XCODE_BUILD }}-${{ hashFiles('Package.swift') }}
           lookup-only: true
       - name: Build the Swift package and its tests
         if: steps.swift.outputs.cache-hit != 'true'
@@ -128,13 +129,13 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
-          key: swift-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift') }}
+          key: swift-${{ runner.os }}-${{ runner.arch }}-${{ env.LUMEN_XCODE_BUILD }}-${{ hashFiles('Package.swift') }}
       - name: Look up the playground Swift build cache
         id: playground
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/playground-apple/.build
-          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
+          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-${{ env.LUMEN_XCODE_BUILD }}-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
           lookup-only: true
       - name: Build the playground Swift package
         if: steps.playground.outputs.cache-hit != 'true'
@@ -144,4 +145,4 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/playground-apple/.build
-          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
+          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-${{ env.LUMEN_XCODE_BUILD }}-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}

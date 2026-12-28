@@ -86,7 +86,6 @@ jobs:
       matrix:
         check: [react-native, visual, framework-visual]
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       LUMEN_NATIVE_SETUP_READY: "1"
       LUMEN_PLAYWRIGHT_READY: "1"
     steps:
@@ -106,14 +105,17 @@ jobs:
         if: needs.classify.outputs[matrix.check] == 'true'
         with:
           fetch-depth: 1
-      - name: Verify stable Apple toolchain
-        if: needs.classify.outputs[matrix.check] == 'true'
-        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       - uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
         if: needs.classify.outputs[matrix.check] == 'true'
         with:
           cache-save: default-branch
           node-version: 22.x
+      - name: Select the newest stable Xcode
+        if: needs.classify.outputs[matrix.check] == 'true'
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
+      - name: Verify stable Apple toolchain
+        if: needs.classify.outputs[matrix.check] == 'true'
+        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       - name: Set up cached browsers
         if: needs.classify.outputs[matrix.check] == 'true' && (matrix.check == 'visual' || matrix.check == 'framework-visual')
         uses: ./.github/actions/setup-playwright
@@ -146,34 +148,35 @@ jobs:
       matrix:
         check: ${{ fromJSON(needs.classify.outputs.swift-lanes || '["swift-package","watch"]') }}
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       LUMEN_NATIVE_SETUP_READY: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
-      - name: Verify stable Apple toolchain
-        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       - uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
         with:
           cache-save: default-branch
           node-version: 22.x
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
+      - name: Verify stable Apple toolchain
+        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       # Pull requests only read Swift build caches. The cache seeding workflow writes them
-      # from main, where every pull request can restore them.
+      # from main, where every pull request can restore them. Keys name the exact Xcode build.
       - name: Restore Swift build cache
         if: matrix.check == 'swift-package'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
-          key: swift-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift') }}
-          restore-keys: swift-${{ runner.os }}-${{ runner.arch }}-27.2-
+          key: swift-${{ runner.os }}-${{ runner.arch }}-${{ env.LUMEN_XCODE_BUILD }}-${{ hashFiles('Package.swift') }}
+          restore-keys: swift-${{ runner.os }}-${{ runner.arch }}-${{ env.LUMEN_XCODE_BUILD }}-
       - name: Restore playground Swift build cache
         if: matrix.check == 'swift-package'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/playground-apple/.build
-          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
-          restore-keys: swift-playground-${{ runner.os }}-${{ runner.arch }}-27.2-
+          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-${{ env.LUMEN_XCODE_BUILD }}-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
+          restore-keys: swift-playground-${{ runner.os }}-${{ runner.arch }}-${{ env.LUMEN_XCODE_BUILD }}-
       - name: Ensure watchOS simulator support
         # CoreSimulator can still be starting on a fresh runner, which fails the download with
         # "Unable to connect to simulator".
@@ -184,12 +187,13 @@ jobs:
             sleep 30
           done
           exit 1
-      - name: Create a watch simulator matching the Xcode 27.2 runtime
+      - name: Create a watch simulator matching the selected Xcode runtime
         if: matrix.check == 'watch'
         run: |
+          runtime="$(node scripts/apple-toolchain.mjs runtime watchOS)"
           device_id="$(xcrun simctl create 'Lumen Watch' \
             com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-46mm \
-            com.apple.CoreSimulator.SimRuntime.watchOS-27-2)"
+            "$runtime")"
           test -n "$device_id"
           echo "LUMEN_WATCH_SIMULATOR_UDID=$device_id" >> "$GITHUB_ENV"
       - name: Run the selected Swift checks
@@ -231,17 +235,18 @@ jobs:
     outputs:
       products-artifact: apple-capture-products-${{ github.run_attempt }}
       products-digest: ${{ steps.build.outputs.digest }}
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
-      - name: Verify stable Apple toolchain
-        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
+      # Capture groups select the same way and reject products built by any other Xcode.
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
+      - name: Verify stable Apple toolchain
+        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       - name: Build app and native Tour test bundle once
         id: build
         run: |
@@ -276,7 +281,6 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.classify.outputs.components && '[0,1]' || '[0,1,2,3]') }}
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       COMPONENTS: ${{ needs.classify.outputs.components }}
       CAPTURE_SHARD: ${{ matrix.shard }}
       PRODUCTS_DIGEST: ${{ needs.capture-build.outputs.products-digest }}
@@ -284,13 +288,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
-      - name: Verify stable Apple toolchain
-        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       # Each group compares its own PNGs, so only compact evidence leaves the runner.
       - uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
         with:
           cache-save: default-branch
           node-version: 22.x
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
+      - name: Verify stable Apple toolchain
+        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ needs.capture-build.outputs.products-artifact }}
@@ -309,7 +315,9 @@ jobs:
           echo "products=$((SECONDS - start))" >> "$RUNNER_TEMP/capture-timings.txt"
       - name: Select native screenshot device
         run: |
-          device_id="$(xcrun simctl create 'Lumen CI' com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-27-2)"
+          runtime="$(node scripts/apple-toolchain.mjs runtime iOS)"
+          echo "LUMEN_SIMULATOR_RUNTIME=$runtime" >> "$GITHUB_ENV"
+          device_id="$(xcrun simctl create 'Lumen CI' com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max "$runtime")"
           echo "LUMEN_SIMULATOR_UDID=$device_id" >> "$GITHUB_ENV"
       - name: Capture assigned native components
         id: capture
@@ -358,7 +366,7 @@ jobs:
           device_id="$LUMEN_SIMULATOR_UDID"
           if [[ "$CAPTURE_SHARD" == 1 ]]; then
             if [[ "$NAVIGATION_ONLY" != true ]]; then xcrun simctl shutdown "$device_id"; fi
-            device_id="$(xcrun simctl create 'Lumen iPad CI' com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4 com.apple.CoreSimulator.SimRuntime.iOS-27-2)"
+            device_id="$(xcrun simctl create 'Lumen iPad CI' com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4 "$LUMEN_SIMULATOR_RUNTIME")"
           fi
           # A simulator that xcodebuild boots itself can leave the UI test runner stalled while
           # preparing; finish the first boot before testing.

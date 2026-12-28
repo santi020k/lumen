@@ -22,9 +22,34 @@ export const appearanceModes = ['system', 'light', 'dark'] as const
 
 type AppearanceMode = (typeof appearanceModes)[number]
 
+/**
+ * `starter` keeps the demo's titles, descriptions, footer copy, and promotional sections. `production` uses the
+ * brand's own copy wherever `site.config.json` does not set it, and hides the starter promotion.
+ */
+export const brandingModes = ['starter', 'production'] as const
+
+export type BrandingMode = (typeof brandingModes)[number]
+
 interface SiteLink {
   label: string
   href: string
+}
+
+/** Per-template metadata. Missing values fall back to the branding mode's defaults. */
+export interface PageSettings {
+  title?: string
+  description?: string
+  /** Social preview image: a local path such as /social/store.png, or an https URL. */
+  image?: string
+}
+
+/** Footer copy. `false` hides an item; a missing value uses the branding mode's default. */
+export interface FooterSettings {
+  tagline?: string | false
+  text?: string | false
+  colophon?: string | false
+  /** Shows the "Made by" credit. Defaults to true. */
+  credit?: boolean
 }
 
 export interface ResolvedSiteConfig {
@@ -33,10 +58,17 @@ export interface ResolvedSiteConfig {
   /** The template visitors reach from the home route and the brand link. */
   home: TemplateId
   url: string | undefined
+  branding: BrandingMode
   brand: {
     name: string
     shortName: string
     logo: string | undefined
+    /** Browser tab icon. Defaults to the logo, then the Lumen icon. */
+    favicon: string | undefined
+    /** 180×180 PNG for home screens. Defaults to the generated Lumen icon. */
+    touchIcon: string | undefined
+    /** Social preview image for every page without its own `pages.<id>.image`. Defaults to generated cards. */
+    socialImage: string | undefined
     /** `undefined` keeps the starter's generated description. */
     description: string | undefined
     locale: string
@@ -49,9 +81,14 @@ export interface ResolvedSiteConfig {
     footerTitle: string
     footerLinks: readonly SiteLink[]
   }
+  /** Only the values set in `site.config.json`; `src/lib/site-metadata.ts` fills in the rest. */
+  pages: Readonly<Partial<Record<TemplateId, Readonly<PageSettings>>>>
+  /** Only the values set in `site.config.json`; `src/lib/site-metadata.ts` fills in the rest. */
+  footer: Readonly<FooterSettings>
   social: readonly SiteLink[]
   appearance: { theme: string; mode: AppearanceMode }
-  features: { rss: boolean; search: boolean }
+  /** `starterPromo` defaults to true in starter branding and false in production branding. */
+  features: { rss: boolean; search: boolean; starterPromo: boolean }
 }
 
 export class SiteConfigError extends Error {
@@ -75,6 +112,9 @@ const isTemplateId = (value: unknown): value is TemplateId =>
 const isMode = (value: unknown): value is AppearanceMode =>
   typeof value === 'string' && (appearanceModes as readonly string[]).includes(value)
 
+const isBrandingMode = (value: unknown): value is BrandingMode =>
+  typeof value === 'string' && (brandingModes as readonly string[]).includes(value)
+
 const maxText = 300
 
 /** Accepts root-relative, fragment, `mailto:`, and `http(s):` links. Rejects script and data URLs. */
@@ -90,6 +130,41 @@ export const isSafeHref = (href: string): boolean => {
     return false
   }
 }
+
+/** A root-relative path to a file in `public/`, such as /favicon.svg. */
+export const isLocalPath = (href: string): boolean => {
+  if (!href.startsWith('/') || !isSafeHref(href) || href.includes('#')) return false
+  try {
+    const path = decodeURIComponent(href.split('?')[0] ?? '')
+    return (
+      !path.includes('\\') &&
+      !path.includes('\0') &&
+      path
+        .slice(1)
+        .split('/')
+        .every(part => part !== '' && part !== '.' && part !== '..')
+    )
+  } catch {
+    return false
+  }
+}
+
+export const isSiteOrigin = (value: string): boolean => {
+  if (!URL.canParse(value)) return false
+  const url = new URL(value)
+  return (
+    ['http:', 'https:'].includes(url.protocol) &&
+    url.pathname === '/' &&
+    !url.username &&
+    !url.password &&
+    !url.search &&
+    !url.hash
+  )
+}
+
+/** A local path or an https URL, for social preview images. */
+export const isImageSource = (href: string): boolean =>
+  isLocalPath(href) || (isSafeHref(href) && href.startsWith('https://'))
 
 class Reader {
   readonly problems: string[] = []
@@ -116,6 +191,13 @@ class Reader {
     if (value === undefined || value === null) return undefined
 
     return this.text(value, path, '')
+  }
+
+  /** Text, or `false` to hide the item. */
+  textOrHidden(value: unknown, path: string): string | false | undefined {
+    if (value === false) return false
+
+    return this.optionalText(value, path)
   }
 
   flag(value: unknown, path: string, fallback: boolean): boolean {
@@ -164,10 +246,14 @@ export const defaultSiteConfig: ResolvedSiteConfig = {
   templates: templateIds,
   home: 'landing',
   url: undefined,
+  branding: 'starter',
   brand: {
     name: 'Lumen Astro Starter',
     shortName: 'Astro starter',
     logo: undefined,
+    favicon: undefined,
+    touchIcon: undefined,
+    socialImage: undefined,
     description: undefined,
     locale: 'en',
     author: { name: 'Santiago Molina', url: 'https://santi020k.com' },
@@ -183,9 +269,11 @@ export const defaultSiteConfig: ResolvedSiteConfig = {
       { label: 'Astro Themes listing', href: 'https://astro.build/themes/details/lumen-astro-starter/' }
     ]
   },
+  pages: {},
+  footer: {},
   social: [],
   appearance: { theme: 'harbor', mode: 'system' },
-  features: { rss: true, search: true }
+  features: { rss: true, search: true, starterPromo: true }
 }
 
 /**
@@ -232,26 +320,71 @@ export const resolveSiteConfig = (raw: unknown): ResolvedSiteConfig => {
   }
 
   const url = read.optionalText(root.url, 'url')
-  if (url) {
-    const origin = URL.canParse(url) ? new URL(url) : undefined
-    if (
-      !origin ||
-      !['http:', 'https:'].includes(origin.protocol) ||
-      origin.pathname !== '/' ||
-      origin.username ||
-      origin.password ||
-      origin.search ||
-      origin.hash
-    ) {
-      read.problems.push('url must be an HTTP or HTTPS origin without a path, credentials, query or fragment.')
+  if (url && !isSiteOrigin(url)) {
+    read.problems.push('url must be an HTTP or HTTPS origin without a path, credentials, query or fragment.')
+  }
+
+  let branding: BrandingMode = defaults.branding
+
+  if (root.branding !== undefined) {
+    if (isBrandingMode(root.branding)) {
+      branding = root.branding
+    } else {
+      read.problems.push(`branding must be one of ${brandingModes.join(', ')}.`)
     }
   }
 
   const brand = read.object(root.brand, 'brand')
-  const logo = read.optionalText(brand.logo, 'brand.logo')
-  if (logo && (!logo.startsWith('/') || !isSafeHref(logo))) {
-    read.problems.push('brand.logo must be a local path such as /logo.svg.')
+  const localFile = (key: string, example: string): string | undefined => {
+    const value = read.optionalText(brand[key], `brand.${key}`)
+
+    if (value && !isLocalPath(value)) read.problems.push(`brand.${key} must be a local path such as ${example}.`)
+
+    return value
   }
+  const logo = localFile('logo', '/logo.svg')
+  const favicon = localFile('favicon', '/favicon.svg')
+  const touchIcon = localFile('touchIcon', '/apple-touch-icon.png')
+  const socialImage = read.optionalText(brand.socialImage, 'brand.socialImage')
+
+  if (socialImage && !isImageSource(socialImage)) {
+    read.problems.push('brand.socialImage must be a local path such as /social.png or an https URL.')
+  }
+
+  const rawPages = read.object(root.pages, 'pages')
+  const pages: Partial<Record<TemplateId, PageSettings>> = {}
+
+  for (const [id, value] of Object.entries(rawPages)) {
+    // File-based pages can keep their own metadata in the raw config.
+    if (!isTemplateId(id)) continue
+
+    const entry = read.object(value, `pages.${id}`)
+    const settings: PageSettings = {}
+    const title = read.optionalText(entry.title, `pages.${id}.title`)
+    const description = read.optionalText(entry.description, `pages.${id}.description`)
+    const image = read.optionalText(entry.image, `pages.${id}.image`)
+
+    if (title) settings.title = title
+    if (description) settings.description = description
+    if (image && !isImageSource(image)) {
+      read.problems.push(`pages.${id}.image must be a local path such as /social/${id}.png or an https URL.`)
+    } else if (image) {
+      settings.image = image
+    }
+
+    pages[id] = settings
+  }
+
+  const rawFooter = read.object(root.footer, 'footer')
+  const footer: FooterSettings = {}
+
+  for (const key of ['tagline', 'text', 'colophon'] as const) {
+    const value = read.textOrHidden(rawFooter[key], `footer.${key}`)
+
+    if (value !== undefined) footer[key] = value
+  }
+
+  if (rawFooter.credit !== undefined) footer.credit = read.flag(rawFooter.credit, 'footer.credit', true)
   const locale = read.text(brand.locale, 'brand.locale', defaults.brand.locale)
   try {
     Intl.getCanonicalLocales(locale)
@@ -289,8 +422,12 @@ export const resolveSiteConfig = (raw: unknown): ResolvedSiteConfig => {
     templates,
     home,
     url,
+    branding,
     brand: {
       logo,
+      favicon,
+      touchIcon,
+      socialImage,
       name: read.text(brand.name, 'brand.name', defaults.brand.name),
       shortName: read.text(brand.shortName, 'brand.shortName', defaults.brand.shortName),
       description: read.optionalText(brand.description, 'brand.description'),
@@ -303,11 +440,14 @@ export const resolveSiteConfig = (raw: unknown): ResolvedSiteConfig => {
       footerTitle: read.text(navigation.footerTitle, 'navigation.footerTitle', defaults.navigation.footerTitle),
       footerLinks: read.links(navigation.footerLinks, 'navigation.footerLinks', defaults.navigation.footerLinks)
     },
+    pages,
+    footer,
     social: read.links(root.social, 'social', defaults.social),
     appearance: { theme, mode },
     features: {
       rss: read.flag(features.rss, 'features.rss', defaults.features.rss),
-      search: read.flag(features.search, 'features.search', defaults.features.search)
+      search: read.flag(features.search, 'features.search', defaults.features.search),
+      starterPromo: read.flag(features.starterPromo, 'features.starterPromo', branding === 'starter')
     }
   }
 

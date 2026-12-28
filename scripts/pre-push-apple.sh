@@ -7,15 +7,11 @@ if [[ $(uname -s) != Darwin ]]; then
   exit 0
 fi
 
-# Prefer the CI version, respecting a developer's explicit selection. Never
-# switch Xcode globally or change the toolchain accepted for signed releases.
-if [[ -z ${DEVELOPER_DIR:-} ]]; then
-  if [[ -d /Applications/Xcode_27.2.app ]]; then
-    export DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer
-  elif [[ $(xcode-select -p) == /Library/Developer/CommandLineTools ]]; then
-    export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-  fi
-fi
+# Use the newest installed stable Xcode, as CI does, or a developer's explicit stable
+# DEVELOPER_DIR. Betas are rejected. Never switch Xcode globally or change the
+# toolchain accepted for signed releases.
+DEVELOPER_DIR=$(node scripts/apple-toolchain.mjs developer-dir)
+export DEVELOPER_DIR
 
 export LUMEN_NATIVE_SETUP_READY=1 LUMEN_PLAYWRIGHT_READY=1 CI=true
 gate=apps/playground-apple/ci_scripts/run-native-checks.sh
@@ -33,8 +29,10 @@ trap delete_device EXIT
 
 create_device() {
   delete_device
-  device=$(xcrun simctl create "Lumen pre-push $$" "com.apple.CoreSimulator.SimDeviceType.$1" \
-    "com.apple.CoreSimulator.SimRuntime.$2-27-2")
+  # The simulator runtime may trail the installed SDK.
+  local runtime
+  runtime=$(node scripts/apple-toolchain.mjs runtime "$2")
+  device=$(xcrun simctl create "Lumen pre-push $$" "com.apple.CoreSimulator.SimDeviceType.$1" "$runtime")
   test -n "$device"
 }
 
@@ -48,13 +46,7 @@ open_components() {
 
 case "${1:-}" in
   swift-package)
-    selected=$(xcodebuild -version)
-    echo "$selected"
-    if [[ $selected == "Xcode 27.2"$'\n'* ]]; then
-      apps/playground-apple/scripts/check-app-store-toolchain.sh
-    else
-      echo "Apple CI uses Xcode 27.2. Local simulator checks cannot certify this release toolchain." >&2
-    fi
+    apps/playground-apple/scripts/check-app-store-toolchain.sh
     "$gate" swift-package
     ;;
   visual)

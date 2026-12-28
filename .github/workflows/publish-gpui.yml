@@ -29,8 +29,6 @@ jobs:
     # No OIDC permission here: build scripts and tests run before any registry credential exists.
     permissions:
       contents: read
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -38,6 +36,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
 
       - name: Resolve and validate version
         id: version
@@ -200,9 +201,16 @@ jobs:
     permissions:
       contents: read
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       LUMEN_GPUI_VERSION: ${{ needs.verify.outputs.version }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/apple-toolchain.mjs
+          sparse-checkout-cone-mode: false
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
+
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal

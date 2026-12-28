@@ -121,6 +121,56 @@ site has `"templates": ["portfolio"]` and `"home": "portfolio"`. When you select
 templates without the landing page, `/` redirects to the chosen home template. Restart the dev
 server after changing the selection.
 
+### Brand your site
+
+Set `branding` to `production` to use your own identity and hide starter promotion.
+Use `starter` to keep the original demo. The choice is independent of which build command
+you run. Your template files, content and styles stay in place. On the landing page, hiding
+promotion replaces the demo pitch with your name, page description and links to the
+other selected pages. It hides the gallery, palette editor, sample pricing, FAQ and
+download instructions. Add your own sections outside the demo block in `Landing.astro`.
+
+Merge the keys you need into `site.config.json`. Keep your other settings. This example
+customizes the portfolio without changing the navigation label or the titles of your posts.
+
+```json
+{
+  "branding": "production",
+  "brand": {
+    "name": "Acacia Studio",
+    "shortName": "Acacia",
+    "description": "Architecture and interior design in Bogotá.",
+    "logo": "/logo.svg",
+    "favicon": "/favicon.svg",
+    "touchIcon": "/touch.png",
+    "socialImage": "/social/studio.png"
+  },
+  "pages": {
+    "portfolio": {
+      "title": "Selected projects",
+      "description": "Homes, workspaces and public spaces designed by Acacia Studio.",
+      "image": "/social/projects.png"
+    }
+  },
+  "footer": {
+    "tagline": "Acacia Studio",
+    "text": "Based in Bogotá, Colombia.",
+    "colophon": false,
+    "credit": false
+  }
+}
+```
+
+Put the referenced files in `public/` (create it if needed). Use paths such as
+`/favicon.svg` even when deploying to a subdirectory. Use a 180 × 180 PNG for the touch
+icon and 1200 × 630 images for social cards. A social image can also use an absolute
+HTTPS URL. Omit custom images to use the generated cards.
+
+Use the template IDs from `templates` as keys in `pages`. Set a footer text field to
+`false` to hide it. Set `footer.credit` to `true` and edit `brand.credit` and
+`brand.author.url` to display a linked credit. Use `features.starterPromo` to override
+the branding mode's promotion setting. Keep the MIT notice in distributed copies.
+
 ### Check before launch
 
 Run `npm run check:production` or `pnpm run check:production`.
@@ -241,6 +291,8 @@ headlines, prices, and filter labels.
 
 ```text
 site.config.json          Templates, brand, navigation, social links, appearance, and features
+ci/verify.yml             Optional GitHub Actions checks for the standalone site
+.env.example              Public origin and base path settings
 setup.mjs                 Interactive setup (npm run setup)
 production-check.mjs      Launch check for demo content and placeholders (npm run check:production)
 src/
@@ -410,23 +462,62 @@ demos that never send data. The starter adds no analytics, cookies, or third-par
 
 ## Deploy
 
-Set `url` in `site.config.json`, or `PUBLIC_SITE_URL` in your build environment, to your production origin. For a subdirectory deployment, also set Astro's `base` and pass the full URL
-including that path to the audit. Replace the sample domain below with your own.
+Set the production origin in `site.config.json` under `url`. Alternatively, copy
+[.env.example](.env.example) to a new `.env` file and set `PUBLIC_SITE_URL` to your origin,
+including `https://` and no path. Host environment variables take priority over `.env`.
+Setup leaves the environment files alone. Keep credentials out of all public settings.
 
-```sh
-export PUBLIC_SITE_URL=https://example.org
-npm run build
-npm run audit:site
-npm run preview
-```
+For a site under a subdirectory such as `/studio/`, set `PUBLIC_BASE_PATH=/studio/` in the
+same environment. The build and audit use this prefix for the site. Leave it empty at the
+domain root. Restart the dev server after changing environment values.
 
-Deploy `dist/` to your static host. The production URL enables canonical URLs, structured data,
-the sitemap, absolute RSS links and social preview URLs. Without it, a local preview cannot
-verify those URLs. Run Lighthouse against the production preview on mobile and desktop.
+| Task                              | npm                        | pnpm                        |
+| --------------------------------- | -------------------------- | --------------------------- |
+| Build with demo content           | `npm run build`            | `pnpm run build`            |
+| Check launch settings, then build | `npm run build:production` | `pnpm run build:production` |
+| Audit the generated files         | `npm run audit:site`       | `pnpm run audit:site`       |
+| Preview locally                   | `npm run preview`          | `pnpm run preview`          |
 
-[@santi020k/site](https://site.santi020k.com/) checks generated pages, links, anchors, assets,
-metadata, robots and sitemap coverage. For a site under `/studio/`, run
-`npm run audit:site -- https://example.org/studio/` after the build.
+The production command runs `check:production` first. If it reports errors, the build stops.
+Publish `dist/` only after a successful build. A failed check leaves any previous build in place.
+[@santi020k/site](https://site.santi020k.com/) audits generated links, assets, metadata,
+robots and sitemap coverage. Review the preview on a phone and desktop before launch.
+
+### Hosting recipes
+
+Use the starter directory as the project root, Node.js 24, the production command for your
+package manager, and `dist` as the output directory. Install development dependencies too.
+Set the public variables above in the host settings if you use them locally.
+
+- [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/build-configuration/).
+  In the Pages project, open **Settings → Builds & deployments**. Set the build command
+  and output directory, then review a branch preview before updating production.
+- [Vercel](https://docs.astro.build/en/guides/deploy/vercel/). Import the repository,
+  choose the Astro preset and override the build command with the production command.
+  Keep the static output directory set to `dist`.
+- [Netlify](https://docs.astro.build/en/guides/deploy/netlify/). Import the repository,
+  set the base directory to the starter folder, and enter the production command and
+  `dist` as the publish directory.
+- [GitHub Pages](https://docs.astro.build/en/guides/deploy/github/). Select **GitHub Actions**
+  under **Settings → Pages**. For a project at `https://owner.github.io/my-repo/`, set
+  `PUBLIC_SITE_URL=https://owner.github.io` and `PUBLIC_BASE_PATH=/my-repo/` as Actions
+  repository variables. Use `/` for a custom domain or account site at the root.
+  In a [Pages workflow](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages),
+  use the install and check steps from [ci/verify.yml](ci/verify.yml), upload `dist/`
+  with `actions/upload-pages-artifact` and deploy the artifact with `actions/deploy-pages`.
+  Limit the deployment job to the default branch and give only that job `pages: write`
+  and `id-token: write` permissions.
+
+### Optional GitHub Actions checks
+
+For a standalone project, copy [ci/verify.yml](ci/verify.yml) to an unused file such as
+`.github/workflows/verify.yml`. Change `main` if your default branch has a different name.
+The workflow checks pull requests, pushes to that branch and manual runs. It has read-only
+permissions and does not deploy. It runs `npm ci` when you commit `package-lock.json`,
+otherwise it installs from `pnpm-lock.yaml` with pnpm. Use one package manager consistently.
+If you already have CI, adopt the relevant steps in your existing workflow.
+
+### Social previews
 
 [@santi020k/og](https://og.santi020k.com/) generates a 1200 × 630 PNG for each enabled template,
 published post, product and case study. Preview the homepage card at `/og/index.png`. It also

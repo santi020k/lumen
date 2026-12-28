@@ -24,6 +24,7 @@
   "scripts": {
     "audit:site": "node audit.mjs",
     "build": "astro build",
+    "build:production": "node --run check:production && node --run build",
     "check": "astro check",
     "check:production": "node production-check.mjs",
     "dev": "astro dev",
