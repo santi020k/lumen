@@ -147,9 +147,15 @@ fi
       await readFile(join(repositoryRoot, 'apps/docs/src/data/native-component-captures.json'), 'utf8')
     )
 
+    // Playground previews are captured alongside documented components before they have docs pages.
+    const playground = JSON.parse(
+      await readFile(join(repositoryRoot, 'registry/native-playground-catalog.json'), 'utf8')
+    )
+    const previewSlugs = playground.categories.flatMap(category => category.previewIds ?? [])
     const expectedPhoneSlugs = manifest.captures
       .filter(capture => capture.platform === 'apple' && capture.device === 'iPhone simulator')
       .map(capture => capture.slug)
+      .concat(previewSlugs)
       .sort()
 
     const capturedSlugs = catalog.map(name => name.toLowerCase().replaceAll(' ', '-')).sort()

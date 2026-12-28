@@ -1369,7 +1369,7 @@ struct ComponentsCatalogView: View {
         if isVisible("Data legend") {
             LumenDataLegend(label: "Traffic by source", items: traffic.map { datum in
                 LumenDataLegendItem(datum.label, value: datum.value, id: datum.id)
-            } + [LumenDataLegendItem("Paid", value: .missing, muted: true, id: "paid")],
+            } + [LumenDataLegendItem("Unattributed", value: .missing, muted: true, id: "unattributed")],
             orientation: .horizontal, labels: percent)
         }
         if isVisible("Radar chart") {
