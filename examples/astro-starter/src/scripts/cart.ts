@@ -2,6 +2,8 @@
  * Sample cart. It keeps product ids and quantities in this browser only; connect a commerce provider
  * for real prices, stock, shipping, tax, and checkout.
  */
+import { flyStarterToken } from './shared-motion'
+
 const productRows = Array.from(document.querySelectorAll<HTMLElement>('[data-cart-row]'))
 
 const maxQuantity = 99
@@ -144,6 +146,18 @@ const renderCart = (): number => {
   return total
 }
 
+/** Aim at the visible bag action, even when the store header is far above the collection. */
+const flyToBag = (button: HTMLElement) => {
+  const dialog = button.closest('[data-quick-view]')
+  const art = (dialog ?? button.closest('.starter-product-card'))?.querySelector('.starter-product-art')
+  const target =
+    dialog?.querySelector('[data-view-bag]') ??
+    document.getElementById(toastId)?.querySelector('.ui-toast__action') ??
+    document.querySelector('[data-store-bag]')
+
+  if (art && target) flyStarterToken(art, button, target)
+}
+
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-product]')) {
   button.addEventListener('click', () => {
     const id = button.dataset.addProduct
@@ -181,6 +195,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-pro
     if (quickViewStatus) {
       const count = quantities.get(id) ?? 0
 
+      flyToBag(button)
       quickViewStatus.replaceChildren(`Added. ${count} in your bag, subtotal ${currency.format(total)}.`)
 
       return
@@ -192,6 +207,9 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-pro
       description: `${name}. Subtotal ${currency.format(total)}.`,
       variant: 'default',
       action: viewBag
+    })
+    requestAnimationFrame(() => {
+      flyToBag(button)
     })
   })
 }

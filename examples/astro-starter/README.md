@@ -234,9 +234,9 @@ Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Aura, Dots
 Lumen 7's `ThemeScript` applies the saved mode before paint. The page follows your device's light
 or dark preference even when you change families. Use the header toggle to override it. Switching
 back to your device's mode resumes automatic changes. The header picker includes miniature previews and
-short descriptions, with keyboard typeahead and a native select fallback. Family and mode changes
-use a brief whole-page View Transition dissolve when supported; reduced-motion preferences apply
-changes immediately.
+short descriptions, with keyboard typeahead and a native select fallback. In browsers with View
+Transitions, switching light or dark mode reveals the new colors in a circle from the toggle.
+Switching into or out of Dots uses a halftone pattern.
 
 Harbor is the starter default. Lumen Classic keeps the Lumen 5 look. Classic, Luminous, Voltage,
 Studio, Aura, and Signal load their open-licensed fonts only when selected, or when the landing
@@ -279,12 +279,15 @@ palette saves it across pages in this browser. **Copy CSS** exports a stylesheet
 Lumen with `data-lumen-palette="brand"` on `html`. **Copy theme pack** exports JSON with both
 color modes and any gradient stops for Figma and native apps.
 
-Pages use native cross-document View Transitions without a client-side router: the header and canvas
-stay in place while the main content makes a short, directional slide. A blog card's cover and title
-carry over into the post, including back/forward navigation. Route motion lives in
-`src/scripts/route-motion.ts` and `src/styles/route-motion.css`; theme picker presentation and the
-whole-page theme dissolve live in `src/styles/theme-picker.css`. Browsers without View Transitions,
-and visitors who prefer reduced motion, get instant navigation.
+Pages use native cross-document View Transitions. The header stays in place as the main content
+slides into view. A blog card's cover and title carry over into the post and back again. Edit
+`src/scripts/route-motion.ts` and `src/styles/route-motion.css` for navigation, or
+`src/scripts/theme.ts` and `src/styles/theme-picker.css` for theme changes.
+
+To preview the other effects, watch the landing page title and lighthouse appear together, open
+a portfolio project or a product quick view, then add a product to the bag. On the dashboard,
+change the reporting period to see the numbers and charts update. Choose **Pause motion** or
+enable reduced motion on your device to skip these animations.
 
 ## Sample data
 

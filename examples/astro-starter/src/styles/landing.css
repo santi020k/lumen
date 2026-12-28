@@ -31,6 +31,74 @@
   max-width: 32rem;
 }
 
+/*
+ * One coordinated entrance. The eyebrow leads, SplitText raises the title word by word (40 ms apart),
+ * and the copy, actions and print follow the last word instead of competing with it. The print opens
+ * from its lamp side while the title is still settling. Reduced motion and a MotionToggle pause show
+ * everything at once; the content is in the markup either way.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-ui-motion="reduce"]) .starter-landing-hero {
+    --starter-hero-enter: var(--ui-duration-slow, 420ms);
+    --starter-hero-ease: var(--ui-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :root:not([data-ui-motion="reduce"])
+    .starter-landing-hero
+    :is(.ui-hero__eyebrow, .ui-hero__description, .ui-hero__actions, .ui-hero__footnote) {
+    animation: starter-hero-rise var(--starter-hero-enter) var(--starter-hero-ease) var(--starter-hero-delay, 0ms)
+      backwards;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .starter-landing-hero .ui-hero__description {
+    --starter-hero-delay: 260ms;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .starter-landing-hero .ui-hero__actions {
+    --starter-hero-delay: 340ms;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .starter-landing-hero .ui-hero__footnote {
+    --starter-hero-delay: 420ms;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .starter-landing-hero .starter-print {
+    animation: starter-hero-print calc(var(--starter-hero-enter) * 1.8) var(--starter-hero-ease) 120ms backwards;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .starter-landing-hero .starter-landing-preview figcaption {
+    animation: starter-hero-rise var(--starter-hero-enter) var(--starter-hero-ease) 520ms backwards;
+  }
+}
+
+@keyframes starter-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* The print opens from the lighthouse side, so the art lands with the headline's last words. */
+@keyframes starter-hero-print {
+  from {
+    clip-path: inset(var(--starter-hero-clip, 0 0 0 100%) round var(--ui-radius-lg));
+    opacity: 0.4;
+    transform: scale(1.03);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round var(--ui-radius-lg));
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:dir(rtl):not([data-ui-motion="reduce"]) .starter-landing-hero .starter-print {
+    --starter-hero-clip: 0 100% 0 0;
+  }
+}
+
 .starter-landing-preview {
   display: grid;
   gap: var(--ui-space-md);

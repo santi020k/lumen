@@ -60,7 +60,8 @@ const finishLabelId = `${dialogId}-finish`
             Add to bag
           </Button>
         </DotBurst>
-        <DialogClose data-view-bag variant="secondary">
+        {/* Leaving for the bag skips the morph back to the card; the bag scrolls into view instead. */}
+        <DialogClose data-starter-morph-skip data-view-bag variant="secondary">
           <Icon name="shopping-bag" />
           View bag
         </DialogClose>
@@ -71,9 +72,33 @@ const finishLabelId = `${dialogId}-finish`
 </Dialog>
 
 <script>
+  import { motionName } from '../../lib/motion'
+  import { bindDialogMorph } from '../../scripts/shared-motion'
   import { finishes } from './products'
 
   const finishValues = new Set<string>(finishes.map(finish => finish.value))
+
+  // The product's art and name morph from the card (or the hero) into the quick view, and back on close.
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-quick-view]')) {
+    bindDialogMorph(dialog, trigger => {
+      const source = trigger.closest('.starter-product-card, .starter-hero-feature')
+
+      return [
+        {
+          from: source?.querySelector('.starter-product-art'),
+          kind: 'media',
+          name: motionName('starter-store', dialog.id, 'art'),
+          to: dialog.querySelector('[data-quick-view-art]')
+        },
+        {
+          from: source?.querySelector('h3, .starter-hero-caption-copy strong'),
+          kind: 'text',
+          name: motionName('starter-store', dialog.id, 'name'),
+          to: dialog.querySelector('.ui-dialog-title')
+        }
+      ]
+    })
+  }
 
   // The finish choice recolors the artwork in the same quick view; the bag does not store it.
   for (const picker of document.querySelectorAll<HTMLElement>('[data-finish-picker]')) {
