@@ -96,7 +96,6 @@ const sample = wordmark(sampleWord, 0)
 <style>
   .playground {
     padding-block:clamp(4rem,6vw,6.5rem) clamp(4.5rem,7vw,8rem);
-    min-height:92svh;
     display:grid;
     align-content:center;
     overflow:clip;
@@ -204,11 +203,11 @@ const sample = wordmark(sampleWord, 0)
   }
   /* Phone: heading, lettering and input share one view. */
   @media(max-width:48rem) {
-    .playground {min-height:0;padding-block:3rem 3.5rem}
+    .playground {padding-block:3rem 3.5rem}
     .label {margin-bottom:.75rem;font-size:.64rem}
     .playground h2 {font-size:clamp(2.2rem,10vw,3.4rem)}
     .intro p {margin-top:.8rem;font-size:.98rem}
-    .screen {height:clamp(8.5rem,38vw,13rem)}
+    .screen {height:clamp(8.5rem,25svh,15rem)}
     .settings {gap:.8rem;padding-top:.8rem;justify-items:stretch}
     .entry {gap:.5rem}
     .colors :global(button){width:clamp(2.2rem,11vw,2.75rem)}

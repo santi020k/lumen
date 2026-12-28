@@ -51,6 +51,18 @@ export const journeyTransitions = [
   { start: 0.12, end: 0.865 }
 ] as const
 
+/** Viewports narrower than the desktop layout, matching `DotScrollFrame.width < 760`. */
+export const journeyQuery = `(max-width: ${mobileWidth - 1}px)`
+
+// A phone shows one full-height section at a time, so a desktop-length pause
+// leaves an empty screen between scenes. Fly almost from center to center, but
+// keep a short still band at each stop so the controls stay usable at rest.
+const mobileWindow = { start: 0.05, end: 0.95 } as const
+export const mobileJourneyTransitions = journeyTransitions.map(() => mobileWindow)
+
+/** The windows for `DotSequence` at the current viewport. Desktop timing stays unchanged. */
+export const transitionsFor = (phone: boolean) => (phone ? mobileJourneyTransitions : journeyTransitions)
+
 // The scroll canvas owns the motion during a swipe. Keep the last painted
 // frame through the crossfade, but always let an incoming scene paint once.
 // Write attributes and styles only when they change. Each attribute write
@@ -139,7 +151,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
   const frozen = () => held() && tide.hasAttribute('data-dot-suspended')
   const heldSample = (entry: { hold?: number | undefined } | undefined) =>
     entry?.hold !== undefined && entry.hold === holdEpoch && frozen()
-  const size = window.matchMedia(`(max-width: ${mobileWidth - 1}px)`)
+  const size = window.matchMedia(journeyQuery)
   const budget = () => {
     if (size.matches) tide.dataset.dotLimit = String(mobileCount)
     else tide.removeAttribute('data-dot-limit')
@@ -183,6 +195,9 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
   // If the visitor operates a control partway through the transition, hand the
   // stage back immediately. Resume after the next deliberate scroll.
   const interrupt = (event: Event) => {
+    // A swipe can start over a control. Wait for focus, input or a tap before
+    // leaving the flight, so touching down alone never snaps to the live scenes.
+    if (event.type === 'pointerdown' && 'pointerType' in event && event.pointerType === 'touch') return
     if (
       !leg ||
       !(event.target instanceof Element) ||
@@ -335,7 +350,9 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     const center = stages.get(study)?.width ? study : portrait
     sequence[1] = center
     const continuing = leg !== 0 && leg === route?.leg && center === middle
-    if (!continuing) reset()
+    // Switch directly between legs on a flick. Resetting here would briefly wake
+    // the shared scene and clear the canvas before its next frame.
+    if (!route) reset()
     if (!frame.reduced && width < mobileWidth) gpu?.sample(frame)
     const count = width < mobileWidth ? mobileCount : desktopCount
     canHold =
@@ -352,7 +369,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     if (!canHold) release()
     // The sequence may coast for a few frames after native scrolling stops.
     else if (route && frame.settling) hold()
-    if (!leg && seeds.length !== count) reseed(count)
+    if (seeds.length !== count) reseed(count)
     if (width >= mobileWidth) gpu?.hide()
     else if (route) gpu?.prepare(seeds, frame)
     if (!route) {
@@ -376,6 +393,13 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     if (!a?.width || !b?.width) {
       reset()
       return
+    }
+    // A quick reversal can reenter the opening leg at its far end, where the
+    // tide fades back in. Fly from the wave this hold froze, not from the one
+    // an earlier swipe left behind.
+    if (!continuing && source === tide && width < mobileWidth && frozen()) {
+      if (!heldSample(anchors.get(tide))) anchors.delete(tide)
+      if (!heldSample(pending.get(tide))) pending.delete(tide)
     }
     middle = center
     leg = route.leg
@@ -403,6 +427,13 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     }
     layer(source, 1 - fadeIn)
     layer(target, 1 - fadeOut)
+    // After a handoff, show the scenes the previous leg faded out. Unchanged
+    // layers write nothing.
+    if (!continuing) {
+      for (const node of nodes) {
+        if (node !== source && node !== target) layer(node, 1)
+      }
+    }
     const writing = target === lettering || target === finale
     const hasPortrait = source === portrait || target === portrait
     if (width >= mobileWidth || !gpu?.draw(frame, a, first, b, last, t, light, writing, hasPortrait)) {

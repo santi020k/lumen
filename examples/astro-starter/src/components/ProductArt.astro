@@ -5,6 +5,8 @@ import type { ProductArtKind, ProductFinish } from './store/products'
 
 interface Props extends HTMLAttributes<'div'> {
   kind: ProductArtKind
+  /** Only the single featured lamp defines the storefront lighting gradients. */
+  featuredLamp?: boolean
   /** Color treatment. Each finish uses semantic theme colors, so the artwork follows every theme. */
   finish?: ProductFinish
   /** Accessible description of the artwork. Omit it when nearby text already names the product. */
@@ -13,7 +15,7 @@ interface Props extends HTMLAttributes<'div'> {
 
 // Original sample artwork on a 320 × 400 canvas with the floor at y = 330. The floor and the pendant cord
 // extend past the canvas, so the drawing fills frames of any shape. Replace it with product photography.
-const { kind, finish = 'studio', label, class: className, ...rest } = Astro.props
+const { kind, featuredLamp, finish = 'studio', label, class: className, ...rest } = Astro.props
 ---
 
 <div class:list={['starter-product-art', className]} data-finish={finish} {...rest}>
@@ -29,6 +31,34 @@ const { kind, finish = 'studio', label, class: className, ...rest } = Astro.prop
     <path class="starter-art-horizon" d="M-2000 330.5h4320" />
     {kind === 'lamp' && (
       <g class="starter-art-object">
+        {featuredLamp && (
+          <g class="starter-arc-light">
+            <defs>
+              <radialGradient id="starter-arc-glass" cx=".28" cy=".28" r=".8">
+                <stop stop-color="var(--starter-art-bright)" />
+                <stop offset=".32" stop-color="var(--starter-art-lit)" />
+                <stop offset=".7" stop-color="var(--starter-finish)" />
+                <stop offset="1" stop-color="var(--starter-art-deep)" />
+              </radialGradient>
+              <linearGradient id="starter-arc-steel">
+                <stop stop-color="var(--starter-art-deep)" />
+                <stop offset=".36" stop-color="var(--starter-art-bright)" />
+                <stop offset=".7" stop-color="var(--starter-art-metal)" />
+                <stop offset="1" stop-color="var(--starter-art-dark)" />
+              </linearGradient>
+              <linearGradient id="starter-arc-beam" x2="0" y2="1">
+                <stop stop-color="var(--starter-art-bright)" stop-opacity=".52" />
+                <stop offset="1" stop-color="var(--starter-art-lit)" stop-opacity=".04" />
+              </linearGradient>
+              <radialGradient id="starter-arc-pool">
+                <stop stop-color="var(--starter-art-bright)" stop-opacity=".78" />
+                <stop offset="1" stop-color="var(--starter-art-lit)" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <path fill="url(#starter-arc-beam)" d="M109 189h102l62 141H47z" />
+            <ellipse cx="160" cy="330" rx="127" ry="18" fill="url(#starter-arc-pool)" />
+          </g>
+        )}
         <circle class="starter-art-glow" cx="160" cy="176" r="112" opacity="0.3" />
         <circle class="starter-art-glow" cx="160" cy="176" r="82" opacity="0.45" />
         <g class="starter-art-shadow">
