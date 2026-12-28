@@ -3,7 +3,9 @@ import process from 'node:process'
 
 import { auditBuiltSite } from '@santi020k/site/verify'
 
-const siteUrl = process.argv[2] || process.env.PUBLIC_SITE_URL
+import { siteSettings } from './src/lib/site-settings.ts'
+
+const siteUrl = process.argv[2] || process.env.PUBLIC_SITE_URL || siteSettings.url
 if (!siteUrl)
   throw new Error('Pass the production URL including any base path, e.g. npm run audit:site -- https://example.org/')
 

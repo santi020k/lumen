@@ -2,7 +2,7 @@ import { getCollection, type render } from 'astro:content'
 import type { MarkdownHeading } from 'astro'
 
 import { type BlogPostData, blogSchema } from '../content.config'
-import { site } from '../site'
+import { isStarterPageEnabled, site } from '../site'
 
 type IsAny<Value> = 0 extends 1 & Value ? true : false
 
@@ -46,8 +46,13 @@ const toBlogPost = (entry: unknown): BlogPost => {
   return { id, body: typeof body === 'string' ? body : '', data: data.data, entry }
 }
 
-/** Published posts, newest first. */
+/**
+ * Published posts, newest first. Empty when `site.config.json` leaves the blog out, so post pages, cards,
+ * feed items, and links to them disappear with it.
+ */
 export const getPublishedPosts = async (): Promise<BlogPost[]> => {
+  if (!isStarterPageEnabled('blog')) return []
+
   const entries: unknown = await getCollection('blog')
 
   return (isEntryList(entries) ? entries : [])

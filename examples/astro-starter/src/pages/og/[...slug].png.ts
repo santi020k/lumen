@@ -2,8 +2,10 @@ import { createPresetRenderer } from '@santi020k/og/presets'
 import { createImageResponse } from '@santi020k/og/runtime'
 import type { APIRoute, GetStaticPaths } from 'astro'
 
+import { products } from '../../components/store/products'
 import { getPublishedPosts } from '../../lib/posts'
-import { site, starterPages } from '../../site'
+import { getPublishedProjects } from '../../lib/projects'
+import { isStarterPageEnabled, site, starterDetailPath, starterPages } from '../../site'
 
 // Render at build time. Drafts never get public cards.
 export const getStaticPaths = (async () => [
@@ -11,8 +13,16 @@ export const getStaticPaths = (async () => [
     params: { slug: page.path || 'index' },
     props: { title: page.title, description: page.description, badge: page.label }
   })),
-  ...(await getPublishedPosts()).map(({ id, data }) => ({
-    params: { slug: `blog/${id}` },
+  ...(isStarterPageEnabled('ecommerce') ? products : []).map(product => ({
+    params: { slug: `${starterDetailPath('ecommerce')}/${product.id}` },
+    props: { title: product.name, description: product.story, badge: product.category }
+  })),
+  ...(isStarterPageEnabled('portfolio') ? await getPublishedProjects() : []).map(({ id, data }) => ({
+    params: { slug: `${starterDetailPath('portfolio')}/${id}` },
+    props: { title: data.title, description: data.description, badge: data.client }
+  })),
+  ...(isStarterPageEnabled('blog') ? await getPublishedPosts() : []).map(({ id, data }) => ({
+    params: { slug: `${starterDetailPath('blog')}/${id}` },
     props: { title: data.title, description: data.description, badge: data.author }
   }))
 ]) satisfies GetStaticPaths

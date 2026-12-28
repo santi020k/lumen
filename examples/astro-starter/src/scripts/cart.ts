@@ -1,12 +1,18 @@
 /**
- * Sample cart. It keeps product ids and quantities in this browser only; connect a commerce provider
- * for real prices, stock, shipping, tax, and checkout.
+ * Sample cart. It keeps product ids, finishes, and quantities in this browser only; connect a commerce
+ * provider for real prices, stock, shipping, tax, and checkout. Product pages add to the same bag through
+ * `cart-store.ts`.
  */
-const productRows = Array.from(document.querySelectorAll<HTMLElement>('[data-cart-row]'))
+import { cartLineId, findProduct, finishLabel, isProductFinish, parseCartLineId } from '../components/store/products'
+import { maxCartQuantity, readCart, showCartToast, writeCart } from './cart-store'
+import { flyStarterToken } from './shared-motion'
 
-const maxQuantity = 99
-const quantities = new Map<string, number>()
-const storageKey = 'lumen-starter-cart'
+/** One server-rendered row per product, in its default finish. Other finishes clone it on demand. */
+const baseRows = new Map(
+  Array.from(document.querySelectorAll<HTMLElement>('[data-cart-row]')).map(row => [row.dataset.cartRow ?? '', row])
+)
+
+const rows = new Map(baseRows)
 const toastId = 'starter-bag-toast'
 const cartStatus = document.querySelector<HTMLElement>('[data-cart-status]')
 
@@ -29,25 +35,8 @@ const wholeCurrency = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 0
 })
 
-/** The fields of Lumen's `ui:toast` event that this page uses. */
-interface ToastDetail {
-  id: string
-  title: string
-  description: string
-  variant?: 'default' | 'warning'
-  action?: { label: string; onClick: () => void }
-}
-
-const isQuantity = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= maxQuantity
-
 const announce = (message: string) => {
   cartStatus?.replaceChildren(message)
-}
-
-// Lumen's runtime renders the toast from this event, so the page needs no toast markup of its own.
-const showToast = (detail: ToastDetail) => {
-  document.dispatchEvent(new CustomEvent<ToastDetail>('ui:toast', { detail }))
 }
 
 const viewBag = {
@@ -63,20 +52,50 @@ const viewBag = {
   }
 }
 
-try {
-  const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
+/** The row for a bag key: the product's own row, or a clone of it labelled with another finish. */
+const rowFor = (lineId: string): HTMLElement | undefined => {
+  const existing = rows.get(lineId)
 
-  if (typeof stored === 'object' && stored !== null) {
-    for (const row of productRows) {
-      const id = row.dataset.cartRow
-      const quantity: unknown = id ? Reflect.get(stored, id) : undefined
+  if (existing) return existing
 
-      if (id && isQuantity(quantity)) quantities.set(id, quantity)
-    }
+  const line = parseCartLineId(lineId)
+  const base = line?.finish ? baseRows.get(line.productId) : undefined
+  const copy = base?.cloneNode(true)
+
+  if (!line?.finish || !base || !(copy instanceof HTMLElement)) return undefined
+
+  const name = `${base.dataset.name ?? 'Item'}, ${finishLabel(line.finish)}`
+
+  copy.dataset.cartRow = lineId
+  copy.dataset.name = name
+  copy.hidden = true
+  copy.querySelector('[data-cart-name]')?.replaceChildren(name)
+
+  const art = copy.querySelector<HTMLElement>('[data-finish]')
+
+  if (art) art.dataset.finish = line.finish
+
+  copy.querySelector('[data-cart-quantity]')?.setAttribute('aria-label', `Quantity, ${name}`)
+
+  const remove = copy.querySelector<HTMLElement>('[data-remove-product]')
+
+  if (remove) {
+    remove.dataset.removeProduct = lineId
+    remove.setAttribute('aria-label', `Remove ${name}`)
   }
-} catch {
-  /* Invalid or unavailable storage starts a fresh cart. */
+
+  // Keep every finish of a product together in the bag.
+  const sameProduct = (row: HTMLElement) => parseCartLineId(row.dataset.cartRow ?? '')?.productId === line.productId
+  const lastOfProduct = Array.from(rows.values()).filter(sameProduct).at(-1)
+
+  lastOfProduct?.after(copy)
+  rows.set(lineId, copy)
+
+  return copy
 }
+
+const loadBag = () => readCart(id => rowFor(id) !== undefined)
+let quantities = loadBag()
 
 const renderShipping = (total: number) => {
   if (!shipping || !Number.isFinite(shippingThreshold) || shippingThreshold <= 0) return
@@ -106,8 +125,8 @@ const renderCart = (): number => {
   let count = 0
   let total = 0
 
-  for (const row of productRows) {
-    const quantity = quantities.get(row.dataset.cartRow ?? '') ?? 0
+  for (const [id, row] of rows) {
+    const quantity = quantities.get(id) ?? 0
     const lineTotal = quantity * Number(row.dataset.price)
 
     row.hidden = quantity === 0
@@ -135,118 +154,148 @@ const renderCart = (): number => {
 
   renderShipping(total)
 
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(quantities)))
-  } catch {
-    /* The cart remains usable in memory. */
-  }
+  writeCart(quantities)
 
   return total
 }
 
-for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-product]')) {
-  button.addEventListener('click', () => {
-    const id = button.dataset.addProduct
+/** Aim at the visible bag action, even when the store header is far above the collection. */
+const flyToBag = (button: HTMLElement) => {
+  const dialog = button.closest('[data-quick-view]')
+  const art = (dialog ?? button.closest('.starter-product-card'))?.querySelector('.starter-product-art')
+  const target =
+    dialog?.querySelector('[data-view-bag]') ??
+    document.getElementById(toastId)?.querySelector('.ui-toast__action') ??
+    document.querySelector('[data-store-bag]')
 
-    if (!id) return
+  if (art && target) flyStarterToken(art, button, target)
+}
 
-    const name = productRows.find(row => row.dataset.cartRow === id)?.dataset.name ?? 'Item'
-    const current = quantities.get(id) ?? 0
-    // A quick view stays open and confirms inside the dialog, where its View bag action is reachable.
-    const quickViewStatus = button.closest('[data-quick-view]')?.querySelector('[data-quick-view-status]')
+/** Add buttons name their product, and the finish when a quick view picker set one. */
+const addLine = (button: HTMLElement) => {
+  const productId = button.dataset.addProduct
+  const finish = button.dataset.addFinish
 
-    if (current >= maxQuantity) {
-      const limit = `The sample cart supports up to ${maxQuantity} of each item.`
+  if (!productId) return
 
-      if (quickViewStatus) {
-        quickViewStatus.replaceChildren(limit)
+  const product = findProduct(productId)
+  if (!product) return
 
-        return
-      }
+  const id = cartLineId(product, isProductFinish(finish) ? finish : product.finish)
+  const row = rowFor(id)
 
-      announce(limit)
+  if (!row) return
 
-      showToast({ id: toastId, title: 'Bag limit reached', description: limit, variant: 'warning', action: viewBag })
+  const name = row.dataset.name ?? 'Item'
+  const current = quantities.get(id) ?? 0
+  // A quick view stays open and confirms inside the dialog, where its View bag action is reachable.
+  const quickViewStatus = button.closest('[data-quick-view]')?.querySelector('[data-quick-view-status]')
 
-      return
-    }
-
-    quantities.set(id, current + 1)
-
-    const total = renderCart()
-
-    // Clearing the bag status keeps an older message from lingering.
-    announce('')
+  if (current >= maxCartQuantity) {
+    const limit = `The sample cart supports up to ${maxCartQuantity} of each item.`
 
     if (quickViewStatus) {
-      const count = quantities.get(id) ?? 0
-
-      quickViewStatus.replaceChildren(`Added. ${count} in your bag, subtotal ${currency.format(total)}.`)
+      quickViewStatus.replaceChildren(limit)
 
       return
     }
 
-    showToast({
-      id: toastId,
-      title: 'Added to your bag',
-      description: `${name}. Subtotal ${currency.format(total)}.`,
-      variant: 'default',
-      action: viewBag
-    })
+    announce(limit)
+
+    showCartToast({ id: toastId, title: 'Bag limit reached', description: limit, variant: 'warning', action: viewBag })
+
+    return
+  }
+
+  quantities.set(id, current + 1)
+
+  const total = renderCart()
+
+  // The toast or quick view status announces the addition. Clearing the bag status keeps an older message from lingering.
+  announce('')
+
+  if (quickViewStatus) {
+    flyToBag(button)
+    quickViewStatus.replaceChildren(`Added. ${current + 1} in your bag, subtotal ${currency.format(total)}.`)
+
+    return
+  }
+
+  showCartToast({
+    id: toastId,
+    title: 'Added to your bag',
+    description: `${name}. Subtotal ${currency.format(total)}.`,
+    variant: 'default',
+    action: viewBag
+  })
+
+  // Fly after the toast renders, so its View bag action can be the target.
+  requestAnimationFrame(() => {
+    flyToBag(button)
   })
 }
 
-for (const input of document.querySelectorAll<HTMLInputElement>('[data-cart-quantity]')) {
-  input.addEventListener('change', () => {
-    const id = input.closest<HTMLElement>('[data-cart-row]')?.dataset.cartRow
+document.addEventListener('click', event => {
+  const target = event.target instanceof Element ? event.target : null
+  const add = target?.closest<HTMLElement>('[data-add-product]')
 
-    if (!id) return
+  if (add) {
+    addLine(add)
 
-    const requested = Number(input.value)
+    return
+  }
 
-    if (input.value.trim() === '' || !Number.isFinite(requested)) {
-      renderCart()
+  const remove = target?.closest<HTMLElement>('[data-remove-product]')
+  const id = remove?.dataset.removeProduct
 
-      announce(`Enter a quantity from 1 to ${maxQuantity}, or remove the item.`)
+  if (!id) return
 
-      return
-    }
+  quantities.delete(id)
 
-    const quantity = Math.min(Math.max(Math.round(requested), 1), maxQuantity)
+  renderCart()
 
-    quantities.set(id, quantity)
+  announce('Item removed from your bag.')
 
+  // The removed row is hidden, so return focus to the next useful control.
+  const nextControl =
+    document.querySelector<HTMLElement>('[data-cart-row]:not([hidden]) [data-cart-quantity]') ??
+    document.querySelector<HTMLElement>('[data-cart-empty] a[href]') ??
+    document.querySelector<HTMLElement>('[data-add-product]')
+
+  nextControl?.focus()
+})
+
+document.addEventListener('change', event => {
+  const input = event.target
+
+  if (!(input instanceof HTMLInputElement) || !input.matches('[data-cart-quantity]')) return
+
+  const id = input.closest<HTMLElement>('[data-cart-row]')?.dataset.cartRow
+
+  if (!id) return
+
+  const requested = Number(input.value)
+
+  if (input.value.trim() === '' || !Number.isFinite(requested)) {
     renderCart()
 
-    announce(
-      requested > maxQuantity
-        ? `The sample cart supports up to ${maxQuantity} of each item.`
-        : 'Quantity changed. Your subtotal has been updated.'
-    )
-  })
-}
+    announce(`Enter a quantity from 1 to ${maxCartQuantity}, or remove the item.`)
 
-for (const button of document.querySelectorAll<HTMLButtonElement>('[data-remove-product]')) {
-  button.addEventListener('click', () => {
-    const id = button.dataset.removeProduct
+    return
+  }
 
-    if (!id) return
+  const quantity = Math.min(Math.max(Math.round(requested), 1), maxCartQuantity)
 
-    quantities.delete(id)
+  quantities.set(id, quantity)
 
-    renderCart()
+  renderCart()
 
-    announce('Item removed from your bag.')
-
-    // The removed row is hidden, so return focus to the next useful control.
-    const nextControl =
-      document.querySelector<HTMLElement>('[data-cart-row]:not([hidden]) [data-cart-quantity]') ??
-      document.querySelector<HTMLElement>('[data-cart-empty] a[href]') ??
-      document.querySelector<HTMLElement>('[data-add-product]')
-
-    nextControl?.focus()
-  })
-}
+  announce(
+    requested > maxCartQuantity
+      ? `The sample cart supports up to ${maxCartQuantity} of each item.`
+      : 'Quantity changed. Your subtotal has been updated.'
+  )
+})
 
 for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-quick-view]')) {
   let showBag = false
@@ -270,3 +319,10 @@ checkout?.addEventListener('click', () => {
 })
 
 renderCart()
+
+// Back from a product page, a cached storefront still holds the old quantities.
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return
+  quantities = loadBag()
+  renderCart()
+})

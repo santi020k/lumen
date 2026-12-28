@@ -4,6 +4,7 @@ import '../styles/portfolio.css'
 import AnimatedNumber from '@santi020k/lumen-astro/components/AnimatedNumber'
 import Avatar from '@santi020k/lumen-astro/components/Avatar'
 import Badge from '@santi020k/lumen-astro/components/Badge'
+import Button from '@santi020k/lumen-astro/components/Button'
 import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
 import Card from '@santi020k/lumen-astro/components/Card'
 import Container from '@santi020k/lumen-astro/components/Container'
@@ -35,12 +36,14 @@ import TimelineItem from '@santi020k/lumen-astro/components/TimelineItem'
 import ViewProgress from '@santi020k/lumen-astro/components/ViewProgress'
 import VisualEffect from '@santi020k/lumen-astro/components/VisualEffect'
 import VisuallyHidden from '@santi020k/lumen-astro/components/VisuallyHidden'
-import type { ComponentProps } from 'astro/types'
 
+import { projectCategories } from '../content.config'
 import { formatPostDate, getPublishedPosts, postDateTime, readingMinutes } from '../lib/posts'
-import { starterHref } from '../site'
+import { getPublishedProjects } from '../lib/projects'
+import { starterDetailHref, starterPageHref } from '../site'
 import ContactForm from './portfolio/ContactForm.astro'
 import ProjectArt from './portfolio/ProjectArt.astro'
+import ProjectDetail from './portfolio/ProjectDetail.astro'
 
 interface Props {
   basePath: string
@@ -85,69 +88,11 @@ const clients = [
   'Studio'
 ]
 
-const categories = ['All', 'Product', 'Editorial', 'Brand'] as const
-
-type ProjectCategory = Exclude<(typeof categories)[number], 'All'>
-
-interface Project {
-  id: string
-  title: string
-  category: ProjectCategory
-  client: string
-  year: string
-  description: string
-  scope: readonly string[]
-  art: ComponentProps<typeof ProjectArt>['kind']
-  /** Wide projects take more of the row on large screens. */
-  wide: boolean
-}
-
-const projects: readonly Project[] = [
-  {
-    id: 'form',
-    title: 'Form, a quieter kind of commerce',
-    category: 'Product',
-    client: 'Form',
-    year: '2026',
-    description: 'A storefront for everyday objects that gives each product room, and checkout a little more calm.',
-    scope: ['Strategy', 'UX and UI', 'Prototype'],
-    art: 'storefront',
-    wide: true
-  },
-  {
-    id: 'northlight',
-    title: 'Field notes, collected',
-    category: 'Editorial',
-    client: 'Northlight Press',
-    year: '2026',
-    description: 'A reading experience and type system for a small publisher, designed around long, quiet reading.',
-    scope: ['Editorial design', 'Type system', 'Web'],
-    art: 'editorial',
-    wide: false
-  },
-  {
-    id: 'tessel',
-    title: 'A clearer picture',
-    category: 'Product',
-    client: 'Tessel',
-    year: '2025',
-    description: 'An analytics workspace that helps a small team see how the week went and decide what comes next.',
-    scope: ['Research', 'Data design', 'Design system'],
-    art: 'analytics',
-    wide: false
-  },
-  {
-    id: 'studio',
-    title: 'Studio, in good company',
-    category: 'Brand',
-    client: 'Studio',
-    year: '2025',
-    description: 'A flexible identity for people doing thoughtful work together, built to feel human at every size.',
-    scope: ['Naming', 'Identity', 'Guidelines'],
-    art: 'identity',
-    wide: true
-  }
-]
+/** Case studies are Markdown files in `src/content/projects/`. The filter offers the categories they use. */
+const projects = await getPublishedProjects()
+const isUsed = (category: string) => projects.some(project => project.data.category === category)
+const categories = ['All', ...projectCategories.filter(isUsed)]
+const projectNoun = projects.length === 1 ? 'project' : 'projects'
 
 const services = [
   {
@@ -201,7 +146,9 @@ const testimonials = [
   }
 ] as const
 
-const latestPosts = (await getPublishedPosts()).slice(0, 3)
+// The writing section links to the blog, so it only appears in builds that have one.
+const blogHref = starterPageHref(basePath, 'blog')
+const latestPosts = blogHref ? (await getPublishedPosts()).slice(0, 3) : []
 ---
 
 <div class="starter-folio-intro">
@@ -299,7 +246,7 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
 <Container as="section" size="lg" class="starter-section" id="selected-work" aria-labelledby="work-heading">
   <SectionHeader
     class="starter-section-header"
-    description="Four recent projects across product, editorial, and brand work."
+    description="Recent projects across product, editorial, and brand work. Open one for the full case study."
     eyebrow="Selected work, 2025 to 2026"
   >
     <span slot="title" id="work-heading">Things I’ve made lately</span>
@@ -307,26 +254,38 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
       <Segmented
         aria-label="Filter projects"
         name="project-category"
-        options={[...categories]}
+        options={categories}
         value="All"
         data-project-filters
       />
     </div>
   </SectionHeader>
-  <VisuallyHidden data-project-status role="status">Showing all 4 projects.</VisuallyHidden>
+  <VisuallyHidden data-project-status role="status">Showing all {projects.length} {projectNoun}.</VisuallyHidden>
   <MotionGroup class="starter-folio-work" data-project-list stagger={60}>
-    {projects.map((project, index) => (
+    {projects.map(({ id, data: project }, index) => (
       <article
-        aria-labelledby={`project-${project.id}`}
+        aria-labelledby={`project-${id}`}
         class="starter-folio-project"
         data-project-category={project.category}
-        data-ui-motion-key={project.id}
+        data-ui-motion-key={id}
         data-wide={project.wide ? '' : undefined}
       >
         <!-- Dots brings the art in through a dot mask and breaks it into dots on hover; other themes cancel both in portfolio.css. -->
         <DotReveal class="starter-folio-art-reveal">
           <DotDissolve class="starter-folio-art-dissolve" data-project-dissolve>
-            <ProjectArt id={`project-art-${project.id}`} kind={project.art} />
+            <div class="starter-folio-thumbnail">
+              <ProjectArt id={`project-art-${id}`} kind={project.art} />
+              <Button
+                aria-label={`Case study for ${project.title}`}
+                class="starter-folio-project-open"
+                data-project-open={id}
+                data-ui-dialog-trigger={`project-detail-${id}`}
+                size="sm"
+                variant="secondary"
+              >
+                <span>Case study <Icon name="arrow-up-right" size="sm" /></span>
+              </Button>
+            </div>
           </DotDissolve>
         </DotReveal>
         <div class="starter-folio-project-copy">
@@ -338,7 +297,11 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
             <span aria-hidden="true">·</span>
             <span>{project.year}</span>
           </p>
-          <h3 id={`project-${project.id}`}>{project.title}</h3>
+          <h3 id={`project-${id}`}>
+            <Link class="starter-folio-project-link" href={starterDetailHref(basePath, 'portfolio', id)} variant="inherit">
+              {project.title}
+            </Link>
+          </h3>
           <p class="starter-folio-project-description">{project.description}</p>
           <ul class="starter-folio-tags" aria-label={`Scope of ${project.title}`}>
             {project.scope.map(item => (
@@ -354,6 +317,7 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
       </article>
     ))}
   </MotionGroup>
+  {projects.map(project => <ProjectDetail basePath={basePath} project={project} />)}
 </Container>
 <!-- In Dots the services band opens and closes on curved edges that flatten as it scrolls in. -->
 <ViewProgress class="starter-folio-curve" data-curve="both" data-surface="surface-muted">
@@ -433,7 +397,7 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
   </SectionHeader>
   <TestimonialGroup class="starter-folio-testimonials" items={testimonials} layout="spotlight" />
 </Container>
-{latestPosts.length > 0 && (
+{blogHref && latestPosts.length > 0 && (
   <Container
     as="section"
     size="lg"
@@ -443,7 +407,7 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
   >
     <SectionHeader class="starter-section-header" eyebrow="Notes from the studio">
       <span slot="title" id="writing-heading">Latest writing</span>
-      <ButtonLink slot="actions" href={starterHref(basePath, 'blog')} showArrow variant="secondary">
+      <ButtonLink slot="actions" href={blogHref} showArrow variant="secondary">
         All posts
       </ButtonLink>
     </SectionHeader>
@@ -455,7 +419,7 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
           </FormattedDate>
           <div class="starter-folio-writing-copy">
             <h3>
-              <Link class="starter-folio-writing-link" href={starterHref(basePath, `blog/${post.id}`)} variant="inherit">
+              <Link class="starter-folio-writing-link" href={starterDetailHref(basePath, 'blog', post.id)} variant="inherit">
                 {post.data.title}
               </Link>
             </h3>
@@ -510,6 +474,55 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
   </VisualEffect>
 </Container>
 <script>
+  import { motionName } from '../lib/motion'
+  import { bindDialogMorph, isStarterMotionOff } from '../scripts/shared-motion'
+
+  // A project's art and title morph from its card into the case study, and back when it closes.
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-project-detail]')) {
+    bindDialogMorph(dialog, trigger => {
+      const project = trigger.closest('[data-project-category]')
+      const key = trigger.dataset.projectOpen ?? dialog.id
+
+      return [
+        {
+          from: project?.querySelector('.starter-folio-art'),
+          kind: 'media',
+          name: motionName('starter-folio', key, 'art'),
+          to: dialog.querySelector('.starter-folio-art')
+        },
+        {
+          from: project?.querySelector('h3'),
+          kind: 'text',
+          name: motionName('starter-folio', key, 'title'),
+          to: dialog.querySelector('.starter-folio-detail-title')
+        }
+      ]
+    })
+
+    // The contact link leaves the case study for the form below. Close first, wait for Lumen to return
+    // focus to the card, then move the reader and their focus to the form.
+    dialog.querySelector('[data-project-contact]')?.addEventListener('click', event => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+
+      event.preventDefault()
+
+      dialog.addEventListener(
+        'close',
+        () => {
+          requestAnimationFrame(() => {
+            const contact = document.getElementById('contact')
+
+            contact?.scrollIntoView({ behavior: isStarterMotionOff() ? 'auto' : 'smooth', block: 'start' })
+            contact?.querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true })
+          })
+        },
+        { once: true }
+      )
+
+      dialog.close()
+    })
+  }
+
   const filters = document.querySelector<HTMLElement>('[data-project-filters]')
 
   const list = document.querySelector<HTMLElement>('[data-project-list]')

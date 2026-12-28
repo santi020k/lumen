@@ -6,6 +6,14 @@ import {
   lumenThemeChangeEventName
 } from '@santi020k/lumen-core'
 
+import { revealCircle } from '../lib/motion'
+import {
+  parseStoredStarterPalette,
+  readStoredStarterPalette,
+  sharedPalette,
+  starterPaletteStorageKey,
+  themeLink
+} from './palette-model'
 import {
   defaultStarterTheme,
   findStarterTheme,
@@ -92,8 +100,27 @@ let themeRevision = 0
 let requestedTheme = currentTheme()
 let requestedMode = currentMode()
 
-/** Keep rapid selections last-write-wins, including a mode toggle during a family change. */
-const changeTheme = (theme: StarterTheme, mode: Mode): void => {
+const revealProperties = ['--starter-reveal-x', '--starter-reveal-y', '--starter-reveal-radius'] as const
+
+const clearReveal = (): void => {
+  for (const property of revealProperties) root.style.removeProperty(property)
+}
+
+/** The circle a mode change grows from, centered on the visible control that asked for it. */
+const readReveal = (origin: Element | null | undefined) => {
+  if (!origin?.isConnected) return
+
+  return revealCircle(origin.getBoundingClientRect(), {
+    height: document.documentElement.clientHeight,
+    width: document.documentElement.clientWidth
+  })
+}
+
+/**
+ * Keep rapid selections last-write-wins, including a mode toggle during a family change. A mode change
+ * with an `origin` grows the new appearance as a circle from that control.
+ */
+const changeTheme = (theme: StarterTheme, mode: Mode, origin?: Element | null): void => {
   requestedTheme = theme
   requestedMode = mode
 
@@ -119,9 +146,6 @@ const changeTheme = (theme: StarterTheme, mode: Mode): void => {
     }
   }
 
-  // Entering or leaving Dots resolves through a halftone screen; other changes keep the plain dissolve.
-  const style = theme.value === 'dots' || currentTheme().value === 'dots' ? 'dots' : ''
-
   themeTransition?.skipTransition()
 
   if (
@@ -130,9 +154,26 @@ const changeTheme = (theme: StarterTheme, mode: Mode): void => {
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ) {
     delete root.dataset.starterThemeTransition
+    clearReveal()
     update()
 
     return
+  }
+
+  // A mode change opens from its control as a circle. Entering or leaving Dots resolves through a
+  // halftone screen; other changes keep the plain dissolve.
+  const reveal = readReveal(origin)
+  let style = ''
+
+  if (reveal) style = 'reveal'
+  else if (theme.value === 'dots' || currentTheme().value === 'dots') style = 'dots'
+
+  clearReveal()
+
+  if (reveal) {
+    root.style.setProperty('--starter-reveal-x', `${reveal.x}px`)
+    root.style.setProperty('--starter-reveal-y', `${reveal.y}px`)
+    root.style.setProperty('--starter-reveal-radius', `${reveal.radius}px`)
   }
 
   root.dataset.starterThemeTransition = style
@@ -143,6 +184,7 @@ const changeTheme = (theme: StarterTheme, mode: Mode): void => {
       if (revision !== themeRevision) return
 
       delete root.dataset.starterThemeTransition
+      clearReveal()
       themeTransition = undefined
     })
     .catch(() => undefined)
@@ -151,16 +193,13 @@ const changeTheme = (theme: StarterTheme, mode: Mode): void => {
 /** The active family and mode, for controls outside the header. */
 export const readStarterTheme = (): StarterThemeChangeDetail => ({ family: currentTheme().value, mode: currentMode() })
 
-/** Switches between light and dark in the current family, as the header toggle does. */
-export const toggleStarterMode = () => {
-  changeTheme(requestedTheme, requestedMode === 'dark' ? 'light' : 'dark')
-}
-
 /**
- * Saved brand palette: JSON `{ css, brand, accent?, gradient? }`. The layout's
- * before-paint script applies it; keep the key and style id there in step with these.
+ * Switches between light and dark in the current family, as the header toggle does. The new mode
+ * grows from `origin`, or from the header toggle while it is visible.
  */
-export const starterPaletteStorageKey = 'lumen-starter-palette'
+export const toggleStarterMode = (origin: Element | null = modeToggle) => {
+  changeTheme(requestedTheme, requestedMode === 'dark' ? 'light' : 'dark', origin)
+}
 
 /** `id` of the `<style>` element that holds the active brand palette. */
 export const starterPaletteStyleId = 'starter-palette-style'
@@ -212,7 +251,33 @@ document.addEventListener(lumenThemeChangeEventName, event => {
   syncAppearance(currentTheme(), requestedMode)
 })
 
-document.addEventListener(starterPaletteChangeEvent, syncThemeColor)
+// Shared links preview this page only. Never write a visitor's preferences on arrival.
+const preview = root.hasAttribute('data-starter-preview')
+let activePalette = preview ? sharedPalette(new URLSearchParams(location.search)) : readStoredStarterPalette()
+export const activeStarterPalette = () => activePalette
+
+if (preview && activePalette) {
+  const style = document.createElement('style')
+  style.id = starterPaletteStyleId
+  style.textContent = activePalette.css
+  document.head.append(style)
+  root.dataset.lumenPalette = 'starter'
+}
+
+const share = document.querySelector<HTMLButtonElement>('[data-starter-share]')
+const syncShare = () => {
+  if (!share) return
+  const { family, mode } = readStarterTheme()
+  share.dataset.copyValue = themeLink(new URL(location.href), family, mode, activePalette)
+  share.hidden = false
+}
+document.addEventListener(starterThemeChangeEvent, syncShare)
+document.addEventListener(starterPaletteChangeEvent, event => {
+  delete root.dataset.starterPreview
+  activePalette = parseStoredStarterPalette(event instanceof CustomEvent ? event.detail : null)
+  syncThemeColor()
+  syncShare()
+})
 syncAppearance(currentTheme(), requestedMode)
 
 themeSelect?.addEventListener('change', () => {
@@ -221,7 +286,9 @@ themeSelect?.addEventListener('change', () => {
   if (theme && theme.value !== requestedTheme.value) changeTheme(theme, requestedMode)
 })
 
-modeToggle?.addEventListener('click', toggleStarterMode)
+modeToggle?.addEventListener('click', () => {
+  toggleStarterMode(modeToggle)
+})
 
 /** Decorate Lumen's enhanced options without changing their labels or typeahead text. */
 const decorateThemeOptions = (): void => {
