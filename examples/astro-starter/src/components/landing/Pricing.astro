@@ -17,7 +17,7 @@ import SectionHeader from '@santi020k/lumen-astro/components/SectionHeader'
 import Segmented from '@santi020k/lumen-astro/components/Segmented'
 import VisuallyHidden from '@santi020k/lumen-astro/components/VisuallyHidden'
 
-import { type StarterPageId, starterHref, starterPages } from '../../site'
+import { type StarterPageId, starterPageHref } from '../../site'
 
 interface Props {
   /** Site base path without a trailing slash, as the page passes to every template. Defaults to Astro's base URL. */
@@ -41,9 +41,9 @@ interface Plan {
 
 /** Sends a call to action to another template, or back to this section if that template was removed. */
 const templateHref = (id: StarterPageId, hash = '') => {
-  const page = starterPages.find(entry => entry.id === id)
+  const href = starterPageHref(basePath, id)
 
-  return page ? `${starterHref(basePath, page.path)}${hash}` : '#pricing'
+  return href ? `${href}${hash}` : '#pricing'
 }
 
 const billingPeriods = [

@@ -35,7 +35,7 @@ export const projectSchema = z.object({
   description: z.string(),
   client: z.string(),
   category: z.enum(projectCategories),
-  year: z.string(),
+  year: z.coerce.string(),
   scope: z.array(z.string()).default([]),
   /** The portfolio's original `ProjectArt` drawing for the card and the case study. */
   art: z.enum(['analytics', 'editorial', 'identity', 'storefront']),
@@ -44,7 +44,8 @@ export const projectSchema = z.object({
   duration: z.string().optional(),
   /** Up to four short results the case study leads with. */
   outcomes: z
-    .array(z.object({ value: z.string(), label: z.string() }))
+    // YAML reads `value: 24` as a number; coercing keeps every value printable as written.
+    .array(z.object({ value: z.coerce.string(), label: z.string() }))
     .max(4)
     .default([]),
   /** Wide projects take more of the row on large screens. */

@@ -3,6 +3,7 @@ import Badge from '@santi020k/lumen-astro/components/Badge'
 import Button from '@santi020k/lumen-astro/components/Button'
 import FormattedNumber from '@santi020k/lumen-astro/components/FormattedNumber'
 import Icon from '@santi020k/lumen-astro/components/Icon'
+import Link from '@santi020k/lumen-astro/components/Link'
 
 import ProductArt from '../ProductArt.astro'
 
@@ -10,9 +11,13 @@ import { finishes, type Product } from './products'
 
 interface Props {
   product: Product
+  /** The product page. The name links to it. */
+  href?: string | undefined
+  /** Shows the quick view button. The page must render the product's `QuickView`. */
+  quickView?: boolean
 }
 
-const { product } = Astro.props
+const { product, href, quickView = true } = Astro.props
 const nameId = `product-${product.id}-name`
 ---
 
@@ -21,16 +26,18 @@ const nameId = `product-${product.id}-name`
     <div class="starter-product-media">
       <ProductArt kind={product.art} finish={product.finish} />
       {product.tag && <Badge class="starter-product-tag" variant="outline">{product.tag}</Badge>}
-      <Button
-        aria-label={`Quick view, ${product.name}`}
-        class="starter-product-peek"
-        data-ui-dialog-trigger={`quick-view-${product.id}`}
-        size="sm"
-        variant="secondary"
-      >
-        <Icon name="eye" size="sm" />
-        <span class="starter-product-peek-label">Quick view</span>
-      </Button>
+      {quickView && (
+        <Button
+          aria-label={`Quick view, ${product.name}`}
+          class="starter-product-peek"
+          data-ui-dialog-trigger={`quick-view-${product.id}`}
+          size="sm"
+          variant="secondary"
+        >
+          <Icon name="eye" size="sm" />
+          <span class="starter-product-peek-label">Quick view</span>
+        </Button>
+      )}
     </div>
     <div class="starter-product-info">
       <p class="starter-product-meta">
@@ -40,7 +47,13 @@ const nameId = `product-${product.id}-name`
         </span>
       </p>
       <div class="starter-product-heading">
-        <h3 id={nameId}>{product.name}</h3>
+        <h3 id={nameId}>
+          {href ? (
+            <Link class="starter-product-link" href={href} variant="inherit">{product.name}</Link>
+          ) : (
+            product.name
+          )}
+        </h3>
         <FormattedNumber currency="USD" format="currency" maximumFractionDigits={0} value={product.price} />
       </div>
       <p class="starter-product-description">{product.description}</p>

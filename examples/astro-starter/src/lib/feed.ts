@@ -1,4 +1,4 @@
-import { findStarterPage, site, starterHref } from '../site'
+import { findStarterPage, getStarterPage, site, starterDetailHref, starterHref } from '../site'
 import { getPublishedPosts } from './posts'
 import { renderRssFeed } from './rss'
 
@@ -12,7 +12,8 @@ interface FeedOptions {
 /** The blog's RSS response. Set Astro's `site` so production feeds link to your domain. */
 export const createStarterFeed = async ({ basePath, origin }: FeedOptions): Promise<Response> => {
   const absolute = (path: string) => new URL(starterHref(basePath, path), origin).href
-  const blog = findStarterPage('blog')
+  // The feed route only exists when the build has a blog; the fallback keeps direct callers working.
+  const blog = getStarterPage('blog') ?? findStarterPage('blog')
 
   const posts = await getPublishedPosts()
 
@@ -24,7 +25,7 @@ export const createStarterFeed = async ({ basePath, origin }: FeedOptions): Prom
     language: site.locale,
     items: posts.map(post => ({
       title: post.data.title,
-      link: absolute(`blog/${post.id}`),
+      link: new URL(starterDetailHref(basePath, 'blog', post.id), origin).href,
       description: post.data.description,
       pubDate: post.data.pubDate,
       categories: post.data.tags

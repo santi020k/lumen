@@ -28,7 +28,7 @@ import {
   postDateTime,
   readingMinutes
 } from '../lib/posts'
-import { starterHref } from '../site'
+import { starterDetailHref, starterFeedHref, starterHref, starterPageHref } from '../site'
 import PostCover from './blog/PostCover.astro'
 
 interface Props {
@@ -43,8 +43,9 @@ const { Content, headings } = await render(post.entry)
 const contents = postContents(headings)
 const { newer, older } = getAdjacentPosts(await getPublishedPosts(), post.id)
 
-const blogHref = starterHref(basePath, 'blog')
-const postHref = (id: string) => starterHref(basePath, `blog/${id}`)
+const blogHref = starterPageHref(basePath, 'blog') ?? starterHref(basePath)
+const postHref = (id: string) => starterDetailHref(basePath, 'blog', id)
+const feedHref = starterFeedHref(basePath)
 const tagHref = (tag: string) => `${blogHref}?tag=${encodeURIComponent(tag)}#posts`
 const contentsLabel = 'On this page'
 ---
@@ -165,10 +166,12 @@ const contentsLabel = 'On this page'
           blog, in the feed, and here.
         </p>
       </div>
-      <ButtonLink class="starter-post-about-action" href={starterHref(basePath, 'rss.xml')} variant="secondary">
-        <Icon name="rss" size="sm" />
-        Subscribe with RSS
-      </ButtonLink>
+      {feedHref && (
+        <ButtonLink class="starter-post-about-action" href={feedHref} variant="secondary">
+          <Icon name="rss" size="sm" />
+          Subscribe with RSS
+        </ButtonLink>
+      )}
     </Card>
     <PageNav
       class="starter-post-nav"

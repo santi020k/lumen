@@ -80,21 +80,43 @@ pnpm 12 executable; use npm in a local Node.js environment instead.
 
 ## Choose a template
 
-| Route        | Source                                        | What it shows                                                                                                                               |
-| ------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`          | `src/components/Landing.astro`                | Launch page with template previews, a live theme gallery, a brand palette builder, sample pricing, an FAQ, and a download CTA               |
-| `/ecommerce` | `src/components/Storefront.astro`             | Boutique storefront with a category filter, quick views, toast feedback, a local cart, shipping progress, a demo checkout, and a newsletter |
-| `/dashboard` | `src/components/Dashboard.astro`              | Sheet sidebar, rolling metrics, revenue and category charts for 7, 30, and 90 days, goals, activity, and an order filter                    |
-| `/portfolio` | `src/components/Portfolio.astro`              | Editorial portfolio with project filters, services, experience, testimonials, latest posts, and a demo contact form                         |
-| `/blog`      | `src/components/Blog.astro`, `BlogPost.astro` | Content-collection blog with a featured post, tag filter, reading time, contents, reading progress, and RSS                                 |
+| Route                                   | Source                                                         | What it shows                                                                                                                               |
+| --------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                     | `src/components/Landing.astro`                                 | Launch page with template previews, a live theme gallery, a brand palette builder, sample pricing, an FAQ, and a download CTA               |
+| `/ecommerce`, `/ecommerce/<id>`         | `src/components/Storefront.astro`, `store/ProductDetail.astro` | Boutique storefront with a category filter, quick views, toast feedback, a local cart, shipping progress, a demo checkout, and a newsletter |
+| `/dashboard`                            | `src/components/Dashboard.astro`                               | Sheet sidebar, rolling metrics, revenue and category charts for 7, 30, and 90 days, goals, activity, and an order filter                    |
+| `/portfolio`, `/portfolio/<case-study>` | `src/components/Portfolio.astro`, `portfolio/CaseStudy.astro`  | Editorial portfolio with project filters, Markdown case studies, services, experience, testimonials, latest posts, and a demo contact form  |
+| `/blog`, `/blog/<post>`                 | `src/components/Blog.astro`, `BlogPost.astro`                  | Content-collection blog with a featured post, tag filter, reading time, contents, reading progress, and RSS                                 |
 
-Each route file in `src/pages/` wraps one template in `src/Starter.astro`. Direct imports such as
+Each route file in `src/routes/` wraps one template in `src/Starter.astro`. Direct imports such as
 `@santi020k/lumen-astro/components/Hero` keep component CSS tied to the pages that use it.
-Sample data sits at the top of each template, or in
-`src/components/dashboard/data.ts` for the dashboard.
+Sample data sits at the top of each template, in `src/components/store/products.ts` for the store,
+or in `src/components/dashboard/data.ts` for the dashboard.
 
-Remove a template by deleting its entry in `starterPages` in `src/site.ts`, its route file in
-`src/pages/`, and its component and stylesheet.
+### Build one template, or leave some out
+
+`src/lib/routes.ts` adds only the routes of the templates in the build, so a template that is left
+out has no page, navigation entry, footer link, search result, sitemap entry or feed. Set the build in
+`starterConfig` in `src/site.ts`:
+
+```ts
+export const starterConfig: StarterConfig = {
+  // Serve the portfolio at `/` and build nothing else.
+  template: 'portfolio',
+  // Or keep several templates and leave some out, such as the blog and its RSS feed.
+  omit: []
+}
+```
+
+To keep all templates except the blog, set `omit: ['blog']` and leave `template` undefined.
+Restart the dev server after changing the route configuration.
+
+With `template`, the chosen page moves to `/` and its detail pages move to `/products/<id>`,
+`/work/<case-study>` or `/posts/<post>`. Without the landing page, the first remaining template
+answers at `/`. The portfolio's latest writing, the RSS links, and the post results in search
+appear only when the build has a blog. Calls to action that point at a missing template fall back
+to a section on the same page. To delete a template for good, remove its entry from `starterPages`
+and then its route file, component and stylesheet.
 
 Layouts adapt from narrow 320px phones through tablets, laptops, desktops, and 2560px widescreens.
 The header collapses below 960px; its navigation and theme list scroll within short screens.
@@ -113,10 +135,12 @@ src/
                           Document, header, footer, theme picker, and the Lumen runtime
   components/             One component per template, plus their parts
   content/blog/           Markdown posts
-  content.config.ts       Blog schema
-  lib/                    Post queries, RSS feed, and shared style imports
-  pages/                  Routes, 404 page, rss.xml, robots.txt
-  scripts/                Theme, cart, and other small client scripts
+  content/projects/       Markdown portfolio case studies
+  content.config.ts       Blog and case study schemas
+  lib/                    Post and project queries, routes, RSS feed, and shared style imports
+  routes/                 Template routes, added by `lib/routes.ts` for the templates in the build
+  pages/                  404 page, robots.txt, and social cards
+  scripts/                Theme, cart, product page, and other small client scripts
   styles/                 starter.css for the shell, one stylesheet per template
 ```
 
@@ -149,6 +173,46 @@ Drafts stay out of the blog, its pages, and the feed. The feed lives at `/rss.xm
 include copy, email and device sharing in development. Set Astro's `site` before building to enable
 those controls with your canonical URLs in production.
 
+## Write case studies
+
+Each Markdown file in `src/content/projects/` is a project card in the portfolio and a case study at
+`/portfolio/<file name>`. `src/content.config.ts` validates its front matter:
+
+```md
+---
+
+title: Form, a quieter kind of commerce
+description: One or two sentences for the card, the page, and search results.
+client: Form
+category: Product # Product, Editorial, or Brand
+year: '2026'
+scope: [Strategy, UX and UI]
+art: storefront # analytics, editorial, identity, or storefront
+role: Lead designer
+duration: 10 weeks
+outcomes:
+
+- value: 18%
+  label: More visits that reach checkout
+  wide: true
+  order: 1
+  draft: false
+
+---
+```
+
+Lower `order` values come first. The portfolio filter only offers categories that have a project.
+Drafts stay out of the portfolio, the case studies, and search.
+
+## Product pages
+
+Every product in `src/components/store/products.ts` gets a static page at `/ecommerce/<id>` with a
+gallery, a finish picker, details, and related products from the same category first. Product names
+and quick views link to it. The finishes are variants: each finish is its own line in the bag, and
+the product page, quick views, and storefront share one bag through `src/scripts/cart-store.ts`. Bags
+saved before finishes became variants still open, because the default finish keeps the bare product
+id.
+
 ## Themes
 
 Use the arrows under the lighthouse, the header picker, or the gallery to choose Lumen, Lumen
@@ -176,9 +240,10 @@ gallery and command menu share the selection through `src/scripts/theme.ts`.
 ## Search, brand colors, and motion
 
 Press ⌘K (Ctrl+K on Windows and Linux) or the header's Search button on any page to open the command
-palette. It jumps to templates and posts, switches theme families, toggles light and dark, and resets
-brand colors. `src/components/CommandMenu.astro` builds its groups from `starterPages`, the blog, and
-`starterThemes`, so new pages and families appear there automatically.
+palette. It jumps to templates, posts, case studies, and products, switches theme families, toggles
+light and dark, and resets brand colors. `src/components/CommandMenu.astro` builds its groups from the
+templates in the build, their collections, and `starterThemes`, so new pages and families appear there
+automatically and removed templates leave no results.
 
 The landing page's brand section uses `createLumenPalette` from `@santi020k/lumen-core`. Choose
 a brand color and an optional custom accent. Turn on **Gradient buttons** to blend the two colors.
@@ -201,7 +266,7 @@ saved settings. The link contains color values only. Lumen recreates the palette
 ## Sample data
 
 The portfolio identity, posts, products, pricing plans, and dashboard figures are fictional. Replace them before
-publishing. The storefront keeps product ids and quantities in this browser only; connect your
+publishing. The storefront keeps product ids, finishes, and quantities in this browser only; connect your
 commerce provider for checkout, server-validated prices, inventory, shipping, and tax. Forms are
 demos that never send data. The starter adds no analytics, cookies, or third-party requests.
 

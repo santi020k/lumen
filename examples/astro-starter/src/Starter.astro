@@ -1,7 +1,7 @@
 ---
 import StarterLayout from './layouts/StarterLayout.astro'
 import type { BlogPost } from './lib/posts'
-import { findStarterPage, type StarterPageId } from './site'
+import { findStarterPage, type StarterPageId, starterHref } from './site'
 
 interface CommonProps {
   /** Root-relative prefix of every starter link, without a trailing slash. */
@@ -12,6 +12,8 @@ interface CommonProps {
   socialImage?: string | undefined
   socialImageWidth?: number
   socialImageHeight?: number
+  /** Title and description of a detail page, such as a product or case study, inside its template. */
+  detail?: { title: string; description: string } | undefined
 }
 
 /**
@@ -20,7 +22,7 @@ interface CommonProps {
  */
 type Props = CommonProps & ({ page: StarterPageId | 'not-found'; post?: undefined } | { page: 'post'; post: BlogPost })
 
-const { page, post, basePath = '', ...layoutProps } = Astro.props
+const { page, post, detail, basePath = '', socialImage, ...layoutProps } = Astro.props
 
 const notFound = {
   title: 'Page not found',
@@ -28,10 +30,17 @@ const notFound = {
 }
 
 const pageMeta = page === 'not-found' || page === 'post' ? notFound : findStarterPage(page)
-const meta = post ? post.data : pageMeta
+const meta = post ? post.data : (detail ?? pageMeta)
+// Mirror the route in /og, including nested articles and detail pages.
+const path = Astro.url.pathname.slice(basePath.length).split('/').filter(Boolean).join('/')
+const preview =
+  Astro.site && page !== 'not-found'
+    ? new URL(starterHref(basePath, `og/${path || 'index'}.png`), Astro.site).href
+    : undefined
 ---
 
 <StarterLayout
+  socialImage={socialImage ?? preview}
   {...layoutProps}
   article={post
     ? {

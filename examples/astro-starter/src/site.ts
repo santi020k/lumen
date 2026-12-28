@@ -31,11 +31,17 @@ export interface StarterConfig {
    * links, search, sitemap, and feed. Leave it `undefined` to build every template in `starterPages`.
    */
   template?: StarterPageId | undefined
+  /**
+   * Templates to leave out of a multi-template build, such as `['blog']`. Every link, search result, and
+   * the feed go with them. When the landing page is left out, the first remaining template moves to `/`.
+   */
+  omit?: readonly StarterPageId[] | undefined
 }
 
 /** Build settings. For example, `template: 'portfolio'` turns the starter into a portfolio site. */
 export const starterConfig: StarterConfig = {
-  template: undefined
+  template: undefined,
+  omit: []
 }
 
 export interface StarterPage {
@@ -105,13 +111,22 @@ export const findStarterPage = (id: StarterPageId): StarterPage =>
  * single-template mode that is one page at the empty path.
  */
 export const getStarterPages = (config: StarterConfig = starterConfig): readonly StarterPage[] => {
-  if (config.template === undefined) return allPages
+  if (config.template !== undefined) {
+    const only = allPages.find(page => page.id === config.template)
 
-  const only = allPages.find(page => page.id === config.template)
+    if (!only) throw new Error(`starterConfig.template is "${config.template}", which is not in starterPages.`)
 
-  if (!only) throw new Error(`starterConfig.template is "${config.template}", which is not in starterPages.`)
+    return [{ ...only, path: '' }]
+  }
 
-  return [{ ...only, path: '' }]
+  const omitted = new Set(config.omit)
+  const pages = allPages.filter(page => !omitted.has(page.id))
+  const [first, ...rest] = pages
+
+  if (!first) throw new Error('starterConfig.omit leaves out every template in starterPages.')
+
+  // Something must answer at `/`. Without the landing page, the first remaining template does.
+  return pages.some(page => page.path === '') ? pages : [{ ...first, path: '' }, ...rest]
 }
 
 /** One template as this build serves it, or `undefined` when the build leaves it out. */
@@ -188,7 +203,9 @@ export const getStarterRoutes = (config: StarterConfig = starterConfig): Starter
       entrypoint
     })
 
-    if (page.id === 'blog') return [index, detail('blog', 'post.astro'), { pattern: '/rss.xml', entrypoint: 'rss.xml.ts' }]
+    const feed = { pattern: '/rss.xml', entrypoint: 'rss.xml.ts' }
+
+    if (page.id === 'blog') return [index, detail('blog', 'post.astro'), feed]
 
     if (page.id === 'ecommerce') return [index, detail('ecommerce', 'product.astro')]
 

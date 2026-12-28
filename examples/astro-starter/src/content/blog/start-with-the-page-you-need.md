@@ -33,7 +33,7 @@ Start with content, not color. Open the page component, such as `src/components/
 
 ### Remove what you don't use
 
-Delete every section that doesn't serve the sentence you wrote. To drop a whole template, remove its entry from `starterPages` in `src/site.ts` and delete its page file. The navigation, the footer, and the sitemap all follow that list.
+Delete every section that doesn't serve the sentence you wrote. To drop a whole template, remove its entry from `starterPages` in `src/site.ts`. Its routes, navigation, footer links, search results, and sitemap entries all follow that list. To publish a single template, set `template` in `starterConfig` and it moves to `/`.
 
 ### Choose a theme last
 

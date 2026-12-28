@@ -1,0 +1,36 @@
+---
+
+title: Studio, in good company
+description: A flexible identity for people doing thoughtful work together, built to feel human at every size.
+client: Studio
+category: Brand
+year: '2025'
+scope: [Naming, Identity, Guidelines]
+art: identity
+role: Brand designer
+duration: 6 weeks
+outcomes:
+
+- value: 1
+  label: Mark that works from favicon to shop sign
+- value: 24
+  label: Pages of guidelines the team actually uses
+  wide: true
+  order: 4
+
+---
+
+## The brief
+
+Studio is a shared workspace for independent makers. They needed a name, a mark, and a voice that
+belonged to the members as much as the building.
+
+## Two circles
+
+The mark is two overlapping circles: two people, one table. It stays recognizable at sixteen pixels and
+still holds up painted three meters wide on the front window.
+
+## Guidelines people use
+
+Instead of a long PDF, the guidelines are a short website with downloadable files and examples members
+can copy for their own events.

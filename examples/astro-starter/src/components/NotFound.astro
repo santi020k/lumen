@@ -4,14 +4,15 @@ import Container from '@santi020k/lumen-astro/components/Container'
 import ErrorState from '@santi020k/lumen-astro/components/ErrorState'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 
-import { starterHref, starterPages } from '../site'
+import { getStarterPages, starterHref } from '../site'
 
 interface Props {
   basePath: string
 }
 
 const { basePath } = Astro.props
-const otherPages = starterPages.filter(page => page.id !== 'landing')
+// "Back to the start" already links to `/`; list the other templates in this build.
+const otherPages = getStarterPages().filter(page => page.path !== '')
 ---
 
 <Container size="md">
@@ -24,13 +25,15 @@ const otherPages = starterPages.filter(page => page.id !== 'landing')
     kind="not-found"
     layout="page"
   >
-    <nav slot="actions" aria-label="Templates" class="starter-not-found-links">
-      {otherPages.map(page => (
-        <ButtonLink href={starterHref(basePath, page.path)} variant="ghost">
-          {page.label}
-          <Icon name="arrow-right" size="sm" decorative />
-        </ButtonLink>
-      ))}
-    </nav>
+    {otherPages.length > 0 && (
+      <nav slot="actions" aria-label="Templates" class="starter-not-found-links">
+        {otherPages.map(page => (
+          <ButtonLink href={starterHref(basePath, page.path)} variant="ghost">
+            {page.label}
+            <Icon name="arrow-right" size="sm" decorative />
+          </ButtonLink>
+        ))}
+      </nav>
+    )}
   </ErrorState>
 </Container>

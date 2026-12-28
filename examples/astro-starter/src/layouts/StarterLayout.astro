@@ -34,7 +34,7 @@ import ThemeScript from '@santi020k/lumen-astro/theme-script'
 import lumenIcon from '../assets/lumen-icon.svg?url'
 import CommandMenu from '../components/CommandMenu.astro'
 import { defaultStarterTheme, starterFamilyKey, starterModeKey, starterThemes } from '../scripts/themes'
-import { type StarterPageId, site, starterHref, starterPages } from '../site'
+import { getStarterPage, getStarterPages, type StarterPageId, site, starterFeedHref, starterHref } from '../site'
 
 interface Article {
   author: string
@@ -78,7 +78,10 @@ const {
 
 const title = `${pageTitle} · ${site.name}`
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined
-const feedHref = starterHref(basePath, 'rss.xml')
+// Only templates in this build get links, and only a build with a blog has a feed.
+const starterPages = getStarterPages()
+const feedHref = starterFeedHref(basePath)
+const landingHome = getStarterPage('landing')?.path === ''
 const imageAlt = `${title} social preview`
 const themeOptions = starterThemes.map(({ label, value }) => ({ label, value }))
 const families = starterThemes.map(({ value, root, preset }) => ({ value, root, preset }))
@@ -131,7 +134,7 @@ const structuredData = JSON.stringify(
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     {canonical && !noindex && <link rel="canonical" href={canonical} />}
-    <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href={feedHref} />
+    {feedHref && <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href={feedHref} />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -298,10 +301,10 @@ const structuredData = JSON.stringify(
     <SiteFooter class="starter-footer" navLabel="Starter links">
       <strong slot="brand">Make it yours.</strong>
       <p slot="brand">
-        {starterPages.length} templates, {starterThemes.length} themes, light and dark. Free for personal and commercial
-        projects.
+        {starterPages.length === 1 ? 'One template' : `${starterPages.length} templates`}, {starterThemes.length} themes,
+        light and dark. Free for personal and commercial projects.
       </p>
-      {showStarterLinks && (
+      {showStarterLinks && landingHome && (
         <ButtonLink
           slot="brand"
           class="starter-footer-action"
@@ -311,7 +314,10 @@ const structuredData = JSON.stringify(
           Use this starter
         </ButtonLink>
       )}
-      <SiteFooterGroup title="Templates" links={[...destinations, { href: feedHref, label: 'RSS feed' }]} />
+      <SiteFooterGroup
+        title={starterPages.length === 1 ? 'Pages' : 'Templates'}
+        links={feedHref ? [...destinations, { href: feedHref, label: 'RSS feed' }] : destinations}
+      />
       <SiteFooterGroup title="Lumen UI">
         {site.footerLinks.map(link => (
           <li>

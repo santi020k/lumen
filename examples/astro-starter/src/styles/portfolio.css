@@ -291,6 +291,73 @@
   }
 }
 
+/* Case studies */
+.starter-case {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+
+.starter-case-header {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 48rem;
+}
+
+.starter-case-header h1 {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.starter-case-lede {
+  color: hsl(var(--ink-soft));
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  text-wrap: pretty;
+}
+
+@media (min-width: 56rem) {
+  .starter-case > .starter-folio-art {
+    block-size: clamp(22rem, 36vw, 32rem);
+  }
+}
+
+.starter-case-outcomes {
+  padding-block: 1.25rem;
+  border-block: 1px solid hsl(var(--line));
+}
+
+.starter-case-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem clamp(2rem, 5vw, 4rem);
+}
+
+@media (min-width: 56rem) {
+  .starter-case-layout {
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  }
+
+  .starter-case-facts {
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+  }
+}
+
+.starter-case-footer {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid hsl(var(--line));
+}
+
+.starter-case-nav {
+  justify-self: stretch;
+}
+
 .starter-folio-art-stage {
   position: absolute;
   inset-block-start: 50%;

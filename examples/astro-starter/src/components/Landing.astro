@@ -24,7 +24,7 @@ import VisualEffect from '@santi020k/lumen-astro/components/VisualEffect'
 
 import { astroThemesUrl, starterSetupCommands } from '../lib/setup'
 import { starterThemes } from '../scripts/themes'
-import { type StarterPageId, site, starterHref, starterPages } from '../site'
+import { findStarterPage, getStarterPages, type StarterPage, type StarterPageId, site, starterHref } from '../site'
 import BrandPalette from './landing/BrandPalette.astro'
 import HeroPreview from './landing/HeroPreview.astro'
 import Pricing from './landing/Pricing.astro'
@@ -37,11 +37,9 @@ interface Props {
 
 const { basePath } = Astro.props
 
-type StarterPage = (typeof starterPages)[number]
-type TemplatePage = Exclude<StarterPage, { id: 'landing' }>
 type TemplateId = Exclude<StarterPageId, 'landing'>
 
-const isTemplatePage = (page: StarterPage): page is TemplatePage => page.id !== 'landing'
+const isTemplatePage = (page: StarterPage): page is StarterPage & { id: TemplateId } => page.id !== 'landing'
 
 /** What each template card says. Its title, link, and order come from `starterPages` in `src/site.ts`. */
 const templateDetails: Record<TemplateId, { pitch: string; highlights: readonly string[] }> = {
@@ -63,8 +61,10 @@ const templateDetails: Record<TemplateId, { pitch: string; highlights: readonly 
   }
 }
 
+// In single-template mode the landing page stands alone, so the template cards and links drop out.
+const starterPages = getStarterPages()
 const templatePages = starterPages.filter(isTemplatePage)
-const landingPage = starterPages.find(page => page.id === 'landing')
+const landingPage = findStarterPage('landing')
 
 const numberWords = [
   'zero',
@@ -153,17 +153,24 @@ const features = [
       <SplitText as="span" class="starter-landing-emphasis" offset={3} text="in your colors." trigger="load" />
     </Fragment>
     <Fragment slot="description">
-      {templateCount} editable Astro templates in {familyCount} themes. Pick a look for this landing page, then try
-      it on the {templateList}.
+      {templatePages.length > 0 ? (
+        <>
+          {templateCount} editable Astro templates in {familyCount} themes. Pick a look for this landing page, then
+          try it on the {templateList}.
+        </>
+      ) : (
+        <>An editable Astro landing page in {familyCount} themes. Pick a look and make it yours.</>
+      )}
     </Fragment>
     <Fragment slot="actions">
       <ButtonLink href="#get-started" showArrow>Use this starter</ButtonLink>
-      <ButtonLink href="#templates" variant="outline">Browse templates</ButtonLink>
+      {templatePages.length > 0 && <ButtonLink href="#templates" variant="outline">Browse templates</ButtonLink>}
     </Fragment>
     <HeroPreview slot="aside" />
   </Hero>
 </Container>
 
+{templatePages.length > 0 && (
 <Container as="section" size="lg" class="starter-section starter-landing-section" id="templates">
   <ScrollReveal>
     <SectionHeader
@@ -195,6 +202,7 @@ const features = [
     </FeatureGrid>
   </ScrollReveal>
 </Container>
+)}
 
 <Container as="section" size="lg" class="starter-section starter-landing-section" id="themes">
   <ScrollReveal>
@@ -274,7 +282,7 @@ const features = [
                     <span class="starter-landing-search-url">example.com</span>
                   </span>
                 </span>
-                <span class="starter-landing-search-title">{landingPage?.title ?? site.name}</span>
+                <span class="starter-landing-search-title">{landingPage.title}</span>
                 <span class="starter-landing-search-description">{site.description}</span>
               </span>
             )}
