@@ -581,6 +581,20 @@ test('gradient previews, saved colors and portable exports agree in both modes',
   for (const pane of await panes.all()) await expect(pane).not.toHaveCSS('--ui-brand-fill', /linear-gradient/u)
 })
 
+test('a shared theme previews a page without replacing local preferences', async ({ page }) => {
+  await page.goto('/starters/astro/portfolio')
+  const share = page.getByRole('button', { name: 'Copy theme link' })
+  await expect(share).toBeVisible()
+  const original = await share.getAttribute('data-copy-value')
+  await page.goto('/starters/astro/portfolio?theme=paper&mode=dark&brand=%239c4a1a&accent=%23006186&gradient=1')
+  await expect(page.locator('html')).toHaveAttribute('data-starter-family', 'paper')
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-scheme', 'dark')
+  await expect(page.locator('html')).toHaveCSS('--ui-brand-fill', /linear-gradient/u)
+  await expect(share).toHaveAttribute('data-copy-value', page.url())
+  await page.goto('/starters/astro/portfolio')
+  await expect(share).toHaveAttribute('data-copy-value', original ?? '')
+})
+
 test('sample pricing switches between monthly and yearly prices', async ({ page }) => {
   await page.goto('/starters/astro')
   const billing = page.getByRole('group', { name: 'Billing period' })

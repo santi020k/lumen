@@ -8,6 +8,7 @@ export const mountPanel = (bridge: PluginBridge, preview = false) => {
 
   if (!root) throw new Error('The Lumen plugin root is missing.')
 
+  const panel = createRoot(root)
   const documentRoot = document.documentElement
   const system = window.matchMedia('(prefers-color-scheme: dark)')
 
@@ -16,6 +17,7 @@ export const mountPanel = (bridge: PluginBridge, preview = false) => {
     const dark = classes.contains('figma-dark') || (!classes.contains('figma-light') && system.matches)
 
     documentRoot.dataset.theme = dark ? 'dark' : 'light'
+    panel.render(<Panel bridge={bridge} editorDark={dark} preview={preview} />)
   }
 
   syncTheme()
@@ -24,6 +26,4 @@ export const mountPanel = (bridge: PluginBridge, preview = false) => {
   new MutationObserver(syncTheme).observe(documentRoot, { attributes: true, attributeFilter: ['class'] })
 
   system.addEventListener('change', syncTheme)
-
-  createRoot(root).render(<Panel bridge={bridge} preview={preview} />)
 }

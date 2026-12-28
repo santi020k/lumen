@@ -1,18 +1,20 @@
 import type { AstroIntegration } from 'astro'
 
-import { isFeedEnabled, type ResolvedSiteConfig, templatePaths } from './site-config.ts'
+import { detailPath, isFeedEnabled, type ResolvedSiteConfig, templatePath } from './site-config.ts'
 
 /** Only register selected templates. User pages in src/pages always remain file-based. */
 export const selectedRoutes = (config: ResolvedSiteConfig) => {
   const routes: { pattern: string; file: string }[] = []
   for (const id of config.templates) {
-    if (id === 'landing') continue
-    const pattern = `/${templatePaths[id]}`
-    if (id === 'blog') {
-      routes.push({ pattern, file: 'blog/index.astro' }, { pattern: '/blog/[slug]', file: 'blog/[slug].astro' })
-    } else {
-      routes.push({ pattern, file: `${id}.astro` })
+    const pattern = `/${templatePath(config, id)}`
+    routes.push({ pattern, file: id === 'blog' ? 'blog/index.astro' : `${id}.astro` })
+    if (id === 'blog' || id === 'portfolio' || id === 'ecommerce') {
+      const file = { blog: 'blog/[slug].astro', portfolio: 'project.astro', ecommerce: 'product.astro' }[id]
+      routes.push({ pattern: `/${detailPath(config, id)}/[slug]`, file })
     }
+  }
+  if (config.templates.length > 1 && !config.templates.includes('landing')) {
+    routes.push({ pattern: '/', file: 'home.astro' })
   }
   if (isFeedEnabled(config)) routes.push({ pattern: '/rss.xml', file: 'rss.xml.ts' })
   return routes

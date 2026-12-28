@@ -1,0 +1,123 @@
+---
+import '../../styles/storefront.css'
+
+import Badge from '@santi020k/lumen-astro/components/Badge'
+import Breadcrumb from '@santi020k/lumen-astro/components/Breadcrumb'
+import Button from '@santi020k/lumen-astro/components/Button'
+import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
+import Container from '@santi020k/lumen-astro/components/Container'
+import Descriptions from '@santi020k/lumen-astro/components/Descriptions'
+import Eyebrow from '@santi020k/lumen-astro/components/Eyebrow'
+import FormattedNumber from '@santi020k/lumen-astro/components/FormattedNumber'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import SectionHeader from '@santi020k/lumen-astro/components/SectionHeader'
+import Segmented from '@santi020k/lumen-astro/components/Segmented'
+import ToastViewport from '@santi020k/lumen-astro/components/ToastViewport'
+import VisuallyHidden from '@santi020k/lumen-astro/components/VisuallyHidden'
+
+import { findStarterPage, starterDetailHref, starterHref, starterPageHref } from '../../site'
+import ProductArt from '../ProductArt.astro'
+import ProductCard from './ProductCard.astro'
+import { finishes, freeShippingThreshold, type Product, productGallery, relatedProducts } from './products'
+
+interface Props {
+  basePath: string
+  product: Product
+}
+
+const { basePath, product } = Astro.props
+
+// The storefront is in every build that has product pages; the fallback keeps the type simple.
+const storeHref = starterPageHref(basePath, 'ecommerce') ?? starterHref(basePath, findStarterPage('ecommerce').path)
+const gallery = productGallery(product)
+const related = relatedProducts(product)
+const finishLabelId = `product-${product.id}-finish`
+---
+
+<Container size="lg" class="starter-pdp">
+  <Breadcrumb
+    class="starter-pdp-trail"
+    items={[
+      { label: 'Store', href: storeHref },
+      { label: product.category, href: `${storeHref}#collection` },
+      { label: product.name }
+    ]}
+  />
+  <div class="starter-pdp-layout">
+    <ul class="starter-pdp-gallery" aria-label={`Pictures of the ${product.name.toLowerCase()}`}>
+      {gallery.map(frame => (
+        <li class="starter-pdp-frame" data-view={frame.view}>
+          <figure>
+            <ProductArt data-follow-finish={frame.follows ? '' : undefined} finish={frame.finish} kind={frame.art} />
+            <figcaption class="starter-fine">{frame.label}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+    <div class="starter-pdp-details">
+      <Eyebrow>{product.category}</Eyebrow>
+      <div class="starter-pdp-heading">
+        <h1>{product.name}</h1>
+        {product.tag && <Badge variant="outline">{product.tag}</Badge>}
+      </div>
+      <p class="starter-pdp-price">
+        <FormattedNumber currency="USD" format="currency" maximumFractionDigits={0} value={product.price} />
+      </p>
+      <p class="starter-pdp-story">{product.story}</p>
+      <div class="starter-pdp-option">
+        <p class="starter-quick-view-label" id={finishLabelId}>Finish</p>
+        <Segmented
+          aria-labelledby={finishLabelId}
+          name={`finish-${product.id}`}
+          options={[...finishes]}
+          value={product.finish}
+          data-product-finish-picker
+        />
+        <VisuallyHidden data-product-finish-status role="status" />
+      </div>
+      <div class="starter-pdp-actions">
+        <Button
+          aria-label={`Add to bag, ${product.name}`}
+          class="starter-pdp-add"
+          data-add-finish={product.finish}
+          data-add-product={product.id}
+          data-product-add
+        >
+          <Icon name="plus" />
+          Add to bag
+        </Button>
+        <ButtonLink href={`${storeHref}#bag`} variant="secondary" data-product-bag>
+          <Icon name="shopping-bag" />
+          Your bag
+          <Badge data-cart-count variant="secondary">0</Badge>
+          <VisuallyHidden>items</VisuallyHidden>
+        </ButtonLink>
+      </div>
+      <p class="starter-fine">
+        Free shipping over{' '}
+        <FormattedNumber currency="USD" format="currency" maximumFractionDigits={0} value={freeShippingThreshold} />.
+        Demo store: the bag stays in this browser and nothing is charged.
+      </p>
+      <Descriptions class="starter-quick-view-specs" items={[...product.details]} />
+    </div>
+  </div>
+</Container>
+{related.length > 0 && (
+  <Container as="section" size="lg" class="starter-section starter-section-ruled" aria-labelledby="related-title">
+    <SectionHeader class="starter-section-header" eyebrow="Keep browsing">
+      <span slot="title" id="related-title">You might also like</span>
+      <ButtonLink slot="actions" href={`${storeHref}#collection`} showArrow variant="secondary">
+        All products
+      </ButtonLink>
+    </SectionHeader>
+    <ul class="starter-products" aria-label="Related products">
+      {related.map(item => (
+        <ProductCard href={starterDetailHref(basePath, 'ecommerce', item.id)} product={item} quickView={false} />
+      ))}
+    </ul>
+  </Container>
+)}
+<ToastViewport aria-label="Bag updates" placement="bottom-right" />
+<script>
+  import '../../scripts/product'
+</script>

@@ -1,5 +1,6 @@
-import { Callout, ColorPicker, Field, Label, RadioGroup, Select } from '@santi020k/lumen-react'
+import { Callout, ColorPicker, Field, Label, Segmented, Select } from '@santi020k/lumen-react'
 import { isBrandColor, isPaletteStarter, type Palette, paletteStarters } from './palette.js'
+import { PickerSamples, PlatformIcon } from './selection-art.js'
 import {
   adapterVersion,
   appearancesFor,
@@ -80,7 +81,11 @@ const PaletteSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
 
   return (
     <>
-      <Field>
+      <Field
+        className="palette-field"
+        data-choice={paletteChoice(palette)}
+        style={{ color: 'inherit', ...{ '--custom-swatch': isBrandColor(palette) ? palette : defaultBrandColor } }}
+      >
         <Label htmlFor="lumen-palette" id="palette-label">
           Brand palette
         </Label>
@@ -162,7 +167,7 @@ const WebSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
           value={target.version}
         />
       </Field>
-      <Field className="appearance-field">
+      <Field className="appearance-field" data-choice={family ?? target.appearance}>
         <Label htmlFor="lumen-appearance" id="appearance-label">
           Project appearance
         </Label>
@@ -191,34 +196,29 @@ const WebSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
         <PaletteSettings busy={busy} changeTarget={changeTarget} target={target} />
       )}
       {(supportsV6Features(target.version) || family) && (
-        <RadioGroup className="starting-mode" disabled={busy}>
-          <legend>Starting mode</legend>
-          {startingModes
-            .filter(mode => mode.value !== 'project' || !family)
-            .map(({ value, label }) => (
-              <Label key={value}>
-                <input
-                  checked={startingModeFor(target) === value}
-                  name="starting-mode"
-                  onChange={() => {
-                    const appearance = family && value !== 'project' ? brandMode(family, value) : target.appearance
-                    const next = readTarget(
-                      platform,
-                      target.version,
-                      appearance,
-                      !family && value !== 'project' ? value : undefined,
-                      target.palette
-                    )
-
-                    if (next) changeTarget(next)
-                  }}
-                  type="radio"
-                  value={value}
-                />
-                {label}
-              </Label>
-            ))}
-        </RadioGroup>
+        <div className="starting-mode">
+          <span id="starting-mode-label">Starting mode</span>
+          <Segmented
+            aria-labelledby="starting-mode-label"
+            name="starting-mode"
+            value={startingModeFor(target)}
+            options={startingModes
+              .filter(mode => mode.value !== 'project' || !family)
+              .map(mode => ({ ...mode, disabled: busy }))}
+            onValueChange={value => {
+              if (value !== 'light' && value !== 'dark' && value !== 'project') return
+              const appearance = family && value !== 'project' ? brandMode(family, value) : target.appearance
+              const next = readTarget(
+                platform,
+                target.version,
+                appearance,
+                !family && value !== 'project' ? value : undefined,
+                target.palette
+              )
+              if (next) changeTarget(next)
+            }}
+          />
+        </div>
       )}
     </>
   )
@@ -229,9 +229,10 @@ export const ExportSettings = ({ busy, target, changeTarget }: ExportSettingsPro
 
   return (
     <div className="settings-fields" data-platform={platform}>
+      <PickerSamples />
       <Field className="platform-field">
         <Label htmlFor="lumen-platform" id="platform-label">
-          Export target
+          <PlatformIcon platform={platform} /> Export target
         </Label>
         <Select
           aria-labelledby="platform-label"

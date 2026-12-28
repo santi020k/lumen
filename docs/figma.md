@@ -12,11 +12,11 @@ AI agents maintaining the library itself should follow the reusable
 
 ## Figma plugin
 
-Lumen for Figma 7.1 defaults to 7.1.0 for Astro, React, Web Components, React Native, Android
-Compose and SwiftUI on iPhone or Mac. The 7.0.0 targets remain selectable. Verify the installed
+Lumen for Figma 7.2 defaults to 7.2.0 for Astro, React, Web Components, React Native, Android
+Compose and SwiftUI on iPhone or Mac. The 7.1.0 and 7.0.0 targets remain selectable. Verify the installed
 version before using a starter. The [target tables](../apps/figma-plugin/README.md) list earlier
 versions. Web exports for v6 and v7 include named appearances, santi020k Mono, brand palettes and
-independent Button tones. The Dots appearance needs a 7.1.0 web target. Native handoffs for v7
+independent Button tones. The Dots appearance requires web 7.1 or later. Native handoffs for v7
 describe the Swift mirror, Compose modules and React Native subpaths. The plugin recognizes canonical library keys and maps properties for supported
 components. Other recognized components become named placeholders for manual review.
 
@@ -26,12 +26,13 @@ custom layers stay in the handoff with review findings.
 
 The seven export targets share a three-step flow: **Setup → Design review → Handoff**. Select one
 frame or instance, choose the target, installed version and project appearance in Setup, then choose
-**Inspect selection**. Review the findings before choosing **Open handoff**. Copy the framework setup
-alongside the starter. Changing the selection or export settings clears the previous output.
+**Inspect selection**. Select a finding to zoom to the layer in Figma. Choose **Open handoff**
+and inspect **Design data** before saving individual files or using **Export all** for a ZIP.
+Figma client storage remembers export settings between sessions. Changing the selection or export settings clears the previous output.
 The plugin runs offline; review selected text before sharing it with an agent. See
 [setup, component coverage and version compatibility](../apps/figma-plugin/README.md).
 
-Plugin 7.1.0 remains a local build until its Community submission is approved. Its bundled version
+Plugin 7.2.0 remains a local build until its Community submission is approved. Its bundled version
 choices do not establish npm, Maven or Swift tag availability. The design files, Figma plugin, AI plugin and framework packages have
 separate publication steps; the [AI client guide](https://lumen.santi020k.com/docs/mcp/clients)
 covers the ChatGPT, Codex and Claude Code plugin.

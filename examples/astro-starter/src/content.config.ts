@@ -26,4 +26,43 @@ const blog = defineCollection({
   schema: blogSchema
 })
 
-export const collections = { blog }
+/** Categories the portfolio filter offers, in order. */
+export const projectCategories = ['Product', 'Editorial', 'Brand'] as const
+
+/** Front matter of a portfolio case study in `src/content/projects/`. */
+export const projectSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  client: z.string(),
+  category: z.enum(projectCategories),
+  year: z.coerce.string(),
+  scope: z.array(z.string()).default([]),
+  /** The portfolio's original `ProjectArt` drawing for the card and the case study. */
+  art: z.enum(['analytics', 'editorial', 'identity', 'storefront']),
+  /** Your part in the project, such as "Lead designer". */
+  role: z.string().optional(),
+  duration: z.string().optional(),
+  /** A short note on what changed, shown in the portfolio's case study preview. */
+  outcome: z.string().optional(),
+  /** Up to four short results the case study leads with. */
+  outcomes: z
+    // YAML reads `value: 24` as a number; coercing keeps every value printable as written.
+    .array(z.object({ value: z.coerce.string(), label: z.string() }))
+    .max(4)
+    .default([]),
+  /** Wide projects take more of the row on large screens. */
+  wide: z.boolean().default(false),
+  /** Lower numbers come first in the portfolio. */
+  order: z.number().default(0),
+  /** Drafts stay out of the portfolio, case studies, and search. */
+  draft: z.boolean().default(false)
+})
+
+export type ProjectData = z.output<typeof projectSchema>
+
+const projects = defineCollection({
+  loader: glob({ base: new URL('./content/projects', import.meta.url), pattern: '**/*.md' }),
+  schema: projectSchema
+})
+
+export const collections = { blog, projects }

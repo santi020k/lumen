@@ -29,6 +29,12 @@ export default defineConfig({
     },
     {
       command:
+        'pnpm --filter @santi020k/lumen-figma-plugin exec vite preview --bypass-lock --outDir .verification/7.2.0/dist --host 127.0.0.1 --port 4768 --strictPort',
+      url: 'http://127.0.0.1:4768',
+      reuseExistingServer: !process.env.CI
+    },
+    {
+      command:
         'pnpm --filter @santi020k/lumen-figma-plugin exec vite preview --bypass-lock --outDir .verification/7.1.0/dist --host 127.0.0.1 --port 4767 --strictPort',
       url: 'http://127.0.0.1:4767',
       reuseExistingServer: !process.env.CI

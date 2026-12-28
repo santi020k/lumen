@@ -15,7 +15,9 @@ import '@santi020k/lumen-react/styles/components/icon.css'
 import '@santi020k/lumen-react/styles/components/image.css'
 import '@santi020k/lumen-react/styles/components/link.css'
 import '@santi020k/lumen-react/styles/components/scroll-area.css'
-import '@santi020k/lumen-react/styles/components/radio-group.css'
+import '@santi020k/lumen-react/styles/components/segmented.css'
+import '@santi020k/lumen-react/styles/components/avatar.css'
+import '@santi020k/lumen-react/styles/components/progress.css'
 import '@santi020k/lumen-react/styles/components/stepper.css'
 import '@santi020k/lumen-react/styles/components/callout.css'
 import '@santi020k/lumen-react/styles/themes/santi020k.css'
@@ -59,6 +61,7 @@ const initialStep: InspectorStep = { page: 'setup', result: null }
 const stepIndex = { setup: 0, review: 1, handoff: 2 }
 
 interface SelectionSummaryProps {
+  editorDark: boolean
   step: InspectorStep
   selection: string | null
   target: ExportTarget
@@ -77,7 +80,7 @@ const appearanceName = (target: ExportTarget) => {
   return `${label}${scheme}${target.palette ? ` · ${paletteLabel(target.palette)}` : ''}`
 }
 
-const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) => {
+const SelectionSummary = ({ editorDark, step, selection, target }: SelectionSummaryProps) => {
   if (step.page !== 'setup') {
     return (
       <div className="result-context">
@@ -110,12 +113,20 @@ const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) =>
             : 'Select one frame or component to begin.'}
         </p>
       </div>
-      <SelectionArt target={target} />
+      <SelectionArt editorDark={editorDark} target={target} />
     </Card>
   )
 }
 
-export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: boolean }) => {
+export const Panel = ({
+  bridge,
+  preview,
+  editorDark
+}: {
+  bridge: PluginBridge
+  preview: boolean
+  editorDark: boolean
+}) => {
   const [target, setTarget] = useState<ExportTarget>(defaultTarget)
   const [selection, setSelection] = useState<string | null>(null)
   const [step, setStep] = useState<InspectorStep>(initialStep)
@@ -127,13 +138,16 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
   const previousPageRef = useRef(step.page)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('Select one frame or component in Figma.')
+  const canRestore = useRef(true)
+  const [notice, setNotice] = useState('')
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     if (previousPageRef.current !== step.page) {
       const heading = { setup: setupHeadingRef, review: reviewHeadingRef, handoff: handoffHeadingRef }[step.page]
 
-      heading.current?.focus()
+      window.scrollTo(0, 0)
+      heading.current?.focus({ preventScroll: true })
     }
 
     previousPageRef.current = step.page
@@ -142,6 +156,15 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
   useEffect(
     () =>
       bridge.subscribe(message => {
+        if (message.type === 'preferences') {
+          if (canRestore.current) setTarget(message.target)
+          return
+        }
+        if (message.type === 'notice') {
+          setNotice(message.message)
+          return
+        }
+        setNotice('')
         if (message.type !== 'selection') setBusy(false)
 
         setFailed(message.type === 'error')
@@ -172,7 +195,10 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
   )
 
   const changeTarget = (next: ExportTarget) => {
+    canRestore.current = false
+    setNotice('')
     setTarget(next)
+    bridge.remember?.(next)
 
     setHandoffVisited(false)
 
@@ -192,6 +218,7 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
       return
     }
 
+    canRestore.current = false
     setBusy(true)
 
     setFailed(false)
@@ -214,7 +241,7 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
         </h1>
         <span className="offline-label">Offline</span>
       </header>
-      <SelectionSummary selection={selection} step={step} target={target} />
+      <SelectionSummary editorDark={editorDark} selection={selection} step={step} target={target} />
       <Stepper aria-label="Export progress" className="flow-steps" currentStep={stepIndex[step.page]} steps={stages} />
       {step.page === 'setup' && (
         <Card aria-labelledby="settings-title" as="section" className="settings-card" variant="unstyled">
@@ -223,14 +250,16 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
             Export settings
           </h2>
           <ExportSettings busy={busy} changeTarget={changeTarget} target={target} />
-          <Button className="inspect-action" disabled={!selection || busy} loading={busy} onClick={inspect}>
-            <Icon icon={action.icon} />
-            {action.label}
-          </Button>
-          <p className="status" data-error={failed} role="status">
-            <Icon icon={failed ? CircleExclamationPoint : Info} size="sm" />
-            {status}
-          </p>
+          <div className="setup-actions">
+            <Button className="inspect-action" disabled={!selection || busy} loading={busy} onClick={inspect}>
+              <Icon icon={action.icon} />
+              {action.label}
+            </Button>
+            <p className="status" data-error={failed} role="status">
+              <Icon icon={failed ? CircleExclamationPoint : Info} size="sm" />
+              {status}
+            </p>
+          </div>
         </Card>
       )}
       {result && (
@@ -238,6 +267,7 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
           <div hidden={step.page !== 'review'}>
             <DesignReview
               headingRef={reviewHeadingRef}
+              locate={bridge.locate}
               onBack={() => {
                 setStep({ page: 'setup', result })
               }}
@@ -261,6 +291,11 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
             </div>
           )}
         </>
+      )}
+      {notice && (
+        <p className="notice" role="status">
+          {notice}
+        </p>
       )}
       <footer className="plugin-footer">
         {preview && (

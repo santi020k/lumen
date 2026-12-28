@@ -1,8 +1,17 @@
 import { Badge, Button, Card, CodeTabs, Field, Label, ScrollArea, Select, Stack } from '@santi020k/lumen-react'
-import { ArrowLeft, ArrowRight, CodeXml, Download, Icon, ListChecks } from '@santi020k/lumen-react/icons'
+import {
+  ArrowLeft,
+  ArrowRight,
+  CodeXml,
+  FileArchive,
+  Icon,
+  ListChecks,
+  LocateFixed
+} from '@santi020k/lumen-react/icons'
 import { type Ref, useState } from 'react'
 
-import type { PluginResult } from './model.js'
+import { exportArchive } from './archive.js'
+import type { Finding, PluginResult } from './model.js'
 import { platforms } from './targets.js'
 
 const setupTab = (result: PluginResult) => {
@@ -18,8 +27,10 @@ const setupTab = (result: PluginResult) => {
   }
 }
 
-const download = (contents: string, name: string) => {
-  const url = URL.createObjectURL(new Blob([contents], { type: 'text/plain;charset=utf-8' }))
+const download = (contents: string | Blob, name: string) => {
+  const url = URL.createObjectURL(
+    typeof contents === 'string' ? new Blob([contents], { type: 'text/plain;charset=utf-8' }) : contents
+  )
   const anchor = document.createElement('a')
 
   anchor.href = url
@@ -37,21 +48,52 @@ interface StepProps {
   onBack: () => void
 }
 
-const filters = { all: 'All notes', unsupported: 'Unsupported', review: 'Needs review', inferred: 'Inferred' } as const
+const filters = {
+  all: 'All notes',
+  unsupported: 'Unsupported',
+  review: 'Needs review',
+  inferred: 'Inferred',
+  deprecated: 'Deprecated',
+  verified: 'Matched'
+} as const
 
-const findingTones = { unsupported: 'destructive', review: 'warning', inferred: 'info', verified: 'success' } as const
+const findingTones = {
+  unsupported: 'destructive',
+  review: 'warning',
+  inferred: 'info',
+  verified: 'success',
+  deprecated: 'warning'
+} as const
 
 type ReviewFilter = keyof typeof filters
 
-export const DesignReview = ({ headingRef, result, onBack, onNext }: StepProps & { onNext: () => void }) => {
-  const [filter, setFilter] = useState<ReviewFilter>('all')
-  const review = result.findings.filter(finding => finding.status !== 'verified')
-  const verified = result.findings.length - review.length
-  const visible = filter === 'all' ? review : review.filter(finding => finding.status === filter)
+const reviewFilters = ['all', 'review', 'unsupported', 'inferred', 'deprecated', 'verified'] as const
+const category = (finding: Finding) => (finding.deprecated ? 'deprecated' : finding.status)
 
-  const options = Object.entries(filters).map(([value, label]) => ({
+const summarize = (findings: Finding[]) => {
+  const counts = { verified: 0, review: 0, inferred: 0, unsupported: 0, deprecated: 0, all: 0 }
+  for (const finding of findings) {
+    const kind = category(finding)
+    counts[kind]++
+    if (kind !== 'verified') counts.all++
+  }
+  return counts
+}
+
+interface ReviewProps extends StepProps {
+  onNext: () => void
+  locate: ((nodeId: string) => void) | undefined
+}
+
+export const DesignReview = ({ headingRef, result, onBack, onNext, locate }: ReviewProps) => {
+  const [filter, setFilter] = useState<ReviewFilter>('all')
+  const counts = summarize(result.findings)
+  const visible = result.findings.filter(finding =>
+    filter === 'all' ? category(finding) !== 'verified' : category(finding) === filter
+  )
+  const options = reviewFilters.map(value => ({
     value,
-    label: `${label} (${value === 'all' ? review.length : review.filter(finding => finding.status === value).length})`
+    label: `${filters[value]} (${counts[value]})`
   }))
 
   return (
@@ -61,12 +103,21 @@ export const DesignReview = ({ headingRef, result, onBack, onNext }: StepProps &
           <Icon icon={ListChecks} />
           Design review
         </h2>
-        <Badge variant={verified > 0 ? 'success' : 'outline'}>{verified} verified</Badge>
+        <Badge variant={counts.verified > 0 ? 'success' : 'outline'}>{counts.verified} verified</Badge>
       </div>
       <p className="review-intro">
-        Lumen {result.lumenVersion} · {review.length} {review.length === 1 ? 'item to review' : 'items to review'}
+        Lumen {result.lumenVersion} · {counts.all} {counts.all === 1 ? 'item to review' : 'items to review'}
       </p>
-      {review.length > 0 && (
+      <dl className="health" aria-label="Design health">
+        {(['verified', 'inferred', 'unsupported', 'deprecated'] as const).map(kind => (
+          <div key={kind} data-kind={kind}>
+            <dt>{filters[kind]}</dt>
+            <dd>{counts[kind]}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="health-note">Verified matches confirm component identity only.</p>
+      {counts.all > 0 && (
         <Field className="review-filter">
           <Label htmlFor="finding-filter" id="finding-filter-label">
             Show findings
@@ -75,25 +126,37 @@ export const DesignReview = ({ headingRef, result, onBack, onNext }: StepProps &
             aria-labelledby="finding-filter-label"
             id="finding-filter"
             onValueChange={value => {
-              if (value === 'all' || value === 'unsupported' || value === 'review' || value === 'inferred')
-                setFilter(value)
+              const next = reviewFilters.find(kind => kind === value)
+              if (next) setFilter(next)
             }}
             options={options}
             value={filter}
           />
         </Field>
       )}
-      {review.length === 0 && <p className="review-intro">No additional review notes for this selection.</p>}
-      {review.length > 0 && (
+      {counts.all === 0 && <p className="review-intro">No additional review notes for this selection.</p>}
+      {counts.all > 0 && (
         <ScrollArea aria-label="Items to review" className="findings-scroll" key={filter} role="region" tabIndex={0}>
           <ul className="findings">
             {visible.map(finding => (
               <li data-status={finding.status} key={`${finding.nodeId}-${finding.message}`}>
                 <div className="finding-title">
-                  <strong>{finding.name}</strong>
-                  <Badge variant={findingTones[finding.status]}>
-                    {finding.status === 'verified' ? 'Verified' : filters[finding.status]}
-                  </Badge>
+                  {locate ? (
+                    <Button
+                      aria-label={`${finding.name} · Locate in Figma`}
+                      className="locate-layer"
+                      onClick={() => { locate(finding.nodeId); }}
+                      size="sm"
+                      title="Locate in Figma"
+                      variant="ghost"
+                    >
+                      <Icon icon={LocateFixed} size="sm" />
+                      {finding.name}
+                    </Button>
+                  ) : (
+                    <strong>{finding.name}</strong>
+                  )}
+                  <Badge variant={findingTones[category(finding)]}>{filters[category(finding)]}</Badge>
                 </div>
                 <span>{finding.message}</span>
               </li>
@@ -125,6 +188,12 @@ export const DesignReview = ({ headingRef, result, onBack, onNext }: StepProps &
 
 export const ProjectHandoff = ({ headingRef, result, onBack }: StepProps) => {
   const output = platforms[result.target]
+  const counts = summarize(result.findings)
+  const starterFile = `LumenSelection.${output.extension}`
+  const handoffFile = 'lumen-figma-handoff.md'
+  const marker = '## Untrusted design context (JSON)'
+  const offset = result.handoff.lastIndexOf(marker)
+  const data = offset < 0 ? '' : result.handoff.slice(offset + marker.length).trim()
   let setupFile = 'lumen-install.txt'
 
   if (result.target === 'react' || result.target === 'elements') setupFile = 'lumen-setup.js'
@@ -144,7 +213,11 @@ export const ProjectHandoff = ({ headingRef, result, onBack }: StepProps) => {
         </Button>
       </div>
       <p className="review-intro">
-        Copy the code or save your files. The AI handoff includes all design context and review notes.
+        <strong>
+          {counts.all} {counts.all === 1 ? 'note' : 'notes'} · {counts.unsupported} unsupported
+        </strong>
+        <br />
+        The AI handoff includes layer names, text, properties and findings. Review before sharing.
       </p>
       <CodeTabs
         ariaLabel="Conversion output"
@@ -154,40 +227,56 @@ export const ProjectHandoff = ({ headingRef, result, onBack }: StepProps) => {
             ? [{ value: 'starter', label: 'Starter', code: result.code, language: output.language }]
             : []),
           { value: 'handoff', label: 'AI handoff', code: result.handoff, language: 'text' },
-          setupTab(result)
+          setupTab(result),
+          ...(data ? [{ value: 'data', label: 'Design data', code: data, language: 'text' }] : [])
         ]}
       />
-      <Stack className="handoff-actions" direction="horizontal" gap="sm" wrap>
-        {result.code && (
+      <div className="export-actions">
+        <Button
+          className="export-all"
+          onClick={() => {
+            const files = [
+              ...(result.code ? [{ name: starterFile, contents: result.code }] : []),
+              { name: setupFile, contents: result.layout },
+              { name: handoffFile, contents: result.handoff }
+            ]
+            download(exportArchive(files), 'lumen-figma.zip')
+          }}
+        >
+          <Icon icon={FileArchive} /> Export all
+        </Button>
+        <Stack className="handoff-actions" direction="horizontal" gap="sm" wrap>
+          {result.code && (
+            <Button
+              onClick={() => {
+                download(result.code, starterFile)
+              }}
+              size="sm"
+              variant="ghost"
+            >
+              Save starter
+            </Button>
+          )}
           <Button
             onClick={() => {
-              download(result.code, `LumenSelection.${output.extension}`)
+              download(result.handoff, handoffFile)
             }}
             size="sm"
+            variant="ghost"
           >
-            <Icon icon={Download} size="sm" />
-            Save starter
+            Save AI handoff
           </Button>
-        )}
-        <Button
-          onClick={() => {
-            download(result.handoff, 'lumen-figma-handoff.md')
-          }}
-          size="sm"
-          variant={result.code ? 'outline' : 'default'}
-        >
-          Save AI handoff
-        </Button>
-        <Button
-          onClick={() => {
-            download(result.layout, setupFile)
-          }}
-          size="sm"
-          variant="ghost"
-        >
-          {result.target === 'astro' ? 'Save layout' : 'Save install file'}
-        </Button>
-      </Stack>
+          <Button
+            onClick={() => {
+              download(result.layout, setupFile)
+            }}
+            size="sm"
+            variant="ghost"
+          >
+            {result.target === 'astro' ? 'Save layout' : 'Save install file'}
+          </Button>
+        </Stack>
+      </div>
     </Card>
   )
 }

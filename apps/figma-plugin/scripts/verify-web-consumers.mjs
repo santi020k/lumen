@@ -81,8 +81,9 @@ export const webConsumerAdapters = async (platform, version) => {
   if (version === '7.0.0')
     return [{ adapter: await verifiedAdapter(platform, pkg, 'v7', version), version, scope: 'baseline' }]
 
-  if (version === '7.1.0')
-    return [{ adapter: await verifiedAdapter(platform, pkg, 'current', version), version, scope: 'workspace' }]
+  // Compile both generated targets against the workspace, reporting the actual adapter version.
+  if (version === '7.1.0' || version === '7.2.0')
+    return [{ adapter: await verifiedAdapter(platform, pkg, 'current', '7.2.0'), version: '7.2.0', scope: 'workspace' }]
 
   if (version !== '5.0.0' && version !== '4.4.0') throw new Error(`Unsupported Lumen export target: ${version}`)
 
@@ -150,14 +151,14 @@ const verifyWebConsumer = async ({
   }
 
   // The interactive v6 and v7 consumers also exercise santi020k Mono (Elements) and a generated palette
-  // (React). The React 7.1 consumer applies that palette over the Dots theme introduced in 7.1.
+  // (React). The React 7.1 and 7.2 consumers apply that palette over the Dots theme introduced in 7.1.
   const current = (version.startsWith('6.') || version.startsWith('7.')) && !scenario
+  const dots = version === '7.1.0' || version === '7.2.0'
   let target = { platform, version, appearance: legacy ? 'santi020k-dark' : 'paper' }
 
   if (current && platform === 'elements') target = { ...target, appearance: 'santi020k-mono-dark' }
 
-  if (current && platform === 'react')
-    target = { ...target, ...(version === '7.1.0' ? { appearance: 'dots' } : {}), palette: 'field' }
+  if (current && platform === 'react') target = { ...target, ...(dots ? { appearance: 'dots' } : {}), palette: 'field' }
 
   const result = analyzeSelection(selection, target)
   const react = platform === 'react'
