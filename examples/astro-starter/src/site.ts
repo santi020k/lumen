@@ -1,29 +1,41 @@
-import { astroThemesUrl } from './lib/setup'
-import { starterThemes } from './scripts/themes'
+import { isFeedEnabled, type TemplateId, templatePaths } from './lib/site-config'
+import { siteSettings } from './lib/site-settings'
+import { defaultStarterTheme, findStarterTheme, starterThemes } from './scripts/themes'
+
+const { brand, navigation } = siteSettings
+export const initialTheme = findStarterTheme(siteSettings.appearance.theme) ?? defaultStarterTheme
 
 /**
- * Site-wide settings. Change the name, description, and links here; the header, footer, metadata,
- * sitemap, and feed read them. Set Astro's `site` option in `astro.config.mjs` to your production URL.
+ * Site-wide settings from `site.config.json`. Change them there or with `npm run setup`; the header, footer,
+ * metadata, sitemap, and feed read them. Set `PUBLIC_SITE_URL` or Astro's `site` option to your production URL.
  */
 export const site = {
-  name: 'Lumen Astro Starter',
-  shortName: 'Astro starter',
-  description: `Five free Astro templates built with Lumen UI: a landing page, storefront, dashboard, portfolio, and blog in ${starterThemes.length} themes.`,
-  locale: 'en',
-  author: {
-    name: 'Santiago Molina',
-    url: 'https://santi020k.com'
-  },
+  name: brand.name,
+  logo: brand.logo,
+  shortName: brand.shortName,
+  description:
+    brand.description ??
+    `Five free Astro templates built with Lumen UI: a landing page, storefront, dashboard, portfolio, and blog in ${starterThemes.length} themes.`,
+  locale: brand.locale,
+  author: brand.author,
+  /** Name in the footer credit. */
+  credit: brand.credit,
   sourceUrl: 'https://github.com/santi020k/lumen/tree/main/examples/astro-starter',
-  footerLinks: [
-    { label: 'Astro documentation', href: 'https://lumen.santi020k.com/docs/frameworks/astro' },
-    { label: 'Components', href: 'https://lumen.santi020k.com/docs/components' },
-    { label: 'Lumen themes', href: 'https://lumen.santi020k.com/docs/web/themes' },
-    { label: 'Astro Themes listing', href: astroThemesUrl }
-  ]
-} as const
+  footerTitle: navigation.footerTitle,
+  footerLinks: navigation.footerLinks,
+  /** Profile links shown in the footer when the list is not empty. */
+  socialLinks: siteSettings.social,
+  /** `system` follows the device until the visitor picks a mode. */
+  appearanceMode: siteSettings.appearance.mode,
+  features: {
+    /** The blog's RSS feed, its links, and its `rss.xml` route. */
+    rss: isFeedEnabled(siteSettings),
+    /** The ⌘K command menu and its header button. */
+    search: siteSettings.features.search
+  }
+}
 
-export type StarterPageId = 'blog' | 'dashboard' | 'ecommerce' | 'landing' | 'portfolio'
+export type StarterPageId = TemplateId
 
 interface StarterPage {
   id: StarterPageId
@@ -39,19 +51,19 @@ interface StarterPage {
   description: string
 }
 
-/** Every template in navigation order. Remove an entry here and its page file to drop a template. */
-export const starterPages = [
+/** Every template the starter ships, in its default order. Choose the published ones in `site.config.json`. */
+export const allStarterPages = [
   {
     id: 'landing',
     label: 'Landing',
-    path: '',
+    path: templatePaths.landing,
     title: 'Free Astro Landing Page Template',
     description: `A free Astro landing page template built with Lumen UI, linking store, dashboard, portfolio, and blog templates, in ${starterThemes.length} themes.`
   },
   {
     id: 'ecommerce',
     label: 'Store',
-    path: 'ecommerce',
+    path: templatePaths.ecommerce,
     title: 'Free Astro Ecommerce Template',
     description:
       'A free Astro ecommerce template built with Lumen UI: product categories, quick views, and a working browser cart, ready for your commerce backend.'
@@ -59,14 +71,14 @@ export const starterPages = [
   {
     id: 'dashboard',
     label: 'Dashboard',
-    path: 'dashboard',
+    path: templatePaths.dashboard,
     title: 'Free Astro Dashboard Template',
     description: `A free Astro dashboard template built with Lumen UI: key metrics, revenue and category charts, goals, and a filterable orders table in ${starterThemes.length} themes.`
   },
   {
     id: 'portfolio',
     label: 'Portfolio',
-    path: 'portfolio',
+    path: templatePaths.portfolio,
     title: 'Free Astro Portfolio Template',
     description:
       'A free Astro portfolio template built with Lumen UI, with filterable projects, services, testimonials, latest writing, and a contact form.'
@@ -74,14 +86,30 @@ export const starterPages = [
   {
     id: 'blog',
     label: 'Blog',
-    path: 'blog',
+    path: templatePaths.blog,
     title: 'Notes on making things',
     description:
       'A free Astro blog template built with Lumen UI and content collections, with tag filters, reading time, a table of contents, and RSS.'
   }
 ] as const satisfies readonly StarterPage[]
 
-export const findStarterPage = (id: StarterPageId) => starterPages.find(page => page.id === id) ?? starterPages[0]
+/**
+ * Published templates in navigation order, from `templates` in `site.config.json`. Navigation, the
+ * command menu, social cards, and the sitemap only list these, so no link points to a left-out page.
+ */
+export const starterPages: readonly StarterPage[] = siteSettings.templates.flatMap(id => {
+  const page = allStarterPages.find(entry => entry.id === id)
+
+  return page ? [{ ...page, label: navigation.labels[id] ?? page.label }] : []
+})
+
+export const isStarterPageEnabled = (id: StarterPageId): boolean => siteSettings.templates.includes(id)
+
+export const findStarterPage = (id: StarterPageId): StarterPage =>
+  starterPages.find(page => page.id === id) ?? allStarterPages.find(page => page.id === id) ?? allStarterPages[0]
+
+/** The template the brand link and the home route lead to. */
+export const homePage: StarterPage = findStarterPage(siteSettings.home)
 
 /** Joins the base path and a page path into a root-relative URL with no trailing slash. */
 export const starterHref = (basePath: string, path = ''): string => {
@@ -92,3 +120,6 @@ export const starterHref = (basePath: string, path = ''): string => {
 
   return `${base}/${tail}`
 }
+
+/** URL of the home template. Equals the home route unless the landing page is left out. */
+export const starterHomeHref = (basePath: string): string => starterHref(basePath, homePage.path)

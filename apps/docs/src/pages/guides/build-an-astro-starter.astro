@@ -119,16 +119,20 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
         <Prose>
           <h2 id="edit-title">3. Edit the page you want to keep</h2>
           <p>
-            Start in <code>src/site.ts</code>: it holds the site name, description, footer links, and
-            the list of templates that drives navigation. Each route file in <code>src/pages/</code> wraps
-            one template in <code>src/Starter.astro</code>, which sets its title and metadata inside{' '}
-            <code>src/layouts/StarterLayout.astro</code>, the shell that owns navigation, theme selection,
-            and the Lumen runtime. In <code>src/scripts/themes.ts</code>, set <code>defaultStarterTheme</code> to
-            choose the first theme visitors see. Page content lives in <code>src/components/</code>, one component per template, and
+            Run <code>npm run setup</code> or <code>pnpm run setup</code> from the starter folder.
+            Choose the templates to publish and the theme new visitors see. Read the preview before
+            confirming. Unselected templates stay on disk, so you can bring them back with another
+            setup run without losing your edits.
+          </p>
+          <p>
+            Edit <code>site.config.json</code> for navigation labels, links and branding. Selected templates
+            use <code>src/routes/</code>. Add your own pages in <code>src/pages/</code>.
+            The shared layout in <code>src/layouts/StarterLayout.astro</code> owns navigation, theme
+            selection and the Lumen runtime. Page content lives in <code>src/components/</code>, and
             blog posts are Markdown files in <code>src/content/blog/</code>.
           </p>
           <p>
-            Start with <code>Dashboard.astro</code>. Change its heading to your product's name,
+            For example, open <code>Dashboard.astro</code>. Change its heading to your product's name,
             replace one metric with a representative value, and check each reporting period.
             Keep metric labels, values, and chart data consistent as you replace the sample data.
             Add a small section with public components when you need another content block.
@@ -145,9 +149,8 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
             The shared shell already mounts <code>UIPrimitives</code> once.
           </p>
           <p>
-            After you choose the pages for your site, remove the others from <code>starterPages</code> and
-            delete their route files. Set your final name, description, links, and Astro <code>site</code>{' '}
-            URL before deploying. The starter then emits canonical URLs, a sitemap, and absolute feed links.
+            Set your final name, description, links and production URL before deploying.
+            The starter uses that URL for canonical links, the sitemap and any RSS feed.
             Follow the <Link href="/docs/web/themes">web theme guide</Link> when extending the palette.
           </p>
         </Prose>
@@ -191,6 +194,8 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
         </Prose>
         <Prose>
           <p>
+            Run <code>npm run check:production</code> or <code>pnpm run check:production</code>
+            to find demo forms, sample data and placeholder links before launch.
             Set <code>PUBLIC_SITE_URL</code> in your build environment to your production origin.
             <Link href="https://og.santi020k.com/">Santi020k OG</Link> creates a social card for each
             page and post. <Link href="https://site.santi020k.com/">Santi020k Site</Link> checks

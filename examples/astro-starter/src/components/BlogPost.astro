@@ -29,7 +29,7 @@ import {
   postDateTime,
   readingMinutes
 } from '../lib/posts'
-import { starterHref } from '../site'
+import { site, starterHref } from '../site'
 import PostCover from './blog/PostCover.astro'
 
 interface Props {
@@ -165,10 +165,12 @@ const contentsLabel = 'On this page'
           blog, in the feed, and here.
         </p>
       </div>
-      <ButtonLink class="starter-post-about-action" href={starterHref(basePath, 'rss.xml')} variant="secondary">
-        <Icon name="rss" size="sm" />
-        Subscribe with RSS
-      </ButtonLink>
+      {site.features.rss && (
+        <ButtonLink class="starter-post-about-action" href={starterHref(basePath, 'rss.xml')} variant="secondary">
+          <Icon name="rss" size="sm" />
+          Subscribe with RSS
+        </ButtonLink>
+      )}
     </Card>
     <PageNav
       class="starter-post-nav"

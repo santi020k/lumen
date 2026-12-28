@@ -6,8 +6,12 @@ has a package-lock.json from npm, keep using npm. Update only the chosen lockfil
 
 ## Edit the site
 
-- Start with `src/site.ts` for site details and the `starterPages` list. Routes live in
-  `src/pages/` and wrap templates from `src/components/` in `src/Starter.astro`.
+- Start with `site.config.json` for published templates, brand, navigation, social links,
+  appearance and features (`npm run setup` or `pnpm run setup`). `src/site.ts` reads it and
+  holds page titles. Template routes live in `src/routes/` and are added only when selected;
+  other pages live in `src/pages/`. Both wrap templates from `src/components/` in `src/Starter.astro`.
+- Leave unselected templates in place instead of deleting them. Before launch, run
+  `npm run check:production` or `pnpm run check:production` and replace the demo content it reports.
 - Keep navigation, theme controls and the single Lumen runtime in
   `src/layouts/StarterLayout.astro`. Keep page-specific styles with their templates.
 - Use public Lumen components. Import each from its own path, such as

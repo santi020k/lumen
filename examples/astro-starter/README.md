@@ -79,6 +79,55 @@ npm run preview
 Browser editors are not a supported setup. In particular, WebContainers cannot run the native
 pnpm 12 executable; use npm in a local Node.js environment instead.
 
+## Set up your site
+
+Run the setup wizard after installing dependencies. Use `pnpm run setup` with pnpm, because
+`pnpm setup` is a different, built-in pnpm command.
+
+```sh
+npm run setup
+```
+
+It asks which templates to publish, your brand, social links, default theme and color mode,
+and whether to publish RSS and ⌘K search. Press Enter to keep the value in brackets. The
+wizard shows every change and the resulting pages, and writes `site.config.json` only after
+you type `yes`. Running it again keeps your earlier answers and any keys it does not know.
+It stops without writing if the file is invalid or changes while it runs. For a preview that cannot write, use
+`npm run setup -- --dry-run` or `pnpm run setup --dry-run`. Restart the dev server after changing
+routes. Keep private values in environment variables outside the public site configuration.
+
+You can also edit `site.config.json` directly. An invalid value stops `dev` and `build` with
+a message instead of publishing the wrong pages.
+
+| Key          | What it controls                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| `templates`  | Published templates in navigation order: `landing`, `ecommerce`, `dashboard`, `portfolio`, `blog` |
+| `home`       | Where `/` leads when `landing` is left out. With the landing page selected, it is always home     |
+| `url`        | Production origin, such as `https://example.org`. `PUBLIC_SITE_URL` overrides it                  |
+| `brand`      | Name, header short name, optional description and `logo` from `public/`, locale, author, credit   |
+| `navigation` | Custom template `labels`, plus the footer link group's `footerTitle` and `footerLinks`            |
+| `social`     | Footer profile links as `{ "label": "…", "href": "https://…" }`                                   |
+| `appearance` | Default `theme` from `src/scripts/themes.ts`, and `mode`: `system`, `light`, or `dark`            |
+| `features`   | `rss` for the blog feed and `search` for the ⌘K command menu                                      |
+
+Any subset of templates works, including a portfolio or blog on its own. Left-out templates
+keep their files in `src/` but get no route, navigation link, command menu entry, social card,
+or sitemap entry. Links to them disappear too: without the blog, the portfolio drops its
+latest writing and the feed is not built. Without the landing page, `/` redirects to the home
+template. Add a template back to `templates` to publish it again.
+
+### Check before launch
+
+Run `npm run check:production` or `pnpm run check:production`.
+
+The check reads `site.config.json` and the published templates. It reports a missing or
+placeholder production URL, the starter's name and author, sample products, prices,
+dashboard figures, posts and portfolio content, demo forms and checkout, and placeholder
+links such as `href="#"` or addresses on `example.com`. It exits with an error until those
+are replaced, and lists softer warnings such as the default logo. For CI, use
+`npm run --silent check:production -- --json` or `pnpm --silent run check:production --json`.
+It looks for markers the starter ships with, so review your pages as well.
+
 ## Recommended workflow
 
 Run `npm run validate` before a pull request, then `npm run build` to check the static output.
@@ -166,13 +215,15 @@ compatibility with the installed packages before using the Astro examples.
 | `/portfolio` | `src/components/Portfolio.astro`              | Editorial portfolio with project filters, services, experience, testimonials, latest posts, and a demo contact form                         |
 | `/blog`      | `src/components/Blog.astro`, `BlogPost.astro` | Content-collection blog with a featured post, tag filter, reading time, contents, reading progress, and RSS                                 |
 
-Each route file in `src/pages/` wraps one template in `src/Starter.astro`. Direct imports such as
+Each template route in `src/routes/` wraps one template in `src/Starter.astro`.
+`astro.config.mjs` adds only the selected ones; your own pages in `src/pages/` always build. Direct imports such as
 `@santi020k/lumen-astro/components/Hero` keep component CSS tied to the pages that use it.
 Sample data sits at the top of each template, or in
 `src/components/dashboard/data.ts` for the dashboard.
 
-Remove a template by deleting its entry in `starterPages` in `src/site.ts`, its route file in
-`src/pages/`, and its component and stylesheet.
+Choose the published templates with `npm run setup` or `templates` in `site.config.json`;
+see [Set up your site](#set-up-your-site). Left-out templates keep their source, so you can
+add them back later.
 
 Layouts adapt from narrow 320px phones through tablets, laptops, desktops, and 2560px widescreens.
 The header collapses below 960px; its navigation and theme list scroll within short screens.
@@ -184,16 +235,20 @@ headlines, prices, and filter labels.
 ## Project structure
 
 ```text
+site.config.json          Templates, brand, navigation, social links, appearance, and features
+setup.mjs                 Interactive setup (npm run setup)
+production-check.mjs      Launch check for demo content and placeholders (npm run check:production)
 src/
-  site.ts                 Site name, description, links, and the template list
+  site.ts                 Reads site.config.json; page titles, descriptions, and links
   Starter.astro           Wraps a template in the shell with its title and metadata
   layouts/StarterLayout.astro
                           Document, header, footer, theme picker, and the Lumen runtime
   components/             One component per template, plus their parts
   content/blog/           Markdown posts
   content.config.ts       Blog schema
-  lib/                    Post queries, RSS feed, and shared style imports
-  pages/                  Routes, 404 page, rss.xml, robots.txt
+  lib/                    Site config, post queries, RSS feed, and shared style imports
+  pages/                  Home route, 404 page, social cards, robots.txt, and your own pages
+  routes/                 Template routes and rss.xml, added when selected
   scripts/                Theme, cart, and other small client scripts
   styles/                 starter.css for the shell, one stylesheet per template
 ```
@@ -246,7 +301,7 @@ menus and a violet-to-blue gradient on primary buttons, badges, switches and pro
 visitor asks for more contrast, those fills fall back to the solid brand color. Harbor is an MIT-licensed community example in
 `src/styles/harbor.css`; copy it to build your own family.
 
-Set `defaultStarterTheme` in `src/scripts/themes.ts` to change what new visitors see, including
+Set `appearance.theme` in `site.config.json` to change what new visitors see, including
 visitors without JavaScript. This file also lists the families. To add or remove one, edit that list
 and the matching stylesheet import in `src/layouts/StarterLayout.astro`. The picker, illustration,
 gallery and command menu share the selection through `src/scripts/theme.ts`.
@@ -292,11 +347,11 @@ The portfolio identity, posts, products, pricing plans, and dashboard figures ar
 publishing. The storefront keeps product ids and quantities in this browser only; connect your
 commerce provider for checkout, server-validated prices, inventory, shipping, and tax. Forms are
 demos that never send data. The starter adds no analytics, cookies, or third-party requests.
+`npm run check:production` lists what still needs replacing; see [Check before launch](#check-before-launch).
 
 ## Deploy
 
-Set `PUBLIC_SITE_URL` in your build environment to your production origin, or set `site` in
-`astro.config.mjs`. For a subdirectory deployment, also set Astro's `base` and pass the full URL
+Set `url` in `site.config.json`, or `PUBLIC_SITE_URL` in your build environment, to your production origin. For a subdirectory deployment, also set Astro's `base` and pass the full URL
 including that path to the audit. Replace the sample domain below with your own.
 
 ```sh
