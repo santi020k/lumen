@@ -54,7 +54,12 @@ Explore includes
 interactive release-readiness, catalog-health, and profile patterns with representative product
 states. The Motion pattern demonstrates expandable content, simulated save feedback, and a native
 sheet. Its local reduction toggle disables demo effects; native sheet motion follows Android's
-animation scale. Normal Library launches add category discovery, while Settings demonstrates
+animation scale. In **Library**, choose **Gallery** to try the controls on each card and open
+the full demo. Search returns matching names across the full catalog. In **Explore → Health**,
+select a chart bar to compare its category with the catalog average. The workspace keeps record
+filters and preview options in **Demo controls**.
+
+Settings demonstrates
 Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura, Dots and santi020k. Choose System,
 Light or Dark independently. Dots fades brand halftone dots over the top of standard cards and draws
 dotted skeletons; a raised Android contrast level or High contrast text removes the halftone.

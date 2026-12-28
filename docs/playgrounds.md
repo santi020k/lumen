@@ -16,7 +16,11 @@ The editable project preview, component categories, and product examples are sti
 Examples exposes the same Release, Health, and
 Profile patterns with loading, empty, error, and success states. Settings consistently covers
 Appearance, Accessibility, Runtime localization, App and platform, and Privacy and resources.
-Components starts with a searchable directory grouped by category. Choose a component to open its
+Components starts with a searchable directory grouped by category.
+On Apple and Android, open **Library → Gallery**. In React Native, choose
+**Components → Live gallery**. Try a control in its card or open the full example for more states.
+Search includes the full catalog. In **Health**, select a chart bar to compare a category with
+the catalog average. Choose a component to open its
 live example; Back returns to the directory with the search and category selection preserved.
 Deterministic component launches still open the requested example directly for capture scripts.
 
@@ -394,6 +398,25 @@ refresh its integrity manifest:
 pnpm run sync:native-captures
 pnpm run check:native-captures
 ```
+
+For a separate visual review, run one of the following commands with a dedicated simulator,
+emulator or local Expo web server. Use an existing Apple simulator build, an installed Android
+playground or a running React Native Web development server. Set the device variables before
+launching the capture. The Android capture uses the selected emulator and temporarily disables
+its animations. The Apple capture installs the specified app on the selected simulator.
+
+```sh
+LUMEN_SIMULATOR_UDID="$UDID" LUMEN_CAPTURE_APP="$APP_PATH" bash scripts/capture-playground-matrix.sh apple
+ANDROID_SERIAL="$EMULATOR" bash scripts/capture-playground-matrix.sh android
+LUMEN_REACT_NATIVE_URL=http://localhost:8081 bash scripts/capture-playground-matrix.sh react-native
+```
+
+The matrix covers Stat group, Line chart, Data table, Form section, Error state and Button in
+every playground preset, both appearances and two text sizes. Inspect the results under
+`test-results/playground-matrix/<platform>/<theme>/<scheme>/<size>`. The large variant uses
+accessibility text on iOS and 1.6× text in Compose. React Native Web scales rendered text for a
+layout preview. Check native font scaling separately on a device. These local files stay outside
+the documentation baseline.
 
 Phone verification captures light and dark examples for iPhone, Android and React Native Web.
 It compares fresh PNGs without updating the gallery. Successful local runs remove their temporary

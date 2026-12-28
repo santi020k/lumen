@@ -123,6 +123,7 @@ private struct WatchPlaygroundRoot: View {
                 NavigationStack {
                     ScrollView {
                         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                            WatchGlance()
                             NavigationLink {
                                 WatchSessionView()
                             } label: {
@@ -159,6 +160,52 @@ private struct WatchPlaygroundRoot: View {
         .lumenTheme(theme)
         .onChange(of: appearance) { UserDefaults.standard.set($0.rawValue, forKey: Self.appearanceKey) }
         .onChange(of: dark) { UserDefaults.standard.set($0, forKey: Self.darkKey) }
+    }
+}
+
+/// Sample figures readable in one look: a progress ring beside two short metrics. The whole glance
+/// reads as one VoiceOver element and takes no input, so the catalog below stays the first action.
+struct WatchGlanceSample: Equatable {
+    var focusMinutes = 35
+    var focusGoal = 60
+    var streakDays = 4
+
+    var percent: Int {
+        guard focusGoal > 0 else { return 0 }
+        return Int((Double(min(focusMinutes, focusGoal)) / Double(focusGoal) * 100).rounded())
+    }
+
+    var accessibilityLabel: String {
+        "Today, sample data. Focus \(focusMinutes) of \(focusGoal) minutes, \(percent) percent. Streak \(streakDays) days."
+    }
+}
+
+private struct WatchGlance: View {
+    let sample = WatchGlanceSample()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+            LumenText("Today", variant: .caption, tone: .soft)
+            HStack(alignment: .center, spacing: LumenSpacing.sm) {
+                LumenWatchProgressRing(value: Double(sample.focusMinutes), maximum: Double(sample.focusGoal), tone: .brand) {
+                    LumenText(.verbatim("\(sample.percent)%"), variant: .caption)
+                        .monospacedDigit()
+                        .minimumScaleFactor(0.7)
+                        .lineLimit(1)
+                        .padding(LumenSpacing.xs)
+                }
+                .frame(width: 56, height: 56)
+                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                    LumenWatchMetric("Focus", value: "\(sample.focusMinutes) min", tone: .brand)
+                    LumenWatchMetric("Streak", value: "\(sample.streakDays) days", tone: .success)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(.bottom, LumenSpacing.xs)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: sample.accessibilityLabel))
+        .accessibilityIdentifier("watch-glance")
     }
 }
 

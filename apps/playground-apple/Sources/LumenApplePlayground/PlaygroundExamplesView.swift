@@ -1,4 +1,4 @@
-// cspell:words Explorar Flujos reales hechos componentes puedes explorar aquí
+// cspell:words Explorar Flujos reales hechos componentes puedes explorar aquí Patrón
 import Foundation
 import LumenIcons
 import LumenUI
@@ -53,6 +53,7 @@ private enum ReferenceState: String, CaseIterable, Identifiable {
 }
 
 struct PlaygroundExamplesView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.lumenTheme) private var theme
     @Environment(\.playgroundLocale) private var locale
     #if os(macOS)
@@ -92,20 +93,51 @@ struct PlaygroundExamplesView: View {
         }
     }
 
+    /// Wide layouts keep the tab strip. Compact widths show every pattern as a wrapping chip with
+    /// its position, so no tab hides past the screen edge.
+    @ViewBuilder
     private var patternGallery: some View {
-        LumenTabs(
-            "Pattern gallery",
-            selection: $pattern,
-            options: PlaygroundExamplePattern.allCases.map { item in
-                LumenSelectionOption(item.title, value: item)
-            }
-        ) { selection in
+        if horizontalSizeClass == .compact {
             VStack(alignment: .leading, spacing: LumenSpacing.xl) {
-                patternSummary(selection)
-                patternContent(selection)
+                VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                    LumenText(.verbatim(locale.text(
+                        "Pattern \(patternIndex) of \(PlaygroundExamplePattern.allCases.count)",
+                        "Patrón \(patternIndex) de \(PlaygroundExamplePattern.allCases.count)"
+                    )), variant: .caption, tone: .soft)
+                    FlowLayout {
+                        ForEach(PlaygroundExamplePattern.allCases) { item in
+                            LumenChip(
+                                LocalizedStringKey(item.title),
+                                selected: pattern == item,
+                                onPress: { pattern = item }
+                            )
+                        }
+                    }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Pattern gallery")
+                patternSummary(pattern)
+                patternContent(pattern)
             }
-            .padding(.top, LumenSpacing.lg)
+        } else {
+            LumenTabs(
+                "Pattern gallery",
+                selection: $pattern,
+                options: PlaygroundExamplePattern.allCases.map { item in
+                    LumenSelectionOption(item.title, value: item)
+                }
+            ) { selection in
+                VStack(alignment: .leading, spacing: LumenSpacing.xl) {
+                    patternSummary(selection)
+                    patternContent(selection)
+                }
+                .padding(.top, LumenSpacing.lg)
+            }
         }
+    }
+
+    private var patternIndex: Int {
+        (PlaygroundExamplePattern.allCases.firstIndex(of: pattern) ?? 0) + 1
     }
 
     /// One open line introduces the selected pattern; the sections below carry the containers.
@@ -197,54 +229,17 @@ struct PlaygroundExamplesView: View {
         }
     }
 
+    /// Catalog health first, then the refresh states it can fall into. Every number comes from the
+    /// live catalog, so new categories and components appear without editing this screen.
     private var healthPattern: some View {
-        AdaptiveColumns {
-            PlaygroundSection(
-                "Catalog health",
-                description: "Factual component distribution supports review and prioritization."
-            ) {
-                VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: LumenSpacing.md) { healthMetrics }
-                        VStack(spacing: LumenSpacing.md) { healthMetrics }
-                    }
-                    LumenBarChart(
-                        label: "Components by product category",
-                        series: PlaygroundCatalog.categoryChartSeries,
-                        summary: "\(PlaygroundCatalog.componentNames.count) catalog entries grouped across \(productCategories.count) categories.",
-                        showData: true
-                    )
-                }
-            }
-        } secondary: {
+        VStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
+            PlaygroundHealthDashboard()
             stateLab(
                 title: "Health refresh",
                 description: "Recovery controls visibly update the current dashboard state.",
                 state: $healthState
             )
         }
-    }
-
-    private var productCategories: [PlaygroundComponentCategory] {
-        PlaygroundComponentCategory.allCases.filter { $0 != .all }
-    }
-
-    @ViewBuilder
-    private var healthMetrics: some View {
-        LumenStat(
-            "Catalog entries",
-            value: String(PlaygroundCatalog.componentNames.count),
-            detail: "Public examples",
-            icon: .blocks,
-            tone: .brand
-        )
-        LumenStat(
-            "Categories",
-            value: "6",
-            detail: "Product intent",
-            icon: .tags,
-            tone: .accent
-        )
     }
 
     private var profilePattern: some View {
@@ -348,15 +343,17 @@ struct PlaygroundExamplesView: View {
         state: Binding<ReferenceState>
     ) -> some View {
         PlaygroundSection(title, description: description) {
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                LumenSegmentedControl(
-                    "Reference state",
-                    selection: state,
-                    options: ReferenceState.allCases.map { item in
-                        LumenSelectionOption(item.title, value: item)
-                    }
-                )
+            VStack(alignment: .leading, spacing: LumenSpacing.lg) {
                 stateContent(state)
+                PlaygroundDemoControls(initiallyExpanded: true) {
+                    LumenSegmentedControl(
+                        "Reference state",
+                        selection: state,
+                        options: ReferenceState.allCases.map { item in
+                            LumenSelectionOption(item.title, value: item)
+                        }
+                    )
+                }
             }
         }
     }

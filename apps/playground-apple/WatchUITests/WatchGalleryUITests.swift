@@ -206,6 +206,19 @@ final class WatchGalleryUITests: XCTestCase {
     }
 
     @MainActor
+    func testGlanceReadsAsOneSampleSummaryAboveTheCatalog() {
+        let app = XCUIApplication()
+        app.launch()
+        let glance = app.descendants(matching: .any)["watch-glance"].firstMatch
+        XCTAssertTrue(glance.waitForExistence(timeout: 5))
+        XCTAssertTrue(glance.label.contains("sample data"), "The glance must say its figures are samples: \(glance.label)")
+        XCTAssertTrue(glance.label.contains("35 of 60 minutes"))
+        let session = app.buttons["Focus session"]
+        XCTAssertTrue(session.exists)
+        XCTAssertLessThan(glance.frame.minY, session.frame.minY)
+    }
+
+    @MainActor
     private func open(_ title: String, in app: XCUIApplication) {
         XCTAssertTrue(app.buttons["Focus session"].waitForExistence(timeout: 5))
         let entry = app.buttons[title]
