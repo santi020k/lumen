@@ -79,6 +79,26 @@ npm run preview
 Browser editors are not a supported setup. In particular, WebContainers cannot run the native
 pnpm 12 executable; use npm in a local Node.js environment instead.
 
+## Recommended workflow
+
+Run `npm run validate` before a pull request, then `npm run build` to check the static output.
+For pnpm, use `pnpm run` in place of `npm run`. The tools install with the project and leave Git
+hooks alone.
+
+| Command            | What it does                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `npm run validate` | Quality runs Astro Check, Pawl and Astro Doctor together using `quality.yml`.         |
+| `npm run check`    | Astro Check reports type errors and template diagnostics.                             |
+| `npm run lint`     | Pawl checks code and formatting with Biome.                                           |
+| `npm run format`   | Pawl formats files and applies safe fixes. Review the diff before committing.         |
+| `npm run doctor`   | Astro Doctor reviews Astro-specific issues such as hydration and accessibility.       |
+| `npm run spell`    | Tilde checks source and documentation. Review brand names and sample copy separately. |
+
+Edit `pawl.config.ts` to change the style. The lint, format and validate scripts regenerate the
+local Biome configuration automatically. Teams that want conventional commit messages can also adopt
+[Commitprompt](https://github.com/santi020k/commitprompt). For a release, follow the production
+URL instructions below and run `npm run audit:site` against the built pages.
+
 ## Choose a template
 
 | Route        | Source                                        | What it shows                                                                                                                               |

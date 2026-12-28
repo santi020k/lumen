@@ -9,6 +9,9 @@ test('ships a standalone source project with every route, its content, and insta
   const prefix = 'lumen-astro-starter/'
 
   for (const file of [
+    'AGENTS.md',
+    'pawl.config.ts',
+    'quality.yml',
     'LICENSE',
     'README.md',
     'package.json',
@@ -57,6 +60,12 @@ test('ships a standalone source project with every route, its content, and insta
   const source = strFromU8(manifest)
   expect(source).not.toMatch(/(?:workspace|catalog|file|link):/u)
   const metadata: unknown = JSON.parse(source)
+  for (const script of ['check', 'lint', 'format', 'doctor', 'spell', 'validate']) {
+    expect(metadata).toHaveProperty(['scripts', script], expect.any(String))
+  }
+  for (const tool of ['astro-doctor', 'pawl', 'quality', 'tilde']) {
+    expect(metadata).toHaveProperty(['devDependencies', `@santi020k/${tool}`], expect.any(String))
+  }
   const lockfile = archive[`${prefix}pnpm-lock.yaml`]
 
   if (!lockfile) throw new Error('The starter lockfile is missing from its download.')
