@@ -3,15 +3,51 @@ import { describe, expect, test as it } from 'vitest'
 import {
   componentCategories,
   componentNames,
+  galleryHighlights,
   getComponentCategory,
   getComponentName,
+  getComponentSlug,
+  getGalleryComponentNames,
   getPlaygroundShellLayout,
   getVisibleComponentNames,
   isAppDestination,
-  isComponentCategory
+  isComponentCategory,
+  isComponentsBrowseMode
 } from './playground-model.js'
 
 describe('React Native playground model', () => {
+  it('draws every gallery highlight from its own live catalog category', () => {
+    for (const category of componentCategories) {
+      const names = galleryHighlights[category.value]
+
+      expect(names.length).toBeGreaterThan(0)
+
+      expect(names.every(name => getComponentCategory(name) === category.value)).toBe(true)
+    }
+
+    expect(getGalleryComponentNames('all')).toHaveLength(Object.values(galleryHighlights).flat().length)
+  })
+
+  it('lists gallery highlights in catalog order and filters them by category', () => {
+    expect(getGalleryComponentNames('actions')).toEqual(['Button', 'Chip', 'Toggle group'])
+    expect(getGalleryComponentNames('forms')).toEqual(['Toggle', 'Checkbox', 'Segmented control', 'Slider'])
+
+    const all = getGalleryComponentNames('all')
+
+    expect([...all].sort((first, second) => componentNames.indexOf(first) - componentNames.indexOf(second))).toEqual(
+      all
+    )
+  })
+
+  it('recognizes browse modes and builds stable component slugs', () => {
+    expect(isComponentsBrowseMode('gallery')).toBe(true)
+    expect(isComponentsBrowseMode('list')).toBe(true)
+    expect(isComponentsBrowseMode('grid')).toBe(false)
+
+    expect(getComponentSlug('Toggle group')).toBe('toggle-group')
+    expect(getComponentSlug(' Button ')).toBe('button')
+  })
+
   it.each([
     { width: 390, layout: 'bar', railWidth: 0 },
     { width: 767, layout: 'bar', railWidth: 0 },

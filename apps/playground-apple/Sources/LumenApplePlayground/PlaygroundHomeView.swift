@@ -472,14 +472,14 @@ struct PlaygroundHomeView: View {
             LumenSectionHeader(
                 .verbatim(locale.text("Browse by category", "Explora por categoría")),
                 subtitle: .verbatim(locale.text(
-                    "\(PlaygroundCatalog.componentNames.count) components in \(PlaygroundComponentCategory.allCases.count - 1) groups.",
-                    "\(PlaygroundCatalog.componentNames.count) componentes en \(PlaygroundComponentCategory.allCases.count - 1) grupos."
+                    "\(PlaygroundCatalog.componentNames.count) components in \(PlaygroundCatalog.liveCategories.count) groups.",
+                    "\(PlaygroundCatalog.componentNames.count) componentes en \(PlaygroundCatalog.liveCategories.count) grupos."
                 ))
             ) {
                 LumenButton(.verbatim(locale.text("View all", "Ver todo")), intent: .quiet, size: .sm) { openCategory(.all) }
             }
             LazyVGrid(columns: categoryColumns, alignment: .leading, spacing: LumenSpacing.md) {
-                ForEach(PlaygroundComponentCategory.allCases.filter { $0 != .all }) { category in
+                ForEach(PlaygroundCatalog.liveCategories) { category in
                     categoryTile(category)
                 }
             }

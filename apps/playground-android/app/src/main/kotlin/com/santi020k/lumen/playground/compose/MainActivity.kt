@@ -174,25 +174,36 @@ class MainActivity : ComponentActivity() {
             else -> PlaygroundScheme.Light
         }
         setContent {
-            LumenAndroidPlayground(
-                initialScheme = initialScheme,
-                initialTheme = PlaygroundThemePreset.fromId(intent.getStringExtra("theme")),
-                onResolvedScheme = { isDark ->
-                    enableEdgeToEdge(
-                        statusBarStyle = if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-                        navigationBarStyle = if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
-                    )
-                    WindowCompat.getInsetsController(window, window.decorView).apply {
-                        isAppearanceLightStatusBars = !isDark
-                        isAppearanceLightNavigationBars = !isDark
-                    }
-                },
-                initialComponent = intent.getStringExtra(COMPONENT_EXTRA).orEmpty(),
-                initialDestination = PlaygroundDestination.fromLaunchValue(
-                    intent.getStringExtra(DESTINATION_EXTRA).orEmpty()
-                ),
-                initialSection = PlaygroundComponentSection.fromLaunchValue(intent.getStringExtra("section").orEmpty())
-            )
+            val systemDensity = androidx.compose.ui.platform.LocalDensity.current
+            val scale = when (intent.getStringExtra("captureText")) {
+                "standard" -> 1f
+                "large" -> 1.6f
+                else -> systemDensity.fontScale
+            }
+            val density = remember(systemDensity, scale) {
+                androidx.compose.ui.unit.Density(systemDensity.density, scale)
+            }
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides density) {
+                LumenAndroidPlayground(
+                    initialScheme = initialScheme,
+                    initialTheme = PlaygroundThemePreset.fromId(intent.getStringExtra("theme")),
+                    onResolvedScheme = { isDark ->
+                        enableEdgeToEdge(
+                            statusBarStyle = if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+                            navigationBarStyle = if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                        )
+                        WindowCompat.getInsetsController(window, window.decorView).apply {
+                            isAppearanceLightStatusBars = !isDark
+                            isAppearanceLightNavigationBars = !isDark
+                        }
+                    },
+                    initialComponent = intent.getStringExtra(COMPONENT_EXTRA).orEmpty(),
+                    initialDestination = PlaygroundDestination.fromLaunchValue(
+                        intent.getStringExtra(DESTINATION_EXTRA).orEmpty()
+                    ),
+                    initialSection = PlaygroundComponentSection.fromLaunchValue(intent.getStringExtra("section").orEmpty())
+                )
+            }
         }
     }
 
@@ -300,6 +311,7 @@ private fun PlaygroundContentBody(
         mutableStateOf(resolveCatalogCategory(initialCategory))
     }
     var focusedComponent by rememberSaveable(initialCategory, initialDetail) { mutableStateOf(initialDetail) }
+    var catalogView by rememberSaveable { mutableStateOf(PlaygroundCatalogView.List.name) }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val component = focusedComponent ?: initialComponent
@@ -321,6 +333,15 @@ private fun PlaygroundContentBody(
     }
 
     val filtered = query.isNotBlank() || selectedCategory != ALL_CATEGORIES
+    // A search always lists matching components; the gallery shows curated live examples while browsing.
+    val showGallery = enhancedDiscovery && focusedComponent == null && query.isBlank() &&
+        PlaygroundCatalogView.fromSaved(catalogView) == PlaygroundCatalogView.Gallery
+    val openComponent: (String) -> Unit = { name ->
+        focusManager.clearFocus()
+        keyboardController?.hide()
+        detailListState.requestScrollToItem(0)
+        focusedComponent = name
+    }
     val resetFilters = {
         query = ""
         selectedCategory = ALL_CATEGORIES
@@ -400,6 +421,28 @@ private fun PlaygroundContentBody(
                             }
                         }
                     }
+                    // Gallery and List switch how the catalog is browsed; a search always lists results.
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+                            LumenSegmentedControl(
+                                label = "Catalog view",
+                                options = PlaygroundCatalogView.entries.map { LumenSelectionOption(it.name, it.label) },
+                                value = PlaygroundCatalogView.fromSaved(catalogView).name,
+                                onValueChange = { catalogView = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                showLabel = false
+                            )
+                            LumenText(
+                                when {
+                                    query.isNotBlank() -> "Showing search results as a list."
+                                    showGallery -> "Try live examples, then open any component for its full demo."
+                                    else -> "Every component, grouped by category."
+                                },
+                                variant = LumenTextVariant.Caption,
+                                tone = LumenTextTone.Muted
+                            )
+                        }
+                    }
                 }
 
                 if (focusedComponent == null) item {
@@ -427,7 +470,20 @@ private fun PlaygroundContentBody(
                     }
                 }
 
-                if (enhancedDiscovery && focusedComponent == null) {
+                if (showGallery) {
+                    items(visibleSections, key = { "gallery:${it.title}" }) { section ->
+                        PlaygroundGallerySection(
+                            section = section,
+                            columns = catalogColumns,
+                            onOpenComponent = openComponent,
+                            onBrowseCategory = {
+                                selectedCategory = section.title
+                                catalogView = PlaygroundCatalogView.List.name
+                            },
+                            modifier = Modifier.padding(top = LumenSpacing.Sm)
+                        )
+                    }
+                } else if (enhancedDiscovery && focusedComponent == null) {
                     items(visibleSections, key = { it.title }) { section ->
                         val names = section.names.filter { matchesComponentQuery(it, query) }
                         PlaygroundOpenSection(
@@ -894,7 +950,8 @@ private fun FormsExample(
         mutableStateOf(LumenPhoneNumber.empty(defaultPhoneCountry))
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Controls sit one token step further apart than the fields inside each group, so groups read as units.
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xl)) {
         if (visibleName == null || visibleName == "Text field") TextFieldStatesExample(email, onEmailChange)
         if (visibleName == null || visibleName == "Phone input") {
             LumenPhoneInput(
@@ -1164,7 +1221,7 @@ private fun FocusedFormsExample(name: String) {
 
 @Composable
 private fun FeedbackStatesExample(visibleName: String? = null) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xl)) {
         if (visibleName == null || visibleName == "Skeleton") Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1506,7 +1563,8 @@ private fun FeedbackExample(
 ) {
     var shownToasts by remember { mutableStateOf(setOf("saved", "storage", "upload")) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    // Feedback groups sit a full token step apart so stacked alerts and toasts stay distinct.
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xl)) {
         if (visibleName == null || visibleName == "Badge") {
             Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {

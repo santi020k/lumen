@@ -92,7 +92,6 @@ pub fn DataSection() -> Element {
 
     rsx! {
         section { style: COLUMN,
-            h2 { class: "ui-label", "Data" }
 
             StatGroup { aria_label: "Usage", dividers: true,
                 Stat { tone: StatTone::Success,

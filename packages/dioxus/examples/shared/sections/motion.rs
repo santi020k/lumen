@@ -253,7 +253,6 @@ pub fn MotionSection() -> Element {
 
     rsx! {
         section { style: "display: flex; flex-direction: column; gap: 20px;",
-            h2 { class: "ui-label", "Motion" }
 
             ScrollReveal { animation: RevealAnimation::SlideUp,
                 Card {

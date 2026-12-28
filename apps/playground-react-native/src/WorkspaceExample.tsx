@@ -2,11 +2,13 @@ import {
   LumenBarChart,
   LumenButton,
   LumenButtonGroup,
-  LumenCard,
+  LumenDivider,
   LumenEmptyState,
   LumenErrorState,
   LumenFieldGroup,
   LumenIcon,
+  LumenIconButton,
+  LumenListRow,
   LumenSearchField,
   LumenSegmentedControl,
   LumenSheet,
@@ -20,13 +22,25 @@ import {
 import { LumenChevronRightIconGraphic } from '@santi020k/lumen-react-native/icons/chevron-right'
 import { LumenInboxIconGraphic } from '@santi020k/lumen-react-native/icons/inbox'
 import { LumenSearchXIconGraphic } from '@santi020k/lumen-react-native/icons/search-x'
+import { LumenSettingsIconGraphic } from '@santi020k/lumen-react-native/icons/settings'
 import { type ComponentRef, type ReactElement, useEffect, useRef, useState } from 'react'
-import { BackHandler, FlatList, Platform, ScrollView, type TextInput, useWindowDimensions, View } from 'react-native'
+import {
+  BackHandler,
+  FlatList,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  type TextInput,
+  useWindowDimensions,
+  View
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { usePlaygroundContentWidth } from './playground-ui.internal'
 import {
   filterWorkspaceRecords,
+  formatWorkspaceCount,
+  getWorkspaceSettingsSummary,
   updateWorkspaceRecord,
   type WorkspaceRecord,
   workspaceRecords
@@ -74,7 +88,13 @@ const copy = {
     },
     series: 'Changes',
     direction: 'Preview direction',
-    stateLabels: { success: 'Ready', loading: 'Loading', empty: 'Empty', error: 'Error' }
+    stateLabels: { success: 'Ready', loading: 'Loading', empty: 'Empty', error: 'Error' },
+    count: '{count} records',
+    done: 'Done',
+    select: 'Select a record',
+    selectDescription: 'Its notes, edit action, and weekly activity appear here.',
+    settings: 'Demo settings',
+    settingsDescription: 'Local preview options. They change this example only.'
   },
   es: {
     back: 'Volver',
@@ -112,7 +132,13 @@ const copy = {
     },
     series: 'Cambios',
     direction: 'Vista de dirección',
-    stateLabels: { success: 'Listo', loading: 'Cargando', empty: 'Vacío', error: 'Error' }
+    stateLabels: { success: 'Listo', loading: 'Cargando', empty: 'Vacío', error: 'Error' },
+    count: '{count} registros',
+    done: 'Listo',
+    select: 'Selecciona un registro',
+    selectDescription: 'Aquí aparecen sus notas, la acción de edición y la actividad semanal.',
+    settings: 'Ajustes de la demo',
+    settingsDescription: 'Opciones locales de vista previa. Solo cambian este ejemplo.'
   }
 }
 
@@ -157,7 +183,10 @@ const WorkspacePlaceholder = ({
   )
 }
 
-/** One record in the list: a pressable card that carries the selected state of the open record. */
+/**
+ * One compact record row: the name with a one-line note preview, the list row's selected fill for the
+ * open record, and a chevron when the detail opens as its own screen.
+ */
 const WorkspaceRecordRow = ({
   onPress,
   record,
@@ -172,25 +201,33 @@ const WorkspaceRecordRow = ({
   const theme = useLumenTheme()
 
   return (
-    <LumenCard
+    <LumenListRow
       accessibilityLabel={record.name}
-      accessibilityState={{ selected }}
       onPress={onPress}
-      padding="md"
-      style={{
-        alignItems: 'center',
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginHorizontal: theme.spacing.md
-      }}
-      variant={selected ? 'accent' : 'default'}
+      selected={selected}
+      trailing={
+        showChevron ? (
+          <LumenIcon color={theme.colors.inkMuted} decorative icon={LumenChevronRightIconGraphic} size="sm" />
+        ) : undefined
+      }
     >
-      <LumenText variant="label">{record.name}</LumenText>
-      {showChevron ? (
-        <LumenIcon color={theme.colors.inkMuted} decorative icon={LumenChevronRightIconGraphic} size="sm" />
-      ) : null}
-    </LumenCard>
+      <LumenText numberOfLines={1} variant="label">
+        {record.name}
+      </LumenText>
+      {record.note.trim().length > 0 && (
+        <LumenText numberOfLines={1} tone="muted" variant="caption">
+          {record.note}
+        </LumenText>
+      )}
+    </LumenListRow>
   )
+}
+
+/** A hairline between compact rows, inset to the row text like grouped lists. */
+const RecordSeparator = (): ReactElement => {
+  const theme = useLumenTheme()
+
+  return <LumenDivider style={{ marginLeft: theme.spacing.lg }} />
 }
 
 const useWorkspaceBackNavigation = (
@@ -229,8 +266,10 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
   const [selected, setSelected] = useState<WorkspaceRecord | null>(null)
   const [draft, setDraft] = useState<WorkspaceRecord | null>(null)
   const [saved, setSaved] = useState(false)
+  const [settingsVisible, setSettingsVisible] = useState(false)
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null)
   const editRef = useRef<ComponentRef<typeof View>>(null)
+  const settingsRef = useRef<ComponentRef<typeof View>>(null)
   const text = copy[locale]
   const visibleRecords = getWorkspaceRecords(state, records, query)
 
@@ -252,12 +291,10 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
     setSaved(true)
   }
 
-  const controls = (
-    <View style={{ gap: theme.spacing.md, padding: theme.spacing.md }}>
-      <LumenButton intent="quiet" onPress={onBack} style={{ alignSelf: 'flex-start' }}>
-        {text.back}
-      </LumenButton>
-      <LumenText variant="title">{text.title}</LumenText>
+  const settingsSummary = getWorkspaceSettingsSummary({ direction, locale, stateLabel: text.stateLabels[state] })
+
+  const settingsControls = (
+    <View style={{ gap: theme.spacing.lg, direction }}>
       <LumenSegmentedControl
         label={text.language}
         value={locale}
@@ -291,6 +328,34 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
           if (isWorkspaceState(value)) setState(value)
         }}
       />
+    </View>
+  )
+
+  const controls = (
+    <View style={{ gap: theme.spacing.md, padding: theme.spacing.md }}>
+      <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' }}>
+        <LumenButton intent="quiet" onPress={onBack}>
+          {text.back}
+        </LumenButton>
+        <LumenIconButton
+          icon={LumenSettingsIconGraphic}
+          intent="outline"
+          label={text.settings}
+          onPress={() => {
+            setSettingsVisible(true)
+          }}
+          ref={settingsRef}
+          testID="workspace-settings"
+        />
+      </View>
+      <View style={{ gap: theme.spacing.xs }}>
+        <LumenText accessibilityRole="header" variant="title">
+          {text.title}
+        </LumenText>
+        <LumenText accessibilityLiveRegion="polite" tone="muted" variant="caption">
+          {`${formatWorkspaceCount(text.count, visibleRecords.length, locale)} · ${settingsSummary}`}
+        </LumenText>
+      </View>
       <LumenSearchField
         accessibilityLabel={text.search}
         clearLabel={text.clear}
@@ -323,8 +388,10 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
             // Inset the placeholder to the controls' column; the detail pane already pads it.
             ListEmptyComponent={<View style={{ paddingHorizontal: theme.spacing.md }}>{empty}</View>}
             ListHeaderComponent={controls}
-            contentContainerStyle={{ gap: theme.spacing.sm, paddingBottom: theme.spacing.lg }}
-            style={{ flex: 1 }}
+            ItemSeparatorComponent={RecordSeparator}
+            contentContainerStyle={{ paddingBottom: theme.spacing.lg }}
+            // A tablet keeps a readable list column beside the detail pane.
+            style={wide ? { flexBasis: 360, flexGrow: 0, flexShrink: 0 } : { flex: 1 }}
             renderItem={({ item }) => (
               <WorkspaceRecordRow
                 record={item}
@@ -338,6 +405,16 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
               />
             )}
           />
+        )}
+        {wide && <View style={{ backgroundColor: theme.colors.line, width: StyleSheet.hairlineWidth }} />}
+        {wide && !selected && (
+          <View style={{ flex: 1, justifyContent: 'center', padding: theme.spacing.xl }}>
+            <LumenEmptyState
+              description={text.selectDescription}
+              graphic={<LumenIcon decorative icon={LumenInboxIconGraphic} size="lg" />}
+              title={text.select}
+            />
+          </View>
         )}
         {selected && (
           <ScrollView
@@ -448,6 +525,30 @@ export const WorkspaceExample = ({ onBack }: { onBack: () => void }): ReactEleme
             />
           </View>
         )}
+      </LumenSheet>
+      <LumenSheet
+        title={text.settings}
+        description={text.settingsDescription}
+        closeLabel={text.done}
+        visible={settingsVisible}
+        onDismiss={() => {
+          setSettingsVisible(false)
+        }}
+        presentation="adaptive"
+        safeAreaInsets={insets}
+        scrollable
+        returnFocusRef={settingsRef}
+        actions={
+          <LumenButton
+            onPress={() => {
+              setSettingsVisible(false)
+            }}
+          >
+            {text.done}
+          </LumenButton>
+        }
+      >
+        {settingsControls}
       </LumenSheet>
     </View>
   )

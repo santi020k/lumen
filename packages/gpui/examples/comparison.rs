@@ -125,7 +125,14 @@ impl Render for Review {
             .text_color(theme.foreground)
             .p_4()
             .gap_3()
-            .child(h_flex().justify_between().gap_2().child(modes).child(steps))
+            .child(
+                h_flex()
+                    .flex_wrap()
+                    .justify_between()
+                    .gap_2()
+                    .child(modes)
+                    .child(steps),
+            )
             .child(div().text_sm().truncate().child(title))
             .child(div().flex_1().min_h_0().w_full().child(comparison))
             .child(

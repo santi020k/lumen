@@ -179,6 +179,20 @@ try {
 
   await page.setViewportSize({ height: 844, width: 390 })
 
+  const gallery = new URL(baseURL)
+  gallery.searchParams.set('destination', 'components')
+  gallery.searchParams.set('mode', 'gallery')
+  gallery.searchParams.set('category', 'forms')
+  await page.goto(gallery.href, { waitUntil: 'load' })
+  const toggleCard = page.getByTestId('gallery-card-toggle')
+  const sampleToggle = toggleCard.getByRole('switch')
+  await expect(sampleToggle).toHaveAttribute('aria-checked', 'true')
+  await sampleToggle.click()
+  await expect(sampleToggle).toHaveAttribute('aria-checked', 'false')
+  await toggleCard.getByRole('button', { name: 'Open Toggle details' }).click()
+  await page.getByText('Back to catalog', { exact: true }).click()
+  await expect(toggleCard).toBeVisible()
+
   const showcase = new URL(baseURL)
 
   showcase.searchParams.set('embed', 'true')
@@ -439,7 +453,10 @@ try {
 
       await page.goto(workspaceURL.href, { waitUntil: 'load' })
 
+      await page.getByTestId('workspace-settings').click()
       await page.getByRole('radio', { name: labels.language, exact: true }).click()
+      await page.keyboard.press('Escape')
+      await expect(page.getByTestId('workspace-settings')).toBeFocused()
 
       await page.getByRole('textbox', { name: labels.search, exact: true }).fill('Lumen 200')
 

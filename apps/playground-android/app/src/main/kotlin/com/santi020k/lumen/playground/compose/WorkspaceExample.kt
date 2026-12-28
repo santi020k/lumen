@@ -1,4 +1,4 @@
-// cspell:words abren Explorar
+// cspell:words abren Explorar demostración simulado notas disponibles
 package com.santi020k.lumen.playground.compose
 
 import androidx.activity.compose.BackHandler
@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenAdaptiveListDetailScaffold
 import com.santi020k.lumen.LumenBarChart
@@ -73,6 +74,7 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
     var saved by rememberSaveable { mutableStateOf(false) }
     var spanish by rememberSaveable { mutableStateOf(false) }
     var state by rememberSaveable { mutableStateOf("success") }
+    var controlsExpanded by rememberSaveable { mutableStateOf(false) }
     val text: (String, String) -> String = { english, translation -> if (spanish) translation else english }
 
     Box(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -103,33 +105,59 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
                                 Spacer(Modifier.width(LumenSpacing.Sm))
                                 Text(text("Back to Explore", "Volver a Explorar"))
                             }
-                            LumenSegmentedControl(
-                                label = text("Language", "Idioma"),
-                                options = listOf(LumenSelectionOption("en", "English"), LumenSelectionOption("es", "Español")),
-                                value = if (spanish) "es" else "en",
-                                onValueChange = { spanish = it == "es" }
-                            )
                             LumenSearchField(value = query, onValueChange = { query = it }, prompt = text("Search records", "Buscar registros"), clearLabel = text("Clear search", "Borrar búsqueda"))
-                            LumenSegmentedControl(
-                                label = text("Data state", "Estado de datos"),
-                                options = listOf(
-                                    LumenSelectionOption("success", text("Ready", "Listo")),
-                                    LumenSelectionOption("loading", text("Loading", "Cargando")),
-                                    LumenSelectionOption("empty", text("Empty", "Vacío")),
-                                    LumenSelectionOption("error", "Error")
-                                ),
-                                value = state,
-                                onValueChange = { state = it }
+                            LumenText(
+                                if (state == "success") {
+                                    text("${visible.size} of ${names.size} records", "${visible.size} de ${names.size} registros")
+                                } else {
+                                    text("Records unavailable", "Registros no disponibles")
+                                },
+                                variant = LumenTextVariant.Caption,
+                                tone = LumenTextTone.Muted
                             )
+                            // Language and simulated data states are demo settings, so they stay collapsed below the records' search.
+                            PlaygroundDemoControls(
+                                expanded = controlsExpanded,
+                                onExpandedChange = { controlsExpanded = it },
+                                title = text("Demo controls", "Controles de demostración"),
+                                description = text("Language and simulated data state", "Idioma y estado de datos simulado")
+                            ) {
+                                LumenSegmentedControl(
+                                    label = text("Language", "Idioma"),
+                                    options = listOf(LumenSelectionOption("en", "English"), LumenSelectionOption("es", "Español")),
+                                    value = if (spanish) "es" else "en",
+                                    onValueChange = { spanish = it == "es" }
+                                )
+                                LumenSegmentedControl(
+                                    label = text("Data state", "Estado de datos"),
+                                    options = listOf(
+                                        LumenSelectionOption("success", text("Ready", "Listo")),
+                                        LumenSelectionOption("loading", text("Loading", "Cargando")),
+                                        LumenSelectionOption("empty", text("Empty", "Vacío")),
+                                        LumenSelectionOption("error", "Error")
+                                    ),
+                                    value = state,
+                                    onValueChange = { state = it }
+                                )
+                            }
                         }
                     }
                     items(visible, key = { it }) { index ->
                         // Two-pane layouts keep the list beside the detail, so the open record stays highlighted.
+                        // The compact row pairs the name with a short status instead of the note text, which the detail owns.
                         LumenListRow(
                             selected = index == selected,
                             onClick = {
                                 selected = index
                                 saved = false
+                            },
+                            leading = {
+                                LumenIcon(
+                                    if (notes[index].isBlank()) LumenIcons.File else LumenIcons.FileText,
+                                    contentDescription = null,
+                                    size = LumenIconSize.Sm,
+                                    tint = LocalLumenTheme.current.colors.inkMuted
+                                )
                             },
                             trailing = {
                                 LumenIcon(
@@ -139,7 +167,18 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
                                     tint = LocalLumenTheme.current.colors.inkMuted
                                 )
                             }
-                        ) { LumenText(names[index]) }
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                LumenText(names[index], variant = LumenTextVariant.Label)
+                                if (notes[index].isNotBlank()) {
+                                    LumenText(
+                                        text("Has notes", "Con notas"),
+                                        variant = LumenTextVariant.Caption,
+                                        tone = LumenTextTone.Muted
+                                    )
+                                }
+                            }
+                        }
                     }
                     if (visible.isEmpty()) item {
                         Box(Modifier.padding(horizontal = LumenSpacing.Md)) {

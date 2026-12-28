@@ -6,21 +6,24 @@ import { getLumenWorkflowTiming } from '@santi020k/lumen-core'
 
 import { isStarterMotionOff } from './shared-motion'
 
-// The native sheet can open before the sidebar controller loads. Close it for early section links too.
-const dashboardNavigation = document.getElementById('starter-dashboard-nav')
+// Each period keeps its own chart so the native select and the enhanced picker stay in sync.
+for (const picker of document.querySelectorAll<HTMLSelectElement>('[data-chart-metric]')) {
+  const panel = picker.closest<HTMLElement>('[data-period-panel]')
+  const field = picker.closest<HTMLElement>('.starter-chart-picker')
+  if (!panel || !field) continue
 
-dashboardNavigation?.addEventListener('click', event => {
-  if (
-    dashboardNavigation.dataset.state ||
-    !('hidePopover' in dashboardNavigation) ||
-    !dashboardNavigation.matches(':popover-open')
-  )
-    return
-
-  if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-
-  if (event.target instanceof Element && event.target.closest('a[href^="#"]')) dashboardNavigation.hidePopover()
-})
+  const update = () => {
+    for (const plot of panel.querySelectorAll<HTMLElement>('[data-chart-panel]')) {
+      plot.hidden = plot.dataset.chartPanel !== picker.value
+    }
+    for (const row of panel.querySelectorAll<HTMLElement>('[data-summary]')) {
+      row.toggleAttribute('data-featured', row.dataset.summary === picker.value)
+    }
+  }
+  field.hidden = false
+  picker.addEventListener('change', update)
+  update()
+}
 
 const periodSelect = document.querySelector<HTMLSelectElement>('#starter-period')
 

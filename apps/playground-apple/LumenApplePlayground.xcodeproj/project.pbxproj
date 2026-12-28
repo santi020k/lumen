@@ -22,6 +22,7 @@
 		2190E25A9E4F2F2E6B6EAEAD /* UtilityParityExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E116F81375699BEAAB4102 /* UtilityParityExamples.swift */; };
 		226AAB82E082BFACE85E0D71 /* TreeParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC5BEEFE1A80AB3992E8138 /* TreeParityExample.swift */; };
 		2554BDCFE0E381C7AADAA3F7 /* TimelineParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AFA861238EAAF380F337102 /* TimelineParityExample.swift */; };
+		293B17956AA9FCFA09A003CF /* PlaygroundHealthDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3262D16832FF42FAADC4713 /* PlaygroundHealthDashboard.swift */; };
 		2A1662A587470DB05241B18D /* KanbanColumnParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A6EC8792199429B0A3C6F02 /* KanbanColumnParityExample.swift */; };
 		2A3D0DA3291B0184C1657D8E /* QRCodeParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D1D222933113F56FAA76A80 /* QRCodeParityExample.swift */; };
 		2CBD19EA76FAB9E2FEB5620C /* RatingParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98D0AB5D763EB5ABEEEA9ECA /* RatingParityExample.swift */; };
@@ -64,6 +65,7 @@
 		76923DBEC842BA981621FFF8 /* PlaygroundStudiosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50A42D59EDAF2B2F5B70FC7 /* PlaygroundStudiosView.swift */; };
 		79B542F0637AFE58EF112829 /* LumenFonts in Frameworks */ = {isa = PBXBuildFile; productRef = 6E5B14AE27D968360B15F1F8 /* LumenFonts */; };
 		79C1AE37F0029B77EC9381F7 /* DataTableParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B29A8B858A3D7AC3B468CF /* DataTableParityExample.swift */; };
+		7A7840E7800ED48DAFD9FE2C /* PlaygroundHealthDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3262D16832FF42FAADC4713 /* PlaygroundHealthDashboard.swift */; };
 		7B819B38D88A3A24BC75CCB8 /* LumenFonts in Frameworks */ = {isa = PBXBuildFile; productRef = 159C93A29D5A71265100F572 /* LumenFonts */; };
 		81D7A8F2D08567023C275929 /* TransferParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = C071B6F5EF2E4F4825BC28DC /* TransferParityExample.swift */; };
 		8B9E817F2C9ACF09C187BC6E /* PlaygroundParityExamplesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 498DE581FB012C81BFFD8BE6 /* PlaygroundParityExamplesView.swift */; };
@@ -94,6 +96,7 @@
 		CB938ED74CB35895BD71AD06 /* QRCodeParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D1D222933113F56FAA76A80 /* QRCodeParityExample.swift */; };
 		CC49DC4F6F98D56B09B8E001 /* TreeParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC5BEEFE1A80AB3992E8138 /* TreeParityExample.swift */; };
 		CFCF1EA85842549E0B5FFD33 /* AdvancedInputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F138F7D00C2BD2E7A2AE6F2 /* AdvancedInputTests.swift */; };
+		CFE2462F2BECEAA6AF2A61C5 /* PlaygroundComponentGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = D32F8EFF0D83C9794F439D5C /* PlaygroundComponentGallery.swift */; };
 		D1F56E1CDBE696DA8A9FC3E2 /* ColorPickerParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 237EB6454952F828624C93F4 /* ColorPickerParityExample.swift */; };
 		D2F4C18E705C065824038B2A /* LumenUI in Frameworks */ = {isa = PBXBuildFile; productRef = 92444F6FFAE06F3DC42DB84A /* LumenUI */; };
 		D5FE907ED1443A88D0EB4E8F /* MentionsParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1346B8612A775BBDCF663C53 /* MentionsParityExample.swift */; };
@@ -103,6 +106,7 @@
 		E04C7AB2BD18952D8710CCB0 /* PlaygroundSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB065D953EB7775096F372DB /* PlaygroundSettingsView.swift */; };
 		E2FF39D41C63B87410755362 /* DataTableParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B29A8B858A3D7AC3B468CF /* DataTableParityExample.swift */; };
 		E37A78B6EEFB51FBC4BCDEFC /* KanbanBoardParityExample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33722FDCBB7E6F155C53D08D /* KanbanBoardParityExample.swift */; };
+		E5191E908D4878BE1DE15DA3 /* PlaygroundComponentGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = D32F8EFF0D83C9794F439D5C /* PlaygroundComponentGallery.swift */; };
 		E5F6E24514C44B8D11DF7599 /* LumenIcons in Frameworks */ = {isa = PBXBuildFile; productRef = 2E0715607CBE84E12E780585 /* LumenIcons */; };
 		E62439BE4B4F0D9E05CC990F /* DotParityExamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CE319FB40D7CC81BF64691 /* DotParityExamples.swift */; };
 		E6E453BDD94FE3ED53037917 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 63BB1942FA8B6D286F1A9EBE /* Assets.xcassets */; };
@@ -219,9 +223,11 @@
 		C951AD2FE174282B2B72440D /* PlaygroundMediaWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundMediaWorkspaceView.swift; sourceTree = "<group>"; };
 		D0B29A8B858A3D7AC3B468CF /* DataTableParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataTableParityExample.swift; sourceTree = "<group>"; };
 		D2D0B546338F022157C88E43 /* StudioCreator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioCreator.swift; sourceTree = "<group>"; };
+		D32F8EFF0D83C9794F439D5C /* PlaygroundComponentGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundComponentGallery.swift; sourceTree = "<group>"; };
 		D98080257A4C04BB0ACA9566 /* LumenWidgetPlayground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumenWidgetPlayground.swift; sourceTree = "<group>"; };
 		EE69F938031E87BABC3FCC66 /* LumenApplePlaygroundApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LumenApplePlaygroundApp.swift; sourceTree = "<group>"; };
 		EE89AF8B037D40067DB2787E /* WorkflowParityExamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkflowParityExamples.swift; sourceTree = "<group>"; };
+		F3262D16832FF42FAADC4713 /* PlaygroundHealthDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundHealthDashboard.swift; sourceTree = "<group>"; };
 		F3B760A456295F63FEB652B8 /* LumenApplePlaygroundUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LumenApplePlaygroundUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F8C59ED6B26980706A630860 /* QRCodeParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCodeParityTests.swift; sourceTree = "<group>"; };
 		FDC5BEEFE1A80AB3992E8138 /* TreeParityExample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TreeParityExample.swift; sourceTree = "<group>"; };
@@ -375,7 +381,9 @@
 				1346B8612A775BBDCF663C53 /* MentionsParityExample.swift */,
 				48D0AE883A9D2E8CA87E712A /* PlaygroundAdvancedInputsView.swift */,
 				665A7EE097F09530030DCF0D /* PlaygroundCatalog.generated.swift */,
+				D32F8EFF0D83C9794F439D5C /* PlaygroundComponentGallery.swift */,
 				A61F6D18637F340320DB6A5D /* PlaygroundExamplesView.swift */,
+				F3262D16832FF42FAADC4713 /* PlaygroundHealthDashboard.swift */,
 				B19CC216C8A44A82EF86293B /* PlaygroundHomeView.swift */,
 				589EA975D33D82FDDB65885C /* PlaygroundMacCommands.swift */,
 				C951AD2FE174282B2B72440D /* PlaygroundMediaWorkspaceView.swift */,
@@ -651,7 +659,9 @@
 				5DC3FC97A4114A774113C43C /* MentionsParityExample.swift in Sources */,
 				F6FC73E55CFB20FC5A23B088 /* PlaygroundAdvancedInputsView.swift in Sources */,
 				EA8330549EDCCDB72343C25B /* PlaygroundCatalog.generated.swift in Sources */,
+				E5191E908D4878BE1DE15DA3 /* PlaygroundComponentGallery.swift in Sources */,
 				59CD3BCA61AEB946FF7A2882 /* PlaygroundExamplesView.swift in Sources */,
+				7A7840E7800ED48DAFD9FE2C /* PlaygroundHealthDashboard.swift in Sources */,
 				3720CAC58F48F17F4380823C /* PlaygroundHomeView.swift in Sources */,
 				A257CD4E73D4ECCC34DE5A9D /* PlaygroundMacCommands.swift in Sources */,
 				50973772004FC8B2ED994C03 /* PlaygroundMediaWorkspaceView.swift in Sources */,
@@ -702,7 +712,9 @@
 				D5FE907ED1443A88D0EB4E8F /* MentionsParityExample.swift in Sources */,
 				91A2AF2E011BA885CFD033FF /* PlaygroundAdvancedInputsView.swift in Sources */,
 				5A3B1829F40443C5D5FA6EC2 /* PlaygroundCatalog.generated.swift in Sources */,
+				CFE2462F2BECEAA6AF2A61C5 /* PlaygroundComponentGallery.swift in Sources */,
 				3F78C1BF0A31445B3A1BC333 /* PlaygroundExamplesView.swift in Sources */,
+				293B17956AA9FCFA09A003CF /* PlaygroundHealthDashboard.swift in Sources */,
 				C6CEF83F16EE8556EC3DBD9E /* PlaygroundHomeView.swift in Sources */,
 				4C9A4892BC1BFDCB83E13957 /* PlaygroundMacCommands.swift in Sources */,
 				DBB7FFC94622EB5056EB6377 /* PlaygroundMediaWorkspaceView.swift in Sources */,

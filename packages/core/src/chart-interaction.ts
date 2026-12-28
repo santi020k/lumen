@@ -239,7 +239,7 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
 
     const index = points.findIndex(point => point.x === selected)
 
-    if (index < 0) return 0
+    if (index < 0) return key === 'ArrowLeft' ? points.length - 1 : 0
 
     return Math.max(0, Math.min(points.length - 1, index + (key === 'ArrowRight' ? 1 : -1)))
   }
@@ -274,7 +274,14 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
     emit(points[next]?.x ?? null, true)
   }
 
+  // Let the browser scroll or zoom without pinning a point in every synchronized plot.
+  let tap: { id: number; x: number; y: number } | undefined
+
+  const moved = (event: PointerEvent): boolean => !!tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 8
+
   const move = (event: PointerEvent): void => {
+    if (tap?.id === event.pointerId && moved(event)) tap = undefined
+
     if (event.pointerType === 'touch' || pinned || dismissed) return
 
     const x = closest(event)
@@ -284,9 +291,7 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
     if (x !== selected) emit(x)
   }
 
-  const down = (event: PointerEvent): void => {
-    if (event.button !== 0) return
-
+  const pin = (event: PointerEvent): void => {
     pinned = true
 
     dismissed = false
@@ -298,6 +303,29 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
     // The pressed point is already under the pointer. Scrolling it to the center of a narrow plot
     // would move it away before the release, so the click would miss the datum it started on.
     emit(closest(event), true, false)
+  }
+
+  const down = (event: PointerEvent): void => {
+    if (event.button !== 0) return
+
+    if (event.pointerType === 'touch') {
+      tap = event.isPrimary ? { id: event.pointerId, x: event.clientX, y: event.clientY } : undefined
+      return
+    }
+
+    pin(event)
+  }
+
+  const up = (event: PointerEvent): void => {
+    if (!tap || tap.id !== event.pointerId) return
+
+    const isTap = !moved(event)
+    tap = undefined
+    if (isTap) pin(event)
+  }
+
+  const cancel = (): void => {
+    tap = undefined
   }
 
   const leave = (): void => {
@@ -314,6 +342,10 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
 
   plot?.addEventListener('pointerdown', down)
 
+  plot?.addEventListener('pointerup', up)
+
+  plot?.addEventListener('pointercancel', cancel)
+
   root.addEventListener('pointerleave', leave)
 
   const reposition = (): void => {
@@ -328,6 +360,10 @@ export const createLumenChartInteractionController = (root: HTMLElement): LumenC
     plot?.removeEventListener('pointermove', move)
 
     plot?.removeEventListener('pointerdown', down)
+
+    plot?.removeEventListener('pointerup', up)
+
+    plot?.removeEventListener('pointercancel', cancel)
 
     root.removeEventListener('pointerleave', leave)
   })
