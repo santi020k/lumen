@@ -38,7 +38,7 @@ jobs:
           driver="$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' -print -quit)"
           test -f "$driver"
           echo "VK_DRIVER_FILES=$driver" >> "$GITHUB_ENV"
-          rustup toolchain install 1.100.0 --profile minimal
+          rustup toolchain install 1.101.0 --profile minimal
 
       - name: Test the comparison and capture the gallery
         env:
@@ -46,8 +46,8 @@ jobs:
           LUMEN_GALLERY_LIMITS: ${{ inputs.limits }}
         run: |
           manifest=packages/dioxus/visual/Cargo.toml
-          cargo +1.100.0 test --locked --manifest-path "$manifest"
-          cargo +1.100.0 run --locked --manifest-path "$manifest" -- "$RUNNER_TEMP/gallery"
+          cargo +1.101.0 test --locked --manifest-path "$manifest"
+          cargo +1.101.0 run --locked --manifest-path "$manifest" -- "$RUNNER_TEMP/gallery"
 
       - name: Retain renderer captures and report
         if: always()
