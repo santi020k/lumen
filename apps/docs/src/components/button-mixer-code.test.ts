@@ -35,6 +35,14 @@ test('a downloaded class replaces the inline styles in all three frameworks', ()
   expect(global.split('}')[0]).toContain('--ui-button-orbit-duration: 1250ms')
   expect(global).toContain('.btn-aurora-2 {')
   expect(global).toContain('background: var(--btn-aurora-2-background)')
+  // The class reads its background from a variable the same export declares with the gradient.
+  expect(recipe.gradient).toBeDefined()
+  expect(global).toContain(`--btn-aurora-2-from: ${recipe.gradient?.from}`)
+  expect(global).toContain(`--btn-aurora-2-to: ${recipe.gradient?.to}`)
+  expect(global).toContain(`--btn-aurora-2-angle: ${recipe.gradient?.angle}deg`)
+  expect(global).toContain(
+    '--btn-aurora-2-background: linear-gradient(var(--btn-aurora-2-angle), var(--btn-aurora-2-from), var(--btn-aurora-2-to))'
+  )
 })
 
 test('plain web buttons omit unused components and empty styles', () => {
