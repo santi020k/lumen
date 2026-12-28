@@ -331,6 +331,138 @@
 }
 
 @layer lumen.components {
+  .ui-button--wave {
+    --_ui-button-solid: hsl(var(--_ui-button-tone, var(--brand-solid)));
+    --_ui-button-on-solid: hsl(var(--_ui-button-on-tone, var(--on-brand)));
+    --_ui-button-paper: hsl(var(--surface));
+    --_ui-button-on-paper: color-mix(in srgb, hsl(var(--_ui-button-tone, var(--ink))) 55%, hsl(var(--ink)));
+    --_ui-button-clip: var(--_ui-button-rest);
+    isolation: isolate;
+    transition: none;
+    overflow: hidden;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-color: color-mix(in srgb, var(--_ui-button-solid) 36%, hsl(var(--line)));
+    color: var(--_ui-button-label);
+    box-shadow: var(--ui-shadow-sm);
+  }
+}
+
+@layer lumen.components {
+  .ui-button--iris {
+    --_ui-button-solid: hsl(var(--_ui-button-tone, var(--brand-solid)));
+    --_ui-button-on-solid: hsl(var(--_ui-button-on-tone, var(--on-brand)));
+    --_ui-button-paper: hsl(var(--surface));
+    --_ui-button-on-paper: color-mix(in srgb, hsl(var(--_ui-button-tone, var(--ink))) 55%, hsl(var(--ink)));
+    --_ui-button-clip: var(--_ui-button-rest);
+    isolation: isolate;
+    transition: none;
+    overflow: hidden;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-color: color-mix(in srgb, var(--_ui-button-solid) 36%, hsl(var(--line)));
+    color: var(--_ui-button-label);
+    box-shadow: var(--ui-shadow-sm);
+  }
+}
+
+@layer lumen.components {
+  .ui-button--wave {
+    --_ui-button-rest: ellipse(80% 0% at 50% 100%);
+    --_ui-button-open: ellipse(80% 145% at 50% 100%);
+    --_ui-button-fill: var(--_ui-button-solid);
+    --_ui-button-label: var(--_ui-button-on-paper);
+    --_ui-button-inverse: var(--_ui-button-on-solid);
+    background: var(--_ui-button-paper);
+  }
+}
+
+@layer lumen.components {
+  .ui-button--iris {
+    --_ui-button-rest: circle(0% at 88% 50%);
+    --_ui-button-open: circle(150% at 88% 50%);
+    --_ui-button-fill: var(--_ui-button-paper);
+    --_ui-button-label: var(--_ui-button-on-solid);
+    --_ui-button-inverse: var(--_ui-button-on-paper);
+    background: var(--_ui-button-solid);
+  }
+}
+
+@layer lumen.components {
+  .ui-button--iris:dir(rtl) {
+    --_ui-button-rest: circle(0% at 12% 50%);
+    --_ui-button-open: circle(150% at 12% 50%);
+  }
+}
+
+@layer lumen.components {
+  .ui-button:is(.ui-button--wave, .ui-button--iris)::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--_ui-button-fill);
+    clip-path: var(--_ui-button-clip);
+    content: "";
+    pointer-events: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-button:is(.ui-button--wave, .ui-button--iris):where(
+    :focus-visible:not(:disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading)
+  ) {
+    --_ui-button-clip: var(--_ui-button-open);
+    color: var(--_ui-button-inverse);
+    box-shadow: var(--ui-shadow-md);
+  }
+}
+
+@layer lumen.components {
+  @media (hover: hover) and (pointer: fine) {
+    .ui-button:is(.ui-button--wave, .ui-button--iris):where(
+      :hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading)
+    ) {
+      --_ui-button-clip: var(--_ui-button-open);
+      color: var(--_ui-button-inverse);
+      box-shadow: var(--ui-shadow-md);
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-button:is(.ui-button--wave, .ui-button--iris):not(
+      :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+    ) {
+      transition:
+        color 100ms ease 75ms,
+        box-shadow 420ms var(--ui-ease),
+        transform var(--ui-duration-fast) var(--ui-ease);
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-button:is(.ui-button--wave, .ui-button--iris):not(
+      :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+    )::after {
+      transition: clip-path 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-button:is(.ui-button--wave, .ui-button--iris)::after {
+      display: none;
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-button--secondary {
     background: hsl(var(--surface-muted));
     border-color: transparent;

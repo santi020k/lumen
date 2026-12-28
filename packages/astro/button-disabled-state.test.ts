@@ -90,7 +90,9 @@ describe('Button disabled state', () => {
       'destructive',
       'soft',
       'dashed',
-      'raised'
+      'raised',
+      'wave',
+      'iris'
     ]) {
       const disabled = await startTag({ disabled: true, variant })
 
@@ -139,7 +141,7 @@ describe('Button disabled state', () => {
     expect(tag).not.toContain('ui-button--pill')
   })
 
-  it.each(['soft', 'dashed', 'raised'])('maps the %s variant to its class', async variant => {
+  it.each(['soft', 'dashed', 'raised', 'wave', 'iris'])('maps the %s variant to its class', async variant => {
     const tag = await startTag({ variant })
 
     expect(tag).toContain(`ui-button--${variant}`)

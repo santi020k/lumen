@@ -21,6 +21,8 @@ fn new_variants_map_to_their_classes() {
         (ButtonVariant::Soft, "ui-button--soft"),
         (ButtonVariant::Dashed, "ui-button--dashed"),
         (ButtonVariant::Raised, "ui-button--raised"),
+        (ButtonVariant::Wave, "ui-button--wave"),
+        (ButtonVariant::Iris, "ui-button--iris"),
     ] {
         let html = dioxus_ssr::render_element(rsx! {
             Button { variant, "Add" }

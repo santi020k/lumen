@@ -28,6 +28,10 @@ pub enum ButtonVariant {
     Dashed,
     /// Elevated button with a shadow.
     Raised,
+    /// Outlined surface button that fills with the brand on hover.
+    Wave,
+    /// Solid brand button that inverts to the surface on hover.
+    Iris,
 }
 
 impl ButtonVariant {
@@ -43,6 +47,8 @@ impl ButtonVariant {
             Self::Soft => "soft",
             Self::Dashed => "dashed",
             Self::Raised => "raised",
+            Self::Wave => "wave",
+            Self::Iris => "iris",
         }
     }
 }

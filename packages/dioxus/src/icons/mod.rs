@@ -242,13 +242,24 @@ pub(crate) fn native_foreground() -> Option<String> {
     let [r, g, b] = match (variant, tone) {
         _ if disabled => color("ink-muted")?,
         (
-            ButtonVariant::Default | ButtonVariant::Destructive | ButtonVariant::Raised,
+            ButtonVariant::Default
+            | ButtonVariant::Destructive
+            | ButtonVariant::Raised
+            | ButtonVariant::Iris,
             Some(ButtonTone::Success),
         ) => color("ui-button-success-foreground").or_else(|| color("on-danger"))?,
-        (ButtonVariant::Default | ButtonVariant::Raised, None) => color("on-brand")?,
-        (ButtonVariant::Destructive | ButtonVariant::Default | ButtonVariant::Raised, _) => {
-            color("on-danger")?
+        (ButtonVariant::Default | ButtonVariant::Raised | ButtonVariant::Iris, None) => {
+            color("on-brand")?
         }
+        (
+            ButtonVariant::Destructive
+            | ButtonVariant::Default
+            | ButtonVariant::Raised
+            | ButtonVariant::Iris,
+            _,
+        ) => color("on-danger")?,
+        // Native SVG paints do not follow `:hover`, so Wave keeps its resting outline ink.
+        (ButtonVariant::Wave, None) => color("ink")?,
         (ButtonVariant::Soft | ButtonVariant::Dashed, tone) => {
             let accent = color(match tone {
                 Some(ButtonTone::Danger) => "danger",
