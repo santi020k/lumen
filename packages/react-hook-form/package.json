@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-react-hook-form",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "description": "Optional React Hook Form adapters for Lumen composite controls.",
   "keywords": [
     "accessible-forms",

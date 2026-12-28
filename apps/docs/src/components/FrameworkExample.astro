@@ -42,10 +42,6 @@ stackBlitzUrl.searchParams.set(['initial', 'path'].join(''), `/docs/components/$
 
 stackBlitzUrl.searchParams.set('startScript', 'docs:dev')
 
-const adapterFrameworks = new Intl.ListFormat('en', { type: 'conjunction' }).format(
-  snippets.filter(snippet => snippet.label !== 'Astro').map(snippet => snippet.label)
-)
-
 const codeTabItems = snippets.map(snippet => ({
   code: snippet.code,
   label: snippet.label,
@@ -67,7 +63,7 @@ const stressControls = [
         <Icon decorative name="blocks" size="sm" />
         <span data-framework-label>Astro</span>
       </Badge>
-      <span>Code target · live preview uses Astro</span>
+      <span class="framework-example__caption">Example code</span>
       <Button
         data-stress-toggle
         hidden
@@ -78,6 +74,17 @@ const stressControls = [
       >
         <Icon decorative name="scan-line" size="sm" />
         Stress test<span data-stress-active hidden> · On</span>
+      </Button>
+      <Button
+        data-pin-preview
+        hidden
+        type="button"
+        size="sm"
+        variant="outline"
+        aria-controls={`${groupId}-comparison`}
+        aria-expanded="false"
+      >
+        Compare
       </Button>
     </div>
     <div class="framework-example__tools">
@@ -169,28 +176,41 @@ const stressControls = [
     </p>
   </div>
 
-  <div class="framework-example__canvas" data-playground-canvas data-playground-grid-visible="false">
-    <div
-      class:list={[previewClass, 'docs-preview', 'framework-example__preview']}
-      data-playground-preview
-      data-playground-viewport="desktop"
-    >
-      <slot />
+  <div class="comparison" data-comparison>
+    <div class="comparison__reference" id={`${groupId}-comparison`} hidden data-reference>
+      <div class="comparison__header">
+        <strong>Pinned</strong>
+        <span data-reference-label></span>
+      </div>
+      <div class="comparison__frame" data-reference-host></div>
+    </div>
+    <div class="comparison__live">
+      <div class="comparison__header" data-live-label hidden>
+        <strong>Live</strong>
+        <span>Change the preview controls to compare.</span>
+      </div>
+      <div class="framework-example__canvas" data-playground-canvas data-playground-grid-visible="false">
+        <div
+          class:list={[previewClass, 'docs-preview', 'framework-example__preview']}
+          data-playground-preview
+          data-playground-viewport="desktop"
+        >
+          <slot />
+        </div>
+      </div>
     </div>
   </div>
+  <p role="status" class="comparison__status" data-comparison-status></p>
 
+  <slot name="properties" />
   <Collapsible class="framework-example__code" open={!codeCollapsed}>
     <summary>View {componentName} code</summary>
     <div>
       <p>Framework usage</p>
       <span>
-        Switch targets to compare the adapter code. This live preview runs the Astro example.
-        Before copying an example, complete the matching framework setup; {adapterFrameworks} use
-        their own behavior APIs.
+        <Link href="/docs/web#installation">Set up your framework</Link> before copying the code.
       </span>
-      <span>
-        Width controls resize the preview container. Resize your browser to test viewport breakpoints.
-      </span>
+      <span>Width controls resize the example. Resize the browser to test breakpoints.</span>
     </div>
     <div class="framework-example__code-actions">
       <CodeTabs
@@ -214,6 +234,41 @@ const stressControls = [
 </div>
 
 <script>
+  import { bindComparison } from '../lib/bind-comparison'
+
+  const widthStorageKey = 'lumen-docs-preview-width'
+  const gridStorageKey = 'lumen-docs-preview-grid'
+  const viewports = new Set(['desktop', 'tablet', 'phone'])
+
+  interface PreviewPreference { grid?: boolean; viewport?: string }
+
+  const preferenceListeners = new Map<HTMLElement, (preference: PreviewPreference) => void>()
+
+  const readPreference = (key: string) => {
+    try {
+      return localStorage.getItem(key)
+    } catch {
+      return null
+    }
+  }
+
+  const writePreference = (key: string, value: string | null) => {
+    try {
+      if (value === null) localStorage.removeItem(key)
+      else localStorage.setItem(key, value)
+    } catch {
+      // Storage can be unavailable in private modes; the preview still works for this page.
+    }
+  }
+
+  // Keep other examples on the page in step with the saved preference.
+  const sharePreference = (source: HTMLElement, preference: PreviewPreference) => {
+    for (const [example, apply] of preferenceListeners) {
+      if (!example.isConnected) preferenceListeners.delete(example)
+      else if (example !== source) apply(preference)
+    }
+  }
+
   const initializeFrameworkExamples = () => {
     for (const example of document.querySelectorAll<HTMLElement>('[data-framework-example]')) {
       if (example.dataset.frameworkExampleReady === 'true') continue
@@ -224,6 +279,8 @@ const stressControls = [
       const tabsRoot = example.querySelector<HTMLElement>('.framework-example__code-tabs')
       const canvas = example.querySelector<HTMLElement>('[data-playground-canvas]')
       const preview = example.querySelector<HTMLElement>('[data-playground-preview]')
+      if (preview) bindComparison(example, preview)
+
       const gridButton = example.querySelector<HTMLButtonElement>('[data-playground-grid]')
       const fullscreenButton = example.querySelector<HTMLButtonElement>('[data-playground-fullscreen]')
       const resetButton = example.querySelector<HTMLButtonElement>('[data-playground-reset]')
@@ -289,14 +346,39 @@ const stressControls = [
 
       tabsRoot?.addEventListener('ui:tabs-change', updateLabel)
 
+      const storedViewport = readPreference(widthStorageKey)
+
+      if (storedViewport && viewports.has(storedViewport)) setViewport(storedViewport)
+
+      if (readPreference(gridStorageKey) === 'true') setGridVisible(true)
+
+      // Animate only user changes, not the restored preference.
+      requestAnimationFrame(() => {
+        if (preview) preview.dataset.playgroundMotion = 'true'
+      })
+
+      preferenceListeners.set(example, ({ grid, viewport }) => {
+        if (viewport && viewports.has(viewport)) setViewport(viewport)
+
+        if (typeof grid === 'boolean') setGridVisible(grid)
+      })
+
       for (const button of widthButtons) {
         button.addEventListener('click', () => {
-          setViewport(button.dataset.playgroundWidth ?? 'desktop')
+          const viewport = button.dataset.playgroundWidth ?? 'desktop'
+
+          setViewport(viewport)
+          writePreference(widthStorageKey, viewport === 'desktop' ? null : viewport)
+          sharePreference(example, { viewport })
         })
       }
 
       gridButton?.addEventListener('click', () => {
-        setGridVisible(gridButton.getAttribute('aria-pressed') !== 'true')
+        const visible = gridButton.getAttribute('aria-pressed') !== 'true'
+
+        setGridVisible(visible)
+        writePreference(gridStorageKey, visible ? 'true' : null)
+        sharePreference(example, { grid: visible })
       })
 
       fullscreenButton?.addEventListener('click', () => {
@@ -309,6 +391,9 @@ const stressControls = [
         setViewport('desktop')
 
         setGridVisible(false)
+        writePreference(widthStorageKey, null)
+        writePreference(gridStorageKey, null)
+        sharePreference(example, { grid: false, viewport: 'desktop' })
 
         controls?.reset()
         applyConditions()
@@ -320,6 +405,7 @@ const stressControls = [
   }
 
   initializeFrameworkExamples()
+  document.addEventListener('astro:before-swap', () => preferenceListeners.clear())
 
   document.addEventListener('astro:page-load', initializeFrameworkExamples)
 </script>
@@ -435,6 +521,73 @@ const stressControls = [
     background: hsl(var(--line));
   }
 
+  .comparison {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: hsl(var(--canvas));
+  }
+
+  .comparison__reference,
+  .comparison__live {
+    min-width: 0;
+  }
+
+  .comparison__reference {
+    border-block-end: 1px solid hsl(var(--line));
+  }
+
+  .comparison__header:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+    padding: 1rem 1rem 0;
+    font-size: 0.8125rem;
+    color: hsl(var(--ink-soft));
+  }
+
+  .comparison__header strong {
+    color: hsl(var(--ink));
+  }
+
+  .comparison__frame {
+    padding: 1rem;
+    overflow: auto;
+  }
+
+  .comparison__frame :global(iframe) {
+    display: block;
+    border: none;
+    width: 100%;
+    border-radius: var(--ui-radius-lg);
+    pointer-events: none;
+  }
+
+  .comparison__status {
+    margin: 0;
+    font-size: 0.875rem;
+    color: hsl(var(--ink-soft));
+  }
+
+  .comparison__status:not(:empty) {
+    padding: 1rem;
+  }
+
+  @container (min-width: 42rem) {
+    .comparison__reference:not([hidden]) {
+      grid-area: 1 / 1;
+      width: 50%;
+      border-block-end: none;
+      border-inline-end: 1px solid hsl(var(--line));
+    }
+
+    .comparison__reference:not([hidden]) + .comparison__live {
+      grid-area: 1 / 1;
+      margin-inline-start: 50%;
+    }
+  }
+
   .framework-example__canvas {
     display: grid;
     min-height: 15rem;
@@ -459,7 +612,17 @@ const stressControls = [
   .framework-example__preview {
     align-self: center;
     justify-self: center;
-    transition: max-width 180ms ease, box-shadow 180ms ease;
+  }
+
+  /* A length (not `none`) lets the desktop width animate; zoomed previews keep their overflow. */
+  .framework-example__preview:not([data-playground-zoom]) {
+    max-width: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-ui-motion="reduce"])) .framework-example__preview[data-playground-motion="true"] {
+      transition: max-width 220ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms ease;
+    }
   }
 
   .framework-example__preview[data-playground-zoom="150%"] {
@@ -538,10 +701,28 @@ const stressControls = [
   }
 
   @media (max-width: 640px) {
+    .framework-example__toolbar {
+      gap: 0.5rem;
+      padding: 0.6rem 0.7rem;
+    }
+
+    .framework-example__caption {
+      display: none;
+    }
+
+    .framework-example__target {
+      gap: 0.45rem;
+      font-size: 0.7rem;
+    }
+
     .framework-example__tools {
       width: 100%;
       flex-wrap: wrap;
-      padding-bottom: 0.15rem;
+      gap: 0.2rem;
+    }
+
+    .framework-example__tool-divider {
+      margin-inline: 0.05rem;
     }
 
     .framework-example__canvas {

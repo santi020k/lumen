@@ -1,13 +1,14 @@
 //! `LumenTextField`, an [`Input`] with a visible label, hint, required mark and inline error,
 //! like Lumen's web `TextField` and Compose `LumenTextField`.
 
-use gpui_kit::component::{ActiveTheme as _, live_region::LiveRegion, v_flex};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     App, ElementId, FontWeight, InteractiveElement as _, IntoElement, MouseButton,
     ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, TestSupportExt as _, Window, div, px,
+    Styled as _, Window, div, px,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_component::{ActiveTheme as _, live_region::LiveRegion, v_flex};
 
 use super::{Input, non_blank};
 use crate::form::field_description;

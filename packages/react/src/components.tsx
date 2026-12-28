@@ -141,6 +141,7 @@ import {
   resolveLumenPhoneBackspace
 } from '@santi020k/lumen-core/phone-loader'
 import {
+  bindLumenNumberCount,
   createLumenRevealController,
   type LumenRevealAnimation,
   type LumenRevealDistance,
@@ -3114,6 +3115,7 @@ const formatDatePickerDisplayValue = (
   return new Intl.DateTimeFormat(getCalendarLocale(locale === undefined || locale === '' ? 'en' : locale), {
     day: 'numeric',
     month: 'short',
+    calendar: 'gregory',
     timeZone: 'UTC',
     year: 'numeric'
   }).format(date)
@@ -3177,8 +3179,30 @@ export const DatePicker = ({
   const hasSelectedValue = selectedValue !== ''
   const dateLabels = { ...resolveDateControlLabels(locale === undefined || locale === '' ? 'en' : locale), ...labels }
   const placeholderText = placeholder ?? dateLabels.chooseDate
-  const maxStr = stringifyDatePickerConstraint(max)
-  const minStr = stringifyDatePickerConstraint(min)
+  // DateRangePicker tightens the native limits when the opposite endpoint changes.
+  const subscribeBounds = useCallback(
+    (notify: () => void) => {
+      const input = nativeInputRef.current
+      if (!input || !isOpen) return () => undefined
+
+      const observer = new MutationObserver(notify)
+      observer.observe(input, { attributes: true, attributeFilter: ['min', 'max'] })
+      return () => {
+        observer.disconnect()
+      }
+    },
+    [isOpen]
+  )
+  const maxStr = useSyncExternalStore(
+    subscribeBounds,
+    () => nativeInputRef.current?.getAttribute('max') ?? stringifyDatePickerConstraint(max),
+    () => stringifyDatePickerConstraint(max)
+  )
+  const minStr = useSyncExternalStore(
+    subscribeBounds,
+    () => nativeInputRef.current?.getAttribute('min') ?? stringifyDatePickerConstraint(min),
+    () => stringifyDatePickerConstraint(min)
+  )
   const accessibleLabel = props['aria-label']
   const consumerInvalid = props['aria-invalid']
   const invalidAttemptedRef = useRef(false)
@@ -3331,6 +3355,9 @@ export const DatePicker = ({
 
   const selectDate = (nextValue: string) => {
     if (disabled || readOnly) return
+
+    const input = nativeInputRef.current
+    if ((input?.min && nextValue < input.min) || (input?.max && nextValue > input.max)) return
 
     const activeBefore = getActiveFocus(rootRef.current)
 
@@ -3523,7 +3550,7 @@ const getDateRangeState = (start: string, end: string): string => {
   return end ? 'complete' : 'selecting-end'
 }
 
-const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start?: string } => {
+const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start?: string } | undefined => {
   const inputs = [...root.querySelectorAll<HTMLInputElement>('[data-ui-date-picker-native]')]
 
   const start = inputs[0]
@@ -3540,6 +3567,9 @@ const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start
   syncLumenDateRangeBounds(start, end)
 
   root.dataset.rangeState = getDateRangeState(start.value, end.value)
+
+  // Editable native inputs can emit out-of-range values before browser validation.
+  if ([start, end].some(input => input.validity.rangeUnderflow || input.validity.rangeOverflow)) return undefined
 
   const range: { end?: string; start?: string } = {}
 
@@ -3584,7 +3614,7 @@ export const DateRangePicker = ({ className, onInput, onRangeChange, ...props }:
 
         const range = syncDateRangePickerElement(event.currentTarget)
 
-        onRangeChange?.(range)
+        if (range) onRangeChange?.(range)
       }}
       ref={rootRef}
       {...props}
@@ -7756,14 +7786,6 @@ type MotionAnimation = LumenRevealAnimation
 
 type MotionDuration = LumenMotionDuration
 
-const parseMotionDuration = (value: string): number => {
-  const parsedDuration = Number.parseFloat(value)
-
-  if (!Number.isFinite(parsedDuration)) return 300
-
-  return value.endsWith('ms') ? parsedDuration : parsedDuration * 1000
-}
-
 export interface ScrollRevealProps extends ComponentPropsWithoutRef<'div'> {
   animation?: MotionAnimation
   delay?: number
@@ -7988,58 +8010,9 @@ export const AnimatedNumber = ({
 
     const format = (current: number) => `${prefix}${formatter.format(current)}${suffix}`
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') {
-      output.textContent = format(value)
-
-      return
-    }
-
-    output.textContent = format(from)
-
     const root = output.parentElement
 
-    if (!root) return
-
-    // Cancel a running count on cleanup, so switching to the odometer never writes into its reels.
-    let frame: number | undefined
-
-    const observer = new IntersectionObserver(
-      entries => {
-        if (!entries.some(entry => entry.isIntersecting)) return
-
-        observer.disconnect()
-
-        const durationValue = getComputedStyle(root).getPropertyValue('--ui-motion-duration').trim()
-
-        const durationMs = parseMotionDuration(durationValue)
-        const startedAt = performance.now()
-
-        const update = (now: number) => {
-          const progress = Math.min(1, (now - startedAt) / Math.max(1, durationMs))
-
-          const eased = 1 - (1 - progress) ** 3
-
-          output.textContent = format(from + (value - from) * eased)
-
-          if (progress < 1) {
-            frame = requestAnimationFrame(update)
-          } else {
-            output.textContent = format(value)
-          }
-        }
-
-        frame = requestAnimationFrame(update)
-      },
-      { threshold: 0.15 }
-    )
-
-    observer.observe(root)
-
-    return () => {
-      observer.disconnect()
-
-      if (frame !== undefined) cancelAnimationFrame(frame)
-    }
+    if (root) return bindLumenNumberCount(root, output, from, value, format)
   }, [formatter, from, prefix, safeVariant, suffix, value])
 
   return (
@@ -8176,8 +8149,25 @@ export const Rating = ({
   ...props
 }: RatingProps) => {
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
   const [score, setScore, restoreScore] = useControllableState<number>({ defaultValue, onChange: onValueChange, value })
   const checkedStar = Math.floor(score)
+  // Each pick gets one commit to take effect, even if a controlled parent rejects it.
+  const [pick, setPick] = useState<{ star: number }>()
+  const handledPick = useRef(pick)
+
+  useLayoutEffect(() => {
+    if (!pick || handledPick.current === pick) return
+
+    handledPick.current = pick
+    const input = inputRef.current
+
+    if (pick.star !== score || !input) return
+
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }, [pick, score])
+
   // One tab stop: the selected star, or the first one while nothing is selected.
   const tabStop = Math.max(1, checkedStar)
   const stars = Array.from({ length: max }, (_, i) => i + 1)
@@ -8204,7 +8194,10 @@ export const Rating = ({
   }, [defaultValue, restoreScore])
 
   const select = (star: number): void => {
-    if (star !== score) setScore(star)
+    if (star === score) return
+
+    setPick({ star })
+    setScore(star)
   }
 
   const handleStarKeyDown = (event: KeyboardEvent<HTMLButtonElement>, star: number): void => {
@@ -8234,7 +8227,9 @@ export const Rating = ({
     'data-readonly': readonly ? 'true' : 'false'
   }
 
-  const formInput = name && <input data-ui-rating-input disabled={score <= 0} name={name} type="hidden" value={score} />
+  const formInput = name && (
+    <input data-ui-rating-input disabled={score <= 0} name={name} ref={inputRef} type="hidden" value={score} />
+  )
 
   if (readonly) {
     return (
@@ -10337,8 +10332,27 @@ export const Mentions = ({
     setActiveIndex(-1)
   }
 
+  // Moving the caret without typing (arrows, Home/End, pointer) changes which mention the list belongs to.
+  const syncQueryToCaret = (input: HTMLTextAreaElement): void => {
+    const match = matchLumenMention(input.value, input.selectionStart, trigger)
+    const nextQuery = match ? match.query.toLowerCase() : null
+
+    if (nextQuery === query) return
+
+    setQuery(nextQuery)
+
+    setActiveIndex(nextQuery === null ? -1 : 0)
+  }
+
   const insertMention = (mention: string): void => {
     const caret = inputRef.current?.selectionStart ?? currentValue.length
+
+    // The caret may have left the mention since the list was filtered.
+    if (!matchLumenMention(currentValue, caret, trigger)) {
+      closeList()
+
+      return
+    }
 
     const next = insertLumenMention(currentValue, caret, trigger, mention)
 
@@ -10377,6 +10391,15 @@ export const Mentions = ({
     }
 
     if (event.key === 'Enter' && activeOption) {
+      const caret = event.currentTarget.selectionStart
+
+      // A stale list must not swallow Enter once the caret is outside every mention.
+      if (!matchLumenMention(event.currentTarget.value, caret, trigger)) {
+        closeList()
+
+        return
+      }
+
       event.preventDefault()
 
       insertMention(activeOption.value)
@@ -10420,6 +10443,9 @@ export const Mentions = ({
           setActiveIndex(nextQuery === null ? -1 : 0)
         }}
         onKeyDown={handleKeyDown}
+        onSelect={event => {
+          syncQueryToCaret(event.currentTarget)
+        }}
         placeholder={placeholder}
         ref={inputRef}
         role="combobox"

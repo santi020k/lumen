@@ -1,3 +1,4 @@
+// cspell:words Explorar Flujos reales hechos componentes puedes explorar aquí
 import Foundation
 import LumenIcons
 import LumenUI
@@ -53,6 +54,7 @@ private enum ReferenceState: String, CaseIterable, Identifiable {
 
 struct PlaygroundExamplesView: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.playgroundLocale) private var locale
     #if os(macOS)
     @Environment(\.openWindow) private var openWindow
     #endif
@@ -74,8 +76,11 @@ struct PlaygroundExamplesView: View {
             PlaygroundWorkspaceView(onBack: { pattern = .release })
         } else {
             PlaygroundPage(
-                "Examples",
-                subtitle: "Real flows built from the components you can explore here."
+                LocalizedStringKey(locale.text("Explore", "Explorar")),
+                subtitle: LocalizedStringKey(locale.text(
+                    "Real flows built from the components you can explore here.",
+                    "Flujos reales hechos con los componentes que puedes explorar aquí."
+                ))
             ) {
                 #if os(macOS)
                 LumenButton("Open Desktop Recipes", intent: .secondary) {
@@ -254,7 +259,7 @@ struct PlaygroundExamplesView: View {
                         Spacer()
                         LumenText(profileStep == 1 ? "Profile" : "Preferences", variant: .caption, tone: .muted)
                     }
-                    LumenProgress(value: Double(profileStep * 50), label: "Onboarding progress")
+                    LumenProgress(value: Double(profileStep * 50), label: "Onboarding progress", segments: 2)
                     if profileStep == 1 {
                         LumenTextField(
                             "Display name",

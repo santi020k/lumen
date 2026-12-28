@@ -2,15 +2,15 @@
 
 use std::rc::Rc;
 
-use gpui_kit::component::button::{
-    Button as KitButton, ButtonCustomVariant, ButtonVariant as KitVariant, ButtonVariants as _,
-};
-use gpui_kit::component::{
-    ActiveTheme as _, Disableable as _, Icon, Sizable as _, Size, StyledExt as _,
-};
-use gpui_kit::{
+use gpui::{
     AnyElement, App, ClickEvent, ElementId, Hsla, IntoElement, ParentElement, RenderOnce,
     SharedString, StyleRefinement, Styled, Window,
+};
+use gpui_component::button::{
+    Button as KitButton, ButtonCustomVariant, ButtonVariant as KitVariant, ButtonVariants as _,
+};
+use gpui_component::{
+    ActiveTheme as _, Disableable as _, Icon, Sizable as _, Size, StyledExt as _,
 };
 
 /// Visual treatment of a [`Button`].

@@ -1,10 +1,11 @@
 //! `DotStatus`, like Lumen's web and Dioxus `DotStatus`.
 
-use gpui_kit::component::ActiveTheme as _;
-use gpui_kit::{
+use gpui::{
     App, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, RenderOnce,
-    SharedString, Styled as _, TestSupportExt as _, Window, canvas, div, px,
+    SharedString, Styled as _, Window, canvas, div, px,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_component::ActiveTheme as _;
 
 use super::announcement;
 use super::model::Pattern;

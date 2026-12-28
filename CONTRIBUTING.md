@@ -35,7 +35,7 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 4.5.1](https://github.com/santi020k/quality/releases/tag/v4.5.1) before running the hook installer.
+Install [Quality CLI 4.7.0](https://github.com/santi020k/quality/releases/tag/v4.7.0) before running the hook installer.
 `.quality-version` pins that release, and newer 4.x releases warn about an older pin.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
@@ -128,8 +128,24 @@ Install the managed hooks with `quality hooks install` after cloning. Every push
 or `pnpm run pre-push` to run them without pushing, and `quality ci local --step N` to reproduce a
 failed step. Keep this list aligned with the workflows when adding a check.
 
+Right after dependency setup, the hook runs `pnpm run check:format` and `pnpm run lint:spell`. They
+need no build, so a formatting or spelling mistake fails before the Rust and Swift tests.
+`pnpm run validate` and `ci:preflight` also start with the Biome format check, and `validate:repo`
+spell-checks before the build. The full Pawl lint still runs after the build.
+
+Before the build, `validate:repo` runs up to four independent generator checks and fixture tests at
+once. It prints each step's output on completion and waits for the whole group. Any failure stops
+validation before the build. Set `LUMEN_VALIDATION_CONCURRENCY=1` to run these steps in order.
+Only add steps that leave the checkout unchanged and use separate fixtures. Update the reviewed
+set in `scripts/run-validation-steps.test.mjs` with each addition.
+
 The workspace step runs `pnpm run validate`. If it already passed on the same clean tree, this step
-restores the build outputs from the workspace cache where available. On a retry of the same
+restores the build outputs from the workspace cache where available. The validated trees are recorded
+in the shared Git directory, so any worktree of the checkout can reuse them. A task validated in its
+own worktree and fast-forwarded into the release branch has the same tree there. Each record also
+includes a digest of the Node.js version, platform, architecture, `NODE_OPTIONS`, `CI`, `PLAYWRIGHT_*`
+and `LUMEN_*` settings. Validation runs again when any of them differ. A new commit with a different
+tree, a checkout with local changes, or an edit made during the run always gets a full validation. On a retry of the same
 single-branch fast-forward push, Quality verifies the base and head commits and the clean checkout.
 For four hours, the hook can reuse successful platform, browser and consumer checks in that worktree
 when the command and runtime match. A failed or interrupted step runs again. Manual runs always
@@ -224,7 +240,12 @@ the docs screenshots. Shared foundations, workflow tooling, and unmapped paths s
 suite. Every existing named check remains present: unaffected modes verify the successful classification on Linux. Missing
 classification, invalid outputs, and incomplete selected capture shards fail the gate.
 
-Same-repository `release/` pull requests, including Quality's `release/next`, and manual Apple workflow runs
+Keep a release PR in draft while iterating. By default it defers Apple checks. For early feedback,
+add `ci:preview` before the next draft push to run affected Apple checks. Marking it ready runs
+the full suite even if the label remains. Each new ready revision needs fresh qualification.
+Draft results cannot qualify for signing. Return to draft before further development pushes.
+
+Ready same-repository `release/` pull requests, including Quality's `release/next`, and manual Apple runs
 continue to execute every Apple check on macOS. Signing additionally requires `Apple full qualification`,
 which succeeds only after every selected native and visual surface has run; unaffected PR check results
 cannot stand in for full release evidence. The complete release validation and exact-revision
@@ -284,10 +305,54 @@ and their `--check` modes compare formatted content.
 Biome ends Astro front matter at any line starting with `---`, even inside a template literal. Keep
 code samples like that in TypeScript modules under `apps/docs/src/data/snippets/`.
 
+### Reusing pull request checks
+
+CI and Apple native checks run Quality 4.7.0’s standalone planner in their existing classification
+jobs. When syncing `scripts/incremental-ci.mjs` with Quality, retain Lumen’s `lanes`, `workspaceStep`
+and `requiredSteps` extensions. The planner checks browser, Swift and GPUI example lanes independently.
+A framework test edit reruns the framework lane. A missing lane in a partial matrix runs again.
+MCP evaluations share compatibility inputs and require a successful evaluation step in the Node 22
+workspace job. The workspace build, snapshot and security checks retain their existing gates. The planner
+checks the Actions API for a successful test step in each Apple job that can
+report success without running the suite. Explicit skips look back to the last real execution.
+Missing or ambiguous evidence requires a fresh run. The initial path
+classifier still decides which checks apply. On follow-ups the planner looks back up to four hours
+for successful lanes on the same PR, workflow and base. It compares the last successful ancestor
+with the new head. Missing evidence, a failed lane or an uncertain comparison triggers a retry.
+Add `ci:full` before the next run to disable reuse within the selected scope.
+
+Preserve the PR number and full event base SHA in each participating workflow’s `run-name`.
+The Actions API can update the nested PR head and base on earlier runs when the branch moves.
+The planner checks the recorded base against the event and verifies the tested head through
+`run.head_sha` and the individual jobs. Runs predating this naming convention cannot authorize
+reuse. Keep these checks when updating the standalone planner.
+
+Review the **Incremental CI** summary on the first PR and its next update. A docs page edit should
+rerun browser and accessibility checks while retaining successful Android results. A lockfile
+change invalidates reuse. Keep `scripts/incremental-ci.json` aligned with matrix names and inputs.
+Apple uses the Swift and capture nodes of `quality-impact.json` through `scripts/incremental-apple.json`.
+Only a successful build, all four shards and a complete comparison establish reusable capture evidence.
+On development PRs, Swift test changes alone select their package, Watch or phone test targets.
+Refreshes of known Apple light WebP references can use two groups with both phone and tablet
+navigation checks. The manifest may change only for those components. Shared Swift source, new
+or unmapped references and unavailable manifest history keep the full catalog. Full qualification,
+release canaries, preflight and publication still use their existing gates.
+
+Dioxus, GPUI and Figma each plan once per PR run before scheduling their independent checks.
+The Rust crate jobs still regenerate and package on every run. Compatibility checks, examples
+and platform builds can reuse results. Changes to mirrored GPUI sources also select GPUI CE.
+Figma packages the current revision only after the gate verifies both native exports. Pushes and
+manual runs require fresh exports. Lighthouse supplies revision-specific readiness evidence and
+runs whenever selected. Security checks keep their existing triggers.
+
+Run `pnpm run test:release-workflows` for local replay fixtures. See
+[release readiness](docs/release-readiness.md) for parity and evidence checks and
+[continuous validation](docs/continuous-validation.md) for flaky reports.
+
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v4.5.1 source revision
-`92057e0741feb659d2e6b7fc7adea1a91fbea2fb`. Workflows that run the CLI itself use
+All shared Quality workflows and setup actions are pinned to the published v4.7.0 source revision
+`92f825662bcf5fa3a6aeb53151df521149702fbb`. Workflows that run the CLI itself use
 `santi020k/quality/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
 outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate
@@ -775,3 +840,13 @@ font, is a minor change. Every public type that lists those values must allow it
 
 A new public enum or union of theme values follows the same rule. Removing or renaming a value is
 still a major change.
+
+### Component size comparisons
+
+After committing component changes, run `pnpm run generate:component-sizes` with the
+`v7.1.0` tag available locally. The generator reads committed sources at HEAD and
+the tag, using the same installed dependencies and esbuild for both. Review and
+commit the snapshot for the quality dashboard in the parity docs. Each React
+measurement includes dependencies bundled with one named export, excluding React
+and React DOM. CSS measurements omit the shared foundation. Components can share
+code, so adding their sizes can overestimate a page's cost.

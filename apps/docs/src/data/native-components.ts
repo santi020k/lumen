@@ -2423,17 +2423,20 @@ export function PaymentAlert() {
     examples: {
       android: `LumenProgress(
     value = 72f,
+    segments = 8,
     label = "Profile completion"
 )`,
       apple: `LumenProgress(
     value: 72,
-    label: "Profile completion"
+    label: "Profile completion",
+    segments: 8
 )`,
       harmonyos: `LumenTheme() {
-  LumenProgress({ value: 72, max: 100, label: 'Profile completion' })
+  LumenProgress({ value: 72, max: 100, label: 'Profile completion', segments: 8 })
 }`,
       'react-native': `<LumenProgress
   value={72}
+  segments={8}
   label="Profile completion"
 />`
     },
@@ -2459,6 +2462,12 @@ export function PaymentAlert() {
         '100',
         'Provides the positive maximum value.'
       ),
+      property(
+        'segments',
+        { android: 'Int', apple: 'Int', 'react-native': 'number' },
+        '1',
+        'Divides the track into 1 to 24 cells. A partial cell shows the remaining fraction.'
+      ),
       property('label', 'String?', 'nil', 'Names the progress operation.'),
       property(
         {
@@ -2475,6 +2484,7 @@ export function PaymentAlert() {
       harmonyos: [
         property('value', 'number', '0', 'Sets the current value within the range from zero to max.'),
         property('max', 'number', '100', 'Sets a finite positive maximum.'),
+        property('segments', 'number', '1', 'Divides the track into 1 to 24 cells.'),
         property('label', 'string', 'Progress', 'Names the measured operation.')
       ]
     },
@@ -2658,16 +2668,19 @@ export function PaymentAlert() {
       android: `LumenAvatar(
     fallback = "SM",
     size = LumenAvatarSize.Lg,
-    label = "Santiago Molina"
+    label = "Santiago Molina",
+    rounded = true
 )`,
       apple: `LumenAvatar(
     fallback: "SM",
     size: .lg,
-    label: "Santiago Molina"
+    label: "Santiago Molina",
+    rounded: true
 )`,
       'react-native': `<LumenAvatar
   fallback="SM"
   size="lg"
+  rounded
   label="Santiago Molina"
 />`
     },
@@ -2691,6 +2704,12 @@ export function PaymentAlert() {
       ),
       property('fallback', 'String', '?', 'Provides fallback text, normally initials.'),
       property('size', 'sm · md · lg', 'md', 'Uses a 32, 40, or 56 unit diameter.'),
+      property(
+        'rounded',
+        { android: 'Boolean', apple: 'Bool', 'react-native': 'boolean' },
+        'false',
+        'Crops the photo or initials to a rounded square.'
+      ),
       property('label', 'String?', 'nil', 'Names an identity-bearing avatar.')
     ],
     slug: 'avatar',

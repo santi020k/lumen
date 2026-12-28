@@ -1,0 +1,77 @@
+---
+import { Badge, Button, Card, Checkbox, Field, Input, Label, Stack } from '@santi020k/lumen-astro'
+
+const tasks = ['Review the color palette', 'Check mobile navigation', 'Send the launch brief']
+---
+
+<Card class="sample-workspace" data-sample-workspace>
+  <Stack gap="group">
+    <div class="workspace-heading">
+      <h3>Launch checklist</h3>
+      <Badge variant="secondary" data-task-count>1 of 3 done</Badge>
+    </div>
+    <Stack gap="sm" data-task-list>
+      {tasks.map((task, index) => (
+        <Label class="task-line">
+          <Checkbox checked={index === 0} />
+          <span>{task}</span>
+        </Label>
+      ))}
+    </Stack>
+    <div class="task-entry">
+      <Field>
+        <Label for="preview-task">New task</Label>
+        <Input id="preview-task" maxlength="120" placeholder="Review translations" />
+      </Field>
+      <Button data-add-task>Add task</Button>
+    </div>
+    <div class="workspace-heading">
+      <span role="status" data-task-status>Changes stay in this preview.</span>
+      <Button variant="ghost" size="sm" data-reset-tasks>Reset tasks</Button>
+    </div>
+  </Stack>
+</Card>
+
+<style>
+  .sample-workspace {
+    font-family: var(--ui-font);
+    overflow-wrap: anywhere;
+  }
+  .workspace-heading, .task-entry, .task-line {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-related);
+  }
+  .workspace-heading, .task-entry {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .workspace-heading h3 {
+    margin: 0;
+    text-wrap: balance;
+    font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  }
+  [data-task-count] {
+    font-variant-numeric: tabular-nums;
+  }
+  .task-entry {
+    align-items: end;
+  }
+  .task-entry > :first-child {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+  }
+  .task-line {
+    cursor: pointer;
+    padding-block: var(--ui-space-related);
+    border-block-end: 1px solid hsl(var(--line));
+  }
+  .task-line:has(:checked) span {
+    color: hsl(var(--ink-soft));
+    text-decoration: line-through;
+  }
+  [data-task-status] {
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+  }
+</style>

@@ -642,6 +642,12 @@
             "state": "translated",
             "value": "Country code"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de país"
+          }
         }
       }
     },
@@ -868,6 +874,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter a complete phone number."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa un número de teléfono completo."
           }
         }
       }
@@ -1609,6 +1621,23 @@
         }
       }
     },
+    "Modified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modified"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modificado"
+          }
+        }
+      }
+    },
     "Mon": {
       "extractionState": "manual",
       "localizations": {
@@ -1616,6 +1645,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mon"
+          }
+        }
+      }
+    },
+    "More actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More actions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más acciones"
           }
         }
       }
@@ -2142,6 +2188,12 @@
             "state": "translated",
             "value": "Phone number"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de teléfono"
+          }
         }
       }
     },
@@ -2368,6 +2420,23 @@
         }
       }
     },
+    "Reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer"
+          }
+        }
+      }
+    },
     "Reset filters": {
       "extractionState": "manual",
       "localizations": {
@@ -2510,6 +2579,12 @@
             "state": "translated",
             "value": "Search countries"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar países"
+          }
         }
       }
     },
@@ -2598,6 +2673,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Select country"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar país"
           }
         }
       }
@@ -3030,6 +3111,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toggle color theme"
+          }
+        }
+      }
+    },
+    "Toggle zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle zoom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternar zoom"
           }
         }
       }

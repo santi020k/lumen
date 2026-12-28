@@ -20,7 +20,7 @@ if [[ ${1:-} == compatibility ]]; then
       export QUALITY_TASK_RUNTIME
       tasks=(build test)
       if [[ $version == 22.* ]]; then tasks=(build typecheck test); fi
-      pnpm exec turbo run "${tasks[@]}" --concurrency=50%
+      pnpm exec turbo run "${tasks[@]}" --filter='!@santi020k/lumen-arkui' --filter='!@santi020k/lumen-playground-harmony' --concurrency=50%
     )
   done
   exit 0

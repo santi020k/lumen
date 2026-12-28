@@ -9,9 +9,71 @@ type ShowcaseProject = {
   stack: string
 } & ({ href: `https://${string}`; status: 'site' | 'redesign' } | { href: null; status: 'preview' })
 
-// The first project leads Community. The first three appear on the homepage.
+// Editorial order for Community and the homepage. The first four are the homepage feature:
+// PostLens leads, then Between Contractions, RoadScore and the Santiago Molina portfolio.
+// The other live sites, redesigns and preview-only projects follow.
 // A redesign links to the existing site. A preview has only local screenshots.
 const projects = [
+  {
+    id: 'postlens',
+    category: 'Photo editing',
+    component: 'ImageComparison',
+    description: 'Drag a divider across a landscape to compare the original photo with the suggested edit.',
+    href: 'https://postlens.santi020k.com/#result',
+    name: 'PostLens',
+    stack: 'Astro · SwiftUI',
+    status: 'site'
+  },
+  {
+    id: 'between',
+    category: 'Contraction timer',
+    component: 'DeviceFrame',
+    description: 'Switch between iPhone and Android frames to see the same timer on each platform.',
+    href: 'https://between.santi020k.com/',
+    name: 'Between Contractions',
+    stack: 'Astro · SwiftUI · Compose',
+    status: 'redesign'
+  },
+  {
+    id: 'roadscore',
+    category: 'Road trip game',
+    component: 'AnimatedNumber',
+    description: 'Animated counters show how many cards are in the deck and how many ways passengers can score.',
+    href: 'https://roadscore.santi020k.com/',
+    name: 'RoadScore',
+    stack: 'Astro · React Native',
+    status: 'redesign'
+  },
+  {
+    id: 'website',
+    category: 'Portfolio',
+    component: 'SplitText',
+    description: 'An animated headline shares the page with a compact index of client work and independent projects.',
+    href: 'https://santi020k.com/portfolio/',
+    name: 'Santiago Molina',
+    stack: 'Astro',
+    status: 'site'
+  },
+  {
+    id: 'coolstead',
+    category: 'Mac utility',
+    component: 'ScrollReveal',
+    description: 'Scroll past the cooling fan to see how a video export affects the temperature of a Mac.',
+    href: 'https://coolstead.santi020k.com/',
+    name: 'Coolstead',
+    stack: 'Astro · SwiftUI',
+    status: 'site'
+  },
+  {
+    id: 'pawl',
+    category: 'Code quality',
+    component: 'Tabs',
+    description: 'Package manager tabs swap the install command and remember your choice for the next visit.',
+    href: 'https://pawl.santi020k.com/',
+    name: 'Pawl',
+    stack: 'Astro',
+    status: 'site'
+  },
   {
     id: 'el-culto',
     category: 'Community',
@@ -33,74 +95,14 @@ const projects = [
     status: 'site'
   },
   {
-    id: 'kinjar',
-    category: 'Family finance',
-    component: 'Progress',
-    description: 'Kids set aside practice coins for a bike and watch a progress bar fill as they save.',
-    href: null,
-    name: 'KinJar',
-    stack: 'Astro · React Native',
-    status: 'preview'
-  },
-  {
-    id: 'roadscore',
-    category: 'Road trip game',
-    component: 'AnimatedNumber',
-    description: 'Animated counters show how many cards are in the deck and how many ways passengers can score.',
-    href: 'https://roadscore.santi020k.com/',
-    name: 'RoadScore',
-    stack: 'Astro · React Native',
-    status: 'redesign'
-  },
-  {
-    id: 'postlens',
-    category: 'Photo editing',
-    component: 'ImageComparison',
-    description: 'Drag a divider across a landscape to compare the original photo with the suggested edit.',
-    href: 'https://postlens.santi020k.com/#result',
-    name: 'PostLens',
-    stack: 'Astro · SwiftUI',
-    status: 'site'
-  },
-  {
-    id: 'coolstead',
-    category: 'Mac utility',
-    component: 'ScrollReveal',
-    description: 'Scroll past the cooling fan to see how a video export affects the temperature of a Mac.',
-    href: 'https://coolstead.santi020k.com/',
-    name: 'Coolstead',
-    stack: 'Astro · SwiftUI',
-    status: 'site'
-  },
-  {
-    id: 'stickers',
-    category: 'Sticker gallery',
-    component: 'Dialog',
-    description: 'A dialog shows how Lu and friends from the Modo apps pack look in light and dark chats.',
-    href: null,
-    name: 'Stickers by Santi020k',
-    stack: 'Astro',
-    status: 'preview'
-  },
-  {
-    id: 'pawl',
-    category: 'Code quality',
-    component: 'Tabs',
-    description: 'Package manager tabs swap the install command and remember your choice for the next visit.',
-    href: 'https://pawl.santi020k.com/',
-    name: 'Pawl',
+    id: 'quality',
+    category: 'Repository checks',
+    component: 'CodeTabs',
+    description: 'Code tabs group commands by task, from checking changed files to exporting a report.',
+    href: 'https://quality.santi020k.com/',
+    name: 'Quality',
     stack: 'Astro',
     status: 'site'
-  },
-  {
-    id: 'between',
-    category: 'Contraction timer',
-    component: 'DeviceFrame',
-    description: 'Switch between iPhone and Android frames to see the same timer on each platform.',
-    href: 'https://between.santi020k.com/',
-    name: 'Between Contractions',
-    stack: 'Astro · SwiftUI · Compose',
-    status: 'redesign'
   },
   {
     id: 'fenix',
@@ -113,26 +115,6 @@ const projects = [
     status: 'redesign'
   },
   {
-    id: 'website',
-    category: 'Portfolio',
-    component: 'SplitText',
-    description: 'An animated headline shares the page with a compact index of client work and independent projects.',
-    href: 'https://santi020k.com/portfolio/',
-    name: 'Santiago Molina',
-    stack: 'Astro',
-    status: 'site'
-  },
-  {
-    id: 'quality',
-    category: 'Repository checks',
-    component: 'CodeTabs',
-    description: 'Code tabs group commands by task, from checking changed files to exporting a report.',
-    href: 'https://quality.santi020k.com/',
-    name: 'Quality',
-    stack: 'Astro',
-    status: 'site'
-  },
-  {
     id: 'og',
     category: 'Social images',
     component: 'Badge',
@@ -141,6 +123,26 @@ const projects = [
     name: 'Open Graph',
     stack: 'Astro',
     status: 'redesign'
+  },
+  {
+    id: 'kinjar',
+    category: 'Family finance',
+    component: 'Progress',
+    description: 'Kids set aside practice coins for a bike and watch a progress bar fill as they save.',
+    href: null,
+    name: 'KinJar',
+    stack: 'Astro · React Native',
+    status: 'preview'
+  },
+  {
+    id: 'stickers',
+    category: 'Sticker gallery',
+    component: 'Dialog',
+    description: 'A dialog shows how Lu and friends from the Modo apps pack look in light and dark chats.',
+    href: null,
+    name: 'Stickers by Santi020k',
+    stack: 'Astro',
+    status: 'preview'
   }
 ] as const satisfies readonly ShowcaseProject[]
 
@@ -150,3 +152,6 @@ export const showcaseProjects = projects.map(project => ({
   desktop: { src: `/use-cases/2026-12/${project.id}-1440.webp`, width: 1440, height: 1000 },
   mobile: { src: `/use-cases/2026-12/${project.id}-390.webp`, width: 390, height: 844 }
 }))
+
+/** The four homepage gallery projects, in editorial order. */
+export const featuredShowcaseProjects = showcaseProjects.slice(0, 4)

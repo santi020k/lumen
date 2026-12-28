@@ -163,7 +163,7 @@ fn CodeSamples() -> Element {
     let mut manager = use_signal(|| "cargo".to_string());
     let items = vec![
         CodeTabsItem::new("cargo", "cargo add lumen-dioxus").language("bash"),
-        CodeTabsItem::new("toml", "lumen-dioxus = \"7.1\"").language("toml"),
+        CodeTabsItem::new("toml", "lumen-dioxus = \"7.2\"").language("toml"),
     ];
 
     rsx! {

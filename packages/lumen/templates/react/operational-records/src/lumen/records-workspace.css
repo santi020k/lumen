@@ -1,0 +1,69 @@
+/* Layout only: the records Table stacks rows into cards below 48rem without re-rendering them. */
+.lumen-records-workspace {
+  container-type: inline-size;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+  font-family: var(--ui-font);
+}
+
+.lumen-records-workspace__bar {
+  align-items: center;
+}
+
+.lumen-records-workspace__bar h2 {
+  margin: 0;
+  margin-inline-end: auto;
+}
+
+.lumen-records-workspace__group {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--ui-space-related);
+  padding: var(--ui-space-related);
+}
+
+.lumen-records-workspace__group .lumen-records-workspace__group {
+  border-inline-start: 2px solid hsl(var(--line));
+  padding-inline-start: var(--ui-space-md, 0.75rem);
+}
+
+.lumen-records-workspace__condition,
+.lumen-records-workspace__save {
+  align-items: start;
+  display: grid;
+  gap: var(--ui-space-sm, 0.5rem);
+  grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(8rem, 1.5fr) auto;
+}
+
+.lumen-records-workspace__condition > .ui-field-error {
+  grid-column: 1 / -1;
+}
+
+.lumen-records-workspace__save {
+  align-items: center;
+  grid-template-columns: auto minmax(10rem, 20rem) auto;
+}
+
+.lumen-records-workspace__status:empty {
+  display: none;
+}
+
+.lumen-records-workspace td .ui-input {
+  min-inline-size: 7rem;
+}
+
+@container (max-width: 40rem) {
+  .lumen-records-workspace__condition,
+  .lumen-records-workspace__save {
+    grid-template-columns: 1fr;
+  }
+
+  .lumen-records-workspace td .ui-input {
+    inline-size: 100%;
+  }
+}

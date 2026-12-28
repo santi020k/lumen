@@ -44,6 +44,75 @@
   max-width: 52ch;
 }
 
+/*
+ * Dots stage: a generative orbit field sits behind the hero and keeps clear of the text, while the title
+ * words lean toward a fine pointer and drift slowly. Other themes keep the original hero.
+ */
+.starter-folio-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+:root:not([data-lumen-preset="dots"]) .starter-folio-field {
+  display: none;
+}
+
+:root[data-lumen-preset="dots"] .starter-folio-field {
+  inset: auto 0 4% auto;
+  width: min(100%, 32rem);
+  height: 58%;
+  mask-image: linear-gradient(transparent, black 42%, black 85%, transparent);
+}
+
+@media (min-width: 72rem) {
+  :root[data-lumen-preset="dots"] .starter-folio-field {
+    inset: 0 0 auto auto;
+    width: 42%;
+    height: 82%;
+    mask-image: linear-gradient(90deg, transparent, black 28%);
+  }
+}
+
+@media (max-width: 42rem) {
+  :root[data-lumen-preset="dots"] .starter-folio-hero .ui-hero__aside {
+    padding-block-start: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-lumen-preset="dots"] .starter-folio-stage:not([data-ui-motion="reduce"] *) .ui-split-text__word {
+    --folio-depth: 1;
+
+    display: inline-block;
+    translate: calc(var(--folio-lean-x, 0) * var(--folio-depth) * 0.9rem)
+      calc(var(--folio-lean-y, 0) * var(--folio-depth) * 0.45rem);
+    transition: translate 640ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: starter-folio-drift 7s ease-in-out infinite alternate paused;
+  }
+
+  :root[data-lumen-preset="dots"]
+    .starter-folio-stage:not([data-ui-motion="reduce"] *)
+    .starter-title-quiet
+    .ui-split-text__word {
+    --folio-depth: -0.6;
+
+    animation-delay: -3.5s;
+  }
+
+  /* The drift runs only while the hero is on screen. */
+  :root[data-lumen-preset="dots"]
+    .starter-folio-stage[data-folio-visible]:not([data-ui-motion="reduce"] *)
+    .ui-split-text__word {
+    animation-play-state: running;
+  }
+}
+
+@keyframes starter-folio-drift {
+  to {
+    transform: translateY(-0.04em);
+  }
+}
+
 /* The current-project card stacks under the copy until there is room beside the display title. */
 .starter-folio-hero > .ui-hero__content,
 .starter-folio-hero > .ui-hero__aside {
@@ -585,9 +654,87 @@
   letter-spacing: -0.04em;
 }
 
+.starter-folio-project-link {
+  justify-self: start;
+  margin-block-start: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Only Dots needs a box for the reveal and dissolve masks. Other themes lay out the original art directly. */
+:root:not([data-lumen-preset="dots"]) :is(.starter-folio-art-reveal, .starter-folio-art-dissolve) {
+  display: contents;
+}
+
+/*
+ * Dots previews: the stage settles closer and the front panel lifts while a project has the pointer or
+ * focus. Only when motion is allowed, both by the system and by any `data-ui-motion="reduce"` scope.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-lumen-preset="dots"] .starter-folio-project:not([data-ui-motion="reduce"] *) {
+    --folio-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  :root[data-lumen-preset="dots"] .starter-folio-project:not([data-ui-motion="reduce"] *) .starter-folio-art-stage,
+  :root[data-lumen-preset="dots"]
+    .starter-folio-project:not([data-ui-motion="reduce"] *)
+    .starter-folio-art-float
+    > .starter-folio-art-panel {
+    transition:
+      scale 520ms var(--folio-ease),
+      translate 520ms var(--folio-ease);
+  }
+
+  :root[data-lumen-preset="dots"]
+    .starter-folio-project:not([data-ui-motion="reduce"] *):focus-within
+    .starter-folio-art-stage {
+    scale: 1.03;
+  }
+
+  :root[data-lumen-preset="dots"]
+    .starter-folio-project:not([data-ui-motion="reduce"] *):focus-within
+    .starter-folio-art-float
+    > .starter-folio-art-panel {
+    translate: 0 -6%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  :root[data-lumen-preset="dots"]
+    .starter-folio-project:not([data-ui-motion="reduce"] *):hover
+    .starter-folio-art-stage {
+    scale: 1.03;
+  }
+
+  :root[data-lumen-preset="dots"]
+    .starter-folio-project:not([data-ui-motion="reduce"] *):hover
+    .starter-folio-art-float
+    > .starter-folio-art-panel {
+    translate: 0 -6%;
+  }
+}
+
 /* Services */
 .starter-folio-services .ui-feature-grid__title {
   font-size: 1.0625rem;
+}
+
+/*
+ * Dots curve. ViewProgress paints a muted band whose edges flatten as it crosses the viewport; reduced
+ * motion and older browsers show the resting curve. Other themes keep the flat, ruled section.
+ */
+:root:not([data-lumen-preset="dots"]) .starter-folio-curve {
+  margin-block: 0;
+  padding-block: 0;
+}
+
+:root:not([data-lumen-preset="dots"]) .starter-folio-curve::before {
+  content: none;
+}
+
+:root[data-lumen-preset="dots"] .starter-folio-curve > .starter-section-ruled,
+:root[data-lumen-preset="dots"] .starter-folio-curve + .starter-section-ruled {
+  border-block-start: 0;
 }
 
 /* About */
@@ -839,4 +986,13 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     align-items: start;
   }
+}
+
+:root:not([data-lumen-preset="dots"]) .starter-folio-project-link {
+  display: none;
+}
+
+/* The field already draws the orbit, so Dots drops the static graphic. */
+:root[data-lumen-preset="dots"] .starter-folio-now-graphic {
+  display: none;
 }

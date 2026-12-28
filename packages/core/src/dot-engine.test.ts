@@ -404,6 +404,48 @@ describe('adaptive decorative layers', () => {
     expect(root.querySelector('canvas')).toBeNull()
   })
 
+  it('relays content changes to the scene without clearing an unchanged canvas', () => {
+    const root = mount('<div></div>')
+    const layout = vi.fn()
+    const layer = createDotLayer(root, { layout, draw: () => 'rest' })
+    const width = vi.spyOn(HTMLCanvasElement.prototype, 'width', 'set')
+    const height = vi.spyOn(HTMLCanvasElement.prototype, 'height', 'set')
+
+    layer?.refresh()
+    expect(layout).toHaveBeenCalledTimes(2)
+    expect(width).not.toHaveBeenCalled()
+    expect(height).not.toHaveBeenCalled()
+
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(480)
+    layer?.refresh()
+    expect(layout).toHaveBeenLastCalledWith(480, 200)
+    expect(width).toHaveBeenCalledOnce()
+    expect(height).not.toHaveBeenCalled()
+    layer?.destroy()
+  })
+
+  it('shares a frame budget without delaying input or starving ambient layers', () => {
+    const root = mount('<div></div>')
+    const moving = vi.fn(() => 'move' as const)
+    const drifting = vi.fn(() => 'drift' as const)
+    const first = createDotLayer(root, { layout: vi.fn(), draw: moving })
+    const second = createDotLayer(root, { layout: vi.fn(), draw: drifting })
+    show(true)
+    frameCost = 7
+    run(0.04)
+    expect(drifting).toHaveBeenCalledTimes(1)
+    run(0.04)
+    expect(moving).toHaveBeenCalledTimes(2)
+    expect(drifting).toHaveBeenCalledTimes(1)
+    run(0.04)
+    expect(drifting).toHaveBeenCalledTimes(2)
+    second?.wake()
+    run(0.04)
+    expect(drifting).toHaveBeenCalledTimes(3)
+    first?.destroy()
+    second?.destroy()
+  })
+
   it('wakes resting dots for a tap and stops when the wave ends or motion is reduced', async () => {
     const root = mount('<div></div>')
     const waves: number[] = []

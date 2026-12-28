@@ -28,7 +28,7 @@ const appleGateScript = name => {
 test('Apple required check identities stay present while unaffected modes use Linux', () => {
   assert.match(appleWorkflow, /check: \[react-native, visual, framework-visual\]/u)
 
-  assert.match(appleWorkflow, /check: \[swift-package, watch\]/u)
+  assert.match(appleWorkflow, /check: .*needs\.classify\.outputs\.swift-lanes \|\| '\["swift-package","watch"\]'/u)
 
   assert.match(appleWorkflow, /name: Apple swift\n {4}needs: \[classify, swift-checks\]\n {4}if: always\(\)/u)
 
@@ -169,6 +169,8 @@ test('Apple CLI keeps manual and release qualification full with no changed file
       { event: 'pull_request', branch: 'release/v5.3.0', base: 'HEAD', full: true },
       { event: 'pull_request', branch: 'release/next', base: 'HEAD', full: true },
       { event: 'pull_request', branch: 'feature/button', base: 'HEAD', full: false },
+      { event: 'pull_request', branch: 'release/next', base: 'HEAD', draft: 'true', preview: 'true', full: false },
+      { event: 'pull_request', branch: 'release/next', base: 'HEAD', draft: 'false', preview: 'true', full: true },
       // A draft release pull request defers every Apple gate until it is ready for review.
       { event: 'pull_request', branch: 'release/v7.0.0', base: 'HEAD', draft: 'true', full: false }
     ]) {
@@ -186,6 +188,7 @@ test('Apple CLI keeps manual and release qualification full with no changed file
             HEAD_REF: context.branch,
             GITHUB_REPOSITORY: 'santi020k/lumen',
             HEAD_REPOSITORY: 'santi020k/lumen',
+            APPLE_PREVIEW: context.preview ?? 'false',
             PULL_REQUEST_DRAFT: context.draft ?? 'false'
           }
         }
@@ -200,6 +203,8 @@ test('Apple CLI keeps manual and release qualification full with no changed file
           .map(line => line.split('='))
       )
 
+      if (context.preview === 'true')
+        assert.equal(outputs.reason, context.draft === 'true' ? 'owned-inputs' : 'release-or-manual')
       for (const check of ['swift', 'react-native', 'captures', 'visual', 'framework-visual', 'full']) {
         assert.equal(outputs[check], String(context.full), `${context.branch}/${check}`)
       }
@@ -560,7 +565,7 @@ test('manual release canaries classify every surface without a pull request base
       assert.equal(outputs[surface], 'true', `${surface} must run for a manual canary`)
     }
 
-    assert.equal(JSON.parse(outputs['npm-packages']).length, 10)
+    assert.equal(JSON.parse(outputs['npm-packages']).length, 11)
   } finally {
     await rm(directory, { recursive: true })
   }
@@ -759,20 +764,56 @@ test('Claude sync reads only the approved snapshot published at the pinned ances
   }
 })
 
-test('the HarmonyOS bundle check runs on the built workspace packages in the React Native job', () => {
+test('experimental HarmonyOS checks stay out of default CI, validation and pre-push', async () => {
+  const [packageJson, prePushReactNative, publishArkui] = await Promise.all([
+    readRepositoryFile('package.json'),
+    readRepositoryFile('scripts/pre-push-react-native.sh'),
+    readRepositoryFile('.github/workflows/publish-arkui.yml')
+  ])
+  const { scripts } = JSON.parse(packageJson)
   const job = ci.split('  react-native-captures:\n')[1]?.split(/\n {2}[a-z][a-z-]*:\n/u)[0]
 
   assert.ok(job, 'CI must preserve the React Native job')
 
   assert.match(job, /runs-on: ubuntu-latest/u)
-
   const build = job.indexOf('pnpm --filter @santi020k/lumen-react-native... run build')
-  const bundle = job.indexOf('run: pnpm run check:harmony-bundle')
   const packed = job.indexOf('node scripts/prepare-packed-react-native-canary.mjs')
+  assert.ok(build !== -1 && packed > build, 'Build React Native before the packed canary')
 
-  assert.ok(build !== -1 && build < bundle, 'The HarmonyOS bundle needs the built React Native package')
+  const compatibility = await readRepositoryFile('scripts/pre-push-web.sh')
+  for (const name of ['arkui', 'playground-harmony']) {
+    assert.ok(scripts.test.includes(`--project='!${name}'`))
+    const filter = `--filter='!@santi020k/lumen-${name}'`
+    assert.ok(scripts.typecheck.includes(filter))
+    assert.ok(compatibility.includes(filter))
+  }
+  assert.doesNotMatch(scripts['check:native-contracts'], /check:arkui/u)
+  for (const task of ['check:arkui-examples', 'check:arkui-qr-fixtures', 'test:arkui-harness']) {
+    assert.ok(scripts['check:arkui'].includes(task))
+  }
 
-  assert.ok(bundle < packed, 'The HarmonyOS bundle must resolve workspace packages, not the packed canary')
+  for (const [name, source] of [
+    ['ci.yml', ci],
+    ['validate', scripts.validate],
+    ['validate:repo', scripts['validate:repo']],
+    ['pre-push-react-native.sh', prePushReactNative]
+  ]) {
+    assert.doesNotMatch(source, /check:harmony-bundle|test:arkui-harness|playground-arkui\/scripts/u, name)
+  }
+
+  // The manual scripts remain available for explicit HarmonyOS work.
+  assert.ok(scripts['check:harmony-bundle'])
+  assert.ok(scripts['test:arkui-harness'])
+
+  // An explicit ArkUI publication still tests its harness before requesting licensed runners.
+  const revision = publishArkui.split('\n  revision:\n')[1]?.split('\n  candidate:\n')[0]
+
+  assert.ok(revision, 'The ArkUI workflow must keep its revision gate')
+
+  const approval = revision.indexOf('--require-current-approval')
+  const harness = revision.indexOf('pnpm run check:arkui')
+
+  assert.ok(approval !== -1 && harness > approval, 'The ArkUI harness must run after the approval check')
 })
 
 test('early failures block every expensive CI and release canary lane', () => {
@@ -915,15 +956,29 @@ test('the required build check reports the workspace builds and the accessibilit
 
   assert.ok(gate)
 
-  assert.match(
-    gate,
-    /name: Build and validate \(22\.x\)\n {4}needs: \[classify, build, accessibility\]\n {4}if: always\(\)/u
+  const required = /name: Build and validate \(22\.x\)\n {4}needs:\s*\[([^\]]+)\]\n {4}if: always\(\)/u.exec(gate)
+  assert.ok(required)
+  assert.deepEqual(
+    required[1]
+      .split(',')
+      .map(name => name.trim())
+      .filter(Boolean),
+    [
+      'classify',
+      'build',
+      'accessibility',
+      'native-android',
+      'native-android-device',
+      'browser-contracts',
+      'react-native-captures',
+      'mcp-node-20'
+    ]
   )
 
   // GitHub matches required checks by name, so no other job may report this one.
   assert.equal(ci.match(/name: Build and validate/gu).length, 1)
 
-  const script = gate.split('        run: |\n')[1].replace(/^ {10}/gmu, '')
+  const script = gate.split('        run: |\n')[2].replace(/^ {10}/gmu, '')
   const results = ['success', 'failure', 'cancelled', 'skipped', '']
 
   for (const classification of results) {
@@ -1208,14 +1263,14 @@ for name in $MOCK_FETCHED; do printf deb > "$LUMEN_APT_ARCHIVES/$name"; done
   }
 })
 
-test('shared Quality actions use the published immutable v4.5.1 revision', async () => {
+test('shared Quality actions use the published immutable v4.7.0 revision', async () => {
   for (const name of await readdir(resolve(repositoryRoot, '.github/workflows'))) {
     if (!name.endsWith('.yml')) continue
 
     const workflow = await readRepositoryFile(`.github/workflows/${name}`)
 
     for (const reference of workflow.matchAll(/santi020k\/quality[^\s]*@([a-f0-9]+|v[0-9.]+)/gu)) {
-      assert.equal(reference[1], '92057e0741feb659d2e6b7fc7adea1a91fbea2fb', name)
+      assert.equal(reference[1], '92f825662bcf5fa3a6aeb53151df521149702fbb', name)
     }
   }
 })
@@ -1225,7 +1280,7 @@ test('workflows install the Quality release that .quality-version pins', async (
   const workflow = await readRepositoryFile('.github/workflows/ci.yml')
   const step = workflow.split('uses: santi020k/quality/actions/setup-quality@')[1]?.split('\n      - ')[0]
 
-  assert.equal(pinned, '4.5.1')
+  assert.equal(pinned, '4.7.0')
   assert.ok(step)
   assert.ok(step.includes(`# v${pinned}`))
   // Omitting version and version-file selects .quality-version from the checkout.
@@ -1258,7 +1313,7 @@ test('Quality impact remains shadow planning with explicit full release selectio
   assert.doesNotMatch(ci, /needs:[^\n]*impact/u)
 })
 
-test('docs deployment runs only when Quality plans a change since the last recorded deployment', async () => {
+test('docs deployment runs for a Quality change or a changed live Dots switch', async () => {
   const workflow = await readRepositoryFile('.github/workflows/deploy-docs.yml')
   const quality = await readRepositoryFile('quality.yml')
   const plan = workflow.split('  plan:\n')[1].split('  build:\n')[0]
@@ -1277,7 +1332,12 @@ test('docs deployment runs only when Quality plans a change since the last recor
 
   assert.match(plan, /FORCE: \$\{\{ inputs\.force \|\| false \}\}/u)
 
-  assert.match(plan, /deploy: \$\{\{ steps\.plan\.outputs\.any \}\}/u)
+  assert.match(plan, /id: dots\n\s+run: node \.github\/scripts\/docs-dots-switch\.mjs plan "\$PUBLIC_SITE_URL"/u)
+
+  assert.match(
+    plan,
+    /deploy: \$\{\{ steps\.plan\.outputs\.any == 'true' \|\| steps\.dots\.outputs\.changed == 'true' \}\}/u
+  )
 
   // The history holds gigabytes of old images and generated files that the plan never reads.
   assert.match(plan, /fetch-depth: 0\n\s+filter: blob:none\n/u)
@@ -1296,7 +1356,7 @@ test('docs deployment runs only when Quality plans a change since the last recor
 
   assert.match(quality, /build: false/u)
 
-  assert.match(quality, /"\$QUALITY_DEPLOY_REVISION" > apps\/docs\/cloudflare\/dist\/release\.json/u)
+  assert.match(quality, /revision_file: apps\/docs\/cloudflare\/dist\/release\.json/u)
 
   assert.match(quality, /wrangler pages deploy apps\/docs\/cloudflare\/dist/u)
 
@@ -1519,7 +1579,7 @@ test('path classification uses a partial checkout that still contains its only i
 
     assert.match(
       checkout,
-      /fetch-depth: 0\n(?:\s+#[^\n]*\n)*\s+filter: blob:none\n\s+sparse-checkout: scripts\n/u,
+      /fetch-depth: 0\n(?:\s+#[^\n]*\n)*\s+filter: blob:none\n\s+sparse-checkout: (?:scripts|\|\n +scripts\n +apps\/playground-apple\/scripts)\n/u,
       name
     )
   }
@@ -1592,7 +1652,10 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
   const job = ci.slice(ci.indexOf('\n  browser-contracts:\n'), ci.indexOf('\n  react-native-captures:\n'))
   const manifest = JSON.parse(await readRepositoryFile('package.json'))
 
-  assert.match(job, /lane: \[interactions-1, interactions-2, frameworks, motion\]/u)
+  assert.match(
+    job,
+    /lane: .*needs\.classify\.outputs\.browser-lanes \|\| '\["interactions-1","interactions-2","frameworks","motion"\]'/u
+  )
 
   assert.match(job, /fail-fast: false/u)
 
@@ -1734,7 +1797,9 @@ test('Compose library gates and device checks run as independent jobs', async ()
     '"system-images;android-35;google_apis;x86_64"',
     "run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest",
     "run_phase 'Android consumer install' ./gradlew -p ../../apps/playground-android :app:assembleDebug :app:installDebug",
-    '--compare --platform=android --source=default --tolerance=0.12',
+    'bash ../../scripts/verify-phone-captures.sh android',
+    "if: failure() && matrix.suite == 'captures'",
+    'path: test-results/android-captures.*',
     'name: compose-android-test-reports'
   ]) {
     assert.ok(device.includes(command), command)
@@ -1746,7 +1811,13 @@ test('Compose library gates and device checks run as independent jobs', async ()
   assert.match(device, /name: compose-android-test-reports-\$\{\{ matrix\.suite \}\}/u)
 
   for (const job of [library, device]) {
-    assert.match(job, /if: needs\.classify\.outputs\.android == 'true'/u)
+    const id = job === library ? 'native-android' : 'native-android-device'
+    assert.ok(job.includes(`if: needs.classify.outputs.run-${id} == 'true'`))
+    assert.ok(
+      ci.includes(
+        `run-${id}: \${{ steps.paths.outputs.android == 'true' && steps.incremental.outputs.run-${id} != 'false' }}`
+      )
+    )
 
     assert.match(job, /uses: \.\/\.github\/actions\/compose-gradle-cache\n/u)
 
@@ -1803,10 +1874,11 @@ test('main seeds the shared caches with the exact keys pull request jobs read', 
 
   assert.match(seedGradle, /uses: \.\/\.github\/actions\/compose-gradle-cache\n\s+with:\n\s+lookup-only: "true"\n/u)
 
-  assert.match(
-    seedGradle,
-    /uses: actions\/cache\/save@[a-f0-9]{40}[^\n]*\n(?:\s+[^\n]+\n)*?\s+key: \$\{\{ steps\.gradle\.outputs\.key \}\}/u
-  )
+  const saveGradle = seedGradle.split('      - name: ').find(step => step.includes('uses: actions/cache/save@'))
+
+  assert.ok(saveGradle)
+  assert.match(saveGradle, /uses: actions\/cache\/save@[a-f0-9]{40}/u)
+  assert.match(saveGradle, /^[ \t]+key: \$\{\{ steps\.gradle\.outputs\.key \}\}$/mu)
 
   assert.doesNotMatch(seed, /cache: gradle/u)
 
@@ -1876,7 +1948,7 @@ test('draft release pull requests wait for review before any macOS job', async (
 
   assert.match(appleWorkflow, /PULL_REQUEST_DRAFT: \$\{\{ github\.event\.pull_request\.draft \}\}/u)
 
-  const gate = `if: \${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}`
+  const gate = `if: \${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() &&`
 
   for (const name of ['dioxus.yml', 'gpui-theme.yml', 'figma-plugin.yml']) {
     const workflow = await readRepositoryFile(`.github/workflows/${name}`)
@@ -1887,4 +1959,26 @@ test('draft release pull requests wait for review before any macOS job', async (
       if (job.includes('runs-on: xcode-27')) assert.ok(job.includes(gate), `${name}: ${job.split('\n')[0]}`)
     }
   }
+})
+
+test('the required check rejects missing decisions, failed jobs and unexpected skips', async () => {
+  const policy = JSON.parse(await readRepositoryFile('scripts/incremental-ci.json'))
+  const gate = ci.split('  build-result:\n')[1].split('        run: |\n')[1].split('\n\n')[0]
+  // Accessibility is checked separately against the release flag by the shell gate.
+  const jobs = Object.keys(policy.jobs).filter(job => job !== 'accessibility')
+  const evaluate = (decision, result) => {
+    const outputs = Object.fromEntries(jobs.map(job => [`run-${job}`, decision]))
+    const needs = { classify: { outputs }, ...Object.fromEntries(jobs.map(job => [job, { result }])) }
+
+    return spawnSync(process.execPath, ['-e', gate], {
+      env: { ...process.env, CI_NEEDS: JSON.stringify(needs) }
+    }).status
+  }
+
+  assert.equal(evaluate('true', 'success'), 0)
+  assert.equal(evaluate('false', 'skipped'), 0)
+  assert.equal(evaluate('true', 'skipped'), 1)
+  assert.equal(evaluate('true', 'failure'), 1)
+  assert.equal(evaluate('false', 'cancelled'), 1)
+  assert.equal(evaluate(undefined, 'skipped'), 1)
 })

@@ -1,4 +1,7 @@
 name: Dioxus
+# The PR object in the runs API follows the live branch. Preserve the event base.
+run-name: >-
+  ${{ github.event_name == 'pull_request' && format('PR #{0} · base {1}', github.event.pull_request.number, github.event.pull_request.base.sha) || github.ref_name }}
 
 on:
   pull_request:
@@ -6,6 +9,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - .github/workflows/dioxus.yml
+      - vendor/zbus/zbus-4.4.0/**
       - .github/workflows/publish-dioxus.yml
       - packages/dioxus/**
       - packages/core/styles/**
@@ -32,6 +36,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/dioxus.yml
+      - vendor/zbus/zbus-4.4.0/**
       - .github/workflows/publish-dioxus.yml
       - packages/dioxus/**
       - packages/core/styles/**
@@ -66,6 +71,27 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  plan:
+    name: Select Dioxus checks
+    if: github.event_name == 'pull_request'
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run-compatibility: ${{ steps.plan.outputs.run-compatibility }}
+      run-renderers: ${{ steps.plan.outputs.run-renderers }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/incremental-ci.mjs plan --config scripts/incremental-dioxus.json
+
   crate:
     name: lumen-dioxus crate
     runs-on: ubuntu-latest
@@ -102,7 +128,7 @@ jobs:
 
       # The generators format their output with the workspace's pinned Biome.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
         with:
           cache-save: default-branch
           node-version: 24
@@ -144,7 +170,9 @@ jobs:
         run: cargo package --locked
 
   compatibility:
+    needs: plan
     name: MSRV, WebAssembly and binary sizes
+    if: ${{ !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-compatibility != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
@@ -205,9 +233,10 @@ jobs:
           done
 
   renderers:
+    needs: plan
     name: Native and desktop gallery
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
-    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-renderers != 'false') }}
     runs-on: xcode-27
     timeout-minutes: 40
     env:

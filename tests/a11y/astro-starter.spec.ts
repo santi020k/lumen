@@ -38,6 +38,17 @@ test('starter offers npm and pnpm setup without requiring a ZIP download', async
   }
 })
 
+test('starter download and docs links have distinct phone touch targets', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/starters/astro')
+  const links = page.locator('.starter-landing-closing-run a')
+  await expect(links).toHaveCount(2)
+  for (const link of await links.all()) {
+    await expect(link).toBeVisible()
+    expect(await link.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+  }
+})
+
 test.describe('static starter', () => {
   test.use({ javaScriptEnabled: false })
 
@@ -61,6 +72,84 @@ test('the mobile header reserves its collapsed height and recovers if scripts fa
   const navigation = page.getByRole('navigation', { name: 'Template previews', includeHidden: true })
   await expect(navigation).toBeHidden()
   await expect(navigation).toBeVisible()
+})
+
+test('Dots preview and motion pause follow keyboard users across templates', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/starters/astro')
+  const root = page.locator('html')
+  await expect(root).toHaveAttribute('data-starter-family', 'harbor')
+  await expect(page.locator('.starter-beacon')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Try Dots' }).press('Enter')
+  await expect(page.locator('.starter-beacon canvas')).toBeVisible()
+  const pause = page.getByRole('button', { name: 'Pause motion' })
+  await pause.press('Space')
+  await expect(root).toHaveAttribute('data-ui-motion', 'reduce')
+
+  for (const [route, selector] of [
+    ['dashboard', '[data-slot="dot-counter"]'],
+    ['portfolio', '[data-curve="both"]'],
+    ['blog', '[data-slot="dot-poster"]'],
+    ['blog/start-with-the-page-you-need', '[data-slot="dot-reading-progress"]'],
+    ['ecommerce', '[data-slot="dot-burst"]']
+  ] as const) {
+    await page.goto(`/starters/astro/${route}`)
+    await expect(root).toHaveAttribute('data-starter-family', 'dots')
+    await expect(root).toHaveAttribute('data-ui-motion', 'reduce')
+    await expect(page.locator(`${selector}:visible`).first()).toBeVisible()
+  }
+
+  await page.goto('/starters/astro')
+  await pause.press('Space')
+  await page.getByRole('button', { name: 'Try Harbor' }).press('Enter')
+  await expect(root).toHaveAttribute('data-starter-family', 'harbor')
+  await expect(page.locator('.starter-beacon')).toBeHidden()
+})
+
+test('Dots pairs motion with readable data and keeps the visitor’s palette', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/starters/astro')
+  await page.getByRole('button', { name: 'Try Dots' }).click()
+  const brand = () => page.locator('html').evaluate(root => getComputedStyle(root).getPropertyValue('--brand'))
+  const selected = await brand()
+  await expect(page.locator('.starter-tide path').first()).toHaveCSS('animation-name', 'none')
+  await page.goto('/starters/astro/dashboard')
+  const card = page.locator('[data-starter-revenue]:visible')
+  await expect(card).toHaveCount(1)
+  await expect(card.getByRole('heading', { name: 'Revenue flow' })).toBeVisible()
+  await page.locator('#starter-period-trigger').click()
+  await page.getByRole('option', { name: 'Last 7 days' }).click()
+  await expect(card).toContainText('Last 7 days')
+  await expect(card.locator('[data-slot="dot-chart"]')).toBeVisible()
+  expect(await brand()).toBe(selected)
+  await page.goto('/starters/astro/portfolio')
+  const project = page.locator('.starter-folio-project-link').first()
+  await project.focus()
+  await expect(project).toBeFocused()
+  await expect(page.locator('[data-project-dissolve]').first()).toHaveAttribute('data-phase', /[0-9]+/u)
+  await page.goto('/starters/astro/blog')
+  await expect(page.locator('.starter-cover-field')).toHaveCount(1)
+  await expect(page.locator('.starter-cover-poster').first()).toHaveAttribute('data-seed', /start-with-the-page/u)
+  await page.goto('/starters/astro/ecommerce')
+  await page.getByRole('button', { name: 'Add to bag' }).first().click()
+  await expect(page.locator('[data-store-bag-dots] [data-dot-word]')).toHaveText('1')
+  expect(await brand()).toBe(selected)
+})
+
+test('the Dots storefront hero shows the solid lamp without dot overlays', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    localStorage.setItem('lumen-starter-family', 'dots')
+  })
+  await page.goto('/starters/astro/ecommerce')
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'dots')
+  const stage = page.locator('[data-store-stage]')
+  await expect(stage.locator('[data-slot="dot-morph"]')).toHaveCount(0)
+  const lamp = stage.getByRole('img', { name: 'Illustration of the arc table lamp' })
+  await expect(lamp).toBeVisible()
+  await expect(lamp.locator('.starter-art-object')).toHaveCSS('opacity', '1')
+  await expect(lamp.locator('#starter-arc-glass')).toHaveCount(1)
+  await expect(lamp.locator('.starter-art-body')).toHaveCSS('fill', /#starter-arc-glass/u)
 })
 
 test('cycling the illustrated preview wraps and updates the header and gallery', async ({ page }) => {
@@ -291,18 +380,22 @@ test('dashboard periods and portfolio categories update the visible content', as
   await expect(page.locator('[data-project-category]:visible')).toHaveCount(4)
 })
 
-test('the workspace starter keeps Dots when switching from light to dark', async ({ page }) => {
+test('the starter keeps Lumen colors and the Dots texture when switching modes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' })
   await page.goto('/starters/astro')
   await page.locator('#starter-theme-trigger').click()
   await page.getByRole('option', { name: 'Dots', exact: true }).click()
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-lumen-preset', 'dots')
-  await expect(root).toHaveCSS('--brand-solid', '22 96% 38%')
+  await expect(root).toHaveCSS('--canvas', '240 20% 98%')
+  await expect(root).toHaveCSS('--brand', '250 72% 52%')
+  await expect(root).toHaveCSS('--brand-solid', '240 16% 12%')
   await expect(page.locator('body')).toHaveCSS('background-image', /radial-gradient/u)
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   await expect(root).toHaveAttribute('data-lumen-preset', 'dots')
-  await expect(root).toHaveCSS('--brand-solid', '26 100% 60%')
+  await expect(root).toHaveCSS('--canvas', '240 12% 7%')
+  await expect(root).toHaveCSS('--brand', '250 100% 80%')
+  await expect(root).toHaveCSS('--brand-solid', '240 12% 96%')
 })
 
 test('starter copy counts the themes the picker offers', async ({ page }) => {
@@ -368,7 +461,10 @@ test('storefront filters categories and adds from a quick view', async ({ page }
   const quickView = page.getByRole('dialog', { name: 'Arc table lamp' })
   await expect(quickView).toBeVisible()
   await quickView.getByRole('button', { name: 'Add to bag, Arc table lamp' }).click()
+  await expect(quickView.getByRole('status')).toContainText('1 in your bag')
+  await quickView.getByRole('button', { name: 'View bag' }).click()
   await expect(quickView).toBeHidden()
+  await expect(page.locator('#bag')).toBeFocused()
   await expect(page.locator('[data-cart-count]')).toHaveText('1')
   await expect(page.locator('[data-cart-total]')).toContainText('$89.00')
 })

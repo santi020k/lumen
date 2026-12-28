@@ -67,6 +67,33 @@ In Dioxus, browsers and webviews animate `ToastViewport`, sorted tables with up 
 records, tag removals and keyed `MotionGroup` children. Dioxus Native and reduced motion apply
 the new order immediately.
 
+### Curved sections and headings
+
+Try [Motion Studio](https://lumen.santi020k.com/docs/motion-playground#motion-studio) with your
+own heading. Start with a regular section and add a curve to its top, bottom or both edges.
+
+```astro
+<ViewProgress as="section" data-curve="both" data-surface="surface"
+  style="--ui-curve-depth: 8rem; --ui-curve-rest: 1rem; --ui-curve-range: 80vh">
+  <SplitText as="h2" text="Selected work" by="char" trigger="visible"
+    data-effect="wave" duration="entrance" stagger={25} maxDelay={900} />
+</ViewProgress>
+```
+
+Use `canvas`, `surface` or `surface-muted` to match the surrounding theme. Each edge changes
+depth as it travels up the screen and reverses on the way back. Set `--ui-curve-overlap` only
+where the previous section has enough empty space. Inside a scrolling preview, use a length
+relative to that preview for `--ui-curve-range`. Keep the heading and its controls in normal flow.
+The [optional Astro hero](../apps/docs/src/components/MotionHero.astro) takes a title and an
+array of local image URLs. It keeps the images hidden on phones and with motion paused.
+
+Choose `wave`, `ripple`, `cascade`, `blur`, `roll`, `scatter` or `dots` for `data-effect`.
+Use `data-direction="reverse"` to change the order. Choose `trigger="load"` for an opening or
+`trigger="visible"` for a one-time entrance. For reversible scroll motion, use `trigger="none"`
+and `data-scrub="true"` on the same heading. Keep a single accessible text label. With reduced
+motion, headings stay readable and the curve stays still. One-time reveals in the shared web
+controller also skip delays after a fast window scroll or anchor jump.
+
 ### Living icons
 
 Set `living` on `Icon` and let the control supply the current `state`. The glyph stays decorative
@@ -154,9 +181,9 @@ rules override them; remove those rules when adopting the presets.
 Set `indicator` on `Tabs` to add a moving decorative selection underline while retaining the existing
 keyboard and focus behavior. Manual integrations can use `bindLumenTabIndicator` and its cleanup.
 
-Import `@santi020k/lumen/styles/motion.css` to opt into native disclosure resizing. It uses
-`interpolate-size` when available; unsupported browsers open
-immediately. Existing button loading and status compositions provide pending/success feedback.
+Accordion and Collapsible resize their content by default in browsers with
+`interpolate-size` and `::details-content`. Other browsers open and close immediately.
+Import `@santi020k/lumen/styles/motion.css` for the broader CSS reduction scope. Existing button loading and status compositions provide pending/success feedback.
 All animation respects the system reduced-motion preference. A subtree with `data-ui-motion="reduce"`
 provides an additional static preview; it never overrides a system preference to enable motion.
 
@@ -293,6 +320,24 @@ accessible name. The editors preserve native input and change events.
 [Dot Studio](https://lumen.santi020k.com/dots) exports editable project files, interactive HTML
 and silent visual formats. Source files stay on your device. A shared URL contains the actual text,
 drawing, color samples and audio levels. For long or sensitive presets use a local project file.
+
+#### Remix a layered scene
+
+Open **Presets** and choose **Cosmic Lumen** to start with lettering over a spiral galaxy and
+a field of stars. **Layers** shows the foreground first and up to three backgrounds in front-to-back
+order. The foreground follows the scene strip. Each background repeats across the sequence.
+
+Select a background and choose **Edit layer** to change its source, style, motion, cycle length
+or keyframes. **Foreground** returns to the selected scene. Use the up and down buttons to move
+a background, or press Space on its handle, move with the arrow keys and press Space again to
+drop it. Escape cancels a move. **Lock** protects a layer from edits. **Hide** leaves it in the
+local project and removes it from previews, links, component code and exports.
+
+The docs site and playground use the same `DotStudio.astro` editor. Its `studioUrl` and `embedUrl`
+props accept paths or absolute HTTP(S) URLs and default to `/dots` and `/dots/embed`. The editor
+reads public presets such as `?preset=cosmic-lumen` and `?mode=text&word=Lumen` only on the
+configured Studio route. An embedded playground can supply `initialScenes` instead. A shared
+`#mode=` fragment takes priority over both. Anyone with the link can read its visible artwork.
 
 ### Dotted lettering and artwork
 

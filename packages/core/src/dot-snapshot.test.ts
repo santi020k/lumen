@@ -91,6 +91,19 @@ describe('renderLumenDotSnapshot', () => {
     expect(doc.querySelector('title')?.textContent).toBe(hostile)
   })
 
+  it('serializes every markup character as an entity and keeps hostile labels out of ids', () => {
+    const svg = renderLumenDotSnapshot({ label: `&<>"' x="1`, word: '&<>' })
+    const id = /aria-labelledby="(lumen-dots-[0-9a-z]+)-title"/u.exec(svg)?.[1]
+
+    expect(svg).toContain(`<title id="${id}-title">&amp;&lt;&gt;&quot;&apos; x=&quot;1</title>`)
+    expect(svg).toContain('>&amp;&lt;&gt;</text>')
+    expect(svg).not.toContain('&amp;amp;')
+    expect(Array.from(parse(svg).querySelectorAll('[id]'), element => element.id)).toEqual([
+      `${id}-title`,
+      `${id}-word`
+    ])
+  })
+
   it('drops characters XML forbids and bidirectional overrides', () => {
     const svg = renderLumenDotSnapshot({ word: 'A\u0000\u0007\u202e\ud800B\uffff\u2066C' })
 

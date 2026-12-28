@@ -1,5 +1,5 @@
 import { dotDetailWeight } from './dot-clock.js'
-import { createDotLayer, type DotLayer, type DotScene, markDots } from './dot-engine.js'
+import { createDotLayer, type DotLayer, type DotScene, markDots, watchDotFonts } from './dot-engine.js'
 import { layoutDotPattern } from './dot-field-pattern.js'
 import {
   type DotFieldRipple,
@@ -13,12 +13,12 @@ import {
 import { normalizeLumenDotDensity, normalizeLumenDotFieldPattern } from './dot-options.js'
 import { readDotQuietRects } from './dot-regions.js'
 
-/** Follows a mouse or pen over an area and reports clicks, including ones made from the keyboard. */
+/** Track mouse, pen and keyboard activation. */
 const trackPointer = (
   area: HTMLElement,
   origin: HTMLElement,
   onMove: (x: number, y: number) => void,
-  onClick: (x: number, y: number) => void
+  onClick: (x: number, y: number, triggered: boolean) => void
 ): (() => void) => {
   const abort = new AbortController()
   const { signal } = abort
@@ -27,6 +27,10 @@ const trackPointer = (
     const bounds = origin.getBoundingClientRect()
 
     return [x - bounds.left, y - bounds.top]
+  }
+
+  const center = (box: DOMRect, triggered: boolean): void => {
+    onClick(...from(box.left + box.width / 2, box.top + box.height / 2), triggered)
   }
 
   area.addEventListener(
@@ -48,15 +52,12 @@ const trackPointer = (
   area.addEventListener(
     'click',
     event => {
-      if (event.detail > 0 || !(event.target instanceof Element)) {
-        onClick(...from(event.clientX, event.clientY))
+      const target = event.target instanceof Element ? event.target : null
+      const trigger = target?.closest('[data-ui-dot-ripple]')
 
-        return
-      }
-
-      const bounds = event.target.getBoundingClientRect()
-
-      onClick(...from(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2))
+      if (trigger && area.contains(trigger)) center(trigger.getBoundingClientRect(), true)
+      else if (event.detail > 0 || !target) onClick(...from(event.clientX, event.clientY), false)
+      else center(target.getBoundingClientRect(), false)
     },
     { signal }
   )
@@ -91,7 +92,7 @@ const watchContent = (area: HTMLElement, skip: HTMLElement, onChange: () => void
 
 /** Draws a DotField and updates its pattern when the options change. */
 export const bindLumenDotField = (root: HTMLElement): (() => void) => {
-  // A backdrop fills its parent, so the parent's content and pointer are the ones that matter.
+  // Backdrops follow the parent's content and pointer.
   const area = root.hasAttribute('data-backdrop') ? (root.parentElement ?? root) : root
   const layerHost = root.querySelector<HTMLElement>(':scope > .ui-dot-field__dots') ?? root
   const isOn = (name: 'calm' | 'interactive'): boolean => root.dataset[name] !== 'false'
@@ -129,8 +130,7 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
 
       let index = 0
       for (const dot of dots) {
-        // On a slow device the field thins out. A skipped dot costs nothing; a fading one keeps
-        // its full motion so it reappears in place.
+        // Keep fading dots moving so they reappear in place.
         const weight = dotDetailWeight(detail, index)
         index += 1
 
@@ -151,11 +151,11 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
 
         lift += near * 0.7
 
-        // A resting pointer can keep the dots displaced at the slower background rate.
+        // Resting pointers still displace dots.
         if (Math.abs(dx) + Math.abs(dy) > 0.2) moving = true
 
         if ('depth' in dot) {
-          // Front-facing strands carry the most ink. Keep the back of the mesh translucent.
+          // Keep rear strands translucent.
           batch.add(
             tone,
             (0.12 + dot.depth * 0.88) * weight,
@@ -212,19 +212,20 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
 
         layer.wake()
       },
-      (x, y) => {
-        if (!isOn('interactive')) return
+      (x, y, triggered) => {
+        if (!triggered && !isOn('interactive')) return
 
         ripples = [...ripples.slice(1 - dotFieldMotion.rippleLimit), { age: 0, x, y }]
 
         layer.wake()
       }
     ),
-    watchContent(area, layerHost, layer.refresh)
+    watchContent(area, layerHost, layer.refresh),
+    // Text lines move when web fonts arrive. Only a calm field reads them.
+    watchDotFonts(root, () => {
+      if (isOn('calm')) layer.refresh()
+    })
   ]
-
-  // Text lines move when web fonts arrive.
-  root.ownerDocument.fonts?.ready.then(layer.refresh).catch(() => undefined)
 
   const options = new MutationObserver(layer.refresh)
 

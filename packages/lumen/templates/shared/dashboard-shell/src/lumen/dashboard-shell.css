@@ -1,9 +1,9 @@
 /*
  * Atlas dashboard shell. Lumen components own their surfaces, controls, and type; these rules only
  * place them. Every color, radius, and space comes from the selected theme. From 48rem, the
- * Sidebar's fixed breakpoint, the sidebar stays beside the content; below it, the Sidebar is its own
- * off-canvas sheet that the header menu button opens, so keep any sidebar placement inside the 48rem
- * query.
+ * Sidebar's fixed breakpoint, the sidebar stays beside the content, as a compact icon-over-label rail
+ * up to 64rem and a full sidebar from there; below 48rem, the Sidebar is its own off-canvas sheet
+ * that the header menu button opens, so keep any sidebar placement inside the 48rem queries.
  */
 .lumen-dashboard-shell {
   min-height: 100dvh;
@@ -121,16 +121,24 @@
   min-height: 18rem;
 }
 
-/* The header search moves into the sidebar sheet where it no longer fits beside the title. */
+/*
+ * One header search at every width keeps its draft and focus across resizes. Below 30rem the page
+ * header already names the page, so the bar's title hides and the search fills the space left
+ * between the menu and account buttons. The Elements host is a flex item, so it sizes the same way.
+ */
 @media (width < 30rem) {
-  .lumen-dashboard-shell__search {
+  .lumen-dashboard-shell__header [data-slot="app-header-title"] {
     display: none;
   }
-}
 
-@media (width >= 30rem) {
-  .lumen-dashboard-shell__sidebar-search {
-    display: none;
+  .lumen-dashboard-shell__header [data-slot="app-header-actions"],
+  .lumen-dashboard-shell__search {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .lumen-dashboard-shell__search {
+    width: auto;
   }
 }
 
@@ -159,5 +167,76 @@
   /* The persistent sidebar replaces the menu button, so its empty header slot leaves no gap. */
   .lumen-dashboard-shell__header [data-slot="app-header-leading"] {
     display: none;
+  }
+}
+
+/*
+ * Tablet rail. The same Sidebar and links narrow to icon-over-label items, so the order, active
+ * state, badges, and focus path match every other width. Labels wrap instead of truncating.
+ */
+@media (48rem <= width < 64rem) {
+  .lumen-dashboard-shell {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+
+  .lumen-dashboard-shell__sidebar {
+    --ui-sidebar-gap: var(--ui-space-lg);
+
+    padding: var(--ui-space-md) var(--ui-space-xs);
+  }
+
+  /* Only the mark shows; its own font size keeps the letter, and the name stays readable for assistive tech. */
+  .lumen-dashboard-shell__sidebar-header {
+    justify-content: center;
+  }
+
+  .lumen-dashboard-shell__brand {
+    justify-content: center;
+    padding-inline: 0;
+    font-size: 0;
+  }
+
+  .lumen-dashboard-shell__nav a {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--ui-space-xs);
+    min-height: 3.5rem;
+    padding: var(--ui-space-xs);
+    font-size: var(--ui-text-caption);
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .lumen-dashboard-shell__nav [data-slot="sidebar-item-text"] {
+    flex: none;
+    width: 100%;
+  }
+
+  .lumen-dashboard-shell__nav [data-slot="sidebar-item-label"] {
+    hyphens: auto;
+  }
+
+  /* The badge sits on the icon's corner so it doesn't push the label. */
+  .lumen-dashboard-shell__nav [data-slot="sidebar-item-badge"] {
+    position: absolute;
+    inset-block-start: var(--ui-space-xs);
+    inset-inline-start: calc(50% + 0.375rem);
+    margin: 0;
+  }
+
+  .lumen-dashboard-shell__account {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  /* The account name stays in the accessibility tree while only the avatar shows. */
+  .lumen-dashboard-shell__account-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

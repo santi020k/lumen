@@ -25,8 +25,12 @@ or `"7.0.0"` and defaults to `"7.0.0"`. A project-scoped local server can omit
 `lumen_get_migration` when it detects no older Lumen dependency. Use `--target all` to expose it.
 For Lumen 6 or 7, use a matching local `lumen_validate` on changed Astro,
 React, and Elements files to find removed props, exports, and icon aliases, and resolve icon
-replacements with `lumen_search_icons`. If shell execution is unavailable, inspect a
-supplied target-CLI preview and report remaining commands as unverified.
+replacements with `lumen_search_icons`. From the 7.2 CLI, `lumen upgrade --preview --version
+<target>` prints the dependency diff, moved or removed imports and the next commands without
+changing files; it exits 1 when a source change is required. For a visual check, pass matching
+`--before` and `--after` screenshots with `--out` for an offline comparison; the report embeds
+both images, so treat it as private when they show private data. If shell execution is unavailable, inspect a supplied target-CLI
+preview and report remaining commands as unverified.
 
 Apply only the reviewed migration scope. Use `--apply` for supported deterministic edits; inspect
 their diff. Use the target release manifest for individual package pins and update the lock file with the

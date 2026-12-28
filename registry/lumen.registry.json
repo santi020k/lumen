@@ -818,7 +818,7 @@
     },
     {
       "name": "dashboard-shell",
-      "description": "App frame with top bar, search, avatar, sidebar navigation drawer on phones and page header",
+      "description": "App frame with sidebar navigation, a tablet rail, a phone drawer, search and a page header",
       "type": "recipe",
       "components": [
         "AppHeader",
@@ -1011,8 +1011,15 @@
       }
     },
     {
+      "name": "workspace-panels",
+      "description": "Resizable workspace with independent scrolling, collapsible details and saved widths",
+      "type": "recipe",
+      "components": ["WorkspacePanel", "Resizable", "ScrollArea", "Button"],
+      "files": ["docs/consumer-ui-recipes.md"]
+    },
+    {
       "name": "operational-records",
-      "description": "Responsive records table with sort buttons, expandable rows, row action menu and edit dialog",
+      "description": "Responsive records table and edit dialog, with filters, paste and undo in React",
       "type": "recipe",
       "components": ["DataTable", "DropdownMenu", "Dialog", "Button"],
       "files": ["docs/consumer-ui-recipes.md"]
@@ -1361,6 +1368,42 @@
       }
     },
     {
+      "name": "recoverable-form",
+      "description": "Multi-step project request with optional local drafts, validation and retry",
+      "type": "recipe",
+      "components": [
+        "Alert",
+        "Button",
+        "Card",
+        "CardContent",
+        "CardDescription",
+        "CardHeader",
+        "CardTitle",
+        "Checkbox",
+        "Descriptions",
+        "ErrorSummary",
+        "Field",
+        "FieldError",
+        "Form",
+        "Input",
+        "Label",
+        "RadioGroup",
+        "Stepper",
+        "Textarea"
+      ],
+      "files": ["docs/consumer-ui-recipes.md"],
+      "setup": {
+        "react": {
+          "dependencies": ["@santi020k/lumen-react"],
+          "instructions": [
+            "Import the React foundation once. Replace the sample onCheckName and onSubmit handlers.",
+            "Assign a separate draftId per account and form. Limit draftFields to non-sensitive answers.",
+            "Use onDirtyChange with your router to guard in-app navigation."
+          ]
+        }
+      }
+    },
+    {
       "name": "adaptive-overlay",
       "description": "Button-triggered dialog that is centered on wide screens and a bottom drawer on phones",
       "type": "recipe",
@@ -1642,6 +1685,54 @@
       "type": "component",
       "description": "Triggers primary, secondary, destructive, and quiet actions.",
       "category": "Actions",
+      "contract": {
+        "imports": {
+          "astro": "import Button from '@santi020k/lumen-astro/components/Button.astro'",
+          "react": "import { Button } from '@santi020k/lumen-react/components/button'",
+          "elements": "import { defineLumenButton } from '@santi020k/lumen-elements/components/button'"
+        },
+        "usage": {
+          "astro": "<Button type=\"submit\">Save</Button>",
+          "react": "<Button type=\"submit\">Save</Button>",
+          "elements": "<lumen-button>Save</lumen-button>"
+        },
+        "props": [
+          {
+            "name": "variant",
+            "type": "default | destructive | ghost | link | outline | secondary",
+            "default": "default"
+          },
+          {
+            "name": "size",
+            "type": "default | sm | lg | icon",
+            "default": "default"
+          },
+          {
+            "name": "tone",
+            "type": "danger | success"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "liquid",
+            "type": "boolean",
+            "default": "false"
+          }
+        ],
+        "composition": [
+          "Give icon-only buttons an accessible name.",
+          "Register the custom element with defineLumenButton() before use.",
+          "Load UIPrimitives for Astro loading and liquid interactions."
+        ]
+      },
       "files": ["packages/astro/components/Button.astro", "packages/astro/styles/lumen.css"],
       "dependencies": ["styles"]
     },

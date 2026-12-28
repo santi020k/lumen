@@ -273,6 +273,64 @@ test('Rating selects a star by click and key, submits it and resets', async () =
   expect([score(), checked()]).toEqual(['2', 2])
 })
 
+test('Rating notifies its form only when the user changes the score', async () => {
+  const seen: string[] = []
+  const render = (value?: number) => {
+    root.render(
+      <form>
+        <Rating aria-label="Rate" defaultValue={2} name="score" />
+        <Rating aria-label="Fixed" name="fixed" onValueChange={() => undefined} value={value ?? 1} />
+      </form>
+    )
+  }
+
+  await run(() => {
+    render()
+  })
+
+  const form = query('form', HTMLFormElement)
+
+  for (const type of ['input', 'change']) {
+    form.addEventListener(type, () => {
+      const score = new FormData(form).get('score')
+
+      if (typeof score !== 'string') throw new Error('Expected a rating value')
+
+      seen.push(`${type}:${score}`)
+    })
+  }
+
+  const stars = [...container.querySelectorAll<HTMLButtonElement>('[aria-label="Rate"] [role="radio"]')]
+
+  expect(seen).toEqual([])
+
+  await run(() => stars[3]?.click())
+  expect(seen).toEqual(['input:4', 'change:4'])
+
+  // The same star again, a reset and a new controlled value are not edits.
+  await run(() => stars[3]?.click())
+  await run(() => {
+    form.reset()
+  })
+  await run(() => {
+    render(3)
+  })
+  expect(seen).toEqual(['input:4', 'change:4'])
+
+  await run(() => {
+    stars[1]?.focus()
+    stars[1]?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowRight' }))
+  })
+  expect(seen).toEqual(['input:4', 'change:4', 'input:3', 'change:3'])
+
+  // A controlled Rating whose value the app keeps stays silent.
+  await run(() => container.querySelectorAll<HTMLButtonElement>('[aria-label="Fixed"] [role="radio"]')[4]?.click())
+  await run(() => {
+    render(5)
+  })
+  expect(seen).toEqual(['input:4', 'change:4', 'input:3', 'change:3'])
+})
+
 test('Rating keeps a controlled score and presents a read-only one as an image', async () => {
   await run(() => {
     root.render(<Rating value={3} />)
@@ -289,4 +347,29 @@ test('Rating keeps a controlled score and presents a read-only one as an image',
   expect(rating.getAttribute('role')).toBe('img')
   expect(rating.getAttribute('aria-label')).toBe('3 out of 5')
   expect(container.querySelector('[role="radio"]')).toBeNull()
+})
+
+test('DateRangePicker applies the opposite endpoint to the open calendar', async () => {
+  const change = vi.fn()
+  await run(() => {
+    root.render(
+      <DateRangePicker onRangeChange={change}>
+        <DatePicker aria-label="Start" defaultValue="2027-03-10" />
+        <DatePicker aria-label="End" defaultValue="2027-03-15" min="2027-03-01" />
+      </DateRangePicker>
+    )
+  })
+  await run(() => {
+    query('[data-range-part="end"] [data-ui-date-picker-trigger]', HTMLButtonElement).click()
+  })
+  const day = (date: string) => query(`[data-range-part="end"] [data-date="${date}"]`, HTMLElement)
+  expect(day('2027-03-09').getAttribute('aria-disabled')).toBe('true')
+  await run(() => {
+    day('2027-03-09').click()
+  })
+  expect(change).not.toHaveBeenCalled()
+  await run(() => {
+    day('2027-03-10').click()
+  })
+  expect(change).toHaveBeenCalledWith({ start: '2027-03-10', end: '2027-03-10' })
 })

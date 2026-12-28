@@ -1,6 +1,11 @@
 // cspell:words subheadline
 #if os(iOS) || os(macOS) || os(visionOS) || os(watchOS)
 import SwiftUI
+#if os(iOS)
+import UIKit
+#elseif os(macOS)
+import AppKit
+#endif
 
 public struct LumenToggle<Label: View>: View {
     @Binding private var isOn: Bool
@@ -673,6 +678,14 @@ public struct LumenSlider: View {
     private let valueLabel: String?
     private let showsLabel: Bool
     private let tone: LumenMetricTone
+    private var customActiveColor: Color?
+    private var neutral: Double?
+    private var resetEnabled = false
+    private var resetTarget: Double?
+    private var resetLabel: LocalizedStringKey = "Reset"
+    private var hapticDetentValues: [Double]?
+    private var editingCompleted: ((Double, Double) -> Void)?
+    @State private var session = LumenSliderEditSession()
 
     /// Accepts Float and CGFloat bindings without requiring a second piece of view state.
     public init<Value: BinaryFloatingPoint & Sendable>(
@@ -723,6 +736,59 @@ public struct LumenSlider: View {
         self.onEditingChanged = onEditingChanged
     }
 
+    /// Override the enabled thumb and track. Keep the meaning in valueLabel.
+    public init<Value: BinaryFloatingPoint & Sendable>(
+        _ label: LocalizedStringKey,
+        value: Binding<Value>,
+        in bounds: ClosedRange<Value>,
+        step: Value? = nil,
+        valueLabel: String? = nil,
+        showsLabel: Bool = true,
+        tone: LumenMetricTone = .brand,
+        activeColor: Color?,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
+    ) {
+        self.init(label, value: lumenSliderBinding(value), in: Double(bounds.lowerBound)...Double(bounds.upperBound),
+                  step: step.map { lumenSliderStep($0, in: bounds) }, valueLabel: valueLabel, showsLabel: showsLabel, tone: tone,
+                  onEditingChanged: onEditingChanged)
+        customActiveColor = activeColor
+    }
+
+    /// Marks `value` on the drawn track and fills the active segment from it, for signed adjustments
+    /// such as exposure. Pass nil or a value outside the bounds to keep the plain track.
+    public func neutralValue(_ value: Double?) -> LumenSlider {
+        var copy = self
+        copy.neutral = value
+        return copy
+    }
+
+    /// A double tap on the drawn track and an accessibility action named `label` return the value to
+    /// `value`, else the neutral value, else the lower bound. While resettable, a single tap no longer
+    /// jumps the thumb, so an accidental touch can't lose a precise value; drags still adjust it.
+    public func resettable(to value: Double? = nil, label: LocalizedStringKey = "Reset") -> LumenSlider {
+        var copy = self
+        copy.resetEnabled = true
+        copy.resetTarget = value
+        copy.resetLabel = label
+        return copy
+    }
+
+    /// Opt-in detents: a selection haptic plays when a drag reaches or crosses one, and continuous
+    /// sliders settle on a detent within one percent of the range. An empty list uses the neutral value.
+    public func hapticDetents(_ values: [Double] = []) -> LumenSlider {
+        var copy = self
+        copy.hapticDetentValues = values
+        return copy
+    }
+
+    /// Called once per drag, tap, key press, reset or assistive adjustment that changed the value, with
+    /// the value before it began and the final value. Register one undo entry here.
+    public func onEditingCompleted(_ action: @escaping (_ initial: Double, _ final: Double) -> Void) -> LumenSlider {
+        var copy = self
+        copy.editingCompleted = action
+        return copy
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
             if showsLabel {
@@ -740,7 +806,57 @@ public struct LumenSlider: View {
             }
 
             sliderControl
+                .modifier(LumenSliderResetAction(label: resetLabel, action: accessibilityResetAction))
         }
+    }
+
+    /// Every set that happens outside a bracketed edit, such as a VoiceOver increment, completes on its own.
+    private var trackedValue: Binding<Double> {
+        guard let editingCompleted else { return $value }
+        let source = $value
+        let session = session
+        return Binding(get: { source.wrappedValue }, set: { next, transaction in
+            let previous = source.wrappedValue
+            source.transaction(transaction).wrappedValue = next
+            let current = source.wrappedValue
+            if !session.isEditing, previous != current { editingCompleted(previous, current) }
+        })
+    }
+
+    private func editingChanged(_ editing: Bool) {
+        if editing {
+            session.begin(at: value)
+        } else if let change = session.end(at: value) {
+            editingCompleted?(change.initial, change.final)
+        }
+        onEditingChanged(editing)
+    }
+
+    private func reset() {
+        let target = LumenSliderMetrics.resetValue(explicit: resetTarget, neutral: neutral, bounds: configuration.bounds)
+        guard isEnabled, target != value else { return }
+        editingChanged(true)
+        value = target
+        editingChanged(false)
+    }
+
+    /// The double-tap reset for the drawn track, or nil when the slider isn't resettable.
+    private var resetAction: (() -> Void)? {
+        guard resetEnabled else { return nil }
+        let action: () -> Void = { self.reset() }
+        return action
+    }
+
+    /// The named accessibility reset, offered only while the slider is resettable and enabled.
+    private var accessibilityResetAction: (() -> Void)? {
+        guard isEnabled else { return nil }
+        return resetAction
+    }
+
+    private var detents: [Double] {
+        guard let hapticDetentValues else { return [] }
+        let values = hapticDetentValues.isEmpty ? [neutral].compactMap { $0 } : hapticDetentValues
+        return LumenSliderMetrics.detents(values, in: configuration.bounds)
     }
 
     @ViewBuilder
@@ -753,7 +869,7 @@ public struct LumenSlider: View {
     }
 
     private var activeColor: Color {
-        LumenSliderMetrics.activeColor(theme: theme, tone: tone, enabled: isEnabled)
+        LumenSliderMetrics.activeColor(theme: theme, tone: tone, enabled: isEnabled, overrideColor: customActiveColor)
     }
 
     @ViewBuilder
@@ -776,7 +892,8 @@ public struct LumenSlider: View {
     #if !os(watchOS)
     private var drawnSlider: some View {
         // The representation supplies accessibility elements only; the drawn control owns keyboard input.
-        LumenSliderTrack(value: $value, configuration: configuration, active: activeColor, onEditingChanged: onEditingChanged)
+        LumenSliderTrack(value: trackedValue, configuration: configuration, active: activeColor, neutral: neutral,
+                         detents: detents, onReset: resetAction, onEditingChanged: editingChanged)
             .accessibilityRepresentation { accessibleSlider }
     }
     #endif
@@ -794,19 +911,53 @@ public struct LumenSlider: View {
     private var slider: some View {
         if let step = configuration.step {
             Slider(
-                value: $value,
+                value: trackedValue,
                 in: configuration.bounds,
                 step: step,
-                onEditingChanged: onEditingChanged,
+                onEditingChanged: editingChanged,
                 label: { Text(label) }
             )
         } else {
             Slider(
-                value: $value,
+                value: trackedValue,
                 in: configuration.bounds,
-                onEditingChanged: onEditingChanged,
+                onEditingChanged: editingChanged,
                 label: { Text(label) }
             )
+        }
+    }
+}
+
+/// Groups one drag, tap, key press or reset into a single change, so hosts can register one undo entry.
+final class LumenSliderEditSession {
+    private(set) var initial: Double?
+
+    var isEditing: Bool { initial != nil }
+
+    /// Records the value before the first change; nested begins keep the earliest value.
+    func begin(at value: Double) {
+        if initial == nil { initial = value }
+    }
+
+    /// Closes the session and returns the change, or nil when the value ended where it began.
+    func end(at value: Double) -> (initial: Double, final: Double)? {
+        guard let start = initial else { return nil }
+        initial = nil
+        return start == value ? nil : (start, value)
+    }
+}
+
+/// Exposes the reset as a named accessibility action, so VoiceOver and Switch Control reach it.
+private struct LumenSliderResetAction: ViewModifier {
+    let label: LocalizedStringKey
+    let action: (() -> Void)?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let action {
+            content.accessibilityAction(named: Text(label), action)
+        } else {
+            content
         }
     }
 }
@@ -825,9 +976,55 @@ enum LumenSliderMetrics {
     static let activeTickOpacity = 0.72
     /// Movement before a drag commits to an axis, so vertical swipes keep scrolling the page.
     static let dragSlop: CGFloat = 6
+    /// The neutral marker: a short ink-soft bar across the track.
+    static let neutralMarkerWidth: CGFloat = 2
+    static let neutralMarkerHeight: CGFloat = 12
+    /// Continuous drags settle on a detent within this fraction of the range.
+    static let detentSnapFraction = 0.01
 
-    static func activeColor(theme: LumenTheme, tone: LumenMetricTone, enabled: Bool) -> Color {
-        enabled ? metricColor(tone, theme: theme) : theme.colors.inkMuted
+    /// The track fraction of a neutral value, or nil when it is missing, non-finite or out of bounds.
+    static func neutralFraction(_ neutral: Double?, in bounds: ClosedRange<Double>) -> Double? {
+        let span = bounds.upperBound - bounds.lowerBound
+        guard let neutral, neutral.isFinite, span.isFinite, span > 0, bounds.contains(neutral) else { return nil }
+        return fraction(of: neutral, in: bounds)
+    }
+
+    /// The filled part of the track: from the neutral fraction, else the start, to the value.
+    static func activeSpan(fraction: Double, neutral: Double?) -> ClosedRange<Double> {
+        let origin = neutral ?? 0
+        return min(origin, fraction)...max(origin, fraction)
+    }
+
+    /// Finite, in-bounds, unique detents in ascending order.
+    static func detents(_ values: [Double], in bounds: ClosedRange<Double>) -> [Double] {
+        Array(Set(values.filter { $0.isFinite && bounds.contains($0) })).sorted()
+    }
+
+    /// The detent a move from `previous` to `next` reaches or crosses. Leaving a detent does not count.
+    static func crossedDetent(from previous: Double, to next: Double, detents: [Double]) -> Double? {
+        guard previous != next, previous.isFinite, next.isFinite else { return nil }
+        let low = min(previous, next), high = max(previous, next)
+        return detents.first { $0 != previous && $0 >= low && $0 <= high }
+    }
+
+    /// Continuous values within `detentSnapFraction` of the range settle on the nearest detent.
+    /// Stepped sliders keep their steps.
+    static func snapped(_ value: Double, to detents: [Double], in bounds: ClosedRange<Double>, step: Double?) -> Double {
+        let span = bounds.upperBound - bounds.lowerBound
+        guard step == nil, value.isFinite, span.isFinite, span > 0,
+              let nearest = detents.min(by: { abs($0 - value) < abs($1 - value) }),
+              abs(nearest - value) <= span * detentSnapFraction else { return value }
+        return nearest
+    }
+
+    /// The reset target: the explicit value, else the neutral value, else the lower bound, clamped.
+    static func resetValue(explicit: Double?, neutral: Double?, bounds: ClosedRange<Double>) -> Double {
+        let candidate = [explicit, neutral].compactMap { $0 }.first { $0.isFinite } ?? bounds.lowerBound
+        return min(bounds.upperBound, max(bounds.lowerBound, candidate))
+    }
+
+    static func activeColor(theme: LumenTheme, tone: LumenMetricTone, enabled: Bool, overrideColor: Color? = nil) -> Color {
+        enabled ? (overrideColor ?? metricColor(tone, theme: theme)) : theme.colors.inkMuted
     }
 
     /// The whole steps that fit the span, ignoring floating-point noise such as `0.3 / 0.1`.
@@ -941,35 +1138,52 @@ private struct LumenSliderTrack: View {
     @State private var editing = false
     let configuration: LumenSliderConfiguration
     let active: Color
+    var neutral: Double?
+    var detents: [Double] = []
+    var onReset: (() -> Void)?
     let onEditingChanged: (Bool) -> Void
 
     var body: some View {
         let rightToLeft = layoutDirection == .rightToLeft
         let fraction = LumenSliderMetrics.fraction(of: value, in: configuration.bounds)
+        let neutralFraction = LumenSliderMetrics.neutralFraction(neutral, in: configuration.bounds)
+        let activeSpan = LumenSliderMetrics.activeSpan(fraction: fraction, neutral: neutralFraction)
         let ticks = LumenSliderMetrics.tickFractions(bounds: configuration.bounds, step: configuration.step)
         let rest = theme.colors.surfaceStrong
         let tickRest = theme.colors.inkMuted
         let tickActive = theme.colors.surface.opacity(LumenSliderMetrics.activeTickOpacity)
+        let markerColor = theme.colors.inkSoft
         GeometryReader { proxy in
             let width = proxy.size.width
             let midY = proxy.size.height / 2
             let thumbX = LumenSliderMetrics.thumbCenter(fraction: fraction, width: width, rightToLeft: rightToLeft)
+            let neutralX = neutralFraction.map { LumenSliderMetrics.thumbCenter(fraction: $0, width: width, rightToLeft: rightToLeft) }
             ZStack(alignment: .topLeading) {
                 Canvas { context, size in
                     let height = LumenSliderMetrics.trackHeight
                     let y = size.height / 2 - height / 2
                     let track = CGRect(x: 0, y: y, width: size.width, height: height)
                     context.fill(Capsule().path(in: track), with: .color(rest))
-                    let filled = rightToLeft
-                        ? CGRect(x: thumbX, y: y, width: max(0, size.width - thumbX), height: height)
-                        : CGRect(x: 0, y: y, width: thumbX, height: height)
+                    let filled = if let neutralX {
+                        CGRect(x: min(neutralX, thumbX), y: y, width: abs(thumbX - neutralX), height: height)
+                    } else if rightToLeft {
+                        CGRect(x: thumbX, y: y, width: max(0, size.width - thumbX), height: height)
+                    } else {
+                        CGRect(x: 0, y: y, width: thumbX, height: height)
+                    }
                     context.fill(Capsule().path(in: filled), with: .color(active))
                     for tick in ticks {
                         let x = LumenSliderMetrics.thumbCenter(fraction: tick, width: size.width, rightToLeft: rightToLeft)
-                        let onActive = tick <= fraction
+                        let onActive = activeSpan.contains(tick)
                         let dot = CGRect(x: x - LumenSliderMetrics.tickSize / 2, y: size.height / 2 - LumenSliderMetrics.tickSize / 2,
                                          width: LumenSliderMetrics.tickSize, height: LumenSliderMetrics.tickSize)
                         context.fill(Circle().path(in: dot), with: .color(onActive ? tickActive : tickRest))
+                    }
+                    if let neutralX {
+                        let marker = CGRect(x: neutralX - LumenSliderMetrics.neutralMarkerWidth / 2,
+                                            y: size.height / 2 - LumenSliderMetrics.neutralMarkerHeight / 2,
+                                            width: LumenSliderMetrics.neutralMarkerWidth, height: LumenSliderMetrics.neutralMarkerHeight)
+                        context.fill(Capsule().path(in: marker), with: .color(markerColor))
                     }
                 }
                 Circle()
@@ -981,6 +1195,11 @@ private struct LumenSliderTrack: View {
             }
             .contentShape(Rectangle())
             .simultaneousGesture(drag(width: width, rightToLeft: rightToLeft))
+            .simultaneousGesture(TapGesture(count: 2).onEnded {
+                guard isEnabled, let onReset else { return }
+                focused = true
+                onReset()
+            }, including: onReset == nil ? .subviews : .all)
         }
         .environment(\.layoutDirection, .leftToRight)
         .frame(height: LumenQuietControlMetrics.hitTarget)
@@ -1011,8 +1230,8 @@ private struct LumenSliderTrack: View {
                     update(x: drag.location.x, width: width, rightToLeft: rightToLeft)
                     editing = false
                     onEditingChanged(false)
-                } else if LumenSliderMetrics.dragAxis(translation: drag.translation) == nil {
-                    // A tap moves the thumb to the touched step.
+                } else if onReset == nil, LumenSliderMetrics.dragAxis(translation: drag.translation) == nil {
+                    // A tap moves the thumb to the touched step. Resettable sliders keep taps for the reset.
                     focused = true
                     onEditingChanged(true)
                     update(x: drag.location.x, width: width, rightToLeft: rightToLeft)
@@ -1023,8 +1242,24 @@ private struct LumenSliderTrack: View {
 
     private func update(x: CGFloat, width: CGFloat, rightToLeft: Bool) {
         let fraction = LumenSliderMetrics.fraction(atX: x, width: width, rightToLeft: rightToLeft)
-        let next = LumenSliderMetrics.value(at: fraction, in: configuration.bounds, step: configuration.step)
+        var next = LumenSliderMetrics.value(at: fraction, in: configuration.bounds, step: configuration.step)
+        if !detents.isEmpty {
+            next = LumenSliderMetrics.snapped(next, to: detents, in: configuration.bounds, step: configuration.step)
+            if LumenSliderMetrics.crossedDetent(from: value, to: next, detents: detents) != nil { LumenSliderHaptics.detent() }
+        }
         if next != value { value = next }
+    }
+}
+
+/// The light tick a precision slider plays at a detent.
+@MainActor
+enum LumenSliderHaptics {
+    static func detent() {
+        #if os(iOS)
+        UISelectionFeedbackGenerator().selectionChanged()
+        #elseif os(macOS)
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        #endif
     }
 }
 

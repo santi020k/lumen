@@ -316,6 +316,56 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
+  it('resolves a task recipe in the same component batch', async () => {
+    await withClient(async client => {
+      const result = await client.callTool({
+        arguments: { framework: 'react', includeSetup: true, task: 'Editable customer dashboard' },
+        name: 'lumen_get_components'
+      })
+      const structured = resultStructuredContent(result)
+      const text = resultText(result)
+
+      expect(result.isError).toBe(false)
+      expect(structured).toMatchObject({ framework: 'react', missing: [], task: { id: 'editable-customer-dashboard' } })
+      expect(text).toContain('## Task: Editable customer dashboard (editable-customer-dashboard)')
+      expect(text).toContain('### Avoid')
+      expect(text).toContain('@santi020k/lumen-react')
+
+      const entryNames = (value: unknown): string[] =>
+        Array.isArray(value)
+          ? value.flatMap((entry: unknown) => {
+              if (typeof entry === 'string') return [entry]
+
+              return typeof entry === 'object' && entry !== null && 'name' in entry && typeof entry.name === 'string'
+                ? [entry.name]
+                : []
+            })
+          : []
+
+      // Every task component comes back as a contract or as a deferred name for the next call.
+      expect([...entryNames(structured.components), ...entryNames(structured.deferred)]).toEqual(
+        expect.arrayContaining(['PageHeader', 'DataTable', 'Sheet', 'AlertDialog'])
+      )
+    })
+  })
+
+  it('asks for names or a task and corrects a misspelled task', async () => {
+    await withClient(async client => {
+      const empty = await client.callTool({ arguments: { framework: 'react' }, name: 'lumen_get_components' })
+
+      expect(empty.isError).toBe(true)
+      expect(resultText(empty)).toContain('Pass names, task, or both.')
+
+      const misspelled = await client.callTool({
+        arguments: { framework: 'react', task: 'editable-customers-dashboard' },
+        name: 'lumen_get_components'
+      })
+
+      expect(misspelled.isError).toBe(true)
+      expect(resultText(misspelled)).toContain('Did you mean editable-customer-dashboard?')
+    })
+  })
+
   const requestWebSetup = async (client: Client) => {
     const result = await client.callTool({
       arguments: { includeSetup: true, names: ['Dialog', 'ThemeToggle'] },
@@ -684,6 +734,20 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
+  it('compares native catalogs over MCP', async () => {
+    await withClient(async client => {
+      const gaps = await client.callTool({
+        arguments: { detail: 'descriptions', missingOn: 'harmonyos', platform: 'react-native' },
+        name: 'lumen_list_native_components'
+      })
+
+      expect(gaps.isError).toBe(false)
+      expect(resultText(gaps)).toContain('(character-count)')
+      expect(resultText(gaps)).not.toContain('(floating-badge)')
+      expect(resultText(gaps)).not.toContain('(wearable-action)')
+    })
+  })
+
   it('serves the ArkUI pilot catalog for harmonyos over MCP', async () => {
     await withClient(async client => {
       const [list, button, wearableAction, diagnostics] = await Promise.all([
@@ -703,7 +767,7 @@ describe('Lumen MCP protocol server', () => {
       ])
 
       expect(list.isError).toBe(false)
-      expect(resultStructuredContent(list)).toMatchObject({ count: 129 })
+      expect(resultStructuredContent(list)).toMatchObject({ count: 132 })
       expect(resultText(list)).toContain('Text field (text-field)')
       expect(resultText(list)).toContain('Radio group (radio-group)')
       expect(resultText(list)).toContain('Icon button (icon-button)')
@@ -725,10 +789,10 @@ describe('Lumen MCP protocol server', () => {
 
       expect(diagnostics.isError).toBe(false)
       expect(resultStructuredContent(diagnostics)).toMatchObject({
-        nativeCoverage: { harmonyos: 129 },
+        nativeCoverage: { harmonyos: 132 },
         status: 'healthy'
       })
-      expect(resultText(diagnostics)).toContain('ArkUI (pilot): 129')
+      expect(resultText(diagnostics)).toContain('ArkUI (pilot): 132')
     })
   })
 

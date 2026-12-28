@@ -1,6 +1,6 @@
 import { lumenEasings } from './foundations.generated.js'
 import { readLumenDuration } from './motion-duration.js'
-import { hasReducedMotionScope } from './motion-scope.js'
+import { getReducedMotionPreference, hasReducedMotionScope, watchReducedMotion } from './motion-scope.js'
 import { trackLumenPointerInput } from './pointer-input.js'
 import type { LumenRouteMove } from './route-motion.js'
 
@@ -71,12 +71,25 @@ export const getLumenWorkflowTiming = (
   }
 }
 
-/** The reduced-motion query, or undefined where the window has no matchMedia, as in some test DOMs. */
-const reducedMotionQuery = (view: Window | null | undefined): MediaQueryList | undefined =>
-  typeof view?.matchMedia === 'function' ? view.matchMedia('(prefers-reduced-motion: reduce)') : undefined
-
 export const isLumenWorkflowMotionReduced = (element: Element): boolean =>
-  hasReducedMotionScope(element) || Boolean(reducedMotionQuery(element.ownerDocument.defaultView)?.matches)
+  hasReducedMotionScope(element) || Boolean(getReducedMotionPreference(element.ownerDocument.defaultView)?.matches)
+
+/** Reads a computed `translate` such as `none`, `4px` or `4px -8px`; undefined when it isn't plain pixels. */
+const readTranslate = (value: string): { x: number; y: number } | undefined => {
+  const text = value.trim()
+
+  if (text === 'none') return { x: 0, y: 0 }
+
+  const parts = text.split(' ').filter(part => part !== '')
+
+  if (parts.length === 0 || parts.length > 3) return undefined
+
+  const pixels = parts.map(part => (part.endsWith('px') ? Number(part.slice(0, -2)) : Number.NaN))
+
+  if (!pixels.every(Number.isFinite)) return undefined
+
+  return { x: pixels[0] ?? 0, y: pixels[1] ?? 0 }
+}
 
 const snapshots = (root: HTMLElement): Map<string, MotionSnapshot> => {
   const result = new Map<string, MotionSnapshot>()
@@ -152,11 +165,14 @@ export const createLumenMotionGroupController = (
   options: LumenMotionGroupOptions = {}
 ): LumenMotionGroupController => {
   let previous = snapshots(root)
+  // update() measures items while their moves run, so those rects already show where items appear.
+  let previousIsVisual = false
   let destroyed = false
   const animations = new Map<Animation, (() => void) | undefined>()
   // Entrances never shift where other items are measured, so they do not interrupt later updates.
   const entrances = new Map<HTMLElement, Animation>()
-  const preference = reducedMotionQuery(root.ownerDocument.defaultView)
+  // Running moves offset items from their measured layout; a new change starts from that offset.
+  const moves = new Map<HTMLElement, Animation>()
   const pointerInput = trackLumenPointerInput(root.ownerDocument)
 
   const cancel = (): void => {
@@ -169,6 +185,35 @@ export const createLumenMotionGroupController = (
     animations.clear()
 
     entrances.clear()
+
+    moves.clear()
+  }
+
+  /**
+   * Shifts the stored layout rects of moving items by their current animated offset, so the next
+   * move starts where each item appears. Returns false when an offset can't be read; the change
+   * then applies without motion rather than jumping items backwards.
+   */
+  const resumeInterruptedMoves = (): boolean => {
+    if (previousIsVisual || moves.size === 0) return true
+
+    const view = root.ownerDocument.defaultView
+
+    if (!view) return false
+
+    for (const snapshot of previous.values()) {
+      if (!moves.has(snapshot.element)) continue
+
+      const offset = readTranslate(view.getComputedStyle(snapshot.element).getPropertyValue('translate'))
+
+      if (!offset) return false
+
+      const { height, left, top, width } = snapshot.rect
+
+      snapshot.rect = new view.DOMRect(left + offset.x, top + offset.y, width, height)
+    }
+
+    return true
   }
 
   /** Commits running and waiting entrances at once, leaving moves and exits untouched. */
@@ -188,7 +233,8 @@ export const createLumenMotionGroupController = (
     element: HTMLElement,
     keyframes: Keyframe[],
     cleanup?: () => void,
-    entrance?: { delay: number }
+    entrance?: { delay: number },
+    move = false
   ): void => {
     if (typeof element.animate !== 'function') {
       cleanup?.()
@@ -207,8 +253,12 @@ export const createLumenMotionGroupController = (
 
       if (entrance) entrances.set(element, animation)
 
+      if (move) moves.set(element, animation)
+
       const finish = (): void => {
         if (entrances.get(element) === animation) entrances.delete(element)
+
+        if (moves.get(element) === animation) moves.delete(element)
 
         if (!animations.has(animation)) return
 
@@ -251,7 +301,14 @@ export const createLumenMotionGroupController = (
         const x = old.rect.left - snapshot.rect.left
         const y = old.rect.top - snapshot.rect.top
 
-        if (x || y) animate(snapshot.element, [{ translate: `${x}px ${y}px` }, { translate: '0px 0px' }])
+        if (x || y)
+          animate(
+            snapshot.element,
+            [{ translate: `${x}px ${y}px` }, { translate: '0px 0px' }],
+            undefined,
+            undefined,
+            true
+          )
       } else if (options.enterExit !== false) {
         const delay = Math.min(entering * timing.stagger, timing.maxDelay)
 
@@ -288,12 +345,15 @@ export const createLumenMotionGroupController = (
   const refresh = (): void => {
     if (destroyed) return
 
-    const interrupted = animations.size > entrances.size
+    // Read animated offsets before canceling, while the interrupted moves still apply them.
+    const resumed = resumeInterruptedMoves()
+
+    previousIsVisual = false
 
     cancel()
 
     const current = snapshots(root)
-    const canAnimate = !interrupted && !isLumenWorkflowMotionReduced(root)
+    const canAnimate = resumed && !isLumenWorkflowMotionReduced(root)
 
     if (canAnimate && getLumenWorkflowTiming(root, options.duration).duration > 0) {
       animateChildren(current)
@@ -304,11 +364,8 @@ export const createLumenMotionGroupController = (
     previous = current
   }
 
-  const reduce = (): void => {
-    if (preference?.matches) cancel()
-  }
-
-  preference?.addEventListener('change', reduce)
+  // A preference change or a reduce scope on any ancestor settles every item at its final place.
+  const stopWatching = watchReducedMotion(root, cancel)
 
   root.addEventListener('focusin', revealTarget)
 
@@ -318,7 +375,7 @@ export const createLumenMotionGroupController = (
 
       cancel()
 
-      preference?.removeEventListener('change', reduce)
+      stopWatching()
 
       root.removeEventListener('focusin', revealTarget)
 
@@ -336,6 +393,8 @@ export const createLumenMotionGroupController = (
       settleEntrances()
 
       previous = snapshots(root)
+
+      previousIsVisual = true
 
       const focused = root.ownerDocument.activeElement
 
@@ -438,7 +497,7 @@ export const runLumenViewTransition = async (
 
   if (
     typeof ownerDocument.startViewTransition !== 'function' ||
-    view?.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    getReducedMotionPreference(view)?.matches ||
     ownerDocument.documentElement.dataset.uiMotion === 'reduce'
   ) {
     await update()

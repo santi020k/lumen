@@ -270,6 +270,9 @@ catalogs:
     '@tailwindcss/vite':
       specifier: ^4.3.5
       version: 4.3.5
+    '@tanstack/react-form':
+      specifier: 1.33.6
+      version: 1.33.6
     '@tanstack/react-table':
       specifier: 9.3.7
       version: 9.3.7
@@ -812,6 +815,52 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
+  apps/dots:
+    dependencies:
+      '@astrojs/sitemap':
+        specifier: 'catalog:'
+        version: 3.7.8
+      '@santi020k/lumen-astro':
+        specifier: workspace:^
+        version: link:../../packages/astro
+      '@santi020k/lumen-core':
+        specifier: workspace:^
+        version: link:../../packages/core
+      '@santi020k/lumen-dots':
+        specifier: workspace:^
+        version: link:../../packages/dots
+      astro:
+        specifier: 'catalog:'
+        version: 7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+    devDependencies:
+      '@astrojs/check':
+        specifier: 'catalog:'
+        version: 0.9.12(@typescript/typescript6@6.0.2)(prettier@3.10.3)
+      '@santi020k/astro-doctor':
+        specifier: 'catalog:'
+        version: 2.0.0(supports-color@10.2.2)(typescript-eslint@8.77.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
+      '@santi020k/og':
+        specifier: 'catalog:'
+        version: 2.0.1(@types/node@26.6.12)(react@19.3.1)
+      '@santi020k/site':
+        specifier: 'catalog:'
+        version: 1.1.0(@santi020k/lumen-astro@packages+astro)(@santi020k/og@2.0.1(@types/node@26.6.12)(react@19.3.1))(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.12))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      jsdom:
+        specifier: 'catalog:'
+        version: 31.3.0
+      sharp:
+        specifier: 'catalog:'
+        version: 0.35.6(@types/node@26.6.12)
+      typescript:
+        specifier: 'catalog:'
+        version: '@typescript/typescript6@6.0.2'
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
   apps/figma-plugin:
     dependencies:
       '@santi020k/lumen-core':
@@ -1186,6 +1235,24 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/dots:
+    devDependencies:
+      '@santi020k/lumen-core':
+        specifier: workspace:*
+        version: link:../core
+      esbuild:
+        specifier: 'catalog:'
+        version: 0.28.2
+      jsdom:
+        specifier: 'catalog:'
+        version: 31.3.0
+      typescript-7:
+        specifier: 'catalog:'
+        version: typescript@7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
   packages/elements:
     dependencies:
       '@santi020k/lumen-core':
@@ -1340,6 +1407,9 @@ importers:
         specifier: 'catalog:'
         version: 9.3.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
+      '@tanstack/react-form':
+        specifier: 'catalog:'
+        version: 1.33.6(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
@@ -1364,6 +1434,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      react-hook-form:
+        specifier: 'catalog:'
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       typescript:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
@@ -5063,6 +5136,26 @@ packages:
     resolution: {integrity: sha512-BCNiY0a1ZjdOHVqw7kyb7U72BwfMF3dfUuN+tQsLWky/J5JOI/r7abibglXfygrZhVO/3u3V+E25kkKTeMkXaQ==}
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
+
+  '@tanstack/devtools-event-client@0.5.2':
+    resolution: {integrity: sha512-FKOQ6l5f8W7NtV2E+lrzI3cShSP4zYGTjypI1Zf1dQChD0txt6i7/qpdS3q05Fcfqff29VD/WNFPnVO6lvxX4g==}
+    engines: {node: '>=18'}
+
+  '@tanstack/form-core@1.33.6':
+    resolution: {integrity: sha512-kyJN+qYVIxv4dXatQzKkay++NwEDkwS2hmZe80lRGxs4i+AbWKAucbKPndYgwSczbEoZms2VRqNeR+WnM4jucg==}
+
+  '@tanstack/pacer-lite@0.1.1':
+    resolution: {integrity: sha512-y/xtNPNt/YeyoVxE/JCx+T7yjEzpezmbb+toK8DDD1P4m7Kzs5YR956+7OKexG3f8aXgC3rLZl7b1V+yNUSy5w==}
+    engines: {node: '>=18'}
+
+  '@tanstack/react-form@1.33.6':
+    resolution: {integrity: sha512-4JRcQZ0uQrsvkVEd2uZ/d6xIb711Jj/+MQjBLCFpK29xvSIRzz1h6YrA+BsQ+ZjQZNYoOugp1idLmoWpelUSgQ==}
+    peerDependencies:
+      '@tanstack/react-start': '*'
+      react: ^17.0.0 || ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@tanstack/react-start':
+        optional: true
 
   '@tanstack/react-store@0.11.4':
     resolution: {integrity: sha512-JAQz7LcABVRbxZ6qCd4u/KqDaqBc1qmcOWz7XBTdav1Ib363HQdihCQF1A755nDhoi9VEd6UqZ5thWVKTwIIXw==}
@@ -13826,6 +13919,32 @@ snapshots:
       - tsrs
       - typescript-eslint
 
+  '@santi020k/astro-doctor@2.0.0(supports-color@10.2.2)(typescript-eslint@8.77.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))':
+    dependencies:
+      '@santi020k/eslint-plugin-astro-doctor': 2.0.0(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript-eslint@8.77.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
+      '@typescript-eslint/parser': 8.76.0(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      astro-eslint-parser: 3.2.0(supports-color@10.2.2)
+      confbox: 0.3.2
+      diff: 9.0.0
+      es-module-lexer: 3.0.5
+      eslint: 10.12.0(jiti@2.7.0)(supports-color@10.2.2)
+      glob: 14.0.9
+      jiti: 2.7.0
+      parse5: 8.1.1
+      playwright-core: 1.64.0
+      saxes: 6.0.0
+      semver: 7.8.6
+      typescript: 6.0.3
+      vscode-languageserver: 10.1.2
+      vscode-languageserver-textdocument: 1.0.16
+    transitivePeerDependencies:
+      - '@typescript/native'
+      - eslint-plugin-jsx-a11y
+      - eslint-plugin-jsx-a11y-x
+      - supports-color
+      - tsrs
+      - typescript-eslint
+
   '@santi020k/commitprompt@2.1.0':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
@@ -13842,6 +13961,21 @@ snapshots:
       astro-eslint-parser: 3.2.0(supports-color@10.2.2)
       eslint: 10.12.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-plugin-astro: 3.2.3(@typescript-eslint/parser@8.76.0(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript-eslint@8.77.0(@typescript/typescript6@6.0.2)(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@typescript/native'
+      - eslint-plugin-jsx-a11y
+      - eslint-plugin-jsx-a11y-x
+      - supports-color
+      - tsrs
+      - typescript-eslint
+
+  '@santi020k/eslint-plugin-astro-doctor@2.0.0(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript-eslint@8.77.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))':
+    dependencies:
+      '@typescript-eslint/parser': 8.76.0(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      astro-eslint-parser: 3.2.0(supports-color@10.2.2)
+      eslint: 10.12.0(jiti@2.7.0)(supports-color@10.2.2)
+      eslint-plugin-astro: 3.2.3(@typescript-eslint/parser@8.76.0(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript-eslint@8.77.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@typescript/native'
@@ -14022,6 +14156,13 @@ snapshots:
       astro: 7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       sharp: 0.35.6(@types/node@26.6.12)
 
+  '@santi020k/site@1.1.0(@santi020k/lumen-astro@packages+astro)(@santi020k/og@2.0.1(@types/node@26.6.12)(react@19.3.1))(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.12))':
+    optionalDependencies:
+      '@santi020k/lumen-astro': link:packages/astro
+      '@santi020k/og': 2.0.1(@types/node@26.6.12)(react@19.3.1)
+      astro: 7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      sharp: 0.35.6(@types/node@26.6.12)
+
   '@santi020k/theme-core@5.0.1': {}
 
   '@santi020k/theme@5.0.1':
@@ -14186,6 +14327,25 @@ snapshots:
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
       vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+
+  '@tanstack/devtools-event-client@0.5.2': {}
+
+  '@tanstack/form-core@1.33.6':
+    dependencies:
+      '@tanstack/devtools-event-client': 0.5.2
+      '@tanstack/pacer-lite': 0.1.1
+      '@tanstack/store': 0.11.3
+
+  '@tanstack/pacer-lite@0.1.1': {}
+
+  '@tanstack/react-form@1.33.6(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@tanstack/form-core': 1.33.6
+      '@tanstack/react-store': 0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+    transitivePeerDependencies:
+      - '@types/react'
+      - react-dom
 
   '@tanstack/react-store@0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -16029,6 +16189,24 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/parser': 8.76.0(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       typescript-eslint: 8.77.0(@typescript/typescript6@6.0.2)(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+    transitivePeerDependencies:
+      - supports-color
+
+  eslint-plugin-astro@3.2.3(@typescript-eslint/parser@8.76.0(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript-eslint@8.77.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)):
+    dependencies:
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))
+      '@jridgewell/sourcemap-codec': 1.6.0
+      '@typescript-eslint/types': 8.76.0
+      astro-eslint-parser: 3.2.0(supports-color@10.2.2)
+      eslint: 10.12.0(jiti@2.7.0)(supports-color@10.2.2)
+      espree: 11.2.0
+      globals: 17.15.0
+      postcss: 8.5.35
+      postcss-selector-parser: 7.2.1
+      synckit: 0.12.3
+    optionalDependencies:
+      '@typescript-eslint/parser': 8.76.0(eslint@10.12.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      typescript-eslint: 8.77.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 

@@ -57,6 +57,21 @@ details:not([open]) > :not(summary:first-of-type) {
   display: none;
 }
 
+/* Keep the native hiding fallback above. During a browser close, defer display:none on
+   the children until the shrinking details box finishes. The closed slot is already inert. */
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.ui-accordion details, details.ui-collapsible):not([open]) > :not(summary:first-of-type) {
+      transition: display var(--ui-duration) allow-discrete;
+    }
+
+    [data-ui-motion="reduce"] details:not([open]) > :not(summary:first-of-type),
+    details[data-ui-motion="reduce"]:not([open]) > :not(summary:first-of-type) {
+      transition: none;
+    }
+  }
+}
+
 /* LumenTheme carries the scheme and preset attributes on a wrapper, so it also paints the page. */
 .ui-dioxus-theme {
   min-height: 100%;

@@ -1,0 +1,173 @@
+---
+import '../../styles/scene-studio.css'
+import {
+  Badge,
+  Button,
+  Card,
+  Combobox,
+  DotField,
+  Icon,
+  Input,
+  Label,
+  Link,
+  Progress,
+  Rating,
+  Slider,
+  Switch,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTrigger,
+  VisualEffect
+} from '@santi020k/lumen-astro'
+import { componentDocs } from '../../data/docs'
+import { siteThemeFamilies } from '../../data/site-themes'
+import { toSlug } from '../../lib/routes'
+import { delayRange, durationRange, easings, layerEffects } from '../../lib/scene-layers'
+import { animations, effects, layers, scenes } from '../../lib/scene-options'
+import SceneExamples from './SceneExamples.astro'
+import SceneTools from './SceneTools.astro'
+
+const tabs = [
+  ['layers', 'Layers', 'layers'],
+  ['motion', 'Motion', 'activity'],
+  ['effects', 'Effects', 'sparkles'],
+  ['theme', 'Theme', 'palette']
+] as const
+const catalog = componentDocs.map(({ name }) => name).sort()
+---
+
+<section class="scene-workbench" id="studio" aria-label="Scene studio" data-scene-studio>
+  <div class="desk">
+    <div class="scene-toolbar">
+      <div class="templates" role="group" aria-label="Scene presets">
+        {scenes.slice(0,3).map((scene,index)=><Button size="sm" variant="ghost" data-scene={scene.id} aria-pressed={index===0}><i style={`--sample:${scene.swatch}`}></i>{scene.label}</Button>)}
+      </div>
+      <div class="commands">
+        <Button size="icon" variant="ghost" data-undo aria-disabled="true" aria-label="Undo edit" title="Undo edit"><Icon name="undo-2" decorative size="sm"/></Button>
+        <Button size="icon" variant="ghost" data-redo aria-disabled="true" aria-label="Redo edit" title="Redo edit"><Icon name="redo-2" decorative size="sm"/></Button>
+        <Button size="icon" variant="ghost" aria-label="Shuffle scene" title="Shuffle scene" data-shuffle-scene><Icon name="shuffle" decorative size="sm"/></Button>
+        <Button size="icon" variant="ghost" aria-label="Reset studio" title="Reset studio" data-reset-scene><Icon name="rotate-ccw" decorative size="sm"/></Button>
+        <Button size="icon" variant="ghost" data-tools-open aria-haspopup="dialog" aria-label="Studio tools" title="Studio tools"><Icon name="sliders-horizontal" size="sm" decorative/></Button>
+        <Button size="sm" variant="outline" data-share-scene aria-label="Share scene" title="Copy scene link"><Icon name="link" decorative size="sm"/><span class="share-label">Share</span></Button>
+      </div>
+    </div>
+    <div class="viewport" data-stage data-theme="lumen-dark" data-lumen-preset="aura" data-lumen-scheme="dark" data-art="waves">
+      <VisualEffect class="ambience" animated variant="aurora" intensity={0.9} data-effect-plane aria-hidden="true" />
+      <div class="dust" data-dots><DotField backdrop calm={false} density="medium" interactive pattern="wave" /></div>
+      <svg class="ribbons" viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="scene-spectrum" x1="0" y1="0" x2="1" y2=".25">
+            <stop stop-color="var(--thread-a)"/><stop offset=".38" stop-color="var(--thread-b)"/><stop offset=".67" stop-color="var(--thread-c)"/><stop offset="1" stop-color="var(--thread-a)"/>
+          </linearGradient>
+        </defs>
+        <g stroke="url(#scene-spectrum)" fill="none" stroke-width="1.15">
+          {Array.from({length:70},(_,i)=>{
+            const t=i/69
+            return <path d={`M -90 ${510-t*360} C 180 ${800-t*460} 235 ${35+t*335} 510 ${320+t*25} S 820 ${585-t*680} 1130 ${90+t*325}`} opacity={0.28+t*0.56}/>
+          })}
+        </g>
+      </svg>
+      <div class="surface" data-surface>
+        <Card class="assembly" data-assembly>
+            <div class="mark" data-layer-view="icon">{scenes.map((item,index)=><Icon name={item.icon} data-mark={item.id} hidden={index!==0} decorative size="xl"/>)}</div>
+            <Badge variant="secondary" dot data-layer-view="badge"><span data-caption>In progress</span></Badge>
+          <div data-insert></div>
+          <h2 data-title>Launch sequence</h2>
+          <div class="meter" data-layer-view="progress"><Progress aria-label="Completion" value={68} /><output data-meter>68%</output></div>
+          <div data-layer-view="rating" hidden><Rating aria-label="Rate the experience" value={4} /></div>
+          <div data-layer-view="input" hidden><Input aria-label="Sample note" placeholder="Add a note…" maxlength={80} /></div>
+          <Button data-layer-view="action" liquid><span data-action-label>Launch</span><Icon name="arrow-right" decorative size="sm"/></Button>
+        </Card>
+      </div>
+      <div class="corner"><span class="signal"></span><span data-stage-name>Live preview</span></div>
+      <div class="transport">
+        <Button variant="outline" size="sm" data-exit-preview hidden>Exit preview</Button>
+        <Button variant="outline" size="sm" data-replay><Icon name="play" size="sm" decorative/> Replay</Button>
+      </div>
+    </div>
+    <div class="scene-footer">
+      <span data-summary></span>
+      <span role="status" data-feedback></span>
+      <Link data-guide href="/docs/components/card">Component docs <Icon decorative name="arrow-up-right" size="sm"/></Link>
+    </div>
+  </div>
+  <SceneExamples />
+  <SceneTools />
+  <Tabs class="inspector" data-inspector initialValue="layers">
+    <TabsList aria-label="Studio controls">
+      {tabs.map(([value,label,icon])=><TabsTrigger value={value} aria-selected={value==='layers'}><Icon name={icon} decorative size="sm"/>{label}</TabsTrigger>)}
+    </TabsList>
+    <div class="row" data-scope hidden>
+      <strong data-scope-name></strong>
+      <Button size="sm" variant="ghost" data-clear-selection title="Clear selection">Whole scene <Icon name="x" size="sm" decorative/></Button>
+    </div>
+    <TabsPanel value="layers">
+      <div class="field"><Label for="scene-title">Card title</Label><Input id="scene-title" maxlength={45} value="Launch sequence" /></div>
+      <div class="field library">
+        <Combobox id="scene-search" list="studio-library" label="Add a component" options={catalog} placeholder={`Search ${catalog.length} components`} emptyMessage="No matching component"/>
+        <div data-catalog hidden>{catalog.map(name=><span data-name={name} data-slug={toSlug(name)}></span>)}</div>
+      </div>
+      <div class="options" data-layer-list>
+        {layers.map(([id,label,icon])=><div class="row" data-layer-row={id}>
+          <Button size="icon" variant="ghost" data-handle aria-label={`Move ${label}`} title="Drag or use ↑ ↓" aria-keyshortcuts="ArrowUp ArrowDown"><Icon name="grip-vertical" size="sm" decorative/></Button>
+          <Button size="sm" variant="ghost" data-select aria-pressed="false" title="Edit motion and effects"><Icon name={icon} size="sm" decorative/><span data-layer-name>{label}</span></Button>
+          <Switch aria-label={`Show ${label}`} id={`layer-${id}`} data-layer={id} checked={scenes[0].layers.some(key=>key===id)} />
+        </div>)}
+      </div>
+      <template data-row-template>
+        <div class="row" data-layer-row="">
+          <Button size="icon" variant="ghost" data-handle title="Drag or use ↑ ↓" aria-keyshortcuts="ArrowUp ArrowDown" aria-label="Move layer"><Icon name="grip-vertical" size="sm" decorative/></Button>
+          <Button size="sm" variant="ghost" data-select aria-pressed="false" title="Edit motion and effects"><Icon name="box" size="sm" decorative/><span data-layer-name></span></Button>
+          <Switch data-layer="" aria-label="Show layer"/>
+          <Button size="icon" variant="ghost" data-remove aria-label="Remove layer" title="Remove layer"><Icon name="x" decorative size="sm"/></Button>
+        </div>
+      </template>
+    </TabsPanel>
+    <TabsPanel value="motion">
+      <div class="field">
+        <h3>Trigger</h3>
+        <div class="tiles curves">{[['entrance','Entrance'],['hover','Hover'],['click','Click'],['visibility','In view']].map(([id,label])=><Button size="sm" variant="outline" data-trigger={id} aria-pressed={id==='entrance'}>{label}</Button>)}</div>
+      </div>
+      <h3>Animation</h3>
+      <div class="tiles">{animations.map(([id,label,icon])=><Button data-animation={id} variant="outline" aria-pressed={id==='rise'}><Icon name={icon} size="sm" decorative/>{label}</Button>)}</div>
+      <div class="field"><div class="row"><Label for="scene-speed">Duration</Label><output data-duration></output></div><Slider id="scene-speed" {...durationRange} value="700"/></div>
+      <div class="field"><div class="row"><Label for="scene-delay">Delay</Label><output data-delay></output></div><Slider id="scene-delay" {...delayRange} value="0"/></div>
+      <div class="field">
+        <h3>Easing</h3>
+        <div class="tiles curves">{easings.map(([key,label])=><Button size="sm" variant="outline" data-easing={key} aria-pressed={key==='ease'}>{label}</Button>)}</div>
+      </div>
+      <div class="row"><Label for="scene-loop">Loop animation</Label><Switch id="scene-loop"/></div>
+      <div class="row" data-stagger-row><Label for="scene-stagger">Stagger layers</Label><Switch id="scene-stagger" checked /></div>
+      <small data-reduced hidden>Motion is paused or reduced on this device.</small>
+      <Link href="/docs/motion-playground">Motion Studio ↗</Link>
+    </TabsPanel>
+    <TabsPanel value="effects">
+      <div data-global-effects>
+      <h3>Backdrop</h3>
+      <div class="tiles">{effects.map(([id,label])=><Button data-effect={id} variant="outline" aria-pressed={id==='aurora'}><i class="effect-demo" data-look={id}></i>{label}</Button>)}</div>
+      <div class="field"><div class="row"><Label for="scene-intensity">Intensity</Label><output data-intensity></output></div><Slider id="scene-intensity" min="0" max="100" value="90"/></div>
+      {['Ribbons','Dots','Glass'].map(label=><div class="row"><Label for={`scene-${label}`}>{label}</Label><Switch id={`scene-${label}`} checked/></div>)}
+      <Link href="#dots">Edit a dot sequence ↓</Link>
+      </div>
+      <div data-layer-effects hidden>
+        <h3>Layer effects</h3>
+        {layerEffects.map(label=><div class="row"><Label for={`look-${label}`}>{label==='lift'?'Lift on hover':label.charAt(0).toUpperCase()+label.slice(1)}</Label><Switch id={`look-${label}`} data-layer-effect={label}/></div>)}
+      </div>
+    </TabsPanel>
+    <TabsPanel value="theme">
+      <div class="row"><h3>Preview theme</h3><Button size="sm" variant="outline" data-mode><Icon name="sun-moon" size="sm" decorative/><span data-mode-label>Dark</span></Button></div>
+      <div class="tiles palettes">
+        {siteThemeFamilies.map(theme=><Button variant="outline" data-family={theme.value} data-preset={theme.preset??''} aria-pressed={theme.value==='aura'}>
+          <span aria-hidden="true">{theme.colors.light.slice(2).map(color=><i style={`--sample:${color}`}></i>)}</span>{theme.label}
+        </Button>)}
+      </div>
+      <Link href="/docs/theme-playground">Theme builder ↗</Link>
+    </TabsPanel>
+  </Tabs>
+</section>
+
+<script>
+  import {startSceneStudio} from '../../lib/scene-studio'
+  document.addEventListener('astro:page-load',startSceneStudio)
+</script>

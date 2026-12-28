@@ -41,7 +41,9 @@ const announce = (message: string) => {
 const viewBag = {
   label: 'View bag',
   onClick: () => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduceMotion =
+      document.documentElement.dataset.uiMotion === 'reduce' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     bag?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
 
@@ -173,9 +175,17 @@ const addLine = (button: HTMLElement) => {
 
   const name = row.dataset.name ?? 'Item'
   const current = quantities.get(id) ?? 0
+  // A quick view stays open and confirms inside the dialog, where its View bag action is reachable.
+  const quickViewStatus = button.closest('[data-quick-view]')?.querySelector('[data-quick-view-status]')
 
   if (current >= maxCartQuantity) {
     const limit = `The sample cart supports up to ${maxCartQuantity} of each item.`
+
+    if (quickViewStatus) {
+      quickViewStatus.replaceChildren(limit)
+
+      return
+    }
 
     announce(limit)
 
@@ -188,8 +198,14 @@ const addLine = (button: HTMLElement) => {
 
   const total = renderCart()
 
-  // The toast announces the addition. Clearing the bag status keeps an older message from lingering.
+  // The toast or quick view status announces the addition. Clearing the bag status keeps an older message from lingering.
   announce('')
+
+  if (quickViewStatus) {
+    quickViewStatus.replaceChildren(`Added. ${current + 1} in your bag, subtotal ${currency.format(total)}.`)
+
+    return
+  }
 
   showCartToast({
     id: toastId,
@@ -261,6 +277,23 @@ document.addEventListener('change', event => {
       : 'Quantity changed. Your subtotal has been updated.'
   )
 })
+
+for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-quick-view]')) {
+  let showBag = false
+
+  dialog.querySelector('[data-view-bag]')?.addEventListener('click', () => {
+    showBag = true
+  })
+
+  // Wait for the dialog to close and restore focus, then move to the bag.
+  dialog.addEventListener('close', () => {
+    dialog.querySelector('[data-quick-view-status]')?.replaceChildren()
+
+    if (showBag) requestAnimationFrame(viewBag.onClick)
+
+    showBag = false
+  })
+}
 
 checkout?.addEventListener('click', () => {
   announce('This is a demo checkout. Your bag is ready to connect to a commerce provider. No order has been placed.')

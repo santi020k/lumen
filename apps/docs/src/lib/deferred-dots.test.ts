@@ -3,7 +3,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { showDeferredDots, watchDeferredDots } from './deferred-dots'
-import { selectPlatform, watchPlatformDots } from './platform-dots'
 
 const required = <Value>(value: Value | null | undefined): Value => {
   if (value === null || value === undefined) throw new Error('Expected a value.')
@@ -121,51 +120,5 @@ describe('deferred dots', () => {
     await vi.waitFor(() => {
       expect(document.querySelector<HTMLElement>('[data-slot="dot-surface"]')?.dataset.status).toBe('ready')
     })
-  })
-})
-
-describe('platform dots', () => {
-  it('copies the active icon before the first observation and follows the next step after loading', () => {
-    document.body.innerHTML = `
-      <div id="root">
-        <template><span data-slot="dot-shape"><svg></svg></span></template>
-        <ul>
-          <li data-platform-step data-active><span><svg><path d="M0 0h1"/></svg></span></li>
-          <li data-platform-step id="next"><span><svg><circle r="1"/></svg></span></li>
-        </ul>
-      </div>`
-
-    const root = required(document.querySelector<HTMLElement>('#root'))
-    const template = required(root.querySelector('template'))
-    const stop = watchPlatformDots(root)
-
-    expect(template.content.querySelector('svg path')?.getAttribute('d')).toBe('M0 0h1')
-    expect(root.querySelector('[data-active] svg path')).not.toBeNull()
-
-    template.replaceWith(template.content)
-    enter(required(root.querySelector('#next')))
-
-    expect(root.querySelector('[data-slot="dot-shape"] > svg circle')).not.toBeNull()
-    expect(root.querySelector('[data-slot="dot-shape"] > svg path')).toBeNull()
-
-    stop()
-  })
-
-  it('sends the mark of the chosen platform to dots that still wait in their template', () => {
-    document.body.innerHTML = `
-      <div id="root">
-        <template><span data-slot="dot-shape"><svg id="web"></svg></span></template>
-        <ul><li data-platform-step data-active></li><li data-platform-step id="apple"><svg id="mark"></svg></li></ul>
-      </div>`
-
-    const root = required(document.querySelector<HTMLElement>('#root'))
-    const step = required(root.querySelector<HTMLElement>('#apple'))
-
-    selectPlatform(root, step)
-
-    expect(root.querySelectorAll('[data-active]')).toHaveLength(1)
-    expect(step.hasAttribute('data-active')).toBe(true)
-    expect(root.querySelector('template')?.content.querySelector('svg')?.id).toBe('mark')
-    expect(step.querySelector('svg')).not.toBeNull()
   })
 })

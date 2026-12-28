@@ -201,6 +201,169 @@ test('ordinary no-op releases have no new publication audit', async () => {
   assert.deepEqual(JSON.parse(result.stdout), [])
 })
 
+const writePreviousManifest = async (manifestPath, packages) => {
+  const previousManifestPath = resolve(manifestPath, '..', 'previous-release-manifest.json')
+
+  await writeFile(
+    previousManifestPath,
+    JSON.stringify(
+      packages === undefined
+        ? {}
+        : {
+            release: { npm: { packages: Object.fromEntries(packages.map(({ name, version }) => [name, { version }])) } }
+          }
+    )
+  )
+
+  return previousManifestPath
+}
+
+const auditAgainstPrevious = (manifestPath, previousManifestPath, version, extraArguments = ['--audit-packages']) =>
+  spawnSync(
+    process.execPath,
+    [
+      checkerPath,
+      '--version',
+      version,
+      '--release-manifest',
+      manifestPath,
+      '--previous-release-manifest',
+      previousManifestPath,
+      ...extraArguments
+    ],
+    { cwd: repositoryRoot, encoding: 'utf8', env: { ...process.env, PUBLISHED_PACKAGES: '' } }
+  )
+
+test('ordinary releases audit new and version-changed packages from the previous manifest', async () => {
+  await withReleaseManifest(async manifestPath => {
+    const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+
+    manifest.release.npm.packages['@santi020k/lumen-dots'] = { peerDependencies: {}, version: '7.2.0' }
+    manifest.release.npm.packages['@santi020k/lumen-react'].version = '7.1.1'
+
+    await writeFile(manifestPath, JSON.stringify(manifest))
+
+    const previousManifestPath = await writePreviousManifest(manifestPath, [
+      { name: '@santi020k/lumen', version: '7.1.0' },
+      { name: '@santi020k/lumen-core', version: '7.2.0' },
+      { name: '@santi020k/lumen-react', version: '7.1.0' }
+    ])
+
+    const expected = [
+      { name: '@santi020k/lumen', version: '7.2.0' },
+      { name: '@santi020k/lumen-dots', version: '7.2.0' },
+      { name: '@santi020k/lumen-react', version: '7.1.1' }
+    ]
+
+    const selected = auditAgainstPrevious(manifestPath, previousManifestPath, '7.2.0')
+
+    assert.equal(selected.status, 0, selected.stderr)
+
+    assert.deepEqual(JSON.parse(selected.stdout), expected)
+
+    const lockfilePath = resolve(manifestPath, '..', 'package-lock.json')
+    const writeLockfile = entries =>
+      writeFile(
+        lockfilePath,
+        JSON.stringify({
+          packages: Object.fromEntries(entries.map(entry => [`node_modules/${entry.name}`, { version: entry.version }]))
+        })
+      )
+
+    await writeLockfile(expected)
+
+    const verified = auditAgainstPrevious(manifestPath, previousManifestPath, '7.2.0', ['--lockfile', lockfilePath])
+
+    assert.equal(verified.status, 0, verified.stderr)
+
+    assert.match(verified.stdout, /Verified 3 new or version-changed npm packages for 7\.2\.0/u)
+
+    await writeLockfile(expected.slice(0, -1))
+
+    const partial = auditAgainstPrevious(manifestPath, previousManifestPath, '7.2.0', ['--lockfile', lockfilePath])
+
+    assert.equal(partial.status, 1)
+
+    assert.match(partial.stderr, /must publish every new or version-changed npm package/u)
+  }, '7.2.0')
+})
+
+test('ordinary releases audit every package missing from the previous manifest', async () => {
+  await withReleaseManifest(async manifestPath => {
+    const previousManifestPath = await writePreviousManifest(manifestPath)
+    const result = auditAgainstPrevious(manifestPath, previousManifestPath, '7.2.0')
+
+    assert.equal(result.status, 0, result.stderr)
+
+    assert.deepEqual(
+      JSON.parse(result.stdout),
+      expectedPackages.map(entry => ({ ...entry, version: '7.2.0' }))
+    )
+  }, '7.2.0')
+})
+
+test('unchanged ordinary releases audit no packages against the previous manifest', async () => {
+  await withReleaseManifest(async manifestPath => {
+    const previousManifestPath = await writePreviousManifest(
+      manifestPath,
+      expectedPackages.map(entry => ({ ...entry, version: '7.2.0' }))
+    )
+
+    const result = auditAgainstPrevious(manifestPath, previousManifestPath, '7.2.0')
+
+    assert.equal(result.status, 0, result.stderr)
+
+    assert.deepEqual(JSON.parse(result.stdout), [])
+  }, '7.2.0')
+})
+
+test('ordinary releases reject a previous-manifest audit for another release version', async () => {
+  await withReleaseManifest(async manifestPath => {
+    const previousManifestPath = await writePreviousManifest(manifestPath)
+    const result = auditAgainstPrevious(manifestPath, previousManifestPath, '7.2.1')
+
+    assert.equal(result.status, 1)
+
+    assert.match(result.stderr, /release manifest version must match/u)
+  }, '7.2.0')
+})
+
+test('initial major releases keep the full family audit with a previous manifest', async () => {
+  await withReleaseManifest(async manifestPath => {
+    const packages = expectedPackages.map(entry => ({ ...entry, version: '7.0.0' }))
+    const previousManifestPath = await writePreviousManifest(manifestPath, packages)
+    const result = auditAgainstPrevious(manifestPath, previousManifestPath, '7.0.0')
+
+    assert.equal(result.status, 0, result.stderr)
+
+    assert.deepEqual(JSON.parse(result.stdout), packages)
+  }, '7.0.0')
+})
+
+test('after-major audits keep the published-packages output with a previous manifest', async () => {
+  await withReleaseManifest(async manifestPath => {
+    const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+
+    manifest.release.npm.packages['@santi020k/lumen-react'].version = '7.0.1'
+
+    await writeFile(manifestPath, JSON.stringify(manifest))
+
+    const previousManifestPath = await writePreviousManifest(manifestPath)
+    const packages = [{ name: '@santi020k/lumen-react', version: '7.0.1' }]
+
+    const result = runChecker(manifestPath, packages, '7.0.0', [
+      '--after-major-release',
+      '--audit-packages',
+      '--previous-release-manifest',
+      previousManifestPath
+    ])
+
+    assert.equal(result.status, 0, result.stderr)
+
+    assert.deepEqual(JSON.parse(result.stdout), packages)
+  }, '7.0.0')
+})
+
 test('a companion patch after the major tag audits only the new package', async () => {
   const packages = [{ name: '@santi020k/lumen-react', version: '6.0.1' }]
   const options = ['--after-major-release', '--audit-packages']

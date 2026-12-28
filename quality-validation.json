@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "global_inputs": [
+    "quality-validation.json",
+    ".quality-version",
+    ".github/workflows/continuous-validation.yml",
+    "scripts/quality-test-reporter.mjs",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml"
+  ],
+  "ignored_inputs": [],
+  "nodes": {
+    "release-contract-tests": {
+      "inputs": [
+        "scripts/",
+        ".github/",
+        ".changeset/",
+        "registry/",
+        "packages/",
+        "apps/",
+        "quality.yml",
+        "quality-impact.json",
+        "Package.swift"
+      ],
+      "command": "node",
+      "args": [
+        "--test",
+        "--test-reporter=./scripts/quality-test-reporter.mjs",
+        "scripts/check-release-contract.test.mjs",
+        "scripts/check-release-workflows.test.mjs",
+        "scripts/check-approved-release-revision.test.mjs",
+        "scripts/check-coordinated-release-revision.test.mjs",
+        "scripts/generate-release-manifest.test.mjs",
+        "scripts/release-scope.test.mjs",
+        "scripts/version-packages.test.mjs",
+        "scripts/stage-swift-package.test.mjs",
+        "scripts/swift-api-products.test.mjs"
+      ]
+    },
+    "ci-contract-tests": {
+      "inputs": ["scripts/", ".github/", "quality.yml", "quality-impact.json", "turbo.json"],
+      "command": "node",
+      "args": [
+        "--test",
+        "--test-reporter=./scripts/quality-test-reporter.mjs",
+        "scripts/workflow-scope.test.mjs",
+        "scripts/classify-workflow-paths.test.mjs",
+        "scripts/ci-reuse-policy.test.mjs",
+        "scripts/check-affected-files.test.mjs",
+        ".github/scripts/install-react-native-ndk.test.mjs",
+        ".github/scripts/monitor-xcode-cloud.test.mjs"
+      ]
+    },
+    "docs-build": {
+      "inputs": [
+        "apps/docs/",
+        "examples/astro-starter/",
+        "packages/astro/",
+        "packages/core/",
+        "packages/lumen/styles.css",
+        "packages/lumen/styles/",
+        "turbo.json",
+        "scripts/check-docs-performance.mjs",
+        "scripts/lib/docs-performance.mjs"
+      ],
+      "command": "pnpm",
+      "args": ["run", "docs:build"]
+    },
+    "docs-performance": {
+      "inputs": [],
+      "depends_on": ["docs-build"],
+      "command": "pnpm",
+      "args": ["run", "check:docs-performance"]
+    }
+  }
+}

@@ -6,7 +6,7 @@ export struct ArkUIProgressExample {
 
   build() {
     Column({ space: 16 }) {
-      LumenProgress({value:65,max:100,label:'Upload progress'})
+      LumenProgress({value:65,max:100,label:'Upload progress',segments:8})
     }.width('100%')
   }
 }

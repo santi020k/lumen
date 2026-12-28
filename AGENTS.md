@@ -17,8 +17,10 @@ the other packages adapt or expose shared pieces.
 - `packages/tokens` publishes the canonical platform-neutral token document.
 - `packages/react-native`, `packages/swift`, and `packages/compose` hold native platform adapters;
   the repository-root `Package.swift` exposes the SwiftUI sources to Swift Package Manager.
-- `packages/arkui` holds the HarmonyOS ArkUI pilot adapter. Keep decisions in its tested `.ts`
-  resolvers; its `.ets` components can't be compiled without DevEco Studio.
+- `packages/arkui` holds the HarmonyOS ArkUI pilot adapter. [HarmonyOS is experimental and paused](docs/harmonyos.md).
+  Keep the adapter and both playgrounds available. Skip new ports, feature parity, device work
+  and publication until the owner resumes development. Ordinary releases have no HarmonyOS
+  prerequisites. Preserve shared generated outputs and existing public contracts.
 - `packages/dioxus` holds the stable `lumen-dioxus` Rust crate for Dioxus web, desktop, mobile, and
   Dioxus Native. It mirrors every registry component with lumen-react markup. Run
   `pnpm run generate:dioxus-css` after changing component CSS, `pnpm run generate:dioxus-fixtures`
@@ -104,8 +106,10 @@ and visual guidance.
 - Treat the installed `libphonenumber-js` max metadata as the source for Lumen's dependency-free
   Swift and ArkUI phone engines. Run `pnpm run generate:swift-phone-metadata` after upgrading it and
   commit both generated resources and notices.
+- Run `pnpm run generate:dioxus-dots` after changing the web dot runtime, including the renderer,
+  worker or sampling dependencies. This refreshes both the lazy worker source and the Dioxus bundle.
 - Treat `packages/core/src/dot-model.ts` as the canonical dot math. After changing it, run
-  `pnpm run generate:dot-fixtures` and `generate:dioxus-dots`, then port the change to the Swift, Compose, ArkUI and GPUI
+  `pnpm run generate:dot-fixtures` and `generate:dioxus-dots`, then port the change to the Swift, Compose and GPUI
   models, whose tests read the generated values. Keep `src/dots/model.rs` identical in both GPUI crates.
 - Treat `registry/arkui-examples/` as the canonical ArkUI consumer examples. Run
   `pnpm run generate:arkui-examples` after changing examples or public ArkUI properties, then

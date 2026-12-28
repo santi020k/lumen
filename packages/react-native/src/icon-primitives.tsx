@@ -1,5 +1,5 @@
 import { type ComponentType, createElement, type ReactElement } from 'react'
-import { type ColorValue, Platform, Pressable, type PressableProps, View, type ViewProps } from 'react-native'
+import { type ColorValue, Platform, type PressableProps, View, type ViewProps } from 'react-native'
 
 import { LumenBrandGradientFill } from './brand-fill.js'
 import { useLumenControlContentColor } from './control-content-context.js'
@@ -11,6 +11,7 @@ import {
   LumenSpinner
 } from './foundation-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
+import { LumenActionPressable } from './press-motion.js'
 import { useLumenPressedContent } from './pressed-content.js'
 import {
   resolveLumenActionAppearance,
@@ -92,6 +93,8 @@ interface LumenIconButtonBaseProps extends Omit<PressableProps, 'children'> {
   intent?: LumenButtonIntent
   label: string
   loading?: boolean
+  /** Opt in to theme spring feedback on press and release. */
+  pressMotion?: 'none' | 'spring'
   ref?: LumenViewRef
   size?: LumenControlSize
   strokeWidth?: number
@@ -125,6 +128,7 @@ export const LumenStaticIconButton = ({
   loading = false,
   onPressIn,
   onPressOut,
+  pressMotion,
   ref,
   size,
   strokeWidth = 2,
@@ -147,10 +151,12 @@ export const LumenStaticIconButton = ({
   const borderWidth = resolveLumenControlBorderWidth(theme)
 
   return (
-    <Pressable
+    <LumenActionPressable
       ref={ref}
       {...props}
       hitSlop={hitSlop ?? (compact ? resolveLumenToolbarHitSlop(Platform.OS, toolbar.orientation) : undefined)}
+      pressed={press.pressed}
+      spring={pressMotion === 'spring'}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
       {...iconButtonAccessibility(props['aria-busy'], accessibilityState, isDisabled, loading)}
@@ -196,6 +202,6 @@ export const LumenStaticIconButton = ({
           strokeWidth={strokeWidth}
         />
       )}
-    </Pressable>
+    </LumenActionPressable>
   )
 }

@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -42,6 +43,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
@@ -232,6 +234,38 @@ class WorkflowComponentsInteractionTest {
             if (isRtl) assertEquals((anchor.left - LumenFloatingBadgeOffset).value, badge.left.value, 0.5f)
             else assertEquals((anchor.right + LumenFloatingBadgeOffset).value, badge.right.value, 0.5f)
         }
+    }
+
+    @Test fun largeTextStacksStatsAndKeepsThePersistentBannerActionBelowTheCopy() {
+        var retries = 0
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+                LumenTheme {
+                    Column(Modifier.unclampedTestWidth(680.dp)) {
+                        LumenBanner("Offline", description = "Changes are saved on this device.", actions = {
+                            LumenButton(onClick = { retries++ }) { LumenText("Retry") }
+                        })
+                        Box(Modifier.unclampedTestWidth(360.dp)) {
+                            LumenStatGroup("Activity") {
+                                LumenStat("Duration", "2:15")
+                                LumenStat("Sessions", "12")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        rule.onNodeWithText("Offline").assert(heading)
+        val message = rule.onNodeWithText("Changes are saved on this device.").getUnclippedBoundsInRoot()
+        val retry = rule.onNodeWithText("Retry")
+        assertTrue(retry.getUnclippedBoundsInRoot().top >= message.bottom)
+        retry.performClick()
+        rule.runOnIdle { assertEquals(1, retries) }
+        rule.onNodeWithText("Offline").assertExists()
+        rule.onNodeWithContentDescription("Dismiss").assertDoesNotExist()
+        val first = rule.onNodeWithContentDescription("Duration, 2:15").getUnclippedBoundsInRoot()
+        val second = rule.onNodeWithContentDescription("Sessions, 12").getUnclippedBoundsInRoot()
+        assertTrue(second.top > first.bottom)
     }
 
     @Test fun statGroupNamesItselfAndFitsColumnsToTheWidth() {

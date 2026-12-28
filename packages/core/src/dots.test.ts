@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
+import { readDotProject } from './dot-composition.js'
 import { bindLumenDotCursor } from './dot-cursor.js'
 import { DotBatch } from './dot-engine.js'
+import { bindDotLettering } from './dot-lettering.js'
 import { distanceToDotRects, layoutDotField, layoutDotShape, layoutDotSurface } from './dot-model.js'
+import { encodePicture } from './dot-picture.js'
+import { createDotRenderer } from './dot-renderer.js'
+import { bindDotComposition, primeDotFrame, readDotFrame } from './dot-studio.js'
 import { bindLumenDots } from './dots.js'
 
 const everywhere = (): boolean => true
@@ -83,6 +88,8 @@ const createContext = () => ({
   measureText: vi.fn(() => ({ fontBoundingBoxAscent: 10, fontBoundingBoxDescent: 2 })),
   rect: vi.fn(),
   roundRect: vi.fn(),
+  save: vi.fn(),
+  restore: vi.fn(),
   setTransform: vi.fn(),
   stroke: vi.fn()
 })
@@ -129,6 +136,27 @@ const mount = (html: string): HTMLElement => {
   if (!(root instanceof HTMLElement)) throw new Error('The fixture needs one root element.')
 
   return root
+}
+
+/** A font set that reports finished loads with `loadingdone` and counts reads of `ready`. */
+const installFonts = () => {
+  const fonts = new EventTarget()
+  const ready = vi.fn(() => Promise.resolve())
+  const add = vi.spyOn(fonts, 'addEventListener')
+  const remove = vi.spyOn(fonts, 'removeEventListener')
+
+  Object.defineProperty(fonts, 'ready', { configurable: true, get: ready })
+
+  Object.defineProperty(document, 'fonts', { configurable: true, value: fonts })
+
+  return {
+    add,
+    finish: (): void => {
+      fonts.dispatchEvent(new Event('loadingdone'))
+    },
+    ready,
+    remove
+  }
 }
 
 const surfaceHtml = (status: string): string =>
@@ -206,7 +234,116 @@ describe('dot layers', () => {
 
     Reflect.deleteProperty(Range.prototype, 'getClientRects')
 
+    Reflect.deleteProperty(document, 'fonts')
+
     vi.unstubAllGlobals()
+  })
+
+  it('exports a bright center only on illuminated circular samples', () => {
+    const pixels = encodePicture([{ x: 500, y: 500, radius: 4, glint: 1, rgb: 0xe63311 }])
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1024
+    const inks = (shape: string, brilliance: number) =>
+      createDotRenderer(readDotProject({ pattern: 'image', shape, pixels, brilliance }))(canvas, 0, undefined, true)
+    const [dot, center] = inks('circle', 0.8)
+    if (!dot || !center) throw new Error('Missing bright center')
+    expect(center.paint).toBe('#fffaf3')
+    expect(center.radius).toBeLessThan(dot.radius)
+    expect(center.alpha).toBeCloseTo(dot.alpha * 0.8)
+    expect(inks('circle', 0)).toEqual([dot])
+    expect(inks('square', 1)).toHaveLength(1)
+    const lit = createDotRenderer(readDotProject({ pattern: 'image', pixels, brilliance: 0.8, glow: 2 }))
+    const [sample, highlight] = lit(canvas, 0, undefined, true)
+    expect(sample?.lighting?.glow).toBeCloseTo(0.28)
+    expect(highlight?.lighting).toBe(sample?.lighting)
+  })
+
+  it('primes an offscreen first frame once without advancing the clock or scheduling animation', () => {
+    const root = mount('<div data-dot-suspended></div>')
+    root.dataset.config = JSON.stringify({ pattern: 'wave', density: 120 })
+    const unmount = bindDotComposition(root)
+    primeDotFrame(root)
+    expect(context.clearRect).not.toHaveBeenCalled()
+    root.removeAttribute('data-dot-suspended')
+    const frame = readDotFrame(root)
+    primeDotFrame(root)
+    primeDotFrame(root)
+    expect(context.clearRect).toHaveBeenCalledTimes(1)
+    expect(root.dataset.dots).toBe('live')
+    expect(run(0.2)).toBe(0)
+    expect(readDotFrame(root)).toEqual(frame)
+    show(true)
+    expect(run(0.1)).toBeGreaterThan(0)
+    expect(readDotFrame(root)).not.toEqual(frame)
+    unmount()
+    primeDotFrame(root)
+    expect(root.dataset.dots).toBeUndefined()
+  })
+
+  it('limits and suspends a live preview without changing its project', async () => {
+    const root = mount('<div data-dot-limit="150" data-dot-suspended></div>')
+    const config = JSON.stringify({ pattern: 'ribbon', density: 600 })
+    root.dataset.config = config
+    const unmount = bindDotComposition(root)
+    show(true)
+    run(0.1)
+    expect(context.clearRect).not.toHaveBeenCalled()
+    expect(readDotFrame(root)?.particles).toHaveLength(150)
+    root.removeAttribute('data-dot-suspended')
+    root.removeAttribute('data-dot-limit')
+    await Promise.resolve()
+    run(0.1)
+    expect(context.clearRect).toHaveBeenCalled()
+    expect(readDotFrame(root)?.particles).toHaveLength(600)
+    expect(root.dataset.config).toBe(config)
+    unmount()
+    expect(readDotFrame(root)).toBeUndefined()
+  })
+
+  it('samples particle positions without drawing over the live scene or counting highlights twice', () => {
+    const pixels = encodePicture([{ x: 580, y: 510, radius: 4, glint: 1, rgb: 0xe63311 }])
+    const render = createDotRenderer(readDotProject({ pattern: 'image', pixels, brilliance: 0.8 }))
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1024
+    const [sample] = render(canvas, 0, undefined, true)
+    context.clearRect.mockClear()
+    context.fill.mockClear()
+    expect(render(canvas, 0, undefined, 'particles')).toEqual([sample])
+    expect(context.clearRect).not.toHaveBeenCalled()
+    expect(context.fill).not.toHaveBeenCalled()
+  })
+
+  it('swirls detailed samples around the pointer without hollowing out the image', () => {
+    const pixels = encodePicture([{ x: 600, y: 510, radius: 2.5, rgb: 0xff6644 }])
+    const render = createDotRenderer(readDotProject({ pattern: 'image', pixels, gesture: 'swirl' }))
+    const canvas = document.createElement('canvas')
+    const [before] = render(canvas, 0, undefined, true)
+    const [active] = render(canvas, 0, { x: 0.5, y: 0.5, age: -1 }, true)
+    if (!before || !active) throw new Error('Missing sample')
+    const distance = (x: number, y: number) => Math.hypot(x - canvas.width / 2, y - canvas.height / 2)
+    expect(active.x).not.toBeCloseTo(before.x)
+    expect(distance(active.x, active.y)).toBeCloseTo(distance(before.x, before.y))
+    expect(render(canvas, 1, undefined, true)).toEqual([before])
+  })
+
+  it('seeks background keyframes with the foreground during reverse playback', () => {
+    const project = readDotProject({
+      scenes: [{ pattern: 'orbit', density: 80, seconds: 4 }],
+      layers: [
+        {
+          pattern: 'galaxy',
+          density: 80,
+          seconds: 4,
+          keyframes: [{ property: 'density', at: 1, value: 400 }]
+        }
+      ],
+      playback: 'reverse'
+    })
+    const render = createDotRenderer(project)
+    const canvas = document.createElement('canvas')
+    const seek = (head: number) => render(canvas, 0, undefined, true, head)
+    expect(render(canvas, 1, undefined, true)).toEqual(seek(0.75))
+    expect(seek(1).length).toBeGreaterThan(seek(0).length + 200)
   })
 
   it('ignores roots it does not know', () => {
@@ -238,15 +375,36 @@ describe('dot layers', () => {
     expect(path.bezierCurveTo).toHaveBeenNthCalledWith(2, 9, 6, 15, 6, 15, 8)
   })
 
-  it('leaves the fallback in place without a canvas', () => {
+  it('keeps fallback content inert until ready without a canvas', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
 
     const root = mount(surfaceHtml('pending'))
 
-    bindLumenDots(root)
+    const content = root.firstElementChild
+    const cleanup = bindLumenDots(root)
 
     expect(root.dataset.dots).toBeUndefined()
     expect(root.querySelector('canvas')).toBeNull()
+    expect(content?.hasAttribute('inert')).toBe(true)
+    root.dataset.status = 'ready'
+    await Promise.resolve()
+    expect(content?.hasAttribute('inert')).toBe(false)
+    expect(root.dataset.dots).toBeUndefined()
+    root.dataset.status = 'error'
+    await Promise.resolve()
+    expect(content?.hasAttribute('inert')).toBe(true)
+    cleanup()
+    expect(content?.hasAttribute('inert')).toBe(false)
+  })
+
+  it('preserves inert content supplied by the author', () => {
+    const root = mount(surfaceHtml('ready'))
+    const content = root.firstElementChild
+    content?.setAttribute('inert', '')
+    const cleanup = bindLumenDots(root)
+    expect(content?.hasAttribute('inert')).toBe(true)
+    cleanup()
+    expect(content?.hasAttribute('inert')).toBe(true)
   })
 
   it('settles a pending surface into its content and then rests', async () => {
@@ -257,13 +415,17 @@ describe('dot layers', () => {
 
     expect(run(1)).toBeGreaterThan(20)
     expect(root.dataset.dots).toBe('live')
+    const content = root.querySelector('.ui-dot-surface__content')
+    expect(content?.hasAttribute('inert')).toBe(true)
 
     root.dataset.status = 'ready'
 
     await Promise.resolve()
 
+    expect(content?.hasAttribute('inert')).toBe(true)
     run(10)
 
+    expect(content?.hasAttribute('inert')).toBe(false)
     expect(root.dataset.dots).toBe('settled')
     expect(frames).toHaveLength(0)
 
@@ -450,18 +612,18 @@ describe('dot layers', () => {
     cleanup()
   })
 
-  it('ignores fonts and visibility callbacks that arrive after cleanup', async () => {
-    Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: Promise.resolve() } })
-
+  it('ignores fonts and visibility callbacks that arrive after cleanup', () => {
+    const fonts = installFonts()
     const root = mount('<div data-ui-dots="field"><span class="ui-dot-field__dots"></span></div>')
     const cleanup = bindLumenDots(root)
 
     show(true)
     run(0.2)
+    expect(fonts.add).toHaveBeenCalledWith('loadingdone', expect.any(Function))
     cleanup()
-    Reflect.deleteProperty(document, 'fonts')
+    expect(fonts.remove).toHaveBeenCalledWith('loadingdone', fonts.add.mock.calls[0]?.[1])
     context.clearRect.mockClear()
-    await Promise.resolve()
+    fonts.finish()
     show(true)
     run(0.2)
 
@@ -490,9 +652,8 @@ describe('dot layers', () => {
   })
 
   it('gathers a shape that is laid out again before its first frame', async () => {
-    // Every shape is: its fonts are ready soon after it binds.
-    Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: Promise.resolve() } })
-
+    // A shape often is: its web font finishes loading soon after it binds.
+    const fonts = installFonts()
     const root = mount('<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">100</span></span>')
     const cleanup = bindLumenDots(root)
     const drawnDots = (): number[][] => {
@@ -502,6 +663,8 @@ describe('dot layers', () => {
 
       return path.arc.mock.calls.map((call: number[]) => call.slice(0, 2))
     }
+
+    fonts.finish()
 
     await Promise.resolve()
 
@@ -520,10 +683,9 @@ describe('dot layers', () => {
     expect(loose.length).toBeLessThan(landed.length)
     expect(landed).not.toEqual(expect.arrayContaining(loose))
     expect(frames).toHaveLength(0)
+    expect(fonts.ready).not.toHaveBeenCalled()
 
     cleanup()
-
-    Reflect.deleteProperty(document, 'fonts')
   })
 
   it('fades in the first dots of a shape that had nothing to draw at first', async () => {
@@ -573,17 +735,7 @@ describe('dot layers', () => {
   })
 
   it('keeps dots that already appeared when a shape is laid out again in its first flight', async () => {
-    let ready = (): void => undefined
-
-    Object.defineProperty(document, 'fonts', {
-      configurable: true,
-      value: {
-        ready: new Promise<void>(resolve => {
-          ready = resolve
-        })
-      }
-    })
-
+    const fonts = installFonts()
     const root = mount('<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">100</span></span>')
     const cleanup = bindLumenDots(root)
     const dotsInNextFrame = (): number => {
@@ -605,15 +757,92 @@ describe('dot layers', () => {
 
     expect(before).toBeGreaterThan(60)
 
-    ready()
+    fonts.finish()
 
     await Promise.resolve()
 
     expect(dotsInNextFrame()).toBeGreaterThanOrEqual(before)
 
     cleanup()
+  })
 
-    Reflect.deleteProperty(document, 'fonts')
+  it('lays a calm field out again when fonts finish loading, without waiting on fonts.ready', () => {
+    const fonts = installFonts()
+    const root = mount('<div data-ui-dots="field"><span class="ui-dot-field__dots"></span></div>')
+    const cleanup = bindLumenDots(root)
+    const canvas = root.querySelector('canvas')
+
+    if (!canvas) throw new Error('Expected a canvas')
+
+    expect(canvas.width).toBeGreaterThan(1)
+
+    canvas.width = 1
+    fonts.finish()
+
+    expect(canvas.width).toBeGreaterThan(1)
+
+    // Without calm, text has no effect on the layout, so a font load leaves it alone.
+    root.dataset.calm = 'false'
+    canvas.width = 1
+    fonts.finish()
+
+    expect(canvas.width).toBe(1)
+    expect(fonts.ready).not.toHaveBeenCalled()
+
+    cleanup()
+
+    expect(fonts.remove).toHaveBeenCalledWith('loadingdone', fonts.add.mock.calls[0]?.[1])
+  })
+
+  it('lays dot lettering out again for fonts that finish after binding or after the text changes', async () => {
+    const fonts = installFonts()
+    const root = mount('<span data-slot="dot-magnet"><span data-dot-word>Hi</span></span>')
+    const cleanup = bindDotLettering(root)
+    const canvas = root.querySelector('canvas')
+    const label = root.querySelector('[data-dot-word]')
+
+    if (!canvas || !label) throw new Error('Expected a canvas and a label')
+
+    canvas.width = 1
+    fonts.finish()
+
+    expect(canvas.width).toBeGreaterThan(1)
+
+    label.textContent = 'Hello'
+    await Promise.resolve()
+    canvas.width = 1
+    // The new text loads another face lazily.
+    fonts.finish()
+
+    expect(canvas.width).toBeGreaterThan(1)
+    expect(fonts.ready).not.toHaveBeenCalled()
+
+    cleanup()
+
+    expect(fonts.remove).toHaveBeenCalledWith('loadingdone', fonts.add.mock.calls[0]?.[1])
+
+    canvas.width = 1
+    fonts.finish()
+
+    expect(canvas.width).toBe(1)
+  })
+
+  it('binds shapes and lettering without a font set', () => {
+    const shape = mount(
+      '<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">100</span></span>'
+    )
+    const cleanupShape = bindLumenDots(shape)
+
+    expect(shape.querySelector('canvas')).not.toBeNull()
+
+    cleanupShape()
+
+    const lettering = mount('<span data-slot="dot-magnet"><span data-dot-word>Hi</span></span>')
+    const cleanupLettering = bindDotLettering(lettering)
+
+    expect(lettering.querySelector('canvas')).not.toBeNull()
+
+    cleanupLettering()
   })
 
   it('grows the dots of a landed shape with the shape', () => {

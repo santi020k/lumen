@@ -266,12 +266,21 @@ const recipeItems: DocsSearchItem[] = [
   })),
   {
     category: 'Motion',
-    description: 'Connect controls, animate icons, trim a voice note, design a dot sequence and style a form.',
+    description:
+      'Combine live components, motion, effects and themes. Share a scene or explore Modal Studio and other demos.',
     href: '/playground',
     keywords: normalizeKeywords(
-      'interactions animation motion thread liquid living icons voice recorder audio dots studio'
+      'interactions animation motion effects themes components thread liquid living icons voice recorder audio dots studio'
     ),
-    title: 'Interaction playground',
+    title: 'Playground Studio',
+    type: 'Recipe'
+  },
+  {
+    category: 'Interaction',
+    description: 'Try responsive dialogs, glass surfaces, guided steps and error recovery.',
+    href: '/playground#modals',
+    keywords: normalizeKeywords('modal dialog confirmation settings share sign in onboarding alert sheet'),
+    title: 'Modal Studio',
     type: 'Recipe'
   },
   {
@@ -332,9 +341,12 @@ const recipeItems: DocsSearchItem[] = [
   },
   {
     category: 'Themes',
-    description: 'Preview Dots in light and dark with orange actions, a halftone edge and live progress.',
+    description:
+      'Preview Dots in light and dark, apply the preset to a page or section, and show photo backup progress.',
     href: '/docs/dots',
-    keywords: normalizeKeywords('dots theme dot matrix halftone orange geist pill progress status skeleton loading'),
+    keywords: normalizeKeywords(
+      'dots theme dot matrix halftone orange geist pill progress status skeleton loading preset astro DotProgress DotStatus'
+    ),
     title: 'Dots theme',
     type: 'Recipe'
   },
@@ -347,14 +359,6 @@ const recipeItems: DocsSearchItem[] = [
       'aura theme brand gradient fill ui-brand-fill glow elevation geist violet blue ai developer tools contrast forced colors solid fallback'
     ),
     title: 'Aura and brand gradient fills',
-    type: 'Recipe'
-  },
-  {
-    category: 'Brand',
-    description: 'Meet Lu, Lumen’s lantern guide, and see where its idle, thinking, and celebration poses appear.',
-    href: '/docs/lu',
-    keywords: 'lu mascot pet animation sprite idle thinking celebration reduced motion',
-    title: 'Lu mascot',
     type: 'Recipe'
   },
   {

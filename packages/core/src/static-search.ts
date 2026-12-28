@@ -98,11 +98,15 @@ const untilAborted = <T>(promise: Promise<T>, signal: AbortSignal): Promise<T> =
   let onAbort: () => void
 
   return new Promise<T>((resolve, reject) => {
-    onAbort = () => { reject(signal.reason instanceof Error ? signal.reason : new DOMException('Aborted', 'AbortError')); }
+    onAbort = () => {
+      reject(signal.reason instanceof Error ? signal.reason : new DOMException('Aborted', 'AbortError'))
+    }
 
     signal.addEventListener('abort', onAbort, { once: true })
     promise.then(resolve).catch(reject)
-  }).finally(() => { signal.removeEventListener('abort', onAbort); })
+  }).finally(() => {
+    signal.removeEventListener('abort', onAbort)
+  })
 }
 
 /**

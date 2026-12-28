@@ -1,13 +1,14 @@
 //! `LumenFieldSet`, like the joined field group in Lumen's other adapters.
 
-use gpui_kit::base::LogicalStyledExt as _;
-use gpui_kit::component::{ActiveTheme as _, StyledExt as _, h_flex, v_flex};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     AnyElement, App, ElementId, FontWeight, InteractiveElement as _, IntoElement, MouseButton,
     ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement,
-    StyleRefinement, Styled, TestSupportExt as _, Window, div, px, relative,
+    StyleRefinement, Styled, Window, div, px, relative,
 };
+use gpui_base::LogicalStyledExt as _;
+use gpui_base::TestSupportExt as _;
+use gpui_component::{ActiveTheme as _, StyledExt as _, h_flex, v_flex};
 
 use super::field_frame::{FieldColors, LumenFieldVariant, cell_ring};
 use super::{Input, non_blank};

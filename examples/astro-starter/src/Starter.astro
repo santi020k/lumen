@@ -29,12 +29,12 @@ const notFound = {
   description: 'The page you were looking for has moved or never existed.'
 }
 
-const pageMeta = page === 'not-found' || page === 'post' ? notFound : findStarterPage(page)
-const meta = post ? post.data : (detail ?? pageMeta)
-// Mirror the route in /og, including nested articles and detail pages.
+const pageMeta = page === 'not-found' || page === 'post' ? undefined : findStarterPage(page)
+const meta = post?.data ?? detail ?? pageMeta ?? notFound
+// Mirror the route in /og, including nested articles and detail pages. Templates left out of the build get none.
 const path = Astro.url.pathname.slice(basePath.length).split('/').filter(Boolean).join('/')
 const preview =
-  Astro.site && page !== 'not-found'
+  Astro.site && page !== 'not-found' && (post !== undefined || pageMeta !== undefined)
     ? new URL(starterHref(basePath, `og/${path || 'index'}.png`), Astro.site).href
     : undefined
 ---

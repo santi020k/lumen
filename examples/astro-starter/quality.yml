@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://quality.santi020k.com/quality.schema.json
+version: 1
+tools:
+  astro-check:
+    enabled: true
+    required: true
+tasks:
+  pawl:
+    name: Pawl
+    command: pawl
+    args: [check]
+    required: true
+  astro-doctor:
+    name: Astro Doctor
+    command: astro-doctor
+    args: [--require-files, --no-telemetry]
+    required: true

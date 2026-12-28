@@ -26,6 +26,10 @@ Work through each major in order. Separate required changes from optional adopti
   Review static React Native icon conversions and handle dynamic names separately. Check the
   Swift package URL, resource products, Compose add-ons and font choices. Review Dioxus font
   features and GPUI palette types. Confirm whether MCP clients need structured results.
+- Within Lumen 7, review web fields that now follow the preset's field style, the focused
+  error summary on invalid submits, the controlled React `Rating` value, the wider `WorldMap`
+  `animated` type, new cases in exhaustive Swift and Kotlin enum switches, and components
+  deprecated in 7.1 with their replacements.
 
 Review the diff and keep workarounds until equivalent behavior is verified. Check types,
 interaction evidence, platform compilation, keyboard focus and responsive layout as applicable.

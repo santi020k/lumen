@@ -1,4 +1,4 @@
-// cspell:words Capacidad
+// cspell:words Capacidad Biblioteca Encuentra componente abre ejemplo interactivo
 import Foundation
 import LumenFonts
 import LumenIcons
@@ -135,6 +135,7 @@ struct ComponentsCatalogView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.playgroundLocale) private var locale
     @State private var email = "hello@lumen.dev"
     @State private var emptyEmail = ""
     @State private var invalidEmail = "hello"
@@ -145,7 +146,7 @@ struct ComponentsCatalogView: View {
     @State private var checkboxMixedChecked = false
     @State private var accessibilityReviewed = false
     @State private var componentSearch = ""
-    @State private var focusedComponent: String?
+    @State private var focusedComponent: String? = nil
     @State private var playgroundSection = PlaygroundCatalogSection.appUI
     @State private var wearablePreview = PlaygroundWearablePreviewState()
     @State private var disclosureExpanded = true
@@ -183,17 +184,27 @@ struct ComponentsCatalogView: View {
 
     private let isDeterministicFilter: Bool
     private let componentNames = PlaygroundCatalog.componentNames
+    private let onOpenComponent: (String) -> Void
 
+    /// `initialQuery` and `initialComponent` carry a Home search or shortcut into a fresh catalog;
+    /// `onOpenComponent` reports each focused example so Home can list it as recent.
     init(
         themePreference: Binding<LumenColorScheme>,
         componentFilter: String? = nil,
         initialCategory: PlaygroundComponentCategory = .all,
-        initialSection: PlaygroundCatalogSection = .appUI
+        initialSection: PlaygroundCatalogSection = .appUI,
+        initialQuery: String = "",
+        initialComponent: String? = nil,
+        onOpenComponent: @escaping (String) -> Void = { _ in }
     ) {
         _themePreference = themePreference
         _playgroundSection = State(initialValue: initialSection)
         _selectedCategory = State(initialValue: componentFilter == nil ? initialCategory : .all)
-        _query = State(initialValue: componentFilter ?? "")
+        _query = State(initialValue: componentFilter ?? initialQuery)
+        _focusedComponent = State(initialValue: componentFilter == nil
+            ? initialComponent.flatMap { name in PlaygroundCatalog.componentNames.contains(name) ? name : nil }
+            : nil)
+        self.onOpenComponent = onOpenComponent
         _showAlertDialog = State(initialValue: componentFilter == "Alert dialog")
         _showSheet = State(initialValue: componentFilter == "Sheet")
         isDeterministicFilter = componentFilter != nil
@@ -206,6 +217,9 @@ struct ComponentsCatalogView: View {
             DeferredCatalogContent {
                 catalogPage(directoryColumns: columns)
             }
+        }
+        .onChange(of: focusedComponent) { name in
+            if let name { onOpenComponent(name) }
         }
     }
 
@@ -377,8 +391,11 @@ struct ComponentsCatalogView: View {
         VStack(alignment: .leading, spacing: LumenSpacing.lg) {
             HStack(alignment: .top, spacing: LumenSpacing.md) {
                 PlaygroundPageHeading(
-                    "Components",
-                    subtitle: "Find a component and open its interactive example."
+                    LocalizedStringKey(locale.text("Library", "Biblioteca")),
+                    subtitle: LocalizedStringKey(locale.text(
+                        "Find a component and open its interactive example.",
+                        "Encuentra un componente y abre su ejemplo interactivo."
+                    ))
                 )
                 themeButton
             }
@@ -1044,7 +1061,7 @@ struct ComponentsCatalogView: View {
                         }
                     }
                     if matches("Progress") {
-                        LumenProgress(value: progress, label: "Documentation coverage")
+                        LumenProgress(value: progress, label: "Documentation coverage", segments: 8)
                     }
                     if matches("Banner") {
                         if showBanner {
@@ -1336,7 +1353,7 @@ struct ComponentsCatalogView: View {
                     if matches("Avatar", "List row") {
                         LumenCard(variant: .muted) {
                             LumenListRow {
-                                LumenAvatar(fallback: "LU", size: .lg, label: "Lumen UI")
+                                LumenAvatar(fallback: "LU", size: .lg, label: "Lumen UI", rounded: true)
                             } content: {
                                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                                     LumenText("Lumen UI", variant: .label)
@@ -1588,6 +1605,7 @@ struct PlaygroundWrapLayout: Layout {
             width = max(width, x - spacing)
             y += height + spacing
         }
-        return (frames, CGSize(width: width, height: max(0, y - spacing)))
+        // Pixel rounding during placement must not wrap the last item into an unmeasured row.
+        return (frames, CGSize(width: width.rounded(.up), height: max(0, y - spacing)))
     }
 }

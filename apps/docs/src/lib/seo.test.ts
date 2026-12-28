@@ -47,6 +47,15 @@ describe('isIndexablePath', () => {
     expect(isIndexablePath('/dots/')).toBe(true)
   })
 
+  it('excludes the legacy /dots forwarder only once the Dots site is enabled', () => {
+    expect(isIndexablePath('/dots', { dotsMoved: true })).toBe(false)
+    expect(isIndexablePath('/dots/', { dotsMoved: true })).toBe(false)
+    expect(isIndexablePath('/dots/embed', { dotsMoved: true })).toBe(false)
+    expect(isIndexablePath('/docs/dots', { dotsMoved: true })).toBe(true)
+    expect(isIndexablePath('/dots-gallery', { dotsMoved: true })).toBe(true)
+    expect(isIndexablePath('/dots', { dotsMoved: false })).toBe(true)
+  })
+
   it('keeps documentation routes indexable', () => {
     expect(isIndexablePath('/docs/react-native/components/button')).toBe(true)
     expect(isIndexablePath('/docs/react-native')).toBe(true)

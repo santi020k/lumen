@@ -33,8 +33,9 @@ when prompted. If dependency installation is skipped, run `npm install` (or `pnp
 inside the generated project before starting the dev server.
 
 The generator fetches the starter from the `main` branch of the Lumen repository. It installs
-`@santi020k/lumen-astro` and `@santi020k/lumen-core` 7 from npm. The 7.0 lockfile offers twelve families.
-With Dots support in the installed adapter, the picker and gallery also offer Dots in light and dark.
+`@santi020k/lumen-astro` and `@santi020k/lumen-core` from npm. The starter lockfile records the released versions.
+Lumen 7.2 adds scroll-driven curves, dotted heading reveals, segmented goal bars and improved
+dialog scrolling. The release workflow refreshes both dependencies together after npm verification.
 
 To preview the starter inside a Lumen checkout with its workspace dependencies installed, run
 `pnpm --filter @santi020k/lumen-docs exec astro dev` from the repository root and open
@@ -77,6 +78,83 @@ npm run preview
 
 Browser editors are not a supported setup. In particular, WebContainers cannot run the native
 pnpm 12 executable; use npm in a local Node.js environment instead.
+
+## Recommended workflow
+
+Run `npm run validate` before a pull request, then `npm run build` to check the static output.
+For pnpm, use `pnpm run` in place of `npm run`. The tools install with the project and leave Git
+hooks alone.
+
+| Command            | What it does                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `npm run validate` | Quality runs Astro Check, Pawl and Astro Doctor together using `quality.yml`.         |
+| `npm run check`    | Astro Check reports type errors and template diagnostics.                             |
+| `npm run lint`     | Pawl checks code and formatting with Biome.                                           |
+| `npm run format`   | Pawl formats files and applies safe fixes. Review the diff before committing.         |
+| `npm run doctor`   | Astro Doctor reviews Astro-specific issues such as hydration and accessibility.       |
+| `npm run spell`    | Tilde checks source and documentation. Review brand names and sample copy separately. |
+
+Edit `pawl.config.ts` to change the style. The lint, format and validate scripts regenerate the
+local Biome configuration automatically. Teams that want conventional commit messages can also adopt
+[Commitprompt](https://github.com/santi020k/commitprompt). For a release, follow the production
+URL instructions below and run `npm run audit:site` against the built pages.
+
+## Upgrade dependencies
+
+Use the same package manager throughout a project. The ZIP includes `pnpm-lock.yaml`.
+If you chose npm, keep using the `package-lock.json` created by npm. Commit changes to
+the lockfile you use.
+
+Start with the first command to see what's installed and what's available. Read the release
+notes and check Node.js, Astro and peer dependency requirements. The second command updates
+the two Lumen packages within the ranges in `package.json`. Use the same approach with
+`astro @astrojs/sitemap` in a separate change when updating Astro.
+
+### With npm
+
+```sh
+npm outdated
+npm update @santi020k/lumen-astro @santi020k/lumen-core
+npm run validate
+npm run build
+npm run preview
+```
+
+### With pnpm
+
+```sh
+pnpm outdated
+pnpm update @santi020k/lumen-astro @santi020k/lumen-core
+pnpm run validate
+pnpm run build
+pnpm run preview
+```
+
+For a new major version, read the migration guide first, choose compatible package ranges
+in `package.json`, then run `npm install` or `pnpm install` and repeat the checks above.
+Review the manifest and lockfile diff. Try the theme picker, keyboard navigation and a dialog
+in the preview. Updating packages leaves your templates in place. To adopt a newer starter
+feature, compare the relevant files with the [starter source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter)
+and bring over only the changes you need.
+
+## Optional AI tools
+
+[AGENTS.md](AGENTS.md) explains how to edit and verify this site. [CLAUDE.md](CLAUDE.md)
+imports the same instructions for Claude Code. Both files work without extra tools.
+
+Choose `lumen-ui` for building pages, `lumen-review` for reviewing changes or `lumen-migrate`
+for a planned Lumen upgrade. Run just the commands for the skills you want.
+
+```sh
+npx skills add santi020k/lumen --skill lumen-ui
+npx skills add santi020k/lumen --skill lumen-review
+npx skills add santi020k/lumen --skill lumen-migrate
+```
+
+With pnpm, replace `npx` with `pnpm dlx`. For component props and examples, add
+`https://mcp.lumen.santi020k.com/mcp` as a remote server in your
+[MCP client](https://lumen.santi020k.com/docs/mcp/clients). Ask the assistant to check
+compatibility with the installed packages before using the Astro examples.
 
 ## Choose a template
 
@@ -216,7 +294,7 @@ id.
 ## Themes
 
 Use the arrows under the lighthouse, the header picker, or the gallery to choose Lumen, Lumen
-Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Aura, Signal, Glass, or Harbor.
+Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Aura, Dots, Signal, Glass, or Harbor.
 Lumen 7's `ThemeScript` applies the saved mode before paint. The page follows your device's light
 or dark preference even when you change families. Use the header toggle to override it. Switching
 back to your device's mode resumes automatic changes. The header picker includes miniature previews and
@@ -236,6 +314,20 @@ Set `defaultStarterTheme` in `src/scripts/themes.ts` to change what new visitors
 visitors without JavaScript. This file also lists the families. To add or remove one, edit that list
 and the matching stylesheet import in `src/layouts/StarterLayout.astro`. The picker, illustration,
 gallery and command menu share the selection through `src/scripts/theme.ts`.
+
+### Try Dots
+
+Choose **Try Dots** below the lighthouse. The button changes the whole site and switches back
+to Harbor on the next press. Use **Pause motion** in the header to keep the artwork still.
+The starter remembers this preference separately from the color mode.
+
+- Move the pointer over the print to steer the light. Scroll in light mode to see dusk in browsers that support scroll timelines. Edit the starfield in `src/components/landing/Lighthouse.astro` to change the beam. The
+  illustration uses the same palette as the page and keeps a static SVG without JavaScript.
+- Move across the featured lamp to change its lighting. Open a product from the store grid and add it to the bag to see the burst of dots.
+- Change the dashboard period to update the order counter, revenue streams and order groups. The goals and activity list pair
+  graphics with readable values and status labels.
+- Hover over a portfolio project or focus its contact link to animate the artwork. Scroll to the curved services section.
+- Open a blog post to see the cover and reading indicator. The post determines its cover seed.
 
 ## Search, brand colors, and motion
 
@@ -272,16 +364,30 @@ demos that never send data. The starter adds no analytics, cookies, or third-par
 
 ## Deploy
 
-Run `pnpm build` and serve `dist/` with any static host. Before deploying, set the
-`PUBLIC_SITE_URL` environment variable to your production URL or set `site` in `astro.config.mjs`. The starter then emits canonical URLs,
-structured data, a sitemap, absolute feed links, and a `robots.txt` that points to the sitemap. For
-deployment under a path prefix, also set Astro's `base`; the pages pass it to every link.
+Set `PUBLIC_SITE_URL` in your build environment to your production origin, or set `site` in
+`astro.config.mjs`. For a subdirectory deployment, also set Astro's `base` and pass the full URL
+including that path to the audit. Replace the sample domain below with your own.
 
-The build generates a 1200 × 630 PNG for each enabled page, published article, case study and
-product. Preview the homepage card at `/og/index.png`. Set the site URL as described above to
-include absolute image links in the page metadata. To customize the design, edit
-`src/pages/og/[...slug].png.ts`. To override a card, pass an absolute `socialImage` URL to
-`Starter`, with `socialImageWidth` and `socialImageHeight` if its dimensions differ.
+```sh
+export PUBLIC_SITE_URL=https://example.org
+npm run build
+npm run audit:site
+npm run preview
+```
+
+Deploy `dist/` to your static host. The production URL enables canonical URLs, structured data,
+the sitemap, absolute RSS links and social preview URLs. Without it, a local preview cannot
+verify those URLs. Run Lighthouse against the production preview on mobile and desktop.
+
+[@santi020k/site](https://site.santi020k.com/) checks generated pages, links, anchors, assets,
+metadata, robots and sitemap coverage. For a site under `/studio/`, run
+`npm run audit:site -- https://example.org/studio/` after the build.
+
+[@santi020k/og](https://og.santi020k.com/) generates a 1200 × 630 PNG for each enabled template,
+published post, product and case study. Preview the homepage card at `/og/index.png`. It also
+generates a 180 × 180 Apple touch icon from `src/assets/lumen-icon.svg`.
+Edit `src/pages/og/[...slug].png.ts` to change the design. To override a card, pass an absolute
+`socialImage` URL to `Starter` and supply `socialImageWidth` and `socialImageHeight` for other sizes.
 
 ## Resources
 

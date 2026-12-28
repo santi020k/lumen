@@ -1,4 +1,6 @@
+import { getReducedMotionPreference, hasReducedMotionScope, watchReducedMotion } from './motion-scope.js'
 import { trackLumenPointerInput } from './pointer-input.js'
+import { acquireLumenRevealCatchUp, type LumenRevealCatchUp } from './reveal-catch-up.js'
 
 /** Entrance styles shared by ScrollReveal and RevealGroup across web adapters. */
 export type LumenRevealAnimation = 'fade' | 'slide-up' | 'scale' | 'curtain' | 'rule'
@@ -150,12 +152,28 @@ export const createLumenRevealController = (
   const pointerInput = trackLumenPointerInput(root.ownerDocument)
   const observers: { intersection?: IntersectionObserver; resize?: ResizeObserver | undefined } = {}
   let finished = false
+  let catchUp: LumenRevealCatchUp | undefined
+  let cancelHold: (() => void) | undefined
 
   const stopObserving = (): void => {
     observers.intersection?.disconnect()
 
     observers.resize?.disconnect()
   }
+
+  const releaseCatchUp = (): void => {
+    cancelHold?.()
+
+    cancelHold = undefined
+
+    catchUp?.release()
+
+    catchUp = undefined
+  }
+
+  // A pressed target must stay where the press landed, so catch-up leaves its entrance running.
+  const isPressed = (): boolean =>
+    (pointerInput() && root.contains(root.ownerDocument.activeElement)) || root.matches(':active')
 
   const showWithoutAnimation = (): void => {
     finished = true
@@ -165,6 +183,15 @@ export const createLumenRevealController = (
     delete root.dataset.uiScrollRevealBound
 
     stopObserving()
+
+    releaseCatchUp()
+  }
+
+  /** Finishes an entrance that had just started when a fling, jump or anchor landing began. */
+  const finishEntrance = (): void => {
+    cancelHold = undefined
+
+    if (!isPressed()) showWithoutAnimation()
   }
 
   /**
@@ -179,6 +206,8 @@ export const createLumenRevealController = (
     root.classList.add('is-revealed')
 
     stopObserving()
+
+    releaseCatchUp()
   }
 
   const onFocusIn = (): void => {
@@ -235,12 +264,32 @@ export const createLumenRevealController = (
 
         const visible = isRevealing(entry, threshold)
 
+        // Content reached during a fling, jump or anchor landing shows at once, without its delays.
+        // A landing can stop with the content only partly in view, short of the threshold, so any
+        // real intersection counts here; otherwise it would stay hidden until the next scroll.
+        const reached = visible || (entry.isIntersecting && entry.intersectionRatio > 0)
+
+        if (reached && once && catchUp?.active() === true && !isPressed()) {
+          showWithoutAnimation()
+
+          return
+        }
+
         root.classList.toggle('is-revealed', visible)
 
         if (visible && once) {
           finished = true
 
           stopObserving()
+
+          // The running entrance can still be finished by a catch-up that begins shortly after.
+          if (catchUp) {
+            cancelHold = catchUp.hold(finishEntrance)
+
+            catchUp.release()
+
+            catchUp = undefined
+          }
         }
       },
       { threshold: revealRatios(threshold, viewportRatio) }
@@ -264,6 +313,8 @@ export const createLumenRevealController = (
 
     stopObserving()
 
+    releaseCatchUp()
+
     root.removeEventListener('focusin', onFocusIn)
 
     view?.removeEventListener('resize', onResize)
@@ -285,6 +336,9 @@ export const createLumenRevealController = (
 
   if (checkGeometry()) return { destroy }
 
+  // Repeating reveals keep their entrances; only one-shot reveals catch up with a fast scroll.
+  if (once) catchUp = acquireLumenRevealCatchUp(root.ownerDocument)
+
   observe()
 
   observers.resize = observeRevealGeometry(root, view, onResize)
@@ -296,4 +350,75 @@ export const createLumenRevealController = (
   media?.addEventListener('change', onMotionChange)
 
   return { destroy }
+}
+
+/** Count once on entry. A pause finishes the number, while disposal leaves replacement content alone. */
+export const bindLumenNumberCount = (
+  root: HTMLElement,
+  output: HTMLElement,
+  from: number,
+  value: number,
+  format: (current: number) => string
+): (() => void) => {
+  const reduced = () =>
+    hasReducedMotionScope(root) || getReducedMotionPreference(root.ownerDocument.defaultView)?.matches
+  let frame: number | undefined
+  let observer: IntersectionObserver | undefined
+  let stopWatching: (() => void) | undefined
+  let stopped = false
+
+  const dispose = (): void => {
+    if (stopped) return
+    stopped = true
+    observer?.disconnect()
+    stopWatching?.()
+    if (frame !== undefined) cancelAnimationFrame(frame)
+  }
+
+  const finish = (): void => {
+    if (stopped) return
+    dispose()
+    output.textContent = format(value)
+  }
+
+  if (typeof IntersectionObserver === 'undefined' || reduced()) {
+    finish()
+    return dispose
+  }
+
+  output.textContent = format(from)
+  stopWatching = watchReducedMotion(root, finish)
+  observer = new IntersectionObserver(
+    entries => {
+      if (stopped || !observer || !entries.at(-1)?.isIntersecting) return
+      observer.disconnect()
+      observer = undefined
+      if (reduced()) {
+        finish()
+        return
+      }
+
+      const time = getComputedStyle(root).getPropertyValue('--ui-motion-duration').trim()
+      const parsed = Number.parseFloat(time)
+      const duration = Number.isFinite(parsed) ? parsed * (time.endsWith('ms') ? 1 : 1000) : 300
+      const start = performance.now()
+
+      const update = (now: number): void => {
+        if (stopped) return
+        frame = undefined
+        const progress = Math.max(0, now - start) / Math.max(1, duration)
+        if (progress >= 1) {
+          finish()
+          return
+        }
+        output.textContent = format(from + (value - from) * (1 - (1 - progress) ** 3))
+        frame = requestAnimationFrame(update)
+      }
+
+      frame = requestAnimationFrame(update)
+    },
+    { threshold: 0.15 }
+  )
+  observer.observe(root)
+  return dispose
 }

@@ -1,5 +1,5 @@
 ---
-import { Table } from '@santi020k/lumen-astro'
+import { Button, Table } from '@santi020k/lumen-astro'
 
 interface Props {
   columns: readonly string[]
@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { columns, labelledBy, rows } = Astro.props
+const fold = labelledBy === 'api-title' && rows.length > 8
 ---
 
 <Table
@@ -24,7 +25,7 @@ const { columns, labelledBy, rows } = Astro.props
         {columns.map(column => <th scope="col">{column}</th>)}
       </tr>
     </thead>
-    <tbody>
+    <tbody id={fold ? `${labelledBy}-rows` : undefined}>
       {rows.map(row => (
         <tr>
           {row.map((cell, index) => index === 0 ?
@@ -35,6 +36,32 @@ const { columns, labelledBy, rows } = Astro.props
     </tbody>
   </table>
 </Table>
+{fold && (
+  <Button data-reference-more aria-controls={`${labelledBy}-rows`} hidden variant="outline" size="sm">
+    <span data-reference-label>Show all {rows.length} entries</span>
+    <span data-reference-label hidden>Show fewer entries</span>
+  </Button>
+)}
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-reference-more]')) {
+      const body = document.getElementById(button.getAttribute('aria-controls') ?? '')
+      const labels = button.querySelectorAll<HTMLElement>('[data-reference-label]')
+      if (!body || labels.length !== 2) continue
+
+      const setExpanded = (expanded: boolean) => {
+        button.setAttribute('aria-expanded', String(expanded))
+        body.toggleAttribute('data-condensed', !expanded)
+        labels.forEach((label, index) => { label.hidden = index === 0 ? expanded : !expanded })
+      }
+
+      button.hidden = false
+      setExpanded(false)
+      button.addEventListener('click', () => setExpanded(button.getAttribute('aria-expanded') !== 'true'))
+    }
+  })
+</script>
 
 <style>
   /* The Table scroll wrapper owns the frame; a second border here doubled the edge. */
@@ -88,6 +115,10 @@ const { columns, labelledBy, rows } = Astro.props
 
   @media (max-width: 47.999rem) {
     th, td { min-inline-size: 12ch; }
+  }
+
+  @media screen {
+    tbody[data-condensed] tr:nth-child(n + 7) { display: none; }
   }
 
   @media print {

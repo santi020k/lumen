@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { execFile, execFileSync } from 'node:child_process'
+import { mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { promisify } from 'node:util'
 
-import { beginValidation, cleanTree, isValidated, recordValidation } from './lib/validation-stamp.mjs'
+import { beginValidation, cleanTree, isValidated, recordValidation, runtimeKey } from './lib/validation-stamp.mjs'
 
 const repository = async () => {
   const directory = await mkdtemp(join(tmpdir(), 'lumen-validation-stamp-'))
@@ -17,7 +18,7 @@ const repository = async () => {
 
   git('config', 'user.name', 'Stamp Test')
 
-  // The stamp lives in node_modules, which every Lumen checkout ignores.
+  // The stamp lives in the Git directory, outside the tree it describes.
   await writeFile(join(directory, '.gitignore'), 'node_modules/\n')
 
   await writeFile(join(directory, 'a.txt'), 'one\n')
@@ -32,7 +33,7 @@ const repository = async () => {
     git('commit', '--quiet', '--message', message)
   }
 
-  return { commit, directory }
+  return { commit, directory, git }
 }
 
 test('a passed validation of a clean checkout lets that exact tree reuse workspace validation', async () => {
@@ -84,6 +85,136 @@ test('local changes, untracked files and edits during the run are never recorded
     // A record without a matching start is ignored.
     assert.equal(recordValidation(directory), undefined)
   } finally {
+    await rm(directory, { force: true, recursive: true })
+  }
+})
+
+test('a runtime or Lumen setting that differs from the run is never recorded or reused', async () => {
+  const { directory } = await repository()
+
+  try {
+    const env = { PATH: process.env.PATH }
+
+    // The settings changed between the start and the end of the run.
+    assert.ok(beginValidation(directory, env))
+
+    assert.equal(recordValidation(directory, { ...env, LUMEN_PLAYWRIGHT_WORKERS: '1' }), undefined)
+
+    assert.equal(isValidated(directory, env), false)
+
+    assert.ok(beginValidation(directory, env))
+
+    assert.ok(recordValidation(directory, env))
+
+    assert.equal(isValidated(directory, env), true)
+
+    assert.notEqual(runtimeKey(env), runtimeKey({ ...env, LUMEN_INTERACTION_BROWSERS: 'chromium' }))
+
+    assert.equal(isValidated(directory, { ...env, LUMEN_INTERACTION_BROWSERS: 'chromium' }), false)
+
+    assert.equal(isValidated(directory, { ...env, PLAYWRIGHT_BROWSERS_PATH: '/elsewhere' }), false)
+
+    assert.equal(isValidated(directory, { ...env, CI: 'true' }), false)
+
+    // Each worktree supplies its own node_modules/.bin on PATH.
+    assert.equal(isValidated(directory, { PATH: '/elsewhere' }), true)
+  } finally {
+    await rm(directory, { force: true, recursive: true })
+  }
+})
+
+test('another worktree reuses a validated tree but repeats validation for a different tree', async () => {
+  const { commit, directory, git } = await repository()
+  const other = `${directory}-worktree`
+
+  try {
+    git('worktree', 'add', '--quiet', '-b', 'task', other)
+
+    // A task validated in its own worktree, then fast-forwarded where the push happens.
+    assert.ok(beginValidation(other))
+
+    assert.equal(recordValidation(other), cleanTree(directory))
+
+    assert.equal(isValidated(directory), true)
+
+    // A validation starting in one worktree can't be finished by another.
+    assert.ok(beginValidation(directory))
+
+    assert.equal(recordValidation(other), undefined)
+
+    await writeFile(join(directory, 'a.txt'), 'two\n')
+
+    commit('two')
+
+    assert.equal(isValidated(directory), false)
+
+    assert.equal(isValidated(other), true)
+  } finally {
+    await rm(other, { force: true, recursive: true })
+
+    await rm(directory, { force: true, recursive: true })
+  }
+})
+
+test('concurrent worktrees publish independent validation entries', async () => {
+  const { directory, git } = await repository()
+  const other = `${directory}-other`
+  const moduleUrl = new URL('./lib/validation-stamp.mjs', import.meta.url).href
+  const record = (cwd, value) =>
+    promisify(execFile)(
+      process.execPath,
+      [
+        '--input-type=module',
+        '--eval',
+        `import { recordValidation } from ${JSON.stringify(moduleUrl)}
+        recordValidation(process.cwd(), { LUMEN_RUN: process.argv[1] })`,
+        value
+      ],
+      { cwd, timeout: 30_000 }
+    )
+
+  try {
+    git('worktree', 'add', '--quiet', '-b', 'other', other)
+
+    assert.ok(beginValidation(directory, { LUMEN_RUN: 'first' }))
+
+    assert.ok(beginValidation(other, { LUMEN_RUN: 'second' }))
+
+    await Promise.all([record(directory, 'first'), record(other, 'second')])
+
+    assert.equal(isValidated(other, { LUMEN_RUN: 'first' }), true)
+
+    assert.equal(isValidated(directory, { LUMEN_RUN: 'second' }), true)
+
+    const entries = join(directory, '.git', 'lumen', 'validated-entries')
+
+    assert.equal((await readdir(entries)).length, 2)
+
+    // Fill the remaining slots with old entries, then trigger eviction with one more pass.
+    const tree = cleanTree(directory)
+
+    for (let index = 0; index < 18; index++) {
+      const file = join(entries, `${tree}-${runtimeKey({ LUMEN_RUN: String(index) })}`)
+
+      await writeFile(file, '')
+
+      await utimes(file, index + 1, index + 1)
+    }
+
+    assert.ok(beginValidation(directory))
+
+    assert.equal(recordValidation(directory), tree)
+
+    assert.equal((await readdir(entries)).length, 20)
+
+    assert.equal(isValidated(other, { LUMEN_RUN: 'first' }), true)
+
+    assert.equal(isValidated(other, { LUMEN_RUN: 'second' }), true)
+
+    assert.equal(isValidated(other), true)
+  } finally {
+    await rm(other, { force: true, recursive: true })
+
     await rm(directory, { force: true, recursive: true })
   }
 })

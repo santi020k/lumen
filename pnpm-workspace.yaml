@@ -38,6 +38,7 @@ catalog:
   "@santi020k/theme": 5.0.1
   "@santi020k/tilde": 1.1.0
   "@tailwindcss/vite": ^4.3.5
+  "@tanstack/react-form": 1.33.6
   "@tanstack/react-table": 9.3.7
   "@types/express": ^5.0.6
   "@types/node": ^26.6.12

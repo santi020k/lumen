@@ -1,11 +1,33 @@
+// cspell:words Duración Alta
 package com.santi020k.lumen
 
+import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChartComponentsTest {
+    @Test
+    fun customLineColorPreservesSpokenMeaningAndFallsBackToTone() {
+        val theme = LumenThemeValues(LumenColors.Light, false)
+        val point = LumenChartDatum("a", LumenChartX.Number(1.0), 41.0, tone = LumenChartTone.Warning, toneLabel = "Alta")
+        val series = LumenChartSeries("s", "Duración", listOf(point))
+        assertEquals(Color.Magenta, theme.lineMarkerColor(point, Color.Magenta))
+        assertEquals(theme.colors.warning, theme.lineMarkerColor(point, null))
+        assertTrue(lumenChartDataLabel(series, point).contains("Alta"))
+    }
+
+    @Test
+    fun lineRangeKeepsTheBaselineUnlessItWouldHideAReadingOrReference() {
+        val values = listOf(41.0, null, Double.NaN, 60.0)
+        assertEquals(LumenChartDomain(0.0, 72.0), lumenLineDomain(values, 0.0..72.0))
+        val automatic = lumenLineDomain(values, null)
+        for (invalid in listOf(0.0..59.0, 42.0..72.0, 1.0..1.0, 0.0..Double.POSITIVE_INFINITY)) {
+            assertEquals(automatic, lumenLineDomain(values, invalid))
+        }
+    }
+
     @Test
     fun continuousLinesUseElapsedDistanceAndSortCoordinatesAcrossSeries() {
         val times = listOf(60_000L, 0L, 6_000L).map(LumenChartX::Time)

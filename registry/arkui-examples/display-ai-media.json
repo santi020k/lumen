@@ -27,7 +27,7 @@
     "id": "avatar",
     "imports": ["LumenAvatar", "LumenAvatarSize"],
     "state": [],
-    "body": "Row({space:16}) {\n  LumenAvatar({source:$rawfile('lumen-sample.svg'),fallback:'LM',label:'Lumen team',avatarSize:LumenAvatarSize.Lg})\n  LumenAvatar({fallback:'SM',label:'Santiago Molina'})\n}"
+    "body": "Row({space:16}) {\n  LumenAvatar({source:$rawfile('lumen-sample.svg'),fallback:'LM',label:'Lumen team',avatarSize:LumenAvatarSize.Lg})\n  LumenAvatar({fallback:'SM',label:'Santiago Molina',rounded:true})\n}"
   },
   {
     "id": "empty-state",

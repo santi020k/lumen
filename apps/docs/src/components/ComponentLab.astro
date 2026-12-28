@@ -1,0 +1,273 @@
+---
+import {
+  Alert,
+  Badge,
+  Button,
+  Checkbox,
+  Code,
+  Collapsible,
+  Form,
+  Input,
+  Label,
+  Progress,
+  Segmented,
+  Switch,
+  Textarea
+} from '@santi020k/lumen-astro'
+
+import { buildLabCode, defaultLabValues, getComponentLab, type LabValues } from '../lib/component-lab'
+
+interface Props {
+  componentName: string
+}
+
+const { componentName } = Astro.props
+const lab = getComponentLab(componentName)
+const slug = componentName.replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+const prefix = `component-lab-${slug}`
+const demoId = `${slug}-demo`
+const values: LabValues = lab ? defaultLabValues(lab) : {}
+const code = lab ? buildLabCode(lab, values, demoId) : ''
+const text = (name: string) => String(values[name] ?? '')
+const flag = (name: string) => values[name] === true
+const number = (name: string) => Number(values[name] ?? 0)
+---
+
+{lab && (
+  <Collapsible class="component-lab" data-component-lab={componentName}>
+    <summary>Quick edit · Astro</summary>
+    <div class="component-lab__body">
+      <Form class="component-lab__controls" enhance={false} autocomplete="off" aria-label={`${componentName} properties`}>
+        {lab.controls.map(control => {
+          const id = `${prefix}-${control.name}`
+
+          if (control.kind === 'choice') {
+            return (
+              <div class="component-lab__control">
+                <span class="component-lab__label" id={id}>{control.label}</span>
+                <Segmented aria-labelledby={id} name={control.name} options={control.options} value={control.value} visualSize="sm" />
+              </div>
+            )
+          }
+
+          if (control.kind === 'toggle') {
+            return (
+              <div class="component-lab__control component-lab__control--inline">
+                <Switch checked={control.value} id={id} name={control.name} />
+                <Label for={id}>{control.label}</Label>
+              </div>
+            )
+          }
+
+          if (control.kind === 'number') {
+            return (
+              <div class="component-lab__control">
+                <Label for={id}>{control.label}</Label>
+                <Input id={id} inputmode="numeric" max={control.max} min={control.min} name={control.name} step={control.step ?? 1} type="number" value={String(control.value)} visualSize="sm" />
+              </div>
+            )
+          }
+
+          return (
+            <div class="component-lab__control">
+              <Label for={id}>{control.label}</Label>
+              <Input id={id} maxlength={control.maxLength ?? 60} name={control.name} value={control.value} visualSize="sm" />
+            </div>
+          )
+        })}
+        <Button class="component-lab__reset" size="sm" type="reset" variant="outline">Reset properties</Button>
+      </Form>
+
+      <div class="component-lab__output">
+        <div class="component-lab__preview docs-preview" data-component-lab-preview aria-label={`${componentName} preview`} role="group">
+          {componentName === 'Button' && (
+            <Button data-lab-target="component">{text('label')}</Button>
+          )}
+          {componentName === 'Badge' && (
+            <Badge dot data-lab-target="component"><span data-lab-target="label">{text('label')}</span></Badge>
+          )}
+          {componentName === 'Progress' && (
+            <div class="component-lab__wide">
+              <Progress aria-label="Upload progress" data-lab-progress="plain" hidden={flag('showValue')} max={number('max')} value={number('value')} />
+              <Progress aria-label="Upload progress" data-lab-progress="value" hidden={!flag('showValue')} max={number('max')} showValue value={number('value')} />
+            </div>
+          )}
+          {(componentName === 'Switch' || componentName === 'Checkbox') && (
+            <div class="component-lab__choice">
+              {componentName === 'Switch' ?
+                <Switch checked={flag('checked')} data-lab-target="component" id={demoId} /> :
+                <Checkbox checked={flag('checked')} data-lab-target="component" id={demoId} />}
+              <Label data-lab-target="label" for={demoId}>{text('label')}</Label>
+            </div>
+          )}
+          {componentName === 'Input' && (
+            <div class="component-lab__wide component-lab__field">
+              <Label data-lab-target="label" for={demoId}>{text('label')}</Label>
+              <Input data-lab-target="component" id={demoId} placeholder={text('placeholder')} />
+            </div>
+          )}
+          {componentName === 'Textarea' && (
+            <div class="component-lab__wide component-lab__field">
+              <Label data-lab-target="label" for={demoId}>{text('label')}</Label>
+              <Textarea data-lab-target="component" id={demoId} placeholder={text('placeholder')} rows={number('rows')} />
+            </div>
+          )}
+          {componentName === 'Alert' && (
+            <Alert class="component-lab__wide" data-lab-target="component">
+              <strong data-lab-target="title">{text('title')}</strong>
+              <p data-lab-target="description">{text('description')}</p>
+            </Alert>
+          )}
+        </div>
+        <Code
+          class="component-lab__code"
+          codeLabel={`Edited ${componentName} Astro code`}
+          copiedLabel="Copied"
+          copy
+          copyLabel="Copy code"
+          data-component-lab-code
+          label={`${componentName} with these properties`}
+          language="astro"
+          variant="block"
+        >{code}</Code>
+      </div>
+    </div>
+  </Collapsible>
+)}
+
+<script>
+  import { buildLabCode, getComponentLab, readLabValues } from '../lib/component-lab'
+
+  const initializeComponentLabs = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-component-lab]')) {
+      if (root.dataset.componentLabReady === 'true') continue
+
+      const lab = getComponentLab(root.dataset.componentLab ?? '')
+      const form = root.querySelector('form')
+      const preview = root.querySelector<HTMLElement>('[data-component-lab-preview]')
+      const output = root.querySelector<HTMLElement>('[data-component-lab-code] pre code')
+      const demoId = `${(root.dataset.componentLab ?? '').replaceAll(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}-demo`
+
+      if (!lab || !form || !preview) continue
+
+      root.dataset.componentLabReady = 'true'
+
+      const update = () => {
+        const values = readLabValues(form, lab)
+
+        lab.apply(preview, values)
+
+        if (output) output.textContent = buildLabCode(lab, values, demoId)
+      }
+
+      preview.addEventListener('change', event => {
+        const control = form.elements.namedItem('checked')
+        if (control instanceof HTMLInputElement && event.target instanceof HTMLInputElement) {
+          control.checked = event.target.checked
+          update()
+        }
+      })
+      form.addEventListener('input', update)
+      form.addEventListener('change', update)
+      form.addEventListener('submit', event => event.preventDefault())
+      // `reset` fires before the browser restores the defaults.
+      form.addEventListener('reset', () => {
+        const field = preview.querySelector('input:not([type="checkbox"]), textarea')
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.value = ''
+        requestAnimationFrame(update)
+      })
+    }
+  }
+
+  initializeComponentLabs()
+
+  document.addEventListener('astro:page-load', initializeComponentLabs)
+</script>
+
+<style>
+  .component-lab {
+    min-width: 0;
+    border-inline: none;
+    border-radius: 0;
+    container-type: inline-size;
+  }
+
+  .component-lab > summary {
+    min-block-size: 44px;
+    font-weight: 600;
+  }
+
+  .component-lab__body {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: 0.75rem;
+  }
+
+  .component-lab__controls {
+    display: grid;
+    align-content: start;
+    gap: 0.875rem;
+  }
+
+  .component-lab__control {
+    display: grid;
+    gap: 0.375rem;
+    min-inline-size: 0;
+  }
+
+  .component-lab__control--inline,
+  .component-lab__choice {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .component-lab__label {
+    font-size: var(--ui-text-body-sm);
+    font-weight: 500;
+  }
+
+  .component-lab__control :global(.ui-segmented) {
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+  }
+
+  .component-lab__reset {
+    justify-self: start;
+  }
+
+  .component-lab__output {
+    display: grid;
+    gap: 0.75rem;
+    min-inline-size: 0;
+  }
+
+  .component-lab__preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 8rem;
+    min-width: 0;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius, 0.75rem);
+    padding: 1rem;
+  }
+
+  .component-lab__wide {
+    inline-size: min(100%, 24rem);
+  }
+
+  .component-lab__field {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  @container (min-width: 38rem) {
+    .component-lab__body {
+      grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+    }
+  }
+</style>

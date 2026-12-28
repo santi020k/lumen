@@ -19,6 +19,14 @@ export const lcpLimits = new Map([
   ['/starters/astro/portfolio', 1203]
 ])
 
+// Keep all four Dots entry points within the 2.5 second mobile LCP target.
+export const dotsLcpLimits = new Map([
+  ['/', 2500],
+  ['/studio', 2500],
+  ['/docs', 2500],
+  ['/explore', 2500]
+])
+
 // The shared limit is the smallest v6.1 response (/404). For the routes that outgrew
 // their v6.1 limits, see the 7.1 measurements in docs/import-and-icon-performance.md.
 const pageLimits = new Map([
@@ -43,8 +51,17 @@ const pageLimits = new Map([
   ['/starters/astro/portfolio', 75350]
 ])
 
-/** @param {string} directory Cloudflare Pages output. */
-export const measurePageSizes = async directory => {
+// Dots HTML and linked CSS measured in the 7.2 production build, with room for copy changes.
+// Home measured 34 KB, Studio 49 KB, Docs 29 KB and component guides at most 44 KB.
+const dotsPageLimits = new Map([
+  ['/', 40000],
+  ['/studio', 55000],
+  ['/docs', 34000],
+  ['/explore', 50000]
+])
+
+/** @param {string} directory Static site output. */
+export const measurePageSizes = async (directory, dots = false) => {
   /** @type {Map<string, number>} */
   const styles = new Map()
   const pages = []
@@ -54,7 +71,8 @@ export const measurePageSizes = async directory => {
     if (!relative.endsWith('.html') || relative.startsWith('internal/') || relative.startsWith('native-previews/'))
       continue
 
-    const route = relative === 'index.html' ? '/' : `/${relative.slice(0, -5)}`
+    const pathName = relative === 'index.html' ? '/' : `/${relative.slice(0, -5)}`
+    const route = dots && pathName.endsWith('/index') ? pathName.slice(0, -6) : pathName
     const html = await readFile(path.join(directory, file), 'utf8')
     const end = html.indexOf('</head>')
     const head = JSDOM.fragment(end < 0 ? html : html.slice(0, end))
@@ -73,7 +91,7 @@ export const measurePageSizes = async directory => {
       bytes += size
     }
 
-    pages.push({ route, bytes, limit: pageLimits.get(route) ?? 132036 })
+    pages.push({ route, bytes, limit: dots ? (dotsPageLimits.get(route) ?? 50000) : (pageLimits.get(route) ?? 132036) })
   }
 
   return pages

@@ -1,0 +1,66 @@
+{
+  "workflow": "apple-native.yml",
+  "impact": "quality-impact.json",
+  "shared": [
+    "**/package.json",
+    ".quality-version",
+    ".node-version",
+    ".nvmrc",
+    "fonts/**",
+    "apps/store-assets/**",
+    "apps/playground-apple/scripts/check-app-store-toolchain.sh",
+    "apps/playground-apple/ci_scripts/**"
+  ],
+  "ignore": ["packages/mcp/**", "skills/**", "plugins/**", ".changeset/*.md"],
+  "jobs": {
+    "swift-checks": {
+      "lanes": { "swift-package": [], "watch": [] },
+      "node": "swift",
+      "name": ["Run Apple swift-package", "Run Apple watch"],
+      "paths": ["docs/native-components.md", "docs/playgrounds.md"]
+    },
+    "captures": {
+      "node": "apple-captures",
+      "paths": ["apps/docs/scripts/capture-stable-frame.mjs", "scripts/verify-phone-captures.sh"],
+      "name": [
+        "Build native capture products",
+        "Apple capture group 0",
+        "Apple capture group 1",
+        "Apple capture group 2",
+        "Apple capture group 3",
+        "Apple captures"
+      ]
+    },
+    "react-native": {
+      "node": "react-native",
+      "name": "Apple react-native"
+    },
+    "visual": {
+      "node": "visual",
+      "name": "Apple visual",
+      "paths": [
+        "packages/compose/**",
+        "apps/playground-android/**",
+        "apps/playground-apple/Store/**",
+        "packages/dioxus/**",
+        "packages/gpui*/**",
+        "packages/swift/**",
+        "packages/arkui/**",
+        "apps/templates/**",
+        "apps/figma-plugin/**",
+        "figma/**"
+      ]
+    },
+    "framework-visual": {
+      "node": "framework-visual",
+      "name": "Apple framework-visual",
+      "paths": ["apps/templates/**", "apps/figma-plugin/**", "figma/**"]
+    }
+  },
+  "requiredSteps": {
+    "Apple captures": "Compare the complete native catalog",
+    "Apple react-native": "Run equivalent Apple gate",
+    "Apple visual": "Run equivalent Apple gate",
+    "Apple framework-visual": "Run equivalent Apple gate"
+  }
+}

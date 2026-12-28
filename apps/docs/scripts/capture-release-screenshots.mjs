@@ -78,14 +78,9 @@ try {
       })
     }
 
-    await capture(
-      'web-workspace',
-      '/',
-      '.home-workbench',
-      'Lumen web workspace with navigation, metrics, activity chart, and task form.'
-    )
+    await capture('web-workspace', '/', '.home-hero', 'Lumen homepage introduction and getting started links.')
 
-    await capture('web-mobile', '/', '.home-workbench', 'Lumen workspace arranged for a narrow mobile browser.', {
+    await capture('web-mobile', '/', '.home-hero', 'Lumen homepage on a phone.', {
       width: 390,
       height: 844
     })

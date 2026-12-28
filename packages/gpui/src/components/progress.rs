@@ -1,11 +1,12 @@
 //! `Progress`, like Lumen's web and Dioxus `Progress`.
 
-use gpui_kit::component::{ActiveTheme as _, h_flex};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     App, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled as _, TestSupportExt as _, Window, div, px, relative,
+    StatefulInteractiveElement, Styled as _, Window, div, px, relative,
 };
+use gpui_base::{LogicalStyledExt as _, TestSupportExt as _};
+use gpui_component::{ActiveTheme as _, h_flex};
 
 /// A determinate progress bar, such as captures taken of those planned.
 ///
@@ -17,6 +18,7 @@ use gpui_kit::{
 pub struct Progress {
     value: f64,
     max: f64,
+    segments: u8,
     show_value: bool,
     value_label: Option<SharedString>,
     aria_label: Option<SharedString>,
@@ -28,6 +30,7 @@ impl Progress {
         Self {
             value,
             max: 100.0,
+            segments: 1,
             show_value: false,
             value_label: None,
             aria_label: None,
@@ -39,6 +42,17 @@ impl Progress {
     pub const fn max(mut self, max: f64) -> Self {
         self.max = max;
         self
+    }
+
+    /// Split the bar into 1 to 24 equal cells. A partially filled cell preserves the exact value.
+    #[must_use]
+    pub fn segments(mut self, count: u8) -> Self {
+        self.segments = count.clamp(1, 24);
+        self
+    }
+
+    fn cell_fraction(&self, index: u8) -> f32 {
+        (self.fraction() * f32::from(self.segments) - f32::from(index)).clamp(0., 1.)
     }
 
     /// Shows the value beside the bar.
@@ -88,7 +102,27 @@ impl RenderOnce for Progress {
             "progress-{}",
             self.aria_label.clone().unwrap_or_default()
         ));
+        let cells = (0..self.segments)
+            .map(|index| {
+                h_flex()
+                    .flex_row_dir(cx)
+                    .flex_1()
+                    .min_w_0()
+                    .h_full()
+                    .rounded_full()
+                    .bg(theme.accent)
+                    .overflow_hidden()
+                    .child(
+                        div()
+                            .h_full()
+                            .w(relative(self.cell_fraction(index)))
+                            .rounded_full()
+                            .bg(theme.primary),
+                    )
+            })
+            .collect::<Vec<_>>();
         h_flex()
+            .flex_row_dir(cx)
             .id(id)
             .test_support()
             .role(Role::ProgressIndicator)
@@ -97,19 +131,13 @@ impl RenderOnce for Progress {
             .w_full()
             .gap_2()
             .child(
-                div()
+                h_flex()
+                    .flex_row_dir(cx)
                     .flex_1()
+                    .min_w_0()
                     .h(px(6.))
-                    .rounded_full()
-                    .bg(theme.accent)
-                    .overflow_hidden()
-                    .child(
-                        div()
-                            .h_full()
-                            .w(relative(fraction))
-                            .rounded_full()
-                            .bg(theme.primary),
-                    ),
+                    .gap(px(2.))
+                    .children(cells),
             )
             .when(self.show_value, |this| {
                 this.child(
@@ -120,5 +148,21 @@ impl RenderOnce for Progress {
                         .child(text),
                 )
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Progress;
+
+    #[test]
+    fn partial_cells_and_limits() {
+        let progress = Progress::new(37.5).segments(4);
+        let cells = [0, 1, 2, 3].map(|index| progress.cell_fraction(index));
+        for (actual, expected) in cells.into_iter().zip([1., 0.5, 0., 0.]) {
+            assert!((actual - expected).abs() < f32::EPSILON);
+        }
+        assert_eq!(Progress::new(1.).segments(0).segments, 1);
+        assert_eq!(Progress::new(1.).segments(255).segments, 24);
     }
 }

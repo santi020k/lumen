@@ -3,18 +3,16 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use gpui_kit::accesskit::ActionData;
-use gpui_kit::base::{
-    A11yDisabledExt as _, ElementExt as _, LayoutDirection, LogicalStyledExt as _,
-};
-use gpui_kit::component::ActiveTheme as _;
-use gpui_kit::{
+use gpui::accesskit::ActionData;
+use gpui::{
     AccessibleAction, AnyElement, App, AppContext as _, Bounds, ContentMask, Div, DragMoveEvent,
     Element, ElementId, EntityId, GlobalElementId, InspectorElementId, InteractiveElement as _,
     IntoElement, LayoutId, MouseButton, Orientation, ParentElement, Pixels, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement, Styled, TestSupportExt as _, Window, div, px,
-    relative,
+    SharedString, StatefulInteractiveElement, Styled, Window, div, px, relative,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_base::{A11yDisabledExt as _, ElementExt as _, LayoutDirection, LogicalStyledExt as _};
+use gpui_component::ActiveTheme as _;
 
 use super::non_blank;
 
@@ -312,7 +310,7 @@ impl Input {
                 // The movement that starts the drag precedes the first drag-move event.
                 start.point(window.mouse_position().x, first_bounds.get(), window, cx);
                 cx.stop_propagation();
-                cx.new(|_| gpui_kit::Empty)
+                cx.new(|_| gpui::Empty)
             })
             .on_drag_move(move |event: &DragMoveEvent<ComparisonDrag>, window, cx| {
                 if event.drag(cx).0 == id {

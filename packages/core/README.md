@@ -229,6 +229,61 @@ the last value. `createDataViewRequestUrl` and `createDataViewServerRequest` app
 an endpoint's query before its fragment, preserving existing query parameters and fragment text.
 Import these helpers from the root or `@santi020k/lumen-core/data`.
 
+## Currency amounts, filter builders and editable grids
+
+These root exports build on the exact amount drafts. Amounts stay ASCII decimal strings or `bigint`
+minor units and never pass through a floating-point number.
+
+`formatLumenCurrencyDraft(draft, { currency, locale })` shows a draft with the locale's symbol and
+grouping. `parseLumenCurrencyDraft(text, options, strictGrouping)` reads typed or pasted text back
+into a draft. It accepts the symbol, narrow symbol or ISO code on either side, the locale's or an
+ASCII minus, accounting parentheses, localized digits and typed spaces for no-break group separators.
+It returns `undefined` for text it can't keep exactly. Precision follows the currency's ISO minor units
+(`JPY` 0, `BHD` 3) unless `fractionDigits` overrides it. `normalizeLumenCurrencyValue` pads a complete
+draft for storage (`'12.5'` becomes `'12.50'`) and rejects excess precision instead of rounding.
+`toLumenCurrencyMinorUnits` and `fromLumenCurrencyMinorUnits` convert to and from integer minor units.
+`compareLumenAmountValues` orders complete decimal strings exactly.
+
+```ts
+const options = { currency: 'EUR', locale: 'de-DE' }
+
+parseLumenCurrencyDraft('1.234,5 €', options) // '1234.5'
+normalizeLumenCurrencyValue('1234.5', options) // '1234.50'
+toLumenCurrencyMinorUnits('1234.50', options) // 123450n
+```
+
+The filter builder models nested AND and OR groups, with negation, as plain immutable data. Use
+`createLumenFilterGroup`, `createLumenFilterCondition`, `addLumenFilterNode`, `updateLumenFilterNode`,
+`moveLumenFilterNode` and `removeLumenFilterNode` to edit the tree. Each field has a `text`, `decimal`,
+`date`, `boolean` or `enum` type, and `getLumenFilterOperators(field)` lists the operators it accepts.
+`validateLumenFilter` reports unknown fields, unsupported operators, missing or invalid values, empty
+groups and trees over the depth and size limits (4 levels and 200 nodes by default). `filterLumenRecords`
+and `createLumenFilterPredicate` skip invalid conditions, so a half-edited filter never empties the
+table. Decimal conditions compare exactly, so store decimal record values as strings.
+
+`serializeLumenFilter` writes compact JSON without ids, and `parseLumenFilter` rejects malformed,
+oversized or too deeply nested input. `createLumenFilterUrl(location.href, filter)` writes the
+`filters` parameter and keeps other parameters and the fragment. Pass the result to
+`history.replaceState`. `readLumenFilterSearchParams(location.search)` restores the filter.
+`saveLumenFilter`, `removeLumenSavedFilter` and `findLumenSavedFilter` manage named filters.
+`storeLumenSavedFilters` and `loadLumenSavedFilters` persist them under
+`createLumenSavedFiltersStorageKey(tableName)`, and loading drops malformed entries.
+
+Editable grids use `parseLumenGridClipboard` for spreadsheet text, including quoted cells, CRLF and
+size limits. `planLumenGridPaste({ columns, rows, anchor, data, selection })` parses every target
+cell for its column type and returns `changes`, `errors` and `skipped` cells without changing any
+rows. Read-only and out-of-range cells are skipped, and unchanged cells are left out. Column types are
+`text`, `decimal`, `integer`, `currency`, `boolean`, `date` and `enum`. A column can also set `required`,
+`min`, `max`, `maxLength`, `options` and a `validate` callback. Clipboard cells repeat to fill a
+selection that is an exact multiple of them. For an all-or-nothing paste, apply nothing when `errors`
+isn't empty. `planLumenGridEdit` validates a single typed cell the same way.
+
+`applyLumenGridChanges(rows, changes)` returns new rows matched by id, so sorting between planning and
+applying is safe. `recordLumenGridTransaction`, `undoLumenGridHistory` and `redoLumenGridHistory`
+keep a bounded, immutable history. Undo restores the original values, including their types. It
+leaves cells edited since then unchanged and lists them in `conflicts`. `copyLumenGridRange` copies
+localized amounts that paste back to the same exact value.
+
 ## Static site search
 
 `createLumenStaticSearchProvider('/search.json', { limit: 8 })` returns a `LumenSearchProvider` for
@@ -781,7 +836,8 @@ consistently in server rendering, parsing and browser controllers. Call the amou
 without replacing its draft. Localized negative amounts accept the directional marks emitted by
 `Intl.NumberFormat` and ASCII minus signs while retaining strict grouping validation. Invalid
 programmatic `setValue()` calls leave the previous draft intact. The shared amount and message-scroller DOM controllers power the web
-adapters. Currency policy and message state remain consumer-owned.
+adapters. Message state remains consumer-owned. For currency symbols and minor units, see
+[currency amounts](#currency-amounts-filter-builders-and-editable-grids).
 
 ## Combobox DOM controller
 
@@ -982,13 +1038,12 @@ animation does not hide or remove the element itself. Unexpected animation failu
 promise and should use the application's error handling.
 
 Use `data-ui-motion="reduce"` on a container to skip new presence requests and, with the optional
-stylesheet, disable descendant CSS motion. Abort existing requests when changing this local preference. An application must never
+stylesheet, disable descendant CSS motion. A running presence animation settles when an ancestor requests reduced motion. An application must never
 override the user's system reduced-motion preference to force animations.
 
-Import `@santi020k/lumen/styles/motion.css` alongside the base stylesheet to opt into native
-disclosure height transitions and the CSS reduction scope. This small optional stylesheet works
-with Astro, React, and Elements and keeps those effects out of the default stylesheet. The presence
-helper's system and local reduced-motion checks work without this CSS import.
+Disclosure height transitions ship with the component styles. Import
+`@santi020k/lumen/styles/motion.css` for a broader CSS reduction scope across Astro, React and
+Elements. The presence helper's system and local reduced-motion checks work without this import.
 
 Import `@santi020k/lumen/styles/route-motion.css` as well to give page view transitions directional
 presets. They act only while the document root carries `data-ui-route-motion`, which
@@ -1027,6 +1082,77 @@ Use `DotProjectInput` for a partial scene or a project with scenes, layers and p
 The component adapters handle visibility, reduced motion, pointer interaction and cleanup.
 On a bound element, `data-paused` freezes playback and `data-position` seeks the whole project
 from 0 to 1. Removing the position resumes from that point unless playback is paused.
+
+For image scenes, pass the RGBA bytes of a square canvas to `sampleDotImage` from the same entry.
+Set both canvas dimensions to `dotImageSide` (1024) before drawing the image. The sampler follows
+individual points of light in dotted artwork and uses staggered rows for continuous tones.
+
+```ts
+const { pixels, density } = sampleDotImage(context.getImageData(0, 0, dotImageSide, dotImageSide).data)
+const portrait = readDotProject({ pattern: 'image', pixels, density, brilliance: 0.7, bloom: 0.8 })
+```
+
+Use `sampleDotImage(data, 'afterglow')` to trace a portrait's contours and add warm highlights
+and violet trails. Try a side-lit subject against a plain background. The sampler frames a distinct
+silhouette, keeps the full frame of other photos when their edges vary, preserves existing fields
+of isolated lights and falls back to regular sampling on flat images. Only the dots are saved. Set `imageStyle: 'afterglow'` on the scene to remember the
+choice for future imports in Studio. Changing it alone does not resample existing dots.
+
+To supply your own points, `encodePicture(samples)` packs up to `maxPictureDots` samples into `pixels`.
+Each sample has `x` and `y` in the 1024 × 1024 square, a `radius` of 0.5 to 5.5 and a numeric
+`rgb` color from 0 to 0xffffff. Include `glint` (0–1) for highlight intensity, half-pixel positions
+and quarter-pixel radii from 0.25 to 8. `pictureCount(pixels)` counts both packed formats and
+returns zero for invalid data or older grids. Studio still renders earlier image projects.
+
+Detailed image scenes also accept `saturation` (0–2, default 1) and `bloomTint` (0–1, default 1).
+Saturation 0 produces gray dots and values above 1 deepen colors. Bloom tint 0 follows local
+colors and 1 uses the last palette color. For a monochrome image layer, set `saturation`,
+`bloomTint` and `brilliance` to 0. Earlier scenes keep their original colors by default.
+
+They also accept `flowDirection` (0–360 degrees clockwise, 0 points right) and `flow` (0–1). Both
+default to 0. `dispersion` scatters dots toward `flowDirection`, and `flow` moves nearby dots
+together in a wave that returns to its start at the end of each loop. `direction` still controls
+scene transitions only. When the renderer collects vector dots from a single flowing image scene,
+dots in the same band share one `drift` function, so an animated SVG can move each band once.
+
+Use `pattern: 'ribbon'` for a moving sheet of up to 20,000 dots. The rotation and amplitude
+controls change the folds. The web binding reads `data-assembly` on the host, from 0 (scattered
+out of view) through 1 (fully assembled). Omit the attribute to show the finished scene.
+`bindDotScroll(root, update)` reports the opening animation and progress between
+`[data-dot-stop]` sections. Call the function it returns when you remove the page.
+Reduced motion shows the complete artwork immediately.
+
+To move particles between live scenes, call `readDotFrame(element)` on each mounted scene.
+It returns the current width, height and fully assembled particles without clearing the canvas.
+It returns `undefined` for an unmounted host. With a separate renderer, call
+`createDotRenderer(project)(canvas, seconds, undefined, 'particles')` to skip drawing and highlights.
+To avoid painting an expensive scene for the first time during a swipe, call `primeDotFrame(element)`
+in an idle callback after the mounted scene has been sized. It paints the offscreen canvas once
+without starting playback. It skips visible, suspended, already painted and unmounted scenes.
+
+Set `data-dot-suspended` while another canvas draws the transition, then remove it to resume the
+scene. For a smaller preview set `data-dot-limit` to a whole number from 80 to 20,000. This caps
+the particles per layer without changing the saved project.
+
+Pass the same count to `createDotTracks` for each artwork. Each seven-value track in the returned
+`Float32Array` holds `x / width`, `y / height`, radius in canvas pixels, alpha, and RGB channels from 0 to 255. Tracks
+follow a space-filling curve, so track `i` of one artwork travels to track `i` of the next and
+neighbors stay together. The first 65,536 entries are ranked by position. With fewer tracks than dots, the tracks
+take evenly spaced dots. With more, each dot appears once at full alpha and the extra tracks sit
+on it with zero alpha, so the artwork doesn't get brighter. `count` is capped at 24,000, and the
+function returns an empty array for invalid sizes or counts. Dots without a position, radius,
+alpha or `#rrggbb` color are skipped. Without any visible dot, every track rests at the center
+with zero alpha.
+
+```ts
+import { createDotTracks, readDotFrame } from '@santi020k/lumen-core/dot-studio'
+
+function tracksFor(element: HTMLElement) {
+  const frame = readDotFrame(element)
+  if (frame) return createDotTracks(frame.particles, frame.width, frame.height, 6000)
+}
+```
+
 See [Dot Studio and particle animations](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations).
 
 ## Dots and paused motion
@@ -1049,6 +1175,11 @@ Call the returned function when removing the root.
 The web dot runtime handles touch alongside hover and focus. Tapping interactive text, shapes or
 lettering sends a short ripple through the dots. A swipe keeps scrolling the page. Pausing motion
 or requesting reduced motion suppresses the ripple.
+
+For a page that only needs effects, import `bindLumenDotEffect` from
+`@santi020k/lumen-core/dot-effects`. This entry skips the general dots loader.
+It attaches the behavior immediately and returns a cleanup function. React loads
+this entry on demand when an effect mounts.
 
 For an SVG icon grid, import `bindLumenDotPreview` from `@santi020k/lumen-core/dots`. Call
 `const disconnect = bindLumenDotPreview(grid, preview, 'button')` with a grid of buttons containing

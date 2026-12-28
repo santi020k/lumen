@@ -1,4 +1,7 @@
 import type { LumenCreateConfig } from './create.js'
+import { createSettingsComposeFiles } from './create-native-settings-compose.js'
+import { createSettingsExpoSources } from './create-native-settings-expo.js'
+import { createSettingsSwiftSources } from './create-native-settings-swift.js'
 import type { LumenRegistryFile } from './registry-types.js'
 
 export interface LumenStarterRelease {
@@ -40,8 +43,35 @@ const nativeTheme = (config: LumenCreateConfig): { imports: string; props: strin
   return { imports: '', props: `scheme="${scheme}"${preset}` }
 }
 
+const blankExpoApp = (theme: { imports: string; props: string }): LumenRegistryFile => ({
+  path: 'App.tsx',
+  source: `import { useState } from 'react'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
+import { LumenButton, LumenProvider, LumenSurface, LumenText } from '@santi020k/lumen-react-native'
+${theme.imports}
+export default function App() {
+  const [count, setCount] = useState(0)
+
+  return (
+    <SafeAreaProvider>
+      <LumenProvider ${theme.props}>
+        <LumenSurface style={{ flex: 1 }}>
+          <SafeAreaView style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 16 }}>
+            <LumenText variant="title">Your next idea starts here.</LumenText>
+            <LumenText accessibilityLiveRegion="polite">{count} steps taken</LumenText>
+            <LumenButton onPress={() => setCount(value => value + 1)}>Take a step</LumenButton>
+          </SafeAreaView>
+        </LumenSurface>
+      </LumenProvider>
+    </SafeAreaProvider>
+  )
+}
+`
+})
+
 const expoFiles = (config: LumenCreateConfig, release: LumenStarterRelease): LumenRegistryFile[] => {
   const theme = nativeTheme(config)
+  const app = config.template === 'settings' ? createSettingsExpoSources(theme) : [blankExpoApp(theme)]
 
   return [
     {
@@ -80,31 +110,7 @@ const expoFiles = (config: LumenCreateConfig, release: LumenStarterRelease): Lum
       path: 'index.ts',
       source: "import { registerRootComponent } from 'expo'\nimport App from './App'\n\nregisterRootComponent(App)\n"
     },
-    {
-      path: 'App.tsx',
-      source: `import { useState } from 'react'
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
-import { LumenButton, LumenProvider, LumenSurface, LumenText } from '@santi020k/lumen-react-native'
-${theme.imports}
-export default function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <SafeAreaProvider>
-      <LumenProvider ${theme.props}>
-        <LumenSurface style={{ flex: 1 }}>
-          <SafeAreaView style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 16 }}>
-            <LumenText variant="title">Your next idea starts here.</LumenText>
-            <LumenText accessibilityLiveRegion="polite">{count} steps taken</LumenText>
-            <LumenButton onPress={() => setCount(value => value + 1)}>Take a step</LumenButton>
-          </SafeAreaView>
-        </LumenSurface>
-      </LumenProvider>
-    </SafeAreaProvider>
-  )
-}
-`
-    }
+    ...app
   ]
 }
 
@@ -117,10 +123,9 @@ const swiftFiles = (config: LumenCreateConfig, release: LumenStarterRelease): Lu
       ? `.lumenThemeScope(.${theme}, scheme: .${scheme})`
       : `.lumenTheme(LumenTheme(preset: .${preset}, scheme: .${scheme}))`
 
-  return [
-    {
-      path: 'Package.swift',
-      source: `// swift-tools-version: 6.0
+  const packageFile: LumenRegistryFile = {
+    path: 'Package.swift',
+    source: `// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
@@ -131,7 +136,12 @@ let package = Package(
     targets: [.target(name: "LumenStarter", dependencies: [.product(name: "LumenUI", package: "lumen-swift")])]
 )
 `
-    },
+  }
+
+  if (config.template === 'settings') return [packageFile, ...createSettingsSwiftSources(modifier)]
+
+  return [
+    packageFile,
     {
       path: 'Sources/LumenStarter/StarterView.swift',
       source: `import SwiftUI
@@ -171,6 +181,14 @@ const composeFiles = (config: LumenCreateConfig, release: LumenStarterRelease): 
     ? `LumenThemeScope(LumenNamedThemes.${named}, darkTheme = ${scheme === 'dark'})`
     : `LumenTheme(darkTheme = ${scheme === 'dark'}, preset = LumenThemePreset.${preset})`
 
+  const themeImports = named
+    ? 'import com.santi020k.lumen.LumenNamedThemes\nimport com.santi020k.lumen.LumenThemeScope'
+    : 'import com.santi020k.lumen.LumenTheme\nimport com.santi020k.lumen.LumenThemePreset'
+
+  if (config.template === 'settings') {
+    return createSettingsComposeFiles({ imports: themeImports, wrapper }, release.composeVersion)
+  }
+
   return [
     {
       path: 'LumenStarter.kt',
@@ -190,7 +208,7 @@ import com.santi020k.lumen.LumenButton
 import com.santi020k.lumen.LumenSurface
 import com.santi020k.lumen.LumenText
 import com.santi020k.lumen.LumenTextVariant
-${named ? 'import com.santi020k.lumen.LumenNamedThemes\nimport com.santi020k.lumen.LumenThemeScope' : 'import com.santi020k.lumen.LumenTheme\nimport com.santi020k.lumen.LumenThemePreset'}
+${themeImports}
 
 @Composable
 fun LumenStarter() {

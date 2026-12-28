@@ -1,4 +1,5 @@
 package com.santi020k.lumen
+import androidx.compose.ui.graphics.Color
 import org.junit.Assert.*
 import org.junit.Test
 class StepperParityTest {
@@ -27,10 +28,21 @@ class StepperParityTest {
         assertEquals(colors.brand.copy(alpha = 0.1f), current.ring)
         assertFalse(current.showsCheck)
         val complete = lumenStepMarkerStyle(colors, LumenStepState.Complete)
-        assertEquals(LumenStepMarkerStyle(colors.brand, colors.brand, colors.onBrand, null, true), complete)
+        assertEquals(LumenStepMarkerStyle(colors.brandSolid, colors.brandSolid, colors.onBrand, null, true), complete)
+        // The fill follows brandSolid, not brand, so the onBrand check stays legible.
+        val solid = colors.copy(brand = Color(0xFFE0E0FF), brandSolid = Color(0xFF3030A0))
+        assertEquals(Color(0xFF3030A0), lumenStepMarkerStyle(solid, LumenStepState.Complete).fill)
+        assertEquals(Color(0xFF3030A0), lumenStepMarkerStyle(solid, LumenStepState.Complete).border)
         for (state in LumenStepState.entries) {
             assertEquals(state == LumenStepState.Current, lumenStepMarkerStyle(LumenColors.Dark, state).ring != null)
         }
+    }
+    @Test fun stateChangesFollowReducedMotionAndIntensity() {
+        for (intensity in LumenMotionIntensity.entries) {
+            assertEquals(0, lumenStepperMotionMillis(reducedMotion = true, intensity = intensity))
+            assertEquals(intensity.millis(LumenMotionDuration.Standard), lumenStepperMotionMillis(reducedMotion = false, intensity = intensity))
+        }
+        assertTrue(lumenStepperMotionMillis(false, LumenMotionIntensity.Calm) < lumenStepperMotionMillis(false, LumenMotionIntensity.Expressive))
     }
     @Test fun titlesAndConnectorsFollowProgress() {
         val colors = LumenColors.Dark

@@ -1,0 +1,174 @@
+.starter-app {
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  overflow-wrap: anywhere;
+  font-family: var(--ui-font);
+}
+
+.starter-app :is(h1, h2, h3) {
+  text-wrap: balance;
+  font-family: var(--ui-font-heading, var(--ui-font));
+}
+
+.starter-app h1 {
+  margin-block: 0;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.starter-app :is(td, output, time, dd, strong) {
+  font-variant-numeric: tabular-nums;
+}
+
+.starter-app
+  :where(main, section, article, form, [role="tabpanel"], [data-slot="stack"], [data-slot="tabs"], [data-slot="card"]) {
+  min-inline-size: 0;
+}
+
+.starter-app__header,
+.starter-app__filters,
+.starter-app__actions,
+.starter-app__toolbar,
+.starter-app__check,
+.starter-app__stepper,
+.starter-app__inline-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-md);
+}
+
+.starter-app__header {
+  padding-block-end: var(--ui-space-lg);
+  border-block-end: 1px solid hsl(var(--line));
+}
+
+.starter-app__header > :first-child {
+  margin-inline-end: auto;
+  font-size: 1.125rem;
+}
+
+.starter-app__main,
+.starter-app__workspace,
+.starter-app__catalog,
+.starter-app__checkout,
+.starter-app__ledger,
+.starter-app__grid,
+.starter-app__stats,
+.starter-app__lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ui-space-lg);
+  align-items: start;
+}
+
+.starter-app__main {
+  margin-block-start: var(--ui-space-xl);
+}
+
+.starter-app__status:empty {
+  margin: 0;
+}
+
+.starter-app__status:not(:empty) {
+  padding-block: var(--ui-space-sm);
+  color: hsl(var(--ink-soft));
+}
+
+.starter-app__grid,
+.starter-app__lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.starter-app__grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+}
+
+.starter-app__stats,
+.starter-app__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--ui-space-md);
+  align-items: end;
+}
+
+/* Let the grid stretch the legend. WebKit can keep its old percentage width on resize. */
+.starter-app__form legend {
+  inline-size: auto;
+}
+
+.starter-app__filters,
+.starter-app__toolbar,
+.starter-app__inline-form {
+  align-items: end;
+}
+
+.starter-app__filters > *,
+.starter-app__inline-form > :first-child {
+  flex: 1 1 13rem;
+}
+
+.starter-app__totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--ui-space-sm);
+}
+
+.starter-app__meta {
+  display: block;
+  font-size: 0.875rem;
+  color: hsl(var(--ink-soft));
+}
+
+.starter-app__stepper,
+.starter-app__check {
+  gap: var(--ui-space-sm);
+}
+
+.starter-app__check {
+  margin-block: var(--ui-space-md);
+}
+
+.starter-app__checkout,
+[data-starter="saas"] .starter-app__main > :only-child:not(.starter-app__workspace) {
+  inline-size: min(100%, 32rem);
+  margin: clamp(1rem, 6vh, 5rem) auto;
+}
+
+.starter-app__workspace form:not(.starter-app__inline-form),
+.starter-app__grid [data-slot="card-content"] {
+  display: grid;
+  gap: var(--ui-space-md);
+}
+
+.starter-app .ui-breadcrumb button,
+.starter-app .starter-actions button {
+  max-inline-size: 100%;
+  block-size: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (width >= 60rem) {
+  [data-starter="finance"] .starter-app__main {
+    grid-template-columns: minmax(0, 1.6fr) minmax(17rem, 1fr);
+  }
+
+  [data-starter="commerce"] .starter-app__main:has(.starter-app__cart) {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+
+  [data-starter="finance"] :is(h1, .starter-app__stats, .starter-app__ledger) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width < 36rem) {
+  .starter-app .starter-actions h1 {
+    flex-basis: 100%;
+  }
+}

@@ -9,12 +9,19 @@ test('ships a standalone source project with every route, its content, and insta
   const prefix = 'lumen-astro-starter/'
 
   for (const file of [
+    'AGENTS.md',
+    'CLAUDE.md',
+    'pawl.config.ts',
+    'quality.yml',
     'LICENSE',
     'README.md',
     'package.json',
     'pnpm-lock.yaml',
     'pnpm-workspace.yaml',
     'astro.config.mjs',
+    'audit.mjs',
+    'src/pages/apple-touch-icon.png.ts',
+    'src/pages/og/[...slug].png.ts',
     'src/env.d.ts',
     'src/Starter.astro',
     'src/lib/routes.ts',
@@ -28,7 +35,6 @@ test('ships a standalone source project with every route, its content, and insta
     'src/routes/post.astro',
     'src/routes/rss.xml.ts',
     'src/pages/404.astro',
-    'src/pages/og/[...slug].png.ts',
     'src/scripts/palette-model.ts',
     'src/pages/robots.txt.ts',
     'src/content.config.ts',
@@ -64,6 +70,12 @@ test('ships a standalone source project with every route, its content, and insta
   const source = strFromU8(manifest)
   expect(source).not.toMatch(/(?:workspace|catalog|file|link):/u)
   const metadata: unknown = JSON.parse(source)
+  for (const script of ['check', 'lint', 'format', 'doctor', 'spell', 'validate']) {
+    expect(metadata).toHaveProperty(['scripts', script], expect.any(String))
+  }
+  for (const tool of ['astro-doctor', 'pawl', 'quality', 'tilde']) {
+    expect(metadata).toHaveProperty(['devDependencies', `@santi020k/${tool}`], expect.any(String))
+  }
   const lockfile = archive[`${prefix}pnpm-lock.yaml`]
 
   if (!lockfile) throw new Error('The starter lockfile is missing from its download.')
@@ -73,7 +85,7 @@ test('ships a standalone source project with every route, its content, and insta
   for (const name of ['@santi020k/lumen-astro', '@santi020k/lumen-core']) {
     const specifier = lock.split(`      '${name}':\n        specifier: `)[1]?.split('\n')[0]
 
-    expect(specifier).toMatch(/^\^7\./u)
+    expect(specifier).toMatch(/^\^7\.[1-9]\d*\./u)
     expect(metadata).toHaveProperty(['dependencies', name], specifier)
   }
   const barrelImports = Object.entries(archive)
@@ -97,6 +109,15 @@ test('distributed instructions match the shared CLI commands and Astro Themes li
   if (!readme) throw new Error('The starter README is missing from its download.')
 
   const instructions = strFromU8(readme)
+  const agents = archive['lumen-astro-starter/AGENTS.md']
+  const claude = archive['lumen-astro-starter/CLAUDE.md']
+  if (!agents || !claude) throw new Error('Missing starter agent guidance.')
+
+  expect(strFromU8(claude).trim()).toBe('@AGENTS.md')
+  for (const manager of ['npm', 'pnpm']) {
+    expect(instructions.split('\n')).toContain(`${manager} outdated`)
+    expect(strFromU8(agents)).toContain(`\`${manager} run validate\``)
+  }
 
   expect(instructions).toContain(astroThemesUrl)
   expect(starterTemplate).toBe('santi020k/lumen/examples/astro-starter')

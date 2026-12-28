@@ -241,7 +241,8 @@ step ticks on the track only when there are ten or fewer intervals. Multi-select
 neutral muted chip, and a chip label stays on one line.
 
 Use `tone` on `LumenSlider` to change both the active track and the thumb. It defaults to
-`LumenMetricTone.Brand`. The disabled state uses muted ink. An app that renders its own heading
+`LumenMetricTone.Brand`. Pass `activeColor` to override the enabled color for a product scale.
+The disabled state uses muted ink. An app that renders its own heading
 can hide the built-in row with `showsLabel = false`. The adjustable control keeps its name and
 formatted value. Include the meaning of the tone in the value.
 
@@ -304,6 +305,20 @@ LumenFormAppearance(LumenFieldVariant.Filled, LumenLabelPlacement.Inside) {
 Use `lumenUsesFormLook()` in your own field to know when a default box would look out of place.
 
 ### Overlays, navigation and status
+
+In 7.2, `LumenSheet` and `LumenAlertDialog` use the caller’s
+`LocalContext`, `LocalConfiguration` and `LocalResources`. Resolve strings inside the form so they
+follow in-app language changes. Keep the draft above the sheet and pass translated button labels,
+including cancel and loading labels, explicitly.
+
+```kotlin
+val draft = rememberTextFieldState()
+LumenSheet(visible, onDismiss, actions = {
+    LumenButton(onClick = onSave) { Text(stringResource(R.string.save)) }
+}) {
+    LumenTextarea(draft, stringResource(R.string.notes), lineLimits = TextFieldLineLimits.MultiLine(2, 6))
+}
+```
 
 Overlays share one scrim: ink-tinted at 48% in light schemes and black at 60% in dark ones.
 `LumenAlertDialog` and `LumenSheet` draw a surface panel with an 18 sp semibold title and a soft
@@ -375,6 +390,11 @@ LumenText(
 it drops the surface, border and radius and uses the web flush accordion's 4 dp inset, so the card
 keeps the only frame.
 
+Disclosure and accordion bodies expand and collapse from the top. Chart data, filter controls,
+inline help, reasoning and tool activity use the same transition. Interactive cards compress
+slightly on press while their touch targets stay fixed. Android’s Remove animations setting
+turns off these effects.
+
 `LumenSegmentedControl` hugs its segments, as the web's inline segmented control. Give it
 `Modifier.fillMaxWidth()`, or any other fixed width, and the segments share that width equally.
 Segments that would overflow a narrow container shrink to a common width and truncate their labels.
@@ -412,7 +432,7 @@ An app that stays on v6 uses version `6.1.0` for the foundation, which includes 
 
 ```kotlin
 dependencies {
-    implementation("com.santi020k:lumen-compose:7.1.0")
+    implementation("com.santi020k:lumen-compose:7.2.0")
 }
 ```
 
@@ -425,10 +445,10 @@ and keep all Lumen artifacts on the same version. For a watch app, follow the
 [Wear OS guide](https://github.com/santi020k/lumen/tree/main/packages/compose/wear#install).
 
 ```kotlin
-implementation("com.santi020k:lumen-compose-icons:7.1.0")
-implementation("com.santi020k:lumen-compose-phone:7.1.0")
-implementation("com.santi020k:lumen-compose-qr:7.1.0")
-implementation("com.santi020k:lumen-compose-fonts:7.1.0")
+implementation("com.santi020k:lumen-compose-icons:7.2.0")
+implementation("com.santi020k:lumen-compose-phone:7.2.0")
+implementation("com.santi020k:lumen-compose-qr:7.2.0")
+implementation("com.santi020k:lumen-compose-fonts:7.2.0")
 ```
 
 | Artifact                            | Adds                                                               |
@@ -639,6 +659,12 @@ follow-navigation behavior.
 localized country picker, calling codes, as-you-type formatting, validation, and normalized E.164
 output. Country flags supplement the visible country name and calling code; they are never the only
 country identifier.
+
+The phone editor accepts pasted `tel:` numbers, fullwidth plus signs and Unicode decimal digits.
+Extensions stay out of E.164. A pasted number outside the allowed countries stays editable and
+invalid. Pass `invalidNumberMessage` to customize the error. The default labels use Android string
+resources, including Spanish.
+
 The module intentionally uses
 Material 3/Compose APIs and TalkBack semantics rather than translating DOM behavior. Components take
 icons as `LumenIconResource`, a drawable reference. `LumenIcons` in `lumen-compose-icons` provides all
@@ -975,6 +1001,12 @@ LumenLineChart(
 )
 ```
 
+For a duration trend, use `yRange = 0.0..72.0` and a reference at 60 seconds. Pass
+`pointColor = { colorsById[it.id] }` to override individual marker colors. Return `null` for the
+usual tone or series marker. Set `yRange = null` to use automatic bounds with custom colors.
+Keep the intensity description in each datum’s localized `toneLabel`. A line chart ignores an
+invalid range or one that would hide a reading or reference and scales automatically.
+
 `formatX` and `formatValue` format readable data; `formatValue` also formats the reference value.
 For localized summary sentences, provide `formatSummary` or an explicit chart `summary` as well.
 
@@ -996,7 +1028,7 @@ See the [native compatibility matrix](https://github.com/santi020k/lumen/blob/ma
 JDK, Gradle, Kotlin, and Compose baselines.
 
 Wear OS applications should use the sibling
-[`lumen-compose-wear`](https://github.com/santi020k/lumen/tree/main/packages/compose/wear) artifact (`com.santi020k:lumen-compose-wear:7.1.0`). It provides a
+[`lumen-compose-wear`](https://github.com/santi020k/lumen/tree/main/packages/compose/wear) artifact (`com.santi020k:lumen-compose-wear:7.2.0`). It provides a
 deliberately small round-screen tier without
 forcing phone applications to acquire wearable contracts or requiring consumers to migrate their
 selected Wear Material version.
@@ -1084,8 +1116,56 @@ LumenImageComparison(
 )
 ```
 
-Comparison artwork is decorative; visible before/after labels and the adjustable slider carry the
-accessible description, without duplicate image nodes.
+By default the framed preview is decorative and the slider carries the accessible description.
+For direct manipulation, switch to the interactive handle. It replaces the separate slider.
+Pass the same crop and aspect ratio to both images. The fraction measures the edited image from
+the leading edge, including in right-to-left layouts.
+
+```kotlin
+LumenImageComparison(
+    "Compare edits", beforePainter, afterPainter, position,
+    onValueChange = { position = it },
+    stage = LumenImageComparisonStage.FullBleed,
+    aspectRatio = photoRatio,
+    labelPlacement = LumenImageComparisonLabelPlacement.Overlay,
+    handle = LumenImageComparisonHandle.Interactive
+)
+```
+
+### Photo editing controls
+
+Use `LumenMediaViewport` with `grid = LumenMediaViewportGrid.Thirds`, `Quarters` or `Golden`
+to keep guides fixed while panning and pinching. Double-tap to zoom around a point or return to
+fit. Set `doubleTapZoom` to override the default 2× zoom.
+
+In a `LumenMediaFilmstrip`, pass a `LumenMediaThumbnailScore` with a short value and spoken label
+to each scored `LumenMediaThumbnail`. Use `LumenMediaThumbnailState.Loading` and a localized
+`stateLabel` during processing. Supply a list of `LumenMediaThumbnailAction` for the actions menu.
+
+```kotlin
+LumenToolPalette(
+    label = "Adjustments",
+    tools = listOf(
+        LumenToolPaletteItem("light", "Exposure", LumenIcons.Sun, modified = exposure != 0f),
+        LumenToolPaletteItem("crop", "Crop", LumenIcons.Crop)
+    ),
+    selectedId = tool,
+    onSelectedChange = { tool = it }
+)
+
+LumenSlider(
+    "Exposure", exposure, { exposure = it },
+    precision = LumenSliderPrecision(
+        neutralValue = 0f, resettable = true, hapticDetents = listOf(0f)
+    ),
+    valueRange = -2f..2f,
+    onEditingCompleted = { initial, final -> recordExposureChange(initial, final) }
+)
+```
+
+Apply preview updates in `onValueChange`. Record undo history in `onEditingCompleted` to group
+a continuous adjustment into a single change. Double-tap a resettable slider to restore its
+neutral value, or supply an explicit `resetValue`. TalkBack offers the same reset action.
 
 Password visibility is temporary, resets on focus loss or disabled/read-only state, and is never
 saved. `newPassword` selects the native new-password autofill hint. `onSubmit` handles the IME Done
@@ -1212,6 +1292,11 @@ rewriting host state. Disabled and read-only controls cannot emit edits. Supply
 The host owns persistence and may reset the controlled value to zero.
 
 ## Progress, history and location
+
+Use `LumenProgress(value = 62.5f, segments = 8)` and `LumenAvatar(fallback = "LU", rounded = true)`
+for a segmented task bar and a rounded-square identity. The track accepts 1 to 24 cells.
+A fractional value fills part of a cell while assistive technology gets the exact target.
+Existing calls keep the continuous bar and circular avatar. Both image and initials use the same crop.
 
 `LumenStepper` presents controlled complete/current/upcoming steps, stable IDs,
 descriptions and localized state labels. Markers show the state; the labels are
@@ -1500,6 +1585,8 @@ values, validation, files, the selection, and every action.
   anchor's size. It is decorative, so put the count in the anchor's name, unless you pass `label`.
 - `LumenStatGroup` lays `LumenStat` items in as many columns of at least `minimumWidth` (160 dp) as
   fit, stretched to fill each row. With `dividers`, the stats share one frame split by hairlines.
+  Larger text increases the minimum column width. Banner actions stack at accessibility sizes.
+  See the [adaptive settings recipe](../../docs/native-patterns.md#adaptive-settings-with-a-persistent-notice).
 - `LumenSteps` numbers `LumenStepsItem` values from `start` (values beyond one million in either
   direction fall back to 1) with title headings, body text, and an optional per-step `content`
   slot. `LumenStepsLayout.Rail` joins the markers with a line. Markers are hidden from assistive
@@ -1781,6 +1868,19 @@ no animation. This is UI feedback, not a guaranteed background alarm or task sch
 draws a quota ring. Counts from 2 through 24 match web Meter; other counts preserve the continuous
 ring. Partial values remain proportional. Keep the host-localized `valueLabel` meaningful for the
 single accessible measurement.
+
+For a decimal score, pass the numeric value for the ring and a localized string for the center.
+A non-null loading label replaces the score with a spinner and gives screen readers the current
+status. Compact, standard and large rings measure 72, 108 and 144 dp respectively. Existing calls
+keep the standard size. Value animation is opt-in and respects reduced motion.
+
+```kotlin
+LumenGauge(
+    label = "Score", value = 8.5f, max = 10f, valueLabel = "8.5",
+    size = LumenGaugeSize.Compact, loadingLabel = if (pending) "Analyzing" else null,
+    animated = true
+)
+```
 
 Both Kanban board and column accept `onMove`, called after the controlled-state callback for valid
 drag and accessible-control requests. `LumenKanbanMoveDetail` has the shape every Lumen platform

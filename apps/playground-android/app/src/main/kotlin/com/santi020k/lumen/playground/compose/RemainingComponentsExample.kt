@@ -151,7 +151,7 @@ private class LandscapeArtPainter(
 
 /** The colored landscape: brand and accent tones over a soft brand sky. */
 @Composable
-private fun rememberBrandLandscape(): Painter {
+internal fun rememberBrandLandscape(): Painter {
     val colors = LocalLumenTheme.current.colors
     return remember(colors) { LandscapeArtPainter(colors.brandSoft, colors.surface, colors.accent, colors.brand.copy(alpha = 0.55f), colors.brand) }
 }
@@ -165,7 +165,7 @@ private fun rememberMutedLandscape(): Painter {
 
 /** A dawn coast in accent and success tones. */
 @Composable
-private fun rememberCoastLandscape(): Painter {
+internal fun rememberCoastLandscape(): Painter {
     val colors = LocalLumenTheme.current.colors
     return remember(colors) { LandscapeArtPainter(colors.surfaceMuted, colors.brandSoft, colors.warning, colors.accent.copy(alpha = 0.5f), colors.accent) }
 }

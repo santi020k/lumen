@@ -8,13 +8,14 @@ mod approval_card;
 mod prompt_composer;
 mod reasoning;
 mod response;
+mod reveal;
 mod state;
 mod stream_message;
 mod tool_activity;
 
-use gpui_kit::component::tag::Tag;
-use gpui_kit::component::{Sizable as _, Size};
-use gpui_kit::{IntoElement, ParentElement as _, SharedString};
+use gpui::{IntoElement, ParentElement as _, SharedString};
+use gpui_component::tag::Tag;
+use gpui_component::{Sizable as _, Size};
 
 pub use approval_card::ApprovalCard;
 pub use prompt_composer::{PromptComposer, PromptComposerEvent};

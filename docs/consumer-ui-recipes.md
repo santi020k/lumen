@@ -32,6 +32,65 @@ static bundle retaining most of the registry. The initial local measurement was 
 196,922 raw bytes and 197,790 versus 61,803 gzip bytes. This is fixture evidence, not a measurement
 of any production application. The older Next.js benchmark remains a separate scenario.
 
+## Recoverable project requests
+
+Run `lumen add recoverable-form --target react`. Import the React foundation once. The recipe
+includes its styles and a draft storage helper. The sample treats “Atlas” as taken and rejects
+the first send so you can try recovery without a server.
+
+```tsx
+import { RecoverableForm } from './lumen/recoverable-form'
+
+;<RecoverableForm
+  draftId="team-42-project-request"
+  draftFields={['projectName', 'timeline']}
+  onCheckName={checkAvailability}
+  onSubmit={sendRequest}
+  onDirtyChange={setNavigationBlocked}
+/>
+```
+
+Give each account and form a unique lowercase, hyphenated ID. Saving is off by default. A person
+who opts in can restore or discard a local draft on their next visit. Drafts expire after seven
+days. The default fields are project name, summary and timeline. Exclude any field that could
+contain private information. The contact address and confirmation never enter the draft.
+Local storage is shared by people using the same browser profile. Clear drafts on sign-out.
+
+Return `'available'` or `'taken'` from the asynchronous name check. Reject the submit promise on
+failure to keep the answers and offer a retry. Both handlers receive an abort signal as their
+second argument. Verify all answers again on the server. Connect `onDirtyChange` to your router
+for in-app navigation. Reload and tab close use the browser's own unsaved-changes prompt.
+
+## Resizable workspace panels
+
+Run `lumen add workspace-panels --target react` and import the React foundation once in your app.
+The recipe keeps both panels mounted, so hiding details preserves edits. Give each account and
+workspace a distinct storage key to remember the split and visibility. Omit the key for a temporary
+layout. The recipe stores only the width and collapsed state.
+
+```tsx
+import { WorkspacePanels } from './lumen/workspace-panels'
+
+;<WorkspacePanels
+  primaryTitle="Orders"
+  primary={orders}
+  secondaryTitle="Order details"
+  secondary={editor}
+  storageKey="orders-layout"
+  labels={{
+    hide: 'Hide details',
+    show: 'Show details',
+    reset: 'Reset layout',
+    resize: 'Resize orders'
+  }}
+/>
+```
+
+Drag the divider or focus it and use the arrow keys. Hold Shift for larger steps. Home and End
+move to the 25% and 75% limits. Double-click the divider or use Reset layout to return to 60%.
+Below 48rem of available width the panels stack. Each scrolls independently. Set
+`--workspace-height` on a parent to change the default height of 65dvh.
+
 ## Responsive record tables
 
 `Table layout="records"` is opt-in in Astro and React; use `<lumen-table layout="records">` in
@@ -242,6 +301,16 @@ lumen add validated-form --target react
 lumen add operational-records --target react
 ```
 
+The React `operational-records` install also includes `src/lumen/records-workspace.tsx`.
+Render `<RecordsWorkspace />` with Lumen React styles and matching versions of Lumen React and
+Core. Try pasting a tab-separated customer name and billing email into the first name field.
+One invalid value rejects the entire paste. Use Undo and Redo to revisit accepted edits.
+Switch currency formats, expand the activity months and resize the table into cards while editing.
+
+Open **Filter customers** to combine conditions. The URL carries the current filters and the
+browser stores named filters locally. Keep sensitive values out of filters and shared URLs.
+The sample rows reset on reload. Connect your own authorized data source before using real records.
+
 For schema validation, forms inside dialogs, captcha widgets, and character limits, see
 [form recipes](form-recipes.md) and the `schema-form`, `form-dialog`, and `captcha-field` recipes.
 
@@ -328,6 +397,58 @@ prevent repeated submit events and disable relevant fields. Use a ref or request
 same-turn submissions; visual loading state alone is not an idempotency mechanism. Disable dismissal
 only while losing the view would lose required context. Restore focus after a dialog closes and
 announce completion once through a polite status region.
+
+### Async buttons
+
+`createLumenAsyncButton` from `@santi020k/lumen-core` handles these rules for one action. It
+ignores repeated presses while a run is pending, applies the Button loading state with
+`setLumenButtonLoading` (or the `loading` attribute on a `lumen-button`), and passes an
+`AbortSignal` to the action. It can retry on its own, and it puts back the button's focus and
+disabled state when the run ends. It announces the result once with your localized labels. A
+synchronous throw or a rejection both resolve as `{ status: 'error' }`, so `run()` never rejects.
+The default error label is generic; map known errors yourself instead of showing raw messages.
+
+```ts
+import { createLumenAsyncButton } from '@santi020k/lumen-core'
+
+const button = document.querySelector<HTMLElement>('[data-save]')
+const status = document.querySelector<HTMLElement>('[data-save-status]') // role="status"
+
+if (button && status) {
+  const save = createLumenAsyncButton({
+    button,
+    status,
+    action: ({ signal }) =>
+      fetch('/api/draft', { method: 'PUT', signal }).then(response => {
+        if (!response.ok) throw new Error(String(response.status))
+      }),
+    retries: 2,
+    retryDelay: attempt => attempt * 1000,
+    labels: { busy: 'Saving…', success: 'Draft saved.', error: 'Could not save the draft.' }
+  })
+
+  document.addEventListener('astro:before-swap', save.dispose, { once: true })
+}
+```
+
+With a button, the controller runs on its clicks. Pass `listen: false` for a submit button and call
+`run()` from the form's submit handler. `abort()` cancels a run and announces `labels.aborted`;
+`dispose()` cancels silently and removes listeners. You can also pass a `signal` that disposes the
+controller when it aborts. Use `shouldRetry` to stop retries for failures that must not repeat,
+such as a declined payment.
+
+In React, omit `button` and read the state with `useSyncExternalStore`. Cancel pending work on
+unmount with `abort()`; `dispose()` is permanent and would break Strict Mode's second effect run.
+
+```tsx
+const [save] = useState(() => createLumenAsyncButton({ action: saveDraft, labels }))
+const state = useSyncExternalStore(save.subscribe, save.getState)
+
+useEffect(() => () => { save.abort() }, [save])
+
+<Button loading={state.pending} onClick={() => void save.run()}>Save</Button>
+<p role="status">{state.message}</p>
+```
 
 For SwiftUI and React Native, use native Lumen loading buttons and progress/status surfaces. Keep
 operations owned by the application rather than starting them from visual component initialization.
@@ -849,8 +970,11 @@ page with `aria-current="page"`. Update the current entry per route. Astro shell
 collapse the header menu, and show `BackToTop`; the sheet itself opens and closes without script.
 
 - `dashboard-shell`: a sticky `AppHeader` with search and account, a `Sidebar` of `SidebarItem`
-  links, a `PageHeader`, and an `Empty` example. The sidebar uses `collapse="sheet"`: below 48rem it
-  leaves the layout and the **Open navigation** `SidebarTrigger` opens it as a sheet.
+  links, a `PageHeader`, and an `Empty` example. The same navigation appears as a full sidebar from
+  64rem, an icon and label rail between 48rem and 64rem, and a sheet below 48rem. On phones the
+  **Open navigation** trigger opens the sheet. Links keep their labels and active state at every width.
+  The same search field stays in the header so resizing preserves the query and cursor. When the
+  menu or close button disappears, focus moves to the current page link or the first visible link.
 - `docs-shell`: a `SiteHeader` with `ThemeToggle`, grouped sidebar navigation, `Breadcrumb`,
   `Prose`, `PageNav`, and an "On this page" outline from 80rem. Below 48rem the sidebar collapses
   and **Browse documentation** opens it as a sheet.

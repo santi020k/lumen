@@ -329,6 +329,56 @@ class PrimitivesTest {
     }
 
     @Test
+    fun roundedAvatarsUseABoundedThemeRadius() {
+        assertEquals(20.dp, LumenAvatarSize.Md.cornerRadius(rounded = false, themeRadius = 12.dp))
+        assertEquals(10.dp, LumenAvatarSize.Md.cornerRadius(rounded = true, themeRadius = 12.dp))
+        assertEquals(8.dp, LumenAvatarSize.Sm.cornerRadius(rounded = true, themeRadius = 40.dp))
+        assertEquals(0.dp, LumenAvatarSize.Lg.cornerRadius(rounded = true, themeRadius = (-4).dp))
+        assertEquals(14.dp, LumenAvatarSize.Lg.cornerRadius(rounded = true, themeRadius = Float.NaN.dp))
+    }
+
+    @Test
+    fun progressSegmentsAreBoundedAndDefaultToAPlainTrack() {
+        assertEquals(1, LumenProgressSegments.count(1))
+        assertEquals(1, LumenProgressSegments.count(0))
+        assertEquals(1, LumenProgressSegments.count(Int.MIN_VALUE))
+        assertEquals(24, LumenProgressSegments.count(Int.MAX_VALUE))
+        assertEquals(5, LumenProgressSegments.count(5))
+        assertEquals(0f, LumenProgressSegments.gap(200f, 1, 3f), 0f)
+        assertEquals(3f, LumenProgressSegments.gap(200f, 5, 3f), 0f)
+        // A narrow track shrinks the gap so cells stay at least as wide as it.
+        assertEquals(1f, LumenProgressSegments.gap(47f, 24, 3f), 0f)
+        assertEquals(1f, LumenProgressSegments.cellWidth(47f, 24, 3f), 0f)
+        for (width in listOf(0f, -10f, Float.NaN, Float.POSITIVE_INFINITY)) {
+            assertEquals(0f, LumenProgressSegments.gap(width, 4, 3f), 0f)
+            assertEquals(0f, LumenProgressSegments.fillExtent(0.5f, width, 4, 3f), 0f)
+        }
+    }
+
+    @Test
+    fun segmentedProgressFillsCellsContinuously() {
+        // Four 47.75 px cells with 3 px gaps on a 200 px track.
+        assertEquals(47.75f, LumenProgressSegments.cellWidth(200f, 4, 3f), 0f)
+        assertEquals(0f, LumenProgressSegments.fillExtent(0f, 200f, 4, 3f), 0f)
+        assertEquals(200f, LumenProgressSegments.fillExtent(1f, 200f, 4, 3f), 0f)
+        // A whole cell ends where the next cell starts, so no partial cell shows.
+        assertEquals(50.75f, LumenProgressSegments.fillExtent(0.25f, 200f, 4, 3f), 0.0001f)
+        // Half of the third cell.
+        assertEquals(2 * 50.75f + 47.75f / 2, LumenProgressSegments.fillExtent(0.625f, 200f, 4, 3f), 0.0001f)
+        assertEquals(0f, LumenProgressSegments.fillExtent(Float.NaN, 200f, 4, 3f), 0f)
+        assertEquals(200f, LumenProgressSegments.fillExtent(2f, 200f, 4, 3f), 0f)
+        // One segment matches the plain track.
+        assertEquals(80f, LumenProgressSegments.fillExtent(0.4f, 200f, 1, 3f), 0.0001f)
+
+        var previous = -1f
+        for (step in 0..96) {
+            val extent = LumenProgressSegments.fillExtent(step / 96f, 200f, 4, 3f)
+            assertTrue(extent >= previous)
+            previous = extent
+        }
+    }
+
+    @Test
     fun graphicDimensionsMatchTheSharedContract() {
         assertEquals(160.dp, LumenGraphicSize.Sm.dimension)
         assertEquals(240.dp, LumenGraphicSize.Md.dimension)

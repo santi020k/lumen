@@ -149,9 +149,9 @@ test('Android instrumentation requires a successful nonempty result for each tes
 
 test('the workspace stamp cannot skip the CI-only failures seen on release pushes', () => {
   for (const required of [
-    'stack, check',
+    'uses: stack-check',
     'args: [install, --frozen-lockfile]',
-    'actionlint',
+    'uses: actionlint',
     'quality release status --since origin/main',
     'node scripts/release-scope.mjs --github-output',
     '.github/scripts/docs-deployment-artifact.test.mjs',
@@ -161,6 +161,7 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
     'pnpm --filter @santi020k/lumen-docs run prepare:cloudflare',
     'node "$artifact" verify',
     'pnpm run check:docs-performance',
+    'pnpm run check:dots-performance',
     'scripts/pre-push-web.sh',
     'scripts/pre-push-web.sh, compatibility',
     'scripts/pre-push-react-native.sh',
@@ -173,6 +174,14 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
     assert.ok(hook.includes(`scripts/pre-push-apple.sh, ${mode}`), mode)
 
   assert.ok(hook.indexOf('swift-package') < hook.indexOf('args: [scripts/pre-push.mjs]'))
+
+  // Inexpensive formatting and spelling checks run live, after setup and before any costly test.
+  const quick = hook.indexOf('args: [-ec, pnpm run check:format && pnpm run lint:spell]')
+
+  assert.ok(quick > hook.indexOf('args: [install, --frozen-lockfile]'))
+
+  for (const costly of ['scripts/pre-push-rust.sh, preflight', 'swift-package', 'args: [scripts/pre-push.mjs]'])
+    assert.ok(quick < hook.indexOf(costly), costly)
 
   assert.ok(hook.indexOf('args: [scripts/pre-push.mjs]') < hook.indexOf('scripts/pre-push-apple.sh, visual'))
 })
@@ -197,6 +206,8 @@ test('local platform checks use the canonical tests and never update baselines o
   }
 
   assert.ok(web.includes('pnpm --filter @santi020k/lumen-figma-plugin run package'))
+
+  assert.ok(rust.includes('bash scripts/check-zbus-backports.sh'))
 
   assert.ok(rust.includes('for features in none icon-names locale-data default'))
 

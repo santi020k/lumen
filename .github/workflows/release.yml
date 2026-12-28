@@ -43,7 +43,7 @@ jobs:
         run: git update-ref refs/heads/main "$GITHUB_SHA"
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -57,7 +57,7 @@ jobs:
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-quality@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
 
       - name: Resolve packages pending publication
         id: scope
@@ -166,6 +166,17 @@ jobs:
             fi
           fi
 
+          # Other releases audit packages that are new or changed since the first parent on main.
+          # Initial major and after-major audits ignore this manifest.
+          previous_release_manifest="$RUNNER_TEMP/lumen-previous-release-manifest.json"
+          if git rev-parse --verify --quiet "${GITHUB_SHA}^1" >/dev/null &&
+            [[ -n "$(git ls-tree --name-only "${GITHUB_SHA}^1" -- registry/release-manifest.json)" ]]; then
+            git show "${GITHUB_SHA}^1:registry/release-manifest.json" >"$previous_release_manifest"
+          else
+            echo '{}' >"$previous_release_manifest"
+          fi
+          audit_args+=(--previous-release-manifest "$previous_release_manifest")
+
           # Initial publication and retries at the release revision audit the full family.
           audit_packages="$(node scripts/check-published-package-family.mjs --audit-packages "${audit_args[@]}")"
           if [[ "$audit_packages" == "[]" ]]; then
@@ -207,6 +218,12 @@ jobs:
                 exit 1
               fi
             done
+
+      - name: Refresh the Astro starter after npm verification
+        if: steps.publish.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run astro-starter.yml --ref main -f revision="$GITHUB_SHA"
 
       - name: Create repository version tag and GitHub Release
         env:

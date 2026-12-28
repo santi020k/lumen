@@ -1,13 +1,13 @@
 //! `LumenFormSection` and `LumenFormActions`, like Lumen's web `FormSection` and `FormActions`.
 
-use gpui_kit::base::LogicalStyledExt as _;
-use gpui_kit::component::{ActiveTheme as _, h_flex, live_region::LiveRegion, v_flex};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     AnyElement, App, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _,
-    TestSupportExt as _, Window, div, px,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, px,
 };
+use gpui_base::LogicalStyledExt as _;
+use gpui_base::TestSupportExt as _;
+use gpui_component::{ActiveTheme as _, h_flex, live_region::LiveRegion, v_flex};
 
 use super::non_blank;
 

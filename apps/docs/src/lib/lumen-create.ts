@@ -46,6 +46,13 @@ const updateAppearance = (root: HTMLElement, config: LumenCreateConfig): void =>
 const updateTemplate = (root: HTMLElement, config: LumenCreateConfig): void => {
   const titles = {
     blank: 'Your next idea starts here.',
+    saas: 'Invite your team and choose a plan.',
+    finance: 'See where your money goes.',
+    commerce: 'From the store to checkout.',
+    productivity: 'Plan your week.',
+    ai: 'Start a conversation.',
+    desktop: 'Keep your notes together.',
+    settings: 'Manage your profile and preferences.',
     'analytics-dashboard': 'Your growth, in focus.',
     'saas-admin': 'A workspace for your team.',
     'auth-onboarding': 'Make yourself at home.'
@@ -60,9 +67,11 @@ const updateTemplate = (root: HTMLElement, config: LumenCreateConfig): void => {
   const link = root.querySelector<HTMLAnchorElement>('[data-create-template-link]')
 
   if (link) {
-    link.href = config.template === 'blank' ? '/templates' : `/templates/${config.template}`
+    const hasPreview = ['analytics-dashboard', 'saas-admin', 'auth-onboarding'].includes(config.template)
 
-    link.textContent = config.template === 'blank' ? 'Explore complete templates' : 'Open complete template preview'
+    link.href = hasPreview ? `/templates/${config.template}` : '/templates'
+
+    link.textContent = hasPreview ? 'Open complete template preview' : 'Explore complete templates'
   }
 }
 

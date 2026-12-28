@@ -8,6 +8,7 @@ import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
 import Card from '@santi020k/lumen-astro/components/Card'
 import Collapsible from '@santi020k/lumen-astro/components/Collapsible'
 import Container from '@santi020k/lumen-astro/components/Container'
+import DotReadingProgress from '@santi020k/lumen-astro/components/DotReadingProgress'
 import Eyebrow from '@santi020k/lumen-astro/components/Eyebrow'
 import FormattedDate from '@santi020k/lumen-astro/components/FormattedDate'
 import Icon from '@santi020k/lumen-astro/components/Icon'
@@ -37,7 +38,7 @@ interface Props {
 }
 
 const { basePath, post } = Astro.props
-const { author, cover, coverTone, description, pubDate, tags, title, updatedDate } = post.data
+const { author, description, pubDate, tags, title, updatedDate } = post.data
 
 const { Content, headings } = await render(post.entry)
 const contents = postContents(headings)
@@ -50,7 +51,12 @@ const tagHref = (tag: string) => `${blogHref}?tag=${encodeURIComponent(tag)}#pos
 const contentsLabel = 'On this page'
 ---
 
+<!--
+  ScrollProgress stays the accessible progress bar in every theme. In Dots, blog.css hides its bar
+  visually and shows the decorative DotReadingProgress, which follows the same article body.
+-->
 <ScrollProgress class="starter-post-progress" targetId="post-body" />
+<DotReadingProgress class="starter-post-dot-progress" target="post-body" />
 <!-- The motion data lets the cover and title morph from the post's blog card (see src/scripts/route-motion.ts). -->
 <Container
   as="article"
@@ -109,13 +115,7 @@ const contentsLabel = 'On this page'
 
   <!-- No scroll reveal here: a cover hidden until it reveals would vanish from the morph. -->
   <div class="starter-post-cover-frame">
-    <PostCover
-      class="starter-post-cover"
-      cover={cover}
-      data-starter-motion-part="cover"
-      size="hero"
-      tone={coverTone}
-    />
+    <PostCover animated class="starter-post-cover" data-starter-motion-part="cover" post={post} size="hero" />
   </div>
 
   <div class:list={['starter-post-layout', contents.length > 0 && 'starter-post-layout-with-contents']}>

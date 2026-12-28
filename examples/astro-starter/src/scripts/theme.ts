@@ -2,6 +2,7 @@ import {
   applyLumenRootTheme,
   commitLumenTheme,
   isLumenDarkTheme,
+  isLumenMotionPaused,
   lumenThemeChangeEventName
 } from '@santi020k/lumen-core'
 
@@ -125,16 +126,23 @@ const changeTheme = (theme: StarterTheme, mode: Mode): void => {
     }
   }
 
+  // Entering or leaving Dots resolves through a halftone screen; other changes keep the plain dissolve.
+  const style = theme.value === 'dots' || currentTheme().value === 'dots' ? 'dots' : ''
+
   themeTransition?.skipTransition()
 
-  if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (
+    !document.startViewTransition ||
+    isLumenMotionPaused(root) ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
     delete root.dataset.starterThemeTransition
     update()
 
     return
   }
 
-  root.dataset.starterThemeTransition = ''
+  root.dataset.starterThemeTransition = style
   themeTransition = document.startViewTransition(update)
 
   themeTransition.finished

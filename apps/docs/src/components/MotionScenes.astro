@@ -1,0 +1,453 @@
+---
+import {
+  Badge,
+  Button,
+  Card,
+  CodeTabs,
+  Dialog,
+  Grid,
+  Image,
+  Link,
+  MotionToggle,
+  SectionHeader,
+  Stack
+} from '@santi020k/lumen-astro'
+import {
+  CurvedSection,
+  HorizontalScroll,
+  HoverPreview,
+  ImageMosaic,
+  MediaTransition,
+  ScrollScene,
+  ScrollShrink,
+  ScrollTimeline
+} from '@santi020k/lumen-astro/scenes'
+
+const photos = [
+  {
+    title: 'The tide line',
+    step: 'Coast',
+    src: '/demo-media/coast-morning.webp',
+    alt: 'Waves breaking over rocks below a misty headland'
+  },
+  {
+    title: 'Over the pass',
+    step: 'Highlands',
+    src: '/demo-media/highland-path.webp',
+    alt: 'A path winding through a green mountain meadow'
+  },
+  {
+    title: 'Still water',
+    step: 'Lake',
+    src: '/demo-media/lake-dusk.webp',
+    alt: 'Sunlit peaks reflected in a lake at dusk'
+  }
+] as const
+
+const mosaic = [
+  ...photos.map(({ src, alt }) => ({ src, alt })),
+  { src: '/demo-media/workspace-desk.webp', alt: 'A desk with a laptop, notebook and cup by a window' }
+]
+
+const lake = photos[2]
+
+// Biome ends Astro front matter at any line starting with three dashes, even inside a string.
+const fence = '-'.repeat(3)
+
+const examples = [
+  {
+    value: 'scroll',
+    label: 'Scroll scene',
+    language: 'astro',
+    code: `${fence}
+import { ScrollScene, ScrollShrink, ScrollTimeline, CurvedSection } from '@santi020k/lumen-astro/scenes'
+${fence}
+
+<ScrollScene sticky duration="65vh">
+  <div>
+    <ScrollShrink from={1} to={0.7}><h2>Field notes</h2></ScrollShrink>
+    <ScrollTimeline>
+      <p>Coast</p>
+      <p>Highlands</p>
+      <p>Lake</p>
+    </ScrollTimeline>
+  </div>
+</ScrollScene>
+
+<CurvedSection style="--ui-curve-depth: 3rem; padding-bottom: 4rem; background: hsl(var(--surface-muted))">
+  <h2>Next chapter</h2>
+</CurvedSection>`
+  },
+  {
+    value: 'rail',
+    label: 'Rail',
+    language: 'astro',
+    code: `${fence}
+import { HorizontalScroll } from '@santi020k/lumen-astro/scenes'
+${fence}
+
+<HorizontalScroll progress snap style="--ui-panel-width: 20rem">
+  <article>Coast</article>
+  <article>Highlands</article>
+  <article>Lake</article>
+</HorizontalScroll>`
+  },
+  {
+    value: 'media',
+    label: 'Preview and media',
+    language: 'astro',
+    code: `${fence}
+import { Button, Dialog, Image, Link } from '@santi020k/lumen-astro'
+import { HoverPreview, MediaTransition } from '@santi020k/lumen-astro/scenes'
+${fence}
+
+<HoverPreview>
+  <Link href="/demo-media/lake-dusk.webp">Still water</Link>
+  <Image width={1440} height={960} slot="preview" src="/demo-media/lake-dusk.webp" alt="" />
+</HoverPreview>
+
+<MediaTransition>
+  <Link href="/demo-media/lake-dusk.webp">Open the photo</Link>
+  <Dialog aria-labelledby="photo-title">
+    <h2 id="photo-title">Still water</h2>
+    <Image width={1440} height={960} src="/demo-media/lake-dusk.webp" alt="Mountain peaks reflected in a lake" />
+    <form method="dialog"><Button type="submit">Close</Button></form>
+  </Dialog>
+</MediaTransition>`
+  },
+  {
+    value: 'mosaic',
+    label: 'Mosaic',
+    language: 'astro',
+    code: `${fence}
+import { MotionToggle } from '@santi020k/lumen-astro'
+import { ImageMosaic } from '@santi020k/lumen-astro/scenes'
+${fence}
+
+<MotionToggle />
+<ImageMosaic
+  velocity
+  images={[
+    { src: '/demo-media/lake-dusk.webp', alt: 'Lake at dusk' },
+    { src: '/demo-media/coast-morning.webp', alt: 'Waves at sunrise' }
+  ]}
+  style="--ui-mosaic-height: 22rem; --ui-mosaic-tile: 10rem"
+/>`
+  },
+  {
+    value: 'intro',
+    label: 'IntroLoader',
+    language: 'astro',
+    code: `${fence}
+import { IntroLoader } from '@santi020k/lumen-astro/scenes'
+${fence}
+
+<!-- Plays once per session, then lifts away. Keep essential content outside it. -->
+<IntroLoader delay={1200} storageKey="journal-intro">
+  <span>Hello</span>
+  <span>Hola</span>
+  <span>Welcome</span>
+</IntroLoader>`
+  },
+  {
+    value: 'guidelines',
+    label: 'Guidelines',
+    language: 'astro',
+    code: `${fence}
+import { Guidelines } from '@santi020k/lumen-astro/scenes'
+${fence}
+
+<!-- Decorative viewport guides. Place outside transformed containers. -->
+<body>
+  <Guidelines />
+  <slot />
+</body>`
+  }
+]
+---
+
+<section id="motion-scenes" class="motion-scenes" aria-label="Motion scenes">
+  <SectionHeader
+    eyebrow="Motion scenes"
+    title="Tell a story as the page scrolls"
+    description="Scroll to shrink the cover and follow the route. Pause motion to release the pinned sections and stop the gallery."
+  >
+    <Stack slot="actions" direction="horizontal" align="center" gap="sm">
+      <MotionToggle label="Pause motion" />
+      <span class="motion-scenes__toggle-label" aria-hidden="true">Pause motion</span>
+    </Stack>
+  </SectionHeader>
+
+  <ScrollScene sticky duration="65vh" class="motion-scenes__scene">
+    <Card class="motion-scenes__stage">
+      <Badge variant="secondary">ScrollScene · ScrollShrink · ScrollTimeline</Badge>
+      <ScrollShrink from={1} to={0.7} class="motion-scenes__shrink">
+        <Image class="motion-scenes__cover" src={photos[1].src} alt={photos[1].alt} width={1440} height={960} radius="md" />
+        <h3>From the coast to the lake</h3>
+      </ScrollShrink>
+      <ScrollTimeline class="motion-scenes__timeline">
+        {photos.map(photo => <p>{photo.step}</p>)}
+      </ScrollTimeline>
+    </Card>
+  </ScrollScene>
+
+  <CurvedSection class="motion-scenes__curve">
+    <Badge variant="secondary">CurvedSection</Badge>
+    <h3>A curved edge between chapters</h3>
+    <p>The lower edge starts curved and settles as the section crosses the viewport.</p>
+  </CurvedSection>
+
+  <Stack gap="related" class="motion-scenes__block">
+    <header class="motion-scenes__header">
+      <Badge variant="secondary">HorizontalScroll</Badge>
+      <h3>Follow the route</h3>
+      <p>On a wide screen with a mouse, scrolling down moves the panels sideways. Touch and keyboard keep native scrolling.</p>
+    </header>
+    <HorizontalScroll progress snap class="motion-scenes__rail" role="group" aria-label="Route panels">
+      {photos.map(photo => (
+        <Card as="article" class="motion-scenes__panel">
+          <Image src={photo.src} alt={photo.alt} width={1440} height={960} radius="md" />
+          <strong>{photo.step}</strong>
+          <span>{photo.title}</span>
+        </Card>
+      ))}
+    </HorizontalScroll>
+  </Stack>
+
+  <Grid minItemWidth="18rem" gap="lg">
+    <Card class="motion-scenes__card">
+      <header class="motion-scenes__header">
+        <Badge variant="secondary">HoverPreview</Badge>
+        <h3>Preview before you open</h3>
+        <p>Hover or focus an entry. Escape hides the preview.</p>
+      </header>
+      <ul class="motion-scenes__entries">
+        {photos.map(photo => (
+          <li>
+            <HoverPreview>
+              <Link href={photo.src}>{photo.title}</Link>
+              <Image slot="preview" class="motion-scenes__preview" src={photo.src} alt="" width={1440} height={960} radius="md" />
+            </HoverPreview>
+          </li>
+        ))}
+      </ul>
+    </Card>
+
+    <Card class="motion-scenes__card">
+      <header class="motion-scenes__header">
+        <Badge variant="secondary">MediaTransition</Badge>
+        <h3>Open the full photograph</h3>
+        <p>Without scripts, the link opens the image itself.</p>
+      </header>
+      <MediaTransition class="motion-scenes__media">
+        <Link href={lake.src}>Open “{lake.title}”</Link>
+        <Dialog aria-labelledby="motion-scenes-media-title" class="motion-scenes__dialog">
+          <figure>
+            <Image src={lake.src} alt={lake.alt} width={1440} height={960} radius="none" />
+            <figcaption>
+              <h2 id="motion-scenes-media-title">{lake.title}</h2>
+              <form method="dialog"><Button type="submit" variant="outline">Close</Button></form>
+            </figcaption>
+          </figure>
+        </Dialog>
+      </MediaTransition>
+    </Card>
+  </Grid>
+
+  <Card class="motion-scenes__card">
+    <header class="motion-scenes__header">
+      <Badge variant="secondary">ImageMosaic</Badge>
+      <h3>Let a gallery drift</h3>
+      <p>Columns loop continuously and speed up while you scroll. Use the pause control above to stop them.</p>
+    </header>
+    <ImageMosaic velocity images={mosaic} class="motion-scenes__mosaic" />
+  </Card>
+
+  <Stack gap="related" class="motion-scenes__block">
+    <header class="motion-scenes__header">
+      <h3>Copy a scene</h3>
+      <p>IntroLoader and Guidelines cover the viewport, so they appear here as code only.</p>
+    </header>
+    <CodeTabs ariaLabel="Motion scene examples" recoveryLabel="Select and copy the motion scene example" items={examples} />
+  </Stack>
+</section>
+
+<style>
+  .motion-scenes {
+    display: grid;
+    gap: var(--ui-space-section, 2.5rem);
+    margin-block-start: 3rem;
+    min-width: 0;
+    scroll-margin-block-start: 6rem;
+  }
+
+  .motion-scenes__toggle-label {
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+  }
+
+  .motion-scenes__header {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+  }
+
+  .motion-scenes h3,
+  .motion-scenes__dialog h2 {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-size: 1.125rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .motion-scenes__header p,
+  .motion-scenes :global(.motion-scenes__curve) p {
+    max-width: 46rem;
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .motion-scenes :global(.motion-scenes__stage) {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    padding-block: 2rem;
+  }
+
+  .motion-scenes :global(.motion-scenes__cover) {
+    width: 100%;
+    height: clamp(10rem, 33vh, 22rem);
+    object-fit: cover;
+  }
+
+  .motion-scenes :global(.motion-scenes__scene[data-pinned] > :first-child),
+  .motion-scenes :global(.motion-scenes__rail[data-pinned] > :first-child) {
+    top: 5rem;
+  }
+
+  .motion-scenes :global(.motion-scenes__shrink) {
+    display: grid;
+    width: 100%;
+    gap: 1rem;
+    transform-origin: left center;
+  }
+
+  .motion-scenes :global(.motion-scenes__shrink h3) {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .motion-scenes :global(.motion-scenes__timeline) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ui-space-group, 1rem);
+    width: 100%;
+  }
+
+  .motion-scenes :global(.motion-scenes__timeline > p) {
+    margin: 0;
+    color: hsl(var(--ink-muted));
+    font-weight: 600;
+    transition: color var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  .motion-scenes :global(.motion-scenes__timeline > [data-current]) {
+    color: hsl(var(--ink));
+  }
+
+  .motion-scenes :global(.motion-scenes__curve) {
+    --ui-curve-depth: 3rem;
+
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    padding: 2rem 1.5rem calc(var(--ui-curve-depth) + 1.5rem);
+    border-start-start-radius: var(--ui-radius-lg);
+    border-start-end-radius: var(--ui-radius-lg);
+    background: hsl(var(--surface-muted));
+  }
+
+  .motion-scenes :global(.motion-scenes__rail) {
+    --ui-panel-width: min(20rem, 80%);
+  }
+
+  .motion-scenes :global(.motion-scenes__rail > div:focus-visible) {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+    border-radius: var(--ui-radius-lg);
+  }
+
+  .motion-scenes :global(.motion-scenes__panel) {
+    gap: 0.375rem;
+  }
+
+  .motion-scenes :global(.motion-scenes__panel span) {
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+  }
+
+  .motion-scenes :global(.motion-scenes__card) {
+    gap: 1.25rem;
+  }
+
+  .motion-scenes__entries {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .motion-scenes :global(.motion-scenes__preview) {
+    width: 14rem;
+    height: auto;
+    box-shadow: var(--ui-shadow-lg, 0 12px 32px hsl(var(--ink) / 0.18));
+  }
+
+  .motion-scenes :global(.motion-scenes__dialog figure) {
+    display: grid;
+    margin: 0;
+  }
+
+  .motion-scenes :global(.motion-scenes__dialog img) {
+    width: min(48rem, 92vw);
+    max-height: 70dvh;
+    height: auto;
+  }
+
+  .motion-scenes :global(.motion-scenes__dialog figcaption) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .motion-scenes :global(.motion-scenes__dialog form) {
+    margin: 0;
+  }
+
+  .motion-scenes :global(.motion-scenes__mosaic) {
+    --ui-mosaic-height: 22rem;
+    --ui-mosaic-tile: 10rem;
+
+    border-radius: var(--ui-radius-lg);
+  }
+
+  @media (max-width: 40rem) {
+    .motion-scenes :global(.motion-scenes__timeline) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .motion-scenes :global(.motion-scenes__mosaic) {
+      --ui-mosaic-height: 16rem;
+      --ui-mosaic-tile: 7rem;
+    }
+  }
+</style>

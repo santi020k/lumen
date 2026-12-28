@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 
-const sections = ['threads', 'liquid', 'icons', 'voice', 'dots', 'forms'] as const
-const labels = ['Threads', 'Liquid', 'Living icons', 'Voice recorder', 'Dot Studio', 'Forms']
+const sections = ['threads', 'liquid', 'icons', 'voice', 'dots', 'forms', 'modals'] as const
+const labels = ['Threads', 'Liquid', 'Living icons', 'Voice recorder', 'Dot Studio', 'Forms', 'Modal Studio']
 
 const expectOpen = async (page: Page, id: (typeof sections)[number]): Promise<void> => {
   const tabs = page.getByRole('tablist', { name: 'Interactions' }).getByRole('tab')
@@ -16,10 +16,9 @@ const expectOpen = async (page: Page, id: (typeof sections)[number]): Promise<vo
 const tab = (page: Page, name: string): Locator =>
   page.getByRole('tablist', { name: 'Interactions' }).getByRole('tab', { name, exact: true })
 
-test('the home link opens six keyboard-accessible tabs with shared motion controls', async ({ page }) => {
+test('Playground Studio opens seven keyboard-accessible tabs with shared motion controls', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
-  await page.locator('#playgrounds a[href="/playground"]').click()
+  await page.goto('/playground')
 
   const gallery = page.locator('[data-interaction-playground]')
   await expect(page.getByRole('tablist', { name: 'Interactions' }).getByRole('tab')).toHaveCount(labels.length)
@@ -254,4 +253,75 @@ test('forms reflow with large text and forced colors at phone width', async ({ p
     const panel = page.locator('[data-fp-preview]:visible')
     expect(await panel.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
   }
+})
+
+test('Modal Studio keeps edits across steps, validates and recovers from a simulated error', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/playground#modals')
+  await expectOpen(page, 'modals')
+  const studio = page.locator('#modals')
+  await studio.getByRole('switch', { name: 'Glass' }).check()
+  await studio.getByRole('switch', { name: 'Simulate an error' }).check()
+  const trigger = studio.getByRole('button', { name: 'Sign in' })
+  await trigger.press('Enter')
+  const dialog = studio.getByRole('dialog')
+  await expect(dialog).toHaveAttribute('data-surface', 'glass')
+  const email = dialog.getByLabel('Demo email')
+  await email.fill('sample@example.com')
+  await email.press('Enter')
+  await dialog.getByRole('button', { name: 'Back' }).click()
+  await expect(email).toHaveValue('sample@example.com')
+  await email.press('Enter')
+  const code = dialog.getByLabel('Six-digit code')
+  await code.fill('111111')
+  await code.press('Enter')
+  await expect(code).toHaveAttribute('aria-invalid', 'true')
+  await code.fill('123456')
+  await code.press('Enter')
+  await expect(dialog.getByRole('button', { name: 'Try again' })).toBeEnabled()
+  await expect(code).toHaveValue('123456')
+  await dialog.getByRole('button', { name: 'Try again' }).click()
+  await expect(dialog).toHaveAccessibleName('Signed in')
+  await dialog.getByRole('button', { name: 'Done' }).click()
+  await expect(trigger).toBeFocused()
+  await trigger.press('Enter')
+  await expect(email).toHaveValue('alex@example.com')
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+})
+
+test('Modal Studio previews local edits and exports the selected framework', async ({ page }) => {
+  await page.goto('/playground#modals')
+  await expectOpen(page, 'modals')
+  const studio = page.locator('#modals')
+  const open = studio.getByRole('button', { name: 'Onboarding' })
+  await open.click()
+  const modal = studio.getByRole('dialog')
+  await modal.getByRole('button', { name: 'Customize modal' }).click()
+  const title = modal.getByLabel('Title', { exact: true })
+  await title.fill('Design team')
+  await title.press('Enter')
+  await expect(modal).toHaveAccessibleName('Design team')
+  await modal.getByLabel('Action', { exact: true }).fill('Next step')
+  await expect(modal.getByRole('button', { name: 'Next step' })).toBeVisible()
+  await modal.getByRole('switch', { name: 'Glass' }).check()
+  await expect(modal).toHaveAttribute('data-surface', 'glass')
+  await modal.getByRole('button', { name: 'success' }).click()
+  await expect(modal.locator('[data-flow-icon]')).toHaveAttribute('data-dialog-icon', 'success')
+  await modal.getByRole('button', { name: 'View code' }).click()
+  const code = modal.getByLabel('Modal code')
+  await expect(code).toHaveValue(/Design team/u)
+  const framework = modal.getByRole('combobox', { name: 'Framework' })
+  await framework.click()
+  await modal.getByRole('option', { name: 'React', exact: true }).click()
+  await expect(code).toHaveValue(/lumen-react/u)
+  await expect(code).toHaveValue(/Next step/u)
+  await page.keyboard.press('Escape')
+  await open.click()
+  await expect(modal).toHaveAccessibleName('Design team')
+  await modal.getByRole('button', { name: 'Customize modal' }).click()
+  await modal.getByRole('button', { name: 'Reset' }).click()
+  await expect(modal).toHaveAccessibleName('Name your workspace')
+  await expect(modal).toHaveAttribute('data-surface', 'default')
 })

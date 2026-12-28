@@ -1,0 +1,476 @@
+import { describe, expect, test as it } from 'vitest'
+
+import {
+  applyLumenGridChanges,
+  copyLumenGridRange,
+  createLumenGridHistory,
+  getLumenGridRowId,
+  type LumenGridColumn,
+  parseLumenGridCell,
+  parseLumenGridClipboard,
+  planLumenGridEdit,
+  planLumenGridPaste,
+  recordLumenGridTransaction,
+  redoLumenGridHistory,
+  serializeLumenGridClipboard,
+  undoLumenGridHistory
+} from './data-grid-edit.js'
+
+interface Product {
+  [key: string]: unknown
+  id: string
+  name: string
+  price: string
+  qty: number | string
+  sku: string
+}
+
+const columns: LumenGridColumn<Product>[] = [
+  { key: 'name', required: true },
+  { key: 'price', type: 'currency', currency: 'USD', locale: 'en-US' },
+  { key: 'sku', readOnly: true },
+  { key: 'qty', type: 'integer', min: '0' }
+]
+
+const products: Product[] = [
+  { id: 'r1', name: 'Lamp', price: '1.00', sku: 'S1', qty: '1' },
+  { id: 'r2', name: 'Desk', price: '2.00', sku: 'S2', qty: 2 },
+  { id: 'r3', name: 'Chair', price: '3.00', sku: 'S3', qty: '3' }
+]
+
+describe('grid clipboard', () => {
+  it('parses spreadsheet quoting, CRLF and a trailing line break', () => {
+    expect(parseLumenGridClipboard('a\tb\r\n"c\td"\t"e ""q"""\n')).toEqual({
+      cells: [
+        ['a', 'b'],
+        ['c\td', 'e "q"']
+      ],
+      truncated: false
+    })
+    expect(parseLumenGridClipboard('"multi\nline"\tx').cells).toEqual([['multi\nline', 'x']])
+    expect(parseLumenGridClipboard('a\n\nb').cells).toEqual([['a'], [''], ['b']])
+    expect(parseLumenGridClipboard('').cells).toEqual([])
+  })
+
+  it('keeps a lone empty cell and trailing blank rows when pasting serialized text', () => {
+    for (const cells of [[['']], [['A'], ['']], [[''], [''], ['']]]) {
+      expect(parseLumenGridClipboard(serializeLumenGridClipboard(cells)).cells).toEqual(cells)
+    }
+  })
+
+  it('reads an unterminated quote literally', () => {
+    expect(parseLumenGridClipboard('"open\tx').cells).toEqual([['"open', 'x']])
+    expect(parseLumenGridClipboard('5" screen').cells).toEqual([['5" screen']])
+  })
+
+  it('enforces row, column and length limits', () => {
+    expect(parseLumenGridClipboard('a\nb\nc', { maxRows: 2 })).toEqual({ cells: [['a'], ['b']], truncated: true })
+    expect(parseLumenGridClipboard('a\tb\tc', { maxColumns: 2 })).toEqual({ cells: [['a', 'b']], truncated: true })
+    expect(parseLumenGridClipboard('abcdef', { maxLength: 3 })).toEqual({ cells: [], truncated: true })
+  })
+
+  it('falls back to the defaults for invalid limits and caps huge ones', () => {
+    const tall = Array.from({ length: 2001 }, () => 'x').join('\n')
+
+    for (const maxRows of [Number.NaN, 0, -1, 1.5, Number.POSITIVE_INFINITY]) {
+      expect(parseLumenGridClipboard(tall, { maxRows })).toMatchObject({ truncated: true })
+      expect(parseLumenGridClipboard(tall, { maxRows }).cells).toHaveLength(2000)
+    }
+
+    expect(parseLumenGridClipboard('abc', { maxLength: Number.NaN }).cells).toEqual([['abc']])
+    expect(parseLumenGridClipboard('a\tb', { maxColumns: Number.MAX_SAFE_INTEGER }).cells).toEqual([['a', 'b']])
+  })
+
+  it('stays linear for adversarial quotes', () => {
+    const text = '"'.repeat(100001)
+    const started = performance.now()
+    const { cells } = parseLumenGridClipboard(text)
+
+    expect(cells[0]?.[0]).toHaveLength(100001)
+    expect(performance.now() - started).toBeLessThan(1000)
+  })
+
+  it('serializes cells that paste back unchanged', () => {
+    const cells = [
+      ['a\tb', 'x"y'],
+      ['line\nbreak', '']
+    ]
+
+    expect(parseLumenGridClipboard(serializeLumenGridClipboard(cells)).cells).toEqual(cells)
+  })
+})
+
+describe('grid cell parsing', () => {
+  it('keeps decimals exact and reports precision separately from invalid text', () => {
+    expect(parseLumenGridCell('1,234.56789012345678901', { key: 'n', type: 'decimal' })).toEqual({
+      ok: true,
+      value: '1234.56789012345678901'
+    })
+    expect(parseLumenGridCell('1.234', { key: 'n', type: 'decimal', fractionDigits: 2 })).toMatchObject({
+      code: 'precision'
+    })
+    expect(parseLumenGridCell('abc', { key: 'n', type: 'decimal' })).toMatchObject({ code: 'invalid' })
+    expect(parseLumenGridCell('1e3', { key: 'n', type: 'decimal' })).toMatchObject({ code: 'invalid' })
+  })
+
+  it('checks signs and inclusive bounds exactly', () => {
+    const column: LumenGridColumn = { key: 'n', type: 'decimal', min: '0.10', max: '100' }
+
+    expect(parseLumenGridCell('-5', column)).toMatchObject({ code: 'rangeUnderflow' })
+    expect(parseLumenGridCell('0.09', column)).toMatchObject({ code: 'rangeUnderflow' })
+    expect(parseLumenGridCell('100.000001', column)).toMatchObject({ code: 'rangeOverflow' })
+    expect(parseLumenGridCell('100', column)).toEqual({ ok: true, value: '100' })
+    expect(parseLumenGridCell('-5', { key: 'n', type: 'decimal', allowNegative: true })).toEqual({
+      ok: true,
+      value: '-5'
+    })
+  })
+
+  it('parses integers without dropping fractions', () => {
+    expect(parseLumenGridCell('1,000', { key: 'n', type: 'integer' })).toEqual({ ok: true, value: '1000' })
+    expect(parseLumenGridCell('1.5', { key: 'n', type: 'integer' })).toMatchObject({ code: 'precision' })
+  })
+
+  it('parses localized and canonical currency text', () => {
+    const euro: LumenGridColumn = { key: 'p', type: 'currency', currency: 'EUR', locale: 'de-DE' }
+
+    expect(parseLumenGridCell('1.234,56 €', euro)).toEqual({ ok: true, value: '1234.56' })
+    expect(parseLumenGridCell('€ 5', euro)).toEqual({ ok: true, value: '5.00' })
+    expect(parseLumenGridCell('1234.5', euro)).toEqual({ ok: true, value: '1234.50' })
+    expect(parseLumenGridCell('12,345 €', euro)).toMatchObject({ code: 'precision' })
+    expect(parseLumenGridCell('5', { key: 'p', type: 'currency' })).toMatchObject({ code: 'invalid' })
+  })
+
+  it('handles empty, text, enum, boolean, date and custom rules', () => {
+    expect(parseLumenGridCell('', { key: 't', required: true })).toMatchObject({ code: 'required' })
+    expect(parseLumenGridCell('  ', { key: 'n', type: 'decimal' })).toEqual({ ok: true, value: null })
+    expect(parseLumenGridCell('abcd', { key: 't', maxLength: 3 })).toMatchObject({ code: 'tooLong' })
+    expect(parseLumenGridCell('👍👍👍', { key: 't', maxLength: 3 })).toEqual({ ok: true, value: '👍👍👍' })
+    expect(parseLumenGridCell('lost', { key: 's', type: 'enum', options: ['open'] })).toMatchObject({
+      code: 'notAnOption'
+    })
+    expect(parseLumenGridCell('Yes', { key: 'b', type: 'boolean' })).toEqual({ ok: true, value: true })
+    expect(parseLumenGridCell('maybe', { key: 'b', type: 'boolean' })).toMatchObject({ code: 'invalid' })
+    expect(parseLumenGridCell('2026-02-30', { key: 'd', type: 'date' })).toMatchObject({ code: 'invalid' })
+    expect(parseLumenGridCell('2026-01-01', { key: 'd', type: 'date', min: '2026-06-01' })).toMatchObject({
+      code: 'rangeUnderflow'
+    })
+
+    const custom: LumenGridColumn<Product> = {
+      key: 'name',
+      validate: (value, row) => (value === row.sku ? 'Name must differ from SKU.' : undefined)
+    }
+
+    expect(parseLumenGridCell('S1', custom, products[0])).toEqual({
+      ok: false,
+      code: 'custom',
+      message: 'Name must differ from SKU.'
+    })
+  })
+})
+
+describe('grid paste plans', () => {
+  it('validates each target cell and skips read-only and out-of-range cells', () => {
+    const plan = planLumenGridPaste({
+      columns,
+      rows: products.slice(0, 2),
+      anchor: { rowIndex: 0, columnKey: 'price' },
+      data: '1.00\tX\t5\n$3.5\tY\tabc\n9\t\t1'
+    })
+
+    expect(plan.changes).toEqual([
+      { columnKey: 'qty', next: '5', previous: '1', rowId: 'r1', rowIndex: 0 },
+      { columnKey: 'price', next: '3.50', previous: '2.00', rowId: 'r2', rowIndex: 1 }
+    ])
+    expect(plan.errors).toEqual([{ code: 'invalid', columnKey: 'qty', rowIndex: 1, text: 'abc' }])
+    expect(plan.skipped.map(issue => issue.code)).toEqual([
+      'readOnly',
+      'readOnly',
+      'outOfRange',
+      'outOfRange',
+      'outOfRange'
+    ])
+    expect(plan.truncated).toBe(false)
+  })
+
+  it('repeats clipboard cells to fill an exact multiple of the selection', () => {
+    const filled = planLumenGridPaste({
+      columns,
+      rows: products,
+      anchor: { rowIndex: 0, columnKey: 'name' },
+      data: 'Stool',
+      selection: { rowCount: 3, columnCount: 1 }
+    })
+
+    expect(filled.changes.map(change => [change.rowId, change.next])).toEqual([
+      ['r1', 'Stool'],
+      ['r2', 'Stool'],
+      ['r3', 'Stool']
+    ])
+
+    const partial = planLumenGridPaste({
+      columns,
+      rows: products,
+      anchor: { rowIndex: 0, columnKey: 'name' },
+      data: 'A\nB',
+      selection: { rowCount: 3, columnCount: 1 }
+    })
+
+    expect(partial.changes).toHaveLength(2)
+  })
+
+  it('bounds huge and malformed selections instead of tiling them', () => {
+    const paste = (selection: { columnCount: number; rowCount: number }) =>
+      planLumenGridPaste({
+        columns,
+        rows: products,
+        anchor: { rowIndex: 0, columnKey: 'name' },
+        data: 'Stool',
+        selection
+      })
+
+    const started = performance.now()
+
+    for (const selection of [
+      { rowCount: Number.MAX_SAFE_INTEGER, columnCount: 1 },
+      { rowCount: 1e9, columnCount: 0 },
+      { rowCount: 2001, columnCount: 1 },
+      { rowCount: 1, columnCount: 201 },
+      { rowCount: 200, columnCount: 200 }
+    ]) {
+      const plan = paste(selection)
+
+      expect(plan.changes).toHaveLength(1)
+      expect(plan.skipped).toHaveLength(0)
+    }
+
+    expect(performance.now() - started).toBeLessThan(1000)
+    expect(paste({ rowCount: 2001, columnCount: 1 }).truncated).toBe(true)
+
+    for (const selection of [
+      { rowCount: -3, columnCount: 1 },
+      { rowCount: Number.NaN, columnCount: 1 },
+      { rowCount: 1.5, columnCount: 1 },
+      { rowCount: 3, columnCount: Number.POSITIVE_INFINITY }
+    ]) {
+      expect(paste(selection)).toMatchObject({ changes: [{ next: 'Stool', rowId: 'r1' }], truncated: false })
+    }
+
+    expect(
+      planLumenGridPaste({
+        columns,
+        rows: products,
+        anchor: { rowIndex: 0, columnKey: 'name' },
+        data: 'Stool',
+        selection: { rowCount: 3, columnCount: 1 },
+        limits: { maxRows: 2 }
+      }).truncated
+    ).toBe(true)
+  })
+
+  it('applies the clipboard limits to already parsed cells', () => {
+    const base = { columns, rows: products, anchor: { rowIndex: 0, columnKey: 'name' } }
+    const started = performance.now()
+    const sparse = planLumenGridPaste({ ...base, data: new Array<string[]>(1e8) })
+
+    expect(sparse).toMatchObject({ changes: [], truncated: true })
+    expect(performance.now() - started).toBeLessThan(1000)
+
+    const wide = planLumenGridPaste({
+      ...base,
+      data: [Array.from({ length: 5 }, () => 'A')],
+      limits: { maxColumns: 2 }
+    })
+
+    expect(wide.truncated).toBe(true)
+    expect(wide.skipped).toEqual([])
+    expect(wide.errors).toHaveLength(1)
+
+    const tall = planLumenGridPaste({
+      ...base,
+      data: [['A'], ['B'], ['C']],
+      limits: { maxCells: 2, maxRows: Number.NaN }
+    })
+
+    expect(tall.truncated).toBe(true)
+    expect(tall.changes.map(change => change.next)).toEqual(['A', 'B'])
+
+    expect(planLumenGridPaste({ ...base, data: [['abcdef']], limits: { maxLength: 3 } })).toMatchObject({
+      changes: [],
+      truncated: true
+    })
+
+    const holey = new Array<string>(2)
+
+    holey[1] = 'Desk'
+
+    const plan = planLumenGridPaste({ ...base, data: [holey] })
+
+    expect(plan.changes).toEqual([])
+    expect(plan.errors).toEqual([{ code: 'invalid', columnKey: 'price', rowIndex: 0, text: 'Desk' }])
+  })
+
+  it('rejects an unknown anchor and keeps typed tabs as text', () => {
+    expect(
+      planLumenGridPaste({ columns, rows: products, anchor: { rowIndex: 0, columnKey: 'missing' }, data: 'x' }).skipped
+    ).toEqual([{ code: 'outOfRange', rowIndex: 0, text: '' }])
+
+    expect(
+      planLumenGridEdit({ columns, rows: products, address: { rowIndex: 0, columnKey: 'name' }, text: 'a\tb' })
+        .changes[0]?.next
+    ).toBe('a\tb')
+  })
+})
+
+describe('grid changes and history', () => {
+  const plan = planLumenGridPaste({
+    columns,
+    rows: products,
+    anchor: { rowIndex: 0, columnKey: 'qty' },
+    data: '5\n6'
+  })
+
+  it('rejects duplicate IDs, including collisions with an index fallback', () => {
+    const rows = [{ id: '1', name: 'One' }, { name: 'Two' }, { id: 1, name: 'Three' }, { id: 'ok', name: 'Four' }]
+    const paste = planLumenGridPaste({
+      rows,
+      columns: [{ key: 'name' }],
+      anchor: { rowIndex: 0, columnKey: 'name' },
+      data: 'a\nb\nc\nd'
+    })
+    expect(paste.errors.map(issue => issue.code)).toEqual(Array.from({ length: 3 }, () => 'ambiguousRowId'))
+    expect(paste.changes.map(change => change.rowId)).toEqual(['ok'])
+  })
+
+  it('leaves ambiguous rows untouched when ids collide after planning, including undo and redo', () => {
+    const duplicates = [...products, ...products]
+    expect(applyLumenGridChanges(duplicates, plan.changes)).toEqual(duplicates)
+    const applied = applyLumenGridChanges(products, plan.changes)
+    const history = recordLumenGridTransaction(createLumenGridHistory(), { changes: plan.changes })
+    const undone = undoLumenGridHistory(history, [...applied, ...applied])
+    expect(undone.rows).toEqual([...applied, ...applied])
+    expect(undone.conflicts).toHaveLength(2)
+    const redone = redoLumenGridHistory(undoLumenGridHistory(history, applied).history, duplicates)
+    expect(redone.rows).toEqual(duplicates)
+    expect(redone.conflicts).toEqual(plan.changes)
+  })
+
+  it('passes cleared cells to the row validator', () => {
+    const column: LumenGridColumn<Product> = {
+      key: 'qty',
+      type: 'integer',
+      validate: (value, row) => (value === null && row.id === 'r1' ? 'Keep this quantity.' : undefined)
+    }
+    const paste = planLumenGridPaste({
+      rows: products,
+      columns: [column],
+      anchor: { rowIndex: 0, columnKey: 'qty' },
+      data: [['  '], ['']]
+    })
+    expect(paste.errors).toMatchObject([{ code: 'custom', message: 'Keep this quantity.' }])
+    expect(paste.changes).toMatchObject([{ rowId: 'r2', next: null }])
+  })
+
+  it('applies changes copy-on-write by row id', () => {
+    const next = applyLumenGridChanges(products, plan.changes)
+
+    expect(next[0]?.qty).toBe('5')
+    expect(next[1]?.qty).toBe('6')
+    expect(next[2]).toBe(products[2])
+    expect(products[0]?.qty).toBe('1')
+
+    const reordered = applyLumenGridChanges([...products].reverse(), plan.changes)
+
+    expect(reordered.find(row => row.id === 'r2')?.qty).toBe('6')
+  })
+
+  it('undoes and redoes, restoring original value types', () => {
+    const applied = applyLumenGridChanges(products, plan.changes)
+    const history = recordLumenGridTransaction(createLumenGridHistory(), { label: 'Paste', changes: plan.changes })
+    const undone = undoLumenGridHistory(history, applied)
+
+    expect(undone.conflicts).toEqual([])
+    expect(undone.rows[0]?.qty).toBe('1')
+    expect(undone.rows[1]?.qty).toBe(2)
+    expect(undone.transaction?.label).toBe('Paste')
+    expect(undone.history.past).toHaveLength(0)
+
+    const redone = redoLumenGridHistory(undone.history, undone.rows)
+
+    expect(redone.rows.map(row => row.qty)).toEqual(['5', '6', '3'])
+    expect(redone.history.future).toHaveLength(0)
+    expect(redone.history.past).toHaveLength(1)
+  })
+
+  it('leaves cells edited since the transaction alone and reports them', () => {
+    const applied = applyLumenGridChanges(products, plan.changes)
+    const history = recordLumenGridTransaction(createLumenGridHistory(), { changes: plan.changes })
+    const edited = applyLumenGridChanges(applied, [
+      { columnKey: 'qty', next: '9', previous: '5', rowId: 'r1', rowIndex: 0 }
+    ])
+
+    const undone = undoLumenGridHistory(history, edited)
+
+    expect(undone.conflicts.map(change => change.rowId)).toEqual(['r1'])
+    expect(undone.rows[0]?.qty).toBe('9')
+    expect(undone.rows[1]?.qty).toBe(2)
+  })
+
+  it('ignores empty transactions, bounds history and handles empty stacks', () => {
+    const empty = createLumenGridHistory()
+
+    expect(recordLumenGridTransaction(empty, { changes: [] })).toBe(empty)
+
+    let bounded = createLumenGridHistory(2)
+
+    for (let index = 0; index < 3; index += 1) bounded = recordLumenGridTransaction(bounded, { changes: plan.changes })
+
+    expect(bounded.past).toHaveLength(2)
+
+    const noop = undoLumenGridHistory(empty, products)
+
+    expect(noop.history).toBe(empty)
+    expect(noop.rows).toEqual(products)
+    expect(redoLumenGridHistory(empty, products).transaction).toBeUndefined()
+  })
+
+  it('uses row ids and falls back to indexes', () => {
+    expect(getLumenGridRowId({ id: 7 }, 0)).toBe('7')
+    expect(getLumenGridRowId({ name: 'x' }, 3)).toBe('3')
+  })
+})
+
+describe('grid copy', () => {
+  it('copies localized amounts that paste back to the exact value', () => {
+    const column: LumenGridColumn = { key: 'n', type: 'decimal', locale: 'de-DE' }
+    const text = copyLumenGridRange({
+      columns: [column],
+      rows: [{ n: '1234.5' }],
+      anchor: { rowIndex: 0, columnKey: 'n' },
+      rowCount: 1,
+      columnCount: 1
+    })
+
+    expect(text).toBe('1.234,5')
+    expect(parseLumenGridCell(text, column)).toEqual({ ok: true, value: '1234.5' })
+  })
+
+  it('copies a block with currency, booleans and empty cells', () => {
+    const text = copyLumenGridRange({
+      columns: [
+        { key: 'price', type: 'currency', currency: 'USD' },
+        { key: 'active', type: 'boolean' },
+        { key: 'note' }
+      ],
+      rows: [
+        { price: '1234.50', active: true, note: null },
+        { price: '9007199254740993.01', active: false, note: 'tab\there' }
+      ],
+      anchor: { rowIndex: 0, columnKey: 'price' },
+      rowCount: 5,
+      columnCount: 3
+    })
+
+    expect(text).toBe('$1,234.50\ttrue\t\n$9,007,199,254,740,993.01\tfalse\t"tab\there"')
+  })
+})

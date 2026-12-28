@@ -18,6 +18,27 @@ test('Popover navigates available controls and restores newly available actions'
 
 const registeredBehaviorComponents = new Set<LumenComponentName>()
 
+test('AlertDialog keeps long actions reachable on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await openPreview(page, 'alert-dialog')
+  const preview = page.locator('.component-doc-preview')
+  const trigger = preview.getByRole('button', { name: 'Delete project' })
+  await trigger.click()
+  const dialog = preview.getByRole('alertdialog')
+  const cancel = dialog.getByRole('button', { name: 'Cancel' })
+  const confirm = dialog.getByRole('button', { name: 'Delete' })
+  await expect(cancel).toBeFocused()
+  await confirm.evaluate(button => {
+    button.textContent = 'Permanently delete this project and all deployments'
+  })
+  await page.keyboard.press('Tab')
+  await expect(confirm).toBeFocused()
+  await expect(confirm).toBeInViewport({ ratio: 1 })
+  expect(await dialog.evaluate(panel => panel.scrollWidth <= panel.clientWidth)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+})
+
 test('Dialog opens with native autofocus and dismisses only genuine backdrop presses', async ({ page }) => {
   await openPreview(page, 'dialog')
   const preview = page.locator('.component-doc-preview')
@@ -1663,6 +1684,31 @@ behaviorTest(
     await expect(root.getByRole('button', { name: /^Copy/u })).toHaveCount(0)
   }
 )
+
+test('DotSurface only exposes controls when the content is ready', async ({ page }) => {
+  await openPreview(page, 'dot-surface')
+  const root = page.locator('.component-doc-preview [data-slot="dot-surface"]').first()
+  const content = root.locator('[data-slot="dot-surface-content"]')
+  await content.evaluate(element => {
+    const button = document.createElement('button')
+    button.style.visibility = 'visible'
+    button.textContent = 'Edit card'
+    element.append(button)
+  })
+  const action = content.locator('button').last()
+  await expect(content).toHaveAttribute('inert', '')
+  await action.focus()
+  await expect(action).not.toBeFocused()
+  await page.locator('[data-dot-surface-status="ready"]').first().click()
+  await expect(content).not.toHaveAttribute('inert', '')
+  await action.focus()
+  await expect(action).toBeFocused()
+  await page.locator('[data-dot-surface-status="error"]').first().click()
+  await expect(content).toHaveAttribute('inert', '')
+  await action.focus()
+  await expect(action).not.toBeFocused()
+  await expect(root.getByRole('status')).toHaveCount(1)
+})
 
 behaviorTest(
   ['DotVeil'],

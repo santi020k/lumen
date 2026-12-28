@@ -1,5 +1,37 @@
 # @santi020k/lumen-react
 
+## 7.2.0
+
+### Minor Changes
+
+- Add scroll-driven section curves to ViewProgress and seven heading effects to SplitText. Show one-time reveals immediately after fast scrolling and anchor jumps.
+
+- Add segmented progress and rounded avatars across native and web components, animate native step changes with reduced motion support, and add a status dot to GPUI CE badges.
+
+- Add ten opt-in motion scenes for scrolling, previews, media, introductions and decorative effects.
+
+- Animate expanding panels, interrupted list moves and control feedback across adapters. Web disclosures now resize by default in supporting browsers. Motion preferences apply during active transitions.
+
+- Pause and seek DotScene and DotSequence across scenes and layers. Astro and React also accept typed Studio projects directly.
+
+- Use `useLumenTextField` and `useLumenField` to connect controlled text inputs and value-based controls to React form libraries with linked labels and errors. Use `getFieldProps(name)` from `useLumenFormWorkflow` to display validation errors on a labelled `Field`.
+
+### Patch Changes
+
+- Changing a named `Rating` now updates managed form validation after the new score is available.
+
+- Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
+
+- Keep calendar navigation, Gregorian labels and date range limits consistent. Refresh mention suggestions when the caret moves.
+
+- Keep the caret beside the edited digits when deleting formatting in a phone number.
+
+- Polish modal transitions, glass lighting and title icons. Fade scroll edges in dialogs with persistent actions.
+
+- Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
+
+- Updated dependency: @santi020k/lumen-core@7.2.0
+
 ## 7.1.0
 
 ### Minor Changes
@@ -97,8 +129,6 @@
 - Use dotted loading placeholders by default in the Dots theme and add fading dot edges to standard native cards. Set the Skeleton pattern to solid to keep a continuous fill.
 
 ### Patch Changes
-
-- Keep the caret beside the edited digits when deleting formatting in a phone number.
 
 - Correct a full `InputOTP` code by clicking a digit or typing over it. In Safari, clicking a digit while the field has focus did nothing before. The caret stays in place when an invalid character is removed, keyboard shortcuts and text selection work, a paste without usable characters keeps the code, and the segments follow later changes to `disabled` and `aria-invalid`.
 

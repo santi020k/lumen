@@ -1,0 +1,10 @@
+---
+import DocsRedirect from '../../components/DocsRedirect.astro'
+import { dotsCatalog, dotsComponentsPath } from '../../lib/dots-catalog'
+
+export const getStaticPaths = () => [
+  { params: { slug: undefined }, props: { destination: dotsComponentsPath } },
+  ...dotsCatalog.map(({ slug, dotsPath }) => ({ params: { slug }, props: { destination: dotsPath } }))
+]
+---
+<DocsRedirect destination={Astro.props.destination} />

@@ -7,7 +7,7 @@ import test from 'node:test'
 import { classifyCanaryPaths } from './classify-workflow-paths.mjs'
 import { swiftApiBaselines } from './swift-api-products.mjs'
 
-// cspell:words bootstatus mktemp simctl xlarge keyevent keyguard stayon
+// cspell:words bootstatus mktemp simctl xlarge keyevent keyguard stayon shasum
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const workflowDirectory = resolve(repositoryRoot, '.github', 'workflows')
@@ -204,7 +204,7 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     'runs-on: xcode-27',
     `timeout-minutes: \${{ matrix.check == 'swift-package' && 90 || 60 }}`,
     'fail-fast: false',
-    'check: [swift-package, watch]',
+    `check: \${{ fromJSON(needs.classify.outputs.swift-lanes || '["swift-package","watch"]') }}`,
     'apps/playground-apple/scripts/check-app-store-toolchain.sh',
     'xcodebuild -downloadPlatform watchOS',
     "if: matrix.check == 'watch'",
@@ -232,15 +232,59 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     /name: Apple captures[\s\S]*needs: \[classify, capture-build, capture-shards\][\s\S]*if: always\(\)/u
   )
 
-  assert.match(appleWorkflow, /shard: \[0, 1, 2, 3\]/u)
+  assert.match(appleWorkflow, /shard: .*needs\.classify\.outputs\.components && '\[0,1\]' \|\| '\[0,1,2,3\]'/u)
 
   assert.match(appleWorkflow, /capture-shards:[\s\S]*needs: \[classify, capture-build\]/u)
 
   assert.match(appleWorkflow, /CODE_SIGNING_ALLOWED=NO build-for-testing/u)
 
-  assert.match(appleWorkflow, /name: apple-capture-products/u)
+  assert.match(appleWorkflow, /name: apple-capture-products-\$\{\{ github\.run_attempt \}\}/u)
 
   assert.match(appleWorkflow, /apple-capture-products\.mjs verify/u)
+
+  const captureShards = appleWorkflow.slice(
+    appleWorkflow.indexOf('\n  capture-shards:'),
+    appleWorkflow.indexOf('\n  captures:')
+  )
+
+  assertOrderedCommands(captureShards, 'per-group native comparison and evidence', [
+    `PRODUCTS_DIGEST: \${{ needs.capture-build.outputs.products-digest }}`,
+    'santi020k/quality/actions/setup-pnpm@',
+    `name: \${{ needs.capture-build.outputs.products-artifact }}`,
+    'test "$(shasum -a 256 "$archive" | cut -d \' \' -f 1)" = "$PRODUCTS_DIGEST"',
+    'tar -xzf "$archive"',
+    'navigation-only=true',
+    'apple-capture-shard.mjs "$CAPTURE_SHARD" "$count"',
+    "if: steps.capture.outputs.navigation-only != 'true'",
+    '--compare --platform=apple --source=default --tolerance=0.12 --components="$slugs"',
+    '--components="$slugs" --compare-dark',
+    'if: matrix.shard == 0 || matrix.shard == 1',
+    'apple-capture-evidence.mjs record',
+    'if: success()',
+    `name: apple-capture-evidence-a\${{ github.run_attempt }}-s\${{ matrix.shard }}`,
+    'if: failure()',
+    `name: apple-capture-failure-a\${{ github.run_attempt }}-s\${{ matrix.shard }}`,
+    'retention-days: 3'
+  ])
+
+  assert.doesNotMatch(captureShards, /apps\/playground-apple\/Screenshots\/\*\.png|apple-captures-/u)
+
+  const capturesGate = appleWorkflow.slice(
+    appleWorkflow.indexOf('\n  captures:'),
+    appleWorkflow.indexOf('\n  qualification:')
+  )
+
+  assertOrderedCommands(capturesGate, 'native capture evidence gate', [
+    'name: Apple captures',
+    'test "$BUILD_RESULT" = success',
+    'test "$CAPTURE_RESULT" = success',
+    'apps/docs/src/data/native-component-captures.json',
+    `pattern: apple-capture-evidence-a\${{ github.run_attempt }}-*`,
+    `PRODUCTS_DIGEST: \${{ needs.capture-build.outputs.products-digest }}`,
+    'apple-capture-evidence.mjs verify'
+  ])
+
+  assert.doesNotMatch(capturesGate, /setup-pnpm|sync-native-component-captures|apple-captures-/u)
 
   assertOrderedCommands(appleWorkflow, 'Components navigation on both device sizes', [
     'if: matrix.shard == 0 || matrix.shard == 1',
@@ -290,7 +334,7 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     'swift build --package-path apps/playground-apple',
     'pnpm run check:swift-package-candidate --check-api-baseline',
     'pnpm run check:react-native-native-package:ios',
-    'capture-component-screenshots.sh'
+    'bash scripts/verify-phone-captures.sh apple'
   ])
 
   assert.match(xcodeCloudChecks, /pnpm run "test:\$mode"/u)
@@ -347,15 +391,23 @@ test('iOS version bumps do not implicitly launch a macOS store upload', () => {
   assert.match(playgroundMacWorkflow, /workflow_dispatch:/u)
 })
 
-test('native capture jobs need Node and Xcode without installing the web workspace', async () => {
+test('only capture groups install the web workspace, for their own comparison', async () => {
   const workflow = await readWorkflow('apple-native.yml')
-  const captureJobs = workflow.slice(workflow.indexOf('\n  capture-build:'), workflow.indexOf('\n  captures:'))
+  const build = workflow.slice(workflow.indexOf('\n  capture-build:'), workflow.indexOf('\n  capture-shards:'))
+  const shards = workflow.slice(workflow.indexOf('\n  capture-shards:'), workflow.indexOf('\n  captures:'))
+  const gate = workflow.slice(workflow.indexOf('\n  captures:'), workflow.indexOf('\n  qualification:'))
 
-  assert.equal(captureJobs.match(/uses: actions\/setup-node@/gu)?.length, 2)
+  assert.equal(build.match(/uses: actions\/setup-node@/gu)?.length, 1)
 
-  assert.doesNotMatch(captureJobs, /setup-pnpm|pnpm install/u)
+  assert.doesNotMatch(build, /setup-pnpm|pnpm install/u)
 
-  assert.match(workflow.slice(workflow.indexOf('\n  captures:')), /setup-pnpm/u)
+  assert.equal(shards.match(/uses: santi020k\/quality\/actions\/setup-pnpm@/gu)?.length, 1)
+
+  assert.doesNotMatch(shards, /actions\/setup-node@/u)
+
+  assert.match(gate, /uses: actions\/setup-node@/u)
+
+  assert.doesNotMatch(gate, /setup-pnpm|pnpm install/u)
 })
 
 test('watch tests share one deadline and retry only before any test has started', async () => {
@@ -449,6 +501,8 @@ test('release pull requests run source checks and social-image regressions', asy
         'turbo',
         'run',
         ...tasks,
+        '--filter=!@santi020k/lumen-arkui',
+        '--filter=!@santi020k/lumen-playground-harmony',
         ...(release === 'false' ? ['--affected'] : []),
         '--concurrency=50%',
         ...lint.flatMap(script => ['run', script])
@@ -485,7 +539,7 @@ test('release pull requests run source checks and social-image regressions', asy
   assert.match(accessibilityJob, /test:a11y --shard=\$\{\{ matrix\.shard \}\}\/2\n/u)
   assert.match(
     accessibilityJob,
-    /if: needs\.classify\.outputs\.release-pr != 'true' && needs\.classify\.outputs\.playwright == 'true'\n/u
+    /if: needs\.classify\.outputs\.release-pr != 'true' && needs\.classify\.outputs\.run-accessibility == 'true'\n/u
   )
 
   const motion = JSON.parse(await readFile(resolve(repositoryRoot, 'apps/motion/package.json'), 'utf8'))
@@ -767,10 +821,21 @@ test('initial npm publication verifies the complete family before tagging', () =
     'git merge-base --is-ancestor "$audit_revision" "$GITHUB_SHA"',
     'audit_args+=(--after-major-release)',
     'audit_revision="$GITHUB_SHA"',
+    `git rev-parse --verify --quiet "\${GITHUB_SHA}^1"`,
+    `git ls-tree --name-only "\${GITHUB_SHA}^1" -- registry/release-manifest.json`,
+    `git show "\${GITHUB_SHA}^1:registry/release-manifest.json" >"$previous_release_manifest"`,
+    `echo '{}' >"$previous_release_manifest"`,
+    'audit_args+=(--previous-release-manifest "$previous_release_manifest")',
     `node scripts/check-published-package-family.mjs --audit-packages "\${audit_args[@]}"`,
     'pnpm run check:npm-release-provenance',
     '--revision "$audit_revision"'
   ])
+
+  assert.equal(
+    auditStep.slice(auditStep.indexOf('previous_release_manifest=')).includes('2>/dev/null'),
+    false,
+    'a failed previous manifest read must fail the audit rather than widen or empty it'
+  )
 
   assert.equal(
     auditStep.includes('<<<"$PUBLISHED_PACKAGES"'),
@@ -1087,7 +1152,8 @@ test('Rust dependency audit covers every checked-in lockfile without registry cr
     "git ls-files -z -- '**/Cargo.lock'",
     'cargo +stable install cargo-audit --version',
     'cargo +stable audit --file "$GITHUB_WORKSPACE/$lock" || failed=1',
-    'exit "$failed"'
+    'exit "$failed"',
+    'bash scripts/check-zbus-backports.sh'
   ])
 
   assert.doesNotMatch(workflow, /id-token|secrets\./u)
@@ -1618,4 +1684,20 @@ test('Compose instrumentation prepares an awake unlocked emulator before real Ba
   assert.ok(ciWorkflow.includes(`\${{ runner.temp }}/lumen-emulator.log`))
 
   assert.ok(ciWorkflow.includes(`\${{ runner.temp }}/lumen-emulator-power.log`))
+})
+
+test('the starter refresh follows npm verification and proposes only a reviewed update', async () => {
+  const workflow = await readWorkflow('astro-starter.yml')
+  const verification = npmWorkflow.indexOf('Verify published npm package family')
+  const dispatch = npmWorkflow.indexOf('gh workflow run astro-starter.yml')
+
+  assert.ok(verification >= 0 && dispatch > verification)
+  assert.match(npmWorkflow.slice(verification, dispatch), /if: steps\.publish\.outcome == 'success'/u)
+  assert.match(workflow, /github\.ref == 'refs\/heads\/main'/u)
+  assert.match(workflow, /registry\/release-manifest\.json/u)
+  assert.match(workflow, /npm view --prefer-online/u)
+  assert.match(workflow, /pnpm install --frozen-lockfile[\s\S]+pnpm run check[\s\S]+pnpm run build/u)
+  assert.ok(workflow.includes('pnpm run build\n          pnpm run audit:site'))
+  assert.match(workflow, /capture-astro-starter\.mjs[\s\S]+actions\/upload-artifact@[\s\S]+gh pr create --base main/u)
+  assert.doesNotMatch(workflow, /gh pr merge|git push origin main|prepare-astro-listing/u)
 })

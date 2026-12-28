@@ -1,13 +1,13 @@
 ---
-import { AlertDialog, Button } from '@santi020k/lumen-astro'
+import { AlertDialog, Button, Icon } from '@santi020k/lumen-astro'
 ---
 
 <div class="docs-glass-demo" style="justify-items: center;">
   <Button variant="destructive" data-ui-alert-dialog-trigger="ex-alert-dialog-glass">Delete project</Button>
 </div>
-<AlertDialog id="ex-alert-dialog-glass" glass>
-  <h2>Delete this project?</h2>
-  <p>The glass pane reads as a lens: the page behind it stays visible but blurred and dimmed.</p>
+<AlertDialog id="ex-alert-dialog-glass" glass aria-labelledby="ex-alert-dialog-glass-title" aria-describedby="ex-alert-dialog-glass-description">
+  <h2 id="ex-alert-dialog-glass-title"><Icon name="trash" decorative data-dialog-icon="danger" />Delete Harbor?</h2>
+  <p id="ex-alert-dialog-glass-description">Harbor and all its deployments will be permanently deleted.</p>
   <footer>
     <Button variant="ghost" data-ui-alert-dialog-close>Cancel</Button>
     <Button variant="destructive" data-ui-alert-dialog-close>Delete</Button>

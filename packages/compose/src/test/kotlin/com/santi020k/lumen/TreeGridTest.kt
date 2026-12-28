@@ -47,8 +47,9 @@ class TreeGridTest {
         assertEquals(LumenTreeGridLevelIndent * 2, lumenTreeGridIndent(2))
         assertEquals(LumenTreeGridLevelIndent * LumenTreeGridMaxIndentLevel, lumenTreeGridIndent(999))
         assertEquals(0.dp, lumenTreeGridIndent(-1))
-        assertEquals(LumenChromeIcons.ChevronDown, lumenTreeGridExpanderIcon(expanded = true))
-        assertEquals(LumenChromeIcons.ChevronRight, lumenTreeGridExpanderIcon(expanded = false))
+        assertEquals(90f, lumenTreeChevronRotation(expanded = true, rtl = false), 0f)
+        assertEquals(0f, lumenTreeChevronRotation(expanded = false, rtl = false), 0f)
+        assertEquals(180f, lumenTreeChevronRotation(expanded = false, rtl = true), 0f)
     }
     @Test fun deepVisibleRowsKeepRootLabelSpaceAndSharedColumnWidths() {
         val labelInsets = LumenSpacing.Xs + LumenSpacing.Sm + LumenMinTouchTarget

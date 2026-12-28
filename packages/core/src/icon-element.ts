@@ -50,15 +50,19 @@ export const resolveLumenIconSvgAttributes = (
 }
 
 // An app can register a pack from data it does not control. Only elements that draw are rendered, so
-// a definition cannot add a script, a link or HTML to the page.
-const drawingElements = new Set(
+// a definition cannot add a script, a link or HTML to the page. Output uses the name from this map,
+// never the definition's string.
+const drawingElements = new Map(
   (
     'animate animateMotion animateTransform circle clipPath defs desc ellipse filter g line linearGradient marker mask ' +
-    'mpath path pattern polygon polyline radialGradient rect set stop symbol text textPath title tspan use'
-  ).split(' ')
+    'mpath path pattern polygon polyline radialGradient rect set stop symbol text textPath title tspan use ' +
+    'feBlend feColorMatrix feComponentTransfer feComposite feConvolveMatrix feDiffuseLighting feDisplacementMap ' +
+    'feDistantLight feDropShadow feFlood feFuncA feFuncB feFuncG feFuncR feGaussianBlur feImage feMerge feMergeNode ' +
+    'feMorphology feOffset fePointLight feSpecularLighting feSpotLight feTile feTurbulence'
+  )
+    .split(' ')
+    .map(name => [name, name])
 )
-
-const isDrawingNode = ([tagName]: LumenIconNode) => drawingElements.has(tagName) || /^fe[A-Z][A-Za-z]+$/u.test(tagName)
 
 /** Leaves out event handlers, names that are not attribute names, and references outside the icon. */
 const drawingAttributes = (attributes: LumenIconNode[1]) =>
@@ -68,7 +72,11 @@ const drawingAttributes = (attributes: LumenIconNode[1]) =>
   )
 
 const appendLumenIconNodes = (parent: Element, nodes: readonly LumenIconNode[]): void => {
-  for (const [tagName, attributes, children] of nodes.filter(isDrawingNode)) {
+  for (const [nodeName, attributes, children] of nodes) {
+    const tagName = drawingElements.get(nodeName)
+
+    if (!tagName) continue
+
     const element = parent.ownerDocument.createElementNS(svgNamespace, tagName)
 
     // `key` identifies a node for React; it is not an SVG attribute.
@@ -86,10 +94,14 @@ const escapeHtmlAttribute = (value: string) =>
 
 const renderAttributes = (attributes: LumenIconNode[1]) =>
   drawingAttributes(attributes)
-    .map(([name, value]) => `${name}="${escapeHtmlAttribute(String(value))}"`)
+    .map(([name, value]) => `${escapeHtmlAttribute(name)}="${escapeHtmlAttribute(String(value))}"`)
     .join(' ')
 
-const renderIconNode = ([tagName, attributes, children]: LumenIconNode): string => {
+const renderIconNode = ([nodeName, attributes, children]: LumenIconNode): string => {
+  const tagName = drawingElements.get(nodeName)
+
+  if (!tagName) return ''
+
   const renderedAttributes = renderAttributes(attributes)
 
   const openingTag = renderedAttributes ? `<${tagName} ${renderedAttributes}` : `<${tagName}`
@@ -101,8 +113,7 @@ const renderIconNode = ([tagName, attributes, children]: LumenIconNode): string 
   return `${openingTag}>${renderIconNodes(children)}</${tagName}>`
 }
 
-const renderIconNodes = (nodes: readonly LumenIconNode[]): string =>
-  nodes.filter(isDrawingNode).map(renderIconNode).join('')
+const renderIconNodes = (nodes: readonly LumenIconNode[]): string => nodes.map(renderIconNode).join('')
 
 /**
  * Renders one icon definition as a decorative `<svg>` string, without the catalog. Pass a definition

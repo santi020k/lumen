@@ -24,6 +24,7 @@ accessibility tree, and `gpui_ce_elements`'s text area instead.
   read the `LumenTheme` global through `cx.theme()`.
 - `LumenAssets` serves the Lucide catalog, and `LumenIcon` draws an icon from it.
 - `Button`, `Badge`, and `Spinner` are the primitives the widgets share, ready for your own views.
+  Use `Badge::new("Online").dot(true)` for a leading status dot. An explicit icon takes priority.
 - `LumenThemePicker` switches the ten presets and light or dark mode.
 - `Reasoning`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, `PromptComposer`, and `Stat`
   follow the same contracts as Lumen's web, Dioxus, `lumen-gpui`, and native components.
@@ -34,6 +35,11 @@ Every control publishes its role, name, and state to the platform's accessibilit
 the keyboard, and shows a focus ring during keyboard navigation.
 
 ## Install
+
+On Linux and FreeBSD, check your application's desktop backend for
+[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
+zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
+in your workspace root. Cargo does not inherit patches from libraries.
 
 In a `gpui-ce` 0.3 project with Rust 1.95 or newer,
 install the published crate from crates.io.
@@ -50,11 +56,15 @@ The examples call `gpui-ce` and `gpui_ce_platform` by their aliases below.
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = "7.1"
+lumen-gpui-ce = "7.2"
 ```
 
 The default features are `fonts` and `icons`. Set `default-features = false` for system fonts and
 the small set of icons used by the widgets. Add `features = ["icons"]` for the full catalog.
+
+Run the examples and tests from the
+[GitHub checkout](https://github.com/santi020k/lumen/tree/v7.1.0/packages/gpui-ce).
+The published crate includes only the library and its documentation.
 
 ## Usage
 

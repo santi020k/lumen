@@ -71,3 +71,86 @@ describe('motion intensity stylesheet', () => {
     expect(defaults).toEqual(declarations(`[data-ui-motion="${intensity}"] {`))
   })
 })
+
+describe('component open and close motion', () => {
+  const panel = '.ui-accordion details::details-content, details.ui-collapsible::details-content'
+  const openPanel = '.ui-accordion details[open]::details-content, details.ui-collapsible[open]::details-content'
+
+  it('fades disclosure panels only where ::details-content and discrete transitions exist', () => {
+    const supports = stylesheet.indexOf(
+      compact(
+        '@media (prefers-reduced-motion: no-preference) { @supports selector(details::details-content) and (transition-behavior: allow-discrete) {'
+      )
+    )
+
+    expect(supports).toBeGreaterThan(-1)
+
+    const scoped = stylesheet.slice(supports)
+    const fade = declarations(panel, scoped)
+
+    expect(stylesheet.indexOf(compact(panel))).toBe(supports + scoped.indexOf(compact(panel)))
+    expect(scoped).toContain(compact('.ui-collapsible:not(details) > details::details-content'))
+    expect(fade.get('opacity')).toBe('0')
+    expect(fade.get('transition')).toContain(
+      compact('content-visibility var(--ui-duration) var(--ui-ease) allow-discrete')
+    )
+    expect(declarations(openPanel, scoped).get('opacity')).toBe('1')
+  })
+
+  it('grows disclosure panels and their spacing only without reduced motion', () => {
+    const start = stylesheet.indexOf(compact('@supports (interpolate-size: allow-keywords) {'))
+
+    expect(start).toBeGreaterThan(-1)
+
+    const scoped = stylesheet.slice(start)
+    const container = declarations('.ui-accordion details, .ui-collapsible {', scoped)
+    const summary = declarations('.ui-accordion summary, .ui-collapsible summary {', scoped)
+    const grow = declarations(panel, scoped)
+
+    expect(grow.get('interpolate-size')).toBe('allow-keywords')
+    expect(container.get('transition')).toContain(compact('padding-block-end var(--ui-duration) var(--ui-ease)'))
+    expect(summary.get('transition')).toContain(compact('margin-block-end var(--ui-duration) var(--ui-ease)'))
+    expect(summary.get('transition')).toContain(compact('padding-block-end var(--ui-duration) var(--ui-ease)'))
+    expect(grow.get('block-size')).toBe('0')
+    expect(grow.get('overflow')).toBe('clip')
+    expect(grow.get('transition')).toContain(compact('block-size var(--ui-duration) var(--ui-ease)'))
+    expect(declarations(openPanel, scoped).get('block-size')).toBe('auto')
+  })
+
+  it('fades Cascader, TreeSelect and Mentions panels in and out of hidden', () => {
+    const panels = '.ui-cascader__panel, .ui-tree-select__panel, .ui-mentions__list {'
+    const transition = declarations(panels).get('transition') ?? ''
+
+    expect(transition).toContain(compact('opacity var(--ui-duration-fast) var(--ui-ease)'))
+    expect(transition).toContain(compact('display var(--ui-spring-fast-duration) var(--ui-ease) allow-discrete'))
+    expect(
+      declarations('.ui-cascader__panel[hidden], .ui-tree-select__panel[hidden], .ui-mentions__list[hidden] {').get(
+        'opacity'
+      )
+    ).toBe('0')
+    expect(transition).toContain(compact('overlay var(--ui-spring-fast-duration) var(--ui-ease) allow-discrete'))
+    expect(stylesheet).toContain(
+      compact(
+        '.ui-cascader__panel:not([hidden]), .ui-tree-select__panel:not([hidden]), .ui-mentions__list:not([hidden]) { opacity: 0;'
+      )
+    )
+  })
+
+  it('skips body, summary and overlay motion inside a local reduction scope without the optional import', () => {
+    const reduced = ':is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)'
+
+    for (const selector of [
+      `.ui-accordion details${reduced}::details-content`,
+      `:is(.ui-accordion, .ui-collapsible) summary${reduced}`,
+      '.ui-mentions__list:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)'
+    ])
+      expect(declarations(selector).get('transition')).toBe('none')
+  })
+
+  it('finishes toast exits within the adapter removal window', () => {
+    const toast = declarations('.ui-tvp .ui-toast[data-state="closed"] {')
+
+    expect(toast.get('transition-duration')).toBe('min(var(--ui-duration),240ms)')
+    expect(toast.get('pointer-events')).toBe('none')
+  })
+})

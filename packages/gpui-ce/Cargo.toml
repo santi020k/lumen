@@ -1,6 +1,6 @@
 [package]
 name = "lumen-gpui-ce"
-version = "7.1.0"
+version = "7.2.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Lumen UI for GPUI Community Edition (gpui-ce) apps: themes, Lucide icons, accessible buttons, a theme picker, and AI workbench widgets without gpui-component."
@@ -12,7 +12,7 @@ documentation = "https://docs.rs/lumen-gpui-ce"
 readme = "README.md"
 keywords = ["gpui", "gpui-ce", "ui", "design-system", "lumen"]
 categories = ["gui"]
-include = ["src/**", "examples/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE"]
 
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
@@ -22,7 +22,9 @@ log = "0.4"
 
 [dev-dependencies]
 gpui = { package = "gpui-ce", version = "0.3", features = ["test-support"] }
-gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
+# Keep the platform backend and its Linux D-Bus stack in checkout-only examples.
+# Cargo omits path-only dev dependencies when it packages the library.
+gpui_platform = { package = "lumen-gpui-ce-test-support", path = "test-support" }
 
 [features]
 default = ["fonts", "icons"]
@@ -42,3 +44,7 @@ unsafe_code = "forbid"
 pedantic = { level = "warn", priority = -1 }
 module_name_repetitions = "allow"
 must_use_candidate = "allow"
+
+[patch.crates-io]
+# RUSTSEC-2026-0724. Remove when the Linux backend uses a fixed zbus.
+zbus = { path = "../../vendor/zbus/zbus-5.19.0" }

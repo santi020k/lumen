@@ -1,0 +1,196 @@
+---
+import { Button, ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
+import Overture from '../components/Overture.astro'
+import Playground from '../components/Playground.astro'
+import Showcase from '../components/Showcase.astro'
+import SoundStudy from '../components/SoundStudy.astro'
+import { galleryPresets, studies } from '../data/art'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { composition, forms } from '../lib/composition'
+import { dotsCatalog } from '../lib/dots-catalog'
+
+const artwork = [...galleryPresets, ...studies]
+const project = composition('', 0, 0)
+const resources = [
+  { name: 'Recipes', href: '/docs/recipes', note: 'Make a magnetic logo or a looping animation, step by step.' },
+  { name: 'Web library', href: '/docs/web', note: 'Add a scene to any site with one function and no dependencies.' },
+  {
+    name: 'Lumen components',
+    href: '/docs/components',
+    note: `Try ${dotsCatalog.length} live examples and find the code for your framework.`
+  }
+]
+---
+<SiteLayout title="Lumen Dots · Interactive dot art for the web" description="Spin a sculpture or turn a photo into 20,000 interactive dots. Try a live wordmark, remix an artwork, or export stills, video and code from Dot Studio.">
+  <div class="journey" data-journey>
+    <canvas class="particle-path" data-flight-gpu hidden aria-hidden="true"></canvas>
+    <canvas class="particle-path" data-particle-path aria-hidden="true"></canvas>
+    <Overture />
+    <Showcase />
+    <div class="collection">
+      <Playground />
+      <SoundStudy />
+      <section id="picks" data-dot-stop data-theme="dark" class="chapter shapes" aria-labelledby="shape-title">
+        <div class="intro">
+          <span class="chapter-label"><span>05</span> / Form</span>
+          <h2 id="shape-title">Choose a <em>shape.</em></h2>
+          <p>Set the dots behind your words in motion.</p>
+        </div>
+        <DotScene config={project.shape} data-form class="form-scene" />
+        <div class="forms" role="group" aria-label="Choose a background">
+          {forms.map(({ name }, index) => (
+            <Button variant="ghost" data-shape-index={index} aria-pressed={index === 0}>{name}</Button>
+          ))}
+        </div>
+        <Link href="/explore" variant="inherit" class="more">Explore all {artwork.length} presets <Icon name="arrow-right" decorative /></Link>
+      </section>
+      <section data-dot-stop class="chapter closing" id="create" aria-labelledby="project-title">
+        <div class="intro">
+          <span class="chapter-label"><span>06</span> / Composition</span>
+          <h2 id="project-title">Your art, <em>in motion.</em></h2>
+        </div>
+        <DotScene config={project.config} data-finale class="project-scene" />
+        <div class="invitation">
+          <p>Fine-tune your layers in Dot Studio, then export an image or video.</p>
+          <ButtonLink href={project.href} data-open-project>Edit in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="shell">
+    <section aria-label="Learn Lumen Dots" class="resources">
+      <div class="chapter-label">Learn Lumen Dots</div>
+      {resources.map(({ name, href, note }) => (
+        <Link variant="inherit" href={href}>
+          <h2>{name}</h2><p>{note}</p>
+          <Icon name="arrow-up-right" decorative />
+        </Link>
+      ))}
+    </section>
+  </div>
+</SiteLayout>
+
+<script>
+  import { bindParticleJourney } from '../lib/particle-journey'
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-journey]')
+    if (root) bindParticleJourney(root)
+  })
+</script>
+
+<style>
+  @media print{.journey :global(:is(h1,h2)){opacity:1}.journey .particle-path {display:none}}
+  .particle-path {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  .journey {position:relative;isolation:isolate;overflow-x:clip}
+  /* Stable stops keep scroll progress continuous when phone browser chrome retracts. */
+  @media screen {
+    .journey :global([data-dot-stop]:not(.overture)) {
+      min-height:100vh;
+      min-height:100lvh;
+      scroll-margin-top:0;
+    }
+  }
+  .journey[data-flight] :global(.field .ui-image-comparison__before),
+  .journey[data-flight] :global(.ui-image-comparison__divider) {opacity:var(--scene-light)}
+  .journey[data-flight] :global(.lights:not(:has([data-loading])) img){display:none}
+  @media (scripting:enabled) and (prefers-reduced-motion:no-preference) {
+    :global(html:not([data-ui-motion="reduce"]):has([data-journey])) {scroll-behavior:smooth}
+  }
+  .journey[data-flight] :global(.field) {isolation:auto}
+  .journey[data-flight] :global(.ui-image-comparison__caption){z-index:4}
+  .journey[data-flight] :global(.title,.copy,.reel,.intro,.settings,.controls,.forms,.more,.invitation) {position:relative;z-index:3}
+  .journey[data-flight] :global(.lead p,.lead a+a,.title,.intro,.copy p) {text-shadow:0 1px 3px hsl(var(--canvas)),0 1px 12px hsl(var(--canvas))}
+  .journey[data-flight] :global(.title em) {text-shadow:none}
+  .journey[data-flight] :global(.lead::before,.intro::before,.title::before,.copy::before,.more::before,.settings::before,.controls::before){
+    content:"";
+    position:absolute;
+    inset:-22% -12%;
+    background:radial-gradient(ellipse closest-side,hsl(var(--canvas)/.94) 30%,hsl(var(--canvas)/.72) 70%,transparent);
+    pointer-events:none;
+    z-index:-1;
+  }
+  .journey[data-flight] :global(.intro::before){inset-inline:50%;width:min(50rem,120%);transform:translateX(-50%)}
+  .journey[data-flight] :global(.caption:not(:focus-within)){opacity:var(--caption-light,1)}
+  .collection :global(h2) {
+    font-size:clamp(2.9rem,5.1vw,5.2rem);
+    font-weight:680;
+    line-height:1;
+    letter-spacing:-.058em;word-spacing:.025em;
+  }
+  .collection :global(em) {
+    font:italic 400 1.09em/.94 "Times New Roman", Times, serif;
+    letter-spacing:-.06em;
+  }
+  .collection :global(p) {
+    font-size:clamp(1.08rem,1.4vw,1.32rem);
+    line-height:1.5;
+    font-weight:400;
+    letter-spacing:-.023em;
+    color:hsl(var(--ink-soft));
+    text-wrap:pretty;
+  }
+  .journey[data-flight] :global(.more,.controls) {text-shadow:0 1px 5px hsl(var(--canvas)),0 0 7px hsl(var(--canvas))}
+  /* 04 Sound and 05 Shapes share one black scene with Lumen dark tokens in both themes. */
+  .collection {--page:var(--canvas)}
+  .collection :global(.sound-study),.shapes {
+    --canvas:0 0% 0%;
+    --fade:clamp(2.5rem,5vw,3.75rem);
+    color:hsl(var(--ink));
+  }
+  .collection :global(.sound-study) {background:linear-gradient(hsl(var(--page)),hsl(var(--canvas)) var(--fade))}
+  .shapes {background:linear-gradient(to top,hsl(var(--page)),hsl(var(--canvas)) var(--fade))}
+  .chapter {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-content:center;
+    align-items:center;
+    padding:7rem max(6%,(100% - 83rem)/2);
+    column-gap:4%;
+    overflow:clip;
+  }
+  .chapter-label {display:flex;align-items:center;gap:.7rem;text-transform:uppercase;font:500 .74rem/1.4 var(--mono);letter-spacing:.095em;margin-bottom:1.55rem}
+  .chapter-label span,.chapter em {color:hsl(var(--brand))}
+  .chapter-label::after {content:"";width:4rem;height:1px;background:hsl(var(--line))}
+  .intro p {margin-top:1.3rem}
+  .shapes .intro {grid-area:1/2;align-self:end}
+  .shapes :global(.form-scene) {grid-area:1/1/4/2;--ui-dot-height:clamp(21rem,62svh,42rem);width:100%}
+  .forms {grid-area:2/2;display:flex;flex-wrap:wrap;gap:.45rem;margin-top:2rem;align-self:start}
+  .forms :global(button) {border-radius:2rem;min-height:2.85rem;border:1px solid hsl(var(--line));color:hsl(var(--ink));background:hsl(var(--canvas));padding-inline:clamp(.65rem,1vw,1.1rem)}
+  .forms :global(button:hover) {border-color:hsl(var(--brand))}
+  .forms :global(button[aria-pressed=true]) {background:hsl(var(--brand-soft));color:hsl(var(--brand));border-color:hsl(var(--brand))}
+  .shapes :global(.more) {grid-area:3/2;align-self:start;justify-self:start;display:inline-flex;gap:.6rem;align-items:center;min-height:3rem;margin-top:.9rem;color:hsl(var(--brand));text-underline-offset:.25rem}
+
+  .closing .intro {align-self:end}
+  .closing .invitation {align-self:start;margin-top:1.6rem}
+  .closing :global(.project-scene) {grid-area:1/2/3/3;width:100%;--ui-dot-height:clamp(19rem,56svh,46rem)}
+  .invitation p {max-width:36ch;margin:0 0 1.6rem;text-wrap:pretty}
+  .invitation :global(a) {border-radius:2rem;background:hsl(var(--brand-solid));color:hsl(var(--on-brand));border:0;min-height:3.5rem;padding-inline:1.6rem;gap:.75rem}
+  .invitation :global(a:hover) {background:hsl(var(--ink-soft))}
+  .resources {padding-block:clamp(3rem,6vw,6rem)}
+  .resources :global(a) {
+    display:grid;
+    grid-template-columns:1fr 1.4fr 2rem;
+    align-items:center;
+    gap:1.5rem;
+    text-decoration:none;
+    padding-block:clamp(1.6rem,3vw,2.6rem);
+    border-top:1px solid hsl(var(--line));
+  }
+  .resources h2 {display:flex;align-items:center;justify-content:space-between;font-size:clamp(1.4rem,2vw,2rem);font-weight:560;letter-spacing:-.045em}
+  .resources :global(a:hover){color:hsl(var(--brand))}
+  .resources p {font-size:1.09rem}
+  @media(max-width:48rem) {
+    .resources :global(a){grid-template-columns:1fr auto;gap:.5rem}
+    .resources p {grid-area:2/1;max-width:30em;font-size:1rem}
+    /* Blend across the empty margins without washing out the controls. */
+    .collection :global(.sound-study),.shapes {--fade:clamp(2.5rem,12svh,7rem)}
+    .chapter {display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:5rem 5%}
+    .chapter .intro,.closing .invitation {align-self:stretch;margin:0}
+    .forms {margin:0;gap:.3rem}
+    .shapes :global(.form-scene),.closing :global(.project-scene) {--ui-dot-height:clamp(16rem,44svh,28rem)}
+    .chapter-label {margin-bottom:1.15rem;font-size:.69rem}
+    .chapter .intro p {margin-top:.9rem}
+    .forms :global(button){font-size:.88rem;padding-inline:clamp(.34rem,2vw,.65rem)}
+    .collection :global(h2){font-size:clamp(2.3rem,11vw,4rem)}
+  }
+</style>

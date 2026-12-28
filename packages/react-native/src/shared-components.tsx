@@ -1,8 +1,21 @@
-import { createContext, type ReactElement, type ReactNode, use, useId } from 'react'
 import {
+  createContext,
+  type ReactElement,
+  type ReactNode,
+  use,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
+import {
+  Animated,
   type ColorValue,
+  Easing,
   Image,
   type ImageSourcePropType,
+  type LayoutChangeEvent,
   Platform,
   type PressableProps,
   Text,
@@ -14,11 +27,11 @@ import {
 import { Circle, Defs, Pattern, Rect, Svg } from 'react-native-svg'
 
 import { LumenBrandGradientFill } from './brand-fill.js'
-import { LumenPressableCard } from './card-press-motion.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
 import { useLumenIncreasedContrast } from './increased-contrast.js'
 import type { LumenTextRef, LumenViewRef } from './native-ref-types.js'
+import { LumenPressableCard } from './press-motion.js'
 import type { LumenSurfacePadding, LumenSurfaceRadius } from './primitives.js'
 import {
   resolveLumenBorderWidth,
@@ -28,15 +41,20 @@ import {
   resolveLumenShadowStyle,
   resolveLumenStackGap
 } from './recipes.js'
+import { useLumenReducedMotion } from './reduced-motion.js'
 import {
   type LumenAlertVariant,
   type LumenAvatarSize,
   type LumenCardVariant,
   resolveLumenAlertIconColor,
+  resolveLumenAvatarRadius,
   resolveLumenAvatarSize,
   resolveLumenCardColors,
   resolveLumenCardHalftone,
   resolveLumenInlineAlertColors,
+  resolveLumenProgressCellRange,
+  resolveLumenProgressSegmentGap,
+  resolveLumenProgressSegments,
   resolveLumenProgressValue,
   resolveLumenSurfacePadding,
   resolveLumenSurfaceRadius
@@ -45,8 +63,9 @@ import { LumenCircleCheckIconGraphic } from './static-icons/circle-check.generat
 import { LumenCircleXIconGraphic } from './static-icons/circle-x.generated.js'
 import { LumenInfoIconGraphic } from './static-icons/info.generated.js'
 import { LumenTriangleExclamationPointIconGraphic } from './static-icons/triangle-exclamation-point.generated.js'
-import { hasLumenDotsTreatments } from './theme.js'
+import { hasLumenDotsTreatments, type LumenBrandGradient } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenEasings } from './tokens.generated.js'
 
 /**
  * The Dots halftone edge, drawn behind the card content at its top inside edge. It is absolutely
@@ -320,22 +339,178 @@ export interface LumenProgressProps extends ViewProps {
   label?: string
   max?: number
   ref?: LumenViewRef
+  /**
+   * Splits the track into this many equal rounded cells with narrow transparent gaps. The fill
+   * runs continuously through them. Whole numbers from 1 (the default plain track) through 24.
+   */
+  segments?: number
   value?: number
+}
+
+interface ProgressFill {
+  value: Animated.Value
+  width: Animated.AnimatedInterpolation<string>
+}
+
+// Only the fill moves. Assistive technology reads the target as soon as it changes.
+const useProgressFill = (percentage: number, duration: number): ProgressFill => {
+  const reduced = useLumenReducedMotion()
+  const target = useRef(percentage)
+  const [fill] = useState(() => {
+    const value = new Animated.Value(percentage)
+
+    return { value, width: value.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }
+  })
+
+  useLayoutEffect(() => {
+    const changed = target.current !== percentage
+
+    target.current = percentage
+
+    if (!changed || reduced || duration <= 0) {
+      fill.value.setValue(percentage)
+      return
+    }
+
+    const animation = Animated.timing(fill.value, {
+      duration,
+      easing: Easing.bezier(...lumenEasings.standard),
+      toValue: percentage,
+      useNativeDriver: false
+    })
+
+    animation.start()
+
+    return () => {
+      animation.stop()
+    }
+  }, [duration, fill, percentage, reduced])
+
+  return fill
+}
+
+// Keys change with the cell count, so a new count remounts cells with fresh fill ranges.
+const lumenProgressCellKeys = (cells: number): string[] =>
+  Array.from({ length: cells }, (_, index) => `${cells}:${index}`)
+
+interface ProgressCellProps {
+  cells: number
+  color: ColorValue
+  fill: Animated.Value
+  gap: number
+  gradient: LumenBrandGradient | undefined
+  index: number
+  trackWidth: number
+}
+
+/**
+ * One rounded cell of a segmented track. Its fill follows the shared animated value, so cells fill
+ * in turn. A gradient layer is placed in track space, so the gradient runs across the filled cells
+ * as one bar, as it spans the plain bar.
+ */
+const ProgressCell = ({ cells, color, fill, gap, gradient, index, trackWidth }: ProgressCellProps): ReactElement => {
+  const theme = useLumenTheme()
+  const width = useMemo(
+    () =>
+      fill.interpolate({
+        extrapolate: 'clamp',
+        inputRange: resolveLumenProgressCellRange(index, cells),
+        outputRange: ['0%', '100%']
+      }),
+    [cells, fill, index]
+  )
+  const extent = useMemo(
+    () => fill.interpolate({ extrapolate: 'clamp', inputRange: [0, 100], outputRange: [0, Math.max(0, trackWidth)] }),
+    [fill, trackWidth]
+  )
+  const cellWidth = trackWidth > 0 ? (trackWidth - (cells - 1) * gap) / cells : 0
+
+  return (
+    <View
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        backgroundColor: theme.colors.surfaceStrong,
+        borderRadius: theme.radii.full,
+        flex: 1,
+        height: '100%',
+        overflow: 'hidden'
+      }}
+    >
+      <Animated.View style={{ backgroundColor: color, height: '100%', overflow: 'hidden', width }}>
+        {gradient && trackWidth > 0 ? (
+          <Animated.View
+            pointerEvents="none"
+            style={{
+              bottom: 0,
+              start: -index * (cellWidth + gap),
+              position: 'absolute',
+              top: 0,
+              width: extent
+            }}
+          >
+            <LumenBrandGradientFill gradient={gradient} radius={0} />
+          </Animated.View>
+        ) : null}
+      </Animated.View>
+    </View>
+  )
 }
 
 export const LumenProgress = ({
   color,
   label,
   max = 100,
+  onLayout,
   ref,
+  segments = 1,
   style,
   value = 0,
   ...props
 }: LumenProgressProps): ReactElement => {
   const theme = useLumenTheme()
   const progress = resolveLumenProgressValue(value, max)
+  const fill = useProgressFill(progress.percentage, theme.durations.standard)
+  const cells = resolveLumenProgressSegments(segments)
+  const [trackWidth, setTrackWidth] = useState(0)
   // A custom color replaces the brand fill, so only the default fill takes the theme's gradient.
   const gradient = color === undefined ? theme.appearance?.brandGradient : undefined
+  // Measured in both layouts, so switching to cells mid-life already knows the track width.
+  const handleLayout = (event: LayoutChangeEvent): void => {
+    setTrackWidth(event.nativeEvent.layout.width)
+    onLayout?.(event)
+  }
+
+  if (cells > 1) {
+    const gap = resolveLumenProgressSegmentGap(trackWidth, cells)
+
+    return (
+      <View
+        ref={ref}
+        {...props}
+        accessibilityLabel={label}
+        accessibilityRole="progressbar"
+        accessibilityValue={{ max: progress.max, min: 0, now: progress.value }}
+        aria-valuemax={progress.max}
+        aria-valuemin={0}
+        aria-valuenow={progress.value}
+        onLayout={handleLayout}
+        style={[{ flexDirection: 'row', gap, height: theme.spacing.sm, width: '100%' }, style]}
+      >
+        {lumenProgressCellKeys(cells).map((key, index) => (
+          <ProgressCell
+            cells={cells}
+            color={color ?? theme.colors.brandSolid}
+            fill={fill.value}
+            gap={gap}
+            gradient={progress.percentage > 0 ? gradient : undefined}
+            index={index}
+            key={key}
+            trackWidth={trackWidth}
+          />
+        ))}
+      </View>
+    )
+  }
 
   return (
     <View
@@ -347,6 +522,7 @@ export const LumenProgress = ({
       aria-valuemax={progress.max}
       aria-valuemin={0}
       aria-valuenow={progress.value}
+      onLayout={handleLayout}
       style={[
         {
           backgroundColor: theme.colors.surfaceStrong,
@@ -358,19 +534,19 @@ export const LumenProgress = ({
         style
       ]}
     >
-      <View
+      <Animated.View
         importantForAccessibility="no"
         style={{
           backgroundColor: color ?? theme.colors.brandSolid,
           borderRadius: theme.radii.full,
           height: '100%',
-          width: `${progress.percentage}%`
+          width: fill.width
         }}
       >
         {gradient && progress.percentage > 0 ? (
           <LumenBrandGradientFill gradient={gradient} radius={theme.radii.full} />
         ) : null}
-      </View>
+      </Animated.View>
     </View>
   )
 }
@@ -379,6 +555,8 @@ export interface LumenAvatarProps extends ViewProps {
   fallback?: string
   label?: string
   ref?: LumenViewRef
+  /** Draws a rounded square with the theme's medium radius instead of a circle. */
+  rounded?: boolean
   size?: LumenAvatarSize
   source?: ImageSourcePropType
 }
@@ -387,6 +565,7 @@ export const LumenAvatar = ({
   fallback = '?',
   label,
   ref,
+  rounded = false,
   size = 'md',
   source,
   style,
@@ -395,6 +574,7 @@ export const LumenAvatar = ({
   const theme = useLumenTheme()
   const dimension = resolveLumenAvatarSize(size)
   const fontSize = size === 'lg' ? theme.fontSizes.lg : theme.fontSizes.sm
+  const radius = resolveLumenAvatarRadius(dimension, rounded, theme.radii.md)
 
   return (
     <View
@@ -408,7 +588,7 @@ export const LumenAvatar = ({
           alignItems: 'center',
           backgroundColor: theme.colors.surfaceMuted,
           borderColor: theme.colors.line,
-          borderRadius: theme.radii.full,
+          borderRadius: rounded ? radius : theme.radii.full,
           borderWidth: resolveLumenBorderWidth(theme),
           height: dimension,
           justifyContent: 'center',
@@ -424,7 +604,12 @@ export const LumenAvatar = ({
           importantForAccessibility="no"
           resizeMode="cover"
           source={source}
-          style={{ height: dimension, width: dimension }}
+          // The host clips with `overflow: hidden`; a rounded square also rounds the image itself.
+          style={
+            rounded
+              ? { borderRadius: radius, height: dimension, width: dimension }
+              : { height: dimension, width: dimension }
+          }
         />
       ) : (
         <Text

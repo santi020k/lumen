@@ -145,8 +145,7 @@ offscreen and in hidden tabs, and preserves the still on loading errors.
 
 The `lu/manifest.json` export supplies atlas dimensions and frame timings for other
 renderers, including native projects. Keep meaningful progress and result text in
-your application. See the [Lu guide](https://lumen.santi020k.com/docs/lu) for Astro,
-React, accessibility, and asset integration.
+your application.
 
 ## Typography
 
@@ -218,6 +217,8 @@ The umbrella package also exposes typed registry metadata and the `lumen` CLI:
 lumen list
 lumen list recipes --target react
 lumen show Button
+lumen inspect Button
+lumen add dashboard --target react
 lumen add dashboard-shell records-workbench form-dialog --target react
 lumen add Button
 lumen add Button --target react
@@ -229,12 +230,19 @@ lumen add analytics-dashboard
 lumen add saas-admin --target react
 lumen add commerce-dashboard --target elements
 lumen audit-tokens ./src
+lumen audit-unused --build-report .cache/lumen/build-report.json
 lumen doctor --json
+lumen doctor --fix --dry-run
 lumen doctor-native --json
 lumen context --cwd ./apps/web
+lumen init
 lumen init --framework astro --tailwind
+lumen theme import brand.json --dry-run
+lumen upgrade --preview --version 7.1.0
 lumen create --framework react --theme paper --template saas-admin --cwd ./my-app --dry-run
 lumen create --framework react-native --theme glass --cwd ./my-native-app --dry-run
+lumen create --framework react --template desktop --cwd ./my-desktop-app --dry-run
+lumen create --framework swiftui --template settings --cwd ./my-settings --dry-run
 lumen audit-consumer . --version 7.0.0
 ```
 
@@ -244,6 +252,23 @@ files or installs dependencies. A downloaded configuration works with
 `lumen create --config ./lumen-create.json --cwd ./my-app --dry-run`. SwiftUI outputs an editable
 screen package. Compose outputs a screen and dependency snippet for an existing Android project
 using compile SDK 37.1 or newer.
+
+React has six application starters: `saas`, `finance`, `productivity`, `commerce`, `ai` and
+`desktop`. Other frameworks reject them. They run on in-memory sample data, call no services, and
+reset on reload; only `desktop` saves notes, to the webview's `localStorage`. The SaaS sign-in
+asks for no password and the commerce checkout collects no card details. `desktop` adds a Tauri 2
+shell in `src-tauri/` that loads the built `dist/`: with the Tauri prerequisites installed, run
+`pnpm run build`, then `cargo run --manifest-path src-tauri/Cargo.toml`. Its identifier is an
+example. The build creates missing PNG and ICO window icons. Replace them with your artwork and
+configure bundling and signing before distribution. If the notebook detects a newer saved
+copy, it keeps the local edits in the editor so you can copy them before reloading.
+
+The `settings` template works with React Native, SwiftUI and Compose only. Each version has the
+same profile, notification and privacy screens with validation and pending, saved and offline
+failure states. React Native resets on restart. SwiftUI and Compose keep saved profiles and
+preferences locally in `UserDefaults` and `SharedPreferences`, respectively. SwiftUI scene
+restoration and Compose activity restoration can also recover a small unsaved draft when
+the original profile still matches. Use sample data.
 See the [Create guide](../../docs/create.md) for supported combinations and validation.
 
 `lumen context [path]` (or `--cwd <path>`) prints what a new page or sibling app has to match in an
@@ -325,7 +350,94 @@ Publishable shared UI libraries are not required to load global styles. Private 
 can declare `"lumen": { "styleOwnership": "consumer" }` when their applications own adapter CSS,
 or `"application"` when the package itself owns setup.
 Use `--json` for CI and rollout automation. `lumen init --framework <astro|react|elements>
-[--tailwind]` prints the canonical non-destructive setup.
+[--tailwind]` prints the canonical non-destructive setup. Without `--framework`, it reads the
+project's `package.json`: an installed Lumen adapter decides, then Astro, React or Next.js, then
+Vite for Elements. It never writes files; `--json` returns the framework, whether it was detected,
+and the setup text.
+
+### Developer workflows
+
+`lumen inspect <component>` prints what you need to use one component in each web adapter: the
+import line, the stylesheets to import (Astro components load their own), a usage example, the
+`lumen add` command for a local wrapper, its documented props, events and slots when the registry
+has a contract, its stable `data-slot` hooks and custom properties, and whether Astro needs
+`<UIPrimitives />`. Recipes list their components. `--json` returns the same report.
+
+`lumen add` also accepts short names: `lumen add dashboard` installs `dashboard-shell`
+with a wide sidebar, a tablet rail and a phone sheet. An exact
+registry name always wins over a short name, and an unknown name writes nothing and suggests close
+matches.
+
+When your app declares `next` in its `package.json`, `lumen add --target react` omits
+the `.js` suffix on imports between sibling TypeScript files in bundled recipes. For example, the
+recoverable form imports `./recoverable-form-model` so Next.js can resolve the
+installed `.ts` file. Other projects keep the `.js` suffix used by NodeNext.
+
+`lumen audit-unused [path]` reads local source only and never changes files. It reports:
+
+- wrappers in a `lumen/` folder that `lumen add` installed and nothing imports, by relative path or
+  path alias such as `@/lumen/button`;
+- Lumen packages in `package.json` that no scanned source imports;
+- local components whose file name matches a Lumen component or a common role, such as `Modal.tsx`
+  for Dialog, and that import nothing from Lumen. Keep a local component when its behavior differs;
+- with a build report from `lumenBuildReport()`, the assets each component contributes. It reads
+  `.cache/lumen/build-report.json` by default, or `--build-report <file>`, and measures assets in
+  `dist`, `build` or `.output/public`, or `--build-dir <path>`. An asset shared by several
+  components is split evenly between them, so sizes are estimates. Foundation CSS and the runtime
+  are listed as shared.
+
+Every finding is advisory and the command exits 0. `lumen doctor` covers hand-built dropdown, dialog
+and menu behavior.
+
+`lumen doctor --fix` applies the fixes that can't change behavior: it removes a repeated adapter
+stylesheet import or a repeated `<UIPrimitives />` mount in the same file, and replaces the
+deprecated `particles.css` import with `dot-field.css`. Add `--dry-run` to print each line it would
+change without writing. It edits only regular files inside the project, refuses symbolic links,
+writes through a temporary file, and skips a file that changed after the plan was made. Imports with
+bindings or media queries and every other finding are listed for a manual change. After applying,
+it exits 1 only if a blocking finding remains.
+
+`lumen upgrade --preview [--version <semver>]` builds on `lumen audit-consumer` and leaves the project unchanged by default.
+It prints each dependency line that changes as a diff, keeping your range style (`^`, `~`, `>=` or
+an exact pin), then the moved, removed or retired imports to update with their replacements, the
+remaining reviews, and the commands to run next: `lumen rollout <version> <path> --apply` to update
+dependencies, `lumen doctor --fix --dry-run`, and `lumen audit-consumer --version <version>`. Git,
+file, `workspace:` and `catalog:` references are left out of the diff. It exits 1 when a source
+change is required. `lumen upgrade` without `--preview`, or with `--apply`, is an error.
+
+For a visual review, capture the same screen at the same viewport, theme and data state on both
+versions. Pass both local screenshots and a new report path together.
+
+```bash
+lumen upgrade --preview --before old.png --after new.png --out comparison.html
+```
+
+Open the report offline. Use the slider with the arrow keys or view both images side by side.
+The report embeds both screenshots, so treat it as private when they show sensitive content.
+It never overwrites an existing file. You decide whether the visual changes are acceptable.
+
+`lumen theme import <brand.json>` turns brand colors into a Lumen palette stylesheet with
+`createLumenPalette` and checks text contrast in light and dark. The file needs a `brand` color and
+can set a `name`, which defaults to the file name. `primary`, `secondary`, `accent` and a `colors`
+object also work:
+
+```json
+{
+  "name": "acme",
+  "brand": "#4f46e5",
+  "accent": "#f59e0b",
+  "neutralHue": 240,
+  "neutralTint": 0.3,
+  "contrast": "AA",
+  "actions": "brand",
+  "brandGradient": { "to": "#db2777" }
+}
+```
+
+It writes `src/styles/lumen-<name>.css`, or `--out <file>` inside the project, and never replaces an
+existing file without `--force`. `--dry-run` prints the stylesheet instead. Import it after the
+Lumen stylesheet and set `data-lumen-palette="<name>"` on `<html>`. The command exits 1 when the
+file exists or a contrast pair needs review.
 
 Run `lumen doctor-native` in an Apple or Android consumer to report the resolved Swift package
 tag/revision or Compose artifact version, compare it with Lumen's bundled cross-platform release
@@ -481,6 +593,8 @@ lumen audit-consumer ../my-app --version 7.0.0 --json
 lumen audit-theme ./semantic-theme-scopes.json --json
 lumen add validated-form --target react
 lumen add operational-records --target react
+lumen add recoverable-form --target react
+lumen add workspace-panels --target react
 ```
 
 To upgrade to Lumen 7, use the v7 CLI and review the
@@ -628,13 +742,12 @@ chart continuity, AI surfaces, optional SDK integrations, and the four installab
 `animateLumenPresence` is available from the umbrella package or `@santi020k/lumen-core` for
 optional browser-based enter/exit effects. See the [core motion contract](https://github.com/santi020k/lumen/blob/main/packages/core/README.md#presence-motion)
 for presets, semantic timing, cancellation, reduced motion, and consumer-owned DOM/focus behavior.
-The optional motion stylesheet progressively enhances native disclosures with natural-height transitions;
-unsupported browsers keep native immediate toggles.
+Accordion and Collapsible animate to their natural content height in supporting browsers.
+Older browsers and people who prefer reduced motion get an immediate native toggle.
 
-Import `@santi020k/lumen/styles/motion.css` alongside the base stylesheet to opt into native
-disclosure height transitions and the CSS reduction scope. This small optional stylesheet works
-with Astro, React, and Elements and keeps those effects out of the default stylesheet. The presence
-helper's system and local reduced-motion checks work without this CSS import.
+Import `@santi020k/lumen/styles/motion.css` alongside the base stylesheet to extend the
+`data-ui-motion="reduce"` scope to all motion within a subtree. Disclosures and the presence
+helper respect system and local reduced motion without this optional import.
 
 Import `@santi020k/lumen/styles/route-motion.css` as well to give page view transitions directional
 presets. They act only while the document root carries `data-ui-route-motion`, which

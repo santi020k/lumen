@@ -67,8 +67,7 @@ const alphaSteps = 20
 const driftInterval = 32
 const maxPixels = 6_000_000
 
-/** Rotated ellipse calls on a long Path2D get progressively slower in Chromium. Two
- * cubic halves keep the work per dot constant, within 0.1px for a 5px radius. */
+/** Two cubics avoid slow rotated ellipses on long Chromium paths. Error <0.1px at 5px. */
 const addEllipse = (path: Path2D, x: number, y: number, radius: number, flatness: number, angle: number): void => {
   // The major radius and the perpendicular control offset. At t=0.5 the curve
   // reaches 3/4 of this offset, exactly the minor radius.
@@ -152,6 +151,17 @@ export class DotBatch {
   }
 }
 
+/** Refresh when a web font arrives. Reading fonts.ready on every bind would force a style recalculation. */
+export const watchDotFonts = (root: HTMLElement, refresh: () => void): (() => void) => {
+  const fonts = root.ownerDocument.fonts
+
+  fonts?.addEventListener('loadingdone', refresh)
+
+  return () => {
+    fonts?.removeEventListener('loadingdone', refresh)
+  }
+}
+
 /** Marks a root for its CSS, without a style recalculation on every frame. */
 export const markDots = (root: HTMLElement, state: 'live' | 'settled'): void => {
   if (root.dataset.dots !== state) root.dataset.dots = state
@@ -226,7 +236,7 @@ interface LayerBox {
   width: number
 }
 
-/** The canvas may reach past its host, but never past the page's sides, where it would add a scrollbar. */
+/** Clip horizontal bleed to the page to avoid scrollbars. */
 const measureLayer = (host: HTMLElement, bleed: number): LayerBox => {
   const width = host.clientWidth
   const height = host.clientHeight
@@ -322,7 +332,7 @@ export const createDotLayer = (
   }
 
   const running: RunningLayer = {
-    frame: now => {
+    frame: (now, deadline) => {
       if (!visible || !host.isConnected) {
         tick = 0
 
@@ -333,7 +343,14 @@ export const createDotLayer = (
 
       tick = now
 
-      if (pace === 'drift' && now - last < driftInterval) return true
+      // A due ambient layer can yield for one display frame. Never delay input or starve a layer.
+      if (
+        pace === 'drift' &&
+        last &&
+        now - last < 48 &&
+        (now - last < driftInterval || view.performance.now() >= deadline)
+      )
+        return true
 
       pace = paint(now, interval)
 
@@ -378,24 +395,23 @@ export const createDotLayer = (
   }
 
   const measure = (): void => {
-    const next = measureLayer(host, bleed)
+    box = measureLayer(host, bleed)
+    if (!box.width || !box.height) return
 
-    box = next
-
-    if (next.width === 0 || next.height === 0) return
-
-    const width = next.width + next.left + next.right
-    const height = next.height + next.top + next.bottom
+    const width = box.width + box.left + box.right
+    const height = box.height + box.top + box.bottom
 
     ratio = Math.min(view.devicePixelRatio || 1, 2, Math.sqrt(maxPixels / (width * height)))
 
-    canvas.width = Math.round(width * ratio)
+    const w = Math.round(width * ratio)
+    const h = Math.round(height * ratio)
 
-    canvas.height = Math.round(height * ratio)
+    if (canvas.width !== w) canvas.width = w
+    if (canvas.height !== h) canvas.height = h
 
-    canvas.style.cssText = `inset:${-next.top}px auto auto ${-next.left}px;width:${width}px;height:${height}px`
+    canvas.style.cssText = `inset:${-box.top}px auto auto ${-box.left}px;width:${width}px;height:${height}px`
 
-    scene.layout(next.width, next.height)
+    scene.layout(box.width, box.height)
   }
 
   const refresh = (): void => {

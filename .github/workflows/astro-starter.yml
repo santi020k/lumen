@@ -1,0 +1,125 @@
+name: Refresh Astro starter
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Verified release commit. Leave blank for a manual refresh on main.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astro-starter-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select the verified package versions
+        id: versions
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          if [[ -n "$REVISION" && "$REVISION" != "$GITHUB_SHA" ]]; then
+            echo "Main advanced since publication. Review and rerun on main." >&2
+            exit 1
+          fi
+          for key in astro core; do
+            name="@santi020k/lumen-$key"
+            version=$(jq -er --arg name "$name" '.release.npm.packages[$name].version' registry/release-manifest.json)
+            [[ "$version" =~ ^7\.[0-9]+\.[0-9]+$ ]]
+            echo "$key=$version" >> "$GITHUB_OUTPUT"
+            for delay in 0 5 15 30 60; do
+              sleep "$delay"
+              if [[ "$(npm view --prefer-online "$name@$version" version)" == "$version" ]]; then
+                break
+              fi
+              if [[ "$delay" == 60 ]]; then exit 1; fi
+            done
+          done
+
+      - uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        with:
+          node-version: 22.x
+          cache-save: default-branch
+          task-cache-path: .turbo/cache
+          task-cache-key: astro-starter
+
+      - name: Refresh just the two starter dependencies and verify a clean install
+        working-directory: examples/astro-starter
+        env:
+          ASTRO_VERSION: ${{ steps.versions.outputs.astro }}
+          CORE_VERSION: ${{ steps.versions.outputs.core }}
+        run: |
+          # Allow only the verified pair through the starter's publication delay.
+          sed -E -i \
+            -e "s|@santi020k/lumen-astro@[0-9.]+|@santi020k/lumen-astro@$ASTRO_VERSION|" \
+            -e "s|@santi020k/lumen-core@[0-9.]+|@santi020k/lumen-core@$CORE_VERSION|" \
+            pnpm-workspace.yaml
+          pnpm add --lockfile-only "@santi020k/lumen-astro@^$ASTRO_VERSION" "@santi020k/lumen-core@^$CORE_VERSION"
+          pnpm install --frozen-lockfile
+          for key in astro core; do
+            name="@santi020k/lumen-$key"
+            version=$(jq -er '.version' "node_modules/$name/package.json")
+            expected=$(jq -er --arg name "$name" '.release.npm.packages[$name].version' ../../registry/release-manifest.json)
+            [[ "$version" == "$expected" ]]
+            [[ "$(jq -er --arg name "$name" '.dependencies[$name]' package.json)" == "^$expected" ]]
+          done
+          pnpm run check
+          export PUBLIC_SITE_URL=https://starter.example.org
+          pnpm run build
+          pnpm run audit:site
+
+      - uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
+
+      - name: Capture the built starter and prepare the listing
+        run: |
+          pnpm --dir examples/astro-starter exec astro preview --host 127.0.0.1 --port 4321 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-delay 2 --retry-connrefused http://127.0.0.1:4321/ -o /dev/null
+          node apps/docs/scripts/capture-astro-starter.mjs http://127.0.0.1:4321/
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: astro-themes-${{ github.sha }}
+          path: dist/artifacts/lumen-astro-starter-v7-publishing/
+          if-no-files-found: error
+
+      - name: Propose changed files for review
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.CHANGESETS_TOKEN }}
+        run: |
+          git add -- examples/astro-starter/{package.json,pnpm-lock.yaml,pnpm-workspace.yaml} docs/assets/astro-starter
+          if git diff --cached --quiet; then exit 0; fi
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "Configure RELEASE_TOKEN or CHANGESETS_TOKEN for the starter PR." >&2
+            exit 1
+          fi
+          branch="chore/astro-starter-${GITHUB_SHA:0:12}"
+          if [[ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]]; then exit 0; fi
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "Main advanced. Rerun the refresh on main." >&2
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(astro): refresh starter dependencies and previews"
+          if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" --silent; then
+            git -c credential.helper='!gh auth git-credential' push origin "HEAD:refs/heads/$branch"
+          else
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$branch" --jq .commit.tree.sha)" == "$(git rev-parse HEAD^{tree})" ]]
+          fi
+          gh pr create --base main --head "$branch" --title "chore(astro): refresh starter dependencies and previews" --body-file .github/astro-starter-pr.md

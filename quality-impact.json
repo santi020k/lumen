@@ -39,6 +39,7 @@
     "web": {
       "inputs": [
         "packages/astro/",
+        "packages/dots/",
         "packages/elements/",
         "packages/icons-brand/",
         "packages/lumen/",
@@ -58,6 +59,7 @@
         "typecheck",
         "test",
         "--filter=@santi020k/lumen-astro",
+        "--filter=@santi020k/lumen-dots",
         "--filter=@santi020k/lumen-elements",
         "--filter=@santi020k/lumen-icons-brand",
         "--filter=@santi020k/lumen",
@@ -102,16 +104,31 @@
       ]
     },
     "apple-captures": {
-      "inputs": ["apps/docs/public/native-components/", "apps/docs/src/data/native-component-captures.json"],
+      "inputs": [
+        "apps/docs/public/native-components/",
+        "apps/docs/src/data/native-component-captures.json",
+        "apps/docs/scripts/sync-native-component-captures.mjs",
+        "apps/docs/src/data/native-components.ts",
+        "apps/docs/src/data/arkui-components.generated.ts"
+      ],
       "depends_on": ["swift"],
       "command": "apps/playground-apple/ci_scripts/run-native-checks.sh",
       "args": ["captures"]
     },
     "docs": {
-      "inputs": ["apps/docs/", "docs/", "packages/react-native/", "apps/playground-react-native/"],
+      "inputs": ["apps/docs/", "apps/dots/", "docs/", "packages/react-native/", "apps/playground-react-native/"],
       "depends_on": ["web"],
       "command": "pnpm",
-      "args": ["exec", "turbo", "run", "build", "typecheck", "test", "--filter=@santi020k/lumen-docs"]
+      "args": [
+        "exec",
+        "turbo",
+        "run",
+        "build",
+        "typecheck",
+        "test",
+        "--filter=@santi020k/lumen-docs",
+        "--filter=@santi020k/lumen-dots-site"
+      ]
     },
     "visual": {
       "inputs": [],

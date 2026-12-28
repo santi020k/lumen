@@ -240,6 +240,181 @@
   font-weight: 600;
 }
 
+/* Hero stage. Every theme sees the plain drawing; the Dots theme layers light, dots and an index on it. */
+.starter-hero-stage {
+  position: relative;
+  overflow: clip;
+  border-radius: var(--ui-radius-lg);
+}
+
+.starter-hero-light,
+.starter-hero-index,
+.starter-bag-dots {
+  display: none;
+}
+
+:root[data-lumen-preset="dots"] .starter-store-hero .ui-hero__title {
+  font-size: clamp(3rem, 1.5rem + 6.5cqi, 5.75rem);
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+}
+
+@media (min-width: 40.0625rem) {
+  :root[data-lumen-preset="dots"] .starter-hero-gallery {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+/* Keep the moving light and halftone on the wall behind the solid illustration. */
+:root[data-lumen-preset="dots"] .starter-hero-stage {
+  isolation: isolate;
+  background: hsl(var(--surface-muted));
+}
+
+:where(:root[data-lumen-preset="dots"]) .starter-hero-stage .starter-product-art {
+  background: transparent;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-light {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--starter-light-x) var(--starter-light-y),
+    hsl(var(--brand) / 0.36),
+    transparent 65%
+  );
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-light::before {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(hsl(var(--brand) / 0.38) 1px, transparent 1.5px);
+  background-size: 9px 9px;
+  content: "";
+  mask-image:
+    linear-gradient(transparent 2rem, black 5rem),
+    radial-gradient(circle at var(--starter-light-x) var(--starter-light-y), black, transparent 52%);
+  mask-composite: intersect;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-arch {
+  fill: hsl(var(--surface) / 0.44);
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-glow {
+  display: none;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-object {
+  transform: scale(1.2);
+  transform-origin: 160px 330px;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-body {
+  fill: url("#starter-arc-glass");
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage :is(.starter-art-lit, .starter-art-shade) {
+  opacity: 0.26;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-metal {
+  fill: url("#starter-arc-steel");
+}
+
+.starter-arc-light {
+  display: none;
+}
+
+:root[data-lumen-preset="dots"] .starter-arc-light {
+  display: block;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-index {
+  position: absolute;
+  inset: 0.875rem 1rem auto;
+  display: flex;
+  justify-content: space-between;
+  color: hsl(var(--ink-muted));
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-caption {
+  background: hsl(var(--surface));
+}
+
+/* The badge keeps the count for assistive technology; the dots draw it. */
+:root[data-lumen-preset="dots"] .starter-bag-count {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:root[data-lumen-preset="dots"] .starter-bag-dots {
+  display: inline-block;
+  min-width: 1.5ch;
+  color: hsl(var(--brand));
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The pointer moves the light with a short ease. */
+  :root[data-lumen-preset="dots"]:not([data-ui-motion="reduce"]) .starter-hero-light {
+    transition:
+      --starter-light-x 220ms ease-out,
+      --starter-light-y 220ms ease-out;
+  }
+
+  /* Without a pointer, the light drifts on its own while the hero is visible. */
+  :root[data-lumen-preset="dots"]:not([data-ui-motion="reduce"])
+    .starter-hero-stage[data-visible]:not([data-lit])
+    .starter-hero-light {
+    animation: starter-light-drift 9s ease-in-out infinite alternate;
+  }
+}
+
+@property --starter-light-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@property --starter-light-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 38%;
+}
+
+@keyframes starter-light-drift {
+  from {
+    --starter-light-x: 32%;
+    --starter-light-y: 30%;
+  }
+
+  to {
+    --starter-light-x: 68%;
+    --starter-light-y: 46%;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-lumen-preset="dots"] .starter-hero-light {
+    display: none;
+  }
+}
+
 /* Service strip */
 .starter-services {
   display: grid;
@@ -390,6 +565,15 @@
   margin-block-start: auto;
 }
 
+.starter-product-add > .ui-button {
+  flex: 1 1 auto;
+}
+
+/* Add-to-bag bursts belong to the Dots theme; every other theme keeps its plain button. */
+:root:not([data-lumen-preset="dots"]) .starter-burst > canvas {
+  display: none;
+}
+
 @media (min-width: 52rem) {
   .starter-products {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -469,18 +653,45 @@
   font-weight: 600;
 }
 
+/* Pinned to the bottom of the scrolling dialog, so adding never needs a scroll on short screens. */
 .starter-quick-view-actions {
-  margin-block-start: 0.25rem;
+  --starter-quick-view-pad: 1.75rem;
+
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0.25rem calc(var(--starter-quick-view-pad) * -1) calc(var(--starter-quick-view-pad) * -1);
+  padding: 1rem var(--starter-quick-view-pad) var(--starter-quick-view-pad);
+  border-block-start: 1px solid hsl(var(--line));
+  background: hsl(var(--surface));
 }
 
-.starter-quick-view-actions > * {
+.starter-quick-view-add {
+  flex: 1 1 9rem;
+}
+
+.starter-quick-view-add > .ui-button {
   flex: 1 1 auto;
+}
+
+.starter-quick-view-actions > .ui-button {
+  flex: 0 1 auto;
+}
+
+/* Reserve one line so the confirmation never shifts the buttons. */
+.starter-quick-view-status {
+  flex-basis: 100%;
+  min-block-size: 1lh;
 }
 
 @media (max-width: 40rem) {
   .starter-quick-view.ui-dialog {
     width: 100%;
-    padding-block-end: env(safe-area-inset-bottom, 0px);
+    padding-block-end: 0;
   }
 
   .starter-quick-view-layout {
@@ -490,10 +701,19 @@
   .starter-quick-view-art.starter-product-art {
     min-height: 0;
     aspect-ratio: 16 / 9;
+    max-block-size: 32dvh;
   }
 
   .starter-quick-view-details {
+    gap: 1rem;
     padding: 1rem 1.25rem 1.5rem;
+  }
+
+  .starter-quick-view-actions {
+    --starter-quick-view-pad: 1.25rem;
+
+    margin-block-end: -1.5rem;
+    padding-block-end: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

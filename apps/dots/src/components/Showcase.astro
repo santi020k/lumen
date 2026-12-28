@@ -1,0 +1,340 @@
+---
+import { Button, ButtonLink, DotScene, Icon, Image, ImageComparison } from '@santi020k/lumen-astro'
+import { imagePalettes, originalPalette } from '../../../docs/src/lib/studio-photo-controls'
+import { afterglowImageStyle } from '../../../docs/src/lib/studio-presets'
+import still from '../assets/afterglow.png'
+import { galleryPresets, studies } from '../data/art'
+import PortraitScene from './PortraitScene.astro'
+
+const portrait = galleryPresets.find(item => item.name === 'Afterglow')
+if (!portrait) throw new Error('Missing Afterglow preset')
+const exhibits = [portrait, ...studies]
+const grades = Object.entries({ original: originalPalette(afterglowImageStyle), ...imagePalettes }).map(
+  ([id, grade]) => ({ id, grade, label: id.charAt(0).toUpperCase() + id.slice(1) })
+)
+---
+<section id="afterglow" class="showcase" aria-labelledby="portrait-heading" data-exhibit data-dot-stop>
+  <div class="shell">
+    <div class="stage">
+      <div class="title">
+        <div class="eyebrow" aria-live="polite" aria-atomic="true">
+          <span class="num">02</span>
+          <span class="kind">/ Image</span>
+          <span data-name>{portrait.name}</span>
+        </div>
+        <h2 id="portrait-heading">Turn any photo <br />into <em>light.</em></h2>
+      </div>
+      <div class="field">
+        <ImageComparison class="portrait" data-portrait ratio={1} value={100} beforeLabel="Photo" afterLabel="Dots" label="Compare the photo with Afterglow">
+          <Image slot="before" src="/afterglow-source.webp" width={1254} height={1254} loading="lazy" alt="A woman in profile lit from the left. AI-generated sample photo." />
+          <div slot="after" class="lights" role="img" aria-label="The same profile drawn in 20,000 dots. Move over the portrait or tap it to swirl the light.">
+            <Image src={still} width={930} format="webp" loading="lazy" alt="" />
+            <PortraitScene config={portrait.config} />
+          </div>
+          <div class="swatches" role="group" aria-label="Afterglow palette">
+            {grades.map(({id, grade, label}) => (
+              <Button size="icon" variant="ghost" aria-label={label} title={label} aria-pressed={id === 'original'} data-grade={JSON.stringify(grade)} data-href={id === 'original' ? portrait.href : `${portrait.href}&palette=${id}`}>
+                <span style={{background:`linear-gradient(45deg,${grade.colors.join(',')})`}}></span>
+              </Button>
+            ))}
+          </div>
+        </ImageComparison>
+        <div class="sculpture" data-sculpture hidden>
+          <DotScene config={studies[0].config} data-work />
+        </div>
+      </div>
+      <div class="copy">
+        <p>Slide to see the source. Pick a palette, then bring your own photo.</p>
+        <div class="hero-actions">
+          <ButtonLink href={portrait.href} class="start" data-remix>Remix in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+          <ButtonLink href={`${portrait.href}&upload=1`} variant="outline" class="browse"><Icon name="image" decorative /> Try your photo</ButtonLink>
+        </div>
+      </div>
+    </div>
+    <div class="reel" role="group" aria-label="Preview an artwork">
+      {exhibits.map((item, index) => (
+        <div class="sample">
+          <Button variant="ghost" aria-pressed={index === 0} data-study={index ? item.config : ''} data-href={item.href} data-title={item.name}>{item.name}</Button>
+          <div class="thumb" aria-hidden="true">
+            {index === 0 ? <Image src={still} width={180} format="webp" alt="" /> : <DotScene config={item.config} data-paused="" />}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const exhibit = document.querySelector('[data-exhibit]')
+    if (!exhibit) return
+    const portrait = exhibit.querySelector<HTMLElement>('[data-portrait]')
+    const art = exhibit.querySelector<HTMLElement>('[data-afterglow]')
+    const sculpture = exhibit.querySelector<HTMLElement>('[data-sculpture]')
+    const scene = exhibit.querySelector<HTMLElement>('[data-work]')
+    const remix = exhibit.querySelector<HTMLAnchorElement>('[data-remix]')
+    const upload = exhibit.querySelector<HTMLAnchorElement>('.browse')
+    const title = exhibit.querySelector<HTMLElement>('[data-name]')
+    if (!portrait || !art || !sculpture || !scene || !remix || !upload || !title) return
+    const works = exhibit.querySelectorAll<HTMLButtonElement>('[data-study]')
+    const palettes = exhibit.querySelectorAll<HTMLButtonElement>('[data-grade]')
+    let href = remix.href
+    for (const swatch of palettes) {
+      swatch.addEventListener('click', () => {
+        if (!art.dataset.config || !swatch.dataset.grade || !swatch.dataset.href) return
+        const project = JSON.parse(art.dataset.config)
+        Object.assign(project.scenes[0], JSON.parse(swatch.dataset.grade))
+        art.dataset.config = JSON.stringify(project)
+        for (const item of palettes) item.setAttribute('aria-pressed', String(item === swatch))
+        href = swatch.dataset.href
+        remix.href = href
+        upload.href = `${href}&upload=1`
+        const slider = portrait.querySelector<HTMLInputElement>('[data-ui-image-comparison-input]')
+        if (slider?.value === '0') {
+          slider.value = '100'
+          slider.dispatchEvent(new Event('input', { bubbles: true }))
+        }
+      })
+    }
+    for (const work of works) {
+      work.addEventListener('click', () => {
+        const config = work.dataset.study
+        portrait.hidden = Boolean(config)
+        sculpture.hidden = !config
+        if (config) scene.dataset.config = config
+        remix.href = config && work.dataset.href ? work.dataset.href : href
+        title.textContent = work.dataset.title ?? ''
+        for (const item of works) item.setAttribute('aria-pressed', String(item === work))
+      })
+    }
+  })
+</script>
+
+<style>
+  .showcase {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    align-content:center;
+    --ui-dot-height:100%;
+    overflow:clip;
+    color:hsl(var(--ink));
+    padding-block:clamp(2rem,4.5vw,5rem);
+  }
+  .stage {
+    position:relative;
+    display:grid;
+    grid-template-columns:41% 59%;
+    grid-template-rows:1fr auto;
+    align-content:center;
+    padding-block:clamp(3rem,5vw,5rem) clamp(3.5rem,5.5vw,5.5rem);
+    min-height:clamp(34rem,46vw,45rem);
+  }
+  .title,.copy {position:relative;z-index:1;grid-column:1}
+  .title {align-self:end}
+
+  /* Print label: 02 / IMAGE ——— AFTERGLOW */
+  .eyebrow {
+    display:flex;
+    gap:.55rem;
+    align-items:center;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    color:hsl(var(--ink-soft));
+    font:500 .7rem/1.4 var(--mono);
+    margin-bottom:clamp(1.1rem,2vw,1.9rem);
+  }
+  .eyebrow .num {color:hsl(var(--brand))}
+  [data-name] {display:flex;align-items:center;gap:.7rem;color:hsl(var(--ink-muted))}
+  [data-name]::before {content:"";width:clamp(1.75rem,4vw,3.5rem);height:1px;background:hsl(var(--line))}
+
+  .showcase h2 {
+    margin:0 0 0 -.04em;
+    font:700 clamp(2.6rem,5.5vw,5.6rem)/.92 var(--ui-font);
+    letter-spacing:-.06em;
+    text-align:left;
+    text-wrap:balance;
+  }
+  .showcase h2 em {
+    display:inline-block;
+    padding-right:.08em;
+    font:italic 400 1.1em/.9 "Times New Roman",Times,serif;
+    letter-spacing:-.045em;
+    color:hsl(var(--brand));
+  }
+  .copy {padding-top:clamp(1.2rem,2vw,2rem)}
+  .copy p {
+    margin:0 0 clamp(1.35rem,2.2vw,2.2rem);
+    padding-top:clamp(1rem,1.6vw,1.4rem);
+    max-width:21em;
+    border-top:1px solid hsl(var(--line));
+    color:hsl(var(--ink-soft));
+    font-size:clamp(1rem,1.35vw,1.25rem);
+    letter-spacing:-.02em;
+    line-height:1.45;
+    text-wrap:pretty;
+  }
+  .hero-actions {display:flex;gap:.6rem;flex-wrap:wrap}
+  .hero-actions :global(a) {
+    min-height:clamp(2.9rem,3.8vw,3.4rem);
+    padding-inline:clamp(.95rem,1.6vw,1.5rem);
+    gap:.55rem;font-size:clamp(.9rem,1.1vw,1rem);font-weight:570;letter-spacing:-.02em;
+  }
+  .hero-actions :global(.start){background:hsl(var(--brand-solid));color:hsl(var(--on-brand));border-color:transparent}
+  .hero-actions :global(.start:hover){background:hsl(var(--ink-soft))}
+  .hero-actions :global(.browse){
+    background:transparent;
+    color:hsl(var(--ink));
+    border:1px solid hsl(var(--line));
+    box-shadow:none;
+  }
+  .hero-actions :global(.browse:hover){background:hsl(var(--surface-muted));border-color:hsl(var(--ink-muted))}
+
+  .field {
+    position:absolute;
+    inset:0 -6% 0 40%;
+    isolation:isolate;
+    cursor:crosshair;
+  }
+  .field :global(.portrait){position:absolute;inset:0;display:block;color-scheme:inherit}
+  .field :global(.portrait[hidden]){display:none}
+  .field :global(.ui-image-comparison__frame){
+    position:absolute;
+    width:100%;
+    top:0;
+    background:hsl(var(--canvas));
+    mask-image:linear-gradient(transparent, black 10%,black 58%,transparent 92%);
+    border:0;
+    border-radius:0;
+    outline:none;
+  }
+  .field :global(.ui-image-comparison__before img) {
+    mask-image:radial-gradient(ellipse 58% 68% at 45% 47%,black 46%,transparent 99%);
+  }
+  .lights{position:absolute;inset:0;background:hsl(var(--canvas))}
+  .lights :global([data-afterglow]){position:absolute;inset:0}
+  .lights :global([data-afterglow][data-loading]){visibility:hidden}
+  .lights:has([data-dots="live"]:not([data-loading])) :global(img){display:none}
+  .field :global(.ui-image-comparison__labels){display:none}
+
+  /* Slider + palette: a thin ruled strip, not a floating card. */
+  .field :global(.ui-image-comparison__caption){
+    position:absolute;
+    bottom:5%;
+    left:44%;
+    transform:translateX(-50%);
+    display:flex;align-items:center;gap:1rem;
+    width:min(92%,26rem);
+    padding:.2rem 0;
+    color:hsl(var(--ink));
+    background:hsl(var(--canvas)/.88);
+    backdrop-filter:blur(14px);
+    border:0;
+    border-block:1px solid hsl(var(--line));
+    border-radius:0;
+    box-shadow:none;
+    cursor:auto;
+  }
+  .field :global(.ui-image-comparison__control){
+    flex:1;
+    grid-template-columns:auto minmax(3.5rem,1fr) auto;
+    gap:.7rem;
+    align-items:center;
+    color:hsl(var(--ink-soft));font:500 .68rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  }
+  .field :global(.ui-image-comparison__control span){position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  .field :global(.ui-image-comparison__control::before){content:'Photo'}
+  .field :global(.ui-image-comparison__control::after){content:'Dots'}
+  .field :global(.ui-image-comparison__range){accent-color:hsl(var(--brand))}
+  .field :global(.ui-image-comparison__range:focus-visible){outline:2px solid hsl(var(--brand));outline-offset:3px;border-radius:.35rem}
+  .field :global(.ui-image-comparison__divider){background:hsl(var(--ink));width:1px}
+  .field :global(.ui-image-comparison__divider::after),
+  .field :global(.ui-image-comparison__divider::before){display:none}
+  .swatches {display:flex;align-items:center}
+  .swatches::before {content:"";margin-right:.6rem;width:1px;height:1.35rem;background:hsl(var(--line))}
+  .swatches :global(button){width:2.3rem;min-width:0;height:2.75rem;box-shadow:none;background:none;padding:0}
+  .swatches span {width:1.3rem;height:1.3rem;border-radius:50%;display:block}
+  .swatches :global(button:hover) span {outline:1px solid hsl(var(--ink));outline-offset:3px}
+  .swatches :global(button[aria-pressed=true]) span {outline:1.5px solid hsl(var(--brand));outline-offset:3px}
+  .sculpture {position:absolute;inset:0 6% 4% -1%}
+
+  /* Artwork index: ruled columns, the active work marked by a violet rule. */
+  .reel {
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    position:relative;
+    border-top:1px solid hsl(var(--line));
+  }
+  .sample {position:relative}
+  .sample + .sample {border-left:1px solid hsl(var(--line))}
+  .reel :global(button){
+    width:100%;
+    height:clamp(4.25rem,5.8vw,5.5rem);
+    color:hsl(var(--ink-soft));
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+    font-size:clamp(.85rem,1.1vw,1.05rem);
+    letter-spacing:-.02em;
+    font-weight:550;
+    justify-content:start;
+    padding-left:calc(42% + .4rem);
+  }
+  .reel :global(button:hover){background:hsl(var(--surface-muted)/.6);color:hsl(var(--ink))}
+  .reel :global(button[aria-pressed=true]){color:hsl(var(--ink));background:transparent;box-shadow:inset 0 2px 0 hsl(var(--brand))}
+  .thumb {position:absolute;inset:0 auto 0 0;width:42%;overflow:clip;display:block;pointer-events:none}
+  .thumb :global(img),.thumb :global([data-slot]){
+    width:100%;height:100%;object-fit:contain;
+    mask-image:radial-gradient(ellipse,black 30%,transparent 73%);
+  }
+
+  @media(min-width:95rem){
+    .field :global(.ui-image-comparison__frame){mask-image:linear-gradient(transparent,black 10%,black 60%,transparent 94%),linear-gradient(to left,transparent,black 14%);mask-composite:intersect}
+  }
+  @media(min-width:65.01rem) and (max-height:49rem) {
+    .stage{min-height:0;padding-block:3vw 3.5vw}
+    .field :global(.ui-image-comparison__frame){top:-6%;mask-image:linear-gradient(transparent,black 10%,black 47%,transparent 80%)}
+    .field :global(.ui-image-comparison__caption){bottom:4%}
+  }
+  @media(max-width:65rem){
+    .stage{padding-block:3rem;min-height:31rem;grid-template-columns:46% 54%}
+    .field{inset:0 -7% 0 44%}
+    .field :global(.ui-image-comparison__caption){left:46%;bottom:5%}
+    .hero-actions :global(a){font-size:.88rem;padding-inline:.85rem}
+  }
+  @media(max-width:56rem){
+    .hero-actions :global(a){font-size:.84rem;padding-inline:.76rem;gap:.4rem}
+    .field :global(.ui-image-comparison__caption){width:88%;gap:.6rem;bottom:6%}
+    .swatches :global(button){width:2.05rem}
+    .reel :global(button){padding-left:calc(40% + .3rem)}
+    .thumb{width:40%}
+  }
+  /* Phone: label, heading, artwork and controls fit in one view. */
+  @media(max-width:48rem){
+    .showcase{padding-block:1.5rem 2rem}
+    .title{align-self:stretch}
+    .stage{display:flex;flex-direction:column;padding:1.25rem 0 1.5rem;min-height:0}
+    .eyebrow{margin-bottom:.75rem;font-size:.64rem}
+    .showcase h2{font-size:clamp(2.2rem,10vw,3.4rem)}
+    .field {position:relative;inset:auto;width:calc(100% + 4vw);margin:.25rem -2vw 0;aspect-ratio:1.18}
+    .field :global(.ui-image-comparison__frame){top:-4%;mask-image:linear-gradient(transparent,black 10%,black 62%,transparent 94%)}
+    .field :global(.ui-image-comparison__caption){width:min(94%,24rem);bottom:0;left:50%}
+    .field :global(.ui-image-comparison__control){gap:.45rem}
+    .swatches::before{margin-right:.4rem}
+    .swatches span{width:1.15rem;height:1.15rem}
+    .sculpture {inset:0 5%}
+    .copy{padding-top:.9rem}
+    .copy p{max-width:none;margin-bottom:1rem;padding-top:.8rem;font-size:.98rem}
+    .hero-actions :global(a){flex:1 1 auto;justify-content:center;font-size:.9rem;padding-inline:.9rem}
+    .reel :global(button){justify-content:center;align-items:end;height:clamp(4.6rem,22vw,6.5rem);padding:0 0 .55rem;font-size:clamp(.68rem,2.8vw,.88rem)}
+    .thumb{width:100%;height:72%}
+  }
+  @media(max-width:23rem){
+    .hero-actions :global(a){font-size:.82rem;padding-inline:.65rem}
+    .field :global(.ui-image-comparison__caption){gap:.4rem;width:96%}
+    .field :global(.ui-image-comparison__control){gap:.35rem;font-size:.6rem}
+    .swatches :global(button){width:1.8rem}
+    .reel :global(button){font-size:.62rem}
+    .eyebrow{gap:.4rem}
+  }
+</style>

@@ -2,9 +2,13 @@ import { describe, expect, test as it, test } from 'vitest'
 
 import {
   resolveLumenAlertColors,
+  resolveLumenAvatarRadius,
   resolveLumenAvatarSize,
   resolveLumenCardColor,
   resolveLumenCardColors,
+  resolveLumenProgressCellRange,
+  resolveLumenProgressSegmentGap,
+  resolveLumenProgressSegments,
   resolveLumenProgressValue,
   resolveLumenSurfacePadding,
   resolveLumenSurfaceRadius
@@ -88,6 +92,56 @@ describe('Lumen React Native shared component recipes', () => {
     expect(resolveLumenAvatarSize('sm')).toBe(32)
     expect(resolveLumenAvatarSize('md')).toBe(40)
     expect(resolveLumenAvatarSize('lg')).toBe(56)
+  })
+
+  it('rounds avatar squares with a bounded theme radius', () => {
+    expect(resolveLumenAvatarRadius(40, false, 12)).toBe(20)
+    expect(resolveLumenAvatarRadius(40, true, 12)).toBe(10)
+    expect(resolveLumenAvatarRadius(32, true, 40)).toBe(8)
+    expect(resolveLumenAvatarRadius(56, true, -4)).toBe(0)
+    expect(resolveLumenAvatarRadius(56, true, Number.NaN)).toBe(14)
+    expect(resolveLumenAvatarRadius(40, true, lumenLightTheme.radii.md)).toBeLessThan(20)
+  })
+
+  it('bounds progress segments to whole cells from 1 through 24', () => {
+    expect(resolveLumenProgressSegments(1)).toBe(1)
+    expect(resolveLumenProgressSegments(0)).toBe(1)
+    expect(resolveLumenProgressSegments(-3)).toBe(1)
+    expect(resolveLumenProgressSegments(4.9)).toBe(4)
+    expect(resolveLumenProgressSegments(24)).toBe(24)
+    expect(resolveLumenProgressSegments(1e9)).toBe(24)
+
+    for (const value of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      expect(resolveLumenProgressSegments(value)).toBe(1)
+    }
+  })
+
+  it('narrows segment gaps on small tracks and keeps the preferred gap before measuring', () => {
+    expect(resolveLumenProgressSegmentGap(200, 1)).toBe(0)
+    expect(resolveLumenProgressSegmentGap(200, 5)).toBe(3)
+    expect(resolveLumenProgressSegmentGap(47, 24)).toBe(1)
+
+    for (const width of [0, -10, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(resolveLumenProgressSegmentGap(width, 4)).toBe(3)
+    }
+  })
+
+  it('fills segment cells continuously and in order', () => {
+    expect([0, 1, 2, 3].map(index => resolveLumenProgressCellRange(index, 4))).toEqual([
+      [0, 25],
+      [25, 50],
+      [50, 75],
+      [75, 100]
+    ])
+    expect(resolveLumenProgressCellRange(0, 1)).toEqual([0, 100])
+    expect(resolveLumenProgressCellRange(9, 4)).toEqual([75, 100])
+    expect(resolveLumenProgressCellRange(Number.NaN, 4)).toEqual([0, 25])
+
+    // 62.5% fills two cells and half of the third.
+    const cover = (percentage: number, [start, end]: [number, number]): number =>
+      Math.min(100, Math.max(0, ((percentage - start) / (end - start)) * 100))
+
+    expect([0, 1, 2, 3].map(index => cover(62.5, resolveLumenProgressCellRange(index, 4)))).toEqual([100, 100, 50, 0])
   })
 
   it('maps card padding and radius options to canonical theme tokens', () => {

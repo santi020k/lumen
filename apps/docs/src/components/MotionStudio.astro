@@ -1,0 +1,182 @@
+---
+import {
+  Button,
+  Code,
+  Collapsible,
+  CopyButton,
+  Field,
+  Icon,
+  Input,
+  Label,
+  MotionToggle,
+  Select,
+  Slider,
+  SplitText,
+  ViewProgress
+} from '@santi020k/lumen-astro'
+import MotionContact from './MotionContact.astro'
+import contactSource from './MotionContact.astro?raw'
+import MotionHero from './MotionHero.astro'
+import heroSource from './MotionHero.astro?raw'
+
+const menus = [
+  ['effect', 'Effect', ['Wave', 'Ripple', 'Cascade', 'Blur', 'Roll', 'Scatter', 'Dots']],
+  ['by', 'Split by', ['Character', 'Word', 'Line']],
+  ['trigger', 'Trigger', ['Visible', 'Load', 'Scroll']],
+  ['direction', 'Direction', ['Forward', 'Reverse']],
+  ['duration', 'Heading duration', ['Entrance', 'Scene', 'Slow', 'Standard', 'Fast']],
+  ['ease', 'Easing', ['Emphasized', 'In-out', 'Linear']],
+  ['edge', 'Curved edge', ['Top', 'Bottom', 'Both']],
+  ['surface', 'Surface', ['Canvas', 'Surface', 'Surface-muted']],
+  ['hero', 'Hero', ['Mosaic', 'Still']],
+  ['width', 'Preview width', ['Desktop', 'Phone']],
+  ['motion', 'Intensity', ['Inherit', 'Calm', 'Standard', 'Expressive', 'Reduce']]
+] as const
+const controls = [
+  ['depth', 'Curve depth', 2, 12, 6, 1, 'rem'],
+  ['range', 'Scroll distance', 20, 100, 80, 5, '%'],
+  ['stagger', 'Stagger', 5, 100, 25, 5, 'ms']
+] as const
+const images = ['coast-morning', 'highland-path', 'lake-dusk', 'workspace-desk'].map(id => `/demo-media/${id}.webp`)
+---
+
+<section id="motion-studio" aria-labelledby="studio-title" data-hero-images={JSON.stringify(images)}>
+  <header>
+    <h2 id="studio-title">Motion Studio</h2>
+    <MotionToggle />
+  </header>
+  <p>Scroll the preview to bring the next section into view. The mosaic appears on wide screens with motion enabled.</p>
+  <div class="editor">
+    <div class="preview">
+      <div class="bar">
+        <span>Live preview</span>
+        <Button size="sm" variant="outline" data-replay><Icon decorative name="rotate-ccw" size="sm" /> Replay</Button>
+      </div>
+      <div class="window" tabindex="0" role="region" aria-label="Scrollable motion preview">
+        <MotionHero images={images} />
+        <ViewProgress as="section" data-curve="top" data-surface="canvas" aria-labelledby="studio-heading">
+          <div class="copy">
+            <h3 id="studio-heading"><SplitText by="char" text="Next chapter." trigger="none" /></h3>
+            <p>Each chapter starts with a change of scenery.</p>
+          </div>
+        </ViewProgress>
+        <MotionContact />
+      </div>
+    </div>
+    <div class="controls">
+      <Field class="studio-wide">
+        <Label for="studio-title-input">Heading</Label>
+        <Input id="studio-title-input" maxlength={90} value="Next chapter." />
+      </Field>
+      {menus.map(([key, label, values]) => (
+        <Field>
+          <Label for={`studio-${key}`}>{label}</Label>
+          <Select id={`studio-${key}`} visualSize="sm" value={values[0].toLowerCase()}
+            options={values.map(item => ({label: item, value: item.toLowerCase()}))} />
+        </Field>
+      ))}
+      {controls.map(([key,label,min,max,value,step,unit]) => (
+        <Field class="studio-wide">
+          <Label for={`studio-${key}`}>{label} <output data-unit={unit} for={`studio-${key}`}>{value}{unit}</output></Label>
+          <Slider id={`studio-${key}`} min={min} max={max} value={value} step={step} />
+        </Field>
+      ))}
+    </div>
+  </div>
+  <template><SplitText text="A B" trigger="none" by="char" /></template>
+  <div class="bar">
+    <strong>Astro</strong>
+    <CopyButton target="#studio-code code" label="Copy motion example" recoveryLabel="Select the example" size="sm">Copy example</CopyButton>
+  </div>
+  <p>Save the hero recipe below as <code>MotionHero.astro</code> beside your page. For Mosaic, replace the sample image paths with your own.</p>
+  <Code id="studio-code" variant="block" code="Choose a heading to generate an example." wrap />
+  <Collapsible><summary>Hero recipe · MotionHero.astro</summary>
+    <Code variant="block" language="astro" code={heroSource} copy />
+  </Collapsible>
+  <Collapsible><summary>Contact ripple · MotionContact.astro</summary>
+    <Code variant="block" language="astro" code={contactSource} copy />
+  </Collapsible>
+</section>
+
+<script>
+  import { mountMotionStudio } from '../lib/motion-studio'
+  const initStudio = () => {
+    const root = document.getElementById('motion-studio')
+    if (root && !root.dataset.ready) mountMotionStudio(root)
+  }
+  initStudio()
+  document.addEventListener('astro:page-load', initStudio)
+</script>
+
+<style>
+  #motion-studio {
+    display: grid;
+    gap: 1rem;
+    scroll-margin-block-start: 6rem;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
+  }
+  #studio-title { font-size: clamp(1.5rem, 4cqi, 2rem); font-weight: 650; letter-spacing: -0.03em; }
+  .editor {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+  :global(.studio-wide) { grid-column: 1 / -1; }
+  header, .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .preview {
+    border: 1px solid hsl(var(--line));
+    border-radius: 1rem;
+    padding: 0.75rem;
+    background: hsl(var(--surface));
+  }
+  .window {
+    --hero-height: clamp(17rem, 54vh, 32rem);
+    margin: 0.75rem auto 0;
+    block-size: var(--hero-height);
+    overflow-y: auto;
+    overflow-anchor: none;
+    border-radius: 0.6rem;
+    background: hsl(var(--brand-soft));
+    container-type: inline-size;
+  }
+  .window:focus-visible { outline: 2px solid hsl(var(--brand)); outline-offset: 3px; }
+  .window[data-width="phone"] { max-width: 22rem; }
+  .copy {
+    min-height: var(--hero-height);
+    padding: 2rem 1.25rem;
+    color: hsl(var(--ink));
+  }
+  .copy h3 {
+    font-size: clamp(1.6rem, 9cqi, 5rem);
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+    margin: 0 0 1rem;
+    overflow-wrap: anywhere;
+  }
+  .copy :global(.ui-split-text__word) { display: inline-block; max-width: 100%; white-space: normal; }
+  .copy :global(.ui-split-text__mask) { max-width: 100%; }
+  .copy :global(.ui-split-text__item) { max-width: 100%; }
+  .copy p, output { color: hsl(var(--ink-soft)); }
+
+  @container (min-width: 52rem) {
+    .editor { grid-template-columns: minmax(0,1fr) 19rem; }
+    .preview { position: sticky; top: 6rem; }
+  }
+  @container (max-width: 22rem) {
+    .controls { grid-template-columns: minmax(0,1fr); }
+  }
+</style>

@@ -2,13 +2,14 @@
 
 use std::rc::Rc;
 
-use gpui_kit::assets::IconName;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::{Selectable as _, Sizable as _, h_flex};
-use gpui_kit::{
+use gpui::{
     App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
-    SharedString, Styled as _, TestSupportExt as _, Window, prelude::FluentBuilder as _,
+    SharedString, Styled as _, Window, prelude::FluentBuilder as _,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_component::button::{Button, ButtonVariants as _};
+use gpui_component::{Selectable as _, Sizable as _, h_flex};
+use gpui_kit_assets::IconName;
 use lumen_gpui_theme::{LumenPreset, LumenScheme};
 
 use crate::theme::{LumenThemeSelection, current_theme, set_preset, toggle_scheme};

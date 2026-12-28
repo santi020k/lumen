@@ -19,6 +19,7 @@ import {
 
 import DocsGuideContent from '../../components/DocsGuideContent.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
+import QualityDashboard from '../../components/QualityDashboard.astro'
 import { type ParityAdapterId, parityContractAliases, parityMatrix } from '../../data/parity-matrix'
 import { type ParityPlatformId, parityNames, paritySnippets } from '../../data/parity-showcase'
 import DocsLayout from '../../layouts/DocsLayout.astro'
@@ -50,6 +51,7 @@ const exampleColumns: readonly { id: ParityPlatformId; label: string }[] = [
 
 const pageNavigation = [
   { id: 'parity-summary', label: 'Summary' },
+  { id: 'quality-dashboard', label: 'Component quality' },
   { id: 'parity-example', label: 'One screen on every platform' },
   { id: 'parity-matrix', label: 'Contract matrix' },
   { id: 'parity-web-only', label: 'Web components without a native contract' },
@@ -136,6 +138,8 @@ const pageNavigation = [
         </table>
       </Table>
     </section>
+
+    <QualityDashboard />
 
     <section aria-labelledby="parity-example">
       <h2 id="parity-example">One screen on every platform</h2>

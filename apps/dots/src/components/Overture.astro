@@ -1,0 +1,112 @@
+---
+import { Button, ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
+import { sculptures } from '../data/art'
+
+const first = sculptures[0]
+if (!first) throw new Error('Missing opening artwork')
+---
+<section class="overture shell" data-dot-stop aria-labelledby="headline">
+  <div class="lead">
+    <div class="folio"><span>01</span> / Interactive art</div>
+    <h1 id="headline">Play with<br /><span class="signature"><em>particles.</em><span data-letter-dust aria-hidden="true"></span></span></h1>
+    <p>Turn photos, words and sound into moving art with Lumen Dots.</p>
+    <div class="hero-actions">
+      <ButtonLink href={first.href} data-open-art>Remix in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+      <Link href="/explore" variant="inherit">Explore gallery</Link>
+    </div>
+  </div>
+  <div class="exhibit">
+    {sculptures.map(item => <span hidden data-sculpture-name={item.name} data-config={item.config} data-href={item.href}></span>)}
+    <DotScene config={first.config} class="sculpture" data-tide />
+  </div>
+  <div class="caption">
+    <Link href="#afterglow" variant="inherit"><Icon name="arrow-down" decorative /> Scroll to explore</Link>
+    <div class="switcher" role="group" aria-label="Opening sculpture">
+      <Button variant="ghost" size="icon" aria-label="Previous sculpture" data-step="-1"><Icon name="arrow-left" decorative /></Button>
+      <span aria-live="polite" aria-atomic="true" data-art-name>{first.name}</span>
+      <Button variant="ghost" size="icon" aria-label="Next sculpture" data-step="1"><Icon name="arrow-right" decorative /></Button>
+    </div>
+  </div>
+</section>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const section = document.querySelector('.overture')
+    const scene = section?.querySelector<HTMLElement>('[data-tide]')
+    const action = section?.querySelector<HTMLAnchorElement>('[data-open-art]')
+    const label = section?.querySelector<HTMLElement>('[data-art-name]')
+    if (!section || !scene || !action || !label) return
+    const sculptures = section.querySelectorAll<HTMLElement>('[data-sculpture-name]')
+    let index = 0
+    for (const button of section.querySelectorAll<HTMLElement>('[data-step]')) {
+      button.addEventListener('click', () => {
+        index = (index + Number(button.dataset.step) + sculptures.length) % sculptures.length
+        const item = sculptures[index]?.dataset
+        if (!item?.config || !item.href || !item.sculptureName) return
+        scene.dataset.config = item.config
+        action.href = item.href
+        label.textContent = item.sculptureName
+      })
+    }
+  })
+</script>
+<style>
+  .overture {
+    display:grid;
+    grid-template-columns:43% 57%;
+    grid-template-rows:1fr auto;
+    align-items:center;
+    min-height:max(42rem,100svh);
+    padding-top:5.25rem;
+  }
+  .lead {position:relative;z-index:3;pointer-events:none}
+  .folio,.caption {font:500 .74rem/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+  .folio {display:flex;gap:.8rem;align-items:center;margin-bottom:clamp(1.4rem,4svh,3rem)}
+  .folio::after {content:"";width:3.5rem;height:1px;background:hsl(var(--line))}
+  .folio span {color:hsl(var(--brand))}
+  h1 {font-size:clamp(4rem,min(9.2vw,16svh),9.2rem);font-weight:555;line-height:.92;letter-spacing:-.065em;word-spacing:.04em;white-space:nowrap}
+  em {display:inline-block;font:italic 400 1.13em/.95 "Times New Roman",Times,serif;letter-spacing:-.072em;color:hsl(var(--brand))}
+  .signature {position:relative;display:inline-block}
+  [data-letter-dust] {position:absolute;top:50%;left:-21%;width:182%;aspect-ratio:1;transform:translateY(-50%);pointer-events:none}
+  .signature:has([data-dots=live]) em {mask-image:linear-gradient(to right,black 42%,#0006)}
+  @media(forced-colors:active){
+    .signature:has([data-dots=live]) em {mask-image:none}
+    [data-letter-dust]{display:none}
+  }
+  .lead p,.hero-actions,.folio {opacity:var(--arrival,1)}
+  .lead p {max-width:30ch;font-size:clamp(1.12rem,1.52vw,1.45rem);letter-spacing:-.028em;line-height:1.42;color:hsl(var(--ink-soft));margin:clamp(1.45rem,4svh,2.8rem) 0 1.65rem}
+  .hero-actions,.caption,.switcher,.caption :global(a) {display:flex;align-items:center}
+  .hero-actions {gap:clamp(1rem,2vw,2rem);pointer-events:auto;flex-wrap:wrap}
+  .hero-actions:focus-within {opacity:1}
+  .hero-actions :global(a){display:inline-flex;align-items:center;min-height:3.3rem;font-weight:540;letter-spacing:-.02em;text-underline-offset:.35rem}
+  .hero-actions :global(a:first-child) {background:hsl(var(--ink));border:0;color:hsl(var(--canvas));padding-inline:1.4rem;gap:.65rem;text-decoration:none}
+  .hero-actions :global(a:first-child:hover) {background:hsl(var(--ink-soft))}
+  .exhibit {position:relative;align-self:stretch}
+  .exhibit :global(.sculpture) {position:absolute;inset:0 -8%;width:auto;height:auto}
+  .caption {grid-column:1/-1;justify-content:space-between;border-block:1px solid hsl(var(--line));padding-block:.85rem;position:relative;z-index:3}
+  .caption :global(a){gap:.8rem;min-height:2.75rem;text-decoration:none}
+  .caption :global(a:hover),.hero-actions :global(a+a:hover){color:hsl(var(--brand))}
+  .switcher :global(svg),.caption :global(svg){width:1.1rem;height:1.1rem}
+  .switcher {text-align:center;gap:.75rem}
+  .switcher span {min-width:8ch}
+  .switcher :global(button) {width:2.75rem;height:2.75rem;border:1px solid hsl(var(--line));border-radius:50%;color:hsl(var(--ink))}
+  .switcher :global(button:hover){background:hsl(var(--surface-muted))}
+  @media(max-width:56rem){
+    .overture {padding-top:6.25rem}
+    .hero-actions {font-size:.9rem}
+  }
+  @media(max-width:48rem){
+    .overture {grid-template-columns:100%;grid-template-rows:auto 1fr auto;padding-top:7.6rem;min-height:100svh}
+    .lead {padding-inline:1.5%}
+    .folio {margin-bottom:1rem;font-size:.67rem}
+    h1 {font-size:clamp(3.65rem,min(18.6vw,9.7svh),6rem)}
+    .lead p {font-size:1.05rem;margin:1.2rem 0 1rem;max-width:32ch}
+    .hero-actions :global(a){min-height:2.9rem;font-size:.9rem}
+    .hero-actions :global(a:first-child){padding-inline:1rem}
+    .exhibit {min-height:clamp(16rem,37svh,32rem)}
+    .exhibit :global(.sculpture){inset:0 -4%}
+    .caption {font-size:.62rem;letter-spacing:.04em;padding-block:.55rem}
+    .caption :global(a),.switcher {gap:.35rem}
+    .switcher span{min-width:7ch}
+  }
+  @media(max-width:23rem){.hero-actions {gap:.65rem}.hero-actions :global(a){font-size:.82rem}}
+</style>

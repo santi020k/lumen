@@ -21,7 +21,12 @@ test('capture groups cover the canonical catalog exactly once, including Tour', 
 
   assert.equal(combined.filter(component => component === 'Tour').length, 1)
 
-  assert.ok(Math.max(...groups.map(group => group.length)) - Math.min(...groups.map(group => group.length)) <= 1)
+  assert.ok(groups[1].length < groups[0].length)
+  const regular = [groups[0], groups[2], groups[3]].map(group => group.length)
+  assert.ok(Math.max(...regular) - Math.min(...regular) <= 2)
+  assert.deepEqual(captureShard(catalog, 0, 2, 'icon-button,tour'), ['Icon button'])
+  assert.deepEqual(captureShard(catalog, 1, 2, 'icon-button,tour'), ['Tour'])
+  assert.throws(() => captureShard(catalog, 0, 2, 'unknown'))
 })
 
 test('invalid groups and incomplete or duplicate catalogs fail closed', () => {

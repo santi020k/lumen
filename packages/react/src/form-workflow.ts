@@ -55,8 +55,24 @@ const fingerprint = (form: HTMLFormElement): string => JSON.stringify(controlsOf
 const nativeMessage = (control: LumenFormControl): string => (control.validity.valid ? '' : control.validationMessage)
 const defaultControlName = (control: LumenFormControl): string => control.name || control.id
 
+let nextControlId = 0
+
 const ensureControlId = (control: LumenFormControl): void => {
-  if (!control.id) control.id = `lumen-field-${crypto.randomUUID()}`
+  if (control.id) return
+
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    control.id = `lumen-field-${crypto.randomUUID()}`
+    return
+  }
+
+  // Local HTTP previews can lack randomUUID. Keep error links distinct from authored IDs.
+  let id: string
+  do {
+    nextControlId += 1
+    id = `lumen-field-${nextControlId}`
+  } while (control.ownerDocument.getElementById(id))
+
+  control.id = id
 }
 
 const appendValueIssues = (
@@ -119,6 +135,11 @@ export interface LumenFormWorkflowOptions {
   dependencies?: Readonly<Record<string, readonly string[]>>
 }
 
+export interface LumenWorkflowFieldProps {
+  name: string
+  error?: string
+}
+
 export interface LumenFormWorkflow {
   formRef: RefObject<HTMLFormElement | null>
   errors: readonly LumenFormIssue[]
@@ -128,6 +149,8 @@ export interface LumenFormWorkflow {
   refresh: (form?: HTMLFormElement | null, changedName?: string) => void
   setErrors: (errors: readonly LumenFormIssue[]) => void
   markSaved: () => void
+  /** Spread onto `Field`: the control name and its first visible error. IDs stay owned by `Field`. */
+  getFieldProps: (name: string) => LumenWorkflowFieldProps
   formProps: {
     ref: RefObject<HTMLFormElement | null>
     noValidate: true
@@ -315,6 +338,12 @@ export const useLumenFormWorkflow = ({
     })
   }
 
+  const getFieldProps = (name: string): LumenWorkflowFieldProps => {
+    const error = errors.find(issue => issue.name === name)?.message
+
+    return error ? { name, error } : { name }
+  }
+
   return {
     formRef,
     errors,
@@ -324,6 +353,7 @@ export const useLumenFormWorkflow = ({
     refresh,
     setErrors,
     markSaved,
+    getFieldProps,
     formProps: {
       ref: formRef,
       noValidate: true,
@@ -381,8 +411,14 @@ export const useLumenFieldArray = <Value>(initialValues: readonly Value[] = []) 
     initialValues.map((value, index) => ({ id: `${prefixId}-${index}`, value }))
   )
 
+  const nextRow = useRef(0)
+
   const append = (value: Value): string => {
-    const id = crypto.randomUUID()
+    nextRow.current += 1
+    const id =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${prefixId}-added-${nextRow.current}`
 
     setItems(previous => [...previous, { id, value }])
 

@@ -8,8 +8,9 @@
 
 <!--
   Atlas dashboard shell. Point each navigation href at your routes and replace the example empty
-  state inside <main> with your page content. From 48rem the sidebar sits beside the content; below
-  that, the header menu button opens it as a sheet, and lumen-sidebar closes it after a link is
+  state inside <main> with your page content. From 48rem the sidebar sits beside the content, as an
+  icon-over-label rail until 64rem and a full sidebar from there, using the same links; below 48rem,
+  the header menu button opens it as a sheet, and lumen-sidebar closes it after a link is
   chosen. The header account button is a placeholder; connect it to your account menu.
 -->
 <div class="lumen-dashboard-shell">
@@ -30,7 +31,6 @@
         target="dashboard-shell-navigation"
       ></lumen-sidebar-trigger>
     </div>
-    <lumen-search-field aria-label="Search" class="lumen-dashboard-shell__sidebar-search" placeholder="Search"></lumen-search-field>
     <nav aria-label="Workspace" class="lumen-dashboard-shell__nav">
       <lumen-sidebar-item current>
         <a aria-current="page" data-slot="sidebar-item-link" href="#overview">

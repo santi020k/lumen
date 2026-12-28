@@ -60,7 +60,10 @@ export const LumenAmountFieldController = <Values extends FieldValues, Name exte
       ref={fieldRef}
       disabled={fieldDisabled}
       name={fieldName}
-      onBlur={fieldOnBlur}
+      onBlur={event => {
+        fieldOnBlur()
+        props.onBlur?.(event)
+      }}
       onValueChange={fieldOnChange}
       value={typeof fieldValue === 'string' ? fieldValue : ''}
     />

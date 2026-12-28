@@ -1,0 +1,12 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "Lumen Playground"
+    },
+    {
+      "name": "playground_description",
+      "value": "Explora componentes nativos de ArkUI y prueba colores, tipografía y movimiento."
+    }
+  ]
+}

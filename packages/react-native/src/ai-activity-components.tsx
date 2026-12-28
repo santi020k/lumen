@@ -17,6 +17,7 @@ import {
 } from './ai-recipes.js'
 import { LumenAiContent, LumenAiLiveRegion } from './ai-shared.js'
 import { lumenDisclosureMetrics, resolveLumenDisclosureIndicatorRotation } from './content-recipes.js'
+import { LumenExpandableContent } from './expandable-content.js'
 import { LumenButton } from './foundation-primitives.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenViewRef } from './native-ref-types.js'
@@ -249,34 +250,36 @@ export const LumenReasoning = ({
           size={lumenAiMetrics.reasoningChevronSize}
         />
       </Pressable>
-      {open ? (
-        <View
-          accessibilityLiveRegion="none"
-          accessibilityState={{ busy: streaming }}
-          aria-busy={streaming}
-          style={{
-            borderColor: resolveLumenCardBorderColor(theme),
-            borderStartWidth: resolveLumenBorderWidth(theme),
-            gap: theme.spacing.sm,
-            marginTop: theme.spacing.sm,
-            paddingStart: theme.spacing.md
-          }}
-        >
-          <LumenAiContent
-            color={theme.colors.inkMuted}
-            textStyle={[
-              {
-                color: theme.colors.inkMuted,
-                fontSize: theme.fontSizes.sm,
-                lineHeight: theme.fontSizes.sm * lumenAiMetrics.reasoningLineHeightRatio
-              },
-              resolveLumenFontFamilyStyle(theme, Platform.OS)
-            ]}
+      <LumenExpandableContent expanded={open}>
+        {() => (
+          <View
+            accessibilityLiveRegion="none"
+            accessibilityState={{ busy: streaming }}
+            aria-busy={streaming}
+            style={{
+              borderColor: resolveLumenCardBorderColor(theme),
+              borderStartWidth: resolveLumenBorderWidth(theme),
+              gap: theme.spacing.sm,
+              marginTop: theme.spacing.sm,
+              paddingStart: theme.spacing.md
+            }}
           >
-            {children}
-          </LumenAiContent>
-        </View>
-      ) : null}
+            <LumenAiContent
+              color={theme.colors.inkMuted}
+              textStyle={[
+                {
+                  color: theme.colors.inkMuted,
+                  fontSize: theme.fontSizes.sm,
+                  lineHeight: theme.fontSizes.sm * lumenAiMetrics.reasoningLineHeightRatio
+                },
+                resolveLumenFontFamilyStyle(theme, Platform.OS)
+              ]}
+            >
+              {children}
+            </LumenAiContent>
+          </View>
+        )}
+      </LumenExpandableContent>
     </View>
   )
 }
@@ -392,40 +395,42 @@ export const LumenToolActivity = ({
           />
         </View>
       </Pressable>
-      {open ? (
-        // Web `.ui-collapsible[open] > summary` keeps one large step between the summary and the details.
-        <View
-          accessibilityState={{ busy: running }}
-          aria-busy={running}
-          style={{ gap: theme.spacing.sm, paddingBottom: inset, paddingHorizontal: inset, paddingTop: inset }}
-        >
-          <Text
-            style={[
-              {
-                color: theme.colors.inkSoft,
-                fontSize: theme.fontSizes.sm,
-                lineHeight: theme.fontSizes.sm * lumenAiMetrics.messageLineHeightRatio
-              },
-              fontFamily
-            ]}
+      <LumenExpandableContent expanded={open}>
+        {() => (
+          // Web `.ui-collapsible[open] > summary` keeps one large step between the summary and the details.
+          <View
+            accessibilityState={{ busy: running }}
+            aria-busy={running}
+            style={{ gap: theme.spacing.sm, paddingBottom: inset, paddingHorizontal: inset, paddingTop: inset }}
           >
-            {statusLabel}
-          </Text>
-          <LumenAiContent
-            color={theme.colors.inkSoft}
-            textStyle={[
-              {
-                color: theme.colors.inkSoft,
-                fontSize: theme.fontSizes.sm,
-                lineHeight: theme.fontSizes.sm * lumenAiMetrics.messageLineHeightRatio
-              },
-              fontFamily
-            ]}
-          >
-            {children}
-          </LumenAiContent>
-        </View>
-      ) : null}
+            <Text
+              style={[
+                {
+                  color: theme.colors.inkSoft,
+                  fontSize: theme.fontSizes.sm,
+                  lineHeight: theme.fontSizes.sm * lumenAiMetrics.messageLineHeightRatio
+                },
+                fontFamily
+              ]}
+            >
+              {statusLabel}
+            </Text>
+            <LumenAiContent
+              color={theme.colors.inkSoft}
+              textStyle={[
+                {
+                  color: theme.colors.inkSoft,
+                  fontSize: theme.fontSizes.sm,
+                  lineHeight: theme.fontSizes.sm * lumenAiMetrics.messageLineHeightRatio
+                },
+                fontFamily
+              ]}
+            >
+              {children}
+            </LumenAiContent>
+          </View>
+        )}
+      </LumenExpandableContent>
       {/* The status is announced even while the details are collapsed. */}
       <LumenAiLiveRegion message={announced} />
     </View>

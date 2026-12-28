@@ -49,6 +49,19 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(component).toContain("'aria-label': ariaLabel = 'Breadcrumb'")
   })
 
+  it('keeps segment masks off liquid progress and respects reduced motion for width changes', async () => {
+    const styles = await readFile(sharedStylesUrl, 'utf8')
+
+    expect(styles).toContain(
+      '.ui-progress[data-ui-segmented="true"]:where(:not([data-ui-liquid])) > .ui-progress__track'
+    )
+    expect(styles).toContain('clamp(1, var(--ui-progress-segments, 8), 24)')
+    expect(styles).toContain(
+      '@media (prefers-reduced-motion: no-preference) {\n    .ui-progress:not([data-ui-liquid], [data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar'
+    )
+    expect(styles).toContain('.ui-avatar[data-ui-rounded="true"]')
+  })
+
   it('resets generic table rules inside the calendar grid before its state styles', async () => {
     const styles = await readFile(sharedStylesUrl, 'utf8')
     const reset = styles.indexOf('.ui-calendar__grid :is(thead, tbody, tr, th, td) {')
@@ -442,7 +455,7 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(css).toContain('.ui-pill--brand')
     expect(css).toContain('.ui-pill--outline')
     expect(css).toMatch(/\.ui-pill__count\s*\{/)
-    expect(css).toContain('border-left: var(--ui-border-width, 1px) solid hsl(var(--line))')
+    expect(css).toContain('border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line))')
     expect(css).toContain('color: hsl(var(--ink-muted))')
   })
 
@@ -463,6 +476,41 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(css).toContain('.ui-scroll-progress')
     expect(css).toContain('.ui-scroll-progress--bottom')
     expect(css).toContain('.ui-anchor a[data-depth="3"]')
+    expect(css).toContain('border-inline-start-color: hsl(var(--brand))')
+  })
+
+  it('keeps step connectors on the leading edge in both vertical layouts', async () => {
+    const css = await readFile(sharedStylesUrl, 'utf8')
+
+    expect(css.match(/inset-inline-start: calc\(var\(--ui-stepper-marker-size\) \/ 2 - 1px\)/gu)).toHaveLength(2)
+    expect(css).toContain('.ui-stepper__title:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)')
+  })
+
+  it.each([
+    '.ui-stepper__step[data-state="complete"] .ui-stepper__marker',
+    '.ui-reorderable-list__handle[aria-pressed="true"]'
+  ])('pairs the on-brand foreground with a solid fill on %s', async selector => {
+    const css = await readFile(sharedStylesUrl, 'utf8')
+    const rule = css.split(`${selector} {`)[1]?.split('}')[0]
+
+    expect(rule).toContain('background: hsl(var(--brand-solid))')
+    expect(rule).toContain('color: hsl(var(--on-brand))')
+  })
+
+  it.each(['cascader', 'mentions', 'tree-select'])('applies density and text direction to %s options', async name => {
+    const css = await readFile(sharedStylesUrl, 'utf8')
+    const rule = css.split(`.ui-${name}__option {`)[1]?.split('}')[0]
+
+    expect(rule).toContain('padding: var(--ui-density-menu-padding,')
+    expect(rule).toContain('min-height: var(--ui-density-target-min,')
+    expect(rule).toContain('text-align: start')
+  })
+
+  it('indents tree options from the leading edge', async () => {
+    const css = await readFile(sharedStylesUrl, 'utf8')
+    const rule = css.split('.ui-tree-select__option {')[1]?.split('}')[0]
+
+    expect(rule).toContain('padding-inline-start:')
   })
 
   it('ships dynamic progress, semantic items, and arbitrary text copy', async () => {

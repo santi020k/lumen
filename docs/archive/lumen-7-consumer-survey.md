@@ -305,3 +305,55 @@ private `ui-*` classes, which breaks the rule to always use the public component
 
 - `Code` copy buttons are 2rem. doppel `pages/guide.astro` raises them to 44px for touch.
 - website `atoms/ThemeToggle.astro` corrects an icon offset in `ThemeToggle`.
+
+## 7.2 follow-up
+
+A read-only scan of 31 sibling Git checkouts found direct Astro or React imports in 30.
+The set differs from the original survey. Count each repository once per import, including
+subpaths. Scan tracked Astro, TS, TSX and JSX files up to 500,000 bytes, skipping tests, specs,
+fixtures, vendor, dist, generated and node_modules directories. This misses indirect imports
+through wrappers and does not establish which pages are deployed.
+
+| Direct import            | Repositories | Examples                                              |
+| ------------------------ | -----------: | ----------------------------------------------------- |
+| SiteHeader               |            6 | auth, commitprompt, edge, react-js-colombia, site     |
+| SiteFooter               |            3 | commitprompt, react-js-colombia                       |
+| SearchDialog             |            3 | astro-doctor, commitprompt, quality                   |
+| DialogForm or InlineEdit |            0 | Check re-exports before drawing adoption conclusions. |
+| Particles                |            2 | aaronmgz, website                                     |
+| DotField                 |            1 | website                                               |
+
+The local manifests in `auth/integrations/auth-lumen-astro`, `fenix/packages/ui` and
+`site/packages/site` declare `^6.1.0 || ^7.0.0`, `7.0.0` and `>=6.0.0 <8` respectively.
+
+Three local implementations give concrete comparisons for the shared controls.
+
+- `fenix/packages/ui/src/money-input.ts` displays whole pesos with period separators, submits
+  plain digits, limits input to 15 digits and restores the caret by counting digits.
+- `fenix/packages/ui/src/searchable-select.tsx` keeps a native select reference, accepts controlled
+  and initial values and distinguishes an empty list from a search with no matches.
+- `website/src/components/search/SearchDialog.astro` composes Dialog and SearchField. Its
+  sibling SiteSearch owns the keyboard trigger and recovery UI. Compare against the shared
+  trigger and controller in `astro-doctor/apps/docs/src/components/Nav.astro`.
+
+### Browser comparison for 7.2
+
+The local docs preview at `8c9398c83` with the consumer compatibility example added used synthetic
+data in Chrome at 390 and 1440 CSS pixels. These observations cover the Lumen controls. The
+consumer projects were inspected separately and were unchanged.
+
+- **Whole pesos.** Inserting 9 after the second digit in 1.234.567 displayed 12.934.567. The caret
+  followed the 9 and the form contained 12934567. Typing stopped at 15 digits. Filling a 16-digit
+  amount produced the configured range error.
+- **Searchable selection.** Typing an unaccented query for Medellín and using Arrow Down and
+  Enter submitted `mde`. Escape after an unmatched query restored the chosen city. Clearing
+  submitted an empty value. Reset restored Bogotá and `bog` after the control handled reset.
+  The empty catalog had its own status message.
+- **Search.** The SearchDialog preview returned zero links for an unknown query. Searching again
+  for dialog and pressing Arrow Down focused the Dialog link. Escape restored trigger focus.
+  The docs header search also recovered without closing, keeping focus in the search box and
+  moving its active option with the arrow keys.
+
+Reproduce the form checks on the [consumer workflows page](https://lumen.santi020k.com/docs/web/consumer-workflows)
+after deployment. The comparison does not cover production requests, physical keyboards on phones,
+or screen reader announcements.

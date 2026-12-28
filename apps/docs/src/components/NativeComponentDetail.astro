@@ -12,11 +12,13 @@ import {
 import type { PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
 import { getNativeComponentMetadata } from '../lib/component-seo'
+import { playgroundTargets } from '../lib/playground-targets'
 import { toSlug } from '../lib/routes'
-
 import CommunityFeedback from './CommunityFeedback.astro'
+import ComponentFavorite from './ComponentFavorite.astro'
 import DocsReferenceTable from './DocsReferenceTable.astro'
 import NativeLivePreview from './NativeLivePreview.astro'
+import Playground from './Playground.astro'
 
 interface Props {
   component: NativeComponentDoc
@@ -135,6 +137,7 @@ const metadata = getNativeComponentMetadata(component, guide.id)
       <h1>{component.name}</h1>
       <p>{component.summary}</p>
       <div class="native-detail-hero__links">
+        <ComponentFavorite name={component.name} slug={component.slug} detail />
         <Link href="#usage">Usage <Icon decorative name="arrow-down" size="sm" /></Link>
         <Link href="#api">API reference <Icon decorative name="arrow-down" size="sm" /></Link>
         {isWearableComponent && (
@@ -197,8 +200,8 @@ const metadata = getNativeComponentMetadata(component, guide.id)
     <div class="native-detail-heading">
       <p>Native example</p>
       <h2 id="usage-title">Use {component.name}</h2>
-      <p>{component.guidance}</p>
     </div>
+    <Playground name={component.name} examples={playgroundTargets(component.name,component,guide.id)} simulation />
     <div class="native-detail-usage">
       {hasLivePreview && (
         <div class="native-detail-live-preview">
@@ -293,7 +296,6 @@ const metadata = getNativeComponentMetadata(component, guide.id)
     <div class="native-detail-heading">
       <p>Reference</p>
       <h2 id="api-title">Public API</h2>
-      <p>The primary shared and platform-specific options exposed by {implementation.exportName}.</p>
     </div>
     <DocsReferenceTable
       columns={['API', 'Values or type', 'Default', 'Description']}
@@ -388,7 +390,7 @@ const metadata = getNativeComponentMetadata(component, guide.id)
   .native-detail-hero {
     display: grid;
     gap: 1.5rem;
-    padding: clamp(1.5rem, 5vw, 3.5rem);
+    padding: clamp(1rem, 2.5vw, 2rem);
     border: 1px solid hsl(var(--line));
     border-radius: 1.5rem;
   }

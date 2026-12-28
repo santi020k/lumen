@@ -1,7 +1,7 @@
 //! Names a Lumen Lucide icon for `gpui-component`'s `Icon`.
 
-use gpui_kit::SharedString;
-use gpui_kit::component::IconNamed;
+use gpui::SharedString;
+use gpui_component::IconNamed;
 use lumen_gpui_theme::icons::{self, IconSvg};
 
 /// A Lucide icon from Lumen's canonical catalog, by the kebab-case name every Lumen platform

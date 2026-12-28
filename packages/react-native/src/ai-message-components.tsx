@@ -353,10 +353,15 @@ export interface LumenMessageActionsProps extends Omit<ViewProps, 'children'> {
   showFeedback?: boolean
 }
 
-const useLumenCopyFeedback = (): { settle: (copied: boolean) => void; state: LumenMessageCopyState } => {
+const useLumenCopyFeedback = (): {
+  begin: () => number
+  settle: (copied: boolean, request: number) => void
+  state: LumenMessageCopyState
+} => {
   const [state, setState] = useState<LumenMessageCopyState>('idle')
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const mounted = useRef(true)
+  const latestRequest = useRef(0)
 
   useEffect(() => {
     mounted.current = true
@@ -369,9 +374,17 @@ const useLumenCopyFeedback = (): { settle: (copied: boolean) => void; state: Lum
   }, [])
 
   return {
-    settle: copied => {
+    begin: () => {
+      latestRequest.current += 1
+
+      return latestRequest.current
+    },
+    settle: (copied, request) => {
       // A host promise can settle after the message leaves the screen.
       if (!mounted.current) return
+
+      // Overlapping copies: only the most recent request may report its outcome.
+      if (request !== latestRequest.current) return
 
       if (timer.current !== null) clearTimeout(timer.current)
 
@@ -427,30 +440,31 @@ export const LumenMessageActions = ({
   const requestCopy = (): void => {
     if (!onCopy) return
 
+    const request = copy.begin()
     let result: unknown
 
     try {
       result = onCopy({ messageId, value: copyValue ?? '' })
     } catch {
-      copy.settle(false)
+      copy.settle(false, request)
 
       return
     }
 
     if (!isLumenPromiseLike(result)) {
-      copy.settle(isLumenCopySuccess(result))
+      copy.settle(isLumenCopySuccess(result), request)
 
       return
     }
 
     Promise.resolve(result)
       .then(value => {
-        copy.settle(isLumenCopySuccess(value))
+        copy.settle(isLumenCopySuccess(value), request)
 
         return value
       })
       .catch(() => {
-        copy.settle(false)
+        copy.settle(false, request)
       })
   }
 

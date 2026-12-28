@@ -332,12 +332,26 @@ const inspectConsumerSource = async (
   return findings
 }
 
+/** The audit with the inventory and package targets it used, for previews built on the same scan. */
+export interface LumenConsumerUpgradeDetails {
+  audit: LumenConsumerUpgradeAudit
+  inventory: ConsumerInventory
+  packageVersions?: Readonly<Record<string, string>>
+}
+
 /** Advisory inventory only: patches and product CSS are never deleted or rewritten. */
 export const inspectLumenConsumerUpgrade = async (
   repository: string,
   requestedVersion?: string,
   manifestPath?: string
-): Promise<LumenConsumerUpgradeAudit> => {
+): Promise<LumenConsumerUpgradeAudit> =>
+  (await inspectLumenConsumerUpgradeDetails(repository, requestedVersion, manifestPath)).audit
+
+export const inspectLumenConsumerUpgradeDetails = async (
+  repository: string,
+  requestedVersion?: string,
+  manifestPath?: string
+): Promise<LumenConsumerUpgradeDetails> => {
   const release = await loadConsumerRelease(requestedVersion, manifestPath)
   const targetVersion = requestedVersion ?? release?.version ?? (await bundledReleaseTarget())
 
@@ -355,10 +369,14 @@ export const inspectLumenConsumerUpgrade = async (
   findings.push(...(await inspectConsumerSource(root, reviewV6, targetVersion)))
 
   return {
-    findings,
-    ...(release ? { nativeTargets: { composeVersion: release.composeVersion, swiftTag: release.swiftTag } } : {}),
-    repository: root,
-    targetVersion
+    audit: {
+      findings,
+      ...(release ? { nativeTargets: { composeVersion: release.composeVersion, swiftTag: release.swiftTag } } : {}),
+      repository: root,
+      targetVersion
+    },
+    inventory,
+    ...(versions ? { packageVersions: versions } : {})
   }
 }
 

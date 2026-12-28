@@ -1,0 +1,124 @@
+---
+import { DotScene, Eyebrow, Icon, Link, MotionToggle } from '@santi020k/lumen-astro'
+
+import { dotsOrigin } from '../lib/dots-site'
+import DeferredDots from './DeferredDots.astro'
+---
+
+<section class="home-dots" id="dots" aria-labelledby="home-dots-title">
+  <div class="home-dots__sky" aria-hidden="true">
+    <DeferredDots>
+      <DotScene
+        config={{
+          pattern: 'ribbon',
+          colors: ['#7e5bff', '#ab8bff', '#ff6ea5', '#ffb964'],
+          gesture: 'none',
+          density: 12500,
+          glow: 4,
+          size: 0.76,
+          speed: 0.45,
+          amplitude: 1.18,
+          rotation: 0.75,
+          seconds: 12
+        }}
+      />
+    </DeferredDots>
+  </div>
+  <div class="home-container home-dots__inner">
+    <Eyebrow class="home-chapter"><span class="home-chapter__index">02</span> Motion</Eyebrow>
+    <h2 id="home-dots-title">Lumen <em>Dots.</em></h2>
+    <p>A ribbon of light drawn with 12,500 dots. Explore how the same points form portraits, letters and landscapes.</p>
+    <div class="home-dots__actions">
+      <Link variant="inherit" href={dotsOrigin ?? '/dots'}>
+        Explore Lumen Dots <Icon decorative name={dotsOrigin ? 'arrow-up-right' : 'arrow-right'} />
+      </Link>
+      <MotionToggle title="Pause motion" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-dots {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    display: grid;
+    align-items: center;
+    min-height: clamp(34rem, 48vw, 50rem);
+    margin-top: var(--home-section-space);
+    color: #fbf9ff;
+    background: radial-gradient(ellipse at 75% 56%, #25174b, transparent 60%), #0c0a18;
+    scroll-margin-top: 4rem;
+  }
+
+  .home-dots__sky {
+    position: absolute;
+    z-index: -1;
+    inset: 0 -6% 0 0;
+    pointer-events: none;
+    mask-image: linear-gradient(to right, transparent 20%, black 64%);
+  }
+
+  .home-dots__sky :global(.ui-dot-scene) {
+    height: 100%;
+    mask-image: linear-gradient(transparent, black 14% 86%, transparent);
+  }
+
+  .home-dots__sky:not(:has(canvas)) {
+    background: radial-gradient(#d6b8ff 1px, transparent 1.6px) center / 10px 10px;
+    mask-image: radial-gradient(ellipse 44% 58% at 72% 50%, black, transparent);
+  }
+
+  .home-dots__inner {
+    margin-inline: auto;
+    padding-block: 4rem;
+  }
+
+  .home-dots__inner :global(.home-chapter) { color: #d2c3ff; }
+  .home-dots__inner .home-chapter__index::after { background: currentColor; }
+
+  h2 {
+    margin: 1.5rem 0;
+    font: 640 clamp(4rem, 8vw, 8rem)/.97 var(--app-font-display);
+    letter-spacing: -.07em;
+    color: inherit;
+  }
+
+  em {
+    display: block;
+    font: italic 400 1.25em/.96 var(--app-font-brand);
+    color: #c5aeff;
+    letter-spacing: -.06em;
+  }
+
+  .home-dots__inner > p {
+    margin: 0;
+    max-width: 34ch;
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
+    line-height: 1.55;
+    color: #e0daef;
+  }
+
+  .home-dots__actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 2rem;
+  }
+
+  .home-dots__actions :global(a) {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: .35em;
+  }
+
+  @media (max-width: 720px) {
+    .home-dots__inner { padding-block: 3rem 17rem; }
+    h2 { font-size: clamp(3rem, 12vw, 5rem); }
+    em { display: inline; }
+    .home-dots__sky { inset: auto -20% -3rem; height: 24rem; mask-image: linear-gradient(transparent 12%, black 37%); }
+  }
+</style>

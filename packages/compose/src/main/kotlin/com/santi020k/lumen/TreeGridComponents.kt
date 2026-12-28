@@ -1,5 +1,6 @@
 package com.santi020k.lumen
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,10 +67,6 @@ internal fun lumenTreeGridLayout(availableWidth: Dp?, columnCount: Int, deepestV
     val cellWidth = if (columns > 0) (tableWidth - nameWidth) / columns else LumenTreeGridCellColumnMinWidth
     return LumenTreeGridLayout(nameWidth, cellWidth, tableWidth)
 }
-
-/** The expander glyph: a chevron pointing down while expanded and toward the end while collapsed. */
-internal fun lumenTreeGridExpanderIcon(expanded: Boolean): LumenIconResource =
-    if (expanded) LumenChromeIcons.ChevronDown else LumenChromeIcons.ChevronRight
 
 /** Draws a full-width hairline along the bottom edge. */
 private fun Modifier.lumenTreeGridRule(color: Color, width: Dp): Modifier = drawBehind {
@@ -186,14 +184,19 @@ private fun TreeGridRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (parent) {
+                val rotation by animateFloatAsState(
+                    lumenTreeChevronRotation(expanded, lumenIsRtl()),
+                    lumenChevronSpec(lumenReducedMotion(), LumenMotion.StandardDurationMillis),
+                    label = "tree grid chevron"
+                )
                 LumenGhostIconButton(
-                    name = lumenTreeGridExpanderIcon(expanded),
+                    name = LumenChromeIcons.ChevronRight,
                     contentDescription = formatDisclosure(row.tree.node.label, expanded),
                     onClick = { if (interactive) onExpandedChange(model.togglingExpansion(row.tree.node.id, expandedIds)) },
                     enabled = interactive,
                     visualSize = LumenTreeGridExpanderVisualSize,
                     iconSize = 16.dp,
-                    autoMirror = !expanded
+                    rotation = rotation
                 )
             } else {
                 Spacer(Modifier.width(LumenMinTouchTarget))

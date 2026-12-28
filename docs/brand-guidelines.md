@@ -92,32 +92,9 @@ images with their existing generators. Historical release and campaign artwork r
 
 ## Lu mascot
 
-Lu is Lumen’s calm, curious guide on Lumen-owned surfaces: the docs, community pages, starters,
-and santi020k projects built on Lumen. It is a lantern with a rounded ivory shell, cyan feet and
-trim, a softly lit face, and one warm amber flame. Preserve the approved 2.5D artwork, proportions,
-palette, and silhouette. Lu is brand artwork, not a UI primitive. It complements the logo and
-never replaces it.
-
-| State       | Meaning                                                                           | Motion                                 |
-| ----------- | --------------------------------------------------------------------------------- | -------------------------------------- |
-| Idle        | A calm presence.                                                                  | A gentle breath and blink.             |
-| Thinking    | Searching, working, or unsure: an empty search, a lost page, waiting on an agent. | A small tilt with a cheek touch.       |
-| Celebration | A real, completed success the user caused.                                        | One happy hop, played once, then idle. |
-
-- Show one Lu per view: up to about 64px inside a UI state, and up to about 160px on a full-page
-  state such as a 404.
-- Prefer a still pose. Animate only when the user can pause it, and honor reduced motion.
-- Let product text carry the status; Lu only supports it. Mark Lu decorative (empty `alt` or
-  `aria-hidden`) when nearby text says the same thing, and give it an accessible name only when
-  Lu is the subject.
-- Keep Lu out of dense product UI: tables, forms, toolbars, dialogs that ask for a decision, and
-  error messages that need action.
-
-Use the optional `@santi020k/lumen/lu` player and the artwork exported under `lu/` so every
-surface shares one source. See the [integration guide](https://lumen.santi020k.com/docs/lu). For
-marketing, slides, and print, use the 1280 × 1408 transparent idle master in
-[`apps/docs/public/brand/`](../apps/docs/public/brand/README.md). It is AI-generated and carries
-C2PA provenance, so share it unchanged.
+The Lumen website no longer uses Lu. The optional `@santi020k/lumen/lu` player remains
+available to existing consumers. Keep the original artwork and its
+[provenance](brand/README.md) together.
 
 ### Type and rhythm
 

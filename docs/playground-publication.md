@@ -27,6 +27,12 @@ ordinary phone app updates continue through the existing store workflows.
   permissions. Re-audit this statement whenever dependencies or application behavior change.
 - Documentation, support, and privacy links open the public Lumen website in the system browser.
 
+## HarmonyOS preparation
+
+AppGallery work on the native [ArkUI playground](../apps/playground-arkui/README.md) is [paused](harmonyos.md).
+Its [listing drafts and review checklist](../apps/playground-arkui/Store/README.md) cover English,
+Spanish and Simplified Chinese. Device verification and store submission remain pending.
+
 ## Shared listing identity
 
 - **Name:** Lumen Playground
@@ -291,7 +297,8 @@ Infisical and is injected only for the monitor job.
    and dark appearances. Use `pnpm playground:apple:capture-store` for the ordered 6.9-inch iPhone
    and 13-inch iPad sets, and `pnpm playground:android:capture-store` for the 9:16 phone set. Export
    store PNGs without an alpha channel, as required by App Store Connect. Mac screenshots use an
-   accepted 16:10 size. Do not use the React Native web render as native store evidence.
+   accepted 16:10 size. Do not use the React Native web render as native store evidence. Record
+   and review each set as described in [Screenshot provenance](#screenshot-provenance).
 4. Verify that privacy URLs are live, the in-app links work, no unexpected permissions appear in
    the final manifests, and store privacy answers match every bundled SDK.
 5. Distribute the exact candidate through TestFlight and Google Play closed testing. Exercise
@@ -303,6 +310,55 @@ Infisical and is injected only for the monitor job.
 The supported Lumen 2 contract and remaining release-evidence gates must stay visible in documentation
 and release notes. The store application itself should be described as a reference catalog,
 trial, certification, or guarantee of application suitability.
+
+## Screenshot provenance
+
+`apps/store-assets/screenshot-provenance.json` ties each checked-in screenshot set to the binary it
+shows. `scripts/store-screenshot-provenance.mjs` writes and checks it. Its header documents every
+option. The sets are `apple-iphone`, `apple-ipad`, `apple-mac` and `android-phone`.
+
+Each set records its six screenshots in store order, with scene, appearance, dimensions and
+sha256. The verifier also requires opaque 8-bit RGB PNGs at the store sizes and rejects extra
+screenshots that share a set's prefix. `pnpm check:playground-store-readiness` runs this inventory
+check.
+
+Record the build that actually produced each set. Simulator previews alone cannot certify a signed binary.
+
+```bash
+node scripts/store-screenshot-provenance.mjs record --set apple-iphone \
+  --revision "$CANDIDATE_SHA" --version 7.2.0 --build "$BUILD_NUMBER" \
+  --binary "$CANDIDATE_BINARY" \
+  --device "iPhone 18 Pro Max" --runtime "iOS 27.2" --captured-at 2026-12-27T10:00:00Z
+```
+
+Use `--binary-sha256` with `--binary-name` when the binary isn't available locally. Recording a
+set clears its earlier review. A reviewer then checks the images, prints their digest with
+`digest --set <id>` and confirms the digest.
+
+```bash
+node scripts/store-screenshot-provenance.mjs review --set apple-iphone --reviewer "$REVIEWER" \
+  --reviewed-at 2026-12-27T11:00:00Z --decision approved --images-sha256 "$REVIEWED_DIGEST"
+```
+
+The review command fails if the digest differs from the current files or the review predates
+the capture. Changing any image later invalidates both the hash and the review.
+
+Prepare a listing in a new directory with the approved candidate revision and binary. The export
+checks both iPhone and iPad for `ios`, Mac for `macos` and the phone set for `android`. It runs
+separately from TestFlight and closed testing, which distribute binaries without submitting listings.
+
+```bash
+pnpm run playground:store-listing --platform ios --binary "$CANDIDATE_BINARY" \
+  --revision "$CANDIDATE_SHA" --build "$BUILD_NUMBER" --output "$LISTING_DIRECTORY"
+```
+
+It requires verified sets captured from that exact revision, version, build and binary, each with
+an approved review of the current images. The version defaults to the platform's `release.json`.
+
+Existing screenshots captured before this record have unknown origin. Record them with
+`record-legacy --set <id> --note "<why the origin is unknown>"`. Legacy entries hold only the
+file facts and omit candidate, capture and review data. They pass the inventory check, fail the release
+gate, and can't replace verified entries.
 
 ## V4 mobile preparation — October 5, 2026
 

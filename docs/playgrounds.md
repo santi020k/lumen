@@ -6,8 +6,14 @@ builds have independent release workflows; check the release manifest and store 
 Lumen includes a native playground for each adapter. Use these apps to evaluate the real components,
 capture documentation screenshots, and prepare distributable marketing builds. The React Native,
 Apple, and Android playgrounds share Home, Examples, Components, and Settings destinations.
-Home opens with a small interactive project preview, followed by theme selection, component
-categories, and product examples. Examples exposes the same Release, Health, and
+Open **Home** to explore the studios. Start with **Dots** to see how a tap changes the field,
+then try a different pattern or switch from pending to success. Open **Motion** to replay an
+effect and compare it with reduced motion. **Photos** lets you compare two versions of the
+same scene. **Data** shows how a change in value affects a visualization. Use **Appearance**
+to try the same interactions in a different theme.
+
+The editable project preview, component categories, and product examples are still available.
+Examples exposes the same Release, Health, and
 Profile patterns with loading, empty, error, and success states. Settings consistently covers
 Appearance, Accessibility, Runtime localization, App and platform, and Privacy and resources.
 Components starts with a searchable directory grouped by category. Choose a component to open its
@@ -87,8 +93,7 @@ publication workflow.
 
 ## Try Lumen and use it as a reference
 
-Start at the [homepage playground section](https://lumen.santi020k.com/#playgrounds). Choose a
-browser preview for a quick evaluation or install a native gallery to explore device interactions.
+Choose a browser preview for a quick evaluation or install a native gallery to explore device interactions.
 
 | Platform                     | Try it                                                                                              | Guide and implementation reference                                                                                                  |
 | ---------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -238,6 +243,8 @@ production build.
 
 ### Run on HarmonyOS NEXT (preview)
 
+Both HarmonyOS playgrounds are [experimental and paused](harmonyos.md).
+
 `apps/playground-harmony` hosts the same React Native playground on HarmonyOS through React Native
 for OpenHarmony. Run `pnpm run check:harmony-bundle` to verify the JavaScript bundle without
 HarmonyOS tooling. The [playground README](../apps/playground-harmony/README.md) covers DevEco
@@ -253,7 +260,7 @@ For v6 projects, keep the original `santi020k/lumen` repository. The instruction
 
 1. In Xcode, choose File → Add Package Dependencies.
 2. Paste `https://github.com/santi020k/lumen-swift` into the search field.
-3. Choose Exact Version and enter `7.1.0`. Use Up to Next Major Version from `7.1.0` only when the
+3. Choose Exact Version and enter `7.2.0`. Use Up to Next Major Version from `7.2.0` only when the
    application intentionally accepts compatible updates.
 4. Select the `LumenUI` product and add it to your application target.
 5. Add `import LumenUI` to the SwiftUI view that uses Lumen components.
@@ -365,7 +372,7 @@ link the platform package differently:
 - React Native installs `@santi020k/lumen-react-native` from npm and mounts one `LumenProvider`.
 - Apple applications add `https://github.com/santi020k/lumen-swift` through Swift Package Manager and
   select the `LumenUI` product.
-- Android applications install `com.santi020k:lumen-compose:7.1.0` from Maven Central. The repository
+- Android applications install `com.santi020k:lumen-compose:7.2.0` from Maven Central. The repository
   playground intentionally references the local module so it can exercise unreleased changes.
 
 See the corresponding React Native, Apple, or Android documentation page for complete application
@@ -388,17 +395,34 @@ pnpm run sync:native-captures
 pnpm run check:native-captures
 ```
 
-The PR workflow regenerates the React Native, iPhone, and Android phone captures on their matching
-runners and compares normalized output with the committed gallery. macOS, watchOS, and Wear OS
-captures remain represented in the manifest and are checked for coverage; regenerate those
-specialized targets with their package scripts when their implementations change.
+Phone verification captures light and dark examples for iPhone, Android and React Native Web.
+It compares fresh PNGs without updating the gallery. Successful local runs remove their temporary
+images. Failed runs leave evidence under `test-results/`. Inspect the actual PNG, expected WebP
+and highlighted difference. A large local difference in a 40-pixel tile or a change in aspect ratio
+also appears in the log for review. The existing whole-image tolerance determines the visual pass.
+
+Apple CI builds the simulator products once. Each group validates the archive digest, captures
+and compares its assigned views, then uploads a compact report for 14 days. The final job
+requires complete coverage in the same run attempt. Rerun **all jobs** after a group failure
+so the reports share an attempt. Failed captures stay available for three days. Compare the
+capture and comparison times, image bytes and overall job durations in the Actions summary
+before changing concurrency or readiness thresholds.
+
+After refreshing the real WidgetKit host in both appearances, macOS, watchOS and Wear OS,
+run `pnpm run check:native-special-captures` with those local inputs present. It compares the
+specialized images separately from phone captures. Manifest integrity alone cannot tell whether
+a device still renders the same view.
+
+Documentation sync caches raw image and output hashes in `.cache/native-component-encodings.json`.
+A change to the PNG, encoder, script or existing output triggers encoding again. The cache is
+disposable and never supplies comparison results.
 
 React Native parity examples use a 390-pixel phone viewport and capture the focused example.
 Tooltip captures explicitly open the help text; Tour captures include the open dialog and its
 surrounding page. Keep these states in the capture script so local regeneration and CI reproduce
 the same documentation images. React Native component captures use the phone viewport; explicitly requested desktop comparisons remain separate verification artifacts.
 
-Dark component captures are optional companions to the light gallery. Save Apple PNGs in
+Phone examples require a dark companion for comparison. Save Apple PNGs in
 `apps/playground-apple/Screenshots/dark/` and Android PNGs in
 `apps/playground-android/build/screenshots/phone/dark/`, using the same component slug and state.
 The sync command records separate hashes and dimensions and exposes a dark-appearance link on the

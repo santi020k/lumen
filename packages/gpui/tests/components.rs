@@ -104,6 +104,7 @@ impl Render for Controls {
             .child(
                 Progress::new(12.0)
                     .max(40.0)
+                    .segments(4)
                     .value_label("12 of 40")
                     .aria_label("Captures"),
             )
@@ -474,4 +475,28 @@ fn tree_moves_by_branch_and_skips_disabled_nodes(cx: &mut TestAppContext) {
         assert_eq!(view.read(cx).selected.as_deref(), Some("lib"));
         assert_eq!(view.read(cx).open, Vec::<SharedString>::new());
     });
+}
+
+#[gpui_kit::test]
+fn tree_mirrors_its_arrow_keys_in_rtl(cx: &mut TestAppContext) {
+    let (window, view) = open(cx, |_, cx| cx.new(|_| Files::default()));
+    cx.update_window(window, |_, window, cx| {
+        gpui_kit::base::LayoutDirection::Rtl.set_global(cx);
+        window.render_frame(cx);
+        window.within("files").click("src", cx);
+        window.render_frame(cx);
+        assert!(window.within("files").try_find("lib").is_some());
+        // Left moves into the open branch, toward the reading direction.
+        window.press("left", cx);
+        window.render_frame(cx);
+        assert_eq!(window.within("files").find("lib").focused(), Some(true));
+        // Right returns to the parent, then closes it.
+        window.press("right", cx);
+        window.render_frame(cx);
+        assert_eq!(window.within("files").find("src").focused(), Some(true));
+        window.press("right", cx);
+        window.render_frame(cx);
+    })
+    .expect("the window is open");
+    cx.read(|cx| assert_eq!(view.read(cx).open, Vec::<SharedString>::new()));
 }

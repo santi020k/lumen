@@ -25,9 +25,11 @@ import { createThemeFromHue, lumenTokenNames } from '@santi020k/lumen-core'
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
+import PlaygroundNav from '../../components/PlaygroundNav.astro'
 import PrimitiveShowcase from '../../components/PrimitiveShowcase.astro'
 import StudioReference from '../../components/StudioReference.astro'
 import ThemeAppearanceGallery from '../../components/ThemeAppearanceGallery.astro'
+import ThemeWorkspace from '../../components/ThemeWorkspace.astro'
 import { playgroundAppearances } from '../../data/playground-appearances'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
@@ -57,6 +59,7 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
   title="Theme playground - Lumen UI"
 >
   <div class="theme-page">
+    <PlaygroundNav current="theme" />
     <DocsPageHero
       description="Generate a complete semantic theme from a pair of colors, preview it against real Lumen primitives, and export production-ready CSS, Figma variables, or JSON."
       eyebrow="Theme studio"
@@ -142,6 +145,16 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
         <Field>
           <Label for="theme-density">Density</Label>
           <Select id="theme-density" data-theme-density value="comfortable" options={['compact', 'comfortable', 'spacious']} />
+        </Field>
+        <Field>
+          <Label for="theme-motion">Preview motion</Label>
+          <Select id="theme-motion" value="inherit" options={[
+            { label: 'Site default', value: 'inherit' },
+            { label: 'Calm', value: 'calm' },
+            { label: 'Standard', value: 'standard' },
+            { label: 'Expressive', value: 'expressive' },
+            { label: 'Reduced', value: 'reduce' }
+          ]} />
         </Field>
         <Button data-theme-share variant="outline">Copy workbench link</Button>
         <p role="status" data-theme-share-status></p>
@@ -301,7 +314,7 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
       <section class="theme-playground__preview-shell" aria-labelledby="theme-preview-title">
         <div class="theme-playground__section-heading">
           <p>Live preview</p>
-          <h2 id="theme-preview-title">Representative primitives</h2>
+          <h2 id="theme-preview-title">Project workspace</h2>
         </div>
 
         <Field>
@@ -310,6 +323,7 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
         </Field>
         <p data-theme-inspector role="status">Focus a preview control to inspect its styling tokens.</p>
         <Stack id="theme-playground-preview" data-ui-theme-preview data-lumen-scheme={defaultScheme} style={`color-scheme: ${defaultScheme}; ${tokenStyle}`}>
+          <ThemeWorkspace />
           <DotMagnet class="palette-word" text="Lumen" />
         <Grid minItemWidth="16rem">
           <Card>

@@ -9,6 +9,8 @@
 use dioxus::prelude::*;
 
 use super::checkbox_group::use_checkbox_group_provider;
+use super::form_workflow::use_inherited_disabled_provider;
+use super::number_field_host::has_flag;
 use crate::class::compose;
 use crate::hooks::use_id_or;
 use crate::layout::{attr, heading, heading_level};
@@ -36,6 +38,9 @@ pub struct FieldGroupProps {
 /// row.
 #[component]
 pub fn FieldGroup(props: FieldGroupProps) -> Element {
+    // A disabled fieldset leaves its controls out of submission and validation.
+    use_inherited_disabled_provider(has_flag(&props.attributes, "disabled"));
+
     let class = compose([Some("ui-field-group"), props.class.as_deref()]);
     let legend = props.legend.filter(|legend| !legend.is_empty());
 

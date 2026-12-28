@@ -128,7 +128,7 @@ If you added a native dependency to a custom build, rebuild the app before tryin
 
 ### HarmonyOS NEXT (preview)
 
-The adapter targets HarmonyOS NEXT as a preview through React Native for OpenHarmony 0.86, which is
+HarmonyOS development is paused. The experimental adapter targets HarmonyOS NEXT through React Native for OpenHarmony 0.86, which is
 still a release candidate. Its JavaScript bundle builds for HarmonyOS; native builds and devices are
 not verified yet. Add the SVG port beside `react-native-svg`, and the date picker port if the
 application uses date fields. See
@@ -335,11 +335,19 @@ stars in the warning tone, with the rest of the scale in the line color.
 is a centered dashed panel, `LumenErrorState` a neutral framed panel whose graphic carries the tone,
 and `LumenDisclosure` a framed panel whose chevron turns in a neutral circle.
 
-`LumenDisclosure` and `LumenAccordion` animate height and opacity as they open and close. You can
-nest panels without calling `LayoutAnimation`. An open panel follows its content's natural height.
+`LumenDisclosure`, `LumenAccordion`, `LumenFilterBar`, `LumenReasoning`, `LumenToolActivity` and the inline
+panels in `LumenPicker`, `LumenTreeSelect` and `LumenCascader` animate height and opacity as they open
+and close. Nested panels and streaming text can resize during the animation without restarting it.
+An open panel follows its content's natural height.
 Closing hides the content from touch, keyboard focus on web and assistive technology immediately,
 then unmounts it when the animation ends. Interactive `LumenCard` surfaces compress gently on press
-and spring back on release. With reduced motion, panels change immediately and cards stay still.
+and spring back on release. `LumenProgress` eases to each new value while reporting the target
+immediately to assistive technology. Reduced motion skips all three effects.
+
+Set `pressMotion="spring"` on `LumenButton` or `LumenIconButton` to compress the whole action
+on press and spring back on release. The theme sets the depth and spring. A custom pressed
+translation still applies. Supplying a scale, matrix or string transform takes precedence over
+the spring. Loading, disabled and reduced-motion actions skip the spring. The default is `"none"`.
 
 `mixLumenColors(first, second, weight)` mixes two `#RRGGBB` colors like CSS
 `color-mix(in srgb, first weight, second)`, for product surfaces that match these tones.
@@ -475,6 +483,17 @@ tablets (`maxContentWidth={null}` opts out), and pinned header and footer slots.
 fades and rises content once with React Native `Animated`, staggers lists through `index`, and renders
 the final state immediately when reduce motion is on. Static web exports stay visible through
 hydration. Content mounted later on the client can still animate.
+
+For a score badge, use `<LumenEntrance distance={0} fromScale={0.88}>` to fade and grow in
+place. The starting scale is clamped to 0–1 and defaults to 1. Scale, rise and opacity share
+the same delay, duration and stagger.
+
+For an award, `<LumenEntrance variant="pop">` starts at 55% size with a slight tilt, grows
+past full size and settles upright. It defaults to the theme’s entrance duration.
+Mount `<LumenConfetti key={award.id} />` inside a positioned container to launch paper from
+its center once per award. The overlay takes no touches or layout space and disappears
+after 900 ms. Set `radius` for the horizontal reach in points and `colors` for a custom
+palette. Reduced motion shows the award immediately and skips the paper.
 `LumenFieldGroup.requiredLabel` and `LumenTabs.panelAccessibilityLabel` accept translated spoken
 text. A tab panel otherwise uses its selected tab's visible label without an English suffix.
 Text fields inherit the field group's label only when no explicit native or ARIA label is supplied.
@@ -1342,6 +1361,11 @@ The host owns persistence and may reset the controlled value to zero.
 
 ## Progress, history and location
 
+Use `<LumenProgress value={62.5} segments={8} />` and `<LumenAvatar fallback="LU" rounded />`
+for a segmented task bar and a rounded-square identity. The track accepts 1 to 24 cells.
+A fractional value fills part of a cell while assistive technology gets the exact target.
+Existing calls keep the continuous bar and circular avatar. Both image and initials use the same crop.
+
 `LumenStepper` presents controlled complete/current/upcoming steps, stable IDs,
 descriptions and localized state labels. Vertical is the native default; horizontal
 layout scrolls. `LumenTimeline` and `LumenTimelineItem` retain host content and
@@ -1765,6 +1789,66 @@ screen, in the background and with reduced motion, where each component shows on
 drawings of one field, surface or shape hold at most 24 MB of bitmaps: a field of 390 by 320 points
 holds 16 MB on a screen with three pixels a point, and each ripple adds 3 MB while it runs.
 
+## Card stacks, rewards and rankings
+
+`LumenSwipeCardStack` puts the first item on top and previews up to two more. Give each
+item a unique stable ID and keep preview content non-interactive. Dragging, buttons and
+accessibility actions share one choice. Remove the item in `onSwipe`, which runs after
+the exit animation or immediately with reduced motion.
+
+```tsx
+;<LumenSwipeCardStack
+  items={projects.map(project => ({
+    id: project.id,
+    content: <LumenText>{project.title}</LumenText>
+  }))}
+  startAction={{ label: 'Skip' }}
+  endAction={{ label: 'Save' }}
+  onSwipe={(id, direction) => {
+    review(id, direction)
+    setProjects(current => current.filter(project => project.id !== id))
+  }}
+  empty={<LumenText>All caught up</LumenText>}
+/>
+```
+
+Set `selectionMotion="pop"` with `variant="tile"` on `LumenCheckboxCard` or
+`LumenRadioCardGroup` for a short pulse when a tile becomes selected. Initially checked,
+disabled and reduced-motion tiles stay still. The animated wrapper handles horizontal
+radio sizing. For standalone checkbox tiles, put outer layout styles on a parent.
+
+`LumenRewardReveal` takes its unlock state from the app. Keep the trigger outside so
+focus stays on the button. Opening shakes the cover, lifts the reward and optionally
+launches confetti. Closing cancels the animation. Initially open rewards and reduced
+motion go straight to the final state.
+
+```tsx
+<LumenButton onPress={() => setUnlocked(true)}>Open reward</LumenButton>
+<LumenRewardReveal
+  revealed={unlocked}
+  cover={<LumenText>Sealed</LumenText>}
+  announcement="You earned a gold medal"
+  confetti
+>
+  <LumenText variant="title">Gold medal</LumenText>
+</LumenRewardReveal>
+```
+
+`LumenLeaderboard` shows a short list in the supplied order. Sort and break ties in
+the app. Keep IDs stable when scores or positions change. Rows move by their measured
+heights and jump to their new positions with reduced motion. Each entry accepts a
+decorative `leading` element and a localized `accessibilityLabel` for the full result.
+
+```tsx
+;<LumenLeaderboard
+  label="Final standings"
+  entries={[
+    { id: 'sol', label: 'Sol', score: '32 points' },
+    { id: 'ana', label: 'Ana', score: '27 points' }
+  ]}
+/>
+```
+
 ## Workflow components
 
 `LumenSwipeCard` offers two choices through a swipe, visible buttons or accessibility actions.
@@ -1861,7 +1945,10 @@ const toast = useToast()
   Later values animate from the displayed one, and odometer reels keep their place value, so 999 to 1,000
   adds a thousands reel. Assistive technology reads only the final formatted value, the number always reads
   left to right, and reduced motion shows the final value at once. The number takes its alignment from the
-  host's layout.
+  host's layout. Enable `showDelta` to reserve a second line for a signed change such as
+  `+25` or `−7` for 1.25 seconds. Each update compares consecutive targets, even during a count.
+  The badge uses the number’s formatting and stays still under reduced motion. Use a new React
+  key when changing the identity of the metric to start without a badge.
 - `LumenChangeSummary` lists host-reported `items` (`{ id, label, before, after, changed }`) under a
   `label` heading and optional `summary`. Changed rows strike the old value; unchanged rows recede. Each
   row reads as one sentence, and repeated items are kept.

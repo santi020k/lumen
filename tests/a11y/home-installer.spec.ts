@@ -104,19 +104,26 @@ test('homepage reports unavailable clipboard access and supports retry', async (
   }
 })
 
-test('homepage chart exposes its illustrative data to keyboard users', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+test('homepage presents the site without playgrounds, sample forms or theme controls', async ({ page }) => {
   await page.goto('/')
-  await page.setViewportSize({ width: 390, height: 844 })
-  const chart = page.locator('.home-workbench__chart')
-  const disclosure = chart.locator('summary')
-  await disclosure.focus()
-  await page.keyboard.press('Enter')
-  await expect(chart.getByRole('table')).toBeVisible()
-  await expect(chart.getByRole('row')).toHaveCount(7)
-  await expect(chart.getByRole('row').last()).toHaveText('Jul$48.29k')
-  await page.keyboard.press('Enter')
-  await expect(chart.getByRole('table')).toBeHidden()
+
+  const main = page.locator('main.home')
+
+  await expect(page.locator('[data-dot-playground], [data-footer-play]')).toHaveCount(0)
+  await expect(page.locator('header [data-theme-picker-trigger]')).toBeVisible()
+  await expect(main.locator('#showcase')).toBeAttached()
+  await expect(main.locator('#ai-native')).toBeAttached()
+  await expect(main.locator('#live, #new, #playgrounds, #playground-apps')).toHaveCount(0)
+  await expect(main.locator('form, input, select, textarea')).toHaveCount(0)
+  await expect(main.locator('[data-home-workbench], [data-dot-demo], [data-lumen-theme-picker]')).toHaveCount(0)
+  await expect(main.getByRole('button', { name: /theme|dark|light|scheme/i })).toHaveCount(0)
+
+  // The showcase follows the hero directly.
+  const order = await main.evaluate(element =>
+    [...element.querySelectorAll(':scope > section[id]')].map(section => section.id)
+  )
+
+  expect(order[0]).toBe('showcase')
 })
 
 for (const width of [390, 1440]) {
@@ -124,7 +131,7 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
 
-    for (const id of ['ai-native', 'playgrounds']) {
+    for (const id of ['showcase', 'ai-native']) {
       await page.goto(`/#${id}`)
       const section = page.locator(`#${id}`)
       const heading = section.getByRole('heading', { level: 2 })
@@ -139,8 +146,10 @@ for (const width of [390, 1440]) {
       await expect(link).toBeInViewport()
     }
 
-    await page.locator('.home-use-cases').scrollIntoViewIfNeeded()
-    await expect(page.locator('.home-use-cases').getByRole('heading', { level: 2 })).toBeVisible()
+    const closing = page.locator('.home > section:last-of-type')
+
+    await closing.scrollIntoViewIfNeeded()
+    await expect(closing.getByRole('heading', { level: 2 })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false)
   })
 }

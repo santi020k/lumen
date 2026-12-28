@@ -644,13 +644,26 @@ const EmptyStateExample = (): ReactElement => {
   )
 }
 
+/** Saves the open component as a Home shortcut; the app owns the list and its labels. */
+interface CatalogFavoriteControl {
+  active: boolean
+  labels: { add: string; remove: string }
+  onToggle: () => void
+}
+
 interface CatalogFocusPanelProps {
   backFocusRef: Ref<ComponentRef<typeof View>>
+  favorite?: CatalogFavoriteControl
   focusedComponent: string | undefined
   onBack: () => void
 }
 
-const CatalogFocusPanel = ({ backFocusRef, focusedComponent, onBack }: CatalogFocusPanelProps): ReactElement | null => {
+const CatalogFocusPanel = ({
+  backFocusRef,
+  favorite,
+  focusedComponent,
+  onBack
+}: CatalogFocusPanelProps): ReactElement | null => {
   if (focusedComponent) {
     const focusedCategory = componentCategories.find(
       category => category.value === getComponentCategory(focusedComponent)
@@ -662,6 +675,16 @@ const CatalogFocusPanel = ({ backFocusRef, focusedComponent, onBack }: CatalogFo
         <LumenButton intent="secondary" onPress={onBack} ref={backFocusRef} size="sm">
           Back to catalog
         </LumenButton>
+        {favorite ? (
+          <LumenButton
+            accessibilityLiveRegion="polite"
+            intent={favorite.active ? 'secondary' : 'quiet'}
+            onPress={favorite.onToggle}
+            size="sm"
+          >
+            {favorite.active ? favorite.labels.remove : favorite.labels.add}
+          </LumenButton>
+        ) : null}
         <LumenButton
           intent="quiet"
           onPress={() => {
@@ -680,6 +703,7 @@ const CatalogFocusPanel = ({ backFocusRef, focusedComponent, onBack }: CatalogFo
 
 interface CatalogDiscoveryProps {
   backFocusRef: Ref<ComponentRef<typeof View>>
+  favorite?: CatalogFavoriteControl
   focusedComponent: string | undefined
   onBack: () => void
   onCategoryChange: (category: ComponentCategory | 'all') => void
@@ -693,6 +717,7 @@ interface CatalogDiscoveryProps {
 
 const CatalogDiscovery = ({
   backFocusRef,
+  favorite,
   focusedComponent,
   onBack,
   onCategoryChange,
@@ -731,7 +756,12 @@ const CatalogDiscovery = ({
       </View>
 
       {focusedComponent ? (
-        <CatalogFocusPanel backFocusRef={backFocusRef} focusedComponent={focusedComponent} onBack={onBack} />
+        <CatalogFocusPanel
+          backFocusRef={backFocusRef}
+          favorite={favorite}
+          focusedComponent={focusedComponent}
+          onBack={onBack}
+        />
       ) : (
         <>
           <LumenSearchField onChangeText={onQueryChange} prompt="Search components" value={query} />
@@ -830,18 +860,31 @@ interface DemoSection {
 }
 
 export interface ComponentsScreenProps {
+  /** Names saved as Home shortcuts; with `onToggleFavorite`, a detail page can add or remove itself. */
+  favoriteLabels?: CatalogFavoriteControl['labels']
+  favorites?: readonly string[]
   initialCategory: ComponentCategory | 'all'
+  /** Opens this component's detail on mount, as a Home shortcut does. Web launch links still win. */
+  initialComponent?: string
   onCategoryChange: (category: ComponentCategory | 'all') => void
+  /** Called whenever a detail page opens, so the app can list recent components. */
+  onOpenComponent?: (name: string) => void
   onSchemeChange: (scheme: PlaygroundColorScheme) => void
   onThemePresetChange: (preset: ThemePreset) => void
+  onToggleFavorite?: (name: string) => void
   themePreset: ThemePreset
 }
 
 export const ComponentsScreen = ({
+  favoriteLabels = { add: 'Add to favorites', remove: 'Remove from favorites' },
+  favorites = [],
   initialCategory,
+  initialComponent: shortcutComponent = '',
   onCategoryChange,
+  onOpenComponent,
   onSchemeChange,
   onThemePresetChange,
+  onToggleFavorite,
   themePreset
 }: ComponentsScreenProps): ReactElement => {
   const theme = useLumenTheme()
@@ -849,7 +892,7 @@ export const ComponentsScreen = ({
   const wide = useWideLayout()
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null)
   const sheetInsets = useSafeAreaInsets()
-  const [initialComponent] = useState(getInitialComponentQuery)
+  const [initialComponent] = useState(() => getInitialComponentQuery() || shortcutComponent)
   const backFocusRef = useRef<ComponentRef<typeof View>>(null)
   const originRef = useRef<ComponentRef<typeof View>>(null)
   const [originName, setOriginName] = useState(() => getComponentName(initialComponent))
@@ -1017,6 +1060,8 @@ export const ComponentsScreen = ({
     setFocusedComponent(name)
 
     updateWebQueryParameter('component', name)
+
+    onOpenComponent?.(name)
   }
 
   if (view === 'showcase') {
@@ -1876,7 +1921,7 @@ export const ComponentsScreen = ({
             <LumenText variant="label">Documentation coverage</LumenText>
             <LumenText tone="muted">86%</LumenText>
           </View>
-          <LumenProgress label="Documentation coverage" value={86} />
+          <LumenProgress label="Documentation coverage" segments={8} value={86} />
         </>
       )
     },
@@ -1999,8 +2044,8 @@ export const ComponentsScreen = ({
           <Visibility visible={showExample('Avatar')}>
             <View style={styles.row} testID="component-avatar">
               <LumenAvatar label="Ana Ruiz" size="lg" source={art.portrait} />
-              <LumenAvatar fallback="LU" label="Lumen UI" size="lg" />
-              <LumenAvatar label="Sam Lee" source={art.portrait} />
+              <LumenAvatar fallback="LU" label="Lumen UI" rounded size="lg" />
+              <LumenAvatar label="Sam Lee" rounded source={art.portrait} />
               <LumenAvatar fallback="SM" label="Santiago Molina" />
               <LumenAvatar fallback="AR" label="Ana Ruiz" size="sm" />
             </View>
@@ -2146,6 +2191,17 @@ export const ComponentsScreen = ({
         <Visibility visible={showDiscovery}>
           <CatalogDiscovery
             backFocusRef={backFocusRef}
+            favorite={
+              focusedComponent && onToggleFavorite
+                ? {
+                    active: favorites.includes(focusedComponent),
+                    labels: favoriteLabels,
+                    onToggle: () => {
+                      onToggleFavorite(focusedComponent)
+                    }
+                  }
+                : undefined
+            }
             focusedComponent={focusedComponent}
             onBack={backToCatalog}
             onCategoryChange={category => {

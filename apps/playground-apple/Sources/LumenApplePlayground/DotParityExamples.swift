@@ -67,8 +67,8 @@ private struct DotShapeParityExample: View {
     }
 }
 
-/// A five-pointed star that fills its frame.
-private struct DotStarShape: Shape {
+/// A five-pointed star that fills its frame. The Dots studio reuses it.
+struct DotStarShape: Shape {
     func path(in rect: CGRect) -> Path {
         let points = (0..<10).map { index in
             let angle = Double(index) * .pi / 5 - .pi / 2

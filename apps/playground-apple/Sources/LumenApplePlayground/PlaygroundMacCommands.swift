@@ -5,8 +5,9 @@ extension PlaygroundDestination {
         switch self {
         case .home: "1"
         case .examples: "2"
-        case .components: "3"
-        case .settings: "4"
+        case .create: "3"
+        case .components: "4"
+        case .settings: "5"
         }
     }
 }

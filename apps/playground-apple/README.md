@@ -30,18 +30,24 @@ on iPhone, iPad, or Mac to explore the native gallery without building it locall
 See the [Apple playground guide](https://lumen.santi020k.com/docs/apple/playground)
 for component previews and setup instructions.
 
-A SwiftUI reference application for the shared and Apple-specific `LumenUI` components. Its four
-primary destinations are Home, Examples, Components, and Settings:
+A SwiftUI reference application for the shared and Apple-specific `LumenUI` components, branded
+**Lumen Studio** in the app. Its five primary destinations are Home, Explore, Create, Library, and
+Settings. Explore and Library keep the `examples` and `components` launch and accessibility ids:
 
-- Home opens with **Explore Lumen**, quick navigation, and an editable project preview on phones,
+- Home opens with a live dot field, five studios, and an editable project preview on phones,
   tablets, and Mac. Theme swatches, category shortcuts, and product examples follow the preview.
   Creating a project confirms its name and notification preference locally; editing either clears
   the confirmation, and the draft survives changes between narrow and wide layouts.
-- Examples provides interactive release, catalog-health, and contributor-profile patterns,
+- Create hosts the creative editor. Normal entry resumes the latest experiment stored under
+  `studio.last`; **Remix in Create** in the Dots, Motion, Photos, and Data studios opens it with
+  that studio's current settings as an `effect|amount|tone` seed. Select an effect and drag its
+  center. Scrub the timeline or compare linear timing with a custom curve. Save keeps a local
+  preset. SwiftUI code copies a call to the playground's StudioCreator view.
+- Explore provides interactive release, catalog-health, and contributor-profile patterns,
   including loading, empty, error, success, disabled, validation, and destructive states.
   The Motion pattern adds expandable content, simulated save feedback, and a native sheet. Demo
   effects respect Reduce Motion and a local reduction toggle; sheet presentation follows the system.
-- Components opens a searchable directory grouped by category. Wide content panes show two
+- Library opens a searchable directory grouped by category. Wide content panes show two
   columns of component rows; narrow panes retain one. Select a row to try its
   focused example, then return to the same search and category. Deterministic `--component` launches
   continue to render examples directly for screenshot automation.
@@ -107,6 +113,15 @@ The same editable preview remains available at every width. Deterministic `--com
 The preview is local and in-memory: Create confirms the entered project name without creating a
 persisted project.
 
+Home opens with the **Lumen Studio** wordmark, the release mark, and a live preview of the latest
+Create experiment over a live accent dot field. The preview and **Start creating** open Create. Presses
+ripple through the dots, and Reduce Motion keeps the field still. Below it, a component search,
+favorites and recent pages, the **New in 7.2** highlights and the **Studios** lead to five focused
+pages: **Dots**, **Motion**, **Photos**, **Data** and **Appearance**. A studio replaces Home in place.
+Back, Escape or choosing Home again returns to it with drafts intact. Each studio links to its catalog
+examples. Favorites and recent pages last for the session only. Home and the studios follow the
+app-wide English or Spanish choice in Settings. They start in the reader's first preferred language.
+
 For a local Mac app with the Lumen icon, application name, About metadata, and native menus:
 
 ```bash
@@ -126,8 +141,8 @@ renames Swift package resource bundles, causing their asset catalogs to collide 
 catalog and leaving shared icons blank. The build command verifies distinct identifiers before
 signing. The default App Store identifier remains unchanged.
 
-The Navigate menu supports **Command-1** through **Command-4** for Home, Examples, Components, and
-Settings. **Command-comma** opens Settings in the active playground window. The View menu provides
+The Navigate menu supports **Command-1** through **Command-5** for Home, Explore, Create, Library,
+and Settings. **Command-comma** opens Settings in the active playground window. The View menu provides
 the native sidebar toggle, and Help links to the playground guide and component documentation.
 Navigation commands are disabled in deterministic component captures, while a native Mac sheet or
 alert is presented, and when no gallery window is active. Each window keeps its own destination and theme controls.
@@ -329,7 +344,7 @@ The Mac sidebar uses quiet Lumen buttons with a neutral selected surface, a smal
 and full-strength label colors. Selection, hover, and keyboard focus have distinct treatments;
 the selected destination is also exposed to assistive technology. Descriptions wrap at narrow
 sidebar widths, and the header keeps the release below the app name instead of crowding a badge
-beside it. Up/Down moves between focused destinations; Command-1 through Command-4 still work.
+beside it. Up/Down moves between focused destinations; Command-1 through Command-5 still work.
 
 Keep row fill, text, and icon colors under the same owner. Native `List(selection:)` can supply
 an operating-system accent fill while `LumenText` and `LumenIcon` retain their explicit semantic
@@ -348,9 +363,11 @@ themes, wrapping, and selection geometry; run them at the repository's validatio
 
 Every catalog entry accepts a launch filter so visual evidence is deterministic. In Xcode, add
 `--component` and a component name such as `Navigation bar` to the scheme's launch arguments.
-Filtered launches open Components directly rather than the four-destination application shell.
-For deterministic full-page verification, pass `--destination` with `home`, `examples`,
-`components`, or `settings`; `--component` continues to take precedence when both are supplied.
+Filtered launches open the component catalog directly rather than the five-destination application
+shell. For deterministic full-page verification, pass `--destination` with `home`, `examples`,
+`create`, `components`, or `settings`; `--component` continues to take precedence when both are supplied.
+Add `--studio` with `dots`, `motion`, `photos`, `data` or `appearance` to open a Home studio, and
+`--language es` or `--language en` to fix the copy language.
 
 To build the iOS playground, boot the first available iPhone simulator, and capture one PNG for
 each component usage:

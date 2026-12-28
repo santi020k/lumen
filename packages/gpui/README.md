@@ -35,6 +35,11 @@ AI workbench widgets and dot components.
 
 ## Install
 
+On Linux and FreeBSD, check your application's desktop backend for
+[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
+zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
+in your workspace root. Cargo does not inherit patches from libraries.
+
 Use stable Rust for `gpui-kit` 1.0. The Linux backend depends on `oo7`, which requires Rust 1.95
 or newer. Install the published crate from crates.io.
 
@@ -48,12 +53,16 @@ The `Cargo.toml` example below uses Lumen 7. For an app that stays on v6, use th
 ```toml
 [dependencies]
 gpui-kit = "1.0"
-lumen-gpui = "7.1"
+lumen-gpui = "7.2"
 ```
 
 The `fonts` and `icons` features are on by default. Turn them off with
 `default-features = false` to leave the fonts and Lucide SVGs out of the binary; the presets then
 fall back to the system font.
+
+Run the examples and tests from the
+[GitHub checkout](https://github.com/santi020k/lumen/tree/v7.1.0/packages/gpui).
+The published crate includes only the library and its documentation.
 
 ## Usage
 
@@ -278,7 +287,7 @@ let mode = Segmented::new("view")
 | `SidebarItem`      | Mark a destination as current and add a description, icon or badge.                                         |
 | `Badge`            | Pair a short label with a variant and an optional dot.                                                      |
 | `Spinner`          | Give it a label to announce progress or leave it decorative beside visible text.                            |
-| `Progress`         | Pass a value, maximum and optional value label.                                                             |
+| `Progress`         | Use `.segments(8)` for equal cells, or keep the continuous bar. Both accept a maximum and value label.      |
 | `StatusDot`        | Set a tone and provide a label if nearby text doesn't name the state.                                       |
 | `Empty`            | Provide a title, description and an optional action.                                                        |
 | `Alert`            | Present a status or error with a title, description and optional icon.                                      |
@@ -452,7 +461,7 @@ stops at either end. Use `labels` for the button names, `tooltips` for app short
 `value_label` for the announced position. A `center` element can replace the count with a
 `DropdownMenu` that jumps straight to an item.
 
-The [comparison example](examples/comparison.rs) combines these controls with a toolbar that
+The [comparison example](https://github.com/santi020k/lumen/blob/v7.1.0/packages/gpui/examples/comparison.rs) combines these controls with a toolbar that
 collapses to a menu on narrow windows. Run it with sample content, or append
 `-- before.png after.png next.png` to compare successive local images.
 

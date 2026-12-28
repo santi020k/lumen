@@ -55,32 +55,21 @@ const num = (value: number, digits = 2): string => {
   return rounded === 0 ? '0' : String(rounded)
 }
 
-const escapeXml = (value: string): string => {
-  let out = ''
-
-  for (const char of value) {
-    switch (char) {
+const escapeXml = (value: string): string =>
+  value.replace(/[&<>"']/gu, character => {
+    switch (character) {
       case '&':
-        out += '&amp;'
-        break
+        return '&amp;'
       case '<':
-        out += '&lt;'
-        break
+        return '&lt;'
       case '>':
-        out += '&gt;'
-        break
+        return '&gt;'
       case '"':
-        out += '&quot;'
-        break
-      case "'":
-        out += '&apos;'
-        break
+        return '&quot;'
       default:
-        out += char
+        return '&apos;'
     }
-  }
-  return out
-}
+  })
 
 const isCombining = (code: number): boolean =>
   (code >= 0x300 && code <= 0x36f) ||

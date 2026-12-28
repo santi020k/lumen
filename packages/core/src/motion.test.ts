@@ -160,6 +160,40 @@ test('reducing motion mid-animation settles immediately', async () => {
   expect(await result).toBe('skipped')
 })
 
+test('an ancestor that reduces motion mid-animation settles immediately', async () => {
+  const fixture = createFixture()
+  const section = document.createElement('section')
+  document.body.append(section)
+  section.append(fixture.element)
+  const result = animateLumenPresence(fixture.element)
+  expect(fixture.animate).toHaveBeenCalledTimes(1)
+  section.dataset.uiMotion = 'reduce'
+  expect(await result).toBe('skipped')
+  expect(fixture.animation.cancel).toHaveBeenCalledTimes(1)
+})
+
+test('a calm ancestor scope mid-animation leaves the animation running', async () => {
+  const fixture = createFixture()
+  const section = document.createElement('section')
+  document.body.append(section)
+  section.append(fixture.element)
+  const result = animateLumenPresence(fixture.element)
+  section.dataset.uiMotion = 'calm'
+  await Promise.resolve()
+  expect(fixture.animation.cancel).not.toHaveBeenCalled()
+  fixture.finish()
+  expect(await result).toBe('finished')
+})
+
+test('a preference query without change events still animates', async () => {
+  const fixture = createFixture()
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  const result = animateLumenPresence(fixture.element)
+  expect(fixture.animate).toHaveBeenCalledTimes(1)
+  fixture.finish()
+  expect(await result).toBe('finished')
+})
+
 test('a new request cancels the previous animation on the same element', async () => {
   const fixture = createFixture()
   const secondAnimation = createFixture()

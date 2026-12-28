@@ -61,7 +61,9 @@ const readDotGlobeLand = (): LandDot[] => {
 
   for (const [row, runs] of rows.entries()) {
     const latitude = north - row * step
-    const columns = Math.max(1, Math.round((360 * Math.cos(latitude * radian)) / step))
+    const radius = Math.cos(latitude * radian)
+    const z = Math.sin(latitude * radian)
+    const columns = Math.max(1, Math.round((360 * radius) / step))
     let column = 0
 
     for (const run of runs.split(' ')) {
@@ -71,8 +73,11 @@ const readDotGlobeLand = (): LandDot[] => {
 
       if (country) {
         for (let index = 0; index < length; index += 1) {
+          const longitude = (-180 + ((column + index + 0.5) * 360) / columns) * radian
           dots.push({
-            ...toPoint(-180 + ((column + index + 0.5) * 360) / columns, latitude),
+            x: radius * Math.cos(longitude),
+            y: radius * Math.sin(longitude),
+            z,
             country,
             delay: random() * 0.7,
             far: 0.2 + random() * 0.7,

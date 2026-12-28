@@ -58,6 +58,31 @@ const sections = normalizePageNavigation(items === false ? [] : (items ?? []))
   import { collectDocsPageSections, getActivePageSection } from '../lib/docs-page-navigation'
 
   let cleanups: (() => void)[] = []
+  let initialized: { content: HTMLElement; roots: HTMLElement[] } | undefined
+
+  // Every rail measures in one shared frame, all reads before any writes, to avoid forced layouts.
+  type MeasureTask = () => (() => void) | undefined
+
+  const pendingMeasures = new Set<MeasureTask>()
+  let sharedFrame = 0
+
+  const flushMeasures = (): void => {
+    sharedFrame = 0
+
+    const tasks = Array.from(pendingMeasures)
+
+    pendingMeasures.clear()
+
+    const writes = tasks.map(task => task())
+
+    for (const write of writes) write?.()
+  }
+
+  const scheduleMeasure = (task: MeasureTask): void => {
+    pendingMeasures.add(task)
+
+    if (!sharedFrame) sharedFrame = requestAnimationFrame(flushMeasures)
+  }
 
   const populateNavigation = (root: HTMLElement, content: HTMLElement, list: HTMLOListElement): void => {
     if (root.dataset.automatic !== 'true') return
@@ -104,7 +129,6 @@ const sections = normalizePageNavigation(items === false ? [] : (items ?? []))
     })
 
     const events = new AbortController()
-    let frame = 0
 
     const getReadingLine = (): number => {
       const bar = root.closest<HTMLElement>('.docs-mobile-navigation-bar, .docs-page-rail')
@@ -128,23 +152,30 @@ const sections = normalizePageNavigation(items === false ? [] : (items ?? []))
       return lastVisible ?? getActivePageSection(positions, getReadingLine())
     }
 
-    const updateCurrent = (): void => {
-      frame = 0
-
-      const activeId = getActiveId()
-
+    const applyCurrent = (activeId: string | undefined): void => {
       for (const section of sections) {
-        if (section.id === activeId) {
-          section.link.setAttribute('aria-current', 'location')
+        const active = section.id === activeId
 
-          if (current) current.textContent = section.link.textContent
-        } else section.link.removeAttribute('aria-current')
+        if (active && section.link.getAttribute('aria-current') !== 'location') {
+          section.link.setAttribute('aria-current', 'location')
+        } else if (!active && section.link.hasAttribute('aria-current')) section.link.removeAttribute('aria-current')
+
+        if (active && current && current.textContent !== section.link.textContent) {
+          current.textContent = section.link.textContent
+        }
       }
     }
 
-    const scheduleUpdate = (): void => {
-      if (!frame) frame = requestAnimationFrame(updateCurrent)
+    const measureCurrent: MeasureTask = () => {
+      // The other variant is hidden at this breakpoint; a resize measures it once it shows.
+      if (root.getClientRects().length === 0) return
+
+      const activeId = getActiveId()
+
+      return () => applyCurrent(activeId)
     }
+
+    const scheduleUpdate = (): void => scheduleMeasure(measureCurrent)
 
     list.addEventListener('click', event => {
       if (!(event.target instanceof Element)) return
@@ -184,7 +215,7 @@ const sections = normalizePageNavigation(items === false ? [] : (items ?? []))
 
     window.addEventListener('hashchange', scheduleUpdate, { signal: events.signal })
 
-    updateCurrent()
+    scheduleUpdate()
 
     // Automatically generated anchors must also work when opened directly in a new tab.
     if (root.dataset.docsPageNavigation === 'bar' && root.dataset.automatic === 'true' && location.hash) {
@@ -196,20 +227,36 @@ const sections = normalizePageNavigation(items === false ? [] : (items ?? []))
     return () => {
       events.abort()
 
-      cancelAnimationFrame(frame)
+      pendingMeasures.delete(measureCurrent)
     }
   }
 
-  const initializePageNavigation = (): void => {
+  const resetPageNavigation = (): void => {
     for (const cleanup of cleanups) cleanup()
 
     cleanups = []
 
+    initialized = undefined
+  }
+
+  const initializePageNavigation = (): void => {
     const content = document.querySelector<HTMLElement>('.docs-content')
+    const roots = Array.from(document.querySelectorAll<HTMLElement>('[data-docs-page-navigation]'))
+
+    // The first astro:page-load follows the initial run on the same document; skip identical roots.
+    if (
+      initialized?.content === content &&
+      initialized.roots.length === roots.length &&
+      initialized.roots.every((root, index) => root === roots[index])
+    ) return
+
+    resetPageNavigation()
 
     if (!content) return
 
-    for (const root of document.querySelectorAll<HTMLElement>('[data-docs-page-navigation]')) {
+    initialized = { content, roots }
+
+    for (const root of roots) {
       const list = root.querySelector<HTMLOListElement>('[data-docs-page-links]')
 
       if (!list) continue
@@ -231,11 +278,7 @@ const sections = normalizePageNavigation(items === false ? [] : (items ?? []))
 
   document.addEventListener('astro:page-load', initializePageNavigation)
 
-  document.addEventListener('astro:before-swap', () => {
-    for (const cleanup of cleanups) cleanup()
-
-    cleanups = []
-  })
+  document.addEventListener('astro:before-swap', resetPageNavigation)
 </script>
 
 <style>

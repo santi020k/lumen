@@ -974,7 +974,7 @@ Theme the indicator with public custom properties instead of overriding internal
 `--ui-disclosure-indicator-background`, `--ui-disclosure-indicator-background-open`,
 `--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
 `--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
-The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
+The plus morph and the built-in open and close transitions respect reduced motion.
 
 ## Threads
 
@@ -1047,7 +1047,7 @@ JavaScript and with reduced motion.
 <p><SplitText by="line" duration="entrance" text="A long statement that rises one line at a time." trigger="visible" /></p>
 ```
 
-With the optional motion stylesheet, native `Collapsible` and `Accordion` content smoothly expands and collapses in browsers supporting
+By default, native `Collapsible` and `Accordion` content smoothly expands and collapses in browsers supporting
 `::details-content` and `interpolate-size`. Other browsers retain the immediate native toggle.
 Dialogs, drawers, sheets, menus, and toasts retain their existing shared-token transitions.
 
@@ -1189,6 +1189,27 @@ motion, so make 1 the intended static appearance.
   border-start-end-radius: calc((1 - var(--ui-view-progress)) * 4rem);
 }
 ```
+
+For a full-width curved edge, set `data-curve="top"`, `"bottom"` or `"both"`. Edges reserve
+space for their deepest point, follow scrolling independently and stay curved when motion is off.
+Use [Motion Studio](https://lumen.santi020k.com/docs/motion-playground#motion-studio) to tune the
+shape and preview `SplitText` effects. Choose `trigger="visible"` for a single entrance or combine
+`trigger="none"` and `data-scrub="true"` to follow the scroll in both directions.
+
+```astro
+<ViewProgress as="section" data-curve="top" data-surface="surface" style="--ui-curve-depth: 6rem; --ui-curve-range: 80vh">
+  <SplitText as="h2" text="Selected work" by="char" data-effect="wave" trigger="visible" />
+</ViewProgress>
+```
+
+To round an element you already have, import `@santi020k/lumen-core/styles/motion.css` and add
+`data-ui-curve` for the top edge or `data-ui-curve-end` for the bottom edge. They change only the
+border radius, never the padding. Set the depth range with `--ui-curve-flat` and `--ui-curve-deep`,
+and the scroll distance with `--ui-curve-range`. The bottom edge reads `--ui-curve-end-flat`,
+`--ui-curve-end-deep` and a full animation range in `--ui-curve-end-range`. A revealed link can keep its own hover color with
+`transition: color 150ms, var(--ui-reveal-transition, opacity 0s)`. In a section with a `DotField`
+backdrop, mark a button with `data-ui-dot-ripple`. Each activation sends one ripple from
+its center, even with `interactive={false}`. Other clicks still don't ripple a non-interactive field.
 
 ## Route motion
 
@@ -1954,10 +1975,9 @@ selection underline, a rising water level or a flowing reveal. Mount `UIPrimitiv
 
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
-Import `@santi020k/lumen/styles/motion.css` alongside the base stylesheet to opt into native
-disclosure height transitions and the CSS reduction scope. This small optional stylesheet works
-with Astro, React, and Elements and keeps those effects out of the default stylesheet. The presence
-helper's system and local reduced-motion checks work without this CSS import.
+Disclosure height transitions ship with the component styles. Import
+`@santi020k/lumen/styles/motion.css` for a broader CSS reduction scope across Astro, React and
+Elements. The presence helper's system and local reduced-motion checks work without this import.
 
 ## Device demonstrations
 
@@ -2138,6 +2158,12 @@ empty, settled table shows one full-width row with `emptyLabel` (default “No r
 
 Inside rows, `Avatar` accepts `size="sm" | "md" | "lg"`, and `Badge` adds the soft brand
 `variant="info"` and `dot` for a leading status dot.
+
+For a rounded-square portrait use `<Avatar fallback="LU" data-ui-rounded="true" />`.
+Split a linear bar into eight cells with `<Progress value={62.5} data-ui-segmented="true" />`.
+Set the CSS property `--ui-progress-segments` to a whole number from 1 to 24 to customize the count.
+The mask leaves the value label intact. Liquid progress keeps its circular shape.
+These attributes also work on the React, Elements and Dioxus web components.
 
 ## Editorial prose
 

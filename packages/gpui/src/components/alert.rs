@@ -1,11 +1,11 @@
 //! `Alert`, like Lumen's web and Dioxus `Alert`.
 
-use gpui_kit::component::{ActiveTheme as _, Icon, Sizable as _, h_flex, v_flex};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     AnyElement, App, IntoElement, ParentElement, RenderOnce, SharedString, Styled as _, Window,
     div, px,
 };
+use gpui_component::{ActiveTheme as _, Icon, Sizable as _, h_flex, v_flex};
 
 use super::{ink_soft, mix};
 
@@ -139,7 +139,7 @@ impl RenderOnce for Alert {
                         this.child(
                             div()
                                 .text_sm()
-                                .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
                                 .text_color(accent)
                                 .child(title),
                         )

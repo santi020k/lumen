@@ -4531,7 +4531,7 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
 name = "lumen-dioxus"
-version = "7.1.0"
+version = "7.2.0"
 dependencies = [
  "dioxus",
  "dioxus-ssr",
@@ -9793,9 +9793,7 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "4.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bb97012beadd29e654708a0fdb4c84bc046f537aecfde2c3ee0a9e4b4d48c725"
+version = "4.4.0+lumen.1"
 dependencies = [
  "async-broadcast",
  "async-executor",

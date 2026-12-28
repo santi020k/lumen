@@ -1,11 +1,15 @@
 import type { DotComposition } from './dot-composition.js'
 import { clampDot, createDotRandom } from './dot-model.js'
+import { pictureCount, pictureMatte, pictureSample } from './dot-picture.js'
 
 export interface DotPoint {
   x: number
   y: number
   z: number
   color?: string
+  radius?: number
+  glint?: number
+  wave?: (seconds: number) => { x: number; y: number }
 }
 export interface DotParticle extends DotPoint {
   fit: number
@@ -70,10 +74,100 @@ const raster = (art: DotComposition) => {
   return points
 }
 
-export const sampleDotParticles = (art: DotComposition, count: number) => {
+// Grade the sampled colors once, before animation. Keep the neutral path
+// byte-for-byte identical for older saved scenes.
+const saturate = (red: number, green: number, blue: number, amount: number) => {
+  if (amount === 1) return (red << 16) + (green << 8) + blue
+  const gray = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+  const channel = (v: number) => Math.min(255, Math.max(0, Math.round(gray + amount * (v - gray))))
+  return (channel(red) << 16) + (channel(green) << 8) + channel(blue)
+}
+
+// Nearby samples share a wave. The same bands can move together in SVG
+// without duplicating thousands of paths for every animation frame.
+const imageWind = (art: DotComposition) => {
+  const angle = (((art.flowDirection ?? 0) % 360) / 360) * tau
+  const dx = cos(angle),
+    dy = sin(angle)
+  const strength = art.flow ?? 0
+  const rate = (tau * Math.max(1, Math.round((art.seconds * art.speed) / 4))) / art.seconds
+  const bands = Array.from({ length: strength ? 97 : 0 }, (_, i) => {
+    const depth = i / 96
+    const phase = 9 * depth
+    const amplitude = strength * depth ** 2 * 0.16
+    const forward = amplitude * 0.42
+    const lateral = amplitude * (0.78 + 0.22 * cos(phase))
+    const x = dx * forward - dy * lateral
+    const y = dy * forward + dx * lateral
+    const start = sin(phase)
+    // All samples in this wind band move together. Cache just the last requested time.
+    let last = Number.NaN
+    let offset = { x: 0, y: 0 }
+    return (seconds: number) => {
+      if (seconds !== last) {
+        const shift = sin(phase - seconds * rate) - start
+        offset = { x: x * shift, y: y * shift }
+        last = seconds
+      }
+      return offset
+    }
+  })
+  return { dx, dy, bands }
+}
+
+const picturePoint = (
+  art: DotComposition,
+  index: number,
+  palette: string[],
+  wind: ReturnType<typeof imageWind>,
+  matte?: ReturnType<typeof pictureMatte>
+): DotPoint => {
+  const { x, y, radius, rgb, glint } = pictureSample(art.pixels, index)
+  const red = rgb >>> 16,
+    green = (rgb >>> 8) & 255,
+    blue = rgb & 255
+  const light = Math.max(red, green, blue) / 255
+  const tint = art.tint ?? 0
+  // Warm and violet Afterglow samples can both have a full color channel.
+  // Their packed highlights preserve detail across the whole palette.
+  const tone = art.imageStyle === 'afterglow' && glint !== undefined ? 0.76 * glint + 0.24 * light : light
+  const mapping = palette[Math.round(tone * 100)] ?? '#ffffff'
+  const grade = (v: number, offset: number) => {
+    const target = tint ? Number.parseInt(mapping.slice(offset, offset + 2), 16) * light : 0
+    const value = (v * (1 - tint) + target * tint) / 255
+    return Math.round(255 * clampDot(((value - 0.5) * (art.contrast ?? 1) + 0.5) * (art.exposure ?? 1)))
+  }
+  const color = saturate(grade(red, 1), grade(green, 3), grade(blue, 5), art.saturation ?? 1)
+  const mask = light < (art.cutoff ?? 0) ? 0 : (matte?.(x, y, red, green, blue) ?? 1)
+  // The same sample keeps its position as density changes. Most dots stay
+  // close to the image and a few trail off downwind.
+  const { dx, dy, bands } = wind
+  const along = 511.5 + (x - 511.5) * dx + (y - 511.5) * dy
+  const wave = bands[Math.round(clampDot((along - 145) / 878) * 96)]
+  let spread = 0
+  if (art.dispersion) {
+    const drift = ((Math.imul(index + 1, 2654435761) >>> 0) / 4294967296) ** 6
+    spread = art.dispersion ** 2 * drift * clampDot((along - 380) / 420) ** 2
+  }
+  const rise = spread ? spread * (Math.sin(index * 37) * 0.22 - 0.14) : 0
+  return {
+    x: x / 511.5 - 1 + dx * spread - dy * rise,
+    y: y / 511.5 - 1 + dy * spread + dx * rise,
+    ...(wave ? { wave } : {}),
+    z: 0,
+    radius: radius * mask * (1 - 0.65 * spread),
+    glint: (glint ?? light) * (art.brilliance ?? 0),
+    color: `#${color.toString(16).padStart(6, '0')}`
+  }
+}
+
+export const sampleDotParticles = (art: DotComposition, count: number, palette: string[] = []) => {
   const random = createDotRandom(7567)
   let source: DotPoint[] = []
-  if (art.pattern === 'image' || art.pattern === 'icon' || art.pattern === 'signature') {
+  const detail = art.pattern === 'image' ? pictureCount(art.pixels) : 0
+  const wind = detail ? imageWind(art) : undefined
+  const matte = detail && art.backdrop ? pictureMatte(art.pixels, detail, art.backdrop) : undefined
+  if (!detail && (art.pattern === 'image' || art.pattern === 'icon' || art.pattern === 'signature')) {
     for (let j = 0; j < art.pixels.length; j += 10) {
       const point = {
         x: Number.parseInt(art.pixels.slice(j, j + 2), 16) / 127.5 - 1,
@@ -101,9 +195,318 @@ export const sampleDotParticles = (art: DotComposition, count: number) => {
       a = random(),
       b = random(),
       c = random()
-    const original = source[Math.floor(((i + a) * source.length) / count)]
+    const original = wind
+      ? picturePoint(art, Math.floor(((i + a) * detail) / count), palette, wind, matte)
+      : source[Math.floor(((i + a) * source.length) / count)]
     return { x: 0, y: 0, z: 0, ...original, fit: 1 / height, u, a, b, c }
   })
+}
+
+type DotShape = (p: DotParticle, index: number) => void
+type DotProjector = (p: DotParticle, index: number) => DotPoint
+
+const latCos = new Float64Array(17),
+  latSin = new Float64Array(17)
+for (let i = 0; i < 17; i++) {
+  const lat = (i / 16 - 0.5) * Math.PI
+  latCos[i] = cos(lat)
+  latSin[i] = sin(lat)
+}
+const ringCos = new Float64Array(5),
+  ringSin = new Float64Array(5)
+for (let i = 0; i < 5; i++) {
+  const ring = (i * tau) / 5
+  ringCos[i] = cos(ring)
+  ringSin[i] = sin(ring)
+}
+
+const cameraPatterns = new Set(['knot', 'torus', 'galaxy', 'black-hole', 'sphere', 'globe', 'breathing'])
+
+/**
+ * Prepare the shape, camera and grid once per frame. Keep the order of
+ * floating-point operations stable for snapshots and exported animations.
+ */
+export const createDotProjector = (art: DotComposition, n: number, time: number, aspect: number): DotProjector => {
+  const t = time * art.speed,
+    angle = t * art.rotation
+  const wave = art.amplitude
+  const { scale, turbulence, gravity, pattern } = art
+  const still = !turbulence && !gravity
+  // Reuse the three coordinates while projecting one point at a time.
+  let x = 0,
+    y = 0,
+    z = 0
+
+  const shapeFor = (): DotShape | undefined => {
+    switch (pattern) {
+      case 'text':
+      case 'magnet':
+      case 'liquid':
+      case 'signature': {
+        const liquid = pattern === 'liquid',
+          t2 = t * 2
+        const signature = pattern === 'signature' && t > 0,
+          reveal = Math.min(1, (t % 5) * 0.55 + 0.02)
+        return p => {
+          const fit = Math.min(aspect, p.fit)
+          x *= fit
+          y *= fit
+          if (liquid) y += 0.12 * sin(5 * x + t2) * wave
+          if (signature && p.u > reveal) z = -2
+        }
+      }
+      case 'sphere':
+      case 'breathing': {
+        const expansion = pattern === 'breathing' ? 0.88 + sin(t * 1.8) * 0.12 : 1
+        return (p, index) => {
+          const v = 1 - 2 * p.u,
+            r = Math.sqrt(1 - v * v),
+            lon = index * 2.399963 + angle
+          x = cos(lon) * r * expansion
+          y = v * expansion
+          z = sin(lon) * r * expansion
+        }
+      }
+      case 'globe': {
+        return (p, index) => {
+          const k = index % 17,
+            turn = tau * p.u + angle,
+            lc = latCos[k] ?? 0
+          x = lc * cos(turn)
+          y = latSin[k] ?? 0
+          z = lc * sin(turn)
+        }
+      }
+      case 'heart':
+        return p => {
+          const phi = tau * p.u
+          x = sin(phi) ** 3 * (0.82 + 0.18 * p.b)
+          y = (-(13 * cos(phi) - 5 * cos(2 * phi) - 2 * cos(3 * phi) - cos(4 * phi)) / 17) * (0.82 + 0.18 * p.b)
+        }
+      case 'knot':
+        return p => {
+          const phi = tau * p.u
+          const path = phi * 2 + angle
+          const r = 0.65 + 0.29 * cos(3 * phi) + 0.09 * (p.a - 0.5)
+          x = r * cos(path)
+          y = r * sin(path)
+          z = 0.42 * sin(3 * phi) + 0.09 * (p.b - 0.5)
+        }
+      case 'torus':
+        return (p, index) => {
+          const path = tau * p.u + angle
+          const r = 0.69 + 0.27 * cos(index * 2.4)
+          x = r * cos(path)
+          y = r * sin(path)
+          z = 0.27 * sin(index * 2.4)
+        }
+      case 'helix': {
+        const spin = angle * 2
+        return (p, index) => {
+          const phase = tau * p.u * 2.7 + spin
+          const strand = index % 2 ? 0.54 : -0.54
+          const r = index % 5 === 0 ? (p.b - 0.5) * 1.1 : strand
+          x = (p.u - 0.5) * 2 * aspect
+          y = r * cos(phase)
+          z = r * sin(phase)
+        }
+      }
+      case 'galaxy':
+      case 'black-hole': {
+        const black = pattern === 'black-hole'
+        return (p, index) => {
+          const r = Math.sqrt(p.a)
+          const arm = ((index % 4) * tau) / 4 + 8 * r + angle / (0.3 + r) + p.b * 0.5
+          const radius = black ? 0.32 + r * 0.92 : r * 1.32
+          x = cos(arm) * radius
+          y = sin(arm) * radius
+          z = (p.c - 0.5) * 0.13
+        }
+      }
+      case 'orbit': {
+        return (p, index) => {
+          const turn = tau * p.u + angle
+          const tc = cos(turn),
+            ts = sin(turn),
+            rc = ringCos[index % 5] ?? 0,
+            rs = ringSin[index % 5] ?? 0
+          x = tc * rc - ts * 0.38 * rs
+          y = tc * rs + ts * 0.38 * rc
+          z = ts
+        }
+      }
+      case 'ribbon': {
+        // Traverse the folds in rows, with a slower traveling wave across the width.
+        // Outer strands shed individual sparks instead of ending in a hard edge.
+        const cols = Math.max(2, Math.round(Math.sqrt(n * aspect * 3.45)))
+        const rowSpan = Math.max(1, Math.ceil(n / cols) - 1),
+          colSpan = cols - 1
+        const sway = 0.34 * sin(t * 0.8),
+          twist = 0.85 * sin(angle)
+        // Consecutive samples usually share a row, even when density skips some indices.
+        let row = -1,
+          v = 0,
+          edgePower = 0,
+          rowDepth = 0
+        return (p, index) => {
+          const nextRow = Math.floor(index / cols)
+          if (row !== nextRow) {
+            row = nextRow
+            v = row / rowSpan
+            edgePower = Math.abs(v * 2 - 1) ** 12
+            rowDepth = 0.32 * sin(v * tau * 3 + t)
+          }
+          const spray = edgePower * (0.22 + p.c * 1.6)
+          const s = (index % cols) / colSpan + (p.a - 0.5) * (0.001 + spray * 0.15)
+          const turn = 6.6 * s + 1.85 * v + sway
+          const fold = 11 * s - 4.1 * v + 1.12 + twist
+          x = (s - 0.5) * 2.62 * aspect
+          y =
+            wave * (0.5 * sin(turn - 2.42) + 0.26 * sin(fold - 0.6) + 0.13 * cos(3 * turn - 3.8 * v + t)) +
+            (v - 0.5) * 1.21 +
+            (p.b - 0.5) * (0.008 + spray * 1.95)
+          z = 0.48 * cos(turn - 2.42) - 0.49 * cos(fold) + rowDepth - spray * 0.44
+        }
+      }
+      case 'terrain':
+      case 'spectrum':
+      case 'wave':
+      case 'aurora': {
+        const cols = Math.ceil(Math.sqrt(n * aspect * 2.2))
+        const colSpan = cols - 1,
+          rows = Math.ceil(n / cols)
+        let col = 0,
+          row = 0
+        const place = (index: number) => {
+          col = (index % cols) / colSpan
+          row = Math.floor(index / cols) / rows
+          x = (col * 2 - 1) * aspect * 1.09
+          z = (row - 0.5) * 1.6
+        }
+        if (pattern === 'terrain') {
+          const drift = t * 0.48
+          return (_, index) => {
+            place(index)
+            y = 0.3 * wave * sin(3 * x + t) * cos(4 * z + drift) + z * 0.76
+          }
+        }
+        if (pattern === 'aurora')
+          return (_, index) => {
+            place(index)
+            y = (row - 0.5) * 1.6 + wave * 0.38 * sin(x * 3 + row * 3 + t) + 0.19 * cos(t + x * 7)
+          }
+        const shimmer = t * 0.7
+        return (_, index) => {
+          place(index)
+          y = (row - 0.5) * 0.9 + wave * (0.55 * sin(col * 6.4 + row * 2.7 - t) + 0.23 * cos(col * 4.8 + shimmer))
+        }
+      }
+      case 'fingerprint': {
+        const swirl = 0.2 * sin(t)
+        return p => {
+          const r = 0.14 + 0.86 * p.a,
+            turn = tau * p.u * 18 + swirl
+          x = r * cos(turn)
+          y = r * sin(turn) + 0.15 * sin(x * 5)
+          x = Math.round(x * 23) / 23
+        }
+      }
+      case 'rain':
+        return p => {
+          x = (Math.floor(p.a * 45) / 22 - 1) * aspect
+          y = ((p.b + t * (0.19 + 0.3 * p.c)) % 1) * 2.7 - 1.35
+          z = p.c - 0.6
+        }
+      case 'fireworks': {
+        const baseX = new Float64Array(5),
+          baseY = new Float64Array(5),
+          bloom = new Float64Array(5),
+          lift = new Float64Array(5),
+          depth = new Float64Array(5)
+        for (let group = 0; group < 5; group++) {
+          const age = (t * 0.62 + group * 0.22) % 1
+          baseX[group] = sin(group * 7) * aspect * 0.62
+          baseY[group] = cos(group * 3) * 0.42
+          bloom[group] = 1 - (1 - age) ** 3
+          lift[group] = age * age * 0.47
+          depth[group] = 0.8 - age * 1.8
+        }
+        return (p, index) => {
+          const group = index % 5
+          const r = (bloom[group] ?? 0) * p.c
+          x = (baseX[group] ?? 0) + r * cos(p.a * tau)
+          y = (baseY[group] ?? 0) + r * sin(p.a * tau) + (lift[group] ?? 0)
+          z = depth[group] ?? 0
+        }
+      }
+      case 'starfield':
+      case 'fireflies':
+      case 'network': {
+        const starfield = pattern === 'starfield',
+          rush = t * 0.28,
+          flicker = t * 2
+        return p => {
+          const { a, b, c } = p
+          const zoom = starfield ? 1 + ((rush + c) % 1) ** 2 : 1
+          const phase = t * (0.35 + c)
+          x = ((a - 0.5) * 2.4 + 0.12 * sin(phase)) * aspect * zoom
+          y = ((b - 0.5) * 2.4 + 0.13 * cos(phase + c * 4)) * zoom
+          z = 0.78 * sin(c * 66 + flicker)
+        }
+      }
+      case 'audio': {
+        const progress = time / art.seconds,
+          { levels } = art,
+          pulse = t * 2
+        return p => {
+          x = (2 * p.u - 1) * aspect
+          const level =
+            levels[Math.floor(((progress + p.u * 0.13) % 1) * levels.length)] ?? 0.45 + 0.34 * sin(t + x * 4)
+          y = (p.b - 0.5) * 2 * wave * level
+          z = 0.58 * cos(x * 8 + pulse)
+        }
+      }
+      default:
+        return undefined
+    }
+  }
+  const shape = shapeFor()
+
+  const camera = cameraPatterns.has(pattern)
+  const tilt = pattern === 'black-hole' ? 1.27 : 0.65 + 0.32 * sin(angle)
+  const tiltCos = cos(tilt),
+    tiltSin = sin(tilt)
+
+  const noise = turbulence * 0.15
+  const shakeX = 4 * t,
+    shakeY = 3 * t,
+    hop = t * 2
+
+  return (p, index) => {
+    const drift = p.wave?.(time)
+    const startX = p.x + (drift?.x ?? 0),
+      startY = p.y + (drift?.y ?? 0)
+    if (p.radius !== undefined && still) return { x: scale * startX, y: scale * startY, z: 0 }
+    x = startX
+    y = startY
+    z = 0
+    shape?.(p, index)
+    if (camera) {
+      const depth = z * tiltCos - y * tiltSin
+      y = y * tiltCos + z * tiltSin
+      z = depth
+      const perspective = 3.8 / (3.8 - z)
+      x *= perspective
+      y *= perspective
+    }
+    // Disabled effects add a signed zero; only a zero coordinate can observe its sign.
+    let outX = x,
+      outY = y
+    if (noise !== 0 || x === 0) outX = x + noise * sin(shakeX + p.b * 45)
+    if (noise !== 0 || y === 0) outY = y + noise * cos(shakeY + p.c * 57)
+    if (gravity !== 0 || outY === 0) outY += gravity * (0.45 + 0.25 * sin(hop + p.a * tau))
+    return { x: scale * outX, y: scale * outY, z: clampDot(z, -2, 1) }
+  }
 }
 
 /** Positions are centered on the stage. The z axis projects toward the viewer. */
@@ -115,169 +518,3 @@ export const projectDot = (
   time: number,
   aspect: number
 ): DotPoint => createDotProjector(art, n, time, aspect)(p, index)
-
-const tilted = new Set(['knot', 'torus', 'galaxy', 'black-hole', 'sphere', 'globe', 'breathing'])
-
-/** Prepare the camera once per layer, including during a morph. */
-export const createDotProjector = (art: DotComposition, n: number, time: number, aspect: number) => {
-  const t = time * art.speed,
-    angle = t * art.rotation
-  const perspectiveView = tilted.has(art.pattern)
-  const tilt = art.pattern === 'black-hole' ? 1.27 : 0.65 + 0.32 * sin(angle)
-  const cosTilt = cos(tilt)
-  const sinTilt = sin(tilt)
-  const cols = Math.ceil(Math.sqrt(n * aspect * 2.2))
-  const rows = Math.ceil(n / cols)
-  const expansion = art.pattern === 'breathing' ? 0.88 + sin(t * 1.8) * 0.12 : 1
-  return (p: DotParticle, index: number): DotPoint => {
-    const { a, b, c, u } = p
-    const phi = tau * u
-    let x = p.x,
-      y = p.y,
-      z = 0
-    const wave = art.amplitude
-    switch (art.pattern) {
-      case 'text':
-      case 'magnet':
-      case 'liquid':
-      case 'signature': {
-        x *= Math.min(aspect, p.fit)
-        y *= Math.min(aspect, p.fit)
-        if (art.pattern === 'liquid') y += 0.12 * sin(5 * x + t * 2) * wave
-        if (art.pattern === 'signature' && t > 0 && u > Math.min(1, (t % 5) * 0.55 + 0.02)) z = -2
-        break
-      }
-      case 'globe': {
-        const lat = ((index % 17) / 16 - 0.5) * Math.PI
-        x = cos(lat) * cos(phi + angle)
-        y = sin(lat)
-        z = cos(lat) * sin(phi + angle)
-        break
-      }
-      case 'sphere':
-      case 'breathing': {
-        const v = 1 - 2 * u,
-          r = Math.sqrt(1 - v * v),
-          lon = index * 2.399963 + angle
-        x = cos(lon) * r * expansion
-        y = v * expansion
-        z = sin(lon) * r * expansion
-        break
-      }
-      case 'heart':
-        x = sin(phi) ** 3 * (0.82 + 0.18 * b)
-        y = (-(13 * cos(phi) - 5 * cos(2 * phi) - 2 * cos(3 * phi) - cos(4 * phi)) / 17) * (0.82 + 0.18 * b)
-        break
-      case 'torus':
-      case 'knot': {
-        const k = art.pattern === 'knot'
-        const path = phi * (k ? 2 : 1) + angle
-        const r = k ? 0.65 + 0.29 * cos(3 * phi) + 0.09 * (a - 0.5) : 0.69 + 0.27 * cos(index * 2.4)
-        x = r * cos(path)
-        y = r * sin(path)
-        z = k ? 0.42 * sin(3 * phi) + 0.09 * (b - 0.5) : 0.27 * sin(index * 2.4)
-        break
-      }
-      case 'helix': {
-        const phase = phi * 2.7 + angle * 2
-        const strand = index % 2 ? 0.54 : -0.54
-        const r = index % 5 === 0 ? (b - 0.5) * 1.1 : strand
-        x = (u - 0.5) * 2 * aspect
-        y = r * cos(phase)
-        z = r * sin(phase)
-        break
-      }
-      case 'galaxy':
-      case 'black-hole': {
-        const r = Math.sqrt(a),
-          black = art.pattern === 'black-hole'
-        const arm = ((index % 4) * tau) / 4 + 8 * r + angle / (0.3 + r) + b * 0.5
-        const radius = black ? 0.32 + r * 0.92 : r * 1.32
-        x = cos(arm) * radius
-        y = sin(arm) * radius
-        z = (c - 0.5) * 0.13
-        break
-      }
-      case 'orbit': {
-        const turn = phi + angle
-        const ring = ((index % 5) * tau) / 5
-        x = cos(turn) * cos(ring) - sin(turn) * 0.38 * sin(ring)
-        y = cos(turn) * sin(ring) + sin(turn) * 0.38 * cos(ring)
-        z = sin(turn)
-        break
-      }
-      case 'terrain':
-      case 'spectrum':
-      case 'wave':
-      case 'aurora': {
-        const col = (index % cols) / (cols - 1),
-          row = Math.floor(index / cols) / rows
-        x = (col * 2 - 1) * aspect * 1.09
-        z = (row - 0.5) * 1.6
-        if (art.pattern === 'terrain') y = 0.3 * wave * sin(3 * x + t) * cos(4 * z + t * 0.48) + z * 0.76
-        else if (art.pattern === 'aurora')
-          y = (row - 0.5) * 1.6 + wave * 0.38 * sin(x * 3 + row * 3 + t) + 0.19 * cos(t + x * 7)
-        else y = (row - 0.5) * 0.9 + wave * (0.55 * sin(col * 6.4 + row * 2.7 - t) + 0.23 * cos(col * 4.8 + t * 0.7))
-        break
-      }
-      case 'fingerprint': {
-        const r = 0.14 + 0.86 * a
-        x = r * cos(phi * 18 + 0.2 * sin(t))
-        y = r * sin(phi * 18 + 0.2 * sin(t)) + 0.15 * sin(x * 5)
-        x = Math.round(x * 23) / 23
-        break
-      }
-      case 'rain':
-        x = (Math.floor(a * 45) / 22 - 1) * aspect
-        y = ((b + t * (0.19 + 0.3 * c)) % 1) * 2.7 - 1.35
-        z = c - 0.6
-        break
-      case 'fireworks': {
-        const group = index % 5,
-          age = (t * 0.62 + group * 0.22) % 1
-        const r = (1 - (1 - age) ** 3) * c
-        x = sin(group * 7) * aspect * 0.62 + r * cos(a * tau)
-        y = cos(group * 3) * 0.42 + r * sin(a * tau) + age * age * 0.47
-        z = 0.8 - age * 1.8
-        break
-      }
-      case 'starfield':
-      case 'fireflies':
-      case 'network': {
-        const zoom = art.pattern === 'starfield' ? 1 + ((t * 0.28 + c) % 1) ** 2 : 1
-        const phase = t * (0.35 + c)
-        x = ((a - 0.5) * 2.4 + 0.12 * sin(phase)) * aspect * zoom
-        y = ((b - 0.5) * 2.4 + 0.13 * cos(phase + c * 4)) * zoom
-        z = 0.78 * sin(c * 66 + t * 2)
-        break
-      }
-      case 'audio': {
-        x = (2 * u - 1) * aspect
-        const level =
-          art.levels[Math.floor(((time / art.seconds + u * 0.13) % 1) * art.levels.length)] ??
-          0.45 + 0.34 * sin(t + x * 4)
-        y = (b - 0.5) * 2 * wave * level
-        z = 0.58 * cos(x * 8 + t * 2)
-        break
-      }
-      default:
-        break
-    }
-    if (perspectiveView) {
-      const depth = z * cosTilt - y * sinTilt
-      y = y * cosTilt + z * sinTilt
-      z = depth
-      const perspective = 3.8 / (3.8 - z)
-      x *= perspective
-      y *= perspective
-    }
-    const noise = art.turbulence * 0.15
-    if (!noise && !art.gravity) return { x: art.scale * x, y: art.scale * y, z: clampDot(z, -2, 1) }
-    const bounce = sin(t * 2 + a * tau)
-    return {
-      x: art.scale * (x + noise * sin(4 * t + b * 45)),
-      y: art.scale * (y + noise * cos(3 * t + c * 57) + art.gravity * (0.45 + 0.25 * bounce)),
-      z: clampDot(z, -2, 1)
-    }
-  }
-}

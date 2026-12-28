@@ -57,7 +57,7 @@
     "id": "progress",
     "imports": ["LumenProgress"],
     "state": [],
-    "body": "LumenProgress({value:65,max:100,label:'Upload progress'})"
+    "body": "LumenProgress({value:65,max:100,label:'Upload progress',segments:8})"
   },
   {
     "id": "skeleton",

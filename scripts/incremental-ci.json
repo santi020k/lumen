@@ -1,0 +1,167 @@
+{
+  "workflow": "ci.yml",
+  "shared": [
+    ".github/actions/**",
+    "scripts/classify-workflow-paths.mjs",
+    "package.json",
+    "**/package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "turbo.json",
+    ".node-version",
+    ".nvmrc",
+    "quality.yml",
+    ".quality-version",
+    "quality-impact.json"
+  ],
+  "ignore": [
+    ".github/workflows/*.yml",
+    "apps/playground-apple/**",
+    "Package.resolved",
+    "apps/playground-arkui/**",
+    "apps/playground-harmony/**",
+    "packages/dioxus/**",
+    "packages/gpui/**",
+    ".changeset/*.md",
+    "scripts/check-docs-performance.mjs",
+    "scripts/check-release-workflows.test.mjs"
+  ],
+  "jobs": {
+    "native-android": {
+      "name": "Compose library",
+      "paths": ["packages/compose/**", "apps/playground-android/**", ".github/workflows/publish-compose.yml"]
+    },
+    "native-android-device": {
+      "name": ["Compose device checks (instrumentation)", "Compose device checks (captures)"],
+      "paths": [
+        "packages/compose/**",
+        "apps/playground-android/**",
+        ".github/workflows/publish-compose.yml",
+        "apps/docs/public/native-components/**",
+        "apps/docs/scripts/sync-native-component-captures.mjs",
+        "scripts/verify-phone-captures.sh",
+        "apps/docs/scripts/capture-stable-frame.mjs",
+        "apps/docs/src/data/native-component-captures.json",
+        "apps/docs/src/data/native-components.ts",
+        "apps/docs/src/data/arkui-components.generated.ts"
+      ]
+    },
+    "browser-contracts": {
+      "lanes": {
+        "interactions-1": [],
+        "interactions-2": [],
+        "frameworks": ["tests/frameworks/**"],
+        "motion": []
+      },
+      "name": [
+        "Browser interaction contracts (interactions-1)",
+        "Browser interaction contracts (interactions-2)",
+        "Browser interaction contracts (frameworks)",
+        "Browser interaction contracts (motion)"
+      ],
+      "paths": [
+        "apps/playground-android/Store/**",
+        "apps/playground-apple/Store/**",
+        "apps/playground-react-native/**",
+        "packages/react-native/**",
+        "tests/motion/**",
+        "tests/editorial/**",
+        "tests/product-workflows/**",
+        "packages/dioxus/assets/**",
+        "packages/gpui-theme/**",
+        "apps/docs/**",
+        "apps/dots/**",
+        "apps/figma-plugin/**",
+        "apps/motion/**",
+        "apps/templates/**",
+        "packages/astro/**",
+        "packages/react/**",
+        "packages/elements/**",
+        "packages/lumen/**",
+        "packages/dots/**",
+        "packages/react-hook-form/**",
+        "packages/templates/**",
+        "packages/icons-brand/**",
+        "examples/astro-starter/**",
+        "tests/a11y/**"
+      ]
+    },
+    "react-native-captures": {
+      "name": "React Native captures",
+      "paths": [
+        "packages/react-native/**",
+        "apps/playground-react-native/**",
+        "apps/docs/public/native-components/**",
+        "apps/docs/scripts/sync-native-component-captures.mjs",
+        "scripts/verify-phone-captures.sh",
+        "apps/docs/scripts/capture-stable-frame.mjs",
+        "apps/docs/src/data/native-component-captures.json",
+        "apps/docs/src/data/native-components.ts",
+        "apps/docs/src/data/arkui-components.generated.ts"
+      ]
+    },
+    "mcp-node-20": {
+      "workspaceStep": "Run MCP quality evaluations",
+      "name": "MCP compatibility (Node 20)",
+      "paths": [
+        "packages/mcp/**",
+        "packages/compose/**",
+        "packages/react-native/**",
+        "packages/swift/**",
+        "Package.swift",
+        ".github/workflows/deploy-mcp.yml",
+        ".github/workflows/sync-claude-plugin.yml",
+        "packages/dioxus/assets/**",
+        "packages/dioxus/src/**",
+        "packages/dioxus/Cargo.toml",
+        "packages/dioxus/README.md",
+        "packages/dioxus/docs/components/**",
+        "packages/gpui-theme/**",
+        "packages/astro/**",
+        "packages/elements/**",
+        "packages/lumen/**",
+        "packages/react/**",
+        "packages/icons-brand/**",
+        "apps/docs/src/data/site-themes.ts",
+        "packages/swift-widget/**",
+        "packages/gpui/README.md",
+        "packages/gpui/src/lib.rs",
+        "apps/docs/src/data/docs.ts",
+        "apps/docs/src/data/arkui-components.generated.ts",
+        "apps/docs/src/data/native-components.ts",
+        "apps/playground-harmony/README.md",
+        "docs/harmonyos.md"
+      ]
+    },
+    "accessibility": {
+      "name": ["Accessibility checks (1/2)", "Accessibility checks (2/2)"],
+      "paths": [
+        "apps/playground-android/Store/**",
+        "apps/playground-apple/Store/**",
+        "apps/playground-react-native/**",
+        "packages/react-native/**",
+        "tests/motion/**",
+        "tests/editorial/**",
+        "tests/product-workflows/**",
+        "packages/dioxus/assets/**",
+        "packages/gpui-theme/**",
+        "apps/docs/**",
+        "apps/dots/**",
+        "apps/figma-plugin/**",
+        "apps/motion/**",
+        "apps/templates/**",
+        "packages/astro/**",
+        "packages/react/**",
+        "packages/elements/**",
+        "packages/lumen/**",
+        "packages/dots/**",
+        "packages/react-hook-form/**",
+        "packages/templates/**",
+        "packages/icons-brand/**",
+        "examples/astro-starter/**",
+        "tests/a11y/**",
+        "tests/rendered-audit/**"
+      ]
+    }
+  }
+}

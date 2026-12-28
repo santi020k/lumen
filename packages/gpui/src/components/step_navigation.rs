@@ -2,14 +2,14 @@
 
 use std::rc::Rc;
 
-use gpui_kit::assets::IconName;
-use gpui_kit::base::{LayoutDirection, LogicalStyledExt as _};
-use gpui_kit::component::{h_flex, live_region::LiveRegion};
-use gpui_kit::{
+use gpui::{
     AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _,
-    TestSupportExt as _, Window,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_base::{LayoutDirection, LogicalStyledExt as _};
+use gpui_component::{h_flex, live_region::LiveRegion};
+use gpui_kit_assets::IconName;
 
 use super::{Button, ButtonSize, ButtonVariant, non_blank};
 

@@ -15,11 +15,14 @@ import { DotSequence, VisuallyHidden } from '@santi020k/lumen-astro'
   <DotSequence id="artwork" />
   <script>
    import { bindDotComposition } from '@santi020k/lumen-core/dot-studio'
-   import { decodeScenes } from '../../lib/dot-studio-scenes'
+   import { decodeStudioProject } from '../../lib/studio-document'
    import { projectFor } from '../../lib/studio-presets'
    const art=document.getElementById('artwork')
    if(art){
-    const load=()=>{art.dataset.config=JSON.stringify(projectFor(decodeScenes(location.hash)))}
+    const load=()=>{
+      const {scenes,layers}=decodeStudioProject(location.hash)
+      art.dataset.config=JSON.stringify(projectFor(scenes,layers))
+    }
     load()
     bindDotComposition(art)
     window.addEventListener('hashchange',load)

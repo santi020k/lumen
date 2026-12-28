@@ -34,6 +34,7 @@ if [[ ${1:-} == preflight ]]; then
   while IFS= read -r -d '' lock; do
     "$audit/bin/cargo-audit" audit --file "$lock"
   done < "$locks"
+  bash scripts/check-zbus-backports.sh
   exit 0
 fi
 [[ ${1:-} == crates ]] || exit 2

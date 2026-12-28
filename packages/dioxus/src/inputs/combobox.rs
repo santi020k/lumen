@@ -558,6 +558,7 @@ pub fn Combobox(props: ComboboxProps) -> Element {
                 aria_label: props.aria_label.clone(),
                 aria_labelledby: list_labelledby,
                 class: "ui-combobox__list",
+                "data-state": if list_open { "open" } else { "closed" },
                 hidden: !list_open,
                 id: list.clone(),
                 role: "listbox",

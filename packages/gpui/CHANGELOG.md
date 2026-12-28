@@ -4,8 +4,15 @@ All notable changes to `lumen-gpui` are documented in this file.
 
 `lumen-gpui` shares the Lumen major version and follows semantic versioning within it.
 
+## 7.2.0
+
+- Divide a progress bar into equal cells with `.segments(8)`. Badge dots follow the reading direction.
+
 ## 7.1.0
 
+- Moved the GPUI Kit application backend to examples and tests. The library uses the same
+  GPUI types and components without bringing in the backend's older D-Bus dependency.
+- The examples and tests now run only from a GitHub checkout. The published crate leaves them out.
 - Added `DotField`, a background of moving dots, `DotSurface`, which shows loose dots until its
   content is ready, `DotStatus`, a loading mark that settles into a check or a cross, and
   `DotShape`, which draws text or an SVG in dots. They stay still with reduced motion.

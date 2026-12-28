@@ -1,0 +1,74 @@
+---
+import { Button, Input, Label, Link } from '@santi020k/lumen-astro'
+import DotEffects from '../../../docs/src/components/DotEffects.astro'
+import DotUniverse from '../../../docs/src/components/DotUniverse.astro'
+import ArtGrid from '../components/ArtGrid.astro'
+import { galleryPresets, studies } from '../data/art'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { dotsCatalog } from '../lib/dots-catalog'
+
+const works = [...galleryPresets, ...studies]
+const stars = dotsCatalog.map(({ category, name, description }) => ({ category, name, summary: description }))
+---
+<SiteLayout title="Explore" description="Remix interactive dot art, search the component universe and try small effects.">
+  <div class="shell">
+    <header class="page-intro">
+      <p class="kicker">Preset gallery</p>
+      <h1>Explore</h1>
+      <p>Pick a piece to open it in Studio. Change its colors, set it in motion, and make your own version.</p>
+    </header>
+    <section aria-labelledby="presets">
+      <div class="filter-row">
+        <div class="search">
+          <Label id="presets" for="find-preset">Find a preset</Label>
+          <Input type="search" placeholder="Search by name…" id="find-preset" />
+          <output for="find-preset" aria-live="polite">{works.length} presets</output>
+        </div>
+        <nav aria-label="More to explore"><Link href="#universe">Component universe ↓</Link><Link href="#effects">Effects ↓</Link></nav>
+      </div>
+      <ArtGrid items={works} />
+      <div hidden data-no-presets>
+        <p>No matching presets. Try “wave” or “rain”.</p>
+        <Button variant="outline" data-reset-presets>Clear search</Button>
+      </div>
+    </section>
+    <DotUniverse entries={stars} catalogHref="/docs/components" />
+    <DotEffects componentPath="/docs/components" controlsHref="/docs/components/dot-field"/>
+  </div>
+</SiteLayout>
+<script>
+  document.addEventListener('astro:page-load',()=>{
+    const input=document.querySelector<HTMLInputElement>('#find-preset')
+    const output=document.querySelector<HTMLOutputElement>('output[for="find-preset"]')
+    const empty=document.querySelector<HTMLElement>('[data-no-presets]')
+    if(!input || !empty || !output)return
+    const presets=Array.from(document.querySelectorAll<HTMLElement>('[data-preset-name]'))
+    const filter=()=>{
+      const term=input.value.trim().toLowerCase()
+      let count=0
+      for (const preset of presets){
+        preset.hidden=!(preset.dataset.presetName ?? '').toLowerCase().includes(term)
+        if(!preset.hidden)count++
+      }
+      output.value=count===1 ? '1 preset' : `${count} presets`
+      empty.hidden=count>0
+    }
+    input.addEventListener('input',filter)
+    empty.querySelector('button')?.addEventListener('click',()=>{
+      input.value=''
+      filter()
+      input.focus()
+    })
+    filter()
+  })
+</script>
+<style>
+ .filter-row, nav {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+ .search {display:grid;grid-template-columns:auto minmax(12rem,17rem) auto;align-items:center;gap:1rem}
+ .filter-row {justify-content:space-between;margin-bottom:1.75rem}
+ .search :global(input) {width:min(100%,17rem);min-height:2.8rem}
+ nav :global(a) {display:inline-flex;align-items:center;min-height:2.75rem}
+ output {color:hsl(var(--ink-soft));font:500 .8rem var(--mono)}
+ [data-no-presets] {display:grid;justify-items:start;gap:1rem}
+ @media(max-width:40rem){.search{display:grid;width:100%;grid-template-columns:1fr auto}.search :global(input){width:100%;grid-row:2;grid-column:1/-1}nav{font-size:.9rem}}
+</style>

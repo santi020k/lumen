@@ -295,7 +295,29 @@ const importsSidebarResolver = sidebarFrontmatter.statements.some(statement => {
     )
   )
 })
-const sidebarMarkup = astroSidebarSource.slice(sidebarFrontmatterEnd + 4).replaceAll(/<!--[\s\S]*?-->/gu, '')
+// Leave a separator between fragments so a comment cannot join them into a new delimiter.
+const stripHtmlComments = source => {
+  let markup = ''
+  let cursor = 0
+
+  while (cursor < source.length) {
+    const open = source.indexOf('<!--', cursor)
+
+    if (open === -1) {
+      markup += source.slice(cursor)
+      break
+    }
+
+    markup += `${source.slice(cursor, open)} `
+    const close = source.indexOf('-->', open + 4)
+
+    if (close === -1) break
+    cursor = close + 3
+  }
+
+  return markup
+}
+const sidebarMarkup = stripHtmlComments(astroSidebarSource.slice(sidebarFrontmatterEnd + 4))
 const sidebarRootStart = sidebarMarkup.indexOf('<aside')
 const sidebarRoot = sidebarMarkup.slice(sidebarRootStart, sidebarMarkup.indexOf('>', sidebarRootStart) + 1)
 const spreadsSidebarResolver = /\{\s*\.\.\.resolveLumenSidebarCollapse\(\s*collapse\s*\)\s*\}/u.test(sidebarRoot)

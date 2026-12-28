@@ -9,6 +9,15 @@ import Testing
     #expect(states(Int.max) == states(3))
     #expect(states(Int.min) == states(0))
 }
+@Test func stepperMotionFollowsReduceMotionAndIntensity() {
+    #expect(LumenStepperMotion.resolve(reduceMotion: true, intensity: .expressive).duration == nil)
+    #expect(LumenStepperMotion.resolve(reduceMotion: true, intensity: .standard).animation == nil)
+    for intensity in LumenMotionIntensity.allCases {
+        let motion = LumenStepperMotion.resolve(reduceMotion: false, intensity: intensity)
+        #expect(motion.duration == intensity.seconds(.standard))
+        #expect(motion.animation != nil)
+    }
+}
 @Test func stepperStableIDs() {
     #expect(isLumenStepItemsValid([]))
     #expect(isLumenStepItemsValid([.init(id: "first", title: "Uno"), .init(id: "last", title: "Dos")]))

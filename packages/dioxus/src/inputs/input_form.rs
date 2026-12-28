@@ -366,16 +366,9 @@ pub fn Form(props: FormProps) -> Element {
         .map(|busy| if busy { "true" } else { "false" });
     let (onsubmit, onreset, oninput, onchange) =
         (props.onsubmit, props.onreset, props.oninput, props.onchange);
-    let mut attributes = props.attributes;
-
-    // The form validates in Rust, so the browser must not block the submit event first.
-    if managed
-        && !attributes
-            .iter()
-            .any(|attribute| attribute.name == "novalidate")
-    {
-        attributes.push(Attribute::new("novalidate", true, None, false));
-    }
+    // Native constraints such as `type="email"`, `pattern`, or `min` still run before the submit
+    // event, like `DialogForm`. Pass `novalidate: true` to validate only in Rust.
+    let attributes = props.attributes;
 
     let content = match props.render {
         Some(render) => render.call(FormState {

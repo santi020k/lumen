@@ -79,13 +79,13 @@ const swiftGateFiles = () => {
   return names.flatMap(name => scripts[name].match(/\S+\.mjs/gu) ?? [])
 }
 
-test('locked npm dependencies skip the Swift and capture gates, which install or import none', () => {
+test('locked npm dependencies select the capture comparator and skip the Swift gate', () => {
   for (const path of ['pnpm-lock.yaml', 'pnpm-workspace.yaml']) {
     const scope = classifyApplePaths([path])
 
     assert.equal(scope.swift, false, path)
 
-    assert.equal(scope.captures, false, path)
+    assert.equal(scope.captures, true, path)
 
     for (const check of ['react-native', 'visual', 'framework-visual']) assert.equal(scope[check], true, path)
   }
@@ -112,7 +112,7 @@ test('locked npm dependencies skip the Swift and capture gates, which install or
   const workflow = readFileSync('.github/workflows/apple-native.yml', 'utf8')
   const captures = workflow.slice(workflow.indexOf('\n  capture-build:\n'), workflow.indexOf('\n  captures:\n'))
 
-  assert.doesNotMatch(captures, /setup-pnpm|pnpm install|npm (?:ci|install)/u)
+  assert.match(captures, /setup-pnpm|pnpm install/u)
 })
 
 test('tests and spelling settings that no Apple gate reads select no Apple check', () => {
@@ -470,7 +470,7 @@ test('each playground selects only its owning expensive surface', () => {
   assert.equal(reactNative.android, false)
 })
 
-test('the HarmonyOS playground bundles with the React Native checks without selecting Apple or Android', () => {
+test('the experimental HarmonyOS playground selects no default React Native, Apple or Android checks', () => {
   for (const path of [
     'apps/playground-harmony/index.ts',
     'apps/playground-harmony/metro.config.js',
@@ -479,7 +479,7 @@ test('the HarmonyOS playground bundles with the React Native checks without sele
   ]) {
     const classification = classifyCiPaths([path])
 
-    assert.equal(classification['react-native-captures'], true, path)
+    assert.equal(classification['react-native-captures'], false, path)
 
     assert.equal(classification['native-contracts'], false, path)
 
@@ -512,15 +512,26 @@ test('the HarmonyOS playground bundles with the React Native checks without sele
   }
 })
 
-test('ArkUI pilot changes run native contracts without Apple or Android jobs', () => {
+test('ArkUI package changes run native contracts and its experimental playground selects no default jobs', () => {
+  for (const path of [
+    'apps/playground-arkui/harmony/entry/src/main/ets/pages/Index.ets',
+    'apps/playground-arkui/scripts/build-native.mjs',
+    'apps/playground-arkui/scripts/prepare-native.test.mjs'
+  ]) {
+    const classification = classifyCiPaths([path])
+
+    assert.equal(classification['native-contracts'], false, path)
+
+    assert.equal(classification.apple, false, path)
+
+    assert.equal(classification.android, false, path)
+  }
+
   for (const path of [
     'packages/arkui/Index.ets',
     'packages/arkui/src/main/ets/components/LumenButton.ets',
     'packages/arkui/src/main/ets/tokens/Tokens.generated.ts',
-    'packages/arkui/tests/styles.test.ts',
-    'apps/playground-arkui/harmony/entry/src/main/ets/pages/Index.ets',
-    'apps/playground-arkui/scripts/build-native.mjs',
-    'apps/playground-arkui/scripts/prepare-native.test.mjs'
+    'packages/arkui/tests/styles.test.ts'
   ]) {
     const classification = classifyCiPaths([path])
 
@@ -691,7 +702,9 @@ test('consumer staging changes select the web evidence checks', () => {
 test('publish dry runs target only changed packages unless shared tooling changed', () => {
   assert.deepEqual(classifyChangedNpmPackages(['packages/react/src/Button.tsx']), ['@santi020k/lumen-react'])
 
-  assert.equal(classifyChangedNpmPackages(['package.json']).length, 10)
+  assert.deepEqual(classifyChangedNpmPackages(['packages/dots/src/index.ts']), ['@santi020k/lumen-dots'])
+  assert.deepEqual(classifyChangedNpmPackages(['apps/dots/src/pages/index.astro']), [])
+  assert.equal(classifyChangedNpmPackages(['package.json']).length, 11)
 
   for (const path of [
     'scripts/check-bundle-size.mjs',
@@ -701,7 +714,23 @@ test('publish dry runs target only changed packages unless shared tooling change
     'scripts/react-hook-form-consumer.mjs',
     'scripts/classify-workflow-paths.mjs'
   ]) {
-    assert.equal(classifyChangedNpmPackages([path]).length, 10, path)
+    assert.equal(classifyChangedNpmPackages([path]).length, 11, path)
+  }
+})
+
+test('packed consumer helpers select the same release and CI gates as their runner', () => {
+  const runner = ['scripts/smoke-consumer-packages.mjs']
+  assert.equal(classifyCiPaths(runner).playwright, true)
+  for (const path of [
+    'scripts/consumer-cli-workflows.mjs',
+    'scripts/consumer-mcp-recipes.mjs',
+    'scripts/consumer-records-browser.mjs',
+    'scripts/starter-consumer.mjs',
+    'scripts/react-hook-form-consumer.mjs'
+  ]) {
+    assert.deepEqual(classifyCiPaths([path]), classifyCiPaths(runner), path)
+    assert.deepEqual(classifyCanaryPaths([path]), classifyCanaryPaths(runner), path)
+    assert.deepEqual(classifyChangedNpmPackages([path]), classifyChangedNpmPackages(runner), path)
   }
 })
 
@@ -790,8 +819,9 @@ test('lumen-gpui-theme reference sources select the MCP snapshot checks', () => 
 
   assert.equal(classifyCiPaths(['packages/gpui-theme/tests/themes.rs']).mcp, false)
 
-  // The MCP snapshot reads lumen-gpui-theme, not the lumen-gpui crate that depends on it.
-  assert.equal(classifyCiPaths(['packages/gpui/src/lib.rs']).mcp, false)
+  // The generated installation guide reads the public crate entry and README.
+  assert.equal(classifyCiPaths(['packages/gpui/src/lib.rs']).mcp, true)
+  assert.equal(classifyCiPaths(['packages/gpui/src/form/state.rs']).mcp, false)
 })
 
 test('crate publication workflows select the web release canary without native jobs', () => {
@@ -971,4 +1001,44 @@ test('canaries skip the accessibility suite only when CI runs it for the same pu
     classifyCanaryPaths(['packages/react/src/Button.tsx'], { ciPullRequest: true })['ci-accessibility'],
     false
   )
+})
+
+test('development scopes can cover all surfaces without authorizing release qualification', () => {
+  const paths = ['packages/core/src/index.ts']
+  assert.equal(classifyApplePaths(paths).full, false)
+  assert.equal(classifyApplePaths(paths, { full: true }).full, true)
+  assert.equal(classifyApplePaths(['unknown.cfg']).full, true)
+})
+
+test('Apple development feedback isolates test targets and only known reference images', async () => {
+  const { testScope, referenceSlugs } = await import('./apple-feedback.mjs')
+  const watch = 'apps/playground-apple/WatchUITests/Home.swift'
+  const phone = 'apps/playground-apple/UITests/Home.swift'
+  const swift = 'packages/swift/Tests/LumenUITests/Theme.swift'
+  assert.deepEqual(testScope([watch]), { swift: true, captures: false, 'swift-tests': '["watch"]' })
+  assert.deepEqual(testScope([phone]), { swift: false, captures: true, 'swift-tests': '[]' })
+  assert.deepEqual(testScope([swift, phone]), { swift: true, captures: true, 'swift-tests': '["swift-package"]' })
+  assert.deepEqual(testScope([watch, 'Package.swift']), {})
+  const image = 'apps/docs/public/native-components/apple/icon-button.webp'
+  const manifest = 'apps/docs/src/data/native-component-captures.json'
+  const catalog = 'Icon button\nTour\n'
+  const before = { captures: [{ platform: 'apple', slug: 'icon-button', width: 100 }] }
+  const after = { captures: [{ platform: 'apple', slug: 'icon-button', width: 110 }] }
+  assert.equal(referenceSlugs([image], catalog), 'icon-button')
+  assert.equal(referenceSlugs([image, manifest], catalog, before, after), 'icon-button')
+  assert.equal(referenceSlugs([image, manifest], catalog, before, { ...after, schemaVersion: 9 }), '')
+  assert.equal(referenceSlugs([image, 'Package.swift'], catalog), '')
+  assert.equal(referenceSlugs([image.replace('icon-button', 'unknown')], catalog), '')
+})
+
+test('isolated Swift implementations select their documented consumers and shared edits expand coverage', async () => {
+  const { implementationSlugs } = await import('./apple-feedback.mjs')
+  const source = 'packages/swift/Sources/LumenUI/'
+  const carousel = `${source}CarouselComponents.swift`
+  assert.equal(implementationSlugs([carousel]), 'carousel')
+  assert.equal(implementationSlugs([carousel, `${source}BreadcrumbComponents.swift`]), 'breadcrumb,carousel')
+  for (const shared of ['tokens/lumen.tokens.json', `${source}CarouselModels.swift`, 'Package.swift']) {
+    assert.equal(implementationSlugs([carousel, shared]), '')
+  }
+  assert.equal(classifyApplePaths(['apps/docs/scripts/capture-stable-frame.mjs']).captures, true)
 })

@@ -1,0 +1,84 @@
+{
+  "workflow": "gpui-theme.yml",
+  "shared": [
+    ".quality-version",
+    "**/package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "turbo.json",
+    "quality.yml",
+    ".node-version",
+    ".nvmrc",
+    "vendor/**",
+    "**/rust-toolchain*",
+    "**/.cargo/**",
+    "**/rustfmt.toml",
+    "**/clippy.toml",
+    "fonts/**",
+    "icons/**",
+    "tokens/**",
+    "packages/gpui-theme/**",
+    "packages/gpui-fonts/**"
+  ],
+  "ignore": [
+    "docs/**",
+    ".changeset/*.md",
+    "apps/docs/src/pages/**",
+    "tests/a11y/**",
+    "tests/editorial/**",
+    "tests/product-workflows/**",
+    "tests/visual/**",
+    "packages/dioxus/**",
+    "packages/compose/**",
+    "packages/swift/**",
+    "apps/playground-*/**",
+    "packages/react-native/**",
+    "packages/react/**",
+    "packages/astro/**",
+    "packages/lumen/**",
+    "packages/mcp/**",
+    "apps/next-smoke/**",
+    "apps/figma-plugin/**",
+    "scripts/check-docs-performance.mjs",
+    "scripts/check-release-workflows.test.mjs",
+    "tests/frameworks/**",
+    "apps/docs/src/styles/**",
+    ".github/workflows/dioxus-visual.yml",
+    "packages/core/src/**",
+    "packages/core/CHANGELOG.md",
+    "apps/docs/src/components/**",
+    "apps/docs/src/layouts/**",
+    "apps/docs/src/lib/**",
+    "examples/astro-starter/src/**",
+    "scripts/check-framework-contracts.mjs",
+    "scripts/workflow-scope.test.mjs",
+    "tilde.toml",
+    "registry/lumen-7-contract.json",
+    "scripts/smoke-swift-package-candidate.mjs",
+    "scripts/swift-api-products.mjs",
+    "scripts/swift-api-products.test.mjs"
+  ],
+  "jobs": {
+    "msrv": {
+      "name": "MSRV compatibility"
+    },
+    "examples": {
+      "lanes": { "showcase": [], "gpui-ce": [] },
+      "name": ["GPUI example (showcase)", "GPUI example (gpui-ce)"]
+    },
+    "gpui": {
+      "name": "lumen-gpui crate",
+      "paths": ["packages/gpui/**"]
+    },
+    "gpui-ce": {
+      "name": "lumen-gpui-ce crate",
+      "paths": [
+        "packages/gpui-ce/**",
+        "packages/gpui/src/ai/state.rs",
+        "packages/gpui/src/form/state.rs",
+        "packages/gpui/src/dots/model.rs",
+        "packages/gpui/src/dots/scene.rs"
+      ]
+    }
+  }
+}

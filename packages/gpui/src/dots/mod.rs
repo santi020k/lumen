@@ -9,8 +9,8 @@ mod shape;
 mod status;
 mod surface;
 
-use gpui_kit::component::{Theme, live_region::LiveRegion};
-use gpui_kit::{Hsla, SharedString, Styled as _};
+use gpui::{Hsla, SharedString, Styled as _};
+use gpui_component::{Theme, live_region::LiveRegion};
 
 pub use field::{DotDensity, DotField};
 pub use shape::DotShape;

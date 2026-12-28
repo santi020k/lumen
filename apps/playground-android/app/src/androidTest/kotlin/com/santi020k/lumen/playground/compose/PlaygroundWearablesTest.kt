@@ -122,7 +122,7 @@ class PlaygroundWearablesTest {
         rule.runOnIdle { size.value = DpSize(1280.dp, 1000.dp) }
         rule.onNodeWithText("60 minutes").performScrollTo().assertIsDisplayed()
         rule.onNode(hasText("Settings") and hasAnyAncestor(hasContentDescription("Primary navigation"))).performClick()
-        rule.onNode(hasText("Components") and hasAnyAncestor(hasContentDescription("Primary navigation"))).performClick()
+        rule.onNode(hasText("Library") and hasAnyAncestor(hasContentDescription("Primary navigation"))).performClick()
         section("Wearables").assertIsSelected()
         rule.onNodeWithText("60 minutes").performScrollTo().assertIsDisplayed()
         restoration.emulateSavedInstanceStateRestore()

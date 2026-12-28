@@ -14,7 +14,44 @@ import { createLumenTheme } from './theme.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const platform = vi.hoisted(() => ({ OS: 'web' }))
+// `reduced` stays undefined (no answer yet, so no motion) unless a test sets it before rendering.
+const motion = vi.hoisted(() => ({
+  reduced: undefined as boolean | undefined,
+  runs: [] as { finish: () => void; stop: () => void; options: Record<string, unknown> }[]
+}))
 vi.mock('react-native', () => ({
+  AccessibilityInfo: {
+    addEventListener: () => ({ remove: () => undefined }),
+    isReduceMotionEnabled: () =>
+      motion.reduced === undefined ? new Promise<boolean>(() => undefined) : Promise.resolve(motion.reduced)
+  },
+  Animated: {
+    Value: class {
+      value: number
+
+      constructor(value: number) {
+        this.value = value
+      }
+    },
+    View: (props: Record<string, unknown>): ReactElement => createElement('Animated.View', props),
+    timing: (_value: unknown, options: Record<string, unknown>) => {
+      let done: ((result: { finished: boolean }) => void) | undefined
+      const run = {
+        options,
+        finish: () => done?.({ finished: true }),
+        stop: vi.fn()
+      }
+
+      motion.runs.push(run)
+
+      return {
+        start: (callback: (result: { finished: boolean }) => void) => {
+          done = callback
+        },
+        stop: run.stop
+      }
+    }
+  },
   Platform: platform,
   View: (props: Record<string, unknown>): ReactElement => createElement('View', props),
   Text: (props: Record<string, unknown>): ReactElement => createElement('Text', props),
@@ -41,6 +78,8 @@ afterEach(() => {
     })
   })
   roots.length = 0
+  motion.reduced = undefined
+  motion.runs.length = 0
 })
 const render = (props: LumenStepperProps): Root => {
   const root = createRoot()
@@ -153,12 +192,21 @@ test('step appearance follows the web stepper states', () => {
   const upcoming = resolveLumenStepAppearance(theme, 'upcoming')
 
   expect(complete).toMatchObject({
-    marker: { backgroundColor: colors.brand, borderColor: colors.brand, boxShadow: [] },
+    marker: { backgroundColor: colors.brandSolid, borderColor: colors.brandSolid, boxShadow: [] },
     showCheck: true,
     checkColor: colors.onBrand,
     titleColor: colors.inkSoft,
     connectorColor: colors.brand
   })
+
+  // The fill follows brandSolid, not brand, so the onBrand check stays legible; the connector keeps brand.
+  const solid = resolveLumenStepAppearance(
+    { ...theme, colors: { ...colors, brand: '#e0e0ff', brandSolid: '#3030a0' } },
+    'complete'
+  )
+
+  expect(solid.marker).toMatchObject({ backgroundColor: '#3030a0', borderColor: '#3030a0' })
+  expect(solid.connectorColor).toBe('#e0e0ff')
   expect(current).toMatchObject({
     marker: { backgroundColor: colors.brandSoft, borderColor: colors.brand },
     numberColor: colors.brand,
@@ -191,6 +239,64 @@ test('horizontal layout scrolls and vertical layout preserves long text; empty r
     root.render(<LumenStepper label="Progress" steps={[]} currentStep={0} />)
   })
   expect(root.container.queryAll(instance => instance.props.accessible === true)).toHaveLength(0)
+})
+
+test('controlled step changes fade only the drawing, after mount and without Reduce Motion', async () => {
+  motion.reduced = false
+  const root = render({ label: 'Progress', steps, currentStep: 0 })
+  await act(async () => {
+    await Promise.resolve()
+  })
+  const fades = (): TestInstance[] => root.container.queryAll(instance => instance.type === 'Animated.View')
+
+  // No entrance: the first state draws without an outgoing face.
+  expect(fades()).toHaveLength(0)
+  expect(motion.runs).toHaveLength(0)
+
+  act(() => {
+    root.render(<LumenStepper label="Progress" steps={steps} currentStep={1} />)
+  })
+  const rows = root.container.queryAll(instance => instance.type === 'View' && instance.props.accessible === true)
+
+  // Accessibility reads the new states at once.
+  expect(rows.map(row => read(row, 'accessibilityValue'))).toEqual([
+    { text: 'Complete' },
+    { text: 'Current' },
+    { text: 'Upcoming' }
+  ])
+  // Two markers and the first connector fade; the unchanged third step stays idle.
+  expect(fades()).toHaveLength(3)
+  expect(motion.runs).toHaveLength(2)
+  expect(motion.runs[0]?.options).toMatchObject({ duration: createLumenTheme('light').durations.standard, toValue: 0 })
+  // The fades are absolute overlays, so the rows keep their layout.
+  for (const fade of fades()) expect(read(fade, 'style')).toMatchObject({ position: 'absolute' })
+
+  act(() => {
+    motion.runs.forEach(run => {
+      run.finish()
+    })
+  })
+  expect(fades()).toHaveLength(0)
+})
+
+test('Reduce Motion swaps step states without fades', async () => {
+  motion.reduced = true
+  const root = render({ label: 'Progress', steps, currentStep: 0 })
+  await act(async () => {
+    await Promise.resolve()
+  })
+  act(() => {
+    root.render(<LumenStepper label="Progress" steps={steps} currentStep={2} />)
+  })
+  expect(root.container.queryAll(instance => instance.type === 'Animated.View')).toHaveLength(0)
+  expect(motion.runs).toHaveLength(0)
+  const rows = root.container.queryAll(instance => instance.type === 'View' && instance.props.accessible === true)
+
+  expect(rows.map(row => read(row, 'accessibilityState'))).toEqual([
+    { selected: false },
+    { selected: false },
+    { selected: true }
+  ])
 })
 
 test('decoded steps require their own string title before rendering accessible rows', () => {

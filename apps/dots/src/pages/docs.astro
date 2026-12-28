@@ -1,0 +1,49 @@
+---
+import { ButtonLink, Code, DotScene, Link } from '@santi020k/lumen-astro'
+import DocsLayout from '../layouts/DocsLayout.astro'
+import { exampleScene, webExample } from '../lib/web-example'
+---
+<DocsLayout title="Getting started" description="Create artwork in Dot Studio, put it on a web page with mountDots, or use the dot components built into Lumen.">
+  <article class="chapters">
+    <h1>Getting started</h1>
+    <p>Build a scene in <Link href="/docs/studio">Dot Studio</Link> without code, or add this galaxy to a web page with JavaScript.</p>
+    <div class="galaxy"><DotScene config={exampleScene} /></div>
+    <div class="actions">
+      <ButtonLink href="#quick-start" showArrow>Get the code</ButtonLink>
+      <ButtonLink href="/docs/recipes" variant="outline">Try a recipe</ButtonLink>
+    </div>
+    <section aria-labelledby="quick-start">
+      <h2 id="quick-start">Add the galaxy to your page</h2>
+      <p>Install the package in a project that bundles JavaScript. Give the container a height, then run the script after the container appears in the document.</p>
+      <Code variant="block" copy label="Terminal" code="pnpm add @santi020k/lumen-dots" />
+      <Code variant="block" copy label="HTML" wrap code={'<div id="hero" style="height: 22rem"></div>'} />
+      <Code variant="block" copy label="JavaScript" wrap code={webExample(exampleScene)} />
+      <p>Move the pointer over the dots to make them swirl. Reduced motion keeps the galaxy still. Call <code>stop()</code> before removing the container.</p>
+      <p>Use the <Link href="/docs/web#preview">web preview</Link> to generate code from a Studio link, or adjust the <Link href="/docs/api#scene">scene settings</Link> directly.</p>
+    </section>
+
+    <section aria-labelledby="already-lumen">
+      <h2 id="already-lumen">Already using Lumen?</h2>
+      <p>Keep your existing imports. Every <Link href="/docs/components">dot component</Link> has a live example with code for Astro, React and Web Components, and the <Link href="/docs/frameworks">frameworks guide</Link> covers setup and native apps.</p>
+    </section>
+  </article>
+</DocsLayout>
+
+<script>
+  import { navigate } from 'astro:transitions/client'
+
+  import { legacyGuidePath } from '../lib/guide-links'
+
+  const redirect = () => {
+    const target = legacyGuidePath(new URL(window.location.href))
+    if (target) void navigate(target, { history: 'replace' })
+  }
+
+  document.addEventListener('astro:page-load', redirect)
+  window.addEventListener('hashchange', redirect)
+</script>
+
+<style>
+  .galaxy {background:#101028;border-radius:1rem;overflow:hidden;--ui-dot-height:clamp(13rem,26vw,22rem)}
+  .actions {display:flex;gap:.8rem;flex-wrap:wrap}
+</style>

@@ -1,6 +1,6 @@
 /* Dialog's responsive layout owns placement and motion: the same dialog and content tree become a
    bottom drawer at 40rem and narrower, keeping draft, scroll and focus while resizing. This file
-   only widens the centered dialog and lets its header wrap. */
+   adjusts sizing, header wrapping and optional placement beside the trigger. */
 .adaptive-overlay {
   overflow-wrap: anywhere;
 }
@@ -10,6 +10,55 @@
   .adaptive-overlay {
     inline-size: min(40rem, calc(100% - 2rem));
     max-inline-size: none;
+  }
+}
+
+/* Opt-in popover presentation for wide screens. The dialog stays a modal native dialog with the same
+   focus handling; only its placement follows the trigger. The anchor name is scoped to each owner so
+   several overlays on one page never share it. Browsers without anchor positioning, the medium
+   centered modal and the phone sheet keep the layout above. */
+@supports (anchor-scope: all) and (position-try-fallbacks: flip-block) {
+  .adaptive-overlay-owner {
+    anchor-scope: --adaptive-overlay-trigger;
+  }
+
+  .adaptive-overlay-owner:has(.adaptive-overlay--anchored) .adaptive-overlay-trigger {
+    anchor-name: --adaptive-overlay-trigger;
+  }
+
+  /* A trigger near the middle of a short viewport can leave too little room on either side. */
+  @position-try --lumen-adaptive-center {
+    inset: 0;
+    margin: auto;
+    block-size: fit-content;
+  }
+
+  @media (width > 64rem) {
+    .adaptive-overlay--anchored {
+      position-anchor: --adaptive-overlay-trigger;
+      inset: auto;
+      top: max(1rem, calc(anchor(bottom) + 0.5rem));
+      left: max(1rem, anchor(left));
+      margin: 0;
+      inline-size: min(28rem, calc(100vw - 2rem));
+      max-block-size: min(36rem, calc(100dvh - 2rem));
+      transform: none;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline,
+        --lumen-adaptive-center;
+    }
+
+    .adaptive-overlay--anchored:not([open]) {
+      transform: translateY(0.25rem);
+    }
+
+    @starting-style {
+      .adaptive-overlay--anchored[open] {
+        transform: translateY(0.25rem);
+      }
+    }
   }
 }
 

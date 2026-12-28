@@ -79,8 +79,31 @@ enum LumenStepperMetrics {
     static let horizontalStepWidth: CGFloat = 220
 }
 
+/// How a step's marker, title and connector follow a controlled `currentStep` change: colors ease
+/// over the standard duration scaled by the motion intensity, and the check scales in. Only the
+/// drawing moves; layout and the announced state change at once. Reduce Motion snaps every change,
+/// and nothing plays when the stepper first appears.
+struct LumenStepperMotion: Equatable {
+    /// Seconds a state change takes, or nil when it snaps.
+    let duration: Double?
+
+    static func resolve(reduceMotion: Bool, intensity: LumenMotionIntensity) -> Self {
+        Self(duration: reduceMotion ? nil : intensity.seconds(.standard))
+    }
+
+    var animation: Animation? {
+        duration.map { LumenMotion.standardEasing.animation(duration: $0) }
+    }
+
+    /// The check grows in as a step completes and the number fades, or both swap under Reduce Motion.
+    var checkTransition: AnyTransition { duration == nil ? .identity : .scale(scale: 0.5).combined(with: .opacity) }
+    var numberTransition: AnyTransition { duration == nil ? .identity : .opacity }
+}
+
 public struct LumenStepper: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenMotionIntensity) private var intensity
     @ScaledMetric(relativeTo: .footnote) private var markerSize: CGFloat = LumenStepperMetrics.markerSize
     private let label: String
     private let steps: [LumenStepItem]
@@ -122,11 +145,18 @@ public struct LumenStepper: View {
         .accessibilityLabel(Text(label))
     }
 
+    private var motion: LumenStepperMotion {
+        LumenStepperMotion.resolve(reduceMotion: reduceMotion, intensity: intensity)
+    }
+
     private var content: some View {
-        ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
+        let stepMotion = motion
+        return ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
             let state = LumenStepState.resolve(index: index, currentStep: currentStep, count: steps.count)
             stepView(index: index, step: step, style: LumenStepperStyle.resolve(state, theme: theme),
-                     isLast: index == steps.count - 1)
+                     isLast: index == steps.count - 1, motion: stepMotion)
+                // Keyed to this step's own state, so only steps that change animate, and never on appear.
+                .animation(stepMotion.animation, value: state)
                 // The state is announced, not printed: the marker already shows it.
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("\(index + 1) / \(steps.count), \(step.title)" +
@@ -137,10 +167,11 @@ public struct LumenStepper: View {
     }
 
     @ViewBuilder
-    private func stepView(index: Int, step: LumenStepItem, style: LumenStepperStyle, isLast: Bool) -> some View {
+    private func stepView(index: Int, step: LumenStepItem, style: LumenStepperStyle, isLast: Bool,
+                          motion: LumenStepperMotion) -> some View {
         if horizontal {
             HStack(alignment: .top, spacing: 0) {
-                marker(index: index, style: style)
+                marker(index: index, style: style, motion: motion)
                 stepText(step, style: style).layoutPriority(1)
                 if !isLast {
                     Capsule()
@@ -155,7 +186,7 @@ public struct LumenStepper: View {
             .frame(width: LumenStepperMetrics.horizontalStepWidth, alignment: .leading)
         } else {
             HStack(alignment: .top, spacing: 0) {
-                marker(index: index, style: style)
+                marker(index: index, style: style, motion: motion)
                 stepText(step, style: style)
                     .padding(.bottom, isLast ? 0 : LumenStepperMetrics.verticalStepSpacing)
             }
@@ -176,13 +207,14 @@ public struct LumenStepper: View {
         }
     }
 
-    private func marker(index: Int, style: LumenStepperStyle) -> some View {
+    private func marker(index: Int, style: LumenStepperStyle, motion: LumenStepperMotion) -> some View {
         ZStack {
             Circle().fill(style.markerFill)
             Circle().strokeBorder(style.markerBorder, lineWidth: LumenStepperMetrics.markerBorder)
             if style.showsCheck {
                 LumenGlyph(.check, size: LumenStepperMetrics.checkSize, relativeTo: .footnote,
                            color: style.markerForeground)
+                    .transition(motion.checkTransition)
             } else {
                 Text("\(index + 1)")
                     .font(theme.font(.footnote, weight: .bold))
@@ -190,15 +222,18 @@ public struct LumenStepper: View {
                     .foregroundStyle(style.markerForeground)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .transition(motion.numberTransition)
             }
         }
         .frame(width: markerSize, height: markerSize)
         .background {
-            if let ring = style.ring {
-                Circle()
-                    .fill(ring.opacity(LumenStepperMetrics.ringOpacity))
-                    .padding(-LumenStepperMetrics.ringWidth)
-            }
+            // Always present, so the current step's halo fades and grows instead of popping in.
+            // It sits behind the fixed marker frame and never affects layout.
+            Circle()
+                .fill((style.ring ?? theme.colors.brand).opacity(LumenStepperMetrics.ringOpacity))
+                .padding(-LumenStepperMetrics.ringWidth)
+                .scaleEffect(style.ring == nil ? 0.85 : 1)
+                .opacity(style.ring == nil ? 0 : 1)
         }
         .accessibilityHidden(true)
     }

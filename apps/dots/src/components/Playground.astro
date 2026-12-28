@@ -1,0 +1,222 @@
+---
+import { Button, ButtonLink, DotScene, Icon, Input, Label } from '@santi020k/lumen-astro'
+import { palettes, sampleWord, wordmark } from '../lib/wordmark'
+
+const sample = wordmark(sampleWord, 0)
+---
+<section data-dot-stop id="playground" class="playground" aria-labelledby="playground-title">
+  <div class="shell layout">
+    <div class="intro">
+      <span class="label"><span class="num">03</span> / Type</span>
+      <h2 id="playground-title">Words with <em>gravity.</em></h2>
+      <p>Type a name and pick a palette.<span class="motion-hint"> Then sweep across the letters.</span></p>
+    </div>
+    <div class="screen">
+      <DotScene config={sample.config} data-lettering />
+    </div>
+    <div class="settings">
+      <div class="entry">
+        <div class="word">
+          <Label for="sample-word">Your text</Label>
+          <Input id="sample-word" value={sampleWord} placeholder={sampleWord} maxlength={20} autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="colors" role="group" aria-label="Color palette">
+          {palettes.map(({name,colors},index) => (
+            <Button variant="ghost" size="icon" data-palette={index} aria-label={name} aria-pressed={index === 0} title={name}>
+              <span style={{ background: `linear-gradient(125deg, ${colors.join(', ')})` }}></span>
+            </Button>
+          ))}
+        </div>
+      </div>
+      <ButtonLink class="edit" href={sample.href} data-edit-wordmark>Continue in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { palettes, wordmark } from '../lib/wordmark'
+
+  // The composition encoder pulls in the Studio document format. Load it on
+  // first intent instead of during the page's first paint.
+  let composer: Promise<typeof import('../lib/composition')> | undefined
+  const loadComposer = () => (composer ??= import('../lib/composition'))
+
+  document.addEventListener('astro:page-load', () => {
+    const input = document.querySelector<HTMLInputElement>('#sample-word')
+    const preview = document.querySelector<HTMLElement>('[data-lettering]')
+    const edit = document.querySelector<HTMLAnchorElement>('[data-edit-wordmark]')
+    const shape = document.querySelector<HTMLElement>('[data-form]')
+    const finale = document.querySelector<HTMLElement>('[data-finale]')
+    const open = document.querySelector<HTMLAnchorElement>('[data-open-project]')
+    const options = document.querySelectorAll<HTMLButtonElement>('[data-shape-index]')
+    if (!input || !preview || !edit || !shape || !finale || !open) return
+    let index = 0
+    const swatches = document.querySelectorAll<HTMLButtonElement>('#playground [data-palette]')
+    let palette = 0
+    const warm = () => {
+      void loadComposer()
+    }
+    for (const section of [input.closest('section'), shape.closest('section')]) {
+      section?.addEventListener('pointerover', warm, { once: true })
+      section?.addEventListener('focusin', warm, { once: true })
+    }
+    const compose = async () => {
+      const { composition } = await loadComposer()
+      const project = composition(input.value, palette, index)
+      if (shape.dataset.config !== project.shape) shape.dataset.config = project.shape
+      finale.dataset.config = project.config
+      open.href = project.href
+    }
+    for (const option of options) {
+      option.addEventListener('click', () => {
+        index = Number(option.dataset.shapeIndex)
+        for (const item of options) item.setAttribute('aria-pressed', String(item === option))
+        void compose()
+      })
+    }
+    const update = () => {
+      const { config, href } = wordmark(input.value, palette)
+      preview.dataset.config = config
+      edit.href = href
+      void compose()
+    }
+    for (const swatch of swatches) {
+      swatch.addEventListener('click', () => {
+        palette = Number(swatch.dataset.palette)
+        window.dispatchEvent(new CustomEvent('dots:palette', { detail: palettes[palette]?.colors }))
+        for (const option of swatches) option.setAttribute('aria-pressed', String(swatch === option))
+        update()
+      })
+    }
+    input.addEventListener('input', update)
+    if (input.value !== input.defaultValue) update()
+  })
+</script>
+
+<style>
+  .playground {
+    padding-block:clamp(4rem,6vw,6.5rem) clamp(4.5rem,7vw,8rem);
+    display:grid;
+    align-content:center;
+    overflow:clip;
+  }
+  /* Text left, wide lettering field right. */
+  .layout {
+    display:grid;
+    grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+    grid-template-areas:"intro screen" "settings screen";
+    grid-template-rows:1fr auto;
+    column-gap:clamp(2rem,5vw,5rem);
+    row-gap:clamp(1.75rem,3vw,2.75rem);
+    align-items:end;
+  }
+  .intro {grid-area:intro;text-align:left}
+  .label {
+    display:flex;
+    align-items:center;gap:.55rem;
+    font:500 .7rem/1.4 var(--mono);letter-spacing:.1em;
+    text-transform:uppercase;
+    color:hsl(var(--ink-soft));
+    margin-bottom:clamp(1.1rem,2vw,1.9rem);
+  }
+  .label .num {color:hsl(var(--brand))}
+  .label::after {content:"";width:clamp(1.75rem,4vw,3.5rem);height:1px;margin-left:.15rem;background:hsl(var(--line))}
+  .playground h2 {
+    margin:0 0 0 -.04em;
+    font:700 clamp(2.6rem,5.2vw,5.4rem)/.92 var(--ui-font);
+    letter-spacing:-.06em;
+    text-align:left;
+    text-wrap:balance;
+  }
+  .playground h2 em {
+    display:inline-block;
+    padding-right:.08em;
+    font:italic 400 1.1em/.9 "Times New Roman",Times,serif;
+    letter-spacing:-.045em;
+    color:hsl(var(--brand));
+  }
+  .intro p {margin:clamp(1.2rem,2vw,1.8rem) 0 0;max-width:22em;text-align:left;text-wrap:pretty}
+  .screen {
+    grid-area:screen;
+    position:relative;
+    align-self:stretch;
+    min-height:clamp(16rem,34vw,32rem);
+    margin-right:-4%;
+    --ui-dot-height:100%;
+    cursor:crosshair;
+  }
+  .screen :global([data-lettering]) {position:absolute;inset:0}
+  :global([data-ui-motion="reduce"]) .motion-hint{display:none}
+  @media(prefers-reduced-motion:reduce) {.motion-hint{display:none}}
+
+  /* Controls sit on a single ruled line, no card. */
+  .settings {
+    grid-area:settings;
+    display:grid;
+    gap:1.1rem;
+    justify-items:start;
+    padding-top:1.1rem;
+    border-top:1px solid hsl(var(--line));
+  }
+  .entry {display:flex;gap:1rem;align-items:center;flex-wrap:wrap;width:100%}
+  .word {position:relative;flex:1 1 11rem;min-width:0}
+  .word :global(label){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .word :global(input){
+    width:100%;
+    height:3rem;
+    padding-inline:0;
+    font-size:clamp(1.1rem,1.5vw,1.35rem);
+    font-weight:550;
+    letter-spacing:-.02em;
+    background:transparent;
+    color:hsl(var(--ink));
+    border:0;
+    border-bottom:1px solid hsl(var(--ink-muted));
+    border-radius:0;
+    box-shadow:none;
+  }
+  .word :global(input:focus-visible){border-bottom-color:hsl(var(--brand))}
+  .colors {display:flex;align-items:center}
+  .colors :global(button) {
+    width:2.5rem;height:2.75rem;
+    padding:0;
+    background:transparent;
+    border:0;box-shadow:none;
+    border-radius:50%;
+  }
+  .colors span {display:block;width:1.4rem;height:1.4rem;border-radius:50%}
+  .colors :global(button:hover) span {outline:1px solid hsl(var(--ink));outline-offset:3px}
+  .colors :global(button[aria-pressed=true]) span {outline:1.5px solid hsl(var(--brand));outline-offset:3px}
+  .settings :global(.edit) {
+    background:hsl(var(--brand-solid));color:hsl(var(--on-brand));
+    border-color:transparent;
+    min-height:3.1rem;
+    padding-inline:1.4rem;
+    letter-spacing:-.02em;
+    gap:.7rem;
+  }
+  .settings :global(.edit:hover) {background:hsl(var(--ink-soft))}
+
+  @media(max-width:56rem) {
+    .layout {grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "screen" "settings";grid-template-rows:auto;row-gap:1.25rem}
+    .screen {min-height:0;height:clamp(10rem,34vw,18rem);margin-inline:-2%}
+  }
+  /* Phone: heading, lettering and input share one view. */
+  @media(max-width:48rem) {
+    .playground {padding-block:3rem 3.5rem}
+    .label {margin-bottom:.75rem;font-size:.64rem}
+    .playground h2 {font-size:clamp(2.2rem,10vw,3.4rem)}
+    .intro p {margin-top:.8rem;font-size:.98rem}
+    .screen {height:clamp(8.5rem,25svh,15rem)}
+    .settings {gap:.8rem;padding-top:.8rem;justify-items:stretch}
+    .entry {gap:.5rem}
+    .colors :global(button){width:clamp(2.2rem,11vw,2.75rem)}
+    .colors span {width:1.3rem;height:1.3rem}
+    .settings :global(.edit){width:100%;justify-content:center}
+  }
+  @media(max-width:23rem) {
+    .entry {flex-direction:column;align-items:stretch}
+    .word {flex:none;width:100%}
+    .colors :global(button){width:2.75rem}
+  }
+</style>

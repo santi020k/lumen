@@ -1,3 +1,4 @@
+// cspell:words Biblioteca Busca componentes categorías
 package com.santi020k.lumen.playground.compose
 
 import android.os.Bundle
@@ -241,7 +242,7 @@ internal fun LumenAndroidPlayground(
                 catalog = remember {
                     playgroundSections.map { section -> CatalogCategorySummary(section.title, section.names.size) }
                 },
-                components = { category ->
+                components = { category, detail ->
                     PlaygroundComponentSections(
                         darkTheme = darkTheme,
                         onToggleTheme = { scheme = if (darkTheme) PlaygroundScheme.Light else PlaygroundScheme.Dark },
@@ -252,7 +253,8 @@ internal fun LumenAndroidPlayground(
                             initialComponent = "",
                             enhancedDiscovery = true,
                             onToggleTheme = { scheme = if (darkTheme) PlaygroundScheme.Light else PlaygroundScheme.Dark },
-                            initialCategory = category
+                            initialCategory = category,
+                            initialDetail = detail
                         )
                     }
                 }
@@ -267,11 +269,12 @@ private fun PlaygroundContent(
     initialComponent: String,
     enhancedDiscovery: Boolean,
     onToggleTheme: () -> Unit,
-    initialCategory: String? = null
+    initialCategory: String? = null,
+    initialDetail: String? = null
 ) {
     // Demos such as the theme toggle drive the playground's own appearance.
     CompositionLocalProvider(LocalPlaygroundScheme provides PlaygroundSchemeControl(darkTheme, onToggleTheme)) {
-        PlaygroundContentBody(darkTheme, initialComponent, enhancedDiscovery, onToggleTheme, initialCategory)
+        PlaygroundContentBody(darkTheme, initialComponent, enhancedDiscovery, onToggleTheme, initialCategory, initialDetail)
     }
 }
 
@@ -281,7 +284,8 @@ private fun PlaygroundContentBody(
     initialComponent: String,
     enhancedDiscovery: Boolean,
     onToggleTheme: () -> Unit,
-    initialCategory: String?
+    initialCategory: String?,
+    initialDetail: String?
 ) {
     var email by rememberSaveable { mutableStateOf("hello@lumen.dev") }
     var notificationsEnabled by rememberSaveable { mutableStateOf(true) }
@@ -295,7 +299,7 @@ private fun PlaygroundContentBody(
     var selectedCategory by rememberSaveable(enhancedDiscovery, initialCategory) {
         mutableStateOf(resolveCatalogCategory(initialCategory))
     }
-    var focusedComponent by rememberSaveable(initialCategory) { mutableStateOf<String?>(null) }
+    var focusedComponent by rememberSaveable(initialCategory, initialDetail) { mutableStateOf(initialDetail) }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val component = focusedComponent ?: initialComponent
@@ -610,8 +614,11 @@ private fun PlaygroundContentBody(
 private fun CatalogHeader(darkTheme: Boolean, onToggleTheme: () -> Unit) {
     val componentCount = playgroundSections.sumOf { it.names.size }
     PlaygroundPageHeader(
-        title = "Components",
-        description = "Search $componentCount components across ${playgroundSections.size} categories.",
+        title = tr("Library", "Biblioteca"),
+        description = tr(
+            "Search $componentCount components across ${playgroundSections.size} categories.",
+            "Busca $componentCount componentes en ${playgroundSections.size} categorías."
+        ),
         meta = "lumen-compose $playgroundLumenVersion",
         trailing = { SchemeToggle(darkTheme, onToggleTheme) }
     )
@@ -1532,7 +1539,7 @@ private fun FeedbackExample(
                 AlertExample(LumenAlertVariant.Destructive, "Publishing failed", "The store rejected the build. Check the signing key.")
             }
         }
-        if (visibleName == null || visibleName == "Progress") LumenProgress(value = 86f, label = "Documentation coverage")
+        if (visibleName == null || visibleName == "Progress") LumenProgress(value = 86f, label = "Documentation coverage", segments = 8)
         if ((visibleName == null || visibleName == "Banner") && showBanner) {
             LumenBanner(
                 title = "Native structured feedback",
@@ -1660,8 +1667,8 @@ private fun DataExample(saved: Boolean, onToggleSaved: () -> Unit, visibleName: 
             val portrait = remember(colors) { AvatarArtPainter(colors.brandSoft, colors.brand, colors.surface) }
             Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalAlignment = Alignment.CenterVertically) {
                 LumenAvatar(painter = portrait, size = LumenAvatarSize.Lg, label = "Ana Ruiz")
-                LumenAvatar(fallback = "LU", size = LumenAvatarSize.Lg, label = "Lumen UI")
-                LumenAvatar(painter = portrait, size = LumenAvatarSize.Md, label = "Ana Ruiz")
+                LumenAvatar(fallback = "LU", size = LumenAvatarSize.Lg, label = "Lumen UI", rounded = true)
+                LumenAvatar(painter = portrait, size = LumenAvatarSize.Md, label = "Ana Ruiz", rounded = true)
                 LumenAvatar(fallback = "SM", size = LumenAvatarSize.Md, label = "Santiago Molina")
                 LumenAvatar(fallback = "JD", size = LumenAvatarSize.Sm, label = "Jordan Diaz")
             }

@@ -208,6 +208,7 @@ export const renderCalendar = (root: HTMLElement, requestedFocusDate?: Date | nu
 
   const monthLabel = new Intl.DateTimeFormat(locale, {
     month: 'long',
+    calendar: 'gregory',
     timeZone: 'UTC',
     year: 'numeric'
   }).format(visibleMonth)
@@ -215,12 +216,14 @@ export const renderCalendar = (root: HTMLElement, requestedFocusDate?: Date | nu
   const dayLabel = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'long',
+    calendar: 'gregory',
     timeZone: 'UTC',
     weekday: 'long',
     year: 'numeric'
   })
 
   const weekdayLabel = new Intl.DateTimeFormat(locale, {
+    calendar: 'gregory',
     timeZone: 'UTC',
     weekday: 'short'
   })

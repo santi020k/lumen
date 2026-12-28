@@ -22,6 +22,7 @@ import {
 import { useLumenAiChangeAnnouncement } from './ai-hooks.js'
 import { LumenAiLiveRegion } from './ai-shared.js'
 import { LumenControlContentContext } from './control-content-context.js'
+import { LumenExpandableContent } from './expandable-content.js'
 import { useLumenFieldContext, useLumenFieldFocus } from './field-context.js'
 import { type LumenFieldFrame, useLumenFieldFrame } from './field-frame-hook.js'
 import { LumenFieldFrameLabel } from './field-layout.js'
@@ -690,32 +691,34 @@ export const LumenFilterBar = ({
             </View>
           ) : null}
         </View>
-        {open && controls.length > 0 ? (
-          <View
-            style={{
-              alignItems: 'flex-end',
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              gap: theme.spacing.sm,
-              paddingTop: theme.spacing.sm
-            }}
-          >
-            {controls.map(control => (
-              <View
-                key={control.key}
-                // Each control shares the row like web `flex: 1 1 12rem`, and the first grows twice as fast.
-                style={{
-                  flexBasis: filterBarMetrics.controlBasis,
-                  flexGrow: control.position === 0 ? 2 : 1,
-                  flexShrink: 1,
-                  minWidth: 0
-                }}
-              >
-                {control.node}
-              </View>
-            ))}
-          </View>
-        ) : null}
+        <LumenExpandableContent expanded={open && controls.length > 0}>
+          {() => (
+            <View
+              style={{
+                alignItems: 'flex-end',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: theme.spacing.sm,
+                paddingTop: theme.spacing.sm
+              }}
+            >
+              {controls.map(control => (
+                <View
+                  key={control.key}
+                  // Each control shares the row like web `flex: 1 1 12rem`, and the first grows twice as fast.
+                  style={{
+                    flexBasis: filterBarMetrics.controlBasis,
+                    flexGrow: control.position === 0 ? 2 : 1,
+                    flexShrink: 1,
+                    minWidth: 0
+                  }}
+                >
+                  {control.node}
+                </View>
+              ))}
+            </View>
+          )}
+        </LumenExpandableContent>
       </View>
       {hasActiveRow ? (
         <View style={{ alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

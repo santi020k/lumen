@@ -627,7 +627,7 @@ fun LumenDisclosure(
     val focused by interaction.collectIsFocusedAsState()
     val rotation by animateFloatAsState(
         lumenDisclosureIndicatorRotation(expanded),
-        lumenTween(LumenMotion.StandardDurationMillis),
+        lumenChevronSpec(lumenReducedMotion(), LumenMotion.StandardDurationMillis),
         label = "disclosure indicator"
     )
     val headerFill = lumenDisclosureHeaderFill(colors, pressed && enabled)
@@ -684,7 +684,7 @@ fun LumenDisclosure(
                     LumenGlyph(LumenChromeIcons.ChevronDown, 16.dp, colors.inkSoft, rotation = rotation)
                 }
             }
-            if (expanded) {
+            LumenExpandableBody(expanded, durationMillis = LumenMotion.StandardDurationMillis, label = "disclosure body") {
                 // The body continues the panel without a divider, like the web accordion.
                 Box(
                     modifier = Modifier

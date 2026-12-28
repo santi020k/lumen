@@ -27,6 +27,11 @@ so they also work where there is no JavaScript.
 
 ## Install
 
+On Linux and FreeBSD, check your application's desktop backend for
+[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
+zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
+in your workspace root. Cargo does not inherit patches from libraries.
+
 In a Dioxus 0.7 project, install the published crate from crates.io.
 
 ```sh
@@ -39,7 +44,7 @@ The `Cargo.toml` example below uses Lumen 7. For an app that stays on v6, use th
 ```toml
 [dependencies]
 dioxus = { version = "0.7", features = ["web"] }
-lumen-dioxus = "7.1"
+lumen-dioxus = "7.2"
 ```
 
 Pick the renderer in your app's own `dioxus` dependency: `web`, `desktop`, `mobile`, or `native`.
@@ -117,7 +122,7 @@ To draw the theme fonts (Inter, Manrope, Bricolage Grotesque, Montserrat, Geist,
 `fonts` feature:
 
 ```toml
-lumen-dioxus = { version = "7.1", features = ["fonts"] }
+lumen-dioxus = { version = "7.2", features = ["fonts"] }
 ```
 
 `LumenStyles` then adds a second `<style>` element with the faces as WOFF2 data URLs, about 754 KB.
@@ -264,7 +269,7 @@ Runtime names stay enabled by default so an upgrade keeps existing `Icon { name:
 working. To drop the lookup table and keep localized display numbers, use this dependency.
 
 ```toml
-lumen-dioxus = { version = "7.1", default-features = false, features = ["locale-data"] }
+lumen-dioxus = { version = "7.2", default-features = false, features = ["locale-data"] }
 ```
 
 ### Living icons

@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use gpui_kit::{AssetSource, Result, SharedString};
+use gpui::{AssetSource, Result, SharedString};
 #[cfg(feature = "icons")]
 use lumen_gpui_theme::icons;
 
@@ -39,11 +39,11 @@ impl AssetSource for LumenAssets {
         if let Some(bytes) = icons::load_asset_path(path) {
             return Ok(Some(Cow::Owned(bytes)));
         }
-        gpui_kit::assets::Assets.load(path)
+        gpui_kit_assets::Assets.load(path)
     }
 
     fn list(&self, path: &str) -> Result<Vec<SharedString>> {
-        let entries = gpui_kit::assets::Assets.list(path)?;
+        let entries = gpui_kit_assets::Assets.list(path)?;
         #[cfg(feature = "icons")]
         let entries = entries.into_iter().chain(lumen_icon_paths(path)).collect();
         Ok(entries)
@@ -67,7 +67,7 @@ impl<A: AssetSource> AssetSource for LumenAssetsWith<A> {
         if let Some(bytes) = self.fallback.load(path)? {
             return Ok(Some(bytes));
         }
-        gpui_kit::assets::Assets.load(path)
+        gpui_kit_assets::Assets.load(path)
     }
 
     fn list(&self, path: &str) -> Result<Vec<SharedString>> {

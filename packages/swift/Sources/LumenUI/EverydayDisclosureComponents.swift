@@ -44,6 +44,7 @@ public struct LumenAccordion<Content: View>: View {
     @Environment(\.lumenTheme) private var theme
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenMotionIntensity) private var motionIntensity
     @Environment(\.colorSchemeContrast) private var contrast
     private let externalExpanded: Binding<Set<String>>?
     private let items: [LumenAccordionItem]
@@ -73,6 +74,8 @@ public struct LumenAccordion<Content: View>: View {
             if variant != .default { LumenHairline(color: theme.cardBorder(increasedContrast: contrast == .increased)) }
             ForEach(lumenEverydayValidIDs(items.map(\.id)) ? items : []) { item in section(item) }
         }
+        // Sections below an opening or closing panel move with it, from a tap or a binding.
+        .lumenDisclosureMotion(lumenAccordionEffectiveSelection(expanded.wrappedValue, items: items, mode: mode))
     }
 
     private func section(_ item: LumenAccordionItem) -> some View {
@@ -82,8 +85,10 @@ public struct LumenAccordion<Content: View>: View {
         return VStack(alignment: .leading, spacing: 0) {
             Button {
                 guard isEnabled && !item.isDisabled else { return }
-                expanded.wrappedValue = lumenAccordionSelection(effective, id: item.id,
-                    mode: mode, enabled: isEnabled && !item.isDisabled)
+                LumenDisclosureMotion.toggle(reduceMotion: reduceMotion, intensity: motionIntensity) {
+                    expanded.wrappedValue = lumenAccordionSelection(effective, id: item.id,
+                        mode: mode, enabled: isEnabled && !item.isDisabled)
+                }
             } label: {
                 HStack(spacing: LumenSpacing.md) {
                     Text(verbatim: item.title).font(theme.font(.callout, weight: .semibold))
@@ -116,14 +121,19 @@ public struct LumenAccordion<Content: View>: View {
             .accessibilityLabel(Text(verbatim: item.title))
             .accessibilityHint(Text(verbatim: item.description ?? ""))
             .accessibilityValue(open ? Text("Expanded") : Text("Collapsed"))
-            if open {
-                // Default-tone LumenText reads the content color, so both match the web panel's ink-soft.
-                content(item).font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.inkSoft)
-                    .environment(\.lumenControlContentColor, theme.colors.inkSoft)
-                    .padding(.horizontal, variant == .default ? LumenSpacing.lg : LumenSpacing.xs)
-                    .padding(.bottom, LumenSpacing.lg)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            // Clip only the moving body. The flush header's marker hangs outside the leading edge.
+            VStack(alignment: .leading, spacing: 0) {
+                if open {
+                    // Default-tone LumenText reads the content color, so both match the web panel's ink-soft.
+                    content(item).font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.inkSoft)
+                        .environment(\.lumenControlContentColor, theme.colors.inkSoft)
+                        .padding(.horizontal, variant == .default ? LumenSpacing.lg : LumenSpacing.xs)
+                        .padding(.bottom, LumenSpacing.lg)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .lumenDisclosureBody()
+                }
             }
+            .clipped()
             if variant != .default { LumenHairline(color: theme.cardBorder(increasedContrast: contrast == .increased)) }
         }
         .background(shape.fill(variant == .default ? theme.colors.surface : .clear))

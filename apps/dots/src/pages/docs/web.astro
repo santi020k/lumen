@@ -1,0 +1,147 @@
+---
+import { Button, Code, CopyButton, Label, Link, Textarea } from '@santi020k/lumen-astro'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+import { exampleScene, maxSharedLinkChars, webExample } from '../../lib/web-example'
+---
+<DocsLayout title="Add dots to a web page" description="Install @santi020k/lumen-dots, preview a Dot Studio share link, copy the JavaScript and build a scene that follows the scroll.">
+  <article class="chapters">
+    <h1>Add dots to a web page</h1>
+    <p>One function draws a Studio scene behind any element. The package is a single ES module with no dependencies and no stylesheet.</p>
+
+    <section id="web" aria-labelledby="install">
+      <h2 id="install">Install and add a container</h2>
+      <p>Install the package in a project that bundles JavaScript. Add the HTML where you want the animation to appear. The canvas fills the container, so give it a height.</p>
+      <Code variant="block" copy label="Terminal" code="pnpm add @santi020k/lumen-dots" />
+      <Code variant="block" copy label="HTML" wrap code={'<div id="hero" style="height: 22rem"></div>'} />
+      <p>The canvas ignores the pointer, so links, buttons and text inside the container keep working, and the container keeps its children and event listeners.</p>
+    </section>
+
+    <section id="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">Preview and copy the JavaScript</h2>
+      <p>For a first run, leave the field empty and copy the galaxy example below. Run the code in your browser entry file after <code>#hero</code> exists. You should see the same swirling dots as in the preview.</p>
+      <p>To use your own artwork, paste a Studio share link and select <strong>Preview scene</strong>. Copy the updated JavaScript. The preview reads the link on this device. Image links can be long, so copy the entire link. See <Link href="/docs/studio#share">sharing a scene</Link> for what a link contains.</p>
+      <div class="paste">
+        <Label for="shared-scene">Studio share link</Label>
+        <Textarea id="shared-scene" rows={2} maxlength={maxSharedLinkChars} placeholder="Paste a link from Share" autocomplete="off" spellcheck="false" />
+        <div class="actions">
+          <Button data-apply>Preview scene</Button>
+          <Button variant="ghost" data-restore>Reset</Button>
+          <output for="shared-scene" aria-live="polite"></output>
+        </div>
+      </div>
+      <div class="preview" data-web-demo aria-hidden="true"></div>
+      <div class="code">
+        <CopyButton label="Copy JavaScript" target="#mount-code" size="sm" recoveryLabel="Select the JavaScript">Copy JavaScript</CopyButton>
+        <Code variant="block" label="JavaScript"><span id="mount-code">{webExample(exampleScene)}</span></Code>
+      </div>
+    </section>
+
+    <section id="lifecycle" aria-labelledby="lifecycle-title">
+      <h2 id="lifecycle-title">Update or remove the artwork</h2>
+      <p>Call <code>stop()</code> before removing the container. If you only want to change the scene, call <code>mountDots</code> again on the same element.</p>
+      <p><code>mountDots(element, config)</code> accepts a scene, a project with scenes and layers, or the same data as JSON. The function it returns removes the canvas and its listeners. In a component framework, mount after the element renders and call the cleanup on unmount.</p>
+      <p>Use <code>data-paused</code> on the container to hold a frame. The renderer respects reduced motion and pauses offscreen. Put any meaningful text in HTML so people can read it with assistive technology.</p>
+      <p>The <Link href="/docs/api">API reference</Link> lists every option, range and default.</p>
+    </section>
+
+    <section id="scroll" aria-labelledby="scroll-title">
+      <h2 id="scroll-title">Build a scene on scroll</h2>
+      <p>Remix <Link href="/studio?preset=solar-tide">Solar Tide</Link> to shape the ribbon on the homepage. In Studio, change the amplitude to deepen the folds or adjust the density up to 20,000 dots.</p>
+      <p>Mark two sections with <code>data-dot-stop</code>. The example below assembles the ribbon on load and scatters it as the second section reaches the top. Scroll back to draw it again. Reduced motion keeps the ribbon intact.</p>
+      <Code variant="block" label="HTML" copy wrap code={`<main id="story">
+  <section data-dot-stop id="tide" style="height: 100vh"></section>
+  <section data-dot-stop style="min-height: 100vh">Next section</section>
+</main>`} />
+      <Code variant="block" label="JavaScript" copy wrap code={`import { bindDotScroll, mountDots } from '@santi020k/lumen-dots'
+
+const story = document.getElementById('story')
+const tide = document.getElementById('tide')
+const stopArt = mountDots(tide, {
+  pattern: 'ribbon', density: 16800, size: 0.58, glow: 4,
+  colors: ['#ffb449', '#ff405a', '#9969ff'], gesture: 'swirl'
+})
+const stopScroll = bindDotScroll(story, ({ intro, progress, reduced }) => {
+  tide.dataset.assembly = String(reduced ? 1 : intro * (1 - progress))
+})`} />
+      <p>Call <code>stopScroll()</code> and <code>stopArt()</code> when the page unmounts. For longer pages, progress increases by one at each section. <code>data-assembly</code> runs from 0, scattered, to 1, fully formed. See <Link href="/docs/api#bind-dot-scroll">bindDotScroll</Link> for the timing details.</p>
+    </section>
+
+    <section id="sequence" aria-labelledby="sequence-title">
+      <h2 id="sequence-title">Time three scenes with DotSequence</h2>
+      <p>On the <Link href="/">homepage</Link>, the same particles form a ribbon, a portrait and a wordmark. This smaller example uses the same timing to assemble a different pattern in each section. Try scrolling slowly, then flick back to the first scene.</p>
+      <Code variant="block" label="HTML" copy wrap code={`<main id="sequence-demo">
+  <section data-dot-stop style="min-height: 100svh">Ribbon</section>
+  <section data-dot-stop style="min-height: 100svh">Galaxy</section>
+  <section data-dot-stop style="min-height: 100svh">Wave</section>
+</main>`} />
+      <Code variant="block" label="JavaScript" copy wrap code={`import { DotSequence, mountDots } from '@santi020k/lumen-dots'
+
+const root = document.getElementById('sequence-demo')
+const scenes = [...root.querySelectorAll('[data-dot-stop]')]
+const patterns = ['ribbon', 'galaxy', 'wave']
+const cleanups = scenes.map((el, i) => mountDots(el, { pattern: patterns[i] }))
+const stop = DotSequence(root, ({ position, reduced }) => {
+  scenes.forEach((el, i) => {
+    const amount = Math.max(0, 1 - Math.abs(position - i))
+    el.dataset.assembly = String(reduced ? 1 : amount)
+  })
+}, {
+  transitions: [{ start: 0.1, end: 0.845 }, { start: 0.12, end: 0.865 }]
+})
+
+function dispose() {
+  stop()
+  cleanups.forEach(cleanup => cleanup())
+}`} />
+      <p>The first transition starts 10% of the way to the galaxy and finishes at 84.5%. That leaves room to interact with the scene before the next transition starts. Call <code>dispose()</code> when you remove the example. See <Link href="/docs/api#dot-sequence">DotSequence</Link> for the full frame.</p>
+    </section>
+
+    <section id="help" aria-labelledby="help-title">
+      <h2 id="help-title">Troubleshooting</h2>
+      <p><strong>The canvas is blank.</strong> Check that the ID in the HTML matches the selector in the script. Give the container a visible width and height, then run the script after the container is on the page.</p>
+      <p><strong>The dots stay still.</strong> Check for <code>data-paused</code> on the container. With reduced motion enabled, the renderer shows a still frame and the scroll example keeps the ribbon intact.</p>
+      <p><strong>The preview is missing layers.</strong> Show the layers in Studio and copy a fresh link from <strong>Share</strong>. If the preview rejects the link, copy the whole address, including everything after <code>#</code>.</p>
+    </section>
+  </article>
+</DocsLayout>
+
+<script>
+  import { mountDots, type DotsConfig } from '@santi020k/lumen-dots'
+  import { exampleScene, readSharedProject, webExample } from '../../lib/web-example'
+
+  document.addEventListener('astro:page-load',()=>{
+    const demo=document.querySelector<HTMLElement>('[data-web-demo]')
+    const input=document.querySelector<HTMLTextAreaElement>('#shared-scene')
+    const status=document.querySelector<HTMLOutputElement>('output[for="shared-scene"]')
+    const code=document.querySelector('#mount-code')
+    if (!demo || !input || !status || !code) return
+    let stop=mountDots(demo,exampleScene)
+    const show=(config:DotsConfig,message:string)=>{
+      stop=mountDots(demo,config)
+      code.textContent=webExample(config)
+      status.value=message
+    }
+    document.querySelector('[data-apply]')?.addEventListener('click',()=>{
+      const config=readSharedProject(input.value.trim())
+      if (config) show(config, 'Preview and code updated.')
+      else {
+        status.value='Paste a link from Studio’s Share button.'
+        input.focus()
+      }
+    })
+    document.querySelector('[data-restore]')?.addEventListener('click',()=>{
+      input.value=''
+      show(exampleScene,'Galaxy restored.')
+    })
+    document.addEventListener('astro:before-swap',()=>stop(),{once:true})
+  })
+</script>
+
+<style>
+ .paste,.code {display:grid;gap:.75rem;min-width:0;grid-template-columns:minmax(0,1fr)}
+ .code :global(button){justify-self:end}
+ .code :global(pre) {max-height:23rem;overflow:auto}
+ .actions {display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+ output {font-size:.9rem}
+ .preview {height:clamp(15rem,34vw,22rem);background:#101028;border-radius:1rem;overflow:hidden}
+</style>
