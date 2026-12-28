@@ -43,6 +43,12 @@ benchmark or a device accessibility pass.
   persistence, and authorization policy in the consumer.
 - Charts: verify real zeros, missing values, unique identities, readable exact values, and
   supported keyboard inspection. Read the visualization reference for encoding-specific checks.
+- Adaptive overlays: follow the same task in the desktop dialog and phone sheet. Open the
+  keyboard on the last field, show a validation message and scroll to the actions. Check that
+  the focused field and its feedback stay visible above the keyboard and any pinned footer.
+- Motion: reverse an expanding panel mid-transition, change steps quickly and jump directly
+  to a section by anchor. The final content, selection and focus should match the last input.
+  Enable reduced motion during playback and check that no heading or action stays hidden.
 
 ## Rendered Evidence
 
@@ -51,6 +57,11 @@ synthetic data, and interaction state when the app can run locally. Capture only
 new surfaces. Use phone and desktop widths for responsive changes and both themes when appearance
 changes. Check long translated labels, enlarged text, overflow, shared borders, and visible focus.
 Respect reduced motion and verify that clipping does not hide focus rings or overlays.
+
+For a product page, compare the subject crop and reading order at both widths. Try the
+longest product name and a missing photo. The price and action should still belong to the
+right item. If decorative dots sit behind text, check the busiest frame in both themes and
+confirm the decoration does not intercept clicks or obscure the focus ring.
 
 At phone width, look for these and fix them before handoff:
 

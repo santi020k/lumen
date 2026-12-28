@@ -18,6 +18,7 @@ import '@santi020k/lumen-react/styles/components/scroll-area.css'
 import '@santi020k/lumen-react/styles/components/radio-group.css'
 import '@santi020k/lumen-react/styles/components/stepper.css'
 import '@santi020k/lumen-react/styles/components/callout.css'
+import '@santi020k/lumen-react/styles/themes/santi020k.css'
 import './styles.css'
 
 import { Button, Card, Eyebrow, Image, Link, Stepper } from '@santi020k/lumen-react'
@@ -105,11 +106,11 @@ const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) =>
         <h2 id="selection-title">{selection ?? 'Nothing selected'}</h2>
         <p>
           {selection
-            ? `Your ${platforms[platform].label} starter begins here.`
+            ? `${platforms[platform].label} · Lumen ${target.version}`
             : 'Select one frame or component to begin.'}
         </p>
       </div>
-      <SelectionArt />
+      <SelectionArt target={target} />
     </Card>
   )
 }

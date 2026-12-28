@@ -1,8 +1,24 @@
 # Lumen UI plugin
 
 This directory packages the public build, review, and migration skills for Codex, ChatGPT, and
-Claude Code. The 7.1.0 candidate targets Lumen 7. Check the connected catalog with
+Claude Code. The 7.2.0 candidate targets Lumen 7. Check the connected catalog with
 `lumen_get_meta` before using its contracts.
+
+## Choose a workflow
+
+| Skill                                                                            | Try this request                                                                                            |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| <img src="./skills/lumen-ui/assets/icon.svg" alt="" width="24"> **Build**        | Build a storefront with a product photo, price and quick view. Keep the purchase action in reach on phones. |
+| <img src="./skills/lumen-review/assets/icon.svg" alt="" width="24"> **Review**   | Review the quick view with long product names, keyboard navigation and reduced motion. Check both themes.   |
+| <img src="./skills/lumen-migrate/assets/icon.svg" alt="" width="24"> **Migrate** | Check the installed version, then migrate the storefront to Lumen 7 while preserving the project palette.   |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/astro-starter/lumen-astro-starter-storefront-dark.jpg">
+  <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/astro-starter/lumen-astro-starter-storefront.jpg" alt="Lumen Astro storefront starter featuring the Arc table lamp and a quick view action" width="1200">
+</picture>
+
+The Astro storefront starter shows one way to frame the product. Use your own catalog,
+brand and checkout flow when adapting it.
 
 ## Install in ChatGPT or Codex
 
@@ -51,7 +67,7 @@ The Lumen 7 catalog and skills cover the following targets.
 | ---------------------------- | ---------------------------- | ------------------------------------------------------------------------------ |
 | Astro, React, Web Components | `astro`, `react`, `elements` | Web component contracts, recipe starters, and static source validation         |
 | Dioxus                       | `dioxus`                     | Rust contracts for web, desktop, mobile, and Native, with renderer limitations |
-| GPUI                         | `gpui`                       | Theme setup, tokens, fonts, and icons through `lumen-gpui-theme`               |
+| GPUI                         | `gpui`                       | Desktop controls, AI widgets and theming for GPUI and GPUI CE                  |
 | React Native / Expo          | `react-native`               | Native components; HarmonyOS through RNOH remains a preview                    |
 | SwiftUI                      | `swiftui`                    | Apple application controls with per-component OS availability                  |
 | WidgetKit                    | `widgetkit`                  | Separate `LumenWidgetUI` presentation product for iOS, macOS, and watchOS      |

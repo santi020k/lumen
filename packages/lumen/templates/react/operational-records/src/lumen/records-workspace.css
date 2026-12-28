@@ -1,6 +1,8 @@
 /* Layout only: the records Table stacks rows into cards below 48rem without re-rendering them. */
 .lumen-records-workspace {
   container-type: inline-size;
+  box-sizing: border-box;
+  inline-size: 100%;
   max-inline-size: 80rem;
   margin-inline: auto;
   padding: clamp(1rem, 3vw, 2.5rem);

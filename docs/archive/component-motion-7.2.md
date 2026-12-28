@@ -232,3 +232,15 @@ button and WebKit left focus on the body with its default keyboard settings.
 
 These observations cover desktop browser engines and CSS playback. They leave screen
 reader output, physical device timing and framework runtime behavior open.
+
+## React heading playback at `cf1331efc`
+
+Chromium, Firefox and WebKit rendered React ViewProgress and SplitText from workspace source
+with the packed React and core styles. The fixture used a 390 px dark viewport with Spanish
+text and a 1280 px light viewport with English text. Both were 800 px tall.
+
+Across all seven heading effects in each configuration, scrolling from 240 to 660 px
+flattened the top radius from 83.75 to 20 px. Scrolling back restored the radius and all
+three word opacities to two decimal places. Pausing motion settled the radius at 70 px and
+all words at full opacity. With system reduced motion on, both positions stayed static and
+Tab reached the following input. These were desktop engines with resized viewports.
