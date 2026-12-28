@@ -14,6 +14,7 @@
 @import "@santi020k/lumen-astro/styles/themes/santi020k.css";
 @import "@santi020k/lumen-astro/styles/effects/glass.css";
 @import "@santi020k/lumen/tailwind.css";
+@import "@santi020k/lumen/styles/route-motion.css";
 @import "@santi020k/theme/typography.css";
 @import "./fonts.css";
 @import "../../public/examples/themes/harbor.css";
@@ -2768,8 +2769,10 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   }
 }
 
+/* Choosing another header section pans with Lumen's route motion (`data-ui-route-motion`, set by
+   lib/docs-navigation-motion.ts); every other page change dissolves in dots. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  :root:not([data-ui-motion="reduce"], [data-ui-theme-dots])::view-transition-old(root) {
+  :root:not([data-ui-motion="reduce"], [data-ui-theme-dots], [data-ui-route-motion])::view-transition-old(root) {
     z-index: 1;
     mask-image: radial-gradient(circle, transparent var(--docs-dot-radius), black calc(var(--docs-dot-radius) + 1px));
     mask-size: 10px 10px;
@@ -2777,9 +2780,15 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
     animation: docs-dot-dissolve 240ms ease-out both;
   }
 
-  :root:not([data-ui-motion="reduce"], [data-ui-theme-dots])::view-transition-new(root) {
+  :root:not([data-ui-motion="reduce"], [data-ui-theme-dots], [data-ui-route-motion])::view-transition-new(root) {
     mix-blend-mode: normal;
     animation: none;
+  }
+
+  /* A component's name travels from its catalog card into its page heading. */
+  :root:not([data-ui-motion="reduce"])::view-transition-group(docs-component-title) {
+    animation-duration: calc(var(--ui-duration-slow, 300ms) * 1.5);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
