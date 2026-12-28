@@ -10,7 +10,7 @@
 @layer lumen.components {
   .ui-form {
     display: grid;
-    gap: 1rem;
+    gap: var(--ui-form-gap, 1rem);
   }
 }
 

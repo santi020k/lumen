@@ -613,6 +613,32 @@ as the second argument for lists, numbers, checkboxes or nested values. `DialogF
 `validate` and `messages` too. For steps, repeatable rows or draft tracking, use the
 [workflow hooks](../../docs/powerful-forms.md).
 
+Choose a coordinated `preset` on `Form` or `DialogForm` and set `density` once for the whole form.
+Import the labelled controls from `@santi020k/lumen-react/form-controls`. They pass native attributes
+to the underlying control and connect its label, hint and error through `Field`.
+
+```tsx
+import { Button, Form, FormActions } from '@santi020k/lumen-react'
+import { FieldRow, SelectField, TextField, TextareaField } from '@santi020k/lumen-react/form-controls'
+
+;<Form preset="soft" density="comfortable" method="post">
+  <FieldRow columns={2}>
+    <TextField label="Name" name="name" required />
+    <SelectField label="Role" name="role" options={['Writer', 'Editor']} />
+  </FieldRow>
+  <TextareaField label="Bio" name="bio" hint="Shown on your profile." />
+  <FormActions>
+    <Button type="reset" variant="secondary">
+      Discard
+    </Button>
+    <Button type="submit">Save</Button>
+  </FormActions>
+</Form>
+```
+
+`FieldRow` wraps one to three separate fields, defaulting to two columns. Use `FieldGroup` for a joined frame.
+[Compare presets and copy complete recipes](https://lumen.santi020k.com/docs/forms#form-presets).
+
 Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline`, `quiet`, `soft` or
 `inset`) and `labelPlacement` (`top`, `inside` or `start`). Another container takes
 `data-ui-field-variant` and `data-ui-label-placement`. Without a look, fields use the preset’s default.

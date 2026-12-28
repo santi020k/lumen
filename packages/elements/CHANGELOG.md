@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Coordinate fields and actions with five form presets and shared density settings. Compose responsive rows and labelled fields with the Astro and React form-controls entry points.
+
 - Add Orbit, Shine and Launch button variants with a traveling border, a diagonal highlight and a moving icon on hover or keyboard focus.
 
 - Add wave and iris Button fills for pointer hover and keyboard focus, with a static color change for reduced motion.

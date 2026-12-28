@@ -25,6 +25,14 @@ const names = [
   'FieldError',
   'Label',
   'Field',
+  'Input',
+  'Select',
+  'Textarea',
+  'Grid',
+  'TextField',
+  'SelectField',
+  'TextareaField',
+  'FieldRow',
   'ChoiceList',
   'FieldGroup',
   'Form',
@@ -39,7 +47,8 @@ const components = new Map<string, AstroComponent>()
 
 /** Compiles a component next to its compiled siblings; stylesheets don't affect markup. */
 const compile = async (compiler: CompilerModule, name: string): Promise<AstroComponent> => {
-  const filename = new URL(`./components/${name}.astro`, import.meta.url).pathname
+  const folder = ['TextField', 'SelectField', 'TextareaField', 'FieldRow'].includes(name) ? 'internal' : 'components'
+  const filename = new URL(`./${folder}/${name}.astro`, import.meta.url).pathname
   const { code } = compiler.transform(await readFile(filename, 'utf8'), {
     compact: false,
     filename,
@@ -52,6 +61,8 @@ const compile = async (compiler: CompilerModule, name: string): Promise<AstroCom
     path,
     code
       .replaceAll(/^import ['"][^'"]+\.css['"];?$/gmu, '')
+      .replaceAll('../components/', './')
+      .replaceAll('./field-options', new URL('./internal/field-options.ts', import.meta.url).href)
       .replaceAll(/\bfrom\s+(['"])\.\/([A-Za-z]+)\.astro\1/gu, "from './$2.ts'")
       .replaceAll('../internal/render-id', new URL('./internal/render-id.ts', import.meta.url).href)
   )
@@ -102,6 +113,39 @@ describe('form looks', () => {
     expect(styled).toContain('data-ui-label-placement="start"')
     expect(plain).not.toContain('data-ui-field-variant')
     expect(plain).not.toContain('data-ui-label-placement')
+  })
+
+  it('keeps preset and density on the form alongside explicit field overrides', async () => {
+    const html = await render('Form', { density: 'compact', preset: 'minimal', fieldVariant: 'filled' })
+
+    expect(html).toContain('data-ui-density="compact"')
+    expect(html).toContain('data-ui-form-preset="minimal"')
+    expect(html).toContain('data-ui-field-variant="filled"')
+  })
+
+  it('wires the three shortcuts through Field and passes native attributes to their controls', async () => {
+    for (const name of ['TextField', 'SelectField', 'TextareaField'] as const) {
+      const html = await render(name, {
+        'aria-describedby': 'extra',
+        error: 'Try again',
+        hint: 'Your city',
+        id: 'city',
+        label: 'City',
+        name: 'location',
+        required: true,
+        span: 'half'
+      })
+
+      expect(html).toContain('for="city"')
+      expect(html).toContain('name="location"')
+      expect(html).toContain('aria-describedby="extra city-hint city-error"')
+      expect(html).toContain('aria-invalid="true"')
+      expect(html).toContain('data-ui-field-span="half"')
+      expect(html).toContain('Try again')
+    }
+
+    expect(await render('FieldRow')).toContain('data-ui-field-row="2"')
+    expect(await render('FieldRow', { columns: 3 })).toContain('data-ui-field-row="3"')
   })
 
   it('marks partial spans on a field', async () => {

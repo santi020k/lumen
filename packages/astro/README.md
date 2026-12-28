@@ -537,6 +537,32 @@ For quantities, give `NumberField` localized button names with
 `stepper={{ decrement: 'Remove a seat', increment: 'Add a seat' }}`. Mount `UIPrimitives` to
 reveal the buttons. Without JavaScript or with `step="any"`, the native input stays usable.
 
+Choose a coordinated `preset` on `Form` or `DialogForm` and set `density` once for the whole form.
+Import the labelled controls from `@santi020k/lumen-astro/form-controls`. They pass native attributes
+to the underlying control and connect its label, hint and error through `Field`.
+
+```astro
+---
+import { Button, Form, FormActions } from '@santi020k/lumen-astro'
+import { FieldRow, SelectField, TextField, TextareaField } from '@santi020k/lumen-astro/form-controls'
+---
+
+<Form preset="soft" density="comfortable" method="post">
+  <FieldRow columns={2}>
+    <TextField label="Name" name="name" required />
+    <SelectField label="Role" name="role" options={['Writer', 'Editor']} />
+  </FieldRow>
+  <TextareaField label="Bio" name="bio" hint="Shown on your profile." />
+  <FormActions>
+    <Button type="reset" variant="secondary">Discard</Button>
+    <Button type="submit">Save</Button>
+  </FormActions>
+</Form>
+```
+
+`FieldRow` wraps one to three separate fields, defaulting to two columns. Use `FieldGroup` for a joined frame.
+[Compare presets and copy complete recipes](https://lumen.santi020k.com/docs/forms#form-presets).
+
 Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline`, `quiet`, `soft` or
 `inset`) and `labelPlacement` (`top`, `inside` or `start`). Another container takes
 `data-ui-field-variant` and `data-ui-label-placement`. Without a look, fields use the preset’s default.

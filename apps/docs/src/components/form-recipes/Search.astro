@@ -1,0 +1,22 @@
+---
+import { Button, Field, Form, FormActions, Icon, Input, InputGroup } from '@santi020k/lumen-astro'
+import { FieldRow, SelectField } from '@santi020k/lumen-astro/form-controls'
+---
+
+<Form method="dialog" preset="minimal" density="compact">
+  <FieldRow>
+    <Field label="Search projects" name="query">
+      {(control) => (
+        <InputGroup>
+          <Icon decorative name="search" />
+          <Input {...control} type="search" />
+        </InputGroup>
+      )}
+    </Field>
+    <SelectField label="Status" name="status" options={['All', 'Active', 'Archived']} />
+  </FieldRow>
+  <FormActions>
+    <Button type="reset" variant="secondary">Clear filters</Button>
+    <Button type="submit">Search</Button>
+  </FormActions>
+</Form>

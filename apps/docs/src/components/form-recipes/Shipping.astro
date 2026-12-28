@@ -1,0 +1,14 @@
+---
+import { Button, Form, FormActions } from '@santi020k/lumen-astro'
+import { FieldRow, SelectField, TextField } from '@santi020k/lumen-astro/form-controls'
+---
+
+<Form method="dialog" preset="default">
+  <TextField label="Street address" name="street" autocomplete="address-line1" required />
+  <FieldRow columns={3}>
+    <TextField label="City" name="city" autocomplete="address-level2" required />
+    <TextField label="Postal code" name="postal" autocomplete="postal-code" />
+    <SelectField label="Country" name="country" autocomplete="country-name" options={['Canada', 'Colombia', 'Spain']} />
+  </FieldRow>
+  <FormActions><Button type="submit">Use this address</Button></FormActions>
+</Form>

@@ -1,0 +1,27 @@
+---
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogFooter,
+  DialogForm,
+  DialogHeader,
+  DialogTitle
+} from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
+---
+
+<Button data-ui-dialog-trigger="rename-team">Rename team</Button>
+<Dialog id="rename-team" aria-labelledby="rename-team-title">
+  <DialogForm preset="soft">
+    <DialogHeader><DialogTitle id="rename-team-title">Rename team</DialogTitle></DialogHeader>
+    <DialogBody>
+      <TextField label="Team name" name="team" required value="Studio" />
+    </DialogBody>
+    <DialogFooter>
+      <DialogClose variant="secondary">Cancel</DialogClose>
+      <Button type="submit">Rename</Button>
+    </DialogFooter>
+  </DialogForm>
+</Dialog>

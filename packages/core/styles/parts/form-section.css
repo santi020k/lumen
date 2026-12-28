@@ -55,7 +55,7 @@
 
 @layer lumen.components {
   .ui-form-section > [data-slot="form-section-fields"] {
-    gap: 1rem;
+    gap: var(--ui-form-gap, 1rem);
   }
 }
 

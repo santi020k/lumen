@@ -31,8 +31,10 @@ const {
   class: classProp = '',
   className = '',
   enhance = true,
+  density,
   failureMessage,
   fieldVariant,
+  preset,
   labelPlacement,
   messages,
   status = 'idle',
@@ -49,7 +51,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-form'], cla
   data-status={status}
   data-ui-form={enhance ? true : undefined}
   {...getLumenValidationMessageAttributes(messages)}
-  {...resolveLumenFormAppearance({ fieldVariant, labelPlacement })}
+  {...resolveLumenFormAppearance({ density, fieldVariant, labelPlacement, preset })}
   {...passthrough}
 >
   <slot />

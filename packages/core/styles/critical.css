@@ -393,6 +393,7 @@
   }
 
   [data-ui-density="compact"] {
+    --ui-form-gap: 0.75rem;
     --ui-density-control-height: 2.25rem;
     --ui-density-control-padding: 0.625rem;
     --ui-density-button-padding: 0.375rem 0.75rem;
@@ -404,6 +405,7 @@
   }
 
   [data-ui-density="comfortable"] {
+    --ui-form-gap: 1rem;
     --ui-density-control-height: 2.75rem;
     --ui-density-control-padding: 0.75rem;
     --ui-density-button-padding: 0.5rem 1rem;
@@ -415,6 +417,7 @@
   }
 
   [data-ui-density="spacious"] {
+    --ui-form-gap: 1.5rem;
     --ui-density-control-height: 3.25rem;
     --ui-density-control-padding: 1rem;
     --ui-density-button-padding: 0.75rem 1.25rem;
@@ -1338,10 +1341,24 @@
     box-shadow: inset 0 1px 2px hsl(0 0% 0% / 0.24);
   }
 
+  .ui-button--secondary {
+    background: hsl(var(--surface-muted));
+    border-color: transparent;
+    color: hsl(var(--ink));
+  }
+
+  .ui-button--secondary:hover {
+    background: hsl(var(--surface-strong));
+  }
+
+  :where([data-ui-form-preset="rounded"]) .ui-button:is(.ui-button--default, .ui-button--secondary),
   .ui-button.ui-button--pill {
     border-radius: 999px;
   }
 
+  [data-ui-form-preset="elevated"] .ui-button--default,
+  :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
   .ui-button:is(.ui-button--soft, .ui-button--dashed, .ui-button--raised) {
     --_ui-button-accent: hsl(var(--_ui-button-tone, var(--brand)));
     max-width: 100%;
@@ -1349,11 +1366,15 @@
     overflow-wrap: anywhere;
   }
 
+  :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
   .ui-button--soft,
   .ui-button--dashed {
     color: color-mix(in srgb, var(--_ui-button-accent) 38%, hsl(var(--ink)));
   }
 
+  :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
   .ui-button--soft {
     background: color-mix(in srgb, var(--_ui-button-accent) 12%, hsl(var(--surface)));
     border-color: color-mix(in srgb, var(--_ui-button-accent) 24%, hsl(var(--surface)));
@@ -1365,6 +1386,7 @@
     border-color: color-mix(in srgb, currentColor 48%, hsl(var(--line)));
   }
 
+  [data-ui-form-preset="elevated"] .ui-button--default,
   .ui-button.ui-button--raised {
     --_ui-button-fill: hsl(var(--_ui-button-tone, var(--brand-solid)));
     --_ui-button-base: color-mix(in srgb, var(--_ui-button-fill) 70%, black);
@@ -1377,6 +1399,10 @@
   }
 
   @media (hover: hover) {
+    :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
+      .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(
+        :hover:not([aria-disabled="true"], :disabled)
+      ),
     .ui-button--soft:where(:hover:not([aria-disabled="true"], :disabled)) {
       background: color-mix(in srgb, var(--_ui-button-accent) 18%, hsl(var(--surface)));
     }
@@ -1386,6 +1412,7 @@
       border-color: currentColor;
     }
 
+    [data-ui-form-preset="elevated"] .ui-button--default:where(:hover:not([aria-disabled="true"], :disabled)),
     .ui-button.ui-button--raised:where(:hover:not([aria-disabled="true"], :disabled)) {
       box-shadow:
         var(--ui-button-edge),
@@ -1394,7 +1421,7 @@
     }
   }
 
-  .ui-button.ui-button--raised:where(
+  :is([data-ui-form-preset="elevated"] .ui-button--default, .ui-button.ui-button--raised):where(
     :active:not(:disabled, [aria-disabled="true"], .ui-button--disabled, .ui-button--loading)
   ) {
     box-shadow: inset 0 2px 4px hsl(0 0% 0% / 0.24);
@@ -1619,32 +1646,29 @@
     }
   }
 
-  .ui-button--secondary {
-    background: hsl(var(--surface-muted));
-    border-color: transparent;
-    color: hsl(var(--ink));
-  }
-
-  .ui-button--secondary:hover {
-    background: hsl(var(--surface-strong));
-  }
-
+  :is([data-ui-form-preset="default"], [data-ui-form-preset="elevated"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
   .ui-button--outline {
     background: hsl(var(--surface) / 0.76);
     border-color: hsl(var(--line));
     color: hsl(var(--ink));
   }
 
+  :is([data-ui-form-preset="default"], [data-ui-form-preset="elevated"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(:hover),
   .ui-button--outline:hover {
     border-color: hsl(var(--brand) / 0.48);
     color: hsl(var(--brand));
   }
 
+  [data-ui-form-preset="minimal"] .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
   .ui-button--ghost {
     background: transparent;
     color: hsl(var(--ink-soft));
   }
 
+  [data-ui-form-preset="minimal"]
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(:hover),
   .ui-button--ghost:hover {
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
@@ -7125,7 +7149,7 @@
       --ui-button-link-radius: var(--ui-radius-sm);
     }
 
-    .ui-button:is(.ui-button--default, .ui-button--primary):not(
+    .ui-button:is(.ui-button--default, .ui-button--primary):not(:where([data-ui-form-preset="elevated"] *)):not(
       :disabled,
       [aria-disabled="true"],
       .ui-button--disabled
@@ -7134,7 +7158,7 @@
       font-weight: 550;
     }
 
-    .ui-button:is(.ui-button--default, .ui-button--primary):not(
+    .ui-button:is(.ui-button--default, .ui-button--primary):not(:where([data-ui-form-preset="elevated"] *)):not(
       .ui-button--tone-danger,
       .ui-button--tone-success,
       :disabled,
@@ -7148,15 +7172,15 @@
       box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
     }
 
-    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):is(
-      :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
-      .ui-button--loading
-    ) {
+    .ui-button--secondary:not(:where([data-ui-form-preset] *)):not(
+      .ui-button--tone-danger,
+      .ui-button--tone-success
+    ):is(:not(:disabled, [aria-disabled="true"], .ui-button--disabled), .ui-button--loading) {
       background: hsl(var(--brand-soft));
       color: hsl(var(--brand));
     }
 
-    .ui-button--secondary:not(
+    .ui-button--secondary:not(:where([data-ui-form-preset] *)):not(
       .ui-button--tone-danger,
       .ui-button--tone-success,
       :disabled,
@@ -7414,7 +7438,7 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant], [data-ui-form-preset]) to ([data-ui-field-variant]) {
     .ui-input,
     .ui-textarea,
     .ui-select,
@@ -7483,7 +7507,9 @@
     }
   }
 
-  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant="underline"], [data-ui-form-preset="minimal"]:not([data-ui-field-variant])) to (
+    [data-ui-field-variant]
+  ) {
     .ui-input,
     .ui-textarea,
     .ui-select,
@@ -7575,7 +7601,11 @@
     }
   }
 
-  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+  @scope (
+    [data-ui-field-variant="soft"],
+    [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+    [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+  ) to ([data-ui-field-variant]) {
     .ui-input,
     .ui-textarea,
     .ui-select,
@@ -7623,7 +7653,18 @@
     }
   }
 
-  @scope ([data-ui-field-variant="inset"]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-form-preset="rounded"]:not([data-ui-field-variant])) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-select,
+    .ui-input-group {
+      --_ui-field-radius: 999px;
+      --_ui-field-padding: max(1rem, var(--ui-density-control-padding, 0.75rem));
+    }
+  }
+
+  @scope ([data-ui-field-variant="inset"], [data-ui-form-preset="elevated"]:not([data-ui-field-variant])) to (
+    [data-ui-field-variant]
+  ) {
     .ui-input,
     .ui-textarea,
     .ui-select,
@@ -7657,7 +7698,11 @@
   }
 
   @media (prefers-contrast: more), (forced-colors: active) {
-    @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    @scope (
+      [data-ui-field-variant="soft"],
+      [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+      [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+    ) to ([data-ui-field-variant]) {
       .ui-input,
       .ui-textarea,
       .ui-select,
