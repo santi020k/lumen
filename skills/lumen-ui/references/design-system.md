@@ -33,6 +33,16 @@ object needs its own boundary. Keep layout CSS local to the composition, using p
 custom properties from the installed version. Keep DOM and focus order meaningful as columns fold.
 Choose preset typography and density after the hierarchy reads clearly, then tune semantic colors.
 
+For a storefront, give the product a clear silhouette. Keep decorative dots behind the
+photograph and leave quiet space around the price and action. On phones, crop the backdrop
+first and keep the subject intact. In a working view, reserve motion for a change the user
+needs to follow, such as a pending save resolving into its result.
+
+For a Dot Studio composition, use `DotScene` or `DotSequence`. In Astro and React 7.2, pass the
+project to `config`. Use `paused` to freeze the current frame or `position` from 0 to 1 to hold
+a specific point across layers. Compare the same position before and after a layout change.
+Keep meaningful titles and actions outside the decorative scene.
+
 ## Semantic Color Contract
 
 Use these public tokens:
@@ -78,7 +88,9 @@ individually. Keep foreground/background contrast valid in both light and dark m
 - For product colors in Lumen 6 or 7, generate a palette with `createLumenPalette` from
   `@santi020k/lumen-core`, emit it with `exportLumenPaletteCss`, and apply it with
   `data-lumen-palette` on top of any preset. Lumen 6 removed the Field, Clay and KinJar themes and the color-only Studio preset; Studio returns as a product theme and Santi020k Mono remains available. Start from `lumenPaletteStarters` (`field`, `clay`, `kinjar`, `studio`)
-  instead of recreating their colors by hand.
+  instead of recreating their colors by hand. From Lumen 7.2, `lumen theme import <brand.json>
+  --dry-run` turns a brand color file into the same palette stylesheet and reports contrast pairs
+  that need review in light and dark.
 
 - Don't paint gradients on controls by hand. The default look and every theme except Aura keep solid
   fills. For a gradient brand, pass `brandGradient: { to, via?, angle? }` to `createLumenPalette`, or
