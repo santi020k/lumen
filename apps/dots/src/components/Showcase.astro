@@ -18,10 +18,11 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     <div class="stage">
       <div class="title">
         <div class="eyebrow" aria-live="polite" aria-atomic="true">
-          <span>02</span>
+          <span class="num">02</span>
+          <span class="kind">/ Image</span>
           <span data-name>{portrait.name}</span>
         </div>
-        <h2 id="portrait-heading">Every image <br />has a thousand <em>possibilities.</em></h2>
+        <h2 id="portrait-heading">Turn any photo <br />into <em>light.</em></h2>
       </div>
       <div class="field">
         <ImageComparison class="portrait" data-portrait ratio={1} value={100} beforeLabel="Photo" afterLabel="Dots" label="Compare the photo with Afterglow">
@@ -43,7 +44,7 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
         </div>
       </div>
       <div class="copy">
-        <p>Drag the slider to see the source photo. Pick a palette, then try it on your own image.</p>
+        <p>Slide to see the source. Pick a palette, then bring your own photo.</p>
         <div class="hero-actions">
           <ButtonLink href={portrait.href} class="start" data-remix>Remix in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
           <ButtonLink href={`${portrait.href}&upload=1`} variant="outline" class="browse"><Icon name="image" decorative /> Try your photo</ButtonLink>
@@ -114,63 +115,66 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     --ui-dot-height:100%;
     overflow:clip;
     color:hsl(var(--ink));
-    padding-block:clamp(2.25rem,5vw,5.75rem);
+    padding-block:clamp(2rem,4.5vw,5rem);
   }
   .stage {
     position:relative;
     display:grid;
-    grid-template-columns:47% 53%;
+    grid-template-columns:41% 59%;
     grid-template-rows:1fr auto;
     align-content:center;
-    padding-block:clamp(3rem,5vw,5rem) clamp(4rem,6vw,6rem);
-    min-height:clamp(36rem,48vw,46rem);
+    padding-block:clamp(3rem,5vw,5rem) clamp(3.5rem,5.5vw,5.5rem);
+    min-height:clamp(34rem,46vw,45rem);
   }
   .title,.copy {position:relative;z-index:1;grid-column:1}
   .title {align-self:end}
+
+  /* Print label: 02 / IMAGE ——— AFTERGLOW */
   .eyebrow {
     display:flex;
-    gap:.8rem;
+    gap:.55rem;
     align-items:center;
     text-transform:uppercase;
-    letter-spacing:.095em;
+    letter-spacing:.1em;
     color:hsl(var(--ink-soft));
-    font:500 .74rem/1.4 var(--mono);
-    margin-bottom:clamp(1.35rem,2.2vw,2.3rem);
+    font:500 .7rem/1.4 var(--mono);
+    margin-bottom:clamp(1.1rem,2vw,1.9rem);
   }
-  .eyebrow > span:first-child{color:hsl(var(--brand))}
-  [data-name] {color:hsl(var(--ink-soft));display:flex;align-items:center;gap:.8rem}
-  [data-name]::before {content:"";width:2rem;height:1px;background:hsl(var(--line))}
-  h2 {
-    margin-left:-.045em;
-    font-size:clamp(2.7rem,5.65vw,5.45rem);
-    font-weight:550;
-    letter-spacing:-.065em;
-    line-height:.98;
-    white-space:nowrap;
-  }
-  em {
-    display:block;
-    width:max-content;
-    margin:-.04em -.16em -.11em;
-    padding:.08em .16em .14em;
-    font:italic 400 1.32em/.89 "Times New Roman",Times,serif;
-    letter-spacing:-.062em;
-    color:hsl(var(--brand));
-  }
-  .copy p {
-    margin:clamp(1.35rem,2.2vw,2.35rem) 0 clamp(1.6rem,2.55vw,2.7rem);
-    max-width:22em;
-    color:hsl(var(--ink-soft));
-    font-size:clamp(1.05rem,1.49vw,1.4rem);
-    letter-spacing:-.023em;
-    line-height:1.48;
+  .eyebrow .num {color:hsl(var(--brand))}
+  [data-name] {display:flex;align-items:center;gap:.7rem;color:hsl(var(--ink-muted))}
+  [data-name]::before {content:"";width:clamp(1.75rem,4vw,3.5rem);height:1px;background:hsl(var(--line))}
+
+  .showcase h2 {
+    margin:0 0 0 -.04em;
+    font:700 clamp(2.6rem,5.5vw,5.6rem)/.92 var(--ui-font);
+    letter-spacing:-.06em;
+    text-align:left;
     text-wrap:balance;
   }
-  .hero-actions {display:flex;gap:.75rem;flex-wrap:wrap}
+  .showcase h2 em {
+    display:inline-block;
+    padding-right:.08em;
+    font:italic 400 1.1em/.9 "Times New Roman",Times,serif;
+    letter-spacing:-.045em;
+    color:hsl(var(--brand));
+  }
+  .copy {padding-top:clamp(1.2rem,2vw,2rem)}
+  .copy p {
+    margin:0 0 clamp(1.35rem,2.2vw,2.2rem);
+    padding-top:clamp(1rem,1.6vw,1.4rem);
+    max-width:21em;
+    border-top:1px solid hsl(var(--line));
+    color:hsl(var(--ink-soft));
+    font-size:clamp(1rem,1.35vw,1.25rem);
+    letter-spacing:-.02em;
+    line-height:1.45;
+    text-wrap:pretty;
+  }
+  .hero-actions {display:flex;gap:.6rem;flex-wrap:wrap}
   .hero-actions :global(a) {
-    min-height:clamp(3rem,4.1vw,3.75rem);
-    padding-inline:clamp(.95rem,1.8vw,1.8rem);
-    gap:.6rem;font-size:clamp(.9rem,1.2vw,1.08rem);font-weight:570;letter-spacing:-.025em;
+    min-height:clamp(2.9rem,3.8vw,3.4rem);
+    padding-inline:clamp(.95rem,1.6vw,1.5rem);
+    gap:.55rem;font-size:clamp(.9rem,1.1vw,1rem);font-weight:570;letter-spacing:-.02em;
   }
   .hero-actions :global(.start){background:hsl(var(--brand-solid));color:hsl(var(--on-brand));border-color:transparent}
   .hero-actions :global(.start:hover){background:hsl(var(--ink-soft))}
@@ -180,10 +184,11 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     border:1px solid hsl(var(--line));
     box-shadow:none;
   }
-  .hero-actions :global(.browse:hover){background:hsl(var(--surface-muted));border-color:hsl(var(--line))}
+  .hero-actions :global(.browse:hover){background:hsl(var(--surface-muted));border-color:hsl(var(--ink-muted))}
+
   .field {
     position:absolute;
-    inset:0 -7% 0 47%;
+    inset:0 -6% 0 40%;
     isolation:isolate;
     cursor:crosshair;
   }
@@ -194,7 +199,7 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     width:100%;
     top:0;
     background:hsl(var(--canvas));
-    mask-image:linear-gradient(transparent, black 10%,black 56%,transparent 90%);
+    mask-image:linear-gradient(transparent, black 10%,black 58%,transparent 92%);
     border:0;
     border-radius:0;
     outline:none;
@@ -207,20 +212,23 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
   .lights :global([data-afterglow][data-loading]){visibility:hidden}
   .lights:has([data-dots="live"]:not([data-loading])) :global(img){display:none}
   .field :global(.ui-image-comparison__labels){display:none}
+
+  /* Slider + palette: a thin ruled strip, not a floating card. */
   .field :global(.ui-image-comparison__caption){
     position:absolute;
-    bottom:6%;
-    left:43%;
+    bottom:5%;
+    left:44%;
     transform:translateX(-50%);
     display:flex;align-items:center;gap:1rem;
-    width:min(94%,26rem);
-    padding:.32rem .65rem .32rem 1.3rem;
+    width:min(92%,26rem);
+    padding:.2rem 0;
     color:hsl(var(--ink));
-    background:hsl(var(--surface)/.94);
-    backdrop-filter:blur(18px);
-    border:1px solid hsl(var(--line));
-    border-radius:3rem;
-    box-shadow:0 4px 24px hsl(var(--ink)/.12);
+    background:hsl(var(--canvas)/.88);
+    backdrop-filter:blur(14px);
+    border:0;
+    border-block:1px solid hsl(var(--line));
+    border-radius:0;
+    box-shadow:none;
     cursor:auto;
   }
   .field :global(.ui-image-comparison__control){
@@ -228,7 +236,7 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
     grid-template-columns:auto minmax(3.5rem,1fr) auto;
     gap:.7rem;
     align-items:center;
-    color:hsl(var(--ink));font-size:.85rem;font-weight:500;
+    color:hsl(var(--ink-soft));font:500 .68rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
   }
   .field :global(.ui-image-comparison__control span){position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
   .field :global(.ui-image-comparison__control::before){content:'Photo'}
@@ -239,90 +247,91 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
   .field :global(.ui-image-comparison__divider::after),
   .field :global(.ui-image-comparison__divider::before){display:none}
   .swatches {display:flex;align-items:center}
-  .swatches::before {content:"";margin-right:.7rem;width:1px;height:1.35rem;background:hsl(var(--line))}
-  .swatches :global(button){width:2.35rem;min-width:0;height:2.75rem;box-shadow:none;background:none;padding:0}
-  .swatches span {width:1.42rem;height:1.42rem;border-radius:50%;display:block}
+  .swatches::before {content:"";margin-right:.6rem;width:1px;height:1.35rem;background:hsl(var(--line))}
+  .swatches :global(button){width:2.3rem;min-width:0;height:2.75rem;box-shadow:none;background:none;padding:0}
+  .swatches span {width:1.3rem;height:1.3rem;border-radius:50%;display:block}
   .swatches :global(button:hover) span {outline:1px solid hsl(var(--ink));outline-offset:3px}
   .swatches :global(button[aria-pressed=true]) span {outline:1.5px solid hsl(var(--brand));outline-offset:3px}
   .sculpture {position:absolute;inset:0 6% 4% -1%}
+
+  /* Artwork index: ruled columns, the active work marked by a violet rule. */
   .reel {
     display:grid;
     grid-template-columns:repeat(5,minmax(0,1fr));
-    gap:clamp(.6rem,1.2vw,1.15rem);
     position:relative;
+    border-top:1px solid hsl(var(--line));
   }
   .sample {position:relative}
+  .sample + .sample {border-left:1px solid hsl(var(--line))}
   .reel :global(button){
     width:100%;
+    height:clamp(4.25rem,5.8vw,5.5rem);
     color:hsl(var(--ink-soft));
-    border:1px solid hsl(var(--line));
-    border-radius:1.1rem;
-    background:hsl(var(--surface));
+    border:0;
+    border-radius:0;
+    background:transparent;
     box-shadow:none;
-    height:clamp(4.5rem,6.2vw,6rem);
-    font-size:clamp(.9rem,1.2vw,1.15rem);
+    font-size:clamp(.85rem,1.1vw,1.05rem);
     letter-spacing:-.02em;
-    font-weight:520;
+    font-weight:550;
     justify-content:start;
-    padding-left:45%;
+    padding-left:calc(42% + .4rem);
   }
-  .reel :global(button:hover){border-color:hsl(var(--line));background:hsl(var(--surface-muted));color:hsl(var(--ink))}
-  .reel :global(button[aria-pressed=true]){border-color:hsl(var(--brand));color:hsl(var(--ink));background:hsl(var(--brand-soft))}
-  .thumb {position:absolute;inset:0 auto 0 0;width:43%;overflow:clip;display:block;pointer-events:none;border-radius:1.1rem}
+  .reel :global(button:hover){background:hsl(var(--surface-muted)/.6);color:hsl(var(--ink))}
+  .reel :global(button[aria-pressed=true]){color:hsl(var(--ink));background:transparent;box-shadow:inset 0 2px 0 hsl(var(--brand))}
+  .thumb {position:absolute;inset:0 auto 0 0;width:42%;overflow:clip;display:block;pointer-events:none}
   .thumb :global(img),.thumb :global([data-slot]){
     width:100%;height:100%;object-fit:contain;
     mask-image:radial-gradient(ellipse,black 30%,transparent 73%);
   }
+
   @media(min-width:95rem){
     .field :global(.ui-image-comparison__frame){mask-image:linear-gradient(transparent,black 10%,black 60%,transparent 94%),linear-gradient(to left,transparent,black 14%);mask-composite:intersect}
   }
   @media(min-width:65.01rem) and (max-height:49rem) {
-    .stage{min-height:0;padding-block:3.5vw 4vw}
+    .stage{min-height:0;padding-block:3vw 3.5vw}
     .field :global(.ui-image-comparison__frame){top:-6%;mask-image:linear-gradient(transparent,black 10%,black 47%,transparent 80%)}
     .field :global(.ui-image-comparison__caption){bottom:4%}
   }
   @media(max-width:65rem){
-    .stage{padding-block:3.2rem;min-height:32rem}
-    .field :global(.ui-image-comparison__caption){left:45%;bottom:5%}
-    .hero-actions {gap:.5rem}
-    .hero-actions :global(a){font-size:.9rem;padding-inline:.85rem}
+    .stage{padding-block:3rem;min-height:31rem;grid-template-columns:46% 54%}
+    .field{inset:0 -7% 0 44%}
+    .field :global(.ui-image-comparison__caption){left:46%;bottom:5%}
+    .hero-actions :global(a){font-size:.88rem;padding-inline:.85rem}
   }
   @media(max-width:56rem){
-    .copy p{max-width:18em}
     .hero-actions :global(a){font-size:.84rem;padding-inline:.76rem;gap:.4rem}
-    .field :global(.ui-image-comparison__caption){width:88%;gap:.7rem;bottom:6%}
+    .field :global(.ui-image-comparison__caption){width:88%;gap:.6rem;bottom:6%}
     .swatches :global(button){width:2.05rem}
-    .reel :global(button){padding-left:42%}
+    .reel :global(button){padding-left:calc(40% + .3rem)}
     .thumb{width:40%}
-    .eyebrow{font-size:.65rem}
   }
+  /* Phone: label, heading, artwork and controls fit in one view. */
   @media(max-width:48rem){
-    .stage{display:flex;flex-direction:column;text-align:center;padding:2rem 0}
-    .eyebrow{margin-bottom:1rem}
-    .title{align-self:center}
-    .eyebrow,.hero-actions{justify-content:center}
-    h2{font-size:clamp(2.35rem,10.95vw,4.3rem)}
-    em{margin-inline:auto}
-    .field {position:relative;inset:auto;width:min(101vw,33rem);margin-top:.65rem;align-self:center;aspect-ratio:1.11}
-    .field :global(.ui-image-comparison__frame){top:0;left:3%;mask-image:linear-gradient(transparent,black 12%,black 60%,transparent 92%)}
-    .field :global(.ui-image-comparison__caption){width:min(90%,24rem);bottom:0;left:50%;padding:.15rem .52rem .15rem 1rem}
-    .field :global(.ui-image-comparison__control){gap:.5rem;font-size:.78rem}
-    .swatches::before{margin-right:.45rem}
-    .swatches span{width:1.22rem;height:1.22rem}
+    .showcase{padding-block:1.5rem 2rem}
+    .title{align-self:stretch}
+    .stage{display:flex;flex-direction:column;padding:1.25rem 0 1.5rem;min-height:0}
+    .eyebrow{margin-bottom:.75rem;font-size:.64rem}
+    .showcase h2{font-size:clamp(2.2rem,10vw,3.4rem)}
+    .field {position:relative;inset:auto;width:calc(100% + 4vw);margin:.25rem -2vw 0;aspect-ratio:1.18}
+    .field :global(.ui-image-comparison__frame){top:-4%;mask-image:linear-gradient(transparent,black 10%,black 62%,transparent 94%)}
+    .field :global(.ui-image-comparison__caption){width:min(94%,24rem);bottom:0;left:50%}
+    .field :global(.ui-image-comparison__control){gap:.45rem}
+    .swatches::before{margin-right:.4rem}
+    .swatches span{width:1.15rem;height:1.15rem}
     .sculpture {inset:0 5%}
-    .copy p{max-width:24em;margin:1.25rem auto;font-size:1rem}
-    .hero-actions :global(a){font-size:.94rem;padding-inline:1.1rem}
-    .reel{gap:.44rem}
-    .reel :global(button){border-radius:.85rem;justify-content:center;align-items:end;height:clamp(5rem,24vw,7.5rem);padding:0 0 .65rem;font-size:clamp(.71rem,2.84vw,.91rem)}
-    .thumb{width:100%;height:73%}
+    .copy{padding-top:.9rem}
+    .copy p{max-width:none;margin-bottom:1rem;padding-top:.8rem;font-size:.98rem}
+    .hero-actions :global(a){flex:1 1 auto;justify-content:center;font-size:.9rem;padding-inline:.9rem}
+    .reel :global(button){justify-content:center;align-items:end;height:clamp(4.6rem,22vw,6.5rem);padding:0 0 .55rem;font-size:clamp(.68rem,2.8vw,.88rem)}
+    .thumb{width:100%;height:72%}
   }
   @media(max-width:23rem){
-    .hero-actions :global(a){font-size:.83rem;padding-inline:.68rem}
-    .field :global(.ui-image-comparison__caption){gap:.42rem;padding-left:.72rem;width:91%}
-    .field :global(.ui-image-comparison__control){gap:.38rem;font-size:.74rem}
+    .hero-actions :global(a){font-size:.82rem;padding-inline:.65rem}
+    .field :global(.ui-image-comparison__caption){gap:.4rem;width:96%}
+    .field :global(.ui-image-comparison__control){gap:.35rem;font-size:.6rem}
     .swatches :global(button){width:1.8rem}
-    .reel{gap:.26rem}
-    .reel :global(button){font-size:.64rem}
-    .eyebrow{gap:.6rem}
+    .reel :global(button){font-size:.62rem}
+    .eyebrow{gap:.4rem}
   }
 </style>

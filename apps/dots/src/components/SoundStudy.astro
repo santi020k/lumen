@@ -22,27 +22,29 @@ const demo = {
 }
 ---
 <section data-dot-stop data-theme="dark" id="sound" class="sound-study" aria-labelledby="sound-title">
-  <div class="intro">
-    <span class="label"><span>04</span> Sound</span>
-    <h2 id="sound-title">See the <em>sound.</em></h2>
-    <p>Play a local track to see its rhythm in dots.</p>
-  </div>
-  <div class="screen">
-    <DotScene config={JSON.stringify(demo)} data-sound />
-  </div>
-  <div class="controls">
-    <FileUpload
-      id="sound-file"
-      accept="audio/*"
-      label="Choose a song or drag it here"
-      hint="Up to 12 MB and 4 minutes. Audio stays on this device."
-      data-sound-file
-    />
-    <audio class="player" data-sound-player controls preload="metadata" hidden aria-label="Your track"></audio>
-    <Button variant="ghost" data-sound-reset hidden>
-      <Icon name="rotate-ccw" decorative /> Back to the demo
-    </Button>
-    <p class="status" role="status" aria-live="polite" data-sound-status>Silent demo</p>
+  <div class="shell layout">
+    <div class="intro">
+      <span class="label"><span class="num">04</span> / Sound</span>
+      <h2 id="sound-title">See your <em>sound.</em></h2>
+      <p>Drop in a song and watch its rhythm move.</p>
+    </div>
+    <div class="screen">
+      <DotScene config={JSON.stringify(demo)} data-sound />
+    </div>
+    <div class="controls">
+      <FileUpload
+        id="sound-file"
+        accept="audio/*"
+        label="Choose a song or drag it here"
+        hint="Up to 12 MB and 4 minutes. Audio stays on this device."
+        data-sound-file
+      />
+      <audio class="player" data-sound-player controls preload="metadata" hidden aria-label="Your track"></audio>
+      <Button variant="ghost" data-sound-reset hidden>
+        <Icon name="rotate-ccw" decorative /> Back to the demo
+      </Button>
+      <p class="status" role="status" aria-live="polite" data-sound-status>Silent demo</p>
+    </div>
   </div>
 </section>
 
@@ -178,47 +180,84 @@ const demo = {
   .sound-study {
     display:grid;
     align-content:center;min-height:95svh;
-    justify-items:center;
-    gap:clamp(1.25rem,3vw,2rem);
-    text-align:center;
-    padding-block:clamp(4rem,6vw,6.5rem) clamp(5rem,8vw,9rem);
+    padding-block:clamp(4rem,6vw,6.5rem) clamp(4.5rem,7vw,8rem);
     overflow:clip;
   }
-  .intro {width:min(92%,60rem)}
+  /* Mirrored split: the waveform leads on the left, text and controls follow. */
+  .layout {
+    display:grid;
+    grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+    grid-template-areas:"screen intro" "screen controls";
+    grid-template-rows:1fr auto;
+    column-gap:clamp(2rem,5vw,5rem);
+    row-gap:clamp(1.75rem,3vw,2.75rem);
+    align-items:end;
+  }
+  .intro {grid-area:intro;text-align:left}
   .label {
     display:flex;
-    justify-content:center;align-items:center;gap:.8rem;
-    font:500 .74rem/1.4 var(--mono, ui-monospace, monospace);letter-spacing:.095em;
+    align-items:center;gap:.55rem;
+    font:500 .7rem/1.4 var(--mono, ui-monospace, monospace);letter-spacing:.1em;
     text-transform:uppercase;
-    margin-bottom:1.55rem;
+    color:hsl(var(--ink-soft));
+    margin-bottom:clamp(1.1rem,2vw,1.9rem);
   }
-  .label span {display:inline-flex;align-items:center;gap:.8rem;color:hsl(var(--brand))}
-  .label span::after {content:"";width:2.5rem;height:1px;background:hsl(var(--line))}
-  em {color:hsl(var(--brand))}
-  .intro p {margin:1.45rem auto 0;text-wrap:balance}
+  .label .num {color:hsl(var(--brand))}
+  .label::after {content:"";width:clamp(1.75rem,4vw,3.5rem);height:1px;margin-left:.15rem;background:hsl(var(--line))}
+  .sound-study h2 {
+    margin:0 0 0 -.04em;
+    font:700 clamp(2.6rem,5.2vw,5.4rem)/.92 var(--ui-font);
+    letter-spacing:-.06em;
+    text-align:left;
+    text-wrap:balance;
+  }
+  .sound-study h2 em {
+    display:inline-block;
+    padding-right:.08em;
+    font:italic 400 1.1em/.9 "Times New Roman",Times,serif;
+    letter-spacing:-.045em;
+    color:hsl(var(--brand));
+  }
+  .intro p {margin:clamp(1.2rem,2vw,1.8rem) 0 0;max-width:20em;text-align:left;text-wrap:pretty}
   .screen {
+    grid-area:screen;
     position:relative;
-    width:100%;
-    height:clamp(14rem,40vw,30rem);
+    align-self:stretch;
+    min-height:clamp(16rem,36vw,32rem);
+    margin-left:-4%;
     --ui-dot-height:100%;
   }
   .screen :global([data-sound]) {position:absolute;inset:0}
   .controls {
+    grid-area:controls;
     display:grid;
-    gap:.85rem;
-    justify-items:center;
-    width:min(92%,34rem);
+    grid-template-columns:minmax(0,1fr);
+    gap:.75rem;
+    justify-items:start;
+    padding-top:1.1rem;
+    border-top:1px solid hsl(var(--line));
   }
-  .controls :global(.ui-file-upload) {width:100%;padding:1rem;background:hsl(var(--surface));border-radius:1.5rem;color:hsl(var(--ink))}
-  .controls :global(.ui-file-upload__icon) {box-sizing:content-box;padding:.48rem;width:1.25rem;height:1.25rem}
+  .controls :global(.ui-file-upload) {width:100%;padding:.9rem;background:transparent;border-radius:.5rem;color:hsl(var(--ink))}
+  .controls :global(.ui-file-upload__icon) {box-sizing:content-box;padding:.45rem;width:1.2rem;height:1.2rem}
   .controls :global(.ui-file-upload:focus-within) {outline-color:hsl(var(--brand))}
   .controls :global(.ui-file-upload__files),.status {max-width:100%;overflow-wrap:anywhere}
-  .controls {grid-template-columns:minmax(0,1fr)}
   .player {width:100%}
   .player[hidden], .controls :global([data-sound-reset][hidden]) {display:none}
-  .status {margin:0;font-size:.95rem;color:hsl(var(--ink-soft))}
-  @media(min-width:48rem) {
-    .controls {width:min(92%,40rem)}
+  .status {margin:0;font:500 .7rem/1.4 var(--mono, ui-monospace, monospace);letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--ink-soft))}
+
+  @media(max-width:56rem) {
+    .layout {grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "screen" "controls";grid-template-rows:auto;row-gap:1.25rem}
+    .screen {min-height:0;height:clamp(10rem,36vw,18rem);margin-inline:-2%}
+  }
+  /* Phone: heading, waveform and upload share one view. */
+  @media(max-width:48rem) {
+    .sound-study {min-height:0;padding-block:3rem 3.5rem}
+    .label {margin-bottom:.75rem;font-size:.64rem}
+    .sound-study h2 {font-size:clamp(2.2rem,10vw,3.4rem)}
+    .intro p {margin-top:.8rem;font-size:.98rem}
+    .screen {height:clamp(8.5rem,38vw,13rem)}
+    .controls {padding-top:.8rem;justify-items:stretch}
+    .controls :global(.ui-file-upload) {padding:.7rem}
   }
   @media(forced-colors:active) {
     .sound-study {background:Canvas;color:CanvasText}
