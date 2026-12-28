@@ -15097,6 +15097,23 @@
       "pathname": "/docs/web/data-visualization/setup",
       "title": "Chart Setup for Astro, React and Web Components - Lumen UI"
     },
+    "/docs/web/gallery": {
+      "alt": "Interactive Component Gallery — Documentation social preview from Lumen UI",
+      "description": "Explore a working analytics dashboard with Lumen charts, counters, commands and forms. Change the theme and motion while keeping your work in place.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--web--gallery.webp",
+          "primary": true,
+          "url": "/og/pages/docs--web--gallery.webp?v=bcdab3f736b2",
+          "version": "bcdab3f736b2",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/web/gallery",
+      "title": "Interactive Component Gallery - Lumen UI"
+    },
     "/docs/web": {
       "alt": "Web UI Library Setup: Astro, React & Web Components — Documentation social preview from Lumen UI",
       "description": "Install Lumen UI for Astro, React, or Web Components, choose a style setup, apply light, dark, and Paper themes, and mount the Astro enhancement runtime.",
