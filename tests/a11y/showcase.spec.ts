@@ -149,7 +149,7 @@ test('phones show one portrait capture at a time in a swipeable rail with a peek
     const box = await boxOf(phone, project.name)
 
     expect(box.width / box.height).toBeCloseTo(project.mobile.width / project.mobile.height, 1)
-    expect(box.width).toBeGreaterThan(railBox.width * 0.45)
+    expect(box.width).toBeGreaterThan(railBox.width * 0.79)
     await expect(item.getByRole('link', { name: project.name })).toBeVisible()
 
     // Every project but the last leaves part of the next one visible at the rail's edge.

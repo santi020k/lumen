@@ -294,6 +294,14 @@ const recipeItems: DocsSearchItem[] = [
     type: 'Recipe'
   },
   {
+    category: 'Components',
+    description: 'Try charts, counters, commands and forms together in a dashboard with theme and motion controls.',
+    href: '/docs/web/gallery',
+    keywords: normalizeKeywords('interactive gallery dashboard motion theme workflow'),
+    title: 'Component gallery',
+    type: 'Recipe'
+  },
+  {
     category: 'Motion',
     description: 'Preview presence presets, disclosure transitions, feedback, and list changes with reduced motion.',
     href: '/docs/motion-playground',

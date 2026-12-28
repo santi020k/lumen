@@ -128,8 +128,29 @@
   font-weight: 650;
 }
 
-/* On the narrowest single-column layout, only Revenue keeps its sparkline; the trend line still reports change. */
-@container starter-dashboard (width < 22rem) {
+/* Single-column metrics have room for a trend beside the value. Reserve the first row
+ * for the full label and icon, and let large text fall back to stacked values. */
+@container starter-dashboard (18rem <= width < 22rem) {
+  .starter-metrics .starter-metric {
+    --ui-stat-padding: 0.875rem;
+
+    grid-template-columns: minmax(0, 1fr) 4rem auto;
+  }
+
+  .starter-metric .ui-stat-value,
+  .starter-metric .ui-stat-trend {
+    grid-column: 1;
+  }
+
+  .starter-metric .ui-sparkline {
+    grid-area: 2 / 2 / 4 / -1;
+    width: 100%;
+    align-self: center;
+  }
+}
+
+/* Keep the primary trend when there is only space to stack the chart. */
+@container starter-dashboard (width < 18rem) {
   .starter-metric:not(.starter-metric--primary) .ui-sparkline {
     display: none;
   }

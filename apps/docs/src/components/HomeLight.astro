@@ -18,10 +18,10 @@ const edge =
       </linearGradient>
       <linearGradient id="light-glass" x1=".3" y1="0" x2=".7" y2="1">
         <stop stop-color="var(--pale)" />
-        <stop offset=".32" stop-color="white" stop-opacity=".96" />
+        <stop offset=".32" stop-color="var(--reflection)" stop-opacity=".96" />
         <stop offset=".55" stop-color="var(--pale)" stop-opacity=".94" />
         <stop offset=".88" stop-color="var(--glow)" stop-opacity=".85" />
-        <stop offset="1" stop-color="white" />
+        <stop offset="1" stop-color="var(--reflection)" />
       </linearGradient>
       <linearGradient id="light-rim">
         <stop stop-color="var(--deep)" />
@@ -43,8 +43,8 @@ const edge =
         <circle cx="11.5" cy="6" r="1.5" fill="white" />
       </pattern>
       <linearGradient id="light-ink" x2=".9" y2=".6">
-        <stop stop-color="var(--deep)" />
-        <stop offset="1" stop-color="var(--violet)" />
+        <stop stop-color="var(--mark-start)" />
+        <stop offset="1" stop-color="var(--mark-end)" />
       </linearGradient>
       <radialGradient id="light-sun" cx=".32" cy=".2" r=".8">
         <stop stop-color="#fff4b5" />
@@ -61,24 +61,24 @@ const edge =
       ))}
       <path d="M50 100V500M590 100V500M320 0V610" stroke-dasharray="3 6" />
     </g>
-    <use href="#light-face" y="255" fill="var(--violet)" opacity=".32" filter="url(#light-blur)" />
+    <use href="#light-face" y="255" fill="var(--violet)" opacity="var(--halo)" filter="url(#light-blur)" />
     <g>
       <use href="#light-edge" y="213" fill="url(#light-rim)" />
-      <use href="#light-face" y="213" fill="url(#light-glass)" stroke="white" stroke-width="2" />
+      <use href="#light-face" y="213" fill="url(#light-glass)" stroke="var(--edge)" stroke-width="2" />
       <use href="#light-face" y="205" fill="var(--violet)" opacity=".28" />
       <use href="#light-face" y="198" fill="var(--deep)" opacity=".55" filter="url(#light-blur)" />
     </g>
     <g class="core">
       <use href="#light-edge" y="122" fill="url(#light-rim)" />
       <use href="#light-edge" y="111" fill="url(#light-rim)" stroke="var(--pale)" />
-      <use href="#light-face" y="111" fill="url(#light-core)" stroke="white" stroke-width="2" />
+      <use href="#light-face" y="111" fill="url(#light-core)" stroke="var(--edge)" stroke-width="2" />
       <use href="#light-face" y="111" fill="url(#light-dots)" opacity=".7" />
       <use href="#light-face" y="90" fill="var(--deep)" opacity=".63" filter="url(#light-blur)" />
     </g>
     <g class="lid">
       <use href="#light-edge" y="6" fill="url(#light-rim)" />
       <use href="#light-edge" fill="url(#light-rim)" stroke="white" stroke-width="1.2" />
-      <use href="#light-face" fill="url(#light-glass)" stroke="white" stroke-width="3" />
+      <use href="#light-face" fill="url(#light-glass)" stroke="var(--edge)" stroke-width="3" />
       <use href="#light-face" transform="translate(9.6 5.58) scale(.97)" stroke="white" stroke-width="1.5" opacity=".85" />
       <use class="glint" href="#light-face" stroke="white" stroke-width="4" stroke-linecap="round" />
       <g transform="matrix(4.53 2.46 -4.53 2.46 320 28.56)">
@@ -92,12 +92,28 @@ const edge =
 
 <style>
   .sculpture {
+    --reflection: white;
+    --mark-start: var(--deep);
+    --mark-end: var(--violet);
+    --edge: white;
+    --halo: .32;
     --violet: hsl(var(--brand));
     --pale: color-mix(in srgb, var(--violet) 14%, white);
     --glow: color-mix(in srgb, var(--violet) 53%, white);
     --deep: color-mix(in srgb, var(--violet) 54%, #080039);
     width: 100%;
     pointer-events: none;
+  }
+  :global(:root:is([data-theme$="-dark"], [data-lumen-scheme="dark"])) .sculpture {
+    --violet: color-mix(in srgb, hsl(var(--brand)) 58%, #4515ef);
+    --deep: color-mix(in srgb, var(--violet) 22%, #070420);
+    --pale: color-mix(in srgb, var(--violet) 48%, #161032);
+    --reflection: color-mix(in srgb, var(--violet) 26%, #181533);
+    --glow: color-mix(in srgb, var(--violet) 84%, white);
+    --edge: color-mix(in srgb, var(--violet) 48%, white);
+    --mark-start: white;
+    --mark-end: color-mix(in srgb, var(--violet) 24%, white);
+    --halo: .2;
   }
   .sculpture svg { display: block; width: 100%; overflow: visible; }
   .glint { opacity: 0; stroke-dasharray: 95 1240; }
