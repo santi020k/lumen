@@ -195,6 +195,7 @@ describe('v6 consumer behavior reviews', () => {
 
   it.each([
     ['repeated unterminated tags', `/* ${'<Tour '.repeat(50_000)} */`],
+    ['incomplete tags with hidden text', `/* ${'<Tour hidden={'.repeat(30_000)} */`],
     ['unbalanced braces', `/* ${'<Tour x={'.repeat(30_000)} */`],
     ['unterminated template literals', `/* ${'<Tour x={`'.repeat(30_000)} */`],
     ['one oversized tag', `<Tour ${' '.repeat(100_000)}steps={steps} />`]
