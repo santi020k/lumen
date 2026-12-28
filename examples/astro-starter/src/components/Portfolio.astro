@@ -4,6 +4,7 @@ import '../styles/portfolio.css'
 import AnimatedNumber from '@santi020k/lumen-astro/components/AnimatedNumber'
 import Avatar from '@santi020k/lumen-astro/components/Avatar'
 import Badge from '@santi020k/lumen-astro/components/Badge'
+import Button from '@santi020k/lumen-astro/components/Button'
 import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
 import Card from '@santi020k/lumen-astro/components/Card'
 import Container from '@santi020k/lumen-astro/components/Container'
@@ -41,6 +42,7 @@ import { formatPostDate, getPublishedPosts, postDateTime, readingMinutes } from 
 import { starterHref } from '../site'
 import ContactForm from './portfolio/ContactForm.astro'
 import ProjectArt from './portfolio/ProjectArt.astro'
+import ProjectDetail from './portfolio/ProjectDetail.astro'
 
 interface Props {
   basePath: string
@@ -96,6 +98,8 @@ interface Project {
   client: string
   year: string
   description: string
+  /** A longer note for the case study dialog. */
+  outcome: string
   scope: readonly string[]
   art: ComponentProps<typeof ProjectArt>['kind']
   /** Wide projects take more of the row on large screens. */
@@ -110,6 +114,8 @@ const projects: readonly Project[] = [
     client: 'Form',
     year: '2026',
     description: 'A storefront for everyday objects that gives each product room, and checkout a little more calm.',
+    outcome:
+      'We cut the product page to what helps someone choose, then rebuilt checkout around one clear step at a time. Returning customers found their way back to favorites in a single tap.',
     scope: ['Strategy', 'UX and UI', 'Prototype'],
     art: 'storefront',
     wide: true
@@ -121,6 +127,8 @@ const projects: readonly Project[] = [
     client: 'Northlight Press',
     year: '2026',
     description: 'A reading experience and type system for a small publisher, designed around long, quiet reading.',
+    outcome:
+      'A calm measure, generous leading, and footnotes that stay beside the text. Editors now shape each issue from a small set of templates instead of starting from scratch.',
     scope: ['Editorial design', 'Type system', 'Web'],
     art: 'editorial',
     wide: false
@@ -132,6 +140,8 @@ const projects: readonly Project[] = [
     client: 'Tessel',
     year: '2025',
     description: 'An analytics workspace that helps a small team see how the week went and decide what comes next.',
+    outcome:
+      'Interviews showed the team checked three numbers every morning. We put those first, moved the rest one click away, and gave every chart a plain-language summary.',
     scope: ['Research', 'Data design', 'Design system'],
     art: 'analytics',
     wide: false
@@ -143,6 +153,8 @@ const projects: readonly Project[] = [
     client: 'Studio',
     year: '2025',
     description: 'A flexible identity for people doing thoughtful work together, built to feel human at every size.',
+    outcome:
+      'A name, a mark that works from a favicon to a shop sign, and guidelines short enough to read in one sitting. The team applies it confidently without a designer in the room.',
     scope: ['Naming', 'Identity', 'Guidelines'],
     art: 'identity',
     wide: true
@@ -326,7 +338,19 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
         <!-- Dots brings the art in through a dot mask and breaks it into dots on hover; other themes cancel both in portfolio.css. -->
         <DotReveal class="starter-folio-art-reveal">
           <DotDissolve class="starter-folio-art-dissolve" data-project-dissolve>
-            <ProjectArt id={`project-art-${project.id}`} kind={project.art} />
+            <div class="starter-folio-thumbnail">
+              <ProjectArt id={`project-art-${project.id}`} kind={project.art} />
+              <Button
+                aria-label={`Case study for ${project.title}`}
+                class="starter-folio-project-open"
+                data-project-open={project.id}
+                data-ui-dialog-trigger={`project-detail-${project.id}`}
+                size="sm"
+                variant="secondary"
+              >
+                <span>Case study <Icon name="arrow-up-right" size="sm" /></span>
+              </Button>
+            </div>
           </DotDissolve>
         </DotReveal>
         <div class="starter-folio-project-copy">
@@ -354,6 +378,7 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
       </article>
     ))}
   </MotionGroup>
+  {projects.map(project => <ProjectDetail project={project} />)}
 </Container>
 <!-- In Dots the services band opens and closes on curved edges that flatten as it scrolls in. -->
 <ViewProgress class="starter-folio-curve" data-curve="both" data-surface="surface-muted">
@@ -510,6 +535,55 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
   </VisualEffect>
 </Container>
 <script>
+  import { motionName } from '../lib/motion'
+  import { bindDialogMorph, isStarterMotionOff } from '../scripts/shared-motion'
+
+  // A project's art and title morph from its card into the case study, and back when it closes.
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-project-detail]')) {
+    bindDialogMorph(dialog, trigger => {
+      const project = trigger.closest('[data-project-category]')
+      const key = trigger.dataset.projectOpen ?? dialog.id
+
+      return [
+        {
+          from: project?.querySelector('.starter-folio-art'),
+          kind: 'media',
+          name: motionName('starter-folio', key, 'art'),
+          to: dialog.querySelector('.starter-folio-art')
+        },
+        {
+          from: project?.querySelector('h3'),
+          kind: 'text',
+          name: motionName('starter-folio', key, 'title'),
+          to: dialog.querySelector('.starter-folio-detail-title')
+        }
+      ]
+    })
+
+    // The contact link leaves the case study for the form below. Close first, wait for Lumen to return
+    // focus to the card, then move the reader and their focus to the form.
+    dialog.querySelector('[data-project-contact]')?.addEventListener('click', event => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+
+      event.preventDefault()
+
+      dialog.addEventListener(
+        'close',
+        () => {
+          requestAnimationFrame(() => {
+            const contact = document.getElementById('contact')
+
+            contact?.scrollIntoView({ behavior: isStarterMotionOff() ? 'auto' : 'smooth', block: 'start' })
+            contact?.querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true })
+          })
+        },
+        { once: true }
+      )
+
+      dialog.close()
+    })
+  }
+
   const filters = document.querySelector<HTMLElement>('[data-project-filters]')
 
   const list = document.querySelector<HTMLElement>('[data-project-list]')

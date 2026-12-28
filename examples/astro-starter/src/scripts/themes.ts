@@ -62,5 +62,5 @@ export const starterFamilyKey = 'lumen-starter-family'
 export const findStarterTheme = (value: string | null | undefined): StarterTheme | undefined =>
   starterThemes.find(theme => theme.value === value)
 
-/** Change this name to set the site's first visit and no-script appearance. */
+/** Browser fallback when the layout has no family set. */
 export const defaultStarterTheme = findStarterTheme('harbor') ?? starterThemes[0]

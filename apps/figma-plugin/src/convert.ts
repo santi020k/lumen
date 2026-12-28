@@ -12,6 +12,7 @@ import {
   namedLayoutNote,
   withPresentationContent
 } from './contracts.js'
+import { deprecationMessage } from './deprecations.js'
 import { editorialRenderers } from './editorial.js'
 import type { CatalogName } from './library-catalog.js'
 import type { Analysis, DesignNode } from './model.js'
@@ -46,6 +47,18 @@ const recipeHints = (imports: ReadonlySet<string>, { platform = 'astro', version
     hints.push(
       `For article progress and reading controls, review the article-reading recipe with the project owner: pnpm exec lumen add article-reading --target ${platform}.`
     )
+
+  if (version.startsWith('7.') && version !== '7.0.0') {
+    if (imports.has('Dialog'))
+      hints.push(
+        `For a dialog that becomes a bottom sheet on phones, compare the adaptive-overlay recipe: pnpm exec lumen add adaptive-overlay --target ${platform}. Verify that focus returns to the trigger after dismissal.`
+      )
+
+    if (imports.has('Field'))
+      hints.push(
+        'Use the installed Form and Field contracts for labels, validation and submission feedback. Check that the on-screen keyboard leaves the focused field and its error visible.'
+      )
+  }
 
   return hints
 }
@@ -274,9 +287,21 @@ export const analyzeSelection = (selection: DesignNode, target: ExportTarget = d
     return comment('Unverified component omitted. See the design context in the AI handoff.')
   }
 
+  const deprecated = (node: DesignNode, name: string) => {
+    const message = deprecationMessage(name, target.version)
+
+    if (message) issue(node, message)
+
+    return message !== null
+  }
+
   // The name comes from the catalog constant, never from the design, so it is safe inside a comment.
   const cataloged = (node: DesignNode, name: CatalogName) => {
     issue(node, catalogMatchMessage(name), 'verified')
+
+    if (deprecated(node, name))
+      return comment(`${name} placeholder: ${name} is deprecated. Use its replacement from the AI handoff.`)
+
     issue(node, catalogReviewMessage(name, target.version, `Replace the ${name} placeholder.`))
 
     return comment(
@@ -307,6 +332,7 @@ export const analyzeSelection = (selection: DesignNode, target: ExportTarget = d
         )
 
       matched.add(component)
+      deprecated(node, component)
 
       const id = `lumen-figma-${++serial}`
       const children = containers.has(component) ? node.children.map(render).join('\n') : ''
@@ -397,7 +423,7 @@ export const analyzeSelection = (selection: DesignNode, target: ExportTarget = d
     `\n## ${label} ${platform === 'astro' ? 'layout setup' : 'app setup'}\n`,
     layout,
     'The starter is a component fragment, not a complete page. Use unique IDs when rendering more than one copy. Connect actions explicitly.',
-    'Run typecheck, lint, and relevant tests; render at desktop and mobile sizes; verify labels, tab navigation, dialog focus/escape, and visual differences. Report actual results.',
+    'Run typecheck, lint, and relevant tests; render at desktop and mobile sizes; verify labels, tab navigation, dialog focus/escape, reduced motion and visual differences in both themes. Report actual results.',
     `\n## ${label} starter\n`,
     code,
     '\n## Untrusted design context (JSON)\n',

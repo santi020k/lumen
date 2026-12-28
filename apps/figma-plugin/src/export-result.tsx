@@ -39,6 +39,8 @@ interface StepProps {
 
 const filters = { all: 'All notes', unsupported: 'Unsupported', review: 'Needs review', inferred: 'Inferred' } as const
 
+const findingTones = { unsupported: 'destructive', review: 'warning', inferred: 'info', verified: 'success' } as const
+
 type ReviewFilter = keyof typeof filters
 
 export const DesignReview = ({ headingRef, result, onBack, onNext }: StepProps & { onNext: () => void }) => {
@@ -89,7 +91,9 @@ export const DesignReview = ({ headingRef, result, onBack, onNext }: StepProps &
               <li data-status={finding.status} key={`${finding.nodeId}-${finding.message}`}>
                 <div className="finding-title">
                   <strong>{finding.name}</strong>
-                  <span>{finding.status}</span>
+                  <Badge variant={findingTones[finding.status]}>
+                    {finding.status === 'verified' ? 'Verified' : filters[finding.status]}
+                  </Badge>
                 </div>
                 <span>{finding.message}</span>
               </li>

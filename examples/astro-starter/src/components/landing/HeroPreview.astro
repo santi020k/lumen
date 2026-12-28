@@ -2,7 +2,7 @@
 import Button from '@santi020k/lumen-astro/components/Button'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 
-import { defaultStarterTheme } from '../../scripts/themes'
+import { initialTheme, site } from '../../site'
 import Lighthouse from './Lighthouse.astro'
 ---
 
@@ -14,7 +14,7 @@ import Lighthouse from './Lighthouse.astro'
         <span style={`background: hsl(var(--${token}))`}></span>
       ))}
     </div>
-    <span role="status" aria-atomic="true" data-starter-preview-caption>{defaultStarterTheme.label} · Light</span>
+    <span role="status" aria-atomic="true" data-starter-preview-caption>{initialTheme.label} · {site.appearanceMode === 'dark' ? 'Dark' : 'Light'}</span>
     <Button data-starter-compare hidden size="sm" variant="outline">Try Dots</Button>
     <Button aria-label="Previous theme" data-starter-step="previous" hidden size="icon" variant="outline">
       <Icon name="arrow-left" decorative />

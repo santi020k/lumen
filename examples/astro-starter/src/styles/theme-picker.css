@@ -144,6 +144,15 @@
     mix-blend-mode: normal;
   }
 
+  /* Light and dark: the new mode grows as a circle from the control that asked for it. */
+  :root[data-starter-theme-transition="reveal"]::view-transition-old(root) {
+    animation: none;
+  }
+
+  :root[data-starter-theme-transition="reveal"]::view-transition-new(root) {
+    animation: starter-theme-reveal 520ms var(--ui-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+
   /* Into or out of Dots: the new look grows through a halftone screen behind a soft diagonal edge. */
   :root[data-starter-theme-transition="dots"]::view-transition-old(root) {
     animation: none;
@@ -172,6 +181,17 @@
   syntax: "<percentage>";
   inherits: false;
   initial-value: -20%;
+}
+
+/* `theme.ts` sets the center and the radius that reaches the farthest corner, in pixels. */
+@keyframes starter-theme-reveal {
+  from {
+    clip-path: circle(0 at var(--starter-reveal-x, 50%) var(--starter-reveal-y, 0));
+  }
+
+  to {
+    clip-path: circle(var(--starter-reveal-radius, 150vmax) at var(--starter-reveal-x, 50%) var(--starter-reveal-y, 0));
+  }
 }
 
 @keyframes starter-theme-dots {

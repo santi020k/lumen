@@ -2,7 +2,8 @@
 import RadioCard from '@santi020k/lumen-astro/components/RadioCard'
 import RadioGroup from '@santi020k/lumen-astro/components/RadioGroup'
 
-import { defaultStarterTheme, starterThemes } from '../../scripts/themes'
+import { starterThemes } from '../../scripts/themes'
+import { initialTheme } from '../../site'
 ---
 
 <!--
@@ -15,7 +16,7 @@ import { defaultStarterTheme, starterThemes } from '../../scripts/themes'
   <legend>Theme family</legend>
   {starterThemes.map(theme => (
     <RadioCard
-      checked={theme.value === defaultStarterTheme.value}
+      checked={theme.value === initialTheme.value}
       class="starter-landing-theme-card"
       label={theme.label}
       name="starter-landing-theme-gallery"

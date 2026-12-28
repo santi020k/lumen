@@ -20,18 +20,25 @@ test('ships a standalone source project with every route, its content, and insta
     'pnpm-workspace.yaml',
     'astro.config.mjs',
     'audit.mjs',
+    'site.config.json',
+    'setup.mjs',
+    'production-check.mjs',
+    'src/lib/site-config.ts',
+    'src/lib/site-settings.ts',
+    'src/lib/site-config-file.ts',
+    'src/lib/starter-routes.ts',
     'src/pages/apple-touch-icon.png.ts',
     'src/pages/og/[...slug].png.ts',
     'src/env.d.ts',
     'src/Starter.astro',
     'src/pages/index.astro',
-    'src/pages/ecommerce.astro',
-    'src/pages/dashboard.astro',
-    'src/pages/portfolio.astro',
-    'src/pages/blog/index.astro',
-    'src/pages/blog/[slug].astro',
+    'src/routes/ecommerce.astro',
+    'src/routes/dashboard.astro',
+    'src/routes/portfolio.astro',
+    'src/routes/blog/index.astro',
+    'src/routes/blog/[slug].astro',
     'src/pages/404.astro',
-    'src/pages/rss.xml.ts',
+    'src/routes/rss.xml.ts',
     'src/pages/robots.txt.ts',
     'src/content.config.ts',
     'src/site.ts',
@@ -61,7 +68,7 @@ test('ships a standalone source project with every route, its content, and insta
   const source = strFromU8(manifest)
   expect(source).not.toMatch(/(?:workspace|catalog|file|link):/u)
   const metadata: unknown = JSON.parse(source)
-  for (const script of ['check', 'lint', 'format', 'doctor', 'spell', 'validate']) {
+  for (const script of ['setup', 'check:production', 'check', 'lint', 'format', 'doctor', 'spell', 'validate']) {
     expect(metadata).toHaveProperty(['scripts', script], expect.any(String))
   }
   for (const tool of ['astro-doctor', 'pawl', 'quality', 'tilde']) {
