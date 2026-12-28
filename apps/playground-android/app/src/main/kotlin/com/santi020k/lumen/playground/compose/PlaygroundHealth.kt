@@ -1,4 +1,4 @@
-// cspell:words Categorías promedio sobre bajo salud Toca compararla frente detrás Puesto puesto
+// cspell:words Categorías promedio sobre bajo salud Toca compararla frente detrás Puesto puesto componente
 package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.stateDescription
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenBadge
 import com.santi020k.lumen.LumenBadgeTone
-import com.santi020k.lumen.LumenBadgeVariant
 import com.santi020k.lumen.LumenCard
 import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconResource
@@ -110,13 +109,18 @@ internal fun compareCatalogCategory(catalog: List<CatalogCategorySummary>, name:
     )
 }
 
-/** Readable comparison copy, such as "6.4 above average" or "Matches the average". */
+/** Readable comparison copy, such as "6.4 components above average" or "Matches the average". */
 internal fun catalogAverageDifferenceLabel(difference: Double, spanish: Boolean = false): String {
     val rounded = catalogDecimal(kotlin.math.abs(difference), spanish)
+    val units = if (rounded == catalogDecimal(1.0, spanish)) {
+        if (spanish) "componente" else "component"
+    } else {
+        if (spanish) "componentes" else "components"
+    }
     return when {
         kotlin.math.abs(difference) < 0.05 -> if (spanish) "En el promedio" else "Matches the average"
-        difference > 0 -> if (spanish) "$rounded sobre el promedio" else "$rounded above average"
-        else -> if (spanish) "$rounded bajo el promedio" else "$rounded below average"
+        difference > 0 -> if (spanish) "$rounded $units sobre el promedio" else "$rounded $units above average"
+        else -> if (spanish) "$rounded $units bajo el promedio" else "$rounded $units below average"
     }
 }
 
@@ -135,15 +139,17 @@ internal fun CatalogHealthDashboard(wide: Boolean, catalog: List<CatalogCategory
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xl)) {
         HealthSummary(summary)
         val distribution: @Composable () -> Unit = { HealthDistribution(catalog, comparison, onSelect) }
-        val detail: @Composable () -> Unit = { if (comparison != null) HealthCategoryDetail(comparison) }
+        val detail: @Composable () -> Unit = {
+            if (comparison != null) HealthCategoryDetail(comparison, summary.largest?.name, compact = !wide)
+        }
         if (wide) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xl)) {
                 Box(Modifier.weight(1.2f)) { distribution() }
                 Box(Modifier.weight(1f)) { detail() }
             }
         } else {
-            distribution()
             detail()
+            distribution()
         }
     }
 }
@@ -158,12 +164,20 @@ private fun HealthSummary(summary: CatalogHealthSummary) {
     val items = listOf(
         HealthSummaryItem(LumenIcons.Blocks, summary.total.toString(), tr("Components", "Componentes"), colors.brand),
         HealthSummaryItem(LumenIcons.Tags, summary.categories.toString(), tr("Categories", "Categorías"), colors.accent),
-        HealthSummaryItem(LumenIcons.ChartColumn, average, tr("Average", "Promedio"), colors.inkSoft)
+        HealthSummaryItem(LumenIcons.ChartColumn, average, tr("Avg. per category", "Media por categoría"), colors.inkSoft)
     )
     LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Md) {
         if (largeText) {
             Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-                items.forEach { HealthSummaryCell(it, Modifier.fillMaxWidth()) }
+                items.forEach { item ->
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)
+                    ) {
+                        LumenText(item.label, variant = LumenTextVariant.Label, tone = LumenTextTone.Soft)
+                        LumenText(item.value, variant = LumenTextVariant.Label)
+                    }
+                }
             }
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
@@ -299,62 +313,39 @@ private fun HealthDistribution(
 }
 
 @Composable
-private fun HealthCategoryDetail(comparison: CatalogCategoryComparison) {
+private fun HealthCategoryDetail(comparison: CatalogCategoryComparison, leader: String?, compact: Boolean) {
     val spanish = LocalPlaygroundLanguage.current == PlaygroundLanguage.Spanish
-    val description = playgroundSections.firstOrNull { it.title == comparison.name }?.description
     val gap = comparison.largestCount - comparison.count
-    PlaygroundOpenSection(
-        title = tr("Comparison", "Comparación"),
-        subtitle = tr("The selected category against the catalog", "La categoría elegida frente al catálogo")
-    ) {
-        LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
-            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    LumenIcon(
-                        catalogCategoryIcon(comparison.name),
-                        contentDescription = null,
-                        size = LumenIconSize.Lg,
-                        tint = LocalLumenTheme.current.colors.accent
-                    )
-                    LumenText(catalogCategoryLabel(comparison.name), Modifier.weight(1f), variant = LumenTextVariant.Title)
-                    LumenBadge(
-                        tr("#${comparison.rank} of ${comparison.categories}", "#${comparison.rank} de ${comparison.categories}"),
-                        tone = LumenBadgeTone.Accent
-                    )
-                }
-                if (description != null) {
-                    LumenText(description, tone = LumenTextTone.Soft)
-                }
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
-                    verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
-                ) {
-                    LumenBadge(
-                        tr(
-                            "${catalogShareLabel(comparison.share)} of the catalog",
-                            "${catalogShareLabel(comparison.share, true)} del catálogo"
-                        ),
-                        tone = LumenBadgeTone.Accent,
-                        variant = LumenBadgeVariant.Outline
-                    )
-                    LumenBadge(
-                        catalogAverageDifferenceLabel(comparison.differenceFromAverage, spanish),
-                        tone = if (comparison.differenceFromAverage >= 0) LumenBadgeTone.Success else LumenBadgeTone.Warning,
-                        variant = LumenBadgeVariant.Outline
-                    )
-                    LumenBadge(
-                        if (gap == 0) {
-                            tr("Largest category", "Categoría más grande")
-                        } else {
-                            tr("$gap behind the largest", "$gap detrás de la más grande")
-                        },
-                        variant = LumenBadgeVariant.Outline
-                    )
+    val leaderName = if (leader != null) catalogCategoryLabel(leader) else ""
+    val categoryName = catalogCategoryLabel(comparison.name)
+    val rank = tr("#${comparison.rank} of ${comparison.categories}", "#${comparison.rank} de ${comparison.categories}")
+    LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Md) {
+        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                LumenIcon(
+                    catalogCategoryIcon(comparison.name),
+                    contentDescription = null,
+                    size = LumenIconSize.Sm,
+                    tint = LocalLumenTheme.current.colors.accent
+                )
+                LumenText(categoryName, Modifier.weight(1f), variant = LumenTextVariant.Label)
+                LumenBadge(rank, tone = LumenBadgeTone.Accent)
+            }
+            if (!compact && !spanish) {
+                playgroundSections.firstOrNull { it.title == comparison.name }?.description?.let {
+                    LumenText(it, tone = LumenTextTone.Soft)
                 }
             }
+            val difference = catalogAverageDifferenceLabel(comparison.differenceFromAverage, spanish)
+            val distance = if (gap == 0) {
+                tr("Largest category", "Categoría más grande")
+            } else {
+                tr("$gap behind $leaderName", "$gap detrás de $leaderName")
+            }
+            LumenText("$difference · $distance", variant = LumenTextVariant.Caption, tone = LumenTextTone.Soft)
         }
     }
 }

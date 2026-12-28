@@ -36,10 +36,11 @@ class PlaygroundHealthTest {
 
     @Test
     fun describesTheAverageDifference() {
-        assertEquals("3.3 above average", catalogAverageDifferenceLabel(3.333))
-        assertEquals("16.7 below average", catalogAverageDifferenceLabel(-16.67))
+        assertEquals("3.3 components above average", catalogAverageDifferenceLabel(3.333))
+        assertEquals("16.7 components below average", catalogAverageDifferenceLabel(-16.67))
+        assertEquals("1.0 component above average", catalogAverageDifferenceLabel(1.0))
         assertEquals("Matches the average", catalogAverageDifferenceLabel(0.01))
-        assertEquals("3,3 sobre el promedio", catalogAverageDifferenceLabel(3.333, spanish = true))
+        assertEquals("3,3 componentes sobre el promedio", catalogAverageDifferenceLabel(3.333, spanish = true))
     }
 
     @Test
