@@ -1,6 +1,7 @@
 import { initialDesign, initialSettings, mix, mixerShapes, mixerSizes, presets, type SavedMix } from './button-mixer'
+import { buttonClass, buttonSource, buttonStyles } from './button-mixer-code'
 import { paintButton } from './button-mixer-preview'
-import { setupShelf } from './button-mixer-shelf'
+import { download, setupShelf } from './button-mixer-shelf'
 
 function setupMixer() {
   const root = document.querySelector<HTMLElement>('#button-mixer')
@@ -51,10 +52,55 @@ function setupMixer() {
     return { base: current, name: '', design, settings }
   }
 
+  const format = () => root.querySelector<HTMLInputElement>('[name=mix-format]:checked')?.value ?? 'astro'
+  const useCss = root.querySelector<HTMLInputElement>('[data-use-css]')
+  const globalTokens = root.querySelector<HTMLInputElement>('[data-global-tokens]')
+  const help = root.querySelector<HTMLElement>('[data-output-help]')
+  const cssStatus = root.querySelector<HTMLElement>('[data-css-status]')
+  const title = root.querySelector<HTMLInputElement>('[data-save-name]')
+  const language = root.querySelector<HTMLElement>('#mix-code .ui-code__language')
+  const output = ({ design, settings, base } = snapshot()) => {
+    const recipe = mix(presets[base] ?? presets[0], settings, design)
+    const name = buttonClass(title?.value.trim() || design.label)
+    const css = buttonStyles(recipe, name, Boolean(globalTokens?.checked))
+    const target = format()
+    const separate = Boolean(useCss?.checked)
+    if (useCss) useCss.disabled = target === 'css'
+    code.textContent = target === 'css' ? css : buttonSource(recipe, design, target, separate ? name : '')
+    let formatLabel = 'Astro'
+    let setup = 'Import Button, Icon and TextRoll from @santi020k/lumen-astro.'
+    if (target === 'elements') {
+      formatLabel = 'HTML'
+      setup = 'Load Lumen Elements styles and register Button, Icon and TextRoll with defineLumenElements.'
+    } else if (target === 'react') {
+      formatLabel = 'JSX'
+      setup = 'Paste this component into a JSX file.'
+    } else if (target === 'css') formatLabel = `${name}.css`
+    if (language) language.textContent = formatLabel
+    if (separate) setup += ` Load ${name}.css after Lumen.`
+    const scope = globalTokens?.checked
+      ? 'Effect tokens apply to every matching effect, including TextRoll.'
+      : 'The class uses reusable tokens declared on :root.'
+    if (help)
+      help.textContent =
+        target === 'css'
+          ? `Load ${name}.css after Lumen. ${scope} Switch back to a framework for the matching markup.`
+          : setup
+    if (cssStatus) cssStatus.textContent = ''
+    return { name, css, recipe }
+  }
+  root.querySelector('[data-download-css]')?.addEventListener('click', () => {
+    if (useCss) useCss.checked = true
+    const { name, css } = output()
+    download(`${name}.css`, `${css}\n`, 'text/css')
+    if (cssStatus) cssStatus.textContent = `Downloaded ${name}.css. The framework examples now use .${name}.`
+  })
+  root.querySelector('[data-open-file]')?.addEventListener('click', () => {
+    root.querySelector<HTMLInputElement>('[data-import-mix]')?.click()
+  })
   const render = () => {
-    const { design, settings } = snapshot()
-    const preset = presets[current]
-    if (!preset) return
+    const state = snapshot()
+    const { design, settings } = state
     degrees.value = `${design.angle}°`
     root.querySelector('[data-gradient-options]')?.toggleAttribute('hidden', !design.gradient)
     tracks.forEach((track, index) => {
@@ -72,8 +118,7 @@ function setupMixer() {
         input.disabled = unavailable || (input.type !== 'checkbox' && !setting.enabled)
       }
     })
-    const result = mix(preset, settings, design)
-    code.textContent = result.code
+    const { recipe: result } = output(state)
     for (const button of choices)
       button.setAttribute('aria-pressed', String(!shelf?.selected() && Number(button.dataset.preset) === current))
     let glyph: Element | undefined
@@ -138,7 +183,10 @@ function setupMixer() {
       render()
     })
   }
-  for (const choice of choices) choice.addEventListener('click', () => { reset(Number(choice.dataset.preset)); })
+  for (const choice of choices)
+    choice.addEventListener('click', () => {
+      reset(Number(choice.dataset.preset))
+    })
   for (const button of icons)
     button.addEventListener('click', () => {
       icon = button.dataset.mixIcon ?? 'none'
@@ -153,7 +201,16 @@ function setupMixer() {
   })
   root.addEventListener('input', event => {
     const input = event.target
-    if (!(input instanceof HTMLInputElement) || input.hasAttribute('data-save-name')) return
+    if (!(input instanceof HTMLInputElement) || input.type === 'file') return
+    if (input === title || input.closest('.output')) {
+      if (useCss && (input === globalTokens || (input.name === 'mix-format' && format() === 'css')))
+        useCss.checked = true
+      if (globalTokens && input === useCss && !input.checked) globalTokens.checked = false
+      output()
+      return
+    }
+    const shareField = root.querySelector<HTMLInputElement>('[data-share-url]')
+    if (shareField) shareField.hidden = true
     if (input.type === 'color' && input.closest('[data-effect]')) input.setAttribute('data-custom', '')
     render()
   })

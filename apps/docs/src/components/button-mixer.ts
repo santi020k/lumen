@@ -126,10 +126,12 @@ export function mix(preset: Preset, settings: Setting[], design: Design = initia
   if (mixerSizes.some(size => size === design.size) && design.size !== 'default') props.push(`size="${design.size}"`)
   if (design.shape === 'pill') props.push('shape="pill"')
   if (design.shape === 'square') declarations.push('border-radius: 0')
+  let gradient: { from: string; to: string; angle: number } | undefined
   if (design.gradient) {
     const from = isHex(design.from) ? design.from : defaultGradient.from
     const to = isHex(design.to) ? design.to : defaultGradient.to
     const angle = isAngle(design.angle) ? design.angle : defaultGradient.angle
+    gradient = { from, to, angle }
     declarations.push(`background: linear-gradient(${angle}deg, ${from}, ${to})`)
     declarations.push(`color: ${isHex(design.ink) ? design.ink : defaultGradient.ink}`)
   } else {
@@ -151,6 +153,11 @@ export function mix(preset: Preset, settings: Setting[], design: Design = initia
   const opening = props.length ? `<Button ${props.join(' ')}` : '<Button'
   const iconLine = icon ? `\n  <Icon name="${icon}" decorative />` : ''
   return {
+    declarations,
+    gradient,
+    props,
+    icon,
+    label,
     style: declarations.join('; '),
     code: `${opening}${styleAttribute}>\n  ${label}${iconLine}\n</Button>`
   }
