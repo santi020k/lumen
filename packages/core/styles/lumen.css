@@ -3398,6 +3398,7 @@
     align-items: baseline;
     color: hsl(var(--ink));
     font-variant-numeric: tabular-nums;
+    font-weight: 600;
     white-space: nowrap;
   }
 
@@ -13844,6 +13845,7 @@
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-sm);
     color: hsl(var(--ink));
   }
 
@@ -13863,6 +13865,7 @@
   .ui-reorderable-list__content {
     min-width: 0;
     flex: 1 1 auto;
+    font-weight: 500;
     overflow-wrap: anywhere;
   }
 
@@ -13871,6 +13874,7 @@
     margin-block-start: 0.125rem;
     color: hsl(var(--ink-muted));
     font-size: var(--ui-text-body-sm);
+    font-weight: 400;
   }
 
   .ui-reorderable-list__handle,
@@ -13883,7 +13887,7 @@
     border: 0;
     border-radius: var(--ui-radius);
     background: transparent;
-    color: hsl(var(--ink-soft));
+    color: hsl(var(--ink-muted));
     cursor: pointer;
     font: inherit;
     place-items: center;
@@ -18022,7 +18026,7 @@
   }
 
   .ui-agenda :where(li, [data-ui-agenda-item]) + :where(li, [data-ui-agenda-item]) {
-    border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line) / 0.56);
   }
 
   .ui-agenda :where(li:last-child, [data-ui-agenda-item]:last-child) {
@@ -18037,8 +18041,9 @@
 
   .ui-agenda :where(li, [data-ui-agenda-item]) > :where(time, small, span:not([class])) {
     flex-shrink: 0;
-    color: hsl(var(--ink-muted));
+    color: color-mix(in srgb, hsl(var(--brand)) 30%, hsl(var(--ink-soft)));
     font-size: var(--ui-text-label);
+    font-weight: 500;
   }
 
   .ui-schedule :where([data-ui-schedule-slot]) {
@@ -18055,7 +18060,7 @@
   }
 
   .ui-schedule :where([data-ui-schedule-slot] + [data-ui-schedule-slot]) {
-    border-inline-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+    border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line) / 0.56);
   }
 
   .ui-schedule
@@ -18064,7 +18069,7 @@
       [data-ui-schedule-slot] > header :is(h1, h2, h3, h4, h5, h6)
     ) {
     margin: 0;
-    color: hsl(var(--ink-soft));
+    color: hsl(var(--ink));
     font-size: var(--ui-text-label);
     font-weight: 600;
     line-height: 1.4;
@@ -18093,6 +18098,7 @@
     border-inline-start: 3px solid hsl(var(--brand));
     border-radius: calc(var(--ui-radius-sm) / 2);
     background: hsl(var(--brand-soft));
+    box-shadow: var(--ui-shadow-sm);
     color: hsl(var(--ink));
     font-size: var(--ui-text-label);
     font-weight: 500;
@@ -18103,9 +18109,9 @@
 
   .ui-schedule :where(li, [data-ui-schedule-event]) > :where(time, small) {
     display: block;
-    color: hsl(var(--ink-soft));
+    color: color-mix(in srgb, hsl(var(--brand)) 30%, hsl(var(--ink-soft)));
     font-size: var(--ui-text-caption);
-    font-weight: 400;
+    font-weight: 500;
   }
 
   .ui-schedule :where([data-ui-schedule-event][draggable="true"]) {
@@ -18484,7 +18490,7 @@
 
   /* TreeGrid: a flat table. The frame is the only boundary; rows are divided by hairlines. */
   .ui-tree-grid {
-    --ui-tree-grid-cell-x: 0.75rem;
+    --ui-tree-grid-cell-x: clamp(0.375rem, 1.6vw, 0.75rem);
     --ui-tree-grid-indent: 1rem;
 
     padding: 0;
@@ -18500,7 +18506,8 @@
     align-items: center;
     min-block-size: 2.5rem;
     border: 0;
-    border-block-end: 1px solid hsl(var(--line) / 0.72);
+    /* Body rows use the Table row hairline; the sticky header keeps the full-strength rule. */
+    border-block-end: 1px solid hsl(var(--line) / 0.56);
     border-radius: 0;
     background: transparent;
     color: hsl(var(--ink));
@@ -18543,7 +18550,7 @@
     z-index: 1;
     min-block-size: 2.25rem;
     border-block-end-color: var(--_ui-surface-line);
-    background: hsl(var(--surface));
+    background: color-mix(in srgb, hsl(var(--surface-muted)) 76%, hsl(var(--surface)));
   }
 
   /* aria-level drives indentation; an inline --ui-tree-grid-depth overrides it for deeper trees. */
@@ -18600,6 +18607,7 @@
   }
 
   .ui-tree-grid :where([role="row"][aria-expanded="true"]) > :first-child::before {
+    background-color: hsl(var(--ink-soft));
     rotate: 90deg;
   }
 
@@ -18619,8 +18627,19 @@
     background: hsl(var(--surface-muted) / 0.72);
   }
 
+  /* Selection matches Table: a brand-soft fill with a 2px brand-solid mark on the inline-start edge.
+     The mark is an inset shadow, so it adds no width and disappears in forced colors. */
   .ui-tree-grid :where([role="row"][aria-selected="true"], [role="row"][data-selected="true"]) {
     background: hsl(var(--brand-soft));
+    box-shadow: inset 2px 0 0 hsl(var(--brand-solid));
+  }
+
+  .ui-tree-grid:dir(rtl) :where([role="row"][aria-selected="true"], [role="row"][data-selected="true"]) {
+    box-shadow: inset -2px 0 0 hsl(var(--brand-solid));
+  }
+
+  .ui-tree-grid :where([role="row"][aria-selected="true"] > *, [role="row"][data-selected="true"] > *) {
+    color: hsl(var(--ink));
   }
 
   .ui-tree-grid :where([role="row"][aria-disabled="true"] > *) {
@@ -18667,7 +18686,7 @@
 
   .ui-virtual-list > :not([data-ui-virtual-list-spacer]) + :not([data-ui-virtual-list-spacer]),
   .ui-virtual-list > [data-ui-virtual-list-content] > :not([data-ui-virtual-list-index="0"]) {
-    border-block-start: 1px solid hsl(var(--line) / 0.72);
+    border-block-start: 1px solid hsl(var(--line) / 0.56);
   }
 
   .ui-virtual-list > :not([data-ui-virtual-list-spacer], [data-ui-virtual-list-content]):hover,
@@ -18746,7 +18765,7 @@
     inset-block: 0.25rem;
     inset-inline-start: calc(0.9375rem - 0.5px);
     width: 1px;
-    background: hsl(var(--line));
+    background: hsl(var(--line) / 0.72);
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
 
@@ -18793,10 +18812,18 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
 
+  /* Selection is a brand-soft fill with a faint brand ring, so it holds against hover and glass. */
   .ui-tree :where([aria-selected="true"], [data-selected="true"]) {
     background: hsl(var(--brand-soft));
+    box-shadow: inset 0 0 0 1px hsl(var(--brand) / 0.22);
     color: hsl(var(--ink));
     font-weight: 500;
+  }
+
+  /* The current location (aria-current) is a heavier label without a fill, distinct from selection. */
+  .ui-tree :where([role="treeitem"][aria-current]:not([aria-current="false"])) {
+    color: hsl(var(--ink));
+    font-weight: 600;
   }
 
   .ui-tree :where([role="treeitem"][aria-disabled="true"]) {
@@ -20240,7 +20267,7 @@
     border: 0;
     border-radius: var(--ui-radius-sm);
     background: transparent;
-    color: hsl(var(--line));
+    color: hsl(var(--ink-muted));
     font-size: calc(var(--ui-text-body) * 1.25);
     line-height: 1;
     cursor: pointer;
@@ -20250,11 +20277,13 @@
   }
 
   .ui-rating__star :where(svg) {
-    fill: currentColor;
+    fill: var(--_ui-rating-fill, none);
     stroke: currentColor;
   }
 
   .ui-rating__star[data-active="true"] {
+    --_ui-rating-fill: currentColor;
+
     color: hsl(var(--warning));
   }
 
@@ -20266,10 +20295,14 @@
   /* Hovering previews the score: the hovered star and every star before it light up. */
   @media (hover: hover) {
     .ui-rating:not(.ui-rating--readonly):has(.ui-rating__star:hover) .ui-rating__star {
-      color: hsl(var(--line));
+      --_ui-rating-fill: none;
+
+      color: hsl(var(--ink-muted));
     }
 
     .ui-rating:not(.ui-rating--readonly) .ui-rating__star:is(:hover, :has(~ .ui-rating__star:hover)) {
+      --_ui-rating-fill: currentColor;
+
       color: hsl(var(--warning));
     }
   }
@@ -20347,11 +20380,13 @@
   .ui-meter {
     display: block;
     inline-size: 100%;
-    block-size: 0.5rem;
+    block-size: 0.625rem;
     appearance: none;
     border: 0;
     border-radius: 999px;
     background: hsl(var(--surface-strong));
+    outline: 1px solid hsl(var(--ink) / 0.08);
+    outline-offset: -1px;
     overflow: hidden;
   }
 
@@ -20511,7 +20546,7 @@
     inset-inline-start: 5px;
     width: 2px;
     height: calc(100% - 1.25rem);
-    background-color: hsl(var(--line));
+    background-color: hsl(var(--line) / 0.72);
   }
 
   .ui-timeline-item:last-child > .ui-timeline-item__tail {
@@ -20537,6 +20572,9 @@
     height: 12px;
     border: 2px solid hsl(var(--brand));
     border-radius: 50%;
+    /* A brand-soft core and a surface halo lift the marker off the tail without a heavier ring. */
+    background-color: hsl(var(--brand-soft));
+    box-shadow: 0 0 0 2px hsl(var(--surface));
     inset-inline-start: 0;
     top: 0.3125rem;
   }
@@ -20560,8 +20598,9 @@
 
   .ui-timeline-item__content > :where(time) {
     display: block;
-    color: hsl(var(--ink-muted));
+    color: color-mix(in srgb, hsl(var(--brand)) 30%, hsl(var(--ink-soft)));
     font-size: var(--ui-text-label);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
 
@@ -21518,8 +21557,9 @@
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: 0.5rem;
     overflow: hidden;
-    /* The 1px gaps draw the dividers, in the same softened line as the frame. */
-    background: var(--_ui-surface-line);
+    /* The 1px gaps draw the dividers, one step softer than the frame, as Table rows do. */
+    background: hsl(var(--line) / 0.56);
+    box-shadow: var(--ui-shadow-sm);
   }
   .ui-descriptions__item {
     min-width: 0;
@@ -21530,15 +21570,19 @@
     padding: 0.75rem 1rem;
     background: hsl(var(--surface));
   }
+  /* The term is quiet metadata, like a Table header; the detail carries the value. */
   .ui-descriptions__term {
     display: block;
     font-size: var(--ui-text-label);
-    color: hsl(var(--ink-soft));
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: hsl(var(--ink-muted));
   }
   .ui-descriptions__detail {
     display: block;
     margin: 0;
     color: hsl(var(--ink));
+    font-weight: 500;
   }
 
   /* Popconfirm */
@@ -23626,9 +23670,10 @@
    recede, and the state is a small pill instead of a tinted row. */
   .ui-change-summary__heading {
     color: hsl(var(--ink));
-    font-size: var(--ui-text-body-md);
+    font-size: var(--ui-text-title);
+    letter-spacing: -0.025em;
     font-weight: 600;
-    line-height: 1.4;
+    line-height: var(--ui-text-title-leading);
   }
   .ui-change-summary__summary {
     color: hsl(var(--ink-muted));
@@ -23638,9 +23683,12 @@
     margin-block-start: calc(0.125rem - var(--ui-space-related));
   }
   .ui-change-summary__list {
+    container-type: inline-size;
+    min-inline-size: 0;
+    box-shadow: var(--ui-shadow-sm);
     margin: 0;
     border: var(--ui-border-width) solid var(--_ui-surface-line);
-    border-radius: var(--ui-radius);
+    border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     overflow: hidden;
   }
@@ -23648,17 +23696,19 @@
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
     align-items: start;
-    gap: 0.25rem 1rem;
+    gap: 0.625rem 1rem;
+    font-variant-numeric: tabular-nums;
     padding: 0.75rem 1rem;
     color: hsl(var(--ink));
     font-size: var(--ui-text-body-sm);
     line-height: 1.25rem;
   }
   .ui-change-summary__item + .ui-change-summary__item {
-    border-top: var(--ui-border-width) solid var(--_ui-surface-line);
+    border-top: var(--ui-border-width) solid hsl(var(--line) / 0.56);
   }
   .ui-change-summary__item dt {
     display: flex;
+    overflow-wrap: anywhere;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.25rem;
@@ -23677,11 +23727,14 @@
     text-decoration-color: hsl(var(--danger) / 0.7);
   }
   .ui-change-summary__item[data-changed="true"] > dd:nth-of-type(2) {
-    font-weight: 500;
+    font-weight: 600;
   }
   .ui-change-summary__state {
     display: inline-flex;
-    padding-inline: 0.375rem;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    border: var(--ui-border-width, 1px) solid color-mix(in srgb, currentColor 18%, transparent);
+    padding-inline: 0.4375rem;
     border-radius: 999px;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-muted));
@@ -23691,7 +23744,7 @@
   }
   .ui-change-summary__item[data-changed="true"] .ui-change-summary__state {
     background: hsl(var(--brand-soft));
-    color: hsl(var(--brand));
+    color: color-mix(in srgb, hsl(var(--brand)) 60%, hsl(var(--ink)));
   }
   /* Inline-block keeps the struck-through value's decoration off its label. */
   .ui-change-summary__value-label {
@@ -23700,12 +23753,13 @@
     margin-block-end: 0.125rem;
     color: hsl(var(--ink-muted));
     font-size: var(--ui-text-caption);
-    font-weight: 400;
+    font-weight: 500;
   }
   /* A filter toolbar: the disclosure is a compact chevron control on the header line with the result
    count at its end, the controls share one wrapping row, and active filters read as chips. */
   .ui-filter-bar {
     grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
   }
   .ui-filter-bar > details {
     grid-row: 1;
@@ -23722,12 +23776,16 @@
     padding-block: 0;
     color: hsl(var(--ink));
     cursor: pointer;
-    font-size: var(--ui-text-body-sm);
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     list-style: none;
     padding-inline: 0.5rem 0.375rem;
     user-select: none;
     transition: background-color var(--ui-duration-fast) var(--ui-ease);
+    overflow-wrap: anywhere;
+  }
+  .ui-filter-bar:where(:has(> .ui-filter-bar__results:not(:empty))) summary {
+    max-inline-size: 50%;
   }
   .ui-filter-bar summary::-webkit-details-marker {
     display: none;
@@ -23764,6 +23822,8 @@
     outline-offset: 2px;
   }
   .ui-filter-bar__results {
+    overflow-wrap: anywhere;
+    font-weight: 500;
     color: hsl(var(--ink-soft));
   }
   .ui-filter-bar > .ui-filter-bar__results {
@@ -23803,8 +23863,9 @@
   }
   .ui-filter-bar__active > .ui-button--outline {
     border-radius: 999px;
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink-soft));
+    border-color: color-mix(in srgb, hsl(var(--brand)) 28%, var(--_ui-surface-line));
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--ink));
     padding-inline-end: 0.375rem;
   }
   .ui-filter-bar__active > .ui-button--outline:hover {
@@ -23818,8 +23879,9 @@
     align-items: center;
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: 999px;
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink-soft));
+    border-color: color-mix(in srgb, hsl(var(--brand)) 28%, var(--_ui-surface-line));
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--ink));
     font-size: var(--ui-text-caption);
     font-weight: 500;
     padding-inline: 0.625rem;
@@ -23839,12 +23901,33 @@
       border: 1px solid CanvasText;
     }
   }
-  @media (max-width: 48rem) {
+  /* A review panel can be narrower than the page that contains it. */
+  @container (width < 32rem) {
     .ui-change-summary__item {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .ui-change-summary__item dt {
       grid-column: 1 / -1;
+      flex-flow: row wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.375rem;
+    }
+    .ui-filter-bar > .ui-filter-bar__results:not(:empty) {
+      grid-row: auto;
+      justify-self: start;
+      min-height: 0;
+      max-inline-size: 100%;
+      text-align: start;
+    }
+    .ui-filter-bar:where(:has(> .ui-filter-bar__results:not(:empty))) summary {
+      max-inline-size: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-filter-bar summary,
+    .ui-filter-bar summary::after {
+      transition: none;
     }
   }
 
@@ -24371,11 +24454,15 @@
     color: hsl(var(--ink-soft));
     font-size: var(--ui-text-body-sm);
     margin: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
   .ui-calendar-heatmap__plot {
     overflow-x: auto;
     max-width: 100%;
-    padding: 0.5rem 0;
+    padding: 0.25rem 0;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
   }
   .ui-calendar-heatmap__plot svg {
     display: block;
@@ -24393,7 +24480,7 @@
   }
   .ui-calendar-heatmap__cell[data-missing] {
     fill: hsl(var(--surface-muted));
-    stroke: hsl(var(--line));
+    stroke: hsl(var(--line) / 0.55);
   }
   .ui-calendar-heatmap__missing {
     fill: hsl(var(--ink-muted));
@@ -24403,6 +24490,9 @@
    the weekday labels in every adapter. */
   .ui-calendar-heatmap__plot svg > text:nth-of-type(-n + 7):nth-of-type(even) {
     display: none;
+  }
+  .ui-calendar-heatmap__legend > :last-child {
+    margin-inline-start: auto;
   }
   .ui-calendar-heatmap__legend {
     display: flex;

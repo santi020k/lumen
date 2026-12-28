@@ -26,6 +26,8 @@
     color: hsl(var(--ink-soft));
     font-size: var(--ui-text-body-sm);
     margin: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -33,7 +35,9 @@
   .ui-calendar-heatmap__plot {
     overflow-x: auto;
     max-width: 100%;
-    padding: 0.5rem 0;
+    padding: 0.25rem 0;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
   }
 }
 
@@ -69,7 +73,7 @@
 @layer lumen.components {
   .ui-calendar-heatmap__cell[data-missing] {
     fill: hsl(var(--surface-muted));
-    stroke: hsl(var(--line));
+    stroke: hsl(var(--line) / 0.55);
   }
 }
 
@@ -83,6 +87,12 @@
 @layer lumen.components {
   .ui-calendar-heatmap__plot svg > text:nth-of-type(-n + 7):nth-of-type(even) {
     display: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-calendar-heatmap__legend > :last-child {
+    margin-inline-start: auto;
   }
 }
 

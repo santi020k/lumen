@@ -4,6 +4,8 @@
 @layer lumen.components {
   .ui-world-map {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
     gap: 0.75rem;
     color: hsl(var(--ink));
   }
@@ -56,14 +58,16 @@
   .ui-world-map__heading > :where(h2, h3, h4) {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.4;
+    font-size: var(--ui-text-title);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: var(--ui-text-title-leading);
   }
   .ui-world-map__heading > :where(p) {
     margin: 0;
-    color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    color: hsl(var(--ink-soft));
+    font-size: var(--ui-text-body-sm);
+    line-height: 1.5;
   }
   .ui-world-map > :where(figcaption) {
     color: hsl(var(--ink-muted));
@@ -76,10 +80,13 @@
     display: flex;
     align-items: center;
     justify-self: end;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 0.125rem;
+    box-sizing: border-box;
     max-width: 100%;
     padding: 0.1875rem;
+    box-shadow: var(--ui-shadow-sm);
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
@@ -87,6 +94,9 @@
   .ui-world-map .ui-world-map__zoom-controls > button {
     position: relative;
     min-width: max(2rem, var(--ui-density-target-min, 0rem));
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
     min-height: max(2rem, var(--ui-density-target-min, 0rem));
     height: auto;
     padding-inline: 0.625rem;
@@ -132,8 +142,17 @@
     font-weight: 500;
     text-align: center;
   }
+  /* Keep the four-unit pattern legible when each dot renders below a pixel. */
+  @media (max-width: 32rem) {
+    .ui-world-map__dot--neutral {
+      r: 1.4px;
+    }
+    .ui-world-map__dot--highlight {
+      r: 1.75px;
+    }
+  }
   .ui-world-map__dot--neutral {
-    fill: var(--ui-world-map-land, hsl(var(--ink-soft) / 0.45));
+    fill: var(--ui-world-map-land, hsl(var(--ink-soft) / 0.62));
   }
   .ui-world-map__dot--highlight {
     fill: var(--ui-world-map-highlight, hsl(var(--brand)));
@@ -188,8 +207,14 @@
   }
   .ui-world-map__inspection {
     position: absolute;
-    inset: 0.75rem auto auto 0.75rem;
-    padding: 0.25rem 0.5rem;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    box-sizing: border-box;
+    max-inline-size: calc(100% - 1.5rem);
+    overflow-wrap: anywhere;
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+    box-shadow: var(--ui-shadow-md);
+    padding: 0.375rem 0.625rem;
     background: hsl(var(--surface));
     border-radius: var(--ui-radius);
     font-size: 0.875rem;
@@ -209,7 +234,10 @@
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
     padding: 0.125rem 0.5rem;
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: 999px;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-soft));
