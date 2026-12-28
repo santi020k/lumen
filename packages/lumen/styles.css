@@ -11398,7 +11398,11 @@
   .ui-data-table {
     --ui-table-cell-padding: var(--ui-density-table-padding, 0.625rem 1rem);
     /* Opaque, so a sticky header covers the rows that scroll under it. */
-    --_ui-table-head-fill: color-mix(in srgb, hsl(var(--surface-muted)) 64%, hsl(var(--surface)));
+    --_ui-table-head-fill: color-mix(in srgb, hsl(var(--surface-muted)) 76%, hsl(var(--surface)));
+    /* Sorted headers and totals take opaque tints too, so stuck and pinned cells still cover rows. */
+    --_ui-table-sorted-fill: color-mix(in srgb, hsl(var(--brand-soft)) 64%, var(--_ui-table-head-fill));
+    --_ui-table-total-fill: color-mix(in srgb, hsl(var(--surface-muted)) 44%, hsl(var(--surface)));
+    --_ui-table-row-line: hsl(var(--line) / 0.56);
     /* Avatars in rows default one step smaller, beside a name on a 1.25rem line. */
     --ui-avatar-size: 2rem;
 
@@ -11407,6 +11411,7 @@
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-sm);
   }
 
   /* A scrolling table is a focusable region (role="region", tabindex="0") so a keyboard can scroll it. */
@@ -11617,6 +11622,7 @@
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-sm);
   }
 
   .ui-table-scroll > .ui-scroll-cue {
@@ -11626,6 +11632,7 @@
   .ui-table-scroll > :is(.ui-table-wrap, .ui-data-table) {
     border: 0;
     border-radius: inherit;
+    box-shadow: none;
   }
 
   .ui-table-scroll:has(> .ui-scroll-cue:not([hidden])) > :is(.ui-table-wrap, .ui-data-table) {
@@ -11643,7 +11650,7 @@
   /* An explicit title cell names its record, in Table as in DataTable. */
   :is(.ui-table-wrap, .ui-data-table) tbody .ui-table__cell--title {
     color: hsl(var(--ink));
-    font-weight: 500;
+    font-weight: 550;
   }
 
   /* A title with a meta line names the record, so automatic column sizing never squeezes it to one
@@ -11729,6 +11736,10 @@
       content: "";
     }
 
+    .ui-table-wrap--records tfoot tr {
+      background: var(--_ui-table-total-fill);
+    }
+
     .ui-table-wrap--records :is(tbody, tfoot) tr + tr,
     .ui-table-wrap--records tbody + tfoot > tr:first-child {
       border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
@@ -11800,6 +11811,7 @@
     .ui-table-wrap--records tfoot tr > :is(th, td) {
       flex: 0 1 auto;
       border-top: 0;
+      background: transparent;
     }
 
     .ui-table-wrap--records tfoot tr > th {
@@ -12009,7 +12021,7 @@
 
   .ui-table-wrap td,
   .ui-data-table td {
-    border-bottom: 1px solid hsl(var(--line) / 0.72);
+    border-bottom: 1px solid var(--_ui-table-row-line);
     color: hsl(var(--ink-soft));
     padding: var(--ui-table-cell-padding);
   }
@@ -12029,7 +12041,7 @@
     tr:where(:not([data-ui-datatable-detail], :has(> .ui-table__cell--title)))
     > td:where(:first-child:not(.ui-data-table__selection), .ui-data-table__selection + td) {
     color: hsl(var(--ink));
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .ui-data-table th[data-numeric="true"] .ui-data-table__sort {
@@ -12071,11 +12083,12 @@
     }
   }
 
-  /* Totals sit under a full-strength divider and read in ink. */
+  /* Totals sit under a full-strength divider on a subtle tint and read in ink. */
   .ui-table-wrap tfoot :is(th, td),
   .ui-data-table tfoot :is(th, td) {
     border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-bottom: 0;
+    background: var(--_ui-table-total-fill);
     color: hsl(var(--ink));
     font-weight: 600;
     /* Totals are figures; tabular digits keep them under the column's values. */
@@ -12169,6 +12182,31 @@
     line-height: 1;
   }
 
+  /* Reserve the disclosure's space on wrapped lines and folded metadata too. */
+  .ui-data-table .ui-table__value:has(> .ui-data-table__expand:not([hidden])),
+  .ui-data-table .ui-table__value:has(> .ui-data-table__expand:not([hidden])) + .ui-table__meta {
+    padding-inline-start: calc(max(1.5rem, var(--ui-density-target-min, 0rem)) + 0.125rem);
+  }
+
+  /* Align notes with the record column, beyond the selection checkbox. */
+  .ui-data-table :where(tr:has(> .ui-data-table__selection)) + tr[data-ui-datatable-detail] > :where(td) {
+    padding-inline-start: 3rem;
+  }
+
+  @container ui-table (width < 30rem) {
+    .ui-table-wrap--condensed table {
+      --ui-table-cell-padding: var(--ui-density-table-padding, 0.625rem);
+    }
+
+    .ui-table-wrap--condensed .ui-data-table__sort {
+      gap: 0.25rem;
+    }
+  }
+
+  .ui-table__skeleton-row :is(.ui-table__cell--trailing, [data-numeric="true"]) > :where(.ui-skeleton) {
+    margin-inline-start: auto;
+  }
+
   /* A record's disclosure sits inline before its first value. */
   .ui-data-table__expand {
     margin-inline-end: 0.25rem;
@@ -12187,11 +12225,23 @@
     color: hsl(var(--ink-muted));
   }
 
+  .ui-data-table .ui-table__value > .ui-data-table__expand {
+    float: inline-start;
+    margin-block: -0.125rem;
+    margin-inline-start: calc(-1 * max(1.5rem, var(--ui-density-target-min, 0rem)) - 0.375rem);
+  }
+
   @media (hover: hover) {
     .ui-data-table .ui-data-table__expand:hover {
       background: hsl(var(--surface-strong));
       color: hsl(var(--ink));
     }
+  }
+
+  /* An open disclosure keeps a brand tint, so the expanded record is easy to find again. */
+  .ui-data-table .ui-data-table__expand[aria-expanded="true"] {
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--ink));
   }
 
   .ui-data-table__expand :where(.ui-icon) {
@@ -12209,7 +12259,13 @@
     border-bottom-color: transparent;
   }
 
+  /* The open record shares its details' muted fill; :where keeps hover and selection on top. */
+  .ui-data-table tbody tr:where([data-expanded="true"]) > :is(th, td) {
+    background: hsl(var(--surface-muted) / 0.5);
+  }
+
   .ui-data-table tbody tr[data-ui-datatable-detail] > td {
+    padding-block-start: 0.125rem;
     background: hsl(var(--surface-muted) / 0.5);
     color: hsl(var(--ink-soft));
   }
@@ -12238,13 +12294,24 @@
   }
 
   .ui-data-table tbody tr[data-state="selected"] {
+    --_ui-table-selection-mark: linear-gradient(to right, hsl(var(--brand-solid)) 2px, transparent 2px);
+
     background: hsl(var(--brand-soft));
+  }
+
+  .ui-data-table:dir(rtl) tbody tr[data-state="selected"] {
+    --_ui-table-selection-mark: linear-gradient(to left, hsl(var(--brand-solid)) 2px, transparent 2px);
   }
 
   /* Selected cells repaint the brand-soft fill so pointer hover cannot hide the selection. */
   .ui-data-table tbody tr[data-state="selected"] > :is(th, td) {
     background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
+  }
+
+  /* Keep the selection marker independent of the pinned column's animated shadow. */
+  .ui-data-table tbody tr[data-state="selected"] > :first-child {
+    background-image: var(--_ui-table-selection-mark);
   }
 
   /* A collapsed detail row is hidden, so the record before it is the last visible row. */
@@ -12298,6 +12365,20 @@
 
     .ui-table-wrap--records tbody tr:has(.ui-table__row-link):hover {
       background: hsl(var(--surface-muted));
+    }
+
+    /* Cards keep the open record's cells clear; the detail block below carries the fill. */
+    .ui-table-wrap--records table tbody tr:where([data-expanded="true"]) > :is(th, td) {
+      background: transparent;
+    }
+
+    /* In a stacked layout the whole card carries the selection marker. */
+    .ui-table-wrap--records table tbody tr[data-state="selected"] {
+      background-image: var(--_ui-table-selection-mark);
+    }
+
+    .ui-table-wrap--records table tbody tr[data-state="selected"] > :first-child {
+      background-image: none;
     }
 
     .ui-table-wrap--records tbody tr[data-ui-datatable-detail] > td {
@@ -16450,7 +16531,7 @@
   /* Row headers share the body divider so a row's line does not change tone under the first column. */
   .ui-table-wrap tbody th,
   .ui-data-table tbody th {
-    border-bottom-color: hsl(var(--line) / 0.72);
+    border-bottom-color: var(--_ui-table-row-line);
   }
 
   /* The frame draws the bottom edge, so the last body row (row headers included) must not add a second line. */
@@ -16544,6 +16625,7 @@
 
   /* The active sort column reads in full ink beside its brand chevron. */
   .ui-data-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
+    background: var(--_ui-table-sorted-fill);
     color: hsl(var(--ink));
   }
 
@@ -16553,11 +16635,17 @@
 
   /* A plain table that marks its sorted column (aria-sort) shows the direction beside the label. */
   .ui-table-wrap thead th:is([aria-sort="ascending"], [aria-sort="descending"]):not(:has(.ui-data-table__sort)) {
+    background: var(--_ui-table-sorted-fill);
     color: hsl(var(--ink));
   }
 
   .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > th:first-child {
     background: var(--_ui-table-head-fill);
+  }
+
+  /* The pinned totals cell repaints the totals tint over its own opaque surface. */
+  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) :where(tfoot) tr > :is(th, td):first-child {
+    background: var(--_ui-table-total-fill);
   }
 
   .ui-chart__data tbody tr:nth-child(even) > th:first-child {
@@ -16572,6 +16660,14 @@
   .ui-table-wrap tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th,
   .ui-data-table tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th {
     border-bottom: 0;
+  }
+
+  /* Keep the active sort tint on the pinned corner. */
+  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records)
+    thead
+    tr
+    > th:first-child:where([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
+    background: var(--_ui-table-sorted-fill);
   }
 
   /* The pinned header cell stays above both the stuck header row and the pinned column. */
