@@ -62,5 +62,27 @@ export const starterFamilyKey = 'lumen-starter-family'
 export const findStarterTheme = (value: string | null | undefined): StarterTheme | undefined =>
   starterThemes.find(theme => theme.value === value)
 
+/** Families the landing gallery shows before the reader expands it: one row on wide screens, three on phones. */
+export const starterThemeGalleryPreviewCount = 6
+
+/**
+ * The family values a collapsed gallery shows. It keeps `count` cards: the first ones in order, with the chosen
+ * family taking the last place when it would otherwise be hidden, so the selection is always visible.
+ */
+export const collapsedThemeGalleryValues = (
+  values: readonly string[],
+  chosen: string | null | undefined,
+  count: number = starterThemeGalleryPreviewCount
+): string[] => {
+  const limit = Math.max(0, Math.floor(count))
+  const shown = values.slice(0, limit)
+
+  const selected = values.find(value => value === chosen)
+
+  if (limit === 0 || selected === undefined || shown.includes(selected)) return shown
+
+  return [...shown.slice(0, limit - 1), selected]
+}
+
 /** Browser fallback when the layout has no family set. */
 export const defaultStarterTheme = findStarterTheme('harbor') ?? starterThemes[0]

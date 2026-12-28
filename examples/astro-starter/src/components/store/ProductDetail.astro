@@ -10,6 +10,8 @@ import Descriptions from '@santi020k/lumen-astro/components/Descriptions'
 import Eyebrow from '@santi020k/lumen-astro/components/Eyebrow'
 import FormattedNumber from '@santi020k/lumen-astro/components/FormattedNumber'
 import Icon from '@santi020k/lumen-astro/components/Icon'
+import RadioCard from '@santi020k/lumen-astro/components/RadioCard'
+import RadioGroup from '@santi020k/lumen-astro/components/RadioGroup'
 import SectionHeader from '@santi020k/lumen-astro/components/SectionHeader'
 import Segmented from '@santi020k/lumen-astro/components/Segmented'
 import ToastViewport from '@santi020k/lumen-astro/components/ToastViewport'
@@ -30,8 +32,10 @@ const { basePath, product } = Astro.props
 // The storefront is in every build that has product pages; the fallback keeps the type simple.
 const storeHref = starterPageHref(basePath, 'ecommerce') ?? starterHref(basePath, findStarterPage('ecommerce').path)
 const gallery = productGallery(product)
-const related = relatedProducts(product)
+// Four related pieces fill two even rows on phones and one row on wide screens.
+const related = relatedProducts(product, 4)
 const finishLabelId = `product-${product.id}-finish`
+const framePrefix = `product-${product.id}-frame`
 ---
 
 <Container size="lg" class="starter-pdp">
@@ -43,18 +47,12 @@ const finishLabelId = `product-${product.id}-finish`
       { label: product.name }
     ]}
   />
+  {/*
+    Source order follows a phone: name and price, the pictures, then the choice and the purchase action.
+    Wide screens place the gallery in a column beside the rest.
+  */}
   <div class="starter-pdp-layout">
-    <ul class="starter-pdp-gallery" aria-label={`Pictures of the ${product.name.toLowerCase()}`}>
-      {gallery.map(frame => (
-        <li class="starter-pdp-frame" data-view={frame.view}>
-          <figure>
-            <ProductArt data-follow-finish={frame.follows ? '' : undefined} finish={frame.finish} kind={frame.art} />
-            <figcaption class="starter-fine">{frame.label}</figcaption>
-          </figure>
-        </li>
-      ))}
-    </ul>
-    <div class="starter-pdp-details">
+    <div class="starter-pdp-summary">
       <Eyebrow>{product.category}</Eyebrow>
       <div class="starter-pdp-heading">
         <h1>{product.name}</h1>
@@ -63,6 +61,45 @@ const finishLabelId = `product-${product.id}-finish`
       <p class="starter-pdp-price">
         <FormattedNumber currency="USD" format="currency" maximumFractionDigits={0} value={product.price} />
       </p>
+    </div>
+    <div class="starter-pdp-gallery" data-product-gallery>
+      <ul class="starter-pdp-frames" aria-label={`Pictures of the ${product.name.toLowerCase()}`}>
+        {gallery.map((frame, index) => (
+          <li class="starter-pdp-frame" data-product-frame={frame.id} data-view={frame.view} id={`${framePrefix}-${frame.id}`}>
+            <figure>
+              <ProductArt data-follow-finish={frame.follows ? '' : undefined} finish={frame.finish} kind={frame.art} />
+              <figcaption class="starter-fine">
+                <VisuallyHidden>{`Picture ${index + 1} of ${gallery.length}: `}</VisuallyHidden>
+                {frame.label}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      {/* Without JavaScript every picture stays in the list above; the script reveals these thumbnails. */}
+      <RadioGroup class="starter-pdp-thumbs" data-product-thumbs hidden>
+        <legend>Choose a picture</legend>
+        {gallery.map((frame, index) => (
+          <RadioCard
+            aria-controls={`${framePrefix}-${frame.id}`}
+            checked={index === 0}
+            class="starter-pdp-thumb"
+            label={frame.thumbLabel}
+            name={`${framePrefix}s`}
+            value={frame.id}
+          >
+            <ProductArt
+              slot="icon"
+              data-follow-finish={frame.follows ? '' : undefined}
+              data-view={frame.view}
+              finish={frame.finish}
+              kind={frame.art}
+            />
+          </RadioCard>
+        ))}
+      </RadioGroup>
+    </div>
+    <div class="starter-pdp-details">
       <p class="starter-pdp-story">{product.story}</p>
       <div class="starter-pdp-option">
         <p class="starter-quick-view-label" id={finishLabelId}>Finish</p>
@@ -75,24 +112,31 @@ const finishLabelId = `product-${product.id}-finish`
         />
         <VisuallyHidden data-product-finish-status role="status" />
       </div>
-      <div class="starter-pdp-actions">
-        <Button
-          aria-label={`Add to bag, ${product.name}`}
-          class="starter-pdp-add"
-          data-add-finish={product.finish}
-          data-add-product={product.id}
-          data-product-add
-        >
-          <Icon name="plus" />
-          Add to bag
-        </Button>
-        <ButtonLink href={`${storeHref}#bag`} variant="secondary" data-product-bag>
-          <Icon name="shopping-bag" />
-          Your bag
-          <Badge data-cart-count variant="secondary">0</Badge>
-          <VisuallyHidden>items</VisuallyHidden>
-        </ButtonLink>
-      </div>
+    </div>
+    {/* On phones the purchase bar stays pinned to the bottom of the screen until the reader passes it. */}
+    <div class="starter-pdp-actions">
+      <p class="starter-pdp-actions-price" aria-hidden="true">
+        <span>{product.name}</span>
+        <FormattedNumber currency="USD" format="currency" maximumFractionDigits={0} value={product.price} />
+      </p>
+      <Button
+        aria-label={`Add to bag, ${product.name}`}
+        class="starter-pdp-add"
+        data-add-finish={product.finish}
+        data-add-product={product.id}
+        data-product-add
+      >
+        <Icon name="plus" />
+        Add to bag
+      </Button>
+      <ButtonLink class="starter-pdp-bag" href={`${storeHref}#bag`} variant="secondary" data-product-bag>
+        <Icon name="shopping-bag" />
+        <span class="starter-pdp-bag-label">Your bag</span>
+        <Badge data-cart-count variant="secondary">0</Badge>
+        <VisuallyHidden>items</VisuallyHidden>
+      </ButtonLink>
+    </div>
+    <div class="starter-pdp-more">
       <p class="starter-fine">
         Free shipping over{' '}
         <FormattedNumber currency="USD" format="currency" maximumFractionDigits={0} value={freeShippingThreshold} />.
@@ -110,7 +154,7 @@ const finishLabelId = `product-${product.id}-finish`
         All products
       </ButtonLink>
     </SectionHeader>
-    <ul class="starter-products" aria-label="Related products">
+    <ul class="starter-products starter-products--related" aria-label="Related products">
       {related.map(item => (
         <ProductCard href={starterDetailHref(basePath, 'ecommerce', item.id)} product={item} quickView={false} />
       ))}

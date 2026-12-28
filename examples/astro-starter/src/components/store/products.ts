@@ -187,7 +187,10 @@ export interface ProductGalleryFrame {
   /** Frames of the product follow the chosen finish. A companion piece keeps its own. */
   follows: boolean
   finish: ProductFinish
+  /** Caption under the frame. */
   label: string
+  /** Short name of the thumbnail button that shows the frame. */
+  thumbLabel: string
 }
 
 /** The product in full, a close crop, and the first related piece it pairs with. */
@@ -196,14 +199,23 @@ export const productGallery = (product: Product, catalog: readonly Product[] = p
   const companion = relatedProducts(product, 1, catalog)[0]
 
   return [
-    { id: 'full', art: product.art, view: 'full', follows: true, finish: product.finish, label: `The ${name}` },
+    {
+      id: 'full',
+      art: product.art,
+      view: 'full',
+      follows: true,
+      finish: product.finish,
+      label: `The ${name}`,
+      thumbLabel: 'Whole piece'
+    },
     {
       id: 'detail',
       art: product.art,
       view: 'detail',
       follows: true,
       finish: product.finish,
-      label: `A closer look at the ${name}`
+      label: `A closer look at the ${name}`,
+      thumbLabel: 'Close-up'
     },
     ...(companion
       ? [
@@ -213,7 +225,8 @@ export const productGallery = (product: Product, catalog: readonly Product[] = p
             view: 'full',
             follows: false,
             finish: companion.finish,
-            label: `Pairs well with the ${companion.name.toLowerCase()}`
+            label: `Pairs well with the ${companion.name.toLowerCase()}`,
+            thumbLabel: 'Pairing'
           } as const
         ]
       : [])

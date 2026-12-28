@@ -12,6 +12,7 @@ duration: 10 weeks
 outcome: We cut the product page to what helps someone choose, then rebuilt checkout around one clear step at a time. Returning customers found their way back to favorites in a single tap.
 wide: true
 order: 1
+comparison: {"before": "A wall of equally sized products made each piece easy to overlook.", "after": "One object leads, with price and delivery beside it."}
 outcomes:
 
 - value: 18%

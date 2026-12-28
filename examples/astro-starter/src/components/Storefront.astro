@@ -129,9 +129,9 @@ const services = [
 </Container>
 <Container as="section" size="lg" class="starter-section" id="collection" aria-labelledby="collection-title">
   <SectionHeader
-    class="starter-section-header"
+    class="starter-section-header starter-collection-header"
     eyebrow="The collection"
-    description="Lighting, furniture, and ceramics for the rooms you use most. Open a quick view for materials and finishes."
+    description="Lighting, furniture, and ceramics for the rooms you use most."
   >
     <span slot="title" id="collection-title">Good company, every day.</span>
     <Segmented
@@ -148,7 +148,9 @@ const services = [
     <p class="starter-fine" data-store-filter-status role="status">Showing all {products.length} pieces.</p>
     {/* A fade keeps every button in place while the cards appear, so an early click lands where it aims. */}
     <RevealGroup animation="fade" as="ul" class="starter-products" aria-label="Products" stagger={70}>
-      {products.map(product => <ProductCard href={productHref(product.id)} product={product} />)}
+      {products.map(product => (
+        <ProductCard href={productHref(product.id)} lead={product.id === featured?.id} product={product} />
+      ))}
     </RevealGroup>
   </div>
   {products.map(product => <QuickView href={productHref(product.id)} product={product} />)}

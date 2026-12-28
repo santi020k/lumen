@@ -173,6 +173,21 @@
     content-visibility: auto;
     contain-intrinsic-block-size: auto 50rem;
   }
+
+  /* A shorter phone page: tighter sections, and the decorative extras give way to the copy. */
+  .starter-section.starter-landing-section,
+  .starter-section.starter-landing-brand {
+    padding-block: clamp(2.25rem, 9vw, 3rem);
+  }
+
+  .starter-section.starter-landing-brand {
+    padding-block-start: 0;
+  }
+
+  .starter-landing-template-grid .starter-landing-template-card .starter-landing-tag-list,
+  .starter-landing-bento-card .starter-landing-bento-art {
+    display: none;
+  }
 }
 
 /* Source paths in the pricing copy and expanded questions must fit narrow phones. */
@@ -606,19 +621,46 @@
   grid-column: 1 / -1;
 }
 
-/* An odd last family sits centered at the same width instead of alone at the start of its row. */
-.starter-landing-theme-card:last-of-type:nth-of-type(odd) {
+/* The collapsed gallery hides the remaining families until the reader asks for them. */
+.starter-landing-theme-card[hidden] {
+  display: none;
+}
+
+.starter-landing-theme-more {
+  display: flex;
+  justify-content: center;
+}
+
+.starter-landing-theme-more .ui-icon {
+  transition: transform var(--ui-duration-fast, 160ms) var(--ui-ease, ease);
+}
+
+.starter-landing-theme-more :where([data-state="open"]) .ui-icon {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starter-landing-theme-more .ui-icon {
+    transition: none;
+  }
+}
+
+/* An odd last family in the full gallery sits centered at the same width instead of alone at the start of its row. */
+.starter-landing-theme-options:not([data-starter-collapsed])
+  > .starter-landing-theme-card:last-of-type:nth-of-type(odd) {
   grid-column: 1 / -1;
   justify-self: center;
   width: calc((100% - clamp(0.625rem, 1.5vw, 1rem)) / 2);
 }
 
+/* Three columns keep the six collapsed families in two even rows on tablets. */
 @media (min-width: 46rem) {
   .starter-landing-theme-options {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .starter-landing-theme-card:last-of-type:nth-of-type(odd) {
+  .starter-landing-theme-options:not([data-starter-collapsed])
+    > .starter-landing-theme-card:last-of-type:nth-of-type(odd) {
     grid-column: auto;
     justify-self: stretch;
     width: auto;
@@ -816,12 +858,6 @@
   .starter-landing-swatch-type {
     font-size: 1.125rem;
   }
-}
-
-.starter-landing-theme-hint {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 /* Features */

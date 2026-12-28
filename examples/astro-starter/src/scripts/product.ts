@@ -87,6 +87,33 @@ for (const picker of document.querySelectorAll<HTMLElement>('[data-product-finis
   })
 }
 
+/**
+ * Gallery thumbnails. Without this script every picture stays visible in a list. With it, one picture shows at a
+ * time and the thumbnails, a native radio group, choose it with a click, a tap, or the arrow keys.
+ */
+const galleryRoot = document.querySelector<HTMLElement>('[data-product-gallery]')
+const thumbs = galleryRoot?.querySelector<HTMLFieldSetElement>('[data-product-thumbs]')
+const frames = Array.from(galleryRoot?.querySelectorAll<HTMLElement>('[data-product-frame]') ?? [])
+
+const showFrame = (id: string) => {
+  if (!frames.some(frame => frame.dataset.productFrame === id)) return
+
+  for (const frame of frames) frame.hidden = frame.dataset.productFrame !== id
+}
+
+if (galleryRoot && thumbs && frames.length > 1) {
+  const checked = thumbs.querySelector<HTMLInputElement>('input[type="radio"]:checked')
+
+  showFrame(checked?.value ?? frames[0]?.dataset.productFrame ?? '')
+  thumbs.addEventListener('change', event => {
+    const input = event.target
+
+    if (input instanceof HTMLInputElement && input.checked) showFrame(input.value)
+  })
+  thumbs.hidden = false
+  galleryRoot.dataset.gallery = 'single'
+}
+
 renderCount(countCart(readCart(isKnownLine)))
 
 // Back from the storefront, a cached product page still shows the old count.

@@ -154,15 +154,35 @@ const features = [
     </Fragment>
     <Fragment slot="description">
       {templatePages.length > 0
-        ? `${templateCount} editable Astro templates in ${familyCount} themes. Pick a look for this landing page, then try it on the ${templateList}.`
-        : `One editable Astro landing page in ${familyCount} themes. Pick a look for your site.`}
+        ? `${templateCount} editable Astro templates: this page, the ${templateList}. Pick a look below and every template follows.`
+        : 'One editable Astro landing page. Pick a look below and make it yours.'}
     </Fragment>
     <Fragment slot="actions">
       <ButtonLink href="#get-started" showArrow>Use this starter</ButtonLink>
-      {templatePages.length > 0 && <ButtonLink href="#templates" variant="outline">Browse templates</ButtonLink>}
+      <ButtonLink href="#themes" variant="outline">Customize the look</ButtonLink>
     </Fragment>
     <HeroPreview slot="aside" />
   </Hero>
+</Container>
+
+{/* Customization sits right after the hero, so the lighthouse preview and the controls that change it stay close. */}
+<Container as="section" size="lg" class="starter-section starter-landing-section starter-landing-customize" id="themes">
+  <ScrollReveal>
+    <SectionHeader
+      class="starter-section-header"
+      eyebrow="Make it yours"
+      title={`Pick one of ${familyCount} themes`}
+      description="Each family sets the type, colors and shape of every template, in light and dark."
+    />
+  </ScrollReveal>
+  <ThemeGallery />
+  <script>
+    import '../scripts/landing'
+  </script>
+</Container>
+
+<Container as="section" size="lg" class="starter-section starter-section-tight starter-landing-brand" id="brand">
+  <BrandPalette />
 </Container>
 
 {templatePages.length > 0 && (
@@ -172,7 +192,7 @@ const features = [
         class="starter-section-header"
         eyebrow="Templates"
         title="Choose a starting point"
-        description="Open a template to see how your theme looks on a different page."
+        description="Open one to see your look on a different kind of page."
       />
     </ScrollReveal>
     <ScrollReveal>
@@ -199,36 +219,13 @@ const features = [
   </Container>
 )}
 
-<Container as="section" size="lg" class="starter-section starter-landing-section" id="themes">
-  <ScrollReveal>
-    <SectionHeader
-      class="starter-section-header"
-      eyebrow="Themes"
-      title={`Explore ${familyCount} theme families`}
-      description="Choose a family to change the type, colors and shape of every template."
-    />
-  </ScrollReveal>
-  <ThemeGallery />
-  <script>
-    import '../scripts/landing'
-  </script>
-  <p class="starter-fine starter-landing-theme-hint">
-    <Icon name="sun-moon" size="sm" />
-    Switch light and dark with the toggle in the header. Every swatch follows the mode you pick.
-  </p>
-</Container>
-
-<Container as="section" size="lg" class="starter-section starter-landing-section" id="brand">
-  <BrandPalette />
-</Container>
-
 <Container as="section" size="lg" class="starter-section starter-landing-section">
   <ScrollReveal>
     <SectionHeader
       class="starter-section-header"
       eyebrow="Included"
       title="The details are already done."
-      description="Accessibility, metadata, and content tooling come set up, so your time goes to the work itself."
+      description="Accessibility, metadata, and content tooling come set up."
     />
   </ScrollReveal>
   <RevealGroup as="ul" class="starter-landing-bento" stagger={60}>

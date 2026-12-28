@@ -5,6 +5,7 @@ import ErrorState from '@santi020k/lumen-astro/components/ErrorState'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 
 import { homePage, starterHomeHref, starterHref, starterPages } from '../site'
+import Lighthouse from './landing/Lighthouse.astro'
 
 interface Props {
   basePath: string
@@ -16,7 +17,7 @@ const otherPages = starterPages.filter(page => page.id !== homePage.id)
 
 <Container size="md">
   <ErrorState
-    description="This page may have moved. Return to the start or open another template."
+    description="This page is off the map. Follow the lighthouse back to the start."
     headingLevel={1}
     homeHref={starterHomeHref(basePath)}
     homeLabel="Back to the start"
@@ -24,6 +25,7 @@ const otherPages = starterPages.filter(page => page.id !== homePage.id)
     kind="not-found"
     layout="page"
   >
+    <div class="starter-lost-coast" slot="graphic"><Lighthouse /></div>
     {otherPages.length > 0 && (
       <nav slot="actions" aria-label="Templates" class="starter-not-found-links">
         {otherPages.map(page => (
@@ -36,3 +38,10 @@ const otherPages = starterPages.filter(page => page.id !== homePage.id)
     )}
   </ErrorState>
 </Container>
+
+<style>
+  .starter-lost-coast {
+    width: min(70vw, 20rem);
+    line-height: 0;
+  }
+</style>

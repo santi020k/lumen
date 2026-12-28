@@ -16,13 +16,15 @@ interface Props {
   href?: string | undefined
   /** Shows the quick view button. The page must render the product's `QuickView`. */
   quickView?: boolean
+  /** Leads the collection with a larger card on wide screens. */
+  lead?: boolean
 }
 
-const { product, href, quickView = true } = Astro.props
+const { product, href, quickView = true, lead = false } = Astro.props
 const nameId = `product-${product.id}-name`
 ---
 
-<li class="starter-product" data-product-category={product.category}>
+<li class:list={['starter-product', lead && 'starter-product--lead']} data-product-category={product.category}>
   <article class="starter-product-card" aria-labelledby={nameId}>
     <div class="starter-product-media">
       <ProductArt kind={product.art} finish={product.finish} />

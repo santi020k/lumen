@@ -2,7 +2,12 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { astroThemesUrl, starterSetupCommands } from '../../examples/astro-starter/src/lib/setup.js'
-import { defaultStarterTheme, starterModeKey, starterThemes } from '../../examples/astro-starter/src/scripts/themes.js'
+import {
+  defaultStarterTheme,
+  starterModeKey,
+  starterThemeGalleryPreviewCount,
+  starterThemes
+} from '../../examples/astro-starter/src/scripts/themes.js'
 
 const starterRoutes = [
   '',
@@ -437,6 +442,13 @@ test('landing theme gallery and header picker stay in sync', async ({ page }) =>
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/starters/astro')
   const gallery = page.getByRole('group', { name: 'Theme family' })
+  const more = page.getByRole('button', { name: `Show all ${starterThemes.length} themes` })
+  // Collapsed, the gallery keeps the preview count and always includes the chosen family.
+  await expect(gallery.getByRole('radio')).toHaveCount(starterThemeGalleryPreviewCount)
+  await expect(gallery.getByRole('radio', { name: 'Harbor' })).toBeChecked()
+  await expect(more).toHaveAttribute('aria-expanded', 'false')
+  await more.click()
+  await expect(page.getByRole('button', { name: 'Show fewer themes' })).toHaveAttribute('aria-expanded', 'true')
   await expect(gallery.getByRole('radio')).toHaveCount(starterThemes.length)
   await gallery.getByRole('radio', { name: 'Paper' }).check()
   await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'paper')
@@ -554,9 +566,13 @@ test('brand palette applies across pages, survives a reload, and resets from the
 
 test('gradient previews, saved colors and portable exports agree in both modes', async ({ page }) => {
   await page.goto('/starters/astro')
+  const options = page.locator('.starter-palette-controls summary', { hasText: 'Accent and gradient' })
   const gradient = page.getByRole('switch', { name: 'Gradient buttons' })
   const css = page.locator('[data-starter-palette-copy]')
   const pack = page.locator('[data-starter-palette-copy-pack]')
+  // The accent and gradient settings start folded so the editor opens with one brand color.
+  await expect(gradient).toBeHidden()
+  await options.click()
   await gradient.check()
   await expect(css).toHaveAttribute('data-copy-value', /linear-gradient/u)
   const json: unknown = JSON.parse((await pack.getAttribute('data-copy-value')) ?? 'null')
@@ -571,6 +587,7 @@ test('gradient previews, saved colors and portable exports agree in both modes',
   for (const pane of await panes.all()) await expect(pane).toHaveCSS('--ui-brand-fill', /linear-gradient/u)
   await page.getByRole('button', { name: 'Apply to the starter' }).click()
   await page.reload()
+  await options.click()
   await expect(gradient).toBeChecked()
   await expect(page.locator('html')).toHaveCSS('--ui-brand-fill', /linear-gradient/u)
   await page.getByRole('switch', { name: 'Custom accent color' }).uncheck()
@@ -1016,4 +1033,70 @@ test('expanded landing answers and source paths fit narrow phones', async ({ pag
   await expect(page.locator('main details > summary')).not.toHaveCount(0)
   for (const summary of await page.locator('main details > summary').all()) await summary.click()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+test('case studies show the design comparison and results on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/starters/astro/portfolio/form')
+  const story = page.locator('.starter-case-story')
+  await expect(story.getByRole('figure')).toHaveCount(2)
+  await expect(story.getByText('Before', { exact: true })).toBeVisible()
+  await expect(story.getByText('After', { exact: true })).toBeVisible()
+  await expect(page.locator('.starter-case-outcomes')).toContainText('18%')
+})
+
+test('the Markdown guide gives explanations room beside field names on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/starters/astro/blog/write-posts-in-markdown')
+  const prose = page.locator('.starter-post-prose')
+  await expect(prose.getByRole('columnheader', { name: 'What it changes' })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  const widths = await prose.locator('th').evaluateAll(cells => cells.map(cell => cell.clientWidth))
+  expect(widths[1]).toBeGreaterThan(140)
+  expect(
+    await prose
+      .locator('pre')
+      .first()
+      .evaluate(block => block.scrollWidth <= block.clientWidth)
+  ).toBe(true)
+})
+
+test('the product gallery follows arrow keys and keeps the mobile purchase action in view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/starters/astro/ecommerce/arc')
+  const pictures = page.getByRole('group', { name: 'Choose a picture' })
+  const selected = page.locator('[data-product-frame]:visible')
+  const add = page.locator('[data-product-add]')
+  await expect(add).toBeInViewport()
+  await expect(pictures.getByRole('radio')).toHaveCount(3)
+  await pictures.getByRole('radio', { name: 'Whole piece' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(selected).toHaveAttribute('data-product-frame', 'detail')
+  await page.keyboard.press('ArrowRight')
+  await expect(selected).toHaveAttribute('data-product-frame', 'pair')
+  await add.click()
+  await expect(page.locator('[data-product-bag] [data-cart-count]')).toHaveText('1')
+  await expect(page.getByRole('list', { name: 'Related products' }).locator(':scope > li')).toHaveCount(4)
+})
+
+test('the product gallery keeps every picture without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  try {
+    const page = await context.newPage()
+    await page.goto('/starters/astro/ecommerce/arc')
+    await expect(page.locator('[data-product-frame]:visible')).toHaveCount(3)
+    await expect(page.locator('[data-product-thumbs]')).toBeHidden()
+  } finally {
+    await context.close()
+  }
+})
+
+test('dashboard metrics use distinct chart tones and highlight revenue', async ({ page }) => {
+  await page.goto('/starters/astro/dashboard')
+  const metrics = page.locator('[data-period-panel]:visible .starter-metrics')
+  await expect(metrics.locator('.starter-metric--primary')).toContainText('Revenue')
+  const tones = await metrics
+    .locator('.ui-sparkline')
+    .evaluateAll(charts => charts.map(chart => [...chart.classList].find(name => name.startsWith('ui-chart-tone--'))))
+  expect(new Set(tones).size).toBe(4)
 })
