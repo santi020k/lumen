@@ -1,4 +1,4 @@
-import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+import { lumenButtonPresets as buttons, lumenActionGroups as groups } from '@santi020k/lumen-core'
 import {
   Alert,
   Badge,
@@ -12,7 +12,8 @@ import {
   Empty,
   Form,
   Label,
-  RadioGroup
+  RadioGroup,
+  Stack
 } from '@santi020k/lumen-react'
 import { FieldRow, SelectField, TextField } from '@santi020k/lumen-react/form-controls'
 import { type SubmitEvent, useRef, useState } from 'react'
@@ -561,18 +562,18 @@ export const StarterApp = () => {
                 <strong>{formatCents(total)}</strong>
               </dd>
             </dl>
-            <div className="starter-app__actions">
+            <Stack {...groups.steps.layout}>
               <Button
                 onClick={() => {
                   setStage('shop')
                   focusHeading()
                 }}
-                variant="outline"
+                {...groups.steps.back}
               >
                 Back to cart
               </Button>
-              <Button type="submit">Place order</Button>
-            </div>
+              <Button {...groups.steps.next}>Place order</Button>
+            </Stack>
           </Form>
         )}
 

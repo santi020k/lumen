@@ -1,5 +1,6 @@
 import {
   lumenButtonPresets as buttons,
+  lumenActionGroups as groups,
   type LumenApprovalStatus,
   type LumenStreamStatus,
   type LumenToolStatus
@@ -559,11 +560,11 @@ export const StarterApp = () => {
                   </Stack>
                 </MessageScroller>
                 {active?.messages.length === 0 && (
-                  <Stack direction="horizontal" gap="related" wrap aria-label="Suggested prompts">
+                  <Stack {...groups.toolbar.layout} aria-label="Suggested prompts">
                     {suggestions.map(suggestion => (
                       <Button
                         key={suggestion}
-                        {...buttons.compact}
+                        {...groups.toolbar.action}
                         onClick={() => {
                           setDraft(suggestion)
                         }}
@@ -596,10 +597,10 @@ export const StarterApp = () => {
                               {...(item.url ? { src: item.url } : {})}
                               caption={`${item.name} · ${formatBytes(item.size)}`}
                               actions={
-                                <Stack direction="horizontal" gap="related" wrap>
+                                <Stack {...groups.toolbar.layout} aria-label={item.name}>
                                   {item.status === 'error' && !item.error?.startsWith('Larger') && (
                                     <Button
-                                      {...buttons.compact}
+                                      {...groups.toolbar.action}
                                       onClick={() => {
                                         retryUpload(item)
                                       }}
@@ -608,7 +609,7 @@ export const StarterApp = () => {
                                     </Button>
                                   )}
                                   <Button
-                                    {...buttons.compactGhost}
+                                    {...groups.toolbar.quiet}
                                     aria-label={`${item.status === 'uploading' ? 'Cancel' : 'Remove'} ${item.name}`}
                                     onClick={() => {
                                       removeUpload(item.id)

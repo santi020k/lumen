@@ -938,6 +938,12 @@ explicit application validation attributes remain authoritative.
 
 ## Compatibility wrappers
 
+Spread `lumenButtonLinkPresets` or `lumenActionGroups` from `@santi020k/lumen-core` onto
+[links](https://lumen.santi020k.com/docs/components/button-link) and
+[action groups](https://lumen.santi020k.com/docs/components/button-group#action-groups).
+`ButtonLink` accepts `showArrow` and `newTab` even with `asChild`. Opening a new tab adds
+`noreferrer noopener` and changes the optional arrow to point up and right.
+
 The common wrapper primitives preserve their underlying DOM handles with React 19's ref-as-prop
 contract. `Button`, `ButtonLink`, `Link`, `Input`, `Textarea`, `Label`, `Badge`, `Card`, and
 `Skeleton` accept `ref` directly. Use `Button asChild` or `ButtonLink asChild` to apply the

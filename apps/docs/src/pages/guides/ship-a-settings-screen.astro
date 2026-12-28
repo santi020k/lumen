@@ -1,5 +1,6 @@
 ---
-import { Alert, Badge, ButtonLink, Card, CodeTabs, Icon } from '@santi020k/lumen-astro'
+import { Alert, Badge, ButtonLink, Card, CodeTabs, Icon, Stack } from '@santi020k/lumen-astro'
+import { lumenActionGroups as groups, lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import SiteDotArt from '../../components/SiteDotArt.astro'
 import { getGuide } from '../../data/guides'
@@ -103,10 +104,10 @@ const verification = [
         Test Lumen on a compact but production-shaped surface: labeled inputs, preference state,
         validation, save feedback, responsive layout, and keyboard behavior.
       </p>
-      <div class="tutorial-hero__actions">
-        <ButtonLink href="#install" showArrow>Start the build</ButtonLink>
-        <ButtonLink href="/templates/saas-admin" variant="secondary">Open the full SaaS template</ButtonLink>
-      </div>
+      <Stack {...groups.hero.layout} class="tutorial-hero__actions">
+        <ButtonLink href="#install" {...groups.hero.primary}>Start the build</ButtonLink>
+        <ButtonLink href="/templates/saas-admin" {...groups.hero.secondary}>Open the full SaaS template</ButtonLink>
+      </Stack>
     </header>
 
     <div class="tutorial-layout">
@@ -205,11 +206,9 @@ const verification = [
         <h2 id="tutorial-next-title">Show the community what you learned.</h2>
         <p>Finished products and honest adoption feedback both improve Lumen for the next team.</p>
       </div>
-      <ButtonLink
+      <ButtonLink {...linkPresets.external}
         data-exposure-event="guide-submit-project"
         href="https://github.com/santi020k/lumen/issues/new?template=showcase.yml"
-        newTab
-        showArrow
       >
         Submit your project
       </ButtonLink>
@@ -259,10 +258,7 @@ const verification = [
     font-size: 1.05rem;
   }
 
-  .tutorial-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  :global(.tutorial-hero__actions) {
     margin-top: 1.5rem;
   }
 

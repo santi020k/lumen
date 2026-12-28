@@ -1,5 +1,6 @@
 ---
-import { Badge, ButtonLink, Card, Icon } from '@santi020k/lumen-astro'
+import { Badge, ButtonLink, Card, Icon, Stack } from '@santi020k/lumen-astro'
+import { lumenActionGroups as groups, lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import SiteDotArt from '../components/SiteDotArt.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
@@ -52,17 +53,16 @@ const evaluationSteps = [
           Lumen is free and MIT licensed. Use a real screen, real constraints, and real accessibility
           requirements to decide whether it belongs in your product stack.
         </p>
-        <div class="teams-actions">
-          <ButtonLink href="/templates" showArrow>Start from a template</ButtonLink>
+        <Stack {...groups.hero.layout} class="teams-actions">
+          <ButtonLink href="/templates" {...groups.hero.primary}>Start from a template</ButtonLink>
           <ButtonLink
             data-exposure-event="teams-adoption-feedback"
             href="https://github.com/santi020k/lumen/issues/new?template=adoption-feedback.yml"
-            newTab
-            variant="secondary"
+            {...groups.resources.source}
           >
             Share team requirements
           </ButtonLink>
-        </div>
+        </Stack>
       </div>
       <Card class="teams-principle" glass="strong">
         <Badge dot variant="success">No sales gate</Badge>
@@ -105,13 +105,13 @@ const evaluationSteps = [
           </li>
         ))}
       </ol>
-      <div class="teams-evaluation__actions">
-        <ButtonLink href="/guides/ship-a-settings-screen" showArrow>
+      <Stack {...groups.hero.layout} class="teams-evaluation__actions">
+        <ButtonLink href="/guides/ship-a-settings-screen" {...groups.hero.primary}>
           Follow the evaluation guide
         </ButtonLink>
-        <ButtonLink href="/docs/figma" variant="secondary">Review the Figma workflow</ButtonLink>
-        <ButtonLink href="/docs/mcp" variant="secondary">Connect the MCP server</ButtonLink>
-      </div>
+        <ButtonLink href="/docs/figma" {...groups.hero.secondary}>Review the Figma workflow</ButtonLink>
+        <ButtonLink href="/docs/mcp" {...groups.hero.secondary}>Connect the MCP server</ButtonLink>
+      </Stack>
     </section>
 
     <section class="teams-callout" aria-labelledby="teams-callout-title">
@@ -123,11 +123,9 @@ const evaluationSteps = [
           friction point. You do not need to be an existing user.
         </p>
       </div>
-      <ButtonLink
+      <ButtonLink {...linkPresets.external}
         data-exposure-event="teams-start-conversation"
         href="https://github.com/santi020k/lumen/issues/new?template=adoption-feedback.yml"
-        newTab
-        showArrow
       >
         Start the conversation
       </ButtonLink>
@@ -180,11 +178,8 @@ const evaluationSteps = [
     font-size: 1.05rem;
   }
 
-  .teams-actions,
-  .teams-evaluation__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  :global(.teams-actions),
+  :global(.teams-evaluation__actions) {
     margin-top: 1.5rem;
   }
 

@@ -3,6 +3,7 @@ export {
   dropLumenFiles,
   type LumenFileDropResult
 } from './accepted-files.js'
+export { lumenActionGroups } from './action-groups.js'
 export * from './ai-surfaces.js'
 export {
   compareLumenAmountValues,
@@ -43,6 +44,7 @@ export {
 export { createLumenBulletGeometry, type LumenBulletOptions, type LumenBulletRange } from './bullet-chart.js'
 export {
   type LumenButtonLinkVariant,
+  lumenButtonLinkPresets,
   lumenButtonLinkVariants,
   normalizeLumenButtonLinkVariant
 } from './button-link.js'

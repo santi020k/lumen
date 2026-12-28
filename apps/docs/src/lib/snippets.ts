@@ -1,4 +1,6 @@
 import {
+  lumenActionGroups,
+  lumenButtonLinkPresets,
   lumenButtonPresets,
   lumenComponentNames,
   lumenTableRecordSlots,
@@ -637,11 +639,75 @@ const elementsTableCell = (source: string, tag: MarkupTag): { element: 'td' | 't
   return { element, text: `<${element}${attributes}>${label}${tag.selfClosing ? `</${element}>` : ''}` }
 }
 
+const expandActionPresets = (name: string, source: string): string => {
+  let body = source
+
+  const expand = (prefix: string, presets: Record<string, Record<string, string | boolean>>) => {
+    for (const [key, preset] of Object.entries(presets)) {
+      const attributes = Object.entries(preset)
+        .map(([prop, value]) => (value === true ? prop : `${prop}="${value}"`))
+        .join(' ')
+
+      body = body.replaceAll(`{...${prefix}.${key}}`, attributes)
+    }
+  }
+
+  if (name === 'ButtonPresets') expand('buttons', lumenButtonPresets)
+  if (name === 'ButtonLink') expand('links', lumenButtonLinkPresets)
+  if (name === 'ButtonGroup' || name === 'ActionGroups') {
+    for (const [key, group] of Object.entries(lumenActionGroups)) expand(`groups.${key}`, group)
+  }
+
+  return body
+}
+
+// Elements keeps presentation on the host and navigation on its child anchor.
+const elementsButtonLink = (source: string, tag: MarkupTag) => {
+  const host: string[] = []
+  const anchor: string[] = []
+  let newTab = false
+  let showArrow = false
+  let cursor = whitespaceEnd(source, tag.nameEnd)
+
+  while (cursor < tag.end - 1) {
+    const { name, end } = snippetAttribute(source, cursor)
+
+    if (end <= cursor) break
+    if (name === 'showArrow') showArrow = true
+    else if (name === 'newTab') newTab = true
+    else {
+      const target = name === 'shape' || name === 'variant' || name === 'slot' ? host : anchor
+      target.push(' ', source.slice(cursor, end))
+    }
+    cursor = whitespaceEnd(source, end)
+  }
+
+  if (newTab) anchor.push(' target="_blank" rel="noreferrer noopener"')
+  const arrow = newTab ? 'arrow-up-right' : 'arrow-right'
+
+  const icon = showArrow ? ` <lumen-icon name="${arrow}" decorative></lumen-icon>` : ''
+
+  return {
+    open: `<lumen-button-link${host.join('')}><a${anchor.join('')}>`,
+    close: `${icon}</a></lumen-button-link>`
+  }
+}
+
 const toElementsSnippet = (body: string, registrations?: string[]): string => {
   const source = stripEmbeddedAstroBlocks(body)
   const tableCells: ('td' | 'th')[] = []
+  let linkEnd = ''
 
   const output = transformMarkup(source, tag => {
+    if (tag.name === 'ButtonLink') {
+      if (tag.closing) return { end: tag.end, text: linkEnd }
+
+      const link = elementsButtonLink(source, tag)
+      linkEnd = link.close
+
+      return { end: tag.end, text: link.open }
+    }
+
     if (tag.name !== 'TableCell') return { end: tag.end, text: elementsTag(source, tag) }
 
     if (tag.closing) return { end: tag.end, text: `</${tableCells.pop() ?? 'td'}>` }
@@ -1821,22 +1887,6 @@ export const Example = () => (
   <AnimatedPortrait>
     <Image alt="Portrait of a smiling man with short grey-flecked hair and a trimmed beard" src="/demo-media/portrait-beard.webp" width={800} height={800} />
   </AnimatedPortrait>
-)
-`,
-  ButtonLink: `import { ButtonLink, Icon, Stack } from '@santi020k/lumen-react'
-
-export const Example = () => (
-  <Stack direction="horizontal" gap="sm" wrap>
-    <ButtonLink href="https://santi020k.com" target="_blank" rel="noopener noreferrer">
-      Visit Santiago <Icon decorative name="arrow-up-right" />
-    </ButtonLink>
-    <ButtonLink href="/docs" variant="outline">
-      Read the docs
-    </ButtonLink>
-    <ButtonLink aria-label="Santiago's website" href="https://santi020k.com" shape="icon" variant="secondary" target="_blank" rel="noopener noreferrer">
-      <Icon decorative name="globe" />
-    </ButtonLink>
-  </Stack>
 )
 `,
   Combobox: `import { Combobox, Stack } from '@santi020k/lumen-react'
@@ -3658,17 +3708,7 @@ export const buildSnippets = (
           : body.slice(start, tag.end)
     }))
 
-  // Elements uses attributes. Expand the same preset pairs that the live Button example spreads.
-  const elementsBody =
-    name === 'ButtonPresets'
-      ? Object.entries(lumenButtonPresets).reduce((markup, [key, preset]) => {
-          const attributes = Object.entries(preset)
-            .map(([prop, value]) => (value === true ? prop : `${prop}="${value}"`))
-            .join(' ')
-
-          return markup.replaceAll(`{...buttons.${key}}`, attributes)
-        }, body)
-      : body
+  const elementsBody = expandActionPresets(name, body)
 
   return [
     { code: toAstroSnippet(raw), label: 'Astro', lang: 'astro' },

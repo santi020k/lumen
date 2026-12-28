@@ -20,7 +20,7 @@ import {
   TabsPanel,
   TabsTrigger
 } from '@santi020k/lumen-astro'
-import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+import { lumenButtonPresets as buttons, lumenActionGroups as groups } from '@santi020k/lumen-core'
 
 import CommunityFeedback from '../../../components/CommunityFeedback.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
@@ -80,8 +80,8 @@ const heroThemes = playgroundAppearances.filter(appearance =>
     ]}
   >
     <Fragment slot="actions">
-      <ButtonLink href="#live-preview" showArrow>Try the live demo</ButtonLink>
-      <ButtonLink href="/docs/components" variant="secondary">Explore components</ButtonLink>
+      <ButtonLink href="#live-preview" {...groups.hero.primary}>Try the live demo</ButtonLink>
+      <ButtonLink href="/docs/components" {...groups.hero.secondary}>Explore components</ButtonLink>
       <ButtonLink href="/docs/web/gallery" variant="inline">Try the component gallery</ButtonLink>
     </Fragment>
     <div class="playground-hero-visual" slot="visual" aria-hidden="true" inert>

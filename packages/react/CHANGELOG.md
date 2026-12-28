@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Share ButtonLink presets and common action groups across Astro and React. React ButtonLink now supports showArrow and newTab.
+
 - Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.
 
 - Add WaffleChart, SlopeChart, DataLegend, RadarChart, Treemap, ColorScale, GaugeChart, ProgressRing and MetricComparisonCard with shared summary chart models.

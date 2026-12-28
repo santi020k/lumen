@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Share ButtonLink presets and common action groups across Astro and React. React ButtonLink now supports showArrow and newTab.
+
 - Share action, compact and icon button presets across Astro and React.
 
 - Customize Button motion timing, direction and colors with CSS variables and preview combinations in the docs mixer.

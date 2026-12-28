@@ -24,6 +24,8 @@
 
 ### Patch Changes
 
+- Share ButtonLink presets and common action groups across Astro and React. React ButtonLink now supports showArrow and newTab.
+
 - Reuse shared button sizes and variants in Astro and React starters and refresh their MCP examples.
 
 - Use shared form presets and labelled controls in Astro and React recipes and starter apps.

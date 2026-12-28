@@ -1,4 +1,5 @@
 ---
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
 import '@santi020k/lumen-astro/styles/themes/classic.css'
 
 import { ButtonLink, Prose, Stack } from '@santi020k/lumen-astro'
@@ -22,8 +23,8 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
       title="The look you shipped, on Lumen 6."
     >
       <Fragment slot="actions">
-        <ButtonLink href="#web" showArrow>Use Classic</ButtonLink>
-        <ButtonLink href="/docs/migrations/v5-to-v6" variant="secondary">Upgrade guide</ButtonLink>
+        <ButtonLink href="#web" {...groups.hero.primary}>Use Classic</ButtonLink>
+        <ButtonLink href="/docs/migrations/v5-to-v6" {...groups.hero.secondary}>Upgrade guide</ButtonLink>
       </Fragment>
     </DocsPageHero>
 

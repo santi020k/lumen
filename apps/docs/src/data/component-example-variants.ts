@@ -26,6 +26,18 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       ]
     }
   ],
+  ButtonGroup: [
+    {
+      example: 'ActionGroups',
+      id: 'action-groups',
+      title: 'Common action groups',
+      description: [
+        'Spread the layout from ',
+        { code: 'lumenActionGroups' },
+        ' onto Stack to wrap actions on narrow screens. Inside FormActions or DialogFooter, use just the named button props. Discard resets the form. Save and Next submit it. Connect Back, Cancel and Delete to your own handlers.'
+      ]
+    }
+  ],
   CheckboxCard: [
     {
       example: 'CheckboxCardChip',

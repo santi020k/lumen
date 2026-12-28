@@ -1,5 +1,6 @@
 ---
-import { Badge, ButtonLink, CopyButton, Icon, ScrollReveal } from '@santi020k/lumen-astro'
+import { Badge, ButtonLink, CopyButton, Icon, ScrollReveal, Stack } from '@santi020k/lumen-astro'
+import { lumenActionGroups as groups, lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import { blogFeedHref } from '../data/blog'
 import DocsActionLink from './DocsActionLink.astro'
@@ -21,7 +22,7 @@ const feedUrl = new URL(blogFeedHref, Astro.site ?? 'https://lumen.santi020k.com
     <h2 id="blog-follow-title">New writing, once a month.</h2>
     <p>Design, accessibility, and component notes from the work on Lumen. Subscribe in any feed reader.</p>
   </div>
-  <div class="blog-follow__actions">
+  <Stack {...groups.hero.layout} class="blog-follow__actions" align="center">
     <DocsActionLink href={blogFeedHref}>
       <Icon decorative name="rss" size="sm" />
       Subscribe via RSS
@@ -31,8 +32,8 @@ const feedUrl = new URL(blogFeedHref, Astro.site ?? 'https://lumen.santi020k.com
         Copy feed URL
       </CopyButton>
     )}
-    <ButtonLink href={secondaryHref} showArrow variant="inline">{secondaryLabel}</ButtonLink>
-  </div>
+    <ButtonLink {...linkPresets.more} href={secondaryHref}>{secondaryLabel}</ButtonLink>
+  </Stack>
 </ScrollReveal>
 
 <style>
@@ -66,11 +67,8 @@ const feedUrl = new URL(blogFeedHref, Astro.site ?? 'https://lumen.santi020k.com
     line-height: 1.7;
   }
 
-  .blog-follow__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-    align-items: center;
+  :global(.blog-follow__actions) {
+    column-gap: 1rem;
   }
 
   @media (min-width: 64rem) {
@@ -78,7 +76,7 @@ const feedUrl = new URL(blogFeedHref, Astro.site ?? 'https://lumen.santi020k.com
       grid-template-columns: minmax(0, 1.2fr) auto;
     }
 
-    .blog-follow__actions {
+    :global(.blog-follow__actions) {
       justify-content: flex-end;
       max-width: 24rem;
     }

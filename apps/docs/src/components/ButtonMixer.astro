@@ -1,8 +1,30 @@
 ---
-import { Button, Code, ColorPicker, Icon, Label, Segmented, Slider, Switch, TextRoll } from '@santi020k/lumen-astro'
+import {
+  Button,
+  Code,
+  ColorPicker,
+  Icon,
+  Input,
+  Label,
+  Segmented,
+  Slider,
+  Switch,
+  TextRoll
+} from '@santi020k/lumen-astro'
 import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
-import { effects, initialSettings, mix, presets } from './button-mixer'
+import {
+  durationBounds,
+  effects,
+  initialDesign,
+  initialSettings,
+  maxLabelLength,
+  maxNameLength,
+  mix,
+  mixerIcons,
+  presets
+} from './button-mixer'
 
+const design = initialDesign(presets[0])
 const first = mix(presets[0], initialSettings(presets[0]))
 ---
 
@@ -19,6 +41,16 @@ const first = mix(presets[0], initialSettings(presets[0]))
       </Button>
     ))}
   </div>
+  <div class="shelf">
+    <div data-saved-list class="presets" role="group" aria-label="My presets" hidden></div>
+    <template data-saved-template><Button {...buttons.compactSecondary} /></template>
+    <div class="save-row">
+      <Input data-save-name maxlength={maxNameLength} aria-label="Preset name" placeholder="Name your preset" visualSize="sm" />
+      <Button data-save size="sm">Save preset</Button>
+      <Button data-remove {...buttons.compactGhost} tone="danger" hidden>Delete</Button>
+    </div>
+    <p role="status" data-save-status></p>
+  </div>
   <div class="editor">
   <div class="stages">
     {(['light','dark'] as const).map(mode => (
@@ -33,13 +65,55 @@ const first = mix(presets[0], initialSettings(presets[0]))
       </div>
     ))}
   </div>
+  <div class="design">
+    <div class="dimensions">
+      <div>
+        <Label for="mix-label">Button text</Label>
+        <Input id="mix-label" maxlength={maxLabelLength} value={design.label} placeholder={design.label} visualSize="sm" />
+      </div>
+      <div>
+        <span id="mix-size-title">Size</span>
+        <Segmented aria-labelledby="mix-size-title" name="mix-size" visualSize="sm" value={design.size} options={[
+          {label:'S',value:'sm'}, {label:'M',value:'default'}, {label:'L',value:'lg'}
+        ]} />
+      </div>
+      <div>
+        <span id="mix-shape-title">Shape</span>
+        <Segmented aria-labelledby="mix-shape-title" name="mix-shape" visualSize="sm" value={design.shape} options={[
+          {label:'Default',value:'default'}, {label:'Pill',value:'pill'}, {label:'Square',value:'square'}
+        ]} />
+      </div>
+    </div>
+    <div class="icons" role="group" aria-label="Button icon">
+      <span>Icon</span>
+      {mixerIcons.map(name => (
+        <Button data-mix-icon={name} aria-label={name === 'none' ? 'No icon' : name} title={name.replaceAll('-', ' ')}
+          aria-pressed={name === design.icon} {...buttons.compactGhost}>
+          {name === 'none' ? 'None' : <Icon name={name} decorative />}
+        </Button>
+      ))}
+    </div>
+    <div class="fill">
+      <Label class="toggle"><Switch id="mix-gradient" />Gradient</Label>
+      <div data-gradient-options hidden>
+        <Label>From <ColorPicker data-stop="from" value={design.from} /></Label>
+        <Label>To <ColorPicker data-stop="to" value={design.to} /></Label>
+        <Label>Text <ColorPicker data-stop="ink" value={design.ink} /></Label>
+        <div class="timing">
+          <Label for="mix-angle">Angle</Label>
+          <Slider id="mix-angle" min="0" max="360" step="1" value={design.angle} />
+          <output data-angle for="mix-angle">{design.angle}°</output>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="controls">
     <div class="columns"><span>Effect</span><span>Duration</span><span>Direction</span><span>Color</span></div>
     {effects.map(({id,label,directions,duration,color}) => (
       <div class="track" data-effect={id}>
         <Label class="toggle"><Switch checked />{label}</Label>
         <div class="timing">
-          <Slider aria-label={`${label} duration in milliseconds`} min="150" max="2500" step="10" value={duration} />
+          <Slider aria-label={`${label} duration in milliseconds`} min={durationBounds.min} max={durationBounds.max} step="10" value={duration} />
           <output>{duration} ms</output>
         </div>
         <Segmented aria-label={`${label} direction`} name={`mix-${id}`} options={directions.map((name,index)=>({label:name,value:index ? 'reverse' : 'normal'}))} value="normal" visualSize="sm" />
@@ -56,101 +130,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
 </section>
 
 <script>
-  import { initialSettings, mix, presets } from './button-mixer'
-
-  function setupMixer() {
-    const root = document.querySelector<HTMLElement>('#button-mixer')
-    if (!root || root.hasAttribute('data-ready')) return
-    root.setAttribute('data-ready','')
-    const samples = root.querySelectorAll<HTMLButtonElement>('[data-sample]')
-    const choices = root.querySelectorAll<HTMLButtonElement>('[data-preset]')
-    const code = root.querySelector('#mix-code code')
-    const tracks = root.querySelectorAll<HTMLElement>('[data-effect]')
-    let current = 0
-    let timer = 0
-    function render() {
-      const preset = presets[current]
-      if (!preset || !code) return
-      const settings = initialSettings(preset)
-      tracks.forEach((track,index) => {
-        const setting = settings[index]
-        const output = track.querySelector('output')
-        const color = track.querySelector<HTMLInputElement>('input[type=color]')
-        const duration = track.querySelector<HTMLInputElement>('input[type=range]')
-        if (!setting || !duration || !output || !color) return
-        setting.enabled = Boolean(track.querySelector('input[type=checkbox]:checked'))
-        setting.duration = duration.valueAsNumber
-        setting.reversed = Boolean(track.querySelector('input[value=reverse]:checked'))
-        if (color.hasAttribute('data-custom')) setting.color = color.value
-        const auto = track.querySelector<HTMLButtonElement>('[data-theme-color]')
-        if (auto) {
-          auto.disabled = !setting.enabled
-          auto.setAttribute('aria-pressed', String(!setting.color))
-        }
-        output.value = `${setting.duration} ms`
-        for (const input of track.querySelectorAll<HTMLInputElement>('input:not([type=checkbox])')) input.disabled = !setting.enabled
-      })
-      const result = mix(preset,settings)
-      code.textContent = result.code
-      for (const button of choices) button.setAttribute('aria-pressed',String(Number(button.dataset.preset) === current))
-      window.clearTimeout(timer)
-      for (const button of samples) {
-        button.removeAttribute('data-ui-button-preview')
-        button.hidden = Number(button.dataset.sample) !== current
-        if (button.hidden) continue
-        button.style.cssText = result.style
-        for (const {id, enabled} of settings) {
-          if (id === 'roll') {
-            button.querySelector('.ui-text-roll')?.toggleAttribute('hidden',!enabled)
-            button.querySelector('[data-plain]')?.toggleAttribute('hidden',enabled)
-          } else button.classList.toggle(`ui-button--effect-${id}`,enabled)
-        }
-        // Commit the resting state before replaying, including during a slider drag.
-        for (const animation of button.getAnimations({subtree:true})) {
-          if (animation instanceof CSSAnimation) animation.currentTime = 0
-          if (animation instanceof CSSTransition && animation.transitionProperty === 'translate') animation.finish()
-        }
-        button.setAttribute('data-ui-button-preview','')
-      }
-      const duration = Math.max(...settings.filter(s=>s.enabled).map(s=>s.duration),0)
-      timer = window.setTimeout(()=>{
-        for (const button of samples) button.removeAttribute('data-ui-button-preview')
-      },duration+350)
-    }
-
-    function reset(index: number) {
-      const preset = presets[index]
-      if (!preset) return
-      current = index
-      const settings = initialSettings(preset)
-      tracks.forEach((track,i)=>{
-        for (const input of track.querySelectorAll('input')) {
-          if (input.type === 'checkbox') input.checked = Boolean(settings[i]?.enabled)
-          else if (input.type === 'radio') input.checked = input.defaultChecked
-          else input.value = input.defaultValue
-          input.removeAttribute('data-custom')
-        }
-      })
-      render()
-    }
-
-    for (const track of tracks) {
-      track.querySelector('[data-theme-color]')?.addEventListener('click',()=>{
-        track.querySelector('input[type=color]')?.toggleAttribute('data-custom')
-        render()
-      })
-    }
-    for (const choice of choices) choice.addEventListener('click',()=>reset(Number(choice.dataset.preset)))
-    for (const button of samples) button.addEventListener('click',render)
-    root.querySelector('[data-replay-mix]')?.addEventListener('click',render)
-    root.querySelector('[data-reset-mix]')?.addEventListener('click',()=>reset(current))
-    root.addEventListener('input',event=>{
-      if (event.target instanceof HTMLInputElement && event.target.type === 'color') event.target.setAttribute('data-custom','')
-      render()
-    })
-  }
-  setupMixer()
-  document.addEventListener('astro:page-load',setupMixer)
+  import './button-mixer-client'
 </script>
 
 <style>
@@ -169,7 +149,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
   header { flex-wrap:wrap; }
   #mixer-title { margin:0 auto 0 0; font-size:1.2rem; font-weight:700;letter-spacing:-.03em; }
   .presets { flex-wrap:wrap; gap:.25rem; }
-  .color :global([aria-pressed=true]),.presets :global([aria-pressed=true]) { background:hsl(var(--brand-soft)); color:hsl(var(--brand)); }
+  .icons :global([aria-pressed=true]),.color :global([aria-pressed=true]),.presets :global([aria-pressed=true]) { background:hsl(var(--brand-soft)); color:hsl(var(--brand)); }
   .color { gap:.25rem; }
   .color :global(button) { padding-inline:.4rem; }
   .controls {margin-top:1rem}
@@ -196,7 +176,36 @@ const first = mix(presets[0], initialSettings(presets[0]))
   output {font-size:.8rem; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right; min-width:4rem;}
   p {margin:0;color:hsl(var(--ink-soft));font-size:.875rem}
   #button-mixer :global(figure) {margin:0; min-width:0}
+  .shelf {display:grid;gap:.5rem;min-width:0}
+  .save-row,.icons,.fill,.fill > div,.fill :global(label) {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .save-row :global(input) {flex:1;min-width:8rem}
+  .shelf :global([hidden]),.fill :global([hidden]),.shelf p:empty {display:none}
+  .shelf :global(button) {max-width:100%;overflow-wrap:anywhere}
+  .design {display:grid;gap:1rem;padding-block:1rem;border-bottom:1px solid hsl(var(--line));font-size:.875rem;font-weight:550}
+  .dimensions {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:1rem}
+  .dimensions > div {display:grid;align-content:end;gap:.4rem;min-width:0}
+  .dimensions :global(.ui-segmented__option) {flex:1;justify-content:center}
+  .dimensions :global(.ui-segmented__label) {width:100%;text-align:center}
+  .icons {gap:.25rem}
+  .icons > span {margin-right:.75rem}
+  .icons :global(button) {padding-inline:.625rem;min-width:2.35rem}
+  .fill {gap:1rem}
+  .fill > div {flex:1;gap:1rem}
+  .fill .timing {flex:1;min-width:10rem}
+  .fill output {min-width:2.5rem}
+  .stage {grid-template-columns:minmax(0,1fr)}
+  .stage :global(.ui-button__content),.stage :global(.ui-text-roll) {min-width:0}
+  .stage :global(.ui-text-roll__word) {max-width:100%;white-space:normal}
+  .stage :global([data-sample]) {height:auto;overflow-wrap:anywhere}
   @container (max-width: 650px) {
+    .dimensions {grid-template-columns:minmax(0,1fr) auto;gap:.75rem}
+    .dimensions > div:last-child {grid-column:1/-1}
+    .dimensions :global(.ui-segmented__label) {padding-inline:.45rem}
+    .icons {display:grid;grid-template-columns:repeat(6,1fr)}
+    .icons > span {grid-column:1/-1}
+    .icons :global(button) {padding:0;min-width:0}
+    .fill > div {flex-basis:100%;justify-content:space-between;gap:.5rem}
+    .fill .timing {flex-basis:100%}
     .columns {display:none}
     .track {grid-template-columns:1fr 6rem;gap:.5rem}
     .color {grid-column:2;grid-row:1}
@@ -207,7 +216,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
     .stage {min-height:6.75rem}
     @media (min-height: 740px) {
       .stages {position:sticky;top:10rem;z-index:2;box-shadow:var(--ui-shadow-sm)}
-      .track {scroll-margin-top:24rem}
+      .track,.design :global(input),.design :global(button) {scroll-margin-top:24rem}
     }
     #mixer-title {font-size:1.05rem}
     header {gap:.25rem}

@@ -1,4 +1,5 @@
 ---
+import { hero, links } from '../lib/buttons'
 import '../styles/landing.css'
 
 import Accordion from '@santi020k/lumen-astro/components/Accordion'
@@ -168,14 +169,14 @@ const features = [
     <Fragment slot="actions">
       {promo ? (
         <>
-          <ButtonLink href="#get-started" showArrow>Use this starter</ButtonLink>
+          <ButtonLink href="#get-started" {...hero.primary}>Use this starter</ButtonLink>
           {templatePages.length > 0 && (
-            <ButtonLink href="#templates" variant="secondary">Browse templates</ButtonLink>
+            <ButtonLink href="#templates" {...hero.secondary}>Browse templates</ButtonLink>
           )}
           <ButtonLink href="#themes" variant="outline">Customize the look</ButtonLink>
         </>
       ) : templatePages.map(page => (
-        <ButtonLink href={starterHref(basePath, page.path)} showArrow>{page.label}</ButtonLink>
+        <ButtonLink href={starterHref(basePath, page.path)} {...hero.primary}>{page.label}</ButtonLink>
       ))}
     </Fragment>
     <Fragment slot="aside">
@@ -395,8 +396,8 @@ const features = [
         description="One command creates your project and installs its dependencies. Add your identity and make it yours."
       >
         <Fragment slot="actions">
-          <ButtonLink href={astroThemesUrl} showArrow>View on Astro Themes</ButtonLink>
-          <ButtonLink href={guideHref} showArrow variant="secondary">Read the walkthrough</ButtonLink>
+          <ButtonLink href={astroThemesUrl} {...hero.primary}>View on Astro Themes</ButtonLink>
+          <ButtonLink href={guideHref} {...links.related}>Read the walkthrough</ButtonLink>
         </Fragment>
         <div slot="footnote" class="starter-landing-closing-run">
           <p>Node.js 22.23.4 or newer. No global install required.</p>

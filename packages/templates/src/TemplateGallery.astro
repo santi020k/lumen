@@ -1,5 +1,6 @@
 ---
-import { Badge, ButtonLink, DotPageTransition, DotReveal, Icon, Image } from '@santi020k/lumen-astro'
+import { Badge, ButtonLink, DotPageTransition, DotReveal, Icon, Image, Stack } from '@santi020k/lumen-astro'
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
 
 import analyticsDesktop from './assets/previews/analytics-dashboard-santi020k-light-desktop.jpg'
 import onboardingMobile from './assets/previews/auth-onboarding-santi020k-light-mobile.jpg'
@@ -17,11 +18,11 @@ import { lumenTemplates } from './templates'
         Start from a complete, responsive product experience—not a pile of disconnected screens.
         Choose a template, keep the Lumen foundations, and make the workflow yours.
       </p>
-      <div class="template-gallery__hero-actions">
-        <ButtonLink href="#template-collection" showArrow>Explore templates</ButtonLink>
-        <ButtonLink href="/docs" variant="secondary">Read the documentation</ButtonLink>
+      <Stack {...groups.hero.layout} class="template-gallery__hero-actions">
+        <ButtonLink href="#template-collection" {...groups.hero.primary}>Explore templates</ButtonLink>
+        <ButtonLink href="/docs" {...groups.hero.secondary}>Read the documentation</ButtonLink>
         <slot name="actions" />
-      </div>
+      </Stack>
       <dl class="template-gallery__summary">
         <div><dd>{lumenTemplates.length}</dd><dt>complete recipes</dt></div>
         <div><dd>3</dd><dt>web targets</dt></div>

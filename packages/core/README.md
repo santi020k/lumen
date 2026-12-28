@@ -134,6 +134,34 @@ export const Actions = () => (
 )
 ```
 
+Use `lumenButtonLinkPresets` for navigation. Choose `forward`, `related` or `more` for a primary,
+secondary or inline arrow. `external` and `externalSecondary` open a new tab with a diagonal arrow.
+`source` opens a new tab without the arrow. Give `icon` a label and an icon child.
+
+For [common action groups](https://lumen.santi020k.com/docs/components/button-group#action-groups),
+spread the layout on `Stack` and each action on its button or link. Use just the actions inside
+`FormActions`, `DialogFooter` or a compact `ButtonGroup`. The same props work with Astro imports.
+
+```tsx
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
+import { ButtonLink, Stack } from '@santi020k/lumen-react'
+
+export const Welcome = () => (
+  <Stack {...groups.hero.layout}>
+    <ButtonLink {...groups.hero.primary} href="/docs">
+      Get started
+    </ButtonLink>
+    <ButtonLink {...groups.hero.secondary} href="/templates">
+      Explore templates
+    </ButtonLink>
+  </Stack>
+)
+```
+
+Use `resources` for guide, source and download links. In forms, `edit.discard` resets fields,
+while `edit.save` and `steps.next` submit. Wire `steps.back`, `confirm.cancel` and `confirm.remove`
+to your handlers. Give `toolbar.layout` an accessible label and use `action`, `quiet` or `icon` inside.
+
 `setLumenButtonLoading(button, loading)` toggles Button's loading state on rendered `.ui-button`
 markup from a plain script, such as an Astro Button. It sets `aria-busy`, `aria-disabled`, the
 loading class, and the spinner instead of the native `disabled` attribute, so a focused button keeps

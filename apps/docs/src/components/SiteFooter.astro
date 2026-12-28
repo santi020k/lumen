@@ -11,7 +11,7 @@ import {
   SiteFooter,
   SiteFooterGroup
 } from '@santi020k/lumen-astro'
-import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+import { lumenButtonPresets as buttons, lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 import { dotsOrigin, studioHref } from '../lib/dots-site'
 
 import DeferredDots from './DeferredDots.astro'
@@ -110,13 +110,11 @@ const showDotPlayground = currentPath !== '/'
         <p>Choose a platform, install Lumen, and try a component.</p>
       </div>
         <div class="docs-site-footer__actions">
-          <ButtonLink href={primaryAction.href} showArrow variant="primary">
+          <ButtonLink {...linkPresets.forward} href={primaryAction.href}>
             {primaryAction.label}
           </ButtonLink>
-          <ButtonLink
+          <ButtonLink {...linkPresets.source}
             href="https://github.com/santi020k/lumen"
-            newTab
-            variant="secondary"
           >
             <Icon decorative name="brand:github" size="sm" />
             View on GitHub
