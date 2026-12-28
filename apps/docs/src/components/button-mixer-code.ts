@@ -1,4 +1,4 @@
-import type { Design, mix } from './button-mixer'
+import { type Design, mix, parseSavedMixes, presets, type SavedMix } from './button-mixer'
 
 type Recipe = ReturnType<typeof mix>
 
@@ -7,9 +7,7 @@ export function buttonClass(name: string) {
   return `btn-${words?.join('-') || 'custom'}`
 }
 
-// Keep appearance on the class. Only Lumen's inherited effect variables may
-// become global defaults, so a gradient never recolors unrelated buttons.
-export function buttonStyles(recipe: Recipe, name: string, global: boolean) {
+function styleParts(recipe: Recipe, name: string, global: boolean) {
   const variables: string[] = []
   const rules: string[] = []
   for (const declaration of recipe.declarations) {
@@ -28,15 +26,62 @@ export function buttonStyles(recipe: Recipe, name: string, global: boolean) {
     } else variables.push(`${token}: ${value}`)
     rules.push(`${property}: var(${token})`)
   }
-  const block = (selector: string, entries: string[]) =>
-    entries.length ? `${selector} {\n  ${entries.join(';\n  ')};\n}` : ''
+  return { variables, rules }
+}
+
+const block = (selector: string, entries: string[]) =>
+  entries.length ? `${selector} {\n  ${entries.join(';\n  ')};\n}` : ''
+
+// Keep appearance on the class. Only Lumen's inherited effect variables may
+// become global defaults, so a gradient never recolors unrelated buttons.
+export function buttonStyles(recipe: Recipe, name: string, global: boolean) {
+  const { variables, rules } = styleParts(recipe, name, global)
   return (
     [block(':root', variables), block(`.${name}`, rules)].filter(Boolean).join('\n\n') ||
     '/* This button uses only the Lumen theme defaults. */'
   )
 }
 
-function reactButton(recipe: Recipe, name: string) {
+// Comments only ever hold fixed vocabulary, but never let one close early.
+const comment = (text: string) => `/* ${text.replaceAll('*/', '* /')} */`
+
+function usageHint(recipe: Recipe, name: string) {
+  const opening = ['<Button', ...recipe.props, `class="${name}">`].join(' ')
+  const extras: string[] = []
+  if (recipe.label.startsWith('<TextRoll ')) extras.push('a TextRoll label')
+  if (recipe.icon) extras.push(`the ${recipe.icon} icon`)
+  return comment(`.${name}: use ${opening}${extras.length ? ` with ${extras.join(' and ')}` : ''}`)
+}
+
+// Saved mixes may come from storage or an import, so they are revalidated and
+// only slugs, validated colors, numbers and fixed prop names reach the CSS.
+export function buttonLibrary(items: readonly SavedMix[]): { css: string; classes: string[] } {
+  const used = new Set<string>()
+  const classes: string[] = []
+  const variables: string[] = []
+  const sections: string[] = []
+  for (const item of parseSavedMixes(JSON.stringify(items))) {
+    const preset = presets[item.base]
+    if (!preset) continue
+    const base = buttonClass(item.name)
+    let name = base
+    for (let suffix = 2; used.has(name); suffix++) name = `${base}-${suffix}`
+    used.add(name)
+    classes.push(name)
+    const recipe = mix(preset, item.settings, item.design)
+    const parts = styleParts(recipe, name, false)
+    variables.push(...parts.variables)
+    const rule = block(`.${name}`, parts.rules) || comment(`.${name} uses only the Lumen theme defaults.`)
+    sections.push(`${usageHint(recipe, name)}\n${rule}`)
+  }
+  if (!classes.length) return { css: comment('No saved button presets.'), classes }
+  const header = comment(
+    'Lumen button presets. Each class maps its own variables into Lumen variables. CSS cannot add effect markup, so also pass the Button props, label and icon noted above each class.'
+  )
+  return { css: [header, block(':root', variables), ...sections].filter(Boolean).join('\n\n'), classes }
+}
+
+function reactButton(recipe: Recipe, name: string, file: string) {
   const { props, declarations, icon, label } = recipe
   const inline = !name && declarations.length > 0
   const components = ['Button']
@@ -46,7 +91,7 @@ function reactButton(recipe: Recipe, name: string) {
     `import { ${components.join(', ')} } from '@santi020k/lumen-react'`,
     "import '@santi020k/lumen-react/styles.css'"
   ]
-  if (name) lines.push(`import './${name}.css'`)
+  if (name) lines.push(`import './${file}.css'`)
   if (inline) {
     const properties = declarations.map(entry => {
       const index = entry.indexOf(':')
@@ -65,9 +110,9 @@ function reactButton(recipe: Recipe, name: string) {
   return lines.join('\n')
 }
 
-export function buttonSource(recipe: Recipe, design: Design, language: string, name = '') {
+export function buttonSource(recipe: Recipe, design: Design, language: string, name = '', file = name) {
   const { props, label, icon } = recipe
-  if (language === 'react') return reactButton(recipe, name)
+  if (language === 'react') return reactButton(recipe, name, file)
   if (language === 'elements') {
     const attributes = [...props]
     if (name) attributes.push(`class="${name}"`)

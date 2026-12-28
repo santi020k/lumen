@@ -1,13 +1,17 @@
 import { maxSavedMixes, parseSavedMixes, type SavedMix } from './button-mixer'
+import { buttonLibrary } from './button-mixer-code'
+import { setupGallery } from './button-mixer-gallery'
 import {
   decodeShare,
   exportFileName,
   exportMixes,
+  fingerprint,
   type MergeResult,
   maxImportBytes,
   mergeMixes,
   parseImport,
-  shareUrl
+  shareUrl,
+  uniqueName
 } from './button-mixer-transfer'
 
 const key = 'lumen.button-mixer.v1'
@@ -144,7 +148,8 @@ function setupTransfer({ root, name, status, current, items, loadShared, importM
     const result = decodeShare(window.location.hash)
     if (result.kind === 'none') return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    root.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    const target = root.querySelector('.stages') ?? root
+    target.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'start' })
     if (result.kind === 'invalid') {
       status.textContent = 'This share link is invalid or incomplete. The current design is unchanged.'
       return
@@ -174,6 +179,7 @@ export function setupShelf(root: HTMLElement, snapshot: () => SavedMix, load: (i
   const remove = root.querySelector<HTMLButtonElement>('[data-remove]')
   if (!list || !template || !name || !status || !save || !remove) return
 
+  let draft: SavedMix | undefined
   let active: SavedMix | undefined
   let items: SavedMix[] = []
   let stored: string | null = null
@@ -210,6 +216,7 @@ export function setupShelf(root: HTMLElement, snapshot: () => SavedMix, load: (i
   }
 
   const select = (item?: SavedMix) => {
+    draft = undefined
     active = item
     name.value = item?.name ?? ''
     status.textContent = ''
@@ -219,13 +226,20 @@ export function setupShelf(root: HTMLElement, snapshot: () => SavedMix, load: (i
     }
   }
 
+  const exportCss = root.querySelector<HTMLButtonElement>('[data-export-library]')
+  let library = buttonLibrary(items)
+  let exported = false
   const draw = () => {
+    library = buttonLibrary(items)
+    exported = false
+    if (exportCss) exportCss.disabled = !items.length
     list.replaceChildren()
     list.hidden = items.length === 0
-    for (const item of items) {
+    for (const [index, item] of items.entries()) {
       const choice = template.content.firstElementChild?.cloneNode(true)
       if (!(choice instanceof HTMLButtonElement)) continue
       choice.textContent = item.name
+      choice.title = `.${library.classes[index]}`
       choice.setAttribute('aria-pressed', String(item === active))
       choice.addEventListener('click', () => {
         select(item)
@@ -235,6 +249,26 @@ export function setupShelf(root: HTMLElement, snapshot: () => SavedMix, load: (i
     }
   }
   draw()
+  exportCss?.addEventListener('click', () => {
+    if (!items.length) return
+    download('lumen-buttons.css', `${library.css}\n`, 'text/css')
+    exported = true
+    const useCss = root.querySelector<HTMLInputElement>('[data-use-css]')
+    const global = root.querySelector<HTMLInputElement>('[data-global-tokens]')
+    if (global) global.checked = false
+    if (useCss) {
+      useCss.checked = true
+      useCss.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    status.textContent = `Downloaded ${plural(items.length, 'preset')} in lumen-buttons.css. Select a saved preset for its markup.`
+  })
+  setupGallery(root, item => {
+    select()
+    draft = item
+    name.value = uniqueName(item.name, new Set(items.map(entry => entry.name)))
+    load(item)
+    status.textContent = `${item.name} applied. Save it to include it in your CSS file.`
+  })
   name.addEventListener('input', updateActions)
   name.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.isComposing) {
@@ -311,6 +345,11 @@ export function setupShelf(root: HTMLElement, snapshot: () => SavedMix, load: (i
     clear: () => {
       select()
     },
-    selected: () => active
+    selected: () => active ?? draft,
+    className: () => (active && name.value.trim() === active.name ? library.classes[items.indexOf(active)] : undefined),
+    usesLibrary: () => exported && active && fingerprint({ ...snapshot(), name: active.name }) === fingerprint(active),
+    selectSingleFile: () => {
+      exported = false
+    }
   }
 }

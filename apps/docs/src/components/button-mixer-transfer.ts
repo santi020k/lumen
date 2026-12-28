@@ -136,7 +136,7 @@ export function parseImport(text: string): ImportResult {
   return { ok: true, mixes, rejected: entries.length - mixes.length }
 }
 
-const fingerprint = (item: SavedMix) => {
+export const fingerprint = (item: SavedMix) => {
   const { base, design, settings } = normalizeMix(item) ?? item
   return JSON.stringify({ base, design, settings })
 }

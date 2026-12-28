@@ -61,12 +61,14 @@ function setupMixer() {
   const language = root.querySelector<HTMLElement>('#mix-code .ui-code__language')
   const output = ({ design, settings, base } = snapshot()) => {
     const recipe = mix(presets[base] ?? presets[0], settings, design)
-    const name = buttonClass(title?.value.trim() || design.label)
+    const savedClass = shelf?.className()
+    const name = savedClass ?? buttonClass(title?.value.trim() || design.label)
     const css = buttonStyles(recipe, name, Boolean(globalTokens?.checked))
     const target = format()
     const separate = Boolean(useCss?.checked)
+    const file = savedClass && separate && shelf?.usesLibrary() ? 'lumen-buttons' : name
     if (useCss) useCss.disabled = target === 'css'
-    code.textContent = target === 'css' ? css : buttonSource(recipe, design, target, separate ? name : '')
+    code.textContent = target === 'css' ? css : buttonSource(recipe, design, target, separate ? name : '', file)
     let formatLabel = 'Astro'
     let setup = 'Import Button, Icon and TextRoll from @santi020k/lumen-astro.'
     if (target === 'elements') {
@@ -77,7 +79,7 @@ function setupMixer() {
       setup = 'Paste this component into a JSX file.'
     } else if (target === 'css') formatLabel = `${name}.css`
     if (language) language.textContent = formatLabel
-    if (separate) setup += ` Load ${name}.css after Lumen.`
+    if (separate) setup += ` Load ${file}.css after Lumen.`
     const scope = globalTokens?.checked
       ? 'Effect tokens apply to every matching effect, including TextRoll.'
       : 'The class uses reusable tokens declared on :root.'
@@ -90,6 +92,7 @@ function setupMixer() {
     return { name, css, recipe }
   }
   root.querySelector('[data-download-css]')?.addEventListener('click', () => {
+    shelf?.selectSingleFile()
     if (useCss) useCss.checked = true
     const { name, css } = output()
     download(`${name}.css`, `${css}\n`, 'text/css')
@@ -203,6 +206,7 @@ function setupMixer() {
     const input = event.target
     if (!(input instanceof HTMLInputElement) || input.type === 'file') return
     if (input === title || input.closest('.output')) {
+      if (input === globalTokens) shelf?.selectSingleFile()
       if (useCss && (input === globalTokens || (input.name === 'mix-format' && format() === 'css')))
         useCss.checked = true
       if (globalTokens && input === useCss && !input.checked) globalTokens.checked = false
