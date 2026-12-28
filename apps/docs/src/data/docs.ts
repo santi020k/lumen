@@ -2211,9 +2211,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'variant',
-      '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive" | "soft" | "dashed" | "raised" | "wave" | "iris"',
+      '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive" | "soft" | "dashed" | "raised" | "wave" | "iris" | "orbit" | "shine" | "launch"',
       '"default"',
-      'Use soft for a tinted action, dashed to invite additions, raised for a solid action with a pressable edge, wave for an outlined action that fills on hover, and iris for a solid brand action that inverts to the surface on hover.'
+      'Soft adds a tint, dashed suggests adding an item, and raised adds depth. On hover or keyboard focus, wave and iris change the fill, orbit rotates the border, shine sweeps a highlight across the button, and launch moves the final Icon.'
     ),
     apiRow('shape', '"pill"', 'undefined', 'Rounds both ends. Omit to use the theme radius.'),
     apiRow(

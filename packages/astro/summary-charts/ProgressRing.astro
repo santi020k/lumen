@@ -1,0 +1,7 @@
+---
+import RadialReading from '../internal/RadialReading.astro'
+import type { RadialProps } from '../internal/radial'
+
+type Props = RadialProps
+---
+<RadialReading {...Astro.props} gauge={false} />

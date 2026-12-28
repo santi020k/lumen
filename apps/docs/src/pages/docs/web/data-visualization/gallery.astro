@@ -23,6 +23,7 @@ import {
 } from '@santi020k/lumen-astro'
 
 import ChartGuideNavigation from '../../../../components/ChartGuideNavigation.astro'
+import SummaryCharts from '../../../../components/SummaryCharts.astro'
 import DocsLayout from '../../../../layouts/DocsLayout.astro'
 import {
   chartDemoBins,
@@ -92,6 +93,7 @@ import {
             <PieChart aria-label="Astro traffic sources" heading="Traffic sources" description="Share of acquisition by channel" series={chartDemoChannels} centerValue="48%" centerLabel="Organic" />
             <Heatmap aria-label="Astro daily difference" heading="Activity patterns" description="Difference from baseline · every two hours" data={chartDemoHeatmap} colorScale="diverging" />
           </section>
+          <SummaryCharts />
         </TabsPanel>
         <TabsPanel value="react">
           <section data-chart-demo="react" aria-label="React charts"><div data-react-chart-demo><p>Loading the React example…</p></div></section>

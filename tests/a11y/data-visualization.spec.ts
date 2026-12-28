@@ -39,6 +39,29 @@ const expectScrollableDataPanel = async (page: Page, chart: Locator, chartWidth:
   )
   expect(stickyHeaderTop).toBeCloseTo(regionInnerTop, 0)
   await expect(tableRegion.locator('tbody tr').last()).toBeInViewport()
+
+  // Force horizontal overflow even when the demo has only two series on desktop.
+  const offsets = await tableRegion.evaluate(region => {
+    const table = region.querySelector('table')
+    const corner = region.querySelector('thead th')
+    const label = region.querySelector('tbody tr:last-child th')
+    if (!table || !corner || !label) throw new Error('Expected chart data headers')
+    const previous = table.style.minWidth
+    table.style.minWidth = '200%'
+    region.scrollLeft = 160
+    const left = region.getBoundingClientRect().left
+    const result = {
+      corner: corner.getBoundingClientRect().left - left,
+      label: label.getBoundingClientRect().left - left,
+      scroll: region.scrollLeft
+    }
+    region.scrollLeft = 0
+    table.style.minWidth = previous
+    return result
+  })
+  expect(offsets.scroll).toBeGreaterThan(0)
+  expect(offsets.corner).toBeCloseTo(0, 0)
+  expect(offsets.label).toBeCloseTo(0, 0)
 }
 
 const expectComparisonCharts = async (page: Page, scope: Locator): Promise<void> => {

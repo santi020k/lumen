@@ -118,7 +118,9 @@ const presetAppearanceEntry = rule => {
 }
 
 const keyframeFamily = header => {
-  if (header === '@keyframes ui-liquid-press') return 'button'
+  if (header === '@keyframes ui-liquid-press' || header === '@property --_ui-button-angle') return 'button'
+
+  if (/^@keyframes ui-button-(?:orbit|shine|launch)$/u.test(header)) return 'button'
 
   if (header === '@keyframes ui-liquid-level') return 'progress'
 
