@@ -8,16 +8,16 @@ import {
   Eyebrow,
   Hero,
   Icon,
-  Image,
   Link,
   RevealGroup,
   ScrollReveal,
   Stat
 } from '@santi020k/lumen-astro'
 
+import HomeDots from '../components/HomeDots.astro'
 import HomeLight from '../components/HomeLight.astro'
+import HomeShowcase from '../components/HomeShowcase.astro'
 import { frameworkSetups } from '../data/docs'
-import { showcaseProjects } from '../data/showcase'
 import { documentedComponentCount, primaryPageMetadata } from '../data/site-metadata'
 import BaseLayout from '../layouts/BaseLayout.astro'
 
@@ -67,8 +67,6 @@ const agentSteps = [
 ]
 
 const pad = (value: number) => String(value).padStart(2, '0')
-
-const projects = showcaseProjects.slice(0, 3)
 ---
 
 <BaseLayout
@@ -99,54 +97,19 @@ const projects = showcaseProjects.slice(0, 3)
       </Hero>
       <div class="home-legend home-container">
         <Link href="#showcase" variant="inherit"><Icon decorative name="arrow-down" size="sm" /> Explore the work</Link>
-        <span aria-hidden="true">01 / 03</span>
+        <span aria-hidden="true">01 / 04</span>
       </div>
     </div>
 
-    <section class="home-section home-container home-showcase" id="showcase" aria-labelledby="showcase-title">
-      <ScrollReveal animation="slide-up">
-        <div class="home-head home-head--split">
-          <div>
-            <Eyebrow class="home-chapter"><span class="home-chapter__index">01</span> Built with Lumen</Eyebrow>
-            <h2 id="showcase-title">Selected <em>work.</em></h2>
-          </div>
-          <div class="home-head__aside">
-            <ButtonLink href="/community#showcase" showArrow variant="inline">See all projects</ButtonLink>
-          </div>
-        </div>
-      </ScrollReveal>
+    <HomeShowcase />
 
-      <RevealGroup as="ol" class="home-showcase__list" stagger={80}>
-        {projects.map(project => (
-          <li class="home-use-case">
-            <Link
-              class="home-project"
-              aria-label={project.href
-                ? `Visit site for ${project.name} (opens in a new tab)`
-                : `View preview of ${project.name}`}
-              href={project.href ?? `/community#${project.id}`}
-              newTab={Boolean(project.href)}
-            >
-              <div class="home-project__cover">
-                <Image alt={`${project.name} website on desktop`} radius="none" {...project.desktop} />
-                <Image class="home-project__phone" alt="" radius="none" {...project.mobile} />
-              </div>
-              <div class="home-project__caption">
-                <h3>{project.name}</h3>
-                <Icon decorative name={project.href ? 'arrow-up-right' : 'arrow-right'} />
-              </div>
-              <p>{project.category} · {project.component}</p>
-            </Link>
-          </li>
-        ))}
-      </RevealGroup>
-    </section>
+    <HomeDots />
 
     <section class="home-section home-container home-foundations" id="foundations" aria-labelledby="foundations-title">
       <ScrollReveal animation="slide-up">
         <div class="home-head home-head--split">
           <div>
-            <Eyebrow class="home-chapter"><span class="home-chapter__index">02</span> Foundations</Eyebrow>
+            <Eyebrow class="home-chapter"><span class="home-chapter__index">03</span> Foundations</Eyebrow>
             <h2 id="foundations-title">One system, <em>every screen.</em></h2>
           </div>
           <div class="home-proof" aria-label="Lumen at a glance" role="group">
@@ -193,7 +156,7 @@ const projects = showcaseProjects.slice(0, 3)
     <section class="home-section home-container home-ai" id="ai-native" aria-labelledby="ai-title">
       <ScrollReveal animation="slide-up">
         <div class="home-ai__copy">
-          <Eyebrow class="home-chapter"><span class="home-chapter__index">03</span> For coding agents</Eyebrow>
+          <Eyebrow class="home-chapter"><span class="home-chapter__index">04</span> For coding agents</Eyebrow>
           <h2 id="ai-title">Build with <em>AI.</em></h2>
           <p>
             The Lumen skill and MCP server give your agent the right components, tokens and API
@@ -386,91 +349,6 @@ const projects = showcaseProjects.slice(0, 3)
 
   .home :global(.home-showcase) {
     padding-top: clamp(3.5rem, 7vw, 6rem);
-  }
-
-  .home-showcase :global(.home-head--split) {
-    grid-template-columns: 1fr auto;
-    gap: .75rem;
-    align-items: center;
-  }
-
-  .home :global(.home-showcase__list) {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2rem clamp(1rem, 2vw, 2rem);
-    margin: clamp(1.25rem, 2.5vw, 2rem) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .home-use-case :global(.home-project) {
-    display: block;
-    color: hsl(var(--ink));
-    text-decoration: none;
-  }
-
-  .home-project__cover {
-    position: relative;
-    overflow: hidden;
-    border-radius: var(--ui-radius-lg);
-  }
-
-  .home-project__cover :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .home-project__cover :global(.home-project__phone) {
-    position: absolute;
-    right: 6%;
-    bottom: -3%;
-    width: 29%;
-    border: 3px solid #17171b;
-    border-radius: 14% / 7%;
-    box-shadow: 0 .8rem 2rem #0005;
-    transform: translateY(105%) rotate(8deg);
-    visibility: hidden;
-  }
-
-  .home-use-case :global(.home-project:is(:hover, :focus-visible) .home-project__phone) {
-    transform: translateY(0) rotate(3deg);
-    visibility: visible;
-  }
-
-  .home-project__caption {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 1rem;
-  }
-
-  .home-project__caption h3 {
-    margin: 0;
-    font-family: var(--app-font-display);
-    font-size: clamp(1.25rem, 2vw, 1.625rem);
-    font-weight: 700;
-    letter-spacing: -.03em;
-  }
-
-  .home-use-case p {
-    margin: .2rem 0 0;
-    color: hsl(var(--ink-soft));
-    font-size: .875rem;
-  }
-
-  .home-use-case :global(.home-project:is(:hover, :focus-visible)) .home-project__caption {
-    color: hsl(var(--brand));
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    :global(:root:not([data-ui-motion="reduce"])) .home-project__cover :global(img) {
-      transition: transform 500ms var(--home-ease), visibility 500ms;
-    }
-
-    :global(:root:not([data-ui-motion="reduce"])) .home-use-case :global(.home-project:is(:hover, :focus-visible) img:first-child) {
-      transform: scale(1.035);
-    }
   }
 
   /* Foundations */
@@ -855,16 +733,6 @@ const projects = showcaseProjects.slice(0, 3)
 
     .home :global(.home-button-lg) {
       padding-inline: 1rem;
-    }
-
-    .home-showcase :global(.home-head--split) {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-    }
-
-    .home :global(.home-showcase__list) {
-      grid-template-columns: minmax(0, 1fr);
     }
 
     .home-principle :global(.home-principle__link) {

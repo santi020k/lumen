@@ -1,0 +1,412 @@
+---
+/**
+ * Homepage chapter 01: one cinematic lead project, then three supporting projects, each with its
+ * own composition. Every project links to the Community showcase, which keeps the site links.
+ */
+import {
+  Badge,
+  ButtonLink,
+  DeviceFrame,
+  Eyebrow,
+  Icon,
+  Image,
+  Link,
+  Parallax,
+  RevealGroup,
+  ScrollReveal
+} from '@santi020k/lumen-astro'
+
+import { featuredShowcaseProjects } from '../data/showcase'
+
+const layouts = ['lead', 'tall', 'wide', 'strip'] as const
+
+const projects = featuredShowcaseProjects.map((project, index) => ({
+  ...project,
+  host: new URL(project.href).host,
+  index: String(index + 1).padStart(2, '0'),
+  layout: layouts[index] ?? 'wide',
+  subject: project.status === 'redesign' ? `${project.name} redesign preview` : `${project.name} website`
+}))
+---
+
+<section class="home-section home-container home-showcase" id="showcase" aria-labelledby="showcase-title">
+  <ScrollReveal animation="slide-up">
+    <div class="home-head home-head--split">
+      <div>
+        <Eyebrow class="home-chapter"><span class="home-chapter__index">01</span> Built with Lumen</Eyebrow>
+        <h2 id="showcase-title">Selected <em>work.</em></h2>
+      </div>
+      <div class="home-head__aside">
+        <ButtonLink href="/community#showcase" showArrow variant="inline">See all projects</ButtonLink>
+      </div>
+    </div>
+  </ScrollReveal>
+
+  <RevealGroup as="ol" class="home-showcase__list" stagger={80}>
+    {projects.map(project => (
+      <li class:list={['home-use-case', `home-use-case--${project.layout}`]} data-project={project.id}>
+        <div class="home-stage">
+          {project.layout === 'lead' ? (
+            <Parallax class="home-stage__desktop" clip from={-3} to={3} zoom={1.07}>
+              <Image alt={`${project.subject} on desktop`} radius="none" {...project.desktop} />
+            </Parallax>
+          ) : (
+            <div class="home-stage__desktop">
+              <Image alt={`${project.subject} on desktop`} radius="none" {...project.desktop} />
+            </div>
+          )}
+          {project.layout === 'lead' ? (
+            <Parallax class="home-stage__phone" from={10} to={-10}>
+              <DeviceFrame device="iphone" scroll={false}>
+                <Image alt={`${project.subject} on a phone`} radius="none" {...project.mobile} />
+              </DeviceFrame>
+            </Parallax>
+          ) : (
+            <div class="home-stage__phone">
+              <DeviceFrame device={project.layout === 'tall' ? 'android' : 'iphone'} scroll={false} screenHeight={844} screenWidth={390}>
+                <Image alt={`${project.subject} on a phone`} radius="none" {...project.mobile} />
+              </DeviceFrame>
+            </div>
+          )}
+        </div>
+
+        <div class="home-feature">
+          <p class="home-feature__meta">
+            <span aria-hidden="true" class="home-feature__index">{project.index}</span>
+            {project.category} · {project.component}
+          </p>
+          <h3>{project.name}</h3>
+          <p class="home-feature__headline">{project.headline}</p>
+          <p class="home-feature__summary">{project.summary}</p>
+          <p class="home-feature__status">
+            {project.status === 'site' ? (
+              <>
+                <Badge dot variant="success">Live site</Badge>
+                <span>{project.host}</span>
+              </>
+            ) : (
+              <>
+                <Badge variant="info">Redesign preview</Badge>
+                <span>Current site · {project.host}</span>
+              </>
+            )}
+          </p>
+          <Link class="home-feature__link" href={`/community#${project.id}`} variant="inherit">
+            See {project.name} in the showcase
+            <Icon decorative name="arrow-right" size="sm" />
+          </Link>
+        </div>
+      </li>
+    ))}
+  </RevealGroup>
+</section>
+
+<style>
+  .home-showcase :global(.home-showcase__list) {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(3.5rem, 7vw, 6.5rem) clamp(1.25rem, 3vw, 2.5rem);
+    margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-use-case {
+    display: grid;
+    grid-column: 1 / -1;
+    align-content: start;
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+    min-width: 0;
+  }
+
+  /* Stage: a desktop capture with a phone in front. Each layout moves the two apart differently. */
+  .home-stage {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .home-stage :global(.home-stage__desktop) {
+    position: relative;
+    overflow: clip;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-lg);
+    background: hsl(var(--surface-muted));
+    box-shadow: 0 2rem 4rem -2.5rem hsl(var(--docs-shadow-color, var(--ink)) / .45);
+  }
+
+  .home-stage :global(.home-stage__desktop img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .home-stage :global(.home-stage__phone) {
+    position: absolute;
+    z-index: 1;
+    inset-inline-end: 5%;
+    bottom: -8%;
+    width: clamp(5.5rem, 22%, 9rem);
+    filter: drop-shadow(0 1.25rem 1.75rem hsl(var(--docs-shadow-color, var(--ink)) / .35));
+  }
+
+  .home-stage :global(.home-stage__phone img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Lead: a wide, cropped frame that drifts a little as it crosses the viewport. */
+  .home-use-case--lead .home-stage :global(.home-stage__desktop) {
+    aspect-ratio: 36 / 25;
+  }
+
+  .home-use-case--lead .home-stage :global(.home-stage__desktop img) {
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 43%;
+  }
+
+  .home-use-case--lead .home-stage {
+    margin-bottom: 1.5rem;
+  }
+
+  .home-feature {
+    display: grid;
+    justify-items: start;
+    gap: .55rem;
+    min-width: 0;
+  }
+
+  .home-feature__meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .8rem;
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-family: var(--ui-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: .75rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .home-feature__index {
+    color: hsl(var(--brand));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .home-feature h3 {
+    margin: .2rem 0 0;
+    color: hsl(var(--ink));
+    font-family: var(--app-font-display);
+    font-size: clamp(1.75rem, 3.2vw, 2.6rem);
+    font-weight: 700;
+    letter-spacing: -.045em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .home-feature__headline {
+    max-width: 34ch;
+    margin: 0;
+    color: hsl(var(--ink));
+    font-family: var(--app-font-brand);
+    font-size: clamp(1.2rem, 1.9vw, 1.5rem);
+    font-style: italic;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .home-feature__summary {
+    max-width: 46ch;
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: 1rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .home-feature__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem .65rem;
+    margin: .35rem 0 0;
+    color: hsl(var(--ink-soft));
+    font-size: .875rem;
+  }
+
+  .home-feature :global(.home-feature__link) {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .35rem;
+    color: hsl(var(--ink));
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: hsl(var(--brand) / .5);
+    text-underline-offset: .3em;
+  }
+
+  .home-feature :global(.home-feature__link:is(:hover, :focus-visible)) {
+    color: hsl(var(--brand));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-ui-motion="reduce"])) .home-feature :global(.home-feature__link .ui-icon) {
+      transition: translate 300ms var(--home-ease);
+    }
+
+    :global(:root:not([data-ui-motion="reduce"])) .home-feature :global(.home-feature__link:is(:hover, :focus-visible) .ui-icon) {
+      translate: .25rem 0;
+    }
+  }
+
+  /* Tablet: the two middle projects share a row; the strip and lead span it. */
+  @media (min-width: 721px) {
+    .home-use-case--tall,
+    .home-use-case--wide {
+      grid-column: span 6;
+    }
+
+    .home-use-case--wide .home-stage { margin-bottom: 1.5rem; }
+
+    .home-use-case--lead .home-stage :global(.home-stage__phone) {
+      inset-inline-end: 6%;
+      bottom: -10%;
+      width: clamp(7rem, 17%, 12rem);
+    }
+  }
+
+  @media (min-width: 961px) {
+    /* Lead: cinematic crop with the story set beside the phone. */
+    .home-use-case--lead .home-stage {
+      margin-bottom: 2.5rem;
+    }
+
+    .home-use-case--lead .home-stage :global(.home-stage__desktop) {
+      aspect-ratio: 19 / 10;
+    }
+
+    .home-use-case--lead .home-feature {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(2rem, 5vw, 4.5rem);
+      max-width: calc(100% - clamp(9rem, 19%, 15rem));
+    }
+
+    .home-use-case--lead .home-feature > :global(*) {
+      grid-column: 1;
+    }
+
+    .home-use-case--lead .home-feature > :is(.home-feature__summary, .home-feature__status) {
+      grid-column: 2;
+    }
+
+    .home-use-case--lead .home-feature__summary {
+      grid-row: 1 / span 3;
+      align-self: end;
+    }
+
+    .home-use-case--lead .home-feature__status {
+      grid-row: 4;
+    }
+
+    .home-use-case--lead .home-feature h3 {
+      font-size: clamp(2.5rem, 4.6vw, 4rem);
+    }
+
+    /* Tall: the phone leads on a quiet panel, with the desktop set back behind it. */
+    .home-use-case--tall {
+      grid-column: 1 / 6;
+    }
+
+    .home-use-case--tall .home-stage {
+      display: grid;
+      align-items: end;
+      padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem) 0;
+      overflow: clip;
+      border-radius: var(--ui-radius-lg);
+      background:
+        radial-gradient(ellipse 70% 60% at 70% 100%, hsl(var(--brand) / .16), transparent),
+        hsl(var(--surface-muted));
+      aspect-ratio: 4 / 5;
+    }
+
+    .home-use-case--tall .home-stage :global(.home-stage__desktop) {
+      position: absolute;
+      top: 12%;
+      inset-inline-start: 8%;
+      width: 82%;
+      opacity: .9;
+    }
+
+    .home-use-case--tall .home-stage :global(.home-stage__phone) {
+      position: relative;
+      inset: auto;
+      justify-self: end;
+      width: 52%;
+      margin-bottom: -18%;
+    }
+
+    /* Wide: offset lower, desktop first, phone breaking out of the left edge. */
+    .home-use-case--wide {
+      grid-column: 7 / -1;
+      padding-top: clamp(4rem, 12vw, 10rem);
+    }
+
+    .home-use-case--wide .home-stage {
+      margin-inline-start: 12%;
+    }
+
+    .home-use-case--wide .home-stage :global(.home-stage__phone) {
+      inset-inline: -14% auto;
+      bottom: -8%;
+      width: 27%;
+    }
+
+    .home-use-case--wide .home-feature {
+      margin-inline-start: 12%;
+
+    }
+
+    /* Strip: one horizontal row, the story first and the two screens set side by side. */
+    .home-use-case--strip {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      align-items: center;
+      column-gap: clamp(2rem, 5vw, 4.5rem);
+      padding-top: clamp(2.5rem, 5vw, 4rem);
+      border-top: 1px solid hsl(var(--line));
+    }
+
+    .home-use-case--strip .home-feature {
+      grid-row: 1;
+      grid-column: 1;
+    }
+
+    .home-use-case--strip .home-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 23%);
+      align-items: end;
+      gap: clamp(1rem, 2.5vw, 2rem);
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    .home-use-case--strip .home-stage :global(.home-stage__phone) {
+      position: relative;
+      inset: auto;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .home-showcase .home-head.home-head--split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .home-use-case .home-stage {
+      margin-bottom: 1.25rem;
+    }
+  }
+</style>

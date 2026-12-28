@@ -179,7 +179,7 @@ const demo = {
 <style>
   .sound-study {
     display:grid;
-    align-content:center;min-height:95svh;
+    align-content:center;
     padding-block:clamp(4rem,6vw,6.5rem) clamp(4.5rem,7vw,8rem);
     overflow:clip;
   }
@@ -251,11 +251,11 @@ const demo = {
   }
   /* Phone: heading, waveform and upload share one view. */
   @media(max-width:48rem) {
-    .sound-study {min-height:0;padding-block:3rem 3.5rem}
+    .sound-study {padding-block:max(3rem,var(--fade)) 3.5rem}
     .label {margin-bottom:.75rem;font-size:.64rem}
     .sound-study h2 {font-size:clamp(2.2rem,10vw,3.4rem)}
     .intro p {margin-top:.8rem;font-size:.98rem}
-    .screen {height:clamp(8.5rem,38vw,13rem)}
+    .screen {height:clamp(8.5rem,25svh,15rem)}
     .controls {padding-top:.8rem;justify-items:stretch}
     .controls :global(.ui-file-upload) {padding:.7rem}
   }

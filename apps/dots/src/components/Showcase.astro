@@ -112,6 +112,9 @@ const grades = Object.entries({ original: originalPalette(afterglowImageStyle), 
 
 <style>
   .showcase {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    align-content:center;
     --ui-dot-height:100%;
     overflow:clip;
     color:hsl(var(--ink));

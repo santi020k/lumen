@@ -124,6 +124,22 @@ test('Dots pairs motion with readable data and keeps the visitor’s palette', a
   expect(await brand()).toBe(selected)
 })
 
+test('the Dots storefront hero shows the solid lamp without dot overlays', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    localStorage.setItem('lumen-starter-family', 'dots')
+  })
+  await page.goto('/starters/astro/ecommerce')
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'dots')
+  const stage = page.locator('[data-store-stage]')
+  await expect(stage.locator('[data-slot="dot-morph"]')).toHaveCount(0)
+  const lamp = stage.getByRole('img', { name: 'Illustration of the arc table lamp' })
+  await expect(lamp).toBeVisible()
+  await expect(lamp.locator('.starter-art-object')).toHaveCSS('opacity', '1')
+  await expect(lamp.locator('#starter-arc-glass')).toHaveCount(1)
+  await expect(lamp.locator('.starter-art-body')).toHaveCSS('fill', /#starter-arc-glass/u)
+})
+
 test('cycling the illustrated preview wraps and updates the header and gallery', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/starters/astro')

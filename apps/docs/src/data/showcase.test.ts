@@ -6,9 +6,22 @@ import { describe, expect, test as it } from 'vitest'
 import manifest from '../../../../docs/showcase-captures.json'
 
 import { componentDocs } from './docs'
-import { showcaseProjects } from './showcase'
+import { featuredShowcaseProjects, showcaseProjects } from './showcase'
 
 describe('project showcase', () => {
+  it('features the first four projects on the homepage, each with copy and a site URL', () => {
+    expect(featuredShowcaseProjects.map(project => project.id)).toEqual(['postlens', 'between', 'roadscore', 'website'])
+    expect(featuredShowcaseProjects.map(project => project.id)).toEqual(
+      showcaseProjects.slice(0, 4).map(project => project.id)
+    )
+
+    for (const project of featuredShowcaseProjects) {
+      expect(project.href).toMatch(/^https:\/\//)
+      expect(project.headline.length).toBeGreaterThan(0)
+      expect(project.summary).toContain(project.component)
+    }
+  })
+
   it('gives each project a unique anchor and a documented component', () => {
     expect(showcaseProjects.length).toBeGreaterThanOrEqual(3)
     expect(new Set(showcaseProjects.map(project => project.id)).size).toBe(showcaseProjects.length)

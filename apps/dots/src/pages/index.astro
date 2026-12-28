@@ -82,21 +82,26 @@ const resources = [
   @media print{.journey :global(:is(h1,h2)){opacity:1}.journey .particle-path {display:none}}
   .particle-path {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
   .journey {position:relative;isolation:isolate;overflow-x:clip}
+  /* Stable stops keep scroll progress continuous when phone browser chrome retracts. */
+  @media screen {
+    .journey :global([data-dot-stop]:not(.overture)) {
+      min-height:100vh;
+      min-height:100lvh;
+      scroll-margin-top:0;
+    }
+  }
   .journey[data-flight] :global(.field .ui-image-comparison__before),
   .journey[data-flight] :global(.ui-image-comparison__divider) {opacity:var(--scene-light)}
   .journey[data-flight] :global(.lights:not(:has([data-loading])) img){display:none}
   @media (scripting:enabled) and (prefers-reduced-motion:no-preference) {
     :global(html:not([data-ui-motion="reduce"]):has([data-journey])) {scroll-behavior:smooth}
-    :global(html:not([data-ui-motion="reduce"])) .journey :global(.showcase::after) {
-      content:"";display:block;height:clamp(2rem,8svh,6rem)
-    }
   }
   .journey[data-flight] :global(.field) {isolation:auto}
   .journey[data-flight] :global(.ui-image-comparison__caption){z-index:4}
   .journey[data-flight] :global(.title,.copy,.reel,.intro,.settings,.controls,.forms,.more,.invitation) {position:relative;z-index:3}
   .journey[data-flight] :global(.lead p,.lead a+a,.title,.intro,.copy p) {text-shadow:0 1px 3px hsl(var(--canvas)),0 1px 12px hsl(var(--canvas))}
   .journey[data-flight] :global(.title em) {text-shadow:none}
-  .journey[data-flight] :global(.lead::before,.intro::before,.title::before,.copy::before,.more::before,.controls::before){
+  .journey[data-flight] :global(.lead::before,.intro::before,.title::before,.copy::before,.more::before,.settings::before,.controls::before){
     content:"";
     position:absolute;
     inset:-22% -12%;
@@ -139,7 +144,6 @@ const resources = [
     grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     align-content:center;
     align-items:center;
-    min-height:92svh;
     padding:7rem max(6%,(100% - 83rem)/2);
     column-gap:4%;
     overflow:clip;
@@ -178,7 +182,9 @@ const resources = [
   @media(max-width:48rem) {
     .resources :global(a){grid-template-columns:1fr auto;gap:.5rem}
     .resources p {grid-area:2/1;max-width:30em;font-size:1rem}
-    .chapter {display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-height:94svh;padding:5rem 5%}
+    /* Blend across the empty margins without washing out the controls. */
+    .collection :global(.sound-study),.shapes {--fade:clamp(2.5rem,12svh,7rem)}
+    .chapter {display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:5rem 5%}
     .chapter .intro,.closing .invitation {align-self:stretch;margin:0}
     .forms {margin:0;gap:.3rem}
     .shapes :global(.form-scene),.closing :global(.project-scene) {--ui-dot-height:clamp(16rem,44svh,28rem)}
