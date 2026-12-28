@@ -27,6 +27,9 @@ import {
 
 import { gallery, galleryPageSize } from './button-mixer-gallery'
 
+import { fields, metrics, modes, states } from './button-mixer-tokens'
+
+const names = { from: 'From', to: 'To', ink: 'Text', border: 'Border' }
 const design = initialDesign(presets[0])
 const first = mix(presets[0], initialSettings(presets[0]))
 ---
@@ -117,6 +120,57 @@ const first = mix(presets[0], initialSettings(presets[0]))
     <p role="status" data-save-status></p>
     <Input hidden readonly data-share-url aria-label="Share link" />
   </div>
+  <section class="studio" aria-label="State colors and accessibility">
+    <div class="section-bar">
+      <h4><Icon name="palette" decorative /><span data-current-state>Default colors</span></h4>
+      <Segmented name="mix-scope" aria-label="Editing scope" visualSize="sm" value="local" options={[
+        {value:'local',label:'This preset'},{value:'global',label:'All presets'}
+      ]}/>
+    </div>
+    <div class="workbench">
+      <div class="tints">
+        {modes.map(mode=>(
+          <div data-mode={mode} data-theme={`lumen-${mode}`} class="tint">
+            <div class="section-bar">
+              <strong><Icon name={mode==='light'?'sun':'moon'} decorative size="sm"/>{mode==='light'?'Light':'Dark'}</strong>
+              <span data-origin></span>
+              <Button data-clear-mode={mode} {...buttons.compactGhost} aria-label={`Reset ${mode} state colors`}>Reset</Button>
+            </div>
+            <div class="swatches">
+              {fields.map(field=><Label>{names[field]}<ColorPicker data-tint={field} aria-label={`${mode} state ${names[field]}`} value="#ffffff"/></Label>)}
+            </div>
+          </div>
+        ))}
+        <p data-scope-note>Choose a state above. Reset a palette to inherit its global or base colors.</p>
+      </div>
+      <div class="scores" aria-live="polite">
+        <h4>Text contrast</h4>
+        <div class="score-head"><span>State</span><span>Light</span><span>Dark</span></div>
+        {states.map(state=>(
+          <div class="score-row" data-score={state}>
+            <Button data-check-state={state} {...buttons.compactGhost}>{state.charAt(0).toUpperCase()+state.slice(1)}</Button>
+            {modes.map(mode=><span data-ratio={mode}>—</span>)}
+          </div>
+        ))}
+        <p>Normal text needs 4.5:1 for AA and 7:1 for AAA. Disabled scores are informational.</p>
+      </div>
+    </div>
+    <p class="method">Scores use the lowest sampled contrast across each fill, excluding animations and overlays.</p>
+    <div class="section-bar">
+      <h4><Icon name="sliders-horizontal" decorative />Global tokens</h4>
+      <Button data-clear-tokens {...buttons.compactGhost}>Reset global tokens</Button>
+    </div>
+    <p>Applies to all presets in this browser and both CSS downloads. Pick All presets to edit shared state colors.</p>
+    <div class="metrics">
+      {metrics.map(({key,label,min,max,value,unit})=>(
+        <div class="metric">
+          <Label class="toggle"><Switch data-enable={key} aria-label={`Use global ${label}`} />{label}</Label>
+          <div class="timing"><Slider data-metric={key} aria-label={`Global ${label}`} min={min} max={max} value={value} step="1" disabled/><output data-value={key}>{value}{unit}</output></div>
+        </div>
+      ))}
+    </div>
+    <p role="status" data-token-status></p>
+  </section>
   <div class="design">
     <h4><Icon name="palette" decorative /> Appearance</h4>
     <div class="dimensions">
@@ -273,6 +327,30 @@ const first = mix(presets[0], initialSettings(presets[0]))
     background:radial-gradient(hsl(var(--ink) / .1) .8px, transparent 1px) center / 14px 14px,hsl(var(--canvas));
   }
   .stage > span { position:absolute; top:.75rem; left:1rem; font-size:.8rem; font-weight:550; color:hsl(var(--ink-soft)); }
+  .studio,.tints,.scores,.metric {display:grid;gap:.65rem;min-width:0;align-content:start}
+  .studio {padding-block:1.25rem;border-bottom:1px solid hsl(var(--line))}
+  .workbench {display:grid;grid-template-columns:1.13fr 1fr;gap:1.4rem;margin-top:.3rem}
+  .tint {padding:.55rem .8rem .9rem;border:1px solid hsl(var(--line));background:hsl(var(--canvas));color:hsl(var(--ink));border-radius:.85rem}
+  .tint strong {display:flex;align-items:center;gap:.4rem;margin-right:auto;font-size:.875rem}
+  .tint [data-origin],.score-head,.studio p {font-size:.78rem;color:hsl(var(--ink-soft))}
+  .swatches {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+  .swatches :global(label){display:grid;gap:.25rem;font-size:.78rem}
+  .swatches :global(input) {width:100%;height:2rem}
+  .scores {gap:.25rem}
+  .score-head,.score-row {display:grid;grid-template-columns:5rem repeat(2,minmax(0,1fr));align-items:center;text-align:center;gap:.25rem;padding:.15rem}
+  .score-head {padding-top:.45rem;font-weight:600}
+  .score-row {border-radius:.55rem;font-variant-numeric:tabular-nums}
+  .score-row[data-active]{background:hsl(var(--brand-soft))}
+  .score-row :global(button){font-size:.8rem;padding-inline:.25rem}
+  .score-row span {font-size:.75rem;font-weight:600;white-space:nowrap}
+  .score-row [data-grade=pass]{color:hsl(var(--success))}
+  .score-row [data-grade=fail]{color:hsl(var(--danger))}
+  .method {padding-bottom:1rem;border-bottom:1px solid hsl(var(--line))}
+  .metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem}
+  .metric {font-size:.85rem;gap:.35rem}
+  .metric output {min-width:3rem}
+  .studio p:empty {display:none}
+  @container (max-width: 700px){.workbench {grid-template-columns:minmax(0,1fr)}.studio>.section-bar {gap:.5rem}}
   .stage :global([hidden]) {display:none}
   .track,.columns {display:grid;grid-template-columns: minmax(8rem,1fr) minmax(9rem,1.4fr) 10.5rem 6rem;gap:1rem;align-items:center;}
   .columns {font-size:.8rem;font-weight:550;color:hsl(var(--ink-soft));padding-bottom:.55rem}

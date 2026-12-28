@@ -1,4 +1,5 @@
 import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+import { type Overrides, parseOverrides } from './button-mixer-tokens'
 
 export const effects = [
   { id: 'orbit', label: 'Border', directions: ['Clockwise', 'Reverse'], duration: 1250, color: '#19bfe9' },
@@ -59,6 +60,7 @@ export const maxNameLength = 40
 export const maxLabelLength = 64
 
 export interface Design {
+  states?: Overrides
   label: string
   icon: string
   size: 'sm' | 'default' | 'lg'
@@ -207,6 +209,11 @@ function parseDesign(value: unknown): Design | undefined {
   if (!validSize || !validShape) return undefined
   if (!isHex(from) || !isHex(to) || !isHex(ink) || !isAngle(angle)) return undefined
   const design: Design = { label, icon, size: validSize, shape: validShape, gradient, from, to, angle, ink }
+  if (value.states !== undefined) {
+    const states = parseOverrides(value.states)
+    if (!states) return
+    if (Object.keys(states).length) design.states = states
+  }
   if (value.dark === undefined) return design
   if (!isRecord(value.dark)) return undefined
   const dark = value.dark
