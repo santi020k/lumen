@@ -195,8 +195,8 @@ Figma acceptance or Community publication.
 
 The v7 generated consumers exercise independent Button
 tones, an inline generated palette in the Astro layout, a Field palette in React and santi020k Mono
-in Web Components. The 7.1.0 and 7.2.0 consumers also apply Dots in Astro and React. Both sets of exports
-compile against the workspace adapters. The 7.0.0 exports compile against the published 7.0.0 adapters.
+in Web Components. The 7.1.0 and 7.2.0 consumers also apply Dots in Astro and React. The 7.2.0 exports
+compile against the workspace adapters. The 7.1.0 and 7.0.0 exports compile against their exact published adapters.
 Both retained 6.x web targets compile against the published 6.0.0 baseline
 for their shared export surface. This does not verify a 6.2.0 package install. Lumen 5.0.0 and 4.4.0 retain exact registry aliases (React and Web Components use 4.3.0 for
 the latter). Advancing a workspace adapter therefore does not silently change the retained export

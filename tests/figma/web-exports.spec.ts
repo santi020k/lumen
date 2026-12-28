@@ -5,8 +5,8 @@ for (const [platform, prefix, version, port] of [
   ['react', 'workspace/', '7.2.0', 4768],
   ['elements', 'workspace/', '7.2.0', 4768],
   ['astro', '', '7.1.0', 4767],
-  ['react', 'workspace/', '7.1.0', 4767],
-  ['elements', 'workspace/', '7.1.0', 4767],
+  ['react', '', '7.1.0', 4767],
+  ['elements', '', '7.1.0', 4767],
   ['astro', '', '7.0.0', 4766],
   ['react', '', '7.0.0', 4766],
   ['elements', '', '7.0.0', 4766],
@@ -58,12 +58,13 @@ const brandFamily = (platform: 'react' | 'elements', version: string) => {
 }
 
 // The React 7.1 and 7.2 consumers apply their generated palette over the Dots preset introduced in 7.1.
-const namedPreset = (version: string) => (version === '7.2.0' || version === '7.1.0' ? 'dots' : 'paper')
+const namedPreset = (version: string) => (version === '7.1.0' || version === '7.2.0' ? 'dots' : 'paper')
 
+// 7.2.0 builds against the workspace adapters; 7.1.0 and older pin their published adapters.
 for (const platform of ['react', 'elements'] as const) {
   for (const [version, port, prefix] of [
     ['7.2.0', 4768, 'workspace/'],
-    ['7.1.0', 4767, 'workspace/'],
+    ['7.1.0', 4767, ''],
     ['7.0.0', 4766, ''],
     ['6.2.0', 4765, ''],
     ['6.0.0', 4764, ''],
