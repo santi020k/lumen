@@ -1579,6 +1579,15 @@
           "precise": "s:7LumenUI0A10RadioGroupV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor func layout(_ layout: LumenRadioGroupLayout) -> LumenRadioGroup<Value>",
+          "kind": "swift.method",
+          "path": [
+            "LumenRadioGroup",
+            "layout(_:)"
+          ],
+          "precise": "s:7LumenUI0A10RadioGroupV6layoutyACyxGAA0acD6LayoutOF"
+        },
+        {
           "declaration": "@MainActor struct LumenRangeChart",
           "kind": "swift.struct",
           "path": [
@@ -8780,6 +8789,50 @@
           "precise": "s:7LumenUI0A14ChartSelectionV8seriesIDSSvp"
         },
         {
+          "declaration": "enum LumenCheckboxLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxLayout"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO"
+        },
+        {
+          "declaration": "case row",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "row"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO3rowyA2CmF"
+        },
+        {
+          "declaration": "case card",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "card"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO4cardyA2CmF"
+        },
+        {
+          "declaration": "case inline",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "inline"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO6inlineyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxLayout",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenColorScaleStop",
           "kind": "swift.struct",
           "path": [
@@ -9621,6 +9674,50 @@
             "underline"
           ],
           "precise": "s:7LumenUI0A14TabsAppearanceO9underlineyA2CmF"
+        },
+        {
+          "declaration": "enum LumenTabsLabelStyle",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTabsLabelStyle"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO"
+        },
+        {
+          "declaration": "case iconAndTitle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "iconAndTitle"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO12iconAndTitleyA2CmF"
+        },
+        {
+          "declaration": "case icon",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO4iconyA2CmF"
+        },
+        {
+          "declaration": "case title",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO5titleyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabsLabelStyle",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenThemeElevation",
@@ -10600,6 +10697,24 @@
           "precise": "s:7LumenUI0A15SelectionOptionV2idxvp"
         },
         {
+          "declaration": "@MainActor func icon<Icon>(@ViewBuilder _ icon: () -> Icon) -> LumenSelectionOption<Value> where Icon : View",
+          "kind": "swift.method",
+          "path": [
+            "LumenSelectionOption",
+            "icon(_:)"
+          ],
+          "precise": "s:7LumenUI0A15SelectionOptionV4iconyACyxGqd__yXE05SwiftB04ViewRd__lF"
+        },
+        {
+          "declaration": "func badge(_ text: String?) -> LumenSelectionOption<Value>",
+          "kind": "swift.method",
+          "path": [
+            "LumenSelectionOption",
+            "badge(_:)"
+          ],
+          "precise": "s:7LumenUI0A15SelectionOptionV5badgeyACyxGSSSgF"
+        },
+        {
           "declaration": "let title: String",
           "kind": "swift.property",
           "path": [
@@ -10607,6 +10722,15 @@
             "title"
           ],
           "precise": "s:7LumenUI0A15SelectionOptionV5titleSSvp"
+        },
+        {
+          "declaration": "var badgeText: String? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSelectionOption",
+            "badgeText"
+          ],
+          "precise": "s:7LumenUI0A15SelectionOptionV9badgeTextSSSgvp"
         },
         {
           "declaration": "@MainActor struct LumenSettingsSection<Rows> where Rows : View",
@@ -11479,6 +11603,50 @@
           "precise": "s:7LumenUI0A16QRCodeCorrectionO8rawValueACSgSS_tcfc"
         },
         {
+          "declaration": "enum LumenRadioGroupLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRadioGroupLayout"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO"
+        },
+        {
+          "declaration": "case horizontal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "horizontal"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO10horizontalyA2CmF"
+        },
+        {
+          "declaration": "case tiles",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "tiles"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO5tilesyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroupLayout",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case vertical",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "vertical"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO8verticalyA2CmF"
+        },
+        {
           "declaration": "enum LumenRatingAppearance",
           "kind": "swift.enum",
           "path": [
@@ -11864,6 +12032,50 @@
             "changed"
           ],
           "precise": "s:7LumenUI0A17ChangeSummaryItemV7changedSbvp"
+        },
+        {
+          "declaration": "enum LumenCheckboxMarkShape",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxMarkShape"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO"
+        },
+        {
+          "declaration": "case square",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "square"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO6squareyA2CmF"
+        },
+        {
+          "declaration": "case rounded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "rounded"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO7roundedyA2CmF"
+        },
+        {
+          "declaration": "case circular",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "circular"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO8circularyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenColorPickerLabels",
@@ -14783,6 +14995,15 @@
           "precise": "s:7LumenUI0A4TabsV_9selection7options7contentACyxq_GSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGq_xctcfc"
         },
         {
+          "declaration": "@MainActor func fillsWidth(_ fills: Bool = true) -> LumenTabs<Value, Content>",
+          "kind": "swift.method",
+          "path": [
+            "LumenTabs",
+            "fillsWidth(_:)"
+          ],
+          "precise": "s:7LumenUI0A4TabsV10fillsWidthyACyxq_GSbF"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -14790,6 +15011,15 @@
             "body"
           ],
           "precise": "s:7LumenUI0A4TabsV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor func tabLabels(_ style: LumenTabsLabelStyle) -> LumenTabs<Value, Content>",
+          "kind": "swift.method",
+          "path": [
+            "LumenTabs",
+            "tabLabels(_:)"
+          ],
+          "precise": "s:7LumenUI0A4TabsV9tabLabelsyACyxq_GAA0aC10LabelStyleOF"
         },
         {
           "declaration": "@MainActor struct LumenText",
@@ -15732,6 +15962,15 @@
           "precise": "s:7LumenUI0A6SliderV13hapticDetentsyACSaySdGF"
         },
         {
+          "declaration": "@MainActor static func displayedValue(_ value: Double, in bounds: ClosedRange<Double>, step: Double? = nil) -> Double",
+          "kind": "swift.type.method",
+          "path": [
+            "LumenSlider",
+            "displayedValue(_:in:step:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV14displayedValue_2in4stepS2d_SNySdGSdSgtFZ"
+        },
+        {
           "declaration": "@MainActor func onEditingCompleted(_ action: @escaping (Double, Double) -> Void) -> LumenSlider",
           "kind": "swift.method",
           "path": [
@@ -16579,6 +16818,24 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CheckboxV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor func layout(_ layout: LumenCheckboxLayout) -> LumenCheckbox",
+          "kind": "swift.method",
+          "path": [
+            "LumenCheckbox",
+            "layout(_:)"
+          ],
+          "precise": "s:7LumenUI0A8CheckboxV6layoutyAcA0aC6LayoutOF"
+        },
+        {
+          "declaration": "@MainActor func markShape(_ shape: LumenCheckboxMarkShape) -> LumenCheckbox",
+          "kind": "swift.method",
+          "path": [
+            "LumenCheckbox",
+            "markShape(_:)"
+          ],
+          "precise": "s:7LumenUI0A8CheckboxV9markShapeyAcA0ac4MarkE0OF"
         },
         {
           "declaration": "@MainActor struct LumenDotField<Content> where Content : View",
@@ -18557,6 +18814,15 @@
             "init(_:text:size:error:errorMessage:readOnly:characterLimit:characterCountLabel:)"
           ],
           "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly14characterLimit0K10CountLabelACSS_05SwiftB07BindingVySSGAA0A11ControlSizeOSbSSSgSbSiSgAA0aC7ContentOAA0a9CharacterM8SnapshotVcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor func persistentLabel(placeholder: String? = nil) -> LumenTextField",
+          "kind": "swift.method",
+          "path": [
+            "LumenTextField",
+            "persistentLabel(placeholder:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV15persistentLabel11placeholderACSSSg_tF"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -20658,6 +20924,15 @@
             "body"
           ],
           "precise": "s:7LumenUI0A10RadioGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor func layout(_ layout: LumenRadioGroupLayout) -> LumenRadioGroup<Value>",
+          "kind": "swift.method",
+          "path": [
+            "LumenRadioGroup",
+            "layout(_:)"
+          ],
+          "precise": "s:7LumenUI0A10RadioGroupV6layoutyACyxGAA0acD6LayoutOF"
         },
         {
           "declaration": "@MainActor struct LumenRangeChart",
@@ -27773,6 +28048,50 @@
           "precise": "s:7LumenUI0A14ChartSelectionV8seriesIDSSvp"
         },
         {
+          "declaration": "enum LumenCheckboxLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxLayout"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO"
+        },
+        {
+          "declaration": "case row",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "row"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO3rowyA2CmF"
+        },
+        {
+          "declaration": "case card",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "card"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO4cardyA2CmF"
+        },
+        {
+          "declaration": "case inline",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "inline"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO6inlineyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxLayout",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenColorScaleStop",
           "kind": "swift.struct",
           "path": [
@@ -28746,6 +29065,50 @@
             "underline"
           ],
           "precise": "s:7LumenUI0A14TabsAppearanceO9underlineyA2CmF"
+        },
+        {
+          "declaration": "enum LumenTabsLabelStyle",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTabsLabelStyle"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO"
+        },
+        {
+          "declaration": "case iconAndTitle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "iconAndTitle"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO12iconAndTitleyA2CmF"
+        },
+        {
+          "declaration": "case icon",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO4iconyA2CmF"
+        },
+        {
+          "declaration": "case title",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO5titleyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabsLabelStyle",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenThemeElevation",
@@ -29725,6 +30088,24 @@
           "precise": "s:7LumenUI0A15SelectionOptionV2idxvp"
         },
         {
+          "declaration": "@MainActor func icon<Icon>(@ViewBuilder _ icon: () -> Icon) -> LumenSelectionOption<Value> where Icon : View",
+          "kind": "swift.method",
+          "path": [
+            "LumenSelectionOption",
+            "icon(_:)"
+          ],
+          "precise": "s:7LumenUI0A15SelectionOptionV4iconyACyxGqd__yXE05SwiftB04ViewRd__lF"
+        },
+        {
+          "declaration": "func badge(_ text: String?) -> LumenSelectionOption<Value>",
+          "kind": "swift.method",
+          "path": [
+            "LumenSelectionOption",
+            "badge(_:)"
+          ],
+          "precise": "s:7LumenUI0A15SelectionOptionV5badgeyACyxGSSSgF"
+        },
+        {
           "declaration": "let title: String",
           "kind": "swift.property",
           "path": [
@@ -29732,6 +30113,15 @@
             "title"
           ],
           "precise": "s:7LumenUI0A15SelectionOptionV5titleSSvp"
+        },
+        {
+          "declaration": "var badgeText: String? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSelectionOption",
+            "badgeText"
+          ],
+          "precise": "s:7LumenUI0A15SelectionOptionV9badgeTextSSSgvp"
         },
         {
           "declaration": "@MainActor struct LumenSettingsSection<Rows> where Rows : View",
@@ -30604,6 +30994,50 @@
           "precise": "s:7LumenUI0A16QRCodeCorrectionO8rawValueACSgSS_tcfc"
         },
         {
+          "declaration": "enum LumenRadioGroupLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRadioGroupLayout"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO"
+        },
+        {
+          "declaration": "case horizontal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "horizontal"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO10horizontalyA2CmF"
+        },
+        {
+          "declaration": "case tiles",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "tiles"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO5tilesyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroupLayout",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case vertical",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "vertical"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO8verticalyA2CmF"
+        },
+        {
           "declaration": "enum LumenRatingAppearance",
           "kind": "swift.enum",
           "path": [
@@ -30963,6 +31397,50 @@
             "changed"
           ],
           "precise": "s:7LumenUI0A17ChangeSummaryItemV7changedSbvp"
+        },
+        {
+          "declaration": "enum LumenCheckboxMarkShape",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxMarkShape"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO"
+        },
+        {
+          "declaration": "case square",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "square"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO6squareyA2CmF"
+        },
+        {
+          "declaration": "case rounded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "rounded"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO7roundedyA2CmF"
+        },
+        {
+          "declaration": "case circular",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "circular"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO8circularyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenColorPickerLabels",
@@ -33856,6 +34334,15 @@
           "precise": "s:7LumenUI0A4TabsV_9selection7options7contentACyxq_GSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGq_xctcfc"
         },
         {
+          "declaration": "@MainActor func fillsWidth(_ fills: Bool = true) -> LumenTabs<Value, Content>",
+          "kind": "swift.method",
+          "path": [
+            "LumenTabs",
+            "fillsWidth(_:)"
+          ],
+          "precise": "s:7LumenUI0A4TabsV10fillsWidthyACyxq_GSbF"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -33863,6 +34350,15 @@
             "body"
           ],
           "precise": "s:7LumenUI0A4TabsV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor func tabLabels(_ style: LumenTabsLabelStyle) -> LumenTabs<Value, Content>",
+          "kind": "swift.method",
+          "path": [
+            "LumenTabs",
+            "tabLabels(_:)"
+          ],
+          "precise": "s:7LumenUI0A4TabsV9tabLabelsyACyxq_GAA0aC10LabelStyleOF"
         },
         {
           "declaration": "@MainActor struct LumenText",
@@ -34805,6 +35301,15 @@
           "precise": "s:7LumenUI0A6SliderV13hapticDetentsyACSaySdGF"
         },
         {
+          "declaration": "@MainActor static func displayedValue(_ value: Double, in bounds: ClosedRange<Double>, step: Double? = nil) -> Double",
+          "kind": "swift.type.method",
+          "path": [
+            "LumenSlider",
+            "displayedValue(_:in:step:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV14displayedValue_2in4stepS2d_SNySdGSdSgtFZ"
+        },
+        {
           "declaration": "@MainActor func onEditingCompleted(_ action: @escaping (Double, Double) -> Void) -> LumenSlider",
           "kind": "swift.method",
           "path": [
@@ -35652,6 +36157,24 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CheckboxV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor func layout(_ layout: LumenCheckboxLayout) -> LumenCheckbox",
+          "kind": "swift.method",
+          "path": [
+            "LumenCheckbox",
+            "layout(_:)"
+          ],
+          "precise": "s:7LumenUI0A8CheckboxV6layoutyAcA0aC6LayoutOF"
+        },
+        {
+          "declaration": "@MainActor func markShape(_ shape: LumenCheckboxMarkShape) -> LumenCheckbox",
+          "kind": "swift.method",
+          "path": [
+            "LumenCheckbox",
+            "markShape(_:)"
+          ],
+          "precise": "s:7LumenUI0A8CheckboxV9markShapeyAcA0ac4MarkE0OF"
         },
         {
           "declaration": "@MainActor struct LumenDotField<Content> where Content : View",
@@ -37594,6 +38117,15 @@
             "init(_:text:size:error:errorMessage:readOnly:characterLimit:characterCountLabel:)"
           ],
           "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly14characterLimit0K10CountLabelACSS_05SwiftB07BindingVySSGAA0A11ControlSizeOSbSSSgSbSiSgAA0aC7ContentOAA0a9CharacterM8SnapshotVcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor func persistentLabel(placeholder: String? = nil) -> LumenTextField",
+          "kind": "swift.method",
+          "path": [
+            "LumenTextField",
+            "persistentLabel(placeholder:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV15persistentLabel11placeholderACSSSg_tF"
         },
         {
           "declaration": "@MainActor var body: some View { get }",
@@ -44595,6 +45127,50 @@
           "precise": "s:7LumenUI0A14ChartSelectionV8seriesIDSSvp"
         },
         {
+          "declaration": "enum LumenCheckboxLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxLayout"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO"
+        },
+        {
+          "declaration": "case row",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "row"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO3rowyA2CmF"
+        },
+        {
+          "declaration": "case card",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "card"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO4cardyA2CmF"
+        },
+        {
+          "declaration": "case inline",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "inline"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO6inlineyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxLayout",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenColorScaleStop",
           "kind": "swift.struct",
           "path": [
@@ -45235,6 +45811,50 @@
             "underline"
           ],
           "precise": "s:7LumenUI0A14TabsAppearanceO9underlineyA2CmF"
+        },
+        {
+          "declaration": "enum LumenTabsLabelStyle",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTabsLabelStyle"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO"
+        },
+        {
+          "declaration": "case iconAndTitle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "iconAndTitle"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO12iconAndTitleyA2CmF"
+        },
+        {
+          "declaration": "case icon",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO4iconyA2CmF"
+        },
+        {
+          "declaration": "case title",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO5titleyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabsLabelStyle",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenThemeElevation",
@@ -46407,6 +47027,50 @@
           "precise": "s:7LumenUI0A16PromptSuggestionV5valueSSSgvp"
         },
         {
+          "declaration": "enum LumenRadioGroupLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRadioGroupLayout"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO"
+        },
+        {
+          "declaration": "case horizontal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "horizontal"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO10horizontalyA2CmF"
+        },
+        {
+          "declaration": "case tiles",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "tiles"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO5tilesyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroupLayout",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case vertical",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "vertical"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO8verticalyA2CmF"
+        },
+        {
           "declaration": "enum LumenRatingAppearance",
           "kind": "swift.enum",
           "path": [
@@ -46696,6 +47360,50 @@
             "changed"
           ],
           "precise": "s:7LumenUI0A17ChangeSummaryItemV7changedSbvp"
+        },
+        {
+          "declaration": "enum LumenCheckboxMarkShape",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxMarkShape"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO"
+        },
+        {
+          "declaration": "case square",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "square"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO6squareyA2CmF"
+        },
+        {
+          "declaration": "case rounded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "rounded"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO7roundedyA2CmF"
+        },
+        {
+          "declaration": "case circular",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "circular"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO8circularyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenCommandNavigation",
@@ -50942,6 +51650,15 @@
           "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly14characterLimit0K10CountLabelACSS_05SwiftB07BindingVySSGAA0A11ControlSizeOSbSSSgSbSiSgAA0aC7ContentOAA0a9CharacterM8SnapshotVcSgtcfc"
         },
         {
+          "declaration": "@MainActor func persistentLabel(placeholder: String? = nil) -> LumenTextField",
+          "kind": "swift.method",
+          "path": [
+            "LumenTextField",
+            "persistentLabel(placeholder:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV15persistentLabel11placeholderACSSSg_tF"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -53006,6 +53723,15 @@
             "body"
           ],
           "precise": "s:7LumenUI0A10RadioGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor func layout(_ layout: LumenRadioGroupLayout) -> LumenRadioGroup<Value>",
+          "kind": "swift.method",
+          "path": [
+            "LumenRadioGroup",
+            "layout(_:)"
+          ],
+          "precise": "s:7LumenUI0A10RadioGroupV6layoutyACyxGAA0acD6LayoutOF"
         },
         {
           "declaration": "@MainActor struct LumenRangeChart",
@@ -60121,6 +60847,50 @@
           "precise": "s:7LumenUI0A14ChartSelectionV8seriesIDSSvp"
         },
         {
+          "declaration": "enum LumenCheckboxLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxLayout"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO"
+        },
+        {
+          "declaration": "case row",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "row"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO3rowyA2CmF"
+        },
+        {
+          "declaration": "case card",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "card"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO4cardyA2CmF"
+        },
+        {
+          "declaration": "case inline",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "inline"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO6inlineyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxLayout",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenColorScaleStop",
           "kind": "swift.struct",
           "path": [
@@ -61094,6 +61864,50 @@
             "underline"
           ],
           "precise": "s:7LumenUI0A14TabsAppearanceO9underlineyA2CmF"
+        },
+        {
+          "declaration": "enum LumenTabsLabelStyle",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTabsLabelStyle"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO"
+        },
+        {
+          "declaration": "case iconAndTitle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "iconAndTitle"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO12iconAndTitleyA2CmF"
+        },
+        {
+          "declaration": "case icon",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO4iconyA2CmF"
+        },
+        {
+          "declaration": "case title",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO5titleyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabsLabelStyle",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenThemeElevation",
@@ -62073,6 +62887,24 @@
           "precise": "s:7LumenUI0A15SelectionOptionV2idxvp"
         },
         {
+          "declaration": "@MainActor func icon<Icon>(@ViewBuilder _ icon: () -> Icon) -> LumenSelectionOption<Value> where Icon : View",
+          "kind": "swift.method",
+          "path": [
+            "LumenSelectionOption",
+            "icon(_:)"
+          ],
+          "precise": "s:7LumenUI0A15SelectionOptionV4iconyACyxGqd__yXE05SwiftB04ViewRd__lF"
+        },
+        {
+          "declaration": "func badge(_ text: String?) -> LumenSelectionOption<Value>",
+          "kind": "swift.method",
+          "path": [
+            "LumenSelectionOption",
+            "badge(_:)"
+          ],
+          "precise": "s:7LumenUI0A15SelectionOptionV5badgeyACyxGSSSgF"
+        },
+        {
           "declaration": "let title: String",
           "kind": "swift.property",
           "path": [
@@ -62080,6 +62912,15 @@
             "title"
           ],
           "precise": "s:7LumenUI0A15SelectionOptionV5titleSSvp"
+        },
+        {
+          "declaration": "var badgeText: String? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSelectionOption",
+            "badgeText"
+          ],
+          "precise": "s:7LumenUI0A15SelectionOptionV9badgeTextSSSgvp"
         },
         {
           "declaration": "@MainActor struct LumenSettingsSection<Rows> where Rows : View",
@@ -62952,6 +63793,50 @@
           "precise": "s:7LumenUI0A16QRCodeCorrectionO8rawValueACSgSS_tcfc"
         },
         {
+          "declaration": "enum LumenRadioGroupLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRadioGroupLayout"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO"
+        },
+        {
+          "declaration": "case horizontal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "horizontal"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO10horizontalyA2CmF"
+        },
+        {
+          "declaration": "case tiles",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "tiles"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO5tilesyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroupLayout",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case vertical",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "vertical"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO8verticalyA2CmF"
+        },
+        {
           "declaration": "enum LumenRatingAppearance",
           "kind": "swift.enum",
           "path": [
@@ -63311,6 +64196,50 @@
             "changed"
           ],
           "precise": "s:7LumenUI0A17ChangeSummaryItemV7changedSbvp"
+        },
+        {
+          "declaration": "enum LumenCheckboxMarkShape",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxMarkShape"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO"
+        },
+        {
+          "declaration": "case square",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "square"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO6squareyA2CmF"
+        },
+        {
+          "declaration": "case rounded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "rounded"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO7roundedyA2CmF"
+        },
+        {
+          "declaration": "case circular",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "circular"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO8circularyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenColorPickerLabels",
@@ -66204,6 +67133,15 @@
           "precise": "s:7LumenUI0A4TabsV_9selection7options7contentACyxq_GSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGq_xctcfc"
         },
         {
+          "declaration": "@MainActor func fillsWidth(_ fills: Bool = true) -> LumenTabs<Value, Content>",
+          "kind": "swift.method",
+          "path": [
+            "LumenTabs",
+            "fillsWidth(_:)"
+          ],
+          "precise": "s:7LumenUI0A4TabsV10fillsWidthyACyxq_GSbF"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -66211,6 +67149,15 @@
             "body"
           ],
           "precise": "s:7LumenUI0A4TabsV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor func tabLabels(_ style: LumenTabsLabelStyle) -> LumenTabs<Value, Content>",
+          "kind": "swift.method",
+          "path": [
+            "LumenTabs",
+            "tabLabels(_:)"
+          ],
+          "precise": "s:7LumenUI0A4TabsV9tabLabelsyACyxq_GAA0aC10LabelStyleOF"
         },
         {
           "declaration": "@MainActor struct LumenText",
@@ -67153,6 +68100,15 @@
           "precise": "s:7LumenUI0A6SliderV13hapticDetentsyACSaySdGF"
         },
         {
+          "declaration": "@MainActor static func displayedValue(_ value: Double, in bounds: ClosedRange<Double>, step: Double? = nil) -> Double",
+          "kind": "swift.type.method",
+          "path": [
+            "LumenSlider",
+            "displayedValue(_:in:step:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV14displayedValue_2in4stepS2d_SNySdGSdSgtFZ"
+        },
+        {
           "declaration": "@MainActor func onEditingCompleted(_ action: @escaping (Double, Double) -> Void) -> LumenSlider",
           "kind": "swift.method",
           "path": [
@@ -68000,6 +68956,24 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CheckboxV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor func layout(_ layout: LumenCheckboxLayout) -> LumenCheckbox",
+          "kind": "swift.method",
+          "path": [
+            "LumenCheckbox",
+            "layout(_:)"
+          ],
+          "precise": "s:7LumenUI0A8CheckboxV6layoutyAcA0aC6LayoutOF"
+        },
+        {
+          "declaration": "@MainActor func markShape(_ shape: LumenCheckboxMarkShape) -> LumenCheckbox",
+          "kind": "swift.method",
+          "path": [
+            "LumenCheckbox",
+            "markShape(_:)"
+          ],
+          "precise": "s:7LumenUI0A8CheckboxV9markShapeyAcA0ac4MarkE0OF"
         },
         {
           "declaration": "@MainActor struct LumenDotField<Content> where Content : View",
@@ -69944,6 +70918,15 @@
           "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly14characterLimit0K10CountLabelACSS_05SwiftB07BindingVySSGAA0A11ControlSizeOSbSSSgSbSiSgAA0aC7ContentOAA0a9CharacterM8SnapshotVcSgtcfc"
         },
         {
+          "declaration": "@MainActor func persistentLabel(placeholder: String? = nil) -> LumenTextField",
+          "kind": "swift.method",
+          "path": [
+            "LumenTextField",
+            "persistentLabel(placeholder:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV15persistentLabel11placeholderACSSSg_tF"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -71752,6 +72735,15 @@
             "body"
           ],
           "precise": "s:7LumenUI0A10RadioGroupV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor func layout(_ layout: LumenRadioGroupLayout) -> LumenRadioGroup<Value>",
+          "kind": "swift.method",
+          "path": [
+            "LumenRadioGroup",
+            "layout(_:)"
+          ],
+          "precise": "s:7LumenUI0A10RadioGroupV6layoutyACyxGAA0acD6LayoutOF"
         },
         {
           "declaration": "@MainActor struct LumenRangeChart",
@@ -77343,6 +78335,50 @@
           "precise": "s:7LumenUI0A14ChartSelectionV8seriesIDSSvp"
         },
         {
+          "declaration": "enum LumenCheckboxLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxLayout"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO"
+        },
+        {
+          "declaration": "case row",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "row"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO3rowyA2CmF"
+        },
+        {
+          "declaration": "case card",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "card"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO4cardyA2CmF"
+        },
+        {
+          "declaration": "case inline",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxLayout",
+            "inline"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO6inlineyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxLayout",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14CheckboxLayoutO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenColorScaleStop",
           "kind": "swift.struct",
           "path": [
@@ -77983,6 +79019,50 @@
             "underline"
           ],
           "precise": "s:7LumenUI0A14TabsAppearanceO9underlineyA2CmF"
+        },
+        {
+          "declaration": "enum LumenTabsLabelStyle",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTabsLabelStyle"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO"
+        },
+        {
+          "declaration": "case iconAndTitle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "iconAndTitle"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO12iconAndTitleyA2CmF"
+        },
+        {
+          "declaration": "case icon",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO4iconyA2CmF"
+        },
+        {
+          "declaration": "case title",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsLabelStyle",
+            "title"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO5titleyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabsLabelStyle",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14TabsLabelStyleO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenThemeElevation",
@@ -78698,6 +79778,24 @@
           "precise": "s:7LumenUI0A15SelectionOptionV2idxvp"
         },
         {
+          "declaration": "@MainActor func icon<Icon>(@ViewBuilder _ icon: () -> Icon) -> LumenSelectionOption<Value> where Icon : View",
+          "kind": "swift.method",
+          "path": [
+            "LumenSelectionOption",
+            "icon(_:)"
+          ],
+          "precise": "s:7LumenUI0A15SelectionOptionV4iconyACyxGqd__yXE05SwiftB04ViewRd__lF"
+        },
+        {
+          "declaration": "func badge(_ text: String?) -> LumenSelectionOption<Value>",
+          "kind": "swift.method",
+          "path": [
+            "LumenSelectionOption",
+            "badge(_:)"
+          ],
+          "precise": "s:7LumenUI0A15SelectionOptionV5badgeyACyxGSSSgF"
+        },
+        {
           "declaration": "let title: String",
           "kind": "swift.property",
           "path": [
@@ -78705,6 +79803,15 @@
             "title"
           ],
           "precise": "s:7LumenUI0A15SelectionOptionV5titleSSvp"
+        },
+        {
+          "declaration": "var badgeText: String? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSelectionOption",
+            "badgeText"
+          ],
+          "precise": "s:7LumenUI0A15SelectionOptionV9badgeTextSSSgvp"
         },
         {
           "declaration": "@MainActor struct LumenSettingsSection<Rows> where Rows : View",
@@ -79296,6 +80403,50 @@
           "precise": "s:7LumenUI0A16PromptSuggestionV5valueSSSgvp"
         },
         {
+          "declaration": "enum LumenRadioGroupLayout",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRadioGroupLayout"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO"
+        },
+        {
+          "declaration": "case horizontal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "horizontal"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO10horizontalyA2CmF"
+        },
+        {
+          "declaration": "case tiles",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "tiles"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO5tilesyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroupLayout",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case vertical",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupLayout",
+            "vertical"
+          ],
+          "precise": "s:7LumenUI0A16RadioGroupLayoutO8verticalyA2CmF"
+        },
+        {
           "declaration": "enum LumenRatingAppearance",
           "kind": "swift.enum",
           "path": [
@@ -79620,6 +80771,50 @@
             "changed"
           ],
           "precise": "s:7LumenUI0A17ChangeSummaryItemV7changedSbvp"
+        },
+        {
+          "declaration": "enum LumenCheckboxMarkShape",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxMarkShape"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO"
+        },
+        {
+          "declaration": "case square",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "square"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO6squareyA2CmF"
+        },
+        {
+          "declaration": "case rounded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "rounded"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO7roundedyA2CmF"
+        },
+        {
+          "declaration": "case circular",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "circular"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO8circularyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxMarkShape",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A17CheckboxMarkShapeO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenCommandNavigation",
@@ -81753,6 +82948,15 @@
           "precise": "s:7LumenUI0A4TabsV_9selection7options7contentACyxq_GSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGq_xctcfc"
         },
         {
+          "declaration": "@MainActor func fillsWidth(_ fills: Bool = true) -> LumenTabs<Value, Content>",
+          "kind": "swift.method",
+          "path": [
+            "LumenTabs",
+            "fillsWidth(_:)"
+          ],
+          "precise": "s:7LumenUI0A4TabsV10fillsWidthyACyxq_GSbF"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -81760,6 +82964,15 @@
             "body"
           ],
           "precise": "s:7LumenUI0A4TabsV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor func tabLabels(_ style: LumenTabsLabelStyle) -> LumenTabs<Value, Content>",
+          "kind": "swift.method",
+          "path": [
+            "LumenTabs",
+            "tabLabels(_:)"
+          ],
+          "precise": "s:7LumenUI0A4TabsV9tabLabelsyACyxq_GAA0aC10LabelStyleOF"
         },
         {
           "declaration": "@MainActor struct LumenText",
@@ -82528,6 +83741,15 @@
           "precise": "s:7LumenUI0A6SliderV13hapticDetentsyACSaySdGF"
         },
         {
+          "declaration": "@MainActor static func displayedValue(_ value: Double, in bounds: ClosedRange<Double>, step: Double? = nil) -> Double",
+          "kind": "swift.type.method",
+          "path": [
+            "LumenSlider",
+            "displayedValue(_:in:step:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV14displayedValue_2in4stepS2d_SNySdGSdSgtFZ"
+        },
+        {
           "declaration": "@MainActor func onEditingCompleted(_ action: @escaping (Double, Double) -> Void) -> LumenSlider",
           "kind": "swift.method",
           "path": [
@@ -83043,6 +84265,24 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CheckboxV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor func layout(_ layout: LumenCheckboxLayout) -> LumenCheckbox",
+          "kind": "swift.method",
+          "path": [
+            "LumenCheckbox",
+            "layout(_:)"
+          ],
+          "precise": "s:7LumenUI0A8CheckboxV6layoutyAcA0aC6LayoutOF"
+        },
+        {
+          "declaration": "@MainActor func markShape(_ shape: LumenCheckboxMarkShape) -> LumenCheckbox",
+          "kind": "swift.method",
+          "path": [
+            "LumenCheckbox",
+            "markShape(_:)"
+          ],
+          "precise": "s:7LumenUI0A8CheckboxV9markShapeyAcA0ac4MarkE0OF"
         },
         {
           "declaration": "@MainActor struct LumenDotField<Content> where Content : View",
@@ -84277,6 +85517,15 @@
             "init(_:text:size:error:errorMessage:readOnly:characterLimit:characterCountLabel:)"
           ],
           "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly14characterLimit0K10CountLabelACSS_05SwiftB07BindingVySSGAA0A11ControlSizeOSbSSSgSbSiSgAA0aC7ContentOAA0a9CharacterM8SnapshotVcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor func persistentLabel(placeholder: String? = nil) -> LumenTextField",
+          "kind": "swift.method",
+          "path": [
+            "LumenTextField",
+            "persistentLabel(placeholder:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV15persistentLabel11placeholderACSSSg_tF"
         },
         {
           "declaration": "@MainActor var body: some View { get }",

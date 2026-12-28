@@ -28,7 +28,7 @@ try {
 
   await page.goto(url.href, { waitUntil: 'load' })
 
-  await expect(page.getByTestId('home-screen').getByText(generation, { exact: true })).toBeVisible()
+  await expect(page.getByTestId('home-screen').getByText(/^7\.2$/u)).toBeVisible()
 
   await page.getByRole('textbox', { name: 'Project name' }).fill('A focused preview')
 
@@ -187,12 +187,20 @@ try {
   const toggleCard = page.getByTestId('gallery-card-toggle')
   const sampleToggle = toggleCard.getByRole('switch')
   await expect(sampleToggle).toHaveAttribute('aria-checked', 'true')
-  await toggleCard.getByRole('button', { name: 'Toggle style, standard. Next appearance' }).click()
-  await expect(toggleCard.getByRole('button', { name: 'Toggle style, compact. Next appearance' })).toBeVisible()
+  await toggleCard.getByRole('button', { name: 'Standard · 1 of 3' }).click()
+  await toggleCard.getByRole('radio', { name: 'Compact' }).click()
+  await expect(toggleCard.getByRole('button', { name: 'Compact · 2 of 3' })).toBeVisible()
   await sampleToggle.click()
   await expect(sampleToggle).toHaveAttribute('aria-checked', 'false')
   await toggleCard.getByRole('button', { name: 'Open Toggle details' }).click()
   await page.getByText('Back to catalog', { exact: true }).click()
+  await expect(toggleCard.getByRole('button', { name: 'Compact · 2 of 3' })).toBeVisible()
+  await expect(sampleToggle).toHaveAttribute('aria-checked', 'false')
+  await toggleCard.getByRole('button', { name: 'Expand and compare' }).click()
+  await expect(sampleToggle).toHaveCount(2)
+  await toggleCard.getByRole('button', { name: 'Reset Toggle' }).click()
+  await expect(sampleToggle).toHaveAttribute('aria-checked', 'true')
+  await expect(toggleCard.getByRole('button', { name: 'Standard · 1 of 3' })).toBeVisible()
   await expect(toggleCard).toBeVisible()
 
   const showcase = new URL(baseURL)

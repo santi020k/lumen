@@ -9,6 +9,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -45,8 +48,17 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -87,11 +99,26 @@ fun LumenCheckbox(
     val colors = LocalLumenTheme.current.colors
     val state = lumenCheckboxState(checked, indeterminate)
     val compact = appearance == LumenCheckboxAppearance.Compact
+    val card = appearance == LumenCheckboxAppearance.Card
+    val trailing = appearance == LumenCheckboxAppearance.Descriptive
+    val paint = lumenCheckboxPaint(colors, appearance)
+    val cardShape = lumenScopedShape(LumenSurfaceRadius.Md)
+    val cardPaint = lumenRadioRowPaint(colors, selected = state != ToggleableState.Off)
+    val cardFill by animateColorAsState(cardPaint.fill, lumenTween(), label = "checkbox card fill")
+    val cardFrame = if (card) {
+        Modifier
+            .clip(cardShape)
+            .background(cardFill, cardShape)
+            .border(1.dp, cardPaint.border, cardShape)
+    } else {
+        Modifier
+    }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = if (compact) LumenMinTouchTarget else LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight)
+            .then(cardFrame)
             .triStateToggleable(
                 state = state,
                 enabled = enabled,
@@ -99,17 +126,19 @@ fun LumenCheckbox(
                 onClick = { onCheckedChange(lumenCheckboxNextValue(checked, indeterminate)) }
             )
             // The visible label and description name the merged row; a content description would repeat them.
-            .padding(vertical = if (compact) LumenSpacing.Xs else LumenSpacing.Sm),
+            .padding(
+                horizontal = if (card) LumenSpacing.Md else 0.dp,
+                vertical = when {
+                    compact -> LumenSpacing.Xs
+                    card -> LumenSpacing.Md
+                    else -> LumenSpacing.Sm
+                }
+            )
+            .alpha(if (card && !enabled) LumenGhostDisabledOpacity else 1f),
         horizontalArrangement = Arrangement.spacedBy(if (compact) LumenSpacing.Sm else LumenSpacing.Md),
         verticalAlignment = if (compact && description == null) Alignment.CenterVertically else Alignment.Top
     ) {
-        TriStateCheckbox(
-            state = state,
-            onClick = null,
-            modifier = Modifier.clearAndSetSemantics {},
-            enabled = enabled,
-            colors = lumenCheckboxColors(lumenCheckboxPaint(colors, appearance))
-        )
+        if (!trailing) LumenCheckboxMark(state, enabled, appearance, paint)
         Column(
             modifier = Modifier.weight(1f).then(if (compact && description == null) Modifier else Modifier.padding(top = 2.dp)),
             verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)
@@ -127,7 +156,79 @@ fun LumenCheckbox(
                 Text(text = description, color = colors.inkMuted, style = MaterialTheme.typography.bodySmall)
             }
         }
+        if (trailing) LumenCheckboxMark(state, enabled, appearance, paint)
     }
+}
+
+/** The 20 dp box inside the 24 dp slot Material's checkbox uses, so every appearance aligns. */
+private val LumenCheckboxBoxSize: Dp = 20.dp
+
+/** The corner radius of a [LumenCheckboxAppearance.Rounded] box. */
+internal val LumenCheckboxRoundedRadius: Dp = 6.dp
+
+/**
+ * One checkbox's mark. Square appearances keep Material's box; rounded and circular boxes are drawn
+ * by hand with the same paint, check and dash. The row owns the semantics, so the mark has none.
+ */
+@Composable
+private fun LumenCheckboxMark(
+    state: ToggleableState,
+    enabled: Boolean,
+    appearance: LumenCheckboxAppearance,
+    paint: LumenCheckboxPaint
+) {
+    val shape = lumenCheckboxShape(appearance)
+    if (shape == LumenCheckboxShape.Square) {
+        TriStateCheckbox(
+            state = state,
+            onClick = null,
+            modifier = Modifier.clearAndSetSemantics {},
+            enabled = enabled,
+            colors = lumenCheckboxColors(paint)
+        )
+        return
+    }
+    val on = state != ToggleableState.Off
+    val alpha = if (enabled) 1f else LumenSelectionMarkDisabledAlpha
+    val fill by animateColorAsState(if (on) paint.checkedBox else Color.Transparent, lumenTween(), label = "checkbox fill")
+    val edge by animateColorAsState(if (on) paint.checkedBorder else paint.uncheckedBorder, lumenTween(), label = "checkbox edge")
+    Box(
+        modifier = Modifier
+            .clearAndSetSemantics {}
+            .padding(2.dp)
+            .size(LumenCheckboxBoxSize)
+            .drawBehind {
+                val stroke = 2.dp.toPx()
+                val radius = if (shape == LumenCheckboxShape.Circle) size.minDimension / 2 else LumenCheckboxRoundedRadius.toPx()
+                drawRoundRect(fill.copy(alpha = fill.alpha * alpha), cornerRadius = CornerRadius(radius))
+                drawRoundRect(
+                    color = edge.copy(alpha = edge.alpha * alpha),
+                    topLeft = Offset(stroke / 2, stroke / 2),
+                    size = Size(size.width - stroke, size.height - stroke),
+                    cornerRadius = CornerRadius((radius - stroke / 2).coerceAtLeast(0f)),
+                    style = Stroke(stroke)
+                )
+                val mark = paint.checkmark.copy(alpha = paint.checkmark.alpha * alpha)
+                when (state) {
+                    ToggleableState.On -> {
+                        val check = Path().apply {
+                            moveTo(size.width * 0.27f, size.height * 0.52f)
+                            lineTo(size.width * 0.43f, size.height * 0.67f)
+                            lineTo(size.width * 0.74f, size.height * 0.35f)
+                        }
+                        drawPath(check, mark, style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    }
+                    ToggleableState.Indeterminate -> drawLine(
+                        color = mark,
+                        start = Offset(size.width * 0.28f, size.height / 2),
+                        end = Offset(size.width * 0.72f, size.height / 2),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round
+                    )
+                    ToggleableState.Off -> Unit
+                }
+            }
+    )
 }
 
 /**
@@ -178,9 +279,42 @@ fun LumenRadioGroup(
     showLabel: Boolean = true,
     appearance: LumenRadioAppearance = LumenRadioAppearance.Ring
 ) {
+    LumenRadioGroupLayout(label, options, value, onValueChange, modifier, showLabel, appearance, emptyMap())
+}
+
+/**
+ * A radio group whose options show the icon from [icons], keyed by option value. The icons show in
+ * the [LumenRadioAppearance.Icon] tiles; the label stays each option's accessible name, and an
+ * option without an icon keeps a plain tile.
+ */
+@Composable
+fun LumenRadioGroup(
+    label: String,
+    options: List<LumenSelectionOption>,
+    value: String,
+    onValueChange: (String) -> Unit,
+    icons: Map<String, LumenIconResource>,
+    modifier: Modifier = Modifier,
+    showLabel: Boolean = true,
+    appearance: LumenRadioAppearance = LumenRadioAppearance.Icon
+) {
+    LumenRadioGroupLayout(label, options, value, onValueChange, modifier, showLabel, appearance, icons)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LumenRadioGroupLayout(
+    label: String,
+    options: List<LumenSelectionOption>,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier,
+    showLabel: Boolean,
+    appearance: LumenRadioAppearance,
+    icons: Map<String, LumenIconResource>
+) {
     val colors = LocalLumenTheme.current.colors
     val paint = lumenRadioPaint(colors, appearance)
-    val rowShape = lumenScopedShape(LumenSurfaceRadius.Md)
 
     Column(
         modifier = modifier
@@ -196,59 +330,121 @@ fun LumenRadioGroup(
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
             )
         }
-        options.forEach { option ->
-            val selected = value == option.value
-            val framed = appearance == LumenRadioAppearance.Row
-            val rowPaint = lumenRadioRowPaint(colors, selected)
-            val rowFrame = if (framed) {
-                Modifier
-                    .clip(rowShape)
-                    .background(rowPaint.fill, rowShape)
-                    .border(1.dp, rowPaint.border, rowShape)
-            } else {
-                Modifier
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight)
-                    .then(rowFrame)
-                    .selectable(
-                        selected = selected,
-                        enabled = option.enabled,
-                        role = Role.RadioButton,
-                        onClick = { onValueChange(option.value) }
-                    )
-                    .padding(
-                        horizontal = if (framed) LumenSpacing.Md else 0.dp,
-                        vertical = LumenSpacing.Sm
-                    )
-                    .alpha(if (framed && !option.enabled) LumenGhostDisabledOpacity else 1f),
-                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
-                verticalAlignment = Alignment.Top
+        if (lumenRadioIsWrapping(appearance)) {
+            val tiles = appearance != LumenRadioAppearance.Horizontal
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(if (tiles) LumenSpacing.Sm else LumenSpacing.Lg),
+                verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
             ) {
-                if (appearance != LumenRadioAppearance.Trailing) {
-                    LumenRadioMark(selected, option.enabled, appearance, paint)
+                options.forEach { option ->
+                    LumenRadioOption(
+                        option = option,
+                        selected = value == option.value,
+                        appearance = appearance,
+                        paint = paint,
+                        icon = if (appearance == LumenRadioAppearance.Icon) icons[option.value] else null,
+                        modifier = if (tiles) Modifier.widthIn(min = LumenRadioTileMinWidth).weight(1f) else Modifier,
+                        onSelect = { onValueChange(option.value) }
+                    )
                 }
-                Column(
-                    modifier = Modifier.weight(1f).padding(top = 2.dp),
-                    verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)
-                ) {
-                    Text(text = option.label, color = colors.ink, style = MaterialTheme.typography.bodyMedium)
-                    if (option.description != null) {
-                        Text(
-                            text = option.description,
-                            color = colors.inkMuted,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
-                if (appearance == LumenRadioAppearance.Trailing) {
-                    LumenRadioMark(selected, option.enabled, appearance, paint)
-                }
+            }
+        } else {
+            options.forEach { option ->
+                LumenRadioOption(
+                    option = option,
+                    selected = value == option.value,
+                    appearance = appearance,
+                    paint = paint,
+                    icon = null,
+                    modifier = Modifier.fillMaxWidth(),
+                    onSelect = { onValueChange(option.value) }
+                )
             }
         }
+    }
+}
+
+/** The icon of a [LumenRadioAppearance.Icon] tile. */
+private val LumenRadioTileIconSize: Dp = 24.dp
+
+/** One radio option: a row, an inline choice in a wrapping line or a framed tile, always one radio target. */
+@Composable
+private fun LumenRadioOption(
+    option: LumenSelectionOption,
+    selected: Boolean,
+    appearance: LumenRadioAppearance,
+    paint: LumenRadioPaint,
+    icon: LumenIconResource?,
+    modifier: Modifier,
+    onSelect: () -> Unit
+) {
+    val colors = LocalLumenTheme.current.colors
+    val framed = lumenRadioIsFramed(appearance)
+    val tile = appearance == LumenRadioAppearance.Tile || appearance == LumenRadioAppearance.Icon
+    val horizontal = appearance == LumenRadioAppearance.Horizontal
+    val shape = lumenScopedShape(LumenSurfaceRadius.Md)
+    val rowPaint = lumenRadioRowPaint(colors, selected)
+    val fill by animateColorAsState(rowPaint.fill, lumenTween(), label = "radio option fill")
+    val frame = if (framed) {
+        Modifier
+            .clip(shape)
+            .background(fill, shape)
+            .border(1.dp, rowPaint.border, shape)
+    } else {
+        Modifier
+    }
+    val target = modifier
+        .heightIn(min = LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight)
+        .then(frame)
+        .selectable(selected = selected, enabled = option.enabled, role = Role.RadioButton, onClick = onSelect)
+        .padding(
+            horizontal = if (framed) LumenSpacing.Md else 0.dp,
+            vertical = if (tile) LumenSpacing.Md else LumenSpacing.Sm
+        )
+        .alpha(if (framed && !option.enabled) LumenGhostDisabledOpacity else 1f)
+    val text: @Composable (Modifier) -> Unit = { textModifier ->
+        Column(textModifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+            Text(
+                text = option.label,
+                color = colors.ink,
+                style = if (tile) {
+                    MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                } else {
+                    MaterialTheme.typography.bodyMedium
+                }
+            )
+            if (option.description != null) {
+                Text(text = option.description, color = colors.inkMuted, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+
+    if (tile) {
+        Column(target, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                if (icon != null) {
+                    // The label names the option, so the icon is decoration.
+                    Box(Modifier.weight(1f)) {
+                        LumenGlyph(icon, LumenRadioTileIconSize, if (selected) colors.brand else colors.inkSoft)
+                    }
+                } else {
+                    text(Modifier.weight(1f).padding(top = 2.dp))
+                }
+                LumenRadioMark(selected, option.enabled, appearance, paint)
+            }
+            if (icon != null) text(Modifier.fillMaxWidth())
+        }
+        return
+    }
+    Row(
+        modifier = target,
+        horizontalArrangement = Arrangement.spacedBy(if (horizontal) LumenSpacing.Sm else LumenSpacing.Md),
+        verticalAlignment = if (horizontal) Alignment.CenterVertically else Alignment.Top
+    ) {
+        if (appearance != LumenRadioAppearance.Trailing) LumenRadioMark(selected, option.enabled, appearance, paint)
+        text(if (horizontal) Modifier else Modifier.weight(1f).padding(top = 2.dp))
+        if (appearance == LumenRadioAppearance.Trailing) LumenRadioMark(selected, option.enabled, appearance, paint)
     }
 }
 
@@ -545,7 +741,8 @@ internal const val LumenTabLabelWeight: Int = LumenTypography.SemiboldWeight
 
 /**
  * A tab list over one panel. [appearance] changes only how the tab list is drawn; every appearance
- * keeps the tab roles, scrolling to the selected tab, focus rings and the panel's name.
+ * keeps the tab roles, scrolling to the selected tab, focus rings and the panel's name. A tab list
+ * wider than its space scrolls, and its edges fade while more tabs sit past them.
  */
 @Composable
 fun LumenTabs(
@@ -558,10 +755,34 @@ fun LumenTabs(
     appearance: LumenTabsAppearance = LumenTabsAppearance.Track,
     content: @Composable (String) -> Unit
 ) {
+    LumenTabs(label, options, value, onValueChange, LumenTabsStyle(appearance), modifier, panelAccessibilityLabel, content)
+}
+
+/**
+ * A tab list over one panel, drawn with [style]: icons beside or in place of the labels, badges
+ * after them and a full-width list. Icon-only tabs and tabs with a badge keep a spoken name built
+ * from the label and badge; every tab keeps its 48 dp touch target.
+ */
+@Composable
+fun LumenTabs(
+    label: String,
+    options: List<LumenSelectionOption>,
+    value: String,
+    onValueChange: (String) -> Unit,
+    style: LumenTabsStyle,
+    modifier: Modifier = Modifier,
+    panelAccessibilityLabel: String? = null,
+    content: @Composable (String) -> Unit
+) {
+    val appearance = style.appearance
     val colors = LocalLumenTheme.current.colors
+    val rtl = lumenIsRtl()
     val selectedLabel = options.firstOrNull { it.value == value }?.label ?: value
     val selectedIndex = options.indexOfFirst { it.value == value }
     val tabListState = rememberLazyListState()
+    val cue by remember(tabListState) {
+        derivedStateOf { lumenOverflowCue(tabListState.canScrollBackward, tabListState.canScrollForward) }
+    }
     val trackShape = lumenScopedShape(LumenSurfaceRadius.Md)
     val tabShape = when (appearance) {
         LumenTabsAppearance.Pill -> CircleShape
@@ -582,78 +803,49 @@ fun LumenTabs(
     val tabGap = if (appearance == LumenTabsAppearance.Pill) LumenSpacing.Sm else LumenSpacing.Xs
 
     LaunchedEffect(selectedIndex) {
-        if (selectedIndex >= 0) tabListState.animateScrollToItem(selectedIndex)
+        if (selectedIndex >= 0 && !style.fullWidth) tabListState.animateScrollToItem(selectedIndex)
+    }
+
+    val tab: @Composable (LumenSelectionOption, Modifier) -> Unit = { option, slotModifier ->
+        LumenTab(
+            option = option,
+            selected = option.value == value,
+            style = style,
+            tabShape = tabShape,
+            selectedDepth = selectedDepth,
+            modifier = slotModifier,
+            onSelect = { onValueChange(option.value) }
+        )
     }
 
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)
     ) {
-        LazyRow(
-            modifier = listModifier
-                .selectableGroup()
-                .semantics { contentDescription = label },
-            state = tabListState,
-            contentPadding = PaddingValues(horizontal = trackInset),
-            horizontalArrangement = Arrangement.spacedBy(tabGap),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            itemsIndexed(options, key = { _, option -> option.value }) { _, option ->
-                val selected = option.value == value
-                val interaction = remember { MutableInteractionSource() }
-                val pressed by interaction.collectIsPressedAsState()
-                val focused by interaction.collectIsFocusedAsState()
-                val paint = lumenTabPaint(colors, appearance, selected, pressed && option.enabled)
-                val fill by animateColorAsState(paint.fill, lumenTween(), label = "tab fill")
-                val textColor by animateColorAsState(paint.text, lumenTween(), label = "tab text")
-                val indicator by animateColorAsState(paint.indicator, lumenTween(), label = "tab indicator")
-
-                Box(
-                    modifier = Modifier
-                        .heightIn(min = LumenMinTouchTarget)
-                        .widthIn(min = LumenMinTouchTarget)
-                        .selectable(
-                            selected = selected,
-                            interactionSource = interaction,
-                            indication = null,
-                            enabled = option.enabled,
-                            role = Role.Tab,
-                            onClick = { onValueChange(option.value) }
-                        )
-                        .then(
-                            if (appearance == LumenTabsAppearance.Underline) {
-                                // The 2 dp underline sits on the list's hairline at the slot's bottom.
-                                Modifier.drawBehind {
-                                    val thickness = 2.dp.toPx()
-                                    drawRect(indicator, Offset(0f, size.height - thickness), Size(size.width, thickness))
-                                }
-                            } else {
-                                Modifier
-                            }
-                        )
-                        .alpha(if (option.enabled) 1f else LumenGhostDisabledOpacity),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .heightIn(min = LumenTabMinHeight)
-                            .lumenDepth(
-                                if (selected && appearance == LumenTabsAppearance.Track) selectedDepth else LumenDepth.None,
-                                tabShape
-                            )
-                            .background(fill, tabShape)
-                            .lumenFocusRing(focused, colors.brand, tabShape)
-                            .padding(horizontal = LumenSpacing.Md, vertical = 7.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = option.label,
-                            color = textColor,
-                            maxLines = 1,
-                            style = lumenTextStyle(14.sp, LumenTabLabelWeight, 21.sp)
-                        )
-                    }
-                }
+        if (style.fullWidth) {
+            Row(
+                modifier = listModifier
+                    .fillMaxWidth()
+                    .selectableGroup()
+                    .semantics { contentDescription = label }
+                    .padding(horizontal = trackInset),
+                horizontalArrangement = Arrangement.spacedBy(tabGap),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                options.forEach { option -> tab(option, Modifier.weight(1f)) }
+            }
+        } else {
+            LazyRow(
+                modifier = listModifier
+                    .lumenOverflowFade(cue, LumenOverflowCueWidth, rtl)
+                    .selectableGroup()
+                    .semantics { contentDescription = label },
+                state = tabListState,
+                contentPadding = PaddingValues(horizontal = trackInset),
+                horizontalArrangement = Arrangement.spacedBy(tabGap),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                itemsIndexed(options, key = { _, option -> option.value }) { _, option -> tab(option, Modifier) }
             }
         }
         Box(
@@ -664,4 +856,155 @@ fun LumenTabs(
             content(value)
         }
     }
+}
+
+/** The icon beside or in place of a tab label. */
+internal val LumenTabIconSize: Dp = 18.dp
+
+/** The fill and text of a tab badge: brand solid on the selected tab, a strong surface elsewhere. */
+@Immutable
+internal data class LumenTabBadgePaint(val fill: Color, val text: Color)
+
+internal fun lumenTabBadgePaint(colors: LumenColorPalette, selected: Boolean): LumenTabBadgePaint =
+    if (selected) LumenTabBadgePaint(colors.brandSolid, colors.onBrand) else LumenTabBadgePaint(colors.surfaceStrong, colors.ink)
+
+/** One tab: a 48 dp hit slot around the drawn tab, with an optional icon, label and badge. */
+@Composable
+private fun LumenTab(
+    option: LumenSelectionOption,
+    selected: Boolean,
+    style: LumenTabsStyle,
+    tabShape: Shape,
+    selectedDepth: LumenDepth,
+    modifier: Modifier,
+    onSelect: () -> Unit
+) {
+    val appearance = style.appearance
+    val colors = LocalLumenTheme.current.colors
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val paint = lumenTabPaint(colors, appearance, selected, pressed && option.enabled)
+    val fill by animateColorAsState(paint.fill, lumenTween(), label = "tab fill")
+    val textColor by animateColorAsState(paint.text, lumenTween(), label = "tab text")
+    val indicator by animateColorAsState(paint.indicator, lumenTween(), label = "tab indicator")
+    val edge by animateColorAsState(paint.border, lumenTween(), label = "tab edge")
+    val icon = style.icons[option.value]
+    val badge = style.badges[option.value]?.takeIf { it.isNotBlank() }
+    val showsLabel = lumenTabShowsLabel(style, option.value)
+    // A hidden label or an added badge changes what the tab reads, so the tab names itself.
+    val namesItself = !showsLabel || badge != null
+
+    Box(
+        modifier = modifier
+            .heightIn(min = LumenMinTouchTarget)
+            .widthIn(min = LumenMinTouchTarget)
+            .selectable(
+                selected = selected,
+                interactionSource = interaction,
+                indication = null,
+                enabled = option.enabled,
+                role = Role.Tab,
+                onClick = onSelect
+            )
+            .then(
+                if (namesItself) {
+                    Modifier.semantics { contentDescription = lumenTabAccessibleName(option.label, badge) }
+                } else {
+                    Modifier
+                }
+            )
+            .then(
+                if (appearance == LumenTabsAppearance.Underline) {
+                    // The 2 dp underline sits on the list's hairline at the slot's bottom.
+                    Modifier.drawBehind {
+                        val thickness = 2.dp.toPx()
+                        drawRect(indicator, Offset(0f, size.height - thickness), Size(size.width, thickness))
+                    }
+                } else {
+                    Modifier
+                }
+            )
+            .alpha(if (option.enabled) 1f else LumenGhostDisabledOpacity),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            modifier = Modifier
+                .then(if (style.fullWidth) Modifier.fillMaxWidth() else Modifier)
+                .heightIn(min = LumenTabMinHeight)
+                .lumenDepth(
+                    if (selected && appearance == LumenTabsAppearance.Track) selectedDepth else LumenDepth.None,
+                    tabShape
+                )
+                .background(fill, tabShape)
+                .then(if (appearance == LumenTabsAppearance.Pill) Modifier.border(1.dp, edge, tabShape) else Modifier)
+                .lumenFocusRing(focused, colors.brand, tabShape)
+                .padding(horizontal = if (showsLabel) LumenSpacing.Md else LumenSpacing.Sm, vertical = 7.dp)
+                .then(if (namesItself) Modifier.clearAndSetSemantics {} else Modifier),
+            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (icon != null) LumenGlyph(icon, LumenTabIconSize, textColor)
+            if (showsLabel) {
+                Text(
+                    text = option.label,
+                    modifier = Modifier.weight(1f, fill = false),
+                    color = textColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = lumenTextStyle(14.sp, LumenTabLabelWeight, 21.sp)
+                )
+            }
+            if (badge != null) {
+                val badgePaint = lumenTabBadgePaint(colors, selected)
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = 18.dp)
+                        .widthIn(min = 18.dp)
+                        .background(badgePaint.fill, CircleShape)
+                        .padding(horizontal = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = badge,
+                        color = badgePaint.text,
+                        maxLines = 1,
+                        style = lumenTextStyle(12.sp, LumenTypography.SemiboldWeight, 16.sp).copy(fontFeatureSettings = "tnum")
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Fades the content at each scrolling edge named by [cue], so a cut-off tab reads as "more this way".
+ * The fade masks only this node's content through an offscreen layer, so any background drawn by
+ * earlier modifiers stays solid and the cue works on every surface.
+ */
+internal fun Modifier.lumenOverflowFade(cue: LumenOverflowCue, width: Dp, rtl: Boolean): Modifier {
+    if (!cue.start && !cue.end) return this
+    return graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val fade = width.toPx().coerceAtMost(size.width / 2)
+            if (fade <= 0f) return@drawWithContent
+            val left = if (rtl) cue.end else cue.start
+            val right = if (rtl) cue.start else cue.end
+            if (left) {
+                drawRect(
+                    brush = Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = fade),
+                    size = Size(fade, size.height),
+                    blendMode = BlendMode.DstIn
+                )
+            }
+            if (right) {
+                drawRect(
+                    brush = Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - fade, endX = size.width),
+                    topLeft = Offset(size.width - fade, 0f),
+                    size = Size(fade, size.height),
+                    blendMode = BlendMode.DstIn
+                )
+            }
+        }
 }

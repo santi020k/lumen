@@ -172,7 +172,8 @@ export const resolveLumenCheckboxBox = (theme: LumenTheme, checked: boolean): Lu
  * mark; `outlined` keeps the surface with a brand edge and mark; `compact` draws the solid box smaller in a tighter
  * row that still keeps the 44pt target.
  */
-export type LumenCheckboxAppearance = 'compact' | 'outlined' | 'solid' | 'tinted'
+export type LumenCheckboxAppearance =
+  'rounded' | 'circular' | 'card' | 'descriptive' | 'compact' | 'outlined' | 'solid' | 'tinted'
 
 export interface LumenCheckboxBoxRecipe extends LumenCheckboxBoxColors {
   /** Color of the check or minus mark. */
@@ -230,7 +231,7 @@ export const resolveLumenCheckboxBoxAppearance = (
  * the brand and an on-brand dot; `trailing` moves the ring after the label; `row` drops the ring and tints the
  * whole selected row with a brand edge, keeping a trailing check.
  */
-export type LumenRadioAppearance = 'ring' | 'row' | 'solid' | 'trailing'
+export type LumenRadioAppearance = 'tile' | 'icon' | 'horizontal' | 'ring' | 'row' | 'solid' | 'trailing'
 
 export interface LumenRadioIndicatorRecipe {
   backgroundColor: string
@@ -245,7 +246,7 @@ export const resolveLumenRadioIndicator = (
 ): LumenRadioIndicatorRecipe => {
   const { colors } = theme
 
-  if (!selected) return { backgroundColor: 'transparent', borderColor: colors.inkMuted, dotColor: 'transparent' }
+  if (!selected) return { backgroundColor: 'transparent', borderColor: colors.inkSoft, dotColor: 'transparent' }
 
   if (appearance === 'solid') {
     return { backgroundColor: colors.brandSolid, borderColor: colors.brandSolid, dotColor: colors.onBrand }
@@ -266,9 +267,9 @@ export const resolveLumenRadioRowStyle = (theme: LumenTheme, selected: boolean):
 
 /**
  * How tabs draw their list. `track` is the default muted track; `underline` drops the track and marks the selected
- * tab with a brand line; `pill` puts the selected tab on a solid brand pill.
+ * tab with a brand line; `pill` puts the selected tab on a soft brand pill.
  */
-export type LumenTabsAppearance = 'pill' | 'track' | 'underline'
+export type LumenTabsAppearance = 'icons' | 'iconLabel' | 'badge' | 'fill' | 'pill' | 'track' | 'underline'
 
 export interface LumenTabItemRecipe extends LumenSelectionItemAppearance {
   borderRadius: number
@@ -325,9 +326,9 @@ export const resolveLumenTabItemAppearance = (
 
   if (appearance === 'pill') {
     return {
-      backgroundColor: selected ? theme.colors.brandSolid : 'transparent',
+      backgroundColor: selected ? theme.colors.brandSoft : 'transparent',
       borderRadius: theme.radii.full,
-      color: selected ? theme.colors.onBrand : theme.colors.inkSoft,
+      color: selected ? theme.colors.brand : theme.colors.inkSoft,
       indicatorColor: 'transparent',
       shadow: {}
     }

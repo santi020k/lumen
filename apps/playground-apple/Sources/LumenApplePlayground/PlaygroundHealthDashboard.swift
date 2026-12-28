@@ -1,3 +1,4 @@
+// cspell:words Puesto
 // cspell:words Componentes categorías categoría Promedio Distribución Toca compararla Proporción Muestra comparación Comparación elegida frente catálogo promedio sobre bajo detrás más grande Categoría componentes
 import LumenIcons
 import LumenUI
@@ -53,10 +54,23 @@ struct PlaygroundHealthSummary: Equatable {
         return Int((Double(entry.count) / Double(total) * 100).rounded())
     }
 
-    /// Entries above (positive) or below (negative) the per-category average, rounded.
-    func differenceFromAverage(_ category: PlaygroundComponentCategory) -> Int {
+    /// Entries largest first; ties keep catalog order, so the ranking is stable.
+    var rankedEntries: [Entry] {
+        entries.enumerated()
+            .sorted { $0.element.count != $1.element.count ? $0.element.count > $1.element.count : $0.offset < $1.offset }
+            .map(\.element)
+    }
+
+    /// The 1-based rank of a category in `rankedEntries`, nil when it holds no entries.
+    func rank(of category: PlaygroundComponentCategory) -> Int? {
+        rankedEntries.firstIndex { $0.category == category }.map { $0 + 1 }
+    }
+
+    /// Entries above (positive) or below (negative) the per-category average, to one decimal
+    /// place, so a category 1.4 above a decimal average isn't reported as 1.
+    func differenceFromAverage(_ category: PlaygroundComponentCategory) -> Double {
         guard let entry = entry(for: category) else { return 0 }
-        return Int((Double(entry.count) - average).rounded())
+        return ((Double(entry.count) - average) * 10).rounded() / 10
     }
 
     /// Entries behind the largest category; 0 for the largest itself.
@@ -185,7 +199,7 @@ struct PlaygroundHealthDashboard: View {
             }
             LumenCard(padding: .sm, radius: .lg) {
                 VStack(spacing: LumenSpacing.xs) {
-                    ForEach(summary.entries) { entry in
+                    ForEach(summary.rankedEntries) { entry in
                         categoryRow(entry)
                     }
                 }
@@ -198,7 +212,10 @@ struct PlaygroundHealthDashboard: View {
     private var selectedBadge: some View {
         if let category = selectedCategory, let entry = summary.entry(for: category) {
             let share = summary.share(of: category)
-            LumenBadge(.verbatim(locale.text("\(entry.count) · \(share)%", "\(entry.count) · \(share) %")), tone: .accent)
+            LumenBadge(.verbatim(locale.text("\(category.localizedTitle(locale)) · \(entry.count) · \(share)%",
+                                             "\(category.localizedTitle(locale)) · \(entry.count) · \(share) %")),
+                       tone: .accent, variant: .solid)
+                .accessory { LumenIcon(name: category.showcaseIcon, size: .sm) }
                 .monospacedDigit()
                 .accessibilityLabel(Text(verbatim: locale.text(
                     "\(category.localizedTitle(locale)): \(entry.count) components, \(share)% of the catalog",
@@ -211,23 +228,33 @@ struct PlaygroundHealthDashboard: View {
     private func categoryRow(_ entry: PlaygroundHealthSummary.Entry) -> some View {
         let title = entry.category.localizedTitle(locale)
         let selected = selectedCategory == entry.category
+        let rank = summary.rank(of: entry.category) ?? 0
         return LumenListRow(isSelected: selected, action: { selectedCategory = entry.category }) {
-            LumenIcon(name: entry.category.showcaseIcon, size: .sm, color: selected ? theme.colors.brand : theme.colors.inkSoft)
-                .frame(width: 20, height: 20)
+            HStack(spacing: LumenSpacing.xs) {
+                LumenText(.verbatim(String(rank)), variant: .caption, tone: selected ? .default : .muted)
+                    .monospacedDigit()
+                    .frame(minWidth: 16, alignment: .trailing)
+                LumenIcon(name: entry.category.showcaseIcon, size: .sm, color: selected ? theme.colors.accent : theme.colors.inkSoft)
+                    .frame(width: 20, height: 20)
+            }
+            .accessibilityHidden(true)
         } content: {
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 LumenText(.verbatim(title), variant: .label, tone: selected ? .default : .soft)
                     .fixedSize(horizontal: false, vertical: true)
                 LumenProgress(value: summary.relativeSize(of: entry.category),
                               label: .verbatim(locale.text("\(title) share", "Proporción de \(title)")))
-                    .opacity(selected ? 1 : 0.55)
+                    .environment(\.lumenTheme, LumenTheme(
+                        colors: theme.colors.overriding(brandAccent: selected ? theme.colors.brand : theme.colors.inkMuted),
+                        scheme: theme.scheme
+                    ))
                     .accessibilityHidden(true)
             }
         } trailing: {
             LumenText(.verbatim(String(entry.count)), variant: .label, tone: selected ? .default : .muted)
                 .monospacedDigit()
         }
-        .accessibilityLabel(Text(verbatim: "\(title), \(entry.count)"))
+        .accessibilityLabel(Text(verbatim: "\(rank). \(title), \(entry.count)"))
         .accessibilityValue(Text(verbatim: locale.text("\(summary.share(of: entry.category))% of the catalog",
                                                        "\(summary.share(of: entry.category)) % del catálogo")))
         .accessibilityHint(Text(verbatim: locale.text("Shows this category's comparison",
@@ -256,19 +283,27 @@ struct PlaygroundHealthDashboard: View {
     private func comparison(_ entry: PlaygroundHealthSummary.Entry) -> some View {
         let difference = summary.differenceFromAverage(entry.category)
         let gap = summary.gapToLargest(entry.category)
+        let amount = abs(difference).formatted(
+            .number.precision(.fractionLength(0...1)).locale(locale.formattingLocale)
+        )
         let averageText = difference == 0
             ? locale.text("At the average", "En el promedio")
             : difference > 0
-                ? locale.text("\(difference) above average", "\(difference) sobre el promedio")
-                : locale.text("\(-difference) below average", "\(-difference) bajo el promedio")
+                ? locale.text("\(amount) above average", "\(amount) sobre el promedio")
+                : locale.text("\(amount) below average", "\(amount) bajo el promedio")
+        let rank = summary.rank(of: entry.category) ?? 0
         return VStack(alignment: .leading, spacing: LumenSpacing.sm) {
             HStack(alignment: .center, spacing: LumenSpacing.sm) {
-                LumenIcon(name: entry.category.showcaseIcon, size: .md, color: theme.colors.brand)
+                LumenIcon(name: entry.category.showcaseIcon, size: .md, color: theme.colors.accent)
                     .accessibilityHidden(true)
                 LumenText(.verbatim(entry.category.localizedTitle(locale)), variant: .title)
                     .fixedSize(horizontal: false, vertical: true)
             }
             FlowLayout {
+                LumenBadge(.verbatim(locale.text("Rank \(rank) of \(summary.categoryCount)",
+                                                 "Puesto \(rank) de \(summary.categoryCount)")),
+                           tone: .accent)
+                    .monospacedDigit()
                 LumenBadge(.verbatim(averageText), tone: difference >= 0 ? .success : .warning, variant: .outline)
                 LumenBadge(.verbatim(gap == 0
                     ? locale.text("Largest category", "Categoría más grande")

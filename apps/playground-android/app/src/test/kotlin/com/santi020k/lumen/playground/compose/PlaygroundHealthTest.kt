@@ -1,3 +1,4 @@
+// cspell:words sobre promedio
 package com.santi020k.lumen.playground.compose
 
 import org.junit.Assert.assertEquals
@@ -38,6 +39,33 @@ class PlaygroundHealthTest {
         assertEquals("3.3 above average", catalogAverageDifferenceLabel(3.333))
         assertEquals("16.7 below average", catalogAverageDifferenceLabel(-16.67))
         assertEquals("Matches the average", catalogAverageDifferenceLabel(0.01))
+        assertEquals("3,3 sobre el promedio", catalogAverageDifferenceLabel(3.333, spanish = true))
+    }
+
+    @Test
+    fun ranksDescendingAndSharesPlacesForTies() {
+        val tied = listOf(
+            CatalogCategorySummary("Data", 30),
+            CatalogCategorySummary("AI", 10),
+            CatalogCategorySummary("Forms", 40),
+            CatalogCategorySummary("Actions", 30)
+        )
+        assertEquals(listOf("Forms", "Actions", "Data", "AI"), catalogRankedCategories(tied).map { it.name })
+        assertEquals(listOf(1, 2, 2, 4), catalogRankedCategories(tied).map { catalogCategoryRank(tied, it.componentCount) })
+        assertEquals(2, compareCatalogCategory(tied, "Data")?.rank)
+        assertEquals(2, compareCatalogCategory(tied, "Actions")?.rank)
+        assertEquals(4, compareCatalogCategory(tied, "AI")?.rank)
+    }
+
+    @Test
+    fun comparesSharesWithOneDecimal() {
+        val data = requireNotNull(compareCatalogCategory(catalog, "Data"))
+        assertEquals(37.5, data.share, 0.0001)
+        assertEquals("37.5%", catalogShareLabel(data.share))
+        assertEquals("37,5 %", catalogShareLabel(data.share, spanish = true))
+        assertEquals("26.7", catalogDecimal(80.0 / 3))
+        assertEquals("26,7", catalogDecimal(80.0 / 3, spanish = true))
+        assertEquals(0.0, catalogSharePercent(4, 0), 0.0)
     }
 
     @Test

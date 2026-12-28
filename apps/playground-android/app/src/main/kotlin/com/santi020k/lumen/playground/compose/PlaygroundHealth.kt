@@ -1,4 +1,4 @@
-// cspell:words Categorías promedio sobre bajo salud Toca compararla frente detrás
+// cspell:words Categorías promedio sobre bajo salud Toca compararla frente detrás Puesto puesto
 package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +34,7 @@ import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenListRow
 import com.santi020k.lumen.LumenProgress
+import com.santi020k.lumen.LumenTheme
 import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenSurfacePadding
 import com.santi020k.lumen.LumenText
@@ -50,7 +51,7 @@ internal data class CatalogHealthSummary(
     val average: Double
 )
 
-/** How one category compares with the rest of the catalog. */
+/** How one category compares with the rest of the catalog. [share] is the exact percentage. */
 internal data class CatalogCategoryComparison(
     val name: String,
     val count: Int,
@@ -58,8 +59,29 @@ internal data class CatalogCategoryComparison(
     val rank: Int,
     val categories: Int,
     val differenceFromAverage: Double,
-    val largestCount: Int
+    val largestCount: Int,
+    val share: Double = sharePercent.toDouble()
 )
+
+/** Categories largest first; equal counts fall back to the name, so the order never shuffles. */
+internal fun catalogRankedCategories(catalog: List<CatalogCategorySummary>): List<CatalogCategorySummary> =
+    catalog.sortedWith(compareByDescending<CatalogCategorySummary> { it.componentCount }.thenBy { it.name })
+
+/** A descending rank where equal counts share a place: 40, 30, 30, 10 rank 1, 2, 2, 4. */
+internal fun catalogCategoryRank(catalog: List<CatalogCategorySummary>, count: Int): Int =
+    1 + catalog.count { it.componentCount > count }
+
+/** The exact share of [total] that [count] makes up, in percent. */
+internal fun catalogSharePercent(count: Int, total: Int): Double =
+    if (total <= 0) 0.0 else count * 100.0 / total
+
+/** One decimal in the copy language's format: "18.4" in English and "18,4" in Spanish. */
+internal fun catalogDecimal(value: Double, spanish: Boolean = false): String =
+    String.format(if (spanish) Locale.forLanguageTag("es") else Locale.US, "%.1f", value)
+
+/** A share with one decimal, as "18.4%" in English and "18,4 %" in Spanish. */
+internal fun catalogShareLabel(share: Double, spanish: Boolean = false): String =
+    if (spanish) "${catalogDecimal(share, true)} %" else "${catalogDecimal(share)}%"
 
 internal fun catalogHealthSummary(catalog: List<CatalogCategorySummary>): CatalogHealthSummary {
     val total = catalog.sumOf { it.componentCount }
@@ -75,22 +97,22 @@ internal fun catalogHealthSummary(catalog: List<CatalogCategorySummary>): Catalo
 internal fun compareCatalogCategory(catalog: List<CatalogCategorySummary>, name: String?): CatalogCategoryComparison? {
     val category = catalog.firstOrNull { it.name == name } ?: return null
     val summary = catalogHealthSummary(catalog)
-    val ranked = catalog.sortedByDescending { it.componentCount }
+    val share = catalogSharePercent(category.componentCount, summary.total)
     return CatalogCategoryComparison(
         name = category.name,
         count = category.componentCount,
-        sharePercent = if (summary.total == 0) 0 else (category.componentCount * 100.0 / summary.total).roundToInt(),
-        rank = ranked.indexOfFirst { it.name == category.name } + 1,
+        sharePercent = share.roundToInt(),
+        rank = catalogCategoryRank(catalog, category.componentCount),
         categories = catalog.size,
         differenceFromAverage = category.componentCount - summary.average,
-        largestCount = summary.largest?.componentCount ?: 0
+        largestCount = summary.largest?.componentCount ?: 0,
+        share = share
     )
 }
 
 /** Readable comparison copy, such as "6.4 above average" or "Matches the average". */
 internal fun catalogAverageDifferenceLabel(difference: Double, spanish: Boolean = false): String {
-    val locale = if (spanish) Locale.forLanguageTag("es") else Locale.US
-    val rounded = String.format(locale, "%.1f", kotlin.math.abs(difference))
+    val rounded = catalogDecimal(kotlin.math.abs(difference), spanish)
     return when {
         kotlin.math.abs(difference) < 0.05 -> if (spanish) "En el promedio" else "Matches the average"
         difference > 0 -> if (spanish) "$rounded sobre el promedio" else "$rounded above average"
@@ -132,7 +154,7 @@ private fun HealthSummary(summary: CatalogHealthSummary) {
     val colors = LocalLumenTheme.current.colors
     val largeText = LocalDensity.current.fontScale >= 1.2f
     val spanish = LocalPlaygroundLanguage.current == PlaygroundLanguage.Spanish
-    val average = String.format(if (spanish) Locale.forLanguageTag("es") else Locale.US, "%.1f", summary.average)
+    val average = catalogDecimal(summary.average, spanish)
     val items = listOf(
         HealthSummaryItem(LumenIcons.Blocks, summary.total.toString(), tr("Components", "Componentes"), colors.brand),
         HealthSummaryItem(LumenIcons.Tags, summary.categories.toString(), tr("Categories", "Categorías"), colors.accent),
@@ -177,16 +199,20 @@ private fun HealthDistribution(
     selected: CatalogCategoryComparison?,
     onSelect: (String) -> Unit
 ) {
-    val ordered = remember(catalog) { catalog.sortedByDescending { it.componentCount } }
+    val ordered = remember(catalog) { catalogRankedCategories(catalog) }
     val largest = (ordered.firstOrNull()?.componentCount ?: 0).coerceAtLeast(1)
     val total = catalog.sumOf { it.componentCount }
     val colors = LocalLumenTheme.current.colors
+    val spanish = LocalPlaygroundLanguage.current == PlaygroundLanguage.Spanish
     val listDescription = tr("Health categories", "Categorías de salud")
     val selectedBadge: (@Composable () -> Unit)? = selected?.let { current ->
-        val badge = tr("${current.count} · ${current.sharePercent}%", "${current.count} · ${current.sharePercent} %")
+        val share = catalogShareLabel(current.share, spanish)
+        // The badge names the category, so the header reads on its own beside a long list.
+        val displayName = catalogCategoryLabel(current.name)
+        val badge = "$displayName · ${current.count} · $share"
         val spoken = tr(
-            "${current.name}: ${current.count} components, ${current.sharePercent}% of the catalog",
-            "${current.name}: ${current.count} componentes, ${current.sharePercent} % del catálogo"
+            "$displayName: ${current.count} components, $share of the catalog, rank ${current.rank} of ${current.categories}",
+            "$displayName: ${current.count} componentes, $share del catálogo, puesto ${current.rank} de ${current.categories}"
         )
         val content: @Composable () -> Unit = {
             LumenBadge(
@@ -212,8 +238,9 @@ private fun HealthDistribution(
             Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
                 ordered.forEach { category ->
                     val isSelected = category.name == selected?.name
-                    val share = if (total == 0) 0 else (category.componentCount * 100.0 / total).roundToInt()
-                    val shareText = tr("$share% of the catalog", "$share % del catálogo")
+                    val share = catalogShareLabel(catalogSharePercent(category.componentCount, total), spanish)
+                    val rank = catalogCategoryRank(catalog, category.componentCount)
+                    val shareText = tr("Rank $rank, $share of the catalog", "Puesto $rank, $share del catálogo")
                     LumenListRow(
                         modifier = Modifier.semantics { stateDescription = shareText },
                         leading = {
@@ -221,30 +248,47 @@ private fun HealthDistribution(
                                 catalogCategoryIcon(category.name),
                                 contentDescription = null,
                                 size = LumenIconSize.Md,
-                                tint = if (isSelected) colors.brand else colors.inkSoft
+                                tint = if (isSelected) colors.accent else colors.inkSoft
                             )
                         },
                         trailing = {
-                            LumenText(
-                                category.componentCount.toString(),
-                                variant = LumenTextVariant.Label,
-                                tone = if (isSelected) LumenTextTone.Default else LumenTextTone.Muted
-                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                LumenText(
+                                    "#$rank",
+                                    variant = LumenTextVariant.Caption,
+                                    tone = LumenTextTone.Muted
+                                )
+                                LumenText(
+                                    category.componentCount.toString(),
+                                    variant = LumenTextVariant.Label,
+                                    tone = if (isSelected) LumenTextTone.Default else LumenTextTone.Muted
+                                )
+                            }
                         },
                         selected = isSelected,
                         onClick = { onSelect(category.name) }
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
                             LumenText(
-                                category.name,
+                                catalogCategoryLabel(category.name),
                                 variant = LumenTextVariant.Label,
                                 tone = if (isSelected) LumenTextTone.Default else LumenTextTone.Soft
                             )
                             Box(Modifier.clearAndSetSemantics { }) {
-                                LumenProgress(
-                                    value = category.componentCount.toFloat(),
-                                    max = largest.toFloat()
-                                )
+                                val theme = LocalLumenTheme.current
+                                val barColor = if (isSelected) colors.brand else colors.inkMuted
+                                LumenTheme(
+                                    darkTheme = theme.isDark,
+                                    values = theme.copy(colors = colors.copy(brandSolid = barColor))
+                                ) {
+                                    LumenProgress(
+                                        value = category.componentCount.toFloat(),
+                                        max = largest.toFloat()
+                                    )
+                                }
                             }
                         }
                     }
@@ -273,9 +317,9 @@ private fun HealthCategoryDetail(comparison: CatalogCategoryComparison) {
                         catalogCategoryIcon(comparison.name),
                         contentDescription = null,
                         size = LumenIconSize.Lg,
-                        tint = LocalLumenTheme.current.colors.brand
+                        tint = LocalLumenTheme.current.colors.accent
                     )
-                    LumenText(comparison.name, Modifier.weight(1f), variant = LumenTextVariant.Title)
+                    LumenText(catalogCategoryLabel(comparison.name), Modifier.weight(1f), variant = LumenTextVariant.Title)
                     LumenBadge(
                         tr("#${comparison.rank} of ${comparison.categories}", "#${comparison.rank} de ${comparison.categories}"),
                         tone = LumenBadgeTone.Accent
@@ -288,6 +332,14 @@ private fun HealthCategoryDetail(comparison: CatalogCategoryComparison) {
                     horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
                     verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
                 ) {
+                    LumenBadge(
+                        tr(
+                            "${catalogShareLabel(comparison.share)} of the catalog",
+                            "${catalogShareLabel(comparison.share, true)} del catálogo"
+                        ),
+                        tone = LumenBadgeTone.Accent,
+                        variant = LumenBadgeVariant.Outline
+                    )
                     LumenBadge(
                         catalogAverageDifferenceLabel(comparison.differenceFromAverage, spanish),
                         tone = if (comparison.differenceFromAverage >= 0) LumenBadgeTone.Success else LumenBadgeTone.Warning,

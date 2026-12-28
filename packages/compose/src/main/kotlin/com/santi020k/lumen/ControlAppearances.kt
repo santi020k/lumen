@@ -22,7 +22,19 @@ enum class LumenCheckboxAppearance {
     Outlined,
 
     /** The solid box in a tighter row with a regular-weight label. */
-    Compact
+    Compact,
+
+    /** A brand-solid box with softer, more rounded corners. */
+    Rounded,
+
+    /** A brand-solid circle, for opt-in lists that read as selection rather than confirmation. */
+    Circular,
+
+    /** A framed, selectable card; the checked card takes a brand-soft tint and a brand edge. */
+    Card,
+
+    /** A descriptive row: the label and description lead and the box sits at the row's end. */
+    Descriptive
 }
 
 /** How [LumenRadioGroup] draws each option. [Ring] is the original look. */
@@ -37,7 +49,16 @@ enum class LumenRadioAppearance {
     Trailing,
 
     /** A framed row for each option; the selected row takes a brand-soft tint. */
-    Row
+    Row,
+
+    /** Framed tiles that wrap side by side; the ring sits at each tile's top end. */
+    Tile,
+
+    /** Framed tiles led by the option's icon; the label stays the accessible name. */
+    Icon,
+
+    /** Ring options laid out in one wrapping line instead of a column. */
+    Horizontal
 }
 
 /** How [LumenTabs] draws its tab list. [Track] is the original look. */
@@ -48,9 +69,24 @@ enum class LumenTabsAppearance {
     /** Tabs over a hairline; the selected tab takes a brand underline. */
     Underline,
 
-    /** Separate rounded tabs; the selected one is a brand-solid pill. */
+    /** Separate rounded tabs; the selected one is a soft brand pill with a brand edge. */
     Pill
 }
+
+/**
+ * What each tab shows beside the [LumenTabsAppearance]. [icons] and [badges] are keyed by option
+ * value. With [iconOnly], a tab that has an icon hides its label, which stays its accessible name.
+ * A [badges] entry adds a short count or status after the label and is read with it. [fullWidth]
+ * shares the available width equally between the tabs instead of scrolling.
+ */
+@Immutable
+data class LumenTabsStyle(
+    val appearance: LumenTabsAppearance = LumenTabsAppearance.Track,
+    val icons: Map<String, LumenIconResource> = emptyMap(),
+    val iconOnly: Boolean = false,
+    val badges: Map<String, String> = emptyMap(),
+    val fullWidth: Boolean = false
+)
 
 /** How [LumenSegmentedControl] draws its track. [Standard] is the original look. */
 enum class LumenSegmentedControlAppearance {
@@ -171,9 +207,8 @@ internal data class LumenCheckboxPaint(
 
 internal fun lumenCheckboxPaint(colors: LumenColorPalette, appearance: LumenCheckboxAppearance): LumenCheckboxPaint =
     when (appearance) {
-        LumenCheckboxAppearance.Solid ->
-            LumenCheckboxPaint(colors.brandSolid, colors.brandSolid, colors.onBrand, colors.inkMuted)
-        LumenCheckboxAppearance.Compact ->
+        LumenCheckboxAppearance.Solid, LumenCheckboxAppearance.Compact, LumenCheckboxAppearance.Rounded,
+        LumenCheckboxAppearance.Circular, LumenCheckboxAppearance.Card, LumenCheckboxAppearance.Descriptive ->
             LumenCheckboxPaint(colors.brandSolid, colors.brandSolid, colors.onBrand, colors.inkMuted)
         LumenCheckboxAppearance.Tinted ->
             LumenCheckboxPaint(colors.brandSoft, colors.brand, colors.brand, colors.inkMuted)
@@ -188,16 +223,34 @@ internal const val LumenSelectionMarkDisabledAlpha: Float = 0.52f
 @Immutable
 internal data class LumenRadioPaint(val selected: Color, val unselected: Color, val dot: Color)
 
-/** Every appearance draws the enabled empty ring in muted ink, so it stands out at 3:1 or more. */
+/**
+ * Every appearance draws the enabled empty ring in soft ink, a step stronger than the muted ink of
+ * empty checkboxes, so an unselected ring reads as a control rather than a divider.
+ */
 internal fun lumenRadioPaint(colors: LumenColorPalette, appearance: LumenRadioAppearance): LumenRadioPaint =
     when (appearance) {
-        LumenRadioAppearance.Ring -> LumenRadioPaint(colors.brandSolid, colors.inkMuted, colors.brandSolid)
-        LumenRadioAppearance.Solid -> LumenRadioPaint(colors.brandSolid, colors.inkMuted, colors.onBrand)
-        LumenRadioAppearance.Trailing, LumenRadioAppearance.Row ->
-            LumenRadioPaint(colors.brandSolid, colors.inkMuted, colors.brandSolid)
+        LumenRadioAppearance.Solid -> LumenRadioPaint(colors.brandSolid, colors.inkSoft, colors.onBrand)
+        LumenRadioAppearance.Ring, LumenRadioAppearance.Trailing, LumenRadioAppearance.Row, LumenRadioAppearance.Tile,
+        LumenRadioAppearance.Icon, LumenRadioAppearance.Horizontal ->
+            LumenRadioPaint(colors.brandSolid, colors.inkSoft, colors.brandSolid)
     }
 
-/** The fill and border of a [LumenRadioAppearance.Row] option. */
+/** Whether [appearance] frames each option as a row, a tile or a card. */
+internal fun lumenRadioIsFramed(appearance: LumenRadioAppearance): Boolean = when (appearance) {
+    LumenRadioAppearance.Row, LumenRadioAppearance.Tile, LumenRadioAppearance.Icon -> true
+    LumenRadioAppearance.Ring, LumenRadioAppearance.Solid, LumenRadioAppearance.Trailing, LumenRadioAppearance.Horizontal -> false
+}
+
+/** Whether [appearance] lays its options out side by side in a wrapping line. */
+internal fun lumenRadioIsWrapping(appearance: LumenRadioAppearance): Boolean = when (appearance) {
+    LumenRadioAppearance.Tile, LumenRadioAppearance.Icon, LumenRadioAppearance.Horizontal -> true
+    LumenRadioAppearance.Ring, LumenRadioAppearance.Solid, LumenRadioAppearance.Trailing, LumenRadioAppearance.Row -> false
+}
+
+/** The narrowest a wrapping radio tile gets before the line wraps. */
+internal val LumenRadioTileMinWidth: Dp = 136.dp
+
+/** The fill and border of a framed radio option, and of a [LumenCheckboxAppearance.Card]. */
 @Immutable
 internal data class LumenRadioRowPaint(val fill: Color, val border: Color)
 
@@ -208,9 +261,22 @@ internal fun lumenRadioRowPaint(colors: LumenColorPalette, selected: Boolean): L
         LumenRadioRowPaint(Color.Transparent, colors.line)
     }
 
-/** The fill, label and indicator colors of one tab. */
+/** The corner shape family of a hand-drawn checkbox box; Material draws the other appearances. */
+internal enum class LumenCheckboxShape { Square, Rounded, Circle }
+
+internal fun lumenCheckboxShape(appearance: LumenCheckboxAppearance): LumenCheckboxShape = when (appearance) {
+    LumenCheckboxAppearance.Rounded -> LumenCheckboxShape.Rounded
+    LumenCheckboxAppearance.Circular -> LumenCheckboxShape.Circle
+    LumenCheckboxAppearance.Solid, LumenCheckboxAppearance.Tinted, LumenCheckboxAppearance.Outlined,
+    LumenCheckboxAppearance.Compact, LumenCheckboxAppearance.Card, LumenCheckboxAppearance.Descriptive -> LumenCheckboxShape.Square
+}
+
+/** The fill, label and indicator colors of one tab; [border] frames only the selected pill. */
 @Immutable
-internal data class LumenTabPaint(val fill: Color, val text: Color, val indicator: Color)
+internal data class LumenTabPaint(val fill: Color, val text: Color, val indicator: Color, val border: Color = Color.Transparent)
+
+/** The alpha of the brand edge around a selected pill tab, as on selected radio rows. */
+internal const val LumenTabPillBorderAlpha: Float = 0.28f
 
 internal fun lumenTabPaint(
     colors: LumenColorPalette,
@@ -230,10 +296,38 @@ internal fun lumenTabPaint(
             text = if (selected) colors.ink else restingText,
             indicator = if (selected) colors.brand else Color.Transparent
         )
+        // A soft pill keeps the selected tab calm beside the panel; brand on brand-soft is the selected list text.
         LumenTabsAppearance.Pill -> LumenTabPaint(
-            fill = if (selected) colors.brandSolid else Color.Transparent,
-            text = if (selected) colors.onBrand else restingText,
-            indicator = Color.Transparent
+            fill = if (selected) colors.brandSoft else Color.Transparent,
+            text = if (selected) colors.brand else restingText,
+            indicator = Color.Transparent,
+            border = if (selected) colors.brand.copy(alpha = LumenTabPillBorderAlpha) else Color.Transparent
         )
     }
 }
+
+/** Whether a tab shows its label: icon-only tabs hide it only when they have an icon to show. */
+internal fun lumenTabShowsLabel(style: LumenTabsStyle, value: String): Boolean =
+    !style.iconOnly || style.icons[value] == null
+
+/** The tab list's spoken name for one tab: the label, then its badge when there is one. */
+internal fun lumenTabAccessibleName(label: String, badge: String?): String =
+    if (badge.isNullOrBlank()) label else "$label, $badge"
+
+/** Which edges of a scrolling tab list fade, telling the reader that more tabs sit past them. */
+@Immutable
+internal data class LumenOverflowCue(val start: Boolean, val end: Boolean)
+
+internal fun lumenOverflowCue(canScrollBackward: Boolean, canScrollForward: Boolean): LumenOverflowCue =
+    LumenOverflowCue(start = canScrollBackward, end = canScrollForward)
+
+/** The width of the fade at an overflowing tab list's edge. */
+internal val LumenOverflowCueWidth: Dp = 24.dp
+
+/** Whether [appearance] scores every mark up to the value, or only the chosen one. */
+internal fun lumenRatingIsActive(appearance: LumenRatingAppearance, option: Int, score: Int): Boolean =
+    when (appearance) {
+        // A numbered scale names one value, so only the chosen number fills.
+        LumenRatingAppearance.Numbers -> option == score
+        LumenRatingAppearance.Stars, LumenRatingAppearance.Hearts -> option <= score
+    }

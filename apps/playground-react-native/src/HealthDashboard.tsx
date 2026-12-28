@@ -152,7 +152,7 @@ const Distribution = ({
               accessible
               testID="health-selected-summary"
             >
-              <LumenBadge tone="accent">{`${selected.count} · ${selected.share}%`}</LumenBadge>
+              <LumenBadge tone="accent">{`${selected.label} · ${selected.count} · ${selected.share}%`}</LumenBadge>
             </View>
           ) : null
         }
@@ -165,21 +165,26 @@ const Distribution = ({
         style={{ gap: theme.spacing.xs }}
         testID="health-category-selector"
       >
-        {ordered.map(metric => {
+        {ordered.map((metric, index) => {
           const isSelected = metric.value === selected?.value
 
           return (
             <LumenListRow
               accessibilityHint="Shows this category's comparison"
-              accessibilityLabel={`${metric.label}, ${metric.count}, ${metric.share}% of the catalog`}
+              accessibilityLabel={`${metric.label}, rank ${index + 1}, ${metric.count}, ${metric.share}% of the catalog`}
               key={metric.value}
               leading={
-                <LumenIcon
-                  color={isSelected ? theme.colors.brand : theme.colors.inkSoft}
-                  decorative
-                  icon={categoryIcons[metric.value]}
-                  size="md"
-                />
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
+                  <LumenText variant="caption" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>
+                    {String(index + 1)}
+                  </LumenText>
+                  <LumenIcon
+                    color={isSelected ? theme.colors.brand : theme.colors.inkSoft}
+                    decorative
+                    icon={categoryIcons[metric.value]}
+                    size="md"
+                  />
+                </View>
               }
               onPress={() => {
                 onSelect(metric.value)
@@ -291,7 +296,7 @@ export const HealthDashboard = ({
           color: theme.colors.inkSoft,
           icon: LumenChartColumnIconGraphic,
           label: 'Average',
-          value: String(average)
+          value: average.toFixed(1)
         }
       ]}
     />

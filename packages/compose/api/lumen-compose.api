@@ -1128,8 +1128,12 @@ public final class com/santi020k/lumen/LumenChartX$Time : com/santi020k/lumen/Lu
 }
 
 public final class com/santi020k/lumen/LumenCheckboxAppearance : java/lang/Enum {
+	public static final field Card Lcom/santi020k/lumen/LumenCheckboxAppearance;
+	public static final field Circular Lcom/santi020k/lumen/LumenCheckboxAppearance;
 	public static final field Compact Lcom/santi020k/lumen/LumenCheckboxAppearance;
+	public static final field Descriptive Lcom/santi020k/lumen/LumenCheckboxAppearance;
 	public static final field Outlined Lcom/santi020k/lumen/LumenCheckboxAppearance;
+	public static final field Rounded Lcom/santi020k/lumen/LumenCheckboxAppearance;
 	public static final field Solid Lcom/santi020k/lumen/LumenCheckboxAppearance;
 	public static final field Tinted Lcom/santi020k/lumen/LumenCheckboxAppearance;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
@@ -2676,9 +2680,12 @@ public final class com/santi020k/lumen/LumenRGBA {
 }
 
 public final class com/santi020k/lumen/LumenRadioAppearance : java/lang/Enum {
+	public static final field Horizontal Lcom/santi020k/lumen/LumenRadioAppearance;
+	public static final field Icon Lcom/santi020k/lumen/LumenRadioAppearance;
 	public static final field Ring Lcom/santi020k/lumen/LumenRadioAppearance;
 	public static final field Row Lcom/santi020k/lumen/LumenRadioAppearance;
 	public static final field Solid Lcom/santi020k/lumen/LumenRadioAppearance;
+	public static final field Tile Lcom/santi020k/lumen/LumenRadioAppearance;
 	public static final field Trailing Lcom/santi020k/lumen/LumenRadioAppearance;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenRadioAppearance;
@@ -3498,6 +3505,28 @@ public final class com/santi020k/lumen/LumenTabsAppearance : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenTabsAppearance;
 	public static fun values ()[Lcom/santi020k/lumen/LumenTabsAppearance;
+}
+
+public final class com/santi020k/lumen/LumenTabsStyle {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/santi020k/lumen/LumenTabsAppearance;Ljava/util/Map;ZLjava/util/Map;Z)V
+	public synthetic fun <init> (Lcom/santi020k/lumen/LumenTabsAppearance;Ljava/util/Map;ZLjava/util/Map;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/santi020k/lumen/LumenTabsAppearance;
+	public final fun component2 ()Ljava/util/Map;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/util/Map;
+	public final fun component5 ()Z
+	public final fun copy (Lcom/santi020k/lumen/LumenTabsAppearance;Ljava/util/Map;ZLjava/util/Map;Z)Lcom/santi020k/lumen/LumenTabsStyle;
+	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenTabsStyle;Lcom/santi020k/lumen/LumenTabsAppearance;Ljava/util/Map;ZLjava/util/Map;ZILjava/lang/Object;)Lcom/santi020k/lumen/LumenTabsStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAppearance ()Lcom/santi020k/lumen/LumenTabsAppearance;
+	public final fun getBadges ()Ljava/util/Map;
+	public final fun getFullWidth ()Z
+	public final fun getIconOnly ()Z
+	public final fun getIcons ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/santi020k/lumen/LumenTag {
@@ -4362,8 +4391,10 @@ public final class com/santi020k/lumen/SecureFormComponentsKt {
 public final class com/santi020k/lumen/SelectionComponentsKt {
 	public static final fun LumenCheckbox (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZZLcom/santi020k/lumen/LumenCheckboxAppearance;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenRadioGroup (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLcom/santi020k/lumen/LumenRadioAppearance;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenRadioGroup (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/util/Map;Landroidx/compose/ui/Modifier;ZLcom/santi020k/lumen/LumenRadioAppearance;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenSegmentedControl (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZZLcom/santi020k/lumen/LumenSegmentedControlAppearance;Ljava/util/Map;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenTabs (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/santi020k/lumen/LumenTabsAppearance;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenTabs (Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lcom/santi020k/lumen/LumenTabsStyle;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/santi020k/lumen/SettingsKt {

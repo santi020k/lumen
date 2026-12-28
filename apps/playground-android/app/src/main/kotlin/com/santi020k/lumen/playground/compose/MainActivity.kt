@@ -1,4 +1,5 @@
-// cspell:words Biblioteca Busca componentes categorías
+// cspell:words Buscar Volver Restablecer filtros Todas Categorías componente componentes
+// cspell:words Biblioteca Busca componentes categorías Vista catálogo Lista Galería
 package com.santi020k.lumen.playground.compose
 
 import android.os.Bundle
@@ -361,7 +362,7 @@ private fun PlaygroundContentBody(
                     query = value
                     if (enhancedDiscovery && value.isNotBlank()) selectedCategory = ALL_CATEGORIES
                 },
-                prompt = "Search components",
+                prompt = tr("Search components", "Buscar componentes"),
                 modifier = fieldModifier
             )
         }
@@ -410,7 +411,7 @@ private fun PlaygroundContentBody(
                         Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                             LumenButton(onClick = { focusedComponent = null }, intent = LumenButtonIntent.Quiet) {
                                 LumenIcon(LumenIcons.ArrowLeft, contentDescription = null)
-                                Text("Back to components")
+                                Text(tr("Back to components", "Volver a los componentes"))
                             }
                             PlaygroundPageHeader(
                                 title = component,
@@ -423,8 +424,8 @@ private fun PlaygroundContentBody(
                             horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
                             LumenText(tr("Library", "Biblioteca"), variant = LumenTextVariant.Title, modifier = Modifier.weight(1f))
                             LumenSegmentedControl(
-                                label = "Catalog view",
-                                options = PlaygroundCatalogView.entries.map { LumenSelectionOption(it.name, it.label) },
+                                label = tr("Catalog view", "Vista del catálogo"),
+                                options = PlaygroundCatalogView.entries.map { LumenSelectionOption(it.name, tr(it.label, it.spanishLabel)) },
                                 value = if (showGallery) "Gallery" else "List",
                                 onValueChange = {
                                     catalogView = it
@@ -446,13 +447,14 @@ private fun PlaygroundContentBody(
 
                 if (enhancedDiscovery && focusedComponent == null) {
                     item {
+                        val categoryLabel = tr("Component categories", "Categorías de componentes")
                         LazyRow(
-                            modifier = Modifier.semantics { contentDescription = "Component categories" },
+                            modifier = Modifier.semantics { contentDescription = categoryLabel },
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             items(listOf(ALL_CATEGORIES) + playgroundSections.map { it.title }) { category ->
                                 LumenChip(
-                                    label = category,
+                                    label = catalogCategoryLabel(category),
                                     selected = category == selectedCategory,
                                     onClick = {
                                         selectedCategory = category
@@ -471,17 +473,20 @@ private fun PlaygroundContentBody(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         LumenText(
-                            "$visibleCount ${if (visibleCount == 1) "component" else "components"}",
+                            tr(
+                                "$visibleCount ${if (visibleCount == 1) "component" else "components"}",
+                                "$visibleCount ${if (visibleCount == 1) "componente" else "componentes"}"
+                            ),
                             modifier = Modifier.weight(1f),
                             variant = LumenTextVariant.Label
                         )
                         if (enhancedDiscovery && filtered) {
                             LumenButton(onClick = resetFilters, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm) {
-                                Text("Reset filters")
+                                Text(tr("Reset filters", "Restablecer filtros"))
                             }
                         } else {
                             LumenText(
-                                if (enhancedDiscovery) "All categories" else "Android · Compose",
+                                if (enhancedDiscovery) tr("All categories", "Todas las categorías") else "Android · Compose",
                                 variant = LumenTextVariant.Caption,
                                 tone = LumenTextTone.Muted
                             )
@@ -518,7 +523,7 @@ private fun PlaygroundContentBody(
                     items(visibleSections, key = { it.title }) { section ->
                         val names = section.names.filter { matchesComponentQuery(it, query) }
                         PlaygroundOpenSection(
-                            title = section.title,
+                            title = catalogCategoryLabel(section.title),
                             subtitle = section.description,
                             count = names.size.toString(),
                             modifier = Modifier.padding(top = LumenSpacing.Sm)
@@ -670,7 +675,7 @@ private fun PlaygroundContentBody(
                             graphic = { LumenIcon(LumenIcons.SearchX, contentDescription = null, size = LumenIconSize.Lg) },
                             actions = {
                                 LumenButton(onClick = resetFilters, intent = LumenButtonIntent.Secondary) {
-                                    Text("Reset filters")
+                                    Text(tr("Reset filters", "Restablecer filtros"))
                                 }
                             }
                         )

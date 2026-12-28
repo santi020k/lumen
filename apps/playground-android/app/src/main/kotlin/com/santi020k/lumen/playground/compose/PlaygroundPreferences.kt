@@ -91,3 +91,18 @@ internal object PlaygroundShortcuts {
 
     private fun encode(shortcuts: List<PlaygroundShortcut>): String = shortcuts.joinToString(SEPARATOR.toString()) { it.id }
 }
+
+// Translate display text only. Search, saved selections and deep links use catalog keys.
+// cspell:words Todos Fundamentos Acciones Formularios Estados Datos Navegación
+@Composable
+internal fun catalogCategoryLabel(key: String): String = tr(key, when (key) {
+    ALL_CATEGORIES -> "Todos"
+    "Foundations" -> "Fundamentos"
+    "Actions" -> "Acciones"
+    "Forms" -> "Formularios"
+    "Feedback" -> "Estados"
+    "Data" -> "Datos"
+    "AI" -> "IA"
+    "Navigation" -> "Navegación"
+    else -> key
+})

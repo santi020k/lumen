@@ -510,6 +510,46 @@ LumenTextField("Name", text: $name, appearance: .minimal)
 | `LumenRating`           | `.stars`, `.hearts`, `.numbers`              | `.numbers` highlights only the chosen score.                                                                                           |
 | `LumenTextField`        | `.outlined`, `.filled`, `.minimal`           | These set the field's `LumenFieldVariant` (`.outline`, `.filled` or `.underline`) and override `lumenFieldVariant(_:)` for that field. |
 
+Empty checkboxes and radio marks both draw a muted-ink edge, so an unselected option stays visible
+next to divider lines. A stepped slider draws its thumb on the nearest step; format `valueLabel`
+from `LumenSlider.displayedValue(_:in:step:)` so the label moves with the thumb. A tab list that
+overflows scrolls and fades the edge that has more tabs past it.
+
+#### SwiftUI variants
+
+SwiftUI adds variants as modifiers, so they combine with any `appearance` and existing
+initializers keep their signatures. Every variant keeps a 44-point target and the theme tokens.
+
+```swift
+LumenCheckbox("Email updates", isChecked: $subscribed, description: "Weekly summary")
+    .markShape(.circular)
+    .layout(.card)
+LumenRadioGroup("Plan", selection: $plan, options: plans.map { plan in
+    LumenSelectionOption(plan.title, value: plan.id).icon { Image(systemName: plan.symbol) }
+})
+.layout(.tiles)
+LumenTabs("Mail", selection: $box, options: [
+    LumenSelectionOption("Inbox", value: .inbox).icon { Image(systemName: "tray") }.badge("3"),
+    LumenSelectionOption("Sent", value: .sent).icon { Image(systemName: "arrow.up") },
+]) { box in MailList(box) }
+.tabLabels(.iconAndTitle)
+.fillsWidth()
+LumenTextField("Project name", text: $name).persistentLabel(placeholder: "Atlas")
+```
+
+| Modifier                                       | Values                                         | Notes                                                                                                            |
+| ---------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `LumenCheckbox.markShape(_:)`                  | `.square` (default), `.rounded`, `.circular`   | The mark keeps its size, so rows still line up.                                                                  |
+| `LumenCheckbox.layout(_:)`                     | `.inline` (default), `.card`, `.row`           | `.card` is a selectable card that tints when checked; `.row` puts the mark at the trailing edge over a hairline. |
+| `LumenRadioGroup.layout(_:)`                   | `.vertical` (default), `.horizontal`, `.tiles` | `.horizontal` stacks when it doesn't fit or at accessibility sizes. Tiles show the option icon above the title.  |
+| `LumenSelectionOption.icon(_:)`                | Any view                                       | Drawn by radio groups and by tabs with an icon label style. The title stays the accessible name.                 |
+| `LumenSelectionOption.badge(_:)`               | A short string                                 | Tabs draw it after the title and read it after the selection state.                                              |
+| `LumenTabs.tabLabels(_:)`                      | `.title` (default), `.icon`, `.iconAndTitle`   | Icon-only tabs are at least 44 points wide. Tabs without an icon keep their title.                               |
+| `LumenTabs.fillsWidth(_:)`                     | `Bool`                                         | Tabs share the offered width equally and still scroll when they don't fit.                                       |
+| `LumenTextField.persistentLabel(placeholder:)` | An optional placeholder                        | Keeps the title above the field while it holds text. The placeholder uses muted ink for contrast.                |
+
+These variants are SwiftUI-only for now; Compose and React Native keep the shared `appearance` cases.
+
 ### Native composition
 
 Selection controls also use native localization keys for their accessibility state values.

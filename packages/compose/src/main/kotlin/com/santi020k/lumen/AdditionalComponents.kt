@@ -692,9 +692,12 @@ private fun LumenSliderControl(
         }
         val slider = remember(stepCount, valueRange) { SliderState(value, stepCount, valueRange) }
         slider.value = value.coerceIn(valueRange.start, valueRange.endInclusive)
+        // A stepped slider reports the stop the thumb shows, so the caller's value label never lags it.
+        val report: (Float) -> Unit = if (tracking) editing::change else onValueChange
+        val reportStop: (Float) -> Unit = { raw -> report(lumenSliderStepValue(raw, valueRange, stepCount)) }
         Slider(
             state = slider,
-            onValueChange = if (tracking) editing::change else onValueChange,
+            onValueChange = if (stepCount > 0) reportStop else report,
             onValueChangeFinished = if (tracking) editing::finish else null,
             enabled = enabled,
             interactionSource = interaction,

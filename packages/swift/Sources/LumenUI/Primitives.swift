@@ -1022,6 +1022,19 @@ public struct LumenTextField: View {
     private let size: LumenControlSize
     private let title: LumenTextContent
     private let appearance: LumenTextFieldAppearance?
+    private var keepsLabel = false
+    private var placeholder: LumenTextContent?
+
+    /// Keeps the title visible above the field while it holds text, instead of only as the
+    /// placeholder that typing hides. `placeholder` then fills the empty field, such as an example
+    /// value; nil leaves the empty field blank, so the title isn't drawn twice. The title stays the
+    /// accessible name either way. Off by default.
+    public func persistentLabel(placeholder: String? = nil) -> Self {
+        var copy = self
+        copy.keepsLabel = true
+        copy.placeholder = placeholder.map(LumenTextContent.verbatim)
+        return copy
+    }
 
     public init(
         _ title: String,
@@ -1109,11 +1122,19 @@ public struct LumenTextField: View {
 
     public var body: some View {
         Group {
-            if characterCount.max != nil {
+            if characterCount.max != nil || keepsLabel {
                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                    if keepsLabel {
+                        // The field already speaks the title as its name.
+                        title.text.lumenFieldLabel()
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityHidden(true)
+                    }
                     field
-                    LumenCharacterCountCaption(snapshot: characterCount, label: countLabel)
-                        .modifier(LumenFieldCellInset())
+                    if characterCount.max != nil {
+                        LumenCharacterCountCaption(snapshot: characterCount, label: countLabel)
+                            .modifier(LumenFieldCellInset())
+                    }
                 }
             } else {
                 field
@@ -1123,11 +1144,20 @@ public struct LumenTextField: View {
         .modifier(LumenTextFieldAppearanceModifier(appearance: appearance))
     }
 
+    /// The empty-field prompt in muted ink, which keeps the placeholder readable against every field
+    /// look instead of the system's fainter placeholder gray.
+    private var prompt: Text? {
+        let content: LumenTextContent? = keepsLabel ? placeholder : title
+        guard let content else { return nil }
+        return LumenFieldPrompt.text(content.text, color: theme.colors.inkMuted)
+    }
+
     private var field: some View {
         let state = LumenFieldState(focused: focused, invalid: validationMessage != nil, readOnly: readOnly,
                                     disabled: !isEnabled)
 
-        return TextField(text: lumenEditableTextBinding($text, readOnly: readOnly, enabled: isEnabled)) {
+        return TextField(text: lumenEditableTextBinding($text, readOnly: readOnly, enabled: isEnabled),
+                         prompt: prompt ?? Text(verbatim: "")) {
             title.text
         }
             .textFieldStyle(.plain)
@@ -1139,6 +1169,17 @@ public struct LumenTextField: View {
             .accessibilityValue(Text(verbatim: text))
             .modifier(LumenFieldValueInset())
             .modifier(LumenFieldFrame(state, minHeight: LumenFieldMetrics.minHeight(size, density: density)))
+    }
+}
+
+/// Placeholder text colored where the platform lets a prompt carry a foreground style; earlier
+/// systems keep the system placeholder color.
+enum LumenFieldPrompt {
+    static func text(_ text: Text, color: Color) -> Text {
+        if #available(iOS 17, macOS 14, tvOS 17, watchOS 10, visionOS 1, *) {
+            return text.foregroundStyle(color)
+        }
+        return text
     }
 }
 

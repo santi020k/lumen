@@ -132,7 +132,7 @@ import { AdaptiveModalExample, EntranceExample, ScreenExample } from './AppStruc
 import { catalogParityExamples } from './CatalogParityExamples'
 import { useDemoArt } from './demo-art'
 import { EmbeddedShowcase } from './EmbeddedShowcase'
-import { GalleryAppearance, GalleryControl, GalleryPreview } from './GalleryControls'
+import { GalleryAppearance, GalleryPreview } from './GalleryControls'
 import { hasAppearance } from './gallery-appearances'
 import { MediaWorkspaceExamples } from './MediaWorkspaceExamples'
 import {
@@ -1052,28 +1052,36 @@ interface GalleryCardProps {
 /** One live highlight: the interactive example in place, with a route to its full detail page. */
 const GalleryCard = ({ children, focusRef, name, onOpen, twoUp }: GalleryCardProps): ReactElement => {
   const theme = useLumenTheme()
-  const [index, select] = useState(0)
+  const [expanded, expand] = useState(false)
+  const details = (
+    <LumenIconButton
+      icon={LumenChevronRightIconGraphic}
+      label={`Open ${name} details`}
+      intent="quiet"
+      onPress={onOpen}
+      ref={focusRef}
+      size="sm"
+    />
+  )
   return (
     <LumenCard
       padding="md"
-      style={[styles.galleryCard, twoUp && styles.galleryCardTwoUp, { gap: theme.spacing.sm }]}
+      style={[styles.galleryCard, twoUp && !expanded && styles.galleryCardTwoUp, { gap: theme.spacing.sm }]}
       testID={`gallery-card-${getComponentSlug(name)}`}
     >
-      <View style={styles.galleryCardHeader}>
-        <LumenText accessibilityRole="header" style={{ flexShrink: 1 }} variant="label">
-          {name}
-        </LumenText>
-        {hasAppearance(name) && <GalleryAppearance name={name} index={index} select={select} />}
-        <LumenIconButton
-          icon={LumenChevronRightIconGraphic}
-          label={`Open ${name} details`}
-          intent="quiet"
-          onPress={onOpen}
-          ref={focusRef}
-          size="sm"
-        />
-      </View>
-      {hasAppearance(name) ? <GalleryControl name={name} index={index} /> : children}
+      {hasAppearance(name) ? (
+        <GalleryAppearance name={name} expanded={expanded} expand={expand} details={details} />
+      ) : (
+        <>
+          <View style={styles.galleryCardHeader}>
+            <LumenText accessibilityRole="header" style={{ flexShrink: 1 }} variant="label">
+              {name}
+            </LumenText>
+            {details}
+          </View>
+          {children}
+        </>
+      )}
     </LumenCard>
   )
 }
@@ -1274,7 +1282,8 @@ export const ComponentsScreen = ({
   }
 
   // Search always lists matching names, so the live gallery shows only while browsing without a query.
-  const galleryActive = !embedded && !focusedComponent && browseMode === 'gallery' && query.trim().length === 0
+  const galleryMode = !embedded && browseMode === 'gallery' && query.trim().length === 0
+  const galleryActive = galleryMode && !focusedComponent
   const galleryNames = getGalleryComponentNames(selectedCategory)
 
   useEffect(() => {
@@ -2591,19 +2600,26 @@ export const ComponentsScreen = ({
           />
         </Visibility>
 
-        {galleryActive && (
-          <CatalogGallery
-            category={selectedCategory}
-            onBrowseCategory={category => {
-              changeBrowseMode('list')
+        {/* Keep live values and the previous scroll target while a full demo is open. */}
+        {galleryMode && (
+          <View
+            style={galleryActive ? undefined : { display: 'none' }}
+            accessibilityElementsHidden={!galleryActive}
+            importantForAccessibility={galleryActive ? 'auto' : 'no-hide-descendants'}
+          >
+            <CatalogGallery
+              category={selectedCategory}
+              onBrowseCategory={category => {
+                changeBrowseMode('list')
 
-              selectCategory(category)
-            }}
-            onOpenComponent={openComponent}
-            originName={originName}
-            originRef={originRef}
-            renderExample={renderGalleryExample}
-          />
+                selectCategory(category)
+              }}
+              onOpenComponent={openComponent}
+              originName={originName}
+              originRef={originRef}
+              renderExample={renderGalleryExample}
+            />
+          </View>
         )}
         {!galleryActive && !embedded && !focusedComponent && (
           <CatalogGroups

@@ -1,4 +1,5 @@
 // cspell:words Capacidad Biblioteca Encuentra componente abre ejemplo interactivo como
+// cspell:words Sección aplicación Interfaz Relojes Buscar componentes Borrar búsqueda Categoría Volver Restablecer filtros encontraron Prueba otro nombre restablece catálogo Usar tema claro oscuro
 import Foundation
 import LumenFonts
 import LumenIcons
@@ -147,6 +148,7 @@ struct ComponentsCatalogView: View {
     @State private var accessibilityReviewed = false
     @State private var componentSearch = ""
     @State private var focusedComponent: String? = nil
+    @State private var galleryStates: [String: PlaygroundGallerySampleState] = [:]
     @State private var playgroundSection = PlaygroundCatalogSection.appUI
     @State private var wearablePreview = PlaygroundWearablePreviewState()
     @State private var disclosureExpanded = true
@@ -232,11 +234,11 @@ struct ComponentsCatalogView: View {
             LazyVStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
                 if !isDeterministicFilter {
                     LumenSegmentedControl(
-                        "Playground section",
+                        locale.text("Playground section", "Sección de la aplicación"),
                         selection: $playgroundSection,
                         options: [
-                            LumenSelectionOption("App UI", value: .appUI),
-                            LumenSelectionOption("Wearables", value: .wearables)
+                            LumenSelectionOption(locale.text("App UI", "Interfaz"), value: .appUI),
+                            LumenSelectionOption(locale.text("Wearables", "Relojes"), value: .wearables)
                         ]
                     )
                     .accessibilityIdentifier("playground-section")
@@ -257,7 +259,8 @@ struct ComponentsCatalogView: View {
         if isDeterministicFilter {
             VStack(alignment: .leading, spacing: LumenSpacing.lg) {
                 hero
-                LumenSearchField("Search components", text: $query)
+                LumenSearchField(locale.text("Search components", "Buscar componentes"), text: $query,
+                             clearLabel: locale.text("Clear search", "Borrar búsqueda"))
                 catalogCountRow
             }
         } else if let focusedComponent {
@@ -270,6 +273,7 @@ struct ComponentsCatalogView: View {
             componentExamples
         } else if browseMode == .gallery {
             PlaygroundComponentGallery(
+                cardStates: $galleryStates,
                 names: componentNames.filter(isVisible),
                 open: { focusedComponent = $0 },
                 showList: { browseMode = .list }
@@ -280,11 +284,12 @@ struct ComponentsCatalogView: View {
 
         if visibleCount == 0 {
             LumenEmptyState(
-                "No matching component",
+                LocalizedStringKey(locale.text("No matching component", "No se encontraron componentes")),
                 icon: .searchX,
-                description: "Try another component name or reset the catalog."
+                description: LocalizedStringKey(locale.text("Try another component name or reset the catalog.",
+                                                           "Prueba otro nombre o restablece el catálogo."))
             ) {
-                LumenButton("Reset filters", intent: .secondary) {
+                LumenButton(.verbatim(locale.text("Reset filters", "Restablecer filtros")), intent: .secondary) {
                     resetFilters()
                 }
             }
@@ -346,7 +351,7 @@ struct ComponentsCatalogView: View {
 
     private func focusedHeader(_ name: String) -> some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            LumenButton("Back to components", intent: .quiet, size: .sm) {
+            LumenButton(.verbatim(locale.text("Back to components", "Volver a los componentes")), intent: .quiet, size: .sm) {
                 focusedComponent = nil
             }
             // Hardware keyboards on iPad and Mac return to the directory with Command-[.
@@ -369,7 +374,7 @@ struct ComponentsCatalogView: View {
             let names = componentNames.filter { category.contains($0) && isVisible($0) }
             if !names.isEmpty {
                 VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                    LumenSectionHeader(LocalizedStringKey(category.title))
+                    LumenSectionHeader(LocalizedStringKey(category.localizedTitle(locale)))
                     LumenCard(padding: .none, radius: .lg) {
                         LazyVGrid(
                             columns: Array(repeating: GridItem(.flexible(minimum: 0), spacing: 0), count: columns),
@@ -414,7 +419,8 @@ struct ComponentsCatalogView: View {
                     browseModeControl
                 }
             }
-            LumenSearchField("Search components", text: $query)
+            LumenSearchField(locale.text("Search components", "Buscar componentes"), text: $query,
+                             clearLabel: locale.text("Clear search", "Borrar búsqueda"))
             categoryChips
             catalogCountRow
         }
@@ -446,7 +452,7 @@ struct ComponentsCatalogView: View {
             HStack(spacing: LumenSpacing.sm) {
                 ForEach([PlaygroundComponentCategory.all] + PlaygroundCatalog.liveCategories) { category in
                     LumenChip(
-                        LocalizedStringKey(category.title),
+                        LocalizedStringKey(category.localizedTitle(locale)),
                         selected: selectedCategory == category,
                         onPress: { selectedCategory = category }
                     )
@@ -457,7 +463,7 @@ struct ComponentsCatalogView: View {
         }
         .padding(.horizontal, -inset)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Category")
+        .accessibilityLabel(Text(verbatim: locale.text("Category", "Categoría")))
     }
 
     private func resetFilters() {
@@ -467,13 +473,14 @@ struct ComponentsCatalogView: View {
 
     private var catalogCountRow: some View {
         HStack(alignment: .center, spacing: LumenSpacing.md) {
-            LumenText("\(visibleCount) \(visibleCount == 1 ? "component" : "components")", variant: .label)
+            let unit = visibleCount == 1 ? locale.text("component", "componente") : locale.text("components", "componentes")
+            LumenText(.verbatim("\(visibleCount) \(unit)"), variant: .label)
             Spacer(minLength: LumenSpacing.sm)
             if !isDeterministicFilter, !query.isEmpty || selectedCategory != .all {
-                LumenButton("Reset filters", intent: .quiet, size: .sm) { resetFilters() }
+                LumenButton(.verbatim(locale.text("Reset filters", "Restablecer filtros")), intent: .quiet, size: .sm) { resetFilters() }
             } else {
                 LumenText(
-                    selectedCategory == .all ? "iOS · iPadOS · macOS" : LocalizedStringKey(selectedCategory.title),
+                    selectedCategory == .all ? "iOS · iPadOS · macOS" : LocalizedStringKey(selectedCategory.localizedTitle(locale)),
                     variant: .caption,
                     tone: .muted
                 )
@@ -484,7 +491,8 @@ struct ComponentsCatalogView: View {
     private var themeButton: some View {
         LumenIconButton(
             name: theme.scheme == .dark ? .sun : .moon,
-            label: theme.scheme == .dark ? "Use light theme" : "Use dark theme"
+            label: .verbatim(theme.scheme == .dark ? locale.text("Use light theme", "Usar tema claro")
+                                                      : locale.text("Use dark theme", "Usar tema oscuro"))
         ) {
             themePreference = theme.scheme == .dark ? .light : .dark
         }

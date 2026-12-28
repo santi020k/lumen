@@ -1,4 +1,4 @@
-// cspell:words Galería
+// cspell:words Galería Selección Campos Acciones
 @testable import LumenApplePlayground
 import LumenUI
 import Testing
@@ -63,6 +63,39 @@ struct PlaygroundHealthSummaryTests {
         #expect(sample.category(for: LumenChartSelection(seriesID: "components", x: .number(3))) == nil)
     }
 
+    @Test("ranking puts the largest category first and keeps catalog order for ties")
+    func ranking() {
+        let summary = PlaygroundHealthSummary(entries: [
+            .init(category: .ai, count: 10),
+            .init(category: .forms, count: 40),
+            .init(category: .navigation, count: 10),
+            .init(category: .actions, count: 20)
+        ])
+        #expect(summary.rankedEntries.map(\.category) == [.forms, .actions, .ai, .navigation])
+        #expect(summary.rank(of: .forms) == 1)
+        #expect(summary.rank(of: .navigation) == 4)
+        #expect(summary.rank(of: .data) == nil)
+        #expect(summary.entries.map(\.category) == [.ai, .forms, .navigation, .actions])
+    }
+
+    @Test("average differences keep one decimal place")
+    func decimalDifferences() {
+        let summary = PlaygroundHealthSummary(entries: [
+            .init(category: .forms, count: 7),
+            .init(category: .actions, count: 4),
+            .init(category: .ai, count: 4)
+        ])
+        #expect(summary.average == 5)
+        let uneven = PlaygroundHealthSummary(entries: [
+            .init(category: .forms, count: 8),
+            .init(category: .actions, count: 3),
+            .init(category: .ai, count: 3)
+        ])
+        #expect(uneven.average == 4.7)
+        #expect(uneven.differenceFromAverage(.forms) == 3.3)
+        #expect(uneven.differenceFromAverage(.ai) == -1.7)
+    }
+
     @Test("an empty summary stays at zero instead of dividing by zero")
     func emptySummary() {
         let empty = PlaygroundHealthSummary(entries: [])
@@ -103,6 +136,61 @@ struct PlaygroundGalleryTests {
                      "Toggle group", "Rating", "Slider", "Text field"] {
             #expect(PlaygroundGallery.hasLiveSample(name))
         }
+    }
+
+    @Test("every style list starts with the default look and has unique ids")
+    func styleLists() {
+        for name in PlaygroundGallery.liveSamples {
+            let styles = PlaygroundGallery.styles(for: name)
+            guard !styles.isEmpty else { continue }
+            #expect(styles.first == .standard, "\(name) doesn't start with the default")
+            #expect(Set(styles.map(\.id)).count == styles.count, "\(name) repeats a style")
+            #expect(styles.allSatisfy { !$0.english.isEmpty && !$0.spanish.isEmpty })
+        }
+        #expect(PlaygroundGallery.styles(for: "Badge").isEmpty)
+    }
+
+    @Test("style lists expose every cross-platform appearance and the SwiftUI variants")
+    func styleCoverage() {
+        func ids(_ name: String) -> Set<String> { Set(PlaygroundGallery.styles(for: name).map(\.id)) }
+        #expect(Set(LumenCheckboxAppearance.allCases.map(\.rawValue)).isSubset(of: ids("Checkbox")))
+        #expect(ids("Checkbox").isSuperset(of: ["rounded", "circular", "card", "row"]))
+        #expect(Set(LumenRadioGroupAppearance.allCases.map(\.rawValue)).isSubset(of: ids("Radio group")))
+        #expect(ids("Radio group").isSuperset(of: ["icons", "horizontal", "tiles"]))
+        #expect(Set(LumenTabsAppearance.allCases.map(\.rawValue)).isSubset(of: ids("Tabs")))
+        #expect(ids("Tabs").isSuperset(of: ["icon", "iconAndTitle", "badge", "fullWidth"]))
+        #expect(Set(LumenSegmentedControlAppearance.allCases.map(\.rawValue)).isSubset(of: ids("Segmented control")))
+        #expect(Set(LumenToggleAppearance.allCases.map(\.rawValue)).isSubset(of: ids("Toggle")))
+        #expect(Set(LumenToggleGroupAppearance.allCases.map(\.rawValue)).isSubset(of: ids("Toggle group")))
+        #expect(Set(LumenSliderAppearance.allCases.map(\.rawValue)).isSubset(of: ids("Slider")))
+        #expect(Set(LumenRatingAppearance.allCases.map(\.rawValue)).isSubset(of: ids("Rating")))
+        #expect(Set(LumenTextFieldAppearance.allCases.map(\.rawValue)).isSubset(of: ids("Text field")))
+        #expect(ids("Text field").contains("persistentLabel"))
+    }
+
+    @Test("the style position reads in both languages and clamps")
+    func stylePosition() {
+        #expect(PlaygroundGallery.position(1, of: 9, locale: .english) == "2 of 9")
+        #expect(PlaygroundGallery.position(1, of: 9, locale: .spanish) == "2 de 9")
+        #expect(PlaygroundGallery.position(20, of: 4, locale: .english) == "4 of 4")
+        #expect(PlaygroundGallery.position(-1, of: 4, locale: .english) == "1 of 4")
+    }
+
+    @Test("a card's sample state reports changes and resets to the initial state")
+    func sampleState() {
+        var state = PlaygroundGallerySampleState.initial
+        #expect(!state.isModified)
+        state.style = 2
+        state.rating = 1
+        #expect(state.isModified)
+        state = .initial
+        #expect(!state.isModified)
+    }
+
+    @Test("the compare panel offers three sets with Spanish titles")
+    func comparisonSets() {
+        #expect(PlaygroundGalleryComparison.allCases.count == 3)
+        #expect(PlaygroundGalleryComparison.allCases.map { $0.title(.spanish) } == ["Selección", "Campos", "Acciones"])
     }
 
     @Test("a filtered search keeps only matching sections")
