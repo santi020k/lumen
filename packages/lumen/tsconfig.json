@@ -5,8 +5,10 @@
     "outDir": "dist",
     "rootDir": "../../",
     "paths": {
+      "@santi020k/lumen-astro/form-controls": ["../astro/form-controls.ts"],
       "@santi020k/lumen-astro": ["../astro/index.ts"],
       "@santi020k/lumen-astro/search-dialog": ["../astro/search-dialog.ts"],
+      "@santi020k/lumen-react/form-controls": ["../react/src/form-controls.tsx"],
       "@santi020k/lumen-react": ["../react/src/index.ts"],
       "@santi020k/lumen-react/server": ["../react/src/server.ts"],
       "@santi020k/lumen-elements/define": ["../elements/src/define.ts"],

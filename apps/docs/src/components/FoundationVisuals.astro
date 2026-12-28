@@ -1,8 +1,9 @@
 ---
-import { Badge, Button, Card, Field, Input, Label, Link, Stack } from '@santi020k/lumen-astro'
-import { example } from '../data/snippets/foundation-visuals'
+import { Card, Link } from '@santi020k/lumen-astro'
 import CodeBlock from './CodeBlock.astro'
 import FoundationScaleExamples from './FoundationScaleExamples.astro'
+import FoundationSettings from './FoundationSettings.astro'
+import example from './FoundationSettings.astro?raw'
 
 const roles = [
   ['canvas', 'Page background'],
@@ -42,28 +43,16 @@ const roles = [
   <div class="docs-section-heading">
     <p>From tokens to a screen</p>
     <h2 id="composition-in-use-title">Let each layer own its space</h2>
-    <p>Card owns padding. Stack separates groups. Field keeps its label and input together.</p>
+    <p>Card owns padding. Form spaces the controls. TextField connects its label and input.</p>
   </div>
   <div class="foundation-composition">
     <figure>
-      <Card>
-        <Stack gap="group">
-          <Badge class="foundation-composition__badge" variant="outline">Workspace settings</Badge>
-          <Field>
-            <Label for="foundation-workspace">Workspace name</Label>
-            <Input id="foundation-workspace" value="Lumen Labs" />
-          </Field>
-          <Stack direction="horizontal" gap="related" wrap>
-            <Button type="button">Save changes</Button>
-            <Button type="button" variant="outline">Cancel</Button>
-          </Stack>
-        </Stack>
-      </Card>
+      <FoundationSettings />
       <figcaption>Illustrative layout · buttons do not save data. Copy the composition and connect your application behavior.</figcaption>
     </figure>
     <CodeBlock code={example} lang="astro" title="Compose a settings panel" />
   </div>
-  <p class="foundation-caption"><Link href="/docs/components/stack">Explore Stack spacing</Link> or <Link href="/docs/theme-playground">build a theme in the interactive lab</Link>.</p>
+  <p class="foundation-caption"><Link href="/docs/forms">Explore form presets</Link> or <Link href="/docs/theme-playground">build a theme in the interactive lab</Link>.</p>
 </section>
 
 <FoundationScaleExamples />
@@ -77,6 +66,5 @@ const roles = [
   .foundation-caption { margin-top: 1rem; }
   .foundation-composition { display: grid; align-items: start; gap: 1.5rem; min-width: 0; }
   figure { display: grid; gap: 1rem; margin: 0; min-width: 0; }
-  :global(.foundation-composition__badge) { width: fit-content; }
   @media (min-width: 64rem) { .foundation-composition { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 </style>

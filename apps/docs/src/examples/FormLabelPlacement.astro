@@ -1,18 +1,15 @@
 ---
-import { Field, Form, Input, Label, Stack, Textarea } from '@santi020k/lumen-astro'
+import { Form, Stack } from '@santi020k/lumen-astro'
+import { TextareaField, TextField } from '@santi020k/lumen-astro/form-controls'
 ---
 
 <Stack gap="xl">
-  <Form aria-label="Labels inside the field" labelPlacement="inside">
-    <Field><Label for="inside-name">Full name</Label><Input id="inside-name" name="name" value="Ada Lovelace" /></Field>
-    <Field><Label for="inside-notes">Delivery notes</Label><Textarea id="inside-notes" name="notes" /></Field>
+  <Form preset="soft" aria-label="Labels inside the field" labelPlacement="inside">
+    <TextField label="Full name" id="inside-name" name="name" value="Ada Lovelace" />
+    <TextareaField label="Delivery notes" id="inside-notes" name="notes" />
   </Form>
   <Form aria-label="Labels beside the field" fieldVariant="filled" labelPlacement="start">
-    <Field><Label for="start-name">Full name</Label><Input id="start-name" name="name" value="Ada Lovelace" /></Field>
-    <Field>
-      <Label for="start-email">Email</Label>
-      <Input aria-describedby="start-email-hint" id="start-email" name="email" type="email" />
-      <p data-ui-field-hint id="start-email-hint">We only use this for receipts.</p>
-    </Field>
+    <TextField label="Full name" id="start-name" name="name" value="Ada Lovelace" />
+    <TextField label="Email" name="email" type="email" hint="We only use this for receipts." />
   </Form>
 </Stack>

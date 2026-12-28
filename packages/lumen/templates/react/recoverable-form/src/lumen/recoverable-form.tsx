@@ -22,12 +22,12 @@ import {
   type LumenFormIssue,
   RadioGroup,
   Stepper,
-  Textarea,
   useLumenAsyncCheck,
   useLumenBeforeUnload,
   useLumenFormSteps,
   useLumenFormWorkflow
 } from '@santi020k/lumen-react'
+import { TextareaField, TextField } from '@santi020k/lumen-react/form-controls'
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 import {
@@ -631,6 +631,7 @@ const ProjectRequest = ({
         />
 
         <Form
+          preset="soft"
           {...workflow.formProps}
           aria-labelledby={titleId}
           className="lumen-recoverable-form__form"
@@ -715,17 +716,13 @@ const ProjectRequest = ({
               </p>
               <FieldError id={`${id}-projectName-error`} message={errorFor('projectName')} />
             </Field>
-            <Field controlId={`${id}-summary`} invalid={Boolean(errorFor('summary'))}>
-              <Label htmlFor={`${id}-summary`}>What should it achieve?</Label>
-              <Textarea
-                aria-describedby={`${id}-summary-error`}
-                aria-invalid={errorFor('summary') ? true : undefined}
-                id={`${id}-summary`}
-                maxLength={2000}
-                name="summary"
-              />
-              <FieldError id={`${id}-summary-error`} message={errorFor('summary')} />
-            </Field>
+            <TextareaField
+              error={errorFor('summary')}
+              id={`${id}-summary`}
+              label="What should it achieve?"
+              maxLength={2000}
+              name="summary"
+            />
           </fieldset>
 
           <fieldset
@@ -755,19 +752,15 @@ const ProjectRequest = ({
               ))}
             </RadioGroup>
             <FieldError id={`${id}-timeline-error`} message={errorFor('timeline')} />
-            <Field controlId={`${id}-contactEmail`} invalid={Boolean(errorFor('contactEmail'))}>
-              <Label htmlFor={`${id}-contactEmail`}>Contact email</Label>
-              <Input
-                aria-describedby={`${id}-contactEmail-error`}
-                aria-invalid={errorFor('contactEmail') ? true : undefined}
-                autoComplete="email"
-                id={`${id}-contactEmail`}
-                name="contactEmail"
-                required
-                type="email"
-              />
-              <FieldError id={`${id}-contactEmail-error`} message={errorFor('contactEmail')} />
-            </Field>
+            <TextField
+              autoComplete="email"
+              error={errorFor('contactEmail')}
+              id={`${id}-contactEmail`}
+              label="Contact email"
+              name="contactEmail"
+              required
+              type="email"
+            />
           </fieldset>
 
           <fieldset

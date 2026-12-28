@@ -1,12 +1,11 @@
 export const nativeExample = `---
-import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-astro'
+import { Button, ErrorSummary, Form } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 ---
 
-<Form action="/profile" method="POST">
+<Form id="profile" preset="soft" action="/profile" method="POST">
   <ErrorSummary />
-  <Field label="Email" name="email" hint="We send receipts here." required>
-    {(control) => <Input {...control} type="email" />}
-  </Field>
+  <TextField label="Email" name="email" type="email" hint="We send receipts here." required />
   <Button type="submit">Save profile</Button>
 </Form>`
 
@@ -19,16 +18,15 @@ document.addEventListener(lumenFormSubmitEventName, event => {
   if (detail?.form.id === 'profile') detail.waitUntil(saveProfile(detail.values))
 })`
 
-export const reactExample = `import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-react'
+export const reactExample = `import { Button, ErrorSummary, Form } from '@santi020k/lumen-react'
+import { TextField } from '@santi020k/lumen-react/form-controls'
 
 export const ProfileForm = () => (
-  <Form submit={async values => saveProfile(values)}>
+  <Form preset="soft" submit={async values => saveProfile(values)}>
     {({ pending }) => (
       <>
         <ErrorSummary />
-        <Field hint="We send receipts here." label="Email" name="email" required>
-          <Input type="email" />
-        </Field>
+        <TextField label="Email" name="email" type="email" hint="We send receipts here." required />
         <Button loading={pending} type="submit">Save profile</Button>
       </>
     )}
@@ -49,19 +47,18 @@ if (form) {
 }`
 
 export const schemaExample = `import { createLumenSchemaValidator } from '@santi020k/lumen-core'
-import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-react'
+import { Button, ErrorSummary, Form } from '@santi020k/lumen-react'
+import { FieldRow, TextField } from '@santi020k/lumen-react/form-controls'
 
 const validateTrip = createLumenSchemaValidator(tripSchema)
 
 export const TripForm = () => (
-  <Form submit={saveTrip} validate={validateTrip}>
+  <Form preset="default" submit={saveTrip} validate={validateTrip}>
     <ErrorSummary />
-    <Field label="Start" name="start" required>
-      <Input type="date" />
-    </Field>
-    <Field label="End" name="end" required>
-      <Input type="date" />
-    </Field>
+    <FieldRow>
+      <TextField label="Start" name="start" type="date" required />
+      <TextField label="End" name="end" type="date" required />
+    </FieldRow>
     <Button type="submit">Save trip</Button>
   </Form>
 )`
@@ -71,4 +68,4 @@ import { Form } from '@santi020k/lumen-astro'
 import { resolveLumenValidationMessages } from '@santi020k/lumen-core'
 ---
 
-<Form lang="es" messages={resolveLumenValidationMessages('es')}>…</Form>`
+<Form preset="elevated" lang="es" messages={resolveLumenValidationMessages('es')}>…</Form>`

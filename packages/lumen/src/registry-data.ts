@@ -250,7 +250,7 @@ export const lumenRegistry = {
       name: 'support-feedback',
       description: 'A feedback form with a required message and application-owned POST endpoint',
       type: 'recipe',
-      components: ['Button', 'Field', 'FieldError', 'Label', 'SectionHeader', 'Textarea'],
+      components: ['Button', 'Field', 'FieldError', 'Form', 'Label', 'SectionHeader', 'Textarea'],
       files: ['docs/form-recipes.md'],
       setup: {
         astro: {
@@ -382,6 +382,8 @@ export const lumenRegistry = {
         'CardContent',
         'CardFooter',
         'Field',
+        'FieldError',
+        'Form',
         'Input',
         'Label',
         'Stack'
@@ -707,6 +709,8 @@ export const lumenRegistry = {
         'Card',
         'Stepper',
         'Field',
+        'Form',
+        'FormActions',
         'Label',
         'Input',
         'InputOTP',
@@ -1118,7 +1122,7 @@ export const lumenRegistry = {
       name: 'guided-onboarding',
       description: 'Multi-step workspace setup wizard with stepper, name field, review step and done state',
       type: 'recipe',
-      components: ['Button', 'Card', 'Form', 'Input', 'Label', 'Stack', 'Typography'],
+      components: ['Button', 'Card', 'Field', 'FieldError', 'Form', 'Input', 'Label', 'Stack', 'Typography'],
       files: ['docs/visual-interactions.md']
     },
     {

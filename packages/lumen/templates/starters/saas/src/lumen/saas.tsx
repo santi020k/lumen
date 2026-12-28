@@ -9,8 +9,7 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
-  Field,
-  Input,
+  Form,
   Label,
   Progress,
   RadioGroup,
@@ -26,6 +25,7 @@ import {
   TabsPanel,
   TabsTrigger
 } from '@santi020k/lumen-react'
+import { SelectField, TextField } from '@santi020k/lumen-react/form-controls'
 import { type SubmitEvent, useEffect, useRef, useState } from 'react'
 
 type Stage = 'signin' | 'onboarding' | 'workspace'
@@ -318,7 +318,7 @@ export const StarterApp = () => {
                 Demo sign-in: enter any email. This starter never asks for or stores a password.
               </CardDescription>
             </CardHeader>
-            <form noValidate onSubmit={signIn}>
+            <Form preset="soft" noValidate onSubmit={signIn}>
               <CardContent>
                 {signInError && (
                   <Alert role="alert" variant="destructive">
@@ -326,16 +326,18 @@ export const StarterApp = () => {
                     <p>{signInError}</p>
                   </Alert>
                 )}
-                <Field error={emailError} label="Work email" required>
-                  <Input
-                    autoComplete="email"
-                    onChange={event => {
-                      setEmail(event.currentTarget.value)
-                    }}
-                    type="email"
-                    value={email}
-                  />
-                </Field>
+                <TextField
+                  error={emailError}
+                  label="Work email"
+                  required
+                  name="email"
+                  autoComplete="email"
+                  onChange={event => {
+                    setEmail(event.currentTarget.value)
+                  }}
+                  type="email"
+                  value={email}
+                />
                 <Label className="starter-app__check">
                   <Checkbox
                     checked={simulateOutage}
@@ -351,7 +353,7 @@ export const StarterApp = () => {
                   {signInError ? 'Try again' : 'Continue'}
                 </Button>
               </CardFooter>
-            </form>
+            </Form>
           </Card>
         )}
 
@@ -364,33 +366,33 @@ export const StarterApp = () => {
               <CardDescription>Step {step} of 2</CardDescription>
               <Progress aria-label={`Step ${step} of 2`} max={2} value={step} />
             </CardHeader>
-            <form noValidate onSubmit={nextStep}>
+            <Form preset="soft" noValidate onSubmit={nextStep}>
               <CardContent>
                 {step === 1 ? (
-                  <Field
+                  <TextField
                     error={onboardingError}
                     hint="People see this name in invitations."
                     label="Workspace name"
                     required
-                  >
-                    <Input
-                      autoComplete="organization"
-                      maxLength={40}
-                      onChange={event => {
-                        setWorkspace(event.currentTarget.value)
-                      }}
-                      value={workspace}
-                    />
-                  </Field>
+                    name="workspace"
+                    autoComplete="organization"
+                    maxLength={40}
+                    onChange={event => {
+                      setWorkspace(event.currentTarget.value)
+                    }}
+                    value={workspace}
+                  />
                 ) : (
-                  <Field error={onboardingError} label="Team size" required>
-                    <Select
-                      onValueChange={setTeamSize}
-                      options={sizeOptions}
-                      placeholder="Choose a size"
-                      value={teamSize}
-                    />
-                  </Field>
+                  <SelectField
+                    error={onboardingError}
+                    label="Team size"
+                    required
+                    name="teamSize"
+                    onValueChange={setTeamSize}
+                    options={sizeOptions}
+                    placeholder="Choose a size"
+                    value={teamSize}
+                  />
                 )}
               </CardContent>
               <CardFooter>
@@ -407,7 +409,7 @@ export const StarterApp = () => {
                 )}
                 <Button type="submit">{step === 1 ? 'Next' : 'Finish setup'}</Button>
               </CardFooter>
-            </form>
+            </Form>
           </Card>
         )}
 
@@ -492,42 +494,51 @@ export const StarterApp = () => {
                     </TableBody>
                   </table>
                 </Table>
-                <form className="starter-app__inline-form" noValidate onSubmit={addMember}>
-                  <Field error={inviteError} label="Invite by email">
-                    <Input
-                      onChange={event => {
-                        setInvite({ ...invite, email: event.currentTarget.value })
-                      }}
-                      type="email"
-                      value={invite.email}
-                    />
-                  </Field>
-                  <Field label="Role">
-                    <Select
-                      onValueChange={role => {
-                        setInvite({ ...invite, role: role as Role })
-                      }}
-                      options={roleOptions}
-                      value={invite.role}
-                    />
-                  </Field>
+                <Form
+                  preset="soft"
+                  density="compact"
+                  className="starter-app__inline-form"
+                  noValidate
+                  onSubmit={addMember}
+                >
+                  <TextField
+                    error={inviteError}
+                    label="Invite by email"
+                    name="inviteEmail"
+                    onChange={event => {
+                      setInvite({ ...invite, email: event.currentTarget.value })
+                    }}
+                    type="email"
+                    value={invite.email}
+                  />
+                  <SelectField
+                    label="Role"
+                    name="role"
+                    onValueChange={role => {
+                      setInvite({ ...invite, role: role as Role })
+                    }}
+                    options={roleOptions}
+                    value={invite.role}
+                  />
                   <Button type="submit">Send invite</Button>
-                </form>
+                </Form>
               </TabsPanel>
 
               <TabsPanel value="settings">
-                <form noValidate onSubmit={saveSettings}>
+                <Form preset="soft" noValidate onSubmit={saveSettings}>
                   <h2>Settings</h2>
-                  <Field error={settingsError} label="Display name" required>
-                    <Input
-                      autoComplete="name"
-                      maxLength={60}
-                      onChange={event => {
-                        setDisplayName(event.currentTarget.value)
-                      }}
-                      value={displayName}
-                    />
-                  </Field>
+                  <TextField
+                    error={settingsError}
+                    label="Display name"
+                    required
+                    name="displayName"
+                    autoComplete="name"
+                    maxLength={60}
+                    onChange={event => {
+                      setDisplayName(event.currentTarget.value)
+                    }}
+                    value={displayName}
+                  />
                   {(
                     [
                       ['mentions', 'Email me when someone mentions me'],
@@ -546,11 +557,11 @@ export const StarterApp = () => {
                     </Label>
                   ))}
                   <Button type="submit">Save settings</Button>
-                </form>
+                </Form>
               </TabsPanel>
 
               <TabsPanel value="billing">
-                <form noValidate onSubmit={changePlan}>
+                <Form preset="soft" noValidate onSubmit={changePlan}>
                   <RadioGroup aria-describedby={billingError ? 'saas-billing-error' : undefined}>
                     <legend>Plan</legend>
                     {plans.map(item => (
@@ -577,7 +588,7 @@ export const StarterApp = () => {
                   <Button disabled={pendingPlan === plan} type="submit">
                     Change plan
                   </Button>
-                </form>
+                </Form>
               </TabsPanel>
             </Tabs>
           </section>

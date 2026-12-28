@@ -8,10 +8,10 @@ import {
   Checkbox,
   Eyebrow,
   Field,
-  FieldError,
+  Form,
+  FormActions,
   Grid,
   Icon,
-  Input,
   InputOTP,
   Label,
   RadioCard,
@@ -19,6 +19,7 @@ import {
   Separator,
   Stepper
 } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 ---
 
 <main class="lumen-template lumen-template__form-shell">
@@ -29,25 +30,25 @@ import {
       <h1>Create your workspace</h1>
       <p class="lumen-template__muted">We’ll use these details to prepare the right starting point.</p>
     </header>
-    <form>
-      <Field controlId="workspace-name">
-        <Label for="workspace-name">Workspace name</Label>
-        <Input autocomplete="organization" id="workspace-name" name="workspace" placeholder="Northstar Labs" required />
-      </Field>
-      <Field controlId="work-email" data-invalid="true" describedBy="work-email-error">
-        <Label for="work-email">Work email</Label>
-        <Input
-          aria-describedby="work-email-error"
-          aria-invalid="true"
-          autocomplete="email"
-          id="work-email"
-          name="email"
-          required
-          type="email"
-          value="maya@example"
-        />
-        <FieldError id="work-email-error" message="Enter a complete email address, such as maya@example.com." />
-      </Field>
+    <Form preset="soft" enhance={false}>
+      <TextField
+        autocomplete="organization"
+        id="workspace-name"
+        label="Workspace name"
+        name="workspace"
+        placeholder="Northstar Labs"
+        required
+      />
+      <TextField
+        autocomplete="email"
+        error="Enter a complete email address, such as maya@example.com."
+        id="work-email"
+        label="Work email"
+        name="email"
+        required
+        type="email"
+        value="maya@example"
+      />
       <RadioGroup class="lumen-template__choices">
         <legend>What are you setting up?</legend>
         <RadioCard
@@ -74,7 +75,7 @@ import {
         <Checkbox checked id="onboarding-updates" name="updates" value="updates" />
         <span>Send occasional onboarding tips</span>
       </label>
-      <div class="lumen-template__actions">
+      <FormActions class="lumen-template__actions">
         <Button type="button" variant="ghost">
           <Icon decorative name="arrow-left" size="sm" />
           Back
@@ -83,8 +84,8 @@ import {
           Continue
           <Icon decorative name="arrow-right" size="sm" />
         </Button>
-      </div>
-    </form>
+      </FormActions>
+    </Form>
   </Card>
 
   <section class="lumen-login-examples" aria-labelledby="login-examples-title">
@@ -104,10 +105,15 @@ import {
           </Button>
           <slot name="oauth"><Button type="button" variant="outline" disabled>Continue with OAuth</Button></slot>
           <Separator />
-          <Field>
-            <Label for="login-email">Email address</Label>
-            <Input autocomplete="email" id="login-email" name="login-email" readonly type="email" value="member@example.com" />
-          </Field>
+          <TextField
+            autocomplete="email"
+            id="login-email"
+            label="Email address"
+            name="login-email"
+            readonly
+            type="email"
+            value="member@example.com"
+          />
           <slot name="captcha" />
           <Button type="button" variant="secondary" disabled>Send sign-in code</Button>
         </fieldset>

@@ -4,23 +4,23 @@ import {
   Card,
   Code,
   Collapsible,
-  Field,
   Icon,
   Link,
   Segmented,
-  Select,
   Tabs,
   TabsList,
   TabsPanel,
   TabsTrigger,
   VisuallyHidden
 } from '@santi020k/lumen-astro'
+import { SelectField } from '@santi020k/lumen-astro/form-controls'
 
 import FormDemoCheckout from './FormDemoCheckout.astro'
 import FormDemoFilters from './FormDemoFilters.astro'
 import FormDemoLogin from './FormDemoLogin.astro'
 import FormDemoSettings from './FormDemoSettings.astro'
 import {
+  formDensities,
   formExampleId,
   formExamples,
   formPlacements,
@@ -28,6 +28,7 @@ import {
   formSchemes,
   formSnippet,
   formStates,
+  formStyles,
   formVariants
 } from './FormPlaygroundOptions'
 
@@ -37,7 +38,14 @@ interface Props {
 
 const { number } = Astro.props
 const demos = { login: FormDemoLogin, checkout: FormDemoCheckout, settings: FormDemoSettings, filters: FormDemoFilters }
-const initial = { preset: 'default', scheme: 'light', variant: 'theme', placement: 'top' }
+const initial = {
+  density: 'theme',
+  formPreset: 'theme',
+  preset: 'default',
+  scheme: 'light',
+  variant: 'theme',
+  placement: 'top'
+}
 ---
 
 <Card as="section" aria-labelledby="forms-title" class="form-playground" data-form-playground id="forms">
@@ -55,9 +63,7 @@ const initial = { preset: 'default', scheme: 'light', variant: 'theme', placemen
     <Collapsible class="fp-options" data-fp-options open>
       <summary>Preview options</summary>
       <div class="fp-controls">
-        <Field controlId="fp-preset" label="Theme">
-          {(control) => <Select {...control} data-fp-control="preset" options={[...formPresets]} value={initial.preset} />}
-        </Field>
+        <SelectField id="fp-preset" label="Theme" name="fp-preset" data-fp-control="preset" options={[...formPresets]} value={initial.preset} />
         <div class="fp-control">
           <span class="fp-control__label" id="fp-scheme-label">Mode</span>
           <Segmented
@@ -69,9 +75,9 @@ const initial = { preset: 'default', scheme: 'light', variant: 'theme', placemen
             value={initial.scheme}
           />
         </div>
-        <Field controlId="fp-variant" label="Field look">
-          {(control) => <Select {...control} data-fp-control="variant" options={[...formVariants]} value={initial.variant} />}
-        </Field>
+        <SelectField id="fp-form-preset" label="Form style" name="fp-form-preset" data-fp-control="formPreset" options={[...formStyles]} value={initial.formPreset} />
+        <SelectField id="fp-density" label="Density" name="fp-density" data-fp-control="density" options={[...formDensities]} value={initial.density} />
+        <SelectField id="fp-variant" label="Field look" name="fp-variant" data-fp-control="variant" options={[...formVariants]} value={initial.variant} />
         <div class="fp-control">
           <span class="fp-control__label" id="fp-placement-label">Labels</span>
           <Segmented
@@ -83,9 +89,7 @@ const initial = { preset: 'default', scheme: 'light', variant: 'theme', placemen
             value={initial.placement}
           />
         </div>
-        <Field controlId="fp-state" label="State">
-          {(control) => <Select {...control} data-fp-control="state" options={[...formStates]} value="normal" />}
-        </Field>
+        <SelectField id="fp-state" label="State" name="fp-state" data-fp-control="state" options={[...formStates]} value="normal" />
         <Button class="fp-reset" data-fp-reset variant="outline">
           <Icon decorative name="rotate-ccw" size="sm" />
           Reset playground
@@ -132,10 +136,10 @@ const initial = { preset: 'default', scheme: 'light', variant: 'theme', placemen
 </Card>
 
 <script>
-  import { normalizeLumenFieldVariant, normalizeLumenLabelPlacement } from '@santi020k/lumen-core'
-
   import {
     type FormPreviewState,
+    type FormSnippetOptions,
+    formAppearance,
     formExampleId,
     formSnippet,
     formStateAnnouncements,
@@ -146,13 +150,6 @@ const initial = { preset: 'default', scheme: 'light', variant: 'theme', placemen
   } from './FormPlaygroundOptions'
 
   type Control = HTMLButtonElement | HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-
-  interface Look {
-    placement: string
-    preset: string
-    scheme: string
-    variant: string
-  }
 
   const textTypes = new Set(['date', 'email', 'number', 'password', 'search', 'tel', 'text', 'time', 'url'])
 
@@ -281,7 +278,9 @@ const initial = { preset: 'default', scheme: 'light', variant: 'theme', placemen
       }, 60)
     }
 
-    const readLook = (): Look => ({
+    const readLook = (): FormSnippetOptions => ({
+      density: select('density')?.value ?? 'theme',
+      formPreset: select('formPreset')?.value ?? 'theme',
       placement: radios('placement').find(input => input.checked)?.value ?? 'top',
       preset: readFormPreset(select('preset')?.value) ?? 'default',
       scheme: readFormScheme(radios('scheme').find(input => input.checked)?.value),
@@ -297,15 +296,20 @@ const initial = { preset: 'default', scheme: 'light', variant: 'theme', placemen
         preview.dataset.lumenPreset = look.preset
       }
 
-      // The same attributes Form writes for fieldVariant and labelPlacement.
-      const variant = normalizeLumenFieldVariant(look.variant)
-      const placement = normalizeLumenLabelPlacement(look.placement) ?? 'top'
+      // The same attributes Form writes for preset, density, fieldVariant and labelPlacement.
+      const appearance = formAppearance(look)
+      const attributes = {
+        'data-ui-density': appearance['data-ui-density'],
+        'data-ui-field-variant': appearance['data-ui-field-variant'],
+        'data-ui-form-preset': appearance['data-ui-form-preset'],
+        'data-ui-label-placement': appearance['data-ui-label-placement'] ?? 'top'
+      }
 
       for (const form of forms) {
-        if (variant) form.dataset.uiFieldVariant = variant
-        else delete form.dataset.uiFieldVariant
-
-        form.dataset.uiLabelPlacement = placement
+        for (const [name, value] of Object.entries(attributes)) {
+          if (value) form.setAttribute(name, value)
+          else form.removeAttribute(name)
+        }
       }
 
       const snippet = formSnippet(look, tabs?.dataset.value ?? readFormExample(location.hash))
@@ -331,10 +335,12 @@ const initial = { preset: 'default', scheme: 'light', variant: 'theme', placemen
     }
 
     // The site's own theme is the starting point, so the preview first matches the page around it.
-    const siteLook = (): Look => {
+    const siteLook = (): FormSnippetOptions => {
       const { lumenPreset, theme = '' } = document.documentElement.dataset
 
       return {
+        density: 'theme',
+        formPreset: 'theme',
         placement: 'top',
         preset: readFormPreset(lumenPreset) ?? 'default',
         scheme: theme.endsWith('dark') ? 'dark' : 'light',
@@ -352,10 +358,12 @@ const initial = { preset: 'default', scheme: 'light', variant: 'theme', placemen
 
     let syncing = false
 
-    const setControls = (look: Look, state: FormPreviewState) => {
+    const setControls = (look: FormSnippetOptions, state: FormPreviewState) => {
       syncing = true
 
       setSelect(select('preset'), look.preset)
+      setSelect(select('formPreset'), look.formPreset)
+      setSelect(select('density'), look.density)
       setSelect(select('variant'), look.variant)
       setSelect(select('state'), state)
 
@@ -618,9 +626,7 @@ const initial = { preset: 'default', scheme: 'light', variant: 'theme', placemen
 
   /* Styles shared by the four examples */
   :global(.form-playground .fp-preview .fd-form) {
-    display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--ui-space-group, 1.25rem);
     min-width: 0;
   }
 
@@ -652,13 +658,14 @@ const initial = { preset: 'default', scheme: 'light', variant: 'theme', placemen
     cursor: pointer;
   }
 
+  /* FieldRow computes its column width from this minimum. */
   :global(.form-playground .fp-preview .fd-pair) {
-    --ui-grid-min: 10rem;
+    --ui-field-row-min: 10rem;
   }
 
   /* Side labels need the full row, so paired fields stack. */
   :global(.form-playground .fp-preview [data-ui-label-placement="start"] .fd-pair) {
-    --ui-grid-min: 100%;
+    --ui-field-row-min: 100%;
   }
 
   :global(.form-playground .fp-preview [data-slot="form-actions-status"]:empty) {
