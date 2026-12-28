@@ -11,6 +11,7 @@ import {
 import { buttonClass, buttonSource, buttonStyles } from './button-mixer-code'
 import { paintButton } from './button-mixer-preview'
 import { download, setupShelf } from './button-mixer-shelf'
+import { setupStudio } from './button-mixer-studio'
 
 function setupMixer() {
   const root = document.querySelector<HTMLElement>('#button-mixer')
@@ -37,9 +38,15 @@ function setupMixer() {
   let icon: string = presets[0].icon
   let timer = 0
 
+  const studio = setupStudio(root, () => {
+    shelf?.selectSingleFile()
+    render()
+  })
   const snapshot = (): SavedMix => {
     const preset = presets[current] ?? presets[0]
     const design = initialDesign(preset)
+    const overrides = studio.snapshot()
+    if (overrides) design.states = overrides
     design.label = label.value.trim() || preset.label
     design.icon = icon
     design.gradient = gradient.checked
@@ -81,12 +88,14 @@ function setupMixer() {
     const dark = design.dark ? darkMix(presets[base] ?? presets[0], settings, design) : undefined
     const savedClass = shelf?.className()
     const name = savedClass ?? buttonClass(title?.value.trim() || design.label)
-    const css = buttonStyles(recipe, name, Boolean(globalTokens?.checked), dark)
+    const tokens = studio.tokens()
+    const required = Boolean(dark ?? design.states) || Object.keys(tokens).length > 0
+    const css = buttonStyles(recipe, name, Boolean(globalTokens?.checked), dark, { design, tokens })
     const target = format()
-    const separate = Boolean(dark ?? useCss?.checked)
-    if (dark && useCss) useCss.checked = true
+    const separate = required || Boolean(useCss?.checked)
+    if (required && useCss) useCss.checked = true
     const file = savedClass && separate && shelf?.usesLibrary() ? 'lumen-buttons' : name
-    if (useCss) useCss.disabled = Boolean(dark) || target === 'css'
+    if (useCss) useCss.disabled = required || target === 'css'
     code.textContent = target === 'css' ? css : buttonSource(recipe, design, target, separate ? name : '', file)
     let formatLabel = 'Astro'
     let setup = 'Import Button, Icon and TextRoll from @santi020k/lumen-astro.'
@@ -157,27 +166,28 @@ function setupMixer() {
       // Gradients use the neutral base, without the recipe's tone or wave fill.
       button.hidden = Number(button.dataset.sample) !== (design.gradient ? 0 : current)
       if (button.hidden) continue
-      const recipe = dark && button.closest('[data-theme="lumen-dark"]') ? dark : result
+      button.classList.add('mix-current')
       button.dataset.state = preview
       button.disabled = preview === 'disabled'
-      paintButton(button, design, settings, recipe.style, glyph)
-      if (button.disabled) {
-        button.removeAttribute('data-ui-button-preview')
-        button.style.removeProperty('background')
-        button.style.removeProperty('color')
-      }
+      paintButton(button, design, settings, '', glyph)
+      if (button.disabled) button.removeAttribute('data-ui-button-preview')
     }
+    studio.update(buttonStyles(result, 'mix-current', false, dark, { design, tokens: studio.tokens(), preview: true }))
     if (preview !== 'default') return
     const duration = Math.max(
       ...settings.filter(s => s.enabled).map(s => s.duration + (s.id === 'roll' ? design.label.length * 18 : 0)),
       0
     )
-    timer = window.setTimeout(() => {
-      for (const button of samples) button.removeAttribute('data-ui-button-preview')
-    }, duration + 350)
+    timer = window.setTimeout(
+      () => {
+        for (const button of samples) button.removeAttribute('data-ui-button-preview')
+      },
+      (duration * (studio.tokens().tempo ?? 100)) / 100 + 350
+    )
   }
 
   const load = ({ base, design, settings }: SavedMix) => {
+    studio.load(design.states)
     current = base
     icon = design.icon
     label.value = design.label
@@ -209,7 +219,7 @@ function setupMixer() {
     })
     render()
   }
-  const shelf = setupShelf(root, snapshot, load)
+  const shelf = setupShelf(root, snapshot, load, studio.tokens)
   const reset = (base: number) => {
     const preset = presets[base]
     if (!preset) return
@@ -253,6 +263,7 @@ function setupMixer() {
   root.addEventListener('input', event => {
     const input = event.target
     if (!(input instanceof HTMLInputElement) || input.type === 'file') return
+    if (input.closest('.studio') && input.name !== 'mix-scope') shelf?.selectSingleFile()
     if (input.name === 'mix-state' && input.value === 'default') {
       render()
       window.clearTimeout(timer)
@@ -272,6 +283,7 @@ function setupMixer() {
     if (input.type === 'color' && input.closest('[data-effect]')) input.setAttribute('data-custom', '')
     render()
   })
+  render()
 }
 
 setupMixer()

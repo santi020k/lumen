@@ -1,6 +1,7 @@
 import { maxSavedMixes, parseSavedMixes, type SavedMix } from './button-mixer'
 import { buttonLibrary } from './button-mixer-code'
 import { setupGallery } from './button-mixer-gallery'
+import type { Tokens } from './button-mixer-tokens'
 import {
   decodeShare,
   exportFileName,
@@ -170,7 +171,12 @@ function setupTransfer({ root, name, status, current, items, loadShared, importM
   queueMicrotask(openShared)
 }
 
-export function setupShelf(root: HTMLElement, snapshot: () => SavedMix, load: (item: SavedMix) => void) {
+export function setupShelf(
+  root: HTMLElement,
+  snapshot: () => SavedMix,
+  load: (item: SavedMix) => void,
+  tokens: () => Tokens
+) {
   const list = root.querySelector<HTMLElement>('[data-saved-list]')
   const template = root.querySelector<HTMLTemplateElement>('[data-saved-template]')
   const name = root.querySelector<HTMLInputElement>('[data-save-name]')
@@ -251,6 +257,7 @@ export function setupShelf(root: HTMLElement, snapshot: () => SavedMix, load: (i
   draw()
   exportCss?.addEventListener('click', () => {
     if (!items.length) return
+    library = buttonLibrary(items, tokens())
     download('lumen-buttons.css', `${library.css}\n`, 'text/css')
     exported = true
     const useCss = root.querySelector<HTMLInputElement>('[data-use-css]')

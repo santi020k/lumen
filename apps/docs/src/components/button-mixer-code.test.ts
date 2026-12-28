@@ -252,3 +252,26 @@ test('a preset color cannot overwrite another preset’s border color', () => {
   expect(buttonLibrary([border, fill]).classes).toEqual(['btn-aurora', 'btn-aurora-orbit-2'])
   expect(buttonLibrary([fill, border]).classes).toEqual(['btn-aurora-orbit', 'btn-aurora-2'])
 })
+
+test('state overrides take priority over shared tokens and travel with the preset', () => {
+  const light = { from: '#123456', to: '#234567', ink: '#ffffff', border: '#456789' }
+  const dark = { ...light, from: '#fedcba' }
+  const custom = saved('Custom', { design: { ...themedDesign, states: { hover: { dark }, disabled: { light } } } })
+  const { css } = buttonLibrary([custom, saved('Other')], {
+    radius: 13,
+    tempo: 150,
+    states: { hover: { light, dark: light } }
+  })
+  expect(css.match(/--mix-global-radius: 13px/gu)).toHaveLength(1)
+  expect(css).toContain('--mix-btn-custom-hover-dark-from: #fedcba')
+  expect(css).toContain('var(--mix-global-hover-dark-from)')
+  expect(css).toContain('var(--mix-btn-custom-hover-dark-from)')
+  expect(css).toContain('--mix-global-tempo: 1.5')
+  expect(css).toContain('.btn-custom:hover:not(')
+  expect(css).toContain('--mix-btn-custom-disabled-light-ink: #ffffff')
+  const invalid = {
+    ...custom,
+    design: { ...custom.design, states: { hover: { light: { ...light, from: 'red; } body {' } } } }
+  }
+  expect(buttonLibrary([invalid]).classes).toEqual([])
+})

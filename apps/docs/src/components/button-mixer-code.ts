@@ -1,4 +1,5 @@
 import { type Design, darkMix, mix, parseSavedMixes, presets, type SavedMix } from './button-mixer'
+import { customize, parseTokens, type Tokens, tokenDeclarations } from './button-mixer-tokens'
 
 type Recipe = ReturnType<typeof mix>
 
@@ -131,7 +132,7 @@ function themeBlocks(light: string[], dark: string[]) {
 // Custom fills must yield to Lumen's disabled styles, as in the mixer.
 function classRules(name: string, parts: Parts, recipe: Recipe) {
   const normal = block(`.${name}`, parts.rules)
-  if (!recipe.gradient) return normal
+  if (!recipe.gradient && !parts.rules.some(rule => rule.startsWith('background:'))) return normal
   const disabled = block(`.${name}:is(:disabled, [disabled], [aria-disabled="true"])`, [
     'background: revert-layer',
     'color: revert-layer'
@@ -142,13 +143,23 @@ function classRules(name: string, parts: Parts, recipe: Recipe) {
 // Keep appearance on the class. Only Lumen's inherited effect variables may
 // become global defaults, so a gradient never recolors unrelated buttons.
 // A dark recipe adds dark tokens and theme mappings for what differs from light.
-export function buttonStyles(recipe: Recipe, name: string, global: boolean, darkRecipe?: Recipe) {
+export function buttonStyles(
+  recipe: Recipe,
+  name: string,
+  global: boolean,
+  darkRecipe?: Recipe,
+  options: { design?: Design; tokens?: Tokens; preview?: boolean } = {}
+) {
+  const tokens = parseTokens(options.tokens)
   const parts = styleParts(recipe, name, global, darkRecipe)
+  const extra = customize(parts, name, options.design?.angle ?? 115, options.design?.states, tokens, options.preview)
+  parts.variables.unshift(...tokenDeclarations(tokens))
   return (
     [
       block(':root', [...parts.variables, ...parts.darkVariables]),
       ...themeBlocks(parts.light, parts.dark),
-      classRules(name, parts, recipe)
+      classRules(name, parts, recipe),
+      extra
     ]
       .filter(Boolean)
       .join('\n\n') || '/* This button uses only the Lumen theme defaults. */'
@@ -165,11 +176,12 @@ function usageHint(recipe: Recipe, name: string) {
 
 // Saved mixes may come from storage or an import, so they are revalidated and
 // only slugs, validated colors, numbers and fixed prop names reach the CSS.
-export function buttonLibrary(items: readonly SavedMix[]): { css: string; classes: string[] } {
+export function buttonLibrary(items: readonly SavedMix[], shared: Tokens = {}): { css: string; classes: string[] } {
   const used = new Set<string>()
   const tokens = new Set<string>()
   const classes: string[] = []
-  const variables: string[] = []
+  const tokensConfig = parseTokens(shared)
+  const variables = tokenDeclarations(tokensConfig)
   const darkVariables: string[] = []
   const light: string[] = []
   const dark: string[] = []
@@ -194,18 +206,19 @@ export function buttonLibrary(items: readonly SavedMix[]): { css: string; classe
     for (const key of keys) tokens.add(key)
     used.add(name)
     classes.push(name)
+    const extra = customize(parts, name, item.design.angle, item.design.states, tokensConfig)
     variables.push(...parts.variables)
     darkVariables.push(...parts.darkVariables)
     light.push(...parts.light)
     dark.push(...parts.dark)
     const rule = classRules(name, parts, recipe) || comment(`.${name} uses only the Lumen theme defaults.`)
-    sections.push(`${usageHint(recipe, name)}\n${rule}`)
+    sections.push([`${usageHint(recipe, name)}\n${rule}`, extra].filter(Boolean).join('\n\n'))
   }
   if (!classes.length) return { css: comment('No saved button presets.'), classes }
   const header = comment(
     'Lumen button presets. Each class maps its own variables into Lumen variables. CSS cannot add effect markup, so also pass the Button props, label and icon noted above each class.'
   )
-  const root = block(':root', [...variables, ...darkVariables])
+  const root = block(':root', [...new Set([...variables, ...darkVariables])])
   return { css: [header, root, ...themeBlocks(light, dark), ...sections].filter(Boolean).join('\n\n'), classes }
 }
 
