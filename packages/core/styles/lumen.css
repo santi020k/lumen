@@ -971,7 +971,7 @@
   }
 
   .ui-animated-portrait {
-    animation: ui-animated-portrait-reveal 400ms ease-out both;
+    animation: ui-animated-portrait-reveal var(--ui-duration-slow) var(--ui-ease-emphasized) both;
     isolation: isolate;
     margin-inline: auto;
     max-width: 22rem;
@@ -1040,12 +1040,15 @@
     overflow: hidden;
     padding: 0.75rem;
     position: relative;
-    transition: box-shadow 500ms ease;
+    transition: box-shadow var(--ui-duration-slow) var(--ui-ease);
     z-index: 0;
   }
 
-  .ui-animated-portrait__card:hover {
-    box-shadow: 0 20px 60px -15px hsl(var(--brand) / 0.15);
+  /* The glow is a pointer affordance; a tap on a touch screen must not leave it stuck on. */
+  @media (hover: hover) {
+    .ui-animated-portrait__card:hover {
+      box-shadow: 0 20px 60px -15px hsl(var(--brand) / 0.15);
+    }
   }
 
   .ui-animated-portrait__grid {
@@ -1222,6 +1225,22 @@
     .ui-animated-portrait__card {
       transition: none;
     }
+  }
+
+  /* A local reduced-motion boundary stills the portrait the way the system preference does. */
+  .ui-animated-portrait:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-animated-portrait:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+    :is(
+      .ui-animated-portrait__glow,
+      .ui-animated-portrait__orbit,
+      .ui-animated-portrait__badge,
+      .ui-animated-portrait__status
+    ) {
+    animation: none;
+  }
+
+  .ui-animated-portrait:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-animated-portrait__card {
+    transition: none;
   }
 
   .panel-surface {
@@ -6464,6 +6483,12 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
 
+  .ui-alert,
+  .ui-toast__body {
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
   .ui-toast__body {
     min-width: 0;
   }
@@ -6948,9 +6973,13 @@
     font: inherit;
     font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
+    /* Motion tokens time every state change both ways, so leaving hover or focus settles at the
+       same pace it arrived and motion intensity tunes it. */
     transition:
-      border-color 160ms ease,
-      box-shadow 160ms ease;
+      background-color var(--ui-duration-fast) var(--ui-ease),
+      border-color var(--ui-duration-fast) var(--ui-ease),
+      box-shadow var(--ui-duration) var(--ui-ease),
+      opacity var(--ui-duration-fast) var(--ui-ease);
   }
 
   /* The fixed height grows with the text line, so enlarged or scaled text never clips inside the
@@ -7007,12 +7036,20 @@
     background-repeat: no-repeat;
   }
 
-  .ui-input:disabled,
-  .ui-textarea:disabled,
-  .ui-select:disabled,
-  .ui-input-otp:disabled {
+  /* aria-disabled fields stay focusable and readable, so they share the disabled look. */
+  .ui-input:is(:disabled, [aria-disabled="true"]),
+  .ui-textarea:is(:disabled, [aria-disabled="true"]),
+  .ui-select:is(:disabled, [aria-disabled="true"]),
+  .ui-input-otp:is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
     opacity: 0.55;
+  }
+
+  /* A field that is checking or loading its value keeps its frame and says so with the cursor. */
+  .ui-input[aria-busy="true"],
+  .ui-textarea[aria-busy="true"],
+  .ui-select[aria-busy="true"] {
+    cursor: progress;
   }
 
   .ui-combobox__list,
@@ -7031,46 +7068,59 @@
     width: 100%;
   }
 
-  /* Hover stays neutral; brand color marks focus and selection. Open pickers keep their ring. */
-  .ui-input:not(
-    :disabled,
-    [aria-disabled="true"],
-    [readonly],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible,
-    [aria-expanded="true"]
-  ):hover,
-  .ui-textarea:not(
-    :disabled,
-    [aria-disabled="true"],
-    [readonly],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible
-  ):hover,
-  .ui-select:not(
-    :disabled,
-    [aria-disabled="true"],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible,
-    [aria-expanded="true"]
-  ):hover,
-  .ui-input-otp:not(
-    :disabled,
-    [aria-disabled="true"],
-    [readonly],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible
-  ):hover {
-    --_ui-field-edge: var(
-      --ui-field-border-color,
-      var(--_ui-field-hover-edge, color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%))
-    );
+  /* Hover stays neutral; brand color marks focus and selection. Open pickers keep their ring.
+     Only pointers that hover get it, so a tap on a touch screen never leaves a stuck darker edge. */
+  @media (hover: hover) {
+    .ui-input:not(
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover,
+    .ui-textarea:not(
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible
+    ):hover,
+    .ui-select:not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover,
+    .ui-input-otp:not(
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible
+    ):hover {
+      --_ui-field-edge: var(
+        --ui-field-border-color,
+        var(--_ui-field-hover-edge, color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%))
+      );
 
-    border-color: var(--_ui-field-frame, var(--_ui-field-edge));
+      border-color: var(--_ui-field-frame, var(--_ui-field-edge));
+    }
+  }
+
+  /* A native picker answers a press with a faint fill, on touch as well as with a pointer. The mix
+     starts from the field's own fill, so --ui-field-bg overrides keep their color. */
+  .ui-select:not(:disabled, [aria-disabled="true"]):active {
+    background-color: color-mix(
+      in srgb,
+      hsl(var(--surface-muted)) 55%,
+      var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))))
+    );
   }
 
   /* A combobox reads as a picker: it reuses the Select chevron (token-colored, RTL-aware). */
@@ -7257,8 +7307,16 @@
     justify-self: end;
   }
 
-  .ui-number-field__stepper > button[type="button"]:where(:enabled):hover {
-    background: hsl(var(--ink) / 0.07);
+  /* Hover is a pointer affordance; a press shows on every input and reads a step deeper. */
+  @media (hover: hover) {
+    .ui-number-field__stepper > button[type="button"]:where(:enabled):hover {
+      background: hsl(var(--ink) / 0.07);
+      color: hsl(var(--ink));
+    }
+  }
+
+  .ui-number-field__stepper > button[type="button"]:where(:enabled):active {
+    background: hsl(var(--ink) / 0.12);
     color: hsl(var(--ink));
   }
 
@@ -11676,6 +11734,8 @@
     border-bottom: 0;
     color: hsl(var(--ink));
     font-weight: 600;
+    /* Totals are figures; tabular digits keep them under the column's values. */
+    font-variant-numeric: tabular-nums;
   }
 
   /* An empty table says so in one centered row. */
@@ -11783,9 +11843,11 @@
     color: hsl(var(--ink-muted));
   }
 
-  .ui-data-table .ui-data-table__expand:hover {
-    background: hsl(var(--surface-strong));
-    color: hsl(var(--ink));
+  @media (hover: hover) {
+    .ui-data-table .ui-data-table__expand:hover {
+      background: hsl(var(--surface-strong));
+      color: hsl(var(--ink));
+    }
   }
 
   .ui-data-table__expand :where(.ui-icon) {
@@ -13098,6 +13160,9 @@
     font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
+    /* Long translations wrap into even lines and never push the panel wider than its column. */
+    overflow-wrap: anywhere;
+    text-wrap: balance;
   }
 
   .ui-empty > :where(h2, h3, h4) + :where(p) {
@@ -18960,12 +19025,25 @@
     resize: none;
   }
 
-  .ui-input:disabled,
-  .ui-textarea:disabled,
-  .ui-select:disabled,
-  .ui-input-otp:disabled {
+  .ui-input:is(:disabled, [aria-disabled="true"]),
+  .ui-textarea:is(:disabled, [aria-disabled="true"]),
+  .ui-select:is(:disabled, [aria-disabled="true"]),
+  .ui-input-otp:is(:disabled, [aria-disabled="true"]) {
     background-color: hsl(var(--surface-muted));
     box-shadow: none;
+  }
+
+  /* Placeholder text in a disabled field would sit at muted ink times the field opacity, so it
+     steps up to soft ink and stays legible. */
+  .ui-input:is(:disabled, [aria-disabled="true"])::placeholder,
+  .ui-textarea:is(:disabled, [aria-disabled="true"])::placeholder {
+    color: hsl(var(--ink-soft));
+  }
+
+  /* Numeric entry lines its digits up as they change, so values do not shimmy while typing. */
+  .ui-number-field,
+  .ui-input:is([type="number"], [inputmode="numeric"], [inputmode="decimal"]) {
+    font-variant-numeric: tabular-nums;
   }
 
   /* One invalid treatment for every field: a danger border at rest, and the focus ring in danger.
@@ -19437,7 +19515,9 @@
 
   .ui-stat-value {
     color: var(--ui-stat-tone-color, hsl(var(--ink)));
-    font-size: min(var(--ui-text-headline), 1.75rem);
+    /* Dense dashboards on phones fit two Stats a row; the value eases down to 1.375rem there and
+       reaches the full 1.75rem at about 830px of viewport. */
+    font-size: clamp(1.375rem, 1.1rem + 1.25vw, min(var(--ui-text-headline), 1.75rem));
     font-weight: var(--ui-heading-weight, 600);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--ui-heading-tracking, -0.02em);
@@ -20094,12 +20174,20 @@
     border-radius: 0;
   }
 
-  /* CoverImage hover lift + bottom gradient overlay */
+  /* CoverImage hover lift + bottom gradient overlay. The lift follows the motion intensity through
+     --ui-hover-lift (twice the control lift, so 4px at standard), which calm and data-ui-motion="reduce"
+     set to zero. It applies only to pointers that hover, so a tap never leaves the image raised. */
   .ui-cover-image--hover {
-    transition: transform 300ms ease;
+    transition: translate var(--ui-duration-slow) var(--ui-ease);
   }
-  .ui-cover-image--hover:hover {
-    transform: translateY(-0.25rem);
+  @media (hover: hover) {
+    .ui-cover-image--hover:hover {
+      translate: 0 calc(var(--ui-hover-lift, -2px) * 2);
+    }
+  }
+  .ui-cover-image--hover:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    transition: none;
+    translate: none;
   }
   .ui-cover-image__bottom-gradient {
     position: absolute;
@@ -20115,7 +20203,7 @@
       transition: none;
     }
     .ui-cover-image--hover:hover {
-      transform: none;
+      translate: none;
     }
   }
 
@@ -21539,6 +21627,9 @@
     color: hsl(var(--danger));
     font-size: var(--ui-text-label);
     line-height: 1.5;
+    /* A long message or an unbroken value in it wraps under the field instead of overflowing. */
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
 
   /* Decorative: the control's own `required` tells assistive technology. */

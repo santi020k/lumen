@@ -246,6 +246,8 @@
     border-bottom: 0;
     color: hsl(var(--ink));
     font-weight: 600;
+    /* Totals are figures; tabular digits keep them under the column's values. */
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -309,9 +311,11 @@
 }
 
 @layer lumen.components {
-  .ui-data-table .ui-data-table__expand:hover {
-    background: hsl(var(--surface-strong));
-    color: hsl(var(--ink));
+  @media (hover: hover) {
+    .ui-data-table .ui-data-table__expand:hover {
+      background: hsl(var(--surface-strong));
+      color: hsl(var(--ink));
+    }
   }
 }
 

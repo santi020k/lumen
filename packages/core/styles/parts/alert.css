@@ -44,6 +44,13 @@
 }
 
 @layer lumen.components {
+  .ui-alert {
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+}
+
+@layer lumen.components {
   .ui-alert--destructive {
     border-color: color-mix(in srgb, hsl(var(--danger)) 24%, hsl(var(--line)));
     background: color-mix(in srgb, hsl(var(--danger)) 6%, hsl(var(--surface)));
