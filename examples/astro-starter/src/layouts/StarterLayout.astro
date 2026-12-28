@@ -99,6 +99,7 @@ const structuredData = JSON.stringify(
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
         headline: pageTitle,
+        mainEntityOfPage: canonical,
         description,
         datePublished: article.publishedTime.toISOString(),
         dateModified: (article.modifiedTime ?? article.publishedTime).toISOString(),
@@ -111,6 +112,7 @@ const structuredData = JSON.stringify(
     : {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
+        image: socialImage,
         name: title,
         description,
         url: canonical,
@@ -131,7 +133,7 @@ const structuredData = JSON.stringify(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fcfbf8" />
     <ThemeScript storageKey={starterModeKey} motionStorageKey={starterMotionKey} />
-    {showStarterLinks && <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />}
+    <link rel="apple-touch-icon" href={starterHref(showStarterLinks ? '' : basePath, 'apple-touch-icon.png')} sizes="180x180" />
     <link rel="icon" href={lumenIcon} type="image/svg+xml" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
@@ -153,6 +155,8 @@ const structuredData = JSON.stringify(
     {socialImage && (
       <>
         <meta property="og:image" content={socialImage} />
+        {socialImage.endsWith('.png') && <meta property="og:image:type" content="image/png" />}
+        {socialImage.endsWith('.webp') && <meta property="og:image:type" content="image/webp" />}
         <meta property="og:image:alt" content={imageAlt} />
         <meta property="og:image:width" content={String(socialImageWidth)} />
         <meta property="og:image:height" content={String(socialImageHeight)} />
@@ -276,7 +280,6 @@ const structuredData = JSON.stringify(
           class="starter-command-trigger"
           variant="outline"
           size="sm"
-          aria-label="Search"
           aria-haspopup="dialog"
           aria-controls="starter-command"
           hidden

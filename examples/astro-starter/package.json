@@ -22,6 +22,7 @@
   },
   "type": "module",
   "scripts": {
+    "audit:site": "node audit.mjs",
     "build": "astro build",
     "check": "astro check",
     "dev": "astro dev",
@@ -40,6 +41,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@santi020k/og": "^2.0.1",
+    "@santi020k/site": "^1.1.0",
     "typescript": "^6.0.3"
   },
   "packageManager": "pnpm@12.30.1",

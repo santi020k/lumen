@@ -179,6 +179,7 @@ try {
 
     const metrics = {
       accessibility: readMetric(report, ['categories', 'accessibility', 'score']),
+      bestPractices: readMetric(report, ['categories', 'best-practices', 'score']),
       cls: readMetric(report, ['audits', 'cumulative-layout-shift', 'numericValue']),
       lcp: readMetric(report, ['audits', 'largest-contentful-paint', 'numericValue']),
       performance: readMetric(report, ['categories', 'performance', 'score']),
@@ -186,8 +187,10 @@ try {
       tbt: readMetric(report, ['audits', 'total-blocking-time', 'numericValue'])
     }
 
+    const starter = route === '/starters/astro' || route.startsWith('/starters/astro/')
     const healthy =
-      metrics.performance >= 0.9 &&
+      metrics.performance >= (starter ? 0.95 : 0.9) &&
+      (!starter || metrics.bestPractices === 1) &&
       metrics.accessibility === 1 &&
       metrics.seo === 1 &&
       metrics.lcp <= lcpLimit &&

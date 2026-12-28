@@ -76,7 +76,9 @@ jobs:
             [[ "$(jq -er --arg name "$name" '.dependencies[$name]' package.json)" == "^$expected" ]]
           done
           pnpm run check
+          export PUBLIC_SITE_URL=https://starter.example.org
           pnpm run build
+          pnpm run audit:site
 
       - uses: ./.github/actions/setup-playwright
         with:

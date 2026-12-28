@@ -147,12 +147,32 @@ const trees = [
     <circle class="starter-orbit" cx="426" cy="113" r="49" fill="url(#coast-aura)" />
     <path class="starter-halftone" fill="url(#coast-screen)" d="M0 0h640v428H0z" />
   </svg>
-  <DotScene class="starter-beacon" config={JSON.stringify(beacon)} />
+  <template data-beacon>
+    <DotScene class="starter-beacon" config={JSON.stringify(beacon)} />
+  </template>
 </div>
 
 <script>
+  interface StarterWindow extends Window {
+    LumenInitUiPrimitives?: (scope: ParentNode) => Promise<void>
+  }
+
   const coast = document.querySelector<HTMLElement>('[data-coast]')
   if (coast) {
+    // Keep the scene and its renderer out of the default Harbor load.
+    const showBeacon = () => {
+      const template = coast.querySelector<HTMLTemplateElement>('template[data-beacon]')
+      if (!template || document.documentElement.dataset.starterFamily !== 'dots') return
+
+      template.replaceWith(template.content)
+      document.removeEventListener('starter:themechange', showBeacon)
+      // If the runtime is still loading, its initial scan will find the scene.
+      void (window as StarterWindow).LumenInitUiPrimitives?.(coast).catch(reportError)
+    }
+
+    document.addEventListener('starter:themechange', showBeacon)
+    showBeacon()
+
     const observer = new IntersectionObserver(entries => {
       coast.toggleAttribute('data-in-view', entries.some(entry => entry.isIntersecting))
     })

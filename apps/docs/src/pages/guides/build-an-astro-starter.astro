@@ -123,7 +123,7 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
           <p>
             After you choose the pages for your site, remove the others from <code>starterPages</code> and
             delete their route files. Set your final name, description, links, and Astro <code>site</code>{' '}
-            URL before deploying; the starter then emits canonical URLs, a sitemap, and absolute feed links.
+            URL before deploying. The starter then emits canonical URLs, a sitemap, and absolute feed links.
             Follow the <Link href="/docs/web/themes">web theme guide</Link> when extending the palette.
           </p>
         </Prose>
@@ -165,7 +165,15 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
             <li>Check long labels, enlarged text, and reduced motion after adding your content.</li>
           </ul>
         </Prose>
-        <Code code={'pnpm check\npnpm build\npnpm preview'} copy label="Check and preview the production build" language="bash" variant="block" />
+        <Prose>
+          <p>
+            Set <code>PUBLIC_SITE_URL</code> in your build environment to your production origin.
+            <Link href="https://og.santi020k.com/">Santi020k OG</Link> creates a social card for each
+            page and post. <Link href="https://site.santi020k.com/">Santi020k Site</Link> checks
+            metadata, internal links and sitemap coverage before deployment.
+          </p>
+        </Prose>
+        <Code code={'pnpm check\npnpm build\npnpm run audit:site\npnpm preview'} copy label="Check and preview the production build" language="bash" variant="block" />
         <Prose>
           <p>
             Deploy the generated <code>dist/</code> directory with a host that supports static Astro
