@@ -28,6 +28,10 @@ Flag visible stock browser or platform controls when the adapter or a project co
 Lumen covers the interaction. Check required children, fallback behavior, and platform support first.
 Don't flag a control whose native behavior the product requires, such as `NativeSelect` for a
 required native picker.
+For forms, check that `Form` and labelled `Field` own labels, errors, pending state and the
+`ErrorSummary` instead of hand-written markup. For dot, liquid and scroll effects, check that
+content stays readable without JavaScript, under reduced motion and in forced colors, and that
+controls inside a pending `DotSurface` are not reachable before it settles.
 Look for duplicate primitive implementations, incorrect compound children, raw palettes,
 application CSS that breaks public slots, and unsupported adapter APIs. When the local MCP catalog
 matches the installed versions, use `lumen_validate` only for Astro, React, and Elements
@@ -75,7 +79,11 @@ zeros. Verify localized context, readable exact data, and supported keyboard ins
 own aggregation, conversion rates, binning, and statistical policy; charts must not invent them.
 
 Use `lumen doctor --json` or `lumen doctor-native --json` for existing diagnostics when installed.
-Explain applicability instead of treating every advisory as a defect. Keep private source,
+Doctor reports deprecated components (`Particles`, `AnimatedPortrait`, `Affix`, `Direction`,
+`Marker`, `Note`) as notices with their replacements; `lumen doctor --fix --dry-run` previews only
+the fixes that can't change behavior. `lumen audit-unused` lists unused wrappers, unused Lumen
+packages and local components that duplicate a Lumen role. Explain applicability instead of
+treating every advisory as a defect. Keep private source,
 project paths, credentials and user data out of the public catalog service.
 
 Report only evidence-backed issues in priority order. Say when no actionable findings remain,

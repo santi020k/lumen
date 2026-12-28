@@ -17,7 +17,10 @@ project's existing components. Distinguish source observations from rendered evi
 Check public imports, required children, event handling and style ownership. Look for duplicate
 controls and broken fallbacks. Check Astro enhancement and cleanup, React state and focus,
 Elements registration, Dioxus styles and theme, or the native provider and target availability.
-Check the separate products for widgets and wearables.
+Check the separate products for widgets and wearables. Flag hand-written form labels, errors or
+pending state that `Form` and `Field` already provide, and deprecated components such as
+`Particles`, `Affix` or `Note` in new work. Check that dot and scroll effects keep content
+readable without scripts, under reduced motion and in forced colors.
 
 Follow the user's first task at wide and narrow widths. Compare the result with the supplied
 brief and nearby pages. Try long text, missing images and extra records. Flag a repeated layout

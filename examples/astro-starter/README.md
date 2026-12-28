@@ -99,6 +99,63 @@ local Biome configuration automatically. Teams that want conventional commit mes
 [Commitprompt](https://github.com/santi020k/commitprompt). For a release, follow the production
 URL instructions below and run `npm run audit:site` against the built pages.
 
+## Upgrade dependencies
+
+Use the same package manager throughout a project. The ZIP includes `pnpm-lock.yaml`.
+If you chose npm, keep using the `package-lock.json` created by npm. Commit changes to
+the lockfile you use.
+
+Start with the first command to see what's installed and what's available. Read the release
+notes and check Node.js, Astro and peer dependency requirements. The second command updates
+the two Lumen packages within the ranges in `package.json`. Use the same approach with
+`astro @astrojs/sitemap` in a separate change when updating Astro.
+
+### With npm
+
+```sh
+npm outdated
+npm update @santi020k/lumen-astro @santi020k/lumen-core
+npm run validate
+npm run build
+npm run preview
+```
+
+### With pnpm
+
+```sh
+pnpm outdated
+pnpm update @santi020k/lumen-astro @santi020k/lumen-core
+pnpm run validate
+pnpm run build
+pnpm run preview
+```
+
+For a new major version, read the migration guide first, choose compatible package ranges
+in `package.json`, then run `npm install` or `pnpm install` and repeat the checks above.
+Review the manifest and lockfile diff. Try the theme picker, keyboard navigation and a dialog
+in the preview. Updating packages leaves your templates in place. To adopt a newer starter
+feature, compare the relevant files with the [starter source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter)
+and bring over only the changes you need.
+
+## Optional AI tools
+
+[AGENTS.md](AGENTS.md) explains how to edit and verify this site. [CLAUDE.md](CLAUDE.md)
+imports the same instructions for Claude Code. Both files work without extra tools.
+
+Choose `lumen-ui` for building pages, `lumen-review` for reviewing changes or `lumen-migrate`
+for a planned Lumen upgrade. Run just the commands for the skills you want.
+
+```sh
+npx skills add santi020k/lumen --skill lumen-ui
+npx skills add santi020k/lumen --skill lumen-review
+npx skills add santi020k/lumen --skill lumen-migrate
+```
+
+With pnpm, replace `npx` with `pnpm dlx`. For component props and examples, add
+`https://mcp.lumen.santi020k.com/mcp` as a remote server in your
+[MCP client](https://lumen.santi020k.com/docs/mcp/clients). Ask the assistant to check
+compatibility with the installed packages before using the Astro examples.
+
 ## Choose a template
 
 | Route        | Source                                        | What it shows                                                                                                                               |

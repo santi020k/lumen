@@ -16,7 +16,7 @@
       "interface": {
         "displayName": "Lumen UI",
         "shortDescription": "Build accessible interfaces with Lumen",
-        "longDescription": "Build, review, and migrate accessible Lumen interfaces using version-checked component contracts for web and native frameworks.",
+        "longDescription": "Build, review, and migrate accessible interfaces for web, Rust, and native apps. Match components and recipes to your Lumen version, then check themes, responsive layouts, and motion.",
         "developerName": "Santiago Molina",
         "category": "Developer Tools",
         "capabilities": ["Read"],
@@ -25,9 +25,9 @@
         "termsOfServiceURL": "https://lumen.santi020k.com/terms",
         "supportURL": "https://lumen.santi020k.com/support",
         "defaultPrompt": [
-          "Find the right Lumen components for this interface.",
-          "Build this screen with Lumen for React.",
-          "Review this UI against Lumen's accessibility contracts.",
+          "Find the right Lumen components and recipes for this interface.",
+          "Build this form with Lumen for React, with validation and saved drafts.",
+          "Review this UI on phones and desktops for focus, contrast, and reduced motion.",
           "Plan and verify my migration to Lumen 7."
         ],
         "brandColor": "#7C3AED",
