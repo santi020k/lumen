@@ -22,6 +22,12 @@ pub enum ButtonVariant {
     Destructive,
     /// Text link styled as a button.
     Link,
+    /// Tinted brand fill for a prominent action that is not the primary one.
+    Soft,
+    /// Dashed border, for adding or dropping content.
+    Dashed,
+    /// Elevated button with a shadow.
+    Raised,
 }
 
 impl ButtonVariant {
@@ -34,6 +40,25 @@ impl ButtonVariant {
             Self::Ghost => "ghost",
             Self::Destructive => "destructive",
             Self::Link => "link",
+            Self::Soft => "soft",
+            Self::Dashed => "dashed",
+            Self::Raised => "raised",
+        }
+    }
+}
+
+/// Corner treatment of a [`Button`]. Omit it to keep the theme's button radius.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ButtonShape {
+    /// Fully rounded ends.
+    Pill,
+}
+
+impl ButtonShape {
+    fn class(self) -> &'static str {
+        match self {
+            Self::Pill => "ui-button--pill",
         }
     }
 }
@@ -95,6 +120,8 @@ pub struct ButtonProps {
     /// Control size.
     #[props(default)]
     pub size: ButtonSize,
+    /// Optional corner treatment. Omit to keep the theme's button radius.
+    pub shape: Option<ButtonShape>,
     /// Disables the button.
     #[props(default)]
     pub disabled: bool,
@@ -135,6 +162,7 @@ pub fn Button(props: ButtonProps) -> Element {
         props.tone.map(ButtonTone::class),
         Some(variant.as_str()),
         Some(props.size.class()),
+        props.shape.map(ButtonShape::class),
         loading.then_some("ui-button--loading"),
         props.class.as_deref(),
     ]);

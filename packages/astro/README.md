@@ -2211,6 +2211,10 @@ link to the Figma library overview; exact component design nodes are not yet pub
 
 ## Button prominence and tone
 
+Use `variant="soft"` for a tinted action, `variant="dashed"` for an invitation to add an item,
+or `variant="raised"` for a solid button whose lower edge flattens on press. Combine any variant
+with `shape="pill"` for rounded ends. Omit `shape` to keep the theme’s corners.
+
 Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
 Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
 and the default variant for the primary action. Tone changes color only; keep explicit action
