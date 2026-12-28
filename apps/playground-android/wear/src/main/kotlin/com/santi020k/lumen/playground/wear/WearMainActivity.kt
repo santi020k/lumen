@@ -318,7 +318,7 @@ internal fun wearGlance(minutes: Int, goalMinutes: Int = 60): WearGlance {
 }
 
 /**
- * Two glanceable metrics derived from the session above: goal share first, then the time left.
+ * Two at-a-glance metrics derived from the session above: goal share first, then the time left.
  * Each value keeps its meaning in text, so color only reinforces it.
  */
 @Composable
