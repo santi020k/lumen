@@ -181,6 +181,75 @@ test('the offline inspector follows the editor theme and fits long selections', 
   await expect(page.getByRole('status')).toHaveText('Try a smaller frame.')
 })
 
+test('late restored settings rebuild accessible combobox values without losing keyboard focus', async ({ page }) => {
+  const ui = await readFile(new URL('../../apps/figma-plugin/dist/ui.html', import.meta.url), 'utf8')
+  await page.setViewportSize({ width: 480, height: 720 })
+  await page.setContent(ui)
+  const post = (pluginMessage: unknown) =>
+    page.evaluate(message => {
+      window.postMessage({ pluginMessage: message }, '*')
+    }, pluginMessage)
+  await post({ type: 'selection', name: 'Restored settings' })
+  const platform = page.getByRole('combobox', { name: 'Export target' })
+  const appearance = page.getByRole('combobox', { name: 'Project appearance' })
+  const palette = page.getByRole('combobox', { name: 'Brand palette' })
+  await expect(appearance).toHaveText('Use project appearance')
+  await expect(palette).toHaveText('Appearance colors')
+  const defaults = await appearance.elementHandle()
+  await platform.focus()
+
+  // Figma Desktop sends stored preferences after the panel has already rendered its defaults.
+  const restored = { platform: 'astro', version: '7.2.0', appearance: 'dots', scheme: 'dark', palette: 'clay' }
+  await post({ type: 'preferences', target: restored })
+  await expect(appearance).toHaveText('Dots')
+  await expect(palette).toHaveText('Clay starter')
+  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
+  // Fresh controls carry the restored values into the platform accessibility tree.
+  expect(await defaults?.evaluate(node => node.isConnected)).toBe(false)
+  await expect(platform).toBeFocused()
+
+  const cdp = await page.context().newCDPSession(page)
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree')
+  const comboboxValues = nodes
+    .filter(node => node.role?.value === 'combobox' && !node.ignored)
+    .map(node => String(node.value?.value ?? ''))
+  expect(comboboxValues).toEqual(['Astro', 'Lumen Astro 7.2.0', 'Dots', 'Clay starter'])
+  await cdp.detach()
+
+  // An identical restore keeps the current controls.
+  const current = await appearance.elementHandle()
+  await post({ type: 'preferences', target: restored })
+  // Messages arrive in order, so the notice confirms the panel handled the restore first.
+  await post({ type: 'notice', message: 'Identical restore handled.' })
+  await expect(page.getByText('Identical restore handled.')).toBeVisible()
+  await expect(appearance).toHaveText('Dots')
+  expect(await current?.evaluate(node => node.isConnected)).toBe(true)
+
+  // Focus on a starting mode radio moves to the restored choice in the same group.
+  await page.getByRole('radio', { name: 'Dark' }).focus()
+  await post({ type: 'preferences', target: { ...restored, scheme: 'light' } })
+  await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Light' })).toBeFocused()
+
+  // A restore that removes the open web picker returns focus to the settings heading.
+  await palette.press('Space')
+  await expect(page.getByRole('option', { name: 'Clay starter' })).toBeFocused()
+  await post({ type: 'preferences', target: { platform: 'compose', version: '7.2.0', appearance: 'project' } })
+  await expect(palette).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Export settings' })).toBeFocused()
+  await post({ type: 'preferences', target: restored })
+  await expect(appearance).toHaveText('Dots')
+
+  // After the person chooses a setting, a late restore no longer replaces it.
+  await appearance.click()
+  await page.getByRole('option', { name: 'Paper', exact: true }).click()
+  await post({ type: 'preferences', target: restored })
+  await post({ type: 'notice', message: 'Late restore handled.' })
+  await expect(page.getByText('Late restore handled.')).toBeVisible()
+  await expect(appearance).toHaveText('Paper')
+  await expect(appearance).toBeFocused()
+})
+
 test('keeps the handoff available for an unsupported design and resets on a new selection', async ({ page }) => {
   const ui = await readFile(new URL('../../apps/figma-plugin/dist/ui.html', import.meta.url), 'utf8')
   await page.setViewportSize({ width: 480, height: 720 })

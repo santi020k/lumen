@@ -388,7 +388,9 @@ const structuredData = JSON.stringify(
           Use this starter
         </ButtonLink>
       )}
-      <SiteFooterGroup title={starterPages.length === 1 || !promo ? 'Pages' : 'Templates'} links={templateLinks} />
+      {page !== 'not-found' && (
+        <SiteFooterGroup title={starterPages.length === 1 || !promo ? 'Pages' : 'Templates'} links={templateLinks} />
+      )}
       {site.socialLinks.length > 0 && (
         <SiteFooterGroup title="Follow">
           {site.socialLinks.map(link => (
