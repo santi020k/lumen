@@ -153,42 +153,5 @@ export const showcaseProjects = projects.map(project => ({
   mobile: { src: `/use-cases/2026-12/${project.id}-390.webp`, width: 390, height: 844 }
 }))
 
-interface ShowcaseFeatureCopy {
-  /** One line on what the product does. */
-  headline: string
-  /** What the Lumen component does on the page. */
-  summary: string
-}
-
-// Homepage copy for the four featured projects, which lead the editorial order above.
-const featureCopy = {
-  postlens: {
-    headline: 'A second look at every photo before you post it.',
-    summary:
-      'ImageComparison lets photographers slide between the original and the suggested edit without losing sight of the details.'
-  },
-  between: {
-    headline: 'A quiet way to track the rhythm of labor.',
-    summary: 'DeviceFrame shows the timer on iPhone and Android so parents can see exactly where to tap.'
-  },
-  roadscore: {
-    headline: 'A card game that keeps score on road trips.',
-    summary: 'AnimatedNumber counts up to 355 cards as the rules come into view.'
-  },
-  website: {
-    headline: 'Selected work from the creator of Lumen.',
-    summary: 'A SplitText headline opens the page, followed by a compact index of client work and independent projects.'
-  }
-} as const satisfies Record<string, ShowcaseFeatureCopy>
-
-type FeaturedId = keyof typeof featureCopy
-
-const isFeatured = (id: string): id is FeaturedId => Object.hasOwn(featureCopy, id)
-
-/** The four homepage projects, in editorial order, with their homepage copy. */
-export const featuredShowcaseProjects = showcaseProjects.slice(0, 4).map(project => {
-  if (!isFeatured(project.id)) throw new Error(`Add homepage copy for the featured project ${project.name}`)
-  if (!project.href) throw new Error(`The featured project ${project.name} needs a site URL`)
-
-  return { ...project, ...featureCopy[project.id], href: project.href }
-})
+/** The four homepage gallery projects, in editorial order. */
+export const featuredShowcaseProjects = showcaseProjects.slice(0, 4)
