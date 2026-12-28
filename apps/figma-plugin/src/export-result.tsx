@@ -145,7 +145,9 @@ export const DesignReview = ({ headingRef, result, onBack, onNext, locate }: Rev
                     <Button
                       aria-label={`${finding.name} · Locate in Figma`}
                       className="locate-layer"
-                      onClick={() => { locate(finding.nodeId); }}
+                      onClick={() => {
+                        locate(finding.nodeId)
+                      }}
                       size="sm"
                       title="Locate in Figma"
                       variant="ghost"
