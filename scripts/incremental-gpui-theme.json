@@ -1,5 +1,8 @@
 {
   "workflow": "gpui-theme.yml",
+  "fullLabels": ["ci:full"],
+  "maxAgeHours": 4,
+  "baseFromRunName": true,
   "shared": [
     ".quality-version",
     "**/package.json",
@@ -60,11 +63,15 @@
   ],
   "jobs": {
     "msrv": {
-      "name": "MSRV compatibility"
+      "name": "MSRV compatibility",
+      "paths": ["packages/gpui-theme/**", "packages/gpui-fonts/**"]
     },
     "examples": {
-      "lanes": { "showcase": [], "gpui-ce": [] },
-      "name": ["GPUI example (showcase)", "GPUI example (gpui-ce)"]
+      "paths": ["packages/gpui-theme/**", "scripts/apple-toolchain.mjs"],
+      "lanes": {
+        "showcase": { "name": "GPUI example (showcase)", "matrix": { "example": "showcase" } },
+        "gpui-ce": { "name": "GPUI example (gpui-ce)", "matrix": { "example": "gpui-ce" } }
+      }
     },
     "gpui": {
       "name": "lumen-gpui crate",

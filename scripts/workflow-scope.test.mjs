@@ -1263,14 +1263,15 @@ for name in $MOCK_FETCHED; do printf deb > "$LUMEN_APT_ARCHIVES/$name"; done
   }
 })
 
-test('shared Quality actions use the published immutable v4.7.0 revision', async () => {
+test('shared Quality actions use the published immutable v5.0.0 revision', async () => {
   for (const name of await readdir(resolve(repositoryRoot, '.github/workflows'))) {
     if (!name.endsWith('.yml')) continue
 
     const workflow = await readRepositoryFile(`.github/workflows/${name}`)
 
-    for (const reference of workflow.matchAll(/santi020k\/quality[^\s]*@([a-f0-9]+|v[0-9.]+)/gu)) {
-      assert.equal(reference[1], '92f825662bcf5fa3a6aeb53151df521149702fbb', name)
+    for (const reference of workflow.matchAll(/santi020k\/quality[^\s]*@([a-f0-9]+|v[0-9.]+)( # v[0-9.]+)?/gu)) {
+      assert.equal(reference[1], 'cf8143f33e8117b7e55841585482730824817a73', name)
+      assert.equal(reference[2], ' # v5.0.0', name)
     }
   }
 })
@@ -1280,7 +1281,7 @@ test('workflows install the Quality release that .quality-version pins', async (
   const workflow = await readRepositoryFile('.github/workflows/ci.yml')
   const step = workflow.split('uses: santi020k/quality/actions/setup-quality@')[1]?.split('\n      - ')[0]
 
-  assert.equal(pinned, '4.7.0')
+  assert.equal(pinned, '5.0.0')
   assert.ok(step)
   assert.ok(step.includes(`# v${pinned}`))
   // Omitting version and version-file selects .quality-version from the checkout.
@@ -1341,6 +1342,18 @@ test('docs deployment runs for a Quality change or a changed live Dots switch', 
 
   // The history holds gigabytes of old images and generated files that the plan never reads.
   assert.match(plan, /fetch-depth: 0\n\s+filter: blob:none\n/u)
+
+  assert.match(plan, /sparse-checkout-cone-mode: false/u)
+  for (const input of [
+    '/*',
+    '!/*/',
+    '**/package.json',
+    '**/turbo.json',
+    '**/turbo.jsonc',
+    '/.github/scripts/docs-dots-switch.mjs'
+  ]) {
+    assert.ok(plan.includes(`            ${input}\n`), input)
+  }
 
   assert.doesNotMatch(plan, /setup-pnpm|secrets\./u, 'the plan must finish before any install or secret')
 
@@ -1652,10 +1665,14 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
   const job = ci.slice(ci.indexOf('\n  browser-contracts:\n'), ci.indexOf('\n  react-native-captures:\n'))
   const manifest = JSON.parse(await readRepositoryFile('package.json'))
 
-  assert.match(
-    job,
-    /lane: .*needs\.classify\.outputs\.browser-lanes \|\| '\["interactions-1","interactions-2","frameworks","motion"\]'/u
-  )
+  assert.ok(job.includes(`matrix: \${{ fromJSON(needs.classify.outputs.matrix)['browser-contracts'] }}`))
+  const policy = JSON.parse(await readRepositoryFile('scripts/incremental-ci.json'))
+  assert.deepEqual(Object.keys(policy.jobs['browser-contracts'].lanes), [
+    'interactions-1',
+    'interactions-2',
+    'frameworks',
+    'motion'
+  ])
 
   assert.match(job, /fail-fast: false/u)
 
@@ -1815,7 +1832,7 @@ test('Compose library gates and device checks run as independent jobs', async ()
     assert.ok(job.includes(`if: needs.classify.outputs.run-${id} == 'true'`))
     assert.ok(
       ci.includes(
-        `run-${id}: \${{ steps.paths.outputs.android == 'true' && steps.incremental.outputs.run-${id} != 'false' }}`
+        `run-${id}: \${{ steps.paths.outputs.android == 'true' && fromJSON(steps.incremental.outputs.jobs)['${id}'] }}`
       )
     )
 
@@ -1970,7 +1987,7 @@ test('the required check rejects missing decisions, failed jobs and unexpected s
   const policy = JSON.parse(await readRepositoryFile('scripts/incremental-ci.json'))
   const gate = ci.split('  build-result:\n')[1].split('        run: |\n')[1].split('\n\n')[0]
   // Accessibility is checked separately against the release flag by the shell gate.
-  const jobs = Object.keys(policy.jobs).filter(job => job !== 'accessibility')
+  const jobs = Object.keys(policy.jobs).filter(job => job !== 'accessibility' && job !== 'mcp-evaluation')
   const evaluate = (decision, result) => {
     const outputs = Object.fromEntries(jobs.map(job => [`run-${job}`, decision]))
     const needs = { classify: { outputs }, ...Object.fromEntries(jobs.map(job => [job, { result }])) }

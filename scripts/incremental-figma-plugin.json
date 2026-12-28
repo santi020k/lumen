@@ -1,5 +1,8 @@
 {
   "workflow": "figma-plugin.yml",
+  "fullLabels": ["ci:full"],
+  "maxAgeHours": 4,
+  "baseFromRunName": true,
   "shared": [
     ".quality-version",
     "**/package.json",

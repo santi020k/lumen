@@ -74,20 +74,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      run-msrv: ${{ steps.plan.outputs.run-msrv }}
-      example-lanes: ${{ steps.plan.outputs.matrix-examples }}
-      run-examples: ${{ steps.plan.outputs.run-examples }}
-      run-gpui: ${{ steps.plan.outputs.run-gpui }}
-      run-gpui-ce: ${{ steps.plan.outputs.run-gpui-ce }}
+      jobs: ${{ steps.plan.outputs.jobs }}
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
+      # The planner reads only its configuration from the checkout.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: scripts
           persist-credentials: false
       - id: plan
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/incremental-ci.mjs plan --config scripts/incremental-gpui-theme.json
+        uses: santi020k/quality/actions/incremental-ci@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
+        with:
+          config: scripts/incremental-gpui-theme.json
 
   crate:
     name: lumen-gpui-theme crate
@@ -108,7 +106,7 @@ jobs:
 
       # The generators format their output with the workspace's pinned Biome.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 24
@@ -170,7 +168,7 @@ jobs:
   msrv:
     needs: plan
     name: MSRV compatibility
-    if: ${{ !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-msrv != 'false') }}
+    if: ${{ !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs).msrv) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -200,15 +198,15 @@ jobs:
     needs: plan
     name: GPUI example (${{ matrix.example }})
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
-    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-examples != 'false') }}
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs).examples) }}
     # Both examples compile real GPUI backends: the showcase checks every ThemeSet JSON against
     # gpui-component (gpui-kit on gpui 0.3), and the gpui-ce example runs a headless gpui-ce app.
     runs-on: xcode-27
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix:
-        example: ${{ fromJSON(needs.plan.result == 'success' && needs.plan.outputs.example-lanes || '["showcase","gpui-ce"]') }}
+      # Pushes skip the plan and run both lanes. The planner supplies each lane id as matrix.lane.
+      matrix: ${{ fromJSON(needs.plan.result == 'success' && needs.plan.outputs.matrix || '{"examples":{"include":[{"example":"showcase","lane":"showcase"},{"example":"gpui-ce","lane":"gpui-ce"}]}}').examples }}
     defaults:
       run:
         working-directory: packages/gpui-theme/examples/${{ matrix.example }}
@@ -257,7 +255,7 @@ jobs:
     needs: plan
     name: lumen-gpui crate
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
-    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-gpui != 'false') }}
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs).gpui) }}
     # lumen-gpui builds on gpui-kit (gpui-component on gpui 0.3), which compiles a real GPUI backend.
     runs-on: xcode-27
     timeout-minutes: 45
@@ -315,7 +313,7 @@ jobs:
     needs: plan
     name: lumen-gpui-ce crate
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
-    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-gpui-ce != 'false') }}
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs)['gpui-ce']) }}
     # lumen-gpui-ce builds on gpui-ce and runs its widget tests in gpui-ce's headless test windows.
     runs-on: xcode-27
     timeout-minutes: 45

@@ -28,21 +28,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      swift-lanes: ${{ steps.scope.outputs.swift-tests || steps.incremental.outputs.matrix-swift-checks }}
+      swift-lanes: ${{ steps.scope.outputs.swift-tests || steps.swift-lanes.outputs.value }}
       components: ${{ steps.scope.outputs.components }}
-      swift: ${{ steps.scope.outputs.swift == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-swift-checks != 'false') }}
-      react-native: ${{ steps.scope.outputs.react-native == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-react-native != 'false') }}
-      captures: ${{ steps.scope.outputs.captures == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-captures != 'false') }}
-      visual: ${{ steps.scope.outputs.visual == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-visual != 'false') }}
-      framework-visual: ${{ steps.scope.outputs.framework-visual == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outputs.run-framework-visual != 'false') }}
+      # A surface runs when it is in scope and the planner was skipped or found no reusable
+      # macOS evidence. A check lane counts only when its gate step ran and passed.
+      swift: ${{ steps.scope.outputs.swift == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outcome != 'success' || fromJSON(steps.incremental.outputs.jobs)['swift-checks']) }}
+      react-native: ${{ steps.scope.outputs.react-native == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outcome != 'success' || fromJSON(steps.incremental.outputs.steps).checks['react-native'].gate) }}
+      # The build, every group and the complete comparison count only together.
+      captures: ${{ steps.scope.outputs.captures == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outcome != 'success' || fromJSON(steps.incremental.outputs.jobs)['capture-build'] || fromJSON(steps.incremental.outputs.jobs)['capture-shards'] || fromJSON(steps.incremental.outputs.jobs).captures) }}
+      visual: ${{ steps.scope.outputs.visual == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outcome != 'success' || fromJSON(steps.incremental.outputs.steps).checks.visual.gate) }}
+      framework-visual: ${{ steps.scope.outputs.framework-visual == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outcome != 'success' || fromJSON(steps.incremental.outputs.steps).checks['framework-visual'].gate) }}
       full: ${{ steps.scope.outputs.full }}
       reason: ${{ steps.scope.outputs.reason }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-          # Path classification reads commit history and this script only: skip file
+          # Path classification reads commit history and these scripts only: skip file
           # contents for the history and check out only the classifier and catalog scripts.
+          # Cone mode keeps root files, so the planner also reads quality-impact.json.
           filter: blob:none
           sparse-checkout: |
             scripts
@@ -65,13 +69,25 @@ jobs:
           node scripts/classify-workflow-paths.mjs apple
           --base "$BASE_SHA" --head "$HEAD_SHA" --output "$GITHUB_OUTPUT"
 
-      # Only actual macOS lanes count. Linux placeholders cannot establish a baseline.
+      # Only actual macOS lanes count. Linux placeholders skip the configured steps, so they
+      # cannot establish a baseline.
       - name: Check previous Apple results
         id: incremental
         if: steps.scope.outputs.full == 'false' && steps.scope.outputs.reason != 'draft-release'
+        uses: santi020k/quality/actions/incremental-ci@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
+        with:
+          config: scripts/incremental-apple.json
+
+      # The Swift matrix keeps its list of checks, so reduce the planner's include entries to it.
+      - name: List the Swift checks to run
+        id: swift-lanes
+        if: steps.incremental.outcome == 'success'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/incremental-ci.mjs plan --config scripts/incremental-apple.json
+          PLANNED_MATRIX: ${{ steps.incremental.outputs.matrix }}
+        run: >-
+          node -e 'const lanes = JSON.parse(process.env.PLANNED_MATRIX)["swift-checks"].include;
+          console.log("value=" + JSON.stringify(lanes.map(lane => lane.check)))'
+          >> "$GITHUB_OUTPUT"
 
   checks:
     name: Apple ${{ matrix.check }}
@@ -105,7 +121,7 @@ jobs:
         if: needs.classify.outputs[matrix.check] == 'true'
         with:
           fetch-depth: 1
-      - uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+      - uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         if: needs.classify.outputs[matrix.check] == 'true'
         with:
           cache-save: default-branch
@@ -153,7 +169,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
-      - uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+      - uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -289,7 +305,7 @@ jobs:
         with:
           fetch-depth: 1
       # Each group compares its own PNGs, so only compact evidence leaves the runner.
-      - uses: santi020k/quality/actions/setup-pnpm@92f825662bcf5fa3a6aeb53151df521149702fbb # v4.7.0
+      - uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
         with:
           cache-save: default-branch
           node-version: 22.x

@@ -35,8 +35,8 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 4.7.0](https://github.com/santi020k/quality/releases/tag/v4.7.0) before running the hook installer.
-`.quality-version` pins that release, and newer 4.x releases warn about an older pin.
+Install [Quality CLI 5.0.0](https://github.com/santi020k/quality/releases/tag/v5.0.0) before running the hook installer.
+`.quality-version` pins that release, and newer 5.x releases warn about an older pin.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
 file before changing it.
@@ -309,31 +309,43 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 
 ### Reusing pull request checks
 
-CI and Apple native checks run Quality 4.7.0’s standalone planner in their existing classification
-jobs. When syncing `scripts/incremental-ci.mjs` with Quality, retain Lumen’s `lanes`, `workspaceStep`
-and `requiredSteps` extensions. The planner checks browser, Swift and GPUI example lanes independently.
-A framework test edit reruns the framework lane. A missing lane in a partial matrix runs again.
-MCP evaluations share compatibility inputs and require a successful evaluation step in the Node 22
-workspace job. The workspace build, snapshot and security checks retain their existing gates. The planner
-checks the Actions API for a successful test step in each Apple job that can
-report success without running the suite. Explicit skips look back to the last real execution.
-Missing or ambiguous evidence requires a fresh run. The initial path
-classifier still decides which checks apply. On follow-ups the planner looks back up to four hours
-for successful lanes on the same PR, workflow and base. It compares the last successful ancestor
-with the new head. Missing evidence, a failed lane or an uncertain comparison triggers a retry.
-Add `ci:full` before the next run to disable reuse within the selected scope.
+CI, Apple native checks, Dioxus, GPUI and Figma plan with Quality’s
+[incremental CI action](https://github.com/santi020k/quality/blob/main/docs/incremental-ci.md), pinned
+to the same v5.0.0 commit as the other Quality actions. Each workflow reads its
+`scripts/incremental-*.json` file from the checkout. CI and Apple run the planner as a step of their
+existing classification jobs. The path classifier still decides which checks apply, and the planner
+only decides whether a selected check can reuse an earlier success.
 
-Preserve the PR number and full event base SHA in each participating workflow’s `run-name`.
-The Actions API can update the nested PR head and base on earlier runs when the branch moves.
-The planner checks the recorded base against the event and verifies the tested head through
-`run.head_sha` and the individual jobs. Runs predating this naming convention cannot authorize
-reuse. Keep these checks when updating the standalone planner.
+The configurations use the v5 `lanes`, `steps` and `needs` fields. Browser, Swift and GPUI example
+lanes are reused one by one, and the planner's `matrix` output lists the lanes to run. A framework
+test edit reruns only the framework lane. MCP evaluations share the compatibility inputs. The
+`mcp-evaluation` entry requires a successful evaluation step in the `Build workspace (22.x)` job.
+The workspace build, snapshot and security checks keep their existing gates.
 
-Review the **Incremental CI** summary on the first PR and its next update. A docs page edit should
-rerun browser and accessibility checks while retaining successful Android results. A lockfile
-change invalidates reuse. Keep `scripts/incremental-ci.json` aligned with matrix names and inputs.
-Apple uses the Swift and capture nodes of `quality-impact.json` through `scripts/incremental-apple.json`.
-Only a successful build, all four shards and a complete comparison establish reusable capture evidence.
+Apple placeholders report success on Linux without running a suite, so they never count as evidence.
+Each Apple check lane needs a successful `Run equivalent Apple gate` step. The capture build, all four
+groups and the `Compare the complete native catalog` step of **Apple captures** count only together,
+because `needs` links them. A focused comparison never supplies full-catalog evidence. A skipped
+step looks back to the last real execution. Missing or ambiguous evidence requires a fresh run.
+
+On follow-ups the planner looks back up to four hours (`maxAgeHours`) for successes on the same PR,
+workflow and base. It compares the last successful ancestor with the new head. Missing evidence,
+a failed lane or an uncertain comparison triggers a retry. Add `ci:full` before the next run to
+disable reuse within the selected scope. The configuration and workflow files are shared inputs,
+so editing either one reruns every job.
+
+Preserve the PR number and full event base SHA at the end of each participating workflow’s
+`run-name`. The Actions API can update the nested PR head and base on earlier runs when the branch
+moves, so every configuration sets `baseFromRunName`. The planner then reads the base from the
+run name and the tested commit from `run.head_sha`. Runs without a matching base cannot
+authorize reuse.
+
+Each display name may belong to only one configured job. Keep job, lane and step names in the
+configurations aligned with the workflows. Review the **Incremental CI** summary on the first PR and
+its next update. A docs page edit should rerun browser and accessibility checks while retaining
+successful Android results. A lockfile change invalidates reuse.
+Apple uses the Swift, capture and check nodes of `quality-impact.json` through
+`scripts/incremental-apple.json`.
 On development PRs, Swift test changes alone select their package, Watch or phone test targets.
 Refreshes of known Apple light WebP references can use two groups with both phone and tablet
 navigation checks. The manifest may change only for those components. Shared Swift source, new
@@ -353,8 +365,8 @@ Run `pnpm run test:release-workflows` for local replay fixtures. See
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v4.7.0 source revision
-`92f825662bcf5fa3a6aeb53151df521149702fbb`. Workflows that run the CLI itself use
+All shared Quality workflows and setup actions are pinned to the published v5.0.0 source revision
+`cf8143f33e8117b7e55841585482730824817a73`. Workflows that run the CLI itself use
 `santi020k/quality/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
 outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate
