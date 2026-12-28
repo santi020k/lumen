@@ -56,7 +56,17 @@ const caption = [month, `${minutes} min`, tags[0]].filter(Boolean).join(' · ')
 >
   <Graphic class="starter-cover-main" size="lg" tone={tone} variant={cover} />
   <Graphic class="starter-cover-echo" size="sm" tone={tone} variant={cover === 'glow' ? 'orbit' : 'glow'} />
-  {cover === 'grid' && (
+  {cover === 'grid' && tone === 'accent' ? (
+    <svg class="starter-cover-symbol" viewBox="0 0 240 140" fill="none">
+      {[0,1,2,3].map(i => (
+        <g transform={`translate(${14+i*53} ${66-i*16})`}>
+          <rect width="46" height="58" rx="5" fill="hsl(var(--surface))" />
+          <circle cx="13" cy="14" r="6" fill={i === 3 ? 'hsl(var(--accent))' : 'currentColor'} />
+          <path d="M8 30h30M8 37h24M8 44h16" stroke="currentColor" stroke-width="3" opacity=".42" />
+        </g>
+      ))}
+    </svg>
+  ) : cover === 'grid' && (
     <span class="starter-cover-sheet">
       <span class="starter-cover-sheet-bar"></span>
       <span class="starter-cover-sheet-line"></span>
@@ -65,7 +75,18 @@ const caption = [month, `${minutes} min`, tags[0]].filter(Boolean).join(' · ')
       <span class="starter-cover-sheet-tile"></span>
     </span>
   )}
-  {cover === 'orbit' && <span class="starter-cover-planet"></span>}
+  {cover === 'orbit' && tone === 'neutral' ? (
+    <svg class="starter-cover-symbol" viewBox="0 0 240 140" fill="none">
+      <rect x="37" y="31" width="166" height="78" rx="22" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5" />
+      <rect x="46" y="40" width="148" height="60" rx="14" fill="currentColor" />
+      <path d="M101 70l13 13 26-26" stroke="hsl(var(--on-brand))" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  ) : cover === 'orbit' && (
+    <svg class="starter-cover-symbol" viewBox="0 0 240 140" fill="none">
+      <rect x="37" y="22" width="166" height="96" rx="12" fill="hsl(var(--surface))" />
+      <path d="M62 92V48l24 26 24-26v44m43-47v46m-20-20 20 20 20-20" stroke="currentColor" stroke-width="10" stroke-linejoin="round" />
+    </svg>
+  )}
   {cover === 'glow' && (
     <span class="starter-cover-swatches">
       <span></span>

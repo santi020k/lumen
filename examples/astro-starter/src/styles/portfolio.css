@@ -374,6 +374,8 @@
 }
 
 .starter-case-header h1 {
+  font-family: var(--ui-font-heading, var(--ui-font));
+  font-weight: var(--ui-heading-weight, 700);
   font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -392,9 +394,32 @@
   }
 }
 
+.starter-case-story {
+  min-width: 0;
+}
+
 .starter-case-outcomes {
-  padding-block: 1.25rem;
-  border-block: 1px solid hsl(var(--line));
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: var(--ui-radius-lg);
+  background: hsl(var(--brand-soft));
+}
+
+.starter-case-outcomes [data-slot="stat-value"] {
+  font-family: var(--ui-font-heading, var(--ui-font));
+  font-size: clamp(2rem, 4vw, 3.5rem);
+}
+
+.starter-folio-art[data-art="identity"] {
+  background: hsl(var(--accent) / 0.16);
+}
+
+.starter-folio-art[data-art="editorial"] {
+  background: hsl(var(--brand-soft));
+}
+
+.starter-folio-art[data-art="analytics"] {
+  background-image: radial-gradient(hsl(var(--ink) / 0.12) 1px, transparent 1px);
+  background-size: 14px 14px;
 }
 
 .starter-case-layout {

@@ -97,10 +97,13 @@ const trendOf = (change: number) => {
 const metricsFor = (period: DashboardPeriod) => {
   const summary = summarizePeriod(period)
 
+  // Revenue leads; each metric keeps its own chart color so the four tiles read apart at a glance.
   return [
     {
       label: 'Revenue',
       icon: 'circle-dollar-sign',
+      primary: true,
+      tone: 'brand',
       value: summary.revenue,
       dots: false,
       decimals: 0,
@@ -113,6 +116,8 @@ const metricsFor = (period: DashboardPeriod) => {
     {
       label: 'Orders',
       icon: 'shopping-bag',
+      primary: false,
+      tone: 'series-2',
       value: summary.orders,
       // Whole counts read cleanly in dots; the Dots theme draws this one with DotCounter.
       dots: true,
@@ -126,6 +131,8 @@ const metricsFor = (period: DashboardPeriod) => {
     {
       label: 'Average order',
       icon: 'receipt',
+      primary: false,
+      tone: 'series-3',
       value: summary.averageOrder,
       dots: false,
       decimals: 2,
@@ -138,6 +145,8 @@ const metricsFor = (period: DashboardPeriod) => {
     {
       label: 'Conversion',
       icon: 'mouse-pointer-click',
+      primary: false,
+      tone: 'series-4',
       value: summary.conversion,
       dots: false,
       decimals: 1,
@@ -147,13 +156,14 @@ const metricsFor = (period: DashboardPeriod) => {
       changeText: `${pointChange.format(summary.conversionChange)} pts`,
       points: period.conversion
     }
-  ]
+  ] as const
 }
 
 const pointsFor = (period: DashboardPeriod, values: readonly number[]) =>
   values.map((y, index) => ({ x: period.labels[index] ?? String(index + 1), y }))
 
-// The previous period draws in a neutral tone so the current one keeps the brand color.
+// The previous period draws in a neutral tone so the current one keeps the brand color. Both charts use a
+// narrower drawing than the 640-unit default, so axis labels stay legible when a phone scales the chart down.
 const revenueSeries = (period: DashboardPeriod) => [
   { id: 'current', label: 'This period', tone: 'brand' as const, data: pointsFor(period, period.revenue) },
   {
@@ -315,7 +325,7 @@ const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
               const trend = trendOf(metric.change)
 
               return (
-                <Stat>
+                <Stat class={metric.primary ? 'starter-metric starter-metric--primary' : 'starter-metric'}>
                   <StatLabel>{metric.label}</StatLabel>
                   <StatIcon>
                     <Icon name={metric.icon} size="sm" />
@@ -337,8 +347,9 @@ const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
                     <VisuallyHidden>compared with the previous period</VisuallyHidden>
                   </StatTrend>
                   <Sparkline
+                    area={metric.primary}
                     label={`${period.interval} ${metric.label.toLowerCase()} trend`}
-                    tone="brand"
+                    tone={metric.tone}
                     values={metric.points}
                   />
                 </Stat>
@@ -399,9 +410,10 @@ const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
                 interactive
                 aria-label={`Revenue chart, ${days}`}
                 formatValue={formatCompactUsd}
-                height={300}
+                height={280}
                 presentation="bare"
                 series={revenueSeries(period)}
+                width={480}
                 summary={revenueSummary(period)}
               />
             </Card>
@@ -420,6 +432,7 @@ const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
                 <BarChart
                   aria-label={`Revenue by category, ${days}`}
                   formatValue={formatCompactUsd}
+                  height={210}
                   orientation="horizontal"
                   presentation="bare"
                   series={[
@@ -431,6 +444,7 @@ const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
                     }
                   ]}
                   summary={categorySummary(period)}
+                  width={440}
                 />
                 {top && (
                   <Stat variant="accent">

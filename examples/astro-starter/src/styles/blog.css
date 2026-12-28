@@ -362,7 +362,7 @@
   background: hsl(var(--starter-cover-secondary) / 0.12);
 }
 
-/* Orbit: one planet on the outer ring. */
+/* Orbit frames a symbol drawn in the active theme. */
 .starter-cover-orbit .starter-cover-main {
   --ui-graphic-size: 78%;
 
@@ -370,18 +370,14 @@
   inset-block-start: 56%;
 }
 
-.starter-cover-planet {
+.starter-cover-symbol {
   position: absolute;
-  inset-block-start: 26%;
-  inset-inline-start: 41%;
-  width: 6%;
-  aspect-ratio: 1;
-  border-radius: 999px;
-  background: hsl(var(--starter-cover-pop));
-  box-shadow:
-    0 0 0 0.5em hsl(var(--starter-cover-pop) / 0.16),
-    0 0 2.5em hsl(var(--starter-cover-pop) / 0.45);
-  font-size: clamp(0.5rem, 1.5cqi, 0.875rem);
+  inset: 0;
+  width: 56%;
+  height: 76%;
+  margin: auto;
+  color: hsl(var(--brand));
+  filter: drop-shadow(0 0.5rem 0.75rem hsl(var(--ink) / 0.12));
 }
 
 /* Glow: three overlapping swatches, a palette in light. */
@@ -674,12 +670,16 @@
  * Markdown highlighters color the block itself. Prose gives inline code a chip, so code inside a block
  * drops that chip and takes the block's colors.
  */
-.starter-post-prose :where(pre code) {
+.starter-post-prose :where(pre) code {
+  white-space: inherit;
+  overflow-wrap: anywhere;
   background: transparent;
   color: inherit;
 }
 
-.starter-post-prose :where(pre) {
+.starter-post-prose pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   margin-block: 1.75rem;
   padding: 1.125rem 1.25rem;
   border-radius: var(--ui-radius);

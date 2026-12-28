@@ -5,6 +5,7 @@ import Badge from '@santi020k/lumen-astro/components/Badge'
 import Button from '@santi020k/lumen-astro/components/Button'
 import Card from '@santi020k/lumen-astro/components/Card'
 import Code from '@santi020k/lumen-astro/components/Code'
+import Collapsible from '@santi020k/lumen-astro/components/Collapsible'
 import ColorPicker from '@santi020k/lumen-astro/components/ColorPicker'
 import CopyButton from '@santi020k/lumen-astro/components/CopyButton'
 import Field from '@santi020k/lumen-astro/components/Field'
@@ -21,7 +22,8 @@ import { hslTokenToHexColor, lumenPaletteStarters } from '@santi020k/lumen-core'
 /**
  * "Bring your brand": pick a brand color, preview the generated light and dark palette, and apply it to every
  * template. `src/scripts/palette.ts` holds the behavior and the storage contract. The controls need JavaScript,
- * so they stay hidden until the script runs, and a short note shows instead.
+ * so they stay hidden until the script runs, and a short note shows instead. The editor opens with a starter and
+ * one brand color; the accent, gradient and export options wait in disclosures until the reader opens them.
  */
 
 const generatorHref = 'https://lumen.santi020k.com/docs/palettes'
@@ -51,8 +53,8 @@ const swatchTokens = ['brand-solid', 'brand-soft', 'accent', 'surface-strong', '
   <SectionHeader
     class="starter-section-header"
     eyebrow="Your brand"
-    title="Bring your brand color."
-    description="Pick a brand color, add an optional gradient, and preview both modes. Your theme keeps its type and shape."
+    title="Then bring your brand color."
+    description="The theme keeps its type and shape. Preview both modes before you apply it."
   />
 </ScrollReveal>
 
@@ -113,45 +115,50 @@ const swatchTokens = ['brand-solid', 'brand-soft', 'accent', 'surface-strong', '
         </div>
       </Field>
 
-      <Field>
-        <div class="starter-palette-switch">
-          <Switch checked data-starter-palette-accent-toggle id="starter-palette-accent-toggle" />
-          <Label for="starter-palette-accent-toggle">Custom accent color</Label>
-        </div>
-        <div class="starter-palette-color">
-          <ColorPicker
-            aria-describedby="starter-palette-accent-note"
-            aria-label="Accent color"
-            data-starter-palette-color="accent"
-            value={toHex(initial.seeds.accent)}
-          />
-          <Input
-            aria-describedby="starter-palette-accent-note"
-            aria-label="Accent color hex code"
-            autocomplete="off"
-            class="starter-palette-hex"
-            data-starter-palette-hex="accent"
-            maxlength={7}
-            spellcheck="false"
-            value={toHex(initial.seeds.accent)}
-          />
-        </div>
-        <p class="starter-fine" id="starter-palette-accent-note">Turn it off to derive the accent from your brand.</p>
-      </Field>
+      <Collapsible class="starter-palette-more" icon="chevron">
+        <summary>Accent and gradient</summary>
+        <div class="starter-palette-more-body">
+          <Field>
+            <div class="starter-palette-switch">
+              <Switch checked data-starter-palette-accent-toggle id="starter-palette-accent-toggle" />
+              <Label for="starter-palette-accent-toggle">Custom accent color</Label>
+            </div>
+            <div class="starter-palette-color">
+              <ColorPicker
+                aria-describedby="starter-palette-accent-note"
+                aria-label="Accent color"
+                data-starter-palette-color="accent"
+                value={toHex(initial.seeds.accent)}
+              />
+              <Input
+                aria-describedby="starter-palette-accent-note"
+                aria-label="Accent color hex code"
+                autocomplete="off"
+                class="starter-palette-hex"
+                data-starter-palette-hex="accent"
+                maxlength={7}
+                spellcheck="false"
+                value={toHex(initial.seeds.accent)}
+              />
+            </div>
+            <p class="starter-fine" id="starter-palette-accent-note">Turn it off to derive the accent from your brand.</p>
+          </Field>
 
-      <Field>
-        <div class="starter-palette-switch">
-          <Switch
-            aria-describedby="starter-palette-gradient-note"
-            data-starter-palette-gradient-toggle
-            id="starter-palette-gradient-toggle"
-          />
-          <Label for="starter-palette-gradient-toggle">Gradient buttons</Label>
+          <Field>
+            <div class="starter-palette-switch">
+              <Switch
+                aria-describedby="starter-palette-gradient-note"
+                data-starter-palette-gradient-toggle
+                id="starter-palette-gradient-toggle"
+              />
+              <Label for="starter-palette-gradient-toggle">Gradient buttons</Label>
+            </div>
+            <p class="starter-fine" id="starter-palette-gradient-note">
+              Set a custom accent to blend it with your brand on buttons and other filled controls.
+            </p>
+          </Field>
         </div>
-        <p class="starter-fine" id="starter-palette-gradient-note">
-          Set a custom accent to blend it with your brand on buttons and other filled controls.
-        </p>
-      </Field>
+      </Collapsible>
 
       <div class="starter-palette-actions">
         <Button data-starter-palette-apply>Apply to the starter</Button>
@@ -217,7 +224,8 @@ const swatchTokens = ['brand-solid', 'brand-soft', 'accent', 'surface-strong', '
           <span data-starter-palette-audit-text>Every text pair meets WCAG AA in light and dark.</span>
         </span>
         <span class="starter-fine" data-starter-palette-family>Shown with the active family's type and shape.</span>
-        <div class="starter-palette-copy">
+        <Collapsible class="starter-palette-copy starter-palette-more" icon="chevron">
+          <summary>Use it in your project</summary>
           <div class="starter-palette-actions">
             <CopyButton
               copiedLabel="Palette CSS copied"
@@ -242,7 +250,7 @@ const swatchTokens = ['brand-solid', 'brand-soft', 'accent', 'surface-strong', '
             Load the CSS after Lumen and add <Code>data-lumen-palette="brand"</Code> to the{' '}
             <Code>html</Code> element. Use the JSON theme pack for Figma and native apps.
           </p>
-        </div>
+        </Collapsible>
       </figcaption>
     </figure>
   </div>

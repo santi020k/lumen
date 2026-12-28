@@ -26,7 +26,36 @@ const { kind, featuredLamp, finish = 'studio', label, class: className, ...rest 
     aria-hidden={label ? undefined : 'true'}
     focusable="false"
   >
-    <path class="starter-art-arch" d="M60 330V184a100 100 0 0 1 200 0v146z" />
+    {kind === 'lamp' && <path class="starter-art-arch" d="M60 330V184a100 100 0 0 1 200 0v146z" />}
+    {kind === 'chair' && (
+      <g>
+        <circle class="starter-art-arch" cx="160" cy="184" r="128" />
+        <path d="M32 184a128 128 0 0 0 256 0z" fill="hsl(var(--accent))" opacity=".08" />
+      </g>
+    )}
+    {kind === 'table' && (
+      <g class="starter-art-arch">
+        <path d="M38 330V121l77-36v245zM125 330V81l77-36v285zM212 330V41l70-33v322z" />
+      </g>
+    )}
+    {kind === 'vase' && (
+      <g>
+        <circle cx="115" cy="128" r="62" fill="hsl(var(--accent))" opacity=".18" />
+        <path class="starter-art-arch" d="M-500 290Q20 143 164 200T820 112v218H-500z" />
+      </g>
+    )}
+    {kind === 'pendant' && (
+      <g fill="none" stroke="hsl(var(--brand))" opacity=".18">
+        <circle cx="160" cy="180" r="122" />
+        <circle cx="160" cy="180" r="138" stroke-dasharray="2 6" />
+      </g>
+    )}
+    {kind === 'mugs' && (
+      <g>
+        <path class="starter-art-arch" d="M35 330V110h250v220z" />
+        <path d="M104 210c-22-24 24-32 1-62m28 60c-18-22 19-28 2-48m55 70c-21-22 25-43 4-67" fill="none" stroke="hsl(var(--ink-muted))" stroke-width="4" stroke-linecap="round" opacity=".32" />
+      </g>
+    )}
     <rect class="starter-art-floor" x="-2000" y="330" width="4320" height="2000" />
     <path class="starter-art-horizon" d="M-2000 330.5h4320" />
     {kind === 'lamp' && (

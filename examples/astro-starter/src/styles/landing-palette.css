@@ -109,13 +109,22 @@
   line-height: 1.5;
 }
 
+/* Optional settings and the export stay folded until the reader opens them. */
+.starter-palette-more-body {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 0.75rem 0.25rem;
+}
+
 .starter-palette-copy {
+  margin-block-start: 0.25rem;
+  border-block-start: 1px solid color-mix(in oklab, hsl(var(--line)) 55%, transparent);
+}
+
+.starter-palette-copy[open] {
   display: grid;
   justify-items: start;
   gap: 0.5rem;
-  margin-block-start: 0.75rem;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid color-mix(in oklab, hsl(var(--line)) 55%, transparent);
 }
 
 /* Preview */
@@ -134,6 +143,14 @@
 @container (width >= 34rem) {
   .starter-palette-panes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Stacked on phones, each pane keeps its card and drops the status and swatch rows to stay short. */
+@container (width < 34rem) {
+  .starter-palette-pane > .starter-palette-pane-status,
+  .starter-palette-pane > .starter-palette-pane-swatches {
+    display: none;
   }
 }
 
