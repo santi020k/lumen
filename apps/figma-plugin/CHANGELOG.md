@@ -3,7 +3,8 @@
 ## 7.2.0
 
 - Default all seven export targets to 7.2.0 and keep earlier versions available.
-- Preview colors, choose a starting mode and remember settings between sessions.
+- Preview colors, choose a starting mode and remember settings between sessions. Restored dropdowns
+  expose their saved values to assistive technology in Figma Desktop.
 - Filter design findings, locate layers in Figma and review deprecated component replacements.
 - Export linked SplitText and ViewProgress content on web. Inspect design data before saving
   individual files or downloading a ZIP.
