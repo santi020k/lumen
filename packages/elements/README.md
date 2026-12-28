@@ -2153,6 +2153,19 @@ Three more variants play once per interaction when motion is enabled.
 - `shine` sweeps a diagonal highlight across a solid fill.
 - `launch` slides the final Lumen Icon out and back in. Place the icon after the label.
 
+To mix these effects with any variant, add the `orbit`, `shine` and `launch` boolean attributes
+to `<lumen-button>`. Each one is off by default and adds only its `ui-button--effect-*` class.
+Removing an attribute or setting it to `"false"` turns that effect off. They combine with each
+other, `tone`, `shape` and `liquid`. For a rolling label, put a `lumen-text-roll` inside the
+button.
+
+```html
+<lumen-button launch orbit shine variant="outline">
+  <lumen-text-roll text="Get started"></lumen-text-roll>
+  <lumen-icon decorative name="arrow-right"></lumen-icon>
+</lumen-button>
+```
+
 Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
 Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
 and the default variant for the primary action. Tone changes color only; keep explicit action

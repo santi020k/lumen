@@ -31,6 +31,20 @@ import { Button, Icon, Stack, TextRoll } from '@santi020k/lumen-astro'
   <Button shape="pill" size="lg" variant="launch">Get started <Icon name="arrow-right" decorative /></Button>
 </Stack>
 <Stack align="center" direction="horizontal" gap="sm" wrap>
+  <Button launch orbit shape="pill" shine size="lg">
+    <TextRoll mode="chars" text="Start building" /> <Icon name="arrow-right" decorative />
+  </Button>
+  <Button orbit size="lg" variant="soft">
+    <Icon name="sparkles" decorative /> <TextRoll text="Remix" />
+  </Button>
+  <Button launch shine size="lg" tone="success">
+    Publish <Icon name="send" decorative />
+  </Button>
+  <Button launch shape="pill" shine size="lg" variant="wave">
+    <TextRoll text="Discover" /> <Icon name="arrow-up-right" decorative />
+  </Button>
+</Stack>
+<Stack align="center" direction="horizontal" gap="sm" wrap>
   <Button size="sm">Small</Button>
   <Button>Default size</Button>
   <Button size="lg">Large</Button>

@@ -2215,6 +2215,24 @@ const apiReferenceByComponent = {
       '"default"',
       'Soft adds a tint, dashed suggests adding an item, and raised adds depth. On hover or keyboard focus, wave and iris change the fill, orbit rotates the border, shine sweeps a highlight across the button, and launch moves the final Icon.'
     ),
+    apiRow(
+      'orbit',
+      'boolean',
+      'false',
+      'Adds the rotating gradient border to any variant. Combines with shine, launch, tone, shape and liquid.'
+    ),
+    apiRow(
+      'shine',
+      'boolean',
+      'false',
+      'Adds the diagonal highlight to any variant. Combines with orbit, launch, tone, shape and liquid.'
+    ),
+    apiRow(
+      'launch',
+      'boolean',
+      'false',
+      'Moves the final Icon on any variant. Place the icon after the label. Wrap the label in TextRoll to animate both.'
+    ),
     apiRow('shape', '"pill"', 'undefined', 'Rounds both ends. Omit to use the theme radius.'),
     apiRow(
       'size',

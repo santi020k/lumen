@@ -1732,10 +1732,27 @@ export const lumenRegistry = {
             name: 'liquid',
             type: 'boolean',
             default: 'false'
+          },
+          {
+            name: 'orbit',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'shine',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'launch',
+            type: 'boolean',
+            default: 'false'
           }
         ],
         composition: [
           'Give icon-only buttons an accessible name.',
+          'Mix orbit, shine and launch independently with any button variant.',
+          'Put a TextRoll inside the button for a rolling label, and place the launch icon after the label.',
           'Register the custom element with defineLumenButton() before use.',
           'Load UIPrimitives for Astro loading and liquid interactions.'
         ]

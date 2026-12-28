@@ -93,7 +93,13 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    :is(a, button, [data-ui-text-roll-trigger]):not(:disabled, [aria-disabled="true"]):focus-visible
+    :is(a, button, lumen-button, [data-ui-text-roll-trigger]):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-busy="true"],
+        [data-ui-motion="reduce"],
+        [data-ui-motion="reduce"] *
+      ):focus-visible
       .ui-text-roll
       :is(.ui-text-roll__line, .ui-text-roll__glyph) {
       translate: 0 calc(-1 * var(--ui-text-roll-distance));
@@ -103,7 +109,13 @@
 
 @layer lumen.components {
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    :is(a, button, [data-ui-text-roll-trigger]):not(:disabled, [aria-disabled="true"]):hover
+    :is(a, button, lumen-button, [data-ui-text-roll-trigger]):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-busy="true"],
+        [data-ui-motion="reduce"],
+        [data-ui-motion="reduce"] *
+      ):hover
       .ui-text-roll
       :is(.ui-text-roll__line, .ui-text-roll__glyph) {
       translate: 0 calc(-1 * var(--ui-text-roll-distance));
