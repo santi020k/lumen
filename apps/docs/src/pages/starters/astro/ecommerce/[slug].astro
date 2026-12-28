@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro'
 import ProductDetail from '../../../../../../../examples/astro-starter/src/components/store/ProductDetail.astro'
 import { type Product, products } from '../../../../../../../examples/astro-starter/src/components/store/products'
 import Starter from '../../../../../../../examples/astro-starter/src/Starter.astro'
-import { getSocialImageUrl } from '../../../../lib/social-image'
+import { getStarterSocialImage } from '../../../../lib/social-image'
 
 export const getStaticPaths = (() =>
   products.map(product => ({ params: { slug: product.id }, props: { product } }))) satisfies GetStaticPaths
@@ -21,7 +21,7 @@ const basePath = '/starters/astro'
   detail={{ title: product.name, description: `${product.description} ${product.story}` }}
   page="ecommerce"
   showStarterLinks
-  socialImage={getSocialImageUrl(Astro.url.pathname, Astro.site)}
+  {...getStarterSocialImage(Astro.url.pathname, Astro.site)}
 >
   <ProductDetail basePath={basePath} product={product} />
 </Starter>

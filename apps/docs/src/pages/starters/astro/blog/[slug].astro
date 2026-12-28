@@ -7,7 +7,7 @@ import {
   getPublishedPosts
 } from '../../../../../../../examples/astro-starter/src/lib/posts'
 import Starter from '../../../../../../../examples/astro-starter/src/Starter.astro'
-import { getSocialImageUrl } from '../../../../lib/social-image'
+import { getStarterSocialImage } from '../../../../lib/social-image'
 
 export const getStaticPaths = (async () =>
   (await getPublishedPosts()).map(post => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths
@@ -25,7 +25,7 @@ const basePath = '/starters/astro'
   page="post"
   post={post}
   showStarterLinks
-  socialImage={getSocialImageUrl(Astro.url.pathname, Astro.site)}
+  {...getStarterSocialImage(Astro.url.pathname, Astro.site)}
 >
   <BlogPost basePath={basePath} post={post} />
 </Starter>
