@@ -1,0 +1,17 @@
+---
+import { Button, ChoiceList, FieldGroup, Form, FormActions, RadioCard } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
+---
+
+<Form method="dialog" preset="elevated">
+  <FieldGroup legend="Billing details">
+    <TextField label="Company" name="company" autocomplete="organization" />
+    <TextField label="City" name="city" span="half" autocomplete="address-level2" />
+    <TextField label="Postal code" name="postal" span="half" autocomplete="postal-code" />
+  </FieldGroup>
+  <ChoiceList legend="Payment method">
+    <RadioCard label="Card ending in 4242" name="payment" value="card" checked />
+    <RadioCard label="Invoice" name="payment" value="invoice" />
+  </ChoiceList>
+  <FormActions><Button type="submit">Review payment</Button></FormActions>
+</Form>

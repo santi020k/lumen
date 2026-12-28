@@ -435,6 +435,11 @@ timing when both runtimes initialize on the same page. Keyboard blur remains imm
 Set both `decrement-label` and `increment-label` on `lumen-number-field` to add localized
 step buttons. A field with `step="any"` keeps the plain input.
 
+Set `data-ui-form-preset="soft"` and `data-ui-density="comfortable"` on a form to coordinate
+field frames, control sizes and actions. The other presets are `default`, `minimal`, `elevated`
+and `rounded`. Choose `compact` or `spacious` for tighter or looser spacing.
+[Compare the presets and group layouts](https://lumen.santi020k.com/docs/forms#form-presets).
+
 Give the form its own look with `data-ui-field-variant` (`outline`, `filled`, `underline`, `quiet`,
 `soft` or `inset`) and `data-ui-label-placement` (`top`, `inside` or `start`). Without a look, fields
 use the preset’s default. Set `outline` to keep a box across themes.

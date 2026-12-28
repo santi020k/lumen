@@ -41,6 +41,58 @@ impl FormStatus {
     }
 }
 
+/// FormPreset values for the shared web form styles.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum FormPreset {
+    /// The default style.
+    Default,
+    /// The soft style.
+    Soft,
+    /// The minimal style.
+    Minimal,
+    /// The elevated style.
+    Elevated,
+    /// The rounded style.
+    Rounded,
+}
+
+impl FormPreset {
+    /// Value of the corresponding data attribute.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::Soft => "soft",
+            Self::Minimal => "minimal",
+            Self::Elevated => "elevated",
+            Self::Rounded => "rounded",
+        }
+    }
+}
+
+/// FormDensity values for the shared web form styles.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum FormDensity {
+    /// The compact style.
+    Compact,
+    /// The comfortable style.
+    Comfortable,
+    /// The spacious style.
+    Spacious,
+}
+
+impl FormDensity {
+    /// Value of the corresponding data attribute.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Compact => "compact",
+            Self::Comfortable => "comfortable",
+            Self::Spacious => "spacious",
+        }
+    }
+}
+
 /// How form controls draw their frame, set for a whole [`Form`] with `field_variant`.
 ///
 /// To give another container its own look, set `data-ui-field-variant` on it to [`as_str`]. The
@@ -158,6 +210,10 @@ pub struct FormProps {
     /// Adds `data-ui-form`, which opts the form into Lumen's web runtime enhancements.
     #[props(default)]
     pub enhance: bool,
+    /// Coordinated field and button appearance.
+    pub preset: Option<FormPreset>,
+    /// Shared control sizing and spacing.
+    pub density: Option<FormDensity>,
     /// Look of every field in the form. Leave it out to inherit the nearest container's look.
     pub field_variant: Option<FieldVariant>,
     /// Label position of every field in the form. Leave it out to inherit it.
@@ -393,6 +449,8 @@ pub fn Form(props: FormProps) -> Element {
             class,
             "data-status": status.as_str(),
             "data-ui-dioxus-native": native.then_some("true"),
+            "data-ui-form-preset": props.preset.map(FormPreset::as_str),
+            "data-ui-density": props.density.map(FormDensity::as_str),
             "data-ui-field-variant": props.field_variant.map(FieldVariant::as_str),
             "data-ui-form": props.enhance.then_some("true"),
             "data-ui-label-placement": props.label_placement.map(LabelPlacement::as_str),

@@ -27,7 +27,16 @@ export const lumenSelectionCardVariants = ['outline', 'soft', 'tile', 'chip'] as
 
 export type LumenSelectionCardVariant = (typeof lumenSelectionCardVariants)[number]
 
+export const lumenFormPresets = ['default', 'soft', 'minimal', 'elevated', 'rounded'] as const
+export type LumenFormPreset = (typeof lumenFormPresets)[number]
+export const lumenFormDensities = ['compact', 'comfortable', 'spacious'] as const
+export type LumenFormDensity = (typeof lumenFormDensities)[number]
+
 export interface LumenFormAppearance {
+  /** Coordinate fields and actions. Omit to keep the theme's defaults. */
+  preset?: LumenFormPreset
+  /** Shared sizing and spacing for controls in the form. */
+  density?: LumenFormDensity
   /** Look of every field inside the form. Leave it out to inherit the nearest container's look. */
   fieldVariant?: LumenFieldVariant
   /** Label position of every field inside the form. Leave it out to inherit it. */
@@ -35,6 +44,8 @@ export interface LumenFormAppearance {
 }
 
 export interface LumenFormAppearanceAttributes {
+  'data-ui-form-preset'?: LumenFormPreset
+  'data-ui-density'?: LumenFormDensity
   'data-ui-field-variant': LumenFieldVariant | undefined
   'data-ui-label-placement': LumenLabelPlacement | undefined
 }
@@ -57,9 +68,18 @@ export const normalizeLumenSelectionCardVariant = (value: unknown): LumenSelecti
 
 /** The attributes that scope a look and label position to a container. Unknown values are left out. */
 export const resolveLumenFormAppearance = (appearance: {
+  preset?: unknown
+  density?: unknown
   fieldVariant?: unknown
   labelPlacement?: unknown
-}): LumenFormAppearanceAttributes => ({
-  'data-ui-field-variant': normalizeLumenFieldVariant(appearance.fieldVariant),
-  'data-ui-label-placement': normalizeLumenLabelPlacement(appearance.labelPlacement)
-})
+}): LumenFormAppearanceAttributes => {
+  const preset = lumenFormPresets.find(value => value === appearance.preset)
+  const density = lumenFormDensities.find(value => value === appearance.density)
+
+  return {
+    ...(preset && { 'data-ui-form-preset': preset }),
+    ...(density && { 'data-ui-density': density }),
+    'data-ui-field-variant': normalizeLumenFieldVariant(appearance.fieldVariant),
+    'data-ui-label-placement': normalizeLumenLabelPlacement(appearance.labelPlacement)
+  }
+}

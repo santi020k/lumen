@@ -1,0 +1,16 @@
+---
+import type { LumenFieldControl } from '@santi020k/lumen-core'
+import type { ComponentProps } from 'astro/types'
+
+import Field from '../components/Field.astro'
+import Select from '../components/Select.astro'
+import { type FieldOptions, splitFieldOptions } from './field-options'
+
+type Props = Omit<ComponentProps<typeof Select>, keyof FieldOptions> & FieldOptions
+
+const { field, rest } = splitFieldOptions(Astro.props)
+---
+
+<Field {...field}>
+  {(control: LumenFieldControl) => <Select {...rest} {...control} />}
+</Field>

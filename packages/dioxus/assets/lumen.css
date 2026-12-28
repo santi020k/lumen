@@ -2804,6 +2804,7 @@
   }
 
   [data-ui-density="compact"] {
+    --ui-form-gap: 0.75rem;
     --ui-density-control-height: 2.25rem;
     --ui-density-control-padding: 0.625rem;
     --ui-density-button-padding: 0.375rem 0.75rem;
@@ -2815,6 +2816,7 @@
   }
 
   [data-ui-density="comfortable"] {
+    --ui-form-gap: 1rem;
     --ui-density-control-height: 2.75rem;
     --ui-density-control-padding: 0.75rem;
     --ui-density-button-padding: 0.5rem 1rem;
@@ -2826,6 +2828,7 @@
   }
 
   [data-ui-density="spacious"] {
+    --ui-form-gap: 1.5rem;
     --ui-density-control-height: 3.25rem;
     --ui-density-control-padding: 1rem;
     --ui-density-button-padding: 0.75rem 1.25rem;
@@ -4079,23 +4082,41 @@ lumen-button-link {
     box-shadow: inset 0 1px 2px hsl(0 0% 0% / 0.24);
   }
 
-.ui-button.ui-button--pill {
+.ui-button--secondary {
+    background: hsl(var(--surface-muted));
+    border-color: transparent;
+    color: hsl(var(--ink));
+  }
+
+.ui-button--secondary:hover {
+    background: hsl(var(--surface-strong));
+  }
+
+:where([data-ui-form-preset="rounded"]) .ui-button:is(.ui-button--default, .ui-button--secondary),
+  .ui-button.ui-button--pill {
     border-radius: 999px;
   }
 
-.ui-button:is(.ui-button--soft, .ui-button--dashed, .ui-button--raised) {
+[data-ui-form-preset="elevated"] .ui-button--default,
+  :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
+  .ui-button:is(.ui-button--soft, .ui-button--dashed, .ui-button--raised) {
     --_ui-button-accent: hsl(var(--_ui-button-tone, var(--brand)));
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
   }
 
-.ui-button--soft,
+:is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
+  .ui-button--soft,
   .ui-button--dashed {
     color: color-mix(in srgb, var(--_ui-button-accent) 38%, hsl(var(--ink)));
   }
 
-.ui-button--soft {
+:is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
+  .ui-button--soft {
     background: color-mix(in srgb, var(--_ui-button-accent) 12%, hsl(var(--surface)));
     border-color: color-mix(in srgb, var(--_ui-button-accent) 24%, hsl(var(--surface)));
   }
@@ -4106,7 +4127,8 @@ lumen-button-link {
     border-color: color-mix(in srgb, currentColor 48%, hsl(var(--line)));
   }
 
-.ui-button.ui-button--raised {
+[data-ui-form-preset="elevated"] .ui-button--default,
+  .ui-button.ui-button--raised {
     --_ui-button-fill: hsl(var(--_ui-button-tone, var(--brand-solid)));
     --_ui-button-base: color-mix(in srgb, var(--_ui-button-fill) 70%, black);
     background: var(--_ui-button-fill);
@@ -4118,6 +4140,10 @@ lumen-button-link {
   }
 
 @media (hover: hover) {
+    :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
+      .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(
+        :hover:not([aria-disabled="true"], :disabled)
+      ),
     .ui-button--soft:where(:hover:not([aria-disabled="true"], :disabled)) {
       background: color-mix(in srgb, var(--_ui-button-accent) 18%, hsl(var(--surface)));
     }
@@ -4127,6 +4153,7 @@ lumen-button-link {
       border-color: currentColor;
     }
 
+    [data-ui-form-preset="elevated"] .ui-button--default:where(:hover:not([aria-disabled="true"], :disabled)),
     .ui-button.ui-button--raised:where(:hover:not([aria-disabled="true"], :disabled)) {
       box-shadow:
         var(--ui-button-edge),
@@ -4135,7 +4162,7 @@ lumen-button-link {
     }
   }
 
-.ui-button.ui-button--raised:where(
+:is([data-ui-form-preset="elevated"] .ui-button--default, .ui-button.ui-button--raised):where(
     :active:not(:disabled, [aria-disabled="true"], .ui-button--disabled, .ui-button--loading)
   ) {
     box-shadow: inset 0 2px 4px hsl(0 0% 0% / 0.24);
@@ -4408,33 +4435,30 @@ lumen-button-link {
     }
   }
 
-.ui-button--secondary {
-    background: hsl(var(--surface-muted));
-    border-color: transparent;
-    color: hsl(var(--ink));
-  }
-
-.ui-button--secondary:hover {
-    background: hsl(var(--surface-strong));
-  }
-
-.ui-button--outline {
+:is([data-ui-form-preset="default"], [data-ui-form-preset="elevated"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
+  .ui-button--outline {
     background: hsl(var(--surface) / 0.76);
     border-color: hsl(var(--line));
     color: hsl(var(--ink));
   }
 
-.ui-button--outline:hover {
+:is([data-ui-form-preset="default"], [data-ui-form-preset="elevated"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(:hover),
+  .ui-button--outline:hover {
     border-color: hsl(var(--brand) / 0.48);
     color: hsl(var(--brand));
   }
 
-.ui-button--ghost {
+[data-ui-form-preset="minimal"] .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
+  .ui-button--ghost {
     background: transparent;
     color: hsl(var(--ink-soft));
   }
 
-.ui-button--ghost:hover {
+[data-ui-form-preset="minimal"]
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(:hover),
+  .ui-button--ghost:hover {
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
   }
@@ -23792,7 +23816,7 @@ html[data-ui-theme-dots]::view-transition-new(root) {
 @layer lumen.components {
   .ui-form {
     display: grid;
-    gap: 1rem;
+    gap: var(--ui-form-gap, 1rem);
   }
 
   .ui-form[aria-busy="true"] {
@@ -24874,6 +24898,25 @@ html[data-ui-theme-dots]::view-transition-new(root) {
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  /* Cap the column count while letting each row wrap inside a narrow section or dialog. */
+  .ui-grid[data-ui-field-row] {
+    --_ui-row-columns: 2;
+    --ui-grid-gap: var(--ui-form-gap, 1rem);
+    --ui-grid-min: max(
+      var(--ui-field-row-min, 12rem),
+      calc((100% + var(--ui-grid-gap)) / var(--_ui-row-columns) - var(--ui-grid-gap))
+    );
+    align-items: start;
+  }
+
+  .ui-grid[data-ui-field-row="1"] {
+    --_ui-row-columns: 1;
+  }
+
+  .ui-grid[data-ui-field-row="3"] {
+    --_ui-row-columns: 3;
   }
 
   .ui-grid--columns-1 {
@@ -28841,7 +28884,7 @@ html[data-ui-theme-dots]::view-transition-new(root) {
       --ui-button-link-radius: var(--ui-radius-sm);
     }
 
-.ui-button:is(.ui-button--default, .ui-button--primary):not(
+.ui-button:is(.ui-button--default, .ui-button--primary):not(:where([data-ui-form-preset="elevated"] *)):not(
       :disabled,
       [aria-disabled="true"],
       .ui-button--disabled
@@ -28850,7 +28893,7 @@ html[data-ui-theme-dots]::view-transition-new(root) {
       font-weight: 550;
     }
 
-.ui-button:is(.ui-button--default, .ui-button--primary):not(
+.ui-button:is(.ui-button--default, .ui-button--primary):not(:where([data-ui-form-preset="elevated"] *)):not(
       .ui-button--tone-danger,
       .ui-button--tone-success,
       :disabled,
@@ -28864,15 +28907,15 @@ html[data-ui-theme-dots]::view-transition-new(root) {
       box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
     }
 
-.ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):is(
-      :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
-      .ui-button--loading
-    ) {
+.ui-button--secondary:not(:where([data-ui-form-preset] *)):not(
+      .ui-button--tone-danger,
+      .ui-button--tone-success
+    ):is(:not(:disabled, [aria-disabled="true"], .ui-button--disabled), .ui-button--loading) {
       background: hsl(var(--brand-soft));
       color: hsl(var(--brand));
     }
 
-.ui-button--secondary:not(
+.ui-button--secondary:not(:where([data-ui-form-preset] *)):not(
       .ui-button--tone-danger,
       .ui-button--tone-success,
       :disabled,
@@ -29209,7 +29252,7 @@ html[data-ui-theme-dots]::view-transition-new(root) {
      explicit look, `outline` included, first clears those values, so a container's choice always
      wins over the preset, even when the preset root sits inside the container. The looks below
      come later in this layer and set their own values on top. */
-  @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant], [data-ui-form-preset]) to ([data-ui-field-variant]) {
     .ui-input,
     .ui-textarea,
     .ui-select,
@@ -29280,7 +29323,9 @@ html[data-ui-theme-dots]::view-transition-new(root) {
     }
   }
 
-  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant="underline"], [data-ui-form-preset="minimal"]:not([data-ui-field-variant])) to (
+    [data-ui-field-variant]
+  ) {
     .ui-input,
     .ui-textarea,
     .ui-select,
@@ -29378,7 +29423,11 @@ html[data-ui-theme-dots]::view-transition-new(root) {
   /* A tinted, rounded field with no frame at rest. Focus draws the usual brand edge and ring, and an
      error still draws its danger border, so neither state depends on the tint. Hover deepens the
      tint instead of drawing a frame. */
-  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+  @scope (
+    [data-ui-field-variant="soft"],
+    [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+    [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+  ) to ([data-ui-field-variant]) {
     .ui-input,
     .ui-textarea,
     .ui-select,
@@ -29429,7 +29478,18 @@ html[data-ui-theme-dots]::view-transition-new(root) {
 
   /* The frame stays and the field sits a step into the surface: a muted fill and a soft inner
      shadow along the top edge. Focus keeps that shadow under the usual ring. */
-  @scope ([data-ui-field-variant="inset"]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-form-preset="rounded"]:not([data-ui-field-variant])) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-select,
+    .ui-input-group {
+      --_ui-field-radius: 999px;
+      --_ui-field-padding: max(1rem, var(--ui-density-control-padding, 0.75rem));
+    }
+  }
+
+  @scope ([data-ui-field-variant="inset"], [data-ui-form-preset="elevated"]:not([data-ui-field-variant])) to (
+    [data-ui-field-variant]
+  ) {
     .ui-input,
     .ui-textarea,
     .ui-select,
@@ -29464,7 +29524,11 @@ html[data-ui-theme-dots]::view-transition-new(root) {
 
   /* Strong contrast and forced colors need a visible frame on all three frameless looks. */
   @media (prefers-contrast: more), (forced-colors: active) {
-    @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    @scope (
+      [data-ui-field-variant="soft"],
+      [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+      [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+    ) to ([data-ui-field-variant]) {
       .ui-input,
       .ui-textarea,
       .ui-select,
@@ -29823,7 +29887,7 @@ html[data-ui-theme-dots]::view-transition-new(root) {
   }
 
   .ui-form-section > [data-slot="form-section-fields"] {
-    gap: 1rem;
+    gap: var(--ui-form-gap, 1rem);
   }
 
   .ui-form-section [data-slot="form-section-title"],
