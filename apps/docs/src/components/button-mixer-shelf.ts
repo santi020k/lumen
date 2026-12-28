@@ -1,6 +1,169 @@
 import { maxSavedMixes, parseSavedMixes, type SavedMix } from './button-mixer'
+import {
+  decodeShare,
+  exportFileName,
+  exportMixes,
+  type MergeResult,
+  maxImportBytes,
+  mergeMixes,
+  parseImport,
+  shareUrl
+} from './button-mixer-transfer'
 
 const key = 'lumen.button-mixer.v1'
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
+
+interface TransferOptions {
+  root: HTMLElement
+  name: HTMLInputElement
+  status: HTMLElement
+  current: () => SavedMix
+  items: () => SavedMix[]
+  loadShared: (item: SavedMix) => void
+  importMixes: (incoming: SavedMix[]) => MergeResult | undefined
+}
+
+export function download(fileName: string, text: string, type = 'application/json') {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.hidden = true
+  document.body.append(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => {
+    URL.revokeObjectURL(url)
+  }, 0)
+}
+
+function setupTransfer({ root, name, status, current, items, loadShared, importMixes }: TransferOptions) {
+  const share = root.querySelector<HTMLButtonElement>('[data-share-mix]')
+  const shareField = root.querySelector<HTMLInputElement>('[data-share-url]')
+  const exportOne = root.querySelector<HTMLButtonElement>('[data-export-mix]')
+  const exportAll = root.querySelector<HTMLButtonElement>('[data-export-all]')
+  const importFile = root.querySelector<HTMLInputElement>('[data-import-mix]')
+  if (shareField) shareField.readOnly = true
+  if (importFile) importFile.accept = '.json,application/json'
+
+  const showShareField = (url: string) => {
+    if (!shareField) return false
+    shareField.value = url
+    shareField.hidden = false
+    shareField.focus()
+    shareField.select()
+    return true
+  }
+
+  const copyLink = async () => {
+    const url = shareUrl(window.location.href, current())
+    const fallback = () => {
+      status.textContent = showShareField(url)
+        ? 'Copy the share link below.'
+        : 'Could not copy the share link. Check clipboard permissions.'
+    }
+    if (!navigator.clipboard) {
+      fallback()
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      if (shareField) shareField.hidden = true
+      status.textContent = 'Share link copied. It opens this design without saving it.'
+    } catch {
+      fallback()
+    }
+  }
+  share?.addEventListener('click', () => {
+    void copyLink()
+  })
+
+  exportOne?.addEventListener('click', () => {
+    const item = current()
+    const named = { ...item, name: item.name || item.design.label }
+    download(exportFileName(named.name), exportMixes([named]))
+    status.textContent = `Exported “${named.name}”.`
+  })
+
+  exportAll?.addEventListener('click', () => {
+    const saved = items()
+    if (saved.length === 0) {
+      status.textContent = 'There are no saved presets to export yet.'
+      return
+    }
+    download(exportFileName(), exportMixes(saved))
+    status.textContent = `Exported ${plural(saved.length, 'saved preset')}.`
+  })
+
+  const importPresetFile = async () => {
+    if (!importFile) return
+    const file = importFile.files?.[0]
+    importFile.value = ''
+    if (!file) return
+    if (file.size > maxImportBytes) {
+      status.textContent = `That file is too large. Import a JSON file under ${maxImportBytes / 1024} KB.`
+      return
+    }
+    try {
+      const text = await file.text()
+      const parsed = parseImport(text)
+      if (!parsed.ok) {
+        status.textContent =
+          parsed.reason === 'empty'
+            ? 'That file has no valid button presets.'
+            : 'That file is not a valid button preset export.'
+        return
+      }
+      const result = importMixes(parsed.mixes)
+      if (!result) return
+      const notes: string[] = []
+      if (result.renamed) notes.push(`${plural(result.renamed, 'name')} changed to avoid overwriting`)
+      if (result.duplicates) notes.push(`${plural(result.duplicates, 'duplicate')} skipped`)
+      if (result.full) notes.push(`${result.full} left out because all ${maxSavedMixes} slots are full`)
+      if (parsed.rejected) notes.push(`${parsed.rejected} invalid skipped`)
+      const detail = notes.length ? ` ${notes.join('. ')}.` : ''
+      const [first] = result.added
+      if (first)
+        status.textContent = `Imported ${plural(result.added.length, 'preset')} and loaded “${first.name}”.${detail}`
+      else if (result.full)
+        status.textContent = `All ${maxSavedMixes} slots are full. Delete a preset before importing.${detail}`
+      else status.textContent = `Nothing new to import.${detail}`
+    } catch {
+      status.textContent = 'Could not read that file.'
+    }
+  }
+  importFile?.addEventListener('change', () => {
+    void importPresetFile()
+  })
+
+  const openShared = () => {
+    if (!root.isConnected) {
+      window.removeEventListener('hashchange', openShared)
+      return
+    }
+    const result = decodeShare(window.location.hash)
+    if (result.kind === 'none') return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    root.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    if (result.kind === 'invalid') {
+      status.textContent = 'This share link is invalid or incomplete. The current design is unchanged.'
+      return
+    }
+    loadShared(result.mix)
+    status.textContent = `Opened shared preset “${result.mix.name}”. Save it to keep it in this browser.`
+    name.focus({ preventScroll: true })
+  }
+  window.addEventListener('hashchange', openShared)
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      window.removeEventListener('hashchange', openShared)
+    },
+    { once: true }
+  )
+  // Wait until the mixer finishes setting up before applying a shared design.
+  queueMicrotask(openShared)
+}
 
 export function setupShelf(root: HTMLElement, snapshot: () => SavedMix, load: (item: SavedMix) => void) {
   const list = root.querySelector<HTMLElement>('[data-saved-list]')
@@ -118,5 +281,36 @@ export function setupShelf(root: HTMLElement, snapshot: () => SavedMix, load: (i
     name.focus()
   })
   remove.addEventListener('blur', updateActions)
-  return { clear: () => { select(); }, selected: () => active }
+  setupTransfer({
+    root,
+    name,
+    status,
+    current: () => {
+      const title = name.value.trim()
+      return { ...snapshot(), name: title || active?.name || '' }
+    },
+    items: () => items,
+    loadShared: item => {
+      select()
+      name.value = item.name
+      load(item)
+      updateActions()
+    },
+    importMixes: (incoming): MergeResult | undefined => {
+      const result = mergeMixes(items, incoming, maxSavedMixes)
+      const first = result.added[0]
+      if (!first) return result
+      if (!persist(result.next)) return undefined
+      draw()
+      select(first)
+      load(first)
+      return result
+    }
+  })
+  return {
+    clear: () => {
+      select()
+    },
+    selected: () => active
+  }
 }
