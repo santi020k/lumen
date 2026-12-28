@@ -6,7 +6,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-  Form
+  Form,
+  Stack
 } from '@santi020k/lumen-react'
 import { TextField } from '@santi020k/lumen-react/form-controls'
 
@@ -20,8 +21,10 @@ export const ContentFlowSettingsRecipe = () => (
     </CardHeader>
     <Form preset="soft" method="dialog">
       <CardContent>
-        <TextField id="team-name" label="Team name" name="team" autoComplete="organization" />
-        <TextField id="team-email" label="Team email" name="email" type="email" autoComplete="email" />
+        <Stack gap="group">
+          <TextField id="team-name" label="Team name" name="team" autoComplete="organization" />
+          <TextField id="team-email" label="Team email" name="email" type="email" autoComplete="email" />
+        </Stack>
       </CardContent>
       <CardFooter>
         <Button type="submit">Save preferences</Button>

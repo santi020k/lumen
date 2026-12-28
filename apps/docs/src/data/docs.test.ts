@@ -34,6 +34,7 @@ const staleAttributePatterns = [
 const dataDirectory = dirname(fileURLToPath(import.meta.url))
 const examplesDirectory = join(dataDirectory, '..', 'examples')
 const publicDirectory = join(dataDirectory, '..', '..', 'public')
+const pagesDirectory = join(dataDirectory, '..', 'pages')
 
 const exampleFileNames = readdirSync(examplesDirectory)
   .filter(fileName => fileName.endsWith('.astro'))
@@ -313,7 +314,7 @@ describe('component docs snippets', () => {
     }
   })
 
-  it('only link to existing public assets from examples', () => {
+  it('only link to existing public assets or static endpoints from examples', () => {
     const localAssetPattern = /\b(?:href|src)="([^"]+)"/g
 
     for (const fileName of readdirSync(examplesDirectory).filter(file => file.endsWith('.astro'))) {
@@ -328,7 +329,11 @@ describe('component docs snippets', () => {
 
         if (!extname(assetPath)) continue
 
-        expect(existsSync(join(publicDirectory, assetPath))).toBe(true)
+        // Generated downloads, such as the starter ZIP, are served by an Astro endpoint at the same path.
+        const exists =
+          existsSync(join(publicDirectory, assetPath)) || existsSync(join(pagesDirectory, `${assetPath}.ts`))
+
+        expect(exists, `${fileName} links to ${target}`).toBe(true)
       }
     }
   })
