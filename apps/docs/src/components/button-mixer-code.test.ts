@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { initialDesign, initialSettings, mix, presets, type SavedMix } from './button-mixer'
+import { darkMix, initialDesign, initialSettings, mix, presets, type SavedMix } from './button-mixer'
 import { buttonClass, buttonLibrary, buttonSource, buttonStyles } from './button-mixer-code'
 
 const preset = presets[0]
@@ -35,6 +35,114 @@ test('a downloaded class replaces the inline styles in all three frameworks', ()
   expect(global.split('}')[0]).toContain('--ui-button-orbit-duration: 1250ms')
   expect(global).toContain('.btn-aurora-2 {')
   expect(global).toContain('background: var(--btn-aurora-2-background)')
+})
+
+const darkPalette = { from: '#111111', to: '#222222', ink: '#eeeeee' }
+const themedSettings = initialSettings(preset).map(setting => {
+  if (setting.id === 'orbit') return { ...setting, color: '#00ff00' }
+  if (setting.id === 'shine') return { ...setting, darkColor: '#ff00ff' }
+  return setting
+})
+const themedDesign = { ...initialDesign(preset), gradient: true, dark: darkPalette }
+const lightSelector = ':root,\n[data-theme],\n[data-lumen-scheme="light"] {'
+const darkSelector =
+  ':is([data-theme="dark"], [data-theme$="-dark"], .dark):not([data-lumen-scheme="light"]),\n[data-lumen-scheme="dark"] {'
+const systemSelector = '@media (prefers-color-scheme: dark) {\n  :root:not([data-theme], [data-lumen-scheme], .dark) {'
+const section = (css: string, opening: string) => {
+  const start = css.indexOf(opening)
+  expect(start).toBeGreaterThanOrEqual(0)
+  return css.slice(start, css.indexOf('}', start))
+}
+
+test('a dark recipe without changes keeps the single theme output', () => {
+  for (const global of [false, true]) {
+    expect(buttonStyles(recipe, 'btn-a', global, darkMix(preset, initialSettings(preset), design))).toBe(
+      buttonStyles(recipe, 'btn-a', global)
+    )
+  }
+  const flat = { ...design, gradient: false, dark: darkPalette }
+  const flatRecipe = mix(preset, initialSettings(preset), flat)
+  expect(buttonStyles(flatRecipe, 'btn-a', false, darkMix(preset, initialSettings(preset), flat))).toBe(
+    buttonStyles(flatRecipe, 'btn-a', false)
+  )
+})
+
+test('dual themes keep light and dark tokens in one root and map them per theme', () => {
+  const light = mix(preset, themedSettings, themedDesign)
+  const css = buttonStyles(light, 'btn-a', false, darkMix(preset, themedSettings, themedDesign))
+  expect(css.match(/:root \{/gu)).toHaveLength(1)
+  const root = section(css, ':root {')
+  for (const token of [
+    '--btn-a-from: #6435db',
+    '--btn-a-to: #b51d69',
+    '--btn-a-angle: 115deg',
+    '--btn-a-background: linear-gradient(var(--btn-a-angle), var(--btn-a-from), var(--btn-a-to))',
+    '--btn-a-color: #ffffff',
+    '--btn-a-orbit-color: #00ff00',
+    '--btn-a-orbit-duration: 1250ms',
+    '--btn-a-from-dark: #111111',
+    '--btn-a-to-dark: #222222',
+    '--btn-a-background-dark: linear-gradient(var(--btn-a-angle), var(--btn-a-from-dark), var(--btn-a-to-dark))',
+    '--btn-a-color-dark: #eeeeee',
+    // Auto values stay unset so neither theme inherits the other's color.
+    '--btn-a-orbit-color-dark: initial',
+    '--btn-a-shine-color: initial',
+    '--btn-a-shine-color-dark: color-mix(in srgb, #ff00ff 45%, transparent)'
+  ])
+    expect(root).toContain(token)
+  expect(root).not.toContain('--btn-a-angle-dark')
+  expect(root).not.toContain('--btn-a-orbit-duration-dark')
+  expect(root.indexOf('--btn-a-color: #ffffff')).toBeLessThan(root.indexOf('--btn-a-from-dark'))
+  const lightMap = section(css, lightSelector)
+  const darkMap = section(css, darkSelector)
+  const systemMap = section(css, systemSelector)
+  for (const property of ['background', 'color', 'orbit-color', 'shine-color']) {
+    expect(lightMap).toContain(`--btn-a-${property}-theme: var(--btn-a-${property})`)
+    expect(darkMap).toContain(`--btn-a-${property}-theme: var(--btn-a-${property}-dark)`)
+    expect(systemMap).toContain(`--btn-a-${property}-theme: var(--btn-a-${property}-dark)`)
+  }
+  expect(lightMap).not.toContain('duration')
+  expect(css.indexOf(lightSelector)).toBeLessThan(css.indexOf(darkSelector))
+  const rule = section(css, '.btn-a {')
+  expect(rule).toContain('background: var(--btn-a-background-theme)')
+  expect(rule).toContain('color: var(--btn-a-color-theme)')
+  expect(rule).toContain('--ui-button-orbit-color: var(--btn-a-orbit-color-theme)')
+  expect(rule).toContain('--ui-button-shine-color: var(--btn-a-shine-color-theme)')
+  expect(rule).toContain('--ui-button-orbit-duration: var(--btn-a-orbit-duration)')
+  // Only the variables block may hold colors; the mappings and the class read tokens.
+  for (const mapped of [lightMap, darkMap, systemMap, rule]) expect(mapped).not.toMatch(/#[0-9a-f]{6}/iu)
+})
+
+test('global dual themes keep shared effect values in the root and theme only the colors', () => {
+  const light = mix(preset, themedSettings, themedDesign)
+  const css = buttonStyles(light, 'btn-a', true, darkMix(preset, themedSettings, themedDesign))
+  const root = section(css, ':root {')
+  expect(root).toContain('--ui-button-orbit-duration: 1250ms')
+  expect(root).not.toContain('--ui-button-orbit-color')
+  expect(root).toContain('--btn-a-orbit-color: #00ff00')
+  expect(section(css, lightSelector)).toContain('--ui-button-orbit-color: var(--btn-a-orbit-color)')
+  expect(section(css, darkSelector)).toContain('--ui-button-orbit-color: var(--btn-a-orbit-color-dark)')
+  expect(section(css, systemSelector)).toContain('--ui-button-shine-color: var(--btn-a-shine-color-dark)')
+  const rule = section(css, '.btn-a {')
+  expect(rule).toContain('background: var(--btn-a-background-theme)')
+  expect(rule).not.toContain('--ui-')
+})
+
+test('a different dark angle gets its own token', () => {
+  const light = mix(preset, themedSettings, themedDesign)
+  const dark = darkMix(preset, themedSettings, themedDesign)
+  const night = {
+    ...dark,
+    declarations: dark.declarations.map(entry =>
+      entry.startsWith('background:') ? 'background: linear-gradient(30deg, #111111, #222222)' : entry
+    ),
+    gradient: { from: '#111111', to: '#222222', angle: 30 }
+  }
+  const css = buttonStyles(light, 'btn-a', false, night)
+  expect(css).toContain('--btn-a-angle-dark: 30deg')
+  expect(css).toContain(
+    '--btn-a-background-dark: linear-gradient(var(--btn-a-angle-dark), var(--btn-a-from-dark), var(--btn-a-to-dark))'
+  )
 })
 
 test('plain web buttons omit unused components and empty styles', () => {
@@ -87,6 +195,36 @@ test('a library export shares one root and keeps every preset on its own class',
   expect(css).not.toContain('btn-plain-')
 })
 
+test('a library export themes dual presets in shared blocks and leaves the others alone', () => {
+  const { css, classes } = buttonLibrary([
+    saved('Aurora', { design: themedDesign, settings: themedSettings }),
+    saved('Aurora dark', { design: { ...themedDesign, dark: { ...darkPalette, from: '#333333' } } }),
+    saved('Single')
+  ])
+  expect(classes).toEqual(['btn-aurora', 'btn-aurora-dark', 'btn-single'])
+  expect(css.match(/:root \{/gu)).toHaveLength(1)
+  for (const opening of [lightSelector, darkSelector, systemSelector]) expect(css.split(opening)).toHaveLength(2)
+  const root = section(css, ':root {')
+  expect(root).toContain('--btn-aurora-from-dark: #111111')
+  expect(root).toContain('--btn-aurora-orbit-color-dark: initial')
+  expect(root).toContain('--btn-aurora-dark-from-dark: #333333')
+  expect(root).not.toContain('--btn-single-from-dark')
+  const darkMap = section(css, darkSelector)
+  expect(darkMap).toContain('--btn-aurora-background-theme: var(--btn-aurora-background-dark)')
+  expect(darkMap).toContain('--btn-aurora-dark-background-theme: var(--btn-aurora-dark-background-dark)')
+  expect(darkMap).not.toContain('btn-single')
+  expect(css).toContain('.btn-aurora {\n  background: var(--btn-aurora-background-theme)')
+  expect(css).toContain('.btn-single {\n  background: var(--btn-single-background)')
+  // The single export of a dual preset uses the same names and values.
+  const single = buttonStyles(
+    mix(preset, themedSettings, themedDesign),
+    'btn-aurora',
+    false,
+    darkMix(preset, themedSettings, themedDesign)
+  )
+  for (const line of single.split('\n').filter(entry => entry.startsWith('  '))) expect(css).toContain(line)
+})
+
 test('a library export never writes names or labels into the CSS', () => {
   const hostile = '*/ } body { color: red } /*'
   const design = { ...initialDesign(preset), label: hostile, gradient: true }
@@ -98,4 +236,11 @@ test('a library export never writes names or labels into the CSS', () => {
   const bad = { ...design, from: 'red; } * { display: none' }
   expect(buttonLibrary([saved('Bad', { design: bad })]).classes).toEqual([])
   expect(buttonLibrary([])).toEqual({ css: '/* No saved button presets. */', classes: [] })
+})
+
+test('a preset color cannot overwrite another preset’s border color', () => {
+  const border = saved('Aurora', { design: themedDesign, settings: themedSettings })
+  const fill = saved('Aurora Orbit')
+  expect(buttonLibrary([border, fill]).classes).toEqual(['btn-aurora', 'btn-aurora-orbit-2'])
+  expect(buttonLibrary([fill, border]).classes).toEqual(['btn-aurora-orbit', 'btn-aurora-2'])
 })

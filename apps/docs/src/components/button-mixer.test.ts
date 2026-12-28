@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import {
   type Design,
+  darkMix,
   initialDesign,
   initialSettings,
   maxSavedMixes,
@@ -9,7 +10,8 @@ import {
   mixerIcons,
   parseSavedMixes,
   presets,
-  type SavedMix
+  type SavedMix,
+  type Setting
 } from './button-mixer'
 
 const savedMix = (): SavedMix => ({
@@ -116,6 +118,69 @@ test('a gradient replaces the variant and tone with background and ink', () => {
   })
   expect(unsafe.style).toContain('background: linear-gradient(115deg, #6435db, #b51d69)')
   expect(unsafe.style).toContain('color: #ffffff')
+})
+
+test('without a dark palette the dark recipe is the light recipe', () => {
+  for (const preset of presets) {
+    const settings = initialSettings(preset).map(setting => ({ ...setting, color: '#123456', darkColor: '#654321' }))
+    const design = { ...initialDesign(preset), gradient: true }
+    expect(darkMix(preset, settings, design)).toEqual(mix(preset, settings, design))
+    expect(darkMix(preset, settings)).toEqual(mix(preset, settings))
+  }
+})
+
+test('a dark palette recolors the gradient and uses only the dark effect colors', () => {
+  const preset = presets[0]
+  const effectColors: Record<string, Partial<Setting>> = {
+    orbit: { color: '#00ff00' },
+    shine: { darkColor: '#ff00ff' }
+  }
+  const settings = initialSettings(preset).map(setting => ({ ...setting, ...effectColors[setting.id] }))
+  const dark = { from: '#111111', to: '#222222', ink: '#eeeeee' }
+  const design: Design = { ...initialDesign(preset), gradient: true, angle: 40, dark }
+  const light = mix(preset, settings, design)
+  const night = darkMix(preset, settings, design)
+  expect(light.style).toContain('background: linear-gradient(40deg, #6435db, #b51d69)')
+  expect(light.style).toContain('--ui-button-orbit-color: #00ff00')
+  expect(light.style).not.toContain('#ff00ff')
+  expect(night.gradient).toEqual({ from: '#111111', to: '#222222', angle: 40 })
+  expect(night.style).toContain('background: linear-gradient(40deg, #111111, #222222)')
+  expect(night.style).toContain('color: #eeeeee')
+  expect(night.style).toContain('--ui-button-shine-color: color-mix(in srgb, #ff00ff 45%, transparent)')
+  // An auto dark color never falls back to the light color.
+  expect(night.style).not.toContain('orbit-color')
+  expect(night.style).not.toContain('#00ff00')
+  expect([night.props, night.label, night.icon]).toEqual([light.props, light.label, light.icon])
+  // Without a gradient the palette is unused, but the dark effect colors still apply.
+  const flat = darkMix(preset, settings, { ...design, gradient: false })
+  expect(flat.gradient).toBeUndefined()
+  expect(flat.style).not.toContain('#111111')
+  expect(flat.style).not.toContain('#00ff00')
+  expect(flat.style).toContain('#ff00ff')
+  const unsafe = darkMix(preset, settings, { ...design, dark: { from: 'red', to: '#123', ink: 'url(x)' } })
+  expect(unsafe.style).toContain('background: linear-gradient(40deg, #6435db, #b51d69)')
+  expect(unsafe.style).toContain('color: #ffffff')
+})
+
+test('saved mixes keep the dark palette and dark effect colors', () => {
+  const themed = savedMix()
+  themed.design.dark = { from: '#111111', to: '#222222', ink: '#eeeeee' }
+  themed.settings = themed.settings.map((setting, index) =>
+    index % 2 ? { ...setting, darkColor: '#abcdef' } : setting
+  )
+  expect(parseSavedMixes(JSON.stringify([themed]))).toEqual([themed])
+  const invalid: unknown[] = [
+    { ...themed, design: { ...themed.design, dark: null } },
+    { ...themed, design: { ...themed.design, dark: [] } },
+    { ...themed, design: { ...themed.design, dark: { ...themed.design.dark, from: '#fff' } } },
+    { ...themed, design: { ...themed.design, dark: { from: '#111111', to: '#222222' } } },
+    { ...themed, design: { ...themed.design, dark: { ...themed.design.dark, ink: 'red; x: y' } } },
+    { ...themed, settings: themed.settings.map(setting => ({ ...setting, darkColor: 'red' })) },
+    { ...themed, settings: themed.settings.map(setting => ({ ...setting, darkColor: null })) }
+  ]
+  expect(parseSavedMixes(JSON.stringify([...invalid, themed]))).toEqual([themed])
+  const extra = { ...themed, design: { ...themed.design, dark: { ...themed.design.dark, angle: 5, x: 'y' } } }
+  expect(parseSavedMixes(JSON.stringify([extra]))).toEqual([themed])
 })
 
 test('labels are escaped for Astro text and attributes', () => {

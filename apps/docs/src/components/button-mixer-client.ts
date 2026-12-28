@@ -1,4 +1,13 @@
-import { initialDesign, initialSettings, mix, mixerShapes, mixerSizes, presets, type SavedMix } from './button-mixer'
+import {
+  darkMix,
+  initialDesign,
+  initialSettings,
+  mix,
+  mixerShapes,
+  mixerSizes,
+  presets,
+  type SavedMix
+} from './button-mixer'
 import { buttonClass, buttonSource, buttonStyles } from './button-mixer-code'
 import { paintButton } from './button-mixer-preview'
 import { download, setupShelf } from './button-mixer-shelf'
@@ -13,12 +22,16 @@ function setupMixer() {
   const tracks = root.querySelectorAll<HTMLElement>('[data-effect]')
   const label = root.querySelector<HTMLInputElement>('#mix-label')
   const gradient = root.querySelector<HTMLInputElement>('#mix-gradient')
+  const split = root.querySelector<HTMLInputElement>('#mix-split')
+  const editor = root.querySelector<HTMLElement>('.editor')
+  const night = '[data-palette="dark"]'
+  let hasDark = false
   const angle = root.querySelector<HTMLInputElement>('#mix-angle')
   const degrees = root.querySelector('output[data-angle]')
   const colors = root.querySelectorAll<HTMLInputElement>('[data-stop]')
   const size = Array.from(root.querySelectorAll<HTMLInputElement>('[name=mix-size]'))
   const shape = Array.from(root.querySelectorAll<HTMLInputElement>('[name=mix-shape]'))
-  if (!label || !gradient || !angle || !degrees || !code) return
+  if (!split || !editor || !label || !gradient || !angle || !degrees || !code) return
   root.setAttribute('data-ready', '')
   let current = 0
   let icon: string = presets[0].icon
@@ -31,9 +44,11 @@ function setupMixer() {
     design.icon = icon
     design.gradient = gradient.checked
     design.angle = angle.valueAsNumber
+    if (split.checked) design.dark = { from: design.from, to: design.to, ink: design.ink }
     for (const input of colors) {
+      const palette = input.closest(night) ? design.dark : design
       const key = input.dataset.stop
-      if (key === 'from' || key === 'to' || key === 'ink') design[key] = input.value
+      if (palette && (key === 'from' || key === 'to' || key === 'ink')) palette[key] = input.value
     }
     design.size = mixerSizes.find(value => size.some(input => input.checked && input.value === value)) ?? design.size
     design.shape =
@@ -45,6 +60,8 @@ function setupMixer() {
       const duration = track.querySelector<HTMLInputElement>('input[type=range]')
       if (!setting || !duration || !color) return
       setting.enabled = Boolean(track.querySelector('input[type=checkbox]:checked'))
+      const dark = track.querySelector<HTMLInputElement>(`${night} input[type=color][data-custom]`)
+      if (split.checked && dark) setting.darkColor = dark.value
       setting.duration = duration.valueAsNumber
       setting.reversed = Boolean(track.querySelector('input[value=reverse]:checked'))
       if (color.hasAttribute('data-custom')) setting.color = color.value
@@ -61,13 +78,15 @@ function setupMixer() {
   const language = root.querySelector<HTMLElement>('#mix-code .ui-code__language')
   const output = ({ design, settings, base } = snapshot()) => {
     const recipe = mix(presets[base] ?? presets[0], settings, design)
+    const dark = design.dark ? darkMix(presets[base] ?? presets[0], settings, design) : undefined
     const savedClass = shelf?.className()
     const name = savedClass ?? buttonClass(title?.value.trim() || design.label)
-    const css = buttonStyles(recipe, name, Boolean(globalTokens?.checked))
+    const css = buttonStyles(recipe, name, Boolean(globalTokens?.checked), dark)
     const target = format()
-    const separate = Boolean(useCss?.checked)
+    const separate = Boolean(dark ?? useCss?.checked)
+    if (dark && useCss) useCss.checked = true
     const file = savedClass && separate && shelf?.usesLibrary() ? 'lumen-buttons' : name
-    if (useCss) useCss.disabled = target === 'css'
+    if (useCss) useCss.disabled = Boolean(dark) || target === 'css'
     code.textContent = target === 'css' ? css : buttonSource(recipe, design, target, separate ? name : '', file)
     let formatLabel = 'Astro'
     let setup = 'Import Button, Icon and TextRoll from @santi020k/lumen-astro.'
@@ -80,6 +99,7 @@ function setupMixer() {
     } else if (target === 'css') formatLabel = `${name}.css`
     if (language) language.textContent = formatLabel
     if (separate) setup += ` Load ${file}.css after Lumen.`
+    if (dark) setup += ' The CSS class switches palettes with your theme.'
     const scope = globalTokens?.checked
       ? 'Effect tokens apply to every matching effect, including TextRoll.'
       : 'The class uses reusable tokens declared on :root.'
@@ -89,7 +109,7 @@ function setupMixer() {
           ? `Load ${name}.css after Lumen. ${scope} Switch back to a framework for the matching markup.`
           : setup
     if (cssStatus) cssStatus.textContent = ''
-    return { name, css, recipe }
+    return { name, css, recipe, dark }
   }
   root.querySelector('[data-download-css]')?.addEventListener('click', () => {
     shelf?.selectSingleFile()
@@ -104,6 +124,9 @@ function setupMixer() {
   const render = () => {
     const state = snapshot()
     const { design, settings } = state
+    const preview = root.querySelector<HTMLInputElement>('[name=mix-state]:checked')?.value ?? 'default'
+    editor.toggleAttribute('data-split', split.checked)
+    for (const group of editor.querySelectorAll<HTMLElement>(night)) group.hidden = !split.checked
     degrees.value = `${design.angle}°`
     root.querySelector('[data-gradient-options]')?.toggleAttribute('hidden', !design.gradient)
     tracks.forEach((track, index) => {
@@ -112,16 +135,15 @@ function setupMixer() {
       const unavailable = setting.id === 'launch' && icon === 'none'
       const output = track.querySelector('output')
       if (output) output.value = `${setting.duration} ms`
-      const auto = track.querySelector<HTMLButtonElement>('[data-theme-color]')
-      if (auto) {
+      for (const auto of track.querySelectorAll<HTMLButtonElement>('[data-theme-color]')) {
         auto.disabled = unavailable || !setting.enabled
-        auto.setAttribute('aria-pressed', String(!setting.color))
+        auto.setAttribute('aria-pressed', String(!(auto.closest(night) ? setting.darkColor : setting.color)))
       }
       for (const input of track.querySelectorAll('input')) {
         input.disabled = unavailable || (input.type !== 'checkbox' && !setting.enabled)
       }
     })
-    const { recipe: result } = output(state)
+    const { recipe: result, dark } = output(state)
     for (const button of choices)
       button.setAttribute('aria-pressed', String(!shelf?.selected() && Number(button.dataset.preset) === current))
     let glyph: Element | undefined
@@ -134,8 +156,18 @@ function setupMixer() {
     for (const button of samples) {
       // Gradients use the neutral base, without the recipe's tone or wave fill.
       button.hidden = Number(button.dataset.sample) !== (design.gradient ? 0 : current)
-      if (!button.hidden) paintButton(button, design, settings, result.style, glyph)
+      if (button.hidden) continue
+      const recipe = dark && button.closest('[data-theme="lumen-dark"]') ? dark : result
+      button.dataset.state = preview
+      button.disabled = preview === 'disabled'
+      paintButton(button, design, settings, recipe.style, glyph)
+      if (button.disabled) {
+        button.removeAttribute('data-ui-button-preview')
+        button.style.removeProperty('background')
+        button.style.removeProperty('color')
+      }
     }
+    if (preview !== 'default') return
     const duration = Math.max(
       ...settings.filter(s => s.enabled).map(s => s.duration + (s.id === 'roll' ? design.label.length * 18 : 0)),
       0
@@ -150,11 +182,14 @@ function setupMixer() {
     icon = design.icon
     label.value = design.label
     label.placeholder = presets[base]?.label ?? ''
+    split.checked = Boolean(design.dark)
+    hasDark = split.checked
     gradient.checked = design.gradient
     angle.value = String(design.angle)
     for (const input of colors) {
       const key = input.dataset.stop
-      if (key === 'from' || key === 'to' || key === 'ink') input.value = design[key]
+      if (key === 'from' || key === 'to' || key === 'ink')
+        input.value = input.closest(night) && design.dark ? design.dark[key] : design[key]
     }
     for (const input of size) input.checked = input.value === design.size
     for (const input of shape) input.checked = input.value === design.shape
@@ -166,8 +201,9 @@ function setupMixer() {
         else if (input.type === 'radio') input.checked = setting.reversed === (input.value === 'reverse')
         else if (input.type === 'range') input.value = String(setting.duration)
         else {
-          input.value = setting.color ?? input.defaultValue
-          input.toggleAttribute('data-custom', Boolean(setting.color))
+          const ink = input.closest(night) ? setting.darkColor : setting.color
+          input.value = ink ?? input.defaultValue
+          input.toggleAttribute('data-custom', Boolean(ink))
         }
       }
     })
@@ -180,12 +216,24 @@ function setupMixer() {
     shelf?.clear()
     load({ base, name: '', design: initialDesign(preset), settings: initialSettings(preset) })
   }
-  for (const track of tracks) {
-    track.querySelector('[data-theme-color]')?.addEventListener('click', () => {
-      track.querySelector('input[type=color]')?.toggleAttribute('data-custom')
+  for (const auto of root.querySelectorAll('[data-theme-color]')) {
+    auto.addEventListener('click', () => {
+      auto.closest('.color')?.querySelector('input[type=color]')?.toggleAttribute('data-custom')
       render()
     })
   }
+  split.addEventListener('input', () => {
+    if (!split.checked || hasDark) return
+    gradient.checked = true
+    hasDark = true
+    const light = editor.querySelectorAll<HTMLInputElement>('[data-palette="light"] input')
+    editor.querySelectorAll<HTMLInputElement>('[data-palette="dark"] input').forEach((input, index) => {
+      const source = light[index]
+      if (!source) return
+      input.value = source.value
+      input.toggleAttribute('data-custom', source.hasAttribute('data-custom'))
+    })
+  })
   for (const choice of choices)
     choice.addEventListener('click', () => {
       reset(Number(choice.dataset.preset))
@@ -205,6 +253,12 @@ function setupMixer() {
   root.addEventListener('input', event => {
     const input = event.target
     if (!(input instanceof HTMLInputElement) || input.type === 'file') return
+    if (input.name === 'mix-state' && input.value === 'default') {
+      render()
+      window.clearTimeout(timer)
+      for (const button of samples) button.removeAttribute('data-ui-button-preview')
+      return
+    }
     if (input === title || input.closest('.output')) {
       if (input === globalTokens) shelf?.selectSingleFile()
       if (useCss && (input === globalTokens || (input.name === 'mix-format' && format() === 'css')))

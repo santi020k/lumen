@@ -23,6 +23,8 @@ export interface Setting {
   duration: number
   reversed: boolean
   color?: string
+  // Dark effect color. Read only when the design has a dark palette; absent means the theme default.
+  darkColor?: string
 }
 
 export function initialSettings(preset: Preset): Setting[] {
@@ -65,6 +67,14 @@ export interface Design {
   from: string
   to: string
   angle: number
+  ink: string
+  // Separate dark palette. Its gradient colors apply only when gradient is true.
+  dark?: DarkPalette
+}
+
+export interface DarkPalette {
+  from: string
+  to: string
   ink: string
 }
 
@@ -163,6 +173,21 @@ export function mix(preset: Preset, settings: Setting[], design: Design = initia
   }
 }
 
+// The dark recipe. Without a dark palette it is the light recipe. With one, the
+// gradient takes the dark colors and every effect color comes from darkColor
+// alone, so an unset dark color stays on the theme default instead of the light color.
+export function darkMix(preset: Preset, settings: Setting[], design: Design = initialDesign(preset)) {
+  const { dark } = design
+  if (!dark) return mix(preset, settings, design)
+  const darkDesign: Design = design.gradient ? { ...design, from: dark.from, to: dark.to, ink: dark.ink } : design
+  const darkSettings = settings.map(({ id, enabled, duration, reversed, darkColor }) => {
+    const setting: Setting = { id, enabled, duration, reversed }
+    if (darkColor !== undefined) setting.color = darkColor
+    return setting
+  })
+  return mix(preset, darkSettings, darkDesign)
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -181,7 +206,13 @@ function parseDesign(value: unknown): Design | undefined {
   const validShape = mixerShapes.find(option => option === shape)
   if (!validSize || !validShape) return undefined
   if (!isHex(from) || !isHex(to) || !isHex(ink) || !isAngle(angle)) return undefined
-  return { label, icon, size: validSize, shape: validShape, gradient, from, to, angle, ink }
+  const design: Design = { label, icon, size: validSize, shape: validShape, gradient, from, to, angle, ink }
+  if (value.dark === undefined) return design
+  if (!isRecord(value.dark)) return undefined
+  const dark = value.dark
+  if (!isHex(dark.from) || !isHex(dark.to) || !isHex(dark.ink)) return undefined
+  design.dark = { from: dark.from, to: dark.to, ink: dark.ink }
+  return design
 }
 
 function parseSettings(value: unknown): Setting[] | undefined {
@@ -190,7 +221,7 @@ function parseSettings(value: unknown): Setting[] | undefined {
   for (const [index, effect] of effects.entries()) {
     const item: unknown = value[index]
     if (!isRecord(item) || item.id !== effect.id) return undefined
-    const { enabled, reversed, duration, color } = item
+    const { enabled, reversed, duration, color, darkColor } = item
     if (typeof enabled !== 'boolean' || typeof reversed !== 'boolean') return undefined
     if (
       typeof duration !== 'number' ||
@@ -201,8 +232,10 @@ function parseSettings(value: unknown): Setting[] | undefined {
     )
       return undefined
     if (color !== undefined && !isHex(color)) return undefined
+    if (darkColor !== undefined && !isHex(darkColor)) return undefined
     const setting: Setting = { id: effect.id, enabled, duration, reversed }
     if (color !== undefined) setting.color = color
+    if (darkColor !== undefined) setting.darkColor = darkColor
     settings.push(setting)
   }
   return settings
