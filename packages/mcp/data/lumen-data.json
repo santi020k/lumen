@@ -102997,12 +102997,12 @@
     "status": "approved",
     "approval": {
       "approver": "Santiago Molina (santi020k, release owner)",
-      "date": "2026-12-22",
-      "decision": "Approve this exact Lumen 7.0.0 distribution draft for launch after all required checks pass and the follow-up pull request merges into main. This includes the Astro starter, Expo Go, Android build 10 and corrected iOS and macOS builds for store testing, review and release. Keep the published package versions and tags unchanged.",
-      "reviewedRevision": "844e2ab7b86c6ab5c752243d53801d8cb3964567",
+      "date": "2026-12-27",
+      "decision": "Approve the exact Lumen Playground 7.1.0 draft for upload to App Store Connect for iOS, including the WidgetKit extension, after required checks pass and the approval pull request merges into main. Hold App Review and public rollout. This approval excludes other platforms and package publication.",
+      "reviewedRevision": "4a938bf9f1721197391b8b9e74ae3d6fbd56c613",
       "evidence": [
-        "https://github.com/santi020k/lumen/pull/146",
-        "https://github.com/santi020k/lumen/commit/844e2ab7b86c6ab5c752243d53801d8cb3964567"
+        "https://github.com/santi020k/lumen/pull/157",
+        "https://github.com/santi020k/lumen/commit/4a938bf9f1721197391b8b9e74ae3d6fbd56c613"
       ]
     },
     "publication": "unverified",

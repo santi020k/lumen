@@ -27,7 +27,7 @@ function setupMixer() {
   const night = '[data-palette="dark"]'
   let hasDark = false
   const angle = root.querySelector<HTMLInputElement>('#mix-angle')
-  const degrees = root.querySelector('output[data-angle]')
+  const degrees = root.querySelector<HTMLOutputElement>('output[data-angle]')
   const colors = root.querySelectorAll<HTMLInputElement>('[data-stop]')
   const size = Array.from(root.querySelectorAll<HTMLInputElement>('[name=mix-size]'))
   const shape = Array.from(root.querySelectorAll<HTMLInputElement>('[name=mix-shape]'))

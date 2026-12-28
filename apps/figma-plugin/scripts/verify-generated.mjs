@@ -62,7 +62,7 @@ for (const version of versions) {
     '6.0.0': import.meta.resolve('lumen-astro-v6/package.json'),
     '6.2.0': import.meta.resolve('lumen-astro-v6/package.json'),
     '7.0.0': import.meta.resolve('lumen-astro-v7/package.json'),
-    '7.1.0': new URL('../../../packages/astro/package.json', import.meta.url),
+    '7.1.0': import.meta.resolve('lumen-astro-v7-1/package.json'),
     '7.2.0': new URL('../../../packages/astro/package.json', import.meta.url)
   }[version]
 
@@ -70,8 +70,7 @@ for (const version of versions) {
   const adapter = dirname(fileURLToPath(manifest))
   const installed = JSON.parse(await readFile(join(adapter, 'package.json'), 'utf8'))
 
-  // Keep the existing workspace coverage of 7.1 exports alongside the new 7.2 contract.
-  const expected = { '6.2.0': '6.0.0', '7.1.0': '7.2.0' }[version] ?? version
+  const expected = version === '6.2.0' ? '6.0.0' : version
 
   if (installed.version !== expected) throw new Error(`Expected Astro adapter ${expected}, found ${installed.version}.`)
 
