@@ -44,6 +44,8 @@ export const projectSchema = z.object({
   duration: z.string().optional(),
   /** A short note on what changed, shown in the portfolio's case study preview. */
   outcome: z.string().optional(),
+  /** Optional captions for the process comparison illustrated by the project artwork. */
+  comparison: z.object({ before: z.string(), after: z.string() }).optional(),
   /** Up to four short results the case study leads with. */
   outcomes: z
     // YAML reads `value: 24` as a number; coercing keeps every value printable as written.

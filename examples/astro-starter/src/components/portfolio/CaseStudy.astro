@@ -16,6 +16,7 @@ import StatValue from '@santi020k/lumen-astro/components/StatValue'
 
 import { getNextProject, getPublishedProjects, type Project } from '../../lib/projects'
 import { findStarterPage, starterDetailHref, starterHref, starterPageHref } from '../../site'
+import ProcessArt from './ProcessArt.astro'
 import ProjectArt from './ProjectArt.astro'
 
 interface Props {
@@ -24,7 +25,7 @@ interface Props {
 }
 
 const { basePath, project } = Astro.props
-const { title, description, client, category, year, scope, art, role, duration, outcomes } = project.data
+const { title, description, client, category, year, scope, art, role, duration, comparison, outcomes } = project.data
 const { Content } = await render(project.entry)
 const next = getNextProject(await getPublishedProjects(), project.id)
 
@@ -69,6 +70,17 @@ const facts = [
     )}
   </header>
   <ProjectArt id={`case-art-${project.id}`} kind={art} />
+  <div class="starter-case-layout">
+    <aside class="starter-case-facts" aria-label="Project details">
+      <Descriptions items={facts} />
+    </aside>
+    <div class="starter-case-story">
+      <Prose appearance="editorial" class="starter-case-body">
+        <Content />
+      </Prose>
+      {comparison && <ProcessArt art={art} comparison={comparison} />}
+    </div>
+  </div>
   {outcomes.length > 0 && (
     <StatGroup aria-label="Results" class="starter-case-outcomes">
       {outcomes.map(outcome => (
@@ -79,14 +91,6 @@ const facts = [
       ))}
     </StatGroup>
   )}
-  <div class="starter-case-layout">
-    <aside class="starter-case-facts" aria-label="Project details">
-      <Descriptions items={facts} />
-    </aside>
-    <Prose appearance="editorial" class="starter-case-body">
-      <Content />
-    </Prose>
-  </div>
   <footer class="starter-case-footer">
     <ButtonLink href={`${portfolioHref}#contact`} showArrow>Start a project</ButtonLink>
     <PageNav

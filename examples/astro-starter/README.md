@@ -308,11 +308,17 @@ outcome: We simplified checkout and made returning to favorites a single tap.
 wide: true
 order: 1
 draft: false
+comparison:
+  before: A crowded catalog made each product easy to miss.
+  after: One product leads with pricing beside it.
 outcomes:
   - value: 18%
     label: More visits that reach checkout
 ---
 ```
+
+The optional `comparison` adds two illustrations based on `art` with your before and after captions.
+Omit it when the example drawings do not fit your project.
 
 Lower `order` values come first. The portfolio filter only offers categories that have a project.
 Drafts stay out of the portfolio, the case studies, and search.
@@ -373,9 +379,10 @@ templates in the build, their collections, and `starterThemes`, so new pages and
 automatically and removed templates leave no results.
 
 The landing page's brand section uses `createLumenPalette` from `@santi020k/lumen-core`. Choose
-a brand color and an optional custom accent. Turn on **Gradient buttons** to blend the two colors.
+a brand color, then open **Accent and gradient** to set a custom accent or blend the two colors.
 The preview checks text contrast in both modes, including samples along the gradient. Applying a
-palette saves it across pages in this browser. **Copy CSS** exports a stylesheet to load after
+palette saves it across pages in this browser. Open **Use it in your project** for both exports.
+**Copy CSS** exports a stylesheet to load after
 Lumen with `data-lumen-palette="brand"` on `html`. **Copy theme pack** exports JSON with both
 color modes and any gradient stops for Figma and native apps.
 

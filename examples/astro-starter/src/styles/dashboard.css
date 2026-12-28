@@ -80,6 +80,12 @@
   gap: 1.5rem;
 }
 
+@media (width < 48rem) {
+  .starter-dashboard-content {
+    gap: 1rem;
+  }
+}
+
 .starter-dashboard-bar {
   display: flex;
   flex-wrap: wrap;
@@ -104,9 +110,29 @@
 }
 
 .starter-metrics {
-  --ui-stat-padding: 1rem;
+  --ui-stat-padding: 0.875rem;
 
   grid-template-columns: minmax(0, 1fr);
+}
+
+/*
+ * Revenue leads with a brand-tinted tile and a filled sparkline, and each other metric draws in its own chart
+ * color, so the four do not read as equals. Values keep their size so wide theme fonts still fit each tile.
+ */
+.starter-metric--primary {
+  background: color-mix(in oklab, hsl(var(--brand-soft)) 55%, transparent);
+}
+
+.starter-metric--primary .ui-stat-label {
+  color: hsl(var(--ink));
+  font-weight: 650;
+}
+
+/* On the narrowest single-column layout, only Revenue keeps its sparkline; the trend line still reports change. */
+@container starter-dashboard (width < 22rem) {
+  .starter-metric:not(.starter-metric--primary) .ui-sparkline {
+    display: none;
+  }
 }
 
 /* Values and their labels must fit inside each tile, including wider theme fonts. */
@@ -116,10 +142,28 @@
   }
 }
 
+@media (forced-colors: active) {
+  .starter-metric--primary {
+    border: 2px solid CanvasText;
+  }
+}
+
 .starter-dashboard-row {
   display: grid;
   align-items: stretch;
   gap: 1.5rem;
+}
+
+/* Phones get a denser page: tighter gaps between cards and sections, and shorter card padding. */
+@container starter-dashboard (width < 40rem) {
+  .starter-period,
+  .starter-dashboard-row {
+    gap: 1rem;
+  }
+
+  .starter-dashboard-row > .ui-card {
+    --ui-card-padding: 1rem;
+  }
 }
 
 @container starter-dashboard (width >= 40rem) {

@@ -11,6 +11,7 @@ role: Design lead
 duration: 12 weeks
 outcome: Interviews showed the team checked three numbers every morning. We put those first, moved the rest one click away, and gave every chart a plain-language summary.
 order: 3
+comparison: {"before": "Nine charts asked the team to find the story.", "after": "A summary and four charts answer the weekly questions."}
 outcomes:
 
 - value: 9 → 4

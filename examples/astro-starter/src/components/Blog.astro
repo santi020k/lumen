@@ -34,8 +34,7 @@ const postCount = (count: number) => `${count} ${count === 1 ? 'post' : 'posts'}
   <PageHeader class="starter-blog-header" eyebrow="The journal">
     <Fragment slot="title">{page.title}</Fragment>
     <Fragment slot="description">
-      Short essays on design process, writing for the web, theming, and accessible defaults. Sample posts by Alex
-      Morgan, a fictional independent designer. Replace them with your own Markdown files.
+      Short notes on design, code, and accessibility by Alex Morgan, a fictional designer.
     </Fragment>
     {feedHref && (
       <ButtonLink slot="actions" href={feedHref} variant="secondary">
