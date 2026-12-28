@@ -1,4 +1,4 @@
-// cspell:words Abre atenuada Lanzar Activada pasada últimos siete
+// cspell:words Abre atenuada Lanzar Activada pasada últimos siete Activado
 // cspell:words Ajustes vista previa Texto grande Espaciado compacto Comparar estados Estilo Restablecer Ampliar Reducir
 // cspell:words Abrir demostración Lista Galería Iconos Icono texto Insignia Ancho completo vivo Modo Predeterminado
 // cspell:words Seleccionado Mixto Desactivado Apagado Encendido Solo lectura Relleno Pestaña desactivada componentes
@@ -13,7 +13,9 @@
 // cspell:words Resultados línea indeterminada métrica contexto hacia objetivo tendencia compacta Detalle expandible
 // cspell:words Enviar correo dirección completa Guardando cambios Guardar Bandeja Archivo Publicar Publicando Detener
 // cspell:words Aprobado Cambios solicitados Aprobar Solicitar Completado completar Marcado Título Cuerpo texto tono suave
-// cspell:words Leyenda apagado Marcar
+// cspell:words Leyenda apagado Marcar Sólido Tintado Contorno Compacto Redondeado Tarjeta Descriptivo Anillo Fila
+// cspell:words Mosaico Pista Subrayado Píldora Estándar Repartido Conectado Separado Continuo pasos etiqueta
+// cspell:words Estrellas Corazones Números Mínimo
 package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.layout.Arrangement
@@ -26,19 +28,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -116,7 +122,7 @@ internal data class PlaygroundGalleryEntry(val name: String, val summary: String
 /**
  * Curated live examples by category. Each name must exist in the generated catalog; the
  * gallery skips any that do not, so a catalog change never shows a stale card.
- * Gallery examples avoid editable text so the Library keeps exactly one search field.
+ * The editable project name belongs to the card and never changes the Library search.
  */
 private val galleryCuration: Map<String, List<PlaygroundGalleryEntry>> = mapOf(
     "Foundations" to listOf(
@@ -191,7 +197,23 @@ internal fun galleryRows(count: Int, columns: Int, expanded: Int?): List<List<In
     return rows
 }
 
-/** A category's gallery: live cards in [columns], then a link to the category's full list. */
+/**
+ * How far to scroll so a card header that moved from [before] to [after] (root y, px) stays put.
+ * Sub-pixel moves are ignored so a settled layout never nudges the list.
+ */
+internal fun galleryAnchorShift(before: Float, after: Float): Float {
+    val shift = after - before
+    return if (kotlin.math.abs(shift) < 1f) 0f else shift
+}
+
+/** A card header waiting to be held in place after its card expands or collapses. */
+private data class GalleryAnchor(val name: String, val top: Float)
+
+/**
+ * A category's gallery: live cards in [columns], then a link to the category's full list.
+ * Expanding or collapsing a card can collapse another card above it, so the toggled card's header
+ * is held where the reader tapped it: [onAnchorShift] receives the pixels the list must scroll.
+ */
 @Composable
 internal fun PlaygroundGallerySection(
     section: PlaygroundSection,
@@ -201,12 +223,23 @@ internal fun PlaygroundGallerySection(
     largeText: Boolean,
     onOpenComponent: (String) -> Unit,
     onBrowseCategory: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAnchorShift: (Float) -> Unit = {}
 ) {
     val entries = playgroundGalleryEntries(section.title)
     val remaining = playgroundGalleryRemaining(section.title)
     var expandedName by rememberSaveable(section.title) { mutableStateOf<String?>(null) }
     val expandedIndex = entries.indexOfFirst { it.name == expandedName }.takeIf { it >= 0 }
+    val headerTops = remember(section.title) { mutableMapOf<String, Float>() }
+    var anchor by remember(section.title) { mutableStateOf<GalleryAnchor?>(null) }
+    // The toggled header reports its new place in the frame that applies the change; drop a stale
+    // anchor after that so a later scroll is never mistaken for a layout jump.
+    LaunchedEffect(anchor) {
+        if (anchor != null) {
+            withFrameNanos {}
+            anchor = null
+        }
+    }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
         if (showHeading) LumenSectionHeader(title = section.title, count = section.names.size.toString())
         Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
@@ -218,7 +251,19 @@ internal fun PlaygroundGallerySection(
                             compact = compact,
                             largeText = largeText,
                             expanded = entry.name == expandedName,
-                            onExpandedChange = { expandedName = if (it) entry.name else null },
+                            onExpandedChange = {
+                                headerTops[entry.name]?.let { top -> anchor = GalleryAnchor(entry.name, top) }
+                                expandedName = if (it) entry.name else null
+                            },
+                            onHeaderTop = { top ->
+                                headerTops[entry.name] = top
+                                val pending = anchor
+                                if (pending != null && pending.name == entry.name) {
+                                    anchor = null
+                                    val shift = galleryAnchorShift(pending.top, top)
+                                    if (shift != 0f) onAnchorShift(shift)
+                                }
+                            },
                             onOpen = { onOpenComponent(entry.name) }
                         )
                     }
@@ -344,14 +389,130 @@ internal enum class GalleryPreviewMode { Live, Compare, States }
 internal fun galleryLookPosition(looks: List<String>, index: Int): Int =
     if (looks.isEmpty()) 0 else index.coerceIn(0, looks.lastIndex) + 1
 
+/** English and Spanish names for every gallery style id; ids shared by components read the same. */
+internal val galleryLookLabels: Map<String, Pair<String, String>> = mapOf(
+    "Solid" to ("Solid" to "Sólido"),
+    "Tinted" to ("Tinted" to "Tintado"),
+    "Outlined" to ("Outlined" to "Contorno"),
+    "Compact" to ("Compact" to "Compacto"),
+    "Rounded" to ("Rounded" to "Redondeado"),
+    "Circular" to ("Circular" to "Circular"),
+    "Card" to ("Card" to "Tarjeta"),
+    "Descriptive" to ("Descriptive" to "Descriptivo"),
+    "Ring" to ("Ring" to "Anillo"),
+    "Trailing" to ("Trailing" to "Al final"),
+    "Row" to ("Row" to "Fila"),
+    "Tile" to ("Tile" to "Mosaico"),
+    "Icon" to ("Icon" to "Icono"),
+    "Icons" to ("Icons" to "Iconos"),
+    "Horizontal" to ("Horizontal" to "Horizontal"),
+    "Track" to ("Track" to "Pista"),
+    "Underline" to ("Underline" to "Subrayado"),
+    "Pill" to ("Pill" to "Píldora"),
+    "IconLabel" to ("Icon + label" to "Icono y texto"),
+    "IconOnly" to ("Icon only" to "Solo icono"),
+    "Badge" to ("Badge" to "Insignia"),
+    "FullWidth" to ("Full width" to "Ancho completo"),
+    "Standard" to ("Standard" to "Estándar"),
+    "Fill" to ("Fill" to "Repartido"),
+    "Connected" to ("Connected" to "Conectado"),
+    "Separated" to ("Separated" to "Separado"),
+    "Continuous" to ("Continuous" to "Continuo"),
+    "Stepped" to ("Stepped" to "Por pasos"),
+    "Labeled" to ("Labeled" to "Con etiqueta"),
+    "Stars" to ("Stars" to "Estrellas"),
+    "Hearts" to ("Hearts" to "Corazones"),
+    "Numbers" to ("Numbers" to "Números"),
+    "Filled" to ("Filled" to "Relleno"),
+    "Minimal" to ("Minimal" to "Mínimo")
+)
+
+/** The reader-facing name of a style id; an id without a label shows as itself. */
+internal fun galleryLookName(look: String, spanish: Boolean): String =
+    galleryLookLabels[look]?.let { if (spanish) it.second else it.first } ?: look
+
 @Composable
-private fun galleryLookLabel(look: String): String = when (look) {
-    "IconLabel" -> tr("Icon + label", "Icono y texto")
-    "IconOnly" -> tr("Icon only", "Solo icono")
-    "Badge" -> tr("Badge", "Insignia")
-    "FullWidth" -> tr("Full width", "Ancho completo")
-    else -> look
+private fun galleryLookLabel(look: String): String =
+    galleryLookName(look, LocalPlaygroundLanguage.current == PlaygroundLanguage.Spanish)
+
+/** Whether a card's "Style n of m" count fits beside its picker at [widthDp] and [fontScale]. */
+internal fun galleryStyleCountBeside(widthDp: Float, fontScale: Float): Boolean =
+    widthDp >= 280f * fontScale.coerceAtLeast(1f)
+
+/**
+ * Whether the Library header moves its view control to a second line: it does when the title,
+ * the control's [controlMin] width and the [trailing] action don't fit in [available] with [gap]s.
+ * All values share one unit.
+ */
+internal fun libraryHeaderStacks(available: Float, title: Float, controlMin: Float, trailing: Float, gap: Float): Boolean =
+    title + controlMin + trailing + gap * 2 > available
+
+/** An estimate, in dp, of the narrowest a segmented control with [labels] reads without clipping. */
+internal fun librarySegmentMinWidth(labels: List<String>, fontScale: Float): Float {
+    val longest = labels.maxOfOrNull { it.length } ?: 0
+    return labels.size * (longest * 8.5f * fontScale.coerceAtLeast(1f) + 40f)
 }
+
+/**
+ * Everything a reader can change in a card's live example, held by the card so Compare cells start
+ * from, and share, the live values. The defaults are the pristine example; the checkbox pair starts
+ * checked and unchecked so every style shows both states.
+ */
+internal data class GallerySample(
+    val liked: Boolean = false,
+    val loading: Boolean = false,
+    val chip: String = "design",
+    val decision: String = "",
+    val sync: Boolean = true,
+    val reviewed: Boolean = true,
+    val layoutReviewed: Boolean = false,
+    val frequency: String = "day",
+    val range: String = "day",
+    val score: Int = 4,
+    val text: String = "",
+    val formats: List<String> = listOf("bold"),
+    val view: String = "week",
+    val volume: Float = 60f,
+    val progress: Int = 40,
+    val resolved: Boolean = false,
+    val goal: Int = 70,
+    val notesOpen: Boolean = false,
+    val digest: Boolean = false
+)
+
+/** [sample] as bundle-safe values, in a fixed order that [gallerySampleFromSaved] reads back. */
+internal fun gallerySampleToSaved(sample: GallerySample): List<Any> = with(sample) {
+    listOf(
+        liked, loading, chip, decision, sync, reviewed, layoutReviewed, frequency, range, score, text,
+        ArrayList(formats), view, volume, progress, resolved, goal, notesOpen, digest
+    )
+}
+
+/** The sample saved by [gallerySampleToSaved]; a missing or mistyped value keeps its default. */
+internal fun gallerySampleFromSaved(values: List<Any?>): GallerySample {
+    val d = GallerySample()
+    fun flag(i: Int, fallback: Boolean) = values.getOrNull(i) as? Boolean ?: fallback
+    fun text(i: Int, fallback: String) = values.getOrNull(i) as? String ?: fallback
+    fun whole(i: Int, fallback: Int) = values.getOrNull(i) as? Int ?: fallback
+    fun real(i: Int, fallback: Float) = values.getOrNull(i) as? Float ?: fallback
+    fun texts(i: Int, fallback: List<String>) = (values.getOrNull(i) as? List<*>)?.filterIsInstance<String>() ?: fallback
+    return GallerySample(
+        liked = flag(0, d.liked), loading = flag(1, d.loading), chip = text(2, d.chip), decision = text(3, d.decision),
+        sync = flag(4, d.sync), reviewed = flag(5, d.reviewed), layoutReviewed = flag(6, d.layoutReviewed),
+        frequency = text(7, d.frequency), range = text(8, d.range), score = whole(9, d.score), text = text(10, d.text),
+        formats = texts(11, d.formats), view = text(12, d.view), volume = real(13, d.volume),
+        progress = whole(14, d.progress), resolved = flag(15, d.resolved), goal = whole(16, d.goal),
+        notesOpen = flag(17, d.notesOpen), digest = flag(18, d.digest)
+    )
+}
+
+private val GallerySampleSaver: Saver<GallerySample, Any> = listSaver<GallerySample, Any>(
+    save = { gallerySampleToSaved(it) },
+    restore = { gallerySampleFromSaved(it) }
+)
+
+/** Whether a card shows its first style and untouched example, so Reset has nothing to undo. */
+internal fun galleryPristine(index: Int, sample: GallerySample): Boolean = index == 0 && sample == GallerySample()
 
 @Composable
 private fun galleryStateLabel(state: String): String = when (state) {
@@ -381,8 +542,10 @@ private val galleryInteractive = setOf(
 )
 
 /**
- * One card. Its style, mode and example state are saved per card, so they survive scrolling,
- * expanding and recreation; Reset returns the card to its first style and fresh example state.
+ * One card. Its style, mode and example values are saved per card, so they survive scrolling,
+ * expanding and recreation. Compare cells read and change the same values as the live example.
+ * Reset returns the card to its first style and pristine values but keeps the preview mode; it is
+ * disabled while there is nothing to undo.
  */
 @Composable
 private fun PlaygroundGalleryCard(
@@ -391,26 +554,26 @@ private fun PlaygroundGalleryCard(
     largeText: Boolean,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
+    onHeaderTop: (Float) -> Unit,
     onOpen: () -> Unit
 ) {
     val looks = remember(entry.name) { galleryLooks(entry.name) }
     var index by rememberSaveable(entry.name) { mutableIntStateOf(0) }
-    var generation by rememberSaveable(entry.name) { mutableIntStateOf(0) }
+    var sample by rememberSaveable(entry.name, stateSaver = GallerySampleSaver) { mutableStateOf(GallerySample()) }
     var mode by rememberSaveable(entry.name) { mutableStateOf(GalleryPreviewMode.Live.name) }
     val position = galleryLookPosition(looks, index)
     val look = looks.getOrNull(position - 1).orEmpty()
     val previewMode = GalleryPreviewMode.entries.firstOrNull { it.name == mode } ?: GalleryPreviewMode.Live
-    val holder = rememberSaveableStateHolder()
-    val liveKey = "${entry.name}:live:$generation"
     val density = LocalDensity.current
     val spanish = LocalPlaygroundLanguage.current == PlaygroundLanguage.Spanish
     val summary = if (spanish) entry.spanishSummary else entry.summary
+    val onSampleChange: (GallerySample) -> Unit = { sample = it }
 
     LumenCard(modifier = Modifier.fillMaxWidth(), padding = if (compact) LumenSurfacePadding.Sm else LumenSurfacePadding.Md) {
         Column(verticalArrangement = Arrangement.spacedBy(if (compact) LumenSpacing.Xs else LumenSpacing.Sm)) {
             // Every card shares this header, so titles and actions line up across a row.
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onGloballyPositioned { onHeaderTop(it.positionInRoot().y) },
                 horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs),
                 verticalAlignment = Alignment.Top
             ) {
@@ -423,11 +586,10 @@ private fun PlaygroundGalleryCard(
                         name = LumenIcons.RotateCcw,
                         contentDescription = tr("Reset ${entry.name} example", "Restablecer ejemplo de ${entry.name}"),
                         onClick = {
-                            holder.removeState(liveKey)
                             index = 0
-                            mode = GalleryPreviewMode.Live.name
-                            generation += 1
-                        }
+                            sample = GallerySample()
+                        },
+                        enabled = !galleryPristine(index, sample)
                     )
                 }
                 LumenIconButton(
@@ -446,19 +608,31 @@ private fun PlaygroundGalleryCard(
                 )
             }
             if (looks.isNotEmpty() && !(expanded && previewMode == GalleryPreviewMode.Compare)) {
-                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                    LumenText(
-                        tr("Style $position of ${looks.size}", "Estilo $position de ${looks.size}"),
-                        variant = LumenTextVariant.Caption,
-                        tone = LumenTextTone.Muted
-                    )
+                val count = tr("Style $position of ${looks.size}", "Estilo $position de ${looks.size}")
+                val options = looks.map { LumenPickerOption(it, galleryLookLabel(it)) }
+                val pickerLabel = tr("${entry.name} style, $position of ${looks.size}", "Estilo de ${entry.name}, $position de ${looks.size}")
+                val picker: @Composable (Modifier) -> Unit = { pickerModifier ->
                     LumenPicker(
-                        label = tr("${entry.name} style, $position of ${looks.size}", "Estilo de ${entry.name}, $position de ${looks.size}"),
+                        label = pickerLabel,
                         value = look,
-                        options = looks.map { LumenPickerOption(it, galleryLookLabel(it)) },
+                        options = options,
                         onValueChange = { picked -> index = looks.indexOf(picked).coerceAtLeast(0) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = pickerModifier
                     )
+                }
+                // The count sits beside the picker when the card has room and above it otherwise.
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    if (galleryStyleCountBeside(maxWidth.value, density.fontScale)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalAlignment = Alignment.CenterVertically) {
+                            picker(Modifier.weight(1f))
+                            LumenText(count, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+                        }
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+                            LumenText(count, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+                            picker(Modifier.fillMaxWidth())
+                        }
+                    }
                 }
             }
             if (expanded && looks.isNotEmpty()) {
@@ -475,14 +649,13 @@ private fun PlaygroundGalleryCard(
                 CompositionLocalProvider(LocalDensity provides if (largeText) Density(density.density, maxOf(1.4f, density.fontScale)) else density) {
                     when {
                         !expanded || looks.isEmpty() || previewMode == GalleryPreviewMode.Live ->
-                            holder.SaveableStateProvider(liveKey) { PlaygroundGalleryExample(entry.name, look) }
-                        previewMode == GalleryPreviewMode.Compare -> key(generation) {
+                            PlaygroundGalleryExample(entry.name, look, sample, onSampleChange)
+                        previewMode == GalleryPreviewMode.Compare ->
                             GalleryAdaptiveGrid(looks) { cellLook ->
                                 GalleryStateCell(galleryLookLabel(cellLook), selected = cellLook == look) {
-                                    PlaygroundGalleryExample(entry.name, cellLook)
+                                    PlaygroundGalleryExample(entry.name, cellLook, sample, onSampleChange)
                                 }
                             }
-                        }
                         else -> GalleryAdaptiveGrid(galleryStates(entry.name)) { state ->
                             GalleryStateCell(galleryStateLabel(state)) { PlaygroundGalleryState(entry.name, look, state) }
                         }
@@ -608,7 +781,7 @@ private inline fun <reified T : Enum<T>> enumOr(name: String, fallback: T): T =
     enumValues<T>().firstOrNull { it.name == name } ?: fallback
 
 private val galleryFrequencyIcons = mapOf("day" to LumenIcons.Sun, "week" to LumenIcons.Calendar)
-private val galleryRangeIcons = mapOf("day" to LumenIcons.Sun, "week" to LumenIcons.Calendar, "month" to LumenIcons.Clock)
+private val galleryRangeIcons = mapOf("day" to LumenIcons.Sun, "week" to LumenIcons.Calendar, "month" to LumenIcons.CalendarDays)
 
 @Composable
 private fun galleryFrequencyOptions(): List<LumenSelectionOption> = listOf(
@@ -629,17 +802,20 @@ private fun galleryFormatOptions(): List<LumenToggleOption> = listOf(
     LumenToggleOption("italic", tr("Italic", "Cursiva"))
 )
 
-/** A small, live example. State is saved per card so it survives scrolling and recreation. */
+/**
+ * A small, live example of [name] in [look]. Its values come from [sample], which the card saves,
+ * so they survive scrolling and recreation and every Compare cell shows the same values.
+ */
 @Composable
-private fun PlaygroundGalleryExample(name: String, look: String) {
+private fun PlaygroundGalleryExample(name: String, look: String, sample: GallerySample, onSampleChange: (GallerySample) -> Unit) {
     when (name) {
         "Icon button" -> {
-            var liked by rememberSaveable { mutableStateOf(false) }
+            val liked = sample.liked
             Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalAlignment = Alignment.CenterVertically) {
                 LumenIconButton(
                     name = if (liked) LumenIcons.CircleCheck else LumenIcons.Check,
                     contentDescription = if (liked) tr("Marked complete", "Marcado como completado") else tr("Mark complete", "Marcar como completado"),
-                    onClick = { liked = !liked },
+                    onClick = { onSampleChange(sample.copy(liked = !liked)) },
                     intent = if (liked) LumenButtonIntent.Primary else LumenButtonIntent.Secondary
                 )
                 LumenText(if (liked) tr("Complete", "Completado") else tr("Not complete", "Sin completar"), tone = LumenTextTone.Soft)
@@ -651,31 +827,35 @@ private fun PlaygroundGalleryExample(name: String, look: String) {
             LumenText(tr("Caption · muted", "Leyenda · atenuada"), variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
         }
         "Button" -> {
-            var loading by rememberSaveable { mutableStateOf(false) }
+            val loading = sample.loading
             FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                LumenButton(onClick = { loading = !loading }, loading = loading, loadingLabel = tr("Publishing", "Publicando"), size = LumenControlSize.Sm) {
+                LumenButton(
+                    onClick = { onSampleChange(sample.copy(loading = !loading)) }, loading = loading,
+                    loadingLabel = tr("Publishing", "Publicando"), size = LumenControlSize.Sm
+                ) {
                     LumenText(tr("Publish", "Publicar"))
                 }
                 if (loading) {
-                    LumenButton(onClick = { loading = false }, intent = LumenButtonIntent.Secondary, size = LumenControlSize.Sm) {
+                    LumenButton(onClick = { onSampleChange(sample.copy(loading = false)) }, intent = LumenButtonIntent.Secondary, size = LumenControlSize.Sm) {
                         LumenText(tr("Stop", "Detener"))
                     }
                 }
             }
         }
         "Chip" -> {
-            var selected by rememberSaveable { mutableStateOf("design") }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
                 for ((value, label) in listOf("design" to tr("Design", "Diseño"), "review" to tr("Review", "Revisión"), "ship" to tr("Ship", "Lanzar"))) {
-                    LumenChip(label = label, selected = value == selected, onClick = { selected = value })
+                    LumenChip(label = label, selected = value == sample.chip, onClick = { onSampleChange(sample.copy(chip = value)) })
                 }
             }
         }
         "Button group" -> {
-            var choice by rememberSaveable { mutableStateOf("") }
+            val choice = sample.decision
             LumenButtonGroup {
-                LumenButton(onClick = { choice = "approved" }, size = LumenControlSize.Sm) { LumenText(tr("Approve", "Aprobar")) }
-                LumenButton(onClick = { choice = "changes" }, intent = LumenButtonIntent.Secondary, size = LumenControlSize.Sm) {
+                LumenButton(onClick = { onSampleChange(sample.copy(decision = "approved")) }, size = LumenControlSize.Sm) {
+                    LumenText(tr("Approve", "Aprobar"))
+                }
+                LumenButton(onClick = { onSampleChange(sample.copy(decision = "changes")) }, intent = LumenButtonIntent.Secondary, size = LumenControlSize.Sm) {
                     LumenText(tr("Request changes", "Solicitar cambios"))
                 }
             }
@@ -687,20 +867,26 @@ private fun PlaygroundGalleryExample(name: String, look: String) {
                 )
             }
         }
-        "Toggle" -> {
-            var enabled by rememberSaveable { mutableStateOf(true) }
+        "Toggle" -> Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+            val appearance = enumOr(look, LumenToggleAppearance.Standard)
             LumenToggle(
-                appearance = enumOr(look, LumenToggleAppearance.Standard),
+                appearance = appearance,
                 label = tr("Offline sync", "Sincronización sin conexión"),
-                checked = enabled,
-                onCheckedChange = { enabled = it },
+                checked = sample.sync,
+                onCheckedChange = { onSampleChange(sample.copy(sync = it)) },
                 onLabel = tr("On", "Activada"),
                 offLabel = tr("Off", "Desactivada")
             )
+            LumenToggle(
+                appearance = appearance,
+                label = tr("Weekly digest", "Resumen semanal"),
+                checked = sample.digest,
+                onCheckedChange = { onSampleChange(sample.copy(digest = it)) },
+                onLabel = tr("On", "Activado"),
+                offLabel = tr("Off", "Desactivado")
+            )
         }
         "Checkbox" -> {
-            var reviewed by rememberSaveable { mutableStateOf(false) }
-            var layoutReviewed by rememberSaveable { mutableStateOf(false) }
             val appearance = enumOr(look, LumenCheckboxAppearance.Solid)
             val described = appearance == LumenCheckboxAppearance.Card || appearance == LumenCheckboxAppearance.Descriptive
             Column(verticalArrangement = Arrangement.spacedBy(if (appearance == LumenCheckboxAppearance.Compact) 0.dp else LumenSpacing.Sm)) {
@@ -708,36 +894,32 @@ private fun PlaygroundGalleryExample(name: String, look: String) {
                     appearance = appearance,
                     label = tr("Contrast reviewed", "Contraste revisado"),
                     description = if (described) tr("Text and controls", "Texto y controles") else null,
-                    checked = reviewed,
-                    onCheckedChange = { reviewed = it }
+                    checked = sample.reviewed,
+                    onCheckedChange = { onSampleChange(sample.copy(reviewed = it)) }
                 )
                 LumenCheckbox(
                     appearance = appearance,
                     label = tr("Layout reviewed", "Diseño revisado"),
                     description = if (described) tr("Spacing at larger sizes", "Espaciado con texto grande") else null,
-                    checked = layoutReviewed,
-                    onCheckedChange = { layoutReviewed = it }
+                    checked = sample.layoutReviewed,
+                    onCheckedChange = { onSampleChange(sample.copy(layoutReviewed = it)) }
                 )
             }
         }
-        "Radio group" -> {
-            var frequency by rememberSaveable { mutableStateOf("day") }
-            LumenRadioGroup(
-                label = tr("Frequency", "Frecuencia"),
-                options = galleryFrequencyOptions(),
-                value = frequency,
-                onValueChange = { frequency = it },
-                icons = galleryFrequencyIcons,
-                appearance = enumOr(look, LumenRadioAppearance.Ring)
-            )
-        }
+        "Radio group" -> LumenRadioGroup(
+            label = tr("Frequency", "Frecuencia"),
+            options = galleryFrequencyOptions(),
+            value = sample.frequency,
+            onValueChange = { onSampleChange(sample.copy(frequency = it)) },
+            icons = galleryFrequencyIcons,
+            appearance = enumOr(look, LumenRadioAppearance.Ring)
+        )
         "Tabs" -> {
-            var range by rememberSaveable { mutableStateOf("day") }
             LumenTabs(
                 label = tr("Range", "Rango"),
                 options = galleryRangeOptions(),
-                value = range,
-                onValueChange = { range = it },
+                value = sample.range,
+                onValueChange = { onSampleChange(sample.copy(range = it)) },
                 style = galleryTabsStyle(look, galleryRangeIcons, mapOf("week" to "12"))
             ) {
                 LumenText(
@@ -750,50 +932,40 @@ private fun PlaygroundGalleryExample(name: String, look: String) {
             }
         }
         "Rating" -> {
-            var score by rememberSaveable { mutableIntStateOf(4) }
             val spanish = LocalPlaygroundLanguage.current == PlaygroundLanguage.Spanish
             LumenRating(
-                tr("Sample rating", "Puntuación de ejemplo"), score, { score = it },
+                tr("Sample rating", "Puntuación de ejemplo"), sample.score, { onSampleChange(sample.copy(score = it)) },
                 appearance = enumOr(look, LumenRatingAppearance.Stars),
                 formatOption = { rating, total -> if (spanish) "$rating de $total" else "$rating of $total" }
             )
         }
-        "Text field" -> {
-            var text by rememberSaveable { mutableStateOf("") }
-            LumenTextField(
-                text, { text = it },
-                label = tr("Project name", "Nombre del proyecto"),
-                modifier = Modifier.fillMaxWidth(),
-                appearance = enumOr(look, LumenTextFieldAppearance.Outlined)
-            )
-        }
-        "Toggle group" -> {
-            var formats by rememberSaveable { mutableStateOf(listOf("bold")) }
-            LumenToggleGroup(
-                tr("Formatting", "Formato"), galleryFormatOptions(),
-                formats.toSet(), { formats = it.toList() }, appearance = enumOr(look, LumenToggleGroupAppearance.Connected)
-            )
-        }
-        "Segmented control" -> {
-            var view by rememberSaveable { mutableStateOf("week") }
-            LumenSegmentedControl(
-                appearance = enumOr(look, LumenSegmentedControlAppearance.Standard),
-                icons = galleryRangeIcons,
-                label = tr("Range", "Rango"),
-                options = galleryRangeOptions(),
-                value = view,
-                onValueChange = { view = it },
-                showLabel = false
-            )
-        }
+        "Text field" -> LumenTextField(
+            sample.text, { onSampleChange(sample.copy(text = it)) },
+            label = tr("Project name", "Nombre del proyecto"),
+            modifier = Modifier.fillMaxWidth(),
+            appearance = enumOr(look, LumenTextFieldAppearance.Outlined)
+        )
+        "Toggle group" -> LumenToggleGroup(
+            tr("Formatting", "Formato"), galleryFormatOptions(),
+            sample.formats.toSet(), { onSampleChange(sample.copy(formats = it.toList())) },
+            appearance = enumOr(look, LumenToggleGroupAppearance.Connected)
+        )
+        "Segmented control" -> LumenSegmentedControl(
+            appearance = enumOr(look, LumenSegmentedControlAppearance.Standard),
+            icons = galleryRangeIcons,
+            label = tr("Range", "Rango"),
+            options = galleryRangeOptions(),
+            value = sample.view,
+            onValueChange = { onSampleChange(sample.copy(view = it)) },
+            showLabel = false
+        )
         "Slider" -> {
-            var volume by rememberSaveable { mutableFloatStateOf(60f) }
             val continuous = look == LumenSliderAppearance.Continuous.name
-            val shown = galleryVolume(volume, continuous)
+            val shown = galleryVolume(sample.volume, continuous)
             LumenSlider(
                 label = tr("Volume", "Volumen"),
                 value = shown,
-                onValueChange = { volume = it },
+                onValueChange = { onSampleChange(sample.copy(volume = it)) },
                 valueRange = 0f..100f,
                 appearance = enumOr(look, LumenSliderAppearance.Continuous),
                 steps = if (continuous) 0 else 9,
@@ -801,12 +973,12 @@ private fun PlaygroundGalleryExample(name: String, look: String) {
             )
         }
         "Progress" -> {
-            var value by rememberSaveable { mutableIntStateOf(40) }
+            val value = sample.progress
             LumenProgress(value = value.toFloat(), label = tr("Upload progress", "Progreso de subida"))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 LumenText("$value%", modifier = Modifier.weight(1f), variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
                 LumenButton(
-                    onClick = { value = if (value >= 100) 0 else value + 20 },
+                    onClick = { onSampleChange(sample.copy(progress = if (value >= 100) 0 else value + 20)) },
                     intent = LumenButtonIntent.Quiet,
                     size = LumenControlSize.Sm
                 ) { LumenText(if (value >= 100) tr("Restart", "Reiniciar") else tr("Advance", "Avanzar")) }
@@ -818,14 +990,14 @@ private fun PlaygroundGalleryExample(name: String, look: String) {
             LumenBadge(tr("Draft", "Borrador"), tone = LumenBadgeTone.Neutral)
         }
         "Alert" -> {
-            var resolved by rememberSaveable { mutableStateOf(false) }
+            val resolved = sample.resolved
             LumenAlert(
                 modifier = Modifier.fillMaxWidth(),
                 variant = if (resolved) LumenAlertVariant.Success else LumenAlertVariant.Destructive
             ) {
                 LumenText(if (resolved) tr("Sync restored", "Sincronización restaurada") else tr("Sync failed", "La sincronización falló"), tone = LumenTextTone.Soft)
             }
-            LumenButton(onClick = { resolved = !resolved }, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm) {
+            LumenButton(onClick = { onSampleChange(sample.copy(resolved = !resolved)) }, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm) {
                 LumenText(if (resolved) tr("Show failure", "Mostrar fallo") else tr("Resolve", "Resolver"))
             }
         }
@@ -842,11 +1014,11 @@ private fun PlaygroundGalleryExample(name: String, look: String) {
             tone = LumenMetricTone.Success
         )
         "Gauge" -> {
-            var goal by rememberSaveable { mutableIntStateOf(70) }
+            val goal = sample.goal
             Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalAlignment = Alignment.CenterVertically) {
                 LumenGauge(label = tr("Daily goal", "Meta diaria"), value = goal.toFloat(), valueLabel = "$goal%")
                 LumenButton(
-                    onClick = { goal = if (goal >= 100) 10 else goal + 10 },
+                    onClick = { onSampleChange(sample.copy(goal = if (goal >= 100) 10 else goal + 10)) },
                     intent = LumenButtonIntent.Secondary,
                     size = LumenControlSize.Sm
                 ) { LumenText(if (goal >= 100) tr("Reset goal", "Restablecer meta") else tr("Add 10%", "Añadir 10 %")) }
@@ -859,11 +1031,10 @@ private fun PlaygroundGalleryExample(name: String, look: String) {
             area = true
         )
         "Disclosure" -> {
-            var expanded by rememberSaveable { mutableStateOf(false) }
             LumenDisclosure(
                 title = tr("Release notes", "Notas de la versión"),
-                expanded = expanded,
-                onExpandedChange = { expanded = it },
+                expanded = sample.notesOpen,
+                onExpandedChange = { onSampleChange(sample.copy(notesOpen = it)) },
                 variant = LumenDisclosureVariant.Unframed
             ) {
                 LumenText(
