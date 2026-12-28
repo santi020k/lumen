@@ -948,7 +948,8 @@ private fun LumenTab(
             if (showsLabel) {
                 Text(
                     text = option.label,
-                    modifier = Modifier.weight(1f, fill = false),
+                    // LazyRow measures each tab with unbounded width. Only divide a bounded slot.
+                    modifier = if (style.fullWidth) Modifier.weight(1f, fill = false) else Modifier,
                     color = textColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
