@@ -1915,6 +1915,57 @@ Translate `labels.clear`, `listbox`, `commands`, `commandResults` and `emptyComm
 decorative icons. Use `description` for supporting text and `empty` for artwork beside the empty
 message.
 
+## Summary charts
+
+Use the Astro-only `@santi020k/lumen-astro/summary-charts` entry point for static dashboards.
+These components include their styles and need no runtime. The
+[chart gallery](https://lumen.santi020k.com/docs/web/data-visualization/gallery) shows all nine.
+
+```astro
+---
+import {
+  ColorScale, DataLegend, GaugeChart, MetricComparisonCard, ProgressRing,
+  RadarChart, SlopeChart, Treemap, WaffleChart
+} from '@santi020k/lumen-astro/summary-charts'
+
+const channels = [
+  { label: 'Search', value: 48 },
+  { label: 'Direct', value: 32 },
+  { label: 'Referral', value: 20 }
+]
+---
+
+<WaffleChart label="Visits per 100" data={channels} />
+<Treemap label="Traffic sources" data={channels} />
+<DataLegend label="Visits" data={channels} orientation="horizontal" />
+<SlopeChart label="Weekly visits" data={[
+  { label: 'Search', before: 38, after: 48 },
+  { label: 'Direct', before: 42, after: 32 }
+]} />
+<RadarChart label="Review scores" max={5} data={[
+  { label: 'Speed', value: 4 },
+  { label: 'Quality', value: 5 },
+  { label: 'Cost', value: 3 }
+]} />
+<ColorScale label="Load" stops={[
+  { label: 'Low', color: 'hsl(var(--success))' },
+  { label: 'High', color: 'hsl(var(--danger))' }
+]} />
+<GaugeChart label="Storage used" value={64} />
+<ProgressRing label="Completed" value={18} max={24} />
+<MetricComparisonCard label="Reviews" value={18} previous={14} previousLabel="Last week" better="higher" />
+```
+
+- WaffleChart assigns 100 cells by share. Set `total` above the sum for an unfilled remainder.
+  Treemap sizes rectangles by positive value. Both accept nonnegative amounts.
+- SlopeChart uses a shared domain. Pass `null` for an unavailable endpoint. RadarChart needs
+  three or more axes and clamps the plot to the range from zero to `max` (default 100).
+- DataLegend accepts numbers, strings and missing values. ColorScale evenly spaces two or more stops.
+- GaugeChart and ProgressRing default to 0–100. They clamp values and display the percentage
+  of the range. Pass `formatValue` to show a short reading in the original units.
+- MetricComparisonCard displays the signed difference from `previous`. Set `better` to
+  `higher` or `lower` to color the difference. The default is neutral.
+
 ## Chart datum actions
 
 Set `drilldown` on BarChart, LineChart, PieChart, ScatterChart, ComboChart, Heatmap, or RangeChart

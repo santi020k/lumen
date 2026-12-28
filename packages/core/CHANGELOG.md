@@ -44,6 +44,8 @@
 
 ### Patch Changes
 
+- Keep row labels visible when scrolling wide chart and heatmap tables. Tap to inspect line charts without selecting points during a swipe, and use Left Arrow to start at the last point.
+
 - Respect reduced motion on portraits and cover images, improve feedback on form controls and keep dashboard figures aligned on narrow screens.
 
 - Ignore unfinished nested filters and preserve saved filters that exceed the URL length limit.

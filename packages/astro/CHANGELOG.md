@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Add WaffleChart, SlopeChart, RadarChart, Treemap, GaugeChart, ProgressRing, DataLegend, ColorScale and MetricComparisonCard to the Astro summary-charts entry point for accessible, server-rendered comparisons.
+
 - Add Orbit, Shine and Launch button variants with a traveling border, a diagonal highlight and a moving icon on hover or keyboard focus.
 
 - Add wave and iris Button fills for pointer hover and keyboard focus, with a static color change for reduced motion.

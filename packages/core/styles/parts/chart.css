@@ -440,6 +440,7 @@
 
 @layer lumen.components {
   .ui-chart__data > div {
+    container-type: inline-size;
     max-height: 20rem;
     overflow: auto;
     overscroll-behavior: contain;
@@ -485,6 +486,43 @@
     z-index: 1;
     top: 0;
     background: hsl(var(--surface-muted));
+  }
+}
+
+@layer lumen.components {
+  .ui-chart__data tr > th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    min-inline-size: min(9rem, 40cqi);
+    max-inline-size: min(18rem, 40cqi);
+    overflow-wrap: anywhere;
+    white-space: normal;
+    border-inline-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+  }
+}
+
+@layer lumen.components {
+  .ui-chart__data tbody th:first-child {
+    background: hsl(var(--surface));
+  }
+}
+
+@layer lumen.components {
+  .ui-chart__data thead tr > th:first-child {
+    z-index: 2;
+  }
+}
+
+@layer lumen.components {
+  .ui-chart__data tbody tr:nth-child(even) > th:first-child {
+    background: color-mix(in srgb, hsl(var(--surface-muted)) 40%, hsl(var(--surface)));
+  }
+}
+
+@layer lumen.components {
+  .ui-chart__data tbody tr:hover > th:first-child {
+    background: hsl(var(--brand-soft));
   }
 }
 
@@ -562,6 +600,7 @@
 
 @layer lumen.components {
   .ui-chart__inspection > div {
+    overflow-wrap: anywhere;
     display: grid;
     gap: 0.625rem;
   }
@@ -585,6 +624,7 @@
 
 @layer lumen.components {
   .ui-chart__inspection b {
+    font-variant-numeric: tabular-nums;
     margin-inline-start: auto;
     font-weight: 650;
   }
@@ -592,6 +632,7 @@
 
 @layer lumen.components {
   .ui-chart__inspection i {
+    flex-shrink: 0;
     width: 0.4rem;
     height: 0.4rem;
     border-radius: 50%;

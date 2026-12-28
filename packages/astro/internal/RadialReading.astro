@@ -1,0 +1,58 @@
+---
+import '../styles/foundation.css'
+import { type RadialProps, radialReading } from './radial'
+import { getLumenSummaryToneColor } from './summary-charts'
+
+interface Props extends RadialProps {
+  gauge: boolean
+}
+
+const { label, gauge, tone, class: className } = Astro.props
+const reading = radialReading(Astro.props)
+const arc = gauge ? 'M 8 54 A 46 46 0 0 1 100 54' : 'M 54 8 a 46 46 0 1 1 0 92 a 46 46 0 1 1 0 -92'
+---
+<div class:list={['reading', { gauge }, className]}>
+  <div
+    class="dial"
+    role={reading ? (gauge ? 'meter' : 'progressbar') : 'img'}
+    aria-label={reading ? label : `${label} —`}
+    aria-valuemin={reading?.min}
+    aria-valuemax={reading?.max}
+    aria-valuenow={reading?.current}
+    aria-valuetext={reading?.text}
+  >
+    <svg aria-hidden="true" viewBox={gauge ? '0 0 108 60' : '0 0 108 108'} fill="none" stroke-width="9" stroke-linecap="round">
+      <path d={arc} stroke="hsl(var(--surface-strong))" />
+      {reading && reading.percent > 0 && <path d={arc} pathLength="100" stroke={getLumenSummaryToneColor(tone)} stroke-dasharray={`${reading.percent} 100`} />}
+    </svg>
+    <strong aria-hidden="true">{reading?.text ?? '—'}</strong>
+  </div>
+  <span aria-hidden="true">{label}</span>
+</div>
+<style>
+  .reading {
+    font-family: var(--ui-font);
+    color: hsl(var(--ink-soft));
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dial { position: relative; inline-size: min(100%, 9rem); container-type: inline-size; }
+  .gauge .dial { inline-size: min(100%, 15rem); }
+  svg { display: block; width: 100%; }
+  strong {
+    position: absolute;
+    inset: 16%;
+    display: grid;
+    place-content: center;
+    font-size: 16cqi;
+    font-variant-numeric: tabular-nums;
+    color: hsl(var(--ink));
+    line-height: 1.1;
+  }
+  .gauge strong { inset: 40% 20% 0; font-size: 12cqi; }
+</style>
