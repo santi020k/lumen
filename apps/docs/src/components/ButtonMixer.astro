@@ -30,26 +30,17 @@ const first = mix(presets[0], initialSettings(presets[0]))
 
 <section id="button-mixer" aria-labelledby="mixer-title">
   <header>
-    <h3 id="mixer-title">Button mixer</h3>
+    <h3 id="mixer-title"><Icon name="sliders-horizontal" decorative /> Button mixer</h3>
     <Button data-reset-mix {...buttons.compactGhost}><Icon name="rotate-ccw" decorative size="sm" /> Reset</Button>
     <Button data-replay-mix {...buttons.compact}><Icon name="play" decorative size="sm" /> Replay</Button>
+    <Button data-share-mix {...buttons.compactSecondary}><Icon name="link" decorative size="sm" /> Share link</Button>
   </header>
-  <div class="presets" role="group" aria-label="Button presets">
-    {presets.map(({ label,icon }, index) => (
-      <Button data-preset={index} aria-pressed={index === 0} {...buttons.compactGhost}>
-        <Icon name={icon} decorative size="sm" /> {label}
+  <div class="starters" role="group" aria-label="Button presets">
+    {presets.map(({ label,icon,button }, index) => (
+      <Button data-preset={index} aria-pressed={index === 0} {...button} size="sm">
+        {label} <Icon name={icon} decorative size="sm" />
       </Button>
     ))}
-  </div>
-  <div class="shelf">
-    <div data-saved-list class="presets" role="group" aria-label="My presets" hidden></div>
-    <template data-saved-template><Button {...buttons.compactSecondary} /></template>
-    <div class="save-row">
-      <Input data-save-name maxlength={maxNameLength} aria-label="Preset name" placeholder="Name your preset" visualSize="sm" />
-      <Button data-save size="sm">Save preset</Button>
-      <Button data-remove {...buttons.compactGhost} tone="danger" hidden>Delete</Button>
-    </div>
-    <p role="status" data-save-status></p>
   </div>
   <div class="editor">
   <div class="stages">
@@ -65,7 +56,25 @@ const first = mix(presets[0], initialSettings(presets[0]))
       </div>
     ))}
   </div>
+  <div class="shelf">
+    <div data-saved-list class="presets" role="group" aria-label="My presets" hidden></div>
+    <template data-saved-template><Button {...buttons.compactSecondary} /></template>
+    <div class="save-row">
+      <Input data-save-name maxlength={maxNameLength} aria-label="Preset name" placeholder="Name your preset" visualSize="sm" />
+      <Button data-save size="sm">Save preset</Button>
+      <Button data-remove {...buttons.compactGhost} tone="danger" hidden>Delete</Button>
+    </div>
+    <div class="files">
+      <Button data-open-file {...buttons.compactGhost}><Icon name="upload" size="sm" decorative /> Import JSON</Button>
+      <Input data-import-mix type="file" accept=".json,application/json" aria-label="Import presets" hidden />
+      <Button data-export-mix {...buttons.compactGhost}><Icon name="download" size="sm" decorative /> Export preset</Button>
+      <Button data-export-all {...buttons.compactGhost}>Export all</Button>
+    </div>
+    <p role="status" data-save-status></p>
+    <Input hidden readonly data-share-url aria-label="Share link" />
+  </div>
   <div class="design">
+    <h4><Icon name="palette" decorative /> Appearance</h4>
     <div class="dimensions">
       <div>
         <Label for="mix-label">Button text</Label>
@@ -108,6 +117,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
     </div>
   </div>
   <div class="controls">
+    <h4><Icon name="sparkles" decorative /> Motion</h4>
     <div class="columns"><span>Effect</span><span>Duration</span><span>Direction</span><span>Color</span></div>
     {effects.map(({id,label,directions,duration,color}) => (
       <div class="track" data-effect={id}>
@@ -125,8 +135,23 @@ const first = mix(presets[0], initialSettings(presets[0]))
     ))}
   </div>
   </div>
-  <p>Hover or focus a button to play. Auto uses the theme color. Shorter durations play faster.</p>
-  <Code id="mix-code" variant="block" language="astro" copy code={first.code} wrap />
+  <p>Hover or focus to replay. Auto follows the theme. Shorter durations play faster.</p>
+  <section class="output" aria-labelledby="mix-output-title">
+    <div class="section-bar">
+      <h4 id="mix-output-title"><Icon name="code-xml" decorative /> Use this button</h4>
+      <Button data-download-css {...buttons.compact}><Icon name="download" size="sm" decorative /> Download CSS</Button>
+    </div>
+    <Segmented aria-label="Code format" name="mix-format" value="astro" visualSize="sm" options={[
+      {label:'Astro',value:'astro'}, {label:'React',value:'react'}, {label:'Web Components',value:'elements'}, {label:'CSS',value:'css'}
+    ]} />
+    <div class="output-options">
+      <Label class="toggle"><Switch data-use-css />Use CSS class</Label>
+      <Label class="toggle"><Switch data-global-tokens />Global effect tokens</Label>
+    </div>
+    <p data-output-help>Copy the Astro markup into a page that imports these Lumen components.</p>
+    <Code id="mix-code" variant="block" language="astro" copy code={first.code} wrap />
+    <p role="status" data-css-status></p>
+  </section>
 </section>
 
 <script>
@@ -181,6 +206,9 @@ const first = mix(presets[0], initialSettings(presets[0]))
   .save-row :global(input) {flex:1;min-width:8rem}
   .shelf :global([hidden]),.fill :global([hidden]),.shelf p:empty {display:none}
   .shelf :global(button) {max-width:100%;overflow-wrap:anywhere}
+  .shelf :global([aria-pressed=true]) {box-shadow:inset 0 0 0 1px hsl(var(--brand))}
+  .shelf :global([data-saved-list]) {gap:.5rem}
+  .shelf p {overflow-wrap:anywhere}
   .design {display:grid;gap:1rem;padding-block:1rem;border-bottom:1px solid hsl(var(--line));font-size:.875rem;font-weight:550}
   .dimensions {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:1rem}
   .dimensions > div {display:grid;align-content:end;gap:.4rem;min-width:0}
@@ -197,7 +225,37 @@ const first = mix(presets[0], initialSettings(presets[0]))
   .stage :global(.ui-button__content),.stage :global(.ui-text-roll) {min-width:0}
   .stage :global(.ui-text-roll__word) {max-width:100%;white-space:normal}
   .stage :global([data-sample]) {height:auto;overflow-wrap:anywhere}
+  #mixer-title,h4,.section-bar,.files,.output-options {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+  #mixer-title :global(.ui-icon),h4 :global(.ui-icon) {color:hsl(var(--brand))}
+  .section-bar {justify-content:space-between}
+  #button-mixer h4 {margin:0;font-size:1rem;font-weight:700;letter-spacing:-.02em}
+  .starters {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;padding:.25rem}
+  .starters :global([aria-pressed=true]) {outline:2px solid hsl(var(--brand));outline-offset:3px}
+  .starters :global(button:focus-visible) {outline-style:dashed}
+  .shelf {padding:.875rem;background:hsl(var(--surface-muted));border-radius:0 0 .875rem .875rem}
+  .stages {border-bottom-left-radius:0;border-bottom-right-radius:0}
+  .files {gap:.25rem}
+  .files :global(button) {font-size:.8rem;padding-inline:.5rem}
+  .design {padding-block:1.25rem;gap:.85rem}
+  .controls {display:grid;gap:.25rem}
+  .columns {padding-top:.65rem}
+  .icons :global(button[aria-pressed=true]) {box-shadow:inset 0 0 0 1px hsl(var(--brand) / .32)}
+  .icons :global(.ui-icon) {font-size:1rem}
+  .output {display:grid;grid-template-columns:minmax(0,1fr);gap:.875rem;border-top:1px solid hsl(var(--line));padding-top:1rem}
+  .output :global(.ui-segmented) {width:fit-content;max-width:100%;flex-wrap:wrap}
+  .output-options {gap:1rem}
+  .output p:empty {display:none}
+  .output p {overflow-wrap:anywhere}
+  .output :global(.ui-code__language) {text-transform:none}
   @container (max-width: 650px) {
+    .starters {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .shelf {padding:.65rem}
+    .files {justify-content:space-between}
+    .files :global(button) {padding-inline:.2rem;font-size:.75rem}
+    .files :global(.ui-icon) {display:none}
+    .output :global(.ui-segmented) {display:grid;grid-template-columns:1fr 1fr;width:100%}
+    .output :global(.ui-segmented__label) {text-align:center;width:100%;padding-inline:.45rem}
+    #mixer-title {flex-basis:100%}
     .dimensions {grid-template-columns:minmax(0,1fr) auto;gap:.75rem}
     .dimensions > div:last-child {grid-column:1/-1}
     .dimensions :global(.ui-segmented__label) {padding-inline:.45rem}
