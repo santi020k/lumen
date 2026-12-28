@@ -76,13 +76,33 @@ const {
   noindex = false,
   showStarterLinks = false,
   socialImage,
-  socialImageWidth = 1200,
-  socialImageHeight = 630
+  socialImageWidth,
+  socialImageHeight
 } = Astro.props
 
 const title = `${pageTitle} · ${site.name}`
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined
 const logo = site.logo ? starterHref(basePath, site.logo) : lumenIcon
+const favicon = site.favicon ? starterHref(basePath, site.favicon) : lumenIcon
+const iconTypes: Record<string, string> = { svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon' }
+const faviconType = iconTypes[(site.favicon ?? '.svg').split('.').pop()?.toLowerCase() ?? '']
+const touchIcon = site.touchIcon
+  ? starterHref(basePath, site.touchIcon)
+  : starterHref(showStarterLinks ? '' : basePath, 'apple-touch-icon.png')
+const imageTypes: Record<string, string> = {
+  png: 'image/png',
+  webp: 'image/webp',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg'
+}
+const imageType = (url: string) => {
+  const extension = new URL(url, 'https://localhost').pathname.split('.').pop()?.toLowerCase()
+
+  return imageTypes[extension ?? '']
+}
+const socialImageType = socialImage ? imageType(socialImage) : undefined
+const promo = site.features.starterPromo
+const footer = site.footer
 const feedHref = starterHref(basePath, 'rss.xml')
 const imageAlt = `${title} social preview`
 const themeOptions = starterThemes.map(({ label, value }) => ({ label, value }))
@@ -139,8 +159,8 @@ const structuredData = JSON.stringify(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fcfbf8" />
     <ThemeScript storageKey={starterModeKey} motionStorageKey={starterMotionKey} {...themeScriptMode} />
-    <link rel="apple-touch-icon" href={starterHref(showStarterLinks ? '' : basePath, 'apple-touch-icon.png')} sizes="180x180" />
-    <link rel="icon" href={logo} type={site.logo ? undefined : 'image/svg+xml'} />
+    <link rel="apple-touch-icon" href={touchIcon} sizes="180x180" />
+    <link rel="icon" href={favicon} type={faviconType} />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -161,11 +181,10 @@ const structuredData = JSON.stringify(
     {socialImage && (
       <>
         <meta property="og:image" content={socialImage} />
-        {socialImage.endsWith('.png') && <meta property="og:image:type" content="image/png" />}
-        {socialImage.endsWith('.webp') && <meta property="og:image:type" content="image/webp" />}
+        {socialImageType && <meta property="og:image:type" content={socialImageType} />}
         <meta property="og:image:alt" content={imageAlt} />
-        <meta property="og:image:width" content={String(socialImageWidth)} />
-        <meta property="og:image:height" content={String(socialImageHeight)} />
+        {socialImageWidth && <meta property="og:image:width" content={String(socialImageWidth)} />}
+        {socialImageHeight && <meta property="og:image:height" content={String(socialImageHeight)} />}
         <meta name="twitter:image" content={socialImage} />
         <meta name="twitter:image:alt" content={imageAlt} />
       </>
@@ -281,8 +300,8 @@ const structuredData = JSON.stringify(
       class="starter-header"
       items={destinations}
       currentPath={activePath}
-      menuLabel="Pages and themes"
-      navLabel="Template previews"
+      menuLabel={promo ? 'Pages and themes' : 'Menu'}
+      navLabel={promo ? 'Template previews' : 'Main'}
     >
       <a slot="brand" class="starter-brand" href={starterHomeHref(basePath)}>
         <img src={logo} alt="" width="28" height="28" />
@@ -308,7 +327,7 @@ const structuredData = JSON.stringify(
           <Icon name="palette" size="sm" decorative />
           <VisuallyHidden>
             <Label for="starter-theme">Theme family</Label>
-            <span id="starter-theme-hint">Restyles every template. Your choice is saved in this browser.</span>
+            <span id="starter-theme-hint">{promo ? 'Restyles every template.' : 'Restyles every page.'} Your choice is saved in this browser.</span>
           </VisuallyHidden>
           <Select
             id="starter-theme"
@@ -348,13 +367,10 @@ const structuredData = JSON.stringify(
     <main id="main" tabindex="-1" class="starter-main">
       <slot />
     </main>
-    <SiteFooter class="starter-footer" navLabel="Starter links">
-      <strong slot="brand">Make it yours.</strong>
-      <p slot="brand">
-        {starterPages.length} {starterPages.length === 1 ? 'template' : 'templates'}, {starterThemes.length} themes, light and dark. Free for personal and commercial
-        projects.
-      </p>
-      {showStarterLinks && starterPages.some(item => item.id === 'landing') && (
+    <SiteFooter class="starter-footer" navLabel={promo ? 'Starter links' : 'Footer'}>
+      {footer.tagline && <strong slot="brand">{footer.tagline}</strong>}
+      {footer.text && <p slot="brand">{footer.text}</p>}
+      {showStarterLinks && promo && starterPages.some(item => item.id === 'landing') && (
         <ButtonLink
           slot="brand"
           class="starter-footer-action"
@@ -364,7 +380,7 @@ const structuredData = JSON.stringify(
           Use this starter
         </ButtonLink>
       )}
-      <SiteFooterGroup title={starterPages.length === 1 ? 'Pages' : 'Templates'} links={templateLinks} />
+      <SiteFooterGroup title={starterPages.length === 1 || !promo ? 'Pages' : 'Templates'} links={templateLinks} />
       {site.socialLinks.length > 0 && (
         <SiteFooterGroup title="Follow">
           {site.socialLinks.map(link => (
@@ -374,28 +390,30 @@ const structuredData = JSON.stringify(
           ))}
         </SiteFooterGroup>
       )}
-      <SiteFooterGroup title={site.footerTitle}>
-        {site.footerLinks.map(link => (
-          <li>
-            <a href={link.href}>{link.label}</a>
-          </li>
-        ))}
-        {showStarterLinks && (
-          <>
-            <li><a href="/downloads/lumen-astro-starter.zip" download>Download ZIP</a></li>
+      {(site.footerLinks.length > 0 || (promo && showStarterLinks)) && (
+        <SiteFooterGroup title={site.footerTitle}>
+          {site.footerLinks.map(link => (
             <li>
-              <a href={site.sourceUrl} rel="noopener noreferrer" target="_blank">
-                View source<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
-              </a>
+              <a href={link.href}>{link.label}</a>
             </li>
-          </>
-        )}
-      </SiteFooterGroup>
+          ))}
+          {showStarterLinks && promo && (
+            <>
+              <li><a href="/downloads/lumen-astro-starter.zip" download>Download ZIP</a></li>
+              <li>
+                <a href={site.sourceUrl} rel="noopener noreferrer" target="_blank">
+                  View source<VisuallyHidden> (opens in a new tab)</VisuallyHidden>
+                </a>
+              </li>
+            </>
+          )}
+        </SiteFooterGroup>
+      )}
       <CopyButton slot="brand" data-starter-share hidden label="Copy theme link" copiedLabel="Link copied" size="sm">
         Copy theme link
       </CopyButton>
-      <p slot="colophon">MIT license · Built with Astro and Lumen UI</p>
-      <p slot="legal">Made by <a href={site.author.url}>{site.credit}</a></p>
+      {footer.colophon && <p slot="colophon">{footer.colophon}</p>}
+      {footer.credit && <p slot="legal">Made by <a href={site.author.url}>{site.credit}</a></p>}
     </SiteFooter>
     <UIPrimitives />
     <script>

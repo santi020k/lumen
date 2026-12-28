@@ -5,13 +5,23 @@
  * It looks for markers the starter ships with, so it complements a review rather than replacing one.
  * Exits with 1 when it finds a problem. Pass `--json` for machine-readable output. Uses only Node.js built-ins.
  */
-import { readdir, readFile, stat } from 'node:fs/promises'
+import { Buffer } from 'node:buffer'
+import { open, readdir, readFile, stat } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
+import { publicOrigin } from './env.mjs'
 import { defaultSiteConfig } from './src/lib/site-config.ts'
 import { readSiteConfigFile } from './src/lib/site-config-file.ts'
+import {
+  footerCopy,
+  pageMetadata,
+  siteDescription,
+  starterFooter,
+  starterPageDefaults,
+  starterSiteDescription
+} from './src/lib/site-metadata.ts'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 const asJson = process.argv.includes('--json')
@@ -60,7 +70,6 @@ const templateFiles = {
   blog: ['src/components/Blog.astro', 'src/components/BlogPost.astro', 'src/components/blog/', 'src/content/blog/']
 }
 
-/** Sample markers the starter ships with, per template: file, text to look for, and what it means. */
 const demoMarkers = {
   landing: [
     ['src/components/landing/Pricing.astro', 'Sample pricing', 'The landing page still shows sample pricing plans.'],
@@ -141,6 +150,131 @@ const isPlaceholderUrl = href => {
   }
 }
 
+/** Reads the width and height of a PNG from its header, or `undefined` for other formats. */
+const pngSize = async path => {
+  try {
+    const file = await open(join(root, path))
+    const bytes = Buffer.alloc(24)
+    try {
+      const { bytesRead } = await file.read(bytes)
+      if (bytesRead < 24) return
+    } finally {
+      await file.close()
+    }
+
+    if (bytes.toString('latin1', 1, 4) !== 'PNG') return
+    return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
+  } catch {
+    // The file exists, but its dimensions are unavailable. Keep the size check optional.
+  }
+}
+
+/** Checks that a configured local file exists in public/, and optionally that a PNG has the expected size. */
+const checkPublicFile = async (setting, href, size) => {
+  if (!href?.startsWith('/')) return
+
+  let path
+
+  try {
+    path = join('public', decodeURIComponent(href.split('?')[0]))
+    if (path !== 'public' && !path.startsWith(`public${sep}`)) throw new Error('Outside public/')
+
+    const info = await stat(join(root, path))
+
+    if (!info.isFile()) throw new Error('Not a file')
+  } catch {
+    report('error', 'site.config.json', `${setting} points to ${href}, but public${href} does not exist.`)
+    return
+  }
+
+  if (!size) return
+
+  const actual = await pngSize(path)
+
+  if (actual && (actual.width !== size.width || actual.height !== size.height)) {
+    report(
+      'warning',
+      path,
+      `${setting} is ${actual.width}×${actual.height}; use ${size.width}×${size.height} for the recommended dimensions.`
+    )
+  }
+}
+
+/** Branding, page metadata, icons, social images, and footer copy the starter ships with. */
+const checkMetadata = async config => {
+  const file = 'site.config.json'
+
+  if (config.branding === 'starter') {
+    report('error', file, 'branding is still "starter". Set "production" to use your brand in titles and the footer.')
+  }
+
+  if (config.features.starterPromo) {
+    report(
+      'error',
+      file,
+      'The starter promotion is shown. Set features.starterPromo to false or use production branding.'
+    )
+  }
+
+  if (siteDescription(config) === starterSiteDescription || siteDescription(config) === config.brand.name) {
+    report('error', file, 'Set brand.description: pages without their own description use it.')
+  }
+
+  for (const id of config.templates) {
+    const meta = pageMetadata(config, id)
+    const defaults = starterPageDefaults[id]
+
+    if (meta.title === defaults.title)
+      report('error', file, `The ${id} title is still the starter's "${defaults.title}".`)
+    if (meta.description === defaults.description) {
+      report('error', file, `The ${id} description still describes the starter template. Set pages.${id}.description.`)
+    }
+    if (meta.description.length > 160) {
+      report(
+        'warning',
+        file,
+        `The ${id} description has ${meta.description.length} characters; search results show about 160.`
+      )
+    }
+  }
+
+  if (!config.brand.favicon && !config.brand.logo) {
+    report('warning', file, 'brand.favicon is not set, so browser tabs show the Lumen icon.')
+  }
+  if (!config.brand.touchIcon) {
+    report('warning', file, 'brand.touchIcon is not set, so home screens show the Lumen icon.')
+  }
+  if (!config.brand.socialImage && config.templates.some(id => !config.pages[id]?.image)) {
+    report('warning', file, 'Some pages use the generated social cards. Set brand.socialImage or pages.<id>.image.')
+  }
+
+  const social = { width: 1200, height: 630 }
+
+  await checkPublicFile('brand.logo', config.brand.logo)
+  await checkPublicFile('brand.favicon', config.brand.favicon)
+  await checkPublicFile('brand.touchIcon', config.brand.touchIcon, { width: 180, height: 180 })
+  await checkPublicFile('brand.socialImage', config.brand.socialImage, social)
+
+  for (const id of config.templates) await checkPublicFile(`pages.${id}.image`, config.pages[id]?.image, social)
+
+  const footer = footerCopy(config)
+
+  if (footer.tagline === starterFooter.tagline) report('warning', file, 'The footer still says "Make it yours."')
+  if (footer.text === starterFooter.text(config.templates.length)) {
+    report('error', file, 'The footer still describes the starter templates. Set footer.text or false.')
+  }
+  if (footer.colophon === starterFooter.colophon) {
+    report('warning', file, 'The footer colophon still shows the starter license line. Set footer.colophon.')
+  }
+
+  // An older or customized src/site.ts may still hold the starter's titles.
+  const source = await read('src/site.ts')
+
+  if (source && Object.values(starterPageDefaults).some(page => source.includes(page.title))) {
+    report('error', 'src/site.ts', 'Still contains starter page titles. Move your titles to pages in site.config.json.')
+  }
+}
+
 const listFiles = async directory => {
   try {
     const entries = await readdir(join(root, directory), { recursive: true, withFileTypes: true })
@@ -203,7 +337,7 @@ const main = async () => {
   }
 
   const defaults = defaultSiteConfig
-  const siteUrl = process.env.PUBLIC_SITE_URL || config.url
+  const siteUrl = publicOrigin || config.url
 
   // Site settings
   if (!siteUrl) {
@@ -228,13 +362,12 @@ const main = async () => {
   ) {
     report('error', 'site.config.json', 'brand.author still credits the starter author.')
   }
-  if (config.brand.credit === defaults.brand.credit)
+  if (config.footer.credit !== false && config.brand.credit === defaults.brand.credit)
     report('error', 'site.config.json', 'brand.credit still names the starter author.')
   if (!config.brand.logo)
     report('warning', 'site.config.json', 'brand.logo is not set, so the header shows the Lumen icon.')
-  if (config.brand.description === undefined) {
-    report('warning', 'site.config.json', 'brand.description is not set, so pages describe the starter templates.')
-  }
+  await checkMetadata(config)
+
   if (JSON.stringify(config.navigation.footerLinks) === JSON.stringify(defaults.navigation.footerLinks)) {
     report('warning', 'site.config.json', 'navigation.footerLinks still point to Lumen documentation.')
   }
@@ -250,6 +383,7 @@ const main = async () => {
 
   // Demo content in the published templates
   for (const id of config.templates) {
+    if (id === 'landing' && !config.features.starterPromo) continue
     for (const [file, marker, message] of demoMarkers[id]) {
       const text = await read(file)
 

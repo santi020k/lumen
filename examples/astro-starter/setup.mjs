@@ -1,7 +1,8 @@
 /**
- * Interactive setup: `npm run setup` or `pnpm run setup`. Asks for templates, brand, navigation, social links,
- * appearance, and features, previews every change, and writes `site.config.json` only after you confirm.
- * Pressing Enter keeps the current value, so running it again preserves your edits and unknown settings.
+ * Interactive setup: `npm run setup` or `pnpm run setup`. Asks for templates, brand, branding mode, icons, page
+ * metadata, footer copy, social links, appearance, and features, previews every change and the resulting
+ * routes, and writes `site.config.json` only after you confirm. Pressing Enter keeps the current value, so
+ * running it again preserves your edits and unknown settings. Only `site.config.json` is ever written.
  * Pass `--dry-run` to preview without writing. Uses only Node.js built-ins.
  */
 import { readFile } from 'node:fs/promises'
@@ -9,8 +10,21 @@ import { join } from 'node:path'
 import process from 'node:process'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
-import { appearanceModes, isSafeHref, resolveSiteConfig, templateIds, templatePaths } from './src/lib/site-config.ts'
+import { basePath } from './env.mjs'
+import {
+  appearanceModes,
+  brandingModes,
+  defaultSiteConfig,
+  isImageSource,
+  isLocalPath,
+  isSafeHref,
+  isSiteOrigin,
+  resolveSiteConfig,
+  templateIds
+} from './src/lib/site-config.ts'
 import { readSiteConfigFile, SiteConfigConflictError, writeSiteConfigFile } from './src/lib/site-config-file.ts'
+import { footerCopy, pageMetadata } from './src/lib/site-metadata.ts'
+import { selectedRoutes } from './src/lib/starter-routes.ts'
 import { starterThemes } from './src/scripts/themes.ts'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
@@ -28,6 +42,8 @@ const templateNames = {
   portfolio: 'Portfolio',
   blog: 'Blog'
 }
+
+const detailNames = { ecommerce: 'Product pages', portfolio: 'Case studies', blog: 'Blog posts' }
 
 /** Sets `path` in `target`, creating objects on the way and keeping every other key in place. */
 const setPath = (target, path, value) => {
@@ -50,6 +66,11 @@ const get = (object, path) =>
   path.reduce((node, key) => (node && typeof node === 'object' ? node[key] : undefined), object)
 
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right)
+
+/** `null` and a missing key both mean "use the default". */
+const stored = value => (value === null ? undefined : value)
+
+const shorten = (text, max = 90) => (text.length > max ? `${text.slice(0, max - 1)}…` : text)
 
 /** Warns when an older or hand-edited `src/site.ts` does not read the config, so settings would not apply. */
 const checkSiteSource = async () => {
@@ -93,6 +114,26 @@ const main = async () => {
     setPath(next, path, value)
   }
 
+  /** Like `update`, for optional settings whose effective value depends on other answers: compares the file. */
+  const updateStored = (path, value) => {
+    if (same(stored(get(file.raw, path)), value)) return
+    changes.push(`  ${path.join('.')}: ${show(stored(get(file.raw, path)))} → ${show(value)}`)
+    setPath(next, path, value)
+  }
+
+  /** Writes a flag only when the file already sets it or the answer differs from its derived default. */
+  const updateFlag = (path, value, fallback) =>
+    updateStored(path, stored(get(file.raw, path)) !== undefined || value !== fallback ? value : undefined)
+
+  /** The config as answered so far, for showing defaults that depend on earlier answers. */
+  const draft = () => {
+    try {
+      return resolveSiteConfig(next)
+    } catch {
+      return current
+    }
+  }
+
   rl.on('SIGINT', () => {
     interrupted = true
     rl.close()
@@ -127,6 +168,35 @@ const main = async () => {
     return { error: 'Answer y or n.' }
   }
 
+  /**
+   * Asks for an optional value stored at `path`. Enter keeps the stored value, `-` removes it so the default
+   * applies, and `none` (with `hide`) stores `false` to hide the item. Writes only when the answer changes.
+   */
+  const askOptional = async (question, path, parse, { hide = false } = {}) => {
+    const existing = stored(get(file.raw, path))
+    const shown = existing === false ? 'none' : (existing ?? '')
+    const hint = hide ? 'Enter keeps it, - uses the default, none hides it' : 'Enter keeps it, - uses the default'
+    const value = await askValid(`${question} (${hint})`, shown, answer => {
+      if (answer === shown) return { value: existing }
+      if (!answer || answer === '-') return { value: undefined }
+      if (hide && answer.toLowerCase() === 'none') return { value: false }
+
+      return parse(answer)
+    })
+
+    updateStored(path, value)
+
+    return value
+  }
+
+  const localPath = example => answer =>
+    isLocalPath(answer) ? { value: answer } : { error: `Enter a path in public/, such as ${example}.` }
+
+  const imageSource = example => answer =>
+    isImageSource(answer)
+      ? { value: answer }
+      : { error: `Enter a path in public/, such as ${example}, or an https:// URL.` }
+
   try {
     out('Lumen Astro Starter setup')
     out('Press Enter to keep the value in brackets. Nothing is written until you confirm.\n')
@@ -135,9 +205,7 @@ const main = async () => {
     // Templates
     out('Templates:')
     templateIds.forEach((id, index) => {
-      out(
-        `  ${index + 1}. ${current.templates.includes(id) ? '[x]' : '[ ]'} ${templateNames[id]} (/${templatePaths[id]})`
-      )
+      out(`  ${index + 1}. ${current.templates.includes(id) ? '[x]' : '[ ]'} ${templateNames[id]}`)
     })
 
     const templates = await askValid(
@@ -211,19 +279,88 @@ const main = async () => {
     const url = await askValid('Production URL (Enter keeps it, - clears it)', current.url ?? '', answer => {
       if (!answer || answer === '-') return { value: undefined }
 
-      const origin = URL.canParse(answer) ? new URL(answer) : undefined
-      return origin &&
-        /^https?:$/u.test(origin.protocol) &&
-        origin.pathname === '/' &&
-        !origin.search &&
-        !origin.hash &&
-        !origin.username &&
-        !origin.password
+      return isSiteOrigin(answer)
         ? { value: answer }
         : { error: 'Enter an origin such as https://example.org, without a path.' }
     })
 
     update(['url'], url)
+
+    // Branding
+    out('\nBranding: starter keeps the demo titles, footer copy, and promotion. Production uses your brand instead.')
+
+    const branding = await askValid(`Branding (${brandingModes.join(', ')})`, current.branding, answer =>
+      brandingModes.includes(answer) ? { value: answer } : { error: `Choose one of ${brandingModes.join(', ')}.` }
+    )
+
+    update(['branding'], branding)
+
+    const promoDefault = branding === 'starter'
+    const promoPath = ['features', 'starterPromo']
+    const promo = await askValid(
+      'Show the starter promotion: setup commands, FAQ, and "Use this starter" links? (y/n)',
+      (stored(get(file.raw, promoPath)) ?? promoDefault) ? 'y' : 'n',
+      yesNo
+    )
+
+    updateFlag(promoPath, promo, promoDefault)
+
+    if (branding === 'production' && same(current.navigation.footerLinks, defaultSiteConfig.navigation.footerLinks)) {
+      const remove = await askValid('Remove the Lumen documentation links from the footer? (y/n)', 'n', yesNo)
+
+      if (remove) update(['navigation', 'footerLinks'], [])
+    }
+
+    // Icons and social images
+    out('\nIcons and social preview images. Put the files in public/ and enter their paths.')
+    await askOptional(
+      'Favicon, defaults to the logo or the Lumen icon',
+      ['brand', 'favicon'],
+      localPath('/favicon.svg')
+    )
+    await askOptional(
+      'Home-screen icon, a 180×180 PNG',
+      ['brand', 'touchIcon'],
+      localPath('/apple-touch-icon-custom.png')
+    )
+    await askOptional(
+      'Social preview image for every page, 1200×630 (default: generated cards)',
+      ['brand', 'socialImage'],
+      imageSource('/social.png')
+    )
+
+    // Page metadata
+    const customizePages = await askValid('\nEdit page titles, descriptions, and social images? (y/n)', 'n', yesNo)
+
+    if (customizePages) {
+      for (const id of templates) {
+        const meta = pageMetadata({ ...draft(), pages: {} }, id)
+
+        out(
+          `\n${templateNames[id]}. Default title: "${meta.title}". Default description: "${shorten(meta.description)}"`
+        )
+        await askOptional('  Title', ['pages', id, 'title'], text())
+        await askOptional('  Description, ideally under 160 characters', ['pages', id, 'description'], text())
+        await askOptional('  Social preview image, 1200×630', ['pages', id, 'image'], imageSource(`/social/${id}.png`))
+      }
+    }
+
+    // Footer
+    const footerDefaults = footerCopy({ ...draft(), footer: {} })
+
+    out('\nFooter:')
+    out(`  Defaults: tagline "${footerDefaults.tagline ?? ''}", colophon "${footerDefaults.colophon ?? ''}"`)
+    await askOptional('Footer tagline', ['footer', 'tagline'], text(), { hide: true })
+    await askOptional('Footer text', ['footer', 'text'], text(), { hide: true })
+    await askOptional('Footer colophon, such as a copyright line', ['footer', 'colophon'], text(), { hide: true })
+
+    const credit = await askValid(
+      `Show the "Made by ${draft().brand.credit}" credit? (y/n)`,
+      (stored(get(file.raw, ['footer', 'credit'])) ?? true) ? 'y' : 'n',
+      yesNo
+    )
+
+    updateFlag(['footer', 'credit'], credit, true)
 
     // Social links
     out('\nSocial links appear in the footer. Use Label=https://… pairs separated by commas.')
@@ -293,18 +430,45 @@ const main = async () => {
 
     if (changes.length === 0) {
       out('  No changes. site.config.json stays as it is.')
-
-      return
+    } else {
+      out(changes.join('\n'))
     }
 
-    out(changes.join('\n'))
-    out('\nPages after this change:')
+    // The same list `starterRoutes` registers in astro.config.mjs, so the preview matches the build.
+    out('\nRoutes after this change:')
 
-    for (const id of resolved.templates)
-      out(`  /${templatePaths[id]}  ${templateNames[id]}${resolved.home === id ? ' (home)' : ''}`)
+    const prefix = basePath.slice(0, -1)
+    for (const route of selectedRoutes(resolved)) {
+      if (route.kind === 'redirect') {
+        out(`  ${prefix}${route.pattern}  redirects to ${prefix}${route.to}`)
+      } else if (route.kind === 'feed') {
+        out(`  ${prefix}${route.pattern}  RSS feed`)
+      } else if (route.kind === 'detail') {
+        out(`  ${prefix}${route.pattern}  ${detailNames[route.template]}, one per entry`)
+      } else {
+        const meta = pageMetadata(resolved, route.template)
 
-    if (!resolved.templates.includes('landing')) out(`  /  redirects to /${templatePaths[resolved.home]}`)
-    if (resolved.templates.includes('blog') && resolved.features.rss) out('  /rss.xml  RSS feed')
+        out(
+          `  ${prefix}${route.pattern}  ${templateNames[route.template]}${resolved.home === route.template ? ' (home)' : ''}`
+        )
+        out(`      Title: ${meta.title} · ${resolved.brand.name}`)
+        out(`      Description: ${shorten(meta.description)}`)
+        out(`      Social image: ${meta.image ?? 'generated card'}`)
+      }
+    }
+
+    out(
+      `  Also built under ${basePath}: 404.html, robots.txt, apple-touch-icon.png, generated og/ cards, and a sitemap with a URL.`
+    )
+
+    const footer = footerCopy(resolved)
+
+    out(
+      `\nBranding: ${resolved.branding}. Starter promotion ${resolved.features.starterPromo ? 'shown' : 'hidden'}. Favicon: ${resolved.brand.favicon ?? resolved.brand.logo ?? 'Lumen icon'}.`
+    )
+    out(
+      `Footer: ${[footer.tagline, footer.text && shorten(footer.text, 60), footer.colophon].filter(Boolean).join(' / ') || '(empty)'}${footer.credit ? ` / Made by ${resolved.brand.credit}` : ''}`
+    )
 
     const left = templateIds.filter(id => !resolved.templates.includes(id))
 
@@ -319,6 +483,8 @@ const main = async () => {
 
       return
     }
+
+    if (changes.length === 0) return
 
     const confirmed = await ask('\nWrite these changes to site.config.json? Type yes to confirm', '')
 
