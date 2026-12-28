@@ -21,6 +21,7 @@ import { resolveLumenValidationMessages } from '@santi020k/lumen-core'
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../components/DocsActionLink.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
+import FormRecipes from '../../../components/FormRecipes.astro'
 import {
   messagesExample,
   nativeExample,
@@ -79,7 +80,9 @@ const serialization = [
       title="Forms that keep the platform working"
     >
       <Fragment slot="actions">
-        <DocsActionLink href="#building-blocks">Start with the primitives</DocsActionLink>
+        <DocsActionLink href="#form-presets">Compare presets</DocsActionLink>
+        <DocsActionLink href="#form-recipes" variant="outline">Explore form recipes</DocsActionLink>
+        <DocsActionLink href="#building-blocks" variant="outline">Start with the primitives</DocsActionLink>
         <DocsActionLink href="/playground#forms" variant="outline">Try the form playground</DocsActionLink>
         <DocsActionLink href="/docs/forms/react-hook-form" variant="outline">React Hook Form</DocsActionLink>
       </Fragment>
@@ -142,6 +145,8 @@ const serialization = [
       </Card>
       <CodeBlock code={nativeExample} lang="astro" />
     </section>
+
+    <FormRecipes />
 
     <section class="docs-section mt-10 space-y-5" aria-labelledby="submit-title">
       <div class="docs-section-heading">

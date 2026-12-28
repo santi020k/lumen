@@ -60,7 +60,9 @@ pub use form_layout::{
 };
 pub use form_workflow::{FormFailure, FormFuture, FormResult, FormState, FormValues};
 pub use inline_edit::{InlineEdit, InlineEditChangeDetail, InlineEditLabels, InlineEditProps};
-pub use input_form::{FieldVariant, Form, FormProps, FormStatus, LabelPlacement};
+pub use input_form::{
+    FieldVariant, Form, FormDensity, FormPreset, FormProps, FormStatus, LabelPlacement,
+};
 pub use input_form_errors::{FormErrors, FormFieldError};
 pub use input_group::{InputGroup, InputGroupProps};
 pub use input_otp::{

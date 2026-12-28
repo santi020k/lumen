@@ -4125,8 +4125,10 @@ export const Form = (props: FormProps) => {
     className,
     enhance = false,
     errors,
+    density,
     failureMessage,
     fieldVariant,
+    preset,
     labelPlacement,
     messages,
     onSuccess,
@@ -4139,7 +4141,7 @@ export const Form = (props: FormProps) => {
   // Presence, not value: a form whose errors start undefined must not remount when they arrive.
   const managed = ['errors', 'messages', 'submit', 'validate'].some(name => name in props)
 
-  const appearance = resolveLumenFormAppearance({ fieldVariant, labelPlacement })
+  const appearance = resolveLumenFormAppearance({ density, fieldVariant, labelPlacement, preset })
 
   if (managed || typeof children === 'function') {
     return (

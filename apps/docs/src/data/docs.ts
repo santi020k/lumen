@@ -7613,10 +7613,22 @@ const apiReferenceByComponent = {
       'Exposes submission state and aria-busy.'
     ),
     apiRow(
+      'preset',
+      '"default" | "soft" | "minimal" | "elevated" | "rounded"',
+      '-',
+      'Coordinates field frames and primary and secondary buttons. Omit to inherit the theme. In Elements use data-ui-form-preset.'
+    ),
+    apiRow(
+      'density',
+      '"compact" | "comfortable" | "spacious"',
+      '-',
+      'Sets control height, padding and form gaps together. In Elements use data-ui-density.'
+    ),
+    apiRow(
       'fieldVariant',
       '"outline" | "filled" | "underline" | "quiet" | "soft" | "inset"',
       '-',
-      'Sets the look of every field in the form. Without it, fields use the theme default, which a style preset may change; outline always draws the box. soft is tinted, rounded and frameless until focus or error, and inset is a recessed surface with an inner shadow. Any other container, such as a Card or one Field, takes data-ui-field-variant with the same values; in Elements, put it on the native form. The nearest container wins.'
+      'Sets the look of every field in the form. Overrides the form preset. Without either setting, fields follow the theme. Outline always draws the box. soft is tinted, rounded and frameless until focus or error, and inset is a recessed surface with an inner shadow. Any other container, such as a Card or one Field, takes data-ui-field-variant with the same values; in Elements, put it on the native form. The nearest container wins.'
     ),
     apiRow(
       'labelPlacement',

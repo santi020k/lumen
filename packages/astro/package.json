@@ -41,6 +41,10 @@
       "types": "./index.ts",
       "import": "./index.ts"
     },
+    "./form-controls": {
+      "types": "./form-controls.ts",
+      "import": "./form-controls.ts"
+    },
     "./forms": {
       "types": "./forms.ts",
       "import": "./forms.ts"
@@ -90,6 +94,7 @@
     "runtime",
     "styles",
     "index.ts",
+    "form-controls.ts",
     "forms.ts",
     "route-motion.ts",
     "search-dialog.ts",

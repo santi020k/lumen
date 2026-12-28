@@ -130,6 +130,30 @@
 }
 
 @layer lumen.components {
+  .ui-grid[data-ui-field-row] {
+    --_ui-row-columns: 2;
+    --ui-grid-gap: var(--ui-form-gap, 1rem);
+    --ui-grid-min: max(
+      var(--ui-field-row-min, 12rem),
+      calc((100% + var(--ui-grid-gap)) / var(--_ui-row-columns) - var(--ui-grid-gap))
+    );
+    align-items: start;
+  }
+}
+
+@layer lumen.components {
+  .ui-grid[data-ui-field-row="1"] {
+    --_ui-row-columns: 1;
+  }
+}
+
+@layer lumen.components {
+  .ui-grid[data-ui-field-row="3"] {
+    --_ui-row-columns: 3;
+  }
+}
+
+@layer lumen.components {
   .ui-grid--columns-1 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }

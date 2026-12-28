@@ -4,12 +4,12 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/dialog-form.css'
 
-import type { LumenValidationMessages } from '@santi020k/lumen-core'
+import type { LumenFormAppearance, LumenValidationMessages } from '@santi020k/lumen-core'
 import { composeClassName, lumenDialogFormFailureMessage } from '@santi020k/lumen-core'
 
 import Form from './Form.astro'
 
-interface Props extends HTMLAttributes<'form'> {
+interface Props extends HTMLAttributes<'form'>, LumenFormAppearance {
   class?: string | null
   className?: string
   /** Shown in the form's ErrorSummary when a `waitUntil` request rejects. Values stay in place. */
