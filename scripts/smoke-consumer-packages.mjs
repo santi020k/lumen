@@ -202,6 +202,11 @@ const smoke = async () => {
 
     await measureSubscribeForm(consumerDirectory)
 
+    // The motion lane already installs Chromium and WebKit alongside these packed dependencies.
+    const { checkRecordsBrowser } = await import('./consumer-records-browser.mjs')
+
+    await checkRecordsBrowser(consumerDirectory)
+
     return
   }
 
