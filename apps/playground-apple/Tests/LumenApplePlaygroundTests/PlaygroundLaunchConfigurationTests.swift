@@ -149,6 +149,13 @@ struct PlaygroundCatalogTests {
         #expect(PlaygroundComponentCategory.navigation.contains("Alert dialog"))
         #expect(PlaygroundComponentCategory.navigation.contains("Sheet"))
         #expect(PlaygroundComponentCategory.data.contains("Line chart"))
+        for name in [
+            "Waffle chart", "Slope chart", "Data legend",
+            "Radar chart", "Treemap", "Color scale",
+            "Gauge chart", "Progress ring", "Metric comparison card"
+        ] {
+            #expect(PlaygroundComponentCategory.data.contains(name))
+        }
         #expect(PlaygroundComponentCategory.allCases.map(\.title) == [
             "All", "Foundations", "Actions", "Forms", "Feedback", "Data", "AI", "Navigation"
         ])

@@ -80,7 +80,11 @@ describe('React Native playground model', () => {
       'Bullet chart',
       'Lollipop chart',
       'Dumbbell chart',
-      'Funnel chart'
+      'Funnel chart',
+      'Waffle chart',
+      'Slope chart',
+      'Radar chart',
+      'Gauge chart'
     ])
 
     expect(getVisibleComponentNames('', 'actions', false)).toEqual([
@@ -130,6 +134,22 @@ describe('React Native playground model', () => {
     expect(getVisibleComponentNames('button', 'forms', false)).toEqual([])
     expect(getVisibleComponentNames('does-not-exist', 'all', false)).toEqual([])
     expect(getVisibleComponentNames('button', 'all', true)).toEqual(['Button'])
+  })
+
+  it.each([
+    'waffle-chart',
+    'slope-chart',
+    'data-legend',
+    'radar-chart',
+    'treemap',
+    'color-scale',
+    'gauge-chart',
+    'progress-ring',
+    'metric-comparison-card'
+  ])('opens the %s summary preview directly from Data', id => {
+    const name = getComponentName(id)
+    expect(getVisibleComponentNames(id, 'data', true)).toEqual([name])
+    expect(getComponentSlug(name ?? '')).toBe(id)
   })
 
   it('recognizes only supported destinations and categories', () => {

@@ -197,6 +197,15 @@ enum PlaygroundCatalog {
                 "Steps",
                 "Animated number",
                 "Change summary",
+                "Waffle chart",
+                "Slope chart",
+                "Data legend",
+                "Radar chart",
+                "Treemap",
+                "Color scale",
+                "Gauge chart",
+                "Progress ring",
+                "Metric comparison card",
                 "About header"
             ]
         ),

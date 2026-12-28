@@ -593,7 +593,7 @@ private fun PlaygroundContentBody(
                                 }
                                 if (shownComponent == null) PullToRefreshExample()
                             }
-                            "Data" -> if (component in setOf("Media viewport", "Media thumbnail", "Media filmstrip")) { MediaWorkspaceExample(component) } else if (component in setOf("Sparkline", "Line chart", "Bar chart", "Pie chart", "Scatter chart", "Waterfall chart", "Lollipop chart", "Dumbbell chart", "Bullet chart", "Histogram", "Calendar heatmap", "Funnel chart", "Box plot", "Heatmap", "Range chart", "Combo chart")) { ChartExample(setOf(component)) } else if (component == "Image comparison") { ImageComparisonExample() } else if (component == "Stat") {
+                            "Data" -> if (component in setOf("Media viewport", "Media thumbnail", "Media filmstrip")) { MediaWorkspaceExample(component) } else if (component in chartExampleNames) { ChartExample(setOf(component)) } else if (component == "Image comparison") { ImageComparisonExample() } else if (component == "Stat") {
                                 StatExample()
                             } else if (component in setOf("Avatar", "List row", "Section header", "Gauge")) {
                                 DataExample(saved = saved, onToggleSaved = { saved = !saved }, visibleName = component)

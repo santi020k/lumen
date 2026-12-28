@@ -102,6 +102,17 @@ import {
   type LumenPhoneNumber
 } from '@santi020k/lumen-react-native/phone'
 import {
+  LumenColorScale,
+  LumenDataLegend,
+  LumenGaugeChart,
+  LumenMetricComparisonCard,
+  LumenProgressRing,
+  LumenRadarChart,
+  LumenSlopeChart,
+  LumenTreemap,
+  LumenWaffleChart
+} from '@santi020k/lumen-react-native/summary-charts'
+import {
   type ComponentRef,
   Fragment,
   type ReactElement,
@@ -195,7 +206,16 @@ const chartNames = [
   'Dumbbell chart',
   'Heatmap',
   'Range chart',
-  'Combo chart'
+  'Combo chart',
+  'Waffle chart',
+  'Slope chart',
+  'Data legend',
+  'Radar chart',
+  'Treemap',
+  'Color scale',
+  'Gauge chart',
+  'Progress ring',
+  'Metric comparison card'
 ] as const
 
 const styles = StyleSheet.create({
@@ -494,6 +514,117 @@ const IntervalChartExamples = ({ isVisible }: { isVisible: (name: string) => boo
   </>
 )
 
+/** One traffic scenario keeps the summary charts comparable across examples. */
+const trafficSources = [
+  { label: 'Search', value: 48, tone: 'series-1' },
+  { label: 'Direct', value: 32, tone: 'series-2' },
+  { label: 'Referral', value: 20, tone: 'series-3' }
+] as const
+
+const formatPercent = (value: number): string => `${value}%`
+
+const SummaryChartExamples = ({ isVisible }: { isVisible: (name: string) => boolean }): ReactElement => {
+  const theme = useLumenTheme()
+
+  return (
+    <>
+      {isVisible('Waffle chart') && (
+        <LumenWaffleChart
+          testID="component-waffle-chart"
+          label="Traffic by source"
+          description="Share of weekly visits · each cell is one percent"
+          data={trafficSources}
+          formatValue={value => `${value} visits`}
+        />
+      )}
+      {isVisible('Slope chart') && (
+        <LumenSlopeChart
+          testID="component-slope-chart"
+          label="Weekly traffic change"
+          description="Share of visits · last week to this week"
+          formatValue={formatPercent}
+          beforeLabel="Last week"
+          afterLabel="This week"
+          data={[
+            { label: 'Search', before: 42, after: 48, tone: 'series-1' },
+            { label: 'Direct', before: 35, after: 32, tone: 'series-2' },
+            { label: 'Referral', before: 23, after: 20, tone: 'series-3' }
+          ]}
+        />
+      )}
+      {isVisible('Data legend') && (
+        <LumenDataLegend
+          testID="component-data-legend"
+          label="Traffic by source"
+          data={[...trafficSources, { label: 'Unattributed', value: null, muted: true }]}
+          formatValue={formatPercent}
+        />
+      )}
+      {isVisible('Radar chart') && (
+        <LumenRadarChart
+          testID="component-radar-chart"
+          label="Release readiness"
+          max={100}
+          data={[
+            { label: 'Tests', value: 92 },
+            { label: 'Docs', value: 74 },
+            { label: 'Access', value: 88 },
+            { label: 'Speed', value: 66 },
+            { label: 'Design', value: 80 }
+          ]}
+          formatValue={formatPercent}
+        />
+      )}
+      {isVisible('Treemap') && (
+        <LumenTreemap
+          testID="component-treemap"
+          label="Storage by type"
+          data={[
+            { label: 'Photos', value: 28 },
+            { label: 'Video', value: 18 },
+            { label: 'Documents', value: 12 },
+            { label: 'Apps', value: 6 }
+          ]}
+          formatValue={value => `${value} GB`}
+        />
+      )}
+      {isVisible('Color scale') && (
+        <LumenColorScale
+          testID="component-color-scale"
+          label="Server load"
+          stops={[
+            { label: 'Low', color: theme.colors.success },
+            { label: 'Moderate', color: theme.colors.warning },
+            { label: 'High', color: theme.colors.danger }
+          ]}
+        />
+      )}
+      {isVisible('Gauge chart') && (
+        <LumenGaugeChart testID="component-gauge-chart" label="Storage used" value={64} formatValue={formatPercent} />
+      )}
+      {isVisible('Progress ring') && (
+        <LumenProgressRing
+          testID="component-progress-ring"
+          label="Tasks complete"
+          value={18}
+          max={24}
+          formatValue={value => `${value} of 24`}
+        />
+      )}
+      {isVisible('Metric comparison card') && (
+        <LumenMetricComparisonCard
+          testID="component-metric-comparison-card"
+          label="Weekly visits"
+          value={1284}
+          previous={1190}
+          previousLabel="Last week"
+          better="higher"
+        />
+      )}
+    </>
+  )
+}
+
 const ChartExamples = ({ isVisible }: { isVisible: (name: string) => boolean }): ReactElement => (
   <>
     {isVisible('Sparkline') && <LumenSparkline area label="Weekly adoption trend" values={[12, 18, 16, 27, 35]} />}
@@ -635,6 +766,7 @@ const ChartExamples = ({ isVisible }: { isVisible: (name: string) => boolean }):
         ]}
       />
     )}
+    <SummaryChartExamples isVisible={isVisible} />
   </>
 )
 
@@ -791,7 +923,9 @@ const CatalogDiscovery = ({
         <View style={styles.headerCopy}>
           <ScreenHeader
             description={
-              focusedComponent ? undefined : 'Find a component, or switch to the live gallery to try highlights in place.'
+              focusedComponent
+                ? undefined
+                : 'Find a component, or switch to the live gallery to try highlights in place.'
             }
             title={focusedComponent ?? 'Components'}
           />
@@ -848,7 +982,7 @@ const CatalogDiscovery = ({
                 ? `${visibleNames.length} ${visibleNames.length === 1 ? 'component' : 'components'}`
                 : `${galleryCount} live ${galleryCount === 1 ? 'example' : 'examples'} · ${visibleNames.length} in catalog`}
             </LumenText>
-            {galleryCount !== undefined ? (
+            {galleryCount !== undefined && (
               <LumenButton
                 intent="quiet"
                 onPress={() => {
@@ -858,11 +992,13 @@ const CatalogDiscovery = ({
               >
                 Full catalog
               </LumenButton>
-            ) : filtered ? (
+            )}
+            {galleryCount === undefined && filtered && (
               <LumenButton intent="quiet" onPress={onClear} size="sm">
                 Reset filters
               </LumenButton>
-            ) : (
+            )}
+            {galleryCount === undefined && !filtered && (
               <LumenText tone="muted" variant="caption">
                 Web · iOS · Android
               </LumenText>
@@ -942,7 +1078,13 @@ const GalleryCard = ({ children, focusRef, name, onOpen, twoUp }: GalleryCardPro
         <LumenText accessibilityRole="header" style={{ flexShrink: 1 }} variant="label">
           {name}
         </LumenText>
-        <LumenButton accessibilityLabel={`Open ${name} details`} intent="quiet" onPress={onOpen} ref={focusRef} size="sm">
+        <LumenButton
+          accessibilityLabel={`Open ${name} details`}
+          intent="quiet"
+          onPress={onOpen}
+          ref={focusRef}
+          size="sm"
+        >
           Details
         </LumenButton>
       </View>
@@ -1270,1101 +1412,1112 @@ export const ComponentsScreen = ({
    * example instead of their whole group.
    */
   const createSections = (isVisible: (name: string) => boolean, scoped: boolean): DemoSection[] => {
-  const isAnyVisible = (...names: readonly string[]): boolean => names.some(isVisible)
+    const isAnyVisible = (...names: readonly string[]): boolean => names.some(isVisible)
 
-  // A focused detail, in the app or an embedded preview, shows only the chosen control; category
-  // embeds keep the composed section, and gallery cards keep only their own example.
-  const showExample = (...names: readonly string[]): boolean => {
-    if (focusedComponent) return names.includes(focusedComponent)
+    // A focused detail, in the app or an embedded preview, shows only the chosen control; category
+    // embeds keep the composed section, and gallery cards keep only their own example.
+    const showExample = (...names: readonly string[]): boolean => {
+      if (focusedComponent) return names.includes(focusedComponent)
 
-    return !scoped || names.some(isVisible)
-  }
+      return !scoped || names.some(isVisible)
+    }
 
-  return [
-    {
-      key: 'foundations',
-      names: ['Theme', 'Text', 'Surface'],
-      title: 'Theme, text, and surfaces',
-      description: 'Semantic roles adapt to the selected theme and color scheme.',
-      content: (
-        <LumenSurface padding="lg" tone="muted">
-          <LumenText variant="title">Shared foundations</LumenText>
-          <LumenText tone="soft">Canvas, surfaces, type, spacing, and radii come from Lumen.</LumenText>
-        </LumenSurface>
-      )
-    },
-    {
-      key: 'icons',
-      names: ['Icon', 'Icon button'],
-      title: 'Icons',
-      description: 'Shared names render the same Lumen artwork on every platform.',
-      content: (
-        <View style={styles.row}>
-          <Visibility visible={showExample('Icon')}>
-            <LumenIcon label="Search" icon={LumenSearchIconGraphic} />
-            <LumenIcon label="Complete" icon={LumenCircleCheckIconGraphic} />
-            <LumenIcon label="GitHub" icon={LumenBrandGithubIconGraphic} />
-            <LumenIcon label="Settings" icon={LumenSettingsIconGraphic} size="lg" />
-          </Visibility>
-          <Visibility visible={showExample('Icon button')}>
-            <LumenIconButton label="Search the catalog" icon={LumenSearchIconGraphic} onPress={clearCatalogFocus} />
-            <LumenIconButton intent="outline" label="Settings" icon={LumenSettingsIconGraphic} />
-            <LumenIconButton intent="secondary" label="Notifications" icon={LumenBellIconGraphic} />
-            <LumenIconButton intent="primary" label="Add component" icon={LumenPlusIconGraphic} />
-            <LumenIconButton intent="quiet" label="Delete component" icon={LumenTrashIconGraphic} tone="danger" />
-            <LumenIconButton disabled label="Share unavailable" icon={LumenShareIconGraphic} />
-          </Visibility>
-        </View>
-      )
-    },
-    {
-      key: 'visual-content',
-      names: ['Graphic', 'Backdrop', 'Illustration', 'Image'],
-      title: 'Visual content',
-      description: 'Token-aware decorative foundations and semantic empty, success, error, and offline artwork.',
-      content: (
-        <>
-          <Visibility visible={showExample('Graphic', 'Backdrop')}>
-            <View style={styles.visualGrid}>
-              <Visibility visible={showExample('Graphic')}>
-                <LumenCard style={styles.visualCard} variant="muted">
-                  <LumenGraphic label="Orbit graphic with a package icon" size="sm" tone="brand" variant="orbit">
-                    <LumenIcon decorative icon={LumenPackageIconGraphic} size="lg" />
-                  </LumenGraphic>
-                  <LumenText variant="label">Graphic</LumenText>
-                </LumenCard>
-              </Visibility>
-              <Visibility visible={showExample('Backdrop')}>
-                <LumenCard style={styles.visualCard} variant="muted">
-                  <LumenBackdrop intensity="strong" style={{ width: '100%' }} tone="accent" variant="dots">
-                    <View style={{ alignItems: 'center', gap: theme.spacing.sm, padding: theme.spacing.xl }}>
-                      <LumenIcon decorative icon={LumenSparklesIconGraphic} size="lg" />
-                      <LumenText variant="label">Backdrop</LumenText>
-                    </View>
-                  </LumenBackdrop>
-                </LumenCard>
-              </Visibility>
-            </View>
-          </Visibility>
-          <Visibility visible={showExample('Illustration')}>
-            <View style={styles.row}>
-              <LumenIllustration label="Empty inbox" size="sm" variant="empty" />
-              <LumenIllustration label="Successful operation" size="sm" variant="success" />
-              <LumenIllustration label="Operation failed" size="sm" variant="error" />
-              <LumenIllustration label="Device is offline" size="sm" variant="offline" />
-            </View>
-          </Visibility>
-          <Visibility visible={showExample('Image')}>
-            <LumenImage
-              aspectRatio={16 / 9}
-              fit="cover"
-              label="Violet hills under a soft sun"
-              radius="md"
-              source={art.landscape}
-            />
-          </Visibility>
-        </>
-      )
-    },
-    {
-      key: 'app-structure',
-      names: ['Screen', 'Entrance', 'Adaptive modal'],
-      title: 'App structure',
-      description:
-        'A safe-area screen scaffold, staggered entrance motion, and a modal that adapts from sheet to dialog.',
-      content: (
-        <>
-          <Visibility visible={isVisible('Screen')}>
-            <ScreenExample />
-          </Visibility>
-          <Visibility visible={isVisible('Entrance')}>
-            <EntranceExample />
-          </Visibility>
-          <Visibility visible={isVisible('Adaptive modal')}>
-            <AdaptiveModalExample initiallyVisible={initialComponent === 'Adaptive modal'} />
-          </Visibility>
-        </>
-      )
-    },
-    {
-      key: 'buttons',
-      names: ['Button', 'Button group', 'Chip', 'Text link'],
-      title: 'Buttons',
-      description: 'Press each intent and inspect disabled and loading states.',
-      content: (
-        <>
-          <Visibility visible={showExample('Button')}>
-            <View style={styles.stack} testID="component-button">
+    return [
+      {
+        key: 'foundations',
+        names: ['Theme', 'Text', 'Surface'],
+        title: 'Theme, text, and surfaces',
+        description: 'Semantic roles adapt to the selected theme and color scheme.',
+        content: (
+          <LumenSurface padding="lg" tone="muted">
+            <LumenText variant="title">Shared foundations</LumenText>
+            <LumenText tone="soft">Canvas, surfaces, type, spacing, and radii come from Lumen.</LumenText>
+          </LumenSurface>
+        )
+      },
+      {
+        key: 'icons',
+        names: ['Icon', 'Icon button'],
+        title: 'Icons',
+        description: 'Shared names render the same Lumen artwork on every platform.',
+        content: (
+          <View style={styles.row}>
+            <Visibility visible={showExample('Icon')}>
+              <LumenIcon label="Search" icon={LumenSearchIconGraphic} />
+              <LumenIcon label="Complete" icon={LumenCircleCheckIconGraphic} />
+              <LumenIcon label="GitHub" icon={LumenBrandGithubIconGraphic} />
+              <LumenIcon label="Settings" icon={LumenSettingsIconGraphic} size="lg" />
+            </Visibility>
+            <Visibility visible={showExample('Icon button')}>
+              <LumenIconButton label="Search the catalog" icon={LumenSearchIconGraphic} onPress={clearCatalogFocus} />
+              <LumenIconButton intent="outline" label="Settings" icon={LumenSettingsIconGraphic} />
+              <LumenIconButton intent="secondary" label="Notifications" icon={LumenBellIconGraphic} />
+              <LumenIconButton intent="primary" label="Add component" icon={LumenPlusIconGraphic} />
+              <LumenIconButton intent="quiet" label="Delete component" icon={LumenTrashIconGraphic} tone="danger" />
+              <LumenIconButton disabled label="Share unavailable" icon={LumenShareIconGraphic} />
+            </Visibility>
+          </View>
+        )
+      },
+      {
+        key: 'visual-content',
+        names: ['Graphic', 'Backdrop', 'Illustration', 'Image'],
+        title: 'Visual content',
+        description: 'Token-aware decorative foundations and semantic empty, success, error, and offline artwork.',
+        content: (
+          <>
+            <Visibility visible={showExample('Graphic', 'Backdrop')}>
+              <View style={styles.visualGrid}>
+                <Visibility visible={showExample('Graphic')}>
+                  <LumenCard style={styles.visualCard} variant="muted">
+                    <LumenGraphic label="Orbit graphic with a package icon" size="sm" tone="brand" variant="orbit">
+                      <LumenIcon decorative icon={LumenPackageIconGraphic} size="lg" />
+                    </LumenGraphic>
+                    <LumenText variant="label">Graphic</LumenText>
+                  </LumenCard>
+                </Visibility>
+                <Visibility visible={showExample('Backdrop')}>
+                  <LumenCard style={styles.visualCard} variant="muted">
+                    <LumenBackdrop intensity="strong" style={{ width: '100%' }} tone="accent" variant="dots">
+                      <View style={{ alignItems: 'center', gap: theme.spacing.sm, padding: theme.spacing.xl }}>
+                        <LumenIcon decorative icon={LumenSparklesIconGraphic} size="lg" />
+                        <LumenText variant="label">Backdrop</LumenText>
+                      </View>
+                    </LumenBackdrop>
+                  </LumenCard>
+                </Visibility>
+              </View>
+            </Visibility>
+            <Visibility visible={showExample('Illustration')}>
               <View style={styles.row}>
+                <LumenIllustration label="Empty inbox" size="sm" variant="empty" />
+                <LumenIllustration label="Successful operation" size="sm" variant="success" />
+                <LumenIllustration label="Operation failed" size="sm" variant="error" />
+                <LumenIllustration label="Device is offline" size="sm" variant="offline" />
+              </View>
+            </Visibility>
+            <Visibility visible={showExample('Image')}>
+              <LumenImage
+                aspectRatio={16 / 9}
+                fit="cover"
+                label="Violet hills under a soft sun"
+                radius="md"
+                source={art.landscape}
+              />
+            </Visibility>
+          </>
+        )
+      },
+      {
+        key: 'app-structure',
+        names: ['Screen', 'Entrance', 'Adaptive modal'],
+        title: 'App structure',
+        description:
+          'A safe-area screen scaffold, staggered entrance motion, and a modal that adapts from sheet to dialog.',
+        content: (
+          <>
+            <Visibility visible={isVisible('Screen')}>
+              <ScreenExample />
+            </Visibility>
+            <Visibility visible={isVisible('Entrance')}>
+              <EntranceExample />
+            </Visibility>
+            <Visibility visible={isVisible('Adaptive modal')}>
+              <AdaptiveModalExample initiallyVisible={initialComponent === 'Adaptive modal'} />
+            </Visibility>
+          </>
+        )
+      },
+      {
+        key: 'buttons',
+        names: ['Button', 'Button group', 'Chip', 'Text link'],
+        title: 'Buttons',
+        description: 'Press each intent and inspect disabled and loading states.',
+        content: (
+          <>
+            <Visibility visible={showExample('Button')}>
+              <View style={styles.stack} testID="component-button">
+                <View style={styles.row}>
+                  <LumenButton
+                    onPress={() => {
+                      setSaved(true)
+                    }}
+                  >
+                    Primary
+                  </LumenButton>
+                  <LumenButton
+                    intent="secondary"
+                    onPress={() => {
+                      setSaved(false)
+                    }}
+                  >
+                    Secondary
+                  </LumenButton>
+                  <LumenButton intent="outline">Outline</LumenButton>
+                  <LumenButton intent="quiet">Quiet</LumenButton>
+                </View>
+                <View style={styles.row}>
+                  <LumenButton intent="quiet" tone="danger">
+                    Remove draft
+                  </LumenButton>
+                  <LumenButton tone="danger">Delete project</LumenButton>
+                  <LumenButton intent="secondary" tone="success">
+                    Approve
+                  </LumenButton>
+                  <LumenButton tone="success">Publish update</LumenButton>
+                </View>
+                <View style={styles.row}>
+                  <LumenButton size="sm">Small</LumenButton>
+                  <LumenButton>Default size</LumenButton>
+                  <LumenButton size="lg">Large</LumenButton>
+                  <LumenIconButton intent="outline" label="Settings" icon={LumenSettingsIconGraphic} />
+                </View>
+                <View style={styles.row}>
+                  <LumenButton loading>Saving</LumenButton>
+                  <LumenButton disabled>Disabled</LumenButton>
+                  <LumenButton disabled intent="outline">
+                    Unavailable
+                  </LumenButton>
+                </View>
+              </View>
+            </Visibility>
+            <Visibility visible={showExample('Button group')}>
+              <LumenButtonGroup style={styles.row}>
                 <LumenButton
                   onPress={() => {
                     setSaved(true)
                   }}
                 >
-                  Primary
+                  Publish
                 </LumenButton>
-                <LumenButton
-                  intent="secondary"
-                  onPress={() => {
-                    setSaved(false)
-                  }}
-                >
-                  Secondary
-                </LumenButton>
-                <LumenButton intent="outline">Outline</LumenButton>
-                <LumenButton intent="quiet">Quiet</LumenButton>
-              </View>
-              <View style={styles.row}>
-                <LumenButton intent="quiet" tone="danger">
-                  Remove draft
-                </LumenButton>
-                <LumenButton tone="danger">Delete project</LumenButton>
-                <LumenButton intent="secondary" tone="success">
-                  Approve
-                </LumenButton>
-                <LumenButton tone="success">Publish update</LumenButton>
-              </View>
-              <View style={styles.row}>
-                <LumenButton size="sm">Small</LumenButton>
-                <LumenButton>Default size</LumenButton>
-                <LumenButton size="lg">Large</LumenButton>
-                <LumenIconButton intent="outline" label="Settings" icon={LumenSettingsIconGraphic} />
-              </View>
-              <View style={styles.row}>
-                <LumenButton loading>Saving</LumenButton>
-                <LumenButton disabled>Disabled</LumenButton>
-                <LumenButton disabled intent="outline">
-                  Unavailable
-                </LumenButton>
-              </View>
-            </View>
-          </Visibility>
-          <Visibility visible={showExample('Button group')}>
-            <LumenButtonGroup style={styles.row}>
-              <LumenButton
-                onPress={() => {
-                  setSaved(true)
-                }}
-              >
-                Publish
-              </LumenButton>
-              <LumenButton intent="outline">Preview</LumenButton>
-              <LumenButton
-                intent="quiet"
-                onPress={() => {
-                  setSaved(false)
-                }}
-              >
-                Discard
-              </LumenButton>
-            </LumenButtonGroup>
-          </Visibility>
-          <Visibility visible={showExample('Chip')}>
-            <View style={styles.row}>
-              <LumenChip
-                label="Design"
-                onPress={() => {
-                  setDesignSelected(previous => !previous)
-                }}
-                selected={designSelected}
-              />
-              <LumenChip
-                label="Engineering"
-                onPress={() => {
-                  setSaved(previous => !previous)
-                }}
-                selected={saved}
-              />
-              <LumenChip disabled label="Research" onPress={() => undefined} selected={false} />
-            </View>
-          </Visibility>
-          <Visibility visible={showExample('Text link')}>
-            <View style={styles.stack} testID="component-text-link">
-              <LumenLink href="https://lumen.santi020k.com/docs">Read the documentation</LumenLink>
-              <LumenLink
-                onPress={() => {
-                  setLinkOpened(true)
-                }}
-              >
-                Open release notes
-              </LumenLink>
-              <LumenLink disabled>Archived guide</LumenLink>
-              <LumenText tone="muted" variant="caption">
-                {linkOpened ? 'Opened release notes in the app' : 'No in-app link opened'}
-              </LumenText>
-            </View>
-          </Visibility>
-        </>
-      )
-    },
-    {
-      key: 'overlays',
-      names: ['Alert dialog', 'Sheet', 'Menu', 'Share button'],
-      title: 'Overlays and system actions',
-      description: 'Controlled modal surfaces, anchored actions, and the operating-system share sheet.',
-      content: (
-        <>
-          <View style={styles.row}>
-            <Visibility visible={showExample('Alert dialog')}>
-              <LumenButton
-                intent="outline"
-                onPress={() => {
-                  setDialogVisible(true)
-                }}
-              >
-                Open alert dialog
-              </LumenButton>
-            </Visibility>
-            <Visibility visible={showExample('Sheet')}>
-              <LumenButton
-                intent="outline"
-                onPress={() => {
-                  setSheetVisible(true)
-                }}
-              >
-                Open sheet
-              </LumenButton>
-            </Visibility>
-            <Visibility visible={showExample('Menu')}>
-              <LumenMenu
-                accessibilityLabel="Component actions"
-                items={[
-                  {
-                    label: 'Duplicate example',
-                    onPress: () => {
-                      setLastAction('Duplicated the example')
-                    }
-                  },
-                  {
-                    disabled: true,
-                    label: 'Archive example',
-                    onPress: () => {
-                      setLastAction('Archived the example')
-                    }
-                  },
-                  {
-                    destructive: true,
-                    separatorBefore: true,
-                    label: 'Delete example',
-                    onPress: () => {
-                      setLastAction('Deleted the example')
-                    }
-                  }
-                ]}
-                trigger={<LumenIcon decorative icon={LumenEllipsisIconGraphic} size="md" />}
-              />
-            </Visibility>
-            <Visibility visible={showExample('Share button')}>
-              <LumenShareButton
-                content={{ message: 'Explore Lumen UI at https://lumen.santi020k.com' }}
-                label="Share Lumen"
-                onError={() => {
-                  setLastAction('Sharing is unavailable on this target')
-                }}
-                onShared={() => {
-                  setLastAction('Opened the system share flow')
-                }}
-              />
-            </Visibility>
-          </View>
-          <LumenText tone="muted" variant="caption">
-            {lastAction}
-          </LumenText>
-          <LumenAlertDialog
-            closeLabel="Close dialog"
-            confirmLabel="Delete example"
-            description="This gallery keeps the operation local so the destructive flow is safe to test."
-            destructive
-            onConfirm={() => {
-              setDialogVisible(false)
-
-              setLastAction('Confirmed the destructive dialog')
-            }}
-            onDismiss={() => {
-              setDialogVisible(false)
-            }}
-            title="Delete this example?"
-            visible={dialogVisible}
-          />
-          <LumenSheet
-            closeLabel="Close settings"
-            actions={
-              <LumenButton
-                onPress={() => {
-                  setSheetVisible(false)
-
-                  setLastAction('Saved sheet settings')
-                }}
-              >
-                Save settings
-              </LumenButton>
-            }
-            avoidKeyboard
-            presentation="adaptive"
-            safeAreaInsets={sheetInsets}
-            scrollable
-            description="A native modal surface for focused supplemental work."
-            onDismiss={() => {
-              setSheetVisible(false)
-            }}
-            title="Component settings"
-            visible={sheetVisible}
-          >
-            {/* Field-to-field spacing stays larger than each label-to-field gap. */}
-            <View style={styles.fieldStack}>
-              <LumenFieldGroup label="Workspace name">
-                <LumenTextField placeholder="Acme design team" />
-              </LumenFieldGroup>
-              <LumenTextarea label="Workspace notes" onChangeText={setNotes} placeholder="Add notes" value={notes} />
-              <LumenToggle
-                description="Show experimental examples in this local gallery."
-                label="Experimental examples"
-                onValueChange={setNotificationsEnabled}
-                value={notificationsEnabled}
-              />
-            </View>
-          </LumenSheet>
-        </>
-      )
-    },
-    {
-      key: 'forms',
-      names: [
-        'Number field',
-        'Time field',
-        'Autocomplete',
-        'Multi select',
-        'Password field',
-        'Input OTP',
-        'Image comparison',
-        'Media viewport',
-        'Media thumbnail',
-        'Media filmstrip',
-        ...formFieldNames
-      ],
-      title: 'Forms',
-      description: 'Edit controls to exercise native focus, switch, and clear behavior.',
-      content: (
-        <>
-          <Visibility
-            visible={showExample(
-              'Number field',
-              'Time field',
-              'Autocomplete',
-              'Multi select',
-              'Password field',
-              'Input OTP',
-              'Image comparison'
-            )}
-          >
-            <AdvancedInputExamples isVisible={isVisible} />
-          </Visibility>
-          <MediaWorkspaceExamples isVisible={isVisible} />
-          <Visibility visible={isAnyVisible(...formFieldNames)}>
-            <Visibility visible={isVisible('Search field') && (!embedded || focusedComponent === 'Search field')}>
-              <View testID="component-search-field">
-                <LumenSearchField onChangeText={setProjectSearch} prompt="Find a project" value={projectSearch} />
-              </View>
-            </Visibility>
-            <Visibility visible={showExample('Text field')}>
-              <View style={styles.fieldStack} testID="component-text-field">
-                <LumenFieldGroup label="Email address">
-                  <LumenTextField
-                    autoCapitalize="none"
-                    keyboardType="email-address"
-                    onChangeText={setEmail}
-                    value={email}
-                  />
-                </LumenFieldGroup>
-                <LumenFieldGroup label="Project name">
-                  <LumenTextField placeholder="My native project" />
-                </LumenFieldGroup>
-                <LumenFieldGroup errorMessage="Use lowercase letters, numbers and hyphens." label="Project slug">
-                  <LumenTextField autoCapitalize="none" value="lumen playground" />
-                </LumenFieldGroup>
-                <LumenFieldGroup label="Workspace ID">
-                  <LumenTextField editable={false} value="ws-4f82" />
-                </LumenFieldGroup>
-                <LumenFieldGroup description="Set by your organization." label="Region">
-                  <LumenTextField readOnly value="Americas" />
-                </LumenFieldGroup>
-              </View>
-            </Visibility>
-            <Visibility visible={showExample('Textarea')}>
-              <LumenTextarea
-                description="Summarize the native release."
-                label="Release notes"
-                onChangeText={setNotes}
-                value={notes}
-              />
-            </Visibility>
-            <Visibility visible={showExample('Date field')}>
-              <LumenDateField
-                description="Choose the planned native release date."
-                label="Release date"
-                minimumDate={new Date(2026, 8, 1)}
-                onValueChange={setReleaseDate}
-                value={releaseDate}
-              />
-            </Visibility>
-            <Visibility visible={showExample('Date range field')}>
-              <LumenDateRangeField
-                description="The end date cannot precede the start date."
-                label="Reporting period"
-                minimumDate={new Date(2026, 8, 1)}
-                onValueChange={setReportingRange}
-                value={reportingRange}
-              />
-            </Visibility>
-            <Visibility visible={showExample('Phone input')}>
-              <LumenPhoneInput
-                description={phoneNumber.e164 ?? 'Add the full hospital or OB number.'}
-                label="Hospital or OB phone number"
-                locale="en-US"
-                onValueChange={setPhoneNumber}
-                value={phoneNumber}
-              />
-            </Visibility>
-            <Visibility visible={showExample('Picker')}>
-              <View testID="component-picker">
-                <LumenPicker
-                  label="Deployment region"
-                  onValueChange={setRegion}
-                  options={[
-                    { label: 'Americas', value: 'americas' },
-                    { label: 'Europe', value: 'europe' },
-                    { disabled: true, label: 'Asia Pacific (coming soon)', value: 'asia-pacific' }
-                  ]}
-                  value={region}
-                />
-              </View>
-            </Visibility>
-            <Visibility visible={showExample('Slider')}>
-              <View testID="component-slider">
-                <LumenSlider
-                  label="Minimum speed"
-                  max={5_000}
-                  min={1_000}
-                  onValueChange={setMinimumSpeed}
-                  step={100}
-                  value={minimumSpeed}
-                  valueLabel={`${minimumSpeed} RPM`}
-                />
-              </View>
-            </Visibility>
-            <Visibility visible={showExample('Range slider')}>
-              <View style={styles.fieldStack} testID="component-range-slider">
-                <LumenRangeSlider
-                  label="Speed range"
-                  value={speedRange}
-                  onValueChange={setSpeedRange}
-                  min={1_000}
-                  max={5_000}
-                  step={100}
-                  formatValue={value => `${value} RPM`}
-                />
-                <LumenRangeSlider
-                  label="Capacidad"
-                  value={[20, 80]}
-                  onValueChange={() => undefined}
-                  readOnly
-                  step={10}
-                  startLabel="Mínimo"
-                  endLabel="Máximo"
-                  formatValue={value => `${value} %`}
-                />
-              </View>
-            </Visibility>
-            <Visibility visible={showExample('Field group')}>
-              <LumenFieldGroup
-                description="These controls retain independent focus and labels."
-                label="Publication checks"
-                required
-              >
-                <LumenCheckbox
-                  checked={termsAccepted}
-                  label="Confirm accessibility review"
-                  onCheckedChange={setTermsAccepted}
-                />
-              </LumenFieldGroup>
-            </Visibility>
-            <Visibility visible={showExample('Toggle')}>
-              <LumenToggle
-                description="Example state only. The playground does not register for notifications."
-                label="Demo notification preference"
-                onValueChange={setNotificationsEnabled}
-                value={notificationsEnabled}
-              />
-            </Visibility>
-            <Visibility visible={showExample('Settings row')}>
-              <LumenSettingsGroup testID="component-settings-row">
-                <LumenSettingsRow
-                  control={
-                    <LumenToggle
-                      label="Demo automatic updates"
-                      onValueChange={setNotificationsEnabled}
-                      showLabel={false}
-                      value={notificationsEnabled}
-                    />
-                  }
-                  description="Example state only. The playground does not download updates."
-                  graphic={<LumenIcon decorative icon={LumenRefreshCwIconGraphic} size="md" />}
-                  title="Demo automatic updates"
-                />
-                <LumenSettingsRow
-                  title="Appearance"
-                  description="Navigation row: press to cycle the demo value"
-                  control={<LumenText tone="muted">{demoAppearanceValues[appearanceIndex]}</LumenText>}
-                  graphic={<LumenIcon decorative icon={LumenSunMoonIconGraphic} size="md" />}
-                  onPress={() => {
-                    setAppearanceIndex(index => (index + 1) % demoAppearanceValues.length)
-                  }}
-                />
-              </LumenSettingsGroup>
-            </Visibility>
-            <Visibility visible={showExample('Checkbox')}>
-              <View style={styles.choiceStack} testID="component-checkbox">
-                <LumenCheckbox
-                  checked={termsAccepted}
-                  description="Required before publishing this native component set."
-                  label="Confirm accessibility review"
-                  onCheckedChange={setTermsAccepted}
-                />
-                <LumenCheckbox
-                  checked={releaseNotes}
-                  label="Email me release notes"
-                  onCheckedChange={setReleaseNotes}
-                />
-                <LumenCheckbox
-                  checked={selectedPlatforms === 'all'}
-                  description={selectedPlatforms === 'some' ? '2 of 3 platforms selected' : undefined}
-                  indeterminate={selectedPlatforms === 'some'}
-                  label="All platforms"
-                  onCheckedChange={checked => {
-                    setSelectedPlatforms(checked ? 'all' : 'none')
-                  }}
-                />
-                <LumenCheckbox
-                  checked={false}
-                  description="Available on paid workspaces."
-                  disabled
-                  label="Sync to cloud"
-                  onCheckedChange={() => undefined}
-                />
-              </View>
-            </Visibility>
-            <Visibility visible={showExample('Radio group')}>
-              <LumenRadioGroup
-                testID="component-radio-group"
-                label="Performance profile"
-                onValueChange={setProfile}
-                options={[
-                  { description: 'Reduce background activity.', label: 'Quiet', value: 'quiet' },
-                  { description: 'Recommended for most projects.', label: 'Balanced', value: 'balanced' },
-                  { description: 'Prioritize responsiveness.', label: 'Performance', value: 'performance' }
-                ]}
-                value={profile}
-              />
-            </Visibility>
-            <Visibility visible={showExample('Segmented control')}>
-              <LumenSegmentedControl
-                testID="component-segmented-control"
-                label="Control density"
-                onValueChange={setDensity}
-                options={[
-                  { label: 'Compact', value: 'compact' },
-                  { label: 'Comfortable', value: 'comfortable' },
-                  { disabled: true, label: 'Spacious', value: 'spacious' }
-                ]}
-                value={density}
-              />
-            </Visibility>
-            <Visibility visible={isVisible('Tabs')}>
-              <LumenTabs
-                label="Workspace views"
-                onValueChange={setActiveTab}
-                options={[
-                  { label: 'Overview', value: 'overview' },
-                  { label: 'Activity', value: 'activity' },
-                  { disabled: true, label: 'Billing', value: 'billing' }
-                ]}
-                value={activeTab}
-              >
-                <LumenSurface padding="md" tone="muted">
-                  <LumenText variant="label">
-                    {activeTab === 'overview' ? 'Workspace health is ready.' : 'Three components updated today.'}
-                  </LumenText>
-                </LumenSurface>
-              </LumenTabs>
-            </Visibility>
-          </Visibility>
-        </>
-      )
-    },
-    {
-      key: 'feedback',
-      names: ['Badge', 'Divider', 'Spinner'],
-      title: 'Feedback primitives',
-      description: 'Compact status, separation, and progress primitives.',
-      content: (
-        <View style={styles.feedbackStack}>
-          <Visibility visible={showExample('Badge')}>
-            <View style={styles.stack} testID="component-badge">
-              <View style={styles.row}>
-                <LumenBadge>Neutral</LumenBadge>
-                <LumenBadge tone="success">Ready</LumenBadge>
-                <LumenBadge tone="warning">Review</LumenBadge>
-                <LumenBadge tone="danger">Blocked</LumenBadge>
-              </View>
-              <View style={styles.row}>
-                <LumenBadge variant="solid">New</LumenBadge>
-                <LumenBadge tone="success" variant="solid">
-                  Live
-                </LumenBadge>
-                <LumenBadge variant="outline">Draft</LumenBadge>
-                <LumenBadge tone="danger" variant="outline">
-                  Overdue
-                </LumenBadge>
-              </View>
-            </View>
-          </Visibility>
-          <Visibility visible={isVisible('Divider')}>
-            <View style={{ gap: theme.spacing.md, width: '100%' }}>
-              <LumenText variant="label">Workspace</LumenText>
-              <LumenDivider />
-              <LumenText tone="soft">Project settings</LumenText>
-            </View>
-          </Visibility>
-          <Visibility visible={showExample('Spinner')}>
-            <View style={styles.row}>
-              <LumenSpinner accessibilityLabel="Loading component data" />
-              <LumenSpinner accessibilityLabel="Loading the catalog" size="large" />
-              <LumenText tone="muted" variant="caption">
-                Loading component data
-              </LumenText>
-            </View>
-          </Visibility>
-        </View>
-      )
-    },
-    {
-      key: 'alerts',
-      names: ['Alert', 'Banner', 'Toast'],
-      title: 'Alerts',
-      description: 'Alerts, banners, and toasts keep readable titles and descriptions across tones.',
-      content: (
-        <>
-          <Visibility visible={showExample('Alert')}>
-            <View style={styles.stack} testID="component-alert">
-              <LumenAlert>
-                <LumenAlertTitle>Sync is scheduled</LumenAlertTitle>
-                <LumenAlertDescription>Native catalogs refresh every night at 02:00.</LumenAlertDescription>
-              </LumenAlert>
-              <LumenAlert variant="success">
-                <LumenAlertTitle>Playground is ready</LumenAlertTitle>
-                <LumenAlertDescription>The same screen can run on web, iOS, and Android.</LumenAlertDescription>
-              </LumenAlert>
-              <LumenAlert variant="warning">
-                <LumenAlertTitle>Review pending</LumenAlertTitle>
-                <LumenAlertDescription>Two components still need an accessibility check.</LumenAlertDescription>
-              </LumenAlert>
-              <LumenAlert variant="destructive">
-                <LumenAlertTitle>Publishing failed</LumenAlertTitle>
-                <LumenAlertDescription>The release token expired. Sign in again to retry.</LumenAlertDescription>
-              </LumenAlert>
-            </View>
-          </Visibility>
-          <Visibility visible={showExample('Banner')}>
-            {showBanner ? (
-              <LumenBanner
-                description="Dismiss this notice to exercise local state."
-                onDismiss={() => {
-                  setShowBanner(false)
-                }}
-                title="Native structured feedback"
-                variant="accent"
-              />
-            ) : (
-              <LumenButton
-                intent="quiet"
-                onPress={() => {
-                  setShowBanner(true)
-                }}
-                size="sm"
-              >
-                Restore banner
-              </LumenButton>
-            )}
-          </Visibility>
-          <Visibility visible={showExample('Toast')}>
-            <View style={styles.stack} testID="component-toast">
-              {(
-                [
-                  {
-                    description: 'All shared native catalogs were updated.',
-                    id: 'saved',
-                    title: 'Changes saved',
-                    variant: 'success'
-                  },
-                  { description: 'Uploading 3 screenshots to the docs.', id: 'sync', title: 'Syncing captures' },
-                  {
-                    description: 'Storage is 90% full. Archive old releases soon.',
-                    id: 'storage',
-                    title: 'Storage almost full',
-                    variant: 'warning'
-                  },
-                  {
-                    description: 'Check your connection and try again.',
-                    id: 'failed',
-                    title: 'Upload failed',
-                    variant: 'destructive'
-                  }
-                ] as const
-              )
-                .filter(toast => !dismissedToasts.includes(toast.id))
-                .map(toast => (
-                  <LumenToast
-                    description={toast.description}
-                    key={toast.id}
-                    onDismiss={() => {
-                      setDismissedToasts(previous => [...previous, toast.id])
-                    }}
-                    title={toast.title}
-                    {...('variant' in toast ? { variant: toast.variant } : {})}
-                  />
-                ))}
-              {dismissedToasts.length > 0 ? (
+                <LumenButton intent="outline">Preview</LumenButton>
                 <LumenButton
                   intent="quiet"
                   onPress={() => {
-                    setDismissedToasts([])
+                    setSaved(false)
+                  }}
+                >
+                  Discard
+                </LumenButton>
+              </LumenButtonGroup>
+            </Visibility>
+            <Visibility visible={showExample('Chip')}>
+              <View style={styles.row}>
+                <LumenChip
+                  label="Design"
+                  onPress={() => {
+                    setDesignSelected(previous => !previous)
+                  }}
+                  selected={designSelected}
+                />
+                <LumenChip
+                  label="Engineering"
+                  onPress={() => {
+                    setSaved(previous => !previous)
+                  }}
+                  selected={saved}
+                />
+                <LumenChip disabled label="Research" onPress={() => undefined} selected={false} />
+              </View>
+            </Visibility>
+            <Visibility visible={showExample('Text link')}>
+              <View style={styles.stack} testID="component-text-link">
+                <LumenLink href="https://lumen.santi020k.com/docs">Read the documentation</LumenLink>
+                <LumenLink
+                  onPress={() => {
+                    setLinkOpened(true)
+                  }}
+                >
+                  Open release notes
+                </LumenLink>
+                <LumenLink disabled>Archived guide</LumenLink>
+                <LumenText tone="muted" variant="caption">
+                  {linkOpened ? 'Opened release notes in the app' : 'No in-app link opened'}
+                </LumenText>
+              </View>
+            </Visibility>
+          </>
+        )
+      },
+      {
+        key: 'overlays',
+        names: ['Alert dialog', 'Sheet', 'Menu', 'Share button'],
+        title: 'Overlays and system actions',
+        description: 'Controlled modal surfaces, anchored actions, and the operating-system share sheet.',
+        content: (
+          <>
+            <View style={styles.row}>
+              <Visibility visible={showExample('Alert dialog')}>
+                <LumenButton
+                  intent="outline"
+                  onPress={() => {
+                    setDialogVisible(true)
+                  }}
+                >
+                  Open alert dialog
+                </LumenButton>
+              </Visibility>
+              <Visibility visible={showExample('Sheet')}>
+                <LumenButton
+                  intent="outline"
+                  onPress={() => {
+                    setSheetVisible(true)
+                  }}
+                >
+                  Open sheet
+                </LumenButton>
+              </Visibility>
+              <Visibility visible={showExample('Menu')}>
+                <LumenMenu
+                  accessibilityLabel="Component actions"
+                  items={[
+                    {
+                      label: 'Duplicate example',
+                      onPress: () => {
+                        setLastAction('Duplicated the example')
+                      }
+                    },
+                    {
+                      disabled: true,
+                      label: 'Archive example',
+                      onPress: () => {
+                        setLastAction('Archived the example')
+                      }
+                    },
+                    {
+                      destructive: true,
+                      separatorBefore: true,
+                      label: 'Delete example',
+                      onPress: () => {
+                        setLastAction('Deleted the example')
+                      }
+                    }
+                  ]}
+                  trigger={<LumenIcon decorative icon={LumenEllipsisIconGraphic} size="md" />}
+                />
+              </Visibility>
+              <Visibility visible={showExample('Share button')}>
+                <LumenShareButton
+                  content={{ message: 'Explore Lumen UI at https://lumen.santi020k.com' }}
+                  label="Share Lumen"
+                  onError={() => {
+                    setLastAction('Sharing is unavailable on this target')
+                  }}
+                  onShared={() => {
+                    setLastAction('Opened the system share flow')
+                  }}
+                />
+              </Visibility>
+            </View>
+            <LumenText tone="muted" variant="caption">
+              {lastAction}
+            </LumenText>
+            <LumenAlertDialog
+              closeLabel="Close dialog"
+              confirmLabel="Delete example"
+              description="This gallery keeps the operation local so the destructive flow is safe to test."
+              destructive
+              onConfirm={() => {
+                setDialogVisible(false)
+
+                setLastAction('Confirmed the destructive dialog')
+              }}
+              onDismiss={() => {
+                setDialogVisible(false)
+              }}
+              title="Delete this example?"
+              visible={dialogVisible}
+            />
+            <LumenSheet
+              closeLabel="Close settings"
+              actions={
+                <LumenButton
+                  onPress={() => {
+                    setSheetVisible(false)
+
+                    setLastAction('Saved sheet settings')
+                  }}
+                >
+                  Save settings
+                </LumenButton>
+              }
+              avoidKeyboard
+              presentation="adaptive"
+              safeAreaInsets={sheetInsets}
+              scrollable
+              description="A native modal surface for focused supplemental work."
+              onDismiss={() => {
+                setSheetVisible(false)
+              }}
+              title="Component settings"
+              visible={sheetVisible}
+            >
+              {/* Field-to-field spacing stays larger than each label-to-field gap. */}
+              <View style={styles.fieldStack}>
+                <LumenFieldGroup label="Workspace name">
+                  <LumenTextField placeholder="Acme design team" />
+                </LumenFieldGroup>
+                <LumenTextarea label="Workspace notes" onChangeText={setNotes} placeholder="Add notes" value={notes} />
+                <LumenToggle
+                  description="Show experimental examples in this local gallery."
+                  label="Experimental examples"
+                  onValueChange={setNotificationsEnabled}
+                  value={notificationsEnabled}
+                />
+              </View>
+            </LumenSheet>
+          </>
+        )
+      },
+      {
+        key: 'forms',
+        names: [
+          'Number field',
+          'Time field',
+          'Autocomplete',
+          'Multi select',
+          'Password field',
+          'Input OTP',
+          'Image comparison',
+          'Media viewport',
+          'Media thumbnail',
+          'Media filmstrip',
+          ...formFieldNames
+        ],
+        title: 'Forms',
+        description: 'Edit controls to exercise native focus, switch, and clear behavior.',
+        content: (
+          <>
+            <Visibility
+              visible={showExample(
+                'Number field',
+                'Time field',
+                'Autocomplete',
+                'Multi select',
+                'Password field',
+                'Input OTP',
+                'Image comparison'
+              )}
+            >
+              <AdvancedInputExamples isVisible={isVisible} />
+            </Visibility>
+            <MediaWorkspaceExamples isVisible={isVisible} />
+            <Visibility visible={isAnyVisible(...formFieldNames)}>
+              <Visibility visible={isVisible('Search field') && (!embedded || focusedComponent === 'Search field')}>
+                <View testID="component-search-field">
+                  <LumenSearchField onChangeText={setProjectSearch} prompt="Find a project" value={projectSearch} />
+                </View>
+              </Visibility>
+              <Visibility visible={showExample('Text field')}>
+                <View style={styles.fieldStack} testID="component-text-field">
+                  <LumenFieldGroup label="Email address">
+                    <LumenTextField
+                      autoCapitalize="none"
+                      keyboardType="email-address"
+                      onChangeText={setEmail}
+                      value={email}
+                    />
+                  </LumenFieldGroup>
+                  <LumenFieldGroup label="Project name">
+                    <LumenTextField placeholder="My native project" />
+                  </LumenFieldGroup>
+                  <LumenFieldGroup errorMessage="Use lowercase letters, numbers and hyphens." label="Project slug">
+                    <LumenTextField autoCapitalize="none" value="lumen playground" />
+                  </LumenFieldGroup>
+                  <LumenFieldGroup label="Workspace ID">
+                    <LumenTextField editable={false} value="ws-4f82" />
+                  </LumenFieldGroup>
+                  <LumenFieldGroup description="Set by your organization." label="Region">
+                    <LumenTextField readOnly value="Americas" />
+                  </LumenFieldGroup>
+                </View>
+              </Visibility>
+              <Visibility visible={showExample('Textarea')}>
+                <LumenTextarea
+                  description="Summarize the native release."
+                  label="Release notes"
+                  onChangeText={setNotes}
+                  value={notes}
+                />
+              </Visibility>
+              <Visibility visible={showExample('Date field')}>
+                <LumenDateField
+                  description="Choose the planned native release date."
+                  label="Release date"
+                  minimumDate={new Date(2026, 8, 1)}
+                  onValueChange={setReleaseDate}
+                  value={releaseDate}
+                />
+              </Visibility>
+              <Visibility visible={showExample('Date range field')}>
+                <LumenDateRangeField
+                  description="The end date cannot precede the start date."
+                  label="Reporting period"
+                  minimumDate={new Date(2026, 8, 1)}
+                  onValueChange={setReportingRange}
+                  value={reportingRange}
+                />
+              </Visibility>
+              <Visibility visible={showExample('Phone input')}>
+                <LumenPhoneInput
+                  description={phoneNumber.e164 ?? 'Add the full hospital or OB number.'}
+                  label="Hospital or OB phone number"
+                  locale="en-US"
+                  onValueChange={setPhoneNumber}
+                  value={phoneNumber}
+                />
+              </Visibility>
+              <Visibility visible={showExample('Picker')}>
+                <View testID="component-picker">
+                  <LumenPicker
+                    label="Deployment region"
+                    onValueChange={setRegion}
+                    options={[
+                      { label: 'Americas', value: 'americas' },
+                      { label: 'Europe', value: 'europe' },
+                      { disabled: true, label: 'Asia Pacific (coming soon)', value: 'asia-pacific' }
+                    ]}
+                    value={region}
+                  />
+                </View>
+              </Visibility>
+              <Visibility visible={showExample('Slider')}>
+                <View testID="component-slider">
+                  <LumenSlider
+                    label="Minimum speed"
+                    max={5_000}
+                    min={1_000}
+                    onValueChange={setMinimumSpeed}
+                    step={100}
+                    value={minimumSpeed}
+                    valueLabel={`${minimumSpeed} RPM`}
+                  />
+                </View>
+              </Visibility>
+              <Visibility visible={showExample('Range slider')}>
+                <View style={styles.fieldStack} testID="component-range-slider">
+                  <LumenRangeSlider
+                    label="Speed range"
+                    value={speedRange}
+                    onValueChange={setSpeedRange}
+                    min={1_000}
+                    max={5_000}
+                    step={100}
+                    formatValue={value => `${value} RPM`}
+                  />
+                  <LumenRangeSlider
+                    label="Capacidad"
+                    value={[20, 80]}
+                    onValueChange={() => undefined}
+                    readOnly
+                    step={10}
+                    startLabel="Mínimo"
+                    endLabel="Máximo"
+                    formatValue={value => `${value} %`}
+                  />
+                </View>
+              </Visibility>
+              <Visibility visible={showExample('Field group')}>
+                <LumenFieldGroup
+                  description="These controls retain independent focus and labels."
+                  label="Publication checks"
+                  required
+                >
+                  <LumenCheckbox
+                    checked={termsAccepted}
+                    label="Confirm accessibility review"
+                    onCheckedChange={setTermsAccepted}
+                  />
+                </LumenFieldGroup>
+              </Visibility>
+              <Visibility visible={showExample('Toggle')}>
+                <LumenToggle
+                  description="Example state only. The playground does not register for notifications."
+                  label="Demo notification preference"
+                  onValueChange={setNotificationsEnabled}
+                  value={notificationsEnabled}
+                />
+              </Visibility>
+              <Visibility visible={showExample('Settings row')}>
+                <LumenSettingsGroup testID="component-settings-row">
+                  <LumenSettingsRow
+                    control={
+                      <LumenToggle
+                        label="Demo automatic updates"
+                        onValueChange={setNotificationsEnabled}
+                        showLabel={false}
+                        value={notificationsEnabled}
+                      />
+                    }
+                    description="Example state only. The playground does not download updates."
+                    graphic={<LumenIcon decorative icon={LumenRefreshCwIconGraphic} size="md" />}
+                    title="Demo automatic updates"
+                  />
+                  <LumenSettingsRow
+                    title="Appearance"
+                    description="Navigation row: press to cycle the demo value"
+                    control={<LumenText tone="muted">{demoAppearanceValues[appearanceIndex]}</LumenText>}
+                    graphic={<LumenIcon decorative icon={LumenSunMoonIconGraphic} size="md" />}
+                    onPress={() => {
+                      setAppearanceIndex(index => (index + 1) % demoAppearanceValues.length)
+                    }}
+                  />
+                </LumenSettingsGroup>
+              </Visibility>
+              <Visibility visible={showExample('Checkbox')}>
+                <View style={styles.choiceStack} testID="component-checkbox">
+                  <LumenCheckbox
+                    checked={termsAccepted}
+                    description="Required before publishing this native component set."
+                    label="Confirm accessibility review"
+                    onCheckedChange={setTermsAccepted}
+                  />
+                  <LumenCheckbox
+                    checked={releaseNotes}
+                    label="Email me release notes"
+                    onCheckedChange={setReleaseNotes}
+                  />
+                  <LumenCheckbox
+                    checked={selectedPlatforms === 'all'}
+                    description={selectedPlatforms === 'some' ? '2 of 3 platforms selected' : undefined}
+                    indeterminate={selectedPlatforms === 'some'}
+                    label="All platforms"
+                    onCheckedChange={checked => {
+                      setSelectedPlatforms(checked ? 'all' : 'none')
+                    }}
+                  />
+                  <LumenCheckbox
+                    checked={false}
+                    description="Available on paid workspaces."
+                    disabled
+                    label="Sync to cloud"
+                    onCheckedChange={() => undefined}
+                  />
+                </View>
+              </Visibility>
+              <Visibility visible={showExample('Radio group')}>
+                <LumenRadioGroup
+                  testID="component-radio-group"
+                  label="Performance profile"
+                  onValueChange={setProfile}
+                  options={[
+                    { description: 'Reduce background activity.', label: 'Quiet', value: 'quiet' },
+                    { description: 'Recommended for most projects.', label: 'Balanced', value: 'balanced' },
+                    { description: 'Prioritize responsiveness.', label: 'Performance', value: 'performance' }
+                  ]}
+                  value={profile}
+                />
+              </Visibility>
+              <Visibility visible={showExample('Segmented control')}>
+                <LumenSegmentedControl
+                  testID="component-segmented-control"
+                  label="Control density"
+                  onValueChange={setDensity}
+                  options={[
+                    { label: 'Compact', value: 'compact' },
+                    { label: 'Comfortable', value: 'comfortable' },
+                    { disabled: true, label: 'Spacious', value: 'spacious' }
+                  ]}
+                  value={density}
+                />
+              </Visibility>
+              <Visibility visible={isVisible('Tabs')}>
+                <LumenTabs
+                  label="Workspace views"
+                  onValueChange={setActiveTab}
+                  options={[
+                    { label: 'Overview', value: 'overview' },
+                    { label: 'Activity', value: 'activity' },
+                    { disabled: true, label: 'Billing', value: 'billing' }
+                  ]}
+                  value={activeTab}
+                >
+                  <LumenSurface padding="md" tone="muted">
+                    <LumenText variant="label">
+                      {activeTab === 'overview' ? 'Workspace health is ready.' : 'Three components updated today.'}
+                    </LumenText>
+                  </LumenSurface>
+                </LumenTabs>
+              </Visibility>
+            </Visibility>
+          </>
+        )
+      },
+      {
+        key: 'feedback',
+        names: ['Badge', 'Divider', 'Spinner'],
+        title: 'Feedback primitives',
+        description: 'Compact status, separation, and progress primitives.',
+        content: (
+          <View style={styles.feedbackStack}>
+            <Visibility visible={showExample('Badge')}>
+              <View style={styles.stack} testID="component-badge">
+                <View style={styles.row}>
+                  <LumenBadge>Neutral</LumenBadge>
+                  <LumenBadge tone="success">Ready</LumenBadge>
+                  <LumenBadge tone="warning">Review</LumenBadge>
+                  <LumenBadge tone="danger">Blocked</LumenBadge>
+                </View>
+                <View style={styles.row}>
+                  <LumenBadge variant="solid">New</LumenBadge>
+                  <LumenBadge tone="success" variant="solid">
+                    Live
+                  </LumenBadge>
+                  <LumenBadge variant="outline">Draft</LumenBadge>
+                  <LumenBadge tone="danger" variant="outline">
+                    Overdue
+                  </LumenBadge>
+                </View>
+              </View>
+            </Visibility>
+            <Visibility visible={isVisible('Divider')}>
+              <View style={{ gap: theme.spacing.md, width: '100%' }}>
+                <LumenText variant="label">Workspace</LumenText>
+                <LumenDivider />
+                <LumenText tone="soft">Project settings</LumenText>
+              </View>
+            </Visibility>
+            <Visibility visible={showExample('Spinner')}>
+              <View style={styles.row}>
+                <LumenSpinner accessibilityLabel="Loading component data" />
+                <LumenSpinner accessibilityLabel="Loading the catalog" size="large" />
+                <LumenText tone="muted" variant="caption">
+                  Loading component data
+                </LumenText>
+              </View>
+            </Visibility>
+          </View>
+        )
+      },
+      {
+        key: 'alerts',
+        names: ['Alert', 'Banner', 'Toast'],
+        title: 'Alerts',
+        description: 'Alerts, banners, and toasts keep readable titles and descriptions across tones.',
+        content: (
+          <>
+            <Visibility visible={showExample('Alert')}>
+              <View style={styles.stack} testID="component-alert">
+                <LumenAlert>
+                  <LumenAlertTitle>Sync is scheduled</LumenAlertTitle>
+                  <LumenAlertDescription>Native catalogs refresh every night at 02:00.</LumenAlertDescription>
+                </LumenAlert>
+                <LumenAlert variant="success">
+                  <LumenAlertTitle>Playground is ready</LumenAlertTitle>
+                  <LumenAlertDescription>The same screen can run on web, iOS, and Android.</LumenAlertDescription>
+                </LumenAlert>
+                <LumenAlert variant="warning">
+                  <LumenAlertTitle>Review pending</LumenAlertTitle>
+                  <LumenAlertDescription>Two components still need an accessibility check.</LumenAlertDescription>
+                </LumenAlert>
+                <LumenAlert variant="destructive">
+                  <LumenAlertTitle>Publishing failed</LumenAlertTitle>
+                  <LumenAlertDescription>The release token expired. Sign in again to retry.</LumenAlertDescription>
+                </LumenAlert>
+              </View>
+            </Visibility>
+            <Visibility visible={showExample('Banner')}>
+              {showBanner ? (
+                <LumenBanner
+                  description="Dismiss this notice to exercise local state."
+                  onDismiss={() => {
+                    setShowBanner(false)
+                  }}
+                  title="Native structured feedback"
+                  variant="accent"
+                />
+              ) : (
+                <LumenButton
+                  intent="quiet"
+                  onPress={() => {
+                    setShowBanner(true)
                   }}
                   size="sm"
                 >
-                  Restore toasts
+                  Restore banner
                 </LumenButton>
-              ) : null}
-            </View>
-          </Visibility>
-        </>
-      )
-    },
-    {
-      key: 'card',
-      names: ['Card'],
-      title: 'Card',
-      description: 'Cards support neutral, semantic, and interactive presentations.',
-      content: (
-        <LumenCard testID="component-card">
-          <View style={styles.cardHeader}>
-            <LumenText variant="label">Release checklist</LumenText>
-            <LumenText tone="muted" variant="caption">
-              Native catalog · updated 2 hours ago
-            </LumenText>
-          </View>
-          <LumenText tone="soft">
-            Review accessibility, tokens, and screenshots before publishing the native components.
-          </LumenText>
-          <LumenDivider />
-          <View style={styles.cardFooter}>
-            <LumenBadge tone={saved ? 'success' : 'neutral'}>{saved ? 'Saved' : 'Draft'}</LumenBadge>
-            <View style={styles.row}>
-              <LumenButton
-                intent="quiet"
-                onPress={() => {
-                  setSaved(false)
-                }}
-                size="sm"
-              >
-                Discard
-              </LumenButton>
-              <LumenButton
-                onPress={() => {
-                  setSaved(true)
-                }}
-                size="sm"
-              >
-                Save
-              </LumenButton>
-            </View>
-          </View>
-        </LumenCard>
-      )
-    },
-    {
-      key: 'status',
-      names: ['Status bar', 'Refresh control'],
-      title: 'Status and refresh',
-      description: 'A persistent status line, and the pull-to-refresh control this catalog uses.',
-      content: (
-        <>
-          <LumenStatusBar
-            message={refreshing ? 'Refreshing the catalog' : 'The catalog is up to date'}
-            tone={refreshing ? 'accent' : 'success'}
-            trailing={
-              <LumenText tone="muted" variant="caption">
-                {componentNames.length} shared
-              </LumenText>
-            }
-          />
-          <LumenButton disabled={refreshing} intent="quiet" onPress={refreshCatalog} size="sm">
-            Simulate refresh
-          </LumenButton>
-        </>
-      )
-    },
-    {
-      key: 'progress',
-      names: ['Progress'],
-      title: 'Progress',
-      description: 'Progress exposes its value to assistive technology.',
-      content: (
-        <>
-          <View style={styles.progressLabel}>
-            <LumenText variant="label">Documentation coverage</LumenText>
-            <LumenText tone="muted">86%</LumenText>
-          </View>
-          <LumenProgress label="Documentation coverage" segments={8} value={86} />
-        </>
-      )
-    },
-    {
-      key: 'content-states',
-      names: ['Skeleton', 'Disclosure'],
-      title: 'Content states',
-      description: 'Loading placeholders stay quiet, while disclosures expose controlled expanded state.',
-      content: (
-        <>
-          <Visibility visible={showExample('Skeleton')}>
-            <View style={styles.row}>
-              <LumenSkeleton height={44} shape="circle" width={44} />
-              <View style={{ flex: 1, gap: theme.spacing.sm }}>
-                <LumenSkeleton height={16} label="Loading profile" width="72%" />
-                <LumenSkeleton height={12} width="48%" />
+              )}
+            </Visibility>
+            <Visibility visible={showExample('Toast')}>
+              <View style={styles.stack} testID="component-toast">
+                {(
+                  [
+                    {
+                      description: 'All shared native catalogs were updated.',
+                      id: 'saved',
+                      title: 'Changes saved',
+                      variant: 'success'
+                    },
+                    { description: 'Uploading 3 screenshots to the docs.', id: 'sync', title: 'Syncing captures' },
+                    {
+                      description: 'Storage is 90% full. Archive old releases soon.',
+                      id: 'storage',
+                      title: 'Storage almost full',
+                      variant: 'warning'
+                    },
+                    {
+                      description: 'Check your connection and try again.',
+                      id: 'failed',
+                      title: 'Upload failed',
+                      variant: 'destructive'
+                    }
+                  ] as const
+                )
+                  .filter(toast => !dismissedToasts.includes(toast.id))
+                  .map(toast => (
+                    <LumenToast
+                      description={toast.description}
+                      key={toast.id}
+                      onDismiss={() => {
+                        setDismissedToasts(previous => [...previous, toast.id])
+                      }}
+                      title={toast.title}
+                      {...('variant' in toast ? { variant: toast.variant } : {})}
+                    />
+                  ))}
+                {dismissedToasts.length > 0 ? (
+                  <LumenButton
+                    intent="quiet"
+                    onPress={() => {
+                      setDismissedToasts([])
+                    }}
+                    size="sm"
+                  >
+                    Restore toasts
+                  </LumenButton>
+                ) : null}
               </View>
+            </Visibility>
+          </>
+        )
+      },
+      {
+        key: 'card',
+        names: ['Card'],
+        title: 'Card',
+        description: 'Cards support neutral, semantic, and interactive presentations.',
+        content: (
+          <LumenCard testID="component-card">
+            <View style={styles.cardHeader}>
+              <LumenText variant="label">Release checklist</LumenText>
+              <LumenText tone="muted" variant="caption">
+                Native catalog · updated 2 hours ago
+              </LumenText>
             </View>
-          </Visibility>
-          <Visibility visible={showExample('Disclosure')}>
-            <LumenDisclosure
-              description="Press the header to verify native expanded state."
-              expanded={detailsExpanded}
-              onExpandedChange={setDetailsExpanded}
-              title="Implementation notes"
-            >
-              <LumenText tone="soft">Each adapter owns its native rendering and focus behavior.</LumenText>
-            </LumenDisclosure>
-          </Visibility>
-        </>
-      )
-    },
-    {
-      key: 'error-state',
-      names: ['Error state'],
-      title: 'Error state',
-      description: 'A recoverable error with application-owned actions and a safe support reference.',
-      content: (
-        <LumenErrorState
-          actions={
-            <>
-              <LumenButton onPress={clearCatalogFocus}>Try again</LumenButton>
-              <LumenButton
-                intent="secondary"
-                onPress={() => {
-                  openExternalURL('https://lumen.santi020k.com/docs/react-native')
-                }}
-              >
-                Open help
-              </LumenButton>
-            </>
-          }
-          description="The project service returned an error. Your changes are safe on this device."
-          kind="error"
-          reference="REQ-4F82"
-          testID="component-error-state"
-          title="Could not load projects"
-        />
-      )
-    },
-    {
-      key: 'empty-state',
-      names: ['Empty state'],
-      title: 'Empty state',
-      description: 'A recoverable empty collection that fills with a sample result and resets on demand.',
-      content: <EmptyStateExample />
-    },
-    {
-      key: 'charts',
-      names: chartNames,
-      title: 'Data visualization',
-      description: 'Tokenized plots include a factual accessibility summary and readable fallback data.',
-      content: <ChartExamples isVisible={isVisible} />
-    },
-    {
-      key: 'data-display',
-      names: ['Avatar', 'List row', 'Stat', 'Section header', 'Gauge'],
-      title: 'Data display',
-      description: 'Identity, metrics, and structured rows compose into product content.',
-      content: (
-        <>
-          <Visibility visible={showExample('Section header')}>
-            <LumenSectionHeader
-              actions={
+            <LumenText tone="soft">
+              Review accessibility, tokens, and screenshots before publishing the native components.
+            </LumenText>
+            <LumenDivider />
+            <View style={styles.cardFooter}>
+              <LumenBadge tone={saved ? 'success' : 'neutral'}>{saved ? 'Saved' : 'Draft'}</LumenBadge>
+              <View style={styles.row}>
                 <LumenButton
-                  intent="secondary"
+                  intent="quiet"
                   onPress={() => {
                     setSaved(false)
                   }}
                   size="sm"
                 >
-                  Refresh
+                  Discard
                 </LumenButton>
+                <LumenButton
+                  onPress={() => {
+                    setSaved(true)
+                  }}
+                  size="sm"
+                >
+                  Save
+                </LumenButton>
+              </View>
+            </View>
+          </LumenCard>
+        )
+      },
+      {
+        key: 'status',
+        names: ['Status bar', 'Refresh control'],
+        title: 'Status and refresh',
+        description: 'A persistent status line, and the pull-to-refresh control this catalog uses.',
+        content: (
+          <>
+            <LumenStatusBar
+              message={refreshing ? 'Refreshing the catalog' : 'The catalog is up to date'}
+              tone={refreshing ? 'accent' : 'success'}
+              trailing={
+                <LumenText tone="muted" variant="caption">
+                  {componentNames.length} shared
+                </LumenText>
               }
-              count={String(componentNames.length)}
-              subtitle="Shared native contracts"
-              title="Workspace"
             />
-          </Visibility>
-          <Visibility visible={showExample('Stat', 'Gauge')}>
-            <View style={styles.statGrid}>
-              <Visibility visible={showExample('Stat')}>
-                <LumenStat
-                  detail="Across three adapters"
-                  label="Shared components"
-                  trend={{ label: '+6 this release', direction: 'up', tone: 'success' }}
-                  style={styles.statItem}
-                  value={String(componentNames.length)}
-                />
-                <LumenStat detail="All repository gates" label="Verification" style={styles.statItem} value="Passing" />
-              </Visibility>
-              <Visibility visible={showExample('Gauge')}>
-                <View style={styles.statItem} testID="component-gauge">
-                  <LumenGauge label="Platform readiness" tone="success" value={57} valueLabel="57 shared" />
-                  <LumenGauge label="Segmented readiness" tone="success" value={62.5} valueLabel="62.5%" segments={8} />
-                </View>
-              </Visibility>
-            </View>
-          </Visibility>
-          <Visibility visible={showExample('Avatar')}>
-            <View style={styles.row} testID="component-avatar">
-              <LumenAvatar label="Ana Ruiz" size="lg" source={art.portrait} />
-              <LumenAvatar fallback="LU" label="Lumen UI" rounded size="lg" />
-              <LumenAvatar label="Sam Lee" rounded source={art.portrait} />
-              <LumenAvatar fallback="SM" label="Santiago Molina" />
-              <LumenAvatar fallback="AR" label="Ana Ruiz" size="sm" />
-            </View>
-          </Visibility>
-          <Visibility visible={showExample('List row')}>
-            <View testID="component-list-row">
-              <LumenListRow
-                leading={<LumenIcon decorative icon={LumenFolderIconGraphic} />}
-                onPress={() => {
-                  setSelectedListRow('lumen')
-                }}
-                selected={selectedListRow === 'lumen'}
-                trailing={<LumenBadge tone={saved ? 'success' : 'neutral'}>{saved ? 'Saved' : 'Draft'}</LumenBadge>}
-              >
-                <LumenText variant="label">Lumen UI</LumenText>
-                <LumenText tone="muted" variant="caption">
-                  Native design system
-                </LumenText>
-              </LumenListRow>
-              <LumenListRow
-                leading={<LumenAvatar label="Ana Ruiz" size="sm" source={art.portrait} />}
-                onPress={() => {
-                  setSelectedListRow('ana')
-                }}
-                selected={selectedListRow === 'ana'}
-                trailing={
-                  <LumenText tone="muted" variant="caption">
-                    2h
-                  </LumenText>
-                }
-              >
-                <LumenText variant="label">Ana Ruiz</LumenText>
-                <LumenText tone="muted" variant="caption">
-                  Reviewed the release checklist
-                </LumenText>
-              </LumenListRow>
-              <LumenListRow
-                leading={<LumenIcon decorative icon={LumenSettingsIconGraphic} />}
-                onPress={() => {
-                  setSelectedListRow('settings')
-                }}
-                selected={selectedListRow === 'settings'}
-                trailing={<LumenIcon decorative icon={LumenChevronRightIconGraphic} />}
-              >
-                <LumenText variant="label">Workspace settings</LumenText>
-              </LumenListRow>
-              <LumenListRow leading={<LumenIcon decorative icon={LumenArchiveIconGraphic} />}>
-                <LumenText variant="label">Archived projects</LumenText>
-                <LumenText tone="muted" variant="caption">
-                  Static row: no press action
-                </LumenText>
-              </LumenListRow>
-            </View>
-          </Visibility>
-        </>
-      )
-    },
-    {
-      key: 'native-navigation',
-      names: ['Navigation bar', 'Navigation accessory', 'Collapsible navigation bar'],
-      title: 'Native navigation',
-      description:
-        'Controlled destinations, compact accessories, and optional animated visibility for scrolling layouts.',
-      content: (
-        <>
-          <Visibility visible={showExample('Navigation bar')}>
-            <LumenNavigationBar
-              items={demoNavigationItems}
-              onReselect={value => {
-                setLastAction(`Reselected ${value}`)
-              }}
-              onValueChange={setNavigationValue}
-              value={navigationValue}
-            />
-          </Visibility>
-          <Visibility visible={showExample('Navigation accessory')}>
-            <LumenNavigationAccessory>
-              <LumenText variant="label">3 components updated</LumenText>
-            </LumenNavigationAccessory>
-          </Visibility>
-          <Visibility visible={showExample('Collapsible navigation bar')}>
-            <LumenCollapsibleNavigationBar
-              accessory={<LumenText variant="caption">Gallery sync complete</LumenText>}
-              items={demoNavigationItems}
-              onReselect={value => {
-                setLastAction(`Reselected ${value}`)
-              }}
-              onValueChange={setNavigationValue}
-              value={navigationValue}
-              visible={navigationVisible}
-            />
-            <LumenButton
-              intent="quiet"
-              onPress={() => {
-                setNavigationVisible(previous => !previous)
-              }}
-              size="sm"
-            >
-              {navigationVisible ? 'Hide navigation' : 'Show navigation'}
+            <LumenButton disabled={refreshing} intent="quiet" onPress={refreshCatalog} size="sm">
+              Simulate refresh
             </LumenButton>
-          </Visibility>
-        </>
-      )
-    },
-    ...catalogParityExamples.map(({ Component, description, name, slug }) => ({
-      content: (
-        <View testID={`component-${slug}`}>
-          <Component />
-        </View>
-      ),
-      description,
-      key: slug,
-      names: [name],
-      title: name
-    }))
-  ]
+          </>
+        )
+      },
+      {
+        key: 'progress',
+        names: ['Progress'],
+        title: 'Progress',
+        description: 'Progress exposes its value to assistive technology.',
+        content: (
+          <>
+            <View style={styles.progressLabel}>
+              <LumenText variant="label">Documentation coverage</LumenText>
+              <LumenText tone="muted">86%</LumenText>
+            </View>
+            <LumenProgress label="Documentation coverage" segments={8} value={86} />
+          </>
+        )
+      },
+      {
+        key: 'content-states',
+        names: ['Skeleton', 'Disclosure'],
+        title: 'Content states',
+        description: 'Loading placeholders stay quiet, while disclosures expose controlled expanded state.',
+        content: (
+          <>
+            <Visibility visible={showExample('Skeleton')}>
+              <View style={styles.row}>
+                <LumenSkeleton height={44} shape="circle" width={44} />
+                <View style={{ flex: 1, gap: theme.spacing.sm }}>
+                  <LumenSkeleton height={16} label="Loading profile" width="72%" />
+                  <LumenSkeleton height={12} width="48%" />
+                </View>
+              </View>
+            </Visibility>
+            <Visibility visible={showExample('Disclosure')}>
+              <LumenDisclosure
+                description="Press the header to verify native expanded state."
+                expanded={detailsExpanded}
+                onExpandedChange={setDetailsExpanded}
+                title="Implementation notes"
+              >
+                <LumenText tone="soft">Each adapter owns its native rendering and focus behavior.</LumenText>
+              </LumenDisclosure>
+            </Visibility>
+          </>
+        )
+      },
+      {
+        key: 'error-state',
+        names: ['Error state'],
+        title: 'Error state',
+        description: 'A recoverable error with application-owned actions and a safe support reference.',
+        content: (
+          <LumenErrorState
+            actions={
+              <>
+                <LumenButton onPress={clearCatalogFocus}>Try again</LumenButton>
+                <LumenButton
+                  intent="secondary"
+                  onPress={() => {
+                    openExternalURL('https://lumen.santi020k.com/docs/react-native')
+                  }}
+                >
+                  Open help
+                </LumenButton>
+              </>
+            }
+            description="The project service returned an error. Your changes are safe on this device."
+            kind="error"
+            reference="REQ-4F82"
+            testID="component-error-state"
+            title="Could not load projects"
+          />
+        )
+      },
+      {
+        key: 'empty-state',
+        names: ['Empty state'],
+        title: 'Empty state',
+        description: 'A recoverable empty collection that fills with a sample result and resets on demand.',
+        content: <EmptyStateExample />
+      },
+      {
+        key: 'charts',
+        names: chartNames,
+        title: 'Data visualization',
+        description: 'Tokenized plots include a factual accessibility summary and readable fallback data.',
+        content: <ChartExamples isVisible={isVisible} />
+      },
+      {
+        key: 'data-display',
+        names: ['Avatar', 'List row', 'Stat', 'Section header', 'Gauge'],
+        title: 'Data display',
+        description: 'Identity, metrics, and structured rows compose into product content.',
+        content: (
+          <>
+            <Visibility visible={showExample('Section header')}>
+              <LumenSectionHeader
+                actions={
+                  <LumenButton
+                    intent="secondary"
+                    onPress={() => {
+                      setSaved(false)
+                    }}
+                    size="sm"
+                  >
+                    Refresh
+                  </LumenButton>
+                }
+                count={String(componentNames.length)}
+                subtitle="Shared native contracts"
+                title="Workspace"
+              />
+            </Visibility>
+            <Visibility visible={showExample('Stat', 'Gauge')}>
+              <View style={styles.statGrid}>
+                <Visibility visible={showExample('Stat')}>
+                  <LumenStat
+                    detail="Across three adapters"
+                    label="Shared components"
+                    trend={{ label: '+6 this release', direction: 'up', tone: 'success' }}
+                    style={styles.statItem}
+                    value={String(componentNames.length)}
+                  />
+                  <LumenStat
+                    detail="All repository gates"
+                    label="Verification"
+                    style={styles.statItem}
+                    value="Passing"
+                  />
+                </Visibility>
+                <Visibility visible={showExample('Gauge')}>
+                  <View style={styles.statItem} testID="component-gauge">
+                    <LumenGauge label="Platform readiness" tone="success" value={57} valueLabel="57 shared" />
+                    <LumenGauge
+                      label="Segmented readiness"
+                      tone="success"
+                      value={62.5}
+                      valueLabel="62.5%"
+                      segments={8}
+                    />
+                  </View>
+                </Visibility>
+              </View>
+            </Visibility>
+            <Visibility visible={showExample('Avatar')}>
+              <View style={styles.row} testID="component-avatar">
+                <LumenAvatar label="Ana Ruiz" size="lg" source={art.portrait} />
+                <LumenAvatar fallback="LU" label="Lumen UI" rounded size="lg" />
+                <LumenAvatar label="Sam Lee" rounded source={art.portrait} />
+                <LumenAvatar fallback="SM" label="Santiago Molina" />
+                <LumenAvatar fallback="AR" label="Ana Ruiz" size="sm" />
+              </View>
+            </Visibility>
+            <Visibility visible={showExample('List row')}>
+              <View testID="component-list-row">
+                <LumenListRow
+                  leading={<LumenIcon decorative icon={LumenFolderIconGraphic} />}
+                  onPress={() => {
+                    setSelectedListRow('lumen')
+                  }}
+                  selected={selectedListRow === 'lumen'}
+                  trailing={<LumenBadge tone={saved ? 'success' : 'neutral'}>{saved ? 'Saved' : 'Draft'}</LumenBadge>}
+                >
+                  <LumenText variant="label">Lumen UI</LumenText>
+                  <LumenText tone="muted" variant="caption">
+                    Native design system
+                  </LumenText>
+                </LumenListRow>
+                <LumenListRow
+                  leading={<LumenAvatar label="Ana Ruiz" size="sm" source={art.portrait} />}
+                  onPress={() => {
+                    setSelectedListRow('ana')
+                  }}
+                  selected={selectedListRow === 'ana'}
+                  trailing={
+                    <LumenText tone="muted" variant="caption">
+                      2h
+                    </LumenText>
+                  }
+                >
+                  <LumenText variant="label">Ana Ruiz</LumenText>
+                  <LumenText tone="muted" variant="caption">
+                    Reviewed the release checklist
+                  </LumenText>
+                </LumenListRow>
+                <LumenListRow
+                  leading={<LumenIcon decorative icon={LumenSettingsIconGraphic} />}
+                  onPress={() => {
+                    setSelectedListRow('settings')
+                  }}
+                  selected={selectedListRow === 'settings'}
+                  trailing={<LumenIcon decorative icon={LumenChevronRightIconGraphic} />}
+                >
+                  <LumenText variant="label">Workspace settings</LumenText>
+                </LumenListRow>
+                <LumenListRow leading={<LumenIcon decorative icon={LumenArchiveIconGraphic} />}>
+                  <LumenText variant="label">Archived projects</LumenText>
+                  <LumenText tone="muted" variant="caption">
+                    Static row: no press action
+                  </LumenText>
+                </LumenListRow>
+              </View>
+            </Visibility>
+          </>
+        )
+      },
+      {
+        key: 'native-navigation',
+        names: ['Navigation bar', 'Navigation accessory', 'Collapsible navigation bar'],
+        title: 'Native navigation',
+        description:
+          'Controlled destinations, compact accessories, and optional animated visibility for scrolling layouts.',
+        content: (
+          <>
+            <Visibility visible={showExample('Navigation bar')}>
+              <LumenNavigationBar
+                items={demoNavigationItems}
+                onReselect={value => {
+                  setLastAction(`Reselected ${value}`)
+                }}
+                onValueChange={setNavigationValue}
+                value={navigationValue}
+              />
+            </Visibility>
+            <Visibility visible={showExample('Navigation accessory')}>
+              <LumenNavigationAccessory>
+                <LumenText variant="label">3 components updated</LumenText>
+              </LumenNavigationAccessory>
+            </Visibility>
+            <Visibility visible={showExample('Collapsible navigation bar')}>
+              <LumenCollapsibleNavigationBar
+                accessory={<LumenText variant="caption">Gallery sync complete</LumenText>}
+                items={demoNavigationItems}
+                onReselect={value => {
+                  setLastAction(`Reselected ${value}`)
+                }}
+                onValueChange={setNavigationValue}
+                value={navigationValue}
+                visible={navigationVisible}
+              />
+              <LumenButton
+                intent="quiet"
+                onPress={() => {
+                  setNavigationVisible(previous => !previous)
+                }}
+                size="sm"
+              >
+                {navigationVisible ? 'Hide navigation' : 'Show navigation'}
+              </LumenButton>
+            </Visibility>
+          </>
+        )
+      },
+      ...catalogParityExamples.map(({ Component, description, name, slug }) => ({
+        content: (
+          <View testID={`component-${slug}`}>
+            <Component />
+          </View>
+        ),
+        description,
+        key: slug,
+        names: [name],
+        title: name
+      }))
+    ]
   }
 
   const visibleSections = galleryActive

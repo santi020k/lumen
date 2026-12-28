@@ -37,7 +37,10 @@ still follows that app's normal store update process.
 
 The shared App UI catalogs are generated from `registry/native-playground-catalog.json`, which
 maps every shared phone component from the native contract registry into shared discovery
-categories and appends only genuine platform-specific entries. Run
+categories. The Data category also lists nine opt-in summary components under `previewIds`.
+Open **Components → Data** and choose **List** to browse them, or search for a component
+such as **Waffle chart** or **Progress ring**. These previews appear in React Native, SwiftUI
+and Compose without adding entries to the paused ArkUI catalog. Run
 `pnpm run generate:native-playground-catalogs` after changing that source and
 `pnpm run check:native-playground-structure` to verify the shared application structure.
 
