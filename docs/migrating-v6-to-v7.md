@@ -470,7 +470,7 @@ For a single run in a project without TypeScript, add the compiler to the comman
 
 Projects that run `tsc` 7 can use separate development dependencies. Map `typescript` to
 `npm:@typescript/typescript6@~6.0.2` for the compiler API and `typescript-7` to
-`npm:typescript@^7.0.0` for the compiler. Without a compatible API the commands stop at the
+`npm:typescript@~7.1.2` for the compiler. Without a compatible API the commands stop at the
 first source parse and print an install hint.
 
 ### Retired v5 migration

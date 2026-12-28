@@ -115,6 +115,15 @@ describe('Lumen Create file plans', () => {
     }
   )
 
+  it.each(['react', 'elements'] as const)('uses TypeScript 7 and keeps the CLI API in %s', async framework => {
+    const plan = await planLumenProject(createLumenConfig({ framework }))
+    const manifest = plan.files.find(file => file.path === 'package.json')
+
+    expect(manifest?.source).toContain('"typescript": "npm:@typescript/typescript6@~6.0.2"')
+
+    expect(manifest?.source).toContain('"typescript-7": "npm:typescript@~7.1.2"')
+  })
+
   it('matches React to React DOM on the web and uses their published type versions', async () => {
     const plan = await planLumenProject(createLumenConfig({ framework: 'react' }))
     const manifest = plan.files.find(file => file.path === 'package.json')
@@ -151,6 +160,10 @@ describe('Lumen Create file plans', () => {
     expect(file?.source).toContain('"react-native": "0.88.2"')
 
     expect(file?.source).toContain('"typescript": "~6.0.3"')
+
+    expect(file?.source).toContain('"typescript-7": "npm:typescript@~7.1.2"')
+
+    expect(file?.source).toContain('"typecheck": "node node_modules/typescript-7/bin/tsc --noEmit"')
 
     expect(file?.source).toContain('"@types/react": "19.3.4"')
 

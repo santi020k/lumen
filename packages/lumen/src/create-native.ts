@@ -18,7 +18,8 @@ export const lumenStarterToolchains = {
   reactNative: '0.88.2',
   svg: '15.16.0',
   safeArea: '~5.11.1',
-  typescript: '~6.0.3',
+  expoTypescript: '~6.0.3',
+  typescript7: 'npm:typescript@~7.1.2',
   react: '19.3.1',
   reactTypes: '19.3.4',
   reactDomTypes: '19.3.0',
@@ -81,7 +82,13 @@ const expoFiles = (config: LumenCreateConfig, release: LumenStarterRelease): Lum
         version: '0.0.0',
         private: true,
         main: 'index.ts',
-        scripts: { dev: 'expo start', ios: 'expo run:ios', android: 'expo run:android', typecheck: 'tsc --noEmit' },
+        scripts: {
+          dev: 'expo start',
+          ios: 'expo run:ios',
+          android: 'expo run:android',
+          // Both packages ship a `tsc` bin, so call TypeScript 7 by path.
+          typecheck: 'node node_modules/typescript-7/bin/tsc --noEmit'
+        },
         dependencies: {
           '@santi020k/lumen-react-native': release.npm['@santi020k/lumen-react-native'],
           expo: lumenStarterToolchains.expo,
@@ -92,7 +99,8 @@ const expoFiles = (config: LumenCreateConfig, release: LumenStarterRelease): Lum
         },
         devDependencies: {
           '@types/react': lumenStarterToolchains.reactTypes,
-          typescript: lumenStarterToolchains.typescript
+          typescript: lumenStarterToolchains.expoTypescript,
+          'typescript-7': lumenStarterToolchains.typescript7
         }
       })
     },

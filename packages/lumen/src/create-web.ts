@@ -104,7 +104,9 @@ const viteManifest = (config: LumenCreateConfig, release: LumenStarterRelease): 
     },
     devDependencies: {
       vite: lumenStarterToolchains.vite,
-      typescript: lumenStarterToolchains.typescript,
+      // Keep the compiler API for lumen add and doctor. Only the native compiler provides tsc.
+      typescript: 'npm:@typescript/typescript6@~6.0.2',
+      'typescript-7': lumenStarterToolchains.typescript7,
       ...(config.framework === 'react'
         ? {
             '@types/react': lumenStarterToolchains.reactTypes,
