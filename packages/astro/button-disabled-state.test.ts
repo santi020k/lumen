@@ -92,7 +92,10 @@ describe('Button disabled state', () => {
       'dashed',
       'raised',
       'wave',
-      'iris'
+      'iris',
+      'orbit',
+      'shine',
+      'launch'
     ]) {
       const disabled = await startTag({ disabled: true, variant })
 
@@ -141,12 +144,15 @@ describe('Button disabled state', () => {
     expect(tag).not.toContain('ui-button--pill')
   })
 
-  it.each(['soft', 'dashed', 'raised', 'wave', 'iris'])('maps the %s variant to its class', async variant => {
-    const tag = await startTag({ variant })
+  it.each(['soft', 'dashed', 'raised', 'wave', 'iris', 'orbit', 'shine', 'launch'])(
+    'maps the %s variant to its class',
+    async variant => {
+      const tag = await startTag({ variant })
 
-    expect(tag).toContain(`ui-button--${variant}`)
-    expect(tag).not.toContain('ui-button--default ')
-  })
+      expect(tag).toContain(`ui-button--${variant}`)
+      expect(tag).not.toContain('ui-button--default ')
+    }
+  )
 
   it('adds the pill shape after the size without leaking the prop', async () => {
     const tag = await startTag({ shape: 'pill', size: 'sm', variant: 'raised' })

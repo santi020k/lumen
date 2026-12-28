@@ -26,10 +26,13 @@ type ButtonVariant =
   | 'destructive'
   | 'ghost'
   | 'iris'
+  | 'launch'
   | 'link'
+  | 'orbit'
   | 'outline'
   | 'raised'
   | 'secondary'
+  | 'shine'
   | 'soft'
   | 'wave'
 
