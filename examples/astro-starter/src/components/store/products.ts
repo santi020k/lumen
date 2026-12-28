@@ -136,3 +136,86 @@ export const products: readonly Product[] = [
 
 /** Sample store policy. The bag shows progress toward it; your provider should calculate shipping. */
 export const freeShippingThreshold = 150
+
+export const findProduct = (id: string): Product | undefined => products.find(product => product.id === id)
+
+const finishValues: ReadonlySet<string> = new Set(finishes.map(finish => finish.value))
+
+export const isProductFinish = (value: unknown): value is ProductFinish =>
+  typeof value === 'string' && finishValues.has(value)
+
+export const finishLabel = (finish: ProductFinish): string =>
+  finishes.find(item => item.value === finish)?.label ?? finish
+
+/**
+ * The bag's key for one product in one finish. The default finish keeps the bare product id, so bags saved
+ * before finishes were variants still open; other finishes add `:finish`, such as `arc:gallery`.
+ */
+export const cartLineId = (product: Pick<Product, 'finish' | 'id'>, finish: ProductFinish = product.finish): string =>
+  finish === product.finish ? product.id : `${product.id}:${finish}`
+
+/** Splits a bag key into its product id and finish. Returns `undefined` for anything else. */
+export const parseCartLineId = (
+  value: string
+): { productId: string; finish: ProductFinish | undefined } | undefined => {
+  const separator = value.indexOf(':')
+
+  if (separator < 0) return value === '' ? undefined : { productId: value, finish: undefined }
+
+  const productId = value.slice(0, separator)
+  const finish = value.slice(separator + 1)
+
+  return productId !== '' && isProductFinish(finish) ? { productId, finish } : undefined
+}
+
+/** Up to `limit` other products: the same category first, then the rest of the catalog in order. */
+export const relatedProducts = (product: Product, limit = 3, catalog: readonly Product[] = products): Product[] => {
+  const others = catalog.filter(item => item.id !== product.id)
+
+  return [
+    ...others.filter(item => item.category === product.category),
+    ...others.filter(item => item.category !== product.category)
+  ].slice(0, limit)
+}
+
+/** One frame of a product page's gallery, drawn with `ProductArt`. */
+export interface ProductGalleryFrame {
+  id: string
+  art: ProductArtKind
+  /** `detail` crops in on the object; `full` shows the whole scene. */
+  view: 'detail' | 'full'
+  /** Frames of the product follow the chosen finish. A companion piece keeps its own. */
+  follows: boolean
+  finish: ProductFinish
+  label: string
+}
+
+/** The product in full, a close crop, and the first related piece it pairs with. */
+export const productGallery = (product: Product, catalog: readonly Product[] = products): ProductGalleryFrame[] => {
+  const name = product.name.toLowerCase()
+  const companion = relatedProducts(product, 1, catalog)[0]
+
+  return [
+    { id: 'full', art: product.art, view: 'full', follows: true, finish: product.finish, label: `The ${name}` },
+    {
+      id: 'detail',
+      art: product.art,
+      view: 'detail',
+      follows: true,
+      finish: product.finish,
+      label: `A closer look at the ${name}`
+    },
+    ...(companion
+      ? [
+          {
+            id: 'pair',
+            art: companion.art,
+            view: 'full',
+            follows: false,
+            finish: companion.finish,
+            label: `Pairs well with the ${companion.name.toLowerCase()}`
+          } as const
+        ]
+      : [])
+  ]
+}

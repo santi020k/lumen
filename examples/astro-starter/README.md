@@ -113,8 +113,13 @@ a message instead of publishing the wrong pages.
 Any subset of templates works, including a portfolio or blog on its own. Left-out templates
 keep their files in `src/` but get no route, navigation link, command menu entry, social card,
 or sitemap entry. Links to them disappear too: without the blog, the portfolio drops its
-latest writing and the feed is not built. Without the landing page, `/` redirects to the home
-template. Add a template back to `templates` to publish it again.
+latest writing and the feed is not built. Add a template back to `templates` to publish it again.
+
+Choose just one template in setup to serve it at `/`. Product pages then use `/products/<id>`,
+case studies use `/work/<case-study>` and posts use `/posts/<post>`. For example, a portfolio-only
+site has `"templates": ["portfolio"]` and `"home": "portfolio"`. When you select several
+templates without the landing page, `/` redirects to the chosen home template. Restart the dev
+server after changing the selection.
 
 ### Check before launch
 
@@ -207,19 +212,19 @@ compatibility with the installed packages before using the Astro examples.
 
 ## Choose a template
 
-| Route        | Source                                        | What it shows                                                                                                                               |
-| ------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`          | `src/components/Landing.astro`                | Launch page with template previews, a live theme gallery, a brand palette builder, sample pricing, an FAQ, and a download CTA               |
-| `/ecommerce` | `src/components/Storefront.astro`             | Boutique storefront with a category filter, quick views, toast feedback, a local cart, shipping progress, a demo checkout, and a newsletter |
-| `/dashboard` | `src/components/Dashboard.astro`              | Sheet sidebar, rolling metrics, revenue and category charts for 7, 30, and 90 days, goals, activity, and an order filter                    |
-| `/portfolio` | `src/components/Portfolio.astro`              | Editorial portfolio with project filters, services, experience, testimonials, latest posts, and a demo contact form                         |
-| `/blog`      | `src/components/Blog.astro`, `BlogPost.astro` | Content-collection blog with a featured post, tag filter, reading time, contents, reading progress, and RSS                                 |
+| Route                                   | Source                                                         | What it shows                                                                                                                               |
+| --------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                     | `src/components/Landing.astro`                                 | Launch page with template previews, a live theme gallery, a brand palette builder, sample pricing, an FAQ, and a download CTA               |
+| `/ecommerce`, `/ecommerce/<id>`         | `src/components/Storefront.astro`, `store/ProductDetail.astro` | Boutique storefront with a category filter, quick views, toast feedback, a local cart, shipping progress, a demo checkout, and a newsletter |
+| `/dashboard`                            | `src/components/Dashboard.astro`                               | Sheet sidebar, rolling metrics, revenue and category charts for 7, 30, and 90 days, goals, activity, and an order filter                    |
+| `/portfolio`, `/portfolio/<case-study>` | `src/components/Portfolio.astro`, `portfolio/CaseStudy.astro`  | Editorial portfolio with project filters, Markdown case studies, services, experience, testimonials, latest posts, and a demo contact form  |
+| `/blog`, `/blog/<post>`                 | `src/components/Blog.astro`, `BlogPost.astro`                  | Content-collection blog with a featured post, tag filter, reading time, contents, reading progress, and RSS                                 |
 
 Each template route in `src/routes/` wraps one template in `src/Starter.astro`.
 `astro.config.mjs` adds only the selected ones; your own pages in `src/pages/` always build. Direct imports such as
 `@santi020k/lumen-astro/components/Hero` keep component CSS tied to the pages that use it.
-Sample data sits at the top of each template, or in
-`src/components/dashboard/data.ts` for the dashboard.
+Sample data sits at the top of each template, in `src/components/store/products.ts` for the store,
+or in `src/components/dashboard/data.ts` for the dashboard.
 
 Choose the published templates with `npm run setup` or `templates` in `site.config.json`;
 see [Set up your site](#set-up-your-site). Left-out templates keep their source, so you can
@@ -245,9 +250,10 @@ src/
                           Document, header, footer, theme picker, and the Lumen runtime
   components/             One component per template, plus their parts
   content/blog/           Markdown posts
-  content.config.ts       Blog schema
-  lib/                    Site config, post queries, RSS feed, and shared style imports
-  pages/                  Home route, 404 page, social cards, robots.txt, and your own pages
+  content/projects/       Markdown portfolio case studies
+  content.config.ts       Blog and project schemas
+  lib/                    Site config, post and project queries, RSS feed, and shared style imports
+  pages/                  404 page, social cards, robots.txt, and your own pages
   routes/                 Template routes and rss.xml, added when selected
   scripts/                Theme, cart, and other small client scripts
   styles/                 starter.css for the shell, one stylesheet per template
@@ -281,6 +287,44 @@ draft: false
 Drafts stay out of the blog, its pages, and the feed. The feed lives at `/rss.xml`. Article footers
 include copy, email and device sharing in development. Set Astro's `site` before building to enable
 those controls with your canonical URLs in production.
+
+## Write case studies
+
+Each Markdown file in `src/content/projects/` is a project card in the portfolio and a case study at
+`/portfolio/<file name>`. `src/content.config.ts` validates its front matter:
+
+```yaml
+---
+title: Form, a quieter kind of commerce
+description: One or two sentences for the card, the page, and search results.
+client: Form
+category: Product # Product, Editorial, or Brand
+year: "2026"
+scope: [Strategy, UX and UI]
+art: storefront # analytics, editorial, identity, or storefront
+role: Lead designer
+duration: 10 weeks
+outcome: We simplified checkout and made returning to favorites a single tap.
+wide: true
+order: 1
+draft: false
+outcomes:
+  - value: 18%
+    label: More visits that reach checkout
+---
+```
+
+Lower `order` values come first. The portfolio filter only offers categories that have a project.
+Drafts stay out of the portfolio, the case studies, and search.
+
+## Product pages
+
+Every product in `src/components/store/products.ts` gets a static page at `/ecommerce/<id>` with a
+gallery, a finish picker, details, and related products from the same category first. Product names
+and quick views link to it. The finishes are variants: each finish is its own line in the bag, and
+the product page, quick views, and storefront share one bag through `src/scripts/cart-store.ts`. Bags
+saved before finishes became variants still open, because the default finish keeps the bare product
+id.
 
 ## Themes
 
@@ -323,9 +367,10 @@ The starter remembers this preference separately from the color mode.
 ## Search, brand colors, and motion
 
 Press ⌘K (Ctrl+K on Windows and Linux) or the header's Search button on any page to open the command
-palette. It jumps to templates and posts, switches theme families, toggles light and dark, and resets
-brand colors. `src/components/CommandMenu.astro` builds its groups from `starterPages`, the blog, and
-`starterThemes`, so new pages and families appear there automatically.
+palette. It jumps to templates, posts, case studies, and products, switches theme families, toggles
+light and dark, and resets brand colors. `src/components/CommandMenu.astro` builds its groups from the
+templates in the build, their collections, and `starterThemes`, so new pages and families appear there
+automatically and removed templates leave no results.
 
 The landing page's brand section uses `createLumenPalette` from `@santi020k/lumen-core`. Choose
 a brand color and an optional custom accent. Turn on **Gradient buttons** to blend the two colors.
@@ -344,10 +389,14 @@ a portfolio project or a product quick view, then add a product to the bag. On t
 change the reporting period to see the numbers and charts update. Choose **Pause motion** or
 enable reduced motion on your device to skip these animations.
 
+Use **Copy theme link** in the footer to share the current page, family, light or dark mode,
+and applied palette. A link previews these choices on that page without replacing the recipient's
+saved settings. The link contains color values only. Lumen recreates the palette in the browser.
+
 ## Sample data
 
 The portfolio identity, posts, products, pricing plans, and dashboard figures are fictional. Replace them before
-publishing. The storefront keeps product ids and quantities in this browser only; connect your
+publishing. The storefront keeps product ids, finishes, and quantities in this browser only; connect your
 commerce provider for checkout, server-validated prices, inventory, shipping, and tax. Forms are
 demos that never send data. The starter adds no analytics, cookies, or third-party requests.
 `npm run check:production` lists what still needs replacing; see [Check before launch](#check-before-launch).
@@ -372,8 +421,9 @@ verify those URLs. Run Lighthouse against the production preview on mobile and d
 metadata, robots and sitemap coverage. For a site under `/studio/`, run
 `npm run audit:site -- https://example.org/studio/` after the build.
 
-[@santi020k/og](https://og.santi020k.com/) generates a 1200 × 630 PNG for each template and
-published post, plus a 180 × 180 Apple touch icon from `src/assets/lumen-icon.svg`.
+[@santi020k/og](https://og.santi020k.com/) generates a 1200 × 630 PNG for each enabled template,
+published post, product and case study. Preview the homepage card at `/og/index.png`. It also
+generates a 180 × 180 Apple touch icon from `src/assets/lumen-icon.svg`.
 Edit `src/pages/og/[...slug].png.ts` to change the design. To override a card, pass an absolute
 `socialImage` URL to `Starter` and supply `socialImageWidth` and `socialImageHeight` for other sizes.
 

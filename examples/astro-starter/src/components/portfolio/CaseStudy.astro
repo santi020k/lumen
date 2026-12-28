@@ -1,0 +1,99 @@
+---
+import '../../styles/portfolio.css'
+
+import { render } from 'astro:content'
+import Breadcrumb from '@santi020k/lumen-astro/components/Breadcrumb'
+import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
+import Container from '@santi020k/lumen-astro/components/Container'
+import Descriptions from '@santi020k/lumen-astro/components/Descriptions'
+import PageNav from '@santi020k/lumen-astro/components/PageNav'
+import Pill from '@santi020k/lumen-astro/components/Pill'
+import Prose from '@santi020k/lumen-astro/components/Prose'
+import Stat from '@santi020k/lumen-astro/components/Stat'
+import StatGroup from '@santi020k/lumen-astro/components/StatGroup'
+import StatLabel from '@santi020k/lumen-astro/components/StatLabel'
+import StatValue from '@santi020k/lumen-astro/components/StatValue'
+
+import { getNextProject, getPublishedProjects, type Project } from '../../lib/projects'
+import { findStarterPage, starterDetailHref, starterHref, starterPageHref } from '../../site'
+import ProjectArt from './ProjectArt.astro'
+
+interface Props {
+  basePath: string
+  project: Project
+}
+
+const { basePath, project } = Astro.props
+const { title, description, client, category, year, scope, art, role, duration, outcomes } = project.data
+const { Content } = await render(project.entry)
+const next = getNextProject(await getPublishedProjects(), project.id)
+
+// Case studies only exist in builds with the portfolio; the fallback keeps the type simple.
+const portfolioHref = starterPageHref(basePath, 'portfolio') ?? starterHref(basePath, findStarterPage('portfolio').path)
+
+const facts = [
+  { label: 'Client', value: client },
+  { label: 'Year', value: year },
+  ...(role ? [{ label: 'Role', value: role }] : []),
+  ...(duration ? [{ label: 'Duration', value: duration }] : [])
+]
+---
+
+<Container as="article" size="lg" class="starter-case" aria-labelledby="case-title">
+  <Breadcrumb
+    class="starter-case-trail"
+    items={[
+      { label: 'Portfolio', href: portfolioHref },
+      { label: 'Selected work', href: `${portfolioHref}#selected-work` },
+      { label: title }
+    ]}
+  />
+  <header class="starter-case-header">
+    <p class="starter-folio-project-meta">
+      <span>{category}</span>
+      <span aria-hidden="true">·</span>
+      <span>{client}</span>
+      <span aria-hidden="true">·</span>
+      <span>{year}</span>
+    </p>
+    <h1 id="case-title">{title}</h1>
+    <p class="starter-case-lede">{description}</p>
+    {scope.length > 0 && (
+      <ul class="starter-folio-tags" aria-label={`Scope of ${title}`}>
+        {scope.map(item => (
+          <li>
+            <Pill variant="outline">{item}</Pill>
+          </li>
+        ))}
+      </ul>
+    )}
+  </header>
+  <ProjectArt id={`case-art-${project.id}`} kind={art} />
+  {outcomes.length > 0 && (
+    <StatGroup aria-label="Results" class="starter-case-outcomes">
+      {outcomes.map(outcome => (
+        <Stat variant="bare">
+          <StatValue>{outcome.value}</StatValue>
+          <StatLabel>{outcome.label}</StatLabel>
+        </Stat>
+      ))}
+    </StatGroup>
+  )}
+  <div class="starter-case-layout">
+    <aside class="starter-case-facts" aria-label="Project details">
+      <Descriptions items={facts} />
+    </aside>
+    <Prose appearance="editorial" class="starter-case-body">
+      <Content />
+    </Prose>
+  </div>
+  <footer class="starter-case-footer">
+    <ButtonLink href={`${portfolioHref}#contact`} showArrow>Start a project</ButtonLink>
+    <PageNav
+      class="starter-case-nav"
+      labels={{ label: 'More work', next: 'Next project', previous: 'All projects' }}
+      previous={{ href: `${portfolioHref}#selected-work`, title: 'Selected work' }}
+      {...(next ? { next: { href: starterDetailHref(basePath, 'portfolio', next.id), title: next.data.title } } : {})}
+    />
+  </footer>
+</Container>

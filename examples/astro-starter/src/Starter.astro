@@ -12,6 +12,8 @@ interface CommonProps {
   socialImage?: string | undefined
   socialImageWidth?: number
   socialImageHeight?: number
+  /** Title and description of a detail page, such as a product or case study, inside its template. */
+  detail?: { title: string; description: string } | undefined
 }
 
 /**
@@ -20,7 +22,7 @@ interface CommonProps {
  */
 type Props = CommonProps & ({ page: StarterPageId | 'not-found'; post?: undefined } | { page: 'post'; post: BlogPost })
 
-const { page, post, basePath = '', socialImage, ...layoutProps } = Astro.props
+const { page, post, detail, basePath = '', socialImage, ...layoutProps } = Astro.props
 
 const notFound = {
   title: 'Page not found',
@@ -28,11 +30,12 @@ const notFound = {
 }
 
 const pageMeta = page === 'not-found' || page === 'post' ? undefined : findStarterPage(page)
-const meta = post?.data ?? pageMeta ?? notFound
-const slug = post ? `blog/${post.id}` : pageMeta?.path
+const meta = post?.data ?? detail ?? pageMeta ?? notFound
+// Mirror the route in /og, including nested articles and detail pages. Templates left out of the build get none.
+const path = Astro.url.pathname.slice(basePath.length).split('/').filter(Boolean).join('/')
 const preview =
-  Astro.site && slug !== undefined
-    ? new URL(starterHref(basePath, `og/${slug || 'index'}.png`), Astro.site).href
+  Astro.site && page !== 'not-found' && (post !== undefined || pageMeta !== undefined)
+    ? new URL(starterHref(basePath, `og/${path || 'index'}.png`), Astro.site).href
     : undefined
 ---
 

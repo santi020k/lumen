@@ -11,8 +11,10 @@ import Kbd from '@santi020k/lumen-astro/components/Kbd'
 import VisuallyHidden from '@santi020k/lumen-astro/components/VisuallyHidden'
 
 import { formatPostDate, getPublishedPosts, postDateTime } from '../lib/posts'
+import { getPublishedProjects } from '../lib/projects'
 import { starterThemes } from '../scripts/themes'
-import { type StarterPageId, starterHref, starterPages } from '../site'
+import { isStarterPageEnabled, type StarterPageId, starterDetailHref, starterHref, starterPages } from '../site'
+import { products } from './store/products'
 
 interface Props {
   /** Root-relative prefix of every starter link, without a trailing slash. */
@@ -21,7 +23,36 @@ interface Props {
 
 const { basePath } = Astro.props
 
-const posts = await getPublishedPosts()
+// Search only offers what this build publishes, so a removed template leaves no dead result.
+const posts = isStarterPageEnabled('blog') ? await getPublishedPosts() : []
+const projects = isStarterPageEnabled('portfolio') ? await getPublishedProjects() : []
+const storeProducts = isStarterPageEnabled('ecommerce') ? products : []
+
+/** Case studies and products, listed after the posts. */
+const detailGroups = [
+  {
+    id: 'projects',
+    heading: 'Case studies',
+    icon: 'briefcase',
+    items: projects.map(project => ({
+      id: project.id,
+      label: project.data.title,
+      meta: project.data.client,
+      href: starterDetailHref(basePath, 'portfolio', project.id)
+    }))
+  },
+  {
+    id: 'products',
+    heading: 'Products',
+    icon: 'shopping-bag',
+    items: storeProducts.map(product => ({
+      id: product.id,
+      label: product.name,
+      meta: product.category,
+      href: starterDetailHref(basePath, 'ecommerce', product.id)
+    }))
+  }
+].filter(group => group.items.length > 0)
 
 const pageIcons: Record<StarterPageId, string> = {
   landing: 'panels-top-left',
@@ -46,7 +77,7 @@ const pageIcons: Record<StarterPageId, string> = {
         class="starter-command-input"
         type="text"
         role="combobox"
-        aria-label="Search templates, posts, themes, and actions"
+        aria-label="Search pages, themes, and actions"
         aria-autocomplete="list"
         aria-controls="starter-command-list"
         aria-expanded="true"
@@ -54,7 +85,7 @@ const pageIcons: Record<StarterPageId, string> = {
         autocapitalize="off"
         spellcheck="false"
         enterkeyhint="go"
-        placeholder="Search pages, posts, themes"
+        placeholder="Search pages and themes"
       />
     </div>
     <!-- The arrow keys scroll the results from the field, so the scroller itself is not a tab stop. -->
@@ -93,7 +124,7 @@ const pageIcons: Record<StarterPageId, string> = {
                   role="option"
                   aria-selected="false"
                   tabindex="-1"
-                  href={starterHref(basePath, `blog/${post.id}`)}
+                  href={starterDetailHref(basePath, 'blog', post.id)}
                 >
                   <Icon name="file-text" decorative />
                   <span class="starter-command-label">{post.data.title}</span>
@@ -106,6 +137,30 @@ const pageIcons: Record<StarterPageId, string> = {
             </div>
           </div>
         )}
+        {detailGroups.map(group => (
+          <div class="starter-command-group" role="presentation" data-starter-command-group>
+            <div id={`starter-command-heading-${group.id}`} class="starter-command-heading" aria-hidden="true">
+              {group.heading}
+            </div>
+            <div role="group" aria-labelledby={`starter-command-heading-${group.id}`}>
+              {group.items.map(item => (
+                <a
+                  id={`starter-command-${group.id}-${item.id}`}
+                  class="starter-command-option"
+                  role="option"
+                  aria-selected="false"
+                  tabindex="-1"
+                  href={item.href}
+                >
+                  <Icon name={group.icon} decorative />
+                  <span class="starter-command-label">{item.label}</span>
+                  <span class="starter-command-meta">{item.meta}</span>
+                  <Icon name="check" class="starter-command-check" decorative />
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
         <div class="starter-command-group" role="presentation" data-starter-command-group>
           <div id="starter-command-heading-themes" class="starter-command-heading" aria-hidden="true">Themes</div>
           <div role="group" aria-labelledby="starter-command-heading-themes">
@@ -162,7 +217,7 @@ const pageIcons: Record<StarterPageId, string> = {
       <Empty class="starter-command-empty" variant="compact" hidden data-starter-command-empty>
         <Icon name="search-x" size="lg" decorative />
         <h2>No results for “<span data-starter-command-query></span>”</h2>
-        <p>Try a template, post, or theme name.</p>
+        <p>Try a page or theme name.</p>
       </Empty>
     </div>
   </Command>

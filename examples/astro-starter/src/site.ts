@@ -1,4 +1,11 @@
-import { isFeedEnabled, type TemplateId, templatePaths } from './lib/site-config'
+import {
+  detailPath,
+  isFeedEnabled,
+  type StarterSection,
+  type TemplateId,
+  templatePath,
+  templatePaths
+} from './lib/site-config'
 import { siteSettings } from './lib/site-settings'
 import { defaultStarterTheme, findStarterTheme, starterThemes } from './scripts/themes'
 
@@ -37,7 +44,7 @@ export const site = {
 
 export type StarterPageId = TemplateId
 
-interface StarterPage {
+export interface StarterPage {
   id: StarterPageId
   /** Navigation label. */
   label: string
@@ -100,7 +107,7 @@ export const allStarterPages = [
 export const starterPages: readonly StarterPage[] = siteSettings.templates.flatMap(id => {
   const page = allStarterPages.find(entry => entry.id === id)
 
-  return page ? [{ ...page, label: navigation.labels[id] ?? page.label }] : []
+  return page ? [{ ...page, path: templatePath(siteSettings, id), label: navigation.labels[id] ?? page.label }] : []
 })
 
 export const isStarterPageEnabled = (id: StarterPageId): boolean => siteSettings.templates.includes(id)
@@ -123,3 +130,14 @@ export const starterHref = (basePath: string, path = ''): string => {
 
 /** URL of the home template. Equals the home route unless the landing page is left out. */
 export const starterHomeHref = (basePath: string): string => starterHref(basePath, homePage.path)
+
+export const starterPageHref = (basePath: string, id: StarterPageId): string | undefined =>
+  isStarterPageEnabled(id) ? starterHref(basePath, findStarterPage(id).path) : undefined
+
+export const starterDetailPath = (section: StarterSection): string => detailPath(siteSettings, section)
+
+export const starterDetailHref = (basePath: string, section: StarterSection, slug: string): string =>
+  starterHref(basePath, `${starterDetailPath(section)}/${encodeURIComponent(slug)}`)
+
+export const starterFeedHref = (basePath: string): string | undefined =>
+  site.features.rss ? starterHref(basePath, 'rss.xml') : undefined

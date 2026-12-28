@@ -8,5 +8,5 @@ const basePath = '/starters/astro'
 ---
 
 <Starter basePath={basePath} page="ecommerce" showStarterLinks socialImage={getSocialImageUrl(Astro.url.pathname, Astro.site)}>
-  <Storefront />
+  <Storefront basePath={basePath} />
 </Starter>

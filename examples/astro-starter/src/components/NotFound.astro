@@ -24,13 +24,15 @@ const otherPages = starterPages.filter(page => page.id !== homePage.id)
     kind="not-found"
     layout="page"
   >
-    <nav slot="actions" aria-label="Templates" class="starter-not-found-links">
-      {otherPages.map(page => (
-        <ButtonLink href={starterHref(basePath, page.path)} variant="ghost">
-          {page.label}
-          <Icon name="arrow-right" size="sm" decorative />
-        </ButtonLink>
-      ))}
-    </nav>
+    {otherPages.length > 0 && (
+      <nav slot="actions" aria-label="Templates" class="starter-not-found-links">
+        {otherPages.map(page => (
+          <ButtonLink href={starterHref(basePath, page.path)} variant="ghost">
+            {page.label}
+            <Icon name="arrow-right" size="sm" decorative />
+          </ButtonLink>
+        ))}
+      </nav>
+    )}
   </ErrorState>
 </Container>

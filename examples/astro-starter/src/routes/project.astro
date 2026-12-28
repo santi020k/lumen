@@ -1,0 +1,24 @@
+---
+import type { GetStaticPaths } from 'astro'
+
+import CaseStudy from '../components/portfolio/CaseStudy.astro'
+import { getPublishedProjects, type Project } from '../lib/projects'
+import Starter from '../Starter.astro'
+
+export const getStaticPaths = (async () =>
+  (await getPublishedProjects()).map(project => ({
+    params: { slug: project.id },
+    props: { project }
+  }))) satisfies GetStaticPaths
+
+interface Props {
+  project: Project
+}
+
+const { project } = Astro.props
+const basePath = import.meta.env.BASE_URL.replace(/\/$/u, '')
+---
+
+<Starter basePath={basePath} detail={project.data} page="portfolio">
+  <CaseStudy basePath={basePath} project={project} />
+</Starter>

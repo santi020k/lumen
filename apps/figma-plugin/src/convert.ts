@@ -60,6 +60,17 @@ const recipeHints = (imports: ReadonlySet<string>, { platform = 'astro', version
       )
   }
 
+  if (version === '7.2.0') {
+    if (platform === 'react' && imports.has('Field'))
+      hints.push(
+        'For multi-step forms, review the recoverable-form recipe for drafts and retry. Decide which values are safe to store before enabling persistence.'
+      )
+    if (['ScrollReveal', 'RevealGroup', 'SplitText', 'ViewProgress'].some(name => imports.has(name)))
+      hints.push(
+        'Use ViewProgress for scroll-linked sections and SplitText for heading effects only when the design calls for them. Keep anchor jumps readable and honor reduced motion during playback.'
+      )
+  }
+
   return hints
 }
 
@@ -290,7 +301,7 @@ export const analyzeSelection = (selection: DesignNode, target: ExportTarget = d
   const deprecated = (node: DesignNode, name: string) => {
     const message = deprecationMessage(name, target.version)
 
-    if (message) issue(node, message)
+    if (message) issue(node, message, 'review', true)
 
     return message !== null
   }
@@ -298,6 +309,20 @@ export const analyzeSelection = (selection: DesignNode, target: ExportTarget = d
   // The name comes from the catalog constant, never from the design, so it is safe inside a comment.
   const cataloged = (node: DesignNode, name: CatalogName) => {
     issue(node, catalogMatchMessage(name), 'verified')
+
+    // Only trusted library keys reach this branch. Never guess a motion contract from a layer name.
+    if (target.version === '7.2.0') {
+      const [child] = node.children
+      if (name === 'SplitText' && node.children.length === 1 && child?.type === 'TEXT' && child.text) {
+        issue(node, 'Review the heading level and reveal timing. Keep the full text readable with reduced motion.')
+        return elements ? tag(name, '', markup.text(child.text)) : tag(name, ` text=${attr(child.text)}`)
+      }
+
+      if (name === 'ViewProgress' && node.children.length > 0) {
+        issue(node, 'Connect --ui-view-progress to the section styles. Check the resting state with reduced motion.')
+        return tag(name, '', node.children.map(render).join('\n'))
+      }
+    }
 
     if (deprecated(node, name))
       return comment(`${name} placeholder: ${name} is deprecated. Use its replacement from the AI handoff.`)

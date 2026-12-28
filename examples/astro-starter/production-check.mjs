@@ -45,10 +45,18 @@ const templateFiles = {
     'src/components/ProductArt.astro',
     'src/components/store/',
     'src/scripts/cart.ts',
+    'src/scripts/cart-store.ts',
+    'src/scripts/product.ts',
+    'src/routes/product.astro',
     'src/scripts/storefront-hero.ts'
   ],
   dashboard: ['src/components/Dashboard.astro', 'src/components/dashboard/', 'src/scripts/dashboard.ts'],
-  portfolio: ['src/components/Portfolio.astro', 'src/components/portfolio/'],
+  portfolio: [
+    'src/components/Portfolio.astro',
+    'src/components/portfolio/',
+    'src/content/projects/',
+    'src/routes/project.astro'
+  ],
   blog: ['src/components/Blog.astro', 'src/components/BlogPost.astro', 'src/components/blog/', 'src/content/blog/']
 }
 

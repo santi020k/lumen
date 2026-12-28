@@ -6,7 +6,7 @@ import type { PluginResult } from '../../apps/figma-plugin/src/model.js'
 
 const result: PluginResult = {
   target: 'astro',
-  lumenVersion: '7.1.0',
+  lumenVersion: '7.2.0',
   selectionName: 'Onboarding form',
   code: '<main>Workspace</main>',
   layout: '<html lang="en"><slot /></html>',
@@ -112,7 +112,7 @@ test('branded setup and all step actions fit a narrow panel', async ({ page }) =
   await page.evaluate(value => {
     window.postMessage({ pluginMessage: { type: 'result', result: value } }, '*')
   }, result)
-  await expect(page.getByText('Astro · 7.1.0 · santi020k Dark')).toBeVisible()
+  await expect(page.getByText('Astro · 7.2.0 · santi020k Dark')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Back to setup' })).toBeInViewport({ ratio: 1 })
   await page.getByRole('button', { name: 'Open handoff' }).click()
   await expect(page.getByRole('button', { name: 'Save layout' })).toBeInViewport({ ratio: 1 })
@@ -120,8 +120,29 @@ test('branded setup and all step actions fit a narrow panel', async ({ page }) =
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true)
 })
 
-test('a retained Lumen 7.0.0 result keeps its own version in the review', async ({ page }) => {
-  await openReview(page, { ...result, lumenVersion: '7.0.0' })
-  await expect(page.getByText(/^Lumen 7\.0\.0 ·/u)).toBeVisible()
-  await expect(page.getByText(/· 7\.0\.0 ·/u)).toBeVisible()
+for (const [version, pattern] of [
+  ['7.1.0', '7\\.1\\.0'],
+  ['7.0.0', '7\\.0\\.0']
+] as const)
+  test(`a retained Lumen ${version} result keeps its own version in the review`, async ({ page }) => {
+    await openReview(page, { ...result, lumenVersion: version })
+    await expect(page.getByText(new RegExp(`^Lumen ${pattern} ·`, 'u'))).toBeVisible()
+    await expect(page.getByText(new RegExp(`· ${pattern} ·`, 'u'))).toBeVisible()
+  })
+
+test('locating a layer preserves the review when Figma reports a notice', async ({ page }) => {
+  await openReview(page)
+  await page.evaluate(() => {
+    window.addEventListener(
+      'message',
+      (event: MessageEvent<{ pluginMessage?: { type?: string; nodeId?: string } }>) => {
+        if (event.data?.pluginMessage?.type === 'locate' && event.data.pluginMessage.nodeId === 'drawing') {
+          window.postMessage({ pluginMessage: { type: 'notice', message: 'Layer moved.' } }, '*')
+        }
+      }
+    )
+  })
+  await page.getByRole('button', { name: 'Drawing · Locate in Figma' }).click()
+  await expect(page.getByRole('status')).toHaveText('Layer moved.')
+  await expect(page.getByRole('heading', { name: 'Design review' })).toBeVisible()
 })

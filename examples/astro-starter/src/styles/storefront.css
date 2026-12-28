@@ -977,6 +977,113 @@
   }
 }
 
+/* Product pages */
+.starter-quick-view-more {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.25rem;
+}
+
+.starter-pdp {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+
+.starter-pdp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.starter-pdp-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+}
+
+.starter-pdp-frame:first-child {
+  grid-column: 1 / -1;
+}
+
+.starter-pdp-frame figure {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.starter-pdp-frame .starter-product-art {
+  aspect-ratio: 1;
+}
+
+.starter-pdp-frame:first-child .starter-product-art {
+  aspect-ratio: 4 / 3.4;
+}
+
+/* The close crop enlarges the object around its middle. */
+.starter-pdp-frame[data-view="detail"] svg {
+  transform: scale(1.7);
+  transform-origin: 50% 52%;
+}
+
+.starter-pdp-details {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.starter-pdp-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.starter-pdp-heading h1 {
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.starter-pdp-price {
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.starter-pdp-story {
+  max-width: 48ch;
+  color: hsl(var(--ink-soft));
+}
+
+.starter-pdp-option {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.starter-pdp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.starter-pdp-add {
+  flex: 1 1 12rem;
+}
+
+@media (min-width: 56rem) {
+  .starter-pdp-layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  .starter-pdp-details {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
 /* Motion stays last: its hover selector is the most specific rule for the artwork. */
 @media (prefers-reduced-motion: no-preference) {
   .starter-product-media svg {

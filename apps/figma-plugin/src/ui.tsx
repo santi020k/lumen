@@ -5,6 +5,12 @@ mountPanel({
   analyze: target => {
     parent.postMessage({ pluginMessage: { type: 'analyze', ...target } }, '*')
   },
+  locate: nodeId => {
+    parent.postMessage({ pluginMessage: { type: 'locate', nodeId } }, '*')
+  },
+  remember: target => {
+    parent.postMessage({ pluginMessage: { type: 'remember', target } }, '*')
+  },
   subscribe: listener => {
     const receive = (event: MessageEvent<unknown>) => {
       // Desktop sends from the editor through a nested sandbox iframe.

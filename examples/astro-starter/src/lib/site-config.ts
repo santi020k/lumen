@@ -319,3 +319,14 @@ export const resolveSiteConfig = (raw: unknown): ResolvedSiteConfig => {
 /** The feed exists only with the blog selected and RSS turned on. */
 export const isFeedEnabled = (config: ResolvedSiteConfig): boolean =>
   config.features.rss && config.templates.includes('blog')
+
+/** A single selected template owns the home URL. Multi-template sites keep their named paths. */
+export const templatePath = (config: ResolvedSiteConfig, id: TemplateId): string =>
+  config.templates.length === 1 && config.home === id ? '' : templatePaths[id]
+
+export type StarterSection = 'blog' | 'ecommerce' | 'portfolio'
+
+const rootDetails = { blog: 'posts', ecommerce: 'products', portfolio: 'work' } as const
+
+export const detailPath = (config: ResolvedSiteConfig, section: StarterSection): string =>
+  templatePath(config, section) || rootDetails[section]

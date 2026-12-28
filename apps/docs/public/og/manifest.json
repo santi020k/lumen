@@ -15794,6 +15794,108 @@
       "pathname": "/starters/astro/ecommerce",
       "title": "Free Astro Ecommerce Template · Lumen Astro Starter"
     },
+    "/starters/astro/ecommerce/arc": {
+      "alt": "Arc table lamp · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "description": "A softer light for slower evenings. A frosted glass dome on a slim stem. It throws a low, warm pool of light across a desk or bedside table.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "starters--astro--ecommerce--arc.webp",
+          "primary": true,
+          "url": "/og/pages/starters--astro--ecommerce--arc.webp?v=df48c07004ab",
+          "version": "df48c07004ab",
+          "width": 1200
+        }
+      ],
+      "pathname": "/starters/astro/ecommerce/arc",
+      "title": "Arc table lamp · Lumen Astro Starter"
+    },
+    "/starters/astro/ecommerce/column": {
+      "alt": "Column side table · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "description": "A little space for your everyday rituals. A round top on a single turned column. Room for a cup, a book, and the lamp you read by.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "starters--astro--ecommerce--column.webp",
+          "primary": true,
+          "url": "/og/pages/starters--astro--ecommerce--column.webp?v=827762e40ed3",
+          "version": "827762e40ed3",
+          "width": 1200
+        }
+      ],
+      "pathname": "/starters/astro/ecommerce/column",
+      "title": "Column side table · Lumen Astro Starter"
+    },
+    "/starters/astro/ecommerce/form": {
+      "alt": "Form lounge chair · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "description": "A quiet corner, comfortably yours. A low, deep seat with a curved back that holds you without fuss. Made for long reads and short naps.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "starters--astro--ecommerce--form.webp",
+          "primary": true,
+          "url": "/og/pages/starters--astro--ecommerce--form.webp?v=86cd7935bc08",
+          "version": "86cd7935bc08",
+          "width": 1200
+        }
+      ],
+      "pathname": "/starters/astro/ecommerce/form",
+      "title": "Form lounge chair · Lumen Astro Starter"
+    },
+    "/starters/astro/ecommerce/halo": {
+      "alt": "Halo pendant · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "description": "An opal globe with a ring of light. A glowing globe circled by a thin brushed ring. Hang one over a table or a few at different heights.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "starters--astro--ecommerce--halo.webp",
+          "primary": true,
+          "url": "/og/pages/starters--astro--ecommerce--halo.webp?v=7f867999c2c7",
+          "version": "7f867999c2c7",
+          "width": 1200
+        }
+      ],
+      "pathname": "/starters/astro/ecommerce/halo",
+      "title": "Halo pendant · Lumen Astro Starter"
+    },
+    "/starters/astro/ecommerce/still": {
+      "alt": "Still ceramic vase · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "description": "A sculptural home for a single stem. Thrown by hand and glazed inside, so it holds water. Each piece varies a little in shape and tone.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "starters--astro--ecommerce--still.webp",
+          "primary": true,
+          "url": "/og/pages/starters--astro--ecommerce--still.webp?v=a5b294a04bcb",
+          "version": "a5b294a04bcb",
+          "width": 1200
+        }
+      ],
+      "pathname": "/starters/astro/ecommerce/still",
+      "title": "Still ceramic vase · Lumen Astro Starter"
+    },
+    "/starters/astro/ecommerce/tide": {
+      "alt": "Tide mug pair · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "description": "Two dipped mugs for the first coffee. A pair of mugs dipped by hand, so the glaze line is different on every one. Each holds 300 ml.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "starters--astro--ecommerce--tide.webp",
+          "primary": true,
+          "url": "/og/pages/starters--astro--ecommerce--tide.webp?v=07c50defbcdf",
+          "version": "07c50defbcdf",
+          "width": 1200
+        }
+      ],
+      "pathname": "/starters/astro/ecommerce/tide",
+      "title": "Tide mug pair · Lumen Astro Starter"
+    },
     "/starters/astro": {
       "alt": "Free Astro Landing Page Template · Lumen Astro Starter — Community & resources social preview from Lumen UI",
       "description": "A free Astro landing page template built with Lumen UI, linking store, dashboard, portfolio, and blog templates, in 13 themes.",
@@ -15827,6 +15929,74 @@
       ],
       "pathname": "/starters/astro/portfolio",
       "title": "Free Astro Portfolio Template · Lumen Astro Starter"
+    },
+    "/starters/astro/portfolio/form": {
+      "alt": "Form, a quieter kind of commerce · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "description": "A storefront for everyday objects that gives each product room, and checkout a little more calm.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "starters--astro--portfolio--form.webp",
+          "primary": true,
+          "url": "/og/pages/starters--astro--portfolio--form.webp?v=4f9e1a882108",
+          "version": "4f9e1a882108",
+          "width": 1200
+        }
+      ],
+      "pathname": "/starters/astro/portfolio/form",
+      "title": "Form, a quieter kind of commerce · Lumen Astro Starter"
+    },
+    "/starters/astro/portfolio/northlight": {
+      "alt": "Field notes, collected · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "description": "A reading experience and type system for a small publisher, designed around long, quiet reading.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "starters--astro--portfolio--northlight.webp",
+          "primary": true,
+          "url": "/og/pages/starters--astro--portfolio--northlight.webp?v=20998d4a619d",
+          "version": "20998d4a619d",
+          "width": 1200
+        }
+      ],
+      "pathname": "/starters/astro/portfolio/northlight",
+      "title": "Field notes, collected · Lumen Astro Starter"
+    },
+    "/starters/astro/portfolio/studio": {
+      "alt": "Studio, in good company · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "description": "A flexible identity for people doing thoughtful work together, built to feel human at every size.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "starters--astro--portfolio--studio.webp",
+          "primary": true,
+          "url": "/og/pages/starters--astro--portfolio--studio.webp?v=e06b2bcaaafc",
+          "version": "e06b2bcaaafc",
+          "width": 1200
+        }
+      ],
+      "pathname": "/starters/astro/portfolio/studio",
+      "title": "Studio, in good company · Lumen Astro Starter"
+    },
+    "/starters/astro/portfolio/tessel": {
+      "alt": "A clearer picture · Lumen Astro Starter — Community & resources social preview from Lumen UI",
+      "description": "An analytics workspace that helps a small team see how the week went and decide what comes next.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "starters--astro--portfolio--tessel.webp",
+          "primary": true,
+          "url": "/og/pages/starters--astro--portfolio--tessel.webp?v=07a924b68ef6",
+          "version": "07a924b68ef6",
+          "width": 1200
+        }
+      ],
+      "pathname": "/starters/astro/portfolio/tessel",
+      "title": "A clearer picture · Lumen Astro Starter"
     },
     "/support": {
       "alt": "Feedback and Support: Bugs, Questions, Roadmap — Community & resources social preview from Lumen UI",
