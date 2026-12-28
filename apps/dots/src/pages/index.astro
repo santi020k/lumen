@@ -21,7 +21,7 @@ const resources = [
   }
 ]
 ---
-<SiteLayout title="Lumen Dots · Interactive dot art for the web" description="Shape a ribbon of light or turn a photo into 20,000 interactive dots. Try a live wordmark, remix an artwork, or export stills, video and code from Dot Studio.">
+<SiteLayout title="Lumen Dots · Interactive dot art for the web" description="Spin a sculpture or turn a photo into 20,000 interactive dots. Try a live wordmark, remix an artwork, or export stills, video and code from Dot Studio.">
   <div class="journey" data-journey>
     <canvas class="particle-path" data-flight-gpu hidden aria-hidden="true"></canvas>
     <canvas class="particle-path" data-particle-path aria-hidden="true"></canvas>
@@ -32,9 +32,9 @@ const resources = [
       <SoundStudy />
       <section id="picks" data-dot-stop data-theme="dark" class="chapter shapes" aria-labelledby="shape-title">
         <div class="intro">
-          <span class="chapter-label"><span>05</span> Playground</span>
-          <h2 id="shape-title">Give it <em>shape.</em></h2>
-          <p>Choose a form for the backdrop of your lettering.</p>
+          <span class="chapter-label"><span>05</span> / Form</span>
+          <h2 id="shape-title">Choose a <em>shape.</em></h2>
+          <p>Set the dots behind your words in motion.</p>
         </div>
         <DotScene config={project.shape} data-form class="form-scene" />
         <div class="forms" role="group" aria-label="Choose a background">
@@ -46,19 +46,20 @@ const resources = [
       </section>
       <section data-dot-stop class="chapter closing" id="create" aria-labelledby="project-title">
         <div class="intro">
-          <span class="chapter-label"><span>06</span> Your composition</span>
-          <h2 id="project-title">Make it <em>yours.</em></h2>
+          <span class="chapter-label"><span>06</span> / Composition</span>
+          <h2 id="project-title">Your art, <em>in motion.</em></h2>
         </div>
         <DotScene config={project.config} data-finale class="project-scene" />
         <div class="invitation">
-          <p>Keep editing both layers in Dot Studio, or export your artwork as an image or video.</p>
-          <ButtonLink href={project.href} data-open-project>Open your creation <Icon name="arrow-up-right" decorative /></ButtonLink>
+          <p>Fine-tune your layers in Dot Studio, then export an image or video.</p>
+          <ButtonLink href={project.href} data-open-project>Edit in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
         </div>
       </section>
     </div>
   </div>
   <div class="shell">
     <section aria-label="Learn Lumen Dots" class="resources">
+      <div class="chapter-label">Learn Lumen Dots</div>
       {resources.map(({ name, href, note }) => (
         <Link variant="inherit" href={href}>
           <h2>{name}</h2><p>{note}</p>
@@ -80,7 +81,7 @@ const resources = [
 <style>
   @media print{.journey :global(:is(h1,h2)){opacity:1}.journey .particle-path {display:none}}
   .particle-path {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-  .journey {position:relative;isolation:isolate}
+  .journey {position:relative;isolation:isolate;overflow-x:clip}
   .journey[data-flight] :global(.field .ui-image-comparison__before),
   .journey[data-flight] :global(.ui-image-comparison__divider) {opacity:var(--scene-light)}
   .journey[data-flight] :global(.lights:not(:has([data-loading])) img){display:none}
@@ -93,9 +94,9 @@ const resources = [
   .journey[data-flight] :global(.field) {isolation:auto}
   .journey[data-flight] :global(.ui-image-comparison__caption){z-index:4}
   .journey[data-flight] :global(.title,.copy,.reel,.intro,.settings,.controls,.forms,.more,.invitation) {position:relative;z-index:3}
-  .journey[data-flight] :global(.title,.intro,.copy p) {text-shadow:0 1px 3px hsl(var(--canvas)),0 1px 12px hsl(var(--canvas))}
+  .journey[data-flight] :global(.lead p,.lead a+a,.title,.intro,.copy p) {text-shadow:0 1px 3px hsl(var(--canvas)),0 1px 12px hsl(var(--canvas))}
   .journey[data-flight] :global(.title em) {text-shadow:none}
-  .journey[data-flight] :global(.intro::before,.title::before,.copy::before,.more::before,.controls::before){
+  .journey[data-flight] :global(.lead::before,.intro::before,.title::before,.copy::before,.more::before,.controls::before){
     content:"";
     position:absolute;
     inset:-22% -12%;
@@ -107,7 +108,7 @@ const resources = [
   .journey[data-flight] :global(.caption:not(:focus-within)){opacity:var(--caption-light,1)}
   .collection :global(h2) {
     font-size:clamp(2.9rem,5.1vw,5.2rem);
-    font-weight:550;
+    font-weight:680;
     line-height:1;
     letter-spacing:-.058em;word-spacing:.025em;
   }
@@ -133,24 +134,32 @@ const resources = [
   }
   .collection :global(.sound-study) {background:linear-gradient(hsl(var(--page)),hsl(var(--canvas)) var(--fade))}
   .shapes {background:linear-gradient(to top,hsl(var(--page)),hsl(var(--canvas)) var(--fade))}
-  .chapter {display:grid;justify-items:center;text-align:center;align-content:center;overflow:clip;min-height:100svh;padding:6rem 0 5rem}
-  .chapter-label {display:flex;align-items:center;justify-content:center;gap:.8rem;text-transform:uppercase;font:500 .74rem/1.4 var(--mono);letter-spacing:.095em;margin-bottom:1.55rem}
-  .chapter-label span {color:hsl(var(--brand));display:flex;align-items:center;gap:.8rem}
-  .chapter-label span::after {content:"";width:2.5rem;height:1px;background:hsl(var(--line))}
-  .intro,.invitation {width:min(92%,40rem)}
-  .intro p {margin:1.3rem auto 0;text-wrap:balance}
-  .shapes em {color:hsl(var(--brand))}
-
-  .shapes :global(.form-scene) {--ui-dot-height:clamp(19rem,54svh,38rem);width:min(100%,70rem)}
-  .forms {display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;max-width:96%}
-  .forms :global(button) {border-radius:2rem;min-height:2.85rem;border:1px solid hsl(var(--line));color:hsl(var(--ink));background:hsl(var(--canvas));padding-inline:clamp(.65rem,2vw,1.45rem)}
+  .chapter {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    align-content:center;
+    align-items:center;
+    min-height:92svh;
+    padding:7rem max(6%,(100% - 83rem)/2);
+    column-gap:4%;
+    overflow:clip;
+  }
+  .chapter-label {display:flex;align-items:center;gap:.7rem;text-transform:uppercase;font:500 .74rem/1.4 var(--mono);letter-spacing:.095em;margin-bottom:1.55rem}
+  .chapter-label span,.chapter em {color:hsl(var(--brand))}
+  .chapter-label::after {content:"";width:4rem;height:1px;background:hsl(var(--line))}
+  .intro p {margin-top:1.3rem}
+  .shapes .intro {grid-area:1/2;align-self:end}
+  .shapes :global(.form-scene) {grid-area:1/1/4/2;--ui-dot-height:clamp(21rem,62svh,42rem);width:100%}
+  .forms {grid-area:2/2;display:flex;flex-wrap:wrap;gap:.45rem;margin-top:2rem;align-self:start}
+  .forms :global(button) {border-radius:2rem;min-height:2.85rem;border:1px solid hsl(var(--line));color:hsl(var(--ink));background:hsl(var(--canvas));padding-inline:clamp(.65rem,1vw,1.1rem)}
   .forms :global(button:hover) {border-color:hsl(var(--brand))}
   .forms :global(button[aria-pressed=true]) {background:hsl(var(--brand-soft));color:hsl(var(--brand));border-color:hsl(var(--brand))}
-  .shapes :global(.more) {display:inline-flex;gap:.6rem;align-items:center;min-height:3rem;margin-top:.9rem;color:hsl(var(--brand));text-underline-offset:.25rem}
+  .shapes :global(.more) {grid-area:3/2;align-self:start;justify-self:start;display:inline-flex;gap:.6rem;align-items:center;min-height:3rem;margin-top:.9rem;color:hsl(var(--brand));text-underline-offset:.25rem}
 
-  .closing em {color:hsl(var(--brand))}
-  .closing :global(.project-scene) {width:100%;--ui-dot-height:clamp(19rem,56svh,46rem)}
-  .invitation p {max-width:36ch;margin:0 auto 1.6rem;text-wrap:balance}
+  .closing .intro {align-self:end}
+  .closing .invitation {align-self:start;margin-top:1.6rem}
+  .closing :global(.project-scene) {grid-area:1/2/3/3;width:100%;--ui-dot-height:clamp(19rem,56svh,46rem)}
+  .invitation p {max-width:36ch;margin:0 0 1.6rem;text-wrap:pretty}
   .invitation :global(a) {border-radius:2rem;background:hsl(var(--brand-solid));color:hsl(var(--on-brand));border:0;min-height:3.5rem;padding-inline:1.6rem;gap:.75rem}
   .invitation :global(a:hover) {background:hsl(var(--ink-soft))}
   .resources {padding-block:clamp(3rem,6vw,6rem)}
@@ -169,7 +178,12 @@ const resources = [
   @media(max-width:48rem) {
     .resources :global(a){grid-template-columns:1fr auto;gap:.5rem}
     .resources p {grid-area:2/1;max-width:30em;font-size:1rem}
-    .chapter {padding-block:5rem}
+    .chapter {display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-height:94svh;padding:5rem 5%}
+    .chapter .intro,.closing .invitation {align-self:stretch;margin:0}
+    .forms {margin:0;gap:.3rem}
+    .shapes :global(.form-scene),.closing :global(.project-scene) {--ui-dot-height:clamp(16rem,44svh,28rem)}
+    .chapter-label {margin-bottom:1.15rem;font-size:.69rem}
+    .chapter .intro p {margin-top:.9rem}
     .forms :global(button){font-size:.88rem;padding-inline:clamp(.34rem,2vw,.65rem)}
     .collection :global(h2){font-size:clamp(2.3rem,11vw,4rem)}
   }
