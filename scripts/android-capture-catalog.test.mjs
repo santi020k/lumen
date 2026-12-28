@@ -5,11 +5,15 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 
-// cspell:words keyevent
+// cspell:words dumpsys keyevent nexuslauncher
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const scriptPath = join(repositoryRoot, 'apps/playground-android/scripts/capture-component-screenshots.sh')
 const catalogPath = join(repositoryRoot, 'apps/playground-android/scripts/component-capture-catalog.generated.txt')
+const playgroundWindowTitle =
+  'com.santi020k.lumen.playground.compose/com.santi020k.lumen.playground.compose.MainActivity'
+const launcherWindowTitle =
+  'com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity'
 
 test('Android default captures cover the generated catalog and focused arguments override it', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'lumen-capture-catalog-'))
@@ -43,6 +47,8 @@ elif [ "$1 $2 $3" = "shell am start" ]; then
         fi
         shift
     done
+elif [ "$1 $2 $3 $4" = "shell dumpsys window visible" ]; then
+    printf '  Window #0 Window{abc u0 ${playgroundWindowTitle}}:\\n'
 elif [ "$1" = "exec-out" ]; then
     printf 'fixture image'
 fi
@@ -144,6 +150,8 @@ elif [[ "$1 $2 $3" == 'shell am start' ]]; then
       exit 12
     fi
   done
+elif [[ "$1 $2 $3 $4" == 'shell dumpsys window visible' ]]; then
+  printf '  Window #0 Window{abc u0 ${playgroundWindowTitle}}:\\n'
 elif [[ "$1" == exec-out ]]; then
   if [[ "$LUMEN_CAPTURE_FAIL_SCREENSHOT" == true ]]; then exit 13; fi
   printf 'fixture image'
@@ -241,14 +249,14 @@ elif [[ "$1 $2 $3" == 'shell dumpsys window' ]]; then
     exit 0
   fi
   if [[ "$mode" == dump-failure ]]; then
-    printf '  Window #0 Window{abc u0 Lumen playground}:\\n'
+    printf '  Window #0 Window{abc u0 ${playgroundWindowTitle}}:\\n'
     echo 'Device window inspection failed' >&2
     exit 17
   fi
   if [[ "$mode" == visible-dialog || "$mode" == long-visible-dialog ]]; then
     printf '  Window #0 Window{abc u0 Application Not Responding: fixture-app}:\\n'
   else
-    printf '  Window #0 Window{abc u0 Lumen playground}:\\n'
+    printf '  Window #0 Window{abc u0 ${playgroundWindowTitle}}:\\n'
   fi
   if [[ "$mode" == history ]]; then
     printf '  Last ANR: Application Not Responding: fixture-app\\n'
@@ -298,6 +306,137 @@ fi
 
       if (scenario.error === null) {
         assert.equal(await readFile(join(output, 'phone/stat.png'), 'utf8'), 'fixture image')
+        assert.equal(await readFile(join(directory, 'screenshots.log'), 'utf8'), 'capture\n')
+      } else {
+        assert.match(result.stderr, scenario.error)
+        assert.deepEqual(await readdir(join(output, 'phone')), [])
+        assert.equal(await readFile(join(directory, 'screenshots.log'), 'utf8'), '')
+      }
+
+      for (const [key, value] of settings) {
+        assert.equal(await readFile(join(directory, key), 'utf8'), value)
+      }
+    } finally {
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+}
+
+for (const scenario of [
+  { name: 'a transient launcher', mode: 'launcher-once', launches: 2, error: null },
+  {
+    name: 'a persistent launcher',
+    mode: 'launcher-always',
+    launches: 2,
+    error:
+      /No visible Lumen playground window was in front for Data table \(found: com\.google\.android\.apps\.nexuslauncher\//u
+  },
+  {
+    name: 'no visible app window',
+    mode: 'system-only',
+    launches: 2,
+    error: /No visible Lumen playground window was in front for Data table \(found: no app window\)/u
+  },
+  {
+    name: 'a not-responding dialog over the launcher',
+    mode: 'dialog',
+    launches: 1,
+    error: /visible not-responding dialog covers Data table/u
+  }
+]) {
+  test(`Android phone capture checks the foreground package with ${scenario.name}`, async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'lumen-capture-foreground-'))
+    const sdk = join(directory, 'sdk')
+    const shellSetup = join(directory, 'capture-fixture.bash')
+    const output = join(directory, 'screenshots')
+    const settings = [
+      ['window_animation_scale', '0.5'],
+      ['transition_animation_scale', '1'],
+      ['animator_duration_scale', '1']
+    ]
+
+    try {
+      await mkdir(join(sdk, 'platform-tools'), { recursive: true })
+      await writeFile(shellSetup, 'sleep() { :; }\n')
+
+      for (const name of ['starts.log', 'swipes.log', 'dumps.log', 'screenshots.log']) {
+        await writeFile(join(directory, name), '')
+      }
+
+      for (const [key, value] of settings) await writeFile(join(directory, key), value)
+
+      await writeFile(
+        join(sdk, 'platform-tools/adb'),
+        `#!/usr/bin/env bash
+set -e
+state="$LUMEN_CAPTURE_WINDOW_STATE"
+mode="$LUMEN_CAPTURE_WINDOW_MODE"
+if [[ "$1" == devices ]]; then
+  printf 'List of devices attached\\nfixture-device\\tdevice\\n'
+elif [[ "$1 $2 $3 $4" == 'shell pm list features' ]]; then
+  printf 'feature:android.hardware.camera\\n'
+elif [[ "$1 $2 $3" == 'shell settings get' ]]; then
+  cat "$state/$5"
+elif [[ "$1 $2 $3" == 'shell settings put' ]]; then
+  printf '%s' "$6" > "$state/$5"
+elif [[ "$1 $2 $3" == 'shell am start' ]]; then
+  printf '%s\\n' "$*" >> "$state/starts.log"
+elif [[ "$1 $2 $3" == 'shell input swipe' ]]; then
+  printf 'swipe\\n' >> "$state/swipes.log"
+elif [[ "$1 $2 $3 $4" == 'shell dumpsys window visible' ]]; then
+  printf 'dump\\n' >> "$state/dumps.log"
+  dumps="$(wc -l < "$state/dumps.log" | tr -d ' ')"
+  printf '  Window #0 Window{aaa u0 StatusBar}:\\n'
+  printf '    mAttrs={title=${playgroundWindowTitle}}\\n'
+  if [[ "$mode" == dialog ]]; then
+    printf '  Window #1 Window{bbb u0 Application Not Responding: fixture-app}:\\n'
+  fi
+  if [[ "$mode" == launcher-always || "$mode" == dialog || ( "$mode" == launcher-once && "$dumps" == 1 ) ]]; then
+    printf '  Window #2 Window{ccc u0 ${launcherWindowTitle}}:\\n'
+  fi
+  if [[ "$mode" != system-only ]]; then
+    printf '  Window #3 Window{ddd u0 ${playgroundWindowTitle}}:\\n'
+  fi
+  printf '  Window #4 Window{eee u0 NavigationBar0}:\\n'
+elif [[ "$1" == exec-out ]]; then
+  printf 'capture\\n' >> "$state/screenshots.log"
+  printf 'fixture image'
+fi
+`,
+        { mode: 0o755 }
+      )
+
+      const result = spawnSync('bash', [scriptPath, output, 'Data table'], {
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          ANDROID_SDK_ROOT: sdk,
+          BASH_ENV: shellSetup,
+          LUMEN_CAPTURE_DARK: 'false',
+          LUMEN_CAPTURE_WINDOW_STATE: directory,
+          LUMEN_CAPTURE_WINDOW_MODE: scenario.mode
+        },
+        timeout: 30_000
+      })
+
+      assert.equal(result.error, undefined)
+      assert.equal(result.status, scenario.error === null ? 0 : 1, result.stderr)
+
+      const starts = (await readFile(join(directory, 'starts.log'), 'utf8')).trim().split('\n')
+
+      assert.equal(starts.length, scenario.launches)
+
+      for (const start of starts) assert.match(start, /--es component "Data table"/u)
+
+      assert.equal(await readFile(join(directory, 'swipes.log'), 'utf8'), 'swipe\n'.repeat(scenario.launches))
+      assert.equal(await readFile(join(directory, 'dumps.log'), 'utf8'), 'dump\n'.repeat(scenario.launches))
+
+      if (scenario.error === null) {
+        assert.match(
+          result.stderr,
+          /not in front for Data table \(found: com\.google\.android\.apps\.nexuslauncher\/.*relaunching once/u
+        )
+        assert.equal(await readFile(join(output, 'phone/data-table.png'), 'utf8'), 'fixture image')
         assert.equal(await readFile(join(directory, 'screenshots.log'), 'utf8'), 'capture\n')
       } else {
         assert.match(result.stderr, scenario.error)
