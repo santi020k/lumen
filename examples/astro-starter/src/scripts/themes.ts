@@ -36,7 +36,7 @@ export const starterThemes = [
   { value: 'voltage', label: 'Voltage', description: 'Bold and high energy', root: 'lumen', preset: 'voltage' },
   { value: 'studio', label: 'Studio', description: 'Quiet, compact pro tools', root: 'lumen', preset: 'studio' },
   { value: 'aura', label: 'Aura', description: 'Glowing and atmospheric', root: 'lumen', preset: 'aura' },
-  { value: 'dots', label: 'Dots', description: 'Halftone edges and orange accents', root: 'lumen', preset: 'dots' },
+  { value: 'dots', label: 'Dots', description: 'Halftone edges in Lumen colors', root: 'lumen', preset: 'dots' },
   { value: 'signal', label: 'Signal', description: 'Crisp and purposeful', root: 'lumen', preset: 'signal' },
   {
     value: 'glass',
