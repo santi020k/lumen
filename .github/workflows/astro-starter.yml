@@ -120,6 +120,6 @@ jobs:
           if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" --silent; then
             git -c credential.helper='!gh auth git-credential' push origin "HEAD:refs/heads/$branch"
           else
-            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$branch" --jq .commit.tree.sha)" == "$(git rev-parse HEAD^{tree})" ]]
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$branch" --jq .commit.tree.sha)" == "$(git rev-parse 'HEAD^{tree}')" ]]
           fi
           gh pr create --base main --head "$branch" --title "chore(astro): refresh starter dependencies and previews" --body-file .github/astro-starter-pr.md

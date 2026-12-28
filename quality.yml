@@ -6,6 +6,8 @@
 version: 1
 extends: "@santi020k/way@1"
 tools:
+  cargo-clippy:
+    depends_on: [desktop-assets]
   android-lint: reported
   astro-check: reported
   eslint: reported
@@ -18,6 +20,16 @@ tools:
     required: true
   tilde: { check: false }
 tasks:
+  # Clippy expands the Tauri macro before the starter has a Vite project.
+  desktop-assets:
+    working_directory: packages/lumen/templates/starters/desktop
+    run:
+      [
+        node,
+        --input-type=module,
+        -e,
+        "import './src-tauri/icons.mjs'; import { mkdir } from 'node:fs/promises'; await mkdir('dist', { recursive: true })",
+      ]
   pawl:
     name: Pawl repository lint (Biome and ESLint)
     command: node
