@@ -6,10 +6,13 @@ import Breadcrumb from '@santi020k/lumen-astro/components/Breadcrumb'
 import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
 import Container from '@santi020k/lumen-astro/components/Container'
 import Descriptions from '@santi020k/lumen-astro/components/Descriptions'
+import Eyebrow from '@santi020k/lumen-astro/components/Eyebrow'
+import Icon from '@santi020k/lumen-astro/components/Icon'
 import PageNav from '@santi020k/lumen-astro/components/PageNav'
 import Pill from '@santi020k/lumen-astro/components/Pill'
 import Prose from '@santi020k/lumen-astro/components/Prose'
 import Stat from '@santi020k/lumen-astro/components/Stat'
+import StatDescription from '@santi020k/lumen-astro/components/StatDescription'
 import StatGroup from '@santi020k/lumen-astro/components/StatGroup'
 import StatLabel from '@santi020k/lumen-astro/components/StatLabel'
 import StatValue from '@santi020k/lumen-astro/components/StatValue'
@@ -32,12 +35,16 @@ const next = getNextProject(await getPublishedProjects(), project.id)
 // Case studies only exist in builds with the portfolio; the fallback keeps the type simple.
 const portfolioHref = starterPageHref(basePath, 'portfolio') ?? starterHref(basePath, findStarterPage('portfolio').path)
 
+// The header names only the category; client, year, role and duration appear once, in the facts.
 const facts = [
   { label: 'Client', value: client },
   { label: 'Year', value: year },
   ...(role ? [{ label: 'Role', value: role }] : []),
   ...(duration ? [{ label: 'Duration', value: duration }] : [])
 ]
+
+// The first result in the front matter is the headline result, shown beside the title. The rest follow the story.
+const [leadOutcome, ...otherOutcomes] = outcomes
 ---
 
 <Container as="article" size="lg" class="starter-case" aria-labelledby="case-title">
@@ -49,24 +56,27 @@ const facts = [
       { label: title }
     ]}
   />
-  <header class="starter-case-header">
-    <p class="starter-folio-project-meta">
-      <span>{category}</span>
-      <span aria-hidden="true">·</span>
-      <span>{client}</span>
-      <span aria-hidden="true">·</span>
-      <span>{year}</span>
-    </p>
-    <h1 id="case-title">{title}</h1>
-    <p class="starter-case-lede">{description}</p>
-    {scope.length > 0 && (
-      <ul class="starter-folio-tags" aria-label={`Scope of ${title}`}>
-        {scope.map(item => (
-          <li>
-            <Pill variant="outline">{item}</Pill>
-          </li>
-        ))}
-      </ul>
+  <header class:list={['starter-case-header', leadOutcome && 'starter-case-header--result']}>
+    <div class="starter-case-heading">
+      <Eyebrow class="starter-case-category">{category}</Eyebrow>
+      <h1 id="case-title">{title}</h1>
+      <p class="starter-case-lede">{description}</p>
+      {scope.length > 0 && (
+        <ul class="starter-folio-tags" aria-label={`Scope of ${title}`}>
+          {scope.map(item => (
+            <li>
+              <Pill variant="outline">{item}</Pill>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+    {leadOutcome && (
+      <Stat class="starter-case-lead-result" variant="accent">
+        <StatLabel>Headline result</StatLabel>
+        <StatValue>{leadOutcome.value}</StatValue>
+        <StatDescription>{leadOutcome.label}</StatDescription>
+      </Stat>
     )}
   </header>
   <ProjectArt id={`case-art-${project.id}`} kind={art} />
@@ -78,12 +88,20 @@ const facts = [
       <Prose appearance="editorial" class="starter-case-body">
         <Content />
       </Prose>
-      {comparison && <ProcessArt art={art} comparison={comparison} />}
+      {comparison && (
+        <section class="starter-case-comparison" aria-labelledby="case-comparison-title" data-art={art}>
+          <h2 class="starter-case-comparison-title" id="case-comparison-title">
+            <Icon name="arrow-left-right" size="sm" decorative />
+            Before and after
+          </h2>
+          <ProcessArt art={art} comparison={comparison} />
+        </section>
+      )}
     </div>
   </div>
-  {outcomes.length > 0 && (
-    <StatGroup aria-label="Results" class="starter-case-outcomes">
-      {outcomes.map(outcome => (
+  {otherOutcomes.length > 0 && (
+    <StatGroup aria-label="More results" class="starter-case-outcomes">
+      {otherOutcomes.map(outcome => (
         <Stat variant="bare">
           <StatValue>{outcome.value}</StatValue>
           <StatLabel>{outcome.label}</StatLabel>

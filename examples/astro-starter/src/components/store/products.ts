@@ -225,7 +225,7 @@ export const productGallery = (product: Product, catalog: readonly Product[] = p
             view: 'full',
             follows: false,
             finish: companion.finish,
-            label: `Pairs well with the ${companion.name.toLowerCase()}`,
+            label: `${product.name} with ${companion.name}. Only ${product.name} goes in your bag.`,
             thumbLabel: 'Pairing'
           } as const
         ]

@@ -13,6 +13,7 @@ export const blogSchema = z.object({
   /** Lumen `Graphic` artwork for the post card and header. */
   cover: z.enum(['glow', 'grid', 'orbit']).default('grid'),
   coverTone: z.enum(['accent', 'brand', 'neutral']).default('brand'),
+  exercise: z.enum(['focus', 'templates']).optional(),
   featured: z.boolean().default(false),
   /** Drafts stay out of the blog index, post pages, and feed. */
   draft: z.boolean().default(false)

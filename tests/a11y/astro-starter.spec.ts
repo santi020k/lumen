@@ -1042,7 +1042,132 @@ test('case studies show the design comparison and results on phones', async ({ p
   await expect(story.getByRole('figure')).toHaveCount(2)
   await expect(story.getByText('Before', { exact: true })).toBeVisible()
   await expect(story.getByText('After', { exact: true })).toBeVisible()
-  await expect(page.locator('.starter-case-outcomes')).toContainText('18%')
+  await expect(story.getByRole('heading', { name: 'Before and after' })).toBeVisible()
+  // The strongest result leads beside the heading; the rest follow the story.
+  await expect(page.locator('.starter-case-header .starter-case-lead-result')).toContainText('18%')
+  await expect(page.locator('.starter-case-outcomes')).toContainText('2 of 3')
+  await expect(page.locator('.starter-case-outcomes')).not.toContainText('18%')
+})
+
+test('case studies name client and year once and emphasize the redesigned frame', async ({ page }) => {
+  await page.goto('/starters/astro/portfolio/northlight')
+  const header = page.locator('.starter-case-header')
+  const facts = page.getByRole('complementary', { name: 'Project details' })
+  await expect(header.getByRole('heading', { level: 1 })).toHaveText('Field notes, collected')
+  await expect(header).toContainText('Editorial')
+  await expect(header).not.toContainText('Northlight Press')
+  await expect(header).not.toContainText('2026')
+  await expect(facts).toContainText('Northlight Press')
+  await expect(facts).toContainText('2026')
+  await expect(header.locator('.starter-case-lead-result')).toContainText('2×')
+
+  const comparison = page.locator('.starter-case-comparison')
+  await expect(comparison.getByRole('heading', { name: 'Before and after' })).toBeVisible()
+  const frames = await comparison.locator('figure > svg').evaluateAll(svgs =>
+    svgs.map(svg => {
+      const style = getComputedStyle(svg)
+      return { background: style.backgroundColor, border: style.borderTopWidth, opacity: style.opacity }
+    })
+  )
+  expect(frames).toHaveLength(2)
+  const [before, after] = frames
+  expect(after?.border).toBe('2px')
+  expect(Number(before?.opacity)).toBeLessThan(1)
+  // Northlight's editorial art uses the soft brand tint, so the after frame must not match it.
+  expect(after?.background).not.toBe(before?.background)
+})
+
+for (const route of ['', '/ecommerce', '/dashboard', '/portfolio', '/blog']) {
+  test(`the open header menu keeps appearance controls in view at 640×360 on ${route || '/'}`, async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 360 })
+    await page.goto(`/starters/astro${route}`)
+    await page.getByRole('button', { name: 'Pages and themes' }).click()
+    const appearance = page.locator('.starter-appearance')
+    await expect(appearance).toBeVisible()
+    const overflow = await page.evaluate(() => {
+      const panel = document.querySelector<HTMLElement>('.starter-header [data-slot="site-header-panel"]')
+      const controls = [...document.querySelectorAll<HTMLElement>('.starter-appearance > :not([hidden])')]
+      return {
+        controls: controls.map(control => Math.round(control.getBoundingClientRect().right - window.innerWidth)),
+        panel: panel ? panel.scrollWidth - panel.clientWidth : 0
+      }
+    })
+    expect(overflow.panel).toBeLessThanOrEqual(1)
+    for (const right of overflow.controls) expect(right).toBeLessThanOrEqual(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  })
+}
+
+test('the landing hero offers templates and customization, with the brand editor after the templates', async ({
+  page
+}) => {
+  await page.goto('/starters/astro')
+  const hero = page.locator('.starter-landing-hero')
+  await expect(hero.getByRole('link', { name: 'Browse templates' })).toHaveAttribute('href', '#templates')
+  await expect(hero.getByRole('link', { name: 'Customize the look' })).toHaveAttribute('href', '#themes')
+  const order = await page.evaluate(() =>
+    ['themes', 'templates', 'brand'].map(id => {
+      const section = document.getElementById(id)
+      return section ? [...document.querySelectorAll('main section[id]')].indexOf(section) : -1
+    })
+  )
+  expect(order.every(index => index >= 0)).toBe(true)
+  expect(order).toEqual([...order].sort((first, second) => first - second))
+  await expect(page.getByRole('group', { name: 'Theme family' }).getByRole('radio')).toHaveCount(
+    starterThemeGalleryPreviewCount
+  )
+  await page.locator('#themes').getByRole('link', { name: 'Open the brand editor' }).click()
+  await expect(page).toHaveURL(/#brand$/u)
+})
+
+test('the dashboard collapses its sidebar on tablets and keeps orders compact', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 })
+  await page.goto('/starters/astro/dashboard')
+  const sections = page.getByRole('navigation', { name: 'Dashboard sections' })
+  await expect(sections).toBeVisible()
+  const content = page.locator('.starter-dashboard-content')
+  const sidebarBox = await page.locator('.starter-dashboard-sidebar').boundingBox()
+  const contentBox = await content.boundingBox()
+  // The sections sit in a strip above the content instead of a column beside it.
+  expect(sidebarBox && contentBox && sidebarBox.y + sidebarBox.height <= contentBox.y + 1).toBe(true)
+  expect(contentBox && contentBox.width > 600).toBe(true)
+  await expect(page.locator('.starter-orders tbody .ui-table__label').first()).toBeHidden()
+  const rows = await page
+    .locator('.starter-orders tbody tr:visible')
+    .evaluateAll(items => items.map(item => item.getBoundingClientRect().height))
+  expect(rows.length).toBeGreaterThan(0)
+  for (const height of rows) expect(height).toBeLessThan(110)
+
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const wideSidebar = await page.locator('.starter-dashboard-sidebar').boundingBox()
+  const wideContent = await content.boundingBox()
+  expect(wideSidebar && wideContent && wideSidebar.x + wideSidebar.width <= wideContent.x).toBe(true)
+})
+
+test('portfolio phones show selected work before the numbers, and tablets set services two by two', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/starters/astro/portfolio')
+  await expect(page.locator('[data-folio-proof="lead"]')).toBeHidden()
+  const numbers = page.locator('[data-folio-proof="after"]')
+  await expect(numbers.getByRole('group', { name: 'Alex Morgan in numbers' })).toBeVisible()
+  const workTop = await page.locator('#selected-work').evaluate(element => element.getBoundingClientRect().top)
+  const numbersTop = await numbers.evaluate(element => element.getBoundingClientRect().top)
+  expect(workTop).toBeLessThan(numbersTop)
+
+  await page.setViewportSize({ width: 820, height: 1180 })
+  await expect(page.locator('[data-folio-proof="lead"]')).toBeVisible()
+  await expect(page.locator('[data-folio-proof="after"]')).toBeHidden()
+  const services = await page
+    .locator(
+      '.starter-folio-services > [data-slot="feature-grid-item"], .starter-folio-services > .ui-feature-grid__item'
+    )
+    .evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().top)))
+  expect(services).toHaveLength(4)
+  expect(services[0]).toBe(services[1])
+  expect(services[2]).toBe(services[3])
+  expect(services[2]).toBeGreaterThan(services[0] ?? 0)
 })
 
 test('the Markdown guide gives explanations room beside field names on narrow screens', async ({ page }) => {
@@ -1050,6 +1175,11 @@ test('the Markdown guide gives explanations room beside field names on narrow sc
   await page.goto('/starters/astro/blog/write-posts-in-markdown')
   const prose = page.locator('.starter-post-prose')
   await expect(prose.getByRole('columnheader', { name: 'What it changes' })).toBeVisible()
+  await expect(prose.locator('[data-code-language]')).toHaveText('yaml')
+  await expect(prose.getByRole('button', { name: 'Copy code' })).toHaveAttribute(
+    'data-copy-value',
+    (await prose.locator('pre').first().textContent()) ?? ''
+  )
   await page.evaluate(() => document.fonts.ready)
   const widths = await prose.locator('th').evaluateAll(cells => cells.map(cell => cell.clientWidth))
   expect(widths[1]).toBeGreaterThan(140)
@@ -1059,6 +1189,32 @@ test('the Markdown guide gives explanations room beside field names on narrow sc
       .first()
       .evaluate(block => block.scrollWidth <= block.clientWidth)
   ).toBe(true)
+})
+
+test('the featured Quick view icon stays beside its label as the grid expands', async ({ page }) => {
+  await page.goto('/starters/astro/ecommerce')
+  const quick = page.locator('.starter-product--lead .starter-product-peek')
+  for (const width of [832, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(quick).toBeVisible()
+    const icon = await quick.locator('svg').boundingBox()
+    const label = await quick.locator('.starter-product-peek-label').boundingBox()
+    if (!icon || !label) throw new Error('Missing Quick view icon or label')
+    expect(icon.x + icon.width).toBeLessThan(label.x)
+  }
+})
+
+test('sample articles link to the previews and demonstrate keyboard focus', async ({ page }) => {
+  await page.goto('/starters/astro/blog/start-with-the-page-you-need')
+  await page.getByRole('link', { name: 'Browse templates' }).click()
+  await expect(page.locator('#templates')).toBeInViewport()
+  await page.goto('/starters/astro/blog/accessible-defaults')
+  const example = page.getByRole('link', { name: 'Back to the first paragraph' })
+  await example.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect(example).toBeFocused()
+  await expect(example).toHaveCSS('outline-style', 'solid')
 })
 
 test('the product gallery follows arrow keys and keeps the mobile purchase action in view', async ({ page }) => {
@@ -1074,6 +1230,10 @@ test('the product gallery follows arrow keys and keeps the mobile purchase actio
   await expect(selected).toHaveAttribute('data-product-frame', 'detail')
   await page.keyboard.press('ArrowRight')
   await expect(selected).toHaveAttribute('data-product-frame', 'pair')
+  await expect(selected.locator('.starter-product-art')).toHaveCount(2)
+  await expect(selected.locator('[data-follow-finish]')).toHaveCount(1)
+  await expect(selected).toContainText('Only Arc table lamp goes in your bag.')
+  await expect(add).toHaveAccessibleName('Add to bag, Arc table lamp')
   await add.click()
   await expect(page.locator('[data-product-bag] [data-cart-count]')).toHaveText('1')
   await expect(page.getByRole('list', { name: 'Related products' }).locator(':scope > li')).toHaveCount(4)

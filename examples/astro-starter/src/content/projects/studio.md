@@ -12,7 +12,7 @@ duration: 6 weeks
 outcome: A name, a mark that works from a favicon to a shop sign, and guidelines short enough to read in one sitting. The team applies it confidently without a designer in the room.
 wide: true
 order: 4
-comparison: {"before": "Two independent makers needed a shared identity.", "after": "Their overlapping circles form a mark for the whole studio."}
+comparison: {"before": "Two independent makers needed a shared identity.", "after": "The same overlapping circles fit a tiny browser icon and a hanging shop sign."}
 outcomes:
 
 - value: 1

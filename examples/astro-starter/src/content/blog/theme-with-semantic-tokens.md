@@ -16,14 +16,14 @@ The fix wasn't a better palette. It was a different kind of name.
 
 A semantic token describes what a color does on the page. `--ink` is the color of text. `--surface` is the color of a card. `--brand` is the color of the one action you want people to take. The value behind each name changes with the theme; the name never does.
 
-| Token        | Its job                                 |
-| ------------ | --------------------------------------- |
-| `--canvas`   | The page background                     |
-| `--surface`  | Cards, panels, and menus on that page   |
-| `--ink`      | Headings and body text                  |
-| `--ink-soft` | Supporting text, such as summaries      |
-| `--line`     | Borders and dividers                    |
-| `--brand`    | Primary actions, links, and focus rings |
+| Token                                                                                                      | Its job                                 |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| <span aria-hidden="true" class="starter-token-sample" style="--sample:var(--canvas)"></span>`--canvas`     | The page background                     |
+| <span aria-hidden="true" class="starter-token-sample" style="--sample:var(--surface)"></span>`--surface`   | Cards, panels, and menus on that page   |
+| <span aria-hidden="true" class="starter-token-sample" style="--sample:var(--ink)"></span>`--ink`           | Headings and body text                  |
+| <span aria-hidden="true" class="starter-token-sample" style="--sample:var(--ink-soft)"></span>`--ink-soft` | Supporting text, such as summaries      |
+| <span aria-hidden="true" class="starter-token-sample" style="--sample:var(--line)"></span>`--line`         | Borders and dividers                    |
+| <span aria-hidden="true" class="starter-token-sample" style="--sample:var(--brand)"></span>`--brand`       | Primary actions, links, and focus rings |
 
 Lumen stores each value as hue, saturation, and lightness channels, so a rule can add its own transparency:
 

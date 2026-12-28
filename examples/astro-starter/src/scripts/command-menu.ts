@@ -78,8 +78,13 @@ const setUp = () => {
   const emptyQuery = empty.querySelector<HTMLElement>('[data-starter-command-query]')
   const shortcut = trigger.querySelector<HTMLElement>('[data-starter-command-shortcut]')
 
+  // Page buttons that open the same menu, such as the search action on the 404 page.
+  const pageOpeners = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-starter-command-open]'))
+  const isApple = navigator.userAgent.includes('Mac')
+
   let active: HTMLElement | undefined
   let returnTarget: HTMLElement | undefined
+  let opener: HTMLElement | undefined
   let paletteActive = false
   let statusTimer: number | undefined
 
@@ -268,15 +273,34 @@ const setUp = () => {
   dialog.addEventListener('close', () => {
     window.clearTimeout(statusTimer)
 
-    // On phones the trigger sits in the collapsed header menu, so focus goes back where it was instead.
-    const target = trigger.getClientRects().length > 0 ? trigger : returnTarget
+    // A page button gets focus back. On phones the header trigger sits in the collapsed menu, so focus
+    // goes back where it was instead.
+    const isShown = (element: HTMLElement | undefined) => element !== undefined && element.getClientRects().length > 0
+    let target = returnTarget
+
+    if (opener && opener !== trigger && isShown(opener)) target = opener
+    else if (isShown(trigger)) target = trigger
 
     if (target?.isConnected) target.focus({ preventScroll: true })
 
     returnTarget = undefined
+    opener = undefined
   })
 
-  trigger.addEventListener('click', open)
+  trigger.addEventListener('click', () => {
+    opener = trigger
+    open()
+  })
+
+  for (const button of pageOpeners) {
+    button.addEventListener('click', () => {
+      opener = button
+      open()
+    })
+
+    button.setAttribute('aria-keyshortcuts', isApple ? 'Meta+K' : 'Control+K')
+    button.hidden = false
+  }
 
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing || event.repeat || !isShortcut(event)) return
@@ -302,8 +326,6 @@ const setUp = () => {
   for (const option of linkOptions) {
     if (normalizePath(option.pathname) === currentPath) option.setAttribute('aria-current', 'page')
   }
-
-  const isApple = navigator.userAgent.includes('Mac')
 
   if (shortcut) shortcut.textContent = isApple ? '⌘K' : 'Ctrl K'
 
