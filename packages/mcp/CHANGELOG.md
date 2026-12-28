@@ -24,6 +24,8 @@
 
 ### Patch Changes
 
+- Keep React component batches compact by expanding types for requested components and the parts their examples render.
+
 - Share ButtonLink presets and common action groups across Astro and React. React ButtonLink now supports showArrow and newTab.
 
 - Reuse shared button sizes and variants in Astro and React starters and refresh their MCP examples.

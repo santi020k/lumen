@@ -4367,6 +4367,18 @@ describe('v6 selection visuals', () => {
 
     return typeof style === 'function' ? Reflect.apply(style, undefined, [{ pressed: false }]) : style
   }
+  // Merges a style the way React Native does, so later entries and overrides win.
+  const flattenStyle = (style: unknown, result: Record<string, unknown> = {}): Record<string, unknown> => {
+    if (Array.isArray(style)) {
+      const items: readonly unknown[] = style
+
+      for (const item of items) flattenStyle(item, result)
+    } else if (typeof style === 'object' && style !== null) {
+      Object.assign(result, style)
+    }
+
+    return result
+  }
 
   it('tabs sit on a muted track and the selected tab lifts onto the surface without a weight jump', async () => {
     const theme = createLumenTheme('light')
@@ -4387,21 +4399,31 @@ describe('v6 selection visuals', () => {
     )
     const tabList = findByAccessibilityRole(root, 'tablist')
 
-    expect(readProp(tabList, 'style')).toMatchObject({
+    expect(flattenStyle(readProp(tabList, 'style'))).toMatchObject({
+      alignSelf: 'flex-start',
       backgroundColor: theme.colors.surfaceMuted,
       borderColor: 'transparent',
-      borderRadius: theme.radii.md
+      borderRadius: theme.radii.md,
+      maxWidth: '100%'
     })
     expect(readProp(tabList, 'contentContainerStyle')).toEqual({ gap: 4, padding: 4 })
     const [selected, idle] = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'tab')
 
     if (!selected || !idle) throw new Error('Expected two tabs.')
 
-    expect(pressableStyle(selected)).toEqual([
-      expect.objectContaining({ backgroundColor: theme.colors.surface, borderRadius: theme.radii.sm, minHeight: 36 }),
-      resolveLumenShadowStyle(theme, 'sm')
-    ])
-    expect(pressableStyle(idle)).toEqual([expect.objectContaining({ backgroundColor: 'transparent' }), {}])
+    const shadow = resolveLumenShadowStyle(theme, 'sm')
+
+    expect(Object.keys(shadow).length).toBeGreaterThan(0)
+    expect(flattenStyle(pressableStyle(selected))).toMatchObject({
+      ...shadow,
+      backgroundColor: theme.colors.surface,
+      borderRadius: theme.radii.sm,
+      minHeight: 36
+    })
+    const idleStyle = flattenStyle(pressableStyle(idle))
+
+    expect(idleStyle).toMatchObject({ backgroundColor: 'transparent', minHeight: 36 })
+    for (const key of Object.keys(shadow)) expect(idleStyle).not.toHaveProperty(key)
     expect(readProp(selected, 'hitSlop')).toEqual({ bottom: 4, top: 4 })
     const labelStyle = (tab: TestInstance): unknown => {
       const text = tab.queryAll(instance => instance.type === 'Text')[0]
@@ -4418,11 +4440,7 @@ describe('v6 selection visuals', () => {
       expect.arrayContaining([expect.objectContaining({ color: theme.colors.inkSoft, fontWeight: '600' })])
     )
     expect(
-      root.container.queryAll(instance => {
-        const style = readProp(instance, 'style')
-
-        return typeof style === 'object' && style !== null && 'borderBottomWidth' in style
-      })
+      root.container.queryAll(instance => 'borderBottomWidth' in flattenStyle(pressableStyle(instance)))
     ).toHaveLength(0)
   })
 

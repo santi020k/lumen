@@ -33,7 +33,7 @@ describe('per-page example routes', () => {
   })
 
   it('gives a component page its main, variant, map and glass examples', () => {
-    expect(componentPageExamples({ name: 'Button' })).toEqual(['Button'])
+    expect(componentPageExamples({ name: 'Button' })).toEqual(['Button', 'ButtonPresets'])
     expect(componentPageExamples({ name: 'WorldMap' })).toEqual([
       'WorldMap',
       'WorldMapSolid',
