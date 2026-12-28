@@ -34,27 +34,193 @@ export function initialSettings(preset: Preset): Setting[] {
   }))
 }
 
-export function mix(preset: Preset, settings: Setting[]) {
+export const mixerIcons = [
+  'none',
+  'arrow-right',
+  'sparkles',
+  'send',
+  'arrow-up-right',
+  'download',
+  'heart',
+  'plus',
+  'check',
+  'zap',
+  'play',
+  'star'
+] as const
+
+export const mixerSizes = ['sm', 'default', 'lg'] as const
+export const mixerShapes = ['default', 'pill', 'square'] as const
+export const durationBounds = { min: 150, max: 2500 } as const
+export const maxSavedMixes = 24
+export const maxNameLength = 40
+export const maxLabelLength = 64
+
+export interface Design {
+  label: string
+  icon: string
+  size: 'sm' | 'default' | 'lg'
+  shape: 'default' | 'pill' | 'square'
+  gradient: boolean
+  from: string
+  to: string
+  angle: number
+  ink: string
+}
+
+export interface SavedMix {
+  name: string
+  base: number
+  design: Design
+  settings: Setting[]
+}
+
+const defaultGradient = { from: '#6435db', to: '#b51d69', angle: 115, ink: '#ffffff' } as const
+
+export function initialDesign(preset: Preset): Design {
+  const { button } = preset
+  return {
+    label: preset.label,
+    icon: preset.icon,
+    size: button.size,
+    shape: 'shape' in button ? button.shape : 'default',
+    gradient: false,
+    ...defaultGradient
+  }
+}
+
+const isHex = (value: unknown): value is string => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
+const hasControl = (value: string) => {
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index)
+    if (code < 32 || code === 127) return true
+  }
+  return false
+}
+const isIcon = (value: unknown): value is (typeof mixerIcons)[number] => mixerIcons.some(icon => icon === value)
+const isAngle = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 360
+const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '{': '&#123;', '}': '&#125;' }
+const jsEscapes: Record<string, string> = {
+  '&': '\\u0026',
+  '<': '\\u003c',
+  '>': '\\u003e',
+  '{': '\\u007b',
+  '}': '\\u007d'
+}
+
+// Text content: escape markup and Astro expression braces.
+const escapeText = (value: string) => value.replace(/[&<>{}]/g, character => entities[character] ?? character)
+
+// Attribute values become a JavaScript string expression when they hold anything beyond plain text.
+function attribute(name: string, value: string) {
+  if (/^[\w .,!?'-]*$/.test(value)) return `${name}="${value}"`
+  return `${name}={${JSON.stringify(value).replace(/[&<>{}]/g, character => jsEscapes[character] ?? character)}}`
+}
+
+export function mix(preset: Preset, settings: Setting[], design: Design = initialDesign(preset)) {
   const declarations: string[] = []
   const { button } = preset
-  const props = [`size="${button.size}"`]
-  if ('shape' in button) props.push(`shape="${button.shape}"`)
-  if ('tone' in button) props.push(`tone="${button.tone}"`)
-  if (button.variant !== 'default') props.push(`variant="${button.variant}"`)
-  let label: string = preset.label
+  const icon = isIcon(design.icon) && design.icon !== 'none' ? design.icon : undefined
+  const props: string[] = []
+  if (mixerSizes.some(size => size === design.size) && design.size !== 'default') props.push(`size="${design.size}"`)
+  if (design.shape === 'pill') props.push('shape="pill"')
+  if (design.shape === 'square') declarations.push('border-radius: 0')
+  if (design.gradient) {
+    const from = isHex(design.from) ? design.from : defaultGradient.from
+    const to = isHex(design.to) ? design.to : defaultGradient.to
+    const angle = isAngle(design.angle) ? design.angle : defaultGradient.angle
+    declarations.push(`background: linear-gradient(${angle}deg, ${from}, ${to})`)
+    declarations.push(`color: ${isHex(design.ink) ? design.ink : defaultGradient.ink}`)
+  } else {
+    if ('tone' in button) props.push(`tone="${button.tone}"`)
+    if (button.variant !== 'default') props.push(`variant="${button.variant}"`)
+  }
+  let label = escapeText(design.label)
   for (const { id, enabled, duration, reversed, color } of settings) {
-    if (!enabled) continue
+    if (!enabled || (id === 'launch' && !icon)) continue
     const prefix = id === 'roll' ? '--ui-text-roll' : `--ui-button-${id}`
-    if (id === 'roll') label = `<TextRoll mode="chars" text="${preset.label}" />`
+    if (id === 'roll') label = `<TextRoll mode="chars" ${attribute('text', design.label)} />`
     else props.push(id)
     declarations.push(`${prefix}-duration: ${duration}ms`)
     if (reversed) declarations.push(id === 'roll' ? '--ui-text-roll-distance: -1.25em' : `${prefix}-direction: reverse`)
-    if (color)
+    if (color && isHex(color))
       declarations.push(`${prefix}-color: ${id === 'shine' ? `color-mix(in srgb, ${color} 45%, transparent)` : color}`)
   }
   const styleAttribute = declarations.length ? `\n  style="\n    ${declarations.join(';\n    ')};\n  "` : ''
+  const opening = props.length ? `<Button ${props.join(' ')}` : '<Button'
+  const iconLine = icon ? `\n  <Icon name="${icon}" decorative />` : ''
   return {
     style: declarations.join('; '),
-    code: `<Button ${props.join(' ')}${styleAttribute}>\n  ${label}\n  <Icon name="${preset.icon}" decorative />\n</Button>`
+    code: `${opening}${styleAttribute}>\n  ${label}${iconLine}\n</Button>`
   }
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+function parseText(value: unknown, max: number): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const text = value.trim()
+  return text.length > 0 && text.length <= max && !hasControl(text) ? text : undefined
+}
+
+function parseDesign(value: unknown): Design | undefined {
+  if (!isRecord(value)) return undefined
+  const { icon, size, shape, gradient, from, to, angle, ink } = value
+  const label = parseText(value.label, maxLabelLength)
+  if (label === undefined || !isIcon(icon) || typeof gradient !== 'boolean') return undefined
+  const validSize = mixerSizes.find(option => option === size)
+  const validShape = mixerShapes.find(option => option === shape)
+  if (!validSize || !validShape) return undefined
+  if (!isHex(from) || !isHex(to) || !isHex(ink) || !isAngle(angle)) return undefined
+  return { label, icon, size: validSize, shape: validShape, gradient, from, to, angle, ink }
+}
+
+function parseSettings(value: unknown): Setting[] | undefined {
+  if (!Array.isArray(value) || value.length !== effects.length) return undefined
+  const settings: Setting[] = []
+  for (const [index, effect] of effects.entries()) {
+    const item: unknown = value[index]
+    if (!isRecord(item) || item.id !== effect.id) return undefined
+    const { enabled, reversed, duration, color } = item
+    if (typeof enabled !== 'boolean' || typeof reversed !== 'boolean') return undefined
+    if (
+      typeof duration !== 'number' ||
+      !Number.isInteger(duration) ||
+      duration < durationBounds.min ||
+      duration > durationBounds.max ||
+      duration % 10 !== 0
+    )
+      return undefined
+    if (color !== undefined && !isHex(color)) return undefined
+    const setting: Setting = { id: effect.id, enabled, duration, reversed }
+    if (color !== undefined) setting.color = color
+    settings.push(setting)
+  }
+  return settings
+}
+
+// Saved mixes come from storage, so anything malformed is dropped instead of trusted.
+export function parseSavedMixes(raw: string): SavedMix[] {
+  let data: unknown
+  try {
+    data = JSON.parse(raw)
+  } catch {
+    return []
+  }
+  if (!Array.isArray(data)) return []
+  const mixes: SavedMix[] = []
+  for (const item of data) {
+    if (mixes.length === maxSavedMixes) break
+    if (!isRecord(item)) continue
+    const name = parseText(item.name, maxNameLength)
+    const { base } = item
+    if (name === undefined || typeof base !== 'number' || !Number.isInteger(base) || base < 0 || base >= presets.length)
+      continue
+    const design = parseDesign(item.design)
+    const settings = parseSettings(item.settings)
+    if (design && settings) mixes.push({ name, base, design, settings })
+  }
+  return mixes
 }
