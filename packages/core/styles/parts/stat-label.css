@@ -2,9 +2,9 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 @layer lumen.components {
   .ui-stat-label {
-    color: hsl(var(--ink-muted));
+    color: hsl(var(--ink-soft));
     font-size: var(--ui-text-label);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.25rem;
   }
 }

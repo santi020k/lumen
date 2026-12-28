@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.
+
 - Coordinate fields and actions with five form presets and shared density settings. Compose responsive rows and labelled fields with the Astro and React form-controls entry points.
 
 - Add WaffleChart, SlopeChart, RadarChart, Treemap, GaugeChart, ProgressRing, DataLegend, ColorScale and MetricComparisonCard to the Astro summary-charts entry point for accessible, server-rendered comparisons.

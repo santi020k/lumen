@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.
+
 - Add WaffleChart, SlopeChart, DataLegend, RadarChart, Treemap, ColorScale, GaugeChart, ProgressRing and MetricComparisonCard with shared summary chart models.
 
 - Coordinate fields and actions with five form presets and shared density settings. Compose responsive rows and labelled fields with the Astro and React form-controls entry points.
@@ -47,6 +49,8 @@
 - Turn ordinary portraits into flowing Afterglow dots and preserve glow and bloom in Studio SVG exports.
 
 ### Patch Changes
+
+- Refresh web chart headings, legends, value panels and data disclosures, and give stat cards and sparkline endpoints clearer emphasis.
 
 - Keep row labels visible when scrolling wide chart and heatmap tables. Tap to inspect line charts without selecting points during a swipe, and use Left Arrow to start at the last point.
 

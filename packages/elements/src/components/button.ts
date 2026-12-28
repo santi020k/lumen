@@ -34,6 +34,11 @@ export const lumenButtonElementConfig = {
       sm: 'ui-button--sm'
     },
     shape: { pill: 'ui-button--pill' },
+    // Independent effects that layer on any variant. `orbit="false"` and the other `false` values
+    // count as off, like the other boolean attributes.
+    orbit: { true: 'ui-button--effect-orbit' },
+    shine: { true: 'ui-button--effect-shine' },
+    launch: { true: 'ui-button--effect-launch' },
     disabled: { true: 'ui-button--disabled' },
     loading: { true: 'ui-button--loading' }
   },
@@ -50,6 +55,9 @@ export const lumenButtonElementConfig = {
     'variant',
     'size',
     'shape',
+    'orbit',
+    'shine',
+    'launch',
     'disabled',
     'loading',
     'liquid',

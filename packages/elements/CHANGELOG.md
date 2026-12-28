@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.
+
 - Add WaffleChart, SlopeChart, DataLegend, RadarChart, Treemap, ColorScale, GaugeChart, ProgressRing and MetricComparisonCard with shared summary chart models.
 
 - Coordinate fields and actions with five form presets and shared density settings. Compose responsive rows and labelled fields with the Astro and React form-controls entry points.

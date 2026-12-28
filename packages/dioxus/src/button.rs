@@ -149,6 +149,18 @@ pub struct ButtonProps {
     /// Space; Dioxus Native keeps the static style. Events and semantics are unchanged.
     #[props(default)]
     pub liquid: bool,
+    /// Adds the rotating gradient border (`ui-button--effect-orbit`). Combines with any variant
+    /// and the other effects.
+    #[props(default)]
+    pub orbit: bool,
+    /// Adds the diagonal glint (`ui-button--effect-shine`). Combines with any variant and the
+    /// other effects.
+    #[props(default)]
+    pub shine: bool,
+    /// Adds the trailing Lumen icon motion (`ui-button--effect-launch`). Combines with any
+    /// variant and the other effects.
+    #[props(default)]
+    pub launch: bool,
     /// The native button type. Defaults to `button`, so it never submits a form by accident.
     #[props(default = "button".to_string(), into)]
     pub r#type: String,
@@ -178,6 +190,9 @@ pub fn Button(props: ButtonProps) -> Element {
         Some(variant.as_str()),
         Some(props.size.class()),
         props.shape.map(ButtonShape::class),
+        props.orbit.then_some("ui-button--effect-orbit"),
+        props.shine.then_some("ui-button--effect-shine"),
+        props.launch.then_some("ui-button--effect-launch"),
         loading.then_some("ui-button--loading"),
         props.class.as_deref(),
     ]);

@@ -2298,6 +2298,17 @@ Three more variants play once per interaction when motion is enabled.
 - `shine` sweeps a diagonal highlight across a solid fill.
 - `launch` slides the final Lumen Icon out and back in. Place the icon after the label.
 
+To mix these effects with any variant, set the `orbit`, `shine` and `launch` boolean props. Each
+one is off by default and adds only its `ui-button--effect-*` class, so they combine with each
+other, `tone`, `shape` and `liquid`. For a rolling label, put a `TextRoll` inside the button.
+
+```astro
+<Button launch orbit shine variant="outline">
+  <TextRoll text="Get started" />
+  <Icon decorative name="arrow-right" />
+</Button>
+```
+
 Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
 Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
 and the default variant for the primary action. Tone changes color only; keep explicit action
