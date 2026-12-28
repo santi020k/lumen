@@ -42,16 +42,21 @@ has a package-lock.json from npm, keep using npm. Update only the chosen lockfil
 
 ## Verify changes
 
-| Task                                    | npm                        | pnpm                        |
-| --------------------------------------- | -------------------------- | --------------------------- |
-| Preview edits                           | `npm run dev`              | `pnpm run dev`              |
-| Check types, lint and Astro conventions | `npm run validate`         | `pnpm run validate`         |
-| Build static pages                      | `npm run build`            | `pnpm run build`            |
-| Build for launch                        | `npm run build:production` | `pnpm run build:production` |
-| Check copy                              | `npm run spell`            | `pnpm run spell`            |
-| Format and apply safe fixes             | `npm run format`           | `pnpm run format`           |
+| Task                                              | npm                        | pnpm                        |
+| ------------------------------------------------- | -------------------------- | --------------------------- |
+| Preview edits                                     | `npm run dev`              | `pnpm run dev`              |
+| Check Quality tools                               | `npm run quality:doctor`   | `pnpm run quality:doctor`   |
+| Check changes since HEAD in Git                   | `npm run validate:changed` | `pnpm run validate:changed` |
+| Check types, lint, Astro conventions and spelling | `npm run validate`         | `pnpm run validate`         |
+| Build static pages                                | `npm run build`            | `pnpm run build`            |
+| Build for launch                                  | `npm run build:production` | `pnpm run build:production` |
+| Check copy                                        | `npm run spell`            | `pnpm run spell`            |
+| Format and apply safe fixes                       | `npm run format`           | `pnpm run format`           |
 
-Review the diff after formatting. Run validation and build before handoff, plus spelling
-after copy edits. Check changed pages on a phone and desktop in light and dark modes.
+Review the diff after formatting. Run full validation and build before handoff.
+Quality 5 treats warnings as failures. Keep `.quality-version` aligned with the exact
+`@santi020k/quality` dependency. `quality.yml` lists the checks `validate` runs. Keep each check in one place,
+and run the `quality:doctor` script after changing that file. Don't add or
+install Git hooks unless the owner asks. Check changed pages on a phone and desktop in light and dark modes.
 Verify keyboard navigation, visible focus and reduced motion. For release builds, follow
 [Deploy](README.md#deploy) to audit the production URLs.

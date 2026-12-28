@@ -59,6 +59,8 @@ test('ships a standalone source project with every route, its content, and insta
     'ci/verify.yml',
     'pawl.config.ts',
     'quality.yml',
+    '.quality-version',
+    'tilde.toml',
     'LICENSE',
     'README.md',
     'package.json',
@@ -134,6 +136,8 @@ test('ships a standalone source project with every route, its content, and insta
     'format',
     'doctor',
     'spell',
+    'quality:doctor',
+    'validate:changed',
     'validate'
   ]) {
     expect(metadata).toHaveProperty(['scripts', script], expect.any(String))
@@ -141,12 +145,18 @@ test('ships a standalone source project with every route, its content, and insta
   for (const tool of ['astro-doctor', 'pawl', 'quality', 'tilde']) {
     expect(metadata).toHaveProperty(['devDependencies', `@santi020k/${tool}`], expect.any(String))
   }
+  const pin = archive[`${prefix}.quality-version`]
+  if (!pin) throw new Error('Missing Quality version pin.')
+  const qualityVersion = strFromU8(pin).trim()
+  expect(qualityVersion).toMatch(/^5\.\d+\.\d+$/u)
+  expect(metadata).toHaveProperty(['devDependencies', '@santi020k/quality'], qualityVersion)
   const lockfile = archive[`${prefix}pnpm-lock.yaml`]
 
   if (!lockfile) throw new Error('The starter lockfile is missing from its download.')
 
   const lock = strFromU8(lockfile)
 
+  expect(lock).toContain(`'@santi020k/quality@${qualityVersion}':`)
   for (const name of ['@santi020k/lumen-astro', '@santi020k/lumen-core']) {
     const specifier = lock.split(`      '${name}':\n        specifier: `)[1]?.split('\n')[0]
 
