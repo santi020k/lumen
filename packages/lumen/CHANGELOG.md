@@ -36,6 +36,8 @@
 
 ### Patch Changes
 
+- Keep customer records visible in resizable workspace panels and prevent the finance starter from overflowing after a narrow resize in WebKit.
+
 - Preserve opted-in draft answers when the page hides during a pending form submission so a failed send can be retried.
 
 - Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.

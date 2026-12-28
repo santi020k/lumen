@@ -297,6 +297,8 @@ const structuredData = composeJsonLd(
   document.addEventListener('astro:page-load',initSiteArt)
   import { applyLumenMotionPause, isLumenMotionPaused, runLumenThemeDots } from '@santi020k/lumen-core'
 
+  import { bindDocsNavigationMotion } from '../lib/docs-navigation-motion'
+
   import {
     defaultThemeFamily,
     type SiteTheme,
@@ -430,6 +432,8 @@ const structuredData = composeJsonLd(
   applyTheme(getPreferredTheme())
 
   revealCurrentDocsLink(getDocsSidebarScroller())
+
+  bindDocsNavigationMotion()
 
   document.addEventListener('click', event => {
     const toggle = event.target instanceof Element ?
