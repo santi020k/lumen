@@ -2309,6 +2309,34 @@ other, `tone`, `shape` and `liquid`. For a rolling label, put a `TextRoll` insid
 </Button>
 ```
 
+Tune each effect with CSS custom properties on the button or an ancestor. Durations take a CSS
+time, directions take `normal` or `reverse`, and colors take any CSS color.
+
+| Effect   | Properties                                                                                | Defaults                             |
+| -------- | ----------------------------------------------------------------------------------------- | ------------------------------------ |
+| Orbit    | `--ui-button-orbit-duration`, `--ui-button-orbit-direction`, `--ui-button-orbit-color`    | `1.25s`, `normal`, the tone accent   |
+| Shine    | `--ui-button-shine-duration`, `--ui-button-shine-direction`, `--ui-button-shine-color`    | `850ms`, `normal`, text color at 26% |
+| Launch   | `--ui-button-launch-duration`, `--ui-button-launch-direction`, `--ui-button-launch-color` | `620ms`, `normal`, the icon color    |
+| TextRoll | `--ui-text-roll-duration`, `--ui-text-roll-distance`, `--ui-text-roll-color`              | `480ms`, `1.25em`, the label color   |
+
+The shine color is painted as given, so include transparency, for example
+`color-mix(in srgb, white 30%, transparent)`. `--ui-text-roll-distance` is signed: set `-1.25em`
+to roll the label down. The color applies to the incoming copy.
+
+```astro
+<Button
+  orbit
+  shine
+  style="--ui-button-orbit-duration: 2s; --ui-button-orbit-direction: reverse; --ui-text-roll-distance: -1.25em"
+>
+  <TextRoll text="Get started" />
+</Button>
+```
+
+Add `data-ui-button-preview` to the `.ui-button` element to play the hover state without a
+pointer, for example to replay a demo. Remove the attribute and add it again on a later frame to
+replay. Disabled, busy and loading buttons ignore it, and reduced motion still turns the effects off.
+
 Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
 Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
 and the default variant for the primary action. Tone changes color only; keep explicit action

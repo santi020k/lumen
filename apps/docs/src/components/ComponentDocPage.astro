@@ -27,6 +27,7 @@ import { createExampleLookup, type LiveExamples } from '../lib/examples'
 import { playgroundTargets } from '../lib/playground-targets'
 import { toSlug } from '../lib/routes'
 import { buildSnippets } from '../lib/snippets'
+import ButtonMixer from './ButtonMixer.astro'
 import ChartUsageDetails from './ChartUsageDetails.astro'
 import CodeBlock from './CodeBlock.astro'
 import CommunityFeedback from './CommunityFeedback.astro'
@@ -246,6 +247,7 @@ undefined}
         <span>01</span>
         <div>
           <h2 id="preview-title">Framework example</h2>
+          {component.name === "Button" && <Link href="#button-mixer">Open button mixer ↓</Link>}
         </div>
       </div>
       {component.name === 'WorldMap' && <h3>Dotted destinations</h3>}
@@ -261,6 +263,7 @@ undefined}
           <ComponentLab componentName={component.name} />
         </Fragment>
       </FrameworkExample>
+      {component.name === 'Button' && <ButtonMixer />}
       {component.name === 'DotScene' && (
         <p id="standalone">
           For a standalone web page, use <code>mountDots</code> from <code>@santi020k/lumen-dots</code>.{' '}
