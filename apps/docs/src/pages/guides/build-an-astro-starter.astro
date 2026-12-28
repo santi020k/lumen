@@ -10,6 +10,19 @@ import { compositionExample } from '../../data/snippets/build-an-astro-starter'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { siteTitleSuffix } from '../../lib/seo'
 
+const installCommands = starterSetupCommands.map(({ value, label, language }) => ({
+  value,
+  label,
+  language,
+  code: `${value} install\n${value} run dev`
+}))
+const verifyCommands = starterSetupCommands.map(({ value, label, language }) => ({
+  value,
+  label,
+  language,
+  code: ['validate', 'build', 'audit:site', 'preview'].map(script => `${value} run ${script}`).join('\n')
+}))
+
 const guide = getGuide('/guides/build-an-astro-starter')
 const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-starter'
 ---
@@ -88,7 +101,18 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
             and start Astro:
           </p>
         </Prose>
-        <Code code={'npm install\nnpm run dev'} copy label="Run the downloaded starter" language="bash" variant="block" />
+        <CodeTabs ariaLabel="Run the downloaded starter" items={installCommands} />
+        <Prose>
+          <h3>Optional tools for coding assistants</h3>
+          <p>
+            Both installation paths include <code>AGENTS.md</code> and a <code>CLAUDE.md</code>
+            pointer. The README shows how to update dependencies with npm or pnpm and install
+            individual <Link href="/docs/ai-skill">Lumen skills</Link>. Use <code>lumen-ui</code>
+            to build a page, <code>lumen-review</code> to check it and <code>lumen-migrate</code>
+            to plan an upgrade. Connect the <Link href="/docs/mcp/clients">Lumen MCP server</Link>
+            to look up component props and examples.
+          </p>
+        </Prose>
       </Stack>
 
       <Stack as="section" gap="group" aria-labelledby="edit-title">
@@ -173,7 +197,7 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
             metadata, internal links and sitemap coverage before deployment.
           </p>
         </Prose>
-        <Code code={'pnpm check\npnpm build\npnpm run audit:site\npnpm preview'} copy label="Check and preview the production build" language="bash" variant="block" />
+        <CodeTabs ariaLabel="Check and preview the production build" items={verifyCommands} />
         <Prose>
           <p>
             Deploy the generated <code>dist/</code> directory with a host that supports static Astro
