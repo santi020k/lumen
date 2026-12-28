@@ -48,6 +48,8 @@
 
 ### Patch Changes
 
+- Restore scrolling Android tab labels, distinguish disabled toggles and clarify SwiftUI radio indicators and tile layouts.
+
 - Share ButtonLink presets and common action groups across Astro and React. React ButtonLink now supports showArrow and newTab.
 
 - Reuse shared button sizes and variants in Astro and React starters and refresh their MCP examples.
