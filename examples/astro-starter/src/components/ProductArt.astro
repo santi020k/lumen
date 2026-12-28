@@ -5,6 +5,7 @@ import type { ProductArtKind, ProductFinish } from './store/products'
 
 interface Props extends HTMLAttributes<'div'> {
   kind: ProductArtKind
+  detail?: boolean
   /** Only the single featured lamp defines the storefront lighting gradients. */
   featuredLamp?: boolean
   /** Color treatment. Each finish uses semantic theme colors, so the artwork follows every theme. */
@@ -15,12 +16,21 @@ interface Props extends HTMLAttributes<'div'> {
 
 // Original sample artwork on a 320 × 400 canvas with the floor at y = 330. The floor and the pendant cord
 // extend past the canvas, so the drawing fills frames of any shape. Replace it with product photography.
-const { kind, featuredLamp, finish = 'studio', label, class: className, ...rest } = Astro.props
+// Each close-up frames the material or join described in the gallery.
+const details: Record<ProductArtKind, string> = {
+  lamp: '67 79 186 158',
+  chair: '90 91 142 121',
+  table: '100 148 150 128',
+  vase: '92 107 136 116',
+  pendant: '79 89 162 138',
+  mugs: '61 202 198 168'
+}
+const { kind, detail, featuredLamp, finish = 'studio', label, class: className, ...rest } = Astro.props
 ---
 
 <div class:list={['starter-product-art', className]} data-finish={finish} {...rest}>
   <svg
-    viewBox="0 0 320 400"
+    viewBox={detail ? details[kind] : '0 0 320 400'}
     role={label ? 'img' : undefined}
     aria-label={label}
     aria-hidden={label ? undefined : 'true'}
@@ -108,9 +118,16 @@ const { kind, featuredLamp, finish = 'studio', label, class: className, ...rest 
       <g>
         <path class="starter-art-cord" d="M160-2000v2124" />
         <rect class="starter-art-metal" x="153" y="116" width="14" height="12" rx="3" />
+        {detail && <path stroke="var(--starter-art-bright)" d="M154 120h12m-12 4h12" opacity=".7" />}
         <ellipse class="starter-art-pool" cx="160" cy="338" rx="104" ry="12" />
         <circle class="starter-art-glow" cx="160" cy="180" r="104" opacity="0.3" />
         <circle class="starter-art-glow" cx="160" cy="180" r="76" opacity="0.45" />
+        {detail && (
+          <g fill="none" stroke="var(--starter-art-lit)" stroke-width="2">
+            <circle cx="160" cy="180" r="60" opacity=".48" />
+            <circle cx="160" cy="180" r="68" opacity=".24" />
+          </g>
+        )}
         <path class="starter-art-ring" d="M78 180a82 17 0 0 1 164 0" />
         <circle class="starter-art-lit" cx="160" cy="180" r="52" />
         <path class="starter-art-body" d="M186 135a52 52 0 1 1-71 71 62 62 0 0 0 71-71z" />
@@ -127,6 +144,14 @@ const { kind, featuredLamp, finish = 'studio', label, class: className, ...rest 
         <path class="starter-art-leg starter-art-leg-back" d="m134 276-4 44m70-44 6 42" />
         <path class="starter-art-body" d="M98 160c-2-32 18-48 48-48h44c28 0 44 18 40 48l-10 78H108z" />
         <path class="starter-art-shade" d="M190 112c28 0 44 18 40 48l-10 78h-24l8-78c2-24-4-42-14-48z" />
+        {detail && (
+          <g fill="none" stroke="var(--starter-art-deep)" stroke-width=".65" opacity=".5">
+            <path stroke-dasharray="2 1.5" d="M120 134c26-9 62-9 88 0" />
+            {Array.from({ length: 19 }, (_, row) => (
+              <path stroke-dasharray=".5 2" d={`M110 ${142 + row * 4}h84`} />
+            ))}
+          </g>
+        )}
         <path class="starter-art-seam" d="M120 130c26-9 62-9 88 0" />
         <path
           class="starter-art-body"
@@ -150,6 +175,7 @@ const { kind, featuredLamp, finish = 'studio', label, class: className, ...rest 
         <path class="starter-art-lit" d="M144 208h8l-2 112h-6z" />
         <path class="starter-art-deep" d="M78 196a82 20 0 0 0 164 0v10a82 20 0 0 1-164 0z" />
         <ellipse class="starter-art-lit" cx="160" cy="196" rx="82" ry="20" />
+        {detail && <path fill="none" stroke="var(--starter-art-bright)" opacity=".65" d="M95 207Q140 222 210 211" />}
         <ellipse class="starter-art-seam" cx="160" cy="196" rx="60" ry="13" />
         <rect class="starter-art-accent" x="114" y="182" width="54" height="9" rx="2" />
         <rect class="starter-art-metal" x="119" y="174" width="44" height="8" rx="2" />
@@ -174,6 +200,7 @@ const { kind, featuredLamp, finish = 'studio', label, class: className, ...rest 
           d="M174 128l-2 36c0 16 44 32 44 90 0 48-22 72-56 72 24-8 38-30 38-72 0-48-34-68-36-90l2-36z"
         />
         <path class="starter-art-lit" d="M124 238c2-22 14-36 26-44-8 14-14 30-14 52-2 16-10 18-12-8z" />
+        {detail && <path fill="none" stroke="var(--starter-art-bright)" opacity=".65" d="M151 135l1 27q1 9-10 21" />}
         <ellipse class="starter-art-deep" cx="160" cy="128" rx="14" ry="4" />
       </g>
     )}

@@ -2,6 +2,7 @@
 
 title: Start with the page you need
 description: Why this starter ships five small templates instead of one large theme, and how to shape the one you keep in three passes.
+exercise: templates
 pubDate: 2026-11-24
 tags: [Process, Astro]
 cover: grid

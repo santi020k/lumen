@@ -1,7 +1,6 @@
 ---
 import '../styles/portfolio.css'
 
-import AnimatedNumber from '@santi020k/lumen-astro/components/AnimatedNumber'
 import Avatar from '@santi020k/lumen-astro/components/Avatar'
 import Badge from '@santi020k/lumen-astro/components/Badge'
 import Button from '@santi020k/lumen-astro/components/Button'
@@ -18,18 +17,13 @@ import Graphic from '@santi020k/lumen-astro/components/Graphic'
 import Hero from '@santi020k/lumen-astro/components/Hero'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 import Link from '@santi020k/lumen-astro/components/Link'
-import Marquee from '@santi020k/lumen-astro/components/Marquee'
 import MotionGroup from '@santi020k/lumen-astro/components/MotionGroup'
 import Pill from '@santi020k/lumen-astro/components/Pill'
 import Progress from '@santi020k/lumen-astro/components/Progress'
 import SectionHeader from '@santi020k/lumen-astro/components/SectionHeader'
 import Segmented from '@santi020k/lumen-astro/components/Segmented'
 import SplitText from '@santi020k/lumen-astro/components/SplitText'
-import Stat from '@santi020k/lumen-astro/components/Stat'
-import StatGroup from '@santi020k/lumen-astro/components/StatGroup'
-import StatLabel from '@santi020k/lumen-astro/components/StatLabel'
 import StatusDot from '@santi020k/lumen-astro/components/StatusDot'
-import StatValue from '@santi020k/lumen-astro/components/StatValue'
 import TestimonialGroup from '@santi020k/lumen-astro/components/TestimonialGroup'
 import Timeline from '@santi020k/lumen-astro/components/Timeline'
 import TimelineItem from '@santi020k/lumen-astro/components/TimelineItem'
@@ -42,6 +36,7 @@ import { formatPostDate, getPublishedPosts, postDateTime, readingMinutes } from 
 import { getPublishedProjects } from '../lib/projects'
 import { starterDetailHref, starterPageHref } from '../site'
 import ContactForm from './portfolio/ContactForm.astro'
+import FolioProof from './portfolio/FolioProof.astro'
 import ProjectArt from './portfolio/ProjectArt.astro'
 import ProjectDetail from './portfolio/ProjectDetail.astro'
 
@@ -70,23 +65,6 @@ const now = {
   progress: 60,
   detail: 'Week 6 of 10 · Interface design'
 } as const
-
-const highlights = [
-  { value: 12, suffix: '', label: 'Years designing products, books, and brands' },
-  { value: 40, suffix: '+', label: 'Launches, from first sketch to release day' },
-  { value: 3, suffix: '', label: 'Projects a season, so each one gets full attention' }
-] as const
-
-const clients = [
-  'Form',
-  'Northlight Press',
-  'Tessel',
-  'Common Table',
-  'Kestrel & Fern',
-  'Quiet Hours',
-  'Halden Goods',
-  'Studio'
-]
 
 /** Case studies are Markdown files in `src/content/projects/`. The filter offers the categories they use. */
 const projects = await getPublishedProjects()
@@ -218,31 +196,9 @@ const latestPosts = blogHref ? (await getPublishedPosts()).slice(0, 3) : []
         new MutationObserver(sync).observe(root, { attributeFilter: ['data-lumen-preset'] })
       })()
     </script>
-    <StatGroup aria-label={`${person.name} in numbers`} class="starter-folio-highlights">
-      {highlights.map(item => (
-        <Stat class="starter-folio-highlight" variant="bare">
-          <StatValue>
-            <AnimatedNumber suffix={item.suffix} value={item.value} variant="odometer" />
-          </StatValue>
-          <StatLabel>{item.label}</StatLabel>
-        </Stat>
-      ))}
-    </StatGroup>
   </Container>
 </div>
-<Container size="lg" class="starter-folio-clients">
-  <p class="starter-folio-kicker">Recent collaborators</p>
-  <Marquee
-    class="starter-folio-marquee"
-    decorative={false}
-    fade
-    items={clients}
-    label="Recent collaborators, all fictional"
-    pauseLabel="Pause collaborator names"
-    separator="✦"
-    speed="slow"
-  />
-</Container>
+<FolioProof name={person.name} placement="lead" />
 <Container as="section" size="lg" class="starter-section" id="selected-work" aria-labelledby="work-heading">
   <SectionHeader
     class="starter-section-header"
@@ -319,6 +275,7 @@ const latestPosts = blogHref ? (await getPublishedPosts()).slice(0, 3) : []
   </MotionGroup>
   {projects.map(project => <ProjectDetail basePath={basePath} project={project} />)}
 </Container>
+<FolioProof name={person.name} placement="after" />
 <!-- In Dots the services band opens and closes on curved edges that flatten as it scrolls in. -->
 <ViewProgress class="starter-folio-curve" data-curve="both" data-surface="surface-muted">
   <Container

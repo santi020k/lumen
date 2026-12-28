@@ -336,6 +336,10 @@ draft: false
 ---
 ```
 
+Fenced code blocks show the language and a copy button when JavaScript is available. Set the optional
+`exercise` field to `focus` for a keyboard example or `templates` for a shortcut to the landing
+page previews when that page is included.
+
 Drafts stay out of the blog, its pages, and the feed. The feed lives at `/rss.xml`. Article footers
 include copy, email and device sharing in development. Set Astro's `site` before building to enable
 those controls with your canonical URLs in production.
@@ -378,8 +382,9 @@ Drafts stay out of the portfolio, the case studies, and search.
 ## Product pages
 
 Every product in `src/components/store/products.ts` gets a static page at `/ecommerce/<id>` with a
-gallery, a finish picker, details, and related products from the same category first. Product names
-and quick views link to it. The finishes are variants: each finish is its own line in the bag, and
+gallery, a finish picker, details, and related products from the same category first. Adjust close-up
+framing in `ProductArt.astro`. The pairing shows both pieces and adds only the selected product to
+the bag. Product names and quick views link to the product page. The finishes are variants: each finish is its own line in the bag, and
 the product page, quick views, and storefront share one bag through `src/scripts/cart-store.ts`. Bags
 saved before finishes became variants still open, because the default finish keeps the bare product
 id.

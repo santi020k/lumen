@@ -18,8 +18,8 @@ import ToastViewport from '@santi020k/lumen-astro/components/ToastViewport'
 import VisuallyHidden from '@santi020k/lumen-astro/components/VisuallyHidden'
 
 import { findStarterPage, starterDetailHref, starterHref, starterPageHref } from '../../site'
-import ProductArt from '../ProductArt.astro'
 import ProductCard from './ProductCard.astro'
+import ProductScene from './ProductScene.astro'
 import { finishes, freeShippingThreshold, type Product, productGallery, relatedProducts } from './products'
 
 interface Props {
@@ -67,7 +67,7 @@ const framePrefix = `product-${product.id}-frame`
         {gallery.map((frame, index) => (
           <li class="starter-pdp-frame" data-product-frame={frame.id} data-view={frame.view} id={`${framePrefix}-${frame.id}`}>
             <figure>
-              <ProductArt data-follow-finish={frame.follows ? '' : undefined} finish={frame.finish} kind={frame.art} />
+              <ProductScene frame={frame} product={product} />
               <figcaption class="starter-fine">
                 <VisuallyHidden>{`Picture ${index + 1} of ${gallery.length}: `}</VisuallyHidden>
                 {frame.label}
@@ -88,13 +88,7 @@ const framePrefix = `product-${product.id}-frame`
             name={`${framePrefix}s`}
             value={frame.id}
           >
-            <ProductArt
-              slot="icon"
-              data-follow-finish={frame.follows ? '' : undefined}
-              data-view={frame.view}
-              finish={frame.finish}
-              kind={frame.art}
-            />
+            <ProductScene slot="icon" frame={frame} product={product} />
           </RadioCard>
         ))}
       </RadioGroup>

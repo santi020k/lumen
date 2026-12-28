@@ -175,13 +175,8 @@
   }
 
   /* A shorter phone page: tighter sections, and the decorative extras give way to the copy. */
-  .starter-section.starter-landing-section,
-  .starter-section.starter-landing-brand {
+  .starter-section.starter-landing-section {
     padding-block: clamp(2.25rem, 9vw, 3rem);
-  }
-
-  .starter-section.starter-landing-brand {
-    padding-block-start: 0;
   }
 
   .starter-landing-template-grid .starter-landing-template-card .starter-landing-tag-list,
@@ -629,6 +624,11 @@
 .starter-landing-theme-more {
   display: flex;
   justify-content: center;
+}
+
+/* Points to the advanced brand editor, which follows the templates. */
+.starter-landing-brand-hint {
+  text-align: center;
 }
 
 .starter-landing-theme-more .ui-icon {
