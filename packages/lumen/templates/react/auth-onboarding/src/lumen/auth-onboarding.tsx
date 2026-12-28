@@ -9,10 +9,10 @@ import {
   Checkbox,
   Eyebrow,
   Field,
-  FieldError,
+  Form,
+  FormActions,
   Grid,
   Icon,
-  Input,
   InputOTP,
   Label,
   RadioCard,
@@ -20,6 +20,7 @@ import {
   Separator,
   Stepper
 } from '@santi020k/lumen-react'
+import { TextField } from '@santi020k/lumen-react/form-controls'
 import { type ReactNode, useEffect, useId, useRef } from 'react'
 
 import { bindAuthResend, type RequestCode } from './auth-resend.js'
@@ -65,31 +66,25 @@ export const AuthOnboardingTemplate = ({ captcha, oauth, onResend, resendAt }: A
           <h1>Create your workspace</h1>
           <p className="lumen-template__muted">We’ll use these details to prepare the right starting point.</p>
         </header>
-        <form>
-          <Field controlId="workspace-name">
-            <Label htmlFor="workspace-name">Workspace name</Label>
-            <Input
-              autoComplete="organization"
-              id="workspace-name"
-              name="workspace"
-              placeholder="Northstar Labs"
-              required
-            />
-          </Field>
-          <Field controlId="work-email" describedBy="work-email-error" invalid>
-            <Label htmlFor="work-email">Work email</Label>
-            <Input
-              aria-describedby="work-email-error"
-              aria-invalid="true"
-              autoComplete="email"
-              defaultValue="maya@example"
-              id="work-email"
-              name="email"
-              required
-              type="email"
-            />
-            <FieldError id="work-email-error" message="Enter a complete email address, such as maya@example.com." />
-          </Field>
+        <Form preset="soft">
+          <TextField
+            autoComplete="organization"
+            id="workspace-name"
+            label="Workspace name"
+            name="workspace"
+            placeholder="Northstar Labs"
+            required
+          />
+          <TextField
+            autoComplete="email"
+            defaultValue="maya@example"
+            error="Enter a complete email address, such as maya@example.com."
+            id="work-email"
+            label="Work email"
+            name="email"
+            required
+            type="email"
+          />
           <RadioGroup className="lumen-template__choices">
             <legend>What are you setting up?</legend>
             <RadioCard
@@ -114,7 +109,7 @@ export const AuthOnboardingTemplate = ({ captcha, oauth, onResend, resendAt }: A
             <Checkbox defaultChecked id={updatesId} name="updates" value="updates" />
             <span>Send occasional onboarding tips</span>
           </label>
-          <div className="lumen-template__actions">
+          <FormActions className="lumen-template__actions">
             <Button type="button" variant="ghost">
               <Icon decorative name="arrow-left" size="sm" />
               Back
@@ -123,8 +118,8 @@ export const AuthOnboardingTemplate = ({ captcha, oauth, onResend, resendAt }: A
               Continue
               <Icon decorative name="arrow-right" size="sm" />
             </Button>
-          </div>
-        </form>
+          </FormActions>
+        </Form>
       </Card>
 
       <section aria-labelledby="login-examples-title" className="lumen-login-examples">
@@ -148,17 +143,15 @@ export const AuthOnboardingTemplate = ({ captcha, oauth, onResend, resendAt }: A
                 </Button>
               )}
               <Separator />
-              <Field>
-                <Label htmlFor="login-email">Email address</Label>
-                <Input
-                  autoComplete="email"
-                  id="login-email"
-                  name="login-email"
-                  readOnly
-                  type="email"
-                  value="member@example.com"
-                />
-              </Field>
+              <TextField
+                autoComplete="email"
+                id="login-email"
+                label="Email address"
+                name="login-email"
+                readOnly
+                type="email"
+                value="member@example.com"
+              />
               {captcha}
               <Button type="button" variant="secondary">
                 Send sign-in code

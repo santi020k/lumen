@@ -20,20 +20,19 @@ import {
   DotStatus,
   Empty,
   ErrorSummary,
-  Field,
   Icon,
   Input,
   Kbd,
   Label,
   LineChart,
   Segmented,
-  Select,
   Stat,
   StatLabel,
   StatTrend,
   StatValue,
   Switch
 } from '@santi020k/lumen-astro'
+import { SelectField, TextField } from '@santi020k/lumen-astro/form-controls'
 import { encodeLumenDotChartData, type LumenChartSeries, type LumenDotChartItem } from '@santi020k/lumen-core'
 
 interface Props {
@@ -412,36 +411,23 @@ const commands = [
   </Dialog>
 
   <Dialog aria-labelledby={ids.ruleTitle} data-wg-rule-dialog id={ids.rule} layout="responsive">
-    <DialogForm data-wg-rule-form failureMessage="The rule wasn’t saved because the connection dropped. Your entries are still here.">
+    <DialogForm preset="soft" data-wg-rule-form failureMessage="The rule wasn’t saved because the connection dropped. Your entries are still here.">
       <DialogHeader>
         <DialogTitle id={ids.ruleTitle}>New alert rule</DialogTitle>
         <p>Try a threshold for this period. Rules stay on this page and send no notifications.</p>
       </DialogHeader>
       <DialogBody class="wg-rule-body">
         <ErrorSummary heading="Check the rule" id={ids.errors} />
-        <Field controlId={ids.name} hint="Shown in the notification title." label="Rule name" name="name" required>
-          {control => <Input {...control} autocomplete="off" data-error-required="Name the rule." maxlength="48" placeholder="Quarter revenue floor" />}
-        </Field>
-        <Field controlId={ids.metric} label="Metric" name="metric" required>
-          {control => (
-            <Select
-              {...control}
-              data-error-required="Choose a metric to watch."
+        <TextField id={ids.name} hint="Shown in the notification title." label="Rule name" name="name" required autocomplete="off" data-error-required="Name the rule." maxlength="48" placeholder="Quarter revenue floor" />
+        <SelectField id={ids.metric} label="Metric" name="metric" required data-error-required="Choose a metric to watch."
               options={[
                 { label: 'Revenue', value: 'revenue' },
                 { label: 'Orders', value: 'orders' },
                 { label: 'Conversion rate', value: 'conversion' },
                 { disabled: true, label: 'Refund rate (connect payments first)', value: 'refunds' }
               ]}
-              placeholder="Choose a metric"
-            />
-          )}
-        </Field>
-        <Field controlId={ids.threshold} hint="Use a value below the current metric." label="Alert below" name="threshold" required>
-          {control => (
-            <Input {...control} data-error-min="Use zero or more." data-error-required="Enter a threshold." inputmode="decimal" min="0" step="any" type="number" />
-          )}
-        </Field>
+              placeholder="Choose a metric" />
+        <TextField id={ids.threshold} hint="Use a value below the current metric." label="Alert below" name="threshold" required data-error-min="Use zero or more." data-error-required="Enter a threshold." inputmode="decimal" min="0" step="any" type="number" />
         <div class="wg-switch">
           <Switch id={ids.offline} name="offline" />
           <Label for={ids.offline}>Simulate a dropped connection</Label>

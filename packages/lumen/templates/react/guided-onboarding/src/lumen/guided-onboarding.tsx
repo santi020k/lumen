@@ -1,6 +1,7 @@
 'use client'
 
-import { Button, Card, Form, Input, Label, Stack, Stepper, Typography } from '@santi020k/lumen-react'
+import { Button, Card, Form, Stack, Stepper, Typography } from '@santi020k/lumen-react'
+import { TextField } from '@santi020k/lumen-react/form-controls'
 import { useEffect, useId, useRef, useState } from 'react'
 
 export const GuidedOnboardingRecipe = ({ onComplete }: { onComplete?: (workspace: string) => void }) => {
@@ -29,6 +30,7 @@ export const GuidedOnboardingRecipe = ({ onComplete }: { onComplete?: (workspace
         </Typography>
         <Stepper steps={steps} currentStep={step} />
         <Form
+          preset="soft"
           enhance={false}
           onSubmit={event => {
             event.preventDefault()
@@ -47,9 +49,10 @@ export const GuidedOnboardingRecipe = ({ onComplete }: { onComplete?: (workspace
                 <h3 ref={stepHeadingRef} tabIndex={-1}>
                   Workspace
                 </h3>
-                <Label htmlFor={id}>Workspace name</Label>
-                <Input
+                <TextField
                   id={id}
+                  label="Workspace name"
+                  name="workspace"
                   required
                   maxLength={80}
                   value={workspace}

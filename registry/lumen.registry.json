@@ -248,7 +248,7 @@
       "name": "support-feedback",
       "description": "A feedback form with a required message and application-owned POST endpoint",
       "type": "recipe",
-      "components": ["Button", "Field", "FieldError", "Label", "SectionHeader", "Textarea"],
+      "components": ["Button", "Field", "FieldError", "Form", "Label", "SectionHeader", "Textarea"],
       "files": ["docs/form-recipes.md"],
       "setup": {
         "astro": {
@@ -380,6 +380,8 @@
         "CardContent",
         "CardFooter",
         "Field",
+        "FieldError",
+        "Form",
         "Input",
         "Label",
         "Stack"
@@ -705,6 +707,8 @@
         "Card",
         "Stepper",
         "Field",
+        "Form",
+        "FormActions",
         "Label",
         "Input",
         "InputOTP",
@@ -1115,7 +1119,7 @@
       "name": "guided-onboarding",
       "description": "Multi-step workspace setup wizard with stepper, name field, review step and done state",
       "type": "recipe",
-      "components": ["Button", "Card", "Form", "Input", "Label", "Stack", "Typography"],
+      "components": ["Button", "Card", "Field", "FieldError", "Form", "Input", "Label", "Stack", "Typography"],
       "files": ["docs/visual-interactions.md"]
     },
     {

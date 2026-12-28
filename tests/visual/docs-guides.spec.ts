@@ -41,7 +41,10 @@ for (const width of [390, 1440]) {
           await summaryLink.focus()
           await page.keyboard.press('Enter')
           await expect(page.locator('#server-mode-email')).toBeFocused()
-          await expect(page.locator('#server-mode-email')).toHaveAttribute('aria-describedby', 'server-mode-error')
+          await expect(page.locator('#server-mode-email')).toHaveAttribute(
+            'aria-describedby',
+            'server-mode-email-error'
+          )
         }
       }
     })

@@ -13,11 +13,13 @@ import {
   Item,
   Label,
   SearchField,
-  Select,
   Slider,
   Switch,
   Typography
 } from '@santi020k/lumen-astro'
+import { SelectField } from '@santi020k/lumen-astro/form-controls'
+
+// Search and Budget keep Field with a custom control, because form-controls has no SearchField or Slider wrapper.
 
 type Status = 'active' | 'paused' | 'archived'
 
@@ -118,15 +120,9 @@ const initialCount = projects.filter(project => project.days <= initialPeriod).l
           />
         )}
       </Field>
-      <Field controlId="fp-filters-status" label="Status" name="status">
-        {(control) => <Select {...control} options={statuses} value="any" />}
-      </Field>
-      <Field controlId="fp-filters-owner" label="Owner" name="owner">
-        {(control) => <Select {...control} options={owners} value="any" />}
-      </Field>
-      <Field controlId="fp-filters-period" label="Updated" name="period">
-        {(control) => <Select {...control} options={periods} value={String(initialPeriod)} />}
-      </Field>
+      <SelectField id="fp-filters-status" label="Status" name="status" options={statuses} value="any" />
+      <SelectField id="fp-filters-owner" label="Owner" name="owner" options={owners} value="any" />
+      <SelectField id="fp-filters-period" label="Updated" name="period" options={periods} value={String(initialPeriod)} />
       <Field controlId="fp-filters-budget" hint="Up to $100k" label="Budget" name="budget">
         {(control) => (
           <Slider {...control} aria-valuetext="Up to $100k" max={100} min={10} step={5} value={100} />
