@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { radialReading } from './internal/radial'
+import { radialReading } from './summary-charts.js'
 
 describe('radial readings', () => {
   it('uses a shared scale for the fill and displayed percentage', () => {

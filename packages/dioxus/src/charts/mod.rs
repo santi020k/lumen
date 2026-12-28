@@ -28,6 +28,7 @@ mod scatter;
 mod sparkline;
 
 pub(crate) use format::json_string;
+pub(crate) use native_paints::{NativeChartPaints, use_native_chart_paints};
 
 pub use activation::ChartDatumActivation;
 pub use bar::{BarChart, BarChartProps};

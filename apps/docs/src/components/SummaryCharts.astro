@@ -12,10 +12,13 @@ import {
   WaffleChart
 } from '@santi020k/lumen-astro/summary-charts'
 
-import { chartDemoChannels, chartDemoComparisons } from '../lib/chart-demo-data'
-
-const sources = chartDemoChannels.data.map(({ x, y }) => ({ label: String(x), value: y ?? 0 }))
-const teams = chartDemoComparisons.map(({ label, reference, value }) => ({ label, before: reference, after: value }))
+import {
+  chartDemoComparisons,
+  summarySources as sources,
+  summaryReviews,
+  summaryStops,
+  summaryTeams as teams
+} from '../lib/chart-demo-data'
 ---
 <section aria-labelledby="summary-charts">
   <h2 id="summary-charts">Astro summary charts</h2>
@@ -32,14 +35,10 @@ const teams = chartDemoComparisons.map(({ label, reference, value }) => ({ label
       </div>
     </CardContent></Card>
     <MetricComparisonCard label="Completed reviews" value={18} previous={14} previousLabel="Last week" better="higher">
-      <DataLegend label="Reviews by team" orientation="horizontal" data={[{ label: 'Design', value: 8 }, { label: 'Engineering', value: 10 }]} />
+      <DataLegend label="Reviews by team" orientation="horizontal" data={summaryReviews} />
     </MetricComparisonCard>
     <Card><CardContent>
-      <ColorScale label="Response time" stops={[
-        { label: '0 ms', color: 'hsl(var(--chart-series-1))' },
-        { label: '150 ms', color: 'hsl(var(--chart-series-2))' },
-        { label: '300 ms', color: 'hsl(var(--chart-series-3))' }
-      ]} />
+      <ColorScale label="Response time" stops={summaryStops} />
     </CardContent></Card>
   </div>
 </section>

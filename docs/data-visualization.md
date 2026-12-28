@@ -27,6 +27,33 @@ first time you register one, so a chart's tag upgrades a moment after the call. 
 once, call `defineLumenChartElements` from `@santi020k/lumen-elements/charts`. In React Server Components apps, keep formatter
 functions in a client component rather than passing functions across the server/client boundary.
 
+## Summary charts
+
+Use these components for compact, static comparisons. The [gallery](https://lumen.santi020k.com/docs/web/data-visualization/gallery)
+shows the same inputs in all three web adapters.
+
+| Question                                         | Component                     | Input                                                                       |
+| ------------------------------------------------ | ----------------------------- | --------------------------------------------------------------------------- |
+| How much of the whole does each group represent? | `WaffleChart`                 | Nonnegative amounts, with an optional total for the unfilled share          |
+| Which groups gained or lost ground?              | `SlopeChart`                  | Before and after values on one scale. Leave missing endpoints empty         |
+| How do scores compare across dimensions?         | `RadarChart`                  | At least three values with one shared maximum                               |
+| Which groups take up the most space?             | `Treemap`                     | Positive amounts for a flat set of proportional rectangles                  |
+| Where is the reading within a range?             | `GaugeChart`                  | Value, minimum and maximum                                                  |
+| How much work is complete?                       | `ProgressRing`                | Completed amount and goal                                                   |
+| How did one metric change?                       | `MetricComparisonCard`        | Current and previous readings, plus a label for the comparison period       |
+| What do the colors mean?                         | `DataLegend` and `ColorScale` | Labeled values for categories or ordered color stops for a continuous range |
+
+Import from the adapter’s `/summary-charts` entry point in [Astro](../packages/astro/README.md#summary-charts),
+[React](../packages/react/README.md#summary-charts), [Web Components](../packages/elements/README.md#summary-charts)
+or [React Native](../packages/react-native/README.md). React and Web Components also need
+`@santi020k/lumen-core/styles/summary-charts.css` alongside the foundation. Call
+`defineLumenSummaryCharts()` to register the custom elements.
+
+[SwiftUI](../packages/swift/README.md), [Compose](../packages/compose/README.md) and React Native
+prefix each name with `Lumen`. [Dioxus](../packages/dioxus/README.md) exposes the
+`summary_charts` module. See the [GPUI](../packages/gpui/README.md) and
+[GPUI CE](../packages/gpui-ce/README.md) examples for desktop applications.
+
 ## Starter
 
 `lumen add data-visualization --target astro|react|elements` installs an editable metrics overview.

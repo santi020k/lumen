@@ -4,13 +4,13 @@ import type { HTMLAttributes } from 'astro/types'
 
 import '../styles/foundation.css'
 
-import { createLumenAstroRenderId } from '../internal/render-id.js'
 import {
   createLumenSlopeModel,
   getLumenSummaryToneColor,
   type LumenSlopeDatum,
   type LumenSlopeDomain
-} from '../internal/summary-charts.js'
+} from '@santi020k/lumen-core/summary-charts'
+import { createLumenAstroRenderId } from '../internal/render-id.js'
 import DataLegend from './DataLegend.astro'
 
 interface Props extends Omit<HTMLAttributes<'figure'>, 'aria-label' | 'aria-labelledby'> {

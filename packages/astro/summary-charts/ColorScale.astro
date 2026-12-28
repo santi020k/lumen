@@ -1,9 +1,8 @@
 ---
 import '../styles/foundation.css'
 
+import { createColorScale, type LumenColorScaleStop } from '@santi020k/lumen-core/summary-charts'
 import type { HTMLAttributes } from 'astro/types'
-
-import { createColorScale, type LumenColorScaleStop } from '../internal/radar-treemap.js'
 
 interface Props extends HTMLAttributes<'figure'> {
   /** Visible scale title; also names the stop list. */

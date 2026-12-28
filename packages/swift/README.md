@@ -1263,6 +1263,51 @@ data work together. Domains include zero and all measurements; invalid inputs fa
 Null values stay distinct from zero. See the [chart guide](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md#actual-values-and-targets)
 for the input, localization, and domain contracts.
 
+### Summary charts
+
+Nine compact dashboard views follow the Astro summary-chart contract. Plots are decorative to
+VoiceOver; every value also appears as visible text beside the plot.
+
+```swift
+let channels = [
+    LumenSummaryDatum("Search", value: 48),
+    LumenSummaryDatum("Direct", value: 32),
+    LumenSummaryDatum("Referral", value: 20)
+]
+
+LumenWaffleChart(label: "Visits per 100", data: channels)
+LumenTreemap(label: "Traffic sources", data: channels)
+LumenDataLegend(label: "Visits", items: channels.map { LumenDataLegendItem($0.label, value: $0.value) }, orientation: .horizontal)
+LumenSlopeChart(label: "Weekly visits", data: [
+    LumenSlopeDatum("Search", before: 38, after: 48),
+    LumenSlopeDatum("Direct", before: 42, after: 32)
+])
+LumenRadarChart(label: "Review scores", data: [
+    LumenSummaryDatum("Speed", value: 4), LumenSummaryDatum("Quality", value: 5), LumenSummaryDatum("Cost", value: 3)
+], max: 5)
+LumenColorScale(label: "Load", stops: [LumenColorScaleStop("Low", tone: .success), LumenColorScaleStop("High", tone: .danger)])
+LumenGaugeChart(label: "Storage used", value: 64)
+LumenProgressRing(label: "Completed", value: 18, max: 24)
+LumenMetricComparisonCard(label: "Reviews", value: 18, previous: 14, previousLabel: "Last week", better: .higher)
+```
+
+- `LumenWaffleChart` assigns 100 cells by share with the largest remainder method. Set `total`
+  above the sum for an outlined remainder named by `remainderLabel`. `LumenTreemap` sizes tiles by
+  positive value and numbers them by rank in the plot and the list. Both reject negative or
+  nonfinite values.
+- `LumenSlopeChart` uses one shared domain. Pass `nil` for an unavailable endpoint; a fixed
+  `domain` that clips a value is invalid. `LumenRadarChart` needs three or more finite values and
+  clamps the plot from zero to `max` (default 100).
+- `LumenDataLegend` takes numbers, preformatted text, or missing values, which read as
+  `labels.notAvailable`. `LumenColorScale` evenly spaces two or more `Color` or theme-tone stops.
+- `LumenGaugeChart` and `LumenProgressRing` default to `0...100`, clamp the value and show the
+  share of the range. Pass `formatValue` for a reading in original units; an invalid range shows "—".
+- `LumenMetricComparisonCard` renders a `LumenStat` with the signed difference from `previous`.
+  `better: .higher` or `.lower` colors it; the default is neutral. Equal values show `unchangedLabel`.
+- The waffle, slope, radar, treemap and legend views take `LumenChartLabels` for empty, invalid and
+  number formatting, and use the environment
+  locale by default. Empty data and invalid data show different messages.
+
 ### Rankings and paired comparisons
 
 Use `LollipopChart` for zero-based rankings and `DumbbellChart` for paired measurements (native

@@ -6,7 +6,7 @@ import {
   createTreemapLayout,
   resolveRadarMax,
   sanitizeScaleColor
-} from './internal/radar-treemap.js'
+} from './summary-charts.js'
 
 describe('createRadarGeometry', () => {
   it('places spokes clockwise from the top and clamps values to the maximum', () => {

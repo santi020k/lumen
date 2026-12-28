@@ -2340,6 +2340,34 @@ Place `<lumen-banner sticky aria-label="Archive">Archived version</lumen-banner>
 `<lumen-site-header sticky>`. With the catalog registered, sticky notices reserve their
 combined height in `--ui-banner-height`. Removing `sticky` returns a notice to normal flow.
 
+## Summary charts
+
+Register the nine elements once, or pass a list of component names for selective registration.
+Load the summary styles alongside the foundation.
+
+```ts
+import '@santi020k/lumen-elements/styles/foundation.css'
+import '@santi020k/lumen-core/styles/summary-charts.css'
+import { defineLumenSummaryCharts } from '@santi020k/lumen-elements/summary-charts'
+
+defineLumenSummaryCharts()
+```
+
+```html
+<lumen-waffle-chart label="Visits" data='[{"label":"Direct","value":42}]' total="100"></lumen-waffle-chart>
+<lumen-slope-chart label="Visits" data='[{"label":"Direct","before":38,"after":42}]'></lumen-slope-chart>
+<lumen-data-legend label="Sources" data='[{"label":"Direct","value":42}]'></lumen-data-legend>
+<lumen-radar-chart label="Scores" data='[{"label":"A","value":80},{"label":"B","value":52},{"label":"C","value":70}]'></lumen-radar-chart>
+<lumen-treemap label="Traffic" data='[{"label":"A","value":3},{"label":"B","value":5}]'></lumen-treemap>
+<lumen-color-scale label="Load" stops='[{"label":"Low","color":"green"},{"label":"High","color":"orange"}]'></lumen-color-scale>
+<lumen-gauge-chart label="Capacity" value="72"></lumen-gauge-chart>
+<lumen-progress-ring label="Reviews" value="18" max="24"></lumen-progress-ring>
+<lumen-metric-comparison-card label="Reviews" value="18" previous="14" previous-label="Last week" better="higher"></lumen-metric-comparison-card>
+```
+
+For typed data or custom formatting, set the element's `options` property to a complete props
+object. It takes precedence over attributes until you set it to `undefined`.
+
 ## Motion scenes
 
 Install `@santi020k/lumen-core` for the standalone stylesheet. Call the scene registrar with

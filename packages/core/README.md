@@ -497,6 +497,11 @@ layouts; messages alone do not change layout direction.
 
 ## Chart Helpers
 
+Import `createLumenWaffleModel`, `createLumenSlopeModel`, `createRadarGeometry`,
+`createTreemapLayout`, `createColorScale` and `radialReading` from
+`@santi020k/lumen-core/summary-charts` for the same calculations as Astro, React, Web Components
+and React Native. React and Web Components share `@santi020k/lumen-core/styles/summary-charts.css`.
+
 The package root exports `LumenChartSizeOptions`, `LumenChartSize`, and `resolveLumenChartSize`
 for adapter sizing. The resolver defaults to 640 × 240, clamps finite dimensions to at least 240,
 and falls back for non-finite values. A second options argument supplies family defaults, such as

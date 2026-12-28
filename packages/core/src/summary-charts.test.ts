@@ -7,7 +7,7 @@ import {
   formatLumenSummaryPercent,
   getLumenSummaryToneColor,
   lumenWaffleCellCount
-} from './internal/summary-charts.js'
+} from './summary-charts.js'
 
 const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0)
 
