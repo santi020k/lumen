@@ -162,11 +162,16 @@ export const createLumenWaffleModel = (
   if (!isFiniteNumber(sum)) return emptyWaffle(false)
 
   const { total: requested } = options
-  if (requested !== undefined && (!isFiniteNumber(requested) || requested <= 0 || requested < sum)) {
-    return emptyWaffle(false)
-  }
+  if (requested !== undefined && (!isFiniteNumber(requested) || requested <= 0)) return emptyWaffle(false)
 
-  const total = requested ?? sum
+  // Adding n values can drift by about n rounding steps of the largest magnitude, so a total that
+  // differs from the sum by less than that is the same whole: 0.1 + 0.2 must fit a total of 0.3,
+  // and a total a rounding step above the sum must not leave a phantom remainder.
+  const tolerance = Number.EPSILON * Math.max(sum, requested ?? 0) * (parts.length + 1) * 2
+  const close = requested !== undefined && Math.abs(requested - sum) <= tolerance
+  if (requested !== undefined && !close && requested < sum) return emptyWaffle(false)
+
+  const total = requested === undefined || close ? sum : requested
   if (!(total > 0)) return emptyWaffle(true)
 
   const weights = parts.map(datum => datum.value)
@@ -221,12 +226,17 @@ const resolveSlopeDomain = (
     high = requestedMax ?? low + 1
   }
 
-  const min = requestedMin ?? Math.min(low, requestedMax ?? low)
+  let min = requestedMin ?? Math.min(low, requestedMax ?? low)
   let max = requestedMax ?? Math.max(high, min)
   if (requestedMin !== undefined && requestedMax !== undefined && requestedMin >= requestedMax) return null
   // A supplied domain must contain every value; clipping would misstate the comparison.
   if (hasValues && (low < min || high > max)) return null
-  if (max === min) max = min + (Math.abs(min) || 1)
+  // Pad a flat domain away from the bound the caller fixed, so an explicit max stays the max.
+  if (max === min) {
+    const pad = Math.abs(min) || 1
+    if (requestedMax === undefined) max = min + pad
+    else min = max - pad
+  }
   if (!Number.isFinite(max - min) || max <= min) return null
 
   return { min, max }
