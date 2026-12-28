@@ -2173,17 +2173,20 @@ labels. Pass label overrides for additional languages.
 Pass `appearance` to adjust the presentation of a control without changing its selection or event model.
 Existing calls can omit it. Empty enabled checkboxes and radio buttons now use a stronger outline.
 
-| Control               | Appearances                      |
-| --------------------- | -------------------------------- |
-| LumenCheckbox         | solid, tinted, outlined, compact |
-| LumenRadioGroup       | ring, solid, trailing, row       |
-| LumenTabs             | track, underline, pill           |
-| LumenSegmentedControl | compact, fill, icons             |
-| LumenToggle           | standard, compact, icon          |
-| LumenToggleGroup      | connected, separated, pill       |
-| LumenSlider           | continuous, stepped, labeled     |
-| LumenRating           | stars, hearts, numbers           |
-| LumenTextField        | outlined, filled, minimal        |
+| Control               | Appearances                                                            |
+| --------------------- | ---------------------------------------------------------------------- |
+| LumenCheckbox         | solid, tinted, outlined, compact, rounded, circular, card, descriptive |
+| LumenRadioGroup       | ring, solid, trailing, row, tile, icon, horizontal                     |
+| LumenTabs             | track, underline, pill, icons, iconLabel, badge, fill                  |
+| LumenSegmentedControl | compact, fill, icons                                                   |
+| LumenToggle           | standard, compact, icon                                                |
+| LumenToggleGroup      | connected, separated, pill                                             |
+| LumenSlider           | continuous, stepped, labeled                                           |
+| LumenRating           | stars, hearts, numbers                                                 |
+| LumenTextField        | outlined, filled, minimal                                              |
 
-For icon segments, supply both an icon and an accessible label on each option.
+Supply an `icon` and a `label` on each icon option. Icon-only tabs keep the accessible name and
+fall back to text for a missing graphic. Set `badge` on each option to show a count in badge tabs.
+Use `description` to explain a selectable checkbox card or descriptive row. Horizontal radio groups
+wrap when space is limited.
 Use underline tabs for page navigation and a filled track for switching local views.

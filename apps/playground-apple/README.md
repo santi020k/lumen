@@ -55,7 +55,11 @@ Settings. Explore and Library keep the `examples` and `components` launch and ac
   columns of component rows; narrow panes retain one. Select a row to try its
   focused example, then return to the same search and category. **Browse as → Gallery** shows
   cards for the same filtered catalog, with live samples for common controls and a link to every
-  full example. On the Mac, **Shift-Command-G** switches modes and **Command-[** returns from an
+  full example. A style menu on each control card lists every appearance and SwiftUI variant with
+  its position, such as "2 of 9". Cards keep their sample state while you scroll or change
+  settings; **Reset** restores one card, and **Expand** opens its sample at full width. **Compare
+  states** in the preview settings shows selection, field and action states side by side on wide
+  panes and as a stacked checklist on narrow ones. On the Mac, **Shift-Command-G** switches modes and **Command-[** returns from an
   example. Deterministic `--component` launches always use the list and render examples directly
   for screenshot automation.
   Choose **App UI** for the existing catalog or **Wearables** for eight searchable, watch-sized

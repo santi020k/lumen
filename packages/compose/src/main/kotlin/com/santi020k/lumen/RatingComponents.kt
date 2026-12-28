@@ -132,7 +132,7 @@ fun LumenRating(
                         .semantics { contentDescription = formatOption(option, model.resolvedMaximum) },
                     contentAlignment = Alignment.Center
                 ) {
-                    val active = option <= score
+                    val active = lumenRatingIsActive(appearance, option, score)
                     val mark = lumenRatingMarkColor(colors, appearance, active)
                     if (appearance == LumenRatingAppearance.Numbers) {
                         Box(

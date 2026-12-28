@@ -15,6 +15,7 @@ import {
   useLumenTheme
 } from '@santi020k/lumen-react-native'
 import { LumenCalendarIconGraphic } from '@santi020k/lumen-react-native/icons/calendar'
+import { LumenClockIconGraphic } from '@santi020k/lumen-react-native/icons/clock'
 import { LumenSunIconGraphic } from '@santi020k/lumen-react-native/icons/sun'
 import { type ReactElement, type ReactNode, useState } from 'react'
 import { View } from 'react-native'
@@ -22,13 +23,14 @@ import { View } from 'react-native'
 import { appearances, type ControlName } from './gallery-appearances'
 
 const range = [
-  { label: 'Day', value: 'day' },
-  { label: 'Week', value: 'week' }
+  { label: 'Day', value: 'day', icon: LumenSunIconGraphic, badge: '3' },
+  { label: 'Week', value: 'week', icon: LumenCalendarIconGraphic, badge: '12' }
 ]
 
-export const GalleryControl = ({ name, index }: { name: ControlName; index: number }): ReactElement => {
+const GalleryControl = ({ name, index }: { name: ControlName; index: number }): ReactElement => {
   const [choice, choose] = useState('day')
   const [on, toggle] = useState(true)
+  const [approved, approve] = useState(false)
   const [volume, adjust] = useState(60)
   const [rating, rate] = useState(4)
   const [text, edit] = useState('')
@@ -42,22 +44,35 @@ export const GalleryControl = ({ name, index }: { name: ControlName; index: numb
           appearance={appearances[name][index] ?? appearances[name][0]}
         />
       )
-    case 'Checkbox':
+    case 'Checkbox': {
+      const appearance = appearances[name][index] ?? appearances[name][0]
+      const detailed = appearance === 'card' || appearance === 'descriptive'
       return (
-        <LumenCheckbox
-          label="Reviewed"
-          checked={on}
-          onCheckedChange={toggle}
-          appearance={appearances[name][index] ?? appearances[name][0]}
-        />
+        <View style={{ gap: appearance === 'compact' ? 0 : 6 }}>
+          <LumenCheckbox
+            label="Contrast reviewed"
+            description={detailed ? 'Text and icon colors' : undefined}
+            checked={on}
+            onCheckedChange={toggle}
+            appearance={appearance}
+          />
+          <LumenCheckbox
+            label="Layout reviewed"
+            description={detailed ? 'Spacing at larger text sizes' : undefined}
+            checked={approved}
+            onCheckedChange={approve}
+            appearance={appearance}
+          />
+        </View>
       )
+    }
     case 'Radio group':
       return (
         <LumenRadioGroup
           label="Frequency"
           options={[
-            { label: 'Daily', value: 'day' },
-            { label: 'Weekly', value: 'week' }
+            { label: 'Daily', value: 'day', icon: LumenSunIconGraphic },
+            { label: 'Weekly', value: 'week', icon: LumenCalendarIconGraphic }
           ]}
           value={choice}
           onValueChange={choose}
@@ -81,14 +96,10 @@ export const GalleryControl = ({ name, index }: { name: ControlName; index: numb
         <LumenSegmentedControl
           label="Range"
           showLabel={false}
-          options={
-            appearances[name][index] === 'icons'
-              ? range.map(option => ({
-                  ...option,
-                  icon: option.value === 'day' ? LumenSunIconGraphic : LumenCalendarIconGraphic
-                }))
-              : range
-          }
+          options={[...range, { label: 'Month', value: 'month', icon: LumenClockIconGraphic }].map(
+            ({ icon, label, value }) =>
+              appearances[name][index] === 'icons' ? { icon, label, value } : { label, value }
+          )}
           value={choice}
           onValueChange={choose}
           appearance={appearances[name][index] ?? appearances[name][0]}
@@ -115,13 +126,16 @@ export const GalleryControl = ({ name, index }: { name: ControlName; index: numb
       )
     case 'Text field':
       return (
-        <LumenTextField
-          accessibilityLabel="Project name"
-          placeholder="Project name"
-          value={text}
-          onChangeText={edit}
-          appearance={appearances[name][index] ?? appearances[name][0]}
-        />
+        <View>
+          <LumenText variant="label">Project name</LumenText>
+          <LumenTextField
+            accessibilityLabel="Project name"
+            placeholder="Lumen Studio"
+            value={text}
+            onChangeText={edit}
+            appearance={appearances[name][index] ?? appearances[name][0]}
+          />
+        </View>
       )
     case 'Toggle group':
       return (
@@ -138,28 +152,110 @@ export const GalleryControl = ({ name, index }: { name: ControlName; index: numb
   }
 }
 
+const styleTitle = (value: string): string =>
+  value === 'iconLabel' ? 'Icon and label' : value.charAt(0).toUpperCase() + value.slice(1)
+
 export const GalleryAppearance = ({
   name,
-  index,
-  select
+  expanded,
+  expand,
+  details
 }: {
   name: ControlName
-  index: number
-  select: (next: number) => void
+  details: ReactElement
+  expanded: boolean
+  expand: (next: boolean) => void
 }): ReactElement => {
-  const choices = appearances[name]
-  const current = choices[index] ?? choices[0]
+  const choices: readonly string[] = appearances[name]
+  const [index, select] = useState(0)
+  const [other, compare] = useState(1)
+  const [open, setOpen] = useState(false)
+  const [revision, reset] = useState(0)
+  const theme = useLumenTheme()
+  const options = choices.map((choice, i) => ({ label: styleTitle(choice), value: String(i) }))
+  const current = options[index]?.label ?? ''
+  const column = { flexBasis: 240, flexGrow: 1, minWidth: 0, gap: theme.spacing.sm }
   return (
-    <LumenButton
-      intent="quiet"
-      size="sm"
-      accessibilityLabel={`${name} style, ${current}. Next appearance`}
-      onPress={() => {
-        select((index + 1) % choices.length)
-      }}
-    >
-      {`${current.charAt(0).toUpperCase()}${current.slice(1)} ↻`}
-    </LumenButton>
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs, flexWrap: 'wrap' }}>
+        <LumenText accessibilityRole="header" variant="label" style={{ flexGrow: 1, flexBasis: 74 }}>
+          {name}
+        </LumenText>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs, maxWidth: '100%' }}>
+          <LumenButton
+            style={{ flexShrink: 1 }}
+            size="sm"
+            intent="secondary"
+            accessibilityState={{ expanded: open }}
+            onPress={() => {
+              setOpen(!open)
+            }}
+          >{`${current} · ${index + 1} of ${choices.length}`}</LumenButton>
+          {details}
+        </View>
+      </View>
+      {open && (
+        <LumenRadioGroup
+          label={`${name} style`}
+          options={options}
+          value={String(index)}
+          onValueChange={value => {
+            const next = Number(value)
+            if (next === other) compare(index)
+            select(next)
+            setOpen(false)
+          }}
+        />
+      )}
+      <View key={revision} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}>
+        <View style={column}>
+          {expanded && <LumenText variant="label">{current}</LumenText>}
+          <GalleryControl name={name} index={index} />
+        </View>
+        {expanded && (
+          <View style={column}>
+            <LumenText variant="label">{options[other]?.label}</LumenText>
+            <GalleryControl name={name} index={other} />
+          </View>
+        )}
+      </View>
+      {expanded && (
+        <LumenRadioGroup
+          label="Compare with"
+          appearance="horizontal"
+          options={options.filter(item => item.value !== String(index))}
+          value={String(other)}
+          onValueChange={value => {
+            compare(Number(value))
+          }}
+        />
+      )}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+        <LumenButton
+          size="sm"
+          intent="quiet"
+          onPress={() => {
+            expand(!expanded)
+          }}
+        >
+          {expanded ? 'Collapse' : 'Expand and compare'}
+        </LumenButton>
+        <LumenButton
+          accessibilityLabel={`Reset ${name}`}
+          size="sm"
+          intent="quiet"
+          onPress={() => {
+            select(0)
+            compare(1)
+            setOpen(false)
+            expand(false)
+            reset(value => value + 1)
+          }}
+        >
+          Reset
+        </LumenButton>
+      </View>
+    </>
   )
 }
 

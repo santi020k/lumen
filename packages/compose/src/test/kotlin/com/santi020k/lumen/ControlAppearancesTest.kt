@@ -4,7 +4,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ControlAppearancesTest {
@@ -40,12 +42,35 @@ class ControlAppearancesTest {
         }
     }
 
-    @Test fun radiosDrawTheEmptyRingInMutedInkAndTintTheSelectedRow() {
+    @Test fun newCheckboxAppearancesKeepTheSolidPaintAndPickTheirShape() {
+        for (colors in palettes) {
+            val solid = lumenCheckboxPaint(colors, LumenCheckboxAppearance.Solid)
+            for (appearance in listOf(LumenCheckboxAppearance.Rounded, LumenCheckboxAppearance.Circular,
+                LumenCheckboxAppearance.Card, LumenCheckboxAppearance.Descriptive)) {
+                assertEquals(solid, lumenCheckboxPaint(colors, appearance))
+            }
+        }
+        assertEquals(LumenCheckboxShape.Rounded, lumenCheckboxShape(LumenCheckboxAppearance.Rounded))
+        assertEquals(LumenCheckboxShape.Circle, lumenCheckboxShape(LumenCheckboxAppearance.Circular))
+        for (appearance in listOf(LumenCheckboxAppearance.Solid, LumenCheckboxAppearance.Tinted, LumenCheckboxAppearance.Outlined,
+            LumenCheckboxAppearance.Compact, LumenCheckboxAppearance.Card, LumenCheckboxAppearance.Descriptive)) {
+            assertEquals(LumenCheckboxShape.Square, lumenCheckboxShape(appearance))
+        }
+    }
+
+    @Test fun radioAppearancesFrameAndWrapOnlyWhereTheyShould() {
+        assertEquals(setOf(LumenRadioAppearance.Row, LumenRadioAppearance.Tile, LumenRadioAppearance.Icon),
+            LumenRadioAppearance.entries.filter(::lumenRadioIsFramed).toSet())
+        assertEquals(setOf(LumenRadioAppearance.Tile, LumenRadioAppearance.Icon, LumenRadioAppearance.Horizontal),
+            LumenRadioAppearance.entries.filter(::lumenRadioIsWrapping).toSet())
+    }
+
+    @Test fun radiosDrawTheEmptyRingInSoftInkAndTintTheSelectedRow() {
         for (colors in palettes) {
             for (appearance in LumenRadioAppearance.entries) {
                 val paint = lumenRadioPaint(colors, appearance)
                 assertEquals(colors.brandSolid, paint.selected)
-                assertEquals(colors.inkMuted, paint.unselected)
+                assertEquals(colors.inkSoft, paint.unselected)
             }
             assertEquals(colors.onBrand, lumenRadioPaint(colors, LumenRadioAppearance.Solid).dot)
             assertEquals(colors.brandSoft, lumenRadioRowPaint(colors, selected = true).fill)
@@ -63,8 +88,63 @@ class ControlAppearancesTest {
         assertEquals(Color.Transparent, lumenTabPaint(colors, LumenTabsAppearance.Underline, false).indicator)
         assertEquals(Color.Transparent, lumenTabPaint(colors, LumenTabsAppearance.Underline, true).fill)
         val pill = lumenTabPaint(colors, LumenTabsAppearance.Pill, true)
-        assertEquals(colors.brandSolid, pill.fill)
-        assertEquals(colors.onBrand, pill.text)
+        assertEquals(colors.brandSoft, pill.fill)
+        assertEquals(colors.brand, pill.text)
+        assertEquals(colors.brand.copy(alpha = LumenTabPillBorderAlpha), pill.border)
+        assertEquals(Color.Transparent, lumenTabPaint(colors, LumenTabsAppearance.Pill, false).border)
+        assertEquals(Color.Transparent, lumenTabPaint(colors, LumenTabsAppearance.Track, true).border)
+    }
+
+    @Test fun tabStylesKeepLabelsAndNameIconOnlyAndBadgedTabs() {
+        val icons = mapOf("inbox" to LumenChromeIcons.ChevronDown)
+        assertEquals(LumenTabsStyle(LumenTabsAppearance.Track), LumenTabsStyle())
+        // Icon-only hides a label only when there is an icon to show instead.
+        assertTrue(lumenTabShowsLabel(LumenTabsStyle(icons = icons), "inbox"))
+        assertFalse(lumenTabShowsLabel(LumenTabsStyle(icons = icons, iconOnly = true), "inbox"))
+        assertTrue(lumenTabShowsLabel(LumenTabsStyle(icons = icons, iconOnly = true), "archive"))
+        assertEquals("Inbox", lumenTabAccessibleName("Inbox", null))
+        assertEquals("Inbox", lumenTabAccessibleName("Inbox", " "))
+        assertEquals("Inbox, 3", lumenTabAccessibleName("Inbox", "3"))
+        val colors = LumenColors.Light
+        assertEquals(LumenTabBadgePaint(colors.brandSolid, colors.onBrand), lumenTabBadgePaint(colors, selected = true))
+        assertEquals(LumenTabBadgePaint(colors.surfaceStrong, colors.ink), lumenTabBadgePaint(colors, selected = false))
+    }
+
+    @Test fun overflowingTabListsCueOnlyTheEdgesThatScroll() {
+        assertEquals(LumenOverflowCue(start = false, end = false), lumenOverflowCue(canScrollBackward = false, canScrollForward = false))
+        assertEquals(LumenOverflowCue(start = false, end = true), lumenOverflowCue(canScrollBackward = false, canScrollForward = true))
+        assertEquals(LumenOverflowCue(start = true, end = true), lumenOverflowCue(canScrollBackward = true, canScrollForward = true))
+        assertEquals(LumenOverflowCue(start = true, end = false), lumenOverflowCue(canScrollBackward = true, canScrollForward = false))
+    }
+
+    @Test fun numberedRatingsFillOnlyTheChosenNumber() {
+        assertEquals(listOf(3), (1..5).filter { lumenRatingIsActive(LumenRatingAppearance.Numbers, it, 3) })
+        assertEquals(listOf(1, 2, 3), (1..5).filter { lumenRatingIsActive(LumenRatingAppearance.Stars, it, 3) })
+        assertEquals(listOf(1, 2, 3), (1..5).filter { lumenRatingIsActive(LumenRatingAppearance.Hearts, it, 3) })
+        assertEquals(emptyList<Int>(), (1..5).filter { lumenRatingIsActive(LumenRatingAppearance.Numbers, it, 0) })
+    }
+
+    @Test fun steppedSlidersReportTheStopTheThumbShows() {
+        val range = 0f..100f
+        assertEquals(60f, lumenSliderStepValue(63.4f, range, 9), 0.0001f)
+        assertEquals(70f, lumenSliderStepValue(65f, range, 9), 0.0001f)
+        assertEquals(0f, lumenSliderStepValue(-20f, range, 9), 0.0001f)
+        assertEquals(100f, lumenSliderStepValue(140f, range, 9), 0.0001f)
+        assertEquals(100f, lumenSliderStepValue(99.9f, range, 9), 0.0001f)
+        // Continuous sliders, empty ranges and non-finite values pass through.
+        assertEquals(63.4f, lumenSliderStepValue(63.4f, range, 0), 0.0001f)
+        assertEquals(5f, lumenSliderStepValue(5f, 5f..5f, 4), 0.0001f)
+        assertTrue(lumenSliderStepValue(Float.NaN, range, 9).isNaN())
+        // A huge step count stays within the range instead of overflowing.
+        val fine = lumenSliderStepValue(33.3f, range, Int.MAX_VALUE)
+        assertTrue(fine in range)
+    }
+
+    @Test fun insideFieldLabelsUseSoftInkForContrast() {
+        for (colors in palettes) {
+            assertEquals(colors.inkSoft, lumenFieldLabelColor(colors, inside = true))
+            assertEquals(colors.ink, lumenFieldLabelColor(colors, inside = false))
+        }
     }
 
     @Test fun segmentedStandardKeepsTheWebMetrics() {

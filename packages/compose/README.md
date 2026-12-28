@@ -316,27 +316,63 @@ LumenRating("Score", score, { score = it }, appearance = LumenRatingAppearance.H
 LumenTextField(name, { name = it }, "Name", appearance = LumenTextFieldAppearance.Filled)
 ```
 
-| Control                 | Enum                              | Values                                   |
-| ----------------------- | --------------------------------- | ---------------------------------------- |
-| `LumenCheckbox`         | `LumenCheckboxAppearance`         | `Solid`, `Tinted`, `Outlined`, `Compact` |
-| `LumenRadioGroup`       | `LumenRadioAppearance`            | `Ring`, `Solid`, `Trailing`, `Row`       |
-| `LumenTabs`             | `LumenTabsAppearance`             | `Track`, `Underline`, `Pill`             |
-| `LumenSegmentedControl` | `LumenSegmentedControlAppearance` | `Standard`, `Compact`, `Fill`, `Icons`   |
-| `LumenToggle`           | `LumenToggleAppearance`           | `Standard`, `Compact`, `Icon`            |
-| `LumenToggleGroup`      | `LumenToggleGroupAppearance`      | `Connected`, `Separated`, `Pill`         |
-| `LumenSlider`           | `LumenSliderAppearance`           | `Continuous`, `Stepped`, `Labeled`       |
-| `LumenRating`           | `LumenRatingAppearance`           | `Stars`, `Hearts`, `Numbers`             |
-| `LumenTextField`        | `LumenTextFieldAppearance`        | `Outlined`, `Filled`, `Minimal`          |
+| Control                 | Enum                              | Values                                                                                 |
+| ----------------------- | --------------------------------- | -------------------------------------------------------------------------------------- |
+| `LumenCheckbox`         | `LumenCheckboxAppearance`         | `Solid`, `Tinted`, `Outlined`, `Compact`, `Rounded`, `Circular`, `Card`, `Descriptive` |
+| `LumenRadioGroup`       | `LumenRadioAppearance`            | `Ring`, `Solid`, `Trailing`, `Row`, `Tile`, `Icon`, `Horizontal`                       |
+| `LumenTabs`             | `LumenTabsAppearance`             | `Track`, `Underline`, `Pill`                                                           |
+| `LumenSegmentedControl` | `LumenSegmentedControlAppearance` | `Standard`, `Compact`, `Fill`, `Icons`                                                 |
+| `LumenToggle`           | `LumenToggleAppearance`           | `Standard`, `Compact`, `Icon`                                                          |
+| `LumenToggleGroup`      | `LumenToggleGroupAppearance`      | `Connected`, `Separated`, `Pill`                                                       |
+| `LumenSlider`           | `LumenSliderAppearance`           | `Continuous`, `Stepped`, `Labeled`                                                     |
+| `LumenRating`           | `LumenRatingAppearance`           | `Stars`, `Hearts`, `Numbers`                                                           |
+| `LumenTextField`        | `LumenTextFieldAppearance`        | `Outlined`, `Filled`, `Minimal`                                                        |
 
-- Empty checkbox boxes and radio rings use muted ink in every appearance, so they keep 3:1
-  contrast.
-- `Stepped` sliders mark each step for up to twenty intervals. `Labeled` shows the value in a
-  bubble above the thumb.
+- Empty checkbox boxes use muted ink and empty radio rings use soft ink in every appearance, so
+  they keep 3:1 contrast and an empty ring never reads as a divider.
+- `Rounded` and `Circular` checkboxes keep the solid paint in a softer or round box. `Card` frames
+  the row and tints it brand soft while checked. `Descriptive` leads with the label and description
+  and puts the box at the row's end. Every checkbox row stays one toggle target.
+- `Tile` and `Icon` radios wrap framed tiles side by side; pass icons keyed by option value with
+  `LumenRadioGroup(label, options, value, onValueChange, icons = …, appearance = LumenRadioAppearance.Icon)`.
+  The label stays each option's accessible name. `Horizontal` lays ring options out in one wrapping line.
+- `Stepped` sliders mark each step for up to twenty intervals. Any slider with `steps` reports the
+  stop the thumb shows, so a `valueLabel` built from the value always matches the thumb. `Labeled`
+  shows the value in a bubble above the thumb.
 - `Icons` segments show each option's icon, and the label stays the accessible name.
-- `Hearts` ratings use the danger hue, and `Numbers` fills scored chips with brand solid.
+- `Hearts` ratings use the danger hue. `Numbers` fills only the chosen number with brand solid,
+  because a numbered scale names one value.
+- `Pill` tabs mark the selected tab with a soft brand pill and a brand edge.
+- A tab list wider than its space scrolls, and its edges fade while more tabs sit past them.
 - `LumenTextFieldAppearance.Filled` and `Minimal` use the `Filled` and `Underline` field variants
   and override an enclosing `LumenFormAppearance`. `Outlined` keeps the inherited look. Focused and
-  invalid fields still show their full frame.
+  invalid fields still show their full frame. Labels stay visible while the field has a value, and
+  a label inside the frame uses soft ink for contrast on tinted fills.
+
+#### Tab content
+
+Pass a `LumenTabsStyle` to show icons, badges or a full-width list. The existing `appearance`
+overload keeps working and uses the default style.
+
+```kotlin
+LumenTabs(
+    label = "Mail",
+    options = options,
+    value = tab,
+    onValueChange = { tab = it },
+    style = LumenTabsStyle(
+        appearance = LumenTabsAppearance.Underline,
+        icons = mapOf("inbox" to LumenIcons.Inbox, "archive" to LumenIcons.Archive),
+        badges = mapOf("inbox" to "3"),
+        fullWidth = true
+    )
+) { selected -> MailPanel(selected) }
+```
+
+- `icons` puts an icon before the label. With `iconOnly`, a tab that has an icon hides its label,
+  which stays the tab's accessible name.
+- A `badges` entry adds a short count or status after the label and is read with it, as "Inbox, 3".
+- `fullWidth` shares the width equally instead of scrolling. Every tab keeps its 48 dp target.
 
 ### Overlays, navigation and status
 

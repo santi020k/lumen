@@ -155,6 +155,111 @@ private let appearanceThemes: [LumenTheme] = [.light, .dark]
     #expect(LumenTextFieldAppearance.minimal.fieldVariant == .underline)
 }
 
+@Test func swiftVariantCaseNamesAreStable() {
+    #expect(LumenCheckboxMarkShape.allCases.map(\.rawValue) == ["square", "rounded", "circular"])
+    #expect(LumenCheckboxLayout.allCases.map(\.rawValue) == ["inline", "card", "row"])
+    #expect(LumenRadioGroupLayout.allCases.map(\.rawValue) == ["vertical", "horizontal", "tiles"])
+    #expect(LumenTabsLabelStyle.allCases.map(\.rawValue) == ["title", "icon", "iconAndTitle"])
+}
+
+@Test func checkboxMarkShapesKeepTheDefaultBoxAndRoundTheOthers() {
+    #expect(LumenCheckIndicatorPalette.cornerRadius(.square, side: 18, compact: false) == 4)
+    #expect(LumenCheckIndicatorPalette.cornerRadius(.square, side: 16, compact: true) == 3)
+    #expect(LumenCheckIndicatorPalette.cornerRadius(.rounded, side: 18, compact: false) == 6)
+    #expect(LumenCheckIndicatorPalette.cornerRadius(.circular, side: 18, compact: false) == 9)
+}
+
+@Test func emptyRadioRingsMatchTheStrongerCheckboxEdge() {
+    for theme in appearanceThemes {
+        #expect(LumenRadioIndicatorStyle.emptyBorder(theme, enabled: true) == theme.colors.inkMuted)
+        #expect(LumenRadioIndicatorStyle.emptyBorder(theme, enabled: false) == theme.colors.line)
+        let checkbox = LumenCheckIndicatorPalette.resolve(theme: theme, appearance: nil, marked: false, enabled: true)
+        #expect(LumenRadioIndicatorStyle.emptyBorder(theme, enabled: true) == checkbox.border)
+    }
+}
+
+@Test func selectableCardsAndTilesTintOnlyWhenSelected() {
+    let theme = LumenTheme.light
+    #expect(LumenSelectionFramePalette.resolve(theme: theme, framed: false, selected: true) == nil)
+    let selected = LumenSelectionFramePalette.resolve(theme: theme, framed: true, selected: true)
+    let rest = LumenSelectionFramePalette.resolve(theme: theme, framed: true, selected: false)
+    #expect(selected?.fill == theme.colors.brandSoft)
+    #expect(selected?.border == theme.colors.brand)
+    #expect(rest?.fill == theme.colors.surface)
+    #expect(rest?.border == theme.colors.line)
+}
+
+@Test func softPillTabsDrawAFaintBrandEdgeAndBadgesFollowSelection() {
+    let theme = LumenTheme.light
+    let base = LumenSelectionInteractionPalette.resolve(theme: theme, trackFill: theme.colors.surface, selected: true,
+                                                        enabled: true, hovered: false, pressed: false)
+    let pill = LumenTabSelectionPalette.resolve(theme: theme, appearance: .pill, base: base, selected: true)
+    #expect(pill.border == LumenTabSelectionPalette.pillEdge(theme))
+    #expect(pill.border != .clear)
+    #expect(LumenTabBadgePalette.resolve(theme: theme, selected: true).fill == theme.colors.brandSolid)
+    #expect(LumenTabBadgePalette.resolve(theme: theme, selected: true).foreground == theme.colors.onBrand)
+    #expect(LumenTabBadgePalette.resolve(theme: theme, selected: false).fill == theme.colors.surfaceStrong)
+}
+
+@Test func overflowCuesShowOnlyOnEdgesWithHiddenContent() {
+    #expect(LumenOverflowEdges.resolve(contentMinX: 0, contentWidth: 200, viewportWidth: 300)
+        == LumenOverflowEdges(left: false, right: false))
+    #expect(LumenOverflowEdges.resolve(contentMinX: 0, contentWidth: 500, viewportWidth: 300)
+        == LumenOverflowEdges(left: false, right: true))
+    #expect(LumenOverflowEdges.resolve(contentMinX: -100, contentWidth: 500, viewportWidth: 300)
+        == LumenOverflowEdges(left: true, right: true))
+    #expect(LumenOverflowEdges.resolve(contentMinX: -200, contentWidth: 500, viewportWidth: 300)
+        == LumenOverflowEdges(left: true, right: false))
+    #expect(LumenOverflowEdges.resolve(contentMinX: .nan, contentWidth: 500, viewportWidth: 300)
+        == LumenOverflowEdges(left: false, right: false))
+}
+
+@Test func steppedSlidersDrawAndLabelTheSnappedValue() {
+    #expect(LumenSliderMetrics.displayedValue(63, in: 0...100, step: 10) == 60)
+    #expect(LumenSliderMetrics.displayedValue(66, in: 0...100, step: 10) == 70)
+    #expect(LumenSliderMetrics.displayedValue(63, in: 0...100, step: nil) == 63)
+    #expect(LumenSliderMetrics.displayedValue(140, in: 0...100, step: 10) == 100)
+    #expect(LumenSlider.displayedValue(72, in: 0...100, step: 10) == 70)
+    #expect(LumenSlider.displayedValue(72, in: 0...100, step: -1) == 72)
+}
+
+@Test func numericRatingsMarkOnlyTheChosenNumber() {
+    let model = LumenRatingModel()
+    let numbers = (1...5).filter { LumenRatingMetrics.isHighlighted($0, value: 4, model: model, appearance: .numbers) }
+    #expect(numbers == [4])
+    let stars = (1...5).filter { LumenRatingMetrics.isHighlighted($0, value: 4, model: model, appearance: .stars) }
+    #expect(stars == [1, 2, 3, 4])
+    #expect((1...5).allSatisfy { !LumenRatingMetrics.isHighlighted($0, value: 0, model: model, appearance: .numbers) })
+}
+
+@MainActor @Test func optionBadgesDropEmptyText() {
+    let option = LumenSelectionOption("Inbox", value: "inbox")
+    #expect(option.badgeText == nil)
+    #expect(option.badge("3").badgeText == "3")
+    #expect(option.badge("").badgeText == nil)
+    #expect(option.badge("3").badge(nil).badgeText == nil)
+    #expect(option.iconView == nil)
+    #expect(option.icon { Text(verbatim: "*") }.iconView != nil)
+}
+
+/// The SwiftUI variants are modifiers, so every existing initializer keeps its signature.
+@MainActor @Test func swiftVariantsComposeWithExistingInitializers() {
+    var checked = false
+    var choice = "a"
+    var text = ""
+    let isChecked = Binding(get: { checked }, set: { checked = $0 })
+    let selection = Binding(get: { choice }, set: { choice = $0 })
+    let field = Binding(get: { text }, set: { text = $0 })
+    let options = [LumenSelectionOption("A", value: "a").badge("2"), LumenSelectionOption("B", value: "b")]
+
+    _ = LumenCheckbox("Accept", isChecked: isChecked).markShape(.circular).layout(.card)
+    _ = LumenCheckbox("Accept", isChecked: isChecked, description: "Detail", appearance: .tinted).layout(.row)
+    _ = LumenRadioGroup("Plan", selection: selection, options: options).layout(.tiles)
+    _ = LumenRadioGroup("Plan", selection: selection, options: options, appearance: .row).layout(.horizontal)
+    _ = LumenTabs("Sections", selection: selection, options: options) { Text($0) }.tabLabels(.iconAndTitle).fillsWidth()
+    _ = LumenTextField("Name", text: field).persistentLabel(placeholder: "Ada")
+}
+
 /// Existing call sites, including trailing closures, compile unchanged next to the new parameter.
 @MainActor @Test func appearanceParametersKeepExistingCallSitesSourceCompatible() {
     var checked = false

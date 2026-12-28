@@ -18,13 +18,17 @@ Profile patterns with loading, empty, error, and success states. Settings consis
 Appearance, Accessibility, Runtime localization, App and platform, and Privacy and resources.
 Components starts with a searchable directory grouped by category.
 On Apple and Android, open **Library → Gallery**. In React Native, choose **Components → Gallery**.
-Tap the appearance name on a control card to cycle through styles while keeping the current value.
+Tap a control’s style name to choose an appearance directly. The position beside it shows how
+many styles you can try. Expand a preview to compare styles side by side when space permits.
+Reset a single card to restore its initial appearance and values.
+Try the checkbox cards and descriptive rows, horizontal and tiled radio options, and tabs
+with icons, counts or a full-width track.
 Use the arrow to open the full example. **Preview settings** lets you compare control states,
 tighten spacing and preview larger text. The theme button switches between light and dark.
 Search covers the full catalog. Back returns to the directory with the search and category preserved.
 
-In **Health**, select a horizontal bar to see the category count, share and comparison with the
-catalog average. Wide layouts show the comparison alongside the distribution.
+In **Health**, select a horizontal bar to see the category count, rank, share and comparison with
+the catalog average. The largest categories appear first. Wide layouts show the comparison alongside the distribution.
 
 Deterministic component launches still open the requested example directly for capture scripts.
 

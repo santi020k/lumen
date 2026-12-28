@@ -900,6 +900,13 @@ public struct LumenSlider: View {
         return copy
     }
 
+    /// The value a slider with these bounds and step draws its thumb at. Format `valueLabel` from it
+    /// so the label snaps with the thumb when the bound value sits between steps.
+    public static func displayedValue(_ value: Double, in bounds: ClosedRange<Double>, step: Double? = nil) -> Double {
+        let configuration = LumenSliderConfiguration.resolve(bounds: bounds, step: step)
+        return LumenSliderMetrics.displayedValue(value, in: configuration.bounds, step: configuration.step)
+    }
+
     public var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
             if showsLabel {
@@ -1197,6 +1204,13 @@ enum LumenSliderMetrics {
         return min(bounds.upperBound, bounds.lowerBound + index * step)
     }
 
+    /// The value the track draws: a stepped value snaps to its nearest reachable step, so the thumb
+    /// sits on a tick and agrees with a label formatted from `LumenSlider.displayedValue(_:in:step:)`
+    /// even when the host sets an off-step value. Continuous values are only clamped.
+    static func displayedValue(_ value: Double, in bounds: ClosedRange<Double>, step: Double?) -> Double {
+        Self.value(at: fraction(of: value, in: bounds), in: bounds, step: step)
+    }
+
     enum KeyboardDirection { case left, right, up, down }
 
     /// Arrow events can carry keypad or system flags without a user shortcut modifier.
@@ -1281,7 +1295,8 @@ private struct LumenSliderTrack: View {
 
     var body: some View {
         let rightToLeft = layoutDirection == .rightToLeft
-        let fraction = LumenSliderMetrics.fraction(of: value, in: configuration.bounds)
+        let shown = LumenSliderMetrics.displayedValue(value, in: configuration.bounds, step: configuration.step)
+        let fraction = LumenSliderMetrics.fraction(of: shown, in: configuration.bounds)
         let neutralFraction = LumenSliderMetrics.neutralFraction(neutral, in: configuration.bounds)
         let activeSpan = LumenSliderMetrics.activeSpan(fraction: fraction, neutral: neutralFraction)
         let ticks = showsTicks ? LumenSliderMetrics.tickFractions(bounds: configuration.bounds, step: configuration.step) : []

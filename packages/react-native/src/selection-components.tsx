@@ -59,6 +59,8 @@ const tabMinHeight = 36
 const tabHitSlop = { bottom: tabTrackInset, top: tabTrackInset }
 
 export interface LumenSelectionOption {
+  /** Visible and announced alongside the label in badge tabs. */
+  badge?: string
   description?: string
   disabled?: boolean
   /**
@@ -71,7 +73,7 @@ export interface LumenSelectionOption {
 }
 
 export interface LumenCheckboxProps extends Omit<PressableProps, 'children' | 'disabled' | 'onPress'> {
-  /** Box style: `solid` (default), `tinted`, `outlined` or `compact`. */
+  /** Box shape or row treatment. Supply description for descriptive rows. */
   appearance?: LumenCheckboxAppearance
   checked: boolean
   description?: string
@@ -106,6 +108,7 @@ export const LumenCheckbox = ({
   const marked = indeterminate || checked
   const box = resolveLumenCheckboxBoxAppearance(theme, appearance, marked, disabled)
   const compact = appearance === 'compact'
+  const radius = appearance === 'rounded' ? 6 : Math.min(4, theme.radii.sm)
 
   return (
     <Pressable
@@ -144,6 +147,15 @@ export const LumenCheckbox = ({
           opacity: state.opacity,
           paddingVertical: compact ? theme.spacing.xs : theme.spacing.sm
         },
+        appearance === 'card' ? resolveLumenRadioRowStyle(theme, marked) : null,
+        appearance === 'descriptive'
+          ? {
+              paddingHorizontal: theme.spacing.md,
+              paddingVertical: theme.spacing.md,
+              backgroundColor: theme.colors.surfaceMuted,
+              borderRadius: theme.radii.md
+            }
+          : null,
         typeof style === 'function' ? style(pressState) : style
       ]}
     >
@@ -156,7 +168,7 @@ export const LumenCheckbox = ({
               alignItems: 'center',
               backgroundColor: box.backgroundColor,
               borderColor: box.borderColor,
-              borderRadius: Math.min(4, theme.radii.sm),
+              borderRadius: appearance === 'circular' ? box.size / 2 : radius,
               borderWidth: resolveLumenControlBorderWidth(theme),
               height: box.size,
               justifyContent: 'center',
@@ -247,7 +259,7 @@ const useLumenOptionRadioKeyboard = (
 }
 
 export interface LumenRadioGroupProps extends Omit<ViewProps, 'children'> {
-  /** Option style: `ring` (default), `solid`, `trailing` or `row`. */
+  /** Option layout. Icon options fall back to their labels. */
   appearance?: LumenRadioAppearance
   label: string
   onValueChange: (value: string) => void
@@ -290,111 +302,129 @@ export const LumenRadioGroup = ({
       >
         {label}
       </Text>
-      {options.map((option, optionIndex) => {
-        const descriptionId = option.description ? `${groupId}-description-${optionIndex}` : undefined
-        const selected = value === option.value
-        const state = resolveLumenSelectionState(selected, option.disabled ?? false)
-        const indicator = resolveLumenRadioIndicator(theme, appearance, selected)
-        const row = appearance === 'row'
+      <View
+        style={{
+          gap: theme.spacing.sm,
+          flexDirection: appearance === 'horizontal' || appearance === 'tile' ? 'row' : 'column',
+          flexWrap: appearance === 'horizontal' || appearance === 'tile' ? 'wrap' : 'nowrap'
+        }}
+      >
+        {options.map((option, optionIndex) => {
+          const descriptionId = option.description ? `${groupId}-description-${optionIndex}` : undefined
+          const selected = value === option.value
+          const state = resolveLumenSelectionState(selected, option.disabled ?? false)
+          const indicator = resolveLumenRadioIndicator(theme, appearance, selected)
+          const row = appearance === 'row' || appearance === 'tile'
 
-        const ring = row ? (
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{ alignItems: 'center', height: radioRingSize, justifyContent: 'center', width: radioRingSize }}
-          >
-            {selected ? <LumenGlyphIcon color={theme.colors.brand} icon={LumenCheckIconGraphic} size={16} /> : null}
-          </View>
-        ) : (
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{
-              alignItems: 'center',
-              backgroundColor: indicator.backgroundColor,
-              borderColor: indicator.borderColor,
-              borderRadius: radioRingSize / 2,
-              borderWidth: 2,
-              height: radioRingSize,
-              justifyContent: 'center',
-              marginTop: 1,
-              width: radioRingSize
-            }}
-          >
-            {selected ? (
-              <View
-                style={{
-                  backgroundColor: indicator.dotColor,
-                  borderRadius: radioDotSize / 2,
-                  height: radioDotSize,
-                  width: radioDotSize
-                }}
-              />
-            ) : null}
-          </View>
-        )
+          const ring = row ? (
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{ alignItems: 'center', height: radioRingSize, justifyContent: 'center', width: radioRingSize }}
+            >
+              {selected ? <LumenGlyphIcon color={theme.colors.brand} icon={LumenCheckIconGraphic} size={16} /> : null}
+            </View>
+          ) : (
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                alignItems: 'center',
+                backgroundColor: indicator.backgroundColor,
+                borderColor: indicator.borderColor,
+                borderRadius: radioRingSize / 2,
+                borderWidth: 2,
+                height: radioRingSize,
+                justifyContent: 'center',
+                marginTop: 1,
+                width: radioRingSize
+              }}
+            >
+              {selected ? (
+                <View
+                  style={{
+                    backgroundColor: indicator.dotColor,
+                    borderRadius: radioDotSize / 2,
+                    height: radioDotSize,
+                    width: radioDotSize
+                  }}
+                />
+              ) : null}
+            </View>
+          )
 
-        const leading = appearance === 'ring' || appearance === 'solid'
+          const leading = !row && appearance !== 'trailing' && appearance !== 'icon'
 
-        return (
-          <Pressable
-            ref={node => {
-              keyboard.setRef(optionIndex, node)
-            }}
-            aria-describedby={Platform.OS === 'web' ? descriptionId : undefined}
-            accessibilityHint={option.description}
-            accessibilityLabel={option.label}
-            aria-checked={selected}
-            aria-disabled={state.disabled}
-            key={option.value}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: selected, disabled: state.disabled }}
-            disabled={state.disabled}
-            tabIndex={keyboard.tabIndex(optionIndex)}
-            onKeyDown={event => {
-              keyboard.onKeyDown(optionIndex, event)
-            }}
-            onPress={() => {
-              if (!state.disabled) onValueChange(option.value)
-            }}
-            style={({ pressed }) => [
-              {
-                alignItems: 'flex-start',
-                flexDirection: 'row',
-                gap: theme.spacing.md,
-                minHeight: 44,
-                opacity: state.opacity * resolveLumenButtonOpacity(state.disabled, pressed),
-                paddingVertical: theme.spacing.sm
-              },
-              row ? resolveLumenRadioRowStyle(theme, selected) : null
-            ]}
-          >
-            {leading ? ring : null}
-            <View style={{ flex: 1, gap: theme.spacing.xs }}>
-              <Text
-                style={[
-                  { color: theme.colors.ink, fontSize: theme.fontSizes.sm },
-                  resolveLumenFontFamilyStyle(theme, Platform.OS)
-                ]}
-              >
-                {option.label}
-              </Text>
-              {option.description ? (
+          return (
+            <Pressable
+              ref={node => {
+                keyboard.setRef(optionIndex, node)
+              }}
+              aria-describedby={Platform.OS === 'web' ? descriptionId : undefined}
+              accessibilityHint={option.description}
+              accessibilityLabel={option.label}
+              aria-checked={selected}
+              aria-disabled={state.disabled}
+              key={option.value}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected, disabled: state.disabled }}
+              disabled={state.disabled}
+              tabIndex={keyboard.tabIndex(optionIndex)}
+              onKeyDown={event => {
+                keyboard.onKeyDown(optionIndex, event)
+              }}
+              onPress={() => {
+                if (!state.disabled) onValueChange(option.value)
+              }}
+              style={({ pressed }) => [
+                {
+                  alignItems: 'flex-start',
+                  flexDirection: 'row',
+                  gap: theme.spacing.md,
+                  minHeight: 44,
+                  opacity: state.opacity * resolveLumenButtonOpacity(state.disabled, pressed),
+                  paddingVertical: theme.spacing.sm
+                },
+                appearance === 'horizontal' || appearance === 'tile'
+                  ? { flexGrow: 1, flexBasis: appearance === 'tile' ? 136 : 112, alignItems: 'center' }
+                  : null,
+                row ? resolveLumenRadioRowStyle(theme, selected) : null
+              ]}
+            >
+              {leading ? ring : null}
+              {(appearance === 'icon' || appearance === 'tile') && option.icon ? (
+                <LumenGlyphIcon
+                  icon={option.icon}
+                  color={selected ? theme.colors.brand : theme.colors.inkSoft}
+                  size={20}
+                />
+              ) : null}
+              <View style={{ flex: 1, gap: theme.spacing.xs }}>
                 <Text
-                  nativeID={descriptionId}
                   style={[
-                    { color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs },
+                    { color: theme.colors.ink, fontSize: theme.fontSizes.sm },
                     resolveLumenFontFamilyStyle(theme, Platform.OS)
                   ]}
                 >
-                  {option.description}
+                  {option.label}
                 </Text>
-              ) : null}
-            </View>
-            {leading ? null : ring}
-          </Pressable>
-        )
-      })}
+                {option.description ? (
+                  <Text
+                    nativeID={descriptionId}
+                    style={[
+                      { color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs },
+                      resolveLumenFontFamilyStyle(theme, Platform.OS)
+                    ]}
+                  >
+                    {option.description}
+                  </Text>
+                ) : null}
+              </View>
+              {leading ? null : ring}
+            </Pressable>
+          )
+        })}
+      </View>
     </View>
   )
 }
@@ -533,7 +563,7 @@ export const LumenSegmentedControl = ({
 }
 
 export interface LumenTabsProps extends Omit<ViewProps, 'children'> {
-  /** Tab list style: `track` (default), `underline` or `pill`. */
+  /** Tab presentation. Icon-only tabs fall back to the label when the icon is absent. */
   appearance?: LumenTabsAppearance
   children: ReactNode
   label: string
@@ -631,7 +661,11 @@ export const LumenTabs = ({
       <ScrollView
         accessibilityLabel={label}
         accessibilityRole="tablist"
-        contentContainerStyle={{ gap: underline ? theme.spacing.sm : tabTrackInset, padding: listInset }}
+        contentContainerStyle={{
+          gap: underline ? theme.spacing.sm : tabTrackInset,
+          padding: listInset,
+          flexGrow: appearance === 'fill' ? 1 : 0
+        }}
         horizontal
         onLayout={event => {
           viewportWidthRef.current = event.nativeEvent.layout.width
@@ -639,11 +673,11 @@ export const LumenTabs = ({
           if (selectedIndex >= 0) scrollTabIntoView(selectedIndex, false)
         }}
         ref={tabListRef}
-        showsHorizontalScrollIndicator={false}
+        showsHorizontalScrollIndicator
         // The muted track hugs its tabs and scrolls once they outgrow the available width.
         style={[
           {
-            alignSelf: 'flex-start',
+            alignSelf: appearance === 'fill' ? 'stretch' : 'flex-start',
             backgroundColor: list.backgroundColor,
             borderColor: 'transparent',
             borderRadius: list.borderRadius,
@@ -672,6 +706,9 @@ export const LumenTabs = ({
               aria-disabled={state.disabled}
               aria-selected={selected}
               accessibilityRole="tab"
+              accessibilityLabel={
+                appearance === 'badge' && option.badge ? `${option.label}, ${option.badge}` : option.label
+              }
               accessibilityState={{ disabled: state.disabled, selected }}
               disabled={state.disabled}
               key={option.value}
@@ -705,6 +742,10 @@ export const LumenTabs = ({
               style={({ pressed }) => [
                 {
                   backgroundColor: look.backgroundColor,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: theme.spacing.xs,
+                  flexGrow: appearance === 'fill' ? 1 : 0,
                   borderRadius: look.borderRadius,
                   justifyContent: 'center',
                   minHeight: underline ? 44 : tabMinHeight,
@@ -716,20 +757,39 @@ export const LumenTabs = ({
                 look.shadow
               ]}
             >
-              <Text
-                style={[
-                  {
-                    color: look.color,
-                    fontSize: theme.fontSizes.sm,
-                    // Web tabs use weight 650; native font weights step by 100, so tabs use semibold.
-                    fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
-                    lineHeight: 20
-                  },
-                  resolveLumenFontFamilyStyle(theme, Platform.OS)
-                ]}
-              >
-                {option.label}
-              </Text>
+              {(appearance === 'icons' || appearance === 'iconLabel') && option.icon ? (
+                <LumenGlyphIcon icon={option.icon} color={look.color} size={18} />
+              ) : null}
+              {appearance === 'icons' && option.icon ? null : (
+                <Text
+                  style={[
+                    {
+                      color: look.color,
+                      fontSize: theme.fontSizes.sm,
+                      // Web tabs use weight 650; native font weights step by 100, so tabs use semibold.
+                      fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+                      lineHeight: 20
+                    },
+                    resolveLumenFontFamilyStyle(theme, Platform.OS)
+                  ]}
+                >
+                  {option.label}
+                </Text>
+              )}
+              {appearance === 'badge' && option.badge ? (
+                <Text
+                  style={{
+                    fontSize: theme.fontSizes.xs,
+                    color: theme.colors.brand,
+                    backgroundColor: theme.colors.brandSoft,
+                    borderRadius: theme.radii.full,
+                    overflow: 'hidden',
+                    paddingHorizontal: theme.spacing.sm
+                  }}
+                >
+                  {option.badge}
+                </Text>
+              ) : null}
             </Pressable>
           )
         })}

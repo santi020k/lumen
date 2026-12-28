@@ -16,6 +16,51 @@ public enum LumenCheckboxAppearance: String, CaseIterable, Sendable {
     case compact
 }
 
+/// The outline of a `LumenCheckbox` mark, set with `LumenCheckbox.markShape(_:)`. It combines with
+/// every appearance and layout. The mark keeps its size, so rows still line up.
+public enum LumenCheckboxMarkShape: String, CaseIterable, Sendable {
+    /// The standard box with a small corner radius.
+    case square
+    /// A softer box with rounder corners.
+    case rounded
+    /// A round mark, for checklists that read as steps.
+    case circular
+}
+
+/// How a `LumenCheckbox` lays out its mark, label and description, set with
+/// `LumenCheckbox.layout(_:)`. Every layout keeps the 44-point target.
+public enum LumenCheckboxLayout: String, CaseIterable, Sendable {
+    /// The mark before the label, with no frame.
+    case inline
+    /// A framed, selectable card; the checked card takes a brand tint and edge.
+    case card
+    /// A full-width descriptive row: label and description first, the mark at the trailing edge,
+    /// and a hairline under the row.
+    case row
+}
+
+/// How a `LumenRadioGroup` arranges its options, set with `LumenRadioGroup.layout(_:)`. It combines
+/// with every appearance. Options with an icon show it in each layout.
+public enum LumenRadioGroupLayout: String, CaseIterable, Sendable {
+    /// One option per line.
+    case vertical
+    /// Options side by side; they stack when the row doesn't fit or text is at an accessibility size.
+    case horizontal
+    /// Framed tiles in an adaptive grid, with the icon above the title and the mark in the corner.
+    case tiles
+}
+
+/// What each `LumenTabs` tab shows, set with `LumenTabs.tabLabels(_:)`. Tabs without an icon show
+/// their title in every style. The title always stays the tab's accessible name.
+public enum LumenTabsLabelStyle: String, CaseIterable, Sendable {
+    /// The title only.
+    case title
+    /// The icon only, in a square tab that keeps a 44-point target.
+    case icon
+    /// The icon before the title.
+    case iconAndTitle
+}
+
 /// How a `LumenRadioGroup` draws its options.
 public enum LumenRadioGroupAppearance: String, CaseIterable, Sendable {
     /// A brand-solid ring around an on-brand dot.

@@ -5,7 +5,6 @@ import {
   LumenCheckbox,
   LumenChip,
   LumenDotField,
-  LumenDotShape,
   LumenDotStatus,
   LumenEntrance,
   LumenFieldGroup,
@@ -35,13 +34,7 @@ import { type ComponentRef, type ReactElement, type ReactNode, useEffect, useRef
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 
 import { useDemoArt } from './demo-art'
-import {
-  type ComponentCategory,
-  componentCategories,
-  componentNames,
-  type ExamplePattern,
-  playgroundGeneration
-} from './playground-model'
+import { type ComponentCategory, componentCategories, componentNames, type ExamplePattern } from './playground-model'
 import { type PlaygroundColorScheme, type ThemePreset, themePresetOptions } from './playground-theme'
 import { AppBar, IconTile } from './playground-ui'
 import {
@@ -82,6 +75,7 @@ const categoryIcons: Record<ComponentCategory, LumenIconGraphic> = {
 
 const styles = StyleSheet.create({
   actions: {
+    alignItems: 'stretch',
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12
@@ -145,7 +139,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4
   },
   heroField: {
-    minHeight: 244,
+    minHeight: 204,
     overflow: 'hidden'
   },
   heroWide: {
@@ -214,10 +208,9 @@ const styles = StyleSheet.create({
   }
 })
 
-/** The release hero: the product name over an accent dot field that ripples where it is tapped. */
+/** The release hero: the main action over an accent dot field that ripples where it is tapped. */
 const HeroField = ({ copy, reduceMotion }: { copy: StudioCopy; reduceMotion: boolean }): ReactElement => {
   const theme = useLumenTheme()
-  const version = formatStudioCopy(copy.home.releaseMark, { version: studioReleaseMark })
 
   return (
     <LumenDotField
@@ -236,14 +229,18 @@ const HeroField = ({ copy, reduceMotion }: { copy: StudioCopy; reduceMotion: boo
       tone="accent"
     >
       <View style={styles.heroContent}>
-        <LumenDotShape label={version} size={30} text={studioReleaseMark} tone="brand" />
-        <LumenText accessibilityRole="header" style={headingTextStyle(theme, 52)} variant="title">
-          Lumen
+        <LumenText
+          accessibilityRole="header"
+          style={[headingTextStyle(theme, 30), { textAlign: 'center' }]}
+          variant="title"
+        >
+          {copy.home.tagline}
         </LumenText>
-
-        <LumenText style={{ textAlign: 'center' }} tone="muted" variant="caption">
-          {reduceMotion ? copy.home.tagline : copy.home.heroHint}
-        </LumenText>
+        {!reduceMotion && (
+          <LumenText style={{ textAlign: 'center' }} tone="muted" variant="caption">
+            {copy.home.heroHint}
+          </LumenText>
+        )}
       </View>
     </LumenDotField>
   )
@@ -516,7 +513,6 @@ export const HomeScreen = ({
   scheme,
   themePreset
 }: HomeScreenProps): ReactElement => {
-  const theme = useLumenTheme()
   const wide = useWideLayout()
   const contentWidth = usePlaygroundContentWidth()
   const { fontScale } = useWindowDimensions()
@@ -611,24 +607,20 @@ export const HomeScreen = ({
         keyboardShouldPersistTaps="handled"
         testID="home-screen"
       >
-        <AppBar trailing={<LumenBadge>{playgroundGeneration}</LumenBadge>} />
+        <AppBar trailing={<LumenBadge>{studioReleaseMark}</LumenBadge>} />
 
         <View style={[styles.introduction, wide && styles.introductionWide]} testID="home-introduction">
           <View style={[styles.hero, wide && styles.heroWide]}>
             <HeroField copy={copy} reduceMotion={reduceMotion} />
           </View>
           <View style={[styles.hero, wide && styles.previewWide]}>
-            {wide && (
-              <LumenText style={headingTextStyle(theme, 34)} variant="title">
-                {copy.home.tagline}
-              </LumenText>
-            )}
             <LumenText tone="muted" variant="caption">
               React Native · {formatStudioCopy(copy.home.categoryCount, { count: componentNames.length })} ·{' '}
               {formatStudioCopy(copy.home.themeCount, { count: themePresetOptions.length })}
             </LumenText>
             <View style={styles.actions}>
               <LumenButton
+                style={{ flexBasis: 178, flexGrow: 1 }}
                 onPress={() => {
                   onBrowse()
                 }}
@@ -636,6 +628,7 @@ export const HomeScreen = ({
                 {copy.home.browse}
               </LumenButton>
               <LumenButton
+                style={{ flexBasis: 178, flexGrow: 1 }}
                 intent="secondary"
                 onPress={() => {
                   onOpenExample()

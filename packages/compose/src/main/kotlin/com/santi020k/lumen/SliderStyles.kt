@@ -109,6 +109,21 @@ internal fun lumenSliderFraction(value: Float, range: ClosedFloatingPointRange<F
     return ((value - range.start) / span).coerceIn(0f, 1f)
 }
 
+/**
+ * [value] on the nearest of [steps] evenly spaced stops in [range], ends included, as Material
+ * draws the thumb. Stepped sliders report this value, so a label built from it always matches the
+ * thumb. Continuous sliders, empty or non-finite ranges and non-finite values pass through.
+ */
+internal fun lumenSliderStepValue(value: Float, range: ClosedFloatingPointRange<Float>, steps: Int): Float {
+    val span = range.endInclusive - range.start
+    if (steps <= 0 || !value.isFinite() || !span.isFinite() || span <= 0f) return value
+    val intervals = steps.toLong() + 1
+    val fraction = ((value - range.start) / span).coerceIn(0f, 1f)
+    val stop = kotlin.math.round(fraction.toDouble() * intervals).toLong().coerceIn(0L, intervals)
+    if (stop == intervals) return range.endInclusive
+    return (range.start + span * (stop.toDouble() / intervals)).toFloat().coerceIn(range.start, range.endInclusive)
+}
+
 /** The neutral marker: a short ink-soft bar across the track. */
 internal val LumenSliderNeutralMarkerWidth: Dp = 2.dp
 internal val LumenSliderNeutralMarkerHeight: Dp = 12.dp

@@ -20,6 +20,15 @@ enum LumenRatingMetrics {
         option >= 1 && option <= model.resolved(value)
     }
 
+    /// Whether an option draws as filled. Stars and hearts fill every option up to the score; a
+    /// numeric scale marks only the chosen number, so a 4 never reads as 1 through 4.
+    static func isHighlighted(_ option: Int, value: Int, model: LumenRatingModel,
+                              appearance: LumenRatingAppearance) -> Bool {
+        appearance == .numbers
+            ? option >= 1 && option == model.resolved(value)
+            : isActive(option, value: value, model: model)
+    }
+
     static func starColor(active: Bool, theme: LumenTheme) -> Color {
         active ? theme.colors.warning : theme.colors.line
     }
@@ -149,12 +158,13 @@ public struct LumenRating: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: target, maximum: target), spacing: 0)],
                       alignment: .leading, spacing: 0) {
                 ForEach(1...model.maximum, id: \.self) { option in
-                    let active = LumenRatingMetrics.isActive(option, value: value, model: model)
+                    let active = LumenRatingMetrics.isHighlighted(option, value: value, model: model,
+                                                                  appearance: symbols)
                     Button {
                         if isEnabled && !readOnly { value = option }
                     } label: {
                         LumenRatingSymbol(appearance: symbols, option: option, active: active,
-                                          selected: option == model.resolved(value), size: starSize)
+                                          selected: active, size: starSize)
                             .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.fastDuration), value: active)
                             .frame(width: target, height: target)
                             .contentShape(Rectangle())

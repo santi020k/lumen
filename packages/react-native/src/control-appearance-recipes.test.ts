@@ -38,7 +38,16 @@ describe('checkbox appearances', () => {
   })
 
   it('draws a strong ink-muted edge on enabled empty boxes and keeps the line when disabled', () => {
-    for (const appearance of ['solid', 'tinted', 'outlined', 'compact'] as const) {
+    for (const appearance of [
+      'solid',
+      'tinted',
+      'outlined',
+      'compact',
+      'rounded',
+      'circular',
+      'card',
+      'descriptive'
+    ] as const) {
       expect(resolveLumenCheckboxBoxAppearance(theme, appearance, false, false).borderColor).toBe(colors.inkMuted)
       expect(resolveLumenCheckboxBoxAppearance(theme, appearance, false, true).borderColor).toBe(colors.line)
     }
@@ -79,7 +88,9 @@ describe('radio appearances', () => {
       borderColor: colors.brandSolid,
       dotColor: colors.onBrand
     })
-    expect(resolveLumenRadioIndicator(theme, 'trailing', false).borderColor).toBe(colors.inkMuted)
+    for (const appearance of ['ring', 'solid', 'trailing', 'row', 'tile', 'icon', 'horizontal'] as const) {
+      expect(resolveLumenRadioIndicator(theme, appearance, false).borderColor).toBe(colors.inkSoft)
+    }
   })
 
   it('tints the selected row', () => {
@@ -116,11 +127,11 @@ describe('tabs appearances', () => {
     expect(resolveLumenTabItemAppearance(theme, 'underline', false).indicatorColor).toBe('transparent')
   })
 
-  it('puts the selected pill tab on the solid brand', () => {
+  it('puts the selected pill tab on the soft brand', () => {
     expect(resolveLumenTabItemAppearance(theme, 'pill', true)).toMatchObject({
-      backgroundColor: colors.brandSolid,
+      backgroundColor: colors.brandSoft,
       borderRadius: theme.radii.full,
-      color: colors.onBrand
+      color: colors.brand
     })
   })
 })
