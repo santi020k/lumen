@@ -6518,8 +6518,9 @@
 
   .ui-filter-bar__active > .ui-button--outline {
     border-radius: 999px;
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink-soft));
+    border-color: color-mix(in srgb, hsl(var(--brand)) 28%, var(--_ui-surface-line));
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--ink));
     padding-inline-end: 0.375rem;
   }
 
@@ -7027,12 +7028,16 @@
     color: hsl(var(--ink-soft));
     font-size: var(--ui-text-body-sm);
     margin: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
 
   .ui-calendar-heatmap__plot {
     overflow-x: auto;
     max-width: 100%;
-    padding: 0.5rem 0;
+    padding: 0.25rem 0;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
   }
 
   .ui-calendar-heatmap__plot svg {
@@ -7054,7 +7059,7 @@
 
   .ui-calendar-heatmap__cell[data-missing] {
     fill: hsl(var(--surface-muted));
-    stroke: hsl(var(--line));
+    stroke: hsl(var(--line) / 0.55);
   }
 
   .ui-calendar-heatmap__missing {
@@ -7064,6 +7069,10 @@
 
   .ui-calendar-heatmap__plot svg > text:nth-of-type(-n + 7):nth-of-type(even) {
     display: none;
+  }
+
+  .ui-calendar-heatmap__legend > :last-child {
+    margin-inline-start: auto;
   }
 
   .ui-calendar-heatmap__legend {

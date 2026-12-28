@@ -1,4 +1,9 @@
-import type { LumenApprovalStatus, LumenStreamStatus, LumenToolStatus } from '@santi020k/lumen-core'
+import {
+  lumenButtonPresets as buttons,
+  type LumenApprovalStatus,
+  type LumenStreamStatus,
+  type LumenToolStatus
+} from '@santi020k/lumen-core'
 import {
   Alert,
   ApprovalCard,
@@ -504,8 +509,7 @@ export const StarterApp = () => {
                           actions={
                             (message.status === 'error' || message.status === 'canceled') && (
                               <Button
-                                size="sm"
-                                variant="outline"
+                                {...buttons.compact}
                                 disabled={Boolean(streamingId)}
                                 onClick={() => {
                                   if (active)
@@ -559,8 +563,7 @@ export const StarterApp = () => {
                     {suggestions.map(suggestion => (
                       <Button
                         key={suggestion}
-                        size="sm"
-                        variant="outline"
+                        {...buttons.compact}
                         onClick={() => {
                           setDraft(suggestion)
                         }}
@@ -596,8 +599,7 @@ export const StarterApp = () => {
                                 <Stack direction="horizontal" gap="related" wrap>
                                   {item.status === 'error' && !item.error?.startsWith('Larger') && (
                                     <Button
-                                      size="sm"
-                                      variant="outline"
+                                      {...buttons.compact}
                                       onClick={() => {
                                         retryUpload(item)
                                       }}
@@ -606,8 +608,7 @@ export const StarterApp = () => {
                                     </Button>
                                   )}
                                   <Button
-                                    size="sm"
-                                    variant="ghost"
+                                    {...buttons.compactGhost}
                                     aria-label={`${item.status === 'uploading' ? 'Cancel' : 'Remove'} ${item.name}`}
                                     onClick={() => {
                                       removeUpload(item.id)

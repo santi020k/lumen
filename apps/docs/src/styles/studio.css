@@ -37,13 +37,12 @@
     letter-spacing: -0.01em;
   }
   & .ui-button {
-    min-height: var(--tool);
+    --ui-button-min-height: var(--tool);
+    --ui-button-gap: 0.45rem;
     font-size: 0.82rem;
-    gap: 0.45rem;
+    min-height: var(--tool);
   }
   & .ui-button--icon {
-    width: var(--tool);
-    padding: 0;
     flex-shrink: 0;
   }
   & :is(.ui-input, .ui-textarea, .ui-select__trigger) {

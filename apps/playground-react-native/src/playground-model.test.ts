@@ -1,4 +1,5 @@
 import { describe, expect, test as it } from 'vitest'
+import { appearances, hasAppearance } from './gallery-appearances'
 
 import {
   componentCategories,
@@ -28,9 +29,27 @@ describe('React Native playground model', () => {
     expect(getGalleryComponentNames('all')).toHaveLength(Object.values(galleryHighlights).flat().length)
   })
 
+  it('exposes each control appearance through a live gallery card', () => {
+    const names = getGalleryComponentNames('all')
+    expect(names.filter(hasAppearance).sort()).toEqual(Object.keys(appearances).sort())
+    expect(hasAppearance('constructor')).toBe(false)
+    for (const choices of Object.values(appearances)) {
+      expect(new Set<string>(choices).size).toBe(choices.length)
+    }
+  })
+
   it('lists gallery highlights in catalog order and filters them by category', () => {
     expect(getGalleryComponentNames('actions')).toEqual(['Button', 'Chip', 'Toggle group'])
-    expect(getGalleryComponentNames('forms')).toEqual(['Toggle', 'Checkbox', 'Segmented control', 'Slider'])
+    expect(getGalleryComponentNames('forms')).toEqual([
+      'Text field',
+      'Toggle',
+      'Checkbox',
+      'Radio group',
+      'Segmented control',
+      'Tabs',
+      'Slider',
+      'Rating'
+    ])
 
     const all = getGalleryComponentNames('all')
 

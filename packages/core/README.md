@@ -111,6 +111,29 @@ unless the consumer requests `dots`. Numeric sizes become pixels, and bounded CS
 custom-property casing. `resolveLumenLoadingSemantics` supplies decorative or named status defaults;
 adapters must preserve explicit consumer ARIA attributes when applying those defaults.
 
+Use `lumenButtonPresets` for repeated size and variant combinations in Astro or React.
+The compact options are `compact` (outline), `compactGhost` and `compactSecondary`.
+For icon-only actions, choose `icon` (ghost) or `iconOutline` and supply an accessible name.
+For larger actions, `start`, `remix`, `publish` and `discover` share the [button mixer](https://lumen.santi020k.com/docs/components/button#button-mixer) styles.
+Add a trailing icon for launch motion or wrap the label in `TextRoll` for rolling text.
+Override an individual prop after the spread and keep submit and reset behavior on the button itself.
+
+```tsx
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+import { Button, Icon } from '@santi020k/lumen-react'
+
+export const Actions = () => (
+  <>
+    <Button {...buttons.compact} type="reset">
+      Reset filters
+    </Button>
+    <Button {...buttons.icon} aria-label="Delete draft" tone="danger">
+      <Icon decorative name="trash" />
+    </Button>
+  </>
+)
+```
+
 `setLumenButtonLoading(button, loading)` toggles Button's loading state on rendered `.ui-button`
 markup from a plain script, such as an Astro Button. It sets `aria-busy`, `aria-disabled`, the
 loading class, and the spinner instead of the native `disabled` attribute, so a focused button keeps

@@ -1,6 +1,11 @@
 import type { StyleProp, ViewStyle } from 'react-native'
 
-import { resolveLumenShadowStyle, withLumenAlpha } from './recipes.js'
+import {
+  resolveLumenBorderWidth,
+  resolveLumenControlBorderWidth,
+  resolveLumenShadowStyle,
+  withLumenAlpha
+} from './recipes.js'
 import type { LumenTheme } from './theme.js'
 
 export interface LumenSelectionState {
@@ -49,6 +54,59 @@ export const resolveLumenSegmentAppearance = (theme: LumenTheme, selected: boole
         }
       }
     : { backgroundColor: 'transparent', color: theme.colors.inkSoft, shadow: {} }
+
+/**
+ * How a segmented control draws its options. Unset keeps the standard segments; `fill` always shares a stretched
+ * track equally; `compact` draws shorter, tighter segments; `icons` draws each option's `icon` alone and keeps the
+ * label as its accessible name.
+ */
+export type LumenSegmentedControlAppearance = 'compact' | 'fill' | 'icons'
+
+export interface LumenSegmentMetrics {
+  fontSize: number
+  hitSlop: { bottom: number; top: number }
+  iconSize: number
+  lineHeight: number
+  paddingHorizontal: number
+  paddingVertical: number
+}
+
+/** Segment padding for each appearance; the hit slop keeps every segment's touch target at least 44pt tall. */
+export const resolveLumenSegmentMetrics = (
+  theme: LumenTheme,
+  appearance: LumenSegmentedControlAppearance | undefined
+): LumenSegmentMetrics => {
+  if (appearance === 'compact') {
+    return {
+      fontSize: theme.fontSizes.xs,
+      hitSlop: { bottom: 10, top: 10 },
+      iconSize: 14,
+      lineHeight: 16,
+      paddingHorizontal: 10,
+      paddingVertical: 4
+    }
+  }
+
+  if (appearance === 'icons') {
+    return {
+      fontSize: theme.fontSizes.sm,
+      hitSlop: { bottom: 6, top: 6 },
+      iconSize: 18,
+      lineHeight: 18,
+      paddingHorizontal: 12,
+      paddingVertical: 7
+    }
+  }
+
+  return {
+    fontSize: theme.fontSizes.sm,
+    hitSlop: { bottom: 6, top: 6 },
+    iconSize: 16,
+    lineHeight: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 6
+  }
+}
 
 export type LumenSegmentedLayout = 'fill' | 'hug'
 
@@ -103,8 +161,177 @@ export interface LumenCheckboxBoxColors {
   borderColor: string
 }
 
-/** Checkbox box colors: a line edge on the surface, or a brand fill and edge once checked (`.ui-checkbox`). */
+/** Checkbox box colors: a muted ink edge on the surface, or a brand fill and edge once checked (`.ui-checkbox`). */
 export const resolveLumenCheckboxBox = (theme: LumenTheme, checked: boolean): LumenCheckboxBoxColors =>
   checked
     ? { backgroundColor: theme.colors.brandSolid, borderColor: theme.colors.brandSolid }
-    : { backgroundColor: theme.colors.surface, borderColor: theme.colors.line }
+    : { backgroundColor: theme.colors.surface, borderColor: theme.colors.inkMuted }
+
+/**
+ * How a checkbox draws its box. `solid` is the default brand fill; `tinted` fills a soft brand box with a brand
+ * mark; `outlined` keeps the surface with a brand edge and mark; `compact` draws the solid box smaller in a tighter
+ * row that still keeps the 44pt target.
+ */
+export type LumenCheckboxAppearance = 'compact' | 'outlined' | 'solid' | 'tinted'
+
+export interface LumenCheckboxBoxRecipe extends LumenCheckboxBoxColors {
+  /** Color of the check or minus mark. */
+  markColor: string
+  markSize: number
+  size: number
+}
+
+/**
+ * Checkbox box for every appearance. Enabled empty boxes draw a strong `inkMuted` edge,
+ * while a disabled empty box keeps the quieter line, and the mixed mark stays drawn.
+ */
+export const resolveLumenCheckboxBoxAppearance = (
+  theme: LumenTheme,
+  appearance: LumenCheckboxAppearance,
+  marked: boolean,
+  disabled: boolean
+): LumenCheckboxBoxRecipe => {
+  const { colors } = theme
+  const compact = appearance === 'compact'
+  const size = compact ? 16 : 18
+  const markSize = compact ? 10 : 12
+
+  const emptyEdge = disabled ? colors.line : colors.inkMuted
+
+  if (!marked) {
+    return { backgroundColor: colors.surface, borderColor: emptyEdge, markColor: colors.onBrand, markSize, size }
+  }
+
+  if (appearance === 'tinted') {
+    return {
+      backgroundColor: colors.brandSoft,
+      borderColor: colors.brandSolid,
+      markColor: colors.brand,
+      markSize,
+      size
+    }
+  }
+
+  if (appearance === 'outlined') {
+    return { backgroundColor: colors.surface, borderColor: colors.brandSolid, markColor: colors.brand, markSize, size }
+  }
+
+  return {
+    backgroundColor: colors.brandSolid,
+    borderColor: colors.brandSolid,
+    markColor: colors.onBrand,
+    markSize,
+    size
+  }
+}
+
+/**
+ * How a radio group draws its options. `ring` is the default leading ring; `solid` fills the selected ring with
+ * the brand and an on-brand dot; `trailing` moves the ring after the label; `row` drops the ring and tints the
+ * whole selected row with a brand edge, keeping a trailing check.
+ */
+export type LumenRadioAppearance = 'ring' | 'row' | 'solid' | 'trailing'
+
+export interface LumenRadioIndicatorRecipe {
+  backgroundColor: string
+  borderColor: string
+  dotColor: string
+}
+
+export const resolveLumenRadioIndicator = (
+  theme: LumenTheme,
+  appearance: LumenRadioAppearance,
+  selected: boolean
+): LumenRadioIndicatorRecipe => {
+  const { colors } = theme
+
+  if (!selected) return { backgroundColor: 'transparent', borderColor: colors.inkMuted, dotColor: 'transparent' }
+
+  if (appearance === 'solid') {
+    return { backgroundColor: colors.brandSolid, borderColor: colors.brandSolid, dotColor: colors.onBrand }
+  }
+
+  return { backgroundColor: 'transparent', borderColor: colors.brandSolid, dotColor: colors.brandSolid }
+}
+
+/** A `row` radio option: the selected row sits on the soft brand tint with a brand edge. */
+export const resolveLumenRadioRowStyle = (theme: LumenTheme, selected: boolean): ViewStyle => ({
+  alignItems: 'center',
+  backgroundColor: selected ? theme.colors.brandSoft : theme.colors.surface,
+  borderColor: selected ? theme.colors.brandSolid : theme.colors.line,
+  borderRadius: theme.radii.md,
+  borderWidth: Math.max(1, resolveLumenControlBorderWidth(theme)),
+  paddingHorizontal: theme.spacing.md
+})
+
+/**
+ * How tabs draw their list. `track` is the default muted track; `underline` drops the track and marks the selected
+ * tab with a brand line; `pill` puts the selected tab on a solid brand pill.
+ */
+export type LumenTabsAppearance = 'pill' | 'track' | 'underline'
+
+export interface LumenTabItemRecipe extends LumenSelectionItemAppearance {
+  borderRadius: number
+  /** Color of the line under the tab, `transparent` when the look draws none. */
+  indicatorColor: string
+}
+
+export interface LumenTabListRecipe {
+  backgroundColor: string
+  borderBottomColor: string
+  borderBottomWidth: number
+  borderRadius: number
+}
+
+export const resolveLumenTabListAppearance = (
+  theme: LumenTheme,
+  appearance: LumenTabsAppearance
+): LumenTabListRecipe => {
+  if (appearance === 'underline') {
+    return {
+      backgroundColor: 'transparent',
+      borderBottomColor: theme.colors.line,
+      borderBottomWidth: Math.max(1, resolveLumenBorderWidth(theme)),
+      borderRadius: 0
+    }
+  }
+
+  if (appearance === 'pill') {
+    return { backgroundColor: 'transparent', borderBottomColor: 'transparent', borderBottomWidth: 0, borderRadius: 0 }
+  }
+
+  return {
+    backgroundColor: theme.colors.surfaceMuted,
+    borderBottomColor: 'transparent',
+    borderBottomWidth: 0,
+    borderRadius: theme.radii.md
+  }
+}
+
+export const resolveLumenTabItemAppearance = (
+  theme: LumenTheme,
+  appearance: LumenTabsAppearance,
+  selected: boolean
+): LumenTabItemRecipe => {
+  if (appearance === 'underline') {
+    return {
+      backgroundColor: 'transparent',
+      borderRadius: 0,
+      color: selected ? theme.colors.ink : theme.colors.inkSoft,
+      indicatorColor: selected ? theme.colors.brand : 'transparent',
+      shadow: {}
+    }
+  }
+
+  if (appearance === 'pill') {
+    return {
+      backgroundColor: selected ? theme.colors.brandSolid : 'transparent',
+      borderRadius: theme.radii.full,
+      color: selected ? theme.colors.onBrand : theme.colors.inkSoft,
+      indicatorColor: 'transparent',
+      shadow: {}
+    }
+  }
+
+  return { ...resolveLumenTabAppearance(theme, selected), borderRadius: theme.radii.sm, indicatorColor: 'transparent' }
+}

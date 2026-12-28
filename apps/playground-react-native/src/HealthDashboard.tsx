@@ -1,17 +1,26 @@
 import {
   LumenBadge,
-  LumenBarChart,
   LumenButton,
   LumenCard,
-  LumenChip,
+  LumenIcon,
+  type LumenIconGraphic,
   LumenListRow,
   LumenProgress,
   LumenSectionHeader,
   LumenText,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
+import { LumenBellIconGraphic } from '@santi020k/lumen-react-native/icons/bell'
+import { LumenBlocksIconGraphic } from '@santi020k/lumen-react-native/icons/blocks'
+import { LumenBotMessageSquareIconGraphic } from '@santi020k/lumen-react-native/icons/bot-message-square'
+import { LumenChartColumnIconGraphic } from '@santi020k/lumen-react-native/icons/chart-column'
+import { LumenCompassIconGraphic } from '@santi020k/lumen-react-native/icons/compass'
+import { LumenMousePointerClickIconGraphic } from '@santi020k/lumen-react-native/icons/mouse-pointer-click'
+import { LumenPaletteIconGraphic } from '@santi020k/lumen-react-native/icons/palette'
+import { LumenTagsIconGraphic } from '@santi020k/lumen-react-native/icons/tags'
+import { LumenTextCursorInputIconGraphic } from '@santi020k/lumen-react-native/icons/text-cursor-input'
 import { type ReactElement, useMemo, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { type ColorValue, StyleSheet, useWindowDimensions, View } from 'react-native'
 
 import {
   compareHealthCategory,
@@ -20,12 +29,21 @@ import {
   type HealthCategoryComparison,
   type HealthCategoryMetric
 } from './health-model'
-import { type ComponentCategory, isComponentCategory } from './playground-model'
-import { StatGroup } from './playground-ui'
+import type { ComponentCategory } from './playground-model'
 import { useWideLayout } from './playground-ui.internal'
 
+const categoryIcons: Record<ComponentCategory, LumenIconGraphic> = {
+  actions: LumenMousePointerClickIconGraphic,
+  ai: LumenBotMessageSquareIconGraphic,
+  data: LumenChartColumnIconGraphic,
+  feedback: LumenBellIconGraphic,
+  forms: LumenTextCursorInputIconGraphic,
+  foundations: LumenPaletteIconGraphic,
+  navigation: LumenCompassIconGraphic
+}
+
 const styles = StyleSheet.create({
-  chips: {
+  badges: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8
@@ -38,8 +56,7 @@ const styles = StyleSheet.create({
   detailHeader: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
-    justifyContent: 'space-between'
+    gap: 8
   },
   section: {
     gap: 12
@@ -51,71 +68,151 @@ const styles = StyleSheet.create({
   },
   stack: {
     gap: 32
-  }
+  },
+  summaryCell: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8
+  },
+  summaryItem: { gap: 4 }
 })
 
 const formatDifference = (difference: number): string => {
-  if (difference === 0) return 'Matches the average category.'
+  if (difference === 0) return 'At the average'
 
-  return `${Math.abs(difference)} ${difference > 0 ? 'more' : 'fewer'} than the average category.`
+  return `${Math.abs(difference)} ${difference > 0 ? 'above' : 'below'} average`
 }
 
-/** Selectable categories: wrapping chips on phones, a selectable list beside the detail on tablets. */
-const CategorySelector = ({
-  layout,
+interface SummaryItem {
+  color: ColorValue
+  icon: LumenIconGraphic
+  label: string
+  value: string
+}
+
+/** Total, categories and average in one card: one row normally, stacked at large text sizes. */
+const CatalogSummary = ({ items }: { items: readonly SummaryItem[] }): ReactElement => {
+  const theme = useLumenTheme()
+  const { fontScale, width } = useWindowDimensions()
+  const stacked = width < 355 * fontScale || fontScale >= 1.5
+
+  return (
+    <LumenCard
+      padding="md"
+      style={{ flexDirection: stacked ? 'column' : 'row', gap: theme.spacing.md }}
+      testID="health-summary"
+    >
+      {items.map(item => (
+        <View
+          accessibilityLabel={`${item.label}: ${item.value}`}
+          accessible
+          key={item.label}
+          style={[styles.summaryItem, stacked ? null : { flex: 1, minWidth: 0 }]}
+        >
+          <View style={styles.summaryCell}>
+            <LumenIcon color={item.color} decorative icon={item.icon} size="sm" />
+            <LumenText style={{ fontVariant: ['tabular-nums'] }} variant="title">
+              {item.value}
+            </LumenText>
+          </View>
+          <LumenText tone="muted" variant="caption">
+            {item.label}
+          </LumenText>
+        </View>
+      ))}
+    </LumenCard>
+  )
+}
+
+/**
+ * Horizontal bars with full category names, so labels never collide or drop as on a crowded x-axis.
+ * The selected category's count and share sit beside the section title and follow every tap.
+ */
+const Distribution = ({
   metrics,
   onSelect,
   selected
 }: {
-  layout: 'chips' | 'list'
   metrics: readonly HealthCategoryMetric[]
   onSelect: (value: ComponentCategory) => void
-  selected: ComponentCategory | undefined
+  selected: HealthCategoryMetric | undefined
 }): ReactElement => {
-  if (layout === 'chips') {
-    return (
-      <View accessibilityLabel="Catalog categories" style={styles.chips} testID="health-category-selector">
-        {metrics.map(metric => (
-          <LumenChip
-            accessibilityHint="Shows this category's share and comparison"
-            key={metric.value}
-            label={`${metric.label} · ${metric.count}`}
-            onPress={() => {
-              onSelect(metric.value)
-            }}
-            selected={metric.value === selected}
-          />
-        ))}
-      </View>
-    )
-  }
+  const theme = useLumenTheme()
+  const ordered = useMemo(() => [...metrics].sort((first, second) => second.count - first.count), [metrics])
+  const largest = Math.max(1, ordered[0]?.count ?? 0)
 
   return (
-    <LumenCard
-      accessibilityLabel="Catalog categories"
-      padding="none"
-      style={{ gap: 0, overflow: 'hidden' }}
-      testID="health-category-selector"
-    >
-      {metrics.map(metric => (
-        <LumenListRow
-          accessibilityHint="Shows this category's share and comparison"
-          key={metric.value}
-          onPress={() => {
-            onSelect(metric.value)
-          }}
-          selected={metric.value === selected}
-          trailing={
-            <LumenBadge tone={metric.value === selected ? 'accent' : 'neutral'}>{String(metric.count)}</LumenBadge>
-          }
-        >
-          <LumenText variant="label">{metric.label}</LumenText>
-          <LumenText tone="muted" variant="caption">
-            {`${metric.share}% of the catalog`}
-          </LumenText>
-        </LumenListRow>
-      ))}
-    </LumenCard>
+    <View style={styles.section} testID="health-distribution">
+      <LumenSectionHeader
+        actions={
+          selected ? (
+            <View
+              accessibilityLabel={`${selected.label}: ${selected.count} components, ${selected.share}% of the catalog`}
+              accessibilityLiveRegion="polite"
+              accessible
+              testID="health-selected-summary"
+            >
+              <LumenBadge tone="accent">{`${selected.count} · ${selected.share}%`}</LumenBadge>
+            </View>
+          ) : null
+        }
+        subtitle="Tap a category to compare it."
+        title="Distribution"
+      />
+      <LumenCard
+        accessibilityLabel="Catalog categories"
+        padding="sm"
+        style={{ gap: theme.spacing.xs }}
+        testID="health-category-selector"
+      >
+        {ordered.map(metric => {
+          const isSelected = metric.value === selected?.value
+
+          return (
+            <LumenListRow
+              accessibilityHint="Shows this category's comparison"
+              accessibilityLabel={`${metric.label}, ${metric.count}, ${metric.share}% of the catalog`}
+              key={metric.value}
+              leading={
+                <LumenIcon
+                  color={isSelected ? theme.colors.brand : theme.colors.inkSoft}
+                  decorative
+                  icon={categoryIcons[metric.value]}
+                  size="md"
+                />
+              }
+              onPress={() => {
+                onSelect(metric.value)
+              }}
+              selected={isSelected}
+              testID={`health-category-${metric.value}`}
+              trailing={
+                <LumenText
+                  style={{ fontVariant: ['tabular-nums'] }}
+                  tone={isSelected ? 'default' : 'muted'}
+                  variant="label"
+                >
+                  {String(metric.count)}
+                </LumenText>
+              }
+            >
+              <View style={{ gap: theme.spacing.xs }}>
+                <LumenText tone={isSelected ? 'default' : 'soft'} variant="label">
+                  {metric.label}
+                </LumenText>
+                <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <LumenProgress
+                    max={largest}
+                    color={isSelected ? theme.colors.brand : theme.colors.inkMuted}
+                    value={metric.count}
+                  />
+                </View>
+              </View>
+            </LumenListRow>
+          )
+        })}
+      </LumenCard>
+    </View>
   )
 }
 
@@ -129,96 +226,78 @@ const CategoryDetail = ({
   onBrowse?: (category: ComponentCategory) => void
 }): ReactElement => {
   const theme = useLumenTheme()
-  const { average, differenceFromAverage, largest, rank, selected } = comparison
-  const isLargest = largest.value === selected.value
+  const { differenceFromAverage, largest, rank, selected } = comparison
+  const gap = largest.count - selected.count
 
   return (
-    <LumenCard padding="lg" style={{ gap: theme.spacing.lg }} testID="health-category-detail">
-      <View style={styles.detailHeader}>
-        <LumenText accessibilityRole="header" style={{ flexShrink: 1 }} variant="title">
-          {selected.label}
-        </LumenText>
-        <LumenBadge tone={isLargest ? 'success' : 'neutral'}>{`#${rank} of ${categoryCount}`}</LumenBadge>
-      </View>
-      <LumenText tone="soft">{selected.description}</LumenText>
-      <View style={{ gap: theme.spacing.sm }}>
-        <LumenText accessibilityLiveRegion="polite" variant="label">
-          {`${selected.count} components · ${selected.share}% of the catalog`}
-        </LumenText>
-        <LumenProgress label={`${selected.label} share of the catalog`} value={selected.share} />
-        <LumenText tone="muted" variant="caption">
-          {formatDifference(differenceFromAverage)}
-        </LumenText>
-      </View>
-      <LumenBarChart
-        description="Components in the selected category, the mean, and the largest category"
-        heading="Compared with the catalog"
-        label={`${selected.label} compared with the catalog`}
-        series={[
-          {
-            data: [
-              { x: 'selected', xLabel: selected.label, y: selected.count },
-              { x: 'average', xLabel: 'Average', y: average },
-              ...(isLargest ? [] : [{ x: 'largest', xLabel: largest.label, y: largest.count }])
-            ],
-            id: 'comparison',
-            label: 'Components'
-          }
-        ]}
-        testID="health-category-comparison"
-      />
-      {onBrowse ? (
-        <LumenButton
-          intent="secondary"
-          onPress={() => {
-            onBrowse(selected.value)
-          }}
-          style={{ alignSelf: 'flex-start' }}
-        >
-          {`Browse ${selected.label} components`}
-        </LumenButton>
-      ) : null}
-    </LumenCard>
+    <View style={styles.section}>
+      <LumenSectionHeader subtitle="The selected category against the catalog." title="Comparison" />
+      <LumenCard padding="lg" style={{ gap: theme.spacing.md }} testID="health-category-detail">
+        <View style={styles.detailHeader}>
+          <LumenIcon color={theme.colors.brand} decorative icon={categoryIcons[selected.value]} size="lg" />
+          <LumenText accessibilityRole="header" style={{ flex: 1 }} variant="title">
+            {selected.label}
+          </LumenText>
+          <LumenBadge tone={gap === 0 ? 'success' : 'neutral'}>{`#${rank} of ${categoryCount}`}</LumenBadge>
+        </View>
+        <LumenText tone="soft">{selected.description}</LumenText>
+        <View style={styles.badges} testID="health-category-comparison">
+          <LumenBadge tone={differenceFromAverage >= 0 ? 'success' : 'warning'} variant="outline">
+            {formatDifference(differenceFromAverage)}
+          </LumenBadge>
+          <LumenBadge tone="neutral" variant="outline">
+            {gap === 0 ? 'Largest category' : `${gap} behind ${largest.label}`}
+          </LumenBadge>
+        </View>
+        {onBrowse ? (
+          <LumenButton
+            intent="secondary"
+            onPress={() => {
+              onBrowse(selected.value)
+            }}
+            style={{ alignSelf: 'flex-start' }}
+          >
+            {`Browse ${selected.label} components`}
+          </LumenButton>
+        ) : null}
+      </LumenCard>
+    </View>
   )
 }
 
 /**
- * Catalog health: a featured total with compact secondary metrics, then live catalog categories that
- * a touch selects for a share and comparison detail. Tablets place the selector beside the detail.
+ * Catalog health: one adaptive summary, a touch-selectable distribution of horizontal bars, and a
+ * comparison of the selected category. Tablets place the distribution beside the comparison.
  */
 export const HealthDashboard = ({
   onBrowseCategory
 }: {
   onBrowseCategory?: (category: ComponentCategory) => void
 }): ReactElement => {
+  const theme = useLumenTheme()
   const wide = useWideLayout()
   const metrics = useMemo(() => getHealthCategoryMetrics(), [])
   const [selected, setSelected] = useState<ComponentCategory | undefined>(() => getDefaultHealthCategory(metrics))
   const comparison = selected ? compareHealthCategory(metrics, selected) : undefined
   const total = metrics.reduce((sum, metric) => sum + metric.count, 0)
+  const average = metrics.length > 0 ? Math.round((total / metrics.length) * 10) / 10 : 0
 
-  const distribution = (
-    <LumenBarChart
-      description="Touch a bar to select its category"
-      heading="Catalog distribution"
-      label="React Native components by category"
-      onSelectionChange={(_seriesId, x) => {
-        const category = String(x)
-
-        if (isComponentCategory(category)) setSelected(category)
-      }}
-      selectedSeriesId={selected ? 'catalog' : undefined}
-      selectedX={selected}
-      testID="health-distribution"
-      series={[
+  const summary = (
+    <CatalogSummary
+      items={[
+        { color: theme.colors.brand, icon: LumenBlocksIconGraphic, label: 'Components', value: String(total) },
+        { color: theme.colors.accent, icon: LumenTagsIconGraphic, label: 'Categories', value: String(metrics.length) },
         {
-          data: metrics.map(metric => ({ x: metric.value, xLabel: metric.label, y: metric.count })),
-          id: 'catalog',
-          label: 'Components'
+          color: theme.colors.inkSoft,
+          icon: LumenChartColumnIconGraphic,
+          label: 'Average',
+          value: String(average)
         }
       ]}
     />
   )
+
+  const distribution = <Distribution metrics={metrics} onSelect={setSelected} selected={comparison?.selected} />
 
   const detail = comparison ? (
     <CategoryDetail categoryCount={metrics.length} comparison={comparison} onBrowse={onBrowseCategory} />
@@ -228,38 +307,19 @@ export const HealthDashboard = ({
     <View style={styles.stack} testID="health-dashboard">
       <View style={styles.section}>
         <LumenSectionHeader title="Catalog health" />
-        <StatGroup
-          items={[
-            { label: 'Components', value: String(total) },
-            { label: 'Categories', value: String(metrics.length) },
-            { label: 'Average per category', value: String(comparison?.average ?? 0) }
-          ]}
-        />
+        {summary}
       </View>
-
-      {!wide && distribution}
-      <View style={styles.section}>
-        <LumenSectionHeader
-          subtitle="Select a category to see its share and how it compares with the rest."
-          title="Categories"
-        />
-        {wide ? (
-          <View style={styles.split}>
-            <View style={styles.column}>
-              <CategorySelector layout="list" metrics={metrics} onSelect={setSelected} selected={selected} />
-            </View>
-            <View style={[styles.column, { flex: 1.4 }]}>
-              {detail}
-              {distribution}
-            </View>
-          </View>
-        ) : (
-          <>
-            <CategorySelector layout="chips" metrics={metrics} onSelect={setSelected} selected={selected} />
-            {detail}
-          </>
-        )}
-      </View>
+      {wide ? (
+        <View style={styles.split}>
+          <View style={[styles.column, { flex: 1.2 }]}>{distribution}</View>
+          <View style={styles.column}>{detail}</View>
+        </View>
+      ) : (
+        <>
+          {distribution}
+          {detail}
+        </>
+      )}
     </View>
   )
 }

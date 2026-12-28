@@ -1,3 +1,4 @@
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import {
   Alert,
   AmountField,
@@ -390,7 +391,7 @@ export const StarterApp = () => {
           {removed && (
             <Alert role="status">
               <p>{removed.item.description} was deleted.</p>
-              <Button id="finance-undo" onClick={undoRemove} size="sm" variant="outline">
+              <Button id="finance-undo" onClick={undoRemove} {...buttons.compact}>
                 Undo
               </Button>
             </Alert>
@@ -442,8 +443,7 @@ export const StarterApp = () => {
                           onClick={() => {
                             removeTransaction(item.id)
                           }}
-                          size="sm"
-                          variant="ghost"
+                          {...buttons.compactGhost}
                         >
                           Delete
                         </Button>

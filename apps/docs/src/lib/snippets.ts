@@ -1,4 +1,9 @@
-import { lumenComponentNames, lumenTableRecordSlots, resolveLumenTableCellClasses } from '@santi020k/lumen-core'
+import {
+  lumenButtonPresets,
+  lumenComponentNames,
+  lumenTableRecordSlots,
+  resolveLumenTableCellClasses
+} from '@santi020k/lumen-core'
 import ts from 'typescript'
 
 import { getDioxusExample } from '../data/dioxus'
@@ -3653,6 +3658,18 @@ export const buildSnippets = (
           : body.slice(start, tag.end)
     }))
 
+  // Elements uses attributes. Expand the same preset pairs that the live Button example spreads.
+  const elementsBody =
+    name === 'ButtonPresets'
+      ? Object.entries(lumenButtonPresets).reduce((markup, [key, preset]) => {
+          const attributes = Object.entries(preset)
+            .map(([prop, value]) => (value === true ? prop : `${prop}="${value}"`))
+            .join(' ')
+
+          return markup.replaceAll(`{...buttons.${key}}`, attributes)
+        }, body)
+      : body
+
   return [
     { code: toAstroSnippet(raw), label: 'Astro', lang: 'astro' },
     {
@@ -3666,7 +3683,9 @@ export const buildSnippets = (
     {
       code:
         (translateForm ? undefined : elementsOverrides[name]) ??
-        (elementsDataCharts.has(name) ? toElementsDataChartSnippet(name, body, frontmatter) : toElementsSnippet(body)),
+        (elementsDataCharts.has(name)
+          ? toElementsDataChartSnippet(name, body, frontmatter)
+          : toElementsSnippet(elementsBody)),
       label: 'Elements',
       lang: 'html'
     },

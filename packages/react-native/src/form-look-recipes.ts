@@ -41,6 +41,24 @@ export const resolveLumenFieldEdge = (colors: LumenTheme['colors']): string =>
 export const resolveLumenFieldFill = (colors: LumenTheme['colors']): string =>
   mixLumenColors(colors.surfaceStrong, colors.surfaceMuted, filledFieldWeight)
 
+/**
+ * The look of one text field, which wins over the surrounding form appearance. `outlined` is today's box, `filled`
+ * tints the field over a bottom line, and `minimal` keeps only that line.
+ */
+export type LumenTextFieldAppearance = 'filled' | 'minimal' | 'outlined'
+
+const textFieldVariants = {
+  filled: 'filled',
+  minimal: 'underline',
+  outlined: 'outline'
+} as const satisfies Record<LumenTextFieldAppearance, LumenFieldVariant>
+
+/** The shared field look behind a text field appearance; unset keeps the form's look. */
+export const resolveLumenTextFieldVariant = (
+  appearance: LumenTextFieldAppearance | undefined,
+  formVariant: LumenFieldVariant
+): LumenFieldVariant => (appearance === undefined ? formVariant : textFieldVariants[appearance])
+
 export interface LumenFieldLook {
   /** The field shares a joined frame, whose cell draws the edge, focus and error for it. */
   grouped: boolean

@@ -68,11 +68,11 @@ const examples = [
         <Badge variant="outline">Open an overlay</Badge>
         <h3>Try the dialog</h3>
         <p>Open help, press Escape to dismiss it, then check where focus returns.</p>
-        <Button type="button" data-ui-dialog-trigger={dialogId}>Open workspace help</Button>
+        <Button data-ui-dialog-trigger={dialogId}>Open workspace help</Button>
         <Dialog id={dialogId} aria-labelledby={dialogTitleId}>
           <h2 id={dialogTitleId}>Workspace help</h2>
           <p>Keep your team settings in one place.</p>
-          <footer><Button type="button" data-ui-dialog-close>Close help</Button></footer>
+          <footer><Button data-ui-dialog-close>Close help</Button></footer>
         </Dialog>
         <Link href="/docs/components/dialog">Dialog API and examples</Link>
       </Stack>

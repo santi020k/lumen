@@ -17,6 +17,7 @@ import {
   StatLabel,
   StatValue
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 import MetricGrid from '../components/MetricGrid.astro'
 import StatusTable from '../components/StatusTable.astro'
@@ -113,7 +114,7 @@ const rows = [
     <Icon name="shield-check" decorative />
     <strong>Quarterly access review is ready</strong>
     <p>Confirm eight elevated roles before July 12.</p>
-    <Button size="sm" variant="secondary">Start review</Button>
+    <Button {...buttons.compactSecondary}>Start review</Button>
   </Alert>
 
   <MetricGrid {metrics} />
@@ -121,7 +122,7 @@ const rows = [
   <section class="template-admin-grid" aria-label="Workspace health">
     <Card as="section" class="template-section" id="billing">
       <SectionHeader description="Enterprise plan · renews September 1" title="Plan utilization">
-        <Button size="sm" slot="actions" variant="ghost">Manage plan</Button>
+        <Button {...buttons.compactGhost} slot="actions">Manage plan</Button>
       </SectionHeader>
       <StatGroup aria-label="Plan usage" class="template-usage" role="group">
         <Stat variant="bare">

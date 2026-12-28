@@ -67,10 +67,10 @@ describe('selection appearance', () => {
     expect(lumenSegmentDisabledOpacity).toBe(0.5)
   })
 
-  it('draws a line-edged box that fills with the solid brand once checked', () => {
+  it('draws a muted-ink box that fills with the solid brand once checked', () => {
     expect(resolveLumenCheckboxBox(theme, false)).toEqual({
       backgroundColor: colors.surface,
-      borderColor: colors.line
+      borderColor: colors.inkMuted
     })
     expect(resolveLumenCheckboxBox(theme, true)).toEqual({
       backgroundColor: colors.brandSolid,

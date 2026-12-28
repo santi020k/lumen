@@ -1,5 +1,6 @@
 import './lumen-template.css'
 
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import {
   Alert,
   Avatar,
@@ -100,7 +101,7 @@ const Person = ({ name }: { name: string }) => (
 )
 
 const RowActions = ({ name }: { name: string }) => (
-  <Button aria-label={`Open actions for ${name}`} size="icon" variant="ghost">
+  <Button aria-label={`Open actions for ${name}`} {...buttons.icon}>
     <Icon decorative name="ellipsis" />
   </Button>
 )
@@ -154,9 +155,7 @@ export const SaasAdminTemplate = () => (
         <Icon decorative name="shield-check" />
         <strong>Quarterly access review is ready.</strong>
         <span>Confirm eight elevated roles before July 12.</span>
-        <Button size="sm" variant="secondary">
-          Start review
-        </Button>
+        <Button {...buttons.compactSecondary}>Start review</Button>
       </Alert>
 
       <StatGroup aria-label="Workspace metrics" className="lumen-template__summary" dividers>
@@ -176,11 +175,7 @@ export const SaasAdminTemplate = () => (
       <div className="lumen-template__grid" id="billing">
         <Card as="section" className="lumen-template__region" variant="muted">
           <SectionHeader
-            actions={
-              <Button size="sm" variant="ghost">
-                Manage plan
-              </Button>
-            }
+            actions={<Button {...buttons.compactGhost}>Manage plan</Button>}
             description="Enterprise plan · renews September 1"
             title="Plan utilization"
           />

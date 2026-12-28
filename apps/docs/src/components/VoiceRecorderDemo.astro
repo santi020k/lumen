@@ -1,5 +1,6 @@
 ---
 import { Button, DotWave, Icon, Segmented, VoiceRecorder } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 const limits = [10, 30, 60].map(seconds => ({ label: `${seconds}s`, value: String(seconds) }))
 const speeds = [0.75, 1, 1.5, 2].map(speed => ({ label: `${speed}×`, value: String(speed) }))
@@ -30,7 +31,7 @@ const chime = '/demo-media/chime.mp3'
     </div>
     <div class="settings">
       <span data-file-info></span>
-      <Button type="button" data-save-wav size="sm" variant="outline">
+      <Button {...buttons.compact} data-save-wav>
         <Icon name="download" decorative size="sm" /> Download WAV
       </Button>
     </div>

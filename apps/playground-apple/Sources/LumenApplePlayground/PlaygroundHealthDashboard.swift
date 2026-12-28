@@ -1,4 +1,4 @@
-// cspell:words Ejemplos públicos categorías Entradas categoría Toca compararla Proporción Muestra comparación Comparación elegida frente catálogo promedio sobre bajo detrás más grande Categoría
+// cspell:words Componentes categorías categoría Promedio Distribución Toca compararla Proporción Muestra comparación Comparación elegida frente catálogo promedio sobre bajo detrás más grande Categoría componentes
 import LumenIcons
 import LumenUI
 import SwiftUI
@@ -95,9 +95,9 @@ struct PlaygroundHealthSummary: Equatable {
     }
 }
 
-/// The Health pattern: one featured metric, compact adaptive metrics, and a touch-selectable
-/// category breakdown whose detail compares the chosen category with the rest of the catalog.
-/// Wide layouts place the category list and its detail side by side.
+/// The Health pattern: one adaptive summary of the catalog, a touch-selectable distribution of
+/// horizontal bars with full category names, and a comparison of the chosen category with the
+/// rest of the catalog. Wide layouts place the distribution and its comparison side by side.
 struct PlaygroundHealthDashboard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.lumenTheme) private var theme
@@ -113,69 +113,76 @@ struct PlaygroundHealthDashboard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.xl) {
-            featuredMetric
-            compactMetrics
+            catalogSummary
             AdaptiveColumns {
-                categoryDetail
+                distribution
             } secondary: {
-                categoryList
+                categoryDetail
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("health-dashboard")
     }
 
-    private var featuredMetric: some View {
-        LumenCard(variant: .accent, padding: .lg, radius: .lg) {
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                LumenStat(
-                    "Components",
-                    value: String(summary.total),
-                    detail: LocalizedStringKey(locale.text(
-                        "Public examples across \(summary.categoryCount) categories",
-                        "Ejemplos públicos en \(summary.categoryCount) categorías"
-                    )),
-                    icon: .blocks,
-                    tone: .brand
-                )
+    // MARK: Summary
+
+    /// Total, categories and average in one card: a row on phones and tablets, a stack at
+    /// accessibility text sizes so values never truncate.
+    private var catalogSummary: some View {
+        let stacked = dynamicTypeSize >= .xxLarge
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.md))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: LumenSpacing.md))
+        let average = summary.average.formatted(
+            .number.precision(.fractionLength(0...1)).locale(locale.formattingLocale)
+        )
+        return LumenCard(padding: .md, radius: .lg) {
+            layout {
+                summaryItem(icon: .blocks, value: String(summary.total),
+                            label: locale.text("Components", "Componentes"), tint: theme.colors.brand)
+                    .accessibilityIdentifier("health-featured-metric")
+                summaryItem(icon: .tags, value: String(summary.categoryCount),
+                            label: locale.text("Categories", "Categorías"), tint: theme.colors.accent)
+                    .accessibilityIdentifier("health-metric-categories")
+                summaryItem(icon: .chartColumn, value: average,
+                            label: locale.text("Average", "Promedio"),
+                            tint: theme.colors.inkSoft)
+                    .accessibilityIdentifier("health-metric-average")
             }
         }
-        .accessibilityIdentifier("health-featured-metric")
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("health-summary")
     }
 
-    private var compactMetrics: some View {
-        LazyVGrid(columns: metricColumns, alignment: .leading, spacing: LumenSpacing.md) {
-            LumenStat(
-                "Categories",
-                value: String(summary.categoryCount),
-                density: .compact,
-                icon: .tags,
-                tone: .accent
-            )
-            .accessibilityIdentifier("health-metric-categories")
-            LumenStat(
-                "Average",
-                value: summary.average.formatted(.number.precision(.fractionLength(0...1))),
-                detail: "Entries per category",
-                density: .compact,
-                icon: .chartColumn,
-                tone: .neutral
-            )
+    private func summaryItem(icon: LumenIconName, value: String, label: String, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+            HStack(spacing: LumenSpacing.xs) {
+                LumenIcon(name: icon, size: .sm, color: tint)
+                    .accessibilityHidden(true)
+                LumenText(.verbatim(value), variant: .title)
+                    .monospacedDigit()
+            }
+            LumenText(.verbatim(label), variant: .caption, tone: .muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: label))
+        .accessibilityValue(Text(verbatim: value))
     }
 
-    private var metricColumns: [GridItem] {
-        let minimum: CGFloat = dynamicTypeSize.isAccessibilitySize ? 260 : 150
-        return [GridItem(.adaptive(minimum: minimum), spacing: LumenSpacing.md, alignment: .topLeading)]
-    }
+    // MARK: Distribution
 
-    private var categoryList: some View {
+    /// Horizontal bars keep every full category name readable, unlike a crowded x-axis; the
+    /// selected category's count and share sit beside the section title.
+    private var distribution: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
             LumenSectionHeader(
-                .verbatim(locale.text("By category", "Por categoría")),
-                subtitle: .verbatim(locale.text("Tap a category to compare it.", "Toca una categoría para compararla.")),
-                count: String(summary.categoryCount)
-            )
+                .verbatim(locale.text("Distribution", "Distribución")),
+                subtitle: .verbatim(locale.text("Tap a category to compare it.", "Toca una categoría para compararla."))
+            ) {
+                selectedBadge
+            }
             LumenCard(padding: .sm, radius: .lg) {
                 VStack(spacing: LumenSpacing.xs) {
                     ForEach(summary.entries) { entry in
@@ -183,6 +190,21 @@ struct PlaygroundHealthDashboard: View {
                     }
                 }
             }
+        }
+        .accessibilityIdentifier("health-distribution")
+    }
+
+    @ViewBuilder
+    private var selectedBadge: some View {
+        if let category = selectedCategory, let entry = summary.entry(for: category) {
+            let share = summary.share(of: category)
+            LumenBadge(.verbatim(locale.text("\(entry.count) · \(share)%", "\(entry.count) · \(share) %")), tone: .accent)
+                .monospacedDigit()
+                .accessibilityLabel(Text(verbatim: locale.text(
+                    "\(category.localizedTitle(locale)): \(entry.count) components, \(share)% of the catalog",
+                    "\(category.localizedTitle(locale)): \(entry.count) componentes, \(share) % del catálogo"
+                )))
+                .accessibilityIdentifier("health-selected-summary")
         }
     }
 
@@ -194,13 +216,15 @@ struct PlaygroundHealthDashboard: View {
                 .frame(width: 20, height: 20)
         } content: {
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                LumenText(.verbatim(title), variant: .label)
+                LumenText(.verbatim(title), variant: .label, tone: selected ? .default : .soft)
+                    .fixedSize(horizontal: false, vertical: true)
                 LumenProgress(value: summary.relativeSize(of: entry.category),
                               label: .verbatim(locale.text("\(title) share", "Proporción de \(title)")))
+                    .opacity(selected ? 1 : 0.55)
                     .accessibilityHidden(true)
             }
         } trailing: {
-            LumenText(.verbatim(String(entry.count)), variant: .label)
+            LumenText(.verbatim(String(entry.count)), variant: .label, tone: selected ? .default : .muted)
                 .monospacedDigit()
         }
         .accessibilityLabel(Text(verbatim: "\(title), \(entry.count)"))
@@ -211,7 +235,8 @@ struct PlaygroundHealthDashboard: View {
         .accessibilityIdentifier("health-category-" + entry.category.rawValue)
     }
 
-    @ViewBuilder
+    // MARK: Comparison
+
     private var categoryDetail: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
             LumenSectionHeader(
@@ -219,19 +244,9 @@ struct PlaygroundHealthDashboard: View {
                 subtitle: .verbatim(locale.text("The selected category against the catalog.",
                                                 "La categoría elegida frente al catálogo."))
             )
-            LumenCard(padding: .lg, radius: .lg) {
-                VStack(alignment: .leading, spacing: LumenSpacing.lg) {
-                    if let category = selectedCategory, let entry = summary.entry(for: category) {
-                        comparison(entry)
-                    }
-                    LumenBarChart(
-                        label: "Components by product category",
-                        series: summary.chartSeries,
-                        summary: "\(summary.total) catalog entries grouped across \(summary.categoryCount) categories.",
-                        showData: true,
-                        selection: chartSelection,
-                        height: 180
-                    )
+            if let category = selectedCategory, let entry = summary.entry(for: category) {
+                LumenCard(padding: .lg, radius: .lg) {
+                    comparison(entry)
                 }
             }
         }
@@ -247,10 +262,11 @@ struct PlaygroundHealthDashboard: View {
                 ? locale.text("\(difference) above average", "\(difference) sobre el promedio")
                 : locale.text("\(-difference) below average", "\(-difference) bajo el promedio")
         return VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.sm) {
+            HStack(alignment: .center, spacing: LumenSpacing.sm) {
+                LumenIcon(name: entry.category.showcaseIcon, size: .md, color: theme.colors.brand)
+                    .accessibilityHidden(true)
                 LumenText(.verbatim(entry.category.localizedTitle(locale)), variant: .title)
-                Spacer(minLength: LumenSpacing.sm)
-                LumenBadge(.verbatim("\(summary.share(of: entry.category))%"), tone: .accent)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             FlowLayout {
                 LumenBadge(.verbatim(averageText), tone: difference >= 0 ? .success : .warning, variant: .outline)
@@ -260,17 +276,8 @@ struct PlaygroundHealthDashboard: View {
                            tone: .neutral, variant: .outline)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("health-comparison")
-    }
-
-    /// Chart taps select a category too, so the list, chart, and comparison stay in step.
-    private var chartSelection: Binding<LumenChartSelection?> {
-        Binding(
-            get: { summary.selection(for: selectedCategory) },
-            set: { selection in
-                if let category = summary.category(for: selection) { selectedCategory = category }
-            }
-        )
     }
 }

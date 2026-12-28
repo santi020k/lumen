@@ -20,6 +20,7 @@ import {
   TabsPanel,
   TabsTrigger
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 import CommunityFeedback from '../../../components/CommunityFeedback.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
@@ -90,7 +91,7 @@ const heroThemes = playgroundAppearances.filter(appearance =>
           <div class="playground-hero-visual__theme" data-lumen-preset={theme.preset} data-lumen-scheme="light">
             <span class="playground-hero-visual__name">{theme.label}</span>
             <Progress value={72} />
-            <Button size="sm">Publish</Button>
+            <Button {...buttons.publish} size="sm">Publish</Button>
           </div>
         ))}
       </div>
@@ -115,8 +116,8 @@ const heroThemes = playgroundAppearances.filter(appearance =>
       <div class="web-framework-playground__toolbar">
         <ButtonGroup aria-label="Preview framework" role="group">
           <Button aria-pressed="true" data-framework-select="astro" size="sm">Astro</Button>
-          <Button aria-pressed="false" data-framework-select="react" size="sm" variant="ghost">React</Button>
-          <Button aria-pressed="false" data-framework-select="elements" size="sm" variant="ghost">Elements</Button>
+          <Button aria-pressed="false" data-framework-select="react" {...buttons.compactGhost}>React</Button>
+          <Button aria-pressed="false" data-framework-select="elements" {...buttons.compactGhost}>Elements</Button>
         </ButtonGroup>
 
         <div class="web-framework-playground__appearance">

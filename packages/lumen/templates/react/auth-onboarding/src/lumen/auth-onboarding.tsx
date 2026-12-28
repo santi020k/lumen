@@ -2,6 +2,7 @@
 
 import './lumen-template.css'
 
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import {
   Alert,
   Button,
@@ -110,11 +111,11 @@ export const AuthOnboardingTemplate = ({ captcha, oauth, onResend, resendAt }: A
             <span>Send occasional onboarding tips</span>
           </label>
           <FormActions className="lumen-template__actions">
-            <Button type="button" variant="ghost">
+            <Button variant="ghost">
               <Icon decorative name="arrow-left" size="sm" />
               Back
             </Button>
-            <Button type="submit">
+            <Button {...buttons.start} type="submit">
               Continue
               <Icon decorative name="arrow-right" size="sm" />
             </Button>
@@ -133,12 +134,12 @@ export const AuthOnboardingTemplate = ({ captcha, oauth, onResend, resendAt }: A
             <h3 id="login-welcome-title">Welcome back</h3>
             <p>Use a saved passkey or receive a code by email.</p>
             <fieldset aria-labelledby="login-welcome-title" className="lumen-login-examples__controls">
-              <Button type="button" disabled>
+              <Button disabled>
                 <Icon decorative name="key-round" size="sm" />
                 Sign in with a passkey
               </Button>
               {oauth ?? (
-                <Button type="button" variant="outline" disabled>
+                <Button variant="outline" disabled>
                   Continue with OAuth
                 </Button>
               )}
@@ -153,9 +154,7 @@ export const AuthOnboardingTemplate = ({ captcha, oauth, onResend, resendAt }: A
                 value="member@example.com"
               />
               {captcha}
-              <Button type="button" variant="secondary">
-                Send sign-in code
-              </Button>
+              <Button variant="secondary">Send sign-in code</Button>
             </fieldset>
             <p>No password to remember.</p>
           </Card>
@@ -177,11 +176,9 @@ export const AuthOnboardingTemplate = ({ captcha, oauth, onResend, resendAt }: A
                 />
                 <p id="login-code-hint">Paste the complete code from your email.</p>
               </Field>
-              <Button type="button" disabled>
-                Verify and continue
-              </Button>
+              <Button disabled>Verify and continue</Button>
               <div data-auth-resend ref={resend}>
-                <Button type="button" variant="ghost" data-resend disabled>
+                <Button variant="ghost" data-resend disabled>
                   <span data-resend-label>Resend code</span>
                 </Button>
                 <p data-resend-status role="status" />
@@ -201,13 +198,11 @@ export const AuthOnboardingTemplate = ({ captcha, oauth, onResend, resendAt }: A
               aria-labelledby="login-fallback-title"
               className="lumen-login-examples__controls"
             >
-              <Button type="button">
+              <Button>
                 <Icon decorative name="key-round" size="sm" />
                 Try passkey again
               </Button>
-              <Button type="button" variant="secondary">
-                Use an email code
-              </Button>
+              <Button variant="secondary">Use an email code</Button>
             </fieldset>
             <p>Your existing account and workspace stay the same.</p>
           </Card>

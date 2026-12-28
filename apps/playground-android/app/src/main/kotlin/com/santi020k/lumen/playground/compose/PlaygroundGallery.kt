@@ -1,3 +1,4 @@
+// cspell:words Ajustes vista previa Texto grande Espaciado compacto Comparar estados Siguiente estilo
 package com.santi020k.lumen.playground.compose
 
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +9,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -20,6 +25,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.santi020k.lumen.LumenCheckboxAppearance
+import com.santi020k.lumen.LumenRadioAppearance
+import com.santi020k.lumen.LumenRadioGroup
+import com.santi020k.lumen.LumenRating
+import com.santi020k.lumen.LumenRatingAppearance
+import com.santi020k.lumen.LumenSectionHeader
+import com.santi020k.lumen.LumenSegmentedControlAppearance
+import com.santi020k.lumen.LumenSliderAppearance
+import com.santi020k.lumen.LumenTabs
+import com.santi020k.lumen.LumenTabsAppearance
+import com.santi020k.lumen.LumenTextField
+import com.santi020k.lumen.LumenTextFieldAppearance
+import com.santi020k.lumen.LumenToggleAppearance
+import com.santi020k.lumen.LumenToggleGroup
+import com.santi020k.lumen.LumenToggleGroupAppearance
+import com.santi020k.lumen.LumenToggleOption
 import com.santi020k.lumen.LumenAlert
 import com.santi020k.lumen.LumenAlertVariant
 import com.santi020k.lumen.LumenBadge
@@ -80,12 +101,17 @@ private val galleryCuration: Map<String, List<PlaygroundGalleryEntry>> = mapOf(
     "Actions" to listOf(
         PlaygroundGalleryEntry("Button", "Intents, sizes and loading"),
         PlaygroundGalleryEntry("Chip", "Selectable filters"),
+        PlaygroundGalleryEntry("Toggle group", "Multiple choices"),
         PlaygroundGalleryEntry("Button group", "Related actions in one row")
     ),
     "Forms" to listOf(
         PlaygroundGalleryEntry("Toggle", "A named on or off setting"),
         PlaygroundGalleryEntry("Checkbox", "Independent confirmations"),
         PlaygroundGalleryEntry("Segmented control", "One choice from a few"),
+        PlaygroundGalleryEntry("Radio group", "Choose one option"),
+        PlaygroundGalleryEntry("Tabs", "Switch content"),
+        PlaygroundGalleryEntry("Rating", "Score a sample"),
+        PlaygroundGalleryEntry("Text field", "Enter a name"),
         PlaygroundGalleryEntry("Slider", "A value within a range")
     ),
     "Feedback" to listOf(
@@ -119,24 +145,23 @@ internal fun playgroundGalleryRemaining(category: String): Int {
 internal fun PlaygroundGallerySection(
     section: PlaygroundSection,
     columns: Int,
+    showHeading: Boolean,
+    compact: Boolean,
+    largeText: Boolean,
     onOpenComponent: (String) -> Unit,
     onBrowseCategory: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val entries = playgroundGalleryEntries(section.title)
     val remaining = playgroundGalleryRemaining(section.title)
-    PlaygroundOpenSection(
-        title = section.title,
-        subtitle = section.description,
-        count = section.names.size.toString(),
-        modifier = modifier
-    ) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+        if (showHeading) LumenSectionHeader(title = section.title, count = section.names.size.toString())
         Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
             entries.chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                     row.forEach { entry ->
                         Box(Modifier.weight(1f)) {
-                            PlaygroundGalleryCard(entry, onOpen = { onOpenComponent(entry.name) })
+                            PlaygroundGalleryCard(entry, compact, largeText, onOpen = { onOpenComponent(entry.name) })
                         }
                     }
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -161,9 +186,50 @@ internal fun PlaygroundGallerySection(
 }
 
 @Composable
-private fun PlaygroundGalleryCard(entry: PlaygroundGalleryEntry, onOpen: () -> Unit) {
-    LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
-        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+internal fun GallerySettings(large: Boolean, compact: Boolean, onLarge: (Boolean) -> Unit, onCompact: (Boolean) -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var compare by rememberSaveable { mutableStateOf(false) }
+    LumenDisclosure(
+        title = tr("Preview settings", "Ajustes de vista previa"), expanded = expanded,
+        onExpandedChange = { expanded = it }, variant = LumenDisclosureVariant.Unframed
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+            LumenToggle(label = tr("Larger text", "Texto grande"), checked = large, onCheckedChange = onLarge)
+            LumenToggle(label = tr("Compact spacing", "Espaciado compacto"), checked = compact, onCheckedChange = onCompact)
+            LumenToggle(label = tr("Compare states", "Comparar estados"), checked = compare, onCheckedChange = { compare = it })
+            if (compare) {
+                LumenCheckbox(label = "Default", checked = false, onCheckedChange = {})
+                LumenCheckbox(label = "Selected", checked = true, onCheckedChange = {})
+                LumenCheckbox(label = "Mixed", checked = false, indeterminate = true, onCheckedChange = {})
+                LumenCheckbox(label = "Disabled", checked = false, enabled = false, onCheckedChange = {})
+                LumenTextField("demo", {}, label = "Email", errorMessage = "Enter a complete email address.")
+                LumenButton(onClick = {}, loading = true, loadingLabel = "Saving changes") { LumenText("Save") }
+            }
+        }
+    }
+}
+
+internal fun galleryLooks(name: String): List<String> = when (name) {
+    "Checkbox" -> LumenCheckboxAppearance.entries.map { it.name }
+    "Toggle" -> LumenToggleAppearance.entries.map { it.name }
+    "Radio group" -> LumenRadioAppearance.entries.map { it.name }
+    "Toggle group" -> LumenToggleGroupAppearance.entries.map { it.name }
+    "Slider" -> LumenSliderAppearance.entries.map { it.name }
+    "Tabs" -> LumenTabsAppearance.entries.map { it.name }
+    "Segmented control" -> LumenSegmentedControlAppearance.entries.map { it.name }
+    "Rating" -> LumenRatingAppearance.entries.map { it.name }
+    "Text field" -> LumenTextFieldAppearance.entries.map { it.name }
+    else -> emptyList()
+}
+
+@Composable
+private fun PlaygroundGalleryCard(entry: PlaygroundGalleryEntry, compact: Boolean, largeText: Boolean, onOpen: () -> Unit) {
+    val looks = remember(entry.name) { galleryLooks(entry.name) }
+    var index by rememberSaveable(entry.name) { mutableIntStateOf(0) }
+    val look = looks.getOrNull(index) ?: looks.firstOrNull().orEmpty()
+    val density = LocalDensity.current
+    LumenCard(modifier = Modifier.fillMaxWidth(), padding = if (compact) LumenSurfacePadding.Sm else LumenSurfacePadding.Md) {
+        Column(verticalArrangement = Arrangement.spacedBy(if (compact) LumenSpacing.Xs else LumenSpacing.Sm)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
@@ -171,7 +237,11 @@ private fun PlaygroundGalleryCard(entry: PlaygroundGalleryEntry, onOpen: () -> U
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     LumenText(entry.name, modifier = Modifier.semantics { heading() }, variant = LumenTextVariant.Label)
-                    LumenText(entry.summary, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+                    if (looks.isEmpty()) LumenText(entry.summary, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
+                }
+                if (looks.isNotEmpty()) {
+                    LumenButton(onClick = { index = (index + 1) % looks.size }, intent = LumenButtonIntent.Quiet,
+                        size = LumenControlSize.Sm) { LumenText("$look ↻") }
                 }
                 LumenIconButton(
                     name = LumenIcons.ArrowRight,
@@ -181,7 +251,9 @@ private fun PlaygroundGalleryCard(entry: PlaygroundGalleryEntry, onOpen: () -> U
                 )
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                PlaygroundGalleryExample(entry.name)
+                CompositionLocalProvider(LocalDensity provides if (largeText) Density(density.density, maxOf(1.4f, density.fontScale)) else density) {
+                    PlaygroundGalleryExample(entry.name, look)
+                }
             }
         }
     }
@@ -189,7 +261,7 @@ private fun PlaygroundGalleryCard(entry: PlaygroundGalleryEntry, onOpen: () -> U
 
 /** A small, live example. State is saved per card so it survives scrolling and recreation. */
 @Composable
-private fun PlaygroundGalleryExample(name: String) {
+private fun PlaygroundGalleryExample(name: String, look: String) {
     when (name) {
         "Icon button" -> {
             var liked by rememberSaveable { mutableStateOf(false) }
@@ -241,15 +313,42 @@ private fun PlaygroundGalleryExample(name: String) {
         }
         "Toggle" -> {
             var enabled by rememberSaveable { mutableStateOf(true) }
-            LumenToggle(label = "Offline sync", checked = enabled, onCheckedChange = { enabled = it }, onLabel = "On", offLabel = "Off")
+            LumenToggle(appearance = LumenToggleAppearance.valueOf(look), label = "Offline sync", checked = enabled, onCheckedChange = { enabled = it }, onLabel = "On", offLabel = "Off")
         }
         "Checkbox" -> {
             var reviewed by rememberSaveable { mutableStateOf(false) }
-            LumenCheckbox(label = "Contrast reviewed", checked = reviewed, onCheckedChange = { reviewed = it })
+            LumenCheckbox(appearance = LumenCheckboxAppearance.valueOf(look), label = "Contrast reviewed", checked = reviewed, onCheckedChange = { reviewed = it })
+        }
+        "Radio group" -> {
+            var frequency by rememberSaveable { mutableStateOf("day") }
+            LumenRadioGroup(label = "Frequency", options = listOf(LumenSelectionOption("day", "Daily"), LumenSelectionOption("week", "Weekly")),
+                value = frequency, onValueChange = { frequency = it }, appearance = LumenRadioAppearance.valueOf(look))
+        }
+        "Tabs" -> {
+            var range by rememberSaveable { mutableStateOf("day") }
+            LumenTabs(label = "Range", options = listOf(LumenSelectionOption("day", "Day"), LumenSelectionOption("week", "Week")),
+                value = range, onValueChange = { range = it }, appearance = LumenTabsAppearance.valueOf(look)) {
+                LumenText(if (it == "day") "3 updates today" else "12 updates this week")
+            }
+        }
+        "Rating" -> {
+            var score by rememberSaveable { mutableIntStateOf(4) }
+            LumenRating("Sample rating", score, { score = it }, appearance = LumenRatingAppearance.valueOf(look))
+        }
+        "Text field" -> {
+            var text by rememberSaveable { mutableStateOf("") }
+            LumenTextField(text, { text = it }, label = "Project name", appearance = LumenTextFieldAppearance.valueOf(look))
+        }
+        "Toggle group" -> {
+            var formats by rememberSaveable { mutableStateOf(listOf("bold")) }
+            LumenToggleGroup("Formatting", listOf(LumenToggleOption("bold", "Bold"), LumenToggleOption("italic", "Italic")),
+                formats.toSet(), { formats = it.toList() }, appearance = LumenToggleGroupAppearance.valueOf(look))
         }
         "Segmented control" -> {
             var view by rememberSaveable { mutableStateOf("week") }
             LumenSegmentedControl(
+                appearance = LumenSegmentedControlAppearance.valueOf(look),
+                icons = mapOf("day" to LumenIcons.Sun, "week" to LumenIcons.Calendar, "month" to LumenIcons.Clock),
                 label = "Range",
                 options = listOf(LumenSelectionOption("day", "Day"), LumenSelectionOption("week", "Week"), LumenSelectionOption("month", "Month")),
                 value = view,
@@ -264,7 +363,8 @@ private fun PlaygroundGalleryExample(name: String) {
                 value = volume,
                 onValueChange = { volume = it },
                 valueRange = 0f..100f,
-                steps = 9,
+                appearance = LumenSliderAppearance.valueOf(look),
+                steps = if (look == "Continuous") 0 else 9,
                 valueLabel = "${volume.toInt()}%"
             )
         }

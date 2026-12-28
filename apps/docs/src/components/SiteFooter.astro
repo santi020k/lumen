@@ -11,6 +11,7 @@ import {
   SiteFooter,
   SiteFooterGroup
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import { dotsOrigin, studioHref } from '../lib/dots-site'
 
 import DeferredDots from './DeferredDots.astro'
@@ -94,7 +95,7 @@ const showDotPlayground = currentPath !== '/'
           <DotSequence class="docs-site-footer__word" data-site-art="text,wave,network,knot" />
           <div class="footer-tools">
             <Link data-remix-art href={studioHref('#mode=text')} aria-label="Remix the Lumen animation in Studio" title="Remix in Studio"><Icon name="sliders-horizontal" decorative /></Link>
-            <Button data-footer-play size="icon" variant="ghost" aria-pressed="false" aria-label="Play with the footer dots" title="Play with the footer dots"><Icon name="sparkles" decorative /></Button>
+            <Button {...buttons.icon} data-footer-play aria-pressed="false" aria-label="Play with the footer dots" title="Play with the footer dots"><Icon name="sparkles" decorative /></Button>
           </div>
         </DeferredDots>
       </div>

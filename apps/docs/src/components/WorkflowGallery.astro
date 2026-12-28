@@ -33,7 +33,12 @@ import {
   Switch
 } from '@santi020k/lumen-astro'
 import { SelectField, TextField } from '@santi020k/lumen-astro/form-controls'
-import { encodeLumenDotChartData, type LumenChartSeries, type LumenDotChartItem } from '@santi020k/lumen-core'
+import {
+  lumenButtonPresets as buttons,
+  encodeLumenDotChartData,
+  type LumenChartSeries,
+  type LumenDotChartItem
+} from '@santi020k/lumen-core'
 
 interface Props {
   /** Prefix for every id, so the gallery can appear more than once on a page. */
@@ -263,7 +268,7 @@ const commands = [
     </div>
     <div class="wg-actions">
       <Segmented aria-label="Reporting period" data-wg-period-control name={`${id}-period`} options={periodOptions} value={initial.value} visualSize="sm" />
-      <Button aria-keyshortcuts="Control+." data-ui-dialog-trigger={ids.command} data-wg-command-trigger size="sm" variant="outline">
+      <Button aria-keyshortcuts="Control+." data-ui-dialog-trigger={ids.command} data-wg-command-trigger {...buttons.compact}>
         Commands <Kbd>Ctrl .</Kbd>
       </Button>
     </div>
@@ -326,7 +331,7 @@ const commands = [
         <li class="wg-rule">
           <span class="wg-rule__text"><strong data-wg-rule-name></strong><span data-wg-rule-detail></span></span>
           <Badge dot variant="success">Active</Badge>
-          <Button data-wg-rule-remove size="sm" variant="ghost">Remove</Button>
+          <Button data-wg-rule-remove {...buttons.compactGhost}>Remove</Button>
         </li>
       </template>
     </Card>

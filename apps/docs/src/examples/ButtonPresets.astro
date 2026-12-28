@@ -1,0 +1,26 @@
+---
+import { Button, Icon, Stack } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+---
+
+<Stack gap="md">
+  <Stack direction="horizontal" gap="sm" wrap>
+    <Button {...buttons.start}>Start building <Icon decorative name="arrow-right" /></Button>
+    <Button {...buttons.remix}>Remix <Icon decorative name="sparkles" /></Button>
+    <Button {...buttons.publish}>Publish <Icon decorative name="send" /></Button>
+    <Button {...buttons.discover}>Discover <Icon decorative name="arrow-up-right" /></Button>
+  </Stack>
+  <Stack direction="horizontal" gap="sm" wrap>
+    <Button {...buttons.compact}>Undo</Button>
+    <Button {...buttons.compactGhost}>Dismiss</Button>
+    <Button {...buttons.compactSecondary}>Preview</Button>
+    <Stack direction="horizontal" gap="sm">
+      <Button {...buttons.icon} aria-label="Delete draft" tone="danger">
+        <Icon decorative name="trash" />
+      </Button>
+      <Button {...buttons.iconOutline} aria-label="Add item">
+        <Icon decorative name="plus" />
+      </Button>
+    </Stack>
+  </Stack>
+</Stack>

@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Share action, compact and icon button presets across Astro and React.
+
 - Customize Button motion timing, direction and colors with CSS variables and preview combinations in the docs mixer.
 
 - Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.
@@ -51,6 +53,8 @@
 - Turn ordinary portraits into flowing Afterglow dots and preserve glow and bloom in Studio SVG exports.
 
 ### Patch Changes
+
+- Improve visual hierarchy across trees, lists, schedules and review panels. Clarify ratings, meters and filters, and give maps more space on small screens.
 
 - Make table headers, totals, sorted columns, and selected rows easier to scan. Align expanded details and loading placeholders, and give narrow tables more room for values.
 

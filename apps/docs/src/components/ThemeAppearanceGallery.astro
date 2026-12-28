@@ -1,5 +1,6 @@
 ---
 import { Badge, Button, Progress, Segmented } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 import { playgroundAppearances } from '../data/playground-appearances'
 
@@ -42,8 +43,8 @@ const titleId = `${id}-title`
           </div>
           <Progress value={68} />
           <div class="theme-gallery__preview-actions">
-            <Button size="sm">Publish</Button>
-            <Button size="sm" variant="secondary">Preview</Button>
+            <Button {...buttons.publish} size="sm">Publish</Button>
+            <Button {...buttons.compactSecondary}>Preview</Button>
           </div>
         </div>
         <div class="theme-gallery__meta">

@@ -20,7 +20,7 @@
     inset-inline-start: 5px;
     width: 2px;
     height: calc(100% - 1.25rem);
-    background-color: hsl(var(--line));
+    background-color: hsl(var(--line) / 0.72);
   }
 }
 
@@ -51,6 +51,9 @@
     height: 12px;
     border: 2px solid hsl(var(--brand));
     border-radius: 50%;
+    /* A brand-soft core and a surface halo lift the marker off the tail without a heavier ring. */
+    background-color: hsl(var(--brand-soft));
+    box-shadow: 0 0 0 2px hsl(var(--surface));
     inset-inline-start: 0;
     top: 0.3125rem;
   }
@@ -81,8 +84,9 @@
 @layer lumen.components {
   .ui-timeline-item__content > :where(time) {
     display: block;
-    color: hsl(var(--ink-muted));
+    color: color-mix(in srgb, hsl(var(--brand)) 30%, hsl(var(--ink-soft)));
     font-size: var(--ui-text-label);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
 }

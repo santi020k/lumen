@@ -27,6 +27,7 @@ import {
   Textarea,
   VisuallyHidden
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import {
   type DotProperty,
   dotBrushes,
@@ -73,11 +74,11 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
 ---
 <div class:list={['studio', { 'studio--embedded': initialScenes }]} data-dot-studio data-initial-scenes={initialScenes} data-studio-url={studioUrl} data-embed-url={embedUrl} data-catalog={interfaceCatalog.url}>
   <header class="studio-head">
-   <div class="studio-title">{!initialScenes && <h1>Dot Studio<span>.</span></h1>}<Button size="sm" variant="outline" data-gallery><Icon name="grid-2x2" decorative size="sm" /> Presets</Button></div>
+   <div class="studio-title">{!initialScenes && <h1>Dot Studio<span>.</span></h1>}<Button {...buttons.compact} data-gallery><Icon name="grid-2x2" decorative size="sm" /> Presets</Button></div>
    <CanvasToolbar class="project-actions" aria-label="Project actions">
-    <Button variant="ghost" size="icon" data-undo disabled aria-label="Undo" title="Undo"><Icon decorative name="undo-2" /></Button>
-    <Button variant="ghost" size="icon" data-redo disabled aria-label="Redo" title="Redo"><Icon decorative name="redo-2" /></Button>
-    <Button variant="ghost" size="icon" data-project aria-label="Save or open a project" title="Save or open a project"><Icon name="folder-open" decorative /></Button>
+    <Button {...buttons.icon} data-undo disabled aria-label="Undo" title="Undo"><Icon decorative name="undo-2" /></Button>
+    <Button {...buttons.icon} data-redo disabled aria-label="Redo" title="Redo"><Icon decorative name="redo-2" /></Button>
+    <Button {...buttons.icon} data-project aria-label="Save or open a project" title="Save or open a project"><Icon name="folder-open" decorative /></Button>
     <span hidden id="studio-link"></span>
     <CopyButton label="Share preset link" target="#studio-link" recoveryLabel="Copy the preset URL" size="sm">
      <Icon name="share-2" size="sm" decorative /> Share<Fragment slot="copied">Link copied</Fragment>
@@ -96,7 +97,7 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
     <div class="studio-toolbar">
      <span class="studio-live"><span class="studio-led"></span><span data-scene-name aria-live="polite">Spectrum</span></span>
      <div class="studio-tools">
-      <Button data-stop-preview variant="outline" size="sm" hidden>Stop sequence</Button>
+      <Button {...buttons.compact} data-stop-preview hidden>Stop sequence</Button>
       <MotionToggle title="Pause motion" />
      </div>
     </div>
@@ -108,17 +109,17 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
     <div class="studio-art" data-art="signature" hidden><DotSignature /></div>
     <div class="studio-stage-bottom">
      <span data-studio-hint>1,800 dots</span>
-     <Button size="icon" variant="ghost" data-fullscreen aria-label="Expand preview"><Icon decorative name="maximize" size="sm" /></Button>
+     <Button {...buttons.icon} data-fullscreen aria-label="Expand preview"><Icon decorative name="maximize" size="sm" /></Button>
     </div>
    </div>
    <aside class="studio-controls" aria-label="Inspector">
     <Button data-handle aria-label="Resize preview" variant="ghost"><Icon decorative name="grip-horizontal" /></Button>
     <div class="studio-row inspector-title">
-      <Button size="sm" data-layers aria-haspopup="dialog" aria-controls="studio-layers" variant="outline">
+      <Button {...buttons.compact} data-layers aria-haspopup="dialog" aria-controls="studio-layers">
         <Icon name="layers" size="sm" decorative/> Layers <span data-layer-count>1</span>
-      </Button><Button variant="ghost" size="sm" data-reset><Icon name="rotate-ccw" size="sm" decorative /> Reset</Button></div>
+      </Button><Button {...buttons.compactGhost} data-reset><Icon name="rotate-ccw" size="sm" decorative /> Reset</Button></div>
     <div data-editing-layer hidden>
-      <Button data-return-foreground size="sm" variant="ghost" aria-label="Return to foreground"><Icon decorative name="arrow-left" size="sm"/>Foreground</Button>
+      <Button {...buttons.compactGhost} data-return-foreground aria-label="Return to foreground"><Icon decorative name="arrow-left" size="sm"/>Foreground</Button>
       <span data-layer-name></span>
     </div>
     <Segmented aria-label="Inspector" name="inspector" value="source" options={options(['Source','Style','Motion'])} visualSize="sm" />
@@ -180,7 +181,7 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
       <div class="setting" data-options="icon" hidden>
        <Label for="studio-icon">Search icons</Label>
        <Input id="studio-icon" type="search" placeholder="Search by name…" />
-       <div class="icon-results">{Array.from({length:16},(_,i)=><Button variant="outline" size="icon" data-icon-choice={i} hidden />)}</div>
+       <div class="icon-results">{Array.from({length:16},(_,i)=><Button {...buttons.iconOutline} data-icon-choice={i} hidden />)}</div>
        <span data-icon-status role="status"></span>
       </div>
       <div class="setting" data-options="shape" hidden>
@@ -194,13 +195,13 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
       </div>
       <div class="setting" data-options="signature" hidden>
        <p>Sign directly on the canvas or type a name.</p><Input id="studio-signature" aria-label="Signature text" value="Lumen" maxlength="24"/>
-       <Button data-toggle-signature variant="outline" size="sm" hidden>Preview layers</Button>
-       <Button data-clear-signature size="sm" variant="outline">Clear signature</Button>
+       <Button {...buttons.compact} data-toggle-signature hidden>Preview layers</Button>
+       <Button {...buttons.compact} data-clear-signature>Clear signature</Button>
       </div>
       <div class="setting" data-options="draw" hidden>
        <p>Drag to draw or erase. Use arrows and Space, or hold Shift while moving.</p>
        <Segmented name="brush" aria-label="Drawing tool" options={options(['Auto','Paint','Erase'])} value="auto" />
-       <div class="studio-row"><Button size="sm" variant="outline" data-clear>Clear</Button><Button size="sm" data-preview-drawing>Animate drawing</Button></div>
+       <div class="studio-row"><Button {...buttons.compact} data-clear>Clear</Button><Button size="sm" data-preview-drawing>Animate drawing</Button></div>
       </div>
       <div class="setting studio-tone">
        <h3>Color</h3>
@@ -226,7 +227,7 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
     <div class="studio-row scene-header">
      <h2>Scenes <span data-scene-count>1 / 6</span></h2>
      <div class="studio-tools">
-      <Button data-add-scene variant="outline" size="sm"><Icon decorative name="plus" size="sm" /> Add scene</Button>
+      <Button {...buttons.compact} data-add-scene><Icon decorative name="plus" size="sm" /> Add scene</Button>
       <Button data-play-scenes size="sm"><Icon decorative name="play" size="sm" /><span data-play-label>Play</span></Button>
      </div>
     </div>
@@ -244,8 +245,8 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
      <div class="setting" data-multi><h3>Transition</h3><Segmented aria-label="Transition into scene" options={options(['Morph','Fade','Wipe','Zoom'])} name="effect" value="morph" visualSize="sm" /></div>
      <div class="setting" data-multi><div class="studio-row"><Label for="scene-duration">Duration</Label><output for="scene-duration"></output></div><Slider id="scene-duration" min="200" max="1600" step="10" value="800"/></div>
      <div class="studio-tools">
-      <Button variant="outline" size="sm" data-toggle-keys aria-expanded="false"><Icon name="sliders-horizontal" size="sm" decorative/> Keyframes</Button>
-      <Button data-remove-scene aria-label="Remove scene" title="Remove scene" variant="ghost" size="icon" data-multi><Icon decorative name="trash" size="sm"/></Button>
+      <Button {...buttons.compact} data-toggle-keys aria-expanded="false"><Icon name="sliders-horizontal" size="sm" decorative/> Keyframes</Button>
+      <Button {...buttons.icon} data-remove-scene aria-label="Remove scene" title="Remove scene" data-multi><Icon decorative name="trash" size="sm"/></Button>
      </div>
     </div>
     <div class="timeline-settings" data-transition-options hidden>
@@ -255,14 +256,14 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
       <div class="studio-row"><Label for={`studio-${key}`}>{key==='scatter'?'Randomness':'Stagger'}</Label><output for={`studio-${key}`}></output></div>
       <Slider id={`studio-${key}`} min="0" max=".9" step=".01" value=".2"/>
      </div>)}
-     <Button variant="outline" size="sm" data-test-transition>Preview transition</Button>
+     <Button {...buttons.compact} data-test-transition>Preview transition</Button>
     </div>
     <KeyframeEditor aria-label="Keyframes for this scene" hidden>
      <div class="setting"><Label for="key-property">Property</Label><Select id="key-property" options={choices(dotProperties)} value="size"/></div>
      <div class="setting"><div class="studio-row"><Label for="key-position">Position</Label><output for="key-position">50%</output></div><Slider id="key-position" min="0" max="100" value="50" /></div>
      <div class="setting"><div class="studio-row"><Label for="key-value">Value</Label><output for="key-value"></output></div><Slider id="key-value" min=".4" max="6" step=".05" value="3"/></div>
      <Button data-key-add size="sm">Set keyframe</Button><div data-keys></div>
-     <template data-key-template><Button variant="outline" size="sm" data-key></Button></template>
+     <template data-key-template><Button {...buttons.compact} data-key></Button></template>
     </KeyframeEditor>
    </section>
   </section>
@@ -278,7 +279,7 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
   </div>
   <StudioLayers />
   <Dialog id="studio-presets" aria-labelledby="preset-title" layout="responsive">
-   <div class="studio-row"><h2 id="preset-title">Remix a preset</h2><Button data-close variant="ghost" size="icon" aria-label="Close"><Icon name="x" decorative/></Button></div>
+   <div class="studio-row"><h2 id="preset-title">Remix a preset</h2><Button {...buttons.icon} data-close aria-label="Close"><Icon name="x" decorative/></Button></div>
    <p>Layered presets and sequences replace the project. Other presets change the selected layer.</p>
    <PresetGallery>
     <Input type="search" placeholder="Find a preset…" aria-label="Find a preset" />
@@ -292,7 +293,7 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
    </PresetGallery>
   </Dialog>
   <Dialog id="studio-export" aria-labelledby="export-title" layout="responsive">
-   <div class="studio-row"><h2 id="export-title">Export artwork</h2><Button data-close variant="ghost" size="icon" aria-label="Close"><Icon name="x" decorative /></Button></div>
+   <div class="studio-row"><h2 id="export-title">Export artwork</h2><Button {...buttons.icon} data-close aria-label="Close"><Icon name="x" decorative /></Button></div>
    <div class="setting"><Label for="export-size">Canvas size</Label><Select id="export-size" options={exportSizes} value={exportSizes[0]}/></div>
    <div class="setting"><h3>Background</h3><Segmented name="background" aria-label="Export background" options={options(['Midnight','Black','Transparent'])} value="midnight"/></div>
    <div class="export-actions">
@@ -304,7 +305,7 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
    <output data-export-status aria-live="polite"></output>
   </Dialog>
   <Dialog id="studio-project" aria-labelledby="project-title" layout="responsive">
-    <div class="studio-row"><h2 id="project-title">Local project</h2><Button data-close variant="ghost" size="icon" aria-label="Close"><Icon name="x" decorative /></Button></div>
+    <div class="studio-row"><h2 id="project-title">Local project</h2><Button {...buttons.icon} data-close aria-label="Close"><Icon name="x" decorative /></Button></div>
     <Button data-save><Icon decorative name="save" size="sm"/> Save project</Button>
     <FileUpload id="studio-open" label="Open project" hint="Choose a Dot Studio JSON file" accept=".json,application/json"/>
     <p>Project files keep all layers, including hidden ones, plus scenes, keyframes and sampled dots. Original media stays on this device.</p>

@@ -128,10 +128,6 @@
   min-height: 2.75rem;
 }
 
-.starter-landing-preview [data-starter-step] {
-  border-radius: 50%;
-}
-
 .starter-landing-preview-colors {
   display: flex;
   margin-inline-end: var(--ui-space-xs);

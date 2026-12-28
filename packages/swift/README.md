@@ -477,6 +477,39 @@ ScrollView {
 - `LumenChoiceList` holds `LumenCheckboxCard` views or a `LumenRadioCardGroup` as rows, on iOS, macOS
   and visionOS.
 
+### Control appearances
+
+Everyday controls take an optional `appearance`. Leave it out to keep the default look. The case
+names match Compose's `Lumen*Appearance` enums and the React Native string unions.
+
+```swift
+LumenCheckbox("Email updates", isChecked: $subscribed, appearance: .tinted)
+LumenRadioGroup("Plan", selection: $plan, options: plans, appearance: .row)
+LumenTabs("Sections", selection: $section, options: sections, appearance: .underline) { section in
+    SectionView(section)
+}
+LumenSegmentedControl("View", selection: $layout, options: [
+    LumenSelectionOption("Grid", value: .grid) { Image(systemName: "square.grid.2x2") },
+    LumenSelectionOption("List", value: .list) { Image(systemName: "list.bullet") },
+], appearance: .icons)
+LumenToggle("Wi-Fi", isOn: $wifi, appearance: .icon)
+LumenSlider("Quality", value: $quality, in: 0...10, step: 1, appearance: .labeled)
+LumenRating("Score", value: $score, appearance: .hearts)
+LumenTextField("Name", text: $name, appearance: .minimal)
+```
+
+| Control                 | `appearance` cases                           | Notes                                                                                                                                  |
+| ----------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `LumenCheckbox`         | `.solid`, `.tinted`, `.outlined`, `.compact` | The mixed state and disabled look are unchanged.                                                                                       |
+| `LumenRadioGroup`       | `.ring`, `.solid`, `.trailing`, `.row`       | `.row` frames each option and tints the selected one.                                                                                  |
+| `LumenTabs`             | `.track`, `.underline`, `.pill`              | Keyboard focus and arrow keys work the same in every look.                                                                             |
+| `LumenSegmentedControl` | `.compact`, `.fill`, `.icons`                | With `.icons`, the option title is the accessible name.                                                                                |
+| `LumenToggle`           | `.standard`, `.compact`, `.icon`             | `.icon` adds a check or cross to the knob. The row keeps its 44-point target.                                                          |
+| `LumenToggleGroup`      | `.connected`, `.separated`, `.pill`          | Inside a `LumenToolbar`, the toolbar's look applies.                                                                                   |
+| `LumenSlider`           | `.continuous`, `.stepped`, `.labeled`        | Ticks come from `step`. `.continuous` hides them, and `.labeled` adds the bounds below the track.                                      |
+| `LumenRating`           | `.stars`, `.hearts`, `.numbers`              | `.numbers` highlights only the chosen score.                                                                                           |
+| `LumenTextField`        | `.outlined`, `.filled`, `.minimal`           | These set the field's `LumenFieldVariant` (`.outline`, `.filled` or `.underline`) and override `lumenFieldVariant(_:)` for that field. |
+
 ### Native composition
 
 Selection controls also use native localization keys for their accessibility state values.

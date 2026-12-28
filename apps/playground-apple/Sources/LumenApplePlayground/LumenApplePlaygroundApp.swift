@@ -401,22 +401,27 @@ struct ComponentsCatalogView: View {
     }
 
     private var catalogHeader: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.lg) {
-            HStack(alignment: .top, spacing: LumenSpacing.md) {
-                PlaygroundPageHeading(
-                    LocalizedStringKey(locale.text("Library", "Biblioteca")),
-                    subtitle: LocalizedStringKey(locale.text(
-                        "Find a component and open its interactive example.",
-                        "Encuentra un componente y abre su ejemplo interactivo."
-                    ))
-                )
-                themeButton
+        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: LumenSpacing.sm) {
+                    libraryTitle.fixedSize()
+                    Spacer()
+                    browseModeControl.fixedSize()
+                    themeButton
+                }
+                VStack(alignment: .leading) {
+                    HStack { libraryTitle; Spacer(); themeButton }
+                    browseModeControl
+                }
             }
             LumenSearchField("Search components", text: $query)
             categoryChips
-            browseModeControl
             catalogCountRow
         }
+    }
+
+    private var libraryTitle: some View {
+        PlaygroundDisplayTitle(LocalizedStringKey(locale.text("Library", "Biblioteca")))
     }
 
     /// The gallery sits beside the list as a visible, labelled choice rather than a hidden setting.
@@ -426,7 +431,8 @@ struct ComponentsCatalogView: View {
             selection: $browseMode,
             options: PlaygroundCatalogBrowseMode.allCases.map { mode in
                 LumenSelectionOption(mode.title(locale), value: mode)
-            }
+            },
+            showsLabel: false
         )
         .accessibilityIdentifier("catalog-browse-mode")
         #if os(macOS)

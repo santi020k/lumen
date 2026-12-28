@@ -1,5 +1,6 @@
 ---
 import { Button, Icon } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 interface Props {
   name: string
@@ -12,6 +13,7 @@ const label = `Favorite ${name}`
 ---
 
 <Button
+  {...buttons.iconOutline}
   class="component-favorite"
   data-component-favorite={slug}
   data-component-visit={detail ? '' : undefined}
@@ -19,8 +21,6 @@ const label = `Favorite ${name}`
   aria-label={label}
   aria-keyshortcuts={detail ? 'Alt+Shift+S' : undefined}
   title={detail ? `${label} (Alt+Shift+S)` : label}
-  variant="outline"
-  size="icon"
   hidden
 >
   <Icon name="star" decorative size="sm" />

@@ -15,6 +15,7 @@ import {
   Switch,
   Textarea
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 import { previewTree } from '../lib/playground-jsx'
 import { studioModel, visibleControls } from '../lib/playground-model'
@@ -44,7 +45,7 @@ const compact = name.replace(/^Lumen/u, '')
     {simulation && <Card class="studio-demo" data-simulated>
       {compact === 'Switch' ? <Switch aria-label={name}/> : compact === 'Checkbox' ? <Checkbox aria-label={name}/> :
       compact.includes('Progress') ? <Progress aria-label={name} value={60} /> :
-      compact.includes('Button') ? <Button type="button"><span data-sample>{name}</span></Button> :
+      compact.includes('Button') ? <Button><span data-sample>{name}</span></Button> :
       compact.includes('Input') || compact.includes('Field') ? <Input aria-label={name} placeholder={name}/> :
       compact.includes('Badge') ? <Badge><span data-sample>{name}</span></Badge> :
       <><strong>{name}</strong><span data-sample></span></>}
@@ -71,9 +72,9 @@ const compact = name.replace(/^Lumen/u, '')
     ))}
     <div class="studio-row">
       <Segmented aria-label="Example preset" name="preset" options={['Original','Compact','Long text']} value="Original" visualSize="sm"/>
-      <Button type="button" variant="outline" size="sm" data-shuffle>Randomize</Button>
-      <Button type="reset" variant="ghost" size="sm">Reset</Button>
-      <Button type="button" variant="secondary" size="sm" data-share>Copy link</Button>
+      <Button {...buttons.compact} data-shuffle>Randomize</Button>
+      <Button {...buttons.compactGhost} type="reset">Reset</Button>
+      <Button {...buttons.compactSecondary} data-share>Copy link</Button>
       <small role="status" data-feedback></small>
     </div>
     <div class="studio-source">

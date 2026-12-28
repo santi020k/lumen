@@ -1,5 +1,6 @@
 ---
 import { Button, Table } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 interface Props {
   columns: readonly string[]
@@ -37,7 +38,7 @@ const fold = labelledBy === 'api-title' && rows.length > 8
   </table>
 </Table>
 {fold && (
-  <Button data-reference-more aria-controls={`${labelledBy}-rows`} hidden variant="outline" size="sm">
+  <Button {...buttons.compact} data-reference-more aria-controls={`${labelledBy}-rows`} hidden>
     <span data-reference-label>Show all {rows.length} entries</span>
     <span data-reference-label hidden>Show fewer entries</span>
   </Button>

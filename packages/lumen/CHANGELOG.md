@@ -48,6 +48,10 @@
 
 ### Patch Changes
 
+- Reuse shared button sizes and variants in Astro and React starters and refresh their MCP examples.
+
+- Improve visual hierarchy across trees, lists, schedules and review panels. Clarify ratings, meters and filters, and give maps more space on small screens.
+
 - Make table headers, totals, sorted columns, and selected rows easier to scan. Align expanded details and loading placeholders, and give narrow tables more room for values.
 
 - Use shared form presets and labelled controls in Astro and React recipes and starter apps.

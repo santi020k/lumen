@@ -43,7 +43,6 @@ export default function NotificationPreferences() {
               onClick={() => {
                 setDetails(!details)
               }}
-              type="button"
               variant="outline"
             >
               Show delivery details

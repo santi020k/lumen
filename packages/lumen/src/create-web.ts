@@ -34,6 +34,13 @@ footer { padding: 1rem; text-align: center; }
 `
 }
 
+const starterCoreDependency = (config: LumenCreateConfig, release: LumenStarterRelease) => {
+  const { framework, template } = config
+  const usesCore = isApplicationTemplate(template) || (framework !== 'elements' && template in templateExports)
+
+  return usesCore ? { '@santi020k/lumen-core': release.npm['@santi020k/lumen-core'] } : {}
+}
+
 const astroStarter = (config: LumenCreateConfig, release: LumenStarterRelease): LumenRegistryFile[] => {
   const blank = config.template === 'blank'
 
@@ -48,6 +55,7 @@ const astroStarter = (config: LumenCreateConfig, release: LumenStarterRelease): 
         scripts: { dev: 'astro dev', build: 'astro build', preview: 'astro preview' },
         dependencies: {
           '@santi020k/lumen-astro': release.npm['@santi020k/lumen-astro'],
+          ...starterCoreDependency(config, release),
           astro: lumenStarterToolchains.astro
         }
       })
@@ -95,9 +103,7 @@ const viteManifest = (config: LumenCreateConfig, release: LumenStarterRelease): 
     },
     dependencies: {
       [`@santi020k/lumen-${config.framework}`]: release.npm[`@santi020k/lumen-${config.framework}`],
-      ...(isApplicationTemplate(config.template)
-        ? { '@santi020k/lumen-core': release.npm['@santi020k/lumen-core'] }
-        : {}),
+      ...starterCoreDependency(config, release),
       ...(config.framework === 'react'
         ? { react: lumenStarterToolchains.react, 'react-dom': lumenStarterToolchains.react }
         : {})

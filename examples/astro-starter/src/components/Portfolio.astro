@@ -1,4 +1,5 @@
 ---
+import { buttons } from '../lib/buttons'
 import '../styles/portfolio.css'
 
 import Avatar from '@santi020k/lumen-astro/components/Avatar'
@@ -236,8 +237,7 @@ const latestPosts = blogHref ? (await getPublishedPosts()).slice(0, 3) : []
                 class="starter-folio-project-open"
                 data-project-open={id}
                 data-ui-dialog-trigger={`project-detail-${id}`}
-                size="sm"
-                variant="secondary"
+                {...buttons.compactSecondary}
               >
                 <span>Case study <Icon name="arrow-up-right" size="sm" /></span>
               </Button>

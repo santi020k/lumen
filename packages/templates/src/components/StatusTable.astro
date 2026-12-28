@@ -1,5 +1,6 @@
 ---
 import { Avatar, Badge, Button, Icon, Table } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 import type { TemplateRowStatus, TemplateStatusColumns, TemplateStatusRow } from './types'
 
@@ -72,7 +73,7 @@ const initialsFor = (name: string): string =>
               </td>
             )}
           <td class="ui-table__cell--actions">
-            <Button aria-label={`Open actions for ${row.label}`} size="icon" variant="ghost">
+            <Button aria-label={`Open actions for ${row.label}`} {...buttons.icon}>
               <Icon name="ellipsis" />
             </Button>
           </td>

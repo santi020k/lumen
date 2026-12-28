@@ -39,6 +39,19 @@ const fileSource = (plan: Awaited<ReturnType<typeof planLumenProject>>, path: st
   return file.source
 }
 
+describe.each(['astro', 'react'] as const)('%s template dependencies', framework => {
+  test.each(['analytics-dashboard', 'saas-admin', 'auth-onboarding'] as const)(
+    'ships the button presets used in %s',
+    async template => {
+      const plan = await planLumenProject(createLumenConfig({ framework, template }))
+      const extension = framework === 'astro' ? 'astro' : 'tsx'
+
+      expect(fileSource(plan, 'package.json')).toContain('"@santi020k/lumen-core"')
+      expect(fileSource(plan, `src/lumen/${template}.${extension}`)).toContain('lumenButtonPresets')
+    }
+  )
+})
+
 describe.each(applicationTemplates)('the %s React application', template => {
   test('copies the bundled starter and shared stylesheet into a React project', async () => {
     const plan = await planLumenProject(createLumenConfig({ framework: 'react', template }))

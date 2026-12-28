@@ -18,6 +18,7 @@ import {
   Typography
 } from '@santi020k/lumen-astro'
 import { SelectField } from '@santi020k/lumen-astro/form-controls'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 // Search and Budget keep Field with a custom control, because form-controls has no SearchField or Slider wrapper.
 
@@ -171,7 +172,7 @@ const initialCount = projects.filter(project => project.days <= initialPeriod).l
       </ul>
       <Empty class="fd-filters__empty" data-filter-empty hidden variant="compact">
         <p>No projects match these filters.</p>
-        <Button form="fp-filters" size="sm" type="reset" variant="outline">Clear filters</Button>
+        <Button form="fp-filters" {...buttons.compact} type="reset">Clear filters</Button>
       </Empty>
     </section>
   </div>

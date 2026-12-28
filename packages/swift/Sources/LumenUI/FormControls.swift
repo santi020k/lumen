@@ -11,12 +11,23 @@ public struct LumenToggle<Label: View>: View {
     @Binding private var isOn: Bool
 
     private let label: Label
+    private let appearance: LumenToggleAppearance?
 
     public init(
         isOn: Binding<Bool>,
         @ViewBuilder label: () -> Label
     ) {
+        self.init(isOn: isOn, appearance: nil, label: label)
+    }
+
+    /// `appearance` nil keeps the standard switch.
+    public init(
+        isOn: Binding<Bool>,
+        appearance: LumenToggleAppearance?,
+        @ViewBuilder label: () -> Label
+    ) {
         _isOn = isOn
+        self.appearance = appearance
         self.label = label()
     }
 
@@ -24,19 +35,27 @@ public struct LumenToggle<Label: View>: View {
         Toggle(isOn: $isOn) {
             label
         }
-        .toggleStyle(LumenSwitchToggleStyle())
+        .toggleStyle(LumenSwitchToggleStyle(appearance: appearance))
     }
 }
 
 public extension LumenToggle where Label == Text {
     init(_ title: LocalizedStringKey, isOn: Binding<Bool>) {
-        self.init(isOn: isOn) {
+        self.init(title, isOn: isOn, appearance: nil)
+    }
+
+    init(_ title: LocalizedStringKey, isOn: Binding<Bool>, appearance: LumenToggleAppearance?) {
+        self.init(isOn: isOn, appearance: appearance) {
             Text(title)
         }
     }
 
     init(_ title: LumenTextContent, isOn: Binding<Bool>) {
-        self.init(isOn: isOn) { title.text }
+        self.init(title, isOn: isOn, appearance: nil)
+    }
+
+    init(_ title: LumenTextContent, isOn: Binding<Bool>, appearance: LumenToggleAppearance?) {
+        self.init(isOn: isOn, appearance: appearance) { title.text }
     }
 }
 
@@ -51,6 +70,21 @@ enum LumenSwitchMetrics {
     /// How far the knob slides between off and on.
     static let travel: CGFloat = trackWidth - knobSize - 2 * knobInset
     static let labelSpacing: CGFloat = LumenSpacing.md
+
+    /// Track and knob sizes per appearance. Compact follows the web's 2rem × 1.125rem small switch.
+    struct Size: Equatable {
+        let trackWidth: CGFloat
+        let trackHeight: CGFloat
+        let knobSize: CGFloat
+        var knobInset: CGFloat { (trackHeight - knobSize) / 2 }
+
+        static func resolve(_ appearance: LumenToggleAppearance?) -> Self {
+            appearance == .compact
+                ? Self(trackWidth: 34, trackHeight: 20, knobSize: 14)
+                : Self(trackWidth: LumenSwitchMetrics.trackWidth, trackHeight: LumenSwitchMetrics.trackHeight,
+                       knobSize: LumenSwitchMetrics.knobSize)
+        }
+    }
 }
 
 /// Switch colors from the web `.ui-switch`. A checked switch fills its track with brand-solid and
@@ -81,8 +115,10 @@ struct LumenSwitchPalette: Equatable {
 /// instead of the system's white knob. The whole row toggles, and assistive technologies get the
 /// native switch through the accessibility representation.
 struct LumenSwitchToggleStyle: ToggleStyle {
+    var appearance: LumenToggleAppearance? = nil
+
     func makeBody(configuration: Configuration) -> some View {
-        LumenSwitchToggleBody(configuration: configuration)
+        LumenSwitchToggleBody(configuration: configuration, appearance: appearance)
     }
 }
 
@@ -104,6 +140,7 @@ private struct LumenSwitchToggleBody: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenSettingsRowControl) private var inSettingsRow
     let configuration: ToggleStyleConfiguration
+    var appearance: LumenToggleAppearance? = nil
 
     var body: some View {
         // `labelsHidden()` sets `labelsVisibility`; earlier systems cannot read it, so only the
@@ -121,7 +158,7 @@ private struct LumenSwitchToggleBody: View {
         Button { configuration.isOn.toggle() } label: {
             LumenSwitchRowLayout(spacing: LumenSwitchMetrics.labelSpacing) {
                 if showsLabel { configuration.label }
-                LumenSwitchTrack(isOn: configuration.isOn)
+                LumenSwitchTrack(isOn: configuration.isOn, appearance: appearance)
             }
             .frame(minHeight: LumenQuietControlMetrics.hitTarget)
             .contentShape(Rectangle())
@@ -156,19 +193,27 @@ struct LumenSwitchTrack: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.lumenTheme) private var theme
     let isOn: Bool
+    var appearance: LumenToggleAppearance? = nil
 
     var body: some View {
         let palette = LumenSwitchPalette.resolve(theme: theme, isOn: isOn)
+        let size = LumenSwitchMetrics.Size.resolve(appearance)
         ZStack(alignment: isOn ? .trailing : .leading) {
             LumenBrandFill(shape: Capsule(), solid: palette.track, gradient: palette.gradient)
             Capsule().strokeBorder(palette.border, lineWidth: theme.controlBorderWidth)
             Circle()
                 .fill(palette.knob)
-                .frame(width: LumenSwitchMetrics.knobSize, height: LumenSwitchMetrics.knobSize)
+                .frame(width: size.knobSize, height: size.knobSize)
+                .overlay {
+                    if appearance == .icon {
+                        // The knob mark draws in the track color, so it reads on either knob.
+                        LumenGlyph(isOn ? .check : .x, size: 12, relativeTo: .callout, color: palette.track)
+                    }
+                }
                 .lumenShadow(palette.knobShadow)
-                .padding(.horizontal, LumenSwitchMetrics.knobInset)
+                .padding(.horizontal, size.knobInset)
         }
-        .frame(width: LumenSwitchMetrics.trackWidth, height: LumenSwitchMetrics.trackHeight)
+        .frame(width: size.trackWidth, height: size.trackHeight)
         .animation(reduceMotion ? nil : LumenMotion.bouncySpring.animation, value: isOn)
         .accessibilityHidden(true)
     }
@@ -685,6 +730,7 @@ public struct LumenSlider: View {
     private var resetLabel: LocalizedStringKey = "Reset"
     private var hapticDetentValues: [Double]?
     private var editingCompleted: ((Double, Double) -> Void)?
+    private let appearance: LumenSliderAppearance?
     @State private var session = LumenSliderEditSession()
 
     /// Accepts Float and CGFloat bindings without requiring a second piece of view state.
@@ -698,9 +744,26 @@ public struct LumenSlider: View {
         tone: LumenMetricTone = .brand,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
+        self.init(label, value: value, in: bounds, step: step, valueLabel: valueLabel, showsLabel: showsLabel,
+                  tone: tone, appearance: nil, onEditingChanged: onEditingChanged)
+    }
+
+    /// Accepts Float and CGFloat bindings without requiring a second piece of view state.
+    /// `appearance` nil keeps the default track, which ticks steps as `stepped` does.
+    public init<Value: BinaryFloatingPoint & Sendable>(
+        _ label: LocalizedStringKey,
+        value: Binding<Value>,
+        in bounds: ClosedRange<Value>,
+        step: Value? = nil,
+        valueLabel: String? = nil,
+        showsLabel: Bool = true,
+        tone: LumenMetricTone = .brand,
+        appearance: LumenSliderAppearance?,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
+    ) {
         self.init(label, value: lumenSliderBinding(value), in: Double(bounds.lowerBound)...Double(bounds.upperBound),
                   step: step.map { lumenSliderStep($0, in: bounds) }, valueLabel: valueLabel, showsLabel: showsLabel, tone: tone,
-                  onEditingChanged: onEditingChanged)
+                  appearance: appearance, onEditingChanged: onEditingChanged)
     }
 
     public init(
@@ -713,7 +776,21 @@ public struct LumenSlider: View {
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
         self.init(label, value: value, in: bounds, step: step, valueLabel: valueLabel,
-                  showsLabel: showsLabel, tone: .brand, onEditingChanged: onEditingChanged)
+                  showsLabel: showsLabel, tone: .brand, appearance: nil, onEditingChanged: onEditingChanged)
+    }
+
+    public init(
+        _ label: LocalizedStringKey,
+        value: Binding<Double>,
+        in bounds: ClosedRange<Double>,
+        step: Double? = nil,
+        valueLabel: String? = nil,
+        showsLabel: Bool = true,
+        appearance: LumenSliderAppearance?,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
+    ) {
+        self.init(label, value: value, in: bounds, step: step, valueLabel: valueLabel,
+                  showsLabel: showsLabel, tone: .brand, appearance: appearance, onEditingChanged: onEditingChanged)
     }
 
     /// Colors the active track and thumb. Include the meaning of the tone in valueLabel.
@@ -727,12 +804,29 @@ public struct LumenSlider: View {
         tone: LumenMetricTone,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
+        self.init(label, value: value, in: bounds, step: step, valueLabel: valueLabel,
+                  showsLabel: showsLabel, tone: tone, appearance: nil, onEditingChanged: onEditingChanged)
+    }
+
+    /// Colors the active track and thumb. Include the meaning of the tone in valueLabel.
+    public init(
+        _ label: LocalizedStringKey,
+        value: Binding<Double>,
+        in bounds: ClosedRange<Double>,
+        step: Double? = nil,
+        valueLabel: String? = nil,
+        showsLabel: Bool = true,
+        tone: LumenMetricTone,
+        appearance: LumenSliderAppearance?,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
+    ) {
         self.label = label
         _value = value
         configuration = LumenSliderConfiguration.resolve(bounds: bounds, step: step)
         self.valueLabel = valueLabel
         self.showsLabel = showsLabel
         self.tone = tone
+        self.appearance = appearance
         self.onEditingChanged = onEditingChanged
     }
 
@@ -748,9 +842,26 @@ public struct LumenSlider: View {
         activeColor: Color?,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
+        self.init(label, value: value, in: bounds, step: step, valueLabel: valueLabel, showsLabel: showsLabel,
+                  tone: tone, activeColor: activeColor, appearance: nil, onEditingChanged: onEditingChanged)
+    }
+
+    /// Override the enabled thumb and track. Keep the meaning in valueLabel.
+    public init<Value: BinaryFloatingPoint & Sendable>(
+        _ label: LocalizedStringKey,
+        value: Binding<Value>,
+        in bounds: ClosedRange<Value>,
+        step: Value? = nil,
+        valueLabel: String? = nil,
+        showsLabel: Bool = true,
+        tone: LumenMetricTone = .brand,
+        activeColor: Color?,
+        appearance: LumenSliderAppearance?,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
+    ) {
         self.init(label, value: lumenSliderBinding(value), in: Double(bounds.lowerBound)...Double(bounds.upperBound),
                   step: step.map { lumenSliderStep($0, in: bounds) }, valueLabel: valueLabel, showsLabel: showsLabel, tone: tone,
-                  onEditingChanged: onEditingChanged)
+                  appearance: appearance, onEditingChanged: onEditingChanged)
         customActiveColor = activeColor
     }
 
@@ -807,6 +918,18 @@ public struct LumenSlider: View {
 
             sliderControl
                 .modifier(LumenSliderResetAction(label: resetLabel, action: accessibilityResetAction))
+
+            if LumenSliderMetrics.showsBoundLabels(appearance) {
+                // The slider already speaks its value, so the bound labels are decoration.
+                HStack {
+                    Text(configuration.bounds.lowerBound, format: .number)
+                    Spacer(minLength: LumenSpacing.md)
+                    Text(configuration.bounds.upperBound, format: .number)
+                }
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(theme.colors.inkMuted)
+                .accessibilityHidden(true)
+            }
         }
     }
 
@@ -893,7 +1016,8 @@ public struct LumenSlider: View {
     private var drawnSlider: some View {
         // The representation supplies accessibility elements only; the drawn control owns keyboard input.
         LumenSliderTrack(value: trackedValue, configuration: configuration, active: activeColor, neutral: neutral,
-                         detents: detents, onReset: resetAction, onEditingChanged: editingChanged)
+                         detents: detents, onReset: resetAction,
+                         showsTicks: LumenSliderMetrics.showsTicks(appearance), onEditingChanged: editingChanged)
             .accessibilityRepresentation { accessibleSlider }
     }
     #endif
@@ -1034,6 +1158,17 @@ enum LumenSliderMetrics {
         return abs(intervals - nearest) <= 1e-9 * max(1, nearest) ? nearest : intervals.rounded(.down)
     }
 
+    /// Whether the drawn track shows step ticks. `continuous` hides them even when the value snaps
+    /// to steps; nil, `stepped` and `labeled` keep the step rule below.
+    static func showsTicks(_ appearance: LumenSliderAppearance?) -> Bool {
+        appearance != .continuous
+    }
+
+    /// Whether the bound values sit under the track.
+    static func showsBoundLabels(_ appearance: LumenSliderAppearance?) -> Bool {
+        appearance == .labeled
+    }
+
     /// Track fractions of every reachable step, both ends included. Continuous sliders and
     /// sliders with more than `maxTickedIntervals` steps draw none.
     static func tickFractions(bounds: ClosedRange<Double>, step: Double?) -> [Double] {
@@ -1141,6 +1276,7 @@ private struct LumenSliderTrack: View {
     var neutral: Double?
     var detents: [Double] = []
     var onReset: (() -> Void)?
+    var showsTicks = true
     let onEditingChanged: (Bool) -> Void
 
     var body: some View {
@@ -1148,7 +1284,7 @@ private struct LumenSliderTrack: View {
         let fraction = LumenSliderMetrics.fraction(of: value, in: configuration.bounds)
         let neutralFraction = LumenSliderMetrics.neutralFraction(neutral, in: configuration.bounds)
         let activeSpan = LumenSliderMetrics.activeSpan(fraction: fraction, neutral: neutralFraction)
-        let ticks = LumenSliderMetrics.tickFractions(bounds: configuration.bounds, step: configuration.step)
+        let ticks = showsTicks ? LumenSliderMetrics.tickFractions(bounds: configuration.bounds, step: configuration.step) : []
         let rest = theme.colors.surfaceStrong
         let tickRest = theme.colors.inkMuted
         let tickActive = theme.colors.surface.opacity(LumenSliderMetrics.activeTickOpacity)

@@ -26,6 +26,7 @@ import {
   Toggle,
   ToggleGroup
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 interface Props {
   name: string
@@ -47,7 +48,7 @@ const sampleOnly = [
   {name === 'ButtonGroup' && (
     <ButtonGroup role="group" aria-label="Publishing actions">
       <Button variant="secondary">Save draft</Button>
-      <Button>Publish <Icon name="arrow-up-right" size="sm" decorative /></Button>
+      <Button {...buttons.publish} size="default">Publish <Icon name="arrow-up-right" size="sm" decorative /></Button>
     </ButtonGroup>
   )}
   {name === 'CopyButton' && (
@@ -64,7 +65,7 @@ const sampleOnly = [
   {name === 'MotionToggle' && <MotionToggle />}
   {name === 'SelectionBar' && (
     <SelectionBar count={3} clearLabel="Clear">
-      <Button size="sm" variant="outline"><Icon name="download" decorative size="sm" /> Download</Button>
+      <Button {...buttons.compact}><Icon name="download" decorative size="sm" /> Download</Button>
     </SelectionBar>
   )}
   {name === 'SwipeCard' && (

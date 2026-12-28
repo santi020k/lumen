@@ -5,9 +5,11 @@ import { LumenFieldLabelSlotContext, useLumenFieldAppearance, useLumenFieldCell 
 import {
   type LumenFieldFrameRecipe,
   type LumenInsideLabelSpace,
+  type LumenTextFieldAppearance,
   lumenFieldLabelMetrics,
   resolveLumenFieldFrame,
-  resolveLumenInsideLabelSpace
+  resolveLumenInsideLabelSpace,
+  resolveLumenTextFieldVariant
 } from './form-look-recipes.js'
 import type { LumenFieldState } from './recipes.js'
 import { useLumenTheme } from './theme-context.js'
@@ -32,7 +34,11 @@ export interface LumenFieldFrame extends LumenFieldFrameRecipe {
  * Resolves the frame of a field control from the look, label placement and joined frame around it. Every framed
  * field uses it, so a form's appearance needs no code in the fields themselves.
  */
-export const useLumenFieldFrame = (state: LumenFieldState, minHeight: number): LumenFieldFrame => {
+export const useLumenFieldFrame = (
+  state: LumenFieldState,
+  minHeight: number,
+  fieldAppearance?: LumenTextFieldAppearance
+): LumenFieldFrame => {
   const theme = useLumenTheme()
   const appearance = useLumenFieldAppearance()
   const cell = useLumenFieldCell()
@@ -60,10 +66,12 @@ export const useLumenFieldFrame = (state: LumenFieldState, minHeight: number): L
   const labelled = hostsLabel && slot.owner === id
   const frameMinHeight = labelled ? Math.max(minHeight, lumenFieldLabelMetrics.insideMinHeight) : minHeight
 
+  const variant = resolveLumenTextFieldVariant(fieldAppearance, appearance.fieldVariant)
+
   const recipe = resolveLumenFieldFrame(theme, state, {
     grouped: cell !== null,
     increasedContrast: appearance.increasedContrast,
-    variant: appearance.fieldVariant
+    variant
   })
 
   const labelSpace = labelled ? resolveLumenInsideLabelSpace(theme, appearance.fontScale) : null
@@ -76,7 +84,7 @@ export const useLumenFieldFrame = (state: LumenFieldState, minHeight: number): L
     labelShift: labelSpace === null ? 0 : labelSpace.paddingTop - labelSpace.paddingBottom,
     labelSpace: labelSpace ?? {},
     minHeight: frameMinHeight,
-    outline: cell === null && appearance.fieldVariant === 'outline'
+    outline: cell === null && variant === 'outline'
   }
 }
 

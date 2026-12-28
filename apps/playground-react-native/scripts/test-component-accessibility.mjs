@@ -187,6 +187,8 @@ try {
   const toggleCard = page.getByTestId('gallery-card-toggle')
   const sampleToggle = toggleCard.getByRole('switch')
   await expect(sampleToggle).toHaveAttribute('aria-checked', 'true')
+  await toggleCard.getByRole('button', { name: 'Toggle style, standard. Next appearance' }).click()
+  await expect(toggleCard.getByRole('button', { name: 'Toggle style, compact. Next appearance' })).toBeVisible()
   await sampleToggle.click()
   await expect(sampleToggle).toHaveAttribute('aria-checked', 'false')
   await toggleCard.getByRole('button', { name: 'Open Toggle details' }).click()

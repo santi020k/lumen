@@ -105,7 +105,7 @@ options={[
               <div class="create-metrics" data-create-metrics hidden><Stat label="Active projects" value="12" /><Stat label="Completed" value="86%" /></div>
               <Field><Label for="create-preview-name">Workspace name</Label><Input id="create-preview-name" value="Example studio" /></Field>
               <label class="create-check"><Checkbox />Keep me updated</label>
-              <Stack direction="horizontal" gap="related" wrap><Button type="button" data-create-preview-action>Continue</Button><Button type="button" variant="outline">Explore</Button></Stack>
+              <Stack direction="horizontal" gap="related" wrap><Button data-create-preview-action>Continue</Button><Button variant="outline">Explore</Button></Stack>
               <p role="status" data-create-preview-status></p>
             </Stack>
           </Card>
@@ -127,7 +127,7 @@ options={[
               <Fragment slot="error"><Icon name="x" decorative /> Could not copy preview command</Fragment>
             </CopyButton>
           </Stack>
-          <Button type="button" variant="outline" data-create-download>Download configuration</Button>
+          <Button variant="outline" data-create-download>Download configuration</Button>
           <ButtonLink href="/docs/theme-playground" variant="inline" data-create-theme-link>Refine your colors</ButtonLink>
         </Stack>
         <p class="create-help">Run the preview in your terminal. Remove <code>--dry-run</code> to write files into <code>my-lumen-app</code>. Existing files cause a conflict before writing; dependencies are installed separately.</p>
