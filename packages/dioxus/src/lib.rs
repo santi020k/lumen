@@ -41,7 +41,8 @@
 //! fonts, including `JetBrains Mono`, so every renderer can draw them. The default `locale-data`
 //! feature enables localized numbers and percentages. Without it, these use English.
 //!
-//! Icons live in [`icons`]; brand icons need the `brand-icons` feature. On Dioxus Native,
+//! Icons live in [`icons`]; brand icons need the `brand-icons` feature. Waffle, slope, radar,
+//! treemap, gauge, and other dashboard summaries live in [`summary_charts`]. On Dioxus Native,
 //! check controls render as ARIA buttons, glass needs a renderer with `backdrop-filter` support,
 //! placeholders do not show yet, and web platform APIs such as the clipboard fall back to a
 //! documented state. The crate README lists every component and the renderer notes.
@@ -58,6 +59,7 @@ mod tabs;
 pub mod hooks;
 pub mod icons;
 pub mod overlay;
+pub mod summary_charts;
 pub mod time;
 
 mod theme;

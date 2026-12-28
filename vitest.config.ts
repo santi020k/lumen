@@ -4,6 +4,9 @@ import { defineConfig, type TestProjectConfiguration } from 'vitest/config'
 const root = fileURLToPath(new URL('.', import.meta.url))
 
 const alias = {
+  '@santi020k/lumen-core/summary-charts': fileURLToPath(
+    new URL('./packages/core/src/summary-charts.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/scenes': fileURLToPath(new URL('./packages/core/src/scenes.ts', import.meta.url)),
   '@santi020k/lumen-core/component-delivery': fileURLToPath(
     new URL('./packages/core/src/component-delivery.ts', import.meta.url)

@@ -1,4 +1,4 @@
-import { type LumenChartTone, lumenChartTones, resolveLumenChartTone } from '@santi020k/lumen-core'
+import { type LumenChartTone, lumenChartTones, resolveLumenChartTone } from './charts.js'
 
 /** Number of cells in a waffle chart: a ten by ten grid where each cell is one percent. */
 export const lumenWaffleCellCount = 100
@@ -288,3 +288,6 @@ export const formatLumenSummaryPercent = (share: number): string => {
   const percent = Math.round(share * 1000) / 10
   return `${Number.isInteger(percent) ? percent.toFixed(0) : percent.toFixed(1)}%`
 }
+
+export * from './radar-treemap.js'
+export { type RadialProps, radialReading } from './radial.js'

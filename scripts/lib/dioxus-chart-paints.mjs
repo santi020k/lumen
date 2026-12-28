@@ -215,6 +215,10 @@ export const readDioxusChartPaints = async root => {
         colorRoles.push(...roles.values())
         return [part, [...merged]]
       })
+      const track = literalColor(resolve('hsl(var(--surface-strong))', variables))
+      if (!track.startsWith('rgb(')) throw new Error(`Unresolved ${name}/${scheme} summary track`)
+      attributes.push(['summary-track', [['stroke', track]]])
+      colorRoles.push(['summary-track', 'stroke', 'surface-strong', ''])
       records.push({ preset: name, scheme, parts: attributes, tones, heatmap, iconColors, colorRoles })
     }
   }

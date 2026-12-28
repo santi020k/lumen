@@ -31,6 +31,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./summary-charts": {
+      "types": "./dist/summary-charts.d.ts",
+      "import": "./dist/summary-charts.js"
+    },
     "./datetime": {
       "types": "./dist/datetime.d.ts",
       "import": "./dist/datetime.js"

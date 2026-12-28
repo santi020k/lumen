@@ -2777,6 +2777,59 @@ function EditAction({ edit }: { edit: () => void }) {
 }
 ```
 
+## Summary charts
+
+The nine components in `@santi020k/lumen-react/summary-charts` render on the server.
+Load the shared summary styles alongside the foundation.
+
+```tsx
+import '@santi020k/lumen-react/styles/foundation.css'
+import '@santi020k/lumen-core/styles/summary-charts.css'
+import {
+  ColorScale,
+  DataLegend,
+  GaugeChart,
+  MetricComparisonCard,
+  ProgressRing,
+  RadarChart,
+  SlopeChart,
+  Treemap,
+  WaffleChart
+} from '@santi020k/lumen-react/summary-charts'
+
+const sources = [
+  { label: 'Search', value: 48 },
+  { label: 'Direct', value: 32 },
+  { label: 'Links', value: 20 }
+]
+
+export function Overview() {
+  return (
+    <>
+      <WaffleChart label="Visits" data={sources} />
+      <Treemap label="Sources" data={sources} />
+      <RadarChart label="Channel scores" data={sources} />
+      <SlopeChart label="Weekly visits" data={[{ label: 'Search', before: 41, after: 48 }]} />
+      <GaugeChart label="Capacity" value={72} />
+      <ProgressRing label="Reviews" value={18} max={24} />
+      <MetricComparisonCard label="Visits" value={100} previous={85} previousLabel="Last week" better="higher">
+        <DataLegend label="By channel" data={sources} />
+      </MetricComparisonCard>
+      <ColorScale
+        label="Load"
+        stops={[
+          { label: 'Low', color: 'green' },
+          { label: 'High', color: 'orange' }
+        ]}
+      />
+    </>
+  )
+}
+```
+
+Pass a larger `total` to leave empty waffle cells. Use `null` for missing slope endpoints.
+The gauge and ring clamp readings to the given bounds and accept a `formatValue` callback.
+
 ## Motion scenes
 
 Import `@santi020k/lumen-core/styles/scenes.css` alongside the foundation. Install

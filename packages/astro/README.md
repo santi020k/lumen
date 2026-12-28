@@ -1943,7 +1943,7 @@ message.
 
 ## Summary charts
 
-Use the Astro-only `@santi020k/lumen-astro/summary-charts` entry point for static dashboards.
+Use the `@santi020k/lumen-astro/summary-charts` entry point for static dashboards.
 These components include their styles and need no runtime. The
 [chart gallery](https://lumen.santi020k.com/docs/web/data-visualization/gallery) shows all nine.
 

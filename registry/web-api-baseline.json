@@ -1221,6 +1221,7 @@
         "./styles/page-transitions.css": "./styles/page-transitions.css",
         "./styles/route-motion.css": "./styles/route-motion.css",
         "./styles/scenes.css": "./styles/scenes.css",
+        "./styles/summary-charts.css": "./styles/summary-charts.css",
         "./styles/themes/aura.css": "./styles/themes/aura.css",
         "./styles/themes/classic.css": "./styles/themes/classic.css",
         "./styles/themes/dots.css": "./styles/themes/dots.css",
@@ -1232,6 +1233,10 @@
         "./styles/themes/studio.css": "./styles/themes/studio.css",
         "./styles/themes/voltage.css": "./styles/themes/voltage.css",
         "./styles/world-map.css": "./styles/world-map.css",
+        "./summary-charts": {
+          "import": "./dist/summary-charts.js",
+          "types": "./dist/summary-charts.d.ts"
+        },
         "./swipe-card": {
           "import": "./dist/swipe-card.js",
           "types": "./dist/swipe-card.d.ts"
@@ -4503,6 +4508,10 @@
         "./styles/themes/signal.css": "./styles/themes/signal.css",
         "./styles/themes/studio.css": "./styles/themes/studio.css",
         "./styles/themes/voltage.css": "./styles/themes/voltage.css",
+        "./summary-charts": {
+          "import": "./dist/summary-charts.js",
+          "types": "./dist/summary-charts.d.ts"
+        },
         "./tailwind.css": "./tailwind.css"
       },
       "packageJson": "packages/elements/package.json",
@@ -6082,6 +6091,10 @@
         "./styles/themes/studio.css": "./styles/themes/studio.css",
         "./styles/themes/voltage.css": "./styles/themes/voltage.css",
         "./styles/workspace-panel.css": "./styles/workspace-panel.css",
+        "./summary-charts": {
+          "import": "./dist/summary-charts.js",
+          "types": "./dist/summary-charts.d.ts"
+        },
         "./tailwind.css": "./tailwind.css"
       },
       "packageJson": "packages/react/package.json",

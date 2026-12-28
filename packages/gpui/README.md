@@ -553,6 +553,60 @@ let binding = KeyBinding::new("down", NoAction {}, Some(controls));
 | `LumenChangeMinimap`   | Up, Down, Home and End jump to changes. Enter or Space repeats the jump.           |
 | `LumenCodeDiff`        | Up and Down scroll by line, Page Up and Page Down by page. Home and End jump.      |
 
+## Summary charts
+
+The nine static dashboard charts from the Astro `summary-charts` entry point, drawn with the
+installed theme's chart and status colors.
+
+```rust
+use lumen_gpui::prelude::*;
+
+let channels = [
+    SummaryDatum::new("Search", 48.),
+    SummaryDatum::new("Direct", 32.),
+    SummaryDatum::new("Referral", 20.),
+];
+
+let waffle = WaffleChart::new("Visits per 100", channels.clone());
+let treemap = Treemap::new("Traffic sources", channels);
+let legend = DataLegend::new("Visits", [LegendItem::new("Search", 48.)]).horizontal();
+let slope = SlopeChart::new(
+    "Weekly visits",
+    [SlopeDatum::new("Search", 38., 48.), SlopeDatum::new("Direct", 42., 32.)],
+);
+let radar = RadarChart::new(
+    "Review scores",
+    [SummaryDatum::new("Speed", 4.), SummaryDatum::new("Quality", 5.), SummaryDatum::new("Cost", 3.)],
+)
+.max(5.);
+let scale = ColorScale::new(
+    "Load",
+    [ColorScaleStop::new("Low", ChartTone::Success), ColorScaleStop::new("High", ChartTone::Danger)],
+);
+let gauge = GaugeChart::new("Storage used", 64.);
+let ring = ProgressRing::new("Completed", 18.).max(24.);
+let card = MetricComparisonCard::new("Reviews", 18., 14., "Last week").better(MetricBetter::Higher);
+```
+
+- `WaffleChart` assigns 100 cells by share with the largest remainder method. Set `total` above the
+  sum to leave cells unfilled. `Treemap` sizes tiles by positive value. Both reject negative or
+  non-finite amounts.
+- `SlopeChart` puts both columns on one domain. Pass `None` for a missing endpoint. A fixed
+  `domain` that would clip a value is invalid. `RadarChart` needs three or more axes and clamps
+  the plot to the range from zero to `max`, which defaults to 100.
+- `DataLegend` takes numbers, text and `LegendValue::Missing`. `ColorScale` spaces two or more
+  stops evenly. A stop takes a `ChartTone` or a fixed `Hsla`.
+- `GaugeChart` and `ProgressRing` default to 0–100. They clamp the value and show the percentage
+  of the range. Pass `format_value` for a short reading in the original units. They expose a
+  meter or progress role with the reading as the accessible value.
+- `MetricComparisonCard` wraps `Stat` and shows the signed change from the previous value. Set
+  `better` to color it. The default is neutral.
+
+Every chart shows its values as visible text and gives assistive technology a labelled summary.
+Empty or invalid data shows a status message instead of a misleading chart. Change the English
+defaults with `empty_label`, `invalid_label` and `not_available_label`. The data models and
+elements are shared source with `lumen-gpui-ce`.
+
 ## Example
 
 Run the workbench to see the AI widgets stream a simulated reply.

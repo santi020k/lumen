@@ -548,6 +548,32 @@
           "precise": "s:7LumenUI0A10ChoiceListV6legend7contentACyxGAA0A11TextContentO_xyXEtcfc"
         },
         {
+          "declaration": "@MainActor struct LumenColorScale",
+          "kind": "swift.struct",
+          "path": [
+            "LumenColorScale"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenColorScale",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, stops: [LumenColorScaleStop], emptyLabel: String = \"This scale needs two or more valid colors.\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScale",
+            "init(label:stops:emptyLabel:)"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV5label5stops10emptyLabelACSS_SayAA0acD4StopVGSStcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenComboChart",
           "kind": "swift.struct",
           "path": [
@@ -572,6 +598,32 @@
             "init(label:series:heading:description:summary:labels:showData:selection:)"
           ],
           "precise": "s:7LumenUI0A10ComboChartV5label6series7heading11description7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgA2oA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDataLegend",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDataLegend"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegend",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, items: [LumenDataLegendItem], orientation: LumenDataLegendOrientation = .vertical, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegend",
+            "init(label:items:orientation:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV5label5items11orientation6labelsACSS_SayAA0acD4ItemVGAA0acD11OrientationOAA0A11ChartLabelsVtcfc"
         },
         {
           "declaration": "@MainActor struct LumenDialogForm<Fields> where Fields : View",
@@ -1086,6 +1138,32 @@
           "precise": "s:7LumenUI0A10FormStatusO9succeededyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenGaugeChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenGaugeChart"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenGaugeChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, range: ClosedRange<Double> = 0...100, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenGaugeChart",
+            "init(label:value:range:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV5label5value5range4tone11formatValue17notAvailableLabelACSS_SdSNySdGAA0aD4ToneOSSSdcSgSStcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenIconButton",
           "kind": "swift.struct",
           "path": [
@@ -1440,6 +1518,32 @@
           "precise": "s:7LumenUI0A10NamedThemeV9santi020kACvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenRadarChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenRadarChart"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenRadarChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], max: Double? = nil, description: String? = nil, emptyLabel: String = \"Not enough data to draw this chart.\", tone: LumenChartTone = .series1, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadarChart",
+            "init(label:data:max:description:emptyLabel:tone:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV5label4data3max11description10emptyLabel4tone6labelsACSS_SayAA0A12SummaryDatumVGSdSgSSSgSSAA0aD4ToneOAA0aD6LabelsVtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenRadioGroup<Value> where Value : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -1552,6 +1656,94 @@
             "label"
           ],
           "precise": "s:7LumenUI0A10RangeDatumV5labelSSSgvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenSlopeChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSlopeChart"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSlopeDatum], domain: ClosedRange<Double>? = nil, description: String? = nil, beforeLabel: String = \"Before\", afterLabel: String = \"After\", showLegend: Bool = true, height: CGFloat = 200, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlopeChart",
+            "init(label:data:domain:description:beforeLabel:afterLabel:showLegend:height:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV5label4data6domain11description11beforeLabel05afterJ010showLegend6height6labelsACSS_SayAA0aC5DatumVGSNySdGSgSSSgS2SSb14CoreFoundation7CGFloatVAA0aD6LabelsVtcfc"
+        },
+        {
+          "declaration": "struct LumenSlopeDatum",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSlopeDatum"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV"
+        },
+        {
+          "declaration": "init(_ label: String, before: Double?, after: Double?, tone: LumenChartTone? = nil, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlopeDatum",
+            "init(_:before:after:tone:id:)"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV_6before5after4tone2idACSS_SdSgAhA0A9ChartToneOSgSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let after: Double?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "after"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV5afterSdSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV5labelSSvp"
+        },
+        {
+          "declaration": "let before: Double?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "before"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV6beforeSdSgvp"
         },
         {
           "declaration": "enum LumenTableModel",
@@ -4164,6 +4356,32 @@
           "precise": "s:7LumenUI0A11TreeGridRowV6recordAA0acD6RecordVvp"
         },
         {
+          "declaration": "@MainActor struct LumenWaffleChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenWaffleChart"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenWaffleChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], total: Double? = nil, description: String? = nil, remainderLabel: String = \"Remaining\", showLegend: Bool = true, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenWaffleChart",
+            "init(label:data:total:description:remainderLabel:showLegend:labels:)"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV5label4data5total11description14remainderLabel10showLegend6labelsACSS_SayAA0A12SummaryDatumVGSdSgSSSgSSSbAA0aD6LabelsVtcfc"
+        },
+        {
           "declaration": "struct LumenActiveFilter",
           "kind": "swift.struct",
           "path": [
@@ -5442,6 +5660,41 @@
           "precise": "s:7LumenUI0A12PresetColorsO9glassDark0A6Tokens0A12ColorPaletteVvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenProgressRing",
+          "kind": "swift.struct",
+          "path": [
+            "LumenProgressRing"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenProgressRing",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, max: Double, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgressRing",
+            "init(label:value:max:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV5label5value3max4tone11formatValue17notAvailableLabelACSS_S2dAA0A9ChartToneOSSSdcSgSStcfc"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, range: ClosedRange<Double> = 0...100, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgressRing",
+            "init(label:value:range:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV5label5value5range4tone11formatValue17notAvailableLabelACSS_SdSNySdGAA0A9ChartToneOSSSdcSgSStcfc"
+        },
+        {
           "declaration": "struct LumenQRCodeMatrix",
           "kind": "swift.struct",
           "path": [
@@ -5694,6 +5947,59 @@
             "streaming"
           ],
           "precise": "s:7LumenUI0A12StreamStatusO9streamingyA2CmF"
+        },
+        {
+          "declaration": "struct LumenSummaryDatum",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSummaryDatum"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV"
+        },
+        {
+          "declaration": "init(_ label: String, value: Double, tone: LumenChartTone? = nil, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSummaryDatum",
+            "init(_:value:tone:id:)"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV_5value4tone2idACSS_SdAA0A9ChartToneOSgSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV5labelSSvp"
+        },
+        {
+          "declaration": "let value: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV5valueSdvp"
         },
         {
           "declaration": "struct LumenSymbolOption",
@@ -8456,6 +8762,32 @@
           "precise": "s:7LumenUI0A14ChartSelectionV8seriesIDSSvp"
         },
         {
+          "declaration": "struct LumenColorScaleStop",
+          "kind": "swift.struct",
+          "path": [
+            "LumenColorScaleStop"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV"
+        },
+        {
+          "declaration": "init(_ label: String, tone: LumenChartTone)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScaleStop",
+            "init(_:tone:)"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV_4toneACSS_AA0A9ChartToneOtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, color: Color)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScaleStop",
+            "init(_:color:)"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV_5colorACSS_05SwiftB00C0Vtcfc"
+        },
+        {
           "declaration": "enum LumenControlDensity",
           "kind": "swift.enum",
           "path": [
@@ -8489,6 +8821,86 @@
             "regular"
           ],
           "precise": "s:7LumenUI0A14ControlDensityO7regularyA2CmF"
+        },
+        {
+          "declaration": "struct LumenDataLegendItem",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDataLegendItem"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV"
+        },
+        {
+          "declaration": "init(_ label: String, text: String, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:text:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_4text4tone5muted2idACSS_SSAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, value: LumenDataLegendValue, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:value:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_5value4tone5muted2idACSS_AA0acD5ValueOAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, value: Double?, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:value:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_5value4tone5muted2idACSS_SdSgAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5labelSSvp"
+        },
+        {
+          "declaration": "let muted: Bool",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "muted"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5mutedSbvp"
+        },
+        {
+          "declaration": "let value: LumenDataLegendValue",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5valueAA0acD5ValueOvp"
         },
         {
           "declaration": "@MainActor struct LumenDateRangeField",
@@ -9596,6 +10008,41 @@
             "reference"
           ],
           "precise": "s:7LumenUI0A15ComparisonDatumV9referenceSdSgvp"
+        },
+        {
+          "declaration": "enum LumenDataLegendValue",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDataLegendValue"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO"
+        },
+        {
+          "declaration": "case text(String)",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "text(_:)"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO4textyACSScACmF"
+        },
+        {
+          "declaration": "case number(Double)",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "number(_:)"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO6numberyACSdcACmF"
+        },
+        {
+          "declaration": "case missing",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "missing"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO7missingyA2CmF"
         },
         {
           "declaration": "enum LumenDateFieldBounds",
@@ -12301,6 +12748,41 @@
           "precise": "s:7LumenUI0A18WatchProgressValueV8fractionSdvp"
         },
         {
+          "declaration": "enum LumenComparisonDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenComparisonDirection"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO"
+        },
+        {
+          "declaration": "case lower",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "lower"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO5loweryA2CmF"
+        },
+        {
+          "declaration": "case higher",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "higher"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO6higheryA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO7neutralyA2CmF"
+        },
+        {
           "declaration": "enum LumenDateFieldComponents",
           "kind": "swift.enum",
           "path": [
@@ -13026,6 +13508,32 @@
           "precise": "s:7LumenUI0A20MediaThumbnailActionV5labelSSvp"
         },
         {
+          "declaration": "@MainActor struct LumenMetricComparisonCard",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMetricComparisonCard"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMetricComparisonCard",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, previous: Double, previousLabel: String, better: LumenComparisonDirection = .neutral, formatValue: ((Double) -> String)? = nil, unchangedLabel: String = \"No change\", density: LumenStatDensity = .default)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMetricComparisonCard",
+            "init(label:value:previous:previousLabel:better:formatValue:unchangedLabel:density:)"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV5label5value8previous0H5Label6better11formatValue09unchangedI07densityACSS_S2dSSAA0aD9DirectionOSSSdcSgSSAA0A11StatDensityOtcfc"
+        },
+        {
           "declaration": "enum LumenSelectionCardVariant",
           "kind": "swift.enum",
           "path": [
@@ -13094,6 +13602,32 @@
             "odometer"
           ],
           "precise": "s:7LumenUI0A21AnimatedNumberVariantO8odometeryA2CmF"
+        },
+        {
+          "declaration": "enum LumenDataLegendOrientation",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDataLegendOrientation"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO"
+        },
+        {
+          "declaration": "case horizontal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendOrientation",
+            "horizontal"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO10horizontalyA2CmF"
+        },
+        {
+          "declaration": "case vertical",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendOrientation",
+            "vertical"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO8verticalyA2CmF"
         },
         {
           "declaration": "enum LumenImageComparisonHandle",
@@ -15270,6 +15804,32 @@
             "body"
           ],
           "precise": "s:7LumenUI0A7TooltipV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenTreemap",
+          "kind": "swift.struct",
+          "path": [
+            "LumenTreemap"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTreemap",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], description: String? = nil, emptyLabel: String = \"No data to show.\", height: CGFloat = 220, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTreemap",
+            "init(label:data:description:emptyLabel:height:labels:)"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV5label4data11description10emptyLabel6height6labelsACSS_SayAA0A12SummaryDatumVGSSSgSS14CoreFoundation7CGFloatVAA0A11ChartLabelsVtcfc"
         },
         {
           "declaration": "struct LumenTreeRow",
@@ -18511,6 +19071,32 @@
           "precise": "s:7LumenUI0A10ChoiceListV6legend7contentACyxGAA0A11TextContentO_xyXEtcfc"
         },
         {
+          "declaration": "@MainActor struct LumenColorScale",
+          "kind": "swift.struct",
+          "path": [
+            "LumenColorScale"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenColorScale",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, stops: [LumenColorScaleStop], emptyLabel: String = \"This scale needs two or more valid colors.\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScale",
+            "init(label:stops:emptyLabel:)"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV5label5stops10emptyLabelACSS_SayAA0acD4StopVGSStcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenComboChart",
           "kind": "swift.struct",
           "path": [
@@ -18535,6 +19121,32 @@
             "init(label:series:heading:description:summary:labels:showData:selection:)"
           ],
           "precise": "s:7LumenUI0A10ComboChartV5label6series7heading11description7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgA2oA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDataLegend",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDataLegend"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegend",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, items: [LumenDataLegendItem], orientation: LumenDataLegendOrientation = .vertical, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegend",
+            "init(label:items:orientation:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV5label5items11orientation6labelsACSS_SayAA0acD4ItemVGAA0acD11OrientationOAA0A11ChartLabelsVtcfc"
         },
         {
           "declaration": "@MainActor struct LumenDialogForm<Fields> where Fields : View",
@@ -19049,6 +19661,32 @@
           "precise": "s:7LumenUI0A10FormStatusO9succeededyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenGaugeChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenGaugeChart"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenGaugeChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, range: ClosedRange<Double> = 0...100, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenGaugeChart",
+            "init(label:value:range:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV5label5value5range4tone11formatValue17notAvailableLabelACSS_SdSNySdGAA0aD4ToneOSSSdcSgSStcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenIconButton",
           "kind": "swift.struct",
           "path": [
@@ -19403,6 +20041,32 @@
           "precise": "s:7LumenUI0A10NamedThemeV9santi020kACvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenRadarChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenRadarChart"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenRadarChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], max: Double? = nil, description: String? = nil, emptyLabel: String = \"Not enough data to draw this chart.\", tone: LumenChartTone = .series1, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadarChart",
+            "init(label:data:max:description:emptyLabel:tone:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV5label4data3max11description10emptyLabel4tone6labelsACSS_SayAA0A12SummaryDatumVGSdSgSSSgSSAA0aD4ToneOAA0aD6LabelsVtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenRadioGroup<Value> where Value : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -19515,6 +20179,94 @@
             "label"
           ],
           "precise": "s:7LumenUI0A10RangeDatumV5labelSSSgvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenSlopeChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSlopeChart"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSlopeDatum], domain: ClosedRange<Double>? = nil, description: String? = nil, beforeLabel: String = \"Before\", afterLabel: String = \"After\", showLegend: Bool = true, height: CGFloat = 200, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlopeChart",
+            "init(label:data:domain:description:beforeLabel:afterLabel:showLegend:height:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV5label4data6domain11description11beforeLabel05afterJ010showLegend6height6labelsACSS_SayAA0aC5DatumVGSNySdGSgSSSgS2SSb14CoreFoundation7CGFloatVAA0aD6LabelsVtcfc"
+        },
+        {
+          "declaration": "struct LumenSlopeDatum",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSlopeDatum"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV"
+        },
+        {
+          "declaration": "init(_ label: String, before: Double?, after: Double?, tone: LumenChartTone? = nil, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlopeDatum",
+            "init(_:before:after:tone:id:)"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV_6before5after4tone2idACSS_SdSgAhA0A9ChartToneOSgSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let after: Double?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "after"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV5afterSdSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV5labelSSvp"
+        },
+        {
+          "declaration": "let before: Double?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "before"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV6beforeSdSgvp"
         },
         {
           "declaration": "enum LumenTableModel",
@@ -22127,6 +22879,32 @@
           "precise": "s:7LumenUI0A11TreeGridRowV6recordAA0acD6RecordVvp"
         },
         {
+          "declaration": "@MainActor struct LumenWaffleChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenWaffleChart"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenWaffleChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], total: Double? = nil, description: String? = nil, remainderLabel: String = \"Remaining\", showLegend: Bool = true, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenWaffleChart",
+            "init(label:data:total:description:remainderLabel:showLegend:labels:)"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV5label4data5total11description14remainderLabel10showLegend6labelsACSS_SayAA0A12SummaryDatumVGSdSgSSSgSSSbAA0aD6LabelsVtcfc"
+        },
+        {
           "declaration": "struct LumenActiveFilter",
           "kind": "swift.struct",
           "path": [
@@ -23405,6 +24183,41 @@
           "precise": "s:7LumenUI0A12PresetColorsO9glassDark0A6Tokens0A12ColorPaletteVvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenProgressRing",
+          "kind": "swift.struct",
+          "path": [
+            "LumenProgressRing"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenProgressRing",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, max: Double, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgressRing",
+            "init(label:value:max:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV5label5value3max4tone11formatValue17notAvailableLabelACSS_S2dAA0A9ChartToneOSSSdcSgSStcfc"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, range: ClosedRange<Double> = 0...100, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgressRing",
+            "init(label:value:range:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV5label5value5range4tone11formatValue17notAvailableLabelACSS_SdSNySdGAA0A9ChartToneOSSSdcSgSStcfc"
+        },
+        {
           "declaration": "struct LumenQRCodeMatrix",
           "kind": "swift.struct",
           "path": [
@@ -23657,6 +24470,59 @@
             "streaming"
           ],
           "precise": "s:7LumenUI0A12StreamStatusO9streamingyA2CmF"
+        },
+        {
+          "declaration": "struct LumenSummaryDatum",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSummaryDatum"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV"
+        },
+        {
+          "declaration": "init(_ label: String, value: Double, tone: LumenChartTone? = nil, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSummaryDatum",
+            "init(_:value:tone:id:)"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV_5value4tone2idACSS_SdAA0A9ChartToneOSgSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV5labelSSvp"
+        },
+        {
+          "declaration": "let value: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV5valueSdvp"
         },
         {
           "declaration": "@MainActor struct LumenTabAccessory<Expanded, Compact> where Expanded : View, Compact : View",
@@ -26331,6 +27197,32 @@
           "precise": "s:7LumenUI0A14ChartSelectionV8seriesIDSSvp"
         },
         {
+          "declaration": "struct LumenColorScaleStop",
+          "kind": "swift.struct",
+          "path": [
+            "LumenColorScaleStop"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV"
+        },
+        {
+          "declaration": "init(_ label: String, tone: LumenChartTone)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScaleStop",
+            "init(_:tone:)"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV_4toneACSS_AA0A9ChartToneOtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, color: Color)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScaleStop",
+            "init(_:color:)"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV_5colorACSS_05SwiftB00C0Vtcfc"
+        },
+        {
           "declaration": "enum LumenControlDensity",
           "kind": "swift.enum",
           "path": [
@@ -26364,6 +27256,86 @@
             "regular"
           ],
           "precise": "s:7LumenUI0A14ControlDensityO7regularyA2CmF"
+        },
+        {
+          "declaration": "struct LumenDataLegendItem",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDataLegendItem"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV"
+        },
+        {
+          "declaration": "init(_ label: String, text: String, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:text:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_4text4tone5muted2idACSS_SSAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, value: LumenDataLegendValue, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:value:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_5value4tone5muted2idACSS_AA0acD5ValueOAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, value: Double?, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:value:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_5value4tone5muted2idACSS_SdSgAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5labelSSvp"
+        },
+        {
+          "declaration": "let muted: Bool",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "muted"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5mutedSbvp"
+        },
+        {
+          "declaration": "let value: LumenDataLegendValue",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5valueAA0acD5ValueOvp"
         },
         {
           "declaration": "@MainActor struct LumenDateRangeField",
@@ -27603,6 +28575,41 @@
             "reference"
           ],
           "precise": "s:7LumenUI0A15ComparisonDatumV9referenceSdSgvp"
+        },
+        {
+          "declaration": "enum LumenDataLegendValue",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDataLegendValue"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO"
+        },
+        {
+          "declaration": "case text(String)",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "text(_:)"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO4textyACSScACmF"
+        },
+        {
+          "declaration": "case number(Double)",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "number(_:)"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO6numberyACSdcACmF"
+        },
+        {
+          "declaration": "case missing",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "missing"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO7missingyA2CmF"
         },
         {
           "declaration": "enum LumenDateFieldBounds",
@@ -30256,6 +31263,41 @@
           "precise": "s:7LumenUI0A18WatchProgressValueV8fractionSdvp"
         },
         {
+          "declaration": "enum LumenComparisonDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenComparisonDirection"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO"
+        },
+        {
+          "declaration": "case lower",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "lower"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO5loweryA2CmF"
+        },
+        {
+          "declaration": "case higher",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "higher"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO6higheryA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO7neutralyA2CmF"
+        },
+        {
           "declaration": "enum LumenDateFieldComponents",
           "kind": "swift.enum",
           "path": [
@@ -30981,6 +32023,32 @@
           "precise": "s:7LumenUI0A20MediaThumbnailActionV5labelSSvp"
         },
         {
+          "declaration": "@MainActor struct LumenMetricComparisonCard",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMetricComparisonCard"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMetricComparisonCard",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, previous: Double, previousLabel: String, better: LumenComparisonDirection = .neutral, formatValue: ((Double) -> String)? = nil, unchangedLabel: String = \"No change\", density: LumenStatDensity = .default)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMetricComparisonCard",
+            "init(label:value:previous:previousLabel:better:formatValue:unchangedLabel:density:)"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV5label5value8previous0H5Label6better11formatValue09unchangedI07densityACSS_S2dSSAA0aD9DirectionOSSSdcSgSSAA0A11StatDensityOtcfc"
+        },
+        {
           "declaration": "enum LumenSelectionCardVariant",
           "kind": "swift.enum",
           "path": [
@@ -31049,6 +32117,32 @@
             "odometer"
           ],
           "precise": "s:7LumenUI0A21AnimatedNumberVariantO8odometeryA2CmF"
+        },
+        {
+          "declaration": "enum LumenDataLegendOrientation",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDataLegendOrientation"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO"
+        },
+        {
+          "declaration": "case horizontal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendOrientation",
+            "horizontal"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO10horizontalyA2CmF"
+        },
+        {
+          "declaration": "case vertical",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendOrientation",
+            "vertical"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO8verticalyA2CmF"
         },
         {
           "declaration": "enum LumenImageComparisonHandle",
@@ -33225,6 +34319,32 @@
             "body"
           ],
           "precise": "s:7LumenUI0A7TooltipV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenTreemap",
+          "kind": "swift.struct",
+          "path": [
+            "LumenTreemap"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTreemap",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], description: String? = nil, emptyLabel: String = \"No data to show.\", height: CGFloat = 220, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTreemap",
+            "init(label:data:description:emptyLabel:height:labels:)"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV5label4data11description10emptyLabel6height6labelsACSS_SayAA0A12SummaryDatumVGSSSgSS14CoreFoundation7CGFloatVAA0A11ChartLabelsVtcfc"
         },
         {
           "declaration": "struct LumenTreeRow",
@@ -36369,6 +37489,32 @@
           "precise": "s:7LumenUI0A10ChartDatumV9toneLabelSSSgvp"
         },
         {
+          "declaration": "@MainActor struct LumenColorScale",
+          "kind": "swift.struct",
+          "path": [
+            "LumenColorScale"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenColorScale",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, stops: [LumenColorScaleStop], emptyLabel: String = \"This scale needs two or more valid colors.\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScale",
+            "init(label:stops:emptyLabel:)"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV5label5stops10emptyLabelACSS_SayAA0acD4StopVGSStcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenComboChart",
           "kind": "swift.struct",
           "path": [
@@ -36393,6 +37539,32 @@
             "init(label:series:heading:description:summary:labels:showData:selection:)"
           ],
           "precise": "s:7LumenUI0A10ComboChartV5label6series7heading11description7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgA2oA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDataLegend",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDataLegend"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegend",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, items: [LumenDataLegendItem], orientation: LumenDataLegendOrientation = .vertical, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegend",
+            "init(label:items:orientation:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV5label5items11orientation6labelsACSS_SayAA0acD4ItemVGAA0acD11OrientationOAA0A11ChartLabelsVtcfc"
         },
         {
           "declaration": "enum LumenDotDensity",
@@ -36756,6 +37928,32 @@
           "precise": "s:7LumenUI0A10FormStatusO9succeededyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenGaugeChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenGaugeChart"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenGaugeChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, range: ClosedRange<Double> = 0...100, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenGaugeChart",
+            "init(label:value:range:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV5label5value5range4tone11formatValue17notAvailableLabelACSS_SdSNySdGAA0aD4ToneOSSSdcSgSStcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenIconButton",
           "kind": "swift.struct",
           "path": [
@@ -37031,6 +38229,32 @@
           "precise": "s:7LumenUI0A10NamedThemeV9santi020kACvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenRadarChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenRadarChart"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenRadarChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], max: Double? = nil, description: String? = nil, emptyLabel: String = \"Not enough data to draw this chart.\", tone: LumenChartTone = .series1, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadarChart",
+            "init(label:data:max:description:emptyLabel:tone:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV5label4data3max11description10emptyLabel4tone6labelsACSS_SayAA0A12SummaryDatumVGSdSgSSSgSSAA0aD4ToneOAA0aD6LabelsVtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenRangeChart",
           "kind": "swift.struct",
           "path": [
@@ -37117,6 +38341,94 @@
             "label"
           ],
           "precise": "s:7LumenUI0A10RangeDatumV5labelSSSgvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenSlopeChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSlopeChart"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSlopeDatum], domain: ClosedRange<Double>? = nil, description: String? = nil, beforeLabel: String = \"Before\", afterLabel: String = \"After\", showLegend: Bool = true, height: CGFloat = 200, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlopeChart",
+            "init(label:data:domain:description:beforeLabel:afterLabel:showLegend:height:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV5label4data6domain11description11beforeLabel05afterJ010showLegend6height6labelsACSS_SayAA0aC5DatumVGSNySdGSgSSSgS2SSb14CoreFoundation7CGFloatVAA0aD6LabelsVtcfc"
+        },
+        {
+          "declaration": "struct LumenSlopeDatum",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSlopeDatum"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV"
+        },
+        {
+          "declaration": "init(_ label: String, before: Double?, after: Double?, tone: LumenChartTone? = nil, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlopeDatum",
+            "init(_:before:after:tone:id:)"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV_6before5after4tone2idACSS_SdSgAhA0A9ChartToneOSgSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let after: Double?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "after"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV5afterSdSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV5labelSSvp"
+        },
+        {
+          "declaration": "let before: Double?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "before"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV6beforeSdSgvp"
         },
         {
           "declaration": "struct LumenTextStyles",
@@ -38971,6 +40283,32 @@
           "precise": "s:7LumenUI0A11ToastActionV6actionyyYbScMYccvp"
         },
         {
+          "declaration": "@MainActor struct LumenWaffleChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenWaffleChart"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenWaffleChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], total: Double? = nil, description: String? = nil, remainderLabel: String = \"Remaining\", showLegend: Bool = true, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenWaffleChart",
+            "init(label:data:total:description:remainderLabel:showLegend:labels:)"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV5label4data5total11description14remainderLabel10showLegend6labelsACSS_SayAA0A12SummaryDatumVGSdSgSSSgSSSbAA0aD6LabelsVtcfc"
+        },
+        {
           "declaration": "enum LumenAlertVariant",
           "kind": "swift.enum",
           "path": [
@@ -39818,6 +41156,41 @@
           "precise": "s:7LumenUI0A12PresetColorsO9glassDark0A6Tokens0A12ColorPaletteVvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenProgressRing",
+          "kind": "swift.struct",
+          "path": [
+            "LumenProgressRing"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenProgressRing",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, max: Double, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgressRing",
+            "init(label:value:max:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV5label5value3max4tone11formatValue17notAvailableLabelACSS_S2dAA0A9ChartToneOSSSdcSgSStcfc"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, range: ClosedRange<Double> = 0...100, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgressRing",
+            "init(label:value:range:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV5label5value5range4tone11formatValue17notAvailableLabelACSS_SdSNySdGAA0A9ChartToneOSSSdcSgSStcfc"
+        },
+        {
           "declaration": "struct LumenRichTextSpan",
           "kind": "swift.struct",
           "path": [
@@ -39948,6 +41321,59 @@
             "streaming"
           ],
           "precise": "s:7LumenUI0A12StreamStatusO9streamingyA2CmF"
+        },
+        {
+          "declaration": "struct LumenSummaryDatum",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSummaryDatum"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV"
+        },
+        {
+          "declaration": "init(_ label: String, value: Double, tone: LumenChartTone? = nil, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSummaryDatum",
+            "init(_:value:tone:id:)"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV_5value4tone2idACSS_SdAA0A9ChartToneOSgSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV5labelSSvp"
+        },
+        {
+          "declaration": "let value: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV5valueSdvp"
         },
         {
           "declaration": "@MainActor struct LumenTabAccessory<Expanded, Compact> where Expanded : View, Compact : View",
@@ -42053,6 +43479,32 @@
           "precise": "s:7LumenUI0A14ChartSelectionV8seriesIDSSvp"
         },
         {
+          "declaration": "struct LumenColorScaleStop",
+          "kind": "swift.struct",
+          "path": [
+            "LumenColorScaleStop"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV"
+        },
+        {
+          "declaration": "init(_ label: String, tone: LumenChartTone)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScaleStop",
+            "init(_:tone:)"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV_4toneACSS_AA0A9ChartToneOtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, color: Color)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScaleStop",
+            "init(_:color:)"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV_5colorACSS_05SwiftB00C0Vtcfc"
+        },
+        {
           "declaration": "enum LumenControlDensity",
           "kind": "swift.enum",
           "path": [
@@ -42086,6 +43538,86 @@
             "regular"
           ],
           "precise": "s:7LumenUI0A14ControlDensityO7regularyA2CmF"
+        },
+        {
+          "declaration": "struct LumenDataLegendItem",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDataLegendItem"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV"
+        },
+        {
+          "declaration": "init(_ label: String, text: String, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:text:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_4text4tone5muted2idACSS_SSAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, value: LumenDataLegendValue, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:value:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_5value4tone5muted2idACSS_AA0acD5ValueOAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, value: Double?, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:value:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_5value4tone5muted2idACSS_SdSgAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5labelSSvp"
+        },
+        {
+          "declaration": "let muted: Bool",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "muted"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5mutedSbvp"
+        },
+        {
+          "declaration": "let value: LumenDataLegendValue",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5valueAA0acD5ValueOvp"
         },
         {
           "declaration": "enum LumenDotStatusState",
@@ -42860,6 +44392,41 @@
             "reference"
           ],
           "precise": "s:7LumenUI0A15ComparisonDatumV9referenceSdSgvp"
+        },
+        {
+          "declaration": "enum LumenDataLegendValue",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDataLegendValue"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO"
+        },
+        {
+          "declaration": "case text(String)",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "text(_:)"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO4textyACSScACmF"
+        },
+        {
+          "declaration": "case number(Double)",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "number(_:)"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO6numberyACSdcACmF"
+        },
+        {
+          "declaration": "case missing",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "missing"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO7missingyA2CmF"
         },
         {
           "declaration": "@MainActor struct LumenIconButtonStyle",
@@ -44607,6 +46174,41 @@
           "precise": "s:7LumenUI0A18WatchProgressValueV8fractionSdvp"
         },
         {
+          "declaration": "enum LumenComparisonDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenComparisonDirection"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO"
+        },
+        {
+          "declaration": "case lower",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "lower"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO5loweryA2CmF"
+        },
+        {
+          "declaration": "case higher",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "higher"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO6higheryA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO7neutralyA2CmF"
+        },
+        {
           "declaration": "struct LumenMediaThumbnailScore",
           "kind": "swift.struct",
           "path": [
@@ -44952,6 +46554,32 @@
           "precise": "s:7LumenUI0A20MediaThumbnailActionV5labelSSvp"
         },
         {
+          "declaration": "@MainActor struct LumenMetricComparisonCard",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMetricComparisonCard"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMetricComparisonCard",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, previous: Double, previousLabel: String, better: LumenComparisonDirection = .neutral, formatValue: ((Double) -> String)? = nil, unchangedLabel: String = \"No change\", density: LumenStatDensity = .default)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMetricComparisonCard",
+            "init(label:value:previous:previousLabel:better:formatValue:unchangedLabel:density:)"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV5label5value8previous0H5Label6better11formatValue09unchangedI07densityACSS_S2dSSAA0aD9DirectionOSSSdcSgSSAA0A11StatDensityOtcfc"
+        },
+        {
           "declaration": "enum LumenAnimatedNumberVariant",
           "kind": "swift.enum",
           "path": [
@@ -44976,6 +46604,32 @@
             "odometer"
           ],
           "precise": "s:7LumenUI0A21AnimatedNumberVariantO8odometeryA2CmF"
+        },
+        {
+          "declaration": "enum LumenDataLegendOrientation",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDataLegendOrientation"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO"
+        },
+        {
+          "declaration": "case horizontal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendOrientation",
+            "horizontal"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO10horizontalyA2CmF"
+        },
+        {
+          "declaration": "case vertical",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendOrientation",
+            "vertical"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO8verticalyA2CmF"
         },
         {
           "declaration": "struct LumenBoxPlotStatisticLabels",
@@ -46382,6 +48036,32 @@
             "init(tone:padding:radius:material:content:)"
           ],
           "precise": "s:7LumenUI0A7SurfaceV4tone7padding6radius8material7contentACyxGAA0aC4ToneO_AA0aC7PaddingOAA0aC6RadiusOAA0aC8MaterialOxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenTreemap",
+          "kind": "swift.struct",
+          "path": [
+            "LumenTreemap"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTreemap",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], description: String? = nil, emptyLabel: String = \"No data to show.\", height: CGFloat = 220, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTreemap",
+            "init(label:data:description:emptyLabel:height:labels:)"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV5label4data11description10emptyLabel6height6labelsACSS_SayAA0A12SummaryDatumVGSSSgSS14CoreFoundation7CGFloatVAA0A11ChartLabelsVtcfc"
         },
         {
           "declaration": "struct LumenTreeRow",
@@ -48740,6 +50420,32 @@
           "precise": "s:7LumenUI0A10ChoiceListV6legend7contentACyxGAA0A11TextContentO_xyXEtcfc"
         },
         {
+          "declaration": "@MainActor struct LumenColorScale",
+          "kind": "swift.struct",
+          "path": [
+            "LumenColorScale"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenColorScale",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, stops: [LumenColorScaleStop], emptyLabel: String = \"This scale needs two or more valid colors.\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScale",
+            "init(label:stops:emptyLabel:)"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV5label5stops10emptyLabelACSS_SayAA0acD4StopVGSStcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenComboChart",
           "kind": "swift.struct",
           "path": [
@@ -48764,6 +50470,32 @@
             "init(label:series:heading:description:summary:labels:showData:selection:)"
           ],
           "precise": "s:7LumenUI0A10ComboChartV5label6series7heading11description7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgA2oA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDataLegend",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDataLegend"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegend",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, items: [LumenDataLegendItem], orientation: LumenDataLegendOrientation = .vertical, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegend",
+            "init(label:items:orientation:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV5label5items11orientation6labelsACSS_SayAA0acD4ItemVGAA0acD11OrientationOAA0A11ChartLabelsVtcfc"
         },
         {
           "declaration": "@MainActor struct LumenDialogForm<Fields> where Fields : View",
@@ -49278,6 +51010,32 @@
           "precise": "s:7LumenUI0A10FormStatusO9succeededyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenGaugeChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenGaugeChart"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenGaugeChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, range: ClosedRange<Double> = 0...100, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenGaugeChart",
+            "init(label:value:range:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV5label5value5range4tone11formatValue17notAvailableLabelACSS_SdSNySdGAA0aD4ToneOSSSdcSgSStcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenIconButton",
           "kind": "swift.struct",
           "path": [
@@ -49632,6 +51390,32 @@
           "precise": "s:7LumenUI0A10NamedThemeV9santi020kACvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenRadarChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenRadarChart"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenRadarChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], max: Double? = nil, description: String? = nil, emptyLabel: String = \"Not enough data to draw this chart.\", tone: LumenChartTone = .series1, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadarChart",
+            "init(label:data:max:description:emptyLabel:tone:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV5label4data3max11description10emptyLabel4tone6labelsACSS_SayAA0A12SummaryDatumVGSdSgSSSgSSAA0aD4ToneOAA0aD6LabelsVtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenRadioGroup<Value> where Value : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -49744,6 +51528,94 @@
             "label"
           ],
           "precise": "s:7LumenUI0A10RangeDatumV5labelSSSgvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenSlopeChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSlopeChart"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSlopeDatum], domain: ClosedRange<Double>? = nil, description: String? = nil, beforeLabel: String = \"Before\", afterLabel: String = \"After\", showLegend: Bool = true, height: CGFloat = 200, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlopeChart",
+            "init(label:data:domain:description:beforeLabel:afterLabel:showLegend:height:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV5label4data6domain11description11beforeLabel05afterJ010showLegend6height6labelsACSS_SayAA0aC5DatumVGSNySdGSgSSSgS2SSb14CoreFoundation7CGFloatVAA0aD6LabelsVtcfc"
+        },
+        {
+          "declaration": "struct LumenSlopeDatum",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSlopeDatum"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV"
+        },
+        {
+          "declaration": "init(_ label: String, before: Double?, after: Double?, tone: LumenChartTone? = nil, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlopeDatum",
+            "init(_:before:after:tone:id:)"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV_6before5after4tone2idACSS_SdSgAhA0A9ChartToneOSgSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let after: Double?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "after"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV5afterSdSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV5labelSSvp"
+        },
+        {
+          "declaration": "let before: Double?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "before"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV6beforeSdSgvp"
         },
         {
           "declaration": "enum LumenTableModel",
@@ -52356,6 +54228,32 @@
           "precise": "s:7LumenUI0A11TreeGridRowV6recordAA0acD6RecordVvp"
         },
         {
+          "declaration": "@MainActor struct LumenWaffleChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenWaffleChart"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenWaffleChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], total: Double? = nil, description: String? = nil, remainderLabel: String = \"Remaining\", showLegend: Bool = true, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenWaffleChart",
+            "init(label:data:total:description:remainderLabel:showLegend:labels:)"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV5label4data5total11description14remainderLabel10showLegend6labelsACSS_SayAA0A12SummaryDatumVGSdSgSSSgSSSbAA0aD6LabelsVtcfc"
+        },
+        {
           "declaration": "struct LumenActiveFilter",
           "kind": "swift.struct",
           "path": [
@@ -53634,6 +55532,41 @@
           "precise": "s:7LumenUI0A12PresetColorsO9glassDark0A6Tokens0A12ColorPaletteVvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenProgressRing",
+          "kind": "swift.struct",
+          "path": [
+            "LumenProgressRing"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenProgressRing",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, max: Double, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgressRing",
+            "init(label:value:max:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV5label5value3max4tone11formatValue17notAvailableLabelACSS_S2dAA0A9ChartToneOSSSdcSgSStcfc"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, range: ClosedRange<Double> = 0...100, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgressRing",
+            "init(label:value:range:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV5label5value5range4tone11formatValue17notAvailableLabelACSS_SdSNySdGAA0A9ChartToneOSSSdcSgSStcfc"
+        },
+        {
           "declaration": "struct LumenQRCodeMatrix",
           "kind": "swift.struct",
           "path": [
@@ -53886,6 +55819,59 @@
             "streaming"
           ],
           "precise": "s:7LumenUI0A12StreamStatusO9streamingyA2CmF"
+        },
+        {
+          "declaration": "struct LumenSummaryDatum",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSummaryDatum"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV"
+        },
+        {
+          "declaration": "init(_ label: String, value: Double, tone: LumenChartTone? = nil, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSummaryDatum",
+            "init(_:value:tone:id:)"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV_5value4tone2idACSS_SdAA0A9ChartToneOSgSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV5labelSSvp"
+        },
+        {
+          "declaration": "let value: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV5valueSdvp"
         },
         {
           "declaration": "@MainActor struct LumenTabAccessory<Expanded, Compact> where Expanded : View, Compact : View",
@@ -56560,6 +58546,32 @@
           "precise": "s:7LumenUI0A14ChartSelectionV8seriesIDSSvp"
         },
         {
+          "declaration": "struct LumenColorScaleStop",
+          "kind": "swift.struct",
+          "path": [
+            "LumenColorScaleStop"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV"
+        },
+        {
+          "declaration": "init(_ label: String, tone: LumenChartTone)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScaleStop",
+            "init(_:tone:)"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV_4toneACSS_AA0A9ChartToneOtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, color: Color)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScaleStop",
+            "init(_:color:)"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV_5colorACSS_05SwiftB00C0Vtcfc"
+        },
+        {
           "declaration": "enum LumenControlDensity",
           "kind": "swift.enum",
           "path": [
@@ -56593,6 +58605,86 @@
             "regular"
           ],
           "precise": "s:7LumenUI0A14ControlDensityO7regularyA2CmF"
+        },
+        {
+          "declaration": "struct LumenDataLegendItem",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDataLegendItem"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV"
+        },
+        {
+          "declaration": "init(_ label: String, text: String, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:text:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_4text4tone5muted2idACSS_SSAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, value: LumenDataLegendValue, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:value:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_5value4tone5muted2idACSS_AA0acD5ValueOAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, value: Double?, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:value:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_5value4tone5muted2idACSS_SdSgAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5labelSSvp"
+        },
+        {
+          "declaration": "let muted: Bool",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "muted"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5mutedSbvp"
+        },
+        {
+          "declaration": "let value: LumenDataLegendValue",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5valueAA0acD5ValueOvp"
         },
         {
           "declaration": "@MainActor struct LumenDateRangeField",
@@ -57832,6 +59924,41 @@
             "reference"
           ],
           "precise": "s:7LumenUI0A15ComparisonDatumV9referenceSdSgvp"
+        },
+        {
+          "declaration": "enum LumenDataLegendValue",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDataLegendValue"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO"
+        },
+        {
+          "declaration": "case text(String)",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "text(_:)"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO4textyACSScACmF"
+        },
+        {
+          "declaration": "case number(Double)",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "number(_:)"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO6numberyACSdcACmF"
+        },
+        {
+          "declaration": "case missing",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "missing"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO7missingyA2CmF"
         },
         {
           "declaration": "enum LumenDateFieldBounds",
@@ -60485,6 +62612,41 @@
           "precise": "s:7LumenUI0A18WatchProgressValueV8fractionSdvp"
         },
         {
+          "declaration": "enum LumenComparisonDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenComparisonDirection"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO"
+        },
+        {
+          "declaration": "case lower",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "lower"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO5loweryA2CmF"
+        },
+        {
+          "declaration": "case higher",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "higher"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO6higheryA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO7neutralyA2CmF"
+        },
+        {
           "declaration": "enum LumenDateFieldComponents",
           "kind": "swift.enum",
           "path": [
@@ -61210,6 +63372,32 @@
           "precise": "s:7LumenUI0A20MediaThumbnailActionV5labelSSvp"
         },
         {
+          "declaration": "@MainActor struct LumenMetricComparisonCard",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMetricComparisonCard"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMetricComparisonCard",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, previous: Double, previousLabel: String, better: LumenComparisonDirection = .neutral, formatValue: ((Double) -> String)? = nil, unchangedLabel: String = \"No change\", density: LumenStatDensity = .default)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMetricComparisonCard",
+            "init(label:value:previous:previousLabel:better:formatValue:unchangedLabel:density:)"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV5label5value8previous0H5Label6better11formatValue09unchangedI07densityACSS_S2dSSAA0aD9DirectionOSSSdcSgSSAA0A11StatDensityOtcfc"
+        },
+        {
           "declaration": "enum LumenSelectionCardVariant",
           "kind": "swift.enum",
           "path": [
@@ -61278,6 +63466,32 @@
             "odometer"
           ],
           "precise": "s:7LumenUI0A21AnimatedNumberVariantO8odometeryA2CmF"
+        },
+        {
+          "declaration": "enum LumenDataLegendOrientation",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDataLegendOrientation"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO"
+        },
+        {
+          "declaration": "case horizontal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendOrientation",
+            "horizontal"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO10horizontalyA2CmF"
+        },
+        {
+          "declaration": "case vertical",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendOrientation",
+            "vertical"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO8verticalyA2CmF"
         },
         {
           "declaration": "enum LumenImageComparisonHandle",
@@ -63454,6 +65668,32 @@
             "body"
           ],
           "precise": "s:7LumenUI0A7TooltipV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenTreemap",
+          "kind": "swift.struct",
+          "path": [
+            "LumenTreemap"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTreemap",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], description: String? = nil, emptyLabel: String = \"No data to show.\", height: CGFloat = 220, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTreemap",
+            "init(label:data:description:emptyLabel:height:labels:)"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV5label4data11description10emptyLabel6height6labelsACSS_SayAA0A12SummaryDatumVGSSSgSS14CoreFoundation7CGFloatVAA0A11ChartLabelsVtcfc"
         },
         {
           "declaration": "struct LumenTreeRow",
@@ -66598,6 +68838,32 @@
           "precise": "s:7LumenUI0A10ChartDatumV9toneLabelSSSgvp"
         },
         {
+          "declaration": "@MainActor struct LumenColorScale",
+          "kind": "swift.struct",
+          "path": [
+            "LumenColorScale"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenColorScale",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, stops: [LumenColorScaleStop], emptyLabel: String = \"This scale needs two or more valid colors.\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScale",
+            "init(label:stops:emptyLabel:)"
+          ],
+          "precise": "s:7LumenUI0A10ColorScaleV5label5stops10emptyLabelACSS_SayAA0acD4StopVGSStcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenComboChart",
           "kind": "swift.struct",
           "path": [
@@ -66622,6 +68888,32 @@
             "init(label:series:heading:description:summary:labels:showData:selection:)"
           ],
           "precise": "s:7LumenUI0A10ComboChartV5label6series7heading11description7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgA2oA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDataLegend",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDataLegend"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegend",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, items: [LumenDataLegendItem], orientation: LumenDataLegendOrientation = .vertical, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegend",
+            "init(label:items:orientation:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10DataLegendV5label5items11orientation6labelsACSS_SayAA0acD4ItemVGAA0acD11OrientationOAA0A11ChartLabelsVtcfc"
         },
         {
           "declaration": "enum LumenDotDensity",
@@ -66985,6 +69277,32 @@
           "precise": "s:7LumenUI0A10FormStatusO9succeededyA2CmF"
         },
         {
+          "declaration": "@MainActor struct LumenGaugeChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenGaugeChart"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenGaugeChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, range: ClosedRange<Double> = 0...100, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenGaugeChart",
+            "init(label:value:range:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A10GaugeChartV5label5value5range4tone11formatValue17notAvailableLabelACSS_SdSNySdGAA0aD4ToneOSSSdcSgSStcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenIconButton",
           "kind": "swift.struct",
           "path": [
@@ -67260,6 +69578,32 @@
           "precise": "s:7LumenUI0A10NamedThemeV9santi020kACvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenRadarChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenRadarChart"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenRadarChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], max: Double? = nil, description: String? = nil, emptyLabel: String = \"Not enough data to draw this chart.\", tone: LumenChartTone = .series1, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadarChart",
+            "init(label:data:max:description:emptyLabel:tone:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10RadarChartV5label4data3max11description10emptyLabel4tone6labelsACSS_SayAA0A12SummaryDatumVGSdSgSSSgSSAA0aD4ToneOAA0aD6LabelsVtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenRadioGroup<Value> where Value : Hashable",
           "kind": "swift.struct",
           "path": [
@@ -67372,6 +69716,94 @@
             "label"
           ],
           "precise": "s:7LumenUI0A10RangeDatumV5labelSSSgvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenSlopeChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSlopeChart"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSlopeDatum], domain: ClosedRange<Double>? = nil, description: String? = nil, beforeLabel: String = \"Before\", afterLabel: String = \"After\", showLegend: Bool = true, height: CGFloat = 200, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlopeChart",
+            "init(label:data:domain:description:beforeLabel:afterLabel:showLegend:height:labels:)"
+          ],
+          "precise": "s:7LumenUI0A10SlopeChartV5label4data6domain11description11beforeLabel05afterJ010showLegend6height6labelsACSS_SayAA0aC5DatumVGSNySdGSgSSSgS2SSb14CoreFoundation7CGFloatVAA0aD6LabelsVtcfc"
+        },
+        {
+          "declaration": "struct LumenSlopeDatum",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSlopeDatum"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV"
+        },
+        {
+          "declaration": "init(_ label: String, before: Double?, after: Double?, tone: LumenChartTone? = nil, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlopeDatum",
+            "init(_:before:after:tone:id:)"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV_6before5after4tone2idACSS_SdSgAhA0A9ChartToneOSgSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let after: Double?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "after"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV5afterSdSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV5labelSSvp"
+        },
+        {
+          "declaration": "let before: Double?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSlopeDatum",
+            "before"
+          ],
+          "precise": "s:7LumenUI0A10SlopeDatumV6beforeSdSgvp"
         },
         {
           "declaration": "struct LumenTextStyles",
@@ -69417,6 +71849,32 @@
           "precise": "s:7LumenUI0A11ToastActionV6actionyyYbScMYccvp"
         },
         {
+          "declaration": "@MainActor struct LumenWaffleChart",
+          "kind": "swift.struct",
+          "path": [
+            "LumenWaffleChart"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenWaffleChart",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], total: Double? = nil, description: String? = nil, remainderLabel: String = \"Remaining\", showLegend: Bool = true, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenWaffleChart",
+            "init(label:data:total:description:remainderLabel:showLegend:labels:)"
+          ],
+          "precise": "s:7LumenUI0A11WaffleChartV5label4data5total11description14remainderLabel10showLegend6labelsACSS_SayAA0A12SummaryDatumVGSdSgSSSgSSSbAA0aD6LabelsVtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenWatchMetric",
           "kind": "swift.struct",
           "path": [
@@ -70351,6 +72809,41 @@
           "precise": "s:7LumenUI0A12PresetColorsO9glassDark0A6Tokens0A12ColorPaletteVvpZ"
         },
         {
+          "declaration": "@MainActor struct LumenProgressRing",
+          "kind": "swift.struct",
+          "path": [
+            "LumenProgressRing"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenProgressRing",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, max: Double, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgressRing",
+            "init(label:value:max:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV5label5value3max4tone11formatValue17notAvailableLabelACSS_S2dAA0A9ChartToneOSSSdcSgSStcfc"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, range: ClosedRange<Double> = 0...100, tone: LumenChartTone = .series1, formatValue: ((Double) -> String)? = nil, notAvailableLabel: String = \"Not available\")",
+          "kind": "swift.init",
+          "path": [
+            "LumenProgressRing",
+            "init(label:value:range:tone:formatValue:notAvailableLabel:)"
+          ],
+          "precise": "s:7LumenUI0A12ProgressRingV5label5value5range4tone11formatValue17notAvailableLabelACSS_SdSNySdGAA0A9ChartToneOSSSdcSgSStcfc"
+        },
+        {
           "declaration": "struct LumenRichTextSpan",
           "kind": "swift.struct",
           "path": [
@@ -70507,6 +73000,59 @@
             "streaming"
           ],
           "precise": "s:7LumenUI0A12StreamStatusO9streamingyA2CmF"
+        },
+        {
+          "declaration": "struct LumenSummaryDatum",
+          "kind": "swift.struct",
+          "path": [
+            "LumenSummaryDatum"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV"
+        },
+        {
+          "declaration": "init(_ label: String, value: Double, tone: LumenChartTone? = nil, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSummaryDatum",
+            "init(_:value:tone:id:)"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV_5value4tone2idACSS_SdAA0A9ChartToneOSgSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV5labelSSvp"
+        },
+        {
+          "declaration": "let value: Double",
+          "kind": "swift.property",
+          "path": [
+            "LumenSummaryDatum",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A12SummaryDatumV5valueSdvp"
         },
         {
           "declaration": "@MainActor struct LumenTabAccessory<Expanded, Compact> where Expanded : View, Compact : View",
@@ -72673,6 +75219,32 @@
           "precise": "s:7LumenUI0A14ChartSelectionV8seriesIDSSvp"
         },
         {
+          "declaration": "struct LumenColorScaleStop",
+          "kind": "swift.struct",
+          "path": [
+            "LumenColorScaleStop"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV"
+        },
+        {
+          "declaration": "init(_ label: String, tone: LumenChartTone)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScaleStop",
+            "init(_:tone:)"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV_4toneACSS_AA0A9ChartToneOtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, color: Color)",
+          "kind": "swift.init",
+          "path": [
+            "LumenColorScaleStop",
+            "init(_:color:)"
+          ],
+          "precise": "s:7LumenUI0A14ColorScaleStopV_5colorACSS_05SwiftB00C0Vtcfc"
+        },
+        {
           "declaration": "enum LumenControlDensity",
           "kind": "swift.enum",
           "path": [
@@ -72706,6 +75278,86 @@
             "regular"
           ],
           "precise": "s:7LumenUI0A14ControlDensityO7regularyA2CmF"
+        },
+        {
+          "declaration": "struct LumenDataLegendItem",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDataLegendItem"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV"
+        },
+        {
+          "declaration": "init(_ label: String, text: String, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:text:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_4text4tone5muted2idACSS_SSAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, value: LumenDataLegendValue, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:value:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_5value4tone5muted2idACSS_AA0acD5ValueOAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "init(_ label: String, value: Double?, tone: LumenChartTone? = nil, muted: Bool = false, id: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDataLegendItem",
+            "init(_:value:tone:muted:id:)"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV_5value4tone5muted2idACSS_SdSgAA0A9ChartToneOSgSbSSSgtcfc"
+        },
+        {
+          "declaration": "let id: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "id"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV2idSSvp"
+        },
+        {
+          "declaration": "let tone: LumenChartTone?",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "tone"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV4toneAA0A9ChartToneOSgvp"
+        },
+        {
+          "declaration": "let label: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "label"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5labelSSvp"
+        },
+        {
+          "declaration": "let muted: Bool",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "muted"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5mutedSbvp"
+        },
+        {
+          "declaration": "let value: LumenDataLegendValue",
+          "kind": "swift.property",
+          "path": [
+            "LumenDataLegendItem",
+            "value"
+          ],
+          "precise": "s:7LumenUI0A14DataLegendItemV5valueAA0acD5ValueOvp"
         },
         {
           "declaration": "enum LumenDotStatusState",
@@ -73533,6 +76185,41 @@
             "reference"
           ],
           "precise": "s:7LumenUI0A15ComparisonDatumV9referenceSdSgvp"
+        },
+        {
+          "declaration": "enum LumenDataLegendValue",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDataLegendValue"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO"
+        },
+        {
+          "declaration": "case text(String)",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "text(_:)"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO4textyACSScACmF"
+        },
+        {
+          "declaration": "case number(Double)",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "number(_:)"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO6numberyACSdcACmF"
+        },
+        {
+          "declaration": "case missing",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendValue",
+            "missing"
+          ],
+          "precise": "s:7LumenUI0A15DataLegendValueO7missingyA2CmF"
         },
         {
           "declaration": "@MainActor struct LumenIconButtonStyle",
@@ -75490,6 +78177,41 @@
           "precise": "s:7LumenUI0A18WatchProgressValueV8fractionSdvp"
         },
         {
+          "declaration": "enum LumenComparisonDirection",
+          "kind": "swift.enum",
+          "path": [
+            "LumenComparisonDirection"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO"
+        },
+        {
+          "declaration": "case lower",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "lower"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO5loweryA2CmF"
+        },
+        {
+          "declaration": "case higher",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "higher"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO6higheryA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenComparisonDirection",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A19ComparisonDirectionO7neutralyA2CmF"
+        },
+        {
           "declaration": "struct LumenMediaThumbnailScore",
           "kind": "swift.struct",
           "path": [
@@ -75870,6 +78592,32 @@
           "precise": "s:7LumenUI0A20MediaThumbnailActionV5labelSSvp"
         },
         {
+          "declaration": "@MainActor struct LumenMetricComparisonCard",
+          "kind": "swift.struct",
+          "path": [
+            "LumenMetricComparisonCard"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenMetricComparisonCard",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, value: Double, previous: Double, previousLabel: String, better: LumenComparisonDirection = .neutral, formatValue: ((Double) -> String)? = nil, unchangedLabel: String = \"No change\", density: LumenStatDensity = .default)",
+          "kind": "swift.init",
+          "path": [
+            "LumenMetricComparisonCard",
+            "init(label:value:previous:previousLabel:better:formatValue:unchangedLabel:density:)"
+          ],
+          "precise": "s:7LumenUI0A20MetricComparisonCardV5label5value8previous0H5Label6better11formatValue09unchangedI07densityACSS_S2dSSAA0aD9DirectionOSSSdcSgSSAA0A11StatDensityOtcfc"
+        },
+        {
           "declaration": "enum LumenAnimatedNumberVariant",
           "kind": "swift.enum",
           "path": [
@@ -75894,6 +78642,32 @@
             "odometer"
           ],
           "precise": "s:7LumenUI0A21AnimatedNumberVariantO8odometeryA2CmF"
+        },
+        {
+          "declaration": "enum LumenDataLegendOrientation",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDataLegendOrientation"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO"
+        },
+        {
+          "declaration": "case horizontal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendOrientation",
+            "horizontal"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO10horizontalyA2CmF"
+        },
+        {
+          "declaration": "case vertical",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDataLegendOrientation",
+            "vertical"
+          ],
+          "precise": "s:7LumenUI0A21DataLegendOrientationO8verticalyA2CmF"
         },
         {
           "declaration": "struct LumenBoxPlotStatisticLabels",
@@ -77475,6 +80249,32 @@
             "init(tone:padding:radius:material:content:)"
           ],
           "precise": "s:7LumenUI0A7SurfaceV4tone7padding6radius8material7contentACyxGAA0aC4ToneO_AA0aC7PaddingOAA0aC6RadiusOAA0aC8MaterialOxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenTreemap",
+          "kind": "swift.struct",
+          "path": [
+            "LumenTreemap"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTreemap",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(label: String, data: [LumenSummaryDatum], description: String? = nil, emptyLabel: String = \"No data to show.\", height: CGFloat = 220, labels: LumenChartLabels = .english)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTreemap",
+            "init(label:data:description:emptyLabel:height:labels:)"
+          ],
+          "precise": "s:7LumenUI0A7TreemapV5label4data11description10emptyLabel6height6labelsACSS_SayAA0A12SummaryDatumVGSSSgSS14CoreFoundation7CGFloatVAA0A11ChartLabelsVtcfc"
         },
         {
           "declaration": "struct LumenTreeRow",

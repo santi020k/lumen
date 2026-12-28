@@ -9,7 +9,7 @@ use crate::inputs::number_field_host::use_scripting;
 use crate::theme::ThemeContext;
 
 #[derive(Clone, Copy)]
-pub(super) struct NativeChartPaints {
+pub(crate) struct NativeChartPaints {
     palette: &'static Paints,
     custom: Option<ThemeContext>,
     tone: ChartTone,
@@ -17,7 +17,7 @@ pub(super) struct NativeChartPaints {
 
 /// Keep web/SSR SVG markup unchanged. On Native, react to the nearest `LumenTheme` just as the
 /// outside CSS does. Custom CSS variables cannot be read from Blitz's computed style yet.
-pub(super) fn use_native_chart_paints(tone: ChartTone) -> Option<NativeChartPaints> {
+pub(crate) fn use_native_chart_paints(tone: ChartTone) -> Option<NativeChartPaints> {
     if use_scripting() != Some(false) {
         return None;
     }
@@ -73,6 +73,42 @@ pub(super) fn line_attributes(
 impl NativeChartPaints {
     fn color(self, role: &str) -> Option<[f64; 3]> {
         self.custom?.0.peek().colors.get(role).copied()
+    }
+
+    /// The literal color of a tone, with the nearest custom `LumenTheme` palette applied.
+    pub(crate) fn tone_color(self, tone: ChartTone) -> Option<String> {
+        let (_, color) = self
+            .palette
+            .tones
+            .iter()
+            .find(|(name, _)| *name == tone.as_str())?;
+        let override_color = self.custom.and_then(|_| {
+            let key = match tone {
+                ChartTone::Neutral => "ink-soft".to_owned(),
+                other if other.as_str().starts_with("series-") => {
+                    format!("chart-{}", other.as_str())
+                }
+                other => other.as_str().to_owned(),
+            };
+            self.color(&key)
+                .map(|[r, g, b]| format!("rgb({r},{g},{b})"))
+        });
+        Some(override_color.unwrap_or_else(|| (*color).to_owned()))
+    }
+
+    /// One literal paint of a canonical chart part, such as the `surface` fill of `line-point`.
+    /// `currentColor` resolves to the paints' own tone.
+    pub(crate) fn part_paint(self, part: &str, attribute: &str) -> Option<String> {
+        let (_, entries) = self.palette.parts.iter().find(|(name, _)| *name == part)?;
+        let (_, value) = entries.iter().find(|(name, _)| *name == attribute)?;
+        if let Some(paint) = self.part_color(part, attribute) {
+            return Some(paint);
+        }
+        if value.contains("currentColor") {
+            let color = self.tone_color(self.tone)?;
+            return Some(value.replace("currentColor", &color));
+        }
+        Some((*value).to_owned())
     }
 
     fn part_color(self, part: &str, attribute: &str) -> Option<String> {
@@ -131,34 +167,18 @@ pub(super) fn paint_attributes(
         return Vec::new();
     };
     let tone = tone.unwrap_or(paints.tone);
-    let Some((_, color)) = paints
-        .palette
-        .tones
-        .iter()
-        .find(|(name, _)| *name == tone.as_str())
-    else {
+    let Some(color) = paints.tone_color(tone) else {
         return Vec::new();
     };
     let Some((_, entries)) = paints.palette.parts.iter().find(|(name, _)| *name == part) else {
         return Vec::new();
     };
-    let override_color = paints.custom.and_then(|_| {
-        let key = match tone {
-            ChartTone::Neutral => "ink-soft".to_owned(),
-            other if other.as_str().starts_with("series-") => format!("chart-{}", other.as_str()),
-            other => other.as_str().to_owned(),
-        };
-        paints
-            .color(&key)
-            .map(|[r, g, b]| format!("rgb({r},{g},{b})"))
-    });
-    let color = override_color.as_deref().unwrap_or(color);
     entries
         .iter()
         .map(|(name, value)| {
             let paint = paints
                 .part_color(part, name)
-                .unwrap_or_else(|| value.replace("currentColor", color));
+                .unwrap_or_else(|| value.replace("currentColor", &color));
             Attribute::new(name, paint, None, false)
         })
         .collect()

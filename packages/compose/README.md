@@ -1278,6 +1278,56 @@ Use `LollipopChart` for zero-based rankings and `DumbbellChart` for paired measu
 nullable `value`, optional nullable `reference`, and optional `tone`. Both charts preserve missing
 values and expose exact data. See the [shared visualization contract](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md#rankings-and-paired-comparisons).
 
+### Summary charts
+
+Nine static dashboard summaries match the Astro `summary-charts` entry point. Each shows a visible
+title, readable values and themed chart tones, and reports empty or invalid data instead of drawing.
+
+```kotlin
+val channels = listOf(
+    LumenSummaryDatum("Search", 48.0),
+    LumenSummaryDatum("Direct", 32.0),
+    LumenSummaryDatum("Referral", 20.0)
+)
+
+LumenWaffleChart("Visits per 100", channels)
+LumenTreemap("Traffic sources", channels)
+LumenDataLegend("Visits", channels.map { LumenDataLegendItem(it.label, it.value) },
+    orientation = LumenDataLegendOrientation.Horizontal)
+LumenSlopeChart("Weekly visits", listOf(
+    LumenSlopeDatum("Search", before = 38.0, after = 48.0),
+    LumenSlopeDatum("Direct", before = 42.0, after = 32.0)
+))
+LumenRadarChart("Review scores", listOf(
+    LumenSummaryDatum("Speed", 4.0), LumenSummaryDatum("Quality", 5.0), LumenSummaryDatum("Cost", 3.0)
+), max = 5.0)
+LumenColorScale("Load", listOf(
+    LumenColorScaleStop("Low", LumenChartTone.Success),
+    LumenColorScaleStop("High", LumenChartTone.Danger)
+))
+LumenGaugeChart("Storage used", value = 64.0)
+LumenProgressRing("Completed", value = 18.0, max = 24.0)
+LumenMetricComparisonCard("Reviews", value = 18.0, previous = 14.0, previousLabel = "Last week",
+    improvement = LumenMetricImprovement.Higher)
+```
+
+- `LumenWaffleChart` assigns 100 cells by share. Set `total` above the sum for an unfilled
+  remainder. `LumenTreemap` sizes tiles by positive value and numbers them to match its legend.
+  Both reject negative, non-finite or unlabeled values.
+- `LumenSlopeChart` uses one shared domain; a `domain` that would clip a value is invalid. Pass
+  `null` for an unavailable endpoint. `LumenRadarChart` needs three or more spokes and clamps
+  values to `0..max` (default 100).
+- `LumenDataLegend` shows `text`, a formatted finite `value`, or `labels.notAvailable`.
+  `LumenColorScale` spaces two or more stops evenly; a stop takes a theme tone or a `Color`.
+- `LumenGaugeChart` and `LumenProgressRing` default to 0–100, clamp values, and show the
+  percentage of the range. Pass `formatValue` for a short reading in the original units. TalkBack
+  reads the label, the reading and the progress range.
+- `LumenMetricComparisonCard` shows the signed difference from `previous` in a `LumenStat`.
+  `improvement` colors it as success or danger; the default is neutral. Missing values read
+  `labels.notAvailable`.
+- Values use `labels.formatValue`; pass `LumenChartLabels` to localize the empty, invalid and
+  unavailable messages.
+
 `LumenRangeSlider` provides a controlled numeric interval with independently named endpoints,
 localized value formatting, and disabled/read-only protection. See the
 [native range-filter contract](https://github.com/santi020k/lumen/blob/main/docs/native-components.md#native-range-filters) for each

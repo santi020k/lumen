@@ -1,9 +1,8 @@
 ---
 import '../styles/foundation.css'
 
+import { createRadarGeometry, defaultSummaryFormat, type LumenSummaryDatum } from '@santi020k/lumen-core/summary-charts'
 import type { HTMLAttributes } from 'astro/types'
-
-import { createRadarGeometry, defaultSummaryFormat, type LumenSummaryDatum } from '../internal/radar-treemap.js'
 
 interface Props extends HTMLAttributes<'figure'> {
   /** Visible chart title; also names the value list. */

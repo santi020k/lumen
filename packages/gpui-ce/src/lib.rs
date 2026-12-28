@@ -20,6 +20,9 @@
 //! - The [`ai`] widgets ([`Reasoning`], [`ToolActivity`], [`ApprovalCard`], [`StreamMessage`],
 //!   [`PromptComposer`]) and [`Stat`] match Lumen's web, Dioxus, `lumen-gpui`, and native
 //!   contracts.
+//! - Summary charts ([`WaffleChart`], [`SlopeChart`], [`DataLegend`], [`RadarChart`],
+//!   [`Treemap`], [`ColorScale`], [`GaugeChart`], [`ProgressRing`], [`MetricComparisonCard`])
+//!   draw proportional dashboard visuals with visible, accessible values.
 //!
 //! Every control has an accessible name, role, and state, works from the keyboard, and shows a
 //! focus ring during keyboard navigation.
@@ -72,6 +75,9 @@ mod icon;
 mod picker;
 mod spinner;
 mod stat;
+mod summary_charts;
+mod summary_charts_model;
+mod summary_charts_view;
 mod theme;
 
 use gpui::{App, Div, InteractiveElement as _, KeyBinding, Styled as _, div};
@@ -101,6 +107,13 @@ pub use icon::LumenIcon;
 pub use picker::LumenThemePicker;
 pub use spinner::Spinner;
 pub use stat::{Stat, StatTone, StatTrendTone, StatVariant};
+pub use summary_charts_model::{
+    ChartTone, LegendItem, LegendValue, MetricBetter, SlopeDatum, SummaryDatum,
+};
+pub use summary_charts_view::{
+    ColorScale, ColorScaleStop, DataLegend, GaugeChart, LegendOrientation, MetricComparisonCard,
+    ProgressRing, RadarChart, ScaleColor, SlopeChart, Treemap, WaffleChart,
+};
 pub use theme::{
     ActiveTheme, LumenColors, LumenTheme, LumenThemeSelection, apply_palette, apply_preset,
     current_theme, follow_system_appearance, scheme_for, set_preset, set_scheme, set_theme,
@@ -222,6 +235,11 @@ pub mod prelude {
         ReasoningDisclosure, Spinner, Stat, StatTone, StatTrendTone, StatVariant, StreamMessage,
         StreamMessageStatus, ToolActivity, ToolActivityStatus, apply_palette, apply_preset,
         current_theme, set_preset, set_scheme, toggle_scheme,
+    };
+    pub use crate::{
+        ChartTone, ColorScale, ColorScaleStop, DataLegend, GaugeChart, LegendItem,
+        LegendOrientation, LegendValue, MetricBetter, MetricComparisonCard, ProgressRing,
+        RadarChart, ScaleColor, SlopeChart, SlopeDatum, SummaryDatum, Treemap, WaffleChart,
     };
     pub use crate::{
         DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,

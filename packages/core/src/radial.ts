@@ -1,4 +1,4 @@
-import type { LumenChartTone } from '@santi020k/lumen-core'
+import type { LumenChartTone } from './charts.js'
 
 export interface RadialProps {
   label: string

@@ -260,6 +260,7 @@ test('Native SVG presentation attributes preserve canonical paints without selec
     assert.ok(record.colorRoles.some(([part, key, role]) => part === 'pie' && key === 'stroke' && role === 'surface'))
     assert.ok(record.colorRoles.some(([, , role, alpha]) => role === 'chart-grid' && alpha === '0.5'))
     const part = name => Object.fromEntries(record.parts.find(([key]) => key === name)?.[1] ?? [])
+    assert.match(part('summary-track').stroke, /^rgb\(/u)
     assert.deepEqual(part('sparkline-line'), {
       'vector-effect': 'non-scaling-stroke',
       'stroke-linecap': 'round',

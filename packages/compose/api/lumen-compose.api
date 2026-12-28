@@ -1210,6 +1210,23 @@ public final class com/santi020k/lumen/LumenColorPickerLabels {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/santi020k/lumen/LumenColorScaleStop {
+	public static final field $stable I
+	public synthetic fun <init> (Ljava/lang/String;Lcom/santi020k/lumen/LumenChartTone;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/santi020k/lumen/LumenChartTone;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/santi020k/lumen/LumenChartTone;
+	public final fun component3-0d7_KjU ()J
+	public final fun copy-mxwnekA (Ljava/lang/String;Lcom/santi020k/lumen/LumenChartTone;J)Lcom/santi020k/lumen/LumenColorScaleStop;
+	public static synthetic fun copy-mxwnekA$default (Lcom/santi020k/lumen/LumenColorScaleStop;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartTone;JILjava/lang/Object;)Lcom/santi020k/lumen/LumenColorScaleStop;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-0d7_KjU ()J
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getTone ()Lcom/santi020k/lumen/LumenChartTone;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/santi020k/lumen/LumenColorScheme : java/lang/Enum {
 	public static final field Dark Lcom/santi020k/lumen/LumenColorScheme;
 	public static final field Light Lcom/santi020k/lumen/LumenColorScheme;
@@ -1371,6 +1388,35 @@ public final class com/santi020k/lumen/LumenCubicBezier {
 	public final fun getY2 ()F
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/santi020k/lumen/LumenDataLegendItem {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartTone;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartTone;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Double;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lcom/santi020k/lumen/LumenChartTone;
+	public final fun component5 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartTone;Z)Lcom/santi020k/lumen/LumenDataLegendItem;
+	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenDataLegendItem;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartTone;ZILjava/lang/Object;)Lcom/santi020k/lumen/LumenDataLegendItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getMuted ()Z
+	public final fun getText ()Ljava/lang/String;
+	public final fun getTone ()Lcom/santi020k/lumen/LumenChartTone;
+	public final fun getValue ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/santi020k/lumen/LumenDataLegendOrientation : java/lang/Enum {
+	public static final field Horizontal Lcom/santi020k/lumen/LumenDataLegendOrientation;
+	public static final field Vertical Lcom/santi020k/lumen/LumenDataLegendOrientation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenDataLegendOrientation;
+	public static fun values ()[Lcom/santi020k/lumen/LumenDataLegendOrientation;
 }
 
 public final class com/santi020k/lumen/LumenDateRangeSelection {
@@ -2329,6 +2375,15 @@ public final class com/santi020k/lumen/LumenMessageSender : java/lang/Enum {
 	public static fun values ()[Lcom/santi020k/lumen/LumenMessageSender;
 }
 
+public final class com/santi020k/lumen/LumenMetricImprovement : java/lang/Enum {
+	public static final field Higher Lcom/santi020k/lumen/LumenMetricImprovement;
+	public static final field Lower Lcom/santi020k/lumen/LumenMetricImprovement;
+	public static final field Neutral Lcom/santi020k/lumen/LumenMetricImprovement;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenMetricImprovement;
+	public static fun values ()[Lcom/santi020k/lumen/LumenMetricImprovement;
+}
+
 public final class com/santi020k/lumen/LumenMetricTone : java/lang/Enum {
 	public static final field Accent Lcom/santi020k/lumen/LumenMetricTone;
 	public static final field Brand Lcom/santi020k/lumen/LumenMetricTone;
@@ -2967,6 +3022,25 @@ public final class com/santi020k/lumen/LumenSliderPrecision {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/santi020k/lumen/LumenSlopeDatum {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Double;Lcom/santi020k/lumen/LumenChartTone;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Double;Lcom/santi020k/lumen/LumenChartTone;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Double;
+	public final fun component3 ()Ljava/lang/Double;
+	public final fun component4 ()Lcom/santi020k/lumen/LumenChartTone;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Double;Lcom/santi020k/lumen/LumenChartTone;)Lcom/santi020k/lumen/LumenSlopeDatum;
+	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenSlopeDatum;Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Double;Lcom/santi020k/lumen/LumenChartTone;ILjava/lang/Object;)Lcom/santi020k/lumen/LumenSlopeDatum;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAfter ()Ljava/lang/Double;
+	public final fun getBefore ()Ljava/lang/Double;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getTone ()Lcom/santi020k/lumen/LumenChartTone;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/santi020k/lumen/LumenSpacing {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/santi020k/lumen/LumenSpacing;
@@ -3130,6 +3204,23 @@ public final class com/santi020k/lumen/LumenStreamStatus : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenStreamStatus;
 	public static fun values ()[Lcom/santi020k/lumen/LumenStreamStatus;
+}
+
+public final class com/santi020k/lumen/LumenSummaryDatum {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;DLcom/santi020k/lumen/LumenChartTone;)V
+	public synthetic fun <init> (Ljava/lang/String;DLcom/santi020k/lumen/LumenChartTone;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()D
+	public final fun component3 ()Lcom/santi020k/lumen/LumenChartTone;
+	public final fun copy (Ljava/lang/String;DLcom/santi020k/lumen/LumenChartTone;)Lcom/santi020k/lumen/LumenSummaryDatum;
+	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenSummaryDatum;Ljava/lang/String;DLcom/santi020k/lumen/LumenChartTone;ILjava/lang/Object;)Lcom/santi020k/lumen/LumenSummaryDatum;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getTone ()Lcom/santi020k/lumen/LumenChartTone;
+	public final fun getValue ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/santi020k/lumen/LumenSurfaceMaterial : java/lang/Enum {
@@ -4225,6 +4316,18 @@ public final class com/santi020k/lumen/StructuredComponentsKt {
 	public static final fun LumenStatusBar-e5GxVWk (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenMetricTone;Lcom/santi020k/lumen/LumenIconResource;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun lumenBannerPalette (Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenBannerVariant;)Lcom/santi020k/lumen/LumenBannerPalette;
 	public static final fun lumenMetricColor (Lcom/santi020k/lumen/LumenColorPalette;Lcom/santi020k/lumen/LumenMetricTone;)J
+}
+
+public final class com/santi020k/lumen/SummaryChartComponentsKt {
+	public static final fun LumenColorScale (Ljava/lang/String;Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartLabels;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenDataLegend (Ljava/lang/String;Ljava/util/List;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenDataLegendOrientation;Lcom/santi020k/lumen/LumenChartLabels;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenGaugeChart (Ljava/lang/String;Ljava/lang/Double;Landroidx/compose/ui/Modifier;DDLcom/santi020k/lumen/LumenChartTone;Lkotlin/jvm/functions/Function1;Lcom/santi020k/lumen/LumenChartLabels;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenMetricComparisonCard (Ljava/lang/String;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/String;Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenMetricImprovement;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartLabels;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenProgressRing (Ljava/lang/String;Ljava/lang/Double;Landroidx/compose/ui/Modifier;DDLcom/santi020k/lumen/LumenChartTone;Lkotlin/jvm/functions/Function1;Lcom/santi020k/lumen/LumenChartLabels;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenRadarChart (Ljava/lang/String;Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/Double;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartTone;Lcom/santi020k/lumen/LumenChartLabels;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenSlopeChart (Ljava/lang/String;Ljava/util/List;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLcom/santi020k/lumen/LumenChartLabels;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenTreemap (Ljava/lang/String;Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartLabels;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenWaffleChart (Ljava/lang/String;Ljava/util/List;Landroidx/compose/ui/Modifier;Ljava/lang/Double;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLcom/santi020k/lumen/LumenChartLabels;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/santi020k/lumen/SwipeComponentsKt {

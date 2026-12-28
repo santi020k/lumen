@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Add WaffleChart, SlopeChart, DataLegend, RadarChart, Treemap, ColorScale, GaugeChart, ProgressRing and MetricComparisonCard with shared summary chart models.
+
 - Adapt native banners and statistics to larger text, handle pasted international phone numbers and share Spanish phone labels. Improve wearable progress and status readability.
 
 - Add optional spring feedback to buttons and icon buttons and a starting scale for entrances. Both effects respect reduced motion.
