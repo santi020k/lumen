@@ -1702,7 +1702,7 @@ export const lumenRegistry = {
         props: [
           {
             name: 'variant',
-            type: 'default | destructive | ghost | link | outline | secondary | soft | dashed | raised | wave | iris',
+            type: 'default | destructive | ghost | link | outline | secondary | soft | dashed | raised | wave | iris | orbit | shine | launch',
             default: 'default'
           },
           {

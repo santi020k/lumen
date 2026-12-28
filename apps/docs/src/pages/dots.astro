@@ -1,6 +1,7 @@
 ---
 import { Icon, Link } from '@santi020k/lumen-astro'
 import StudioRedirect from '../../../dots/src/components/StudioRedirect.astro'
+import DotCharts from '../components/DotCharts.astro'
 import DotEffects from '../components/DotEffects.astro'
 import DotStudio from '../components/DotStudio.astro'
 import DotUniverse from '../components/DotUniverse.astro'
@@ -17,10 +18,11 @@ import { dotsOrigin } from '../lib/dots-site'
       <nav aria-label="Explore dots">
         <Link href="/playground">Interaction playground</Link>
         <Link href="#universe">Component universe <Icon name="arrow-down" decorative size="sm" /></Link>
+        <Link href="#charts">Charts <Icon name="arrow-down" decorative size="sm" /></Link>
         <Link href="#effects">Effects <Icon name="arrow-down" decorative size="sm" /></Link>
       </nav>
-    <DotUniverse />
-
+      <DotUniverse />
+      <DotCharts />
       <DotEffects />
     </div>
   </main>

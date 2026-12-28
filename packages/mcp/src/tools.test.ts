@@ -363,7 +363,7 @@ describe('lumen-mcp data snapshot', () => {
     expect(button?.frameworkDetails.astro.props).toContainEqual({
       name: 'variant',
       optional: true,
-      type: "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised' | 'wave' | 'iris'"
+      type: "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised' | 'wave' | 'iris' | 'orbit' | 'shine' | 'launch'"
     })
   })
 
@@ -1928,7 +1928,7 @@ describe('Dioxus contracts', () => {
     }
   }
 
-  it('bundles a lumen-dioxus contract for every catalog component', () => {
+  it('bundles a lumen-dioxus contract for every catalog component', async () => {
     const data = loadLumenData()
     const button = resolveComponent('Button', data)?.dioxus
 
@@ -1954,11 +1954,18 @@ describe('Dioxus contracts', () => {
       language: 'rust',
       sourceFile: 'packages/dioxus/src/button.rs'
     })
+    const source = await fs.promises.readFile(new URL('../../dioxus/src/button.rs', import.meta.url), 'utf8')
+    const variants = source.split('pub enum ButtonVariant {')[1]?.split('}')[0] ?? ''
+    const names = Array.from(variants.matchAll(/^[ \t]*([A-Z][A-Za-z0-9]*),/gmu), match => match[1])
+    expect(names).toContain('Default')
+    const variant = button?.props.find(prop => prop.name === 'variant')
+    expect(variant).toMatchObject({ default: 'Default', type: 'ButtonVariant' })
+    expect(Array.from((variant?.description ?? '').matchAll(/`([^`]+)`/gu), match => match[1])).toEqual(names)
     expect(button?.props).toContainEqual({
-      default: 'Default',
-      description: '`Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, or `Link`',
-      name: 'variant',
-      type: 'ButtonVariant'
+      default: 'None',
+      description: '`Pill` for rounded ends, otherwise the theme radius',
+      name: 'shape',
+      type: 'Option<ButtonShape>'
     })
     expect(button?.example).toContain('use lumen_dioxus::prelude::*;')
     expect(button?.example).toContain('rsx!')
