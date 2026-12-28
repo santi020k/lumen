@@ -118,6 +118,8 @@ class SelectionVariantsAccessibilityTest {
             .assertHeightIsAtLeast(48.dp)
         rule.onNode(hasContentDescription("Later, 3") and hasClickAction()).assertIsNotSelected().performClick()
         rule.runOnIdle { assertEquals("later", value.value) }
+        rule.runOnIdle { style.value = LumenTabsStyle(fullWidth = false) }
+        rule.onNodeWithText("Later", useUnmergedTree = true).assertWidthIsAtLeast(16.dp)
         rule.runOnIdle { style.value = LumenTabsStyle(fullWidth = true) }
         rule.onNodeWithText("Inbox").assertHeightIsAtLeast(48.dp).performClick()
         rule.runOnIdle { assertEquals("inbox", value.value) }
