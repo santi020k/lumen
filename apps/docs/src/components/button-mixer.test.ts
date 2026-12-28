@@ -1,6 +1,23 @@
 import { expect, test } from 'vitest'
 
-import { initialSettings, mix, presets } from './button-mixer'
+import {
+  type Design,
+  initialDesign,
+  initialSettings,
+  maxSavedMixes,
+  mix,
+  mixerIcons,
+  parseSavedMixes,
+  presets,
+  type SavedMix
+} from './button-mixer'
+
+const savedMix = (): SavedMix => ({
+  name: 'Launch',
+  base: 0,
+  design: { ...initialDesign(presets[0]), gradient: true },
+  settings: initialSettings(presets[0])
+})
 
 test('each preset copies just its enabled effects and the same icon as the preview', () => {
   for (const preset of presets) {
@@ -36,4 +53,131 @@ test('the snippet retains each effect’s own timing, direction and color', () =
   expect(plain.style).toBe('')
   expect(plain.code).not.toContain('style=')
   expect(plain.code).not.toContain('TextRoll')
+})
+
+test('the initial design matches the preset and the default gradient', () => {
+  expect(initialDesign(presets[0])).toEqual({
+    label: 'Start building',
+    icon: 'arrow-right',
+    size: 'lg',
+    shape: 'pill',
+    gradient: false,
+    from: '#6435db',
+    to: '#b51d69',
+    angle: 115,
+    ink: '#ffffff'
+  })
+  expect(initialDesign(presets[1]).shape).toBe('default')
+  expect(mixerIcons[0]).toBe('none')
+  for (const preset of presets) expect(mixerIcons).toContain(preset.icon)
+})
+
+test('the design sets the label, icon, size and shape', () => {
+  const preset = presets[0]
+  const settings = initialSettings(preset)
+  const design: Design = { ...initialDesign(preset), label: 'Go', icon: 'zap', size: 'sm', shape: 'square' }
+  const { code, style } = mix(preset, settings, design)
+  expect(code).toContain('size="sm"')
+  expect(code).not.toContain('shape=')
+  expect(code).toContain('<Icon name="zap" decorative />')
+  expect(code).toContain('text="Go"')
+  expect(style).toContain('border-radius: 0')
+  const plain = mix(preset, settings, { ...design, size: 'default', shape: 'default' })
+  expect(plain.code).not.toContain('size=')
+  expect(plain.style).not.toContain('border-radius')
+})
+
+test('no icon drops the Icon element and the moving icon effect', () => {
+  const preset = presets[0]
+  const { code, style } = mix(preset, initialSettings(preset), { ...initialDesign(preset), icon: 'none' })
+  expect(code).not.toContain('<Icon')
+  expect(code).not.toContain(' launch')
+  expect(style).not.toContain('launch')
+  expect(code).toContain(' orbit')
+  const unknown = mix(preset, initialSettings(preset), { ...initialDesign(preset), icon: 'not-an-icon' })
+  expect(unknown.code).not.toContain('<Icon')
+})
+
+test('a gradient replaces the variant and tone with background and ink', () => {
+  const preset = presets[2]
+  const design = { ...initialDesign(preset), gradient: true }
+  const { code, style } = mix(preset, initialSettings(preset), design)
+  expect(style).toContain('background: linear-gradient(115deg, #6435db, #b51d69)')
+  expect(style).toContain('color: #ffffff')
+  expect(code).not.toContain('tone=')
+  expect(code).not.toContain('variant=')
+  expect(mix(preset, initialSettings(preset)).code).toContain('tone="success"')
+  const unsafe = mix(preset, initialSettings(preset), {
+    ...design,
+    from: 'red; x: y',
+    to: '#123',
+    angle: Number.NaN,
+    ink: 'url(x)'
+  })
+  expect(unsafe.style).toContain('background: linear-gradient(115deg, #6435db, #b51d69)')
+  expect(unsafe.style).toContain('color: #ffffff')
+})
+
+test('labels are escaped for Astro text and attributes', () => {
+  const preset = presets[2]
+  const label = '<script>{alert("x")}</script> & more'
+  const { code } = mix(preset, initialSettings(preset), { ...initialDesign(preset), label })
+  expect(code).toContain('&lt;script&gt;&#123;alert("x")&#125;&lt;/script&gt; &amp; more')
+  expect(code).not.toContain('<script')
+  const rolled = mix(presets[0], initialSettings(presets[0]), { ...initialDesign(presets[0]), label })
+  expect(rolled.code).toContain('text={"\\u003cscript\\u003e\\u007balert(\\"x\\")')
+  expect(rolled.code).not.toContain('<script')
+  expect(rolled.code).not.toContain('{alert')
+})
+
+test('saved mixes round-trip through JSON', () => {
+  const mixes = [savedMix(), { ...savedMix(), name: 'Plain', base: 3 }]
+  expect(parseSavedMixes(JSON.stringify(mixes))).toEqual(mixes)
+  const colored = savedMix()
+  colored.settings = colored.settings.map(setting => ({ ...setting, color: '#00ff00' }))
+  expect(parseSavedMixes(JSON.stringify([colored]))).toEqual([colored])
+})
+
+test('malformed saved mixes are dropped', () => {
+  for (const raw of ['', 'not json', '{}', 'null', '"text"', '42']) expect(parseSavedMixes(raw)).toEqual([])
+  const base = savedMix()
+  const invalid: unknown[] = [
+    null,
+    [],
+    'mix',
+    { ...base, name: '' },
+    { ...base, name: 'x'.repeat(41) },
+    { ...base, name: 'a\nb' },
+    { ...base, base: 4 },
+    { ...base, base: -1 },
+    { ...base, base: 0.5 },
+    { ...base, design: null },
+    { ...base, design: { ...base.design, label: 'x'.repeat(65) } },
+    { ...base, design: { ...base.design, label: '   ' } },
+    { ...base, design: { ...base.design, icon: 'skull' } },
+    { ...base, design: { ...base.design, size: 'icon' } },
+    { ...base, design: { ...base.design, shape: 'circle' } },
+    { ...base, design: { ...base.design, gradient: 'yes' } },
+    { ...base, design: { ...base.design, from: '#fff' } },
+    { ...base, design: { ...base.design, to: 'red' } },
+    { ...base, design: { ...base.design, ink: '#gggggg' } },
+    { ...base, design: { ...base.design, angle: 361 } },
+    { ...base, design: { ...base.design, angle: 1.5 } },
+    { ...base, settings: base.settings.slice(1) },
+    { ...base, settings: [...base.settings].reverse() },
+    { ...base, settings: base.settings.map(setting => ({ ...setting, duration: 99 })) },
+    { ...base, settings: base.settings.map(setting => ({ ...setting, duration: 5001 })) },
+    { ...base, settings: base.settings.map(setting => ({ ...setting, enabled: 1 })) },
+    { ...base, settings: base.settings.map(setting => ({ ...setting, reversed: null })) },
+    { ...base, settings: base.settings.map(setting => ({ ...setting, color: 'red' })) }
+  ]
+  expect(parseSavedMixes(JSON.stringify([...invalid, base]))).toEqual([base])
+})
+
+test('saved mixes drop unknown keys and stay bounded', () => {
+  const extra = { ...savedMix(), extra: true, design: { ...savedMix().design, onclick: 'x' } }
+  const [parsed] = parseSavedMixes(JSON.stringify([extra]))
+  expect(parsed).toEqual(savedMix())
+  expect(parseSavedMixes(JSON.stringify(Array.from({ length: 100 }, savedMix)))).toHaveLength(maxSavedMixes)
+  expect(parseSavedMixes(`[${'['.repeat(5000)}${']'.repeat(5000)}]`)).toEqual([])
 })
