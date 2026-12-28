@@ -361,6 +361,8 @@
 
 :root[data-lumen-preset="dots"] .starter-bag-dots {
   display: inline-block;
+  /* The canvas starts at 300px until the counter measures its digits on a theme change. */
+  overflow: clip;
   min-width: 1.5ch;
   color: hsl(var(--brand));
   font-size: 1.125rem;
