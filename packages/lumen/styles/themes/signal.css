@@ -188,9 +188,13 @@
 
     /* Graphic outlines: actions and badges carry the same ink border as surfaces. */
     .ui-button:not(.ui-button--ghost, .ui-button--link) {
-      border: var(--ui-border-width) solid hsl(var(--line));
-      box-shadow: var(--ui-shadow-sm);
+      border-width: var(--ui-border-width);
+      border-color: hsl(var(--line));
       --ui-button-font-weight: 700;
+    }
+
+    .ui-button:not(.ui-button--ghost, .ui-button--link, .ui-button--raised) {
+      box-shadow: var(--ui-shadow-sm);
     }
 
     .ui-button:not(

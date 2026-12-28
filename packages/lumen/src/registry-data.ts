@@ -1702,8 +1702,12 @@ export const lumenRegistry = {
         props: [
           {
             name: 'variant',
-            type: 'default | destructive | ghost | link | outline | secondary',
+            type: 'default | destructive | ghost | link | outline | secondary | soft | dashed | raised',
             default: 'default'
+          },
+          {
+            name: 'shape',
+            type: 'pill'
           },
           {
             name: 'size',

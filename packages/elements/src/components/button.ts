@@ -12,12 +12,15 @@ export const lumenButtonElementConfig = {
   attributeClasses: {
     tone: { danger: 'ui-button--tone-danger', success: 'ui-button--tone-success' },
     variant: {
+      dashed: 'ui-button--dashed',
       default: 'ui-button--default',
       destructive: 'ui-button--destructive',
       ghost: 'ui-button--ghost',
       link: 'ui-button--link',
       outline: 'ui-button--outline',
-      secondary: 'ui-button--secondary'
+      raised: 'ui-button--raised',
+      secondary: 'ui-button--secondary',
+      soft: 'ui-button--soft'
     },
     size: {
       default: 'ui-button--default-size',
@@ -25,6 +28,7 @@ export const lumenButtonElementConfig = {
       lg: 'ui-button--lg',
       sm: 'ui-button--sm'
     },
+    shape: { pill: 'ui-button--pill' },
     disabled: { true: 'ui-button--disabled' },
     loading: { true: 'ui-button--loading' }
   },
@@ -36,7 +40,17 @@ export const lumenButtonElementConfig = {
     tabindex: '0',
     variant: 'default'
   },
-  observedAttributes: ['tone', 'variant', 'size', 'disabled', 'loading', 'liquid', 'aria-busy', 'aria-disabled'],
+  observedAttributes: [
+    'tone',
+    'variant',
+    'size',
+    'shape',
+    'disabled',
+    'loading',
+    'liquid',
+    'aria-busy',
+    'aria-disabled'
+  ],
   role: 'button',
   tagName: 'lumen-button'
 } as const satisfies LumenElementConfig

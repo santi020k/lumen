@@ -74,7 +74,7 @@ mod pickers;
 
 use dioxus::prelude::*;
 
-pub use button::{Button, ButtonProps, ButtonSize, ButtonTone, ButtonVariant};
+pub use button::{Button, ButtonProps, ButtonShape, ButtonSize, ButtonTone, ButtonVariant};
 pub use class::{Glass, Orientation};
 pub use feedback::{
     Avatar, AvatarProps, AvatarSize, Progress, ProgressProps, ProgressState, Separator,
@@ -148,11 +148,11 @@ pub mod prelude {
         self, Icon, IconData, IconSize, LivingIcon, LivingIconPreset, LivingIconTransition,
     };
     pub use crate::{
-        Alert, AlertVariant, Avatar, AvatarSize, Badge, BadgeVariant, Button, ButtonSize,
-        ButtonTone, ButtonVariant, Card, CardContent, CardDensity, CardDescription, CardFooter,
-        CardHeader, CardTitle, CardVariant, Checkbox, ControlSize, Field, FieldError, FieldSpan,
-        Glass, Input, Label, LumenStyles, Orientation, Progress, Separator, Spinner, Switch, Tabs,
-        TabsList, TabsPanel, TabsTrigger, Textarea,
+        Alert, AlertVariant, Avatar, AvatarSize, Badge, BadgeVariant, Button, ButtonShape,
+        ButtonSize, ButtonTone, ButtonVariant, Card, CardContent, CardDensity, CardDescription,
+        CardFooter, CardHeader, CardTitle, CardVariant, Checkbox, ControlSize, Field, FieldError,
+        FieldSpan, Glass, Input, Label, LumenStyles, Orientation, Progress, Separator, Spinner,
+        Switch, Tabs, TabsList, TabsPanel, TabsTrigger, Textarea,
     };
     pub use crate::{LumenPreset, LumenScheme, LumenTheme};
 

@@ -16,9 +16,11 @@ interface Props extends HTMLAttributes<'button'> {
    * UIPrimitives runtime blocks its activation.
    */
   loading?: boolean
+  /** Fully rounded ends. Omit it to keep the theme's button radius. */
+  shape?: 'pill'
   size?: 'default' | 'sm' | 'lg' | 'icon'
   tone?: 'danger' | 'success'
-  variant?: 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary'
+  variant?: 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised'
 }
 
 const {
@@ -27,6 +29,7 @@ const {
   liquid = false,
   disabled,
   loading = false,
+  shape,
   size = 'default',
   type = 'button',
   tone,
@@ -53,10 +56,14 @@ const { classList, passthrough } = resolveLumenAstroProps(
     variant === 'link' && 'ui-button--link',
     variant === 'outline' && 'ui-button--outline',
     variant === 'secondary' && 'ui-button--secondary',
+    variant === 'soft' && 'ui-button--soft',
+    variant === 'dashed' && 'ui-button--dashed',
+    variant === 'raised' && 'ui-button--raised',
     size === 'default' && 'ui-button--default-size',
     size === 'sm' && 'ui-button--sm',
     size === 'lg' && 'ui-button--lg',
     size === 'icon' && 'ui-button--icon',
+    shape === 'pill' && 'ui-button--pill',
     loading && 'ui-button--loading'
   ],
   classProp,
