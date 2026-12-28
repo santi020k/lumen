@@ -1,10 +1,9 @@
 /**
- * Dots storefront extras: a hero light that follows the pointer, fewer hero dots on touch screens, and a
- * dotted bag count that pops when it changes. Other themes, reduced motion and offscreen heroes stay still.
+ * Dots storefront extras: a hero light that follows the pointer and a dotted bag count that pops when it
+ * changes. Other themes, reduced motion and offscreen heroes stay still.
  */
 const root = document.documentElement
 const stage = document.querySelector<HTMLElement>('[data-store-stage]')
-const morph = stage?.querySelector<HTMLElement>('[data-store-morph]')
 const badge = document.querySelector<HTMLElement>('[data-cart-count]')
 const bagLink = document.querySelector<HTMLElement>('[data-store-bag]')
 const bagWord = document.querySelector<HTMLElement>('[data-store-bag-dots] > [data-dot-word]')
@@ -12,9 +11,6 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 const animates = () =>
   root.dataset.lumenPreset === 'dots' && root.dataset.uiMotion !== 'reduce' && !reducedMotion.matches
-
-// Touch screens draw the lamp with fewer dots; the runtime lays them out again when the count changes.
-if (morph && window.matchMedia('(pointer: coarse)').matches) morph.dataset.count = '420'
 
 if (stage) {
   let frame = 0

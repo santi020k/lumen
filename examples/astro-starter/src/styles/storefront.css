@@ -248,7 +248,6 @@
 }
 
 .starter-hero-light,
-.starter-hero-morph,
 .starter-hero-index,
 .starter-bag-dots {
   display: none;
@@ -266,49 +265,72 @@
   }
 }
 
-:root[data-lumen-preset="dots"] .starter-hero-light {
-  --starter-light: color-mix(in oklab, hsl(var(--warning)) 55%, hsl(var(--brand)));
+/* Keep the moving light and halftone on the wall behind the solid illustration. */
+:root[data-lumen-preset="dots"] .starter-hero-stage {
+  isolation: isolate;
+  background: hsl(var(--surface-muted));
+}
 
+:where(:root[data-lumen-preset="dots"]) .starter-hero-stage .starter-product-art {
+  background: transparent;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-light {
   position: absolute;
+  z-index: -1;
   inset: 0;
   display: block;
   pointer-events: none;
   background: radial-gradient(
-    circle at var(--starter-light-x, 50%) var(--starter-light-y, 38%),
-    color-mix(in oklab, var(--starter-light) 34%, transparent),
-    transparent 48%
+    circle at var(--starter-light-x) var(--starter-light-y),
+    hsl(var(--brand) / 0.36),
+    transparent 65%
   );
 }
 
-/* A halftone screen that shows only near the light. */
 :root[data-lumen-preset="dots"] .starter-hero-light::before {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(hsl(var(--ink) / 0.22) 1px, transparent 1.6px);
+  background-image: radial-gradient(hsl(var(--brand) / 0.38) 1px, transparent 1.5px);
   background-size: 9px 9px;
   content: "";
-  mask-image: radial-gradient(
-    circle at var(--starter-light-x, 50%) var(--starter-light-y, 38%),
-    black,
-    transparent 42%
-  );
+  mask-image:
+    linear-gradient(transparent 2rem, black 5rem),
+    radial-gradient(circle at var(--starter-light-x) var(--starter-light-y), black, transparent 52%);
+  mask-composite: intersect;
 }
 
-:root[data-lumen-preset="dots"] .starter-hero-morph {
-  position: absolute;
-  inset: 0;
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-arch {
+  fill: hsl(var(--surface) / 0.44);
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-glow {
+  display: none;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-object {
+  transform: scale(1.2);
+  transform-origin: 160px 330px;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-body {
+  fill: url("#starter-arc-glass");
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage :is(.starter-art-lit, .starter-art-shade) {
+  opacity: 0.26;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-metal {
+  fill: url("#starter-arc-steel");
+}
+
+.starter-arc-light {
+  display: none;
+}
+
+:root[data-lumen-preset="dots"] .starter-arc-light {
   display: block;
-  width: auto;
-}
-
-:where(:root[data-lumen-preset="dots"]) .starter-hero-morph > svg {
-  width: 100%;
-  height: 100%;
-}
-
-/* Once the dots are live they are the lamp; the drawing stays faintly beneath them. */
-:root[data-lumen-preset="dots"] .starter-hero-stage:has(.starter-hero-morph[data-dots]) .starter-art-object {
-  opacity: 0.32;
 }
 
 :root[data-lumen-preset="dots"] .starter-hero-index {
@@ -321,6 +343,10 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-caption {
+  background: hsl(var(--surface));
 }
 
 /* The badge keeps the count for assistive technology; the dots draw it. */
@@ -344,12 +370,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-lumen-preset="dots"]:not([data-ui-motion="reduce"])
-    .starter-hero-stage:has(.starter-hero-morph[data-dots])
-    .starter-art-object {
-    animation: starter-art-resolve 1.4s 1.1s var(--ui-ease, ease) both;
-  }
-
   /* The pointer moves the light with a short ease. */
   :root[data-lumen-preset="dots"]:not([data-ui-motion="reduce"]) .starter-hero-light {
     transition:
@@ -375,12 +395,6 @@
   syntax: "<percentage>";
   inherits: true;
   initial-value: 38%;
-}
-
-@keyframes starter-art-resolve {
-  from {
-    opacity: 0;
-  }
 }
 
 @keyframes starter-light-drift {
