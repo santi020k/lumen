@@ -1,0 +1,20 @@
+---
+import ProductArt from '../ProductArt.astro'
+import type { Product, ProductGalleryFrame } from './products'
+
+interface Props {
+  product: Product
+  frame: ProductGalleryFrame
+}
+
+const { product, frame } = Astro.props
+---
+
+{!frame.follows ? (
+  <div class="starter-product-pair">
+    <ProductArt data-follow-finish="" finish={product.finish} kind={product.art} />
+    <ProductArt finish={frame.finish} kind={frame.art} />
+  </div>
+) : (
+  <ProductArt data-follow-finish="" detail={frame.view === 'detail'} finish={frame.finish} kind={frame.art} />
+)}

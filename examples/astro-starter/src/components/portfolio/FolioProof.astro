@@ -1,0 +1,69 @@
+---
+import AnimatedNumber from '@santi020k/lumen-astro/components/AnimatedNumber'
+import Container from '@santi020k/lumen-astro/components/Container'
+import Marquee from '@santi020k/lumen-astro/components/Marquee'
+import Stat from '@santi020k/lumen-astro/components/Stat'
+import StatGroup from '@santi020k/lumen-astro/components/StatGroup'
+import StatLabel from '@santi020k/lumen-astro/components/StatLabel'
+import StatValue from '@santi020k/lumen-astro/components/StatValue'
+
+/**
+ * The portfolio's numbers and collaborator strip. Wide screens show it under the hero; phones show it after
+ * the selected work, so the work comes first. The page renders it in both places and CSS displays one, which
+ * keeps reading and focus order matching the visible order, with or without JavaScript.
+ */
+interface Props {
+  /** `lead` follows the hero from 48rem; `after` follows the selected work below 48rem. */
+  placement: 'after' | 'lead'
+  /** Name used in the numbers' accessible label. */
+  name: string
+}
+
+const { name, placement } = Astro.props
+
+/* Sample content for a fictional designer. Replace it with your own. */
+const highlights = [
+  { value: 12, suffix: '', label: 'Years designing products, books, and brands' },
+  { value: 40, suffix: '+', label: 'Launches, from first sketch to release day' },
+  { value: 3, suffix: '', label: 'Projects a season, so each one gets full attention' }
+] as const
+
+const clients = [
+  'Form',
+  'Northlight Press',
+  'Tessel',
+  'Common Table',
+  'Kestrel & Fern',
+  'Quiet Hours',
+  'Halden Goods',
+  'Studio'
+]
+---
+
+<div class:list={['starter-folio-proof', `starter-folio-proof--${placement}`]} data-folio-proof={placement}>
+  <Container size="lg">
+    <StatGroup aria-label={`${name} in numbers`} class="starter-folio-highlights">
+      {highlights.map(item => (
+        <Stat class="starter-folio-highlight" variant="bare">
+          <StatValue>
+            <AnimatedNumber suffix={item.suffix} value={item.value} variant="odometer" />
+          </StatValue>
+          <StatLabel>{item.label}</StatLabel>
+        </Stat>
+      ))}
+    </StatGroup>
+  </Container>
+  <Container size="lg" class="starter-folio-clients">
+    <p class="starter-folio-kicker">Recent collaborators</p>
+    <Marquee
+      class="starter-folio-marquee"
+      decorative={false}
+      fade
+      items={clients}
+      label="Recent collaborators, all fictional"
+      pauseLabel="Pause collaborator names"
+      separator="✦"
+      speed="slow"
+    />
+  </Container>
+</div>

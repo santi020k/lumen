@@ -357,7 +357,65 @@
   transition: none;
 }
 
-@media (width >= 48rem) {
+/*
+ * Orders on tablets: a stacked record keeps two lines, the item and amount, then its date and status side
+ * by side without repeated labels. Phones keep Lumen's labelled cards; a wide table keeps its columns.
+ * The column headers still name every value for assistive technology.
+ */
+@container ui-table (30rem <= width < 48rem) {
+  .starter-orders .ui-table-wrap--records tbody tr {
+    align-items: center;
+    padding-block: 0.375rem;
+  }
+
+  .starter-orders .ui-table-wrap--records tbody td:not(.ui-table__cell--title, .ui-table__cell--trailing) {
+    flex: 0 0 auto;
+    padding-block: 0.25rem;
+  }
+
+  .starter-orders .ui-table-wrap--records tbody td:not(.ui-table__cell--title, .ui-table__cell--trailing)::before,
+  .starter-orders .ui-table-wrap--records tbody .ui-table__label {
+    display: none;
+  }
+}
+
+/*
+ * The sidebar column needs a wide content area beside it. Tablets collapse it earlier, into a strip of
+ * section links above the content; phones (below Lumen's 48rem sheet query) open it as a sheet.
+ */
+@media (48rem <= width < 64rem) {
+  .starter-dashboard-sidebar {
+    --ui-sidebar-padding: 0.375rem;
+
+    width: 100%;
+    min-height: 0;
+  }
+
+  .starter-dashboard-sidebar__head,
+  .starter-dashboard-sidebar .starter-sidebar-note {
+    display: none;
+  }
+
+  .starter-dashboard-sidebar nav {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .starter-dashboard-sidebar nav > * {
+    flex: none;
+  }
+
+  /* The bar's sheet trigger hides from 48rem; its sample-data badge stays. */
+  .starter-dashboard-bar {
+    justify-content: flex-end;
+    margin-inline-start: 0;
+  }
+}
+
+@media (width >= 64rem) {
   .starter-dashboard {
     grid-template-columns: 13.5rem minmax(0, 1fr);
   }

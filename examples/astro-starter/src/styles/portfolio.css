@@ -181,6 +181,26 @@
   }
 }
 
+/*
+ * Numbers and collaborators. Portfolio.astro renders them under the hero and after the selected work;
+ * phones show the second copy, so the work is the first thing a visitor scrolls to.
+ */
+@media (max-width: 47.99rem) {
+  .starter-folio-proof--lead {
+    display: none;
+  }
+
+  .starter-folio-proof--after {
+    padding-block-start: clamp(1.5rem, 6vw, 2.5rem);
+  }
+}
+
+@media (min-width: 48rem) {
+  .starter-folio-proof--after {
+    display: none;
+  }
+}
+
 .starter-folio-highlights {
   --ui-stat-group-gap: 1.5rem clamp(1.5rem, 4vw, 3rem);
   --ui-stat-group-min-width: 13rem;
@@ -369,8 +389,39 @@
 
 .starter-case-header {
   display: grid;
-  gap: 0.75rem;
+  gap: 1.5rem;
   max-width: 48rem;
+}
+
+.starter-case-heading {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/* The headline result sits beside the title on wide screens and under the lede on phones. */
+.starter-case-lead-result {
+  align-self: end;
+  max-width: 22rem;
+}
+
+.starter-case-lead-result [data-slot="stat-value"] {
+  font-family: var(--ui-font-heading, var(--ui-font));
+  font-size: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+@media (min-width: 56rem) {
+  .starter-case-header--result {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+    align-items: end;
+    max-width: none;
+  }
+
+  .starter-case-header--result .starter-case-heading {
+    max-width: 48rem;
+  }
 }
 
 .starter-case-header h1 {
@@ -864,6 +915,13 @@
   font-size: 1.0625rem;
 }
 
+/* Tablets set the four services as an even two by two instead of three and an orphan. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .starter-folio-services {
+    --ui-feature-grid-columns: 2;
+  }
+}
+
 /*
  * Dots curve. ViewProgress paints a muted band whose edges flatten as it crosses the viewport; reduced
  * motion and older browsers show the resting curve. Other themes keep the flat, ruled section.
@@ -1140,4 +1198,91 @@
 /* The field already draws the orbit, so Dots drops the static graphic. */
 :root[data-lumen-preset="dots"] .starter-folio-now-graphic {
   display: none;
+}
+
+/*
+ * Before and after. The "before" frame recedes behind a dashed edge and the "after" frame carries the brand
+ * edge and a lift, so the change reads at a glance in every theme, including Northlight's editorial art,
+ * whose page background already uses the soft brand tint.
+ */
+.starter-case-comparison {
+  display: grid;
+  gap: 0.25rem;
+  margin-block-start: 2.5rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid hsl(var(--line));
+  border-radius: var(--ui-radius-lg);
+  background: hsl(var(--surface));
+}
+
+.starter-case-comparison-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: hsl(var(--ink));
+  font-size: var(--ui-text-body-md);
+  font-weight: 650;
+}
+
+.starter-case-comparison-title .ui-icon {
+  color: hsl(var(--brand));
+}
+
+.starter-case-comparison .process {
+  margin-block-start: 1rem;
+}
+
+.starter-case-comparison figure > svg {
+  border: 1px dashed hsl(var(--line));
+}
+
+.starter-case-comparison figure:first-child > svg {
+  opacity: 0.78;
+  filter: saturate(0.6);
+}
+
+.starter-case-comparison figure:last-child > svg {
+  border: 2px solid hsl(var(--brand-solid));
+  box-shadow: var(--ui-shadow-md);
+}
+
+.starter-case-comparison figcaption > strong {
+  display: block;
+  width: fit-content;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--surface-muted));
+  color: hsl(var(--ink-soft));
+  font-size: var(--ui-text-caption);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.starter-case-comparison figure:last-child figcaption > strong {
+  background: hsl(var(--brand-solid));
+  color: hsl(var(--on-brand));
+}
+
+.starter-case-comparison figure:last-child figcaption {
+  color: hsl(var(--ink));
+}
+
+/* Editorial art shares the soft brand tint with the page art; the after frame switches to the plain surface. */
+.starter-case-comparison[data-art="editorial"] .process figure:last-child > svg {
+  background: hsl(var(--surface-strong));
+}
+
+@media (forced-colors: active) {
+  .starter-case-comparison figure:first-child > svg {
+    opacity: 1;
+    filter: none;
+  }
+
+  .starter-case-comparison figure:last-child > svg {
+    border-color: Highlight;
+  }
+
+  .starter-case-comparison figcaption > strong {
+    border: 1px solid CanvasText;
+  }
 }

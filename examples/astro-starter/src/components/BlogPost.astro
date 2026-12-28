@@ -8,6 +8,7 @@ import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
 import Card from '@santi020k/lumen-astro/components/Card'
 import Collapsible from '@santi020k/lumen-astro/components/Collapsible'
 import Container from '@santi020k/lumen-astro/components/Container'
+import CopyButton from '@santi020k/lumen-astro/components/CopyButton'
 import DotReadingProgress from '@santi020k/lumen-astro/components/DotReadingProgress'
 import Eyebrow from '@santi020k/lumen-astro/components/Eyebrow'
 import FormattedDate from '@santi020k/lumen-astro/components/FormattedDate'
@@ -44,6 +45,7 @@ const { Content, headings } = await render(post.entry)
 const contents = postContents(headings)
 const { newer, older } = getAdjacentPosts(await getPublishedPosts(), post.id)
 
+const landingHref = starterPageHref(basePath, 'landing')
 const blogHref = starterPageHref(basePath, 'blog') ?? starterHref(basePath)
 const postHref = (id: string) => starterDetailHref(basePath, 'blog', id)
 const feedHref = starterFeedHref(basePath)
@@ -82,6 +84,9 @@ const contentsLabel = 'On this page'
     )}
     <h1 class="starter-post-title" data-starter-motion-part="title" id="post-title">{title}</h1>
     <p class="starter-post-lede">{description}</p>
+    {post.data.exercise === 'templates' && landingHref && (
+      <ButtonLink href={`${landingHref}#templates`}>Browse templates</ButtonLink>
+    )}
     <div class="starter-post-byline">
       <span class="starter-post-author">
         <Avatar aria-hidden="true" fallback={authorInitials(author)} />
@@ -140,6 +145,18 @@ const contentsLabel = 'On this page'
       <Prose appearance="editorial" class="starter-post-prose">
         <Content />
       </Prose>
+      {post.data.exercise === 'focus' && (
+        <Card class="starter-focus-example" variant="muted">
+          <p>Press Tab to focus the link. Look for the outline, then press Enter to return to the article.</p>
+          <ButtonLink href="#post-body" variant="secondary">Back to the first paragraph</ButtonLink>
+        </Card>
+      )}
+      <template data-code-tools>
+        <div class="starter-code-tools">
+          <span data-code-language></span>
+          <CopyButton label="Copy code" size="sm" />
+        </div>
+      </template>
     </div>
   </div>
 
@@ -187,6 +204,20 @@ const contentsLabel = 'On this page'
 </Container>
 
 <script>
+  const tools = document.querySelector<HTMLTemplateElement>('[data-code-tools]')
+  if (tools) {
+    for (const block of document.querySelectorAll<HTMLElement>('.starter-post-prose pre.astro-code')) {
+      const bar = tools.content.cloneNode(true)
+      if (!(bar instanceof DocumentFragment)) continue
+      const button = bar.querySelector<HTMLElement>('[data-ui-copy-button]')
+      const language = bar.querySelector('[data-code-language]')
+      if (!button || !language) continue
+      language.textContent = block.dataset.language || 'Code'
+      button.dataset.copyValue = block.textContent ?? ''
+      block.before(bar)
+    }
+  }
+
   // Close the phone contents list before the browser jumps to a heading, so the jump lands on the heading.
   for (const disclosure of document.querySelectorAll<HTMLDetailsElement>('[data-post-contents]')) {
     disclosure.addEventListener('click', event => {

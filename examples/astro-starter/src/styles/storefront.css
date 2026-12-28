@@ -993,6 +993,19 @@
     grid-row: span 2;
   }
 
+  .starter-products:not(:has(> [hidden])) > .starter-product--lead ~ :nth-child(-n + 3) .starter-product-art {
+    min-height: 15rem;
+    aspect-ratio: 6 / 5;
+  }
+
+  /* Reserve the floor below the legs for Quick view, even on a small laptop. */
+  :where(.starter-products:not(:has(> [hidden])) > .starter-product--lead ~ :nth-child(-n + 3))
+    .starter-product-art
+    > svg {
+    overflow: visible;
+    height: calc(100% - 2rem);
+  }
+
   /* Like the hero tiles, the lead artwork fills the space its neighbors set without adding height of its own. */
   .starter-products:not(:has(> [hidden])) > .starter-product--lead .starter-product-media {
     display: grid;
@@ -1006,7 +1019,10 @@
     aspect-ratio: auto;
   }
 
-  :where(.starter-products:not(:has(> [hidden])) > .starter-product--lead) .starter-product-media svg {
+  :where(.starter-products:not(:has(> [hidden])) > .starter-product--lead)
+    .starter-product-media
+    .starter-product-art
+    > svg {
     position: absolute;
     inset: 0;
   }
@@ -1106,16 +1122,28 @@
   aspect-ratio: 1;
 }
 
+.starter-product-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  aspect-ratio: 4 / 3.4;
+  border-radius: var(--ui-radius-lg);
+  background: hsl(var(--surface-muted));
+}
+
+.starter-product-pair .starter-product-art {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.starter-pdp-thumb .starter-product-pair {
+  aspect-ratio: 1;
+}
+
 .starter-pdp-frame:first-child .starter-product-art,
 .starter-pdp-gallery[data-gallery="single"] .starter-pdp-frame .starter-product-art {
   aspect-ratio: 4 / 3.4;
-}
-
-/* The close crop enlarges the object around its middle, on the stage and on its thumbnail. */
-.starter-pdp-frame[data-view="detail"] svg,
-.starter-pdp-thumb .starter-product-art[data-view="detail"] svg {
-  transform: scale(1.7);
-  transform-origin: 50% 52%;
 }
 
 .starter-pdp-thumbs {
@@ -1264,8 +1292,17 @@
 
 /* The narrowest phones keep the bag icon and count; the label stays in the accessible name. */
 @media (max-width: 26rem) {
-  .starter-pdp-actions-price {
-    display: none;
+  .starter-pdp-actions {
+    gap: 0.375rem;
+  }
+
+  .starter-pdp-add {
+    flex-basis: auto;
+    flex-shrink: 0;
+  }
+
+  .starter-pdp-actions-price > span {
+    white-space: normal;
   }
 
   .starter-pdp-bag-label {
@@ -1313,11 +1350,11 @@
 
 /* Motion stays last: its hover selector is the most specific rule for the artwork. */
 @media (prefers-reduced-motion: no-preference) {
-  .starter-product-media svg {
+  .starter-product-media .starter-product-art > svg {
     transition: transform var(--ui-duration-slow, 240ms) var(--ui-ease, ease);
   }
 
-  .starter-product-card:hover .starter-product-media svg {
+  .starter-product-card:hover .starter-product-media .starter-product-art > svg {
     transform: scale(1.03);
   }
 }

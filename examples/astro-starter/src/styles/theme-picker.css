@@ -112,8 +112,10 @@
 }
 
 @container ui-site-header (width < 60rem) {
+  /* The picker takes the space the icon buttons leave; its 12rem basis wraps them below on tiny screens. */
   .starter-theme-picker {
-    flex: 1 1 auto;
+    flex: 1 1 12rem;
+    max-width: 100%;
   }
 
   .starter-theme-picker > .ui-icon {

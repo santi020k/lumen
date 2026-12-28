@@ -80,7 +80,8 @@
 
   .starter-header[data-collapsible] .ui-site-header__panel {
     max-block-size: calc(100dvh - 5rem);
-    flex-direction: column;
+    /* A wrapped column sends the appearance controls off the right edge on short screens. */
+    flex-flow: column nowrap;
     align-items: stretch;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -98,24 +99,54 @@
     align-items: stretch;
   }
 
+  .starter-header[data-collapsible] .ui-site-header__panel > * {
+    flex-shrink: 0;
+  }
+
   .starter-header .ui-site-header__actions {
     width: 100%;
   }
 
   .starter-appearance {
+    flex-wrap: wrap;
     align-items: flex-start;
     width: 100%;
+    min-width: 0;
     padding-block-start: 0.5rem;
+  }
+
+  /* Icon buttons keep their touch size; only the theme picker gives way. */
+  .starter-appearance > :not(.starter-theme-picker) {
+    flex-shrink: 0;
   }
 
   .starter-appearance .ui-select-field {
     flex: 1 1 auto;
     min-width: 0;
-    width: auto;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Long theme names and descriptions wrap inside the menu instead of widening it. */
+  .starter-appearance .ui-select__list [role="option"] {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .starter-appearance :is(.ui-select__trigger, .starter-command-trigger) {
     min-block-size: 2.75rem;
+  }
+
+  @media (min-width: 32rem) and (max-height: 26rem) {
+    .starter-header[data-collapsible] .ui-site-header__panel {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .starter-header[data-collapsible] .ui-site-header__actions {
+      flex: 1 1 0;
+      min-width: 0;
+    }
   }
 
   /* Keep all themes reachable inside the menu's scroll area, even in landscape. */
@@ -174,14 +205,4 @@
   background-image:
     radial-gradient(ellipse at 20% 20%, hsl(var(--brand) / 0.09), transparent 50%),
     radial-gradient(ellipse at 80% 60%, hsl(var(--accent) / 0.08), transparent 45%);
-}
-
-/* Not found */
-.starter-not-found-links {
-  display: flex;
-  min-width: 0;
-  flex-basis: 100%;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem;
 }

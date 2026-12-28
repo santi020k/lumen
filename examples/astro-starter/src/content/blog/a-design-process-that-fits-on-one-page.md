@@ -12,10 +12,21 @@ Small projects don't need a heavy process, but they do need one. Without it, a t
 
 ## The four steps
 
-1. **Listen.** A one-hour call and a short written brief. I ask who the page is for, what they should do next, and how we'll know it worked.
-2. **Sketch.** Rough layouts in grayscale, with real headlines. No colors or fonts yet, so the conversation stays on structure.
-3. **Build.** I design in the browser with real components as early as possible. A working page answers questions a static mockup can only guess at.
-4. **Review.** Two rounds of feedback, each in writing, each with a date. Then we launch.
+### 01 · Listen
+
+A one-hour call and a short written brief. I ask who the page is for, what they should do next, and how we'll know it worked.
+
+### 02 · Sketch
+
+Rough layouts in grayscale, with real headlines. No colors or fonts yet, so the conversation stays on structure.
+
+### 03 · Build
+
+I design in the browser with real components as early as possible. A working page answers questions a static mockup can only guess at.
+
+### 04 · Review
+
+Two rounds of feedback, each in writing, each with a date. Then we launch.
 
 ## One shared document
 

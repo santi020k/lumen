@@ -159,6 +159,9 @@ const features = [
     </Fragment>
     <Fragment slot="actions">
       <ButtonLink href="#get-started" showArrow>Use this starter</ButtonLink>
+      {templatePages.length > 0 && (
+        <ButtonLink href="#templates" variant="secondary">Browse templates</ButtonLink>
+      )}
       <ButtonLink href="#themes" variant="outline">Customize the look</ButtonLink>
     </Fragment>
     <HeroPreview slot="aside" />
@@ -176,13 +179,12 @@ const features = [
     />
   </ScrollReveal>
   <ThemeGallery />
+  <p class="starter-fine starter-landing-brand-hint">
+    Need your own color? <Link href="#brand">Open the brand editor</Link>.
+  </p>
   <script>
     import '../scripts/landing'
   </script>
-</Container>
-
-<Container as="section" size="lg" class="starter-section starter-section-tight starter-landing-brand" id="brand">
-  <BrandPalette />
 </Container>
 
 {templatePages.length > 0 && (
@@ -218,6 +220,11 @@ const features = [
     </ScrollReveal>
   </Container>
 )}
+
+{/* The brand editor is the advanced step: readers see the theme gallery and the templates first. */}
+<Container as="section" size="lg" class="starter-section starter-landing-section starter-landing-brand" id="brand">
+  <BrandPalette />
+</Container>
 
 <Container as="section" size="lg" class="starter-section starter-landing-section">
   <ScrollReveal>
