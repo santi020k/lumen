@@ -1,7 +1,13 @@
+// cspell:words Contraste revisado Diseño Espaciado Diario Semanal Mensual Frecuencia Rango Semana actualizaciones
+// cspell:words Formato Negrita Cursiva Nombre proyecto Volumen Valoración muestra Notificaciones Estilo Comparar
+// cspell:words Restablecer Ampliar Contraer Ajustes vista previa Texto grande compacto estados Predeterminado
+// cspell:words Seleccionado Mixto Desactivado Correo electrónico Guardando cambios válido Revisado controles
+// cspell:words hoy esta este Mes Día
 import {
   LumenButton,
   LumenCheckbox,
   LumenDisclosure,
+  LumenFieldGroup,
   LumenProvider,
   LumenRadioGroup,
   LumenRating,
@@ -15,53 +21,114 @@ import {
   useLumenTheme
 } from '@santi020k/lumen-react-native'
 import { LumenCalendarIconGraphic } from '@santi020k/lumen-react-native/icons/calendar'
-import { LumenClockIconGraphic } from '@santi020k/lumen-react-native/icons/clock'
+import { LumenCalendarDaysIconGraphic } from '@santi020k/lumen-react-native/icons/calendar-days'
 import { LumenSunIconGraphic } from '@santi020k/lumen-react-native/icons/sun'
 import { type ReactElement, type ReactNode, useState } from 'react'
 import { View } from 'react-native'
 
-import { appearances, type ControlName } from './gallery-appearances'
+import {
+  appearances,
+  type ControlName,
+  type GalleryRange,
+  type GallerySample,
+  galleryRanges,
+  getAppearanceId,
+  getAppearancePosition,
+  getAppearanceTitle,
+  getComparisonIndex,
+  initialGallerySample,
+  isGallerySampleModified,
+  selectAppearance
+} from './gallery-appearances'
+import type { PlaygroundLocale } from './studio-model'
 
-const range = [
-  { label: 'Day', value: 'day', icon: LumenSunIconGraphic, badge: '3' },
-  { label: 'Week', value: 'week', icon: LumenCalendarIconGraphic, badge: '12' }
-]
+type Translate = (english: string, spanish: string) => string
 
-const GalleryControl = ({ name, index }: { name: ControlName; index: number }): ReactElement => {
-  const [choice, choose] = useState('day')
-  const [on, toggle] = useState(true)
-  const [approved, approve] = useState(false)
-  const [volume, adjust] = useState(60)
-  const [rating, rate] = useState(4)
-  const [text, edit] = useState('')
+const translator =
+  (locale: PlaygroundLocale): Translate =>
+  (english, spanish) =>
+    locale === 'es' ? spanish : english
+
+const rangeCopy: Record<GalleryRange, { badge: string; en: string; es: string; summary: [string, string] }> = {
+  day: { badge: '3', en: 'Day', es: 'Día', summary: ['3 updates today', '3 actualizaciones hoy'] },
+  week: { badge: '12', en: 'Week', es: 'Semana', summary: ['12 updates this week', '12 actualizaciones esta semana'] },
+  month: { badge: '41', en: 'Month', es: 'Mes', summary: ['41 updates this month', '41 actualizaciones este mes'] }
+}
+
+const rangeIcons = { day: LumenSunIconGraphic, week: LumenCalendarIconGraphic, month: LumenCalendarDaysIconGraphic }
+
+const isGalleryRange = (value: string): value is GalleryRange => galleryRanges.some(range => range === value)
+
+interface GalleryControlProps {
+  index: number
+  locale: PlaygroundLocale
+  name: ControlName
+  sample: GallerySample
+  update: (change: Partial<GallerySample>) => void
+}
+
+/** One look of a control. Every look on a card reads and writes the card's shared live sample. */
+const GalleryControl = ({ name, index, locale, sample, update }: GalleryControlProps): ReactElement => {
+  const l = translator(locale)
+  const appearance = getAppearanceId(name, index)
+  const ranges = galleryRanges.map(range => ({
+    badge: rangeCopy[range].badge,
+    icon: rangeIcons[range],
+    label: rangeCopy[range][locale],
+    value: range
+  }))
+  const chooseRange = (value: string): void => {
+    if (isGalleryRange(value)) update({ range: value })
+  }
+
   switch (name) {
-    case 'Toggle':
+    case 'Toggle': {
+      const look = appearances[name][index] ?? appearances[name][0]
+
       return (
-        <LumenToggle
-          label="Notifications"
-          value={on}
-          onValueChange={toggle}
-          appearance={appearances[name][index] ?? appearances[name][0]}
-        />
+        <View style={{ gap: 4 }}>
+          <LumenToggle
+            label={l('Notifications', 'Notificaciones')}
+            value={sample.notifications}
+            onValueChange={notifications => {
+              update({ notifications })
+            }}
+            appearance={look}
+          />
+          <LumenToggle
+            label={l('Weekly digest', 'Resumen semanal')}
+            value={sample.digest}
+            onValueChange={digest => {
+              update({ digest })
+            }}
+            appearance={look}
+          />
+        </View>
       )
+    }
     case 'Checkbox': {
-      const appearance = appearances[name][index] ?? appearances[name][0]
       const detailed = appearance === 'card' || appearance === 'descriptive'
+      const look = appearances[name][index] ?? appearances[name][0]
+
       return (
         <View style={{ gap: appearance === 'compact' ? 0 : 6 }}>
           <LumenCheckbox
-            label="Contrast reviewed"
-            description={detailed ? 'Text and icon colors' : undefined}
-            checked={on}
-            onCheckedChange={toggle}
-            appearance={appearance}
+            label={l('Contrast reviewed', 'Contraste revisado')}
+            description={detailed ? l('Text and controls', 'Texto y controles') : undefined}
+            checked={sample.contrastReviewed}
+            onCheckedChange={contrastReviewed => {
+              update({ contrastReviewed })
+            }}
+            appearance={look}
           />
           <LumenCheckbox
-            label="Layout reviewed"
-            description={detailed ? 'Spacing at larger text sizes' : undefined}
-            checked={approved}
-            onCheckedChange={approve}
-            appearance={appearance}
+            label={l('Layout reviewed', 'Diseño revisado')}
+            description={detailed ? l('Spacing at larger sizes', 'Espaciado con texto grande') : undefined}
+            checked={sample.layoutReviewed}
+            onCheckedChange={layoutReviewed => {
+              update({ layoutReviewed })
+            }}
+            appearance={look}
           />
         </View>
       )
@@ -69,112 +136,133 @@ const GalleryControl = ({ name, index }: { name: ControlName; index: number }): 
     case 'Radio group':
       return (
         <LumenRadioGroup
-          label="Frequency"
+          label={l('Frequency', 'Frecuencia')}
           options={[
-            { label: 'Daily', value: 'day', icon: LumenSunIconGraphic },
-            { label: 'Weekly', value: 'week', icon: LumenCalendarIconGraphic }
+            { label: l('Daily', 'Diario'), value: 'day', icon: LumenSunIconGraphic },
+            { label: l('Weekly', 'Semanal'), value: 'week', icon: LumenCalendarIconGraphic },
+            { label: l('Monthly', 'Mensual'), value: 'month', icon: LumenCalendarDaysIconGraphic }
           ]}
-          value={choice}
-          onValueChange={choose}
+          value={sample.frequency}
+          onValueChange={frequency => {
+            update({ frequency })
+          }}
           appearance={appearances[name][index] ?? appearances[name][0]}
         />
       )
-    case 'Tabs':
+    case 'Tabs': {
+      const [english, spanish] = rangeCopy[sample.range].summary
+
       return (
         <LumenTabs
-          label="Range"
-          options={range}
-          value={choice}
-          onValueChange={choose}
+          label={l('Range', 'Rango')}
+          options={ranges}
+          value={sample.range}
+          onValueChange={chooseRange}
           appearance={appearances[name][index] ?? appearances[name][0]}
         >
-          <LumenText>{choice === 'day' ? '3 updates today' : '12 updates this week'}</LumenText>
+          <LumenText tone="soft">{l(english, spanish)}</LumenText>
         </LumenTabs>
       )
+    }
     case 'Segmented control':
       return (
         <LumenSegmentedControl
-          label="Range"
+          label={l('Range', 'Rango')}
           showLabel={false}
-          options={[...range, { label: 'Month', value: 'month', icon: LumenClockIconGraphic }].map(
-            ({ icon, label, value }) =>
-              appearances[name][index] === 'icons' ? { icon, label, value } : { label, value }
+          options={ranges.map(({ icon, label, value }) =>
+            appearance === 'icons' ? { icon, label, value } : { label, value }
           )}
-          value={choice}
-          onValueChange={choose}
+          value={sample.range}
+          onValueChange={chooseRange}
           appearance={appearances[name][index] ?? appearances[name][0]}
         />
       )
     case 'Slider':
       return (
         <LumenSlider
-          label="Volume"
-          value={volume}
-          onValueChange={adjust}
-          step={index === 0 ? 1 : 10}
+          label={l('Volume', 'Volumen')}
+          value={sample.volume}
+          onValueChange={volume => {
+            update({ volume })
+          }}
+          step={appearance === 'continuous' ? 1 : 10}
           appearance={appearances[name][index] ?? appearances[name][0]}
         />
       )
     case 'Rating':
       return (
         <LumenRating
-          label="Sample rating"
-          value={rating}
-          onValueChange={rate}
+          label={l('Sample rating', 'Valoración de muestra')}
+          value={sample.rating}
+          onValueChange={rating => {
+            update({ rating })
+          }}
+          formatOption={(option, max) => l(`${option} of ${max}`, `${option} de ${max}`)}
           appearance={appearances[name][index] ?? appearances[name][0]}
         />
       )
     case 'Text field':
+      // The field group keeps a visible, associated label above every frame style, minimal included.
       return (
-        <View>
-          <LumenText variant="label">Project name</LumenText>
+        <LumenFieldGroup label={l('Project name', 'Nombre del proyecto')}>
           <LumenTextField
-            accessibilityLabel="Project name"
             placeholder="Lumen Studio"
-            value={text}
-            onChangeText={edit}
+            value={sample.text}
+            onChangeText={text => {
+              update({ text })
+            }}
             appearance={appearances[name][index] ?? appearances[name][0]}
           />
-        </View>
+        </LumenFieldGroup>
       )
     case 'Toggle group':
       return (
         <LumenToggleGroup
-          label="Formatting"
+          label={l('Formatting', 'Formato')}
           items={[
-            { value: 'bold', label: 'Bold' },
-            { value: 'italic', label: 'Italic' }
+            { value: 'bold', label: l('Bold', 'Negrita') },
+            { value: 'italic', label: l('Italic', 'Cursiva') }
           ]}
-          defaultValue={['bold']}
+          value={sample.formats}
+          onValueChange={formats => {
+            update({ formats })
+          }}
           appearance={appearances[name][index] ?? appearances[name][0]}
         />
       )
   }
 }
 
-const styleTitle = (value: string): string =>
-  value === 'iconLabel' ? 'Icon and label' : value.charAt(0).toUpperCase() + value.slice(1)
-
 export const GalleryAppearance = ({
   name,
   expanded,
   expand,
-  details
+  details,
+  locale = 'en'
 }: {
   name: ControlName
   details: ReactElement
   expanded: boolean
   expand: (next: boolean) => void
+  locale?: PlaygroundLocale
 }): ReactElement => {
-  const choices: readonly string[] = appearances[name]
-  const [index, select] = useState(0)
-  const [other, compare] = useState(1)
+  const l = translator(locale)
+  const count = appearances[name].length
+  const [selection, setSelection] = useState({ compared: 1, selected: 0 })
   const [open, setOpen] = useState(false)
-  const [revision, reset] = useState(0)
+  const [sample, setSample] = useState<GallerySample>(initialGallerySample)
   const theme = useLumenTheme()
-  const options = choices.map((choice, i) => ({ label: styleTitle(choice), value: String(i) }))
-  const current = options[index]?.label ?? ''
+  const index = selection.selected
+  const other = getComparisonIndex(index, selection.compared, count)
+  const options = appearances[name].map((_, i) => ({ label: getAppearanceTitle(name, i, locale), value: String(i) }))
+  const current = getAppearanceTitle(name, index, locale)
+  const position = getAppearancePosition(index, count, locale)
+  const modified = isGallerySampleModified(sample) || index !== 0 || selection.compared !== 1
   const column = { flexBasis: 240, flexGrow: 1, minWidth: 0, gap: theme.spacing.sm }
+  const update = (change: Partial<GallerySample>): void => {
+    setSample(previous => ({ ...previous, ...change }))
+  }
+
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs, flexWrap: 'wrap' }}>
@@ -186,47 +274,49 @@ export const GalleryAppearance = ({
             style={{ flexShrink: 1 }}
             size="sm"
             intent="secondary"
+            accessibilityLabel={l(
+              `${name} style: ${current}, ${position}`,
+              `Estilo de ${name}: ${current}, ${position}`
+            )}
             accessibilityState={{ expanded: open }}
             onPress={() => {
               setOpen(!open)
             }}
-          >{`${current} · ${index + 1} of ${choices.length}`}</LumenButton>
+          >{`${current} · ${position}`}</LumenButton>
           {details}
         </View>
       </View>
       {open && (
         <LumenRadioGroup
-          label={`${name} style`}
+          label={l(`${name} style`, `Estilo de ${name}`)}
           options={options}
           value={String(index)}
           onValueChange={value => {
-            const next = Number(value)
-            if (next === other) compare(index)
-            select(next)
+            setSelection(previous => selectAppearance(Number(value), previous, count))
             setOpen(false)
           }}
         />
       )}
-      <View key={revision} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md }}>
         <View style={column}>
           {expanded && <LumenText variant="label">{current}</LumenText>}
-          <GalleryControl name={name} index={index} />
+          <GalleryControl name={name} index={index} locale={locale} sample={sample} update={update} />
         </View>
-        {expanded && (
+        {expanded && other !== index && (
           <View style={column}>
-            <LumenText variant="label">{options[other]?.label}</LumenText>
-            <GalleryControl name={name} index={other} />
+            <LumenText variant="label">{getAppearanceTitle(name, other, locale)}</LumenText>
+            <GalleryControl name={name} index={other} locale={locale} sample={sample} update={update} />
           </View>
         )}
       </View>
       {expanded && (
         <LumenRadioGroup
-          label="Compare with"
+          label={l('Compare with', 'Comparar con')}
           appearance="horizontal"
           options={options.filter(item => item.value !== String(index))}
           value={String(other)}
           onValueChange={value => {
-            compare(Number(value))
+            setSelection(previous => ({ ...previous, compared: Number(value) }))
           }}
         />
       )}
@@ -238,34 +328,47 @@ export const GalleryAppearance = ({
             expand(!expanded)
           }}
         >
-          {expanded ? 'Collapse' : 'Expand and compare'}
+          {expanded ? l('Collapse', 'Contraer') : l('Expand and compare', 'Ampliar y comparar')}
         </LumenButton>
         <LumenButton
-          accessibilityLabel={`Reset ${name}`}
+          accessibilityLabel={l(`Reset ${name} sample`, `Restablecer muestra de ${name}`)}
+          disabled={!modified}
           size="sm"
           intent="quiet"
           onPress={() => {
-            select(0)
-            compare(1)
+            setSelection({ compared: 1, selected: 0 })
+            setSample(initialGallerySample)
             setOpen(false)
-            expand(false)
-            reset(value => value + 1)
           }}
         >
-          Reset
+          {l('Reset', 'Restablecer')}
         </LumenButton>
       </View>
     </>
   )
 }
 
-export const GalleryPreview = ({ children }: { children: ReactNode }): ReactElement => {
+export const GalleryPreview = ({
+  children,
+  locale = 'en'
+}: {
+  children: ReactNode
+  locale?: PlaygroundLocale
+}): ReactElement => {
+  const l = translator(locale)
   const [expanded, expand] = useState(false)
   const [compact, setCompact] = useState(false)
   const [large, setLarge] = useState(false)
   const [compare, setCompare] = useState(false)
   const theme = useLumenTheme()
   const sizes = theme.fontSizes
+  const reviewed = l('Reviewed', 'Revisado')
+  const states = [
+    { checked: false, disabled: false, indeterminate: false, title: l('Default', 'Predeterminado') },
+    { checked: true, disabled: false, indeterminate: false, title: l('Selected', 'Seleccionado') },
+    { checked: false, disabled: false, indeterminate: true, title: l('Mixed', 'Mixto') },
+    { checked: false, disabled: true, indeterminate: false, title: l('Disabled', 'Desactivado') }
+  ]
   const preview = {
     ...theme,
     fontSizes: large
@@ -282,20 +385,41 @@ export const GalleryPreview = ({ children }: { children: ReactNode }): ReactElem
       ? { ...theme.spacing, md: theme.spacing.sm, lg: theme.spacing.md, xl: theme.spacing.lg }
       : theme.spacing
   }
+
   return (
     <>
-      <LumenDisclosure title="Preview settings" expanded={expanded} onExpandedChange={expand}>
-        <LumenToggle label="Compact spacing" value={compact} onValueChange={setCompact} />
-        <LumenToggle label="Larger text" value={large} onValueChange={setLarge} />
-        <LumenToggle label="Compare states" value={compare} onValueChange={setCompare} />
+      <LumenDisclosure
+        title={l('Preview settings', 'Ajustes de vista previa')}
+        expanded={expanded}
+        onExpandedChange={expand}
+      >
+        <LumenToggle label={l('Compact spacing', 'Espaciado compacto')} value={compact} onValueChange={setCompact} />
+        <LumenToggle label={l('Larger text', 'Texto grande')} value={large} onValueChange={setLarge} />
+        <LumenToggle label={l('Compare states', 'Comparar estados')} value={compare} onValueChange={setCompare} />
         {compare && (
           <View style={{ gap: theme.spacing.sm }}>
-            <LumenCheckbox label="Default" checked={false} onCheckedChange={() => undefined} />
-            <LumenCheckbox label="Selected" checked onCheckedChange={() => undefined} />
-            <LumenCheckbox label="Mixed" checked={false} indeterminate onCheckedChange={() => undefined} />
-            <LumenCheckbox label="Disabled" checked={false} disabled onCheckedChange={() => undefined} />
-            <LumenTextField accessibilityLabel="Invalid email" error value="demo" readOnly />
-            <LumenButton loading>Saving changes</LumenButton>
+            {/* One label in every state, so only the state itself differs between rows. */}
+            {states.map(state => (
+              <View key={state.title} style={{ gap: theme.spacing.xs }}>
+                <LumenText tone="soft" variant="caption">
+                  {state.title}
+                </LumenText>
+                <LumenCheckbox
+                  checked={state.checked}
+                  disabled={state.disabled}
+                  indeterminate={state.indeterminate}
+                  label={reviewed}
+                  onCheckedChange={() => undefined}
+                />
+              </View>
+            ))}
+            <LumenTextField
+              accessibilityLabel={l('Invalid email', 'Correo electrónico no válido')}
+              error
+              value="demo"
+              readOnly
+            />
+            <LumenButton loading>{l('Saving changes', 'Guardando cambios')}</LumenButton>
           </View>
         )}
       </LumenDisclosure>

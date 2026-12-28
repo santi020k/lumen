@@ -63,9 +63,9 @@ public enum LumenTabsLabelStyle: String, CaseIterable, Sendable {
 
 /// How a `LumenRadioGroup` draws its options.
 public enum LumenRadioGroupAppearance: String, CaseIterable, Sendable {
-    /// A brand-solid ring around an on-brand dot.
+    /// A brand-colored ring and dot on the surface.
     case ring
-    /// A filled brand-solid mark with an on-brand check.
+    /// A filled brand-solid mark with an on-brand dot.
     case solid
     /// The ring mark after the label, at the trailing edge.
     case trailing

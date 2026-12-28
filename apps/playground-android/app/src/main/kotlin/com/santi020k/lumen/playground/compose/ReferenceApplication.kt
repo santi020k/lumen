@@ -1,4 +1,4 @@
-// cspell:words patrones desliza pestañas verlos todos
+// cspell:words patrones desliza pestañas verlos todos Movimiento Éxito Simula éxito Finalizar Añade revisado continuar vacías Añadir bloqueada pruebas completa Resultado
 // cspell:words Explorar Crear Biblioteca Volver Patrones producto estado real validación respuesta
 // cspell:words Galería regresiones accesibilidad Previsualizar ancho estrecho texto cambios conexión pendientes sincronizar ediciones permanecen dispositivo hasta vuelva pierde cierras aplicación Reintentar sincronización Todos están sincronizados intento terminó ya guardadas dispositivos Simular Progreso revisión Pantallas revisadas lector pantalla Todavía faltan bienvenida revisar Controles cumplen área táctil mínima Traducciones hablantes nativos
 package com.santi020k.lumen.playground.compose
@@ -116,16 +116,18 @@ internal enum class PlaygroundDestination {
     }
 }
 
-internal enum class ExamplePattern(val label: String) {
-    Release("Release"),
-    Health("Health"),
-    Profile("Profile"),
-    Workspace("Workspace"),
-    ListDetail("List/detail"),
-    Motion("Motion")
+internal enum class ExamplePattern(val label: String, val spanish: String) {
+    Release("Release", "Versión"),
+    Health("Health", "Estado"),
+    Profile("Profile", "Perfil"),
+    Workspace("Workspace", "Espacio de trabajo"),
+    ListDetail("List/detail", "Lista y detalle"),
+    Motion("Motion", "Movimiento")
 }
 
-private enum class ExampleState { Loading, Empty, Error, Success }
+private enum class ExampleState(val spanish: String) {
+    Loading("Cargando"), Empty("Vacío"), Error("Error"), Success("Éxito")
+}
 
 @Composable
 internal fun LumenReferenceApplication(
@@ -314,8 +316,8 @@ private fun ExamplesScreen(
             }
             item {
                 LumenTabs(
-                    label = "Example pattern",
-                    options = ExamplePattern.entries.map { LumenSelectionOption(it.name, it.label) },
+                    label = tr("Example pattern", "Patrón de ejemplo"),
+                    options = ExamplePattern.entries.map { LumenSelectionOption(it.name, tr(it.label, it.spanish)) },
                     value = pattern.name,
                     appearance = LumenTabsAppearance.Underline,
                     onValueChange = { onPatternChange(ExamplePattern.valueOf(it)) }
@@ -477,7 +479,7 @@ private fun ReleasePattern(
                     PlaygroundDemoControls(
                         expanded = controlsExpanded,
                         onExpandedChange = { controlsExpanded = it },
-                        description = "Simulate loading, empty, error and success"
+                        description = tr("Simulate loading, empty, error and success", "Simula carga, estado vacío, error y éxito")
                     ) {
                         ExampleStateControl("Release state", state, onStateChange)
                     }
@@ -491,7 +493,7 @@ private fun ReleasePattern(
 private fun ExampleStateControl(label: String, state: ExampleState, onStateChange: (ExampleState) -> Unit) {
     LumenSegmentedControl(
         label = label,
-        options = ExampleState.entries.map { LumenSelectionOption(it.name, it.name) },
+        options = ExampleState.entries.map { LumenSelectionOption(it.name, tr(it.name, it.spanish)) },
         value = state.name,
         onValueChange = { onStateChange(ExampleState.valueOf(it)) },
         showLabel = false
@@ -508,43 +510,43 @@ private fun ExampleStateContent(state: ExampleState, onStateChange: (ExampleStat
             ) {
                 LumenSkeleton(width = 40.dp, height = 40.dp, shape = LumenSkeletonShape.Circle)
                 Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                    LumenSkeleton(width = 170.dp, height = 14.dp, label = "Loading release review")
+                    LumenSkeleton(width = 170.dp, height = 14.dp, label = tr("Loading release review", "Cargando la revisión de la versión"))
                     LumenSkeleton(width = 110.dp, height = 10.dp)
                 }
             }
             LumenButton(onClick = { onStateChange(ExampleState.Success) }, intent = LumenButtonIntent.Secondary) {
-                Text("Finish loading")
+                Text(tr("Finish loading", "Finalizar carga"))
             }
         }
         ExampleState.Empty -> LumenEmptyState(
-            title = "No release notes",
-            description = "Add the first reviewed change to continue.",
+            title = tr("No release notes", "Sin notas de versión"),
+            description = tr("Add the first reviewed change to continue.", "Añade el primer cambio revisado para continuar."),
             graphic = {
                 LumenIllustration(
                     variant = LumenIllustrationVariant.Empty,
                     size = LumenIllustrationSize.Sm,
-                    label = "Empty release notes"
+                    label = tr("Empty release notes", "Notas de versión vacías")
                 )
             },
             actions = {
-                LumenButton(onClick = { onStateChange(ExampleState.Success) }) { Text("Add example note") }
+                LumenButton(onClick = { onStateChange(ExampleState.Success) }) { Text(tr("Add example note", "Añadir nota de ejemplo")) }
             }
         )
         ExampleState.Error -> Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
             LumenAlert(modifier = Modifier.fillMaxWidth(), variant = LumenAlertVariant.Destructive) {
                 Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                    LumenText("Review blocked", variant = LumenTextVariant.Label, tone = LumenTextTone.Danger)
-                    LumenText("Accessibility evidence is missing.", tone = LumenTextTone.Soft)
+                    LumenText(tr("Review blocked", "Revisión bloqueada"), variant = LumenTextVariant.Label, tone = LumenTextTone.Danger)
+                    LumenText(tr("Accessibility evidence is missing.", "Faltan pruebas de accesibilidad."), tone = LumenTextTone.Soft)
                 }
             }
             LumenButton(onClick = { onStateChange(ExampleState.Success) }, intent = LumenButtonIntent.Secondary) {
-                Text("Restore reviewed state")
+                Text(tr("Restore reviewed state", "Restaurar estado revisado"))
             }
         }
         ExampleState.Success -> LumenAlert(modifier = Modifier.fillMaxWidth(), variant = LumenAlertVariant.Success) {
             Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                LumenText("Ready for review", variant = LumenTextVariant.Label, tone = LumenTextTone.Success)
-                LumenText("The local checklist is complete.", tone = LumenTextTone.Soft)
+                LumenText(tr("Ready for review", "Listo para revisión"), variant = LumenTextVariant.Label, tone = LumenTextTone.Success)
+                LumenText(tr("The local checklist is complete.", "La lista de verificación local está completa."), tone = LumenTextTone.Soft)
             }
         }
     }
@@ -560,15 +562,15 @@ private fun HealthPattern(
     var controlsExpanded by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
         CatalogHealthDashboard(wide, catalog)
-        PlaygroundOpenSection(title = "Health state", subtitle = "The operational outcome for this catalog") {
+        PlaygroundOpenSection(title = tr("Health state", "Estado del catálogo"), subtitle = tr("The operational outcome for this catalog", "Resultado de la revisión del catálogo")) {
             Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                 ExampleStateContent(state, onStateChange)
                 PlaygroundDemoControls(
                     expanded = controlsExpanded,
                     onExpandedChange = { controlsExpanded = it },
-                    description = "Simulate loading, empty, error and success"
+                    description = tr("Simulate loading, empty, error and success", "Simula carga, estado vacío, error y éxito")
                 ) {
-                    ExampleStateControl("Catalog health state", state, onStateChange)
+                    ExampleStateControl(tr("Catalog health state", "Estado del catálogo"), state, onStateChange)
                 }
             }
         }

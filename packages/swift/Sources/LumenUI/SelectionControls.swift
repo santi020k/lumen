@@ -283,9 +283,7 @@ public struct LumenRadioGroup<Value: Hashable>: View {
                     }
                 }
             case .tiles:
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: dynamicTypeSize.isAccessibilitySize ? 240 : 132),
-                                             spacing: LumenSpacing.sm, alignment: .top)],
-                          alignment: .leading, spacing: LumenSpacing.sm) {
+                LumenRadioTileLayout(minimum: dynamicTypeSize.isAccessibilitySize ? 240 : 132) {
                     ForEach(options) { option in tile(option) }
                 }
             }
@@ -304,7 +302,7 @@ public struct LumenRadioGroup<Value: Hashable>: View {
     }
 
     private func mark(_ selected: Bool) -> some View {
-        LumenRadioIndicator(selected: selected, showsCheck: appearance == .solid)
+        LumenRadioIndicator(selected: selected, solid: appearance == .solid)
             .frame(width: LumenSelectionMarkMetrics.width, height: markLineHeight)
     }
 
@@ -440,6 +438,57 @@ enum LumenSegmentedMetrics {
     static func selectedShadow(theme: LumenTheme) -> LumenResolvedShadow? {
         guard theme.depthShadow(.sm) != nil else { return nil }
         return LumenResolvedShadow(color: theme.colors.ink, opacity: 0.12, radius: 1, x: 0, y: 1)
+    }
+}
+
+/// Keep the adaptive columns, but let a single trailing option use the whole row.
+struct LumenRadioTileLayout: Layout {
+    let minimum: CGFloat
+    private let gap = LumenSpacing.sm
+
+    private func columnCount(count: Int, available: CGFloat) -> Int {
+        max(1, Int(min(CGFloat(count), (available + gap) / (minimum + gap))))
+    }
+
+    func widths(count: Int, available: CGFloat) -> [CGFloat] {
+        let columns = columnCount(count: count, available: available)
+        let width = (available - CGFloat(columns - 1) * gap) / CGFloat(columns)
+        return (0..<count).map { index in
+            index == count - 1 && index % columns == 0 ? available : width
+        }
+    }
+
+    private func frames(width: CGFloat, subviews: Subviews) -> [CGRect] {
+        let columns = columnCount(count: subviews.count, available: width)
+        let sizes = widths(count: subviews.count, available: width)
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var bottom: CGFloat = 0
+        return subviews.indices.map { index in
+            let cell = sizes[index]
+            if index > 0 && index % columns == 0 {
+                x = 0
+                y = bottom + gap
+            }
+            let height = subviews[index].sizeThatFits(ProposedViewSize(width: cell, height: nil)).height
+            let frame = CGRect(x: x, y: y, width: cell, height: height)
+            bottom = max(bottom, frame.maxY)
+            x = frame.maxX + gap
+            return frame
+        }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let proposed = proposal.width ?? minimum
+        let width = proposed.isFinite ? proposed : minimum
+        return CGSize(width: width, height: frames(width: width, subviews: subviews).map(\.maxY).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (view, frame) in zip(subviews, frames(width: bounds.width, subviews: subviews)) {
+            view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                       anchor: .topLeading, proposal: ProposedViewSize(frame.size))
+        }
     }
 }
 

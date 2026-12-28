@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
@@ -284,11 +285,18 @@ private fun HomeHero(onCreate: () -> Unit, onExplore: () -> Unit, onBrowse: () -
                 }
             }
             if (maxWidth < HomeHeroStackedActionsWidth) {
-                // Phones stack the actions in priority order, so no label wraps onto a lone line.
+                // Keep the primary action prominent. Let the other actions wrap at larger text sizes.
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
                     create(Modifier.fillMaxWidth())
-                    explore(Modifier.fillMaxWidth())
-                    browse(Modifier.fillMaxWidth())
+                    if (maxWidth >= 336.dp * LocalDensity.current.fontScale) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                            explore(Modifier.weight(1f))
+                            browse(Modifier.weight(1f))
+                        }
+                    } else {
+                        explore(Modifier.fillMaxWidth())
+                        browse(Modifier.fillMaxWidth())
+                    }
                 }
             } else {
                 FlowRow(

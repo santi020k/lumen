@@ -1,4 +1,4 @@
-// cspell:words Galería Selección Campos Acciones
+// cspell:words Galería Selección Campos Acciones componentes componente promedio detrás Formularios más grande bajo
 @testable import LumenApplePlayground
 import LumenUI
 import Testing
@@ -96,6 +96,22 @@ struct PlaygroundHealthSummaryTests {
         #expect(uneven.differenceFromAverage(.ai) == -1.7)
     }
 
+    @Test("comparison copy carries units and names the largest category")
+    func comparisonCopy() {
+        #expect(sample.leader?.category == .forms)
+        #expect(sample.averageComparison(.forms, locale: .english) == "20 components above the average of 20")
+        #expect(sample.averageComparison(.actions, locale: .english) == "At the average of 20")
+        #expect(sample.averageComparison(.ai, locale: .spanish) == "10 componentes bajo el promedio de 20")
+        #expect(sample.leaderComparison(.forms, locale: .english) == "Largest category")
+        #expect(sample.leaderComparison(.actions, locale: .english) == "20 components behind Forms, the largest")
+        #expect(sample.leaderComparison(.ai, locale: .spanish) == "30 componentes detrás de Formularios, la más grande")
+        #expect(sample.leaderComparison(.data, locale: .english).isEmpty)
+        #expect(PlaygroundHealthSummary.components(1, locale: .english) == "1 component")
+        #expect(PlaygroundHealthSummary.components(1, locale: .spanish) == "1 componente")
+        let tied = PlaygroundHealthSummary(entries: [.init(category: .forms, count: 5), .init(category: .ai, count: 5)])
+        #expect(tied.leaderComparison(.ai, locale: .english) == "Tied with Forms, the largest")
+    }
+
     @Test("an empty summary stays at zero instead of dividing by zero")
     func emptySummary() {
         let empty = PlaygroundHealthSummary(entries: [])
@@ -138,16 +154,63 @@ struct PlaygroundGalleryTests {
         }
     }
 
-    @Test("every style list starts with the default look and has unique ids")
+    @Test("every style list starts with the component's own look and never repeats it")
     func styleLists() {
+        // The look each component draws with no appearance.
+        let firstAppearance: [String: String] = [
+            "Checkbox": LumenCheckboxAppearance.solid.rawValue,
+            "Radio group": LumenRadioGroupAppearance.ring.rawValue,
+            "Tabs": LumenTabsAppearance.track.rawValue,
+            "Toggle": LumenToggleAppearance.standard.rawValue,
+            "Toggle group": LumenToggleGroupAppearance.connected.rawValue,
+            "Slider": LumenSliderAppearance.continuous.rawValue,
+            "Rating": LumenRatingAppearance.stars.rawValue,
+            "Text field": LumenTextFieldAppearance.outlined.rawValue,
+            "Segmented control": PlaygroundGalleryStyle.standard.id
+        ]
         for name in PlaygroundGallery.liveSamples {
             let styles = PlaygroundGallery.styles(for: name)
             guard !styles.isEmpty else { continue }
-            #expect(styles.first == .standard, "\(name) doesn't start with the default")
+            #expect(styles.first?.id == firstAppearance[name], "\(name) doesn't start with its default look")
             #expect(Set(styles.map(\.id)).count == styles.count, "\(name) repeats a style")
             #expect(styles.allSatisfy { !$0.english.isEmpty && !$0.spanish.isEmpty })
+            if name != "Segmented control" {
+                #expect(!styles.contains(.standard), "\(name) lists Default beside the same first look")
+            }
         }
         #expect(PlaygroundGallery.styles(for: "Badge").isEmpty)
+    }
+
+    @Test("Compare styles opens the next distinct look and wraps")
+    func comparisonStyle() {
+        let checkbox = PlaygroundGallery.styles(for: "Checkbox")
+        let next = PlaygroundGallery.comparisonStyle(for: 0, count: checkbox.count)
+        #expect(checkbox[0].id == "solid")
+        #expect(checkbox[next].id == "tinted")
+        #expect(PlaygroundGallery.comparisonStyle(for: checkbox.count - 1, count: checkbox.count) == 0)
+        #expect(PlaygroundGallery.comparisonStyle(for: 40, count: 3) == 1)
+        #expect(PlaygroundGallery.comparisonStyle(for: 0, count: 1) == 0)
+        for name in PlaygroundGallery.liveSamples {
+            let styles = PlaygroundGallery.styles(for: name)
+            guard styles.count > 1 else { continue }
+            for index in styles.indices {
+                #expect(PlaygroundGallery.comparisonStyle(for: index, count: styles.count) != index)
+            }
+        }
+    }
+
+    @Test("Tabs and Segmented control share Day, Week and Month with a calendar month icon")
+    func rangeOptions() {
+        #expect(PlaygroundGallery.rangeValues == ["day", "week", "month"])
+        #expect(PlaygroundGallery.rangeIcon("month").rawValue == "calendar-days")
+        #expect(Set(PlaygroundGallery.rangeValues.map { PlaygroundGallery.rangeIcon($0).rawValue }).count == 3)
+    }
+
+    @Test("percentages follow the chosen language")
+    func percentages() {
+        #expect(PlaygroundGallery.percent(60, locale: .english) == "60%")
+        #expect(PlaygroundGallery.percent(60, locale: .spanish).hasPrefix("60"))
+        #expect(PlaygroundGallery.percent(60, locale: .spanish).hasSuffix("%"))
     }
 
     @Test("style lists expose every cross-platform appearance and the SwiftUI variants")
@@ -165,7 +228,8 @@ struct PlaygroundGalleryTests {
         #expect(Set(LumenSliderAppearance.allCases.map(\.rawValue)).isSubset(of: ids("Slider")))
         #expect(Set(LumenRatingAppearance.allCases.map(\.rawValue)).isSubset(of: ids("Rating")))
         #expect(Set(LumenTextFieldAppearance.allCases.map(\.rawValue)).isSubset(of: ids("Text field")))
-        #expect(ids("Text field").contains("persistentLabel"))
+        // The persistent label is a switch that combines with every field style, not a style.
+        #expect(!ids("Text field").contains("persistentLabel"))
     }
 
     @Test("the style position reads in both languages and clamps")
@@ -185,6 +249,13 @@ struct PlaygroundGalleryTests {
         #expect(state.isModified)
         state = .initial
         #expect(!state.isModified)
+        #expect(state.isOn && !state.secondaryOn, "the Toggle sample shows one switch on and one off")
+        #expect(!state.persistentLabel)
+        state.persistentLabel = true
+        state.style = 1
+        #expect(state.isModified)
+        state = .initial
+        #expect(!state.persistentLabel)
     }
 
     @Test("the compare panel offers three sets with Spanish titles")

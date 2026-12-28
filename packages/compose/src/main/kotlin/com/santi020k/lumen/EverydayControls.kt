@@ -222,10 +222,11 @@ private fun LumenToggleButtonImpl(
     val shape = if (appearance == LumenToggleGroupAppearance.Pill) CircleShape else lumenScopedShape(LumenSurfaceRadius.Sm)
     val fill by animateColorAsState(if (active) colors.brandSoft else Color.Transparent, lumenTween(LumenMotion.StandardDurationMillis), label = "toggle fill")
     Row(modifier.heightIn(min = LumenMinTouchTarget).widthIn(min = LumenMinTouchTarget)
+        .alpha(if (disabled) LumenGhostDisabledOpacity else 1f)
         .clip(shape).background(fill).border(1.dp, lumenToggleButtonBorder(colors, appearance, active), shape)
         .toggleable(pressed, interactionSource = interaction, indication = null, enabled = !disabled, role = Role.Button, onValueChange = onPressedChange)
         .semantics(mergeDescendants = true) { contentDescription = label }
-        .lumenFocusRing(focused && !disabled, colors.brand, shape).alpha(if (disabled) 0.6f else 1f)
+        .lumenFocusRing(focused && !disabled, colors.brand, shape)
         .padding(horizontal = LumenSpacing.Md, vertical = 7.dp),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically
     ) {

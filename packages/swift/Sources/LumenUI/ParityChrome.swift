@@ -269,7 +269,7 @@ struct LumenCheckIndicatorPalette: Equatable {
 }
 
 /// A radio mark from `.ui-radio-group input[type="radio"]`: a round well with a muted border when
-/// clear, and a brand-solid ring around an on-brand dot when selected. It shares the check
+/// clear, and a contrasting center dot when selected. It shares the check
 /// indicator's size so checkbox and radio rows line up. `tint` replaces the brand-solid ring;
 /// selection cards pass the brand, as the web card's checked radio does.
 struct LumenRadioIndicator: View {
@@ -278,19 +278,16 @@ struct LumenRadioIndicator: View {
     @ScaledMetric(relativeTo: .callout) private var size: CGFloat = 18
     let selected: Bool
     var tint: Color?
-    /// Draws an on-brand check instead of the dot, for `LumenRadioGroupAppearance.solid`.
-    var showsCheck = false
+    var solid = true
 
     var body: some View {
         let ring = tint ?? theme.colors.brandSolid
         ZStack {
-            Circle().fill(selected ? ring : theme.colors.surface)
+            Circle().fill(selected && solid ? ring : theme.colors.surface)
             Circle().strokeBorder(selected ? ring : LumenRadioIndicatorStyle.emptyBorder(theme, enabled: isEnabled),
                                   lineWidth: theme.controlBorderWidth)
-            if selected && showsCheck {
-                LumenGlyph(.check, size: 12, relativeTo: .callout, color: theme.colors.onBrand)
-            } else if selected {
-                Circle().fill(theme.colors.onBrand)
+            if selected {
+                Circle().fill(solid ? theme.colors.onBrand : ring)
                     .frame(width: size * LumenRadioIndicatorStyle.dotRatio, height: size * LumenRadioIndicatorStyle.dotRatio)
             }
         }

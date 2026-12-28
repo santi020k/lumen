@@ -10,6 +10,7 @@
 // cspell:words entrada Archivo Correo electrónico completa Vacío Seleccionado Mixto Desactivado Escrito Cargando Guardando cambios
 // cspell:words Elige estilo Muestra ampliada Comparación lado alterna Riel Frecuencia Día Descartar Borrar búsqueda
 // cspell:words Escribe correo mensajes leer Marca borrador listo compartir Estilo muestra Ampliar ejemplo completo
+// cspell:words Resumen semanal Etiqueta fija Comparar estilos Mes este
 import LumenIcons
 import LumenUI
 import SwiftUI
@@ -39,8 +40,9 @@ enum PlaygroundCatalogBrowseMode: String, CaseIterable, Identifiable {
     var toggled: PlaygroundCatalogBrowseMode { self == .list ? .gallery : .list }
 }
 
-/// One look a gallery card can show. `default` always comes first and passes no appearance, so
-/// the card opens on the component's standard style.
+/// One look a gallery card can show. The first look in a list is what the component draws without
+/// an appearance. `standard` passes no appearance; only components whose unstyled look matches
+/// none of their appearances list it, so a picker never offers the same look twice.
 struct PlaygroundGalleryStyle: Equatable, Identifiable {
     let id: String
     let english: String
@@ -76,10 +78,11 @@ enum PlaygroundGallery {
         }
     }
 
-    /// Every look a card offers: the default, each cross-platform appearance, then the SwiftUI
-    /// variants of that component. A component without looks returns an empty list.
+    /// Every look a card offers: each cross-platform appearance, the component's default first,
+    /// then the SwiftUI variants. Segmented control alone adds `standard`, because its unstyled
+    /// look differs from every appearance. A component without looks returns an empty list.
     static func styles(for name: String) -> [PlaygroundGalleryStyle] {
-        let looks: [PlaygroundGalleryStyle] = switch name {
+        switch name {
         case "Checkbox": [
             .init(id: "solid", english: "Solid", spanish: "Sólido"),
             .init(id: "tinted", english: "Tinted", spanish: "Tintado"),
@@ -109,6 +112,7 @@ enum PlaygroundGallery {
             .init(id: "fullWidth", english: "Full width", spanish: "Ancho completo")
         ]
         case "Segmented control": [
+            .standard,
             .init(id: "compact", english: "Compact", spanish: "Compacto"),
             .init(id: "fill", english: "Fill", spanish: "Relleno"),
             .init(id: "icons", english: "Icons", spanish: "Iconos")
@@ -136,12 +140,35 @@ enum PlaygroundGallery {
         case "Text field": [
             .init(id: "outlined", english: "Outlined", spanish: "Contorno"),
             .init(id: "filled", english: "Filled", spanish: "Relleno"),
-            .init(id: "minimal", english: "Minimal", spanish: "Mínimo"),
-            .init(id: "persistentLabel", english: "Persistent label", spanish: "Etiqueta fija")
+            .init(id: "minimal", english: "Minimal", spanish: "Mínimo")
         ]
         default: []
         }
-        return looks.isEmpty ? [] : [.standard] + looks
+    }
+
+    /// The Day, Week and Month options Tabs and Segmented control share, in order, matching Android.
+    static let rangeValues = ["day", "week", "month"]
+
+    /// One icon per range, so Month reads as a calendar of days rather than a clock.
+    static func rangeIcon(_ value: String) -> LumenIconName {
+        switch value {
+        case "day": .sun
+        case "month": .calendarDays
+        default: .calendar
+        }
+    }
+
+    /// A whole percentage in the chosen language, such as "60%" or "60 %".
+    static func percent(_ value: Double, locale: PlaygroundRuntimeLocale) -> String {
+        (value / 100).formatted(.percent.precision(.fractionLength(0)).locale(locale.formattingLocale))
+    }
+
+    /// The look Compare styles opens beside the current one: the next look, wrapping, so the two
+    /// panes start distinct, such as Solid beside Tinted. A stale index starts from the first look.
+    static func comparisonStyle(for index: Int, count: Int) -> Int {
+        guard count > 1 else { return 0 }
+        let current = (0..<count).contains(index) ? index : 0
+        return (current + 1) % count
     }
 
     /// "2 of 9": the chosen look's position, for the picker's spoken value and visible caption.
@@ -158,7 +185,11 @@ struct PlaygroundGallerySampleState: Equatable {
     var formats: Set<String> = ["bold"]
     var count = 0
     var isOn = true
+    /// The second switch in the Toggle sample, off at first, so the card shows both states.
+    var secondaryOn = false
     var layoutReviewed = false
+    /// Keeps the Text field title visible in every field style.
+    var persistentLabel = false
     var value = 60.0
     var choice = "week"
     var text = ""
@@ -358,7 +389,7 @@ private struct PlaygroundGalleryExpandedPreview: View {
     @Environment(\.playgroundLocale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var comparing = false
-    @State private var alternate = PlaygroundGallerySampleState.initial
+    @State private var alternateStyle = 1
     let name: String
     @Binding var state: PlaygroundGallerySampleState
     let open: () -> Void
@@ -370,6 +401,24 @@ private struct PlaygroundGalleryExpandedPreview: View {
         _state = state
         self.open = open
         self.close = close
+    }
+
+    // Both panes edit one live example. Choosing the other pane's look swaps their styles.
+    private func pane(alternate: Bool) -> Binding<PlaygroundGallerySampleState> {
+        Binding(get: {
+            var sample = state
+            if alternate { sample.style = alternateStyle }
+            return sample
+        }, set: { next in
+            var sample = next
+            if alternate {
+                sample.style = next.style == state.style ? alternateStyle : state.style
+                alternateStyle = next.style
+            } else if comparing && next.style == alternateStyle {
+                alternateStyle = state.style
+            }
+            state = sample
+        })
     }
 
     private func sample(_ binding: Binding<PlaygroundGallerySampleState>) -> some View {
@@ -399,8 +448,9 @@ private struct PlaygroundGalleryExpandedPreview: View {
                     LumenToggle(LocalizedStringKey(locale.text("Compare styles", "Comparar estilos")),
                                 isOn: Binding(get: { comparing }, set: { enabled in
                                     if enabled {
-                                        alternate = state
-                                        alternate.style = (state.style + 1) % styles.count
+                                        alternateStyle = PlaygroundGallery.comparisonStyle(
+                                            for: state.style, count: styles.count
+                                        )
                                     }
                                     comparing = enabled
                                 }))
@@ -408,15 +458,14 @@ private struct PlaygroundGalleryExpandedPreview: View {
                 let layout: GridItem.Size = comparing && !dynamicTypeSize.isAccessibilitySize
                     ? .adaptive(minimum: 296) : .flexible()
                 LazyVGrid(columns: [GridItem(layout, spacing: LumenSpacing.md, alignment: .top)]) {
-                    sample($state)
-                    if comparing { sample($alternate) }
+                    sample(pane(alternate: false))
+                    if comparing { sample(pane(alternate: true)) }
                 }
                 FlowLayout {
                     LumenButton(.verbatim(locale.text("Reset", "Restablecer")), intent: .quiet, size: .sm,
-                                disabled: !state.isModified && !comparing) {
+                                disabled: !state.isModified && (!comparing || alternateStyle == 1)) {
                         state = .initial
-                        alternate = .initial
-                        comparing = false
+                        alternateStyle = 1
                     }
                     LumenButton(.verbatim(locale.text("Open the full example", "Abrir el ejemplo completo")),
                                 intent: .secondary, size: .sm, action: open)
@@ -467,8 +516,12 @@ private struct PlaygroundGallerySample: View {
                           onPress: { state.isOn.toggle() })
             }
         case "Toggle":
-            LumenToggle(LocalizedStringKey(l("Notifications", "Notificaciones")), isOn: $state.isOn,
-                        appearance: LumenToggleAppearance(rawValue: style))
+            VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                LumenToggle(.verbatim(l("Notifications", "Notificaciones")), isOn: $state.isOn,
+                            appearance: LumenToggleAppearance(rawValue: style))
+                LumenToggle(.verbatim(l("Weekly digest", "Resumen semanal")), isOn: $state.secondaryOn,
+                            appearance: LumenToggleAppearance(rawValue: style))
+            }
         case "Checkbox":
             VStack(alignment: .leading, spacing: style == "compact" ? 0 : LumenSpacing.sm) {
                 checkbox(l("Contrast reviewed", "Contraste revisado"), checked: $state.isOn,
@@ -489,14 +542,9 @@ private struct PlaygroundGallerySample: View {
         case "Slider":
             slider
         case "Segmented control":
-            LumenSegmentedControl(l("Range", "Rango"), selection: $state.choice, options: style == "icons" ? [
-                LumenSelectionOption(l("Day", "Día"), value: "day") { LumenIcon(name: .sun, size: .sm) },
-                LumenSelectionOption(l("Week", "Semana"), value: "week") { LumenIcon(name: .calendar, size: .sm) },
-                LumenSelectionOption(l("Month", "Mes"), value: "month") { LumenIcon(name: .clock, size: .sm) }
-            ] : [
-                LumenSelectionOption(l("Day", "Día"), value: "day"), LumenSelectionOption(l("Week", "Semana"), value: "week"),
-                LumenSelectionOption(l("Month", "Mes"), value: "month")
-            ], showsLabel: false, appearance: LumenSegmentedControlAppearance(rawValue: style))
+            LumenSegmentedControl(l("Range", "Rango"), selection: $state.choice,
+                                  options: rangeOptions(icons: style == "icons"),
+                                  showsLabel: false, appearance: LumenSegmentedControlAppearance(rawValue: style))
         case "Search field":
             LumenSearchField(l("Search samples", "Buscar muestras"), text: $state.text,
                              clearLabel: l("Clear search", "Borrar búsqueda"))
@@ -515,7 +563,9 @@ private struct PlaygroundGallerySample: View {
             LumenSpinner(.verbatim(l("Loading sample", "Cargando muestra")))
         case "Progress":
             VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                LumenProgress(value: state.value, label: .verbatim(l("Upload", "Subida")))
+                LumenProgress(value: state.value, label: .verbatim(l("Upload", "Subida"))) { fraction, _ in
+                    PlaygroundGallery.percent(fraction * 100, locale: locale)
+                }
                 LumenButton(.verbatim(l("Advance", "Avanzar")), intent: .secondary, size: .sm) {
                     state.value = state.value >= 100 ? 0 : min(state.value + 12, 100)
                 }
@@ -541,7 +591,7 @@ private struct PlaygroundGallerySample: View {
                       density: .compact, icon: .activity, tone: .brand)
         case "Gauge":
             LumenGauge(LocalizedStringKey(l("Coverage", "Cobertura")), value: state.value,
-                       valueLabel: "\(Int(state.value))%", tone: .success)
+                       valueLabel: PlaygroundGallery.percent(state.value, locale: locale), tone: .success)
         default:
             EmptyView()
         }
@@ -585,19 +635,23 @@ private struct PlaygroundGallerySample: View {
         }
     }
 
-    private var tabs: some View {
-        let withIcons = style == "icon" || style == "iconAndTitle"
-        let base = [
-            (LumenSelectionOption(l("Day", "Día"), value: "day"), LumenIconName.sun, "3"),
-            (LumenSelectionOption(l("Week", "Semana"), value: "week"), LumenIconName.calendar, "12"),
-            (LumenSelectionOption(l("Inbox", "Bandeja"), value: "inbox"), LumenIconName.inbox, "5")
-        ]
-        let options = base.map { entry -> LumenSelectionOption<String> in
-            var option = entry.0
-            if withIcons { option = option.icon { LumenIcon(name: entry.1, size: .sm) } }
-            if style == "badge" { option = option.badge(entry.2) }
-            return option
+    private func rangeOptions(icons: Bool, badges: Bool = false) -> [LumenSelectionOption<String>] {
+        PlaygroundGallery.rangeValues.map { value in
+            let title: String
+            let count: String
+            switch value {
+            case "day": (title, count) = (l("Day", "Día"), "3")
+            case "month": (title, count) = (l("Month", "Mes"), "41")
+            default: (title, count) = (l("Week", "Semana"), "12")
+            }
+            var option = LumenSelectionOption(title, value: value)
+            if icons { option = option.icon { LumenIcon(name: PlaygroundGallery.rangeIcon(value), size: .sm) } }
+            return badges ? option.badge(count) : option
         }
+    }
+
+    private var tabs: some View {
+        let options = rangeOptions(icons: style == "icon" || style == "iconAndTitle", badges: style == "badge")
         let view = LumenTabs(l("Range", "Rango"), selection: $state.choice, options: options,
                              appearance: LumenTabsAppearance(rawValue: style)) { selected in
             LumenText(.verbatim(tabSummary(selected)), tone: .soft)
@@ -613,15 +667,25 @@ private struct PlaygroundGallerySample: View {
     private func tabSummary(_ selected: String) -> String {
         switch selected {
         case "day": l("3 updates today", "3 actualizaciones hoy")
-        case "inbox": l("5 unread messages", "5 mensajes sin leer")
+        case "month": l("41 updates this month", "41 actualizaciones este mes")
         default: l("12 updates this week", "12 actualizaciones esta semana")
         }
     }
 
+    /// The persistent label is a switch beside the style, so it works with every field style.
     private var textField: some View {
         let title = l("Project name", "Nombre del proyecto")
         let field = LumenTextField(title, text: $state.text, appearance: LumenTextFieldAppearance(rawValue: style))
-        return style == "persistentLabel" ? field.persistentLabel(placeholder: l("Atlas", "Atlas")) : field
+        return VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+            if state.persistentLabel {
+                field.persistentLabel(placeholder: l("Atlas", "Atlas"))
+            } else {
+                field
+            }
+            LumenToggle(.verbatim(l("Persistent label", "Etiqueta fija")), isOn: $state.persistentLabel,
+                        appearance: .compact)
+                .accessibilityIdentifier("gallery-text-field-persistent-label")
+        }
     }
 
     private var slider: some View {
@@ -629,7 +693,7 @@ private struct PlaygroundGallerySample: View {
         // The label snaps with the thumb even when Progress or Gauge left the value between steps.
         let shown = LumenSlider.displayedValue(state.value, in: 0...100, step: step)
         return LumenSlider(LocalizedStringKey(l("Volume", "Volumen")), value: $state.value, in: 0...100, step: step,
-                           valueLabel: "\(Int(shown.rounded()))%", appearance: LumenSliderAppearance(rawValue: style))
+                           valueLabel: PlaygroundGallery.percent(shown.rounded(), locale: locale), appearance: LumenSliderAppearance(rawValue: style))
     }
 }
 

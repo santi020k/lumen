@@ -476,10 +476,12 @@ const ExampleStatePreview = ({
 }
 
 const ExamplesScreen = ({
+  locale,
   onBrowseCategory,
   onPatternChange,
   pattern
 }: {
+  locale: PlaygroundLocale
   onBrowseCategory?: (category: ComponentCategory) => void
   onPatternChange: (pattern: ExamplePattern) => void
   pattern: ExamplePattern
@@ -564,7 +566,7 @@ const ExamplesScreen = ({
 
           {pattern === 'health' && (
             <View style={styles.patternStack}>
-              <HealthDashboard onBrowseCategory={onBrowseCategory} />
+              <HealthDashboard locale={locale} onBrowseCategory={onBrowseCategory} />
               <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
             </View>
           )}
@@ -1129,6 +1131,7 @@ const AppShell = ({
               )}
               {destination === 'examples' && (
                 <ExamplesScreen
+                  locale={locale}
                   onBrowseCategory={category => {
                     setComponentCategory(category)
 
@@ -1146,6 +1149,7 @@ const AppShell = ({
                   favorites={favorites}
                   initialCategory={componentCategory}
                   initialComponent={shortcutComponent}
+                  locale={locale}
                   onCategoryChange={setComponentCategory}
                   onOpenComponent={recordRecent}
                   onSchemeChange={onSchemeChange}

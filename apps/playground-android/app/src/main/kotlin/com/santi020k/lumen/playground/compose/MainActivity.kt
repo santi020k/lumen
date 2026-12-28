@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.core.view.WindowCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +42,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,6 +53,9 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -326,6 +331,7 @@ private fun PlaygroundContentBody(
     val exactMatch = !enhancedDiscovery || focusedComponent != null
     val browseListState = rememberLazyListState()
     val detailListState = rememberLazyListState()
+    val galleryScope = rememberCoroutineScope()
     BackHandler(enabled = focusedComponent != null) { focusedComponent = null }
     val visibleSections = playgroundSections.filter { section ->
         (selectedCategory == ALL_CATEGORIES || section.title == selectedCategory) &&
@@ -420,22 +426,24 @@ private fun PlaygroundContentBody(
                             )
                         }
                     } else if (enhancedDiscovery) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                            LumenText(tr("Library", "Biblioteca"), variant = LumenTextVariant.Title, modifier = Modifier.weight(1f))
-                            LumenSegmentedControl(
-                                label = tr("Catalog view", "Vista del catálogo"),
-                                options = PlaygroundCatalogView.entries.map { LumenSelectionOption(it.name, tr(it.label, it.spanishLabel)) },
-                                value = if (showGallery) "Gallery" else "List",
-                                onValueChange = {
-                                    catalogView = it
-                                    if (it == PlaygroundCatalogView.Gallery.name) query = ""
-                                },
-                                modifier = Modifier.weight(1.6f),
-                                showLabel = false
-                            )
-                            SchemeToggle(darkTheme, onToggleTheme)
-                        }
+                        val viewOptions = PlaygroundCatalogView.entries.map { LumenSelectionOption(it.name, tr(it.label, it.spanishLabel)) }
+                        LibraryHeader(
+                            controlMinWidth = librarySegmentMinWidth(viewOptions.map { it.label }, LocalDensity.current.fontScale).dp,
+                            title = { LumenText(tr("Library", "Biblioteca"), variant = LumenTextVariant.Title) },
+                            control = {
+                                LumenSegmentedControl(
+                                    label = tr("Catalog view", "Vista del catálogo"),
+                                    options = viewOptions,
+                                    value = if (showGallery) "Gallery" else "List",
+                                    onValueChange = {
+                                        catalogView = it
+                                        if (it == PlaygroundCatalogView.Gallery.name) query = ""
+                                    },
+                                    showLabel = false
+                                )
+                            },
+                            trailing = { SchemeToggle(darkTheme, onToggleTheme) }
+                        )
                     } else {
                         CaptureCatalogHeader(darkTheme = darkTheme, onToggleTheme = onToggleTheme)
                     }
@@ -516,7 +524,9 @@ private fun PlaygroundContentBody(
                                 selectedCategory = section.title
                                 catalogView = PlaygroundCatalogView.List.name
                             },
-                            modifier = Modifier.padding(top = LumenSpacing.Sm)
+                            modifier = Modifier.padding(top = LumenSpacing.Sm),
+                            // Hold the toggled card's header in place when another card collapses.
+                            onAnchorShift = { shift -> galleryScope.launch { browseListState.scrollBy(shift) } }
                         )
                     }
                 } else if (enhancedDiscovery && focusedComponent == null) {
@@ -718,6 +728,61 @@ private fun CaptureCatalogHeader(darkTheme: Boolean, onToggleTheme: () -> Unit) 
             )
         }
         SchemeToggle(darkTheme, onToggleTheme)
+    }
+}
+
+/**
+ * The Library title, its view [control] and a [trailing] action on one line when they fit. When the
+ * title and a control of [controlMinWidth] don't fit, as with Spanish copy on a phone, the control
+ * moves to a full-width second line and the title keeps its line with the action.
+ */
+@Composable
+private fun LibraryHeader(
+    controlMinWidth: Dp,
+    title: @Composable () -> Unit,
+    control: @Composable () -> Unit,
+    trailing: @Composable () -> Unit
+) {
+    Layout(contents = listOf(title, control, trailing), modifier = Modifier.fillMaxWidth()) { (titles, controls, trailingItems), constraints ->
+        val width = constraints.maxWidth
+        val gap = LumenSpacing.Sm.roundToPx()
+        val trailingPlaceable = trailingItems.firstOrNull()?.measure(Constraints(maxWidth = width))
+        val trailingWidth = trailingPlaceable?.width ?: 0
+        val trailingHeight = trailingPlaceable?.height ?: 0
+        val titleNatural = titles.firstOrNull()?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
+        val controlMin = controlMinWidth.roundToPx()
+        val stacked = libraryHeaderStacks(
+            available = width.toFloat(), title = titleNatural.toFloat(), controlMin = controlMin.toFloat(),
+            trailing = trailingWidth.toFloat(), gap = gap.toFloat()
+        )
+        if (stacked) {
+            val titlePlaceable = titles.firstOrNull()?.measure(Constraints(maxWidth = (width - trailingWidth - gap).coerceAtLeast(0)))
+            val titleHeight = titlePlaceable?.height ?: 0
+            val firstLine = maxOf(titleHeight, trailingHeight)
+            val controlPlaceable = controls.firstOrNull()?.measure(Constraints.fixedWidth(width))
+            val height = firstLine + gap + (controlPlaceable?.height ?: 0)
+            layout(width, height) {
+                titlePlaceable?.placeRelative(0, (firstLine - titleHeight) / 2)
+                trailingPlaceable?.placeRelative(width - trailingWidth, (firstLine - trailingHeight) / 2)
+                controlPlaceable?.placeRelative(0, firstLine + gap)
+            }
+        } else {
+            // Same proportions as before: the control takes 1.6 parts to the title's one, never
+            // narrower than its minimum and never squeezing the title below its natural width.
+            val remaining = (width - trailingWidth - gap * 2).coerceAtLeast(0)
+            val lower = minOf(controlMin, remaining)
+            val upper = maxOf(lower, remaining - titleNatural)
+            val controlWidth = (remaining * 1.6f / 2.6f).toInt().coerceIn(lower, upper)
+            val titleArea = (remaining - controlWidth).coerceAtLeast(0)
+            val titlePlaceable = titles.firstOrNull()?.measure(Constraints(maxWidth = titleArea))
+            val controlPlaceable = controls.firstOrNull()?.measure(Constraints.fixedWidth(controlWidth))
+            val height = maxOf(titlePlaceable?.height ?: 0, controlPlaceable?.height ?: 0, trailingHeight)
+            layout(width, height) {
+                titlePlaceable?.let { it.placeRelative(0, (height - it.height) / 2) }
+                controlPlaceable?.let { it.placeRelative(titleArea + gap, (height - it.height) / 2) }
+                trailingPlaceable?.placeRelative(width - trailingWidth, (height - trailingHeight) / 2)
+            }
+        }
     }
 }
 

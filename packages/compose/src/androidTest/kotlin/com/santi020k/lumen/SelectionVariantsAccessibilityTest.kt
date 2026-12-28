@@ -34,6 +34,29 @@ class SelectionVariantsAccessibilityTest {
 
     private fun toggleState(state: ToggleableState) = SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, state)
 
+    @Test fun scrollingTabsMeasureTheirTextBeforeAllocatingSpace() {
+        rule.setContent {
+            LumenTheme {
+                Column {
+                    for (appearance in LumenTabsAppearance.entries) {
+                        LumenTabs(
+                            label = "Sections",
+                            options = listOf(LumenSelectionOption("summary", "Summary ${appearance.name}")),
+                            value = "summary",
+                            onValueChange = {},
+                            style = LumenTabsStyle(appearance = appearance)
+                        ) {}
+                    }
+                }
+            }
+        }
+        for (appearance in LumenTabsAppearance.entries) {
+            // Measure the actual label, not the minimum-width touch target.
+            rule.onNodeWithText("Summary ${appearance.name}", useUnmergedTree = true)
+                .assertWidthIsAtLeast(24.dp)
+        }
+    }
+
     @Test fun everyCheckboxAppearanceTogglesOneMergedRow() {
         val checked = mutableStateMapOf<LumenCheckboxAppearance, Boolean>()
         rule.setContent {

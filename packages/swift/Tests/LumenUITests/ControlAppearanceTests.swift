@@ -5,6 +5,15 @@ import Testing
 
 private let appearanceThemes: [LumenTheme] = [.light, .dark]
 
+@Test func radioTilesFillAnOrphanedLastRow() {
+    let layout = LumenRadioTileLayout(minimum: 132)
+    let widths = layout.widths(count: 3, available: 320)
+    #expect(widths[0] == widths[1])
+    #expect(widths[0] * 2 + LumenSpacing.sm == 320)
+    #expect(widths[2] == 320)
+    #expect(layout.widths(count: 2, available: 240) == [240, 240])
+}
+
 @Test func controlAppearanceCaseNamesMatchOtherPlatforms() {
     #expect(LumenCheckboxAppearance.allCases.map(\.rawValue) == ["solid", "tinted", "outlined", "compact"])
     #expect(LumenRadioGroupAppearance.allCases.map(\.rawValue) == ["ring", "solid", "trailing", "row"])

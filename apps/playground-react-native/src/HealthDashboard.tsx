@@ -1,3 +1,5 @@
+// cspell:words Estado catálogo Categorías categoría promedio Promedio Comparación compararla Distribución Toca muestra comparación esta Puesto puesto componentes
+
 import {
   LumenBadge,
   LumenButton,
@@ -21,9 +23,12 @@ import { LumenTagsIconGraphic } from '@santi020k/lumen-react-native/icons/tags'
 import { LumenTextCursorInputIconGraphic } from '@santi020k/lumen-react-native/icons/text-cursor-input'
 import { type ReactElement, useMemo, useState } from 'react'
 import { type ColorValue, StyleSheet, useWindowDimensions, View } from 'react-native'
-
 import {
   compareHealthCategory,
+  formatComponentCount,
+  formatHealthDifference,
+  formatHealthLeader,
+  formatHealthNumber,
   getDefaultHealthCategory,
   getHealthCategoryMetrics,
   type HealthCategoryComparison,
@@ -31,6 +36,7 @@ import {
 } from './health-model'
 import type { ComponentCategory } from './playground-model'
 import { useWideLayout } from './playground-ui.internal'
+import type { PlaygroundLocale } from './studio-model'
 
 const categoryIcons: Record<ComponentCategory, LumenIconGraphic> = {
   actions: LumenMousePointerClickIconGraphic,
@@ -48,9 +54,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8
   },
-  column: {
+  besideCard: {
     flex: 1,
-    gap: 16,
     minWidth: 0
   },
   detailHeader: {
@@ -58,16 +63,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8
   },
+  overview: {
+    alignItems: 'stretch',
+    flexDirection: 'row',
+    gap: 16
+  },
   section: {
     gap: 12
   },
-  split: {
-    alignItems: 'flex-start',
-    flexDirection: 'row',
-    gap: 24
-  },
   stack: {
-    gap: 32
+    gap: 24
   },
   summaryCell: {
     alignItems: 'center',
@@ -77,12 +82,6 @@ const styles = StyleSheet.create({
   summaryItem: { gap: 4 }
 })
 
-const formatDifference = (difference: number): string => {
-  if (difference === 0) return 'At the average'
-
-  return `${Math.abs(difference)} ${difference > 0 ? 'above' : 'below'} average`
-}
-
 interface SummaryItem {
   color: ColorValue
   icon: LumenIconGraphic
@@ -90,16 +89,20 @@ interface SummaryItem {
   value: string
 }
 
-/** Total, categories and average in one card: one row normally, stacked at large text sizes. */
-const CatalogSummary = ({ items }: { items: readonly SummaryItem[] }): ReactElement => {
+/**
+ * Total, categories and average in one card: one row normally, stacked at large text sizes or when
+ * the card shares a wide row with the comparison and has too little width for three values.
+ */
+const CatalogSummary = ({ beside, items }: { beside: boolean; items: readonly SummaryItem[] }): ReactElement => {
   const theme = useLumenTheme()
   const { fontScale, width } = useWindowDimensions()
-  const stacked = width < 355 * fontScale || fontScale >= 1.5
+  const available = beside ? width / 2 : width
+  const stacked = available < 355 * fontScale || fontScale >= 1.5
 
   return (
     <LumenCard
       padding="md"
-      style={{ flexDirection: stacked ? 'column' : 'row', gap: theme.spacing.md }}
+      style={[{ flexDirection: stacked ? 'column' : 'row', gap: theme.spacing.md }, beside ? styles.besideCard : null]}
       testID="health-summary"
     >
       {items.map(item => (
@@ -129,10 +132,12 @@ const CatalogSummary = ({ items }: { items: readonly SummaryItem[] }): ReactElem
  * The selected category's count and share sit beside the section title and follow every tap.
  */
 const Distribution = ({
+  locale,
   metrics,
   onSelect,
   selected
 }: {
+  locale: PlaygroundLocale
   metrics: readonly HealthCategoryMetric[]
   onSelect: (value: ComponentCategory) => void
   selected: HealthCategoryMetric | undefined
@@ -147,7 +152,7 @@ const Distribution = ({
         actions={
           selected ? (
             <View
-              accessibilityLabel={`${selected.label}: ${selected.count} components, ${selected.share}% of the catalog`}
+              accessibilityLabel={`${selected.label}: ${formatComponentCount(selected.count, locale)}, ${selected.share}${locale === 'es' ? ' % del catálogo' : '% of the catalog'}`}
               accessibilityLiveRegion="polite"
               accessible
               testID="health-selected-summary"
@@ -156,11 +161,11 @@ const Distribution = ({
             </View>
           ) : null
         }
-        subtitle="Tap a category to compare it."
-        title="Distribution"
+        subtitle={locale === 'es' ? 'Toca una categoría para compararla.' : 'Tap a category to compare it.'}
+        title={locale === 'es' ? 'Distribución' : 'Distribution'}
       />
       <LumenCard
-        accessibilityLabel="Catalog categories"
+        accessibilityLabel={locale === 'es' ? 'Categorías del catálogo' : 'Catalog categories'}
         padding="sm"
         style={{ gap: theme.spacing.xs }}
         testID="health-category-selector"
@@ -170,8 +175,10 @@ const Distribution = ({
 
           return (
             <LumenListRow
-              accessibilityHint="Shows this category's comparison"
-              accessibilityLabel={`${metric.label}, rank ${index + 1}, ${metric.count}, ${metric.share}% of the catalog`}
+              accessibilityHint={
+                locale === 'es' ? 'Muestra la comparación de esta categoría' : "Shows this category's comparison"
+              }
+              accessibilityLabel={`${metric.label}, ${locale === 'es' ? 'puesto' : 'rank'} ${index + 1}, ${formatComponentCount(metric.count, locale)}, ${metric.share}${locale === 'es' ? ' % del catálogo' : '% of the catalog'}`}
               key={metric.value}
               leading={
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
@@ -221,110 +228,136 @@ const Distribution = ({
   )
 }
 
+/** The selected category against the catalog, compact enough to sit beside the summary. */
 const CategoryDetail = ({
+  locale,
+  beside,
   comparison,
   categoryCount,
   onBrowse
 }: {
+  locale: PlaygroundLocale
+  beside: boolean
   categoryCount: number
   comparison: HealthCategoryComparison
   onBrowse?: (category: ComponentCategory) => void
 }): ReactElement => {
   const theme = useLumenTheme()
   const { differenceFromAverage, largest, rank, selected } = comparison
-  const gap = largest.count - selected.count
+  const leads = largest.value === selected.value
 
   return (
-    <View style={styles.section}>
-      <LumenSectionHeader subtitle="The selected category against the catalog." title="Comparison" />
-      <LumenCard padding="lg" style={{ gap: theme.spacing.md }} testID="health-category-detail">
-        <View style={styles.detailHeader}>
-          <LumenIcon color={theme.colors.brand} decorative icon={categoryIcons[selected.value]} size="lg" />
-          <LumenText accessibilityRole="header" style={{ flex: 1 }} variant="title">
-            {selected.label}
-          </LumenText>
-          <LumenBadge tone={gap === 0 ? 'success' : 'neutral'}>{`#${rank} of ${categoryCount}`}</LumenBadge>
-        </View>
-        <LumenText tone="soft">{selected.description}</LumenText>
-        <View style={styles.badges} testID="health-category-comparison">
-          <LumenBadge tone={differenceFromAverage >= 0 ? 'success' : 'warning'} variant="outline">
-            {formatDifference(differenceFromAverage)}
-          </LumenBadge>
-          <LumenBadge tone="neutral" variant="outline">
-            {gap === 0 ? 'Largest category' : `${gap} behind ${largest.label}`}
-          </LumenBadge>
-        </View>
-        {onBrowse ? (
-          <LumenButton
-            intent="secondary"
-            onPress={() => {
-              onBrowse(selected.value)
-            }}
-            style={{ alignSelf: 'flex-start' }}
-          >
-            {`Browse ${selected.label} components`}
-          </LumenButton>
-        ) : null}
-      </LumenCard>
-    </View>
+    <LumenCard
+      padding="md"
+      style={[{ gap: theme.spacing.sm }, beside ? styles.besideCard : null]}
+      testID="health-category-detail"
+    >
+      <LumenText accessibilityRole="header" tone="muted" variant="caption">
+        {locale === 'es' ? 'Comparación' : 'Comparison'}
+      </LumenText>
+      <View style={styles.detailHeader}>
+        <LumenIcon color={theme.colors.brand} decorative icon={categoryIcons[selected.value]} size="md" />
+        <LumenText style={{ flex: 1 }} variant="label">
+          {selected.label}
+        </LumenText>
+        <LumenBadge tone={leads ? 'success' : 'neutral'}>
+          {locale === 'es' ? `Puesto ${rank} de ${categoryCount}` : `Rank ${rank} of ${categoryCount}`}
+        </LumenBadge>
+      </View>
+      <LumenText style={{ fontVariant: ['tabular-nums'] }} tone="soft" variant="caption">
+        {`${formatComponentCount(selected.count, locale)} · ${selected.share}${locale === 'es' ? ' % del catálogo' : '% of the catalog'}`}
+      </LumenText>
+      <View style={styles.badges} testID="health-category-comparison">
+        <LumenBadge tone={differenceFromAverage >= 0 ? 'success' : 'warning'} variant="outline">
+          {formatHealthDifference(comparison, locale)}
+        </LumenBadge>
+        <LumenBadge tone="neutral" variant="outline">
+          {formatHealthLeader(comparison, locale)}
+        </LumenBadge>
+      </View>
+      {onBrowse ? (
+        <LumenButton
+          intent="secondary"
+          onPress={() => {
+            onBrowse(selected.value)
+          }}
+          size="sm"
+          style={{ alignSelf: 'flex-start' }}
+        >
+          {locale === 'es' ? `Ver componentes de ${selected.label}` : `Browse ${selected.label} components`}
+        </LumenButton>
+      ) : null}
+    </LumenCard>
   )
 }
 
 /**
- * Catalog health: one adaptive summary, a touch-selectable distribution of horizontal bars, and a
- * comparison of the selected category. Tablets place the distribution beside the comparison.
+ * Catalog health: the adaptive summary with the selected category's comparison beside it on wide
+ * layouts (below it on phones), above a touch-selectable distribution of horizontal bars.
  */
 export const HealthDashboard = ({
+  locale,
   onBrowseCategory
 }: {
+  locale: PlaygroundLocale
   onBrowseCategory?: (category: ComponentCategory) => void
 }): ReactElement => {
   const theme = useLumenTheme()
   const wide = useWideLayout()
-  const metrics = useMemo(() => getHealthCategoryMetrics(), [])
+  const metrics = useMemo(() => getHealthCategoryMetrics(undefined, locale), [locale])
   const [selected, setSelected] = useState<ComponentCategory | undefined>(() => getDefaultHealthCategory(metrics))
   const comparison = selected ? compareHealthCategory(metrics, selected) : undefined
   const total = metrics.reduce((sum, metric) => sum + metric.count, 0)
   const average = metrics.length > 0 ? Math.round((total / metrics.length) * 10) / 10 : 0
 
+  const beside = wide && comparison !== undefined
+
   const summary = (
     <CatalogSummary
+      beside={beside}
       items={[
-        { color: theme.colors.brand, icon: LumenBlocksIconGraphic, label: 'Components', value: String(total) },
-        { color: theme.colors.accent, icon: LumenTagsIconGraphic, label: 'Categories', value: String(metrics.length) },
+        {
+          color: theme.colors.brand,
+          icon: LumenBlocksIconGraphic,
+          label: locale === 'es' ? 'Componentes' : 'Components',
+          value: String(total)
+        },
+        {
+          color: theme.colors.accent,
+          icon: LumenTagsIconGraphic,
+          label: locale === 'es' ? 'Categorías' : 'Categories',
+          value: String(metrics.length)
+        },
         {
           color: theme.colors.inkSoft,
           icon: LumenChartColumnIconGraphic,
-          label: 'Average',
-          value: average.toFixed(1)
+          label: locale === 'es' ? 'Promedio por categoría' : 'Average per category',
+          value: formatHealthNumber(average, locale)
         }
       ]}
     />
   )
 
-  const distribution = <Distribution metrics={metrics} onSelect={setSelected} selected={comparison?.selected} />
-
   const detail = comparison ? (
-    <CategoryDetail categoryCount={metrics.length} comparison={comparison} onBrowse={onBrowseCategory} />
+    <CategoryDetail
+      locale={locale}
+      beside={beside}
+      categoryCount={metrics.length}
+      comparison={comparison}
+      onBrowse={onBrowseCategory}
+    />
   ) : null
 
   return (
     <View style={styles.stack} testID="health-dashboard">
       <View style={styles.section}>
-        <LumenSectionHeader title="Catalog health" />
-        {summary}
-      </View>
-      {wide ? (
-        <View style={styles.split}>
-          <View style={[styles.column, { flex: 1.2 }]}>{distribution}</View>
-          <View style={styles.column}>{detail}</View>
-        </View>
-      ) : (
-        <>
-          {distribution}
+        <LumenSectionHeader title={locale === 'es' ? 'Estado del catálogo' : 'Catalog health'} />
+        <View style={beside ? styles.overview : { gap: theme.spacing.sm }} testID="health-overview">
+          {summary}
           {detail}
-        </>
-      )}
+        </View>
+      </View>
+      <Distribution locale={locale} metrics={metrics} onSelect={setSelected} selected={comparison?.selected} />
     </View>
   )
 }
