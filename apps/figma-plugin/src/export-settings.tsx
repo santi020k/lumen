@@ -162,7 +162,7 @@ const WebSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
           value={target.version}
         />
       </Field>
-      <Field>
+      <Field className="appearance-field">
         <Label htmlFor="lumen-appearance" id="appearance-label">
           Project appearance
         </Label>
@@ -187,6 +187,9 @@ const WebSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
           value={family ?? target.appearance}
         />
       </Field>
+      {supportsPalette(target.version, target.appearance) && (
+        <PaletteSettings busy={busy} changeTarget={changeTarget} target={target} />
+      )}
       {(supportsV6Features(target.version) || family) && (
         <RadioGroup className="starting-mode" disabled={busy}>
           <legend>Starting mode</legend>
@@ -216,9 +219,6 @@ const WebSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
               </Label>
             ))}
         </RadioGroup>
-      )}
-      {supportsPalette(target.version, target.appearance) && (
-        <PaletteSettings busy={busy} changeTarget={changeTarget} target={target} />
       )}
     </>
   )
