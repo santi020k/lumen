@@ -1,5 +1,6 @@
 ---
-import { ButtonLink, Card, DotText } from '@santi020k/lumen-astro'
+import { ButtonLink, Card, DotText, Stack } from '@santi020k/lumen-astro'
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
 
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
@@ -21,11 +22,11 @@ import BaseLayout from '../layouts/BaseLayout.astro'
         The page may have moved or the address may be incomplete. Search the documentation or
         continue from one of Lumen’s main starting points.
       </p>
-      <div class="not-found-actions">
-        <ButtonLink href="/docs" showArrow>Browse documentation</ButtonLink>
-        <ButtonLink href="/guides" variant="secondary">Read the guides</ButtonLink>
+      <Stack {...groups.hero.layout} class="not-found-actions" justify="center">
+        <ButtonLink href="/docs" {...groups.hero.primary}>Browse documentation</ButtonLink>
+        <ButtonLink href="/guides" {...groups.hero.secondary}>Read the guides</ButtonLink>
         <ButtonLink href="/" variant="inline">Return home</ButtonLink>
-      </div>
+      </Stack>
     </Card>
   </main>
 </BaseLayout>
@@ -83,11 +84,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     line-height: 1.7;
   }
 
-  .not-found-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75rem;
+  :global(.not-found-actions) {
     margin-top: 2rem;
   }
 </style>

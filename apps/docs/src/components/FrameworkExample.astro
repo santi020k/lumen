@@ -11,7 +11,7 @@ import {
   Link,
   Segmented
 } from '@santi020k/lumen-astro'
-import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+import { lumenActionGroups as groups, lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import type { FrameworkSnippet } from '../lib/snippets'
 
@@ -72,7 +72,7 @@ const stressControls = [
       </Badge>
       <span class="framework-example__caption">Example code</span>
       <Button
-        {...buttons.compact}
+        {...groups.toolbar.action}
         data-stress-toggle
         hidden
         aria-controls={`${groupId}-stress`}
@@ -82,7 +82,7 @@ const stressControls = [
         Stress test<span data-stress-active hidden> · On</span>
       </Button>
       <Button
-        {...buttons.compact}
+        {...groups.toolbar.action}
         data-pin-preview
         hidden
         aria-controls={`${groupId}-comparison`}
@@ -94,22 +94,22 @@ const stressControls = [
     <div class="framework-example__tools">
       <ButtonGroup aria-label="Preview container width">
         {previewWidths.map(({ icon, label, width }) => (
-          <Button {...buttons.icon} aria-label={label} aria-pressed={width === 'desktop' ? 'true' : 'false'} data-playground-width={width}>
+          <Button {...groups.toolbar.icon} aria-label={label} aria-pressed={width === 'desktop' ? 'true' : 'false'} data-playground-width={width}>
             <Icon decorative name={icon} size="sm" />
           </Button>
         ))}
       </ButtonGroup>
       <span class="framework-example__tool-divider" aria-hidden="true"></span>
-      <Button {...buttons.icon} aria-label="Toggle color theme" data-theme-toggle>
+      <Button {...groups.toolbar.icon} aria-label="Toggle color theme" data-theme-toggle>
         <Icon decorative name="sun-moon" size="sm" />
       </Button>
-      <Button {...buttons.icon} aria-label="Toggle preview grid" aria-pressed="false" data-playground-grid>
+      <Button {...groups.toolbar.icon} aria-label="Toggle preview grid" aria-pressed="false" data-playground-grid>
         <Icon decorative name="grid-3x3" size="sm" />
       </Button>
-      <Button {...buttons.icon} aria-label="View preview fullscreen" data-playground-fullscreen>
+      <Button {...groups.toolbar.icon} aria-label="View preview fullscreen" data-playground-fullscreen>
         <Icon decorative name="maximize" size="sm" />
       </Button>
-      <Button {...buttons.icon} aria-label="Reset playground" data-playground-reset>
+      <Button {...groups.toolbar.icon} aria-label="Reset playground" data-playground-reset>
         <Icon decorative name="rotate-ccw" size="sm" />
       </Button>
     </div>
@@ -181,12 +181,9 @@ const stressControls = [
         items={codeTabItems}
         storageKey="lumen-docs-framework"
       />
-      <ButtonLink
+      <ButtonLink {...linkPresets.externalSecondary}
         class="framework-example__browser-link"
         href={stackBlitzUrl.toString()}
-        newTab
-        showArrow
-        variant="secondary"
       >
         Edit {componentName} in browser
       </ButtonLink>

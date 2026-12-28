@@ -1,5 +1,6 @@
 ---
 import { ButtonLink } from '@santi020k/lumen-astro'
+import { lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import { figmaCommunityFiles } from '../data/community'
 
@@ -10,4 +11,4 @@ interface Props {
 const { file } = Astro.props
 ---
 
-<ButtonLink href={figmaCommunityFiles[file]} newTab showArrow variant="secondary">Open in Figma</ButtonLink>
+<ButtonLink {...linkPresets.externalSecondary} href={figmaCommunityFiles[file]}>Open in Figma</ButtonLink>

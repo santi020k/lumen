@@ -2274,8 +2274,8 @@ const apiReferenceByComponent = {
       'Controls the link emphasis, matching Button variants, or removes presentation for migration use. An unsupported value renders as "primary".'
     ),
     apiRow('shape', '"default" | "icon"', '"default"', 'Renders a round icon-only link when set to "icon".'),
-    apiRow('showArrow', 'boolean', 'false', 'Appends a directional arrow icon.', ['astro']),
-    apiRow('newTab', 'boolean', 'false', 'Opens the link in a new tab with safe rel attributes.', ['astro'])
+    apiRow('showArrow', 'boolean', 'false', 'Appends a directional arrow icon.', ['astro', 'react']),
+    apiRow('newTab', 'boolean', 'false', 'Opens the link in a new tab with safe rel attributes.', ['astro', 'react'])
   ],
   Card: [
     transitionNameApiRow,
@@ -9019,7 +9019,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use ButtonLink for navigation. Tone works independently of variant. variant="ghost" tone="danger" gives a quiet destructive action. The destructive variant remains supported; styling does not add confirmation or authorization.'
   },
   ButtonLink: {
-    when: 'Use for navigation that needs button-level visual emphasis while preserving link behavior.',
+    when: 'Use for navigation with button emphasis. Astro and React share lumenButtonLinkPresets for arrows, external links and icon links.',
     distinction: 'Use Button for an action that changes state and Link for ordinary inline navigation.'
   },
   Callout: {
@@ -9574,7 +9574,7 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   ButtonLink: [
     {
       framework: 'React',
-      text: 'Use standard target, rel, and aria-label attributes. Compose Icon as a child for an arrow; showArrow and newTab belong to the Astro adapter.'
+      text: 'Spread lumenButtonLinkPresets from @santi020k/lumen-core for the same link styles as Astro. Use aria-label for icon-only links.'
     },
     {
       framework: 'Elements',

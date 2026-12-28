@@ -1,5 +1,5 @@
 ---
-import { buttons } from '../lib/buttons'
+import { buttons, hero, links } from '../lib/buttons'
 import '../styles/portfolio.css'
 
 import Avatar from '@santi020k/lumen-astro/components/Avatar'
@@ -159,7 +159,7 @@ const latestPosts = blogHref ? (await getPublishedPosts()).slice(0, 3) : []
           <span class="starter-title-quiet"><SplitText data-starter-dots-split offset={2} text="makes space." trigger="load" /></span>
         </Fragment>
         <Fragment slot="actions">
-          <ButtonLink href="#selected-work" showArrow>See selected work</ButtonLink>
+          <ButtonLink href="#selected-work" {...hero.primary}>See selected work</ButtonLink>
           <ButtonLink href="#contact" variant="ghost">Start a project</ButtonLink>
         </Fragment>
         <div slot="aside" class="starter-folio-now">
@@ -364,7 +364,7 @@ const latestPosts = blogHref ? (await getPublishedPosts()).slice(0, 3) : []
   >
     <SectionHeader class="starter-section-header" eyebrow="Notes from the studio">
       <span slot="title" id="writing-heading">Latest writing</span>
-      <ButtonLink slot="actions" href={blogHref} showArrow variant="secondary">
+      <ButtonLink slot="actions" href={blogHref} {...links.related}>
         All posts
       </ButtonLink>
     </SectionHeader>

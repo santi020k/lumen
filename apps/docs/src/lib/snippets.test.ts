@@ -172,6 +172,28 @@ describe('framework snippets', () => {
     expect(elements?.code).not.toContain('{...control}')
   })
 
+  it.each(['ButtonLink', 'ButtonGroup', 'ActionGroups'])(
+    'shares %s presets and emits plain HTML for Elements',
+    name => {
+      const source = readFileSync(new URL(`../examples/${name}.astro`, import.meta.url), 'utf8')
+      const [astro, react, elements] = buildSnippets(name, source)
+      const preset = name === 'ButtonLink' ? 'lumenButtonLinkPresets' : 'lumenActionGroups'
+
+      expect(astro?.code).toContain(preset)
+      expect(react?.code).toContain(preset)
+      expect(react?.code).toContain('@santi020k/lumen-react')
+      expect(elements?.code).not.toContain('{...')
+    }
+  )
+
+  it.each(['ButtonLink', 'ActionGroups'])('keeps native links in the %s Elements example', name => {
+    const source = readFileSync(new URL(`../examples/${name}.astro`, import.meta.url), 'utf8')
+    const [, , elements] = buildSnippets(name, source)
+
+    expect(elements?.code).toContain('<a href="/docs">')
+    expect(elements?.code).toContain('target="_blank" rel="noreferrer noopener"')
+  })
+
   it('shares Button presets with React and expands them to real Elements attributes', () => {
     const source = readFileSync(new URL('../examples/ButtonPresets.astro', import.meta.url), 'utf8')
     const [, react, elements] = buildSnippets('ButtonPresets', source)

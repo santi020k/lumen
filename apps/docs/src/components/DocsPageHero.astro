@@ -1,5 +1,6 @@
 ---
-import { Badge, DotIllustration, Link } from '@santi020k/lumen-astro'
+import { Badge, DotIllustration, Link, Stack } from '@santi020k/lumen-astro'
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
 import { studioHref } from '../lib/dots-site'
 
 interface Stat {
@@ -27,9 +28,9 @@ const hasVisual = Astro.slots.has('visual') || showArtwork
       <Badge variant="outline">{eyebrow}</Badge><span class="ui-sr-only">: </span><span>{title}</span>
     </h1>
     <p>{description}</p>
-    <div class="docs-page-hero__actions">
+    <Stack {...groups.hero.layout} class="docs-page-hero__actions">
       <slot name="actions" />
-    </div>
+    </Stack>
   </div>
 
   {(hasVisual || stats.length > 0) && (
@@ -144,14 +145,11 @@ const hasVisual = Astro.slots.has('visual') || showArtwork
     line-height: 1.75;
   }
 
-  .docs-page-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  :global(.docs-page-hero__actions) {
     margin-top: 1.5rem;
   }
 
-  .docs-page-hero__actions:empty {
+  :global(.docs-page-hero__actions):empty {
     display: none;
   }
 
@@ -257,7 +255,7 @@ const hasVisual = Astro.slots.has('visual') || showArtwork
       overflow-wrap: anywhere;
     }
 
-    .docs-page-hero__actions :global(.ui-button-link) {
+    :global(.docs-page-hero__actions) :global(.ui-button-link) {
       max-inline-size: 100%;
       white-space: normal;
     }

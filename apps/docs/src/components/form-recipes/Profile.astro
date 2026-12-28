@@ -1,6 +1,7 @@
 ---
 import { Button, Form, FormActions, FormSection } from '@santi020k/lumen-astro'
 import { FieldRow, TextareaField, TextField } from '@santi020k/lumen-astro/form-controls'
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
 ---
 
 <Form method="dialog" preset="soft" density="comfortable">
@@ -12,7 +13,7 @@ import { FieldRow, TextareaField, TextField } from '@santi020k/lumen-astro/form-
     <TextareaField label="About you" name="bio" rows={2} hint="Use up to 160 characters." maxlength={160} />
   </FormSection>
   <FormActions>
-    <Button type="reset" variant="secondary">Discard</Button>
-    <Button type="submit">Save changes</Button>
+    <Button {...groups.edit.discard}>Discard</Button>
+    <Button {...groups.edit.save}>Save changes</Button>
   </FormActions>
 </Form>

@@ -11,7 +11,7 @@ import {
   TabsTrigger
 } from '@santi020k/lumen-astro'
 import { TextField } from '@santi020k/lumen-astro/form-controls'
-import { lumenFormPresets } from '@santi020k/lumen-core'
+import { lumenActionGroups as groups, lumenFormPresets } from '@santi020k/lumen-core'
 
 import CodeBlock from './CodeBlock.astro'
 import Account from './form-recipes/Account.astro'
@@ -100,13 +100,14 @@ const looks = {
 }
 
 const example = (preset: string) => `---\nimport { Button, Form, FormActions } from '@santi020k/lumen-astro'
-import { TextField } from '@santi020k/lumen-astro/form-controls'\n---
+import { TextField } from '@santi020k/lumen-astro/form-controls'
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'\n---
 
 <Form preset="${preset}" density="comfortable" method="dialog">
   <TextField label="Workspace" name="workspace" value="Studio" required />
   <FormActions>
-    <Button type="reset" variant="secondary">Reset</Button>
-    <Button type="submit">Save changes</Button>
+    <Button {...groups.edit.discard}>Reset</Button>
+    <Button {...groups.edit.save}>Save changes</Button>
   </FormActions>
 </Form>`
 ---
@@ -130,8 +131,8 @@ import { TextField } from '@santi020k/lumen-astro/form-controls'\n---
           <Form preset={preset} density="comfortable" method="dialog">
             <TextField label="Workspace" name="workspace" value="Studio" required />
             <FormActions>
-              <Button type="reset" variant="secondary">Reset</Button>
-              <Button type="submit">Save changes</Button>
+              <Button {...groups.edit.discard}>Reset</Button>
+              <Button {...groups.edit.save}>Save changes</Button>
             </FormActions>
           </Form>
           <CodeBlock code={example(preset)} lang="astro" title={`${preset} preset`} />

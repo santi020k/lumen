@@ -1,4 +1,4 @@
-import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+import { lumenButtonPresets as buttons, lumenActionGroups as groups } from '@santi020k/lumen-core'
 import {
   Alert,
   Badge,
@@ -403,12 +403,12 @@ export const StarterApp = () => {
                       setOnboardingError('')
                       setStep(1)
                     }}
-                    variant="outline"
+                    {...groups.steps.back}
                   >
                     Back
                   </Button>
                 )}
-                <Button type="submit">{step === 1 ? 'Next' : 'Finish setup'}</Button>
+                <Button {...groups.steps.next}>{step === 1 ? 'Next' : 'Finish setup'}</Button>
               </CardFooter>
             </Form>
           </Card>

@@ -1,5 +1,6 @@
 ---
 import { ButtonLink, Card, CodeTabs, Icon } from '@santi020k/lumen-astro'
+import { lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import type { DocsPlatformId, PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
@@ -103,7 +104,7 @@ const metadata = playgroundMetadata[guide.id] ?? {
     </div>
     <div class="flex flex-wrap gap-3">
       {guide.playgroundSource && (
-        <ButtonLink href={guide.playgroundSource} newTab showArrow variant="secondary">
+        <ButtonLink {...linkPresets.externalSecondary} href={guide.playgroundSource}>
           Explore the {guide.shortLabel} app source
         </ButtonLink>
       )}

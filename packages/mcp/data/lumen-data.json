@@ -235,7 +235,7 @@
       "Timer": "a8b8cb860ab06903ae3b21ccb44f9ba1c959626a1d048be431762ee5cc134b3c",
       "AnimatedLogo": "cc446e5c2e5c3fee72ae7274a58093156188b3ae691684bc6cdf49a3195f5047",
       "AnimatedPortrait": "3ca23eca24b93aaec8e73049d7b80bd9d455235a8002931abe3f03f422be1488",
-      "ButtonLink": "814317b54d46cc93bac63e18855d1be9491bb533ed2bafa3d1ed6655659b5c03",
+      "ButtonLink": "d5a2b2dfcfe511b620bb07e7461382f74e4f8a4a693621a5e5b6eb1ab469cec5",
       "CoverImage": "ea81be2d76a6c0b876c933ba7c6f7118c276d5035af46214a5aac6b1875f6cc9",
       "GradientDivider": "28d0b1dd9f80be3d65d94d44e2b292ee8830eeee132b1933997df07602ec1d30",
       "Stepper": "338678747ea73a6ddfe7c2c3fd57f8f71832c2b172ff8925407f93e848cf143f",
@@ -77541,7 +77541,8 @@
         },
         {
           "frameworks": [
-            "astro"
+            "astro",
+            "react"
           ],
           "attribute": "showArrow",
           "defaultValue": "false",
@@ -77550,7 +77551,8 @@
         },
         {
           "frameworks": [
-            "astro"
+            "astro",
+            "react"
           ],
           "attribute": "newTab",
           "defaultValue": "false",
@@ -77676,9 +77678,19 @@
               "type": "boolean"
             },
             {
+              "name": "newTab",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
               "name": "shape",
               "optional": true,
               "type": "'default' | 'icon'"
+            },
+            {
+              "name": "showArrow",
+              "optional": true,
+              "type": "boolean"
             },
             {
               "name": "variant",
@@ -77687,7 +77699,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithRef<'a'>",
-          "source": "export type ButtonLinkProps = ComponentPropsWithRef<'a'> & {\n  asChild?: boolean\n  shape?: 'default' | 'icon'\n  variant?: 'ghost' | 'inline' | 'outline' | 'primary' | 'secondary' | 'unstyled'\n}\n\nexport const ButtonLink = ({\n  asChild = false,\n  children,\n  className,\n  ref,\n  shape = 'default',\n  variant: variantProp = 'primary',\n  ...props\n}: ButtonLinkProps) => {\n  // Untyped callers can pass a Button-only variant such as `destructive`; render the default style instead.\n  const variant = normalizeLumenButtonLinkVariant(variantProp)\n  const variantClass = getButtonLinkVariantClass(variant)\n\n  const shapeClass = shape === 'icon' && variant !== 'inline' ? 'ui-button-link--icon' : undefined\n\n  const buttonLinkClassName = composeClassName(\n    'ui-button-link',\n    variant !== 'unstyled' &&\n      'group inline-flex cursor-pointer items-center justify-center gap-2 text-sm font-semibold tracking-[0.01em]',\n    variantClass,\n    shapeClass,\n    className\n  )\n\n  if (asChild) {\n    const child = children\n\n    if (!isValidElement<ButtonChildProps>(child)) {\n      throw new Error('ButtonLink with asChild requires exactly one valid React element child.')\n    }\n\n    const ChildComponent = child.type\n\n    return (\n      <ChildComponent\n        {...child.props}\n        {...props}\n        className={composeClassName(buttonLinkClassName, child.props.className)}\n        data-slot=\"button-link\"\n        ref={ref as Ref<HTMLElement>}\n      >\n        {child.props.children}\n      </ChildComponent>\n    )\n  }\n\n  return (\n    <a className={buttonLinkClassName} data-slot=\"button-link\" ref={ref} {...props}>\n      {children}\n    </a>\n  )\n}",
+          "source": "export type ButtonLinkProps = ComponentPropsWithRef<'a'> & {\n  asChild?: boolean\n  /** Opens the link in a new tab and adds `noreferrer noopener` to `rel`. */\n  newTab?: boolean\n  shape?: 'default' | 'icon'\n  /** Draws a decorative trailing arrow: `arrow-up-right` with `newTab`, otherwise `arrow-right`. */\n  showArrow?: boolean\n  variant?: 'ghost' | 'inline' | 'outline' | 'primary' | 'secondary' | 'unstyled'\n}\n\nexport const ButtonLink = ({\n  asChild = false,\n  children,\n  className,\n  newTab = false,\n  ref,\n  rel,\n  shape = 'default',\n  showArrow = false,\n  target,\n  variant: variantProp = 'primary',\n  ...props\n}: ButtonLinkProps) => {\n  // Untyped callers can pass a Button-only variant such as `destructive`; render the default style instead.\n  const variant = normalizeLumenButtonLinkVariant(variantProp)\n  const variantClass = getButtonLinkVariantClass(variant)\n\n  const shapeClass = shape === 'icon' && variant !== 'inline' ? 'ui-button-link--icon' : undefined\n\n  const buttonLinkClassName = composeClassName(\n    'ui-button-link',\n    variant !== 'unstyled' &&\n      'group inline-flex cursor-pointer items-center justify-center gap-2 text-sm font-semibold tracking-[0.01em]',\n    variantClass,\n    shapeClass,\n    className\n  )\n\n  if (asChild) {\n    const child = children\n\n    if (!isValidElement<ButtonLinkChildProps>(child)) {\n      throw new Error('ButtonLink with asChild requires exactly one valid React element child.')\n    }\n\n    const ChildComponent = child.type\n\n    const linkProps = newTab\n      ? { rel: getButtonLinkNewTabRel(child.props.rel, rel), target: '_blank' }\n      : { rel: rel ?? child.props.rel, target: target ?? child.props.target }\n\n    return (\n      <ChildComponent\n        {...child.props}\n        {...props}\n        {...linkProps}\n        className={composeClassName(buttonLinkClassName, child.props.className)}\n        data-slot=\"button-link\"\n        ref={ref as Ref<HTMLElement>}\n      >\n        {showArrow ? <>{child.props.children}<ButtonLinkArrow newTab={newTab} /></> : child.props.children}\n      </ChildComponent>\n    )\n  }\n\n  return (\n    <a\n      className={buttonLinkClassName}\n      data-slot=\"button-link\"\n      ref={ref}\n      {...props}\n      rel={newTab ? getButtonLinkNewTabRel(rel) : rel}\n      target={newTab ? '_blank' : target}\n    >\n      {children}\n      {showArrow ? <ButtonLinkArrow newTab={newTab} /> : null}\n    </a>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -77697,7 +77709,7 @@
         "react": true
       },
       "guidance": {
-        "when": "Use for navigation that needs button-level visual emphasis while preserving link behavior.",
+        "when": "Use for navigation with button emphasis. Astro and React share lumenButtonLinkPresets for arrows, external links and icon links.",
         "distinction": "Use Button for an action that changes state and Link for ordinary inline navigation."
       },
       "kebab": "button-link",
@@ -77707,7 +77719,8 @@
         "actions",
         "anchor",
         "and",
-        "behavior",
+        "arrows",
+        "astro",
         "button",
         "buttonlink",
         "buttons",
@@ -77716,25 +77729,29 @@
         "compact",
         "controls",
         "emphasis",
+        "external",
         "floating",
         "for",
         "gives",
         "grouped",
+        "icon",
         "inline",
-        "level",
         "link",
+        "links",
+        "lumenbuttonlinkpresets",
         "navigation",
-        "needs",
         "ordinary",
-        "preserving",
+        "react",
         "retaining",
         "semantics",
+        "share",
         "state",
         "that",
         "the",
         "use",
         "visual",
-        "while"
+        "while",
+        "with"
       ],
       "name": "ButtonLink",
       "props": [
@@ -101938,7 +101955,7 @@
     }
   },
   "meta": {
-    "catalogHash": "7b9ab724a4217924ebcc03094a6396a21baec0b0285b2e0c0df60d2b97c1d08d",
+    "catalogHash": "0a27223d03fb1ec826602ec0b52813b54e7b1d68feb7e7a5a0787949ee8f2d24",
     "componentCount": 295,
     "nativeComponentCount": 186,
     "packages": [

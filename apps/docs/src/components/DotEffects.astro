@@ -1,5 +1,6 @@
 ---
 import { Button, ButtonLink, DotBorder, DotBurst, DotTrail, DotTransition, Link } from '@santi020k/lumen-astro'
+import { lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 interface Props {
   componentPath?: string
@@ -28,7 +29,7 @@ const { componentPath = '/docs/components', controlsHref = '/docs/motion-playgro
           <Link href={`${componentPath}/dot-trail`}>DotTrail ↗</Link>
         </article>
       </div>
-      <ButtonLink href={controlsHref} variant="inline" showArrow>Explore DotField density and pointer controls</ButtonLink>
+      <ButtonLink {...linkPresets.more} href={controlsHref}>Explore DotField density and pointer controls</ButtonLink>
     </section>
 <script>
  document.addEventListener('astro:page-load', () => {

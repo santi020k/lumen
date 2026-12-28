@@ -1,4 +1,5 @@
 ---
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
 import '@santi020k/lumen-templates/styles.css'
 
 import { Badge, ButtonLink, Card, Stack } from '@santi020k/lumen-astro'
@@ -26,10 +27,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
             Build a landing page, storefront, dashboard, portfolio, or blog. Switch between twelve
             Lumen themes in light or dark mode, then take the editable project into your own app.
           </p>
-          <Stack direction="horizontal" gap="related" wrap>
-            <ButtonLink href="/starters/astro#get-started" showArrow>Use the Astro starter</ButtonLink>
+          <Stack {...groups.resources.layout}>
+            <ButtonLink href="/starters/astro#get-started" {...groups.resources.guide}>Use the Astro starter</ButtonLink>
             <ButtonLink href={astroThemesUrl} variant="secondary">View on Astro Themes</ButtonLink>
-            <ButtonLink href="/downloads/lumen-astro-starter.zip" download variant="secondary">Download ZIP</ButtonLink>
+            <ButtonLink href="/downloads/lumen-astro-starter.zip" {...groups.resources.download}>Download ZIP</ButtonLink>
             <ButtonLink href="/guides/build-an-astro-starter" variant="inline">Follow the walkthrough</ButtonLink>
           </Stack>
         </Stack>

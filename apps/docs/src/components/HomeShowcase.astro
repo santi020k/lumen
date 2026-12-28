@@ -17,7 +17,7 @@ import {
   ScrollReveal,
   VisuallyHidden
 } from '@santi020k/lumen-astro'
-import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+import { lumenButtonPresets as buttons, lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import { featuredShowcaseProjects } from '../data/showcase'
 
@@ -35,7 +35,7 @@ const projects = featuredShowcaseProjects.map(project => ({
         <h2 id="showcase-title">Built with <em>Lumen.</em></h2>
       </div>
       <div class="home-head__aside">
-        <ButtonLink href="/community#showcase" showArrow variant="inline">See all projects</ButtonLink>
+        <ButtonLink {...linkPresets.more} href="/community#showcase">See all projects</ButtonLink>
       </div>
     </div>
   </ScrollReveal>
