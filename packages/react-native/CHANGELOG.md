@@ -4,6 +4,12 @@
 
 ### Minor Changes
 
+- Add rounded, circular, card and descriptive checkboxes, tile, icon and horizontal radio options, and icon, badge and full-width tabs with soft selected pills.
+
+- Add checkbox, radio, tab, segmented control, switch, toggle group, slider, rating and text field appearances with stronger outlines for unselected controls.
+
+- Add WaffleChart, SlopeChart, DataLegend, RadarChart, Treemap, ColorScale, GaugeChart, ProgressRing and MetricComparisonCard with shared summary chart models.
+
 - Adapt native banners and statistics to larger text, handle pasted international phone numbers and share Spanish phone labels. Improve wearable progress and status readability.
 
 - Add optional spring feedback to buttons and icon buttons and a starting scale for entrances. Both effects respect reduced motion.

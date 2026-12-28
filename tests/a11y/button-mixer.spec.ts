@@ -57,3 +57,26 @@ test('gallery previews apply editable drafts and saved presets share one CSS fil
   await mixer.locator('[data-saved-list] button').first().click()
   await expect(code).toContainText('className="btn-ultraviolet"')
 })
+
+test('theme colors survive saving while interaction states stay in the preview', async ({ page }) => {
+  await page.goto('/docs/components/button#button-mixer')
+  const mixer = page.locator('#button-mixer[data-ready]')
+  await mixer.locator('.swatch button').first().press('Enter')
+  const previews = mixer.locator('[data-sample]:not([hidden])')
+  const start = mixer.getByLabel('dark start color', { exact: true })
+  await start.fill('#102938')
+  await expect(previews.last()).toHaveCSS('background-image', /rgb\(16, 41, 56\)/u)
+  await expect(previews.first()).not.toHaveCSS('background-image', /rgb\(16, 41, 56\)/u)
+  for (const state of ['hover', 'pressed', 'focus', 'disabled']) {
+    await mixer.locator(`[name=mix-state][value=${state}]`).press('Space')
+    for (const preview of await previews.all()) await expect(preview).toHaveAttribute('data-state', state)
+  }
+  await expect(previews.first()).toBeDisabled()
+  await mixer.locator('[data-save]').click()
+  await page.reload()
+  await mixer.locator('[data-saved-list] button').first().click()
+  await expect(start).toHaveValue('#102938')
+  await expect(previews.first()).toBeEnabled()
+  await mixer.locator('[name=mix-format][value=css]').press('Space')
+  await expect(mixer.locator('#mix-code code')).toContainText('#102938')
+})

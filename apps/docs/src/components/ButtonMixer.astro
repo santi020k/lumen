@@ -13,6 +13,7 @@ import {
 } from '@santi020k/lumen-astro'
 import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import {
+  darkMix,
   durationBounds,
   effects,
   initialDesign,
@@ -46,6 +47,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
     <div id="gallery-list">
       {gallery.map(({design, settings, name}, index) => {
         const recipe = mix(presets[0], settings, design)
+        const dark = darkMix(presets[0], settings, design)
         return (
           <div class="pair" hidden={index >= galleryPageSize}>
             {(['light','dark'] as const).map(mode => (
@@ -53,7 +55,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
                 <Button data-gallery-apply={index} aria-label={`${design.label} · Apply ${name} (${mode})`}
                   size={design.size} {...(design.shape === 'pill' ? {shape:design.shape} : {})}
                   orbit={recipe.props.includes('orbit')} shine={recipe.props.includes('shine')}
-                  launch={recipe.props.includes('launch')} style={recipe.style}>
+                  launch={recipe.props.includes('launch')} style={mode === 'dark' ? dark.style : recipe.style}>
                   {settings.some(effect=>effect.id === 'roll' && effect.enabled)
                     ? <TextRoll mode="chars" text={design.label} /> : design.label}
                   {recipe.icon && <Icon name={recipe.icon} decorative />}
@@ -80,6 +82,10 @@ const first = mix(presets[0], initialSettings(presets[0]))
   </div>
   <div class="editor">
   <div class="stages">
+    <div class="state-bar">
+      <Segmented aria-label="Preview state" name="mix-state" visualSize="sm" value="default"
+        options={['Default','Hover','Pressed','Focus','Disabled'].map(label=>({label,value:label.toLowerCase()}))} />
+    </div>
     {(['light','dark'] as const).map(mode => (
       <div class="stage" data-theme={`lumen-${mode}`}>
         <span><Icon name={mode === 'light' ? 'sun' : 'moon'} size="sm" decorative />{mode === 'light' ? 'Light' : 'Dark'}</span>
@@ -107,7 +113,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
       <Button data-export-all {...buttons.compactGhost}>Export all JSON</Button>
       <Button data-export-library {...buttons.compactSecondary}><Icon name="download" size="sm" decorative /> Export all CSS</Button>
     </div>
-    <p>Export all CSS puts every saved preset in one file with global tokens on <code>:root</code>.</p>
+    <p>Export all CSS saves both themes in one file with global tokens on <code>:root</code>.</p>
     <p role="status" data-save-status></p>
     <Input hidden readonly data-share-url aria-label="Share link" />
   </div>
@@ -140,12 +146,22 @@ const first = mix(presets[0], initialSettings(presets[0]))
         </Button>
       ))}
     </div>
-    <div class="fill">
+    <div class="palette-options">
+      <Label class="toggle"><Switch id="mix-split" />Separate light and dark colors</Label>
       <Label class="toggle"><Switch id="mix-gradient" />Gradient</Label>
+    </div>
+    <div class="fill">
       <div data-gradient-options hidden>
-        <Label>From <ColorPicker data-stop="from" value={design.from} /></Label>
-        <Label>To <ColorPicker data-stop="to" value={design.to} /></Label>
-        <Label>Text <ColorPicker data-stop="ink" value={design.ink} /></Label>
+        {(['light','dark'] as const).map(mode=>(
+          <div class="palette" data-theme={`lumen-${mode}`} data-palette={mode} hidden={mode==='dark'}>
+            <span><Icon name={mode==='light'?'sun':'moon'} decorative size="sm" />{mode==='light'?'Light':'Dark'}</span>
+            {(['from','to','ink'] as const).map((stop,index)=>(
+              <Label>{['From','To','Text'][index]}
+                <ColorPicker data-stop={stop} aria-label={`${mode} ${['start','end','text'][index]} color`} value={design[stop]} />
+              </Label>
+            ))}
+          </div>
+        ))}
         <div class="timing">
           <Label for="mix-angle">Angle</Label>
           <Slider id="mix-angle" min="0" max="360" step="1" value={design.angle} />
@@ -165,9 +181,14 @@ const first = mix(presets[0], initialSettings(presets[0]))
           <output>{duration} ms</output>
         </div>
         <Segmented aria-label={`${label} direction`} name={`mix-${id}`} options={directions.map((name,index)=>({label:name,value:index ? 'reverse' : 'normal'}))} value="normal" visualSize="sm" />
-        <div class="color">
-          <ColorPicker aria-label={`${label} color`} value={color} />
-          <Button data-theme-color aria-pressed="true" aria-label={`Use theme color for ${label}`} {...buttons.compactGhost}>Auto</Button>
+        <div class="effect-colors">
+          {(['light','dark'] as const).map(mode=>(
+            <div class="color" data-palette={mode} hidden={mode==='dark'}>
+              <Icon name={mode==='light'?'sun':'moon'} decorative size="sm" />
+              <ColorPicker aria-label={`${mode} ${label} color`} value={color} />
+              <Button data-theme-color aria-pressed="true" aria-label={`Use ${mode} theme color for ${label}`} {...buttons.compactGhost}>Auto</Button>
+            </div>
+          ))}
         </div>
       </div>
     ))}
@@ -214,6 +235,31 @@ const first = mix(presets[0], initialSettings(presets[0]))
   .presets { flex-wrap:wrap; gap:.25rem; }
   .icons :global([aria-pressed=true]),.color :global([aria-pressed=true]),.presets :global([aria-pressed=true]) { background:hsl(var(--brand-soft)); color:hsl(var(--brand)); }
   .color { gap:.25rem; }
+  .effect-colors {display:grid;gap:.35rem}
+  .color[hidden],.editor:not([data-split]) .color :global(.ui-icon),.editor:not([data-split]) .palette span {display:none}
+  .editor:not([data-split]) .palette {background:transparent;color:inherit;padding:0}
+  .state-bar {grid-column:1/-1;display:flex;justify-content:center;padding:.5rem;background:hsl(var(--surface-muted))}
+  .state-bar :global(.ui-segmented) {max-width:100%;flex-wrap:wrap}
+  .state-bar :global(.ui-segmented__label){padding-inline:.65rem}
+  .stage :global([data-state="focus"]){outline:2px solid hsl(var(--brand));outline-offset:2px}
+  .stage :global([data-state="hover"].ui-button--default){box-shadow:var(--ui-button-edge),var(--ui-shadow-md)}
+  .stage :global([data-state="pressed"]){box-shadow:inset 0 1px 2px hsl(0 0% 0% / .24)}
+  @media(prefers-reduced-motion:reduce){
+    .stage :global([data-sample]) {transition:none}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .stage :global([data-state="pressed"]){transform:scale(var(--ui-press-scale,.975))}
+  }
+  .palette,.palette span {display:flex;align-items:center;gap:.375rem}
+  .palette {justify-content:space-between;padding:.6rem .8rem;border-radius:.75rem;background:hsl(var(--canvas));color:hsl(var(--ink));border:1px solid hsl(var(--line));flex:1 1 18rem}
+  .editor:not([data-split]) .palette {border:0}
+  .palette span {font-weight:600}
+  .editor[data-split] .fill > div {flex-basis:100%;gap:.6rem}
+  .editor[data-split] .fill .timing{flex-basis:100%}
+  .editor[data-split] :is(.track,.columns){grid-template-columns:minmax(8rem,1fr) minmax(9rem,1.4fr) 10.5rem 7.5rem}
+  .editor[data-split] .effect-colors {grid-template-columns:1fr}
+  .effect-colors .color {justify-content:space-between}
+  .palette-options {display:flex;flex-wrap:wrap;gap:1rem}
   .color :global(button) { padding-inline:.4rem; }
   .controls {margin-top:1rem}
   .stages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:hidden; border:1px solid hsl(var(--line)); border-radius: .875rem; }
@@ -256,6 +302,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
   .icons > span {margin-right:.75rem}
   .icons :global(button) {padding-inline:.625rem;min-width:2.35rem}
   .fill {gap:1rem}
+  .fill:has([data-gradient-options][hidden]) {display:none}
   .fill > div {flex:1;gap:1rem}
   .fill .timing {flex:1;min-width:10rem}
   .fill output {min-width:2.5rem}
@@ -297,7 +344,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
   @container (max-width: 650px) {
     .starters {grid-template-columns:repeat(2,minmax(0,1fr))}
     .shelf {padding:.65rem}
-    .files {justify-content:space-between}
+    .files {display:grid;grid-template-columns:1fr 1fr}
     .files :global(button) {padding-inline:.2rem;font-size:.75rem}
     .files :global(.ui-icon) {display:none}
     .output :global(.ui-segmented) {display:grid;grid-template-columns:1fr 1fr;width:100%}
@@ -312,8 +359,14 @@ const first = mix(presets[0], initialSettings(presets[0]))
     .fill > div {flex-basis:100%;justify-content:space-between;gap:.5rem}
     .fill .timing {flex-basis:100%}
     .columns {display:none}
-    .track {grid-template-columns:1fr 6rem;gap:.5rem}
-    .color {grid-column:2;grid-row:1}
+    .track,.editor[data-split] .track {grid-template-columns:1fr auto;gap:.5rem}
+    .effect-colors {grid-column:2;grid-row:1}
+    .editor[data-split] .effect-colors {grid-column:1/-1;grid-row:auto;grid-template-columns:1fr 1fr}
+    .state-bar {padding:.4rem .15rem}
+    .state-bar :global(.ui-segmented__label){padding-inline:.3rem;font-size:.76rem}
+    .palette {font-size:.78rem;padding:.5rem;gap:.2rem;flex-wrap:wrap}
+    .palette :global(label){gap:.25rem}
+    .palette :global(input){width:2rem;height:2rem}
     .timing,.track :global(.ui-segmented){grid-column:1/-1}
     .presets {display:grid;grid-template-columns:1fr 1fr}
     .presets :global(button) {padding-inline:.25rem}
@@ -321,7 +374,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
     .stage {min-height:6.75rem}
     @media (min-height: 740px) {
       .stages {position:sticky;top:10rem;z-index:2;box-shadow:var(--ui-shadow-sm)}
-      .track,.design :global(input),.design :global(button) {scroll-margin-top:24rem}
+      .editor :global(input),.editor :global(button),.track {scroll-margin-top:28rem}
     }
     #mixer-title {font-size:1.05rem}
     header {gap:.25rem}
