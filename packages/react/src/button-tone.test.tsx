@@ -13,7 +13,9 @@ const variants = [
   'destructive',
   'soft',
   'dashed',
-  'raised'
+  'raised',
+  'wave',
+  'iris'
 ] as const
 const tones = ['danger', 'success'] as const
 

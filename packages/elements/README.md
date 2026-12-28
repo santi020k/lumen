@@ -2139,7 +2139,9 @@ registration does not clone it or maintain a second checked state.
 ## Button prominence and tone
 
 Use `variant="soft"` for a tinted action, `variant="dashed"` for an invitation to add an item,
-or `variant="raised"` for a solid button whose lower edge flattens on press. Combine any variant
+`variant="raised"` for a solid button whose lower edge flattens on press, `variant="wave"` for an
+outlined button that fills with the brand on hover, or `variant="iris"` for a solid brand button
+that inverts to the surface on hover. Combine any variant
 with `shape="pill"` for rounded ends. Omit `shape` to keep the theme’s corners.
 
 Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.

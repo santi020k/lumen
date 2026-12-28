@@ -7,17 +7,17 @@ Buttons, surfaces, feedback, form basics, tabs, and icons. Every example below c
 
 Runs an action. Defaults to `type="button"`, so it never submits a form by accident.
 
-| Prop       | Type                       | Default    | Description                                                                                      |
-| ---------- | -------------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
-| `variant`  | `ButtonVariant`            | `Default`  | `Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, `Link`, `Soft`, `Dashed`, or `Raised` |
-| `shape`    | `Option<ButtonShape>`      | `None`     | `Pill` for rounded ends, otherwise the theme radius                                              |
-| `tone`     | `Option<ButtonTone>`       | `None`     | `Danger` or `Success`, independent of the variant                                                |
-| `size`     | `ButtonSize`               | `Default`  | `Default`, `Sm`, `Lg`, or `Icon` (give icon buttons an `aria_label`)                             |
-| `disabled` | `bool`                     | `false`    | Disables the button                                                                              |
-| `loading`  | `bool`                     | `false`    | Spinner, `aria-busy`, `aria-disabled`; keeps focus, ignores clicks                               |
-| `liquid`   | `bool`                     | `false`    | Liquid press highlight; sets `data-ui-liquid="true"`                                             |
-| `r#type`   | `String`                   | `"button"` | The native button type                                                                           |
-| `onclick`  | `EventHandler<MouseEvent>` |            | Click handler                                                                                    |
+| Prop       | Type                       | Default    | Description                                                                                                      |
+| ---------- | -------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `variant`  | `ButtonVariant`            | `Default`  | `Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, `Link`, `Soft`, `Dashed`, `Raised`, `Wave`, or `Iris` |
+| `shape`    | `Option<ButtonShape>`      | `None`     | `Pill` for rounded ends, otherwise the theme radius                                                              |
+| `tone`     | `Option<ButtonTone>`       | `None`     | `Danger` or `Success`, independent of the variant                                                                |
+| `size`     | `ButtonSize`               | `Default`  | `Default`, `Sm`, `Lg`, or `Icon` (give icon buttons an `aria_label`)                                             |
+| `disabled` | `bool`                     | `false`    | Disables the button                                                                                              |
+| `loading`  | `bool`                     | `false`    | Spinner, `aria-busy`, `aria-disabled`; keeps focus, ignores clicks                                               |
+| `liquid`   | `bool`                     | `false`    | Liquid press highlight; sets `data-ui-liquid="true"`                                                             |
+| `r#type`   | `String`                   | `"button"` | The native button type                                                                                           |
+| `onclick`  | `EventHandler<MouseEvent>` |            | Click handler                                                                                                    |
 
 ```rust
 let mut saved = use_signal(|| false);

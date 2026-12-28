@@ -29,7 +29,7 @@ describe('Button semantic tone', () => {
     expect(button.classList.contains('ui-button--ghost')).toBe(true)
   })
 
-  it.each(['soft', 'dashed', 'raised'])('maps the %s variant to its class', variant => {
+  it.each(['soft', 'dashed', 'raised', 'wave', 'iris'])('maps the %s variant to its class', variant => {
     const button = document.createElement('lumen-button')
 
     button.setAttribute('variant', variant)

@@ -2211,9 +2211,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'variant',
-      '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive" | "soft" | "dashed" | "raised"',
+      '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive" | "soft" | "dashed" | "raised" | "wave" | "iris"',
       '"default"',
-      'Use soft for a tinted action, dashed to invite additions, and raised for a solid action with a pressable edge.'
+      'Use soft for a tinted action, dashed to invite additions, raised for a solid action with a pressable edge, wave for an outlined action that fills on hover, and iris for a solid brand action that inverts to the surface on hover.'
     ),
     apiRow('shape', '"pill"', 'undefined', 'Rounds both ends. Omit to use the theme radius.'),
     apiRow(

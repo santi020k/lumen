@@ -21,7 +21,17 @@ export type { LumenGlassProp } from './primitive-surface.js'
 type ButtonSize = 'default' | 'icon' | 'lg' | 'sm'
 
 type ButtonVariant =
-  'dashed' | 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'raised' | 'secondary' | 'soft'
+  | 'dashed'
+  | 'default'
+  | 'destructive'
+  | 'ghost'
+  | 'iris'
+  | 'link'
+  | 'outline'
+  | 'raised'
+  | 'secondary'
+  | 'soft'
+  | 'wave'
 
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   asChild?: boolean

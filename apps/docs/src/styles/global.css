@@ -316,10 +316,25 @@ body {
   background: radial-gradient(circle, currentColor 1.65px, transparent 2px) center / 0.4375rem 100%;
 }
 
-.docs-reading-progress {
+/* Keep the bar below the border so it stays visible when the mobile header slides away. */
+.docs-reading-progress.ui-scroll-progress {
   position: absolute;
-  inset: auto 0 -3px;
-  height: 5px;
+  --ui-scroll-progress-color: hsl(var(--brand));
+  inset: 100% 0 auto;
+  margin-top: 1px;
+  height: var(--docs-reading-progress-height, 2px);
+  mask: var(--docs-reading-progress-mask, none);
+}
+
+/* Themes can supply their own mask or opt into the shared dot pattern. */
+:root[data-reading-progress="dots"] {
+  --docs-reading-progress-height: 4px;
+  --docs-reading-progress-mask: var(--docs-dot-rule) left center / 7px 100%;
+}
+
+/* The site header already tracks reading progress on pages using the article recipe. */
+:root:has(.docs-reading-progress) .article-progress[data-ui-scroll-progress] {
+  display: none;
 }
 
 .palette-word {
