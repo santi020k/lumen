@@ -365,7 +365,7 @@ mod tests {
             for paint in [
                 r#"stroke="rgb(0,255,0)""#,
                 r#"fill="rgb(0,0,255)""#,
-                r#"stroke="rgba(0,255,255,0.5)""#,
+                r#"stroke="rgba(0,255,255,0.32)""#,
                 r#"fill="rgb(255,0,255)""#,
             ] {
                 assert_eq!(html.contains(paint), scripting == Some(false), "{paint}");
@@ -412,7 +412,7 @@ mod tests {
         assert!(
             areas
                 .iter()
-                .all(|tag| tag.contains("fill-opacity=\"0.2\"") && tag.contains("stroke=\"none\""))
+                .all(|tag| tag.contains("fill-opacity=\"0.24\"") && tag.contains("stroke=\"none\""))
         );
         let hits = tags(&html, "ui-chart__datum-hit");
         assert_eq!(hits.len(), 4);
