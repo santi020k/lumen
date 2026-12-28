@@ -2,24 +2,48 @@ import { expect, test } from '@playwright/test'
 
 import { showcaseProjects } from '../../apps/docs/src/data/showcase.js'
 
-test('the homepage features the first three live projects in Community order', async ({ page }) => {
+const featured = showcaseProjects.slice(0, 4)
+
+test('the homepage features PostLens, Between Contractions, RoadScore and Santiago Molina', async ({ page }) => {
   await page.goto('/#showcase')
 
-  const projects = page.locator('.home-use-case')
+  expect(featured.map(project => project.name)).toEqual([
+    'PostLens',
+    'Between Contractions',
+    'RoadScore',
+    'Santiago Molina'
+  ])
 
-  await expect(projects).toHaveCount(3)
+  const projects = page.locator('#showcase .home-use-case')
 
-  for (const [index, project] of showcaseProjects.slice(0, 3).entries()) {
-    const card = projects.nth(index)
+  await expect(projects).toHaveCount(featured.length)
+  await expect(projects.first()).toHaveClass(/home-use-case--lead/)
 
-    await expect(card.getByRole('heading')).toContainText(project.name)
-    const link = card.getByRole('link')
+  for (const [index, project] of featured.entries()) {
+    const item = projects.nth(index)
+    const subject = project.status === 'redesign' ? `${project.name} redesign preview` : `${project.name} website`
 
-    if (project.status !== 'site') throw new Error(`Featured project ${project.name} must be a live site`)
-    await expect(link).toHaveAttribute('href', project.href)
-    await expect(link).toHaveAttribute('target', '_blank')
-    await expect(link).toHaveAccessibleName(`Visit site for ${project.name} (opens in a new tab)`)
-    await expect(card.getByRole('img', { name: `${project.name} website on desktop` })).toBeVisible()
+    await expect(item.getByRole('heading', { level: 3 })).toHaveText(project.name)
+    await expect(item.getByRole('img', { name: `${subject} on desktop` })).toBeVisible()
+    await expect(item.getByRole('img', { name: `${subject} on a phone` })).toBeVisible()
+
+    const link = item.getByRole('link')
+
+    await expect(link).toHaveCount(1)
+    await expect(link).toHaveAccessibleName(`See ${project.name} in the showcase`)
+    await expect(link).toHaveAttribute('href', `/community#${project.id}`)
+    await expect(link).not.toHaveAttribute('target', '_blank')
+
+    if (!project.href) throw new Error(`Featured project ${project.name} needs a site URL`)
+    const host = new URL(project.href).host
+
+    if (project.status === 'site') {
+      await expect(item.getByText('Live site')).toBeVisible()
+      await expect(item.getByText(host, { exact: true })).toBeVisible()
+    } else {
+      await expect(item.getByText('Redesign preview')).toBeVisible()
+      await expect(item.getByText(`Current site · ${host}`)).toBeVisible()
+    }
   }
 
   await expect(page.locator('#showcase').getByRole('link', { name: 'See all projects' })).toHaveAttribute(
@@ -28,16 +52,38 @@ test('the homepage features the first three live projects in Community order', a
   )
 })
 
-test('keyboard users see the mobile capture when moving between featured projects', async ({ page }) => {
+test('the homepage chapters count the showcase, dots, foundations and agents', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(page.locator('.home-legend')).toContainText('01 / 04')
+  await expect(page.locator('#showcase .home-chapter__index')).toHaveText('01')
+  await expect(page.locator('#dots .home-chapter__index')).toHaveText('02')
+  await expect(page.locator('#dots').getByRole('link', { name: 'Explore Lumen Dots' })).toBeVisible()
+  await expect(page.locator('#foundations .home-chapter__index')).toHaveText('03')
+  await expect(page.locator('#ai-native .home-chapter__index')).toHaveText('04')
+})
+
+test('reduced motion holds the showcase still and keeps every project reachable by keyboard', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/#showcase')
 
-  const cards = page.locator('.home-use-case')
-  await cards.first().getByRole('link').focus()
-  await page.keyboard.press('Tab')
-  await expect(cards.nth(1).getByRole('link')).toBeFocused()
-  await expect(cards.nth(1).locator('.home-project__phone')).toBeVisible()
-  await expect(cards.first().locator('.home-project__phone')).toBeHidden()
+  const moving = page.locator('#showcase .ui-parallax > *')
+
+  await expect(moving).not.toHaveCount(0)
+
+  for (const element of await moving.all()) {
+    await expect(element).toHaveCSS('animation-name', 'none')
+    await expect(element).toHaveCSS('scale', 'none')
+  }
+
+  const projects = page.locator('#showcase .home-use-case')
+
+  await projects.first().getByRole('link').focus()
+
+  for (let index = 1; index < featured.length; index += 1) {
+    await page.keyboard.press('Tab')
+    await expect(projects.nth(index).getByRole('link')).toBeFocused()
+  }
 })
 
 test('Community provides both screenshots and distinguishes previews from live sites', async ({ page }) => {

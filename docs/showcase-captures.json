@@ -96,61 +96,61 @@
       "project": "RoadScore",
       "source": "roadscore/apps/web",
       "route": "/",
-      "lumenAstro": "6.1.0",
+      "lumenAstro": "7.0.0",
       "url": "https://roadscore.santi020k.com/",
-      "capturedAt": "2026-12-15T22:45:24.628Z",
+      "capturedAt": "2026-12-28T01:10:03.357Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "title": "RoadScore — Turn the Miles Into the Game",
       "image": "/use-cases/2026-12/roadscore-1440.webp",
-      "context": "Road trip game with a sample scoring card."
+      "context": "Road trip card game redesign preview."
     },
     {
       "project": "RoadScore",
       "source": "roadscore/apps/web",
       "route": "/",
-      "lumenAstro": "6.1.0",
+      "lumenAstro": "7.0.0",
       "url": "https://roadscore.santi020k.com/",
-      "capturedAt": "2026-12-15T22:45:28.909Z",
+      "capturedAt": "2026-12-28T01:10:05.710Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "title": "RoadScore — Turn the Miles Into the Game",
       "image": "/use-cases/2026-12/roadscore-390.webp",
-      "context": "Road trip game with a sample scoring card."
+      "context": "Road trip card game redesign preview."
     },
     {
       "project": "PostLens",
       "source": "post-lens/apps/website",
       "route": "/#result",
-      "lumenAstro": "6.1.0",
+      "lumenAstro": "7.0.0",
       "url": "https://postlens.santi020k.com/#result",
-      "capturedAt": "2026-12-15T22:49:11.620Z",
+      "capturedAt": "2026-12-28T01:10:19.038Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "title": "PostLens — Find the Photo Worth Posting",
       "image": "/use-cases/2026-12/postlens-1440.webp",
-      "context": "Before and after comparison at #result."
+      "context": "Photo comparison and analysis."
     },
     {
       "project": "PostLens",
       "source": "post-lens/apps/website",
       "route": "/#result",
-      "lumenAstro": "6.1.0",
+      "lumenAstro": "7.0.0",
       "url": "https://postlens.santi020k.com/#result",
-      "capturedAt": "2026-12-15T22:49:14.744Z",
+      "capturedAt": "2026-12-28T01:10:21.657Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "title": "PostLens — Find the Photo Worth Posting",
       "image": "/use-cases/2026-12/postlens-390.webp",
-      "context": "Before and after comparison at #result."
+      "context": "Photo comparison and analysis."
     },
     {
       "project": "Coolstead",
@@ -246,31 +246,31 @@
       "project": "Between Contractions",
       "source": "betweencontractions/apps/website",
       "route": "/",
-      "lumenAstro": "6.1.0",
+      "lumenAstro": "7.0.0",
       "url": "https://between.santi020k.com/",
-      "capturedAt": "2026-12-15T22:46:15.173Z",
+      "capturedAt": "2026-12-28T01:09:58.378Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
       "title": "Free Contraction Timer — Between Contractions",
       "image": "/use-cases/2026-12/between-1440.webp",
-      "context": "Timer preview with the iPhone tab selected."
+      "context": "Contraction timer redesign preview."
     },
     {
       "project": "Between Contractions",
       "source": "betweencontractions/apps/website",
       "route": "/",
-      "lumenAstro": "6.1.0",
+      "lumenAstro": "7.0.0",
       "url": "https://between.santi020k.com/",
-      "capturedAt": "2026-12-15T22:46:17.724Z",
+      "capturedAt": "2026-12-28T01:10:00.847Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
       "title": "Free Contraction Timer — Between Contractions",
       "image": "/use-cases/2026-12/between-390.webp",
-      "context": "Timer preview with the iPhone tab selected."
+      "context": "Contraction timer redesign preview."
     },
     {
       "project": "Fenix Digital",
@@ -306,31 +306,31 @@
       "project": "Santiago Molina",
       "source": "website",
       "route": "/portfolio/",
-      "lumenAstro": "6.1.0",
+      "lumenAstro": "7.0.0",
       "url": "https://santi020k.com/portfolio/",
-      "capturedAt": null,
+      "capturedAt": "2026-12-28T01:10:08.452Z",
       "viewport": {
         "width": 1440,
         "height": 1000
       },
-      "title": "Selected Portfolio | santi020k",
+      "title": "Santiago Molina — Portfolio and Case Studies | santi020k",
       "image": "/use-cases/2026-12/website-1440.webp",
-      "context": "Existing portfolio screenshot retained from the workspace. Exact capture time unknown."
+      "context": "Portfolio and selected work."
     },
     {
       "project": "Santiago Molina",
       "source": "website",
       "route": "/portfolio/",
-      "lumenAstro": "6.1.0",
+      "lumenAstro": "7.0.0",
       "url": "https://santi020k.com/portfolio/",
-      "capturedAt": null,
+      "capturedAt": "2026-12-28T01:10:11.004Z",
       "viewport": {
         "width": 390,
         "height": 844
       },
-      "title": "Selected Portfolio | santi020k",
+      "title": "Santiago Molina — Portfolio and Case Studies | santi020k",
       "image": "/use-cases/2026-12/website-390.webp",
-      "context": "Existing portfolio screenshot retained from the workspace. Exact capture time unknown."
+      "context": "Portfolio and selected work."
     },
     {
       "project": "Quality",
@@ -392,5 +392,6 @@
       "image": "/use-cases/2026-12/og-390.webp",
       "context": "Preset gallery at #examples."
     }
-  ]
+  ],
+  "lastRefreshedDate": "2026-12-28"
 }
