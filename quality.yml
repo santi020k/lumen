@@ -20,8 +20,10 @@ tools:
 tasks:
   pawl:
     name: Pawl repository lint (Biome and ESLint)
+    command: node
+    args: [scripts/check-pawl.mjs]
+    required: true
     parser: eslint-json
-    run: [node, scripts/check-pawl.mjs]
   astro-doctor:
     name: Astro Doctor
     working_directory: apps/docs
@@ -50,7 +52,12 @@ tasks:
   repository-check:
     outputs: [apps/docs/.og-cache.json, apps/docs/dist/index.html, apps/dots/dist/index.html]
     name: Repository validation
-    run: [pnpm, run, validate:repo]
+    command: pnpm
+    args:
+      - run
+      - validate:repo
+    required: true
+    parser: generic
   # Reports the built docs' social image and metadata findings by route. The docs postbuild runs the
   # same audit to gate every build; after a docs build, `quality check --only og-audit` runs it alone.
   og-audit:
@@ -105,15 +112,20 @@ deploy:
       revision_file: apps/docs/cloudflare/dist/release.json
       steps:
         - name: Deploy to Cloudflare Pages
-          run:
-            - sh
+          command: sh
+          args:
             - -c
-            - 'pnpm exec wrangler pages deploy apps/docs/cloudflare/dist --project-name="${CLOUDFLARE_PAGES_PROJECT_NAME:-lumen}" --branch="${CLOUDFLARE_PAGES_PRODUCTION_BRANCH:-main}"'
+            - >-
+              pnpm exec wrangler pages deploy apps/docs/cloudflare/dist
+              --project-name="${CLOUDFLARE_PAGES_PROJECT_NAME:-lumen}"
+              --branch="${CLOUDFLARE_PAGES_PRODUCTION_BRANCH:-main}"
       check:
-        origin: https://lumen.santi020k.com
-        urls: [/, /docs, /starters/astro, /downloads/lumen-astro-starter.zip]
-        revision_url: /release.json
-# Reads .commitlintrc.json, the rules Commitprompt also follows, without starting Node.js.
+        urls:
+          - https://lumen.santi020k.com/
+          - https://lumen.santi020k.com/docs
+          - https://lumen.santi020k.com/starters/astro
+          - https://lumen.santi020k.com/downloads/lumen-astro-starter.zip
+        revision_url: https://lumen.santi020k.com/release.json
 hooks:
   pre-commit:
     - { name: Check staged files, run: [pnpm, run, pre-commit] }
@@ -159,7 +171,8 @@ hooks:
       - name: Run Swift package and consumer tests on macOS
         run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, swift-package]
       - name: Validate the complete workspace or restore its validated build
-        run: [node, scripts/pre-push.mjs]
+        command: node
+        args: [scripts/pre-push.mjs]
       - { name: Prepare the CI browsers, run: [pnpm, exec, playwright, install, chromium, firefox, webkit] }
       - name: Compare the pinned docs and framework screenshots on macOS
         run: [bash, scripts/pre-push-apple.sh, visual]
