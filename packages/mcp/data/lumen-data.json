@@ -19,7 +19,7 @@
       "BarChart": "3d3545c9c5272fcd8c6022aec3b3e0db55890f97ae22406d9beed44f7d75dfde",
       "Breadcrumb": "05d0dbd86e5248bef8210e64ffed0b7f2f026fc90f0438fc53a1de5674c2e60d",
       "Bubble": "396ce7a13b2aeff530c374235693e81de1cc654e4a9e13902daf9bd3142de625",
-      "Button": "ea36a8c00300a090bd5b0ce4a9a7fc5c11f36e31830e04fb9c68bb4b23eea297",
+      "Button": "d709eef9566124cb19b484dee48e3316c4e4e9f01e92c8607d2a86009adc99a9",
       "ButtonGroup": "bd4ac2db88ba628f0dc0a077692b3b506895b5d6d279614933485b7ba800e29c",
       "Calendar": "82fcc8da26f1fcf9a9c461be9549929fa959b7cbc5eded14f56a87809aa0e8ea",
       "Callout": "f7c2ace32f1dcf29a220074e0d2a2e9ccc9b7a06333b328101028c9fe17249f9",
@@ -5670,7 +5670,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenButtonElementConfig = {\n  attributeClasses: {\n    tone: { danger: 'ui-button--tone-danger', success: 'ui-button--tone-success' },\n    variant: {\n      dashed: 'ui-button--dashed',\n      default: 'ui-button--default',\n      destructive: 'ui-button--destructive',\n      ghost: 'ui-button--ghost',\n      link: 'ui-button--link',\n      outline: 'ui-button--outline',\n      raised: 'ui-button--raised',\n      secondary: 'ui-button--secondary',\n      soft: 'ui-button--soft'\n    },\n    size: {\n      default: 'ui-button--default-size',\n      icon: 'ui-button--icon',\n      lg: 'ui-button--lg',\n      sm: 'ui-button--sm'\n    },\n    shape: { pill: 'ui-button--pill' },\n    disabled: { true: 'ui-button--disabled' },\n    loading: { true: 'ui-button--loading' }\n  },\n  baseClassName: 'ui-button',\n  defaults: {\n    'data-slot': 'button',\n    role: 'button',\n    size: 'default',\n    tabindex: '0',\n    variant: 'default'\n  },\n  observedAttributes: ['tone', 'variant', 'size', 'shape', 'disabled', 'loading', 'liquid', 'aria-busy', 'aria-disabled'],\n  role: 'button',\n  tagName: 'lumen-button'\n} as const satisfies LumenElementConfig",
+          "source": "lumenButtonElementConfig = {\n  attributeClasses: {\n    tone: { danger: 'ui-button--tone-danger', success: 'ui-button--tone-success' },\n    variant: {\n      dashed: 'ui-button--dashed',\n      default: 'ui-button--default',\n      destructive: 'ui-button--destructive',\n      ghost: 'ui-button--ghost',\n      link: 'ui-button--link',\n      outline: 'ui-button--outline',\n      raised: 'ui-button--raised',\n      secondary: 'ui-button--secondary',\n      soft: 'ui-button--soft'\n    },\n    size: {\n      default: 'ui-button--default-size',\n      icon: 'ui-button--icon',\n      lg: 'ui-button--lg',\n      sm: 'ui-button--sm'\n    },\n    shape: { pill: 'ui-button--pill' },\n    disabled: { true: 'ui-button--disabled' },\n    loading: { true: 'ui-button--loading' }\n  },\n  baseClassName: 'ui-button',\n  defaults: {\n    'data-slot': 'button',\n    role: 'button',\n    size: 'default',\n    tabindex: '0',\n    variant: 'default'\n  },\n  observedAttributes: [\n    'tone',\n    'variant',\n    'size',\n    'shape',\n    'disabled',\n    'loading',\n    'liquid',\n    'aria-busy',\n    'aria-disabled'\n  ],\n  role: 'button',\n  tagName: 'lumen-button'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-button"
         },
@@ -101729,7 +101729,7 @@
     }
   },
   "meta": {
-    "catalogHash": "0ff825e0fc565883eed1e8ba3813694bd385b4bc3c5cbbb2c496393afbdb7f7e",
+    "catalogHash": "29f4afa74ce30ae64e7b399e64e6cb2db5b44e50c9505cce8af0fec68fbe6bcc",
     "componentCount": 295,
     "nativeComponentCount": 186,
     "packages": [
