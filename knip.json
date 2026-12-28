@@ -23,7 +23,10 @@
         "scripts/prepare-publication.mjs",
         "scripts/report-android-workspace-runtime.mjs",
         "examples/astro-starter/astro.config.mjs",
-        "examples/astro-starter/src/pages/**/*.{astro,ts}"
+        "examples/astro-starter/production-check.mjs",
+        "examples/astro-starter/setup.mjs",
+        "examples/astro-starter/src/pages/**/*.{astro,ts}",
+        "examples/astro-starter/src/routes/**/*.{astro,ts}"
       ],
       "ignoreBinaries": ["codex", "infisical", "pod", "quality", "swift"],
       "ignoreDependencies": [
@@ -40,7 +43,6 @@
         "eslint-plugin-react-hooks",
         "eslint-plugin-yml",
         "figma",
-        "react",
         "tailwindcss",
         "typescript-eslint"
       ],
@@ -57,10 +59,9 @@
         "src/pages/**/*.{astro,ts}",
         "src/components/ComponentGuide.astro",
         "scripts/generate-og.mjs",
-        "scripts/verify-deploy.mjs",
         "og.audit.config.mjs"
       ],
-      "project": ["src/**/*.{astro,css,ts}", "scripts/*.mjs", "og.audit.config.mjs"]
+      "project": ["src/**/*.{astro,ts}", "scripts/*.mjs"]
     },
     "apps/docs": {
       "entry": [
@@ -103,7 +104,6 @@
       "project": ["src/**/*.ts"]
     },
     "packages/dots": {
-      "entry": ["src/index.ts", "scripts/bundle.mjs"],
       "project": ["src/**/*.ts", "scripts/*.mjs"]
     },
     "packages/elements": {

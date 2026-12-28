@@ -4,7 +4,7 @@ import { presetProject, presets, projectFor, sceneFromArt } from '../../../docs/
 
 import { lumenColors } from '../lib/wordmark'
 
-export const openArt = (art: DotCompositionInput) => `/studio?${encodeScenes([sceneFromArt(art)]).slice(1)}`
+const openArt = (art: DotCompositionInput) => `/studio?${encodeScenes([sceneFromArt(art)]).slice(1)}`
 const gallery = (name: string, art: DotCompositionInput) => ({
   name,
   art,

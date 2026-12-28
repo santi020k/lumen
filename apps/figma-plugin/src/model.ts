@@ -54,7 +54,7 @@ export interface PluginBridge {
 }
 
 /** Figma node IDs are short, such as `12:34` or `I12:34;56:78` for nested instances. */
-export const maxNodeIdLength = 512
+const maxNodeIdLength = 512
 
 export const isNodeId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= maxNodeIdLength

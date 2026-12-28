@@ -67,7 +67,7 @@ const canMorph = (): boolean =>
  * Runs `update` and morphs each visible `from` element into its `to` counterpart. Without motion the
  * update runs at once. A newer morph finishes the previous one first.
  */
-export const runStarterMorph = (pairs: readonly MorphPair[], update: () => void): void => {
+const runStarterMorph = (pairs: readonly MorphPair[], update: () => void): void => {
   activeMorph?.skipTransition()
 
   if (!canMorph()) {

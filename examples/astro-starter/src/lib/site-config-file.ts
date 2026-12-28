@@ -7,11 +7,11 @@ import { type ResolvedSiteConfig, resolveSiteConfig, SiteConfigError } from './s
 
 /** Node-only helpers for `site.config.json`, shared by `setup.mjs` and `production-check.mjs`. */
 
-export const siteConfigFileName = 'site.config.json'
+const siteConfigFileName = 'site.config.json'
 
 const maxBytes = 256 * 1024
 
-export interface SiteConfigFile {
+interface SiteConfigFile {
   path: string
   /** Exact file contents, or `undefined` when the file does not exist yet. */
   text: string | undefined
