@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Add Orbit, Shine and Launch button variants with a traveling border, a diagonal highlight and a moving icon on hover or keyboard focus.
+
 - Add wave and iris Button fills for pointer hover and keyboard focus, with a static color change for reduced motion.
 
 - Add soft, dashed and raised Button variants and an optional pill shape across Astro, React, Web Components and Dioxus.

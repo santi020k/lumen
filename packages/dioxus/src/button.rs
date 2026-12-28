@@ -32,6 +32,12 @@ pub enum ButtonVariant {
     Wave,
     /// Solid brand button that inverts to the surface on hover.
     Iris,
+    /// Surface button with ink text and a rotating gradient border.
+    Orbit,
+    /// Solid brand button with a diagonal glint.
+    Shine,
+    /// Tinted brand fill whose trailing Lumen icon moves forward.
+    Launch,
 }
 
 impl ButtonVariant {
@@ -49,6 +55,9 @@ impl ButtonVariant {
             Self::Raised => "raised",
             Self::Wave => "wave",
             Self::Iris => "iris",
+            Self::Orbit => "orbit",
+            Self::Shine => "shine",
+            Self::Launch => "launch",
         }
     }
 }

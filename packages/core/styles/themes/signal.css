@@ -188,7 +188,7 @@
     }
 
     /* Graphic outlines: actions and badges carry the same ink border as surfaces. */
-    .ui-button:not(.ui-button--ghost, .ui-button--link) {
+    .ui-button:not(.ui-button--ghost, .ui-button--link, .ui-button--orbit) {
       border-width: var(--ui-border-width);
       border-color: hsl(var(--line));
       --ui-button-font-weight: 700;

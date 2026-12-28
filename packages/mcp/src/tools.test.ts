@@ -363,7 +363,7 @@ describe('lumen-mcp data snapshot', () => {
     expect(button?.frameworkDetails.astro.props).toContainEqual({
       name: 'variant',
       optional: true,
-      type: "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised' | 'wave' | 'iris'"
+      type: "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised' | 'wave' | 'iris' | 'orbit' | 'shine' | 'launch'"
     })
   })
 
