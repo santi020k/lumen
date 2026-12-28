@@ -209,3 +209,26 @@ next observation 130 ms later. At 1280 pixels in light mode, switching the syste
 preference to reduced motion had the same result. Before the fix, all three counts
 continued at both widths. These were desktop browser viewports. Device timing and
 screen reader announcements remain unverified.
+
+## Curved section and heading playback at `8fcf2c785`
+
+A local HTML fixture used the generated core foundation, ViewProgress and SplitText styles
+with the Astro markup structure. The section started 800 px below the top of the page in an 800 px tall
+viewport. Its top curve used a depth of 120 px and a rest value of 20 px. The three words
+used `trigger="none"` and `data-scrub="true"`.
+
+In Chromium and WebKit, scrolling from 240 to 660 CSS pixels flattened the vertical radius
+from 82.5 to 20 px. Returning to 240 restored the radius and all three word opacities to
+two decimal places. This held for wave, ripple, cascade, blur, roll, scatter and dots at
+1280 px in light mode with the English heading and at 390 px in dark mode with the longer
+Spanish heading. Setting `data-ui-motion="reduce"` on the parent at 240 px settled
+all three words at full opacity and the curve at 70 px for every effect.
+
+For wave, both languages ran at both widths in both color schemes. With system reduced
+motion enabled, the curve stayed at 70 px and all words stayed visible at both positions.
+Each case exposed one heading with the full name, fit the viewport and let Tab reach the
+following text input. In a separate fixture with a button instead, Chromium focused the
+button and WebKit left focus on the body with its default keyboard settings.
+
+These observations cover desktop browser engines and CSS playback. They leave screen
+reader output, physical device timing and framework runtime behavior open.

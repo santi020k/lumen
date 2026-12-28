@@ -139,3 +139,22 @@ JavaScript outside the main entry fell from 28,546 gzip bytes at `d51c2844e` to
 These figures use Node's default gzip on each requested chunk and exclude HTTP headers.
 The quality dashboard bundles each export into a single file including lazy imports,
 so its totals answer a different question.
+
+## Saved agent comparison reviewed for 7.2
+
+The [December 18 round](../../examples/ai-benchmark/v7-round/README.md#results-18-december-2026)
+used the same task, model and effort across three runs per configuration. The medians below
+come from the [saved results](../../examples/ai-benchmark/v7-round/results/2026-12-18/results.json).
+The error column counts runtime and navigation errors recorded by the verifier.
+
+| Configuration                       | Minutes | Total tokens | Errors | Blind score out of 10 |
+| ----------------------------------- | ------: | -----------: | -----: | --------------------: |
+| Lumen 6                             |    3.13 |    1,469,199 |      0 |                  7.83 |
+| Lumen 7                             |    2.45 |      964,518 |      0 |                  8.00 |
+| Lumen 7 with the revised MCP server |    2.75 |      991,610 |      0 |               Unrated |
+
+All three configurations had a median of 24 of 24 checks. The revised server used fewer
+MCP result characters but took 18 seconds longer and used 27,092 more total tokens at the
+median than the original Lumen 7 configuration. Only three runs informed each median.
+These runs predate the 7.2 candidate. A comparison with 7.2 needs matching runs and a
+blind review of the new output.
