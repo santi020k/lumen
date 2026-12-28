@@ -43,7 +43,7 @@ describe('lazy TypeScript loading', () => {
     expect(incompatibleTypeScriptMessage).toContain('typescript@6')
     expect(incompatibleTypeScriptMessage).toContain('separate alias')
     expect(incompatibleTypeScriptMessage).toContain('typescript@npm:@typescript/typescript6')
-    expect(incompatibleTypeScriptMessage).toContain('typescript-7@npm:typescript@7')
+    expect(incompatibleTypeScriptMessage).toContain('typescript-7@npm:typescript@~7.1.2')
   })
 
   it('retries after a module without a callable parser is replaced', () => {

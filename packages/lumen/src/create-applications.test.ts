@@ -115,6 +115,8 @@ describe('the desktop application', () => {
     const plan = await planLumenProject(createLumenConfig({ framework: 'react', template: 'desktop' }))
 
     expect(buildScript(plan)).toBe('node src-tauri/icons.mjs && tsc --noEmit && vite build')
+
+    expect(fileSource(plan, 'package.json')).toContain('"typescript-7": "npm:typescript@~7.1.2"')
   })
 
   it('creates an RGBA window icon and an ICO without replacing custom assets', async () => {
