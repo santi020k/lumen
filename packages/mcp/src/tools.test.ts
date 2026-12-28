@@ -2624,6 +2624,19 @@ describe('getComponents', () => {
     expect(result.text).toContain('## Types\n```ts\n')
   })
 
+  it('keeps related part signatures and expands their types when requested', () => {
+    const dialog = getComponents({ framework: 'react', names: ['Dialog'] })
+    const form = dialog.data.parts?.find(part => part.name === 'DialogForm')
+
+    expect(form?.propsExtends).toContain('LumenFormAppearance')
+    expect(dialog.data.types).not.toHaveProperty('DialogFormState')
+
+    const both = getComponents({ framework: 'react', names: ['Dialog', 'DialogForm'] })
+
+    expect(both.data.types).toHaveProperty('DialogFormState')
+    expect(both.data.types).toHaveProperty('LumenFormAppearance')
+  })
+
   it('lists no related parts or types for summary detail or other frameworks', () => {
     for (const result of [
       getComponents({ detail: 'summary', framework: 'react', names: ['Dialog', 'Card'] }),

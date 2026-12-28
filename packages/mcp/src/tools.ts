@@ -1964,13 +1964,15 @@ interface BatchSummary {
   styles: string[]
   /** The task recipe the call asked for, resolved for its framework. */
   task?: BatchTask
-  /** React: each Lumen type the listed components, parts and hooks name, once. */
+  /** React: each Lumen type the listed components, the parts their examples render and hooks name, once. */
   types?: Record<string, string>
 }
 
 /**
  * What a React entry adds to a batch: its related parts, their stylesheets, and the types the batch
- * does not list yet.
+ * does not list yet. Only parts the entry's example renders add their types; a part found because
+ * its own example nests it in the entry, such as DialogForm for Dialog, lists just its signature,
+ * and lumen_get_component has its types.
  */
 interface BatchReactAdditions {
   parts: WebPart[]
@@ -1985,7 +1987,7 @@ const batchReactAdditions = (
   data: LumenData
 ): BatchReactAdditions => {
   const related = relatedReactParts(component, relatedComponents(component, 'react', data), data).filter(
-    ({ part }) => !requested.has(part.name) && !listed.parts.has(part.name)
+    ({ part }) => !requested.has(part.name)
   )
 
   const known = new Map(listed.types)
@@ -2000,11 +2002,18 @@ const batchReactAdditions = (
 
   add(component.frameworkDetails.react.types, component.name)
 
-  for (const { part, types: partTypes } of related) add(partTypes, part.name)
+  const rendered = new Set(exampleTagNames(component.frameworkDetails.react.example))
+
+  for (const { part, types: partTypes } of related) {
+    if (rendered.has(part.name)) add(partTypes, part.name)
+  }
+
+  // An earlier entry may have listed the part without rendering it. Only deduplicate after collecting its types.
+  const fresh = related.filter(({ part }) => !listed.parts.has(part.name))
 
   return {
-    parts: related.map(({ part }) => part),
-    styleImports: related.flatMap(({ styleImport }) => styleImport ?? []),
+    parts: fresh.map(({ part }) => part),
+    styleImports: fresh.flatMap(({ styleImport }) => styleImport ?? []),
     types
   }
 }
@@ -2351,8 +2360,8 @@ const jsonLength = (value: unknown): number => JSON.stringify(value).length
  * Several component contracts in one call, scoped to the selected framework: each component at
  * summary or usage detail; one merged import block with the stylesheets in load order; each hook,
  * shared attribute row and Dioxus group note once; and recipes that already compose the set. React
- * usage also lists the related parts nobody requested, such as DialogTitle, and each Lumen type the
- * contracts name, once. Components past `maxBatchCharacters` are named in `deferred` for a second call.
+ * usage also lists the related parts nobody requested, such as DialogTitle, and the types used by the
+ * requested components and their examples. Components past `maxBatchCharacters` are named in `deferred` for a second call.
  * A `task`, such as "editable-customer-dashboard", adds that screen's components after the requested
  * names, and its composition steps, invalid compositions to avoid, icons and starter recipes.
  */
