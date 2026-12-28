@@ -1338,6 +1338,160 @@
     box-shadow: inset 0 1px 2px hsl(0 0% 0% / 0.24);
   }
 
+  .ui-button.ui-button--pill {
+    border-radius: 999px;
+  }
+
+  .ui-button:is(.ui-button--soft, .ui-button--dashed, .ui-button--raised) {
+    --_ui-button-accent: hsl(var(--_ui-button-tone, var(--brand)));
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-button--soft,
+  .ui-button--dashed {
+    color: color-mix(in srgb, var(--_ui-button-accent) 38%, hsl(var(--ink)));
+  }
+
+  .ui-button--soft {
+    background: color-mix(in srgb, var(--_ui-button-accent) 12%, hsl(var(--surface)));
+    border-color: color-mix(in srgb, var(--_ui-button-accent) 24%, hsl(var(--surface)));
+  }
+
+  .ui-button.ui-button--dashed {
+    background: transparent;
+    border-style: dashed;
+    border-color: color-mix(in srgb, currentColor 48%, hsl(var(--line)));
+  }
+
+  .ui-button.ui-button--raised {
+    --_ui-button-fill: hsl(var(--_ui-button-tone, var(--brand-solid)));
+    --_ui-button-base: color-mix(in srgb, var(--_ui-button-fill) 70%, black);
+    background: var(--_ui-button-fill);
+    color: hsl(var(--_ui-button-on-tone, var(--on-brand)));
+    box-shadow:
+      var(--ui-button-edge),
+      0 3px 0 var(--_ui-button-base),
+      var(--ui-shadow-sm);
+  }
+
+  @media (hover: hover) {
+    .ui-button--soft:where(:hover:not([aria-disabled="true"], :disabled)) {
+      background: color-mix(in srgb, var(--_ui-button-accent) 18%, hsl(var(--surface)));
+    }
+
+    .ui-button.ui-button--dashed:where(:hover:not([aria-disabled="true"], :disabled)) {
+      background: color-mix(in srgb, var(--_ui-button-accent) 6%, hsl(var(--surface)));
+      border-color: currentColor;
+    }
+
+    .ui-button.ui-button--raised:where(:hover:not([aria-disabled="true"], :disabled)) {
+      box-shadow:
+        var(--ui-button-edge),
+        0 3px 0 var(--_ui-button-base),
+        var(--ui-shadow-md);
+    }
+  }
+
+  .ui-button.ui-button--raised:where(
+    :active:not(:disabled, [aria-disabled="true"], .ui-button--disabled, .ui-button--loading)
+  ) {
+    box-shadow: inset 0 2px 4px hsl(0 0% 0% / 0.24);
+  }
+
+  .ui-button--wave,
+  .ui-button--iris {
+    --_ui-button-solid: hsl(var(--_ui-button-tone, var(--brand-solid)));
+    --_ui-button-on-solid: hsl(var(--_ui-button-on-tone, var(--on-brand)));
+    --_ui-button-paper: hsl(var(--surface));
+    --_ui-button-on-paper: color-mix(in srgb, hsl(var(--_ui-button-tone, var(--ink))) 55%, hsl(var(--ink)));
+    --_ui-button-clip: var(--_ui-button-rest);
+    isolation: isolate;
+    transition: none;
+    overflow: hidden;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-color: color-mix(in srgb, var(--_ui-button-solid) 36%, hsl(var(--line)));
+    color: var(--_ui-button-label);
+    box-shadow: var(--ui-shadow-sm);
+  }
+
+  .ui-button--wave {
+    --_ui-button-rest: ellipse(80% 0% at 50% 100%);
+    --_ui-button-open: ellipse(80% 145% at 50% 100%);
+    --_ui-button-fill: var(--_ui-button-solid);
+    --_ui-button-label: var(--_ui-button-on-paper);
+    --_ui-button-inverse: var(--_ui-button-on-solid);
+    background: var(--_ui-button-paper);
+  }
+
+  .ui-button--iris {
+    --_ui-button-rest: circle(0% at 88% 50%);
+    --_ui-button-open: circle(150% at 88% 50%);
+    --_ui-button-fill: var(--_ui-button-paper);
+    --_ui-button-label: var(--_ui-button-on-solid);
+    --_ui-button-inverse: var(--_ui-button-on-paper);
+    background: var(--_ui-button-solid);
+  }
+
+  .ui-button--iris:dir(rtl) {
+    --_ui-button-rest: circle(0% at 12% 50%);
+    --_ui-button-open: circle(150% at 12% 50%);
+  }
+
+  .ui-button:is(.ui-button--wave, .ui-button--iris)::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--_ui-button-fill);
+    clip-path: var(--_ui-button-clip);
+    content: "";
+    pointer-events: none;
+  }
+
+  .ui-button:is(.ui-button--wave, .ui-button--iris):where(
+    :focus-visible:not(:disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading)
+  ) {
+    --_ui-button-clip: var(--_ui-button-open);
+    color: var(--_ui-button-inverse);
+    box-shadow: var(--ui-shadow-md);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ui-button:is(.ui-button--wave, .ui-button--iris):where(
+      :hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading)
+    ) {
+      --_ui-button-clip: var(--_ui-button-open);
+      color: var(--_ui-button-inverse);
+      box-shadow: var(--ui-shadow-md);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-button:is(.ui-button--wave, .ui-button--iris):not(
+      :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+    ) {
+      transition:
+        color 100ms ease 75ms,
+        box-shadow 420ms var(--ui-ease),
+        transform var(--ui-duration-fast) var(--ui-ease);
+    }
+
+    .ui-button:is(.ui-button--wave, .ui-button--iris):not(
+      :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+    )::after {
+      transition: clip-path 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ui-button:is(.ui-button--wave, .ui-button--iris)::after {
+      display: none;
+    }
+  }
+
   .ui-button--secondary {
     background: hsl(var(--surface-muted));
     border-color: transparent;
@@ -1682,6 +1836,12 @@
     margin-block-start: 0.25rem;
   }
 
+  .ui-alert,
+  .ui-toast__body {
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
   .ui-toast__body {
     min-width: 0;
   }
@@ -1937,9 +2097,13 @@
     font: inherit;
     font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
+    /* Motion tokens time every state change both ways, so leaving hover or focus settles at the
+       same pace it arrived and motion intensity tunes it. */
     transition:
-      border-color 160ms ease,
-      box-shadow 160ms ease;
+      background-color var(--ui-duration-fast) var(--ui-ease),
+      border-color var(--ui-duration-fast) var(--ui-ease),
+      box-shadow var(--ui-duration) var(--ui-ease),
+      opacity var(--ui-duration-fast) var(--ui-ease);
   }
 
   .ui-input,
@@ -1991,12 +2155,18 @@
     background-repeat: no-repeat;
   }
 
-  .ui-input:disabled,
-  .ui-textarea:disabled,
-  .ui-select:disabled,
-  .ui-input-otp:disabled {
+  .ui-input:is(:disabled, [aria-disabled="true"]),
+  .ui-textarea:is(:disabled, [aria-disabled="true"]),
+  .ui-select:is(:disabled, [aria-disabled="true"]),
+  .ui-input-otp:is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
     opacity: 0.55;
+  }
+
+  .ui-input[aria-busy="true"],
+  .ui-textarea[aria-busy="true"],
+  .ui-select[aria-busy="true"] {
+    cursor: progress;
   }
 
   .ui-combobox__list,
@@ -2015,45 +2185,55 @@
     width: 100%;
   }
 
-  .ui-input:not(
-    :disabled,
-    [aria-disabled="true"],
-    [readonly],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible,
-    [aria-expanded="true"]
-  ):hover,
-  .ui-textarea:not(
-    :disabled,
-    [aria-disabled="true"],
-    [readonly],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible
-  ):hover,
-  .ui-select:not(
-    :disabled,
-    [aria-disabled="true"],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible,
-    [aria-expanded="true"]
-  ):hover,
-  .ui-input-otp:not(
-    :disabled,
-    [aria-disabled="true"],
-    [readonly],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible
-  ):hover {
-    --_ui-field-edge: var(
-      --ui-field-border-color,
-      var(--_ui-field-hover-edge, color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%))
-    );
+  @media (hover: hover) {
+    .ui-input:not(
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover,
+    .ui-textarea:not(
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible
+    ):hover,
+    .ui-select:not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover,
+    .ui-input-otp:not(
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible
+    ):hover {
+      --_ui-field-edge: var(
+        --ui-field-border-color,
+        var(--_ui-field-hover-edge, color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%))
+      );
 
-    border-color: var(--_ui-field-frame, var(--_ui-field-edge));
+      border-color: var(--_ui-field-frame, var(--_ui-field-edge));
+    }
+  }
+
+  .ui-select:not(:disabled, [aria-disabled="true"]):active {
+    background-color: color-mix(
+      in srgb,
+      hsl(var(--surface-muted)) 55%,
+      var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))))
+    );
   }
 
   .ui-combobox > .ui-input[role="combobox"] {
@@ -4011,6 +4191,8 @@
     border-bottom: 0;
     color: hsl(var(--ink));
     font-weight: 600;
+    /* Totals are figures; tabular digits keep them under the column's values. */
+    font-variant-numeric: tabular-nums;
   }
 
   :is(.ui-table-wrap, .ui-data-table) .ui-table__empty {
@@ -4105,9 +4287,11 @@
     color: hsl(var(--ink-muted));
   }
 
-  .ui-data-table .ui-data-table__expand:hover {
-    background: hsl(var(--surface-strong));
-    color: hsl(var(--ink));
+  @media (hover: hover) {
+    .ui-data-table .ui-data-table__expand:hover {
+      background: hsl(var(--surface-strong));
+      color: hsl(var(--ink));
+    }
   }
 
   .ui-data-table__expand :where(.ui-icon) {
@@ -5236,12 +5420,22 @@
     resize: none;
   }
 
-  .ui-input:disabled,
-  .ui-textarea:disabled,
-  .ui-select:disabled,
-  .ui-input-otp:disabled {
+  .ui-input:is(:disabled, [aria-disabled="true"]),
+  .ui-textarea:is(:disabled, [aria-disabled="true"]),
+  .ui-select:is(:disabled, [aria-disabled="true"]),
+  .ui-input-otp:is(:disabled, [aria-disabled="true"]) {
     background-color: hsl(var(--surface-muted));
     box-shadow: none;
+  }
+
+  .ui-input:is(:disabled, [aria-disabled="true"])::placeholder,
+  .ui-textarea:is(:disabled, [aria-disabled="true"])::placeholder {
+    color: hsl(var(--ink-soft));
+  }
+
+  .ui-number-field,
+  .ui-input:is([type="number"], [inputmode="numeric"], [inputmode="decimal"]) {
+    font-variant-numeric: tabular-nums;
   }
 
   .ui-input:is([aria-invalid="true"], :user-invalid),
@@ -5715,6 +5909,9 @@
     color: hsl(var(--danger));
     font-size: var(--ui-text-label);
     line-height: 1.5;
+    /* A long message or an unbroken value in it wraps under the field instead of overflowing. */
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
 
   .ui-field__required {
