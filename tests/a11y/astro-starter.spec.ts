@@ -38,6 +38,17 @@ test('starter offers npm and pnpm setup without requiring a ZIP download', async
   }
 })
 
+test('starter download and docs links have distinct phone touch targets', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/starters/astro')
+  const links = page.locator('.starter-landing-closing-run a')
+  await expect(links).toHaveCount(2)
+  for (const link of await links.all()) {
+    await expect(link).toBeVisible()
+    expect(await link.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+  }
+})
+
 test.describe('static starter', () => {
   test.use({ javaScriptEnabled: false })
 
@@ -68,6 +79,7 @@ test('Dots preview and motion pause follow keyboard users across templates', asy
   await page.goto('/starters/astro')
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-starter-family', 'harbor')
+  await expect(page.locator('.starter-beacon')).toHaveCount(0)
   await page.getByRole('button', { name: 'Try Dots' }).press('Enter')
   await expect(page.locator('.starter-beacon canvas')).toBeVisible()
   const pause = page.getByRole('button', { name: 'Pause motion' })
