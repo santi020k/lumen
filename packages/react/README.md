@@ -2580,11 +2580,15 @@ installation, runnable examples and the provider-neutral AI conversation workflo
 
 ## Button prominence and tone
 
-Use `variant="soft"` for a tinted action, `variant="dashed"` for an invitation to add an item,
-`variant="raised"` for a solid button whose lower edge flattens on press, `variant="wave"` for an
-outlined button that fills with the brand on hover, or `variant="iris"` for a solid brand button
-that inverts to the surface on hover. Combine any variant
-with `shape="pill"` for rounded ends. Omit `shape` to keep the theme’s corners.
+Use `variant="soft"` for a tinted action, `dashed` to invite additions, or `raised` for a solid
+button whose lower edge flattens on press. Add `shape="pill"` for rounded ends.
+
+On hover or keyboard focus, `wave` fills an outline and `iris` reveals the surface underneath.
+Three more variants play once per interaction when motion is enabled.
+
+- `orbit` moves a gradient around the border.
+- `shine` sweeps a diagonal highlight across a solid fill.
+- `launch` slides the final Lumen Icon out and back in. Place the icon after the label.
 
 Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
 Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,

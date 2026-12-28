@@ -245,22 +245,29 @@ pub(crate) fn native_foreground() -> Option<String> {
             ButtonVariant::Default
             | ButtonVariant::Destructive
             | ButtonVariant::Raised
-            | ButtonVariant::Iris,
+            | ButtonVariant::Iris
+            | ButtonVariant::Shine,
             Some(ButtonTone::Success),
         ) => color("ui-button-success-foreground").or_else(|| color("on-danger"))?,
-        (ButtonVariant::Default | ButtonVariant::Raised | ButtonVariant::Iris, None) => {
-            color("on-brand")?
-        }
+        (
+            ButtonVariant::Default
+            | ButtonVariant::Raised
+            | ButtonVariant::Iris
+            | ButtonVariant::Shine,
+            None,
+        ) => color("on-brand")?,
         (
             ButtonVariant::Destructive
             | ButtonVariant::Default
             | ButtonVariant::Raised
-            | ButtonVariant::Iris,
+            | ButtonVariant::Iris
+            | ButtonVariant::Shine,
             _,
         ) => color("on-danger")?,
         // Native SVG paints do not follow `:hover`, so Wave keeps its resting outline ink.
-        (ButtonVariant::Wave, None) => color("ink")?,
-        (ButtonVariant::Soft | ButtonVariant::Dashed, tone) => {
+        // Orbit keeps its surface ink under the rotating border.
+        (ButtonVariant::Wave | ButtonVariant::Orbit, None) => color("ink")?,
+        (ButtonVariant::Soft | ButtonVariant::Dashed | ButtonVariant::Launch, tone) => {
             let accent = color(match tone {
                 Some(ButtonTone::Danger) => "danger",
                 Some(ButtonTone::Success) => "success",

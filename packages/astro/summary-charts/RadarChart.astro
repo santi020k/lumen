@@ -1,0 +1,161 @@
+---
+import '../styles/foundation.css'
+
+import type { HTMLAttributes } from 'astro/types'
+
+import { createRadarGeometry, defaultSummaryFormat, type LumenSummaryDatum } from '../internal/radar-treemap.js'
+
+interface Props extends HTMLAttributes<'figure'> {
+  /** Visible chart title; also names the value list. */
+  label: string
+  /** One spoke per datum. Needs three or more finite values. */
+  data: readonly LumenSummaryDatum[]
+  /** Value at the outer ring. Defaults to 100. */
+  max?: number
+  /** Formats the visible values. */
+  formatValue?: (value: number) => string
+  /** Shown when the data can't be drawn. */
+  emptyLabel?: string
+}
+
+const {
+  label,
+  data,
+  max,
+  formatValue = defaultSummaryFormat,
+  emptyLabel = 'Not enough data to draw this chart.',
+  class: classProp,
+  ...props
+} = Astro.props
+const model = createRadarGeometry(data, max)
+---
+<figure {...props} class:list={['lumen-radar', classProp]}>
+  <figcaption class="lumen-radar__label">{label}</figcaption>
+  {model.valid ?
+(
+<div class="lumen-radar__body">
+    <svg class="lumen-radar__plot" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+      {model.rings.map(ring => <polygon class="lumen-radar__ring" points={ring} />)}
+      {model.axes.map(axis => <line class="lumen-radar__axis" x1={model.center} y1={model.center} x2={axis.axisX} y2={axis.axisY} />)}
+      <polygon class="lumen-radar__area" points={model.points} />
+      {model.axes.map(axis => <circle class="lumen-radar__point" cx={axis.x} cy={axis.y} r="2.5" />)}
+      {model.axes.map((axis, index) => (
+<text class="lumen-radar__tick" x={axis.labelX} y={axis.labelY} text-anchor={axis.anchor} dominant-baseline="middle">{index + 1}</text>
+))}
+    </svg>
+    <dl class="lumen-radar__values">
+      {model.axes.map((axis, index) => (
+<div class="lumen-radar__value">
+        <dt>{index + 1}. {axis.label}</dt>
+        <dd><strong>{formatValue(axis.value)}</strong> <span class="lumen-radar__max">/ {formatValue(model.max)}</span></dd>
+      </div>
+))}
+    </dl>
+  </div>
+) :
+<p class="lumen-radar__empty" role="status">{emptyLabel}</p>}
+</figure>
+
+<style>
+  .lumen-radar {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--ui-space-md, 0.75rem);
+    margin: 0;
+    min-inline-size: 0;
+    color: hsl(var(--ink));
+    font-family: var(--ui-font, inherit);
+  }
+
+  .lumen-radar__label {
+    font-size: var(--ui-text-title-sm, 1rem);
+    font-weight: 600;
+    line-height: var(--ui-text-title-sm-leading, 1.4);
+  }
+
+  .lumen-radar__body {
+    display: grid;
+    gap: var(--ui-space-md, 0.75rem);
+    align-items: center;
+  }
+
+  @container (min-width: 31rem) {
+    .lumen-radar__body {
+      grid-template-columns: minmax(0, 3fr) minmax(10rem, 2fr);
+    }
+  }
+
+  .lumen-radar__plot {
+    inline-size: 100%;
+    max-inline-size: 24rem;
+    block-size: auto;
+    justify-self: center;
+    overflow: visible;
+  }
+
+  .lumen-radar__ring {
+    fill: none;
+    stroke: hsl(var(--line));
+    stroke-width: 0.75;
+  }
+
+  .lumen-radar__axis {
+    stroke: hsl(var(--line));
+    stroke-width: 0.75;
+  }
+
+  .lumen-radar__area {
+    fill: color-mix(in srgb, hsl(var(--chart-series-1, var(--brand))) 22%, transparent);
+    stroke: hsl(var(--chart-series-1, var(--brand)));
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .lumen-radar__point {
+    fill: hsl(var(--chart-series-1, var(--brand)));
+    stroke: hsl(var(--surface));
+    stroke-width: 1;
+  }
+
+  .lumen-radar__tick {
+    fill: hsl(var(--ink-soft));
+    font-size: 7px;
+  }
+
+  .lumen-radar__values {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: var(--ui-space-xs, 0.25rem) var(--ui-space-md, 0.75rem);
+    margin: 0;
+  }
+
+  .lumen-radar__value {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ui-space-sm, 0.5rem);
+    padding-block: var(--ui-space-xs, 0.25rem);
+    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    font-size: var(--ui-text-body-sm, 0.875rem);
+  }
+
+  .lumen-radar__value dt {
+    color: hsl(var(--ink-soft));
+    overflow-wrap: anywhere;
+  }
+
+  .lumen-radar__value dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .lumen-radar__max,
+  .lumen-radar__empty {
+    color: hsl(var(--ink-muted));
+  }
+
+  .lumen-radar__empty {
+    margin: 0;
+    font-size: var(--ui-text-body-sm, 0.875rem);
+  }
+</style>

@@ -15,7 +15,10 @@ const variants = [
   'dashed',
   'raised',
   'wave',
-  'iris'
+  'iris',
+  'orbit',
+  'shine',
+  'launch'
 ] as const
 const tones = ['danger', 'success'] as const
 

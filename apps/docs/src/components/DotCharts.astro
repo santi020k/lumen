@@ -1,0 +1,156 @@
+---
+import { Card, DotChart, DotProgress, Link, Segmented, VisuallyHidden } from '@santi020k/lumen-astro'
+
+// One sample dataset feeds all three charts.
+const ticketTypes = [
+  { boxOffice: 66, name: 'General', online: 132 },
+  { boxOffice: 22, name: 'Weekend', online: 71 },
+  { boxOffice: 12, name: 'VIP', online: 49 }
+].map(type => ({ ...type, sold: type.online + type.boxOffice }))
+
+const capacity = 440
+const barMax = Math.max(...ticketTypes.map(type => type.sold))
+const sold = ticketTypes.reduce((sum, type) => sum + type.sold, 0)
+const soldPercent = Math.round((sold / capacity) * 100)
+
+// One dot for each sold ticket.
+const tickets = ticketTypes.flatMap(type =>
+  Array.from({ length: type.sold }, (_, index) => ({
+    channel: index < type.online ? 'Online' : 'Box office',
+    label: `${type.name} ticket ${index + 1}`,
+    type: type.name
+  }))
+)
+---
+<section class="dot-charts" id="charts">
+  <h2>Charts in dots<span>.</span></h2>
+  <p>Each dot in the first chart represents one festival ticket sold.</p>
+  <div class="dot-charts__grid">
+    <Card as="article" class="dot-charts__main">
+      <header>
+        <h3>Tickets sold</h3>
+        <p aria-hidden="true">{sold} of {capacity}</p>
+      </header>
+      <DotChart colorBy="channel" data={tickets} groupBy="type" id="charts-sales" label="Festival tickets sold" />
+      <VisuallyHidden id="charts-sales-counts" role="status" aria-atomic="true" />
+      <Segmented
+        aria-label="Group the tickets"
+        class="dot-charts__groups"
+        defaultValue="type"
+        id="charts-sales-groups"
+        name="charts-sales-groups"
+        options={[
+          { label: 'By ticket', value: 'type' },
+          { label: 'By channel', value: 'channel' },
+          { label: 'All', value: 'none' }
+        ]}
+      />
+      <Link href="/docs/components/dot-chart">DotChart ↗</Link>
+    </Card>
+    <Card as="article" class="dot-charts__ring">
+      <header>
+        <h3>Capacity</h3>
+        <p>{capacity - sold} left</p>
+      </header>
+      <div class="dot-charts__ring-figure">
+        <DotProgress
+          count={capacity}
+          label="Festival capacity"
+          max={capacity}
+          style="--ui-dot-progress-size: 11rem;"
+          tone="accent"
+          value={sold}
+          valueLabel={`${sold} of ${capacity} tickets sold`}
+        >
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+            <path d="M12 1a11 11 0 1 1 0 22 11 11 0 1 1 0-22zm0 5.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11z" fill-rule="evenodd"></path>
+          </svg>
+        </DotProgress>
+        <span aria-hidden="true"><strong>{soldPercent}%</strong> sold</span>
+      </div>
+      <Link href="/docs/components/dot-progress">DotProgress ↗</Link>
+    </Card>
+    <Card as="article" class="dot-charts__bars">
+      <header>
+        <h3>By ticket type</h3>
+        <p aria-hidden="true">Tickets sold</p>
+      </header>
+      <ul role="list">
+        {ticketTypes.map(type => (
+          <li>
+            <span aria-hidden="true" class="dot-charts__value">{type.sold}</span>
+            <DotProgress
+              count={barMax}
+              label={`${type.name} tickets`}
+              max={barMax}
+              style="--ui-dot-progress-size: 2.5rem;"
+              value={type.sold}
+              valueLabel={`${type.sold} sold`}
+            >
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 10 36">
+                <rect height="36" rx="2" width="10"></rect>
+              </svg>
+            </DotProgress>
+            <span aria-hidden="true" class="dot-charts__name">{type.name}</span>
+          </li>
+        ))}
+      </ul>
+      <Link href="/docs/components/dot-progress">DotProgress bars ↗</Link>
+    </Card>
+  </div>
+</section>
+
+<script>
+  const initDotCharts = () => {
+    const chart = document.getElementById('charts-sales')
+    const counts = chart?.querySelector('[data-slot="dot-chart-groups"]')
+    const summary = document.getElementById('charts-sales-counts')
+
+    // Speak the counts together. Separate announcements can lose repeated numbers.
+    if (counts && summary) {
+      const observer = new MutationObserver(() => {
+        summary.textContent = Array.from(counts.querySelectorAll('.ui-sr-only'), item => item.textContent).join(', ')
+      })
+
+      observer.observe(counts, { childList: true })
+    }
+
+    document.getElementById('charts-sales-groups')?.addEventListener('change', event => {
+      if (!(event.target instanceof HTMLInputElement)) return
+
+      if (event.target.value === 'none') chart?.removeAttribute('data-group-by')
+      else chart?.setAttribute('data-group-by', event.target.value)
+    })
+  }
+
+  initDotCharts()
+  document.addEventListener('astro:after-swap', initDotCharts)
+</script>
+
+<style>
+  .dot-charts { margin-block:6rem; scroll-margin-top:7rem; }
+  .dot-charts h2 { font-size:clamp(2rem,4vw,3rem); }
+  .dot-charts h2 span { color:hsl(var(--brand)); }
+  .dot-charts > p { color:hsl(var(--ink-soft)); margin-top:.7rem; max-width:40rem; }
+  .dot-charts__grid { display:grid; gap:1rem; margin-top:2rem; }
+  .dot-charts :global(article) { display:grid; align-content:start; gap:1rem; min-width:0; padding:clamp(.875rem, 3vw, 1.25rem); font-size:.875rem; }
+  .dot-charts :global(article) > :global(a) { justify-self:start; margin-top:auto; }
+  .dot-charts header { display:flex; flex-wrap:wrap; gap:.25rem 1rem; align-items:baseline; justify-content:space-between; }
+  .dot-charts h3 { font-size:1rem; }
+  .dot-charts header p { color:hsl(var(--ink-muted)); font-variant-numeric:tabular-nums; }
+  .dot-charts :global(.dot-charts__groups) { justify-self:start; max-width:100%; }
+  #charts-sales-groups :global(label) { min-height:2.75rem; }
+  #charts-sales-groups :global(label > span) { display:grid; place-items:center; text-align:center; }
+  .dot-charts__ring-figure { position:relative; display:grid; place-items:center; padding-block:.5rem; }
+  .dot-charts__ring-figure > span { position:absolute; display:grid; justify-items:center; color:hsl(var(--ink-soft)); line-height:1.2; }
+  .dot-charts__ring-figure strong { color:hsl(var(--ink)); font-size:1.5rem; font-variant-numeric:tabular-nums; }
+  .dot-charts__bars ul { display:flex; justify-content:space-around; align-items:end; gap:1rem; margin:0; padding:.5rem 0 0; list-style:none; }
+  .dot-charts__bars li { display:grid; justify-items:center; gap:.5rem; }
+  .dot-charts__value { color:hsl(var(--ink)); font-weight:600; font-variant-numeric:tabular-nums; }
+  .dot-charts__name { display:grid; justify-items:center; color:hsl(var(--ink-soft)); }
+
+  @media (min-width: 56rem) {
+    .dot-charts__grid { grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); grid-template-rows:auto auto; }
+    .dot-charts :global(.dot-charts__main) { grid-row:span 2; }
+  }
+</style>
