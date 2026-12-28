@@ -9,7 +9,9 @@
     inline-size: fit-content;
     max-inline-size: 100%;
     padding: 0.0625rem 0.5rem;
-    border: var(--ui-border-width, 1px) solid transparent;
+    /* A faint currentColor outline defines the badge on tinted and glass surfaces; forced colors
+       still draw the border in the system text color. */
+    border: var(--ui-border-width, 1px) solid color-mix(in srgb, currentColor 22%, transparent);
     border-radius: 999px;
     background: color-mix(in srgb, currentColor 10%, transparent);
     font-size: var(--ui-text-caption);

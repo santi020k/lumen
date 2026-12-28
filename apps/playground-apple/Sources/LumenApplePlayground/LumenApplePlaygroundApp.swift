@@ -1333,6 +1333,84 @@ struct ComponentsCatalogView: View {
                         heading: "Deployments and queued releases"
                     )
                 }
+                summaryChartExamples
+            }
+        }
+    }
+
+    /// Summary charts share one traffic and storage scenario so their readings agree.
+    @ViewBuilder
+    private var summaryChartExamples: some View {
+        let traffic = [
+            LumenSummaryDatum("Search", value: 48, id: "search"),
+            LumenSummaryDatum("Direct", value: 32, id: "direct"),
+            LumenSummaryDatum("Referral", value: 20, id: "referral")
+        ]
+        let percent = LumenChartLabels(formatValue: { "\($0.formatted())%" })
+        if isVisible("Waffle chart") {
+            LumenWaffleChart(label: "Traffic by source", data: traffic,
+                             description: "Share of weekly visits · each cell is one percent",
+                             labels: LumenChartLabels(formatValue: { "\($0.formatted()) visits" }))
+        }
+        if isVisible("Slope chart") {
+            LumenSlopeChart(label: "Weekly traffic change", data: [
+                LumenSlopeDatum("Search", before: 42, after: 48, id: "search"),
+                LumenSlopeDatum("Direct", before: 35, after: 32, id: "direct"),
+                LumenSlopeDatum("Referral", before: 23, after: 20, id: "referral")
+            ], domain: 0...60, description: "Share of visits · last week to this week",
+               beforeLabel: "Last week", afterLabel: "This week", labels: percent)
+        }
+        if isVisible("Data legend") {
+            LumenDataLegend(label: "Traffic by source", items: traffic.map { datum in
+                LumenDataLegendItem(datum.label, value: datum.value, id: datum.id)
+            } + [LumenDataLegendItem("Paid", value: .missing, muted: true, id: "paid")],
+            orientation: .horizontal, labels: percent)
+        }
+        if isVisible("Radar chart") {
+            LumenRadarChart(label: "Release readiness", data: [
+                LumenSummaryDatum("Accessibility", value: 88, id: "accessibility"),
+                LumenSummaryDatum("Performance", value: 76, id: "performance"),
+                LumenSummaryDatum("Documentation", value: 64, id: "documentation"),
+                LumenSummaryDatum("Testing", value: 82, id: "testing"),
+                LumenSummaryDatum("Localization", value: 70, id: "localization")
+            ], max: 100, description: "Review scores out of 100")
+        }
+        if isVisible("Treemap") {
+            LumenTreemap(label: "Storage by type", data: [
+                LumenSummaryDatum("Photos", value: 28, id: "photos"),
+                LumenSummaryDatum("Video", value: 18, id: "video"),
+                LumenSummaryDatum("Documents", value: 12, id: "documents"),
+                LumenSummaryDatum("Apps", value: 6, id: "apps")
+            ], description: "Used storage · gigabytes",
+               labels: LumenChartLabels(formatValue: { "\($0.formatted()) GB" }))
+        }
+        if isVisible("Color scale") {
+            LumenColorScale(label: "Storage pressure", stops: [
+                LumenColorScaleStop("Low", tone: .success),
+                LumenColorScaleStop("Moderate", tone: .warning),
+                LumenColorScaleStop("High", tone: .danger)
+            ])
+        }
+        if matches("Gauge chart", "Progress ring") {
+            HStack(alignment: .top, spacing: LumenSpacing.md) {
+                if isVisible("Gauge chart") {
+                    LumenGaugeChart(label: "Storage used", value: 64, tone: .warning)
+                        .frame(maxWidth: .infinity)
+                }
+                if isVisible("Progress ring") {
+                    LumenProgressRing(label: "Tasks complete", value: 18, max: 24, tone: .success,
+                                      formatValue: { "\($0.formatted()) of 24" })
+                        .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        if isVisible("Metric comparison card") {
+            VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                LumenMetricComparisonCard(label: "Weekly visits", value: 1284, previous: 1190,
+                                          previousLabel: "Last week", better: .higher)
+                LumenMetricComparisonCard(label: "Median load time", value: 1.8, previous: 2.1,
+                                          previousLabel: "Last week", better: .lower,
+                                          formatValue: { "\($0.formatted()) s" })
             }
         }
     }
@@ -1556,7 +1634,8 @@ private enum CatalogSection {
     static let charts = [
         "Sparkline", "Line chart", "Bar chart", "Pie chart", "Scatter chart", "Waterfall chart", "Histogram",
         "Bullet chart", "Lollipop chart", "Dumbbell chart", "Calendar heatmap", "Funnel chart", "Box plot",
-        "Heatmap", "Range chart", "Combo chart"
+        "Heatmap", "Range chart", "Combo chart", "Waffle chart", "Slope chart", "Data legend", "Radar chart",
+        "Treemap", "Color scale", "Gauge chart", "Progress ring", "Metric comparison card"
     ]
     static let navigation = ["Navigation bar", "Tab bar minimization", "Tab accessory"]
     static let presentation = ["Alert dialog", "Sheet", "Menu", "Share button"]

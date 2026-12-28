@@ -11,6 +11,12 @@ interface Props extends HTMLAttributes<'button'> {
   className?: string
   /** Sends a wave from the press location or the center for keyboard activation. */
   liquid?: boolean
+  /** Adds the trailing Lumen icon motion. Combines with any variant and the other effects. */
+  launch?: boolean
+  /** Adds the rotating gradient border. Combines with any variant and the other effects. */
+  orbit?: boolean
+  /** Adds the diagonal glint. Combines with any variant and the other effects. */
+  shine?: boolean
   /**
    * Shows a spinner and sets `aria-busy` and `aria-disabled`. The button keeps keyboard focus; the
    * UIPrimitives runtime blocks its activation.
@@ -42,8 +48,11 @@ const {
   className = '',
   liquid = false,
   disabled,
+  launch = false,
   loading = false,
+  orbit = false,
   shape,
+  shine = false,
   size = 'default',
   type = 'button',
   tone,
@@ -83,6 +92,9 @@ const { classList, passthrough } = resolveLumenAstroProps(
     size === 'lg' && 'ui-button--lg',
     size === 'icon' && 'ui-button--icon',
     shape === 'pill' && 'ui-button--pill',
+    orbit && 'ui-button--effect-orbit',
+    shine && 'ui-button--effect-shine',
+    launch && 'ui-button--effect-launch',
     loading && 'ui-button--loading'
   ],
   classProp,

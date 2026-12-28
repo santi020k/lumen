@@ -13,13 +13,20 @@ import com.santi020k.lumen.LumenCalendarHeatmapDatum
 import com.santi020k.lumen.LumenChartDatum
 import com.santi020k.lumen.LumenChartLabels
 import com.santi020k.lumen.LumenChartSeries
+import com.santi020k.lumen.LumenChartTone
 import com.santi020k.lumen.LumenChartX
+import com.santi020k.lumen.LumenColorScale
+import com.santi020k.lumen.LumenColorScaleStop
 import com.santi020k.lumen.LumenComboChart
 import com.santi020k.lumen.LumenComboMark
 import com.santi020k.lumen.LumenComparisonDatum
+import com.santi020k.lumen.LumenDataLegend
+import com.santi020k.lumen.LumenDataLegendItem
+import com.santi020k.lumen.LumenDataLegendOrientation
 import com.santi020k.lumen.LumenDumbbellChart
 import com.santi020k.lumen.LumenFunnelChart
 import com.santi020k.lumen.LumenFunnelDatum
+import com.santi020k.lumen.LumenGaugeChart
 import com.santi020k.lumen.LumenHeatmap
 import com.santi020k.lumen.LumenHeatmapColorScale
 import com.santi020k.lumen.LumenHeatmapDatum
@@ -27,18 +34,35 @@ import com.santi020k.lumen.LumenHistogram
 import com.santi020k.lumen.LumenHistogramBin
 import com.santi020k.lumen.LumenLineChart
 import com.santi020k.lumen.LumenLollipopChart
+import com.santi020k.lumen.LumenMetricComparisonCard
+import com.santi020k.lumen.LumenMetricImprovement
 import com.santi020k.lumen.LumenPieChart
+import com.santi020k.lumen.LumenProgressRing
+import com.santi020k.lumen.LumenRadarChart
 import com.santi020k.lumen.LumenRangeChart
 import com.santi020k.lumen.LumenRangeDatum
 import com.santi020k.lumen.LumenScatterChart
+import com.santi020k.lumen.LumenSlopeChart
+import com.santi020k.lumen.LumenSlopeDatum
 import com.santi020k.lumen.LumenSpacing
 import com.santi020k.lumen.LumenSparkline
+import com.santi020k.lumen.LumenSummaryDatum
 import com.santi020k.lumen.LumenText
 import com.santi020k.lumen.LumenTextTone
 import com.santi020k.lumen.LumenTextVariant
+import com.santi020k.lumen.LumenTreemap
+import com.santi020k.lumen.LumenWaffleChart
 import com.santi020k.lumen.LumenWaterfallChart
 import com.santi020k.lumen.LumenWaterfallDatum
 import com.santi020k.lumen.LumenWaterfallKind
+
+internal val chartExampleNames = setOf(
+    "Sparkline", "Line chart", "Bar chart", "Pie chart", "Scatter chart",
+    "Waterfall chart", "Lollipop chart", "Dumbbell chart", "Bullet chart", "Histogram",
+    "Calendar heatmap", "Funnel chart", "Box plot", "Heatmap", "Range chart",
+    "Combo chart", "Waffle chart", "Slope chart", "Data legend", "Radar chart",
+    "Treemap", "Color scale", "Gauge chart", "Progress ring", "Metric comparison card"
+)
 
 @Composable
 internal fun ChartExample(visibleNames: Set<String>) {
@@ -248,4 +272,104 @@ internal fun ChartExample(visibleNames: Set<String>) {
             )
         )
     }
+    if ("Waffle chart" in visibleNames) {
+        LumenWaffleChart(
+            label = "Traffic sources",
+            description = "Share of weekly visits · each cell is 1%",
+            data = trafficSources,
+            labels = LumenChartLabels(formatValue = { "${it.toInt()} visits" })
+        )
+    }
+    if ("Slope chart" in visibleNames) {
+        LumenSlopeChart(
+            label = "Weekly traffic change",
+            description = "Share of visits by source · last week to this week",
+            beforeLabel = "Last week",
+            afterLabel = "This week",
+            domain = 0.0..60.0,
+            data = listOf(
+                LumenSlopeDatum("Search", 42.0, 48.0),
+                LumenSlopeDatum("Direct", 35.0, 32.0),
+                LumenSlopeDatum("Referral", 23.0, 20.0)
+            ),
+            labels = percentLabels
+        )
+    }
+    if ("Data legend" in visibleNames) {
+        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+            LumenText("Traffic sources", variant = LumenTextVariant.Label)
+            LumenDataLegend(
+                label = "Traffic sources legend",
+                items = trafficSources.map { LumenDataLegendItem(it.label, value = it.value) },
+                orientation = LumenDataLegendOrientation.Horizontal,
+                labels = percentLabels
+            )
+        }
+    }
+    if ("Radar chart" in visibleNames) {
+        LumenRadarChart(
+            label = "Release readiness",
+            description = "Scores out of 100 for each review area",
+            data = listOf(
+                LumenSummaryDatum("Accessibility", 92.0),
+                LumenSummaryDatum("Performance", 78.0),
+                LumenSummaryDatum("Test coverage", 85.0),
+                LumenSummaryDatum("Documentation", 64.0),
+                LumenSummaryDatum("Localization", 71.0)
+            )
+        )
+    }
+    if ("Treemap" in visibleNames) {
+        LumenTreemap(
+            label = "Storage by type",
+            description = "Gigabytes used across the workspace",
+            data = listOf(
+                LumenSummaryDatum("Video", 28.0),
+                LumenSummaryDatum("Images", 16.0),
+                LumenSummaryDatum("Documents", 9.0),
+                LumenSummaryDatum("Backups", 7.0),
+                LumenSummaryDatum("Other", 4.0)
+            ),
+            labels = LumenChartLabels(formatValue = { "${it.toInt()} GB" })
+        )
+    }
+    if ("Color scale" in visibleNames) {
+        LumenColorScale(
+            label = "Weekly traffic change",
+            description = "Change from the previous week",
+            stops = listOf(
+                LumenColorScaleStop("Down", tone = LumenChartTone.Danger),
+                LumenColorScaleStop("No change", tone = LumenChartTone.Neutral),
+                LumenColorScaleStop("Up", tone = LumenChartTone.Success)
+            )
+        )
+    }
+    if ("Gauge chart" in visibleNames) {
+        LumenGaugeChart(label = "Storage used", value = 64.0)
+    }
+    if ("Progress ring" in visibleNames) {
+        LumenProgressRing(
+            label = "Tasks complete",
+            value = 18.0,
+            max = 24.0,
+            formatValue = { "${it.toInt()}/24" }
+        )
+    }
+    if ("Metric comparison card" in visibleNames) {
+        LumenMetricComparisonCard(
+            label = "Weekly visits",
+            value = 1284.0,
+            previous = 1190.0,
+            previousLabel = "Last week",
+            improvement = LumenMetricImprovement.Higher
+        )
+    }
 }
+
+private val trafficSources = listOf(
+    LumenSummaryDatum("Search", 48.0),
+    LumenSummaryDatum("Direct", 32.0),
+    LumenSummaryDatum("Referral", 20.0)
+)
+
+private val percentLabels = LumenChartLabels(formatValue = { "${it.toInt()}%" })
