@@ -276,10 +276,67 @@ export const defaultSiteConfig: ResolvedSiteConfig = {
   features: { rss: true, search: true, starterPromo: true }
 }
 
+/** A starter default that still shows in production branding, and the value that clears it. */
+export interface StarterBrandingLeft {
+  path: readonly string[]
+  /** Value setup writes to clear it. */
+  value: unknown
+  description: string
+}
+
+/**
+ * Lumen and starter-author defaults that production branding still shows: the Lumen documentation links,
+ * the "Lumen UI" footer group title, and a credit or copyright line naming the starter author. Setup offers to
+ * clear them. Images are not listed: the starter never replaces or removes files in `public/`.
+ */
+export const starterBrandingLeft = (config: ResolvedSiteConfig, rawFooterLinks?: unknown): StarterBrandingLeft[] => {
+  if (config.branding !== 'production') return []
+
+  const defaults = defaultSiteConfig
+  const left: StarterBrandingLeft[] = []
+  const { footerLinks, footerTitle } = config.navigation
+
+  // The resolver strips custom link fields. Compare the raw list before offering to clear it.
+  if (JSON.stringify(rawFooterLinks ?? footerLinks) === JSON.stringify(defaults.navigation.footerLinks)) {
+    left.push({
+      path: ['navigation', 'footerLinks'],
+      value: [],
+      description: 'Footer links to the Lumen documentation and the Astro Themes listing'
+    })
+  } else if (footerLinks.length > 0 && footerTitle === defaults.navigation.footerTitle) {
+    left.push({
+      path: ['navigation', 'footerTitle'],
+      value: 'Links',
+      description: `Footer link group titled "${defaults.navigation.footerTitle}"`
+    })
+  }
+
+  const starterCredit =
+    config.brand.credit === defaults.brand.credit || config.brand.credit === defaults.brand.author.name
+
+  if (config.footer.credit !== false && starterCredit) {
+    left.push({
+      path: ['footer', 'credit'],
+      value: false,
+      description: `"Made by ${config.brand.credit}" credit linking to ${config.brand.author.url}`
+    })
+  }
+
+  if (config.footer.colophon === undefined && config.brand.author.name === defaults.brand.author.name) {
+    left.push({
+      path: ['footer', 'colophon'],
+      value: false,
+      description: `Copyright line naming ${defaults.brand.author.name}`
+    })
+  }
+
+  return left
+}
+
 /**
  * Validates parsed `site.config.json` and fills in defaults. Throws `SiteConfigError` listing every
- * problem, so a mistyped setting stops the build instead of publishing the wrong pages. Unknown keys are
- * ignored here and preserved by `setup.mjs`.
+ * problem, so a mistyped setting stops the build instead of publishing the wrong pages. Unknown keys, such as
+ * `$schema`, are ignored here and preserved by `setup.mjs`. Keep `site.config.schema.json` in step with it.
  */
 export const resolveSiteConfig = (raw: unknown): ResolvedSiteConfig => {
   const read = new Reader()

@@ -365,11 +365,24 @@ const main = async () => {
   if (config.footer.credit !== false && config.brand.credit === defaults.brand.credit)
     report('error', 'site.config.json', 'brand.credit still names the starter author.')
   if (!config.brand.logo)
-    report('warning', 'site.config.json', 'brand.logo is not set, so the header shows the Lumen icon.')
+    report(
+      'warning',
+      'site.config.json',
+      'brand.logo is not set, so the header shows the Lumen icon. Add a file to public/ and choose it in setup.'
+    )
   await checkMetadata(config)
 
   if (JSON.stringify(config.navigation.footerLinks) === JSON.stringify(defaults.navigation.footerLinks)) {
-    report('warning', 'site.config.json', 'navigation.footerLinks still point to Lumen documentation.')
+    report(
+      'warning',
+      'site.config.json',
+      'navigation.footerLinks still point to Lumen documentation. Setup offers to clear them in production branding.'
+    )
+  } else if (
+    config.navigation.footerLinks.length > 0 &&
+    config.navigation.footerTitle === defaults.navigation.footerTitle
+  ) {
+    report('warning', 'site.config.json', `navigation.footerTitle is still "${defaults.navigation.footerTitle}".`)
   }
 
   for (const link of [

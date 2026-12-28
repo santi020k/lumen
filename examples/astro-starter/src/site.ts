@@ -90,6 +90,21 @@ export const starterHref = (basePath: string, path = ''): string => {
   return `${base}/${tail}`
 }
 
+/**
+ * Site-relative links in the config follow the deployment directory. Preserve links that
+ * already include the base and keep the original trailing slash, query and fragment.
+ */
+export const configuredHref = (basePath: string, href: string): string => {
+  if (!href.startsWith('/') || href.startsWith('//')) return href
+
+  const base = basePath.endsWith('/') ? basePath.slice(0, -1) : basePath
+  const path = href.split(/[?#]/u, 1)[0]
+
+  if (!base || path === base || href.startsWith(`${base}/`)) return href
+
+  return `${base}${href}`
+}
+
 /** URL of the home template. Equals the home route unless the landing page is left out. */
 export const starterHomeHref = (basePath: string): string => starterHref(basePath, homePage.path)
 

@@ -13,8 +13,15 @@ has a package-lock.json from npm, keep using npm. Update only the chosen lockfil
 - Leave unselected templates in place instead of deleting them. Before launch, run
   `npm run check:production` or `pnpm run check:production` and replace the demo content it reports.
 - Use `branding: "production"` for a branded site. Keep custom values in `pages`, `brand`
-  and `footer`. Review the setup preview before confirming. Never overwrite existing
+  and `footer`. Set the header logo with `brand.logo` (a file in `public/`). Setup only
+  records paths and never creates or replaces files. Setup offers to clear remaining Lumen
+  links and starter credits. Review the preview before confirming. Never overwrite existing
   environment or workflow files when adopting the examples in the [deployment guide](README.md#deploy).
+- `site.config.schema.json` documents and validates `site.config.json` in editors. Keep it in
+  step with `resolveSiteConfig` in `src/lib/site-config.ts`, and keep the `$schema` line.
+- To adopt a newer starter, follow [Adopt a newer starter](README.md#adopt-a-newer-starter).
+  Compare a fresh copy in a separate folder and merge by hand. Never overwrite the project's
+  `site.config.json`, content, `public/` files or lockfile.
 - Keep navigation, theme controls and the single Lumen runtime in
   `src/layouts/StarterLayout.astro`. Keep page-specific styles with their templates.
 - Use public Lumen components. Import each from its own path, such as

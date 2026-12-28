@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest'
 
 import {
+  defaultSiteConfig,
   detailPath,
   isFeedEnabled,
   resolveSiteConfig,
+  starterBrandingLeft,
   templateIds,
   templatePath
 } from '../../../../examples/astro-starter/src/lib/site-config'
@@ -85,4 +87,15 @@ test('production branding keeps explicit page and footer overrides and drops the
   const demo = resolveSiteConfig({})
   expect(demo.features.starterPromo).toBe(true)
   expect(pageMetadata(demo, 'portfolio').title).toBe('Free Astro Portfolio Template')
+})
+
+test('branding cleanup preserves custom link fields and a custom credit', () => {
+  const links = defaultSiteConfig.navigation.footerLinks.map(link => ({ ...link, analytics: true }))
+  const config = resolveSiteConfig({
+    branding: 'production',
+    navigation: { footerLinks: links, footerTitle: 'Resources' },
+    brand: { credit: 'Acacia Studio' },
+    footer: { colophon: 'Our studio' }
+  })
+  expect(starterBrandingLeft(config, links)).toEqual([])
 })

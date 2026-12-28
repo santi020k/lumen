@@ -88,16 +88,20 @@ Run the setup wizard after installing dependencies. Use `pnpm run setup` with pn
 npm run setup
 ```
 
-It asks which templates to publish, your brand, social links, default theme and color mode,
-and whether to publish RSS and ⌘K search. Press Enter to keep the value in brackets. The
-wizard shows every change and the resulting pages, and writes `site.config.json` only after
+It asks which templates to publish, your brand, header logo and icons, social links, default
+theme and color mode, and whether to publish RSS and ⌘K search. With production branding, it
+then lists the Lumen links and starter credits that still show and offers to clear them.
+Press Enter to keep the value in brackets.
+The wizard shows every change and the resulting pages, and writes `site.config.json` only after
 you type `yes`. Running it again keeps your earlier answers and any keys it does not know.
 It stops without writing if the file is invalid or changes while it runs. For a preview that cannot write, use
 `npm run setup -- --dry-run` or `pnpm run setup --dry-run`. Restart the dev server after changing
 routes. Keep private values in environment variables outside the public site configuration.
 
-You can also edit `site.config.json` directly. An invalid value stops `dev` and `build` with
-a message instead of publishing the wrong pages.
+You can also edit `site.config.json` directly. Its `"$schema": "./site.config.schema.json"`
+line gives compatible editors autocomplete, descriptions and inline errors. Setup and the build
+also check settings such as locale and URL validity. For an older project, copy the schema
+file and add the line if you want editor support. Custom keys stay in place.
 
 | Key          | What it controls                                                                                  |
 | ------------ | ------------------------------------------------------------------------------------------------- |
@@ -165,6 +169,29 @@ Put the referenced files in `public/` (create it if needed). Use paths such as
 `/favicon.svg` even when deploying to a subdirectory. Use a 180 × 180 PNG for the touch
 icon and 1200 × 630 images for social cards. A social image can also use an absolute
 HTTPS URL. Omit custom images to use the generated cards.
+
+#### Header logo and remaining Lumen branding
+
+Put your logo in `public/`, such as `public/logo.svg`, and enter `/logo.svg` at the setup
+prompt **Header logo**. The header shows it instead of the Lumen icon, and the favicon uses it
+until you set `brand.favicon`. Setup records only the path. It never copies, creates, replaces
+or deletes files, and it notes a path whose file is not in `public/` yet. Enter `-` to go back
+to the Lumen icon.
+
+With `branding: "production"`, setup's last question lists what still comes from Lumen or the
+starter author, with the value it would write:
+
+| Shown                                    | Setting setup writes              |
+| ---------------------------------------- | --------------------------------- |
+| Lumen documentation links in the footer  | `navigation.footerLinks: []`      |
+| Your own footer links titled "Lumen UI"  | `navigation.footerTitle: "Links"` |
+| Starter author's "Made by" credit        | `footer.credit: false`            |
+| Copyright line naming the starter author | `footer.colophon: false`          |
+
+Answer `y` to clear them, or press Enter to keep them. The preview shows the result before
+anything is saved. Other settings, unknown keys and your files stay as they are, and a later
+run with Enter changes nothing. To show your own credit instead, set `brand.author`,
+`brand.credit` and `footer.credit: true`.
 
 Use the template IDs from `templates` as keys in `pages`. Set a footer text field to
 `false` to hide it. Set `footer.credit` to `true` and edit `brand.credit` and
@@ -237,9 +264,40 @@ pnpm run preview
 For a new major version, read the migration guide first, choose compatible package ranges
 in `package.json`, then run `npm install` or `pnpm install` and repeat the checks above.
 Review the manifest and lockfile diff. Try the theme picker, keyboard navigation and a dialog
-in the preview. Updating packages leaves your templates in place. To adopt a newer starter
-feature, compare the relevant files with the [starter source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter)
-and bring over only the changes you need.
+in the preview. Updating packages leaves your templates in place.
+
+### Adopt a newer starter
+
+Upgrading dependencies leaves the starter source in your hands. To adopt a new feature,
+compare files before copying anything.
+
+1. Save your work in a local commit or backup. Extract the
+   [starter ZIP](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip) beside your site,
+   in a separate folder. You can also use either [project creation command](#create-a-project)
+   with a different project name.
+2. Compare files in your editor or run `git diff --no-index my-lumen-site/setup.mjs lumen-astro-starter/setup.mjs`
+   from the parent directory. Exit code 1 means the files differ. If you have the starter you began
+   with, compare that with the new download first to see which files changed upstream.
+3. Merge the changes you want. For setup, compare `setup.mjs`, `production-check.mjs`, `env.mjs`,
+   `src/lib/site-*.ts`, `src/lib/starter-routes.ts` and their imports together. Review the matching
+   changes in `src/site.ts`, `src/Starter.astro`, the layout and `astro.config.mjs` by hand.
+4. Keep your `site.config.json`, content, templates, styles, `public/`, environment files and workflows.
+   Add only the new settings you need. If you use editor validation, update `site.config.schema.json`
+   and keep your custom theme names.
+5. Merge scripts and dependency ranges in `package.json`. Keep your package manager and lockfile.
+   Run `npm install` or `pnpm install` in your project if the dependencies changed.
+6. Preview setup and review the diff before confirming any edits. Compare key pages, themes and
+   links with your existing site. For a launch, also follow [Deploy](#deploy).
+
+| Task                  | npm                          | pnpm                       |
+| --------------------- | ---------------------------- | -------------------------- |
+| Preview configuration | `npm run setup -- --dry-run` | `pnpm run setup --dry-run` |
+| Validate              | `npm run validate`           | `pnpm run validate`        |
+| Build                 | `npm run build`              | `pnpm run build`           |
+| Preview pages         | `npm run preview`            | `pnpm run preview`         |
+
+If a change breaks your site, restore the affected files from your saved version, including
+its lockfile if dependencies changed. Reinstall with `npm ci` or `pnpm install --frozen-lockfile`.
 
 ## Optional AI tools
 
@@ -291,6 +349,7 @@ headlines, prices, and filter labels.
 
 ```text
 site.config.json          Templates, brand, navigation, social links, appearance, and features
+site.config.schema.json   Editor autocomplete, descriptions, and validation for site.config.json
 ci/verify.yml             Optional GitHub Actions checks for the standalone site
 .env.example              Public origin and base path settings
 setup.mjs                 Interactive setup (npm run setup)
@@ -404,8 +463,8 @@ visitor asks for more contrast, those fills fall back to the solid brand color. 
 `src/styles/harbor.css`; copy it to build your own family.
 
 Set `appearance.theme` in `site.config.json` to change what new visitors see, including
-visitors without JavaScript. This file also lists the families. To add or remove one, edit that list
-and the matching stylesheet import in `src/layouts/StarterLayout.astro`. The picker, illustration,
+visitors without JavaScript. To add or remove a family, update `src/scripts/themes.ts`,
+the theme list in `site.config.schema.json` and the matching stylesheet import in `src/layouts/StarterLayout.astro`. The picker, illustration,
 gallery and command menu share the selection through `src/scripts/theme.ts`.
 
 ### Try Dots
@@ -470,6 +529,11 @@ Setup leaves the environment files alone. Keep credentials out of all public set
 For a site under a subdirectory such as `/studio/`, set `PUBLIC_BASE_PATH=/studio/` in the
 same environment. The build and audit use this prefix for the site. Leave it empty at the
 domain root. Restart the dev server after changing environment values.
+
+Footer, social and author links beginning with `/` follow the site directory. With
+`PUBLIC_BASE_PATH=/studio/`, `/about/#team` becomes `/studio/about/#team`. A path already
+under `/studio/` keeps its prefix. Full URLs, email links and anchors stay unchanged.
+Use a full URL to link to a different part of the same domain.
 
 | Task                              | npm                        | pnpm                        |
 | --------------------------------- | -------------------------- | --------------------------- |

@@ -1,11 +1,13 @@
 /**
- * Interactive setup: `npm run setup` or `pnpm run setup`. Asks for templates, brand, branding mode, icons, page
- * metadata, footer copy, social links, appearance, and features, previews every change and the resulting
+ * Interactive setup: `npm run setup` or `pnpm run setup`. Asks for templates, brand, branding mode, header logo,
+ * icons, page metadata, footer copy, social links, appearance, and features. In production branding it then
+ * offers to clear the Lumen links and starter credits that remain. It previews every change and the resulting
  * routes, and writes `site.config.json` only after you confirm. Pressing Enter keeps the current value, so
- * running it again preserves your edits and unknown settings. Only `site.config.json` is ever written.
- * Pass `--dry-run` to preview without writing. Uses only Node.js built-ins.
+ * running it again preserves your edits and unknown settings. Only `site.config.json` is ever written: image
+ * paths are recorded, never copied, created, or replaced. Pass `--dry-run` to preview without writing.
+ * Uses only Node.js built-ins.
  */
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import process from 'node:process'
 import { createInterface } from 'node:readline'
@@ -14,12 +16,12 @@ import { basePath } from './env.mjs'
 import {
   appearanceModes,
   brandingModes,
-  defaultSiteConfig,
   isImageSource,
   isLocalPath,
   isSafeHref,
   isSiteOrigin,
   resolveSiteConfig,
+  starterBrandingLeft,
   templateIds
 } from './src/lib/site-config.ts'
 import { readSiteConfigFile, SiteConfigConflictError, writeSiteConfigFile } from './src/lib/site-config-file.ts'
@@ -86,6 +88,19 @@ const checkSiteSource = async () => {
   }
 }
 
+/** Notes a local path whose file is not in public/ yet. Setup only records the path; it never creates files. */
+const notePublicFile = async href => {
+  if (typeof href !== 'string' || !href.startsWith('/')) return
+
+  try {
+    if ((await stat(join(root, 'public', decodeURIComponent(href.split('?')[0])))).isFile()) return
+  } catch {
+    // Missing or unreadable: report it below.
+  }
+
+  out(`  Note: public${href} does not exist yet. Add the file before you build.`)
+}
+
 const main = async () => {
   let file
 
@@ -107,17 +122,20 @@ const main = async () => {
   let interrupted = false
 
   /** Touches the file only when the answer differs from the effective value, so reruns change nothing. */
-  const changes = []
+  const changes = new Map()
   const update = (path, value) => {
     if (same(get(current, path), value)) return
-    changes.push(`  ${path.join('.')}: ${show(get(file.raw, path))} → ${show(value)}`)
+    changes.set(path.join('.'), `  ${path.join('.')}: ${show(get(file.raw, path))} → ${show(value)}`)
     setPath(next, path, value)
   }
 
   /** Like `update`, for optional settings whose effective value depends on other answers: compares the file. */
   const updateStored = (path, value) => {
-    if (same(stored(get(file.raw, path)), value)) return
-    changes.push(`  ${path.join('.')}: ${show(stored(get(file.raw, path)))} → ${show(value)}`)
+    if (same(stored(get(file.raw, path)), value)) {
+      if (changes.delete(path.join('.'))) setPath(next, path, get(file.raw, path))
+      return
+    }
+    changes.set(path.join('.'), `  ${path.join('.')}: ${show(stored(get(file.raw, path)))} → ${show(value)}`)
     setPath(next, path, value)
   }
 
@@ -305,28 +323,36 @@ const main = async () => {
 
     updateFlag(promoPath, promo, promoDefault)
 
-    if (branding === 'production' && same(current.navigation.footerLinks, defaultSiteConfig.navigation.footerLinks)) {
-      const remove = await askValid('Remove the Lumen documentation links from the footer? (y/n)', 'n', yesNo)
-
-      if (remove) update(['navigation', 'footerLinks'], [])
-    }
-
-    // Icons and social images
-    out('\nIcons and social preview images. Put the files in public/ and enter their paths.')
-    await askOptional(
-      'Favicon, defaults to the logo or the Lumen icon',
-      ['brand', 'favicon'],
-      localPath('/favicon.svg')
+    // Logo, icons and social images
+    out('\nLogo, icons and social preview images. Put the files in public/ and enter their paths.')
+    out('Setup records paths only. Your image files stay unchanged.')
+    await notePublicFile(
+      await askOptional(
+        'Header logo, such as an SVG (default: the Lumen icon)',
+        ['brand', 'logo'],
+        localPath('/logo.svg')
+      )
     )
-    await askOptional(
-      'Home-screen icon, a 180×180 PNG',
-      ['brand', 'touchIcon'],
-      localPath('/apple-touch-icon-custom.png')
+    await notePublicFile(
+      await askOptional(
+        'Favicon, defaults to the logo or the Lumen icon',
+        ['brand', 'favicon'],
+        localPath('/favicon.svg')
+      )
     )
-    await askOptional(
-      'Social preview image for every page, 1200×630 (default: generated cards)',
-      ['brand', 'socialImage'],
-      imageSource('/social.png')
+    await notePublicFile(
+      await askOptional(
+        'Home-screen icon, a 180×180 PNG',
+        ['brand', 'touchIcon'],
+        localPath('/apple-touch-icon-custom.png')
+      )
+    )
+    await notePublicFile(
+      await askOptional(
+        'Social preview image for every page, 1200×630 (default: generated cards)',
+        ['brand', 'socialImage'],
+        imageSource('/social.png')
+      )
     )
 
     // Page metadata
@@ -414,6 +440,21 @@ const main = async () => {
 
     update(['features', 'search'], await askValid('Show ⌘K search? (y/n)', current.features.search ? 'y' : 'n', yesNo))
 
+    // Remaining Lumen branding, asked last so it reflects every answer above. Enter keeps everything.
+    const remainingBranding = config => starterBrandingLeft(config, get(next, ['navigation', 'footerLinks']))
+    const leftovers = remainingBranding(draft())
+
+    if (leftovers.length > 0) {
+      out('\nProduction branding still shows these Lumen and starter defaults:')
+      for (const item of leftovers) {
+        out(`  - ${item.description} (${item.path.join('.')} → ${JSON.stringify(item.value)})`)
+      }
+
+      if (await askValid('Clear them? Your other settings and files stay as they are (y/n)', 'n', yesNo)) {
+        for (const item of leftovers) updateStored(item.path, item.value)
+      }
+    }
+
     // Preview
     let resolved
 
@@ -428,10 +469,10 @@ const main = async () => {
 
     out('\nPreview')
 
-    if (changes.length === 0) {
+    if (changes.size === 0) {
       out('  No changes. site.config.json stays as it is.')
     } else {
-      out(changes.join('\n'))
+      out([...changes.values()].join('\n'))
     }
 
     // The same list `starterRoutes` registers in astro.config.mjs, so the preview matches the build.
@@ -464,8 +505,14 @@ const main = async () => {
     const footer = footerCopy(resolved)
 
     out(
-      `\nBranding: ${resolved.branding}. Starter promotion ${resolved.features.starterPromo ? 'shown' : 'hidden'}. Favicon: ${resolved.brand.favicon ?? resolved.brand.logo ?? 'Lumen icon'}.`
+      `\nBranding: ${resolved.branding}. Starter promotion ${resolved.features.starterPromo ? 'shown' : 'hidden'}. Header logo: ${resolved.brand.logo ?? 'Lumen icon'}. Favicon: ${resolved.brand.favicon ?? resolved.brand.logo ?? 'Lumen icon'}.`
     )
+
+    const stillLeft = remainingBranding(resolved)
+
+    if (stillLeft.length > 0) {
+      out(`Lumen and starter defaults still shown: ${stillLeft.map(item => item.path.join('.')).join(', ')}.`)
+    }
     out(
       `Footer: ${[footer.tagline, footer.text && shorten(footer.text, 60), footer.colophon].filter(Boolean).join(' / ') || '(empty)'}${footer.credit ? ` / Made by ${resolved.brand.credit}` : ''}`
     )
@@ -484,7 +531,7 @@ const main = async () => {
       return
     }
 
-    if (changes.length === 0) return
+    if (changes.size === 0) return
 
     const confirmed = await ask('\nWrite these changes to site.config.json? Type yes to confirm', '')
 

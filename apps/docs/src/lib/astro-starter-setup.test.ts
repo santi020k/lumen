@@ -45,6 +45,7 @@ const portfolioSetup = (confirmation: string) =>
     ...Array<string>(7).fill(''),
     '',
     '', // Branding and promotion
+    '', // Header logo
     '',
     '',
     '',
@@ -101,6 +102,71 @@ test('setup previews the selection, waits for confirmation and preserves custom 
   expect(starter.run('setup.mjs', '\n'.repeat(40)).stdout).toContain('No changes')
   expect(starter.read(file)).toBe(saved)
   expect(starter.read('src/routes/dashboard.astro')).toBe('My custom dashboard')
+})
+
+// Templates, then name, short name, description, author, author URL, credit, locale, URL, branding, promotion.
+const productionSetup = (logo: string, clear: string) =>
+  [
+    ...Array<string>(11).fill(''),
+    logo, // Header logo
+    '',
+    '',
+    '',
+    '', // Icons, social image and page metadata
+    '',
+    '',
+    '',
+    '', // Footer
+    '',
+    '',
+    '',
+    '', // Social, theme, mode, search
+    clear,
+    'yes',
+    ''
+  ].join('\n')
+
+test('setup picks a header logo and clears remaining Lumen branding only on request', ({ onTestFinished }) => {
+  const starter = unpackStarter()
+  onTestFinished(starter.cleanup)
+  const file = 'site.config.json'
+  const custom = {
+    $schema: './site.config.schema.json',
+    branding: 'production',
+    templates: ['landing'],
+    brand: { name: 'Acacia', extra: 'keep' },
+    custom: { keep: true }
+  }
+  const before = JSON.stringify(custom)
+  starter.write(file, before)
+
+  const kept = starter.run('setup.mjs', '\n'.repeat(40))
+  expect(kept.status).toBe(0)
+  expect(kept.stdout).toContain('Lumen documentation')
+  expect(kept.stdout).toContain('No changes')
+  expect(starter.read(file)).toBe(before)
+
+  const declined = starter.run('setup.mjs', productionSetup('', 'y').replace('\nyes\n', '\nno\n'))
+  expect(declined.stdout).toContain('navigation.footerLinks')
+  expect(starter.read(file)).toBe(before)
+
+  const accepted = starter.run('setup.mjs', productionSetup('/logo.svg', 'y'))
+  expect(accepted.status).toBe(0)
+  expect(accepted.stdout).toContain('public/logo.svg does not exist yet')
+  expect(accepted.stdout).toContain('Header logo: /logo.svg')
+  const saved = starter.read(file)
+  expect(JSON.parse(saved)).toEqual({
+    ...custom,
+    brand: { ...custom.brand, logo: '/logo.svg' },
+    navigation: { footerLinks: [] },
+    footer: { credit: false, colophon: false }
+  })
+  expect(() => starter.read('public/logo.svg')).toThrow()
+
+  const rerun = starter.run('setup.mjs', '\n'.repeat(40))
+  expect(rerun.stdout).not.toContain('Clear them?')
+  expect(rerun.stdout).toContain('No changes')
+  expect(starter.read(file)).toBe(saved)
 })
 
 test('setup leaves malformed files and interrupted sessions untouched', ({ onTestFinished }) => {
