@@ -9,16 +9,13 @@ import { componentDocs } from './docs'
 import { featuredShowcaseProjects, showcaseProjects } from './showcase'
 
 describe('project showcase', () => {
-  it('features the first four projects on the homepage, each with copy and a site URL', () => {
+  it('features the first four projects in the homepage gallery, each with both captures', () => {
     expect(featuredShowcaseProjects.map(project => project.id)).toEqual(['postlens', 'between', 'roadscore', 'website'])
-    expect(featuredShowcaseProjects.map(project => project.id)).toEqual(
-      showcaseProjects.slice(0, 4).map(project => project.id)
-    )
+    expect(featuredShowcaseProjects).toEqual(showcaseProjects.slice(0, 4))
 
     for (const project of featuredShowcaseProjects) {
-      expect(project.href).toMatch(/^https:\/\//)
-      expect(project.headline.length).toBeGreaterThan(0)
-      expect(project.summary).toContain(project.component)
+      expect(project.desktop).toMatchObject({ width: 1440, height: 1000 })
+      expect(project.mobile).toMatchObject({ width: 390, height: 844 })
     }
   })
 
