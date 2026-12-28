@@ -126,7 +126,8 @@ covers synthetic form, currency and search fixtures. Keep the following acceptan
   for interruptions, focus and pending feedback. Check responsive type, spacing and numeric
   alignment with large text. Add screen reader observations and device timings to the quality
   dashboard only for the component, platform and revision actually reviewed.
-- **Agent results.** Compare equivalent saved runs for time, tokens, errors and blind visual
+- **Agent results.** The [saved comparison](archive/lumen-72-workflows.md#saved-agent-comparison-reviewed-for-72)
+  covers earlier versions. Compare a matching 7.2 run for time, tokens, errors and blind visual
   scores using the [benchmark protocol](ai-efficiency.md). New authenticated runs are opt-in.
 
 ### Lumen 7.1 dots
@@ -208,6 +209,11 @@ form inherits its preset unless it sets a field look. See [form looks](form-cont
   Lumen UI Library and record their keys.
 
 ### Lumen 7.2 motion and typography
+
+The [section and heading examples](visual-interactions.md#curved-sections-and-headings) and
+Motion Studio are implemented. The [browser review](archive/component-motion-7.2.md#curved-section-and-heading-playback-at-8fcf2c785)
+covers CSS reversal and reduced motion. Verify the full sequence on the consumer site and measure
+phone frame times before closing this section.
 
 Use [santi020k.com](https://santi020k.com/) as the first consumer. Build on Lumen’s existing
 [motion controls](visual-interactions.md#motion-intensity) and [dots](visual-interactions.md#dots).

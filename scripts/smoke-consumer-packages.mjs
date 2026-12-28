@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
 import { checkCliWorkflows } from './consumer-cli-workflows.mjs'
+import { checkMcpRecipes } from './consumer-mcp-recipes.mjs'
 import { checkHookFormConsumer } from './react-hook-form-consumer.mjs'
 import { checkStarterConsumer } from './starter-consumer.mjs'
 
@@ -543,6 +544,7 @@ export default function Page() {
     // Fixtures go under temporaryRoot, outside the consumer that Astro and Next.js build below.
     const icon = await checkStarterConsumer({ archives, publishedPackageSpecs, consumerDirectory, temporaryRoot, run })
     await checkCliWorkflows({ consumerDirectory, temporaryRoot, icon, run })
+    await checkMcpRecipes({ consumerDirectory, run })
   }
 
   run(process.execPath, ['smoke.mjs'], consumerDirectory)
