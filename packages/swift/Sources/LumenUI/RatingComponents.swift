@@ -23,6 +23,53 @@ enum LumenRatingMetrics {
     static func starColor(active: Bool, theme: LumenTheme) -> Color {
         active ? theme.colors.warning : theme.colors.line
     }
+
+    /// Hearts fill with `danger` up to the score; the rest keep the quiet line color.
+    static func heartColor(active: Bool, theme: LumenTheme) -> Color {
+        active ? theme.colors.danger : theme.colors.line
+    }
+
+    /// Numbered chips mark only the chosen score, as a numeric scale does: brand-solid with on-brand
+    /// text, and line-edged surface chips for the rest.
+    static func numberColors(selected: Bool, theme: LumenTheme) -> (fill: Color, border: Color, text: Color) {
+        selected
+            ? (theme.colors.brandSolid, theme.colors.brandSolid, theme.colors.onBrand)
+            : (theme.colors.surface, theme.colors.line, theme.colors.ink)
+    }
+
+    static let numberChipSize: CGFloat = 36
+}
+
+private struct LumenRatingSymbol: View {
+    @Environment(\.lumenTheme) private var theme
+    @ScaledMetric(relativeTo: .callout) private var chipSize: CGFloat = LumenRatingMetrics.numberChipSize
+    let appearance: LumenRatingAppearance
+    let option: Int
+    let active: Bool
+    let selected: Bool
+    let size: CGFloat
+
+    var body: some View {
+        switch appearance {
+        case .stars:
+            LumenRatingStar(color: LumenRatingMetrics.starColor(active: active, theme: theme), size: size)
+        case .hearts:
+            // The glyph scales with Dynamic Type itself, so it takes the unscaled star size.
+            LumenGlyph(.system("heart.fill"), size: LumenRatingMetrics.starSize, relativeTo: .title3,
+                       color: LumenRatingMetrics.heartColor(active: active, theme: theme))
+        case .numbers:
+            let colors = LumenRatingMetrics.numberColors(selected: selected, theme: theme)
+            let shape = RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
+            Text(verbatim: "\(option)")
+                .font(theme.font(.callout, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(colors.text)
+                .frame(minWidth: chipSize, minHeight: chipSize)
+                .background { shape.fill(colors.fill) }
+                .overlay { shape.strokeBorder(colors.border, lineWidth: theme.controlBorderWidth) }
+                .accessibilityHidden(true)
+        }
+    }
 }
 
 /// A filled star traced from the shared catalog's rounded `star` icon on its 24-point grid.
@@ -71,20 +118,32 @@ public struct LumenRating: View {
     private let model: LumenRatingModel
     private let readOnly: Bool
     private let formatOption: (Int, Int) -> String
+    private let appearance: LumenRatingAppearance?
 
     public init(_ label: String, value: Binding<Int>, maximum: Int = 5,
                 readOnly: Bool = false,
+                formatOption: @escaping (Int, Int) -> String = { "\($0) / \($1)" }) {
+        self.init(label, value: value, maximum: maximum, readOnly: readOnly, appearance: nil,
+                  formatOption: formatOption)
+    }
+
+    /// `appearance` nil draws stars.
+    public init(_ label: String, value: Binding<Int>, maximum: Int = 5,
+                readOnly: Bool = false,
+                appearance: LumenRatingAppearance?,
                 formatOption: @escaping (Int, Int) -> String = { "\($0) / \($1)" }) {
         self.label = label
         _value = value
         model = LumenRatingModel(maximum: maximum)
         self.readOnly = readOnly
+        self.appearance = appearance
         self.formatOption = formatOption
     }
 
     public var body: some View {
         // Stars sit edge to edge: each hit target is the only space between them.
         let target = max(LumenQuietControlMetrics.hitTarget, starSize)
+        let symbols = appearance ?? .stars
         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
             Text(verbatim: label).lumenFieldLabel()
             LazyVGrid(columns: [GridItem(.adaptive(minimum: target, maximum: target), spacing: 0)],
@@ -94,7 +153,8 @@ public struct LumenRating: View {
                     Button {
                         if isEnabled && !readOnly { value = option }
                     } label: {
-                        LumenRatingStar(color: LumenRatingMetrics.starColor(active: active, theme: theme), size: starSize)
+                        LumenRatingSymbol(appearance: symbols, option: option, active: active,
+                                          selected: option == model.resolved(value), size: starSize)
                             .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.fastDuration), value: active)
                             .frame(width: target, height: target)
                             .contentShape(Rectangle())

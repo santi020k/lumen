@@ -43,6 +43,16 @@ class PlaygroundGalleryTest {
     }
 
     @Test
+    fun appearanceExamplesAreReachableFromTheirCategories() {
+        val entries = playgroundSections.flatMap { playgroundGalleryEntries(it.title) }
+        val names = entries.map { it.name }.filter { galleryLooks(it).isNotEmpty() }.toSet()
+        assertEquals(setOf("Checkbox", "Radio group", "Tabs", "Segmented control", "Toggle",
+            "Toggle group", "Rating", "Slider", "Text field"), names)
+        assertEquals(listOf("Solid", "Tinted", "Outlined", "Compact"), galleryLooks("Checkbox"))
+        assertEquals(listOf("Track", "Underline", "Pill"), galleryLooks("Tabs"))
+    }
+
+    @Test
     fun savedViewsFallBackToTheList() {
         assertEquals(PlaygroundCatalogView.List, PlaygroundCatalogView.fromSaved("List"))
         assertEquals(PlaygroundCatalogView.Gallery, PlaygroundCatalogView.fromSaved("Gallery"))

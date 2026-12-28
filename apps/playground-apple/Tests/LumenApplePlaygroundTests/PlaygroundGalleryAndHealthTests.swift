@@ -97,6 +97,14 @@ struct PlaygroundGalleryTests {
         }
     }
 
+    @Test("appearance selectors have live samples")
+    func controlSamples() {
+        for name in ["Checkbox", "Radio group", "Tabs", "Segmented control", "Toggle",
+                     "Toggle group", "Rating", "Slider", "Text field"] {
+            #expect(PlaygroundGallery.hasLiveSample(name))
+        }
+    }
+
     @Test("a filtered search keeps only matching sections")
     func filteredSections() {
         let sections = PlaygroundGallery.sections(for: ["Toggle", "Button"])

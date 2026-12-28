@@ -17,11 +17,15 @@ Examples exposes the same Release, Health, and
 Profile patterns with loading, empty, error, and success states. Settings consistently covers
 Appearance, Accessibility, Runtime localization, App and platform, and Privacy and resources.
 Components starts with a searchable directory grouped by category.
-On Apple and Android, open **Library → Gallery**. In React Native, choose
-**Components → Live gallery**. Try a control in its card or open the full example for more states.
-Search includes the full catalog. In **Health**, select a chart bar to compare a category with
-the catalog average. Choose a component to open its
-live example; Back returns to the directory with the search and category selection preserved.
+On Apple and Android, open **Library → Gallery**. In React Native, choose **Components → Gallery**.
+Tap the appearance name on a control card to cycle through styles while keeping the current value.
+Use the arrow to open the full example. **Preview settings** lets you compare control states,
+tighten spacing and preview larger text. The theme button switches between light and dark.
+Search covers the full catalog. Back returns to the directory with the search and category preserved.
+
+In **Health**, select a horizontal bar to see the category count, share and comparison with the
+catalog average. Wide layouts show the comparison alongside the distribution.
+
 Deterministic component launches still open the requested example directly for capture scripts.
 
 The Apple and Android Components destinations contain two sections: **App UI** keeps the full

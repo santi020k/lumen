@@ -1,9 +1,14 @@
 import type { LumenSelectionCardVariant } from '@santi020k/lumen-core/form-appearance'
-import { type ReactElement, type ReactNode, use, useState } from 'react'
+import { createContext, type ReactElement, type ReactNode, use, useState } from 'react'
 import { Platform, Pressable, type PressableProps, View, type ViewProps, type ViewStyle } from 'react-native'
 
 import { resolveLumenToggleAccessibility } from './ai-recipes.js'
-import { assertLumenUniqueValues } from './everyday-recipes.js'
+import {
+  assertLumenUniqueValues,
+  type LumenToggleGroupAppearance,
+  resolveLumenToggleButtonEdge,
+  resolveLumenToggleGroupFrame
+} from './everyday-recipes.js'
 import { LumenChoiceRowContext } from './form-appearance-context.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
@@ -44,6 +49,9 @@ const resolveSelectionCardMark = (theme: LumenTheme, checked: boolean): ViewStyl
     ? { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand }
     : resolveLumenCheckboxBox(theme, false)
 
+// Buttons outside a group, and inside a toolbar, keep the connected look.
+const LumenToggleGroupAppearanceContext = createContext<LumenToggleGroupAppearance>('connected')
+
 export interface LumenToggleButtonProps extends Omit<PressableProps, 'children' | 'disabled' | 'onPress'> {
   label: string
   /** A graphic such as `LumenItalicIconGraphic` from `@santi020k/lumen-react-native/icons/italic`. */
@@ -77,6 +85,7 @@ export const LumenToggleButton = ({
   const [internal, setInternal] = useState(defaultPressed)
   const selected = pressed ?? internal
   const semantics = resolveLumenToggleAccessibility(Platform.OS, selected, disabled)
+  const groupAppearance = use(LumenToggleGroupAppearanceContext)
 
   return (
     <Pressable
@@ -137,10 +146,12 @@ export const LumenToggleButton = ({
               gap: 8,
               paddingVertical: 7,
               paddingHorizontal: 12,
-              borderRadius: theme.radii.sm,
-              borderWidth: resolveLumenBorderWidth(theme),
-              borderColor:
-                selected || down ? mixLumenColors(theme.colors.brand, theme.colors.surface, 0.28) : 'transparent',
+              borderRadius: groupAppearance === 'pill' ? theme.radii.full : theme.radii.sm,
+              borderWidth:
+                groupAppearance === 'separated'
+                  ? Math.max(1, resolveLumenBorderWidth(theme))
+                  : resolveLumenBorderWidth(theme),
+              borderColor: resolveLumenToggleButtonEdge(theme, groupAppearance, selected || down),
               backgroundColor: selected || down ? theme.colors.brandSoft : 'transparent'
             }}
           >
@@ -224,6 +235,8 @@ export interface LumenToggleGroupItem {
   disabled?: boolean
 }
 export interface LumenToggleGroupProps extends Omit<ViewProps, 'children'> {
+  /** Frame style: `connected` (default), `separated` or `pill`. A group inside a toolbar keeps the toolbar look. */
+  appearance?: LumenToggleGroupAppearance
   label: string
   items: readonly LumenToggleGroupItem[]
   value?: readonly string[]
@@ -233,6 +246,7 @@ export interface LumenToggleGroupProps extends Omit<ViewProps, 'children'> {
 }
 
 export const LumenToggleGroup = ({
+  appearance = 'connected',
   label,
   items,
   value,
@@ -261,34 +275,26 @@ export const LumenToggleGroup = ({
               flexDirection: toolbar.orientation === 'horizontal' ? 'row' : 'column',
               gap: lumenToolbarMetrics.controlGap
             }
-          : {
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignSelf: 'flex-start',
-              gap: 4,
-              padding: 4,
-              borderWidth: resolveLumenBorderWidth(theme),
-              borderColor: theme.colors.line,
-              borderRadius: theme.radii.md,
-              backgroundColor: theme.colors.surface
-            },
+          : resolveLumenToggleGroupFrame(theme, appearance),
         style
       ]}
     >
-      {items.map(item => (
-        <LumenToggleButton
-          key={item.value}
-          label={item.label}
-          {...(item.icon ? { icon: item.icon } : {})}
-          disabled={disabled || item.disabled === true}
-          pressed={selected.includes(item.value)}
-          onPressedChange={() => {
-            const next = toggleValue(selected, item.value)
-            if (value === undefined) setInternal(next)
-            onValueChange?.(next)
-          }}
-        />
-      ))}
+      <LumenToggleGroupAppearanceContext value={toolbar ? 'connected' : appearance}>
+        {items.map(item => (
+          <LumenToggleButton
+            key={item.value}
+            label={item.label}
+            {...(item.icon ? { icon: item.icon } : {})}
+            disabled={disabled || item.disabled === true}
+            pressed={selected.includes(item.value)}
+            onPressedChange={() => {
+              const next = toggleValue(selected, item.value)
+              if (value === undefined) setInternal(next)
+              onValueChange?.(next)
+            }}
+          />
+        ))}
+      </LumenToggleGroupAppearanceContext>
     </View>
   )
 }

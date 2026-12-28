@@ -776,30 +776,33 @@ fun LumenTextField(
     description: String? = null,
     readOnly: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    appearance: LumenTextFieldAppearance = LumenTextFieldAppearance.Outlined
 ) {
     val metrics = LumenButtonMetrics.resolve(size)
     val isInvalid = resolveLumenFieldError(error, errorMessage)
     val invalidLabel = errorMessage ?: stringResource(R.string.lumen_invalid_value)
 
-    LumenStackedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier.semantics {
-            if (isInvalid) error(invalidLabel)
-        },
-        label = label,
-        enabled = enabled,
-        readOnly = readOnly,
-        invalid = isInvalid,
-        message = lumenFieldSupportingText(description, errorMessage),
-        messageIsError = errorMessage != null,
-        placeholder = placeholder,
-        minHeight = metrics.minHeight,
-        keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
-        visualTransformation = visualTransformation
-    )
+    LumenTextFieldAppearanceScope(appearance) {
+        LumenStackedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = modifier.semantics {
+                if (isInvalid) error(invalidLabel)
+            },
+            label = label,
+            enabled = enabled,
+            readOnly = readOnly,
+            invalid = isInvalid,
+            message = lumenFieldSupportingText(description, errorMessage),
+            messageIsError = errorMessage != null,
+            placeholder = placeholder,
+            minHeight = metrics.minHeight,
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
+            visualTransformation = visualTransformation
+        )
+    }
 }
 
 /**
@@ -822,27 +825,48 @@ fun LumenTextField(
     outputTransformation: OutputTransformation? = null,
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    appearance: LumenTextFieldAppearance = LumenTextFieldAppearance.Outlined,
     onKeyboardAction: KeyboardActionHandler? = null
 ) {
     val invalid = resolveLumenFieldError(error, errorMessage)
     val invalidLabel = errorMessage ?: stringResource(R.string.lumen_invalid_value)
-    LumenStackedTextField(
-        state = state,
-        modifier = modifier.semantics { if (invalid) error(invalidLabel) },
-        label = label,
-        enabled = enabled,
-        readOnly = readOnly,
-        invalid = invalid,
-        message = lumenFieldSupportingText(description, errorMessage),
-        messageIsError = errorMessage != null,
-        placeholder = placeholder,
-        minHeight = LumenButtonMetrics.resolve(size).minHeight,
-        inputTransformation = inputTransformation,
-        outputTransformation = outputTransformation,
-        lineLimits = lineLimits,
-        keyboardOptions = keyboardOptions,
-        onKeyboardAction = onKeyboardAction
-    )
+    LumenTextFieldAppearanceScope(appearance) {
+        LumenStackedTextField(
+            state = state,
+            modifier = modifier.semantics { if (invalid) error(invalidLabel) },
+            label = label,
+            enabled = enabled,
+            readOnly = readOnly,
+            invalid = invalid,
+            message = lumenFieldSupportingText(description, errorMessage),
+            messageIsError = errorMessage != null,
+            placeholder = placeholder,
+            minHeight = LumenButtonMetrics.resolve(size).minHeight,
+            inputTransformation = inputTransformation,
+            outputTransformation = outputTransformation,
+            lineLimits = lineLimits,
+            keyboardOptions = keyboardOptions,
+            onKeyboardAction = onKeyboardAction
+        )
+    }
+}
+
+/** The shared field variant a text field appearance selects; [LumenTextFieldAppearance.Outlined] keeps the inherited look. */
+internal fun lumenTextFieldVariant(appearance: LumenTextFieldAppearance): LumenFieldVariant? = when (appearance) {
+    LumenTextFieldAppearance.Outlined -> null
+    LumenTextFieldAppearance.Filled -> LumenFieldVariant.Filled
+    LumenTextFieldAppearance.Minimal -> LumenFieldVariant.Underline
+}
+
+/** Overrides the enclosing [LumenFormAppearance] variant only for the Filled and Minimal appearances. */
+@Composable
+private fun LumenTextFieldAppearanceScope(appearance: LumenTextFieldAppearance, content: @Composable () -> Unit) {
+    val variant = lumenTextFieldVariant(appearance)
+    if (variant == null) {
+        content()
+    } else {
+        LumenFormAppearance(fieldVariant = variant, content = content)
+    }
 }
 
 internal fun resolveLumenFieldError(error: Boolean, errorMessage: String?): Boolean =

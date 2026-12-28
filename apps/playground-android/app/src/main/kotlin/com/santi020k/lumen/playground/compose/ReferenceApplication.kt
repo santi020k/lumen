@@ -79,6 +79,7 @@ import com.santi020k.lumen.LumenSurface
 import com.santi020k.lumen.LumenSurfacePadding
 import com.santi020k.lumen.LumenSurfaceTone
 import com.santi020k.lumen.LumenTabs
+import com.santi020k.lumen.LumenTabsAppearance
 import com.santi020k.lumen.LumenText
 import com.santi020k.lumen.LumenTextField
 import com.santi020k.lumen.LumenTextTone
@@ -309,38 +310,14 @@ private fun ExamplesScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         PlaygroundPage { layout ->
             item {
-                PlaygroundPageHeader(
-                    tr("Explore", "Explorar"),
-                    tr(
-                        "Product patterns with real state, validation and feedback.",
-                        "Patrones de producto con estado real, validación y respuesta."
-                    )
-                )
-            }
-            item {
-                // The tab row scrolls horizontally on phones, so a hint names every pattern's count.
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    LumenIcon(LumenIcons.MoveHorizontal, contentDescription = null, size = LumenIconSize.Sm)
-                    LumenText(
-                        tr(
-                            "${ExamplePattern.entries.size} patterns · swipe the tabs to see them all",
-                            "${ExamplePattern.entries.size} patrones · desliza las pestañas para verlos todos"
-                        ),
-                        modifier = Modifier.weight(1f),
-                        variant = LumenTextVariant.Caption,
-                        tone = LumenTextTone.Muted
-                    )
-                }
+                LumenText(tr("Explore", "Explorar"), variant = LumenTextVariant.Title)
             }
             item {
                 LumenTabs(
                     label = "Example pattern",
                     options = ExamplePattern.entries.map { LumenSelectionOption(it.name, it.label) },
                     value = pattern.name,
+                    appearance = LumenTabsAppearance.Underline,
                     onValueChange = { onPatternChange(ExamplePattern.valueOf(it)) }
                 ) {
                     Box(modifier = Modifier.padding(top = LumenSpacing.Md)) {

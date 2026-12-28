@@ -2167,3 +2167,23 @@ the editor open after a rejected save. Closing the editor discards its local dra
 
 All three components accept a `locale` such as `es-CO` for the built-in English and Spanish
 labels. Pass label overrides for additional languages.
+
+## Control appearances
+
+Pass `appearance` to adjust the presentation of a control without changing its selection or event model.
+Existing calls can omit it. Empty enabled checkboxes and radio buttons now use a stronger outline.
+
+| Control               | Appearances                      |
+| --------------------- | -------------------------------- |
+| LumenCheckbox         | solid, tinted, outlined, compact |
+| LumenRadioGroup       | ring, solid, trailing, row       |
+| LumenTabs             | track, underline, pill           |
+| LumenSegmentedControl | compact, fill, icons             |
+| LumenToggle           | standard, compact, icon          |
+| LumenToggleGroup      | connected, separated, pill       |
+| LumenSlider           | continuous, stepped, labeled     |
+| LumenRating           | stars, hearts, numbers           |
+| LumenTextField        | outlined, filled, minimal        |
+
+For icon segments, supply both an icon and an accessible label on each option.
+Use underline tabs for page navigation and a filled track for switching local views.

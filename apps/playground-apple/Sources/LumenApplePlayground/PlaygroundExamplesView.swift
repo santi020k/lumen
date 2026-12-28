@@ -53,7 +53,6 @@ private enum ReferenceState: String, CaseIterable, Identifiable {
 }
 
 struct PlaygroundExamplesView: View {
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.lumenTheme) private var theme
     @Environment(\.playgroundLocale) private var locale
     #if os(macOS)
@@ -76,68 +75,35 @@ struct PlaygroundExamplesView: View {
         if pattern == .workspace {
             PlaygroundWorkspaceView(onBack: { pattern = .release })
         } else {
-            PlaygroundPage(
-                LocalizedStringKey(locale.text("Explore", "Explorar")),
-                subtitle: LocalizedStringKey(locale.text(
-                    "Real flows built from the components you can explore here.",
-                    "Flujos reales hechos con los componentes que puedes explorar aquí."
-                ))
-            ) {
-                #if os(macOS)
-                LumenButton("Open Desktop Recipes", intent: .secondary) {
-                    openWindow(id: PlaygroundDesktopRecipe.windowID)
-                }
-                #endif
-                patternGallery
-            }
-        }
-    }
-
-    /// Wide layouts keep the tab strip. Compact widths show every pattern as a wrapping chip with
-    /// its position, so no tab hides past the screen edge.
-    @ViewBuilder
-    private var patternGallery: some View {
-        if horizontalSizeClass == .compact {
-            VStack(alignment: .leading, spacing: LumenSpacing.xl) {
-                VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-                    LumenText(.verbatim(locale.text(
-                        "Pattern \(patternIndex) of \(PlaygroundExamplePattern.allCases.count)",
-                        "Patrón \(patternIndex) de \(PlaygroundExamplePattern.allCases.count)"
-                    )), variant: .caption, tone: .soft)
-                    FlowLayout {
-                        ForEach(PlaygroundExamplePattern.allCases) { item in
-                            LumenChip(
-                                LocalizedStringKey(item.title),
-                                selected: pattern == item,
-                                onPress: { pattern = item }
-                            )
-                        }
+            PlaygroundScrollPage {
+                VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                    PlaygroundDisplayTitle(LocalizedStringKey(locale.text("Explore", "Explorar")))
+                    #if os(macOS)
+                    LumenButton("Open Desktop Recipes", intent: .secondary) {
+                        openWindow(id: PlaygroundDesktopRecipe.windowID)
                     }
+                    #endif
+                    patternGallery
                 }
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Pattern gallery")
-                patternSummary(pattern)
-                patternContent(pattern)
-            }
-        } else {
-            LumenTabs(
-                "Pattern gallery",
-                selection: $pattern,
-                options: PlaygroundExamplePattern.allCases.map { item in
-                    LumenSelectionOption(item.title, value: item)
-                }
-            ) { selection in
-                VStack(alignment: .leading, spacing: LumenSpacing.xl) {
-                    patternSummary(selection)
-                    patternContent(selection)
-                }
-                .padding(.top, LumenSpacing.lg)
             }
         }
     }
 
-    private var patternIndex: Int {
-        (PlaygroundExamplePattern.allCases.firstIndex(of: pattern) ?? 0) + 1
+    private var patternGallery: some View {
+        LumenTabs(
+            "Pattern gallery",
+            selection: $pattern,
+            options: PlaygroundExamplePattern.allCases.map { item in
+                LumenSelectionOption(item.title, value: item)
+            },
+            appearance: .underline
+        ) { selection in
+            VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                if selection != .health { patternSummary(selection) }
+                patternContent(selection)
+            }
+            .padding(.top, LumenSpacing.md)
+        }
     }
 
     /// One open line introduces the selected pattern; the sections below carry the containers.

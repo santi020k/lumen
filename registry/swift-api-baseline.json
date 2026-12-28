@@ -1552,6 +1552,15 @@
           "precise": "s:7LumenUI0A10RadioGroupV"
         },
         {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], appearance: LumenRadioGroupAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroup",
+            "init(_:selection:options:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A10RadioGroupV_9selection7options10appearanceACyxGSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGAA0acD10AppearanceOSgtcfc"
+        },
+        {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>])",
           "kind": "swift.init",
           "path": [
@@ -4275,6 +4284,15 @@
             "LumenToggleGroup"
           ],
           "precise": "s:7LumenUI0A11ToggleGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, items: [LumenSelectionCardOption], appearance: LumenToggleGroupAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleGroup",
+            "init(_:selection:items:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A11ToggleGroupV_9selection5items10appearanceACSS_05SwiftB07BindingVyShySSGGSayAA0A19SelectionCardOptionVGAA0acD10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, items: [LumenSelectionCardOption])",
@@ -9561,6 +9579,50 @@
           "precise": "s:7LumenUI0A14TableSortValueO7missingyA2CmF"
         },
         {
+          "declaration": "enum LumenTabsAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTabsAppearance"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO4pillyA2CmF"
+        },
+        {
+          "declaration": "case track",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "track"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO5trackyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabsAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case underline",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "underline"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO9underlineyA2CmF"
+        },
+        {
           "declaration": "enum LumenThemeElevation",
           "kind": "swift.enum",
           "path": [
@@ -11417,6 +11479,50 @@
           "precise": "s:7LumenUI0A16QRCodeCorrectionO8rawValueACSgSS_tcfc"
         },
         {
+          "declaration": "enum LumenRatingAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRatingAppearance"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO"
+        },
+        {
+          "declaration": "case stars",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "stars"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO5starsyA2CmF"
+        },
+        {
+          "declaration": "case hearts",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "hearts"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO6heartsyA2CmF"
+        },
+        {
+          "declaration": "case numbers",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "numbers"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO7numbersyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRatingAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenRichTextDocument",
           "kind": "swift.struct",
           "path": [
@@ -11522,6 +11628,15 @@
           "precise": "s:7LumenUI0A16SegmentedControlV"
         },
         {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], showsLabel: Bool = true, appearance: LumenSegmentedControlAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSegmentedControl",
+            "init(_:selection:options:showsLabel:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A16SegmentedControlV_9selection7options10showsLabel10appearanceACyxGSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGSbAA0acD10AppearanceOSgtcfc"
+        },
+        {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], showsLabel: Bool = true)",
           "kind": "swift.init",
           "path": [
@@ -11564,6 +11679,94 @@
             "body"
           ],
           "precise": "s:7LumenUI0A16ShortcutRecorderV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenSliderAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSliderAppearance"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO"
+        },
+        {
+          "declaration": "case continuous",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "continuous"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO10continuousyA2CmF"
+        },
+        {
+          "declaration": "case labeled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "labeled"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO7labeledyA2CmF"
+        },
+        {
+          "declaration": "case stepped",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "stepped"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO7steppedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSliderAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenToggleAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToggleAppearance"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO"
+        },
+        {
+          "declaration": "case icon",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO4iconyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case standard",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "standard"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO8standardyA2CmF"
         },
         {
           "declaration": "enum LumenBackdropIntensity",
@@ -12244,6 +12447,59 @@
             "disabled"
           ],
           "precise": "s:7LumenUI0A18AutocompleteOptionV8disabledSbvp"
+        },
+        {
+          "declaration": "enum LumenCheckboxAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxAppearance"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO5solidyA2CmF"
+        },
+        {
+          "declaration": "case tinted",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "tinted"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO6tintedyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "case outlined",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "outlined"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO8outlinedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenFeedbackSubmission",
@@ -13385,6 +13641,59 @@
           "precise": "s:7LumenUI0A19SliderConfigurationV7resolve6bounds4stepACSNySdG_SdSgtFZ"
         },
         {
+          "declaration": "enum LumenTextFieldAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTextFieldAppearance"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO"
+        },
+        {
+          "declaration": "var fieldVariant: LumenFieldVariant { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTextFieldAppearance",
+            "fieldVariant"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO12fieldVariantAA0adG0Ovp"
+        },
+        {
+          "declaration": "case filled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "filled"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO6filledyA2CmF"
+        },
+        {
+          "declaration": "case minimal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "minimal"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO7minimalyA2CmF"
+        },
+        {
+          "declaration": "case outlined",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "outlined"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO8outlinedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextFieldAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenCalendarHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -13534,6 +13843,59 @@
           "precise": "s:7LumenUI0A20MetricComparisonCardV5label5value8previous0H5Label6better11formatValue09unchangedI07densityACSS_S2dSSAA0aD9DirectionOSSSdcSgSSAA0A11StatDensityOtcfc"
         },
         {
+          "declaration": "enum LumenRadioGroupAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRadioGroupAppearance"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO"
+        },
+        {
+          "declaration": "case row",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "row"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO3rowyA2CmF"
+        },
+        {
+          "declaration": "case ring",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "ring"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO4ringyA2CmF"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO5solidyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case trailing",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "trailing"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO8trailingyA2CmF"
+        },
+        {
           "declaration": "enum LumenSelectionCardVariant",
           "kind": "swift.enum",
           "path": [
@@ -13663,6 +14025,50 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A21ImageComparisonHandleO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenToggleGroupAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToggleGroupAppearance"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO4pillyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case connected",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "connected"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO9connectedyA2CmF"
+        },
+        {
+          "declaration": "case separated",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "separated"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO9separatedyA2CmF"
         },
         {
           "declaration": "struct LumenBoxPlotStatisticLabels",
@@ -13892,6 +14298,50 @@
             "value"
           ],
           "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5valueSSvp"
+        },
+        {
+          "declaration": "enum LumenSegmentedControlAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSegmentedControlAppearance"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO"
+        },
+        {
+          "declaration": "case fill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "fill"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO4fillyA2CmF"
+        },
+        {
+          "declaration": "case icons",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "icons"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO5iconsyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenImageComparisonLabelPlacement",
@@ -14313,6 +14763,15 @@
             "LumenTabs"
           ],
           "precise": "s:7LumenUI0A4TabsV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], appearance: LumenTabsAppearance?, @ViewBuilder content: @escaping (Value) -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabs",
+            "init(_:selection:options:appearance:content:)"
+          ],
+          "precise": "s:7LumenUI0A4TabsV_9selection7options10appearance7contentACyxq_GSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGAA0aC10AppearanceOSgq_xctcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], @ViewBuilder content: @escaping (Value) -> Content)",
@@ -15113,6 +15572,15 @@
           "precise": "s:7LumenUI0A6RatingV"
         },
         {
+          "declaration": "@MainActor init(_ label: String, value: Binding<Int>, maximum: Int = 5, readOnly: Bool = false, appearance: LumenRatingAppearance?, formatOption: @escaping (Int, Int) -> String = { \"\\($0) / \\($1)\" })",
+          "kind": "swift.init",
+          "path": [
+            "LumenRating",
+            "init(_:value:maximum:readOnly:appearance:formatOption:)"
+          ],
+          "precise": "s:7LumenUI0A6RatingV_5value7maximum8readOnly10appearance12formatOptionACSS_05SwiftB07BindingVySiGSiSbAA0aC10AppearanceOSgSSSi_Sitctcfc"
+        },
+        {
           "declaration": "@MainActor init(_ label: String, value: Binding<Int>, maximum: Int = 5, readOnly: Bool = false, formatOption: @escaping (Int, Int) -> String = { \"\\($0) / \\($1)\" })",
           "kind": "swift.init",
           "path": [
@@ -15165,6 +15633,15 @@
           "precise": "s:7LumenUI0A6SliderV"
         },
         {
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG010appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AK7BindingVySdGSNySdGSdSgSSSgSbAA0aC10AppearanceOSgySbctcfc"
+        },
+        {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
           "kind": "swift.init",
           "path": [
@@ -15172,6 +15649,33 @@
             "init(_:value:in:step:valueLabel:showsLabel:onEditingChanged:)"
           ],
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone10appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AL7BindingVySdGSNySdGSdSgSSSgSbAA0A10MetricToneOAA0aC10AppearanceOSgySbctcfc"
+        },
+        {
+          "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone10appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AL7BindingVyxGSNyxGxSgSSSgSbAA0A10MetricToneOAA0aC10AppearanceOSgySbctcSBRzlufc"
+        },
+        {
+          "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, activeColor: Color?, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:activeColor:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone11activeColor10appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AM7BindingVyxGSNyxGxSgSSSgSbAA0A10MetricToneOAM0K0VSgAA0aC10AppearanceOSgySbctcSBRzlufc"
         },
         {
           "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, activeColor: Color?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
@@ -15263,6 +15767,15 @@
           "precise": "s:7LumenUI0A6ToggleV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor init(isOn: Binding<Bool>, appearance: LumenToggleAppearance?, @ViewBuilder label: () -> Label)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggle",
+            "init(isOn:appearance:label:)"
+          ],
+          "precise": "s:7LumenUI0A6ToggleV4isOn10appearance5labelACyxG05SwiftB07BindingVySbG_AA0aC10AppearanceOSgxyXEtcfc"
+        },
+        {
           "declaration": "@MainActor init(isOn: Binding<Bool>, @ViewBuilder label: () -> Label)",
           "kind": "swift.init",
           "path": [
@@ -15270,6 +15783,24 @@
             "init(isOn:label:)"
           ],
           "precise": "s:7LumenUI0A6ToggleV4isOn5labelACyxG05SwiftB07BindingVySbG_xyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LumenTextContent, isOn: Binding<Bool>, appearance: LumenToggleAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggle",
+            "init(_:isOn:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A6ToggleVAA05SwiftB04TextVRszrlE_4isOn10appearanceACyAFGAA0aE7ContentO_AD7BindingVySbGAA0aC10AppearanceOSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, isOn: Binding<Bool>, appearance: LumenToggleAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggle",
+            "init(_:isOn:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A6ToggleVAA05SwiftB04TextVRszrlE_4isOn10appearanceACyAFGAD18LocalizedStringKeyV_AD7BindingVySbGAA0aC10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ title: LumenTextContent, isOn: Binding<Bool>)",
@@ -16021,6 +16552,15 @@
             "LumenCheckbox"
           ],
           "precise": "s:7LumenUI0A8CheckboxV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, isChecked: Binding<Bool>, description: String? = nil, isIndeterminate: Bool = false, appearance: LumenCheckboxAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckbox",
+            "init(_:isChecked:description:isIndeterminate:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A8CheckboxV_9isChecked11description0D13Indeterminate10appearanceACSS_05SwiftB07BindingVySbGSSSgSbAA0aC10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, isChecked: Binding<Bool>, description: String? = nil, isIndeterminate: Bool = false)",
@@ -17981,6 +18521,24 @@
             "LumenTextField"
           ],
           "precise": "s:7LumenUI0A9TextFieldV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LumenTextContent, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: LumenTextContent? = nil, readOnly: Bool = false, appearance: LumenTextFieldAppearance?, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextField",
+            "init(_:text:size:error:errorMessage:readOnly:appearance:characterLimit:characterCountLabel:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly10appearance14characterLimit0L10CountLabelAcA0aC7ContentO_05SwiftB07BindingVySSGAA0A11ControlSizeOSbAMSgSbAA0acD10AppearanceOSgSiSgAmA0a9CharacterN8SnapshotVcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: String, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: String? = nil, readOnly: Bool = false, appearance: LumenTextFieldAppearance?, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextField",
+            "init(_:text:size:error:errorMessage:readOnly:appearance:characterLimit:characterCountLabel:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly10appearance14characterLimit0L10CountLabelACSS_05SwiftB07BindingVySSGAA0A11ControlSizeOSbSSSgSbAA0acD10AppearanceOSgSiSgAA0aC7ContentOAA0a9CharacterN8SnapshotVcSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ title: LumenTextContent, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: LumenTextContent? = nil, readOnly: Bool = false, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
@@ -20073,6 +20631,15 @@
             "LumenRadioGroup"
           ],
           "precise": "s:7LumenUI0A10RadioGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], appearance: LumenRadioGroupAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroup",
+            "init(_:selection:options:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A10RadioGroupV_9selection7options10appearanceACyxGSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGAA0acD10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>])",
@@ -22798,6 +23365,15 @@
             "LumenToggleGroup"
           ],
           "precise": "s:7LumenUI0A11ToggleGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, items: [LumenSelectionCardOption], appearance: LumenToggleGroupAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleGroup",
+            "init(_:selection:items:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A11ToggleGroupV_9selection5items10appearanceACSS_05SwiftB07BindingVyShySSGGSayAA0A19SelectionCardOptionVGAA0acD10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, items: [LumenSelectionCardOption])",
@@ -28128,6 +28704,50 @@
           "precise": "s:7LumenUI0A14TableSortValueO7missingyA2CmF"
         },
         {
+          "declaration": "enum LumenTabsAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTabsAppearance"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO4pillyA2CmF"
+        },
+        {
+          "declaration": "case track",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "track"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO5trackyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabsAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case underline",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "underline"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO9underlineyA2CmF"
+        },
+        {
           "declaration": "enum LumenThemeElevation",
           "kind": "swift.enum",
           "path": [
@@ -29984,6 +30604,50 @@
           "precise": "s:7LumenUI0A16QRCodeCorrectionO8rawValueACSgSS_tcfc"
         },
         {
+          "declaration": "enum LumenRatingAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRatingAppearance"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO"
+        },
+        {
+          "declaration": "case stars",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "stars"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO5starsyA2CmF"
+        },
+        {
+          "declaration": "case hearts",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "hearts"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO6heartsyA2CmF"
+        },
+        {
+          "declaration": "case numbers",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "numbers"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO7numbersyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRatingAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenRichTextDocument",
           "kind": "swift.struct",
           "path": [
@@ -30089,6 +30753,15 @@
           "precise": "s:7LumenUI0A16SegmentedControlV"
         },
         {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], showsLabel: Bool = true, appearance: LumenSegmentedControlAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSegmentedControl",
+            "init(_:selection:options:showsLabel:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A16SegmentedControlV_9selection7options10showsLabel10appearanceACyxGSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGSbAA0acD10AppearanceOSgtcfc"
+        },
+        {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], showsLabel: Bool = true)",
           "kind": "swift.init",
           "path": [
@@ -30105,6 +30778,94 @@
             "body"
           ],
           "precise": "s:7LumenUI0A16SegmentedControlV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenSliderAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSliderAppearance"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO"
+        },
+        {
+          "declaration": "case continuous",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "continuous"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO10continuousyA2CmF"
+        },
+        {
+          "declaration": "case labeled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "labeled"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO7labeledyA2CmF"
+        },
+        {
+          "declaration": "case stepped",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "stepped"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO7steppedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSliderAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenToggleAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToggleAppearance"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO"
+        },
+        {
+          "declaration": "case icon",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO4iconyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case standard",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "standard"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO8standardyA2CmF"
         },
         {
           "declaration": "enum LumenBackdropIntensity",
@@ -30785,6 +31546,59 @@
             "disabled"
           ],
           "precise": "s:7LumenUI0A18AutocompleteOptionV8disabledSbvp"
+        },
+        {
+          "declaration": "enum LumenCheckboxAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxAppearance"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO5solidyA2CmF"
+        },
+        {
+          "declaration": "case tinted",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "tinted"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO6tintedyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "case outlined",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "outlined"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO8outlinedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenFeedbackSubmission",
@@ -31900,6 +32714,59 @@
           "precise": "s:7LumenUI0A19SliderConfigurationV7resolve6bounds4stepACSNySdG_SdSgtFZ"
         },
         {
+          "declaration": "enum LumenTextFieldAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTextFieldAppearance"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO"
+        },
+        {
+          "declaration": "var fieldVariant: LumenFieldVariant { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTextFieldAppearance",
+            "fieldVariant"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO12fieldVariantAA0adG0Ovp"
+        },
+        {
+          "declaration": "case filled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "filled"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO6filledyA2CmF"
+        },
+        {
+          "declaration": "case minimal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "minimal"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO7minimalyA2CmF"
+        },
+        {
+          "declaration": "case outlined",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "outlined"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO8outlinedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextFieldAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenCalendarHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -32049,6 +32916,59 @@
           "precise": "s:7LumenUI0A20MetricComparisonCardV5label5value8previous0H5Label6better11formatValue09unchangedI07densityACSS_S2dSSAA0aD9DirectionOSSSdcSgSSAA0A11StatDensityOtcfc"
         },
         {
+          "declaration": "enum LumenRadioGroupAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRadioGroupAppearance"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO"
+        },
+        {
+          "declaration": "case row",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "row"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO3rowyA2CmF"
+        },
+        {
+          "declaration": "case ring",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "ring"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO4ringyA2CmF"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO5solidyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case trailing",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "trailing"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO8trailingyA2CmF"
+        },
+        {
           "declaration": "enum LumenSelectionCardVariant",
           "kind": "swift.enum",
           "path": [
@@ -32178,6 +33098,50 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A21ImageComparisonHandleO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenToggleGroupAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToggleGroupAppearance"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO4pillyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case connected",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "connected"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO9connectedyA2CmF"
+        },
+        {
+          "declaration": "case separated",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "separated"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO9separatedyA2CmF"
         },
         {
           "declaration": "struct LumenBoxPlotStatisticLabels",
@@ -32407,6 +33371,50 @@
             "value"
           ],
           "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5valueSSvp"
+        },
+        {
+          "declaration": "enum LumenSegmentedControlAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSegmentedControlAppearance"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO"
+        },
+        {
+          "declaration": "case fill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "fill"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO4fillyA2CmF"
+        },
+        {
+          "declaration": "case icons",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "icons"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO5iconsyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenImageComparisonLabelPlacement",
@@ -32828,6 +33836,15 @@
             "LumenTabs"
           ],
           "precise": "s:7LumenUI0A4TabsV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], appearance: LumenTabsAppearance?, @ViewBuilder content: @escaping (Value) -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabs",
+            "init(_:selection:options:appearance:content:)"
+          ],
+          "precise": "s:7LumenUI0A4TabsV_9selection7options10appearance7contentACyxq_GSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGAA0aC10AppearanceOSgq_xctcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], @ViewBuilder content: @escaping (Value) -> Content)",
@@ -33628,6 +34645,15 @@
           "precise": "s:7LumenUI0A6RatingV"
         },
         {
+          "declaration": "@MainActor init(_ label: String, value: Binding<Int>, maximum: Int = 5, readOnly: Bool = false, appearance: LumenRatingAppearance?, formatOption: @escaping (Int, Int) -> String = { \"\\($0) / \\($1)\" })",
+          "kind": "swift.init",
+          "path": [
+            "LumenRating",
+            "init(_:value:maximum:readOnly:appearance:formatOption:)"
+          ],
+          "precise": "s:7LumenUI0A6RatingV_5value7maximum8readOnly10appearance12formatOptionACSS_05SwiftB07BindingVySiGSiSbAA0aC10AppearanceOSgSSSi_Sitctcfc"
+        },
+        {
           "declaration": "@MainActor init(_ label: String, value: Binding<Int>, maximum: Int = 5, readOnly: Bool = false, formatOption: @escaping (Int, Int) -> String = { \"\\($0) / \\($1)\" })",
           "kind": "swift.init",
           "path": [
@@ -33680,6 +34706,15 @@
           "precise": "s:7LumenUI0A6SliderV"
         },
         {
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG010appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AK7BindingVySdGSNySdGSdSgSSSgSbAA0aC10AppearanceOSgySbctcfc"
+        },
+        {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
           "kind": "swift.init",
           "path": [
@@ -33687,6 +34722,33 @@
             "init(_:value:in:step:valueLabel:showsLabel:onEditingChanged:)"
           ],
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone10appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AL7BindingVySdGSNySdGSdSgSSSgSbAA0A10MetricToneOAA0aC10AppearanceOSgySbctcfc"
+        },
+        {
+          "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone10appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AL7BindingVyxGSNyxGxSgSSSgSbAA0A10MetricToneOAA0aC10AppearanceOSgySbctcSBRzlufc"
+        },
+        {
+          "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, activeColor: Color?, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:activeColor:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone11activeColor10appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AM7BindingVyxGSNyxGxSgSSSgSbAA0A10MetricToneOAM0K0VSgAA0aC10AppearanceOSgySbctcSBRzlufc"
         },
         {
           "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, activeColor: Color?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
@@ -33778,6 +34840,15 @@
           "precise": "s:7LumenUI0A6ToggleV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor init(isOn: Binding<Bool>, appearance: LumenToggleAppearance?, @ViewBuilder label: () -> Label)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggle",
+            "init(isOn:appearance:label:)"
+          ],
+          "precise": "s:7LumenUI0A6ToggleV4isOn10appearance5labelACyxG05SwiftB07BindingVySbG_AA0aC10AppearanceOSgxyXEtcfc"
+        },
+        {
           "declaration": "@MainActor init(isOn: Binding<Bool>, @ViewBuilder label: () -> Label)",
           "kind": "swift.init",
           "path": [
@@ -33785,6 +34856,24 @@
             "init(isOn:label:)"
           ],
           "precise": "s:7LumenUI0A6ToggleV4isOn5labelACyxG05SwiftB07BindingVySbG_xyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LumenTextContent, isOn: Binding<Bool>, appearance: LumenToggleAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggle",
+            "init(_:isOn:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A6ToggleVAA05SwiftB04TextVRszrlE_4isOn10appearanceACyAFGAA0aE7ContentO_AD7BindingVySbGAA0aC10AppearanceOSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, isOn: Binding<Bool>, appearance: LumenToggleAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggle",
+            "init(_:isOn:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A6ToggleVAA05SwiftB04TextVRszrlE_4isOn10appearanceACyAFGAD18LocalizedStringKeyV_AD7BindingVySbGAA0aC10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ title: LumenTextContent, isOn: Binding<Bool>)",
@@ -34536,6 +35625,15 @@
             "LumenCheckbox"
           ],
           "precise": "s:7LumenUI0A8CheckboxV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, isChecked: Binding<Bool>, description: String? = nil, isIndeterminate: Bool = false, appearance: LumenCheckboxAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckbox",
+            "init(_:isChecked:description:isIndeterminate:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A8CheckboxV_9isChecked11description0D13Indeterminate10appearanceACSS_05SwiftB07BindingVySbGSSSgSbAA0aC10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, isChecked: Binding<Bool>, description: String? = nil, isIndeterminate: Bool = false)",
@@ -36460,6 +37558,24 @@
             "LumenTextField"
           ],
           "precise": "s:7LumenUI0A9TextFieldV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LumenTextContent, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: LumenTextContent? = nil, readOnly: Bool = false, appearance: LumenTextFieldAppearance?, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextField",
+            "init(_:text:size:error:errorMessage:readOnly:appearance:characterLimit:characterCountLabel:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly10appearance14characterLimit0L10CountLabelAcA0aC7ContentO_05SwiftB07BindingVySSGAA0A11ControlSizeOSbAMSgSbAA0acD10AppearanceOSgSiSgAmA0a9CharacterN8SnapshotVcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: String, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: String? = nil, readOnly: Bool = false, appearance: LumenTextFieldAppearance?, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextField",
+            "init(_:text:size:error:errorMessage:readOnly:appearance:characterLimit:characterCountLabel:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly10appearance14characterLimit0L10CountLabelACSS_05SwiftB07BindingVySSGAA0A11ControlSizeOSbSSSgSbAA0acD10AppearanceOSgSiSgAA0aC7ContentOAA0a9CharacterN8SnapshotVcSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ title: LumenTextContent, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: LumenTextContent? = nil, readOnly: Bool = false, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
@@ -44077,6 +45193,50 @@
           "precise": "s:7LumenUI0A14SurfacePaddingO4noneyA2CmF"
         },
         {
+          "declaration": "enum LumenTabsAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTabsAppearance"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO4pillyA2CmF"
+        },
+        {
+          "declaration": "case track",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "track"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO5trackyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabsAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case underline",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "underline"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO9underlineyA2CmF"
+        },
+        {
           "declaration": "enum LumenThemeElevation",
           "kind": "swift.enum",
           "path": [
@@ -45247,6 +46407,50 @@
           "precise": "s:7LumenUI0A16PromptSuggestionV5valueSSSgvp"
         },
         {
+          "declaration": "enum LumenRatingAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRatingAppearance"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO"
+        },
+        {
+          "declaration": "case stars",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "stars"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO5starsyA2CmF"
+        },
+        {
+          "declaration": "case hearts",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "hearts"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO6heartsyA2CmF"
+        },
+        {
+          "declaration": "case numbers",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "numbers"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO7numbersyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRatingAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenRichTextDocument",
           "kind": "swift.struct",
           "path": [
@@ -45342,6 +46546,94 @@
             "revealed"
           ],
           "precise": "s:7LumenUI0A16SecretValueStateO8revealedyA2CmF"
+        },
+        {
+          "declaration": "enum LumenSliderAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSliderAppearance"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO"
+        },
+        {
+          "declaration": "case continuous",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "continuous"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO10continuousyA2CmF"
+        },
+        {
+          "declaration": "case labeled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "labeled"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO7labeledyA2CmF"
+        },
+        {
+          "declaration": "case stepped",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "stepped"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO7steppedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSliderAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenToggleAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToggleAppearance"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO"
+        },
+        {
+          "declaration": "case icon",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO4iconyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case standard",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "standard"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO8standardyA2CmF"
         },
         {
           "declaration": "struct LumenChangeSummaryItem",
@@ -45810,6 +47102,59 @@
             "assertive"
           ],
           "precise": "s:7LumenUI0A17ToastAnnouncementO9assertiveyA2CmF"
+        },
+        {
+          "declaration": "enum LumenCheckboxAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxAppearance"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO5solidyA2CmF"
+        },
+        {
+          "declaration": "case tinted",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "tinted"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO6tintedyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "case outlined",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "outlined"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO8outlinedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenFeedbackSubmission",
@@ -46466,6 +47811,59 @@
           "precise": "s:7LumenUI0A19MediaViewportLabelsV7zoomOutSSvp"
         },
         {
+          "declaration": "enum LumenTextFieldAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTextFieldAppearance"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO"
+        },
+        {
+          "declaration": "var fieldVariant: LumenFieldVariant { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTextFieldAppearance",
+            "fieldVariant"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO12fieldVariantAA0adG0Ovp"
+        },
+        {
+          "declaration": "case filled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "filled"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO6filledyA2CmF"
+        },
+        {
+          "declaration": "case minimal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "minimal"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO7minimalyA2CmF"
+        },
+        {
+          "declaration": "case outlined",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "outlined"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO8outlinedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextFieldAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenCalendarHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -46580,6 +47978,59 @@
           "precise": "s:7LumenUI0A20MetricComparisonCardV5label5value8previous0H5Label6better11formatValue09unchangedI07densityACSS_S2dSSAA0aD9DirectionOSSSdcSgSSAA0A11StatDensityOtcfc"
         },
         {
+          "declaration": "enum LumenRadioGroupAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRadioGroupAppearance"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO"
+        },
+        {
+          "declaration": "case row",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "row"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO3rowyA2CmF"
+        },
+        {
+          "declaration": "case ring",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "ring"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO4ringyA2CmF"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO5solidyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case trailing",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "trailing"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO8trailingyA2CmF"
+        },
+        {
           "declaration": "enum LumenAnimatedNumberVariant",
           "kind": "swift.enum",
           "path": [
@@ -46630,6 +48081,50 @@
             "vertical"
           ],
           "precise": "s:7LumenUI0A21DataLegendOrientationO8verticalyA2CmF"
+        },
+        {
+          "declaration": "enum LumenToggleGroupAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToggleGroupAppearance"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO4pillyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case connected",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "connected"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO9connectedyA2CmF"
+        },
+        {
+          "declaration": "case separated",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "separated"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO9separatedyA2CmF"
         },
         {
           "declaration": "struct LumenBoxPlotStatisticLabels",
@@ -46833,6 +48328,50 @@
             "value"
           ],
           "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5valueSSvp"
+        },
+        {
+          "declaration": "enum LumenSegmentedControlAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSegmentedControlAppearance"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO"
+        },
+        {
+          "declaration": "case fill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "fill"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO4fillyA2CmF"
+        },
+        {
+          "declaration": "case icons",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "icons"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO5iconsyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "@MainActor struct LumenCard<Content> where Content : View",
@@ -49367,6 +50906,24 @@
           "precise": "s:7LumenUI0A9TextFieldV"
         },
         {
+          "declaration": "@MainActor init(_ title: LumenTextContent, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: LumenTextContent? = nil, readOnly: Bool = false, appearance: LumenTextFieldAppearance?, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextField",
+            "init(_:text:size:error:errorMessage:readOnly:appearance:characterLimit:characterCountLabel:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly10appearance14characterLimit0L10CountLabelAcA0aC7ContentO_05SwiftB07BindingVySSGAA0A11ControlSizeOSbAMSgSbAA0acD10AppearanceOSgSiSgAmA0a9CharacterN8SnapshotVcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: String, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: String? = nil, readOnly: Bool = false, appearance: LumenTextFieldAppearance?, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextField",
+            "init(_:text:size:error:errorMessage:readOnly:appearance:characterLimit:characterCountLabel:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly10appearance14characterLimit0L10CountLabelACSS_05SwiftB07BindingVySSGAA0A11ControlSizeOSbSSSgSbAA0acD10AppearanceOSgSiSgAA0aC7ContentOAA0a9CharacterN8SnapshotVcSgtcfc"
+        },
+        {
           "declaration": "@MainActor init(_ title: LumenTextContent, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: LumenTextContent? = nil, readOnly: Bool = false, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
           "kind": "swift.init",
           "path": [
@@ -51422,6 +52979,15 @@
             "LumenRadioGroup"
           ],
           "precise": "s:7LumenUI0A10RadioGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], appearance: LumenRadioGroupAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroup",
+            "init(_:selection:options:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A10RadioGroupV_9selection7options10appearanceACyxGSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGAA0acD10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>])",
@@ -54147,6 +55713,15 @@
             "LumenToggleGroup"
           ],
           "precise": "s:7LumenUI0A11ToggleGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, items: [LumenSelectionCardOption], appearance: LumenToggleGroupAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleGroup",
+            "init(_:selection:items:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A11ToggleGroupV_9selection5items10appearanceACSS_05SwiftB07BindingVyShySSGGSayAA0A19SelectionCardOptionVGAA0acD10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Set<String>>, items: [LumenSelectionCardOption])",
@@ -59477,6 +61052,50 @@
           "precise": "s:7LumenUI0A14TableSortValueO7missingyA2CmF"
         },
         {
+          "declaration": "enum LumenTabsAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTabsAppearance"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO4pillyA2CmF"
+        },
+        {
+          "declaration": "case track",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "track"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO5trackyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabsAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case underline",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "underline"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO9underlineyA2CmF"
+        },
+        {
           "declaration": "enum LumenThemeElevation",
           "kind": "swift.enum",
           "path": [
@@ -61333,6 +62952,50 @@
           "precise": "s:7LumenUI0A16QRCodeCorrectionO8rawValueACSgSS_tcfc"
         },
         {
+          "declaration": "enum LumenRatingAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRatingAppearance"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO"
+        },
+        {
+          "declaration": "case stars",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "stars"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO5starsyA2CmF"
+        },
+        {
+          "declaration": "case hearts",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "hearts"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO6heartsyA2CmF"
+        },
+        {
+          "declaration": "case numbers",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "numbers"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO7numbersyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRatingAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenRichTextDocument",
           "kind": "swift.struct",
           "path": [
@@ -61438,6 +63101,15 @@
           "precise": "s:7LumenUI0A16SegmentedControlV"
         },
         {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], showsLabel: Bool = true, appearance: LumenSegmentedControlAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSegmentedControl",
+            "init(_:selection:options:showsLabel:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A16SegmentedControlV_9selection7options10showsLabel10appearanceACyxGSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGSbAA0acD10AppearanceOSgtcfc"
+        },
+        {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], showsLabel: Bool = true)",
           "kind": "swift.init",
           "path": [
@@ -61454,6 +63126,94 @@
             "body"
           ],
           "precise": "s:7LumenUI0A16SegmentedControlV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenSliderAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSliderAppearance"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO"
+        },
+        {
+          "declaration": "case continuous",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "continuous"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO10continuousyA2CmF"
+        },
+        {
+          "declaration": "case labeled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "labeled"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO7labeledyA2CmF"
+        },
+        {
+          "declaration": "case stepped",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "stepped"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO7steppedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSliderAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenToggleAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToggleAppearance"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO"
+        },
+        {
+          "declaration": "case icon",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO4iconyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case standard",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "standard"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO8standardyA2CmF"
         },
         {
           "declaration": "enum LumenBackdropIntensity",
@@ -62134,6 +63894,59 @@
             "disabled"
           ],
           "precise": "s:7LumenUI0A18AutocompleteOptionV8disabledSbvp"
+        },
+        {
+          "declaration": "enum LumenCheckboxAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxAppearance"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO5solidyA2CmF"
+        },
+        {
+          "declaration": "case tinted",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "tinted"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO6tintedyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "case outlined",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "outlined"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO8outlinedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenFeedbackSubmission",
@@ -63249,6 +65062,59 @@
           "precise": "s:7LumenUI0A19SliderConfigurationV7resolve6bounds4stepACSNySdG_SdSgtFZ"
         },
         {
+          "declaration": "enum LumenTextFieldAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTextFieldAppearance"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO"
+        },
+        {
+          "declaration": "var fieldVariant: LumenFieldVariant { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTextFieldAppearance",
+            "fieldVariant"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO12fieldVariantAA0adG0Ovp"
+        },
+        {
+          "declaration": "case filled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "filled"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO6filledyA2CmF"
+        },
+        {
+          "declaration": "case minimal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "minimal"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO7minimalyA2CmF"
+        },
+        {
+          "declaration": "case outlined",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "outlined"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO8outlinedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextFieldAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenCalendarHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -63398,6 +65264,59 @@
           "precise": "s:7LumenUI0A20MetricComparisonCardV5label5value8previous0H5Label6better11formatValue09unchangedI07densityACSS_S2dSSAA0aD9DirectionOSSSdcSgSSAA0A11StatDensityOtcfc"
         },
         {
+          "declaration": "enum LumenRadioGroupAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRadioGroupAppearance"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO"
+        },
+        {
+          "declaration": "case row",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "row"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO3rowyA2CmF"
+        },
+        {
+          "declaration": "case ring",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "ring"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO4ringyA2CmF"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO5solidyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case trailing",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "trailing"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO8trailingyA2CmF"
+        },
+        {
           "declaration": "enum LumenSelectionCardVariant",
           "kind": "swift.enum",
           "path": [
@@ -63527,6 +65446,50 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A21ImageComparisonHandleO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenToggleGroupAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToggleGroupAppearance"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO4pillyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case connected",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "connected"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO9connectedyA2CmF"
+        },
+        {
+          "declaration": "case separated",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "separated"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO9separatedyA2CmF"
         },
         {
           "declaration": "struct LumenBoxPlotStatisticLabels",
@@ -63756,6 +65719,50 @@
             "value"
           ],
           "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5valueSSvp"
+        },
+        {
+          "declaration": "enum LumenSegmentedControlAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSegmentedControlAppearance"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO"
+        },
+        {
+          "declaration": "case fill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "fill"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO4fillyA2CmF"
+        },
+        {
+          "declaration": "case icons",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "icons"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO5iconsyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "enum LumenImageComparisonLabelPlacement",
@@ -64177,6 +66184,15 @@
             "LumenTabs"
           ],
           "precise": "s:7LumenUI0A4TabsV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], appearance: LumenTabsAppearance?, @ViewBuilder content: @escaping (Value) -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabs",
+            "init(_:selection:options:appearance:content:)"
+          ],
+          "precise": "s:7LumenUI0A4TabsV_9selection7options10appearance7contentACyxq_GSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGAA0aC10AppearanceOSgq_xctcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], @ViewBuilder content: @escaping (Value) -> Content)",
@@ -64977,6 +66993,15 @@
           "precise": "s:7LumenUI0A6RatingV"
         },
         {
+          "declaration": "@MainActor init(_ label: String, value: Binding<Int>, maximum: Int = 5, readOnly: Bool = false, appearance: LumenRatingAppearance?, formatOption: @escaping (Int, Int) -> String = { \"\\($0) / \\($1)\" })",
+          "kind": "swift.init",
+          "path": [
+            "LumenRating",
+            "init(_:value:maximum:readOnly:appearance:formatOption:)"
+          ],
+          "precise": "s:7LumenUI0A6RatingV_5value7maximum8readOnly10appearance12formatOptionACSS_05SwiftB07BindingVySiGSiSbAA0aC10AppearanceOSgSSSi_Sitctcfc"
+        },
+        {
           "declaration": "@MainActor init(_ label: String, value: Binding<Int>, maximum: Int = 5, readOnly: Bool = false, formatOption: @escaping (Int, Int) -> String = { \"\\($0) / \\($1)\" })",
           "kind": "swift.init",
           "path": [
@@ -65029,6 +67054,15 @@
           "precise": "s:7LumenUI0A6SliderV"
         },
         {
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG010appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AK7BindingVySdGSNySdGSdSgSSSgSbAA0aC10AppearanceOSgySbctcfc"
+        },
+        {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
           "kind": "swift.init",
           "path": [
@@ -65036,6 +67070,33 @@
             "init(_:value:in:step:valueLabel:showsLabel:onEditingChanged:)"
           ],
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone10appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AL7BindingVySdGSNySdGSdSgSSSgSbAA0A10MetricToneOAA0aC10AppearanceOSgySbctcfc"
+        },
+        {
+          "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone10appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AL7BindingVyxGSNyxGxSgSSSgSbAA0A10MetricToneOAA0aC10AppearanceOSgySbctcSBRzlufc"
+        },
+        {
+          "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, activeColor: Color?, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:activeColor:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone11activeColor10appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AM7BindingVyxGSNyxGxSgSSSgSbAA0A10MetricToneOAM0K0VSgAA0aC10AppearanceOSgySbctcSBRzlufc"
         },
         {
           "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, activeColor: Color?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
@@ -65127,6 +67188,15 @@
           "precise": "s:7LumenUI0A6ToggleV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor init(isOn: Binding<Bool>, appearance: LumenToggleAppearance?, @ViewBuilder label: () -> Label)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggle",
+            "init(isOn:appearance:label:)"
+          ],
+          "precise": "s:7LumenUI0A6ToggleV4isOn10appearance5labelACyxG05SwiftB07BindingVySbG_AA0aC10AppearanceOSgxyXEtcfc"
+        },
+        {
           "declaration": "@MainActor init(isOn: Binding<Bool>, @ViewBuilder label: () -> Label)",
           "kind": "swift.init",
           "path": [
@@ -65134,6 +67204,24 @@
             "init(isOn:label:)"
           ],
           "precise": "s:7LumenUI0A6ToggleV4isOn5labelACyxG05SwiftB07BindingVySbG_xyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LumenTextContent, isOn: Binding<Bool>, appearance: LumenToggleAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggle",
+            "init(_:isOn:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A6ToggleVAA05SwiftB04TextVRszrlE_4isOn10appearanceACyAFGAA0aE7ContentO_AD7BindingVySbGAA0aC10AppearanceOSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, isOn: Binding<Bool>, appearance: LumenToggleAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggle",
+            "init(_:isOn:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A6ToggleVAA05SwiftB04TextVRszrlE_4isOn10appearanceACyAFGAD18LocalizedStringKeyV_AD7BindingVySbGAA0aC10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ title: LumenTextContent, isOn: Binding<Bool>)",
@@ -65885,6 +67973,15 @@
             "LumenCheckbox"
           ],
           "precise": "s:7LumenUI0A8CheckboxV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, isChecked: Binding<Bool>, description: String? = nil, isIndeterminate: Bool = false, appearance: LumenCheckboxAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckbox",
+            "init(_:isChecked:description:isIndeterminate:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A8CheckboxV_9isChecked11description0D13Indeterminate10appearanceACSS_05SwiftB07BindingVySbGSSSgSbAA0aC10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, isChecked: Binding<Bool>, description: String? = nil, isIndeterminate: Bool = false)",
@@ -67811,6 +69908,24 @@
           "precise": "s:7LumenUI0A9TextFieldV"
         },
         {
+          "declaration": "@MainActor init(_ title: LumenTextContent, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: LumenTextContent? = nil, readOnly: Bool = false, appearance: LumenTextFieldAppearance?, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextField",
+            "init(_:text:size:error:errorMessage:readOnly:appearance:characterLimit:characterCountLabel:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly10appearance14characterLimit0L10CountLabelAcA0aC7ContentO_05SwiftB07BindingVySSGAA0A11ControlSizeOSbAMSgSbAA0acD10AppearanceOSgSiSgAmA0a9CharacterN8SnapshotVcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: String, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: String? = nil, readOnly: Bool = false, appearance: LumenTextFieldAppearance?, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextField",
+            "init(_:text:size:error:errorMessage:readOnly:appearance:characterLimit:characterCountLabel:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly10appearance14characterLimit0L10CountLabelACSS_05SwiftB07BindingVySSGAA0A11ControlSizeOSbSSSgSbAA0acD10AppearanceOSgSiSgAA0aC7ContentOAA0a9CharacterN8SnapshotVcSgtcfc"
+        },
+        {
           "declaration": "@MainActor init(_ title: LumenTextContent, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: LumenTextContent? = nil, readOnly: Bool = false, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
           "kind": "swift.init",
           "path": [
@@ -69610,6 +71725,15 @@
             "LumenRadioGroup"
           ],
           "precise": "s:7LumenUI0A10RadioGroupV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], appearance: LumenRadioGroupAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroup",
+            "init(_:selection:options:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A10RadioGroupV_9selection7options10appearanceACyxGSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGAA0acD10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>])",
@@ -75817,6 +77941,50 @@
           "precise": "s:7LumenUI0A14SurfacePaddingO4noneyA2CmF"
         },
         {
+          "declaration": "enum LumenTabsAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTabsAppearance"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO4pillyA2CmF"
+        },
+        {
+          "declaration": "case track",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "track"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO5trackyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabsAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case underline",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTabsAppearance",
+            "underline"
+          ],
+          "precise": "s:7LumenUI0A14TabsAppearanceO9underlineyA2CmF"
+        },
+        {
           "declaration": "enum LumenThemeElevation",
           "kind": "swift.enum",
           "path": [
@@ -77128,6 +79296,50 @@
           "precise": "s:7LumenUI0A16PromptSuggestionV5valueSSSgvp"
         },
         {
+          "declaration": "enum LumenRatingAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRatingAppearance"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO"
+        },
+        {
+          "declaration": "case stars",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "stars"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO5starsyA2CmF"
+        },
+        {
+          "declaration": "case hearts",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "hearts"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO6heartsyA2CmF"
+        },
+        {
+          "declaration": "case numbers",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRatingAppearance",
+            "numbers"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO7numbersyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRatingAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16RatingAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenRichTextDocument",
           "kind": "swift.struct",
           "path": [
@@ -77233,6 +79445,15 @@
           "precise": "s:7LumenUI0A16SegmentedControlV"
         },
         {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], showsLabel: Bool = true, appearance: LumenSegmentedControlAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSegmentedControl",
+            "init(_:selection:options:showsLabel:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A16SegmentedControlV_9selection7options10showsLabel10appearanceACyxGSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGSbAA0acD10AppearanceOSgtcfc"
+        },
+        {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], showsLabel: Bool = true)",
           "kind": "swift.init",
           "path": [
@@ -77249,6 +79470,94 @@
             "body"
           ],
           "precise": "s:7LumenUI0A16SegmentedControlV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenSliderAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSliderAppearance"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO"
+        },
+        {
+          "declaration": "case continuous",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "continuous"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO10continuousyA2CmF"
+        },
+        {
+          "declaration": "case labeled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "labeled"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO7labeledyA2CmF"
+        },
+        {
+          "declaration": "case stepped",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSliderAppearance",
+            "stepped"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO7steppedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSliderAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16SliderAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenToggleAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToggleAppearance"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO"
+        },
+        {
+          "declaration": "case icon",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "icon"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO4iconyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case standard",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleAppearance",
+            "standard"
+          ],
+          "precise": "s:7LumenUI0A16ToggleAppearanceO8standardyA2CmF"
         },
         {
           "declaration": "struct LumenChangeSummaryItem",
@@ -77813,6 +80122,59 @@
             "body"
           ],
           "precise": "s:7LumenUI0A17WatchValueStepperV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenCheckboxAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenCheckboxAppearance"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO5solidyA2CmF"
+        },
+        {
+          "declaration": "case tinted",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "tinted"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO6tintedyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "case outlined",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenCheckboxAppearance",
+            "outlined"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO8outlinedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckboxAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A18CheckboxAppearanceO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "struct LumenFeedbackSubmission",
@@ -78504,6 +80866,59 @@
           "precise": "s:7LumenUI0A19SliderConfigurationV7resolve6bounds4stepACSNySdG_SdSgtFZ"
         },
         {
+          "declaration": "enum LumenTextFieldAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenTextFieldAppearance"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO"
+        },
+        {
+          "declaration": "var fieldVariant: LumenFieldVariant { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenTextFieldAppearance",
+            "fieldVariant"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO12fieldVariantAA0adG0Ovp"
+        },
+        {
+          "declaration": "case filled",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "filled"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO6filledyA2CmF"
+        },
+        {
+          "declaration": "case minimal",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "minimal"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO7minimalyA2CmF"
+        },
+        {
+          "declaration": "case outlined",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenTextFieldAppearance",
+            "outlined"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO8outlinedyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextFieldAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A19TextFieldAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
           "declaration": "struct LumenCalendarHeatmapDatum",
           "kind": "swift.struct",
           "path": [
@@ -78618,6 +81033,59 @@
           "precise": "s:7LumenUI0A20MetricComparisonCardV5label5value8previous0H5Label6better11formatValue09unchangedI07densityACSS_S2dSSAA0aD9DirectionOSSSdcSgSSAA0A11StatDensityOtcfc"
         },
         {
+          "declaration": "enum LumenRadioGroupAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenRadioGroupAppearance"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO"
+        },
+        {
+          "declaration": "case row",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "row"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO3rowyA2CmF"
+        },
+        {
+          "declaration": "case ring",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "ring"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO4ringyA2CmF"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO5solidyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case trailing",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenRadioGroupAppearance",
+            "trailing"
+          ],
+          "precise": "s:7LumenUI0A20RadioGroupAppearanceO8trailingyA2CmF"
+        },
+        {
           "declaration": "enum LumenAnimatedNumberVariant",
           "kind": "swift.enum",
           "path": [
@@ -78668,6 +81136,50 @@
             "vertical"
           ],
           "precise": "s:7LumenUI0A21DataLegendOrientationO8verticalyA2CmF"
+        },
+        {
+          "declaration": "enum LumenToggleGroupAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenToggleGroupAppearance"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO"
+        },
+        {
+          "declaration": "case pill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "pill"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO4pillyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "case connected",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "connected"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO9connectedyA2CmF"
+        },
+        {
+          "declaration": "case separated",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenToggleGroupAppearance",
+            "separated"
+          ],
+          "precise": "s:7LumenUI0A21ToggleGroupAppearanceO9separatedyA2CmF"
         },
         {
           "declaration": "struct LumenBoxPlotStatisticLabels",
@@ -78897,6 +81409,50 @@
             "value"
           ],
           "precise": "s:7LumenUI0A24ResolvedPromptSuggestionV5valueSSvp"
+        },
+        {
+          "declaration": "enum LumenSegmentedControlAppearance",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSegmentedControlAppearance"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO"
+        },
+        {
+          "declaration": "case fill",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "fill"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO4fillyA2CmF"
+        },
+        {
+          "declaration": "case icons",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "icons"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO5iconsyA2CmF"
+        },
+        {
+          "declaration": "case compact",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "compact"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO7compactyA2CmF"
+        },
+        {
+          "declaration": "init?(rawValue: String)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSegmentedControlAppearance",
+            "init(rawValue:)"
+          ],
+          "precise": "s:7LumenUI0A26SegmentedControlAppearanceO8rawValueACSgSS_tcfc"
         },
         {
           "declaration": "@MainActor struct LumenCard<Content> where Content : View",
@@ -79177,6 +81733,15 @@
             "LumenTabs"
           ],
           "precise": "s:7LumenUI0A4TabsV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], appearance: LumenTabsAppearance?, @ViewBuilder content: @escaping (Value) -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTabs",
+            "init(_:selection:options:appearance:content:)"
+          ],
+          "precise": "s:7LumenUI0A4TabsV_9selection7options10appearance7contentACyxq_GSS_05SwiftB07BindingVyxGSayAA0A15SelectionOptionVyxGGAA0aC10AppearanceOSgq_xctcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, selection: Binding<Value>, options: [LumenSelectionOption<Value>], @ViewBuilder content: @escaping (Value) -> Content)",
@@ -79864,6 +82429,15 @@
           "precise": "s:7LumenUI0A6SliderV"
         },
         {
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG010appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AK7BindingVySdGSNySdGSdSgSSSgSbAA0aC10AppearanceOSgySbctcfc"
+        },
+        {
           "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
           "kind": "swift.init",
           "path": [
@@ -79871,6 +82445,33 @@
             "init(_:value:in:step:valueLabel:showsLabel:onEditingChanged:)"
           ],
           "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG016onEditingChangedAC05SwiftB018LocalizedStringKeyV_AJ7BindingVySdGSNySdGSdSgSSSgSbySbctcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ label: LocalizedStringKey, value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in })",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone10appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AL7BindingVySdGSNySdGSdSgSSSgSbAA0A10MetricToneOAA0aC10AppearanceOSgySbctcfc"
+        },
+        {
+          "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone10appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AL7BindingVyxGSNyxGxSgSSSgSbAA0A10MetricToneOAA0aC10AppearanceOSgySbctcSBRzlufc"
+        },
+        {
+          "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, activeColor: Color?, appearance: LumenSliderAppearance?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
+          "kind": "swift.init",
+          "path": [
+            "LumenSlider",
+            "init(_:value:in:step:valueLabel:showsLabel:tone:activeColor:appearance:onEditingChanged:)"
+          ],
+          "precise": "s:7LumenUI0A6SliderV_5value2in4step0D5Label05showsG04tone11activeColor10appearance16onEditingChangedAC05SwiftB018LocalizedStringKeyV_AM7BindingVyxGSNyxGxSgSSSgSbAA0A10MetricToneOAM0K0VSgAA0aC10AppearanceOSgySbctcSBRzlufc"
         },
         {
           "declaration": "@MainActor init<Value>(_ label: LocalizedStringKey, value: Binding<Value>, in bounds: ClosedRange<Value>, step: Value? = nil, valueLabel: String? = nil, showsLabel: Bool = true, tone: LumenMetricTone = .brand, activeColor: Color?, onEditingChanged: @escaping (Bool) -> Void = { _ in }) where Value : BinaryFloatingPoint, Value : Sendable",
@@ -79962,6 +82563,15 @@
           "precise": "s:7LumenUI0A6ToggleV4bodyQrvp"
         },
         {
+          "declaration": "@MainActor init(isOn: Binding<Bool>, appearance: LumenToggleAppearance?, @ViewBuilder label: () -> Label)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggle",
+            "init(isOn:appearance:label:)"
+          ],
+          "precise": "s:7LumenUI0A6ToggleV4isOn10appearance5labelACyxG05SwiftB07BindingVySbG_AA0aC10AppearanceOSgxyXEtcfc"
+        },
+        {
           "declaration": "@MainActor init(isOn: Binding<Bool>, @ViewBuilder label: () -> Label)",
           "kind": "swift.init",
           "path": [
@@ -79969,6 +82579,24 @@
             "init(isOn:label:)"
           ],
           "precise": "s:7LumenUI0A6ToggleV4isOn5labelACyxG05SwiftB07BindingVySbG_xyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LumenTextContent, isOn: Binding<Bool>, appearance: LumenToggleAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggle",
+            "init(_:isOn:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A6ToggleVAA05SwiftB04TextVRszrlE_4isOn10appearanceACyAFGAA0aE7ContentO_AD7BindingVySbGAA0aC10AppearanceOSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, isOn: Binding<Bool>, appearance: LumenToggleAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenToggle",
+            "init(_:isOn:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A6ToggleVAA05SwiftB04TextVRszrlE_4isOn10appearanceACyAFGAD18LocalizedStringKeyV_AD7BindingVySbGAA0aC10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ title: LumenTextContent, isOn: Binding<Bool>)",
@@ -80388,6 +83016,15 @@
             "LumenCheckbox"
           ],
           "precise": "s:7LumenUI0A8CheckboxV"
+        },
+        {
+          "declaration": "@MainActor init(_ label: String, isChecked: Binding<Bool>, description: String? = nil, isIndeterminate: Bool = false, appearance: LumenCheckboxAppearance?)",
+          "kind": "swift.init",
+          "path": [
+            "LumenCheckbox",
+            "init(_:isChecked:description:isIndeterminate:appearance:)"
+          ],
+          "precise": "s:7LumenUI0A8CheckboxV_9isChecked11description0D13Indeterminate10appearanceACSS_05SwiftB07BindingVySbGSSSgSbAA0aC10AppearanceOSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ label: String, isChecked: Binding<Bool>, description: String? = nil, isIndeterminate: Bool = false)",
@@ -81604,6 +84241,24 @@
             "LumenTextField"
           ],
           "precise": "s:7LumenUI0A9TextFieldV"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LumenTextContent, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: LumenTextContent? = nil, readOnly: Bool = false, appearance: LumenTextFieldAppearance?, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextField",
+            "init(_:text:size:error:errorMessage:readOnly:appearance:characterLimit:characterCountLabel:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly10appearance14characterLimit0L10CountLabelAcA0aC7ContentO_05SwiftB07BindingVySSGAA0A11ControlSizeOSbAMSgSbAA0acD10AppearanceOSgSiSgAmA0a9CharacterN8SnapshotVcSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: String, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: String? = nil, readOnly: Bool = false, appearance: LumenTextFieldAppearance?, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenTextField",
+            "init(_:text:size:error:errorMessage:readOnly:appearance:characterLimit:characterCountLabel:)"
+          ],
+          "precise": "s:7LumenUI0A9TextFieldV_4text4size5error0G7Message8readOnly10appearance14characterLimit0L10CountLabelACSS_05SwiftB07BindingVySSGAA0A11ControlSizeOSbSSSgSbAA0acD10AppearanceOSgSiSgAA0aC7ContentOAA0a9CharacterN8SnapshotVcSgtcfc"
         },
         {
           "declaration": "@MainActor init(_ title: LumenTextContent, text: Binding<String>, size: LumenControlSize = .md, error: Bool = false, errorMessage: LumenTextContent? = nil, readOnly: Bool = false, characterLimit: Int? = nil, characterCountLabel: ((LumenCharacterCountSnapshot) -> LumenTextContent)? = nil)",

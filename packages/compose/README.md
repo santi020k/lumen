@@ -304,6 +304,40 @@ LumenFormAppearance(LumenFieldVariant.Filled, LumenLabelPlacement.Inside) {
 
 Use `lumenUsesFormLook()` in your own field to know when a default box would look out of place.
 
+### Control appearances
+
+Nine controls take an `appearance` parameter. The first value is the default and keeps the original
+look, so existing screens don't change. Labels, roles and 48 dp hit slots stay the same in every
+appearance.
+
+```kotlin
+LumenCheckbox("Email me updates", checked, { checked = it }, appearance = LumenCheckboxAppearance.Tinted)
+LumenRating("Score", score, { score = it }, appearance = LumenRatingAppearance.Hearts)
+LumenTextField(name, { name = it }, "Name", appearance = LumenTextFieldAppearance.Filled)
+```
+
+| Control                 | Enum                              | Values                                   |
+| ----------------------- | --------------------------------- | ---------------------------------------- |
+| `LumenCheckbox`         | `LumenCheckboxAppearance`         | `Solid`, `Tinted`, `Outlined`, `Compact` |
+| `LumenRadioGroup`       | `LumenRadioAppearance`            | `Ring`, `Solid`, `Trailing`, `Row`       |
+| `LumenTabs`             | `LumenTabsAppearance`             | `Track`, `Underline`, `Pill`             |
+| `LumenSegmentedControl` | `LumenSegmentedControlAppearance` | `Standard`, `Compact`, `Fill`, `Icons`   |
+| `LumenToggle`           | `LumenToggleAppearance`           | `Standard`, `Compact`, `Icon`            |
+| `LumenToggleGroup`      | `LumenToggleGroupAppearance`      | `Connected`, `Separated`, `Pill`         |
+| `LumenSlider`           | `LumenSliderAppearance`           | `Continuous`, `Stepped`, `Labeled`       |
+| `LumenRating`           | `LumenRatingAppearance`           | `Stars`, `Hearts`, `Numbers`             |
+| `LumenTextField`        | `LumenTextFieldAppearance`        | `Outlined`, `Filled`, `Minimal`          |
+
+- Empty checkbox boxes and radio rings use muted ink in every appearance, so they keep 3:1
+  contrast.
+- `Stepped` sliders mark each step for up to twenty intervals. `Labeled` shows the value in a
+  bubble above the thumb.
+- `Icons` segments show each option's icon, and the label stays the accessible name.
+- `Hearts` ratings use the danger hue, and `Numbers` fills scored chips with brand solid.
+- `LumenTextFieldAppearance.Filled` and `Minimal` use the `Filled` and `Underline` field variants
+  and override an enclosing `LumenFormAppearance`. `Outlined` keeps the inherited look. Focused and
+  invalid fields still show their full frame.
+
 ### Overlays, navigation and status
 
 In 7.2, `LumenSheet` and `LumenAlertDialog` use the caller’s

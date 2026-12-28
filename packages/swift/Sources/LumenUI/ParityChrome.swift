@@ -193,27 +193,62 @@ private struct LumenRowButtonBody: View {
 }
 
 /// A compact checkbox mark for rows that carry multi-selection: an 18-point box with a 4-point
-/// radius, a line border when clear and a solid brand fill with a check when checked.
+/// radius, a muted-ink border when clear and enabled (the line when disabled), and a solid brand fill
+/// with a check when checked. `appearance` picks the tinted, outlined or compact mark.
 /// `tint` replaces the brand-solid fill; selection cards pass the brand, as the web card's accent color.
 struct LumenCheckIndicator: View {
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
     @ScaledMetric(relativeTo: .callout) private var size: CGFloat = 18
+    @ScaledMetric(relativeTo: .callout) private var compactSize: CGFloat = LumenCheckIndicatorPalette.compactSize
     let checked: Bool
     var indeterminate = false
     var tint: Color?
+    /// Nil keeps the default mark; selection cards and lists leave it unset.
+    var appearance: LumenCheckboxAppearance? = nil
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
-        let fill = tint ?? theme.colors.brandSolid
+        let shape = RoundedRectangle(cornerRadius: appearance == .compact ? 3 : 4, style: .continuous)
+        let palette = LumenCheckIndicatorPalette.resolve(theme: theme, appearance: appearance, tint: tint,
+                                                         marked: checked || indeterminate, enabled: isEnabled)
+        let side = appearance == .compact ? compactSize : size
         ZStack {
-            shape.fill(checked || indeterminate ? fill : theme.colors.surface)
-            shape.strokeBorder(checked || indeterminate ? fill : theme.colors.line, lineWidth: theme.controlBorderWidth)
+            shape.fill(palette.fill)
+            shape.strokeBorder(palette.border, lineWidth: theme.controlBorderWidth)
             if checked || indeterminate {
-                LumenGlyph(indeterminate ? .minus : .check, size: 12, relativeTo: .callout, color: theme.colors.onBrand)
+                LumenGlyph(indeterminate ? .minus : .check, size: appearance == .compact ? 10 : 12,
+                           relativeTo: .callout, color: palette.glyph)
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: side, height: side)
         .accessibilityHidden(true)
+    }
+}
+
+/// Enabled empty boxes use muted ink so their outline stands apart from divider lines.
+struct LumenCheckIndicatorPalette: Equatable {
+    static let compactSize: CGFloat = 16
+
+    let fill: Color
+    let border: Color
+    let glyph: Color
+
+    static func resolve(theme: LumenTheme, appearance: LumenCheckboxAppearance?, tint: Color? = nil,
+                        marked: Bool, enabled: Bool) -> Self {
+        let colors = theme.colors
+        let solid = tint ?? colors.brandSolid
+        guard marked else {
+            return Self(fill: colors.surface, border: enabled ? colors.inkMuted : colors.line, glyph: .clear)
+        }
+        switch appearance {
+        case .tinted:
+            let brand = tint ?? colors.brand
+            return Self(fill: colors.brandSoft, border: brand, glyph: brand)
+        case .outlined:
+            return Self(fill: colors.surface, border: solid, glyph: solid)
+        case nil, .solid, .compact:
+            return Self(fill: solid, border: solid, glyph: colors.onBrand)
+        }
     }
 }
 
@@ -226,6 +261,8 @@ struct LumenRadioIndicator: View {
     @ScaledMetric(relativeTo: .callout) private var size: CGFloat = 18
     let selected: Bool
     var tint: Color?
+    /// Draws an on-brand check instead of the dot, for `LumenRadioGroupAppearance.solid`.
+    var showsCheck = false
 
     var body: some View {
         let ring = tint ?? theme.colors.brandSolid
@@ -233,7 +270,9 @@ struct LumenRadioIndicator: View {
             Circle().fill(selected ? ring : theme.colors.surface)
             Circle().strokeBorder(selected ? ring : LumenRadioIndicatorStyle.border(theme),
                                   lineWidth: theme.controlBorderWidth)
-            if selected {
+            if selected && showsCheck {
+                LumenGlyph(.check, size: 12, relativeTo: .callout, color: theme.colors.onBrand)
+            } else if selected {
                 Circle().fill(theme.colors.onBrand)
                     .frame(width: size * LumenRadioIndicatorStyle.dotRatio, height: size * LumenRadioIndicatorStyle.dotRatio)
             }
