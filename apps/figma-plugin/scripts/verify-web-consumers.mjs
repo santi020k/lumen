@@ -47,6 +47,7 @@ const manifests = {
     current: import.meta.resolve('@santi020k/lumen-react/package.json'),
     v6: import.meta.resolve('lumen-react-v6/package.json'),
     v7: import.meta.resolve('lumen-react-v7/package.json'),
+    'v7.1': import.meta.resolve('lumen-react-v7-1/package.json'),
     baseline: import.meta.resolve('lumen-react-v5/package.json'),
     legacy: import.meta.resolve('lumen-react-v4/package.json')
   },
@@ -54,6 +55,7 @@ const manifests = {
     current: import.meta.resolve('@santi020k/lumen-elements/package.json'),
     v6: import.meta.resolve('lumen-elements-v6/package.json'),
     v7: import.meta.resolve('lumen-elements-v7/package.json'),
+    'v7.1': import.meta.resolve('lumen-elements-v7-1/package.json'),
     baseline: import.meta.resolve('lumen-elements-v5/package.json'),
     legacy: import.meta.resolve('lumen-elements-v4/package.json')
   }
@@ -81,9 +83,11 @@ export const webConsumerAdapters = async (platform, version) => {
   if (version === '7.0.0')
     return [{ adapter: await verifiedAdapter(platform, pkg, 'v7', version), version, scope: 'baseline' }]
 
-  // Compile both generated targets against the workspace, reporting the actual adapter version.
-  if (version === '7.1.0' || version === '7.2.0')
-    return [{ adapter: await verifiedAdapter(platform, pkg, 'current', '7.2.0'), version: '7.2.0', scope: 'workspace' }]
+  if (version === '7.1.0')
+    return [{ adapter: await verifiedAdapter(platform, pkg, 'v7.1', version), version, scope: 'baseline' }]
+
+  if (version === '7.2.0')
+    return [{ adapter: await verifiedAdapter(platform, pkg, 'current', version), version, scope: 'workspace' }]
 
   if (version !== '5.0.0' && version !== '4.4.0') throw new Error(`Unsupported Lumen export target: ${version}`)
 

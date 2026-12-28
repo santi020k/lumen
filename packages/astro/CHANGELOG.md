@@ -4,6 +4,20 @@
 
 ### Minor Changes
 
+- Customize Button motion timing, direction and colors with CSS variables and preview combinations in the docs mixer.
+
+- Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.
+
+- Coordinate fields and actions with five form presets and shared density settings. Compose responsive rows and labelled fields with the Astro and React form-controls entry points.
+
+- Add WaffleChart, SlopeChart, RadarChart, Treemap, GaugeChart, ProgressRing, DataLegend, ColorScale and MetricComparisonCard to the Astro summary-charts entry point for accessible, server-rendered comparisons.
+
+- Add Orbit, Shine and Launch button variants with a traveling border, a diagonal highlight and a moving icon on hover or keyboard focus.
+
+- Add wave and iris Button fills for pointer hover and keyboard focus, with a static color change for reduced motion.
+
+- Add soft, dashed and raised Button variants and an optional pill shape across Astro, React, Web Components and Dioxus.
+
 - Add scroll-driven section curves to ViewProgress and seven heading effects to SplitText. Show one-time reveals immediately after fast scrolling and anchor jumps.
 
 - Add segmented progress and rounded avatars across native and web components, animate native step changes with reduced motion support, and add a status dot to GPUI CE badges.
@@ -16,6 +30,8 @@
 
 ### Patch Changes
 
+- Respect reduced motion on portraits and cover images, improve feedback on form controls and keep dashboard figures aligned on narrow screens.
+
 - Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
 
 - Keep date labels aligned with the Gregorian grid when the locale uses another calendar. Refresh mention suggestions when the caret moves and keep other runtime controllers working when one fails to load or initialize. Use a 32-pixel scroll threshold when the message scroller receives an invalid value.
@@ -25,6 +41,8 @@
 - Polish modal transitions, glass lighting and title icons. Fade scroll edges in dialogs with persistent actions.
 
 - Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
+
+- Settle AnimatedNumber counts at the formatted value when motion is paused or the system switches to reduced motion.
 
 - Updated dependency: @santi020k/lumen-core@7.2.0
 

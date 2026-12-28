@@ -17,7 +17,9 @@ const expectNoOverflow = async (page: Page): Promise<void> => {
 }
 
 test('reading progress stays continuous in the Dots theme', async ({ page }) => {
-  await page.addInitScript(() => { localStorage.setItem('lumen-theme', 'dots-dark'); })
+  await page.addInitScript(() => {
+    localStorage.setItem('lumen-theme', 'dots-dark')
+  })
   await page.goto('/docs/whats-new/v7', { waitUntil: 'domcontentloaded' })
   const progress = page.locator('.docs-site-header').getByRole('progressbar')
   await expect(progress).toHaveAttribute('data-ui-scroll-progress-target', 'docs-main-content')

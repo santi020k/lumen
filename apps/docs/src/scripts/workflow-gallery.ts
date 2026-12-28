@@ -345,8 +345,20 @@ const bindGallery = (root: HTMLElement, signal: AbortSignal): void => {
   )
 
   for (const option of options) {
-    option.addEventListener('click', () => { runCommand(option.dataset.wgAction ?? ''); }, { signal })
-    option.addEventListener('pointermove', () => { setActive(option); }, { signal })
+    option.addEventListener(
+      'click',
+      () => {
+        runCommand(option.dataset.wgAction ?? '')
+      },
+      { signal }
+    )
+    option.addEventListener(
+      'pointermove',
+      () => {
+        setActive(option)
+      },
+      { signal }
+    )
   }
 
   commandTrigger?.addEventListener(
