@@ -4,7 +4,7 @@
 # A canonical repository script replaces analyzer checks when one is detected,
 # while the analyzers remain available to `quality format` and `quality fix`.
 version: 1
-extends: santi020k@1
+extends: "@santi020k/way@1"
 tools:
   android-lint: reported
   astro-check: reported
