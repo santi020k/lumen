@@ -9,6 +9,7 @@
     "fonts/**",
     "apps/store-assets/**",
     "apps/playground-apple/scripts/check-app-store-toolchain.sh",
+    "scripts/apple-toolchain.mjs",
     "apps/playground-apple/ci_scripts/**"
   ],
   "ignore": ["packages/mcp/**", "skills/**", "plugins/**", ".changeset/*.md"],

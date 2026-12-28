@@ -85,8 +85,6 @@ jobs:
     if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.run-apple-exports != 'false') }}
     runs-on: xcode-27
     timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - name: Check out candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -98,6 +96,9 @@ jobs:
         with:
           cache-save: default-branch
           node-version: 22.x
+
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
 
       - name: Build Core for the export generator
         run: pnpm --filter @santi020k/lumen-core run build
