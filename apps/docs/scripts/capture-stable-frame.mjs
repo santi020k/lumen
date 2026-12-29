@@ -14,14 +14,33 @@ const [device, output] = process.argv.slice(2)
 const animated = hasContinuousMotion(output)
 const temporary = `${output}.${process.pid}.png`
 const run = promisify(execFile)
-const start = Date.now()
+// Hosted simulators occasionally stall a single `simctl io` call. Recover from a bounded
+// number of timeouts only; every other failure still fails the capture immediately.
+const maxTimeoutRetries = 2
+const isTimeout = error => error?.killed === true || error?.code === 'ETIMEDOUT'
+let deadline = Date.now() + 60_000
+let timeoutRetries = 0
 let previous
 let stable = 0
 try {
   // Permit small animated indicators, but never accept a blank launch frame.
-  while (Date.now() - start < 60_000) {
+  while (Date.now() < deadline) {
     await delay(400)
-    await run('xcrun', ['simctl', 'io', device, 'screenshot', temporary], { timeout: 30_000 })
+    try {
+      await run('xcrun', ['simctl', 'io', device, 'screenshot', temporary], { timeout: 30_000 })
+    } catch (error) {
+      if (!isTimeout(error) || timeoutRetries >= maxTimeoutRetries) throw error
+      timeoutRetries += 1
+      process.stderr.write(
+        `simctl screenshot timed out for ${output}; retry ${timeoutRetries} of ${maxTimeoutRetries}\n`
+      )
+      // A stalled call may leave a partial file and breaks the consecutive-frame sequence.
+      await rm(temporary, { force: true })
+      previous = undefined
+      stable = 0
+      deadline = Date.now() + 60_000
+      continue
+    }
     const sample = sharp(temporary).resize(180, 400, { fit: 'fill' }).removeAlpha().grayscale()
     if (animated) sample.blur(3)
     const frame = await sample.raw().toBuffer()

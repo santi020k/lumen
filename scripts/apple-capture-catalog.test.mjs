@@ -50,6 +50,9 @@ if [[ "$1 $2" == "simctl launch" ]]; then
     shift
   done
 fi
+if [[ "$1 $2" == "simctl terminate" ]]; then
+  printf 'terminate %s\\n' "$*" >> "$LUMEN_CAPTURE_TEST_BUILD_LOG"
+fi
 if [[ "$1 $2" == "simctl get_app_container" ]]; then
   printf '%s\\n' "$LUMEN_CAPTURE_TEST_CONTAINER"
 fi
@@ -136,6 +139,12 @@ fi
     )
 
     assert.match(await readFile(buildLog, 'utf8'), /testTourCaptureMatchesDocumentation/)
+
+    // The last simctl-launched app must be stopped before XCTest starts its own instance.
+    assert.match(
+      await readFile(buildLog, 'utf8'),
+      /^terminate simctl terminate fixture-device com\.santi020k\.lumen\.playground\.apple\n[^\n]*testTourCaptureMatchesDocumentation/mu
+    )
 
     assert.equal(await readFile(join(output, 'tour.png'), 'utf8'), 'verified tour')
 

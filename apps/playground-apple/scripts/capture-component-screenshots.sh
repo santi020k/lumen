@@ -124,6 +124,9 @@ for interaction in "Tour" "Kanban board" "Kanban column"; do
   test_method="test${test_component}${appearance_infix}CaptureMatchesDocumentation"
   attachment_prefix="${interaction_slug}-${appearance}-ready_"
   interaction_dir="$(mktemp -d "${derived_data}/${interaction_slug}-capture.XXXXXX")"
+  # XCTest fails when it cannot end an app instance that simctl launched earlier,
+  # so stop it here before the runner takes over.
+  xcrun simctl terminate "${device_id}" "${bundle_id}" 2>/dev/null || true
   if [[ -n "${LUMEN_CAPTURE_PRODUCTS:-}" ]]; then
     test_run=("$LUMEN_CAPTURE_PRODUCTS"/*.xctestrun)
     xcodebuild -xctestrun "${test_run[0]}" \
