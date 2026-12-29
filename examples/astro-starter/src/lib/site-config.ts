@@ -10,7 +10,7 @@ export const templateIds = ['landing', 'ecommerce', 'dashboard', 'portfolio', 'b
 export type TemplateId = (typeof templateIds)[number]
 
 /** Route of each template below the base path. The landing page is the home route. */
-export const templatePaths: Readonly<Record<TemplateId, string>> = {
+const templatePaths: Readonly<Record<TemplateId, string>> = {
   landing: '',
   ecommerce: 'ecommerce',
   dashboard: 'dashboard',
@@ -28,7 +28,7 @@ type AppearanceMode = (typeof appearanceModes)[number]
  */
 export const brandingModes = ['starter', 'production'] as const
 
-export type BrandingMode = (typeof brandingModes)[number]
+type BrandingMode = (typeof brandingModes)[number]
 
 interface SiteLink {
   label: string
@@ -36,7 +36,7 @@ interface SiteLink {
 }
 
 /** Per-template metadata. Missing values fall back to the branding mode's defaults. */
-export interface PageSettings {
+interface PageSettings {
   title?: string
   description?: string
   /** Social preview image: a local path such as /social/store.png, or an https URL. */
@@ -44,7 +44,7 @@ export interface PageSettings {
 }
 
 /** Footer copy. `false` hides an item; a missing value uses the branding mode's default. */
-export interface FooterSettings {
+interface FooterSettings {
   tagline?: string | false
   text?: string | false
   colophon?: string | false

@@ -75,7 +75,7 @@ export interface Design {
   dark?: DarkPalette
 }
 
-export interface DarkPalette {
+interface DarkPalette {
   from: string
   to: string
   ink: string

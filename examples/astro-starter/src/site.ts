@@ -78,7 +78,7 @@ export const findStarterPage = (id: StarterPageId): StarterPage =>
   starterPages.find(page => page.id === id) ?? configuredPage(id)
 
 /** The template the brand link and the home route lead to. */
-export const homePage: StarterPage = findStarterPage(siteSettings.home)
+const homePage: StarterPage = findStarterPage(siteSettings.home)
 
 /** Joins the base path and a page path into a root-relative URL with no trailing slash. */
 export const starterHref = (basePath: string, path = ''): string => {

@@ -2,7 +2,7 @@ export const states = ['default', 'hover', 'pressed', 'focus', 'disabled'] as co
 export const modes = ['light', 'dark'] as const
 export const fields = ['from', 'to', 'ink', 'border'] as const
 export type Mode = (typeof modes)[number]
-export type State = (typeof states)[number]
+type State = (typeof states)[number]
 export type Palette = Record<(typeof fields)[number], string>
 export type Overrides = Partial<Record<State, Partial<Record<Mode, Palette>>>>
 export const metrics = [
@@ -12,7 +12,7 @@ export const metrics = [
   { key: 'shadow', label: 'Shadow', min: 0, max: 24, value: 6, unit: 'px' },
   { key: 'tempo', label: 'Duration', min: 25, max: 200, value: 100, unit: '%' }
 ] as const
-export type Metric = (typeof metrics)[number]['key']
+type Metric = (typeof metrics)[number]['key']
 export type Tokens = Partial<Record<Metric, number>> & { states?: Overrides }
 
 const record = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === 'object' && !Array.isArray(v)
