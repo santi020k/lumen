@@ -150,3 +150,12 @@ test('the preset library keeps collections, favorites and order while comparing 
   await mixer.locator('[data-compare-toggle]').click()
   await expect(mixer.locator('[data-reference]')).toHaveCount(0)
 })
+
+test('the offscreen mixer activates when a reader reaches its controls', async ({ page }) => {
+  await page.goto('/docs/components/button')
+  const mixer = page.locator('#button-mixer')
+  await expect(mixer).not.toHaveAttribute('data-ready')
+  await mixer.getByLabel('Button text').focus()
+  await expect(mixer).toHaveAttribute('data-ready', '')
+  await expect(mixer.getByRole('button', { name: 'None (no icon)' })).toBeVisible()
+})

@@ -258,7 +258,7 @@ const rowActions = [
     <div class="icons" role="group" aria-label="Button icon">
       <span>Icon</span>
       {mixerIcons.map(name => (
-        <Button data-mix-icon={name} aria-label={name === 'none' ? 'No icon' : name} title={name.replaceAll('-', ' ')}
+        <Button data-mix-icon={name} aria-label={name === 'none' ? 'None (no icon)' : name} title={name.replaceAll('-', ' ')}
           aria-pressed={name === design.icon} {...buttons.compactGhost}>
           {name === 'none' ? 'None' : <Icon name={name} decorative />}
         </Button>
@@ -304,7 +304,7 @@ const rowActions = [
             <div class="color" data-palette={mode} hidden={mode==='dark'}>
               <Icon name={mode==='light'?'sun':'moon'} decorative size="sm" />
               <ColorPicker aria-label={`${mode} ${label} color`} value={color} />
-              <Button data-theme-color aria-pressed="true" aria-label={`Use ${mode} theme color for ${label}`} {...buttons.compactGhost}>Auto</Button>
+              <Button data-theme-color aria-pressed="true" aria-label={`Auto ${mode} theme color for ${label}`} {...buttons.compactGhost}>Auto</Button>
             </div>
           ))}
         </div>
@@ -354,7 +354,7 @@ const rowActions = [
   .icons :global([aria-pressed=true]),.color :global([aria-pressed=true]),.presets :global([aria-pressed=true]) { background:hsl(var(--brand-soft)); color:hsl(var(--brand)); }
   .color { gap:.25rem; }
   .effect-colors {display:grid;gap:.35rem}
-  .color[hidden],.editor:not([data-split]) .color :global(.ui-icon),.editor:not([data-split]) .palette span {display:none}
+  .palette[hidden],.color[hidden],.editor:not([data-split]) .color :global(.ui-icon),.editor:not([data-split]) .palette span {display:none}
   .editor:not([data-split]) .palette {background:transparent;color:inherit;padding:0}
   .state-bar {grid-column:1/-1;display:flex;justify-content:center;padding:.5rem;background:hsl(var(--surface-muted))}
   .state-bar :global(.ui-segmented) {max-width:100%;flex-wrap:wrap}
@@ -371,6 +371,7 @@ const rowActions = [
   .palette,.palette span {display:flex;align-items:center;gap:.375rem}
   .palette {justify-content:space-between;padding:.6rem .8rem;border-radius:.75rem;background:hsl(var(--canvas));color:hsl(var(--ink));border:1px solid hsl(var(--line));flex:1 1 18rem}
   .editor:not([data-split]) .palette {border:0}
+  .palette :global(.ui-label) {color:inherit}
   .palette span {font-weight:600}
   .editor[data-split] .fill > div {flex-basis:100%;gap:.6rem}
   .editor[data-split] .fill .timing{flex-basis:100%}

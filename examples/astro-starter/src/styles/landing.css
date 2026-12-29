@@ -71,9 +71,10 @@
   }
 }
 
+/* Keep the hero copy readable from first paint, including during the stagger. */
 @keyframes starter-hero-rise {
   from {
-    opacity: 0;
+    opacity: 0.85;
     transform: translateY(0.75rem);
   }
 }

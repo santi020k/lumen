@@ -319,5 +319,30 @@ function setupMixer() {
   render()
 }
 
-setupMixer()
-document.addEventListener('astro:page-load', setupMixer)
+function watchMixer() {
+  const root = document.querySelector('#button-mixer')
+  if (!root || root.hasAttribute('data-ready')) return
+  if (location.hash === '#button-mixer' || typeof IntersectionObserver === 'undefined') {
+    setupMixer()
+    return
+  }
+
+  const controller = new AbortController()
+  const observer = new IntersectionObserver(
+    entries => {
+      if (entries.some(entry => entry.isIntersecting)) activate()
+    },
+    { rootMargin: '800px' }
+  )
+  function activate() {
+    controller.abort()
+    setupMixer()
+  }
+  controller.signal.addEventListener('abort', () => { observer.disconnect(); })
+  root.addEventListener('focusin', activate, { signal: controller.signal })
+  root.addEventListener('pointerdown', activate, { signal: controller.signal })
+  document.addEventListener('astro:before-swap', () => { controller.abort(); }, { signal: controller.signal })
+  observer.observe(root)
+}
+
+document.addEventListener('astro:page-load', watchMixer)
