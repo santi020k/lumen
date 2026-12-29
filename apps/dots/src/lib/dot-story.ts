@@ -1,13 +1,15 @@
 import { bindDotScroll, type DotScrollFrame } from '@santi020k/lumen-dots'
 import { density, ease, lettering, type Point, particles, portrait } from './constellation'
 import { followFlight } from './flight-progress'
+import { hoverMotion } from './hover-motion'
+import { birdSpan } from './hummingbird'
 import { sampleWord, wordmark } from './wordmark'
 
 const colors = [
   ['#ff774b', '#ffae73', '#ffdbab', '#ffafd1', '#da9aff', '#aa92ff', '#807cff'],
   ['#5150fa', '#9184ff', '#c1aeff', '#fff6ed', '#ffb6dc', '#f475bc', '#fc8151'],
   ['#824263', '#bd5366', '#f27257', '#ff9460', '#ffbd8a', '#ffdfb7', '#fff4d9'],
-  ['#6342cd', '#4733a1', '#ec4c33', '#ef792d', '#e34862', '#9a3898', '#5336bf'],
+  ['#142045', '#3245a3', '#007b96', '#16b79b', '#b31655', '#ff9638', '#f33d50'],
   ['#1c215f', '#293d91', '#3551ad', '#306ac6', '#398fc8', '#63b3c9', '#fa6532'],
   ['#8268ff', '#9e74ff', '#ff6db2', '#ff9c6b', '#fc4770', '#b475ff', '#6c7aff'],
   ['#8c73ff', '#ab78ff', '#d784ff', '#df82ff', '#ee88db', '#ff94ac', '#ffa07a'],
@@ -17,7 +19,7 @@ const colors = [
 const nightPeaks = ['#6866dc', '#717cff', '#7eaeff', '#83c7fe', '#93ddf2', '#899aca', '#ff9959']
 const paletteAt = (scene: number, dark: boolean) => {
   if (dark && scene === 4) return nightPeaks
-  if (dark && scene === 3) return colors[1]
+  if (dark && scene === 3) return ['#aaa5ff', '#8279ff', '#3fbbf8', '#60f5ca', '#e94072', '#ffdf97', '#ff714b']
   return colors[scene] ?? colors[0]
 }
 
@@ -152,6 +154,14 @@ export const mountStory = (root: HTMLElement) => {
       ctx.fillRect(-core, -core, core * 2, core * 2)
       ctx.globalAlpha = 1
     }
+    const hover = hoverMotion(time)
+    const tipBeat = reduced ? 0 : hoverMotion(time - 0.034).beat
+    const turn = 0.1 * Math.sin(time * 0.46)
+    const turnSin = Math.sin(turn)
+    const turnCos = Math.cos(turn)
+    const span = birdSpan(width, height)
+    const pitch = Math.sin(hover.pitch)
+    const bank = Math.cos(hover.pitch)
     const spin = time * 0.08
     const roll = mix * (index % 2 ? -0.19 : 0.19)
     const sin = Math.sin(roll)
@@ -190,11 +200,36 @@ export const mountStory = (root: HTMLElement) => {
           y = x * Math.sin(spin) * 0.5 + (y + x * 0.28) * Math.cos(spin) - a * 0.28
           x = a
         }
-        if (scene === 3 && pose.wing) {
-          const beat = Math.sin(time * 3.5 + pose.wing * 0.2)
-          const reach = Math.hypot(x, y)
-          y += reach * (beat * 0.19 + 0.09)
-          x += reach * beat * 0.075 * pose.wing
+        if (scene === 2 && pose.breeze && !reduced) {
+          const wave = time * 1.65 - (x / span) * 5 + (y / span) * 9
+          x += pose.breeze * (0.013 * Math.sin(wave) + 0.007 * Math.sin(wave * 1.55))
+          y += pose.breeze * 0.015 * Math.sin(wave * 0.78)
+        }
+        if (scene === 3) {
+          // Let the night canvas show through the pupil while keeping the eye glint.
+          if (dark && pose.pupil) r *= mix
+          // A foreshortened far wing and a wider near wing hinge at the shoulder.
+          if (pose.wing) {
+            const rear = pose.wing < 0
+            const beat = hover.beat + (tipBeat - hover.beat) * (pose.reach ?? 0) ** 2
+            const sweep = rear ? 0.69 + 0.21 * beat : 0.4 * beat
+            const along = x * Math.cos(sweep) - y * Math.sin(sweep)
+            y = (x * Math.sin(sweep) + y * Math.cos(sweep)) * (rear ? 0.76 : 0.92)
+            x = along * (rear ? 0.55 : 0.95)
+            if (rear) r *= 0.78
+          }
+          if (!pose.wing && y > span * 0.18) {
+            x += (y - span * 0.18) * 0.09 * Math.sin(time * 3.6)
+          }
+          const horizontal = x * bank - y * pitch
+          y = x * pitch + y * bank + span * hover.y
+          x = horizontal + span * hover.x
+        }
+        if (scene === 4 && pose.sun) y += span * 0.012 * Math.sin(time * 0.48)
+        if (scene === 7) {
+          const nextX = x * turnCos - y * turnSin
+          y = x * turnSin + y * turnCos
+          x = nextX
         }
         if (scene === 5) {
           const strand = Math.floor(v * 32) / 32
@@ -258,8 +293,8 @@ export const mountStory = (root: HTMLElement) => {
       ctx.fillStyle = color
       ctx.fill(path)
     }
-    if (!reduced && (stage !== 7 || progress !== frame.progress)) raf = requestAnimationFrame(draw)
-    else if (reduced) previousTime = 0
+    if (reduced) previousTime = 0
+    else raf = requestAnimationFrame(draw)
   }
   const schedule = () => {
     if (!raf && !signal.aborted) raf = requestAnimationFrame(draw)

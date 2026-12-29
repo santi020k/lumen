@@ -1,6 +1,7 @@
 import { createDotRandom } from '@santi020k/lumen-core/dot-model'
 
-import { hummingbird, landscape } from './dot-landscapes'
+import { landscape } from './dot-landscapes'
+import { birdSpan, hummingbird } from './hummingbird'
 import { samplePortrait } from './portrait-sampling'
 
 const tau = Math.PI * 2
@@ -15,6 +16,10 @@ export interface Point {
   size: number
   tone?: number
   wing?: number
+  pupil?: boolean
+  reach?: number
+  sun?: boolean
+  breeze?: number
 }
 
 const point = (x: number, y: number, size = 1): Point => ({ x, y, size })
@@ -86,6 +91,7 @@ export const particles = (width: number, height: number, face: Point[]) => {
   const span = Math.min(width, height * 1.65)
   const scale = Math.min(width * 0.91, height * 0.69)
   const title = lettering(mobile ? ['Lumen', 'Dots'] : ['Lumen Dots'], span * 0.81, height * 0.46, count * 0.58)
+  const birdDots = hummingbird(birdSpan(width, height), count)
   return Array.from({ length: count }, (_, i) => {
     const u = random()
     const v = random()
@@ -107,9 +113,17 @@ export const particles = (width: number, height: number, face: Point[]) => {
     const sample = face[i]
     const fallback = face.length ? point(0, 0, 0) : galaxy
     const head = sample
-      ? { ...sample, x: sample.x * scale, y: sample.y * scale, size: sample.size * scale * Math.sqrt(0.84 / count) }
+      ? {
+          ...sample,
+          // Only loose strands behind the ear move. Keep the face, jaw and neckline fixed.
+          breeze:
+            ease((sample.x - 0.13) / 0.3) * ease((0.5 - sample.y) / 0.16) * ease((sample.y + 0.47) / 0.18) * scale,
+          x: sample.x * scale,
+          y: sample.y * scale,
+          size: sample.size * scale * Math.sqrt(0.84 / count)
+        }
       : fallback
-    const bird = hummingbird(u, v, part, Math.min(width * 0.9, height * 0.81))
+    const bird = birdDots[i] ?? point(0, 0, 0)
     const mountains = landscape(u, v, part, width, scale)
     const wave = point((u - 0.5) * width, 0, 0.52 + random() ** 3 * 0.85)
     const thread = Math.floor(v * 16) / 16
