@@ -3,6 +3,7 @@ import { density, ease, lettering, type Point, particles, portrait } from './con
 import { followFlight } from './flight-progress'
 import { hoverMotion } from './hover-motion'
 import { birdSpan } from './hummingbird'
+import { skyOffsets } from './mountain-sky'
 import { sampleWord, wordmark } from './wordmark'
 
 const colors = [
@@ -154,6 +155,7 @@ export const mountStory = (root: HTMLElement) => {
       ctx.fillRect(-core, -core, core * 2, core * 2)
       ctx.globalAlpha = 1
     }
+    const sky = index === 4 || last === 4 ? skyOffsets(time, width, height) : []
     const hover = hoverMotion(time)
     const tipBeat = reduced ? 0 : hoverMotion(time - 0.034).beat
     const turn = 0.1 * Math.sin(time * 0.46)
@@ -225,7 +227,16 @@ export const mountStory = (root: HTMLElement) => {
           y = x * pitch + y * bank + span * hover.y
           x = horizontal + span * hover.x
         }
-        if (scene === 4 && pose.sun) y += span * 0.012 * Math.sin(time * 0.48)
+        if (scene === 4) {
+          if (pose.sun) y += span * 0.012 * Math.sin(time * 0.48)
+          if (pose.sky !== undefined) {
+            const offset = sky[pose.sky]
+            if (offset) {
+              x += offset.x
+              y += offset.y + (pose.flap ?? 0) * offset.beat
+            }
+          }
+        }
         if (scene === 7) {
           const nextX = x * turnCos - y * turnSin
           y = x * turnSin + y * turnCos

@@ -2,6 +2,7 @@ import { createDotRandom } from '@santi020k/lumen-core/dot-model'
 
 import { landscape } from './dot-landscapes'
 import { birdSpan, hummingbird } from './hummingbird'
+import { mountainSky } from './mountain-sky'
 import { samplePortrait } from './portrait-sampling'
 
 const tau = Math.PI * 2
@@ -18,6 +19,8 @@ export interface Point {
   wing?: number
   pupil?: boolean
   reach?: number
+  sky?: number
+  flap?: number
   sun?: boolean
   breeze?: number
 }
@@ -91,6 +94,7 @@ export const particles = (width: number, height: number, face: Point[]) => {
   const span = Math.min(width, height * 1.65)
   const scale = Math.min(width * 0.91, height * 0.69)
   const title = lettering(mobile ? ['Lumen', 'Dots'] : ['Lumen Dots'], span * 0.81, height * 0.46, count * 0.58)
+  const skyDot = mountainSky(width, height)
   const birdDots = hummingbird(birdSpan(width, height), count)
   return Array.from({ length: count }, (_, i) => {
     const u = random()
@@ -124,7 +128,8 @@ export const particles = (width: number, height: number, face: Point[]) => {
         }
       : fallback
     const bird = birdDots[i] ?? point(0, 0, 0)
-    const mountains = landscape(u, v, part, width, scale)
+    const terrain = landscape(u, v, part, width, scale)
+    const mountains = terrain.size ? terrain : skyDot()
     const wave = point((u - 0.5) * width, 0, 0.52 + random() ** 3 * 0.85)
     const thread = Math.floor(v * 16) / 16
     const orbitX = Math.cos(a) * (0.43 + 0.11 * thread)
