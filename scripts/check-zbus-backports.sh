@@ -6,8 +6,8 @@ set -euo pipefail
 
 database="${CARGO_HOME:-$HOME/.cargo}/advisory-db"
 for entry in \
-  zbus=abaab1112e34ec32bbfe04154295dabb9908014e \
-  zvariant=0079f752877d758853e38d08b3305107af94e220; do
+  zbus=c2bd6768ad005972731623b594a833429d00432b \
+  zvariant=8c9d1f1bb987d3d4398e5e607b0f77682209907f; do
   crate=${entry%%=*}
   reviewed=${entry#*=}
   if ! current=$(git --git-dir="$database/.git" rev-parse --verify --quiet "HEAD:crates/$crate"); then
