@@ -4,6 +4,18 @@
 
 ### Minor Changes
 
+- Customize Button motion timing, direction and colors with CSS variables and preview combinations in the docs mixer.
+
+- Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.
+
+- Coordinate fields and actions with five form presets and shared density settings. Compose responsive rows and labelled fields with the Astro and React form-controls entry points.
+
+- Add Orbit, Shine and Launch button variants with a traveling border, a diagonal highlight and a moving icon on hover or keyboard focus.
+
+- Add wave and iris Button fills for pointer hover and keyboard focus, with a static color change for reduced motion.
+
+- Add soft, dashed and raised Button variants and an optional pill shape across Astro, React, Web Components and Dioxus.
+
 - Adapt native banners and statistics to larger text, handle pasted international phone numbers and share Spanish phone labels. Improve wearable progress and status readability.
 
 - Add a multi-step React form recipe with optional local drafts, navigation protection and retry after a failed request.
@@ -36,6 +48,32 @@
 
 ### Patch Changes
 
+- Restore scrolling Android tab labels, distinguish disabled toggles and clarify SwiftUI radio indicators and tile layouts.
+
+- Share ButtonLink presets and common action groups across Astro and React. React ButtonLink now supports showArrow and newTab.
+
+- Reuse shared button sizes and variants in Astro and React starters and refresh their MCP examples.
+
+- Improve visual hierarchy across trees, lists, schedules and review panels. Clarify ratings, meters and filters, and give maps more space on small screens.
+
+- Make table headers, totals, sorted columns, and selected rows easier to scan. Align expanded details and loading placeholders, and give narrow tables more room for values.
+
+- Use shared form presets and labelled controls in Astro and React recipes and starter apps.
+
+- Refresh web chart headings, legends, value panels and data disclosures, and give stat cards and sparkline endpoints clearer emphasis.
+
+- Keep row labels visible when scrolling wide chart and heatmap tables. Tap to inspect line charts without selecting points during a swipe, and use Left Arrow to start at the last point.
+
+- Respect reduced motion on portraits and cover images, improve feedback on form controls and keep dashboard figures aligned on narrow screens.
+
+- Use TypeScript 7.1.2 to check new Vite, desktop and Expo projects. Keep TypeScript 6 available for Expo SDK 58.
+
+- Keep newer profile edits during saves in the native settings starters, restore small SwiftUI drafts with the scene and protect notebook saves from stale windows.
+
+- Keep customer records visible in resizable workspace panels and prevent the finance starter from overflowing after a narrow resize in WebKit.
+
+- Preserve opted-in draft answers when the page hides during a pending form submission so a failed send can be retried.
+
 - Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
 
 - Keep anchored dialogs within short windows when neither side of the trigger has room.
@@ -46,7 +84,13 @@
 
 - Polish modal transitions, glass lighting and title icons. Fade scroll edges in dialogs with persistent actions.
 
+- Protect saved notes during recovery, keep keyboard focus after removing items, and fix team invitations, local dates and typing shortcuts in the React starters.
+
 - Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
+
+- Resolve sibling TypeScript modules when installing React recipes such as recoverable-form in Next.js projects.
+
+- Restore unsaved Compose profile edits after activity recreation and explain setup and local storage in generated native settings projects.
 
 - Skip unrelated suggestions when a `lumen add` query is shorter than three characters.
 

@@ -2,7 +2,7 @@ import type { AstroIntegration } from 'astro'
 
 import { detailPath, isFeedEnabled, type ResolvedSiteConfig, type TemplateId, templatePath } from './site-config.ts'
 
-export type StarterRouteKind = 'page' | 'detail' | 'redirect' | 'feed'
+type StarterRouteKind = 'page' | 'detail' | 'redirect' | 'feed'
 
 export interface StarterRoute {
   pattern: string

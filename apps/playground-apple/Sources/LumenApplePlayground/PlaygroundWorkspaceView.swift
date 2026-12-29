@@ -1,3 +1,4 @@
+// cspell:words Ajustes demostración notas registro registros
 import LumenIcons
 import LumenUI
 import SwiftUI
@@ -20,6 +21,7 @@ struct PlaygroundWorkspaceView: View {
     @State private var saved = false
     @State private var spanish = false
     @State private var state = "success"
+    @State private var showsDemoControls = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.lumenTheme) private var theme
     @FocusState private var nameFocused: Bool
@@ -32,6 +34,13 @@ struct PlaygroundWorkspaceView: View {
     private var visibleRecords: [WorkspaceRecord] {
         guard state == "success" else { return [] }
         return records.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
+    }
+
+    private var recordCountLabel: String {
+        let count = visibleRecords.count
+        return spanish
+            ? "\(count) \(count == 1 ? "registro" : "registros")"
+            : "\(count) \(count == 1 ? "record" : "records")"
     }
 
     private var chartLabels: LumenChartLabels {
@@ -55,16 +64,40 @@ struct PlaygroundWorkspaceView: View {
     var body: some View {
         NavigationSplitView {
             VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                LumenButton(copy("Back to examples", "Volver a ejemplos"), intent: .quiet, action: onBack)
-                PlaygroundLanguageControl(spanish: $spanish)
+                HStack(spacing: LumenSpacing.sm) {
+                    LumenButton(copy("Back to examples", "Volver a ejemplos"), intent: .quiet, action: onBack)
+                        .keyboardShortcut("[", modifiers: .command)
+                    Spacer(minLength: LumenSpacing.sm)
+                    // Language and forced record states are demo-only, so they wait behind settings.
+                    LumenIconButton(
+                        name: .slidersHorizontal,
+                        label: .verbatim(spanish ? "Ajustes de demostración" : "Demo settings"),
+                        intent: showsDemoControls ? .secondary : .quiet,
+                        size: .sm
+                    ) {
+                        showsDemoControls.toggle()
+                    }
+                    .accessibilityAddTraits(showsDemoControls ? .isSelected : [])
+                    .accessibilityIdentifier("workspace-demo-settings")
+                    .help("Demo settings")
+                }
+                if showsDemoControls {
+                    PlaygroundDemoControls(isExpanded: $showsDemoControls) {
+                        PlaygroundLanguageControl(spanish: $spanish)
+                        LumenSegmentedControl(spanish ? "Estado de los registros" : "Record state", selection: $state, options: [
+                            LumenSelectionOption(spanish ? "Listo" : "Ready", value: "success"),
+                            LumenSelectionOption(spanish ? "Cargando" : "Loading", value: "loading"),
+                            LumenSelectionOption(spanish ? "Vacío" : "Empty", value: "empty"),
+                            LumenSelectionOption("Error", value: "error")
+                        ])
+                    }
+                }
                 LumenSearchField(spanish ? "Buscar registros" : "Search records", text: $query,
                                  clearLabel: spanish ? "Borrar búsqueda" : "Clear search")
-                LumenSegmentedControl(spanish ? "Estado de los registros" : "Record state", selection: $state, options: [
-                    LumenSelectionOption(spanish ? "Listo" : "Ready", value: "success"),
-                    LumenSelectionOption(spanish ? "Cargando" : "Loading", value: "loading"),
-                    LumenSelectionOption(spanish ? "Vacío" : "Empty", value: "empty"),
-                    LumenSelectionOption("Error", value: "error")
-                ])
+                if state == "success" {
+                    LumenText(.verbatim(recordCountLabel), variant: .caption, tone: .soft)
+                        .accessibilityIdentifier("workspace-record-count")
+                }
                 if visibleRecords.isEmpty {
                     placeholder
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -72,11 +105,23 @@ struct PlaygroundWorkspaceView: View {
                     List(visibleRecords, selection: $selection) { record in
                         NavigationLink(value: record.id) {
                             // Preserve the native selected-row foreground, including inactive windows.
-                            Text(LocalizedStringKey(record.name))
-                                .font(theme.textStyles.body)
+                            // Only records with a note need a second line.
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(LocalizedStringKey(record.name))
+                                    .font(theme.textStyles.body)
+                                if !record.note.isEmpty {
+                                    Text(verbatim: record.note)
+                                        .font(theme.textStyles.caption)
+                                        .lineLimit(1)
+                                        .opacity(0.7)
+                                        .accessibilityHidden(true)
+                                }
+                            }
+                            .padding(.vertical, 2)
                         }
                         .tag(record.id)
                     }
+                    .environment(\.defaultMinListRowHeight, 44)
                     // The rows keep native selection; the canvas replaces the system list background.
                     .scrollContentBackground(.hidden)
                     .accessibilityIdentifier("workspace-records")

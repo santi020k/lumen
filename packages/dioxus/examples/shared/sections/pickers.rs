@@ -10,7 +10,6 @@ use lumen_dioxus::prelude::*;
 pub fn PickersSection() -> Element {
     rsx! {
         section { style: "display: flex; flex-direction: column; gap: 24px;",
-            h2 { class: "ui-label", "Pickers" }
             DatesDemo {}
             FieldsDemo {}
             SelectionDemo {}

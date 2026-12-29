@@ -3,13 +3,21 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { lumenActionGroups, lumenButtonLinkPresets, lumenButtonPresets } from '@santi020k/lumen-core'
 import { strFromU8, unzipSync } from 'fflate'
 import { expect, test } from 'vitest'
 
+import { buttons, hero, links } from '../../../../examples/astro-starter/src/lib/buttons'
 import { astroThemesUrl, starterSetupCommands, starterTemplate } from '../../../../examples/astro-starter/src/lib/setup'
 import { appearanceModes, brandingModes, templateIds } from '../../../../examples/astro-starter/src/lib/site-config'
 import { starterThemes } from '../../../../examples/astro-starter/src/scripts/themes'
 import { buildAstroStarterArchive } from './astro-starter-archive'
+
+test('the standalone starter matches shared button and link presets on Lumen 7.1', () => {
+  expect(lumenActionGroups.hero).toMatchObject(hero)
+  expect(lumenButtonLinkPresets).toMatchObject(links)
+  expect(lumenButtonPresets).toMatchObject(buttons)
+})
 
 // Use the Git index independently of the download allowlist. New files must be
 // reviewed for inclusion, including binary assets that cannot go through ?raw.

@@ -17,6 +17,7 @@ import {
   ScrollReveal,
   VisuallyHidden
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons, lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import { featuredShowcaseProjects } from '../data/showcase'
 
@@ -34,7 +35,7 @@ const projects = featuredShowcaseProjects.map(project => ({
         <h2 id="showcase-title">Built with <em>Lumen.</em></h2>
       </div>
       <div class="home-head__aside">
-        <ButtonLink href="/community#showcase" showArrow variant="inline">See all projects</ButtonLink>
+        <ButtonLink {...linkPresets.more} href="/community#showcase">See all projects</ButtonLink>
       </div>
     </div>
   </ScrollReveal>
@@ -81,19 +82,17 @@ const projects = featuredShowcaseProjects.map(project => ({
       </p>
       <div class="home-showcase__buttons">
         <Button
+          {...buttons.iconOutline}
           aria-controls="home-showcase-rail"
           aria-disabled="true"
           aria-label="Previous project"
           data-home-showcase-prev
-          size="icon"
-          variant="outline"
         ><Icon decorative name="chevron-left" /></Button>
         <Button
+          {...buttons.iconOutline}
           aria-controls="home-showcase-rail"
           aria-label="Next project"
           data-home-showcase-next
-          size="icon"
-          variant="outline"
         ><Icon decorative name="chevron-right" /></Button>
       </div>
     </footer>
@@ -293,9 +292,9 @@ const projects = featuredShowcaseProjects.map(project => ({
     .home-showcase .home-head__aside :global(a) { font-size: .875rem; }
 
     .home-showcase :global(.home-showcase__grid) {
-      --shot-width: min(76cqw, max(10rem, calc((100svh - 18.5rem) * 390 / 844)));
+      --shot-width: min(82vw, max(10rem, calc((100svh - 9rem) * 390 / 844)));
       display: flex;
-      gap: .875rem;
+      gap: .625rem;
       overflow-x: auto;
       overscroll-behavior-inline: contain;
       margin: 1rem -1rem 0;
@@ -342,14 +341,20 @@ const projects = featuredShowcaseProjects.map(project => ({
       height: 2.75rem;
       border-radius: 50%;
     }
-    .home-showcase__buttons :global([aria-disabled="true"]) { opacity: .45; }
+    .home-showcase__buttons :global(button[aria-disabled="false"]) {
+      color: hsl(var(--brand));
+      background: hsl(var(--brand-soft));
+      border-color: hsl(var(--brand) / .25);
+    }
+    .home-showcase__buttons :global([aria-disabled="true"]) { opacity: .55; }
     .home-showcase__position {
       position: absolute;
-      top: calc(100% + .75rem);
+      top: calc(100% + .25rem);
       left: 50%;
       transform: translateX(-50%);
       margin: 0;
       font: .75rem var(--ui-font-mono, monospace);
+      font-variant-numeric: tabular-nums;
       color: hsl(var(--ink-muted));
     }
   }

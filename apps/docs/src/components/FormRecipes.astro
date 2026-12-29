@@ -1,0 +1,194 @@
+---
+import {
+  Button,
+  Card,
+  Collapsible,
+  Form,
+  FormActions,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTrigger
+} from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
+import { lumenActionGroups as groups, lumenFormPresets } from '@santi020k/lumen-core'
+
+import CodeBlock from './CodeBlock.astro'
+import Account from './form-recipes/Account.astro'
+import Billing from './form-recipes/Billing.astro'
+import Contact from './form-recipes/Contact.astro'
+import Edit from './form-recipes/Edit.astro'
+import Newsletter from './form-recipes/Newsletter.astro'
+import Profile from './form-recipes/Profile.astro'
+import Rename from './form-recipes/Rename.astro'
+import Search from './form-recipes/Search.astro'
+import Shipping from './form-recipes/Shipping.astro'
+import Steps from './form-recipes/Steps.astro'
+
+const sources = import.meta.glob<string>('./form-recipes/*.astro', { eager: true, query: '?raw', import: 'default' })
+const recipes = [
+  {
+    Component: Profile,
+    title: 'Profile settings',
+    description:
+      'FieldRow wraps separate controls as space runs out. FormSection keeps the heading and description together.',
+    code: sources['./form-recipes/Profile.astro']
+  },
+  {
+    Component: Billing,
+    title: 'Billing and payment',
+    description:
+      'FieldGroup joins related values in one frame. Two half spans share a line. ChoiceList groups the payment options.',
+    code: sources['./form-recipes/Billing.astro']
+  },
+  {
+    Component: Shipping,
+    title: 'Shipping address',
+    description: 'Three columns fit wide forms and wrap inside a sidebar.',
+    code: sources['./form-recipes/Shipping.astro']
+  },
+  {
+    Component: Account,
+    title: 'Sign in and registration',
+    description: 'Tabs keep the two forms independent. PasswordField handles visibility.',
+    code: sources['./form-recipes/Account.astro']
+  },
+  {
+    Component: Contact,
+    title: 'Contact',
+    description: 'Place labels inside the fields and keep the message on its own line.',
+    code: sources['./form-recipes/Contact.astro']
+  },
+  {
+    Component: Search,
+    title: 'Search and filters',
+    description: 'InputGroup joins the search icon to its input. A reset button clears both filters.',
+    code: sources['./form-recipes/Search.astro']
+  },
+  {
+    Component: Newsletter,
+    title: 'Newsletter signup',
+    description: 'A rounded email field and a matching submit button work in a narrow column.',
+    code: sources['./form-recipes/Newsletter.astro']
+  },
+  {
+    Component: Edit,
+    title: 'Inline editing',
+    description: 'InlineEdit handles editing, saving and cancelling a single value.',
+    code: sources['./form-recipes/Edit.astro']
+  },
+  {
+    Component: Rename,
+    title: 'Dialog form',
+    description: 'DialogForm keeps the action inside the dialog. Press Escape to close it.',
+    code: sources['./form-recipes/Rename.astro']
+  },
+  {
+    Component: Steps,
+    title: 'Multi-step setup',
+    description: 'Review the workspace name before confirming. Go back to edit it without losing the value.',
+    code: sources['./form-recipes/Steps.astro']
+  }
+]
+
+const looks = {
+  default: 'Outlined fields, solid primary and outlined secondary actions.',
+  soft: 'Tinted fields and a soft secondary action.',
+  minimal: 'Underlined fields and a ghost secondary action.',
+  elevated: 'Inset fields, a raised primary action and an outlined secondary action.',
+  rounded: 'Rounded soft fields and pill buttons.'
+}
+
+const example = (preset: string) => `---\nimport { Button, Form, FormActions } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'\n---
+
+<Form preset="${preset}" density="comfortable" method="dialog">
+  <TextField label="Workspace" name="workspace" value="Studio" required />
+  <FormActions>
+    <Button {...groups.edit.discard}>Reset</Button>
+    <Button {...groups.edit.save}>Save changes</Button>
+  </FormActions>
+</Form>`
+---
+
+<section class="docs-section mt-10 space-y-5" aria-labelledby="form-presets" data-form-examples>
+  <div class="docs-section-heading">
+    <h2 class="text-2xl font-bold text-ink" id="form-presets">Form presets</h2>
+    <p class="max-w-3xl text-sm/7 text-ink-soft">
+      Choose a preset once for the whole form. Leave it out to follow the theme.
+      Override the fields with <code>fieldVariant</code> or choose a specific button variant such as <code>ghost</code>.
+    </p>
+  </div>
+  <Tabs initialValue="default">
+    <TabsList aria-label="Form preset" class="flex-wrap">
+      {lumenFormPresets.map(preset => <TabsTrigger class="max-sm:px-2" value={preset}>{preset}</TabsTrigger>)}
+    </TabsList>
+    {lumenFormPresets.map(preset => (
+      <TabsPanel value={preset}>
+        <Card class="space-y-4">
+          <p class="text-sm text-ink-soft">{looks[preset]}</p>
+          <Form preset={preset} density="comfortable" method="dialog">
+            <TextField label="Workspace" name="workspace" value="Studio" required />
+            <FormActions>
+              <Button {...groups.edit.discard}>Reset</Button>
+              <Button {...groups.edit.save}>Save changes</Button>
+            </FormActions>
+          </Form>
+          <CodeBlock code={example(preset)} lang="astro" title={`${preset} preset`} />
+        </Card>
+      </TabsPanel>
+    ))}
+  </Tabs>
+  <p class="text-sm/7 text-ink-soft">
+    Set <code>density</code> to <code>compact</code>, <code>comfortable</code> or <code>spacious</code> to size controls and gaps together.
+    React uses the same props and the <code>@santi020k/lumen-react/form-controls</code> entry.
+    Web Components use <code>data-ui-form-preset</code> and <code>data-ui-density</code> on the form.
+  </p>
+</section>
+
+<section class="docs-section mt-10 space-y-5" aria-labelledby="form-recipes" data-form-examples>
+  <div class="docs-section-heading">
+    <h2 class="text-2xl font-bold text-ink" id="form-recipes">Form groups and recipes</h2>
+    <p class="max-w-3xl text-sm/7 text-ink-soft">
+      Use TextField, SelectField and TextareaField for built-in labels, hints and errors. Reach for Field when you need custom content.
+      These examples stay on this page. Use sample values and replace <code>method="dialog"</code> with your own submission handler in production.
+    </p>
+  </div>
+  {recipes.map(({ Component, title, description, code }, index) => (
+    <Collapsible open={index === 0}>
+      <summary>{title}</summary>
+      <div class="space-y-5 py-4">
+        <p class="text-sm/7 text-ink-soft">{description}</p>
+        <Card><Component /></Card>
+        {code && <CodeBlock code={code} lang="astro" title={title} />}
+      </div>
+    </Collapsible>
+  ))}
+</section>
+
+<script>
+  for (const examples of document.querySelectorAll('[data-form-examples]')) {
+    examples.addEventListener('submit', event => {
+      const form = event.target
+
+      if (!(form instanceof HTMLFormElement) || form.closest('dialog') || event.defaultPrevented) return
+
+      event.preventDefault()
+      let status = form.querySelector('[data-example-status]')
+
+      if (!status) {
+        status = document.createElement('p')
+        status.setAttribute('role', 'status')
+        status.setAttribute('data-example-status', '')
+        form.append(status)
+        const message = status
+        const clear = () => message.replaceChildren()
+
+        form.addEventListener('input', clear)
+        form.addEventListener('reset', clear)
+      }
+      status.textContent = 'The form is valid. Nothing was sent.'
+    })
+  }
+</script>

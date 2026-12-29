@@ -39,7 +39,7 @@ fn describe(detail: &ChartDatumActivation) -> String {
 pub fn ChartsSection() -> Element {
     rsx! {
         section { style: "display: flex; flex-direction: column; gap: 24px;",
-            h2 { class: "ui-label", "Charts" }
+            h3 { class: "ui-label", "Charts" }
             ScopedChartThemes {}
             SeriesChartsDemo {}
             ExtendedChartsDemo {}

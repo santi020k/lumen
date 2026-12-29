@@ -401,8 +401,9 @@ Claude Code uses the package's stdio configuration and the repository marketplac
    `lumen_get_native_components` with `detail: "usage"`.
 4. Reuse project defaults and the merged imports. Fetch `deferred` names when needed. For an
    existing app, `lumen_get_project` gives more detail on root attributes, runtime setters and
-   variants. React batches include the props of related parts and a shared map of referenced
-   types. Consult a contract's `typesFile` only for types the batch leaves out.
+   variants. React batches include related parts and their props. The shared type
+   map covers requested components and the parts their examples render. To expand another part’s
+   types, include its name in the request or consult its `typesFile`.
 5. Use `lumen_get_recipe` for a matching starter, `lumen_get_tokens` for custom styling and
    `lumen_search_icons` with `framework` for missing icons. Write the screen before requesting
    source for a specific unresolved detail.

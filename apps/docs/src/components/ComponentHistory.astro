@@ -1,5 +1,6 @@
 ---
 import { Button, Collapsible, Link } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 ---
 
 <div class="library" data-component-history hidden>
@@ -7,7 +8,7 @@ import { Button, Collapsible, Link } from '@santi020k/lumen-astro'
     <Collapsible data-collection={index === 0 ? 'favorites' : 'recent'}>
       <summary>{label} <span data-count></span></summary>
       <nav aria-label={label}></nav>
-      {index === 1 && <Button size="sm" variant="ghost" data-clear-history>Clear history</Button>}
+      {index === 1 && <Button {...buttons.compactGhost} data-clear-history>Clear history</Button>}
     </Collapsible>
   ))}
   <template><Link href="/docs/components" /></template>

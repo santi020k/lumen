@@ -11,51 +11,46 @@ import { StyleSheet, View } from 'react-native'
 
 interface DemoControlsProps {
   children: ReactNode
-  /** Collapse the controls behind a quiet disclosure, for harnesses that only exercise edge states. */
+  /** Start collapsed, for harnesses that only exercise edge states. Every demo can still be collapsed. */
   collapsible?: boolean
   title?: string
 }
 
 /**
  * Quiet state controls under a parity demo. The demonstrated component leads; its states follow under a
- * hairline: segmented choices for enumerations, checkboxes for booleans, then small secondary actions,
- * never a stack of full-width primary buttons.
+ * hairline in one disclosure, so every demo collapses its controls the same way: segmented choices for
+ * enumerations, checkboxes for booleans, then small secondary actions, never a stack of full-width
+ * primary buttons. Controls start open unless `collapsible` asks for a closed start.
  */
 export const DemoControls = ({
   children,
   collapsible = false,
-  title = 'Demo states'
+  title = 'Demo controls'
 }: DemoControlsProps): ReactElement => {
   const theme = useLumenTheme()
-  const [expanded, setExpanded] = useState(false)
-
-  const controls = (
-    <View style={{ columnGap: theme.spacing.lg, flexDirection: 'row', flexWrap: 'wrap', rowGap: theme.spacing.xs }}>
-      {children}
-    </View>
-  )
-
-  if (collapsible) {
-    return (
-      <LumenDisclosure expanded={expanded} onExpandedChange={setExpanded} title={title}>
-        {controls}
-      </LumenDisclosure>
-    )
-  }
+  const [expanded, setExpanded] = useState(!collapsible)
 
   return (
     <View
       style={{
         borderTopColor: theme.colors.line,
         borderTopWidth: StyleSheet.hairlineWidth,
-        gap: theme.spacing.xs,
-        paddingTop: theme.spacing.md
+        paddingTop: theme.spacing.sm
       }}
     >
-      <LumenText tone="muted" variant="caption">
-        {title}
-      </LumenText>
-      {controls}
+      <LumenDisclosure expanded={expanded} onExpandedChange={setExpanded} title={title}>
+        <View
+          style={{
+            columnGap: theme.spacing.lg,
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            paddingTop: theme.spacing.xs,
+            rowGap: theme.spacing.sm
+          }}
+        >
+          {children}
+        </View>
+      </LumenDisclosure>
     </View>
   )
 }

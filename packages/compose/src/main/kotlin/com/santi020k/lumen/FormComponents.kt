@@ -56,6 +56,7 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import kotlin.math.roundToInt
 
 data class LumenSearchFieldState(val showClearAction: Boolean) {
     companion object {
@@ -84,6 +85,10 @@ internal fun lumenSwitchUncheckedPalette(colors: LumenColorPalette): LumenSwitch
  * Pass localized [onLabel] and [offLabel] to expose the current state as text. TalkBack then
  * announces each change while the row keeps focus; without them, it reads the platform's own
  * on/off wording on focus but stays silent when the switch changes.
+ *
+ * [appearance] changes only how the switch is drawn: [LumenToggleAppearance.Compact] draws a smaller
+ * switch beside a regular-weight label, and [LumenToggleAppearance.Icon] marks the thumb with a check
+ * or an x, so the state doesn't rely on color alone. The row stays at least 48 dp tall.
  */
 @Composable
 fun LumenToggle(
@@ -95,17 +100,19 @@ fun LumenToggle(
     showLabel: Boolean = true,
     enabled: Boolean = true,
     onLabel: String? = null,
-    offLabel: String? = null
+    offLabel: String? = null,
+    appearance: LumenToggleAppearance = LumenToggleAppearance.Standard
 ) {
     val colors = LocalLumenTheme.current.colors
     val widthModifier = if (showLabel) Modifier.fillMaxWidth() else Modifier
     val stateLabel = if (checked) onLabel else offLabel
     val unchecked = lumenSwitchUncheckedPalette(colors)
+    val compact = appearance == LumenToggleAppearance.Compact
 
     Row(
         modifier = modifier
             .then(widthModifier)
-            .heightIn(min = LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight)
+            .heightIn(min = if (compact) LumenMinTouchTarget else LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight)
             .toggleable(
                 value = checked,
                 enabled = enabled,
@@ -118,7 +125,7 @@ fun LumenToggle(
                 if (!showLabel) contentDescription = label
                 if (stateLabel != null) stateDescription = stateLabel
             },
-        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Lg),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) LumenSpacing.Md else LumenSpacing.Lg),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showLabel) {
@@ -129,7 +136,11 @@ fun LumenToggle(
                 Text(
                     text = label,
                     color = colors.ink,
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                    style = if (compact) {
+                        MaterialTheme.typography.bodyMedium
+                    } else {
+                        MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+                    }
                 )
                 if (description != null) {
                     Text(text = description, color = colors.inkMuted, style = MaterialTheme.typography.bodySmall)
@@ -139,7 +150,20 @@ fun LumenToggle(
         Switch(
             checked = checked,
             onCheckedChange = null,
-            modifier = Modifier.clearAndSetSemantics {},
+            modifier = Modifier
+                .clearAndSetSemantics {}
+                .then(if (compact) Modifier.lumenScaledLayout(LumenCompactSwitchScale) else Modifier),
+            thumbContent = if (appearance == LumenToggleAppearance.Icon) {
+                {
+                    LumenGlyph(
+                        if (checked) LumenChromeIcons.Check else LumenChromeIcons.X,
+                        SwitchDefaults.IconSize,
+                        if (checked) colors.brandSolid else unchecked.track
+                    )
+                }
+            } else {
+                null
+            },
             enabled = enabled,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = colors.onBrand,
@@ -149,6 +173,22 @@ fun LumenToggle(
                 uncheckedBorderColor = unchecked.border
             )
         )
+    }
+}
+
+/** The compact switch draws at three quarters of Material's 52 × 32 dp. */
+internal const val LumenCompactSwitchScale: Float = 0.75f
+
+/** Draws and measures the content at [scale], so the scaled control takes only its drawn size. */
+private fun Modifier.lumenScaledLayout(scale: Float): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val width = (placeable.width * scale).roundToInt()
+    val height = (placeable.height * scale).roundToInt()
+    layout(width, height) {
+        placeable.placeWithLayer((width - placeable.width) / 2, (height - placeable.height) / 2) {
+            scaleX = scale
+            scaleY = scale
+        }
     }
 }
 

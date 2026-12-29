@@ -11,7 +11,3 @@ description = "Native GPUI desktop playground for previewing all 10 Lumen preset
 gpui-kit = "1.0"
 lumen-gpui-theme = { path = "../..", features = ["fonts", "icons"] }
 serde_json = "1"
-
-[patch.crates-io]
-# RUSTSEC-2026-0724. Remove when the Linux backend uses a fixed zbus.
-zbus = { path = "../../../../vendor/zbus/zbus-5.19.0" }

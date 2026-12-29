@@ -1,0 +1,55 @@
+---
+import { Card, CardContent } from '@santi020k/lumen-astro'
+import {
+  ColorScale,
+  DataLegend,
+  GaugeChart,
+  MetricComparisonCard,
+  ProgressRing,
+  RadarChart,
+  SlopeChart,
+  Treemap,
+  WaffleChart
+} from '@santi020k/lumen-astro/summary-charts'
+
+import {
+  chartDemoComparisons,
+  summarySources as sources,
+  summaryReviews,
+  summaryStops,
+  summaryTeams as teams
+} from '../lib/chart-demo-data'
+---
+<section aria-labelledby="summary-charts">
+  <h2 id="summary-charts">Astro summary charts</h2>
+  <p>Import these components from <code>@santi020k/lumen-astro/summary-charts</code>. They render without client JavaScript.</p>
+  <div class="summary-grid">
+    <Card><CardContent><WaffleChart label="Acquisition per 100 visits" data={sources} /></CardContent></Card>
+    <Card><CardContent><SlopeChart label="Team scores" beforeLabel="Q1" afterLabel="Q2" data={teams} /></CardContent></Card>
+    <Card><CardContent><RadarChart label="Current team scores" data={chartDemoComparisons} /></CardContent></Card>
+    <Card><CardContent><Treemap label="Traffic by source" data={sources} /></CardContent></Card>
+    <Card><CardContent>
+      <div class="readings">
+        <GaugeChart label="On-time delivery" value={86} />
+        <ProgressRing label="Reviews complete" value={18} max={24} tone="series-2" />
+      </div>
+    </CardContent></Card>
+    <MetricComparisonCard label="Completed reviews" value={18} previous={14} previousLabel="Last week" better="higher">
+      <DataLegend label="Reviews by team" orientation="horizontal" data={summaryReviews} />
+    </MetricComparisonCard>
+    <Card><CardContent>
+      <ColorScale label="Response time" stops={summaryStops} />
+    </CardContent></Card>
+  </div>
+</section>
+<style>
+  section { margin-block-start: 2rem; }
+  p { margin-block: 0.5rem 1.25rem; overflow-wrap: anywhere; }
+  .summary-grid, .readings {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    align-items: start;
+  }
+  .readings { align-items: end; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+</style>

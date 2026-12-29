@@ -101,7 +101,7 @@ jobs:
           node scripts/check-approved-release-revision.mjs
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
+        uses: santi020k/quality/actions/setup-pnpm@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
         with:
           cache-save: default-branch
           node-version: ${{ env.NODE_VERSION }}
@@ -185,7 +185,7 @@ jobs:
 
       # Wrangler uploads the site; jsdom parses pages in the live checks. No workspace build runs here.
       - name: Set up the lockfile-pinned deployment tools
-        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
+        uses: santi020k/quality/actions/setup-pnpm@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
         with:
           install-ignore-scripts: "true"
           cache-save: default-branch

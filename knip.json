@@ -115,6 +115,7 @@
         "src/index.ts",
         "src/cli.ts",
         "src/build-report-plugin.ts",
+        "styles/summary-charts.css",
         "bin/*.mjs",
         "templates/react/recoverable-form/src/lumen/recoverable-form.tsx",
         "templates/react/operational-records/src/lumen/records-workspace.css",

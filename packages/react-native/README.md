@@ -1152,6 +1152,88 @@ localized messages. Expanded data stays scrollable within the card.
 ]} />
 ```
 
+### Summary charts
+
+Import the nine summary charts from `@santi020k/lumen-react-native/summary-charts`. They use the
+same models as the Astro components, draw with `react-native-svg` and read the theme's chart and
+semantic colors.
+
+```tsx
+import {
+  LumenColorScale,
+  LumenDataLegend,
+  LumenGaugeChart,
+  LumenMetricComparisonCard,
+  LumenProgressRing,
+  LumenRadarChart,
+  LumenSlopeChart,
+  LumenTreemap,
+  LumenWaffleChart
+} from '@santi020k/lumen-react-native/summary-charts'
+import { useLumenTheme } from '@santi020k/lumen-react-native'
+
+const channels = [
+  { label: 'Search', value: 48 },
+  { label: 'Direct', value: 32 },
+  { label: 'Referral', value: 20 }
+]
+
+export function TrafficSummary() {
+  const theme = useLumenTheme()
+
+  return (
+    <>
+      <LumenWaffleChart label="Visits per 100" data={channels} />
+      <LumenTreemap label="Traffic sources" data={channels} />
+      <LumenDataLegend label="Visits" data={channels} orientation="horizontal" />
+      <LumenSlopeChart
+        label="Weekly visits"
+        data={[
+          { label: 'Search', before: 38, after: 48 },
+          { label: 'Direct', before: 42, after: null }
+        ]}
+      />
+      <LumenRadarChart
+        label="Review scores"
+        max={5}
+        data={[
+          { label: 'Speed', value: 4 },
+          { label: 'Quality', value: 5 },
+          { label: 'Cost', value: 3 }
+        ]}
+      />
+      <LumenColorScale
+        label="Load"
+        stops={[
+          { label: 'Low', color: theme.colors.success },
+          { label: 'High', color: theme.colors.danger }
+        ]}
+      />
+      <LumenGaugeChart label="Storage used" value={64} />
+      <LumenProgressRing label="Completed" value={18} max={24} />
+      <LumenMetricComparisonCard label="Reviews" value={18} previous={14} previousLabel="Last week" better="higher" />
+    </>
+  )
+}
+```
+
+- `LumenWaffleChart` gives each part whole cells out of 100. A `total` above the sum leaves unfilled
+  cells and adds a `remainderLabel` entry. `LumenTreemap` sizes tiles by positive value and numbers
+  them to a list with each exact value and share.
+- `LumenSlopeChart` puts both columns on one domain. Pass `null` for a missing endpoint; it shows
+  `labels.notAvailable` and draws no line. A `domain` that would clip a value is invalid.
+- `LumenRadarChart` needs three or more finite values. It clamps the plot to the range from zero to
+  `max` (default 100), and the numbered list keeps the exact values.
+- `LumenDataLegend` accepts numbers, strings and missing values. `LumenColorScale` spaces two or
+  more stops evenly. Its colors are native color strings, not CSS variables.
+- `LumenGaugeChart` and `LumenProgressRing` default to 0–100, clamp the value and announce it as a
+  progress bar. Pass `formatValue` for a reading in the original units. Invalid ranges announce
+  `unavailableLabel`.
+- `LumenMetricComparisonCard` renders a `LumenStat` with the signed difference from `previous`.
+  Set `better` to `higher` or `lower` to color the difference. A zero difference shows `unchangedLabel` without a direction arrow.
+- Waffle and slope charts show translated `labels.empty` and `labels.invalidData` states. Radar,
+  treemap and color scale charts take `emptyLabel`.
+
 ## Consumer composition recipes
 
 See [consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md) for static React icons, responsive
@@ -2085,3 +2167,26 @@ the editor open after a rejected save. Closing the editor discards its local dra
 
 All three components accept a `locale` such as `es-CO` for the built-in English and Spanish
 labels. Pass label overrides for additional languages.
+
+## Control appearances
+
+Pass `appearance` to adjust the presentation of a control without changing its selection or event model.
+Existing calls can omit it. Empty enabled checkboxes and radio buttons now use a stronger outline.
+
+| Control               | Appearances                                                            |
+| --------------------- | ---------------------------------------------------------------------- |
+| LumenCheckbox         | solid, tinted, outlined, compact, rounded, circular, card, descriptive |
+| LumenRadioGroup       | ring, solid, trailing, row, tile, icon, horizontal                     |
+| LumenTabs             | track, underline, pill, icons, iconLabel, badge, fill                  |
+| LumenSegmentedControl | compact, fill, icons                                                   |
+| LumenToggle           | standard, compact, icon                                                |
+| LumenToggleGroup      | connected, separated, pill                                             |
+| LumenSlider           | continuous, stepped, labeled                                           |
+| LumenRating           | stars, hearts, numbers                                                 |
+| LumenTextField        | outlined, filled, minimal                                              |
+
+Supply an `icon` and a `label` on each icon option. Icon-only tabs keep the accessible name and
+fall back to text for a missing graphic. Set `badge` on each option to show a count in badge tabs.
+Use `description` to explain a selectable checkbox card or descriptive row. Horizontal radio groups
+wrap when space is limited.
+Use underline tabs for page navigation and a filled track for switching local views.

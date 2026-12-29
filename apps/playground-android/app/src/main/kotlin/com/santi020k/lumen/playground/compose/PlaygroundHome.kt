@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
@@ -219,6 +220,7 @@ internal fun HomeScreen(
     }
 }
 
+/** The one place the brand appears: the mark, the product name and the release it shows. */
 @Composable
 private fun HomeHeader() {
     Row(
@@ -228,13 +230,16 @@ private fun HomeHeader() {
     ) {
         PlaygroundMark(size = 32.dp)
         LumenText("Lumen Studio", modifier = Modifier.weight(1f), variant = LumenTextVariant.Label)
-        LumenBadge("Lumen ${playgroundLumenVersion.substringBefore('.')}", tone = LumenBadgeTone.Neutral)
+        LumenBadge(PlaygroundReleaseMark, tone = LumenBadgeTone.Accent)
     }
 }
 
+/** Below this width the hero actions stack at full width instead of wrapping unevenly. */
+internal val HomeHeroStackedActionsWidth = 480.dp
+
 /**
- * The wordmark over a live preview of the latest experiment. Tapping the card or Start creating
- * opens Create with a confirming haptic; the preview owns its own reduced-motion handling.
+ * A live preview of the latest experiment, labeled with its effect. Tapping the card or Start
+ * creating opens Create with a confirming haptic; the preview owns its own reduced-motion handling.
  */
 @Composable
 private fun HomeHero(onCreate: () -> Unit, onExplore: () -> Unit, onBrowse: () -> Unit) {
@@ -256,27 +261,52 @@ private fun HomeHero(onCreate: () -> Unit, onExplore: () -> Unit, onBrowse: () -
                 Row(
                     modifier = Modifier.padding(LumenSpacing.Md)
                         .background(LocalLumenTheme.current.colors.surface, RoundedCornerShape(16.dp))
-                        .padding(LumenSpacing.Md),
+                        .padding(horizontal = LumenSpacing.Md, vertical = LumenSpacing.Sm),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
                 ) {
-                    LumenBadge(PlaygroundReleaseMark, tone = LumenBadgeTone.Accent)
-                    LumenText("Lumen", variant = LumenTextVariant.Label)
-                    LumenText(effectName(StudioRecipe.parse(latest).effect), tone = LumenTextTone.Soft)
+                    LumenIcon(LumenIcons.Sparkles, contentDescription = null, size = LumenIconSize.Sm)
+                    LumenText(effectName(StudioRecipe.parse(latest).effect), variant = LumenTextVariant.Label)
                 }
             }
         }
-        FlowRow(
-            modifier = Modifier.padding(top = LumenSpacing.Sm),
-            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
-        ) {
-            LumenButton(onClick = openCreate) { Text(tr("Start creating", "Empieza a crear")) }
-            LumenButton(onClick = onExplore, intent = LumenButtonIntent.Secondary) {
-                Text(tr("Explore studios", "Explorar estudios"))
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = LumenSpacing.Sm)) {
+            val create: @Composable (Modifier) -> Unit = { modifier ->
+                LumenButton(onClick = openCreate, modifier = modifier) { Text(tr("Start creating", "Empieza a crear")) }
             }
-            LumenButton(onClick = onBrowse, intent = LumenButtonIntent.Quiet) {
-                Text(tr("Browse components", "Ver componentes"))
+            val explore: @Composable (Modifier) -> Unit = { modifier ->
+                LumenButton(onClick = onExplore, modifier = modifier, intent = LumenButtonIntent.Secondary) {
+                    Text(tr("Explore studios", "Explorar estudios"))
+                }
+            }
+            val browse: @Composable (Modifier) -> Unit = { modifier ->
+                LumenButton(onClick = onBrowse, modifier = modifier, intent = LumenButtonIntent.Quiet) {
+                    Text(tr("Browse components", "Ver componentes"))
+                }
+            }
+            if (maxWidth < HomeHeroStackedActionsWidth) {
+                // Keep the primary action prominent. Let the other actions wrap at larger text sizes.
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                    create(Modifier.fillMaxWidth())
+                    if (maxWidth >= 336.dp * LocalDensity.current.fontScale) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                            explore(Modifier.weight(1f))
+                            browse(Modifier.weight(1f))
+                        }
+                    } else {
+                        explore(Modifier.fillMaxWidth())
+                        browse(Modifier.fillMaxWidth())
+                    }
+                }
+            } else {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+                    verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+                ) {
+                    create(Modifier)
+                    explore(Modifier)
+                    browse(Modifier)
+                }
             }
         }
     }

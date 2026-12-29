@@ -32,9 +32,13 @@
     font: inherit;
     font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
+    /* Motion tokens time every state change both ways, so leaving hover or focus settles at the
+       same pace it arrived and motion intensity tunes it. */
     transition:
-      border-color 160ms ease,
-      box-shadow 160ms ease;
+      background-color var(--ui-duration-fast) var(--ui-ease),
+      border-color var(--ui-duration-fast) var(--ui-ease),
+      box-shadow var(--ui-duration) var(--ui-ease),
+      opacity var(--ui-duration-fast) var(--ui-ease);
   }
 }
 
@@ -79,27 +83,45 @@
 }
 
 @layer lumen.components {
-  .ui-select:disabled {
+  .ui-select:is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
     opacity: 0.55;
   }
 }
 
 @layer lumen.components {
-  .ui-select:not(
-    :disabled,
-    [aria-disabled="true"],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible,
-    [aria-expanded="true"]
-  ):hover {
-    --_ui-field-edge: var(
-      --ui-field-border-color,
-      var(--_ui-field-hover-edge, color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%))
-    );
+  .ui-select[aria-busy="true"] {
+    cursor: progress;
+  }
+}
 
-    border-color: var(--_ui-field-frame, var(--_ui-field-edge));
+@layer lumen.components {
+  @media (hover: hover) {
+    .ui-select:not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover {
+      --_ui-field-edge: var(
+        --ui-field-border-color,
+        var(--_ui-field-hover-edge, color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%))
+      );
+
+      border-color: var(--_ui-field-frame, var(--_ui-field-edge));
+    }
+  }
+}
+
+@layer lumen.components {
+  .ui-select:not(:disabled, [aria-disabled="true"]):active {
+    background-color: color-mix(
+      in srgb,
+      hsl(var(--surface-muted)) 55%,
+      var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))))
+    );
   }
 }
 
@@ -329,7 +351,7 @@
 }
 
 @layer lumen.components {
-  .ui-select:disabled {
+  .ui-select:is(:disabled, [aria-disabled="true"]) {
     background-color: hsl(var(--surface-muted));
     box-shadow: none;
   }
@@ -586,7 +608,7 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant], [data-ui-form-preset]) to ([data-ui-field-variant]) {
     .ui-select {
       --_ui-field-bg: initial;
       --_ui-field-rest-edge: initial;
@@ -627,7 +649,9 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant="underline"], [data-ui-form-preset="minimal"]:not([data-ui-field-variant])) to (
+    [data-ui-field-variant]
+  ) {
     .ui-select {
       --_ui-field-bg: transparent;
       --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
@@ -681,7 +705,11 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+  @scope (
+    [data-ui-field-variant="soft"],
+    [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+    [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+  ) to ([data-ui-field-variant]) {
     .ui-select {
       --_ui-field-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
       --_ui-field-hover-bg: color-mix(in srgb, hsl(var(--brand-soft)) 55%, hsl(var(--surface-strong)));
@@ -694,7 +722,11 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+  @scope (
+    [data-ui-field-variant="soft"],
+    [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+    [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+  ) to ([data-ui-field-variant]) {
     .ui-select {
       --_ui-field-frame: transparent;
     }
@@ -702,7 +734,11 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+  @scope (
+    [data-ui-field-variant="soft"],
+    [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+    [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+  ) to ([data-ui-field-variant]) {
     .ui-select:not(:disabled, :focus-visible, [aria-expanded="true"], .ui-input-group > *):hover {
       --_ui-field-bg: var(--_ui-field-hover-bg);
     }
@@ -710,7 +746,18 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant="inset"]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-form-preset="rounded"]:not([data-ui-field-variant])) to ([data-ui-field-variant]) {
+    .ui-select {
+      --_ui-field-radius: 999px;
+      --_ui-field-padding: max(1rem, var(--ui-density-control-padding, 0.75rem));
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="inset"], [data-ui-form-preset="elevated"]:not([data-ui-field-variant])) to (
+    [data-ui-field-variant]
+  ) {
     .ui-select {
       --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
       --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 45%, hsl(var(--line)));
@@ -729,7 +776,11 @@
 
 @layer lumen.components {
   @media (prefers-contrast: more), (forced-colors: active) {
-    @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    @scope (
+      [data-ui-field-variant="soft"],
+      [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+      [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+    ) to ([data-ui-field-variant]) {
       .ui-select {
         --_ui-field-frame: initial;
       }

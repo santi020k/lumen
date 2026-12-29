@@ -24,6 +24,7 @@ import {
   Table,
   TableCell
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 interface Metric {
   change: string
@@ -123,7 +124,7 @@ const initials = (name: string): string =>
       <Icon decorative name="shield-check" />
       <strong>Quarterly access review is ready.</strong>
       <span>Confirm eight elevated roles before July 12.</span>
-      <Button size="sm" variant="secondary">Start review</Button>
+      <Button {...buttons.compactSecondary}>Start review</Button>
     </Alert>
 
     <StatGroup aria-label="Workspace metrics" class="lumen-template__summary" dividers>
@@ -143,7 +144,7 @@ const initials = (name: string): string =>
     <div class="lumen-template__grid" id="billing">
       <Card as="section" class="lumen-template__region" variant="muted">
         <SectionHeader description="Enterprise plan · renews September 1" title="Plan utilization">
-          <Button size="sm" slot="actions" variant="ghost">Manage plan</Button>
+          <Button slot="actions" {...buttons.compactGhost}>Manage plan</Button>
         </SectionHeader>
         <Stat variant="bare">
           <StatLabel>Seats used</StatLabel>
@@ -203,7 +204,7 @@ const initials = (name: string): string =>
                   {member.role}
                 </TableCell>
                 <TableCell record="actions" role="cell">
-                  <Button aria-label={`Open actions for ${member.name}`} size="icon" variant="ghost">
+                  <Button aria-label={`Open actions for ${member.name}`} {...buttons.icon}>
                     <Icon decorative name="ellipsis" />
                   </Button>
                 </TableCell>

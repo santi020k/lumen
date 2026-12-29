@@ -1,4 +1,10 @@
-import type { LumenApprovalStatus, LumenStreamStatus, LumenToolStatus } from '@santi020k/lumen-core'
+import {
+  lumenButtonPresets as buttons,
+  lumenActionGroups as groups,
+  type LumenApprovalStatus,
+  type LumenStreamStatus,
+  type LumenToolStatus
+} from '@santi020k/lumen-core'
 import {
   Alert,
   ApprovalCard,
@@ -504,8 +510,7 @@ export const StarterApp = () => {
                           actions={
                             (message.status === 'error' || message.status === 'canceled') && (
                               <Button
-                                size="sm"
-                                variant="outline"
+                                {...buttons.compact}
                                 disabled={Boolean(streamingId)}
                                 onClick={() => {
                                   if (active)
@@ -555,12 +560,11 @@ export const StarterApp = () => {
                   </Stack>
                 </MessageScroller>
                 {active?.messages.length === 0 && (
-                  <Stack direction="horizontal" gap="related" wrap aria-label="Suggested prompts">
+                  <Stack {...groups.toolbar.layout} aria-label="Suggested prompts">
                     {suggestions.map(suggestion => (
                       <Button
                         key={suggestion}
-                        size="sm"
-                        variant="outline"
+                        {...groups.toolbar.action}
                         onClick={() => {
                           setDraft(suggestion)
                         }}
@@ -593,11 +597,10 @@ export const StarterApp = () => {
                               {...(item.url ? { src: item.url } : {})}
                               caption={`${item.name} · ${formatBytes(item.size)}`}
                               actions={
-                                <Stack direction="horizontal" gap="related" wrap>
+                                <Stack {...groups.toolbar.layout} aria-label={item.name}>
                                   {item.status === 'error' && !item.error?.startsWith('Larger') && (
                                     <Button
-                                      size="sm"
-                                      variant="outline"
+                                      {...groups.toolbar.action}
                                       onClick={() => {
                                         retryUpload(item)
                                       }}
@@ -606,8 +609,7 @@ export const StarterApp = () => {
                                     </Button>
                                   )}
                                   <Button
-                                    size="sm"
-                                    variant="ghost"
+                                    {...groups.toolbar.quiet}
                                     aria-label={`${item.status === 'uploading' ? 'Cancel' : 'Remove'} ${item.name}`}
                                     onClick={() => {
                                       removeUpload(item.id)

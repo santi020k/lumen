@@ -93,7 +93,9 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant="underline"], [data-ui-form-preset="minimal"]:not([data-ui-field-variant])) to (
+    [data-ui-field-variant]
+  ) {
     .ui-search-field {
       --_ui-search-radius: 0px;
     }

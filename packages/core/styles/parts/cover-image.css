@@ -32,13 +32,22 @@
 
 @layer lumen.components {
   .ui-cover-image--hover {
-    transition: transform 300ms ease;
+    transition: translate var(--ui-duration-slow) var(--ui-ease);
   }
 }
 
 @layer lumen.components {
-  .ui-cover-image--hover:hover {
-    transform: translateY(-0.25rem);
+  @media (hover: hover) {
+    .ui-cover-image--hover:hover {
+      translate: 0 calc(var(--ui-hover-lift, -2px) * 2);
+    }
+  }
+}
+
+@layer lumen.components {
+  .ui-cover-image--hover:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    transition: none;
+    translate: none;
   }
 }
 
@@ -65,7 +74,7 @@
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
     .ui-cover-image--hover:hover {
-      transform: none;
+      translate: none;
     }
   }
 }

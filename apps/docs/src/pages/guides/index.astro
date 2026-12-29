@@ -1,5 +1,6 @@
 ---
 import { Badge, ButtonLink, Card, DotPageTransition, Icon } from '@santi020k/lumen-astro'
+import { lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import SiteDotArt from '../../components/SiteDotArt.astro'
 import { guideDestinations } from '../../data/guides'
@@ -49,7 +50,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
             </div>
             <h3>{guide.title}</h3>
             <p>{guide.description}</p>
-            <ButtonLink href={guide.href} showArrow variant="inline">Follow the guide</ButtonLink>
+            <ButtonLink {...linkPresets.more} href={guide.href}>Follow the guide</ButtonLink>
           </Card>
         ))}
       </div>
@@ -64,7 +65,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
           the library easier to adopt than generic announcements do.
         </p>
       </div>
-      <ButtonLink href="https://github.com/santi020k/lumen/issues/new" newTab showArrow>
+      <ButtonLink {...linkPresets.external} href="https://github.com/santi020k/lumen/issues/new">
         Propose a guide
       </ButtonLink>
     </section>

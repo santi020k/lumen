@@ -1,0 +1,16 @@
+---
+import { Badge, Button, Card, Form, FormActions } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
+---
+
+<Card>
+  <Form method="dialog" preset="soft">
+    <Badge style="width: fit-content;" variant="outline">Workspace settings</Badge>
+    <TextField label="Workspace name" name="workspace" value="Lumen Labs" />
+    <FormActions>
+      <Button {...groups.edit.discard}>Cancel</Button>
+      <Button {...groups.edit.save}>Save changes</Button>
+    </FormActions>
+  </Form>
+</Card>

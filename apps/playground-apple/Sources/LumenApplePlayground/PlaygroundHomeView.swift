@@ -81,12 +81,8 @@ struct PlaygroundHomeView: View {
             )
             PlaygroundScrollPage {
                 VStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
-                    VStack(alignment: .leading, spacing: LumenSpacing.xl) {
-                        #if !os(macOS)
-                        header
-                        #endif
-                        hero(wide: contentWidth >= 720 && !dynamicTypeSize.isAccessibilitySize)
-                    }
+                    // The shell already names the app; the hero carries the wordmark and release once.
+                    hero(wide: contentWidth >= 720 && !dynamicTypeSize.isAccessibilitySize)
                     studiosSection
                     AdaptiveColumns {
                         quickAccess
@@ -110,28 +106,7 @@ struct PlaygroundHomeView: View {
         .environment(\.locale, locale.formattingLocale)
     }
 
-    // MARK: Header and hero
-
-    private var header: some View {
-        headerLayout {
-            HStack(spacing: LumenSpacing.sm) {
-                PlaygroundAppMark(size: 28)
-                LumenText(.verbatim(PlaygroundLinks.studioName), variant: .label)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if !dynamicTypeSize.isAccessibilitySize {
-                Spacer(minLength: LumenSpacing.sm)
-            }
-            LumenBadge(.verbatim(PlaygroundLinks.lumenRelease), tone: .neutral)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var headerLayout: AnyLayout {
-        dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.sm))
-            : AnyLayout(HStackLayout(spacing: LumenSpacing.sm))
-    }
+    // MARK: Hero
 
     /// The wordmark and the latest Create experiment over a live accent field. Presses ripple
     /// through the dots without taking a tap from the buttons; Reduce Motion keeps the field still.
@@ -172,20 +147,36 @@ struct PlaygroundHomeView: View {
                 }
                 .padding(LumenSpacing.md)
             }
-            FlowLayout {
-                LumenButton(.verbatim(locale.text("Start creating", "Empezar a crear"))) { openDestination(.create) }
-                    .accessibilityIdentifier("home-open-create")
-                LumenButton(.verbatim(locale.text("Open Dots studio", "Abrir estudio de Puntos")), intent: .secondary) {
-                    open(.dots)
-                }
-                .accessibilityIdentifier("home-open-dots")
-                LumenButton(.verbatim(locale.text("Browse the library", "Explorar la biblioteca")), intent: .quiet) {
-                    openCategory(.all)
-                }
-            }
+            heroActions
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home-hero")
+    }
+
+    /// One row when the three actions fit; otherwise the primary action leads its own row and
+    /// the other two follow, so a button never wraps alone in the middle of a line. Accessibility
+    /// sizes stack every action.
+    private var heroActions: some View {
+        let create = LumenButton(.verbatim(locale.text("Start creating", "Empezar a crear"))) { openDestination(.create) }
+            .accessibilityIdentifier("home-open-create")
+        let dots = LumenButton(.verbatim(locale.text("Open Dots studio", "Abrir estudio de Puntos")), intent: .secondary) {
+            open(.dots)
+        }
+        .accessibilityIdentifier("home-open-dots")
+        let browse = LumenButton(.verbatim(locale.text("Browse the library", "Explorar la biblioteca")), intent: .quiet) {
+            openCategory(.all)
+        }
+        return ViewThatFits(in: .horizontal) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                HStack(spacing: LumenSpacing.sm) { create; dots; browse }
+                VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+                    create
+                    HStack(spacing: LumenSpacing.sm) { dots; browse }
+                }
+            }
+            VStack(alignment: .leading, spacing: LumenSpacing.sm) { create; dots; browse }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func heroLayout(wide: Bool) -> AnyLayout {
@@ -472,14 +463,14 @@ struct PlaygroundHomeView: View {
             LumenSectionHeader(
                 .verbatim(locale.text("Browse by category", "Explora por categoría")),
                 subtitle: .verbatim(locale.text(
-                    "\(PlaygroundCatalog.componentNames.count) components in \(PlaygroundComponentCategory.allCases.count - 1) groups.",
-                    "\(PlaygroundCatalog.componentNames.count) componentes en \(PlaygroundComponentCategory.allCases.count - 1) grupos."
+                    "\(PlaygroundCatalog.componentNames.count) components in \(PlaygroundCatalog.liveCategories.count) groups.",
+                    "\(PlaygroundCatalog.componentNames.count) componentes en \(PlaygroundCatalog.liveCategories.count) grupos."
                 ))
             ) {
                 LumenButton(.verbatim(locale.text("View all", "Ver todo")), intent: .quiet, size: .sm) { openCategory(.all) }
             }
             LazyVGrid(columns: categoryColumns, alignment: .leading, spacing: LumenSpacing.md) {
-                ForEach(PlaygroundComponentCategory.allCases.filter { $0 != .all }) { category in
+                ForEach(PlaygroundCatalog.liveCategories) { category in
                     categoryTile(category)
                 }
             }

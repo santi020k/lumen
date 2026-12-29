@@ -376,6 +376,31 @@ new `dash: None` field. Dioxus Native embeds both automatic and explicit pattern
 
 <!-- END:generated-components -->
 
+### Summary charts
+
+The `lumen_dioxus::summary_charts` module holds static dashboard summaries: `WaffleChart`,
+`SlopeChart`, `DataLegend`, `RadarChart`, `Treemap`, `ColorScale`, `GaugeChart`, `ProgressRing`, and
+`MetricComparisonCard`. They port the shared models in
+`packages/core/src/{summary-chart-model,radar-treemap,radial}.ts`. Each chart writes its values as
+visible text and shows a status message for empty or invalid data. The charts need only
+`LumenStyles`. On Dioxus Native, SVG marks get literal paints from the nearest `LumenTheme`.
+
+```rust
+use dioxus::prelude::*;
+use lumen_dioxus::summary_charts::*;
+
+#[component]
+fn Traffic() -> Element {
+    let channels = vec![SummaryDatum::new("Search", 48.0), SummaryDatum::new("Direct", 32.0)];
+
+    rsx! {
+        WaffleChart { label: "Visits per 100", data: channels.clone() }
+        Treemap { label: "Traffic sources", data: channels }
+        ProgressRing { label: "Completed", value: 18.0, max: 24.0 }
+    }
+}
+```
+
 ## Behavior and accessibility
 
 - **Controlled or uncontrolled.** Stateful components accept a controlled value (`value`, `checked`,

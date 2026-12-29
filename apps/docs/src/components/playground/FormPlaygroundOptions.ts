@@ -1,8 +1,9 @@
 import {
-  type LumenFieldVariant,
-  type LumenLabelPlacement,
-  normalizeLumenFieldVariant,
-  normalizeLumenLabelPlacement
+  lumenFieldVariants,
+  lumenFormDensities,
+  lumenFormPresets,
+  lumenLabelPlacements,
+  resolveLumenFormAppearance
 } from '@santi020k/lumen-core'
 
 // Shared by the server render and the browser script, so both read the same lists and defaults.
@@ -29,22 +30,15 @@ export const formSchemes = [
 
 export type FormScheme = (typeof formSchemes)[number]['value']
 
-/** `theme` leaves the variant out, so each preset shows its own field look. */
-export const formVariants = [
-  { label: 'Theme default', value: 'theme' },
-  { label: 'Outline', value: 'outline' },
-  { label: 'Filled', value: 'filled' },
-  { label: 'Underline', value: 'underline' },
-  { label: 'Quiet', value: 'quiet' },
-  { label: 'Soft', value: 'soft' },
-  { label: 'Inset', value: 'inset' }
-] as const satisfies readonly { label: string; value: LumenFieldVariant | 'theme' }[]
+const option = <T extends string>(value: T) => ({ label: value.charAt(0).toUpperCase() + value.slice(1), value })
 
-export const formPlacements = [
-  { label: 'Top', value: 'top' },
-  { label: 'Inside', value: 'inside' },
-  { label: 'Start', value: 'start' }
-] as const satisfies readonly { label: string; value: LumenLabelPlacement }[]
+// Leave the corresponding prop out until the visitor overrides the theme.
+const themeDefault = { label: 'Theme default', value: 'theme' } as const
+
+export const formVariants = [themeDefault, ...lumenFieldVariants.map(option)]
+export const formStyles = [themeDefault, ...lumenFormPresets.map(option)]
+export const formDensities = [themeDefault, ...lumenFormDensities.map(option)]
+export const formPlacements = lumenLabelPlacements.map(option)
 
 export const formStates = [
   { label: 'Normal', value: 'normal' },
@@ -88,27 +82,59 @@ export const formStateAnnouncements: Record<FormPreviewState, string> = {
 }
 
 export interface FormSnippetOptions {
+  density: string
+  formPreset: string
   placement: string
   preset: string
   scheme: string
   variant: string
 }
 
-const sampleFields = {
-  login: { label: 'Email', name: 'email', attributes: 'type="email" autocomplete="username"' },
-  checkout: { label: 'Full name', name: 'name', attributes: 'autocomplete="shipping name"' },
-  settings: { label: 'Display name', name: 'displayName', attributes: 'autocomplete="nickname"' },
-  filters: { label: 'Search', name: 'q', attributes: 'type="search"' }
-}
+/** The form attributes for a look, written exactly as Form writes its props. Unknown values are left out. */
+export const formAppearance = ({
+  density,
+  formPreset,
+  placement,
+  variant
+}: Omit<FormSnippetOptions, 'preset' | 'scheme'>) =>
+  resolveLumenFormAppearance({ density, fieldVariant: variant, labelPlacement: placement, preset: formPreset })
 
-/** A small standalone example with the current theme and one field from the selected form. */
-export const formSnippet = ({ placement, preset, scheme, variant }: FormSnippetOptions, value?: string): string => {
-  const fieldVariant = normalizeLumenFieldVariant(variant)
-  const labelPlacement = normalizeLumenLabelPlacement(placement)
+// One field from each example, as the example renders it with form-controls.
+const sampleFields = {
+  login: {
+    component: 'TextField',
+    lines: ['label="Email"', 'name="email"', 'type="email"', 'autocomplete="username"', 'required']
+  },
+  checkout: {
+    component: 'SelectField',
+    lines: [
+      'label="Country"',
+      'name="country"',
+      "options={['Canada', 'Colombia', 'Spain']}",
+      'placeholder="Choose a country"',
+      'required'
+    ]
+  },
+  settings: {
+    component: 'TextareaField',
+    lines: ['label="Bio"', 'name="bio"', 'hint="Up to 160 characters."', 'maxlength={160}', 'rows={3}']
+  },
+  filters: {
+    component: 'TextField',
+    lines: ['label="Search"', 'name="q"', 'type="search"', 'placeholder="Name or owner"']
+  }
+} as const
+
+/** A small standalone example with the current theme, form look and one field from the selected form. */
+export const formSnippet = (look: FormSnippetOptions, value?: string): string => {
+  const appearance = formAppearance(look)
   const example = formExamples.find(item => item.value === value)?.value ?? 'login'
   const field = sampleFields[example]
+  const labelPlacement = appearance['data-ui-label-placement']
   const formProps = [
-    fieldVariant && `fieldVariant="${fieldVariant}"`,
+    appearance['data-ui-form-preset'] && `preset="${appearance['data-ui-form-preset']}"`,
+    appearance['data-ui-density'] && `density="${appearance['data-ui-density']}"`,
+    appearance['data-ui-field-variant'] && `fieldVariant="${appearance['data-ui-field-variant']}"`,
     labelPlacement && labelPlacement !== 'top' && `labelPlacement="${labelPlacement}"`
   ]
     .filter(Boolean)
@@ -116,14 +142,15 @@ export const formSnippet = ({ placement, preset, scheme, variant }: FormSnippetO
 
   return [
     '---',
-    "import { Field, Form, Input } from '@santi020k/lumen-astro'",
+    "import { Form } from '@santi020k/lumen-astro'",
+    `import { ${field.component} } from '@santi020k/lumen-astro/form-controls'`,
     '---',
     '',
-    `<div data-theme="lumen-${readFormScheme(scheme)}" data-lumen-preset="${readFormPreset(preset) ?? 'default'}">`,
+    `<div data-theme="lumen-${readFormScheme(look.scheme)}" data-lumen-preset="${readFormPreset(look.preset) ?? 'default'}">`,
     formProps ? `  <Form ${formProps}>` : '  <Form>',
-    `    <Field label="${field.label}" name="${field.name}"${example === 'filters' ? '' : ' required'}>`,
-    `      {(control) => <Input {...control} ${field.attributes} />}`,
-    '    </Field>',
+    `    <${field.component}`,
+    ...field.lines.map(line => `      ${line}`),
+    '    />',
     '  </Form>',
     '</div>'
   ].join('\n')

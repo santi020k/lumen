@@ -13,8 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -47,11 +52,76 @@ internal fun lumenSliderTickCount(steps: Int): Int {
     return if (intervals <= LumenSliderMaxTickedIntervals) (intervals + 1).toInt() else 0
 }
 
+/** A [LumenSliderAppearance.Stepped] track marks steps for this many intervals or fewer. */
+internal const val LumenSliderMaxSteppedIntervals: Int = 20
+
+/** The diameter of a stepped track's step dot, as tall as the track. */
+internal val LumenSliderSteppedTickSize: Dp = 4.dp
+
+/** The tick positions a stepped track draws, including both ends, or 0 when it stays plain. */
+internal fun lumenSliderSteppedTickCount(steps: Int): Int {
+    if (steps <= 0) return 0
+    val intervals = steps.toLong() + 1
+    return if (intervals <= LumenSliderMaxSteppedIntervals) (intervals + 1).toInt() else 0
+}
+
+/** The value bubble of a [LumenSliderAppearance.Labeled] slider and the room reserved above the track. */
+internal val LumenSliderBubbleHeight: Dp = 22.dp
+internal val LumenSliderBubbleReserve: Dp = 26.dp
+private val LumenSliderBubblePadding: Dp = 8.dp
+
+/**
+ * The left edge of a [width] px bubble centered over the thumb at [fraction] of a [trackWidth] px
+ * slider, kept inside the slider. Material centers the thumb [thumbWidth] / 2 in from each end.
+ */
+internal fun lumenSliderBubbleLeft(fraction: Float, rtl: Boolean, trackWidth: Float, thumbWidth: Float, width: Float): Float {
+    val shown = fraction.coerceIn(0f, 1f).let { if (rtl) 1f - it else it }
+    val center = thumbWidth / 2 + (trackWidth - thumbWidth).coerceAtLeast(0f) * shown
+    return (center - width / 2).coerceIn(0f, (trackWidth - width).coerceAtLeast(0f))
+}
+
+/**
+ * Draws [text] in an ink bubble above the thumb. The slider keeps its accessible value, so the
+ * bubble is drawing only. Pair it with top padding of [LumenSliderBubbleReserve].
+ */
+internal fun Modifier.lumenSliderValueBubble(
+    text: String,
+    fraction: Float,
+    rtl: Boolean,
+    measurer: TextMeasurer,
+    style: TextStyle,
+    fill: Color
+): Modifier = drawWithContent {
+    drawContent()
+    val layout = measurer.measure(text, style, maxLines = 1, constraints = Constraints(maxWidth = size.width.toInt().coerceAtLeast(0)))
+    val padding = LumenSliderBubblePadding.toPx()
+    val height = LumenSliderBubbleHeight.toPx()
+    val width = layout.size.width + padding * 2
+    val left = lumenSliderBubbleLeft(fraction, rtl, size.width, LumenSliderThumbSize.toPx(), width)
+    drawRoundRect(fill, Offset(left, 0f), Size(width, height), CornerRadius(height / 2, height / 2))
+    drawText(layout, topLeft = Offset(left + padding, (height - layout.size.height) / 2))
+}
+
 /** The fraction of [range] at [value], clamped to 0..1; an empty or non-finite range is 0. */
 internal fun lumenSliderFraction(value: Float, range: ClosedFloatingPointRange<Float>): Float {
     val span = range.endInclusive - range.start
     if (!span.isFinite() || span <= 0f || !value.isFinite()) return 0f
     return ((value - range.start) / span).coerceIn(0f, 1f)
+}
+
+/**
+ * [value] on the nearest of [steps] evenly spaced stops in [range], ends included, as Material
+ * draws the thumb. Stepped sliders report this value, so a label built from it always matches the
+ * thumb. Continuous sliders, empty or non-finite ranges and non-finite values pass through.
+ */
+internal fun lumenSliderStepValue(value: Float, range: ClosedFloatingPointRange<Float>, steps: Int): Float {
+    val span = range.endInclusive - range.start
+    if (steps <= 0 || !value.isFinite() || !span.isFinite() || span <= 0f) return value
+    val intervals = steps.toLong() + 1
+    val fraction = ((value - range.start) / span).coerceIn(0f, 1f)
+    val stop = kotlin.math.round(fraction.toDouble() * intervals).toLong().coerceIn(0L, intervals)
+    if (stop == intervals) return range.endInclusive
+    return (range.start + span * (stop.toDouble() / intervals)).toFloat().coerceIn(range.start, range.endInclusive)
 }
 
 /** The neutral marker: a short ink-soft bar across the track. */
@@ -194,12 +264,14 @@ internal fun LumenSliderTrack(
     enabled: Boolean,
     tone: LumenMetricTone = LumenMetricTone.Brand,
     activeColor: Color? = null,
-    neutral: Float? = null
+    neutral: Float? = null,
+    stepped: Boolean = false
 ) {
     val colors = LocalLumenTheme.current.colors
     val active = lumenSliderActiveColor(colors, enabled, tone, activeColor)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val ticks = lumenSliderTickCount(steps)
+    val ticks = if (stepped) lumenSliderSteppedTickCount(steps) else lumenSliderTickCount(steps)
+    val tickSize = if (stepped) LumenSliderSteppedTickSize else LumenSliderTickSize
     Canvas(Modifier.fillMaxWidth().height(LumenSliderTrackHeight)) {
         val radius = CornerRadius(size.height / 2, size.height / 2)
         drawRoundRect(colors.surfaceStrong, cornerRadius = radius)
@@ -211,7 +283,7 @@ internal fun LumenSliderTrack(
             drawRoundRect(active, topLeft = Offset(left, 0f), size = Size(width, size.height), cornerRadius = radius)
         }
         if (ticks > 1) {
-            val tick = LumenSliderTickSize.toPx() / 2
+            val tick = tickSize.toPx() / 2
             val inset = size.height / 2
             for (index in 0 until ticks) {
                 val fraction = index.toFloat() / (ticks - 1)

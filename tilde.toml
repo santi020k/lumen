@@ -613,6 +613,7 @@ words = [
     "santi",
     "Segoe",
     "sparkline",
+    "treemap",
     "subnavigation",
     "swiftmodule",
     "symbolgraph",
@@ -1206,3 +1207,7 @@ words = ["signum"]
 [[overrides]]
 files = ["apps/dots/src/lib/flight-gpu.ts", "apps/dots/src/lib/flight-gpu.test.ts", "apps/dots/src/lib/flight-shaders.ts"]
 words = ["webglcontextlost", "webglcontextrestored", "highp"]
+
+[[overrides]]
+files = ["apps/playground-react-native/src/WorkspaceExample.tsx"]
+words = ["aparecen", "cambian", "edición", "Opciones"]

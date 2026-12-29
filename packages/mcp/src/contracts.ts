@@ -342,7 +342,7 @@ export const componentsOutputSchema = z.strictObject({
       unavailable: stringsSchema.optional()
     })
     .optional(),
-  /** React: the Lumen types every listed component, part and hook names, each declaration once. */
+  /** React: the Lumen types every listed component, rendered part and hook names, each declaration once. */
   types: typesSchema.optional()
 })
 export const nativeComponentOutputSchema = z.union([

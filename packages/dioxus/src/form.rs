@@ -780,6 +780,8 @@ mod tests {
             set_scripting_for_tests(scripting);
             let html = dioxus_ssr::render_element(rsx! {
                 crate::Form {
+                    preset: crate::FormPreset::Rounded,
+                    density: crate::FormDensity::Compact,
                     field_variant: crate::FieldVariant::Filled,
                     label_placement: crate::LabelPlacement::Inside,
                     Field { label: "City", Input {} }
@@ -790,6 +792,8 @@ mod tests {
                 html.contains("data-ui-dioxus-native"),
                 scripting == Some(false)
             );
+            assert!(html.contains("data-ui-form-preset=\"rounded\""));
+            assert!(html.contains("data-ui-density=\"compact\""));
             assert!(html.contains("data-ui-field-variant=\"filled\""));
             assert!(html.contains("data-ui-label-placement=\"inside\""));
         }

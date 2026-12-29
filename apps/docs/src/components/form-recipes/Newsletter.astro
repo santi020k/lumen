@@ -1,0 +1,9 @@
+---
+import { Button, Form } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
+---
+
+<Form method="dialog" preset="rounded">
+  <TextField label="Email address" name="email" type="email" autocomplete="email" required />
+  <Button type="submit">Subscribe</Button>
+</Form>

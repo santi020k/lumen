@@ -1,5 +1,6 @@
 ---
-import { Alert, Badge, Button, Card, Field, FieldError, Form, Input, Label, Stack } from '@santi020k/lumen-astro'
+import { Alert, Badge, Button, Card, Form, FormActions, Stack } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 
 interface Props {
   idPrefix: string
@@ -7,7 +8,6 @@ interface Props {
 
 const { idPrefix } = Astro.props
 const inputId = `${idPrefix}-demo-email`
-const errorId = `${inputId}-error`
 ---
 <section class="docs-section" id="form-states" aria-labelledby={`${idPrefix}-states-title`} data-form-state-example>
   <div class="docs-section-heading">
@@ -18,19 +18,22 @@ const errorId = `${inputId}-error`
   <div class="form-state-layout">
     <Card>
       <Badge variant="outline">Local state simulator</Badge>
-      <Form enhance={false} novalidate inert aria-label="Form state demo">
-        <Stack gap="group">
-          <Field>
-            <Label for={inputId}>Demo email</Label>
-            <Input id={inputId} name="email" type="email" required disabled autocomplete="off" aria-describedby={errorId} placeholder="maya@example.com" />
-            <FieldError id={errorId} />
-          </Field>
-          <Stack direction="horizontal" gap="related" wrap>
-            <Button type="submit" data-demo-outcome="success">Try submission</Button>
-            <Button type="submit" variant="outline" data-demo-outcome="failure">Simulate request failure</Button>
-            <Button type="reset" variant="ghost">Reset demo</Button>
-          </Stack>
-        </Stack>
+      <Form preset="soft" enhance={false} novalidate inert aria-label="Form state demo">
+        <TextField
+          autocomplete="off"
+          disabled
+          id={inputId}
+          label="Demo email"
+          name="email"
+          placeholder="maya@example.com"
+          required
+          type="email"
+        />
+        <FormActions>
+          <Button type="submit" data-demo-outcome="success">Try submission</Button>
+          <Button type="submit" variant="secondary" data-demo-outcome="failure">Simulate request failure</Button>
+          <Button type="reset" variant="ghost">Reset demo</Button>
+        </FormActions>
       </Form>
       <Alert role="status" aria-live="polite" aria-atomic="true" data-demo-status>Enable JavaScript to try this demo.</Alert>
     </Card>

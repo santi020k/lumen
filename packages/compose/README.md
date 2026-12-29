@@ -304,6 +304,76 @@ LumenFormAppearance(LumenFieldVariant.Filled, LumenLabelPlacement.Inside) {
 
 Use `lumenUsesFormLook()` in your own field to know when a default box would look out of place.
 
+### Control appearances
+
+Nine controls take an `appearance` parameter. The first value is the default and keeps the original
+look, so existing screens don't change. Labels, roles and 48 dp hit slots stay the same in every
+appearance.
+
+```kotlin
+LumenCheckbox("Email me updates", checked, { checked = it }, appearance = LumenCheckboxAppearance.Tinted)
+LumenRating("Score", score, { score = it }, appearance = LumenRatingAppearance.Hearts)
+LumenTextField(name, { name = it }, "Name", appearance = LumenTextFieldAppearance.Filled)
+```
+
+| Control                 | Enum                              | Values                                                                                 |
+| ----------------------- | --------------------------------- | -------------------------------------------------------------------------------------- |
+| `LumenCheckbox`         | `LumenCheckboxAppearance`         | `Solid`, `Tinted`, `Outlined`, `Compact`, `Rounded`, `Circular`, `Card`, `Descriptive` |
+| `LumenRadioGroup`       | `LumenRadioAppearance`            | `Ring`, `Solid`, `Trailing`, `Row`, `Tile`, `Icon`, `Horizontal`                       |
+| `LumenTabs`             | `LumenTabsAppearance`             | `Track`, `Underline`, `Pill`                                                           |
+| `LumenSegmentedControl` | `LumenSegmentedControlAppearance` | `Standard`, `Compact`, `Fill`, `Icons`                                                 |
+| `LumenToggle`           | `LumenToggleAppearance`           | `Standard`, `Compact`, `Icon`                                                          |
+| `LumenToggleGroup`      | `LumenToggleGroupAppearance`      | `Connected`, `Separated`, `Pill`                                                       |
+| `LumenSlider`           | `LumenSliderAppearance`           | `Continuous`, `Stepped`, `Labeled`                                                     |
+| `LumenRating`           | `LumenRatingAppearance`           | `Stars`, `Hearts`, `Numbers`                                                           |
+| `LumenTextField`        | `LumenTextFieldAppearance`        | `Outlined`, `Filled`, `Minimal`                                                        |
+
+- Empty checkbox boxes use muted ink and empty radio rings use soft ink in every appearance, so
+  they keep 3:1 contrast and an empty ring never reads as a divider.
+- `Rounded` and `Circular` checkboxes keep the solid paint in a softer or round box. `Card` frames
+  the row and tints it brand soft while checked. `Descriptive` leads with the label and description
+  and puts the box at the row's end. Every checkbox row stays one toggle target.
+- `Tile` and `Icon` radios wrap framed tiles side by side; pass icons keyed by option value with
+  `LumenRadioGroup(label, options, value, onValueChange, icons = …, appearance = LumenRadioAppearance.Icon)`.
+  The label stays each option's accessible name. `Horizontal` lays ring options out in one wrapping line.
+- `Stepped` sliders mark each step for up to twenty intervals. Any slider with `steps` reports the
+  stop the thumb shows, so a `valueLabel` built from the value always matches the thumb. `Labeled`
+  shows the value in a bubble above the thumb.
+- `Icons` segments show each option's icon, and the label stays the accessible name.
+- `Hearts` ratings use the danger hue. `Numbers` fills only the chosen number with brand solid,
+  because a numbered scale names one value.
+- `Pill` tabs mark the selected tab with a soft brand pill and a brand edge.
+- A tab list wider than its space scrolls, and its edges fade while more tabs sit past them.
+- `LumenTextFieldAppearance.Filled` and `Minimal` use the `Filled` and `Underline` field variants
+  and override an enclosing `LumenFormAppearance`. `Outlined` keeps the inherited look. Focused and
+  invalid fields still show their full frame. Labels stay visible while the field has a value, and
+  a label inside the frame uses soft ink for contrast on tinted fills.
+
+#### Tab content
+
+Pass a `LumenTabsStyle` to show icons, badges or a full-width list. The existing `appearance`
+overload keeps working and uses the default style.
+
+```kotlin
+LumenTabs(
+    label = "Mail",
+    options = options,
+    value = tab,
+    onValueChange = { tab = it },
+    style = LumenTabsStyle(
+        appearance = LumenTabsAppearance.Underline,
+        icons = mapOf("inbox" to LumenIcons.Inbox, "archive" to LumenIcons.Archive),
+        badges = mapOf("inbox" to "3"),
+        fullWidth = true
+    )
+) { selected -> MailPanel(selected) }
+```
+
+- `icons` puts an icon before the label. With `iconOnly`, a tab that has an icon hides its label,
+  which stays the tab's accessible name.
+- A `badges` entry adds a short count or status after the label and is read with it, as "Inbox, 3".
+- `fullWidth` shares the width equally instead of scrolling. Every tab keeps its 48 dp target.
+
 ### Overlays, navigation and status
 
 In 7.2, `LumenSheet` and `LumenAlertDialog` use the caller’s
@@ -1277,6 +1347,56 @@ Use `LollipopChart` for zero-based rankings and `DumbbellChart` for paired measu
 `LumenLollipopChart` and `LumenDumbbellChart`). Supply ordered comparison data with `id`, `label`,
 nullable `value`, optional nullable `reference`, and optional `tone`. Both charts preserve missing
 values and expose exact data. See the [shared visualization contract](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md#rankings-and-paired-comparisons).
+
+### Summary charts
+
+Nine static dashboard summaries match the Astro `summary-charts` entry point. Each shows a visible
+title, readable values and themed chart tones, and reports empty or invalid data instead of drawing.
+
+```kotlin
+val channels = listOf(
+    LumenSummaryDatum("Search", 48.0),
+    LumenSummaryDatum("Direct", 32.0),
+    LumenSummaryDatum("Referral", 20.0)
+)
+
+LumenWaffleChart("Visits per 100", channels)
+LumenTreemap("Traffic sources", channels)
+LumenDataLegend("Visits", channels.map { LumenDataLegendItem(it.label, it.value) },
+    orientation = LumenDataLegendOrientation.Horizontal)
+LumenSlopeChart("Weekly visits", listOf(
+    LumenSlopeDatum("Search", before = 38.0, after = 48.0),
+    LumenSlopeDatum("Direct", before = 42.0, after = 32.0)
+))
+LumenRadarChart("Review scores", listOf(
+    LumenSummaryDatum("Speed", 4.0), LumenSummaryDatum("Quality", 5.0), LumenSummaryDatum("Cost", 3.0)
+), max = 5.0)
+LumenColorScale("Load", listOf(
+    LumenColorScaleStop("Low", LumenChartTone.Success),
+    LumenColorScaleStop("High", LumenChartTone.Danger)
+))
+LumenGaugeChart("Storage used", value = 64.0)
+LumenProgressRing("Completed", value = 18.0, max = 24.0)
+LumenMetricComparisonCard("Reviews", value = 18.0, previous = 14.0, previousLabel = "Last week",
+    improvement = LumenMetricImprovement.Higher)
+```
+
+- `LumenWaffleChart` assigns 100 cells by share. Set `total` above the sum for an unfilled
+  remainder. `LumenTreemap` sizes tiles by positive value and numbers them to match its legend.
+  Both reject negative, non-finite or unlabeled values.
+- `LumenSlopeChart` uses one shared domain; a `domain` that would clip a value is invalid. Pass
+  `null` for an unavailable endpoint. `LumenRadarChart` needs three or more spokes and clamps
+  values to `0..max` (default 100).
+- `LumenDataLegend` shows `text`, a formatted finite `value`, or `labels.notAvailable`.
+  `LumenColorScale` spaces two or more stops evenly; a stop takes a theme tone or a `Color`.
+- `LumenGaugeChart` and `LumenProgressRing` default to 0–100, clamp values, and show the
+  percentage of the range. Pass `formatValue` for a short reading in the original units. TalkBack
+  reads the label, the reading and the progress range.
+- `LumenMetricComparisonCard` shows the signed difference from `previous` in a `LumenStat`.
+  `improvement` colors it as success or danger; the default is neutral. Missing values read
+  `labels.notAvailable`.
+- Values use `labels.formatValue`; pass `LumenChartLabels` to localize the empty, invalid and
+  unavailable messages.
 
 `LumenRangeSlider` provides a controlled numeric interval with independently named endpoints,
 localized value formatting, and disabled/read-only protection. See the

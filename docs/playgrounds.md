@@ -16,8 +16,20 @@ The editable project preview, component categories, and product examples are sti
 Examples exposes the same Release, Health, and
 Profile patterns with loading, empty, error, and success states. Settings consistently covers
 Appearance, Accessibility, Runtime localization, App and platform, and Privacy and resources.
-Components starts with a searchable directory grouped by category. Choose a component to open its
-live example; Back returns to the directory with the search and category selection preserved.
+Components starts with a searchable directory grouped by category.
+On Apple and Android, open **Library → Gallery**. In React Native, choose **Components → Gallery**.
+Tap a control’s style name to choose an appearance directly. The position beside it shows how
+many styles you can try. Expand a preview to compare styles side by side when space permits.
+Reset a single card to restore its initial appearance and values.
+Try the checkbox cards and descriptive rows, horizontal and tiled radio options, and tabs
+with icons, counts or a full-width track.
+Use the arrow to open the full example. **Preview settings** lets you compare control states,
+tighten spacing and preview larger text. The theme button switches between light and dark.
+Search covers the full catalog. Back returns to the directory with the search and category preserved.
+
+In **Health**, select a horizontal bar to see the category count, rank, share and comparison with
+the catalog average. The largest categories appear first. Wide layouts show the comparison alongside the distribution.
+
 Deterministic component launches still open the requested example directly for capture scripts.
 
 The Apple and Android Components destinations contain two sections: **App UI** keeps the full
@@ -33,7 +45,10 @@ still follows that app's normal store update process.
 
 The shared App UI catalogs are generated from `registry/native-playground-catalog.json`, which
 maps every shared phone component from the native contract registry into shared discovery
-categories and appends only genuine platform-specific entries. Run
+categories. The Data category also lists nine opt-in summary components under `previewIds`.
+Open **Components → Data** and choose **List** to browse them, or search for a component
+such as **Waffle chart** or **Progress ring**. These previews appear in React Native, SwiftUI
+and Compose without adding entries to the paused ArkUI catalog. Run
 `pnpm run generate:native-playground-catalogs` after changing that source and
 `pnpm run check:native-playground-structure` to verify the shared application structure.
 
@@ -394,6 +409,25 @@ refresh its integrity manifest:
 pnpm run sync:native-captures
 pnpm run check:native-captures
 ```
+
+For a separate visual review, run one of the following commands with a dedicated simulator,
+emulator or local Expo web server. Use an existing Apple simulator build, an installed Android
+playground or a running React Native Web development server. Set the device variables before
+launching the capture. The Android capture uses the selected emulator and temporarily disables
+its animations. The Apple capture installs the specified app on the selected simulator.
+
+```sh
+LUMEN_SIMULATOR_UDID="$UDID" LUMEN_CAPTURE_APP="$APP_PATH" bash scripts/capture-playground-matrix.sh apple
+ANDROID_SERIAL="$EMULATOR" bash scripts/capture-playground-matrix.sh android
+LUMEN_REACT_NATIVE_URL=http://localhost:8081 bash scripts/capture-playground-matrix.sh react-native
+```
+
+The matrix covers Stat group, Line chart, Data table, Form section, Error state and Button in
+every playground preset, both appearances and two text sizes. Inspect the results under
+`test-results/playground-matrix/<platform>/<theme>/<scheme>/<size>`. The large variant uses
+accessibility text on iOS and 1.6× text in Compose. React Native Web scales rendered text for a
+layout preview. Check native font scaling separately on a device. These local files stay outside
+the documentation baseline.
 
 Phone verification captures light and dark examples for iPhone, Android and React Native Web.
 It compares fresh PNGs without updating the gallery. Successful local runs remove their temporary

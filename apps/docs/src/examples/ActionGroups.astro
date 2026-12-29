@@ -1,0 +1,28 @@
+---
+import { Button, ButtonLink, Stack } from '@santi020k/lumen-astro'
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
+---
+
+<Stack gap="lg">
+  <Stack {...groups.hero.layout}>
+    <ButtonLink {...groups.hero.primary} href="/docs">Get started</ButtonLink>
+    <ButtonLink {...groups.hero.secondary} href="/templates">Explore templates</ButtonLink>
+  </Stack>
+  <Stack {...groups.resources.layout}>
+    <ButtonLink {...groups.resources.guide} href="/guides/build-an-astro-starter">Read guide</ButtonLink>
+    <ButtonLink {...groups.resources.source} href="https://github.com/santi020k/lumen">View source</ButtonLink>
+    <ButtonLink {...groups.resources.download} href="/downloads/lumen-astro-starter.zip">Download ZIP</ButtonLink>
+  </Stack>
+  <Stack {...groups.steps.layout}>
+    <Button {...groups.steps.back}>Back</Button>
+    <Button {...groups.steps.next}>Next</Button>
+  </Stack>
+  <Stack {...groups.edit.layout}>
+    <Button {...groups.edit.discard}>Discard</Button>
+    <Button {...groups.edit.save}>Save changes</Button>
+  </Stack>
+  <Stack {...groups.confirm.layout}>
+    <Button {...groups.confirm.cancel}>Cancel</Button>
+    <Button {...groups.confirm.remove}>Delete draft</Button>
+  </Stack>
+</Stack>

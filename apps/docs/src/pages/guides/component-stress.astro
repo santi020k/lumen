@@ -15,6 +15,7 @@ import {
   Stack,
   Switch
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 import { getGuide } from '../../data/guides'
 import BaseLayout from '../../layouts/BaseLayout.astro'
@@ -74,7 +75,7 @@ const settings = [
         <Form id="stress-settings" enhance={false} autocomplete="off">
           <div class="row">
             <SectionHeader title="Conditions" size="sm" />
-            <Button type="reset" size="sm" variant="ghost">
+            <Button type="reset" {...buttons.compactGhost}>
               <Icon name="rotate-ccw" size="sm" decorative /> Reset
             </Button>
           </div>

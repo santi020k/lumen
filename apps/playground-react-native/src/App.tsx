@@ -2,7 +2,6 @@ import {
   LumenAlert,
   LumenAlertTitle,
   LumenBadge,
-  LumenBarChart,
   LumenButton,
   LumenCard,
   LumenCheckbox,
@@ -71,13 +70,13 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-
 import { ButtonToneAudit } from './ButtonToneAudit'
 import { type ButtonToneAuditState, readButtonToneAuditLink } from './button-tone-audit-link'
 import { ComponentsScreen } from './ComponentsScreen'
+import { HealthDashboard } from './HealthDashboard'
 import { type ExamplePatternOption, HomeScreen } from './HomeScreen'
 import { MotionExample } from './MotionExample'
 import { isPlaygroundFontLoaded, PlaygroundFontsContext, usePlaygroundFonts } from './playground-fonts'
 import {
   type AppDestination,
   type ComponentCategory,
-  componentCategories,
   componentNames,
   type ExamplePattern,
   getPlaygroundShellLayout,
@@ -91,10 +90,9 @@ import {
   getThemePresetOption,
   isThemePreset,
   type PlaygroundColorScheme,
-  type ThemePreset,
-  themePresetOptions
+  type ThemePreset
 } from './playground-theme'
-import { GroupedList, IconTile, ScreenHeader, StatGroup } from './playground-ui'
+import { GroupedList, IconTile, ScreenHeader } from './playground-ui'
 import { PlaygroundContentWidthContext, toFontWeight, useWideLayout } from './playground-ui.internal'
 import {
   getInitialComponentQuery,
@@ -478,9 +476,13 @@ const ExampleStatePreview = ({
 }
 
 const ExamplesScreen = ({
+  locale,
+  onBrowseCategory,
   onPatternChange,
   pattern
 }: {
+  locale: PlaygroundLocale
+  onBrowseCategory?: (category: ComponentCategory) => void
   onPatternChange: (pattern: ExamplePattern) => void
   pattern: ExamplePattern
 }): ReactElement => {
@@ -516,149 +518,125 @@ const ExamplesScreen = ({
 
   return (
     <ScreenScroll testID="examples-screen">
-      <ScreenHeader
-        description="Complete product patterns built from Lumen components. All state stays local and disposable."
-        title="Examples"
-      />
-
+      <ScreenHeader title="Examples" />
       <LumenTabs
+        appearance="underline"
         label="Example pattern"
-        onValueChange={value => {
-          if (isExamplePattern(value)) onPatternChange(value)
-        }}
-        options={examplePatternOptions.map(({ label, value }) => ({ label, value }))}
-        style={{ gap: theme.spacing.xl }}
         value={pattern}
+        options={examplePatternOptions.map(({ label, value }) => ({ label, value }))}
+        onValueChange={next => {
+          const option = examplePatternOptions.find(item => item.value === next)
+          if (option) onPatternChange(option.value)
+        }}
       >
-        {pattern === 'motion' && <MotionExample reducedMotion={accessibility.reduceMotion} />}
+        <View style={{ gap: theme.spacing.xl }}>
+          {pattern === 'motion' && <MotionExample reducedMotion={accessibility.reduceMotion} />}
 
-        {pattern === 'release' && (
-          <View style={styles.patternStack}>
+          {pattern === 'release' && (
+            <View style={styles.patternStack}>
+              <View style={styles.section}>
+                <LumenSectionHeader
+                  subtitle="Prepare a local package review with explicit validation and completion feedback."
+                  title="Release checklist"
+                />
+                <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
+                  <LumenCheckbox
+                    checked={approved}
+                    description="Review labels, focus order, touch targets, and status announcements."
+                    label="Accessibility review complete"
+                    onCheckedChange={setApproved}
+                  />
+                  <LumenStatusBar
+                    message={approved ? 'Release ready for final review' : 'Accessibility review required'}
+                    tone={approved ? 'success' : 'warning'}
+                  />
+                  <LumenButton
+                    disabled={!approved}
+                    onPress={() => {
+                      updateExampleState('success')
+                    }}
+                  >
+                    Prepare release
+                  </LumenButton>
+                </LumenCard>
+              </View>
+              <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
+            </View>
+          )}
+
+          {pattern === 'health' && (
+            <View style={styles.patternStack}>
+              <HealthDashboard locale={locale} onBrowseCategory={onBrowseCategory} />
+              <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
+            </View>
+          )}
+
+          {pattern === 'profile' && (
             <View style={styles.section}>
               <LumenSectionHeader
-                subtitle="Prepare a local package review with explicit validation and completion feedback."
-                title="Release checklist"
+                subtitle="Profile details and local preferences remain editable and recoverable."
+                title="Contributor onboarding"
               />
               <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
-                <LumenCheckbox
-                  checked={approved}
-                  description="Review labels, focus order, touch targets, and status announcements."
-                  label="Accessibility review complete"
-                  onCheckedChange={setApproved}
+                <LumenFieldGroup
+                  errorMessage={profileName.trim().length === 0 ? 'Enter a display name.' : undefined}
+                  label="Display name"
+                >
+                  <LumenTextField
+                    onChangeText={value => {
+                      setProfileName(value)
+
+                      setProfileSaved(false)
+                    }}
+                    value={profileName}
+                  />
+                </LumenFieldGroup>
+                <LumenSegmentedControl
+                  label="Primary role"
+                  onValueChange={value => {
+                    setProfileRole(value)
+
+                    setProfileSaved(false)
+                  }}
+                  options={[
+                    { label: 'Design', value: 'designer' },
+                    { label: 'Develop', value: 'developer' },
+                    { label: 'Review', value: 'reviewer' }
+                  ]}
+                  value={profileRole}
                 />
-                <LumenStatusBar
-                  message={approved ? 'Release ready for final review' : 'Accessibility review required'}
-                  tone={approved ? 'success' : 'warning'}
+                <LumenToggle
+                  description="This changes local demonstration state only."
+                  label="Show release update examples"
+                  onValueChange={value => {
+                    setUpdatesEnabled(value)
+
+                    setProfileSaved(false)
+                  }}
+                  value={updatesEnabled}
                 />
                 <LumenButton
-                  disabled={!approved}
+                  disabled={profileName.trim().length === 0}
                   onPress={() => {
-                    updateExampleState('success')
+                    setProfileSaved(true)
                   }}
                 >
-                  Prepare release
+                  Save profile
                 </LumenButton>
+                {profileSaved && (
+                  <LumenToast
+                    description={`${profileName} is ready to ${profileRole}.`}
+                    onDismiss={() => {
+                      setProfileSaved(false)
+                    }}
+                    title="Contributor profile saved"
+                    variant="success"
+                  />
+                )}
               </LumenCard>
             </View>
-            <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
-          </View>
-        )}
-
-        {pattern === 'health' && (
-          <View style={styles.patternStack}>
-            <View style={styles.section}>
-              <LumenSectionHeader subtitle="The current public React Native catalog." title="Catalog health" />
-              <StatGroup
-                items={[
-                  { label: 'Components', value: String(componentNames.length) },
-                  { label: 'Categories', value: String(componentCategories.length) },
-                  { label: 'Themes', value: String(themePresetOptions.length) }
-                ]}
-              />
-              <LumenBarChart
-                heading="Catalog distribution"
-                label="React Native components by category"
-                series={[
-                  {
-                    data: componentCategories.map(category => ({
-                      x: category.label,
-                      y: category.names.length
-                    })),
-                    id: 'catalog',
-                    label: 'Components'
-                  }
-                ]}
-              />
-            </View>
-            <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
-          </View>
-        )}
-
-        {pattern === 'profile' && (
-          <View style={styles.section}>
-            <LumenSectionHeader
-              subtitle="Profile details and local preferences remain editable and recoverable."
-              title="Contributor onboarding"
-            />
-            <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
-              <LumenFieldGroup
-                errorMessage={profileName.trim().length === 0 ? 'Enter a display name.' : undefined}
-                label="Display name"
-              >
-                <LumenTextField
-                  onChangeText={value => {
-                    setProfileName(value)
-
-                    setProfileSaved(false)
-                  }}
-                  value={profileName}
-                />
-              </LumenFieldGroup>
-              <LumenSegmentedControl
-                label="Primary role"
-                onValueChange={value => {
-                  setProfileRole(value)
-
-                  setProfileSaved(false)
-                }}
-                options={[
-                  { label: 'Design', value: 'designer' },
-                  { label: 'Develop', value: 'developer' },
-                  { label: 'Review', value: 'reviewer' }
-                ]}
-                value={profileRole}
-              />
-              <LumenToggle
-                description="This changes local demonstration state only."
-                label="Show release update examples"
-                onValueChange={value => {
-                  setUpdatesEnabled(value)
-
-                  setProfileSaved(false)
-                }}
-                value={updatesEnabled}
-              />
-              <LumenButton
-                disabled={profileName.trim().length === 0}
-                onPress={() => {
-                  setProfileSaved(true)
-                }}
-              >
-                Save profile
-              </LumenButton>
-              {profileSaved && (
-                <LumenToast
-                  description={`${profileName} is ready to ${profileRole}.`}
-                  onDismiss={() => {
-                    setProfileSaved(false)
-                  }}
-                  title="Contributor profile saved"
-                  variant="success"
-                />
-              )}
-            </LumenCard>
-          </View>
-        )}
+          )}
+        </View>
       </LumenTabs>
     </ScreenScroll>
   )
@@ -1152,7 +1130,18 @@ const AppShell = ({
                 />
               )}
               {destination === 'examples' && (
-                <ExamplesScreen onPatternChange={changeExamplePattern} pattern={examplePattern} />
+                <ExamplesScreen
+                  locale={locale}
+                  onBrowseCategory={category => {
+                    setComponentCategory(category)
+
+                    navigate('components')
+
+                    updateWebQueryParameter('category', category)
+                  }}
+                  onPatternChange={changeExamplePattern}
+                  pattern={examplePattern}
+                />
               )}
               {destination === 'components' && (
                 <ComponentsScreen
@@ -1160,6 +1149,7 @@ const AppShell = ({
                   favorites={favorites}
                   initialCategory={componentCategory}
                   initialComponent={shortcutComponent}
+                  locale={locale}
                   onCategoryChange={setComponentCategory}
                   onOpenComponent={recordRecent}
                   onSchemeChange={onSchemeChange}

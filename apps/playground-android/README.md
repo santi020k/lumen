@@ -47,14 +47,27 @@ sliders and undo), Data (gauge sizes, segments and loading beside a live synthet
 Appearance (themes, schemes, light and dark previews, text size, narrow width and language).
 **New in 7.2** links to the studios that show the release's comparison, precision slider and gauge
 APIs. The interactive project card, theme swatches, category shortcuts, and example links follow.
-App copy for Home and the studios switches between English and Spanish; Spanish devices start in
-Spanish, and **Settings → Runtime localization** or the Appearance studio changes it. One reduce
+App copy for Home, the studios, the Library gallery and Health switches between English and
+Spanish; Spanish devices start in Spanish, and **Settings → Runtime localization** or the
+Appearance studio changes it. Component names stay in English, as in the API. One reduce
 motion setting, shared by Settings and the studios, also follows Android's Remove animations setting.
 Explore includes
 interactive release-readiness, catalog-health, and profile patterns with representative product
 states. The Motion pattern demonstrates expandable content, simulated save feedback, and a native
 sheet. Its local reduction toggle disables demo effects; native sheet motion follows Android's
-animation scale. Normal Library launches add category discovery, while Settings demonstrates
+animation scale. In **Library**, choose **Gallery** to try the controls on each card and open
+the full demo. Cards with styles have a **Style** picker that shows the position, such as
+"Style 2 of 8", and each card keeps its style and example state while you scroll or open a demo.
+**Reset** returns one card to its first style and fresh state. **Expand** gives a card the full
+width with three views: **Live**, **Compare** for every style side by side, and **States** for
+default, selected and disabled renderings. Comparisons stack on phones and sit two or three
+across on wider windows. Search returns matching names across the full catalog. In
+**Explore → Health**, select a category to compare it with the catalog: categories rank largest
+first, equal counts share a place, shares and the average gap show one decimal, and the accent
+badge names the selected category. The workspace keeps record filters and preview options in
+**Demo controls**.
+
+Settings demonstrates
 Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura, Dots and santi020k. Choose System,
 Light or Dark independently. Dots fades brand halftone dots over the top of standard cards and draws
 dotted skeletons; a raised Android contrast level or High contrast text removes the halftone.

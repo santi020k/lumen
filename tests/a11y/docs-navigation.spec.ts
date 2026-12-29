@@ -16,6 +16,18 @@ const expectNoOverflow = async (page: Page): Promise<void> => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
 }
 
+test('reading progress stays continuous in the Dots theme', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('lumen-theme', 'dots-dark')
+  })
+  await page.goto('/docs/whats-new/v7', { waitUntil: 'domcontentloaded' })
+  const progress = page.locator('.docs-site-header').getByRole('progressbar')
+  await expect(progress).toHaveAttribute('data-ui-scroll-progress-target', 'docs-main-content')
+  await expect(progress).toHaveCSS('mask-image', 'none')
+  await page.keyboard.press('PageDown')
+  await expect.poll(async () => Number(await progress.getAttribute('aria-valuenow'))).toBeGreaterThan(0)
+})
+
 test('the GitHub link keeps a visible icon when its text label is hidden', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 820 })
   await page.goto('/docs/whats-new/v7', { waitUntil: 'domcontentloaded' })

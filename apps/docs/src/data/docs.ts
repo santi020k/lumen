@@ -2211,10 +2211,29 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'variant',
-      '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive"',
+      '"default" | "secondary" | "outline" | "ghost" | "link" | "destructive" | "soft" | "dashed" | "raised" | "wave" | "iris" | "orbit" | "shine" | "launch"',
       '"default"',
-      'Controls the button emphasis.'
+      'Soft adds a tint, dashed suggests adding an item, and raised adds depth. On hover or keyboard focus, wave and iris change the fill, orbit rotates the border, shine sweeps a highlight across the button, and launch moves the final Icon.'
     ),
+    apiRow(
+      'orbit',
+      'boolean',
+      'false',
+      'Adds the rotating gradient border to any variant. Combines with shine, launch, tone, shape and liquid.'
+    ),
+    apiRow(
+      'shine',
+      'boolean',
+      'false',
+      'Adds the diagonal highlight to any variant. Combines with orbit, launch, tone, shape and liquid.'
+    ),
+    apiRow(
+      'launch',
+      'boolean',
+      'false',
+      'Moves the final Icon on any variant. Place the icon after the label. Wrap the label in TextRoll to animate both.'
+    ),
+    apiRow('shape', '"pill"', 'undefined', 'Rounds both ends. Omit to use the theme radius.'),
     apiRow(
       'size',
       '"default" | "sm" | "lg" | "icon"',
@@ -2255,8 +2274,8 @@ const apiReferenceByComponent = {
       'Controls the link emphasis, matching Button variants, or removes presentation for migration use. An unsupported value renders as "primary".'
     ),
     apiRow('shape', '"default" | "icon"', '"default"', 'Renders a round icon-only link when set to "icon".'),
-    apiRow('showArrow', 'boolean', 'false', 'Appends a directional arrow icon.', ['astro']),
-    apiRow('newTab', 'boolean', 'false', 'Opens the link in a new tab with safe rel attributes.', ['astro'])
+    apiRow('showArrow', 'boolean', 'false', 'Appends a directional arrow icon.', ['astro', 'react']),
+    apiRow('newTab', 'boolean', 'false', 'Opens the link in a new tab with safe rel attributes.', ['astro', 'react'])
   ],
   Card: [
     transitionNameApiRow,
@@ -7612,10 +7631,22 @@ const apiReferenceByComponent = {
       'Exposes submission state and aria-busy.'
     ),
     apiRow(
+      'preset',
+      '"default" | "soft" | "minimal" | "elevated" | "rounded"',
+      '-',
+      'Coordinates field frames and primary and secondary buttons. Omit to inherit the theme. In Elements use data-ui-form-preset.'
+    ),
+    apiRow(
+      'density',
+      '"compact" | "comfortable" | "spacious"',
+      '-',
+      'Sets control height, padding and form gaps together. In Elements use data-ui-density.'
+    ),
+    apiRow(
       'fieldVariant',
       '"outline" | "filled" | "underline" | "quiet" | "soft" | "inset"',
       '-',
-      'Sets the look of every field in the form. Without it, fields use the theme default, which a style preset may change; outline always draws the box. soft is tinted, rounded and frameless until focus or error, and inset is a recessed surface with an inner shadow. Any other container, such as a Card or one Field, takes data-ui-field-variant with the same values; in Elements, put it on the native form. The nearest container wins.'
+      'Sets the look of every field in the form. Overrides the form preset. Without either setting, fields follow the theme. Outline always draws the box. soft is tinted, rounded and frameless until focus or error, and inset is a recessed surface with an inner shadow. Any other container, such as a Card or one Field, takes data-ui-field-variant with the same values; in Elements, put it on the native form. The nearest container wins.'
     ),
     apiRow(
       'labelPlacement',
@@ -8988,7 +9019,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use ButtonLink for navigation. Tone works independently of variant. variant="ghost" tone="danger" gives a quiet destructive action. The destructive variant remains supported; styling does not add confirmation or authorization.'
   },
   ButtonLink: {
-    when: 'Use for navigation that needs button-level visual emphasis while preserving link behavior.',
+    when: 'Use for navigation with button emphasis. Astro and React share lumenButtonLinkPresets for arrows, external links and icon links.',
     distinction: 'Use Button for an action that changes state and Link for ordinary inline navigation.'
   },
   Callout: {
@@ -9543,7 +9574,7 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   ButtonLink: [
     {
       framework: 'React',
-      text: 'Use standard target, rel, and aria-label attributes. Compose Icon as a child for an arrow; showArrow and newTab belong to the Astro adapter.'
+      text: 'Spread lumenButtonLinkPresets from @santi020k/lumen-core for the same link styles as Astro. Use aria-label for icon-only links.'
     },
     {
       framework: 'Elements',

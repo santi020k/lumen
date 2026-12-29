@@ -8,54 +8,53 @@
 import Alert from '@santi020k/lumen-astro/components/Alert'
 import Button from '@santi020k/lumen-astro/components/Button'
 import Field from '@santi020k/lumen-astro/components/Field'
-import FieldError from '@santi020k/lumen-astro/components/FieldError'
 import Form from '@santi020k/lumen-astro/components/Form'
+import FormActions from '@santi020k/lumen-astro/components/FormActions'
+import Grid from '@santi020k/lumen-astro/components/Grid'
 import Input from '@santi020k/lumen-astro/components/Input'
-import Label from '@santi020k/lumen-astro/components/Label'
 import Textarea from '@santi020k/lumen-astro/components/Textarea'
+import type { LumenFieldControl } from '@santi020k/lumen-core'
 ---
 
-<Form aria-labelledby="contact-form-title" class="starter-folio-form" data-contact-form method="dialog">
+<Form aria-labelledby="contact-form-title" class="starter-folio-form" data-contact-form data-ui-form-preset="soft" method="dialog">
   <p class="starter-folio-form-title" id="contact-form-title">Tell me about your project</p>
-  <div class="starter-folio-form-fields">
-    <Field>
-      <Label for="contact-name">Name</Label>
-      <Input autocomplete="name" data-error-required="Add your name." id="contact-name" name="name" required />
-      <FieldError />
+  <Grid gap="md" minItemWidth="12rem">
+    <Field controlId="contact-name" label="Name" name="name" required>
+      {(control: LumenFieldControl) => <Input {...control} autocomplete="name" data-error-required="Add your name." />}
     </Field>
-    <Field>
-      <Label for="contact-email">Email</Label>
-      <Input
-        autocomplete="email"
-        data-error-required="Add your email address."
-        data-error-type="Enter a valid email address."
-        id="contact-email"
-        name="email"
-        placeholder="name@example.com"
-        required
-        type="email"
+    <Field controlId="contact-email" label="Email" name="email" required>
+      {(control: LumenFieldControl) => (
+        <Input
+          {...control}
+          autocomplete="email"
+          data-error-required="Add your email address."
+          data-error-type="Enter a valid email address."
+          placeholder="name@example.com"
+          type="email"
+        />
+      )}
+    </Field>
+  </Grid>
+  <Field
+    controlId="contact-message"
+    hint="What you’re making, rough timing, and how you heard about me."
+    label="Message"
+    name="message"
+    required
+  >
+    {(control: LumenFieldControl) => (
+      <Textarea
+        {...control}
+        data-error-required="Add a short message about your project."
+        data-error-too-short="Add a little more detail, at least 20 characters."
+        minlength={20}
+        rows={5}
       />
-      <FieldError />
-    </Field>
-  </div>
-  <Field>
-    <Label for="contact-message">Message</Label>
-    <Textarea
-      data-error-required="Add a short message about your project."
-      data-error-too-short="Add a little more detail, at least 20 characters."
-      id="contact-message"
-      minlength="20"
-      name="message"
-      required
-      rows={5}
-    />
-    <p data-ui-field-hint>What you’re making, rough timing, and how you heard about me.</p>
-    <FieldError />
+    )}
   </Field>
-  <div class="starter-folio-form-actions">
+  <FormActions status="Demo form. Nothing leaves your browser.">
     <Button type="submit">Send message</Button>
-    <p class="starter-fine">Demo form. Nothing leaves your browser.</p>
-  </div>
+  </FormActions>
   <div class="starter-folio-form-status" data-contact-status role="status">
     <Alert data-contact-confirmation hidden variant="success">
       <strong data-contact-confirmation-title></strong>

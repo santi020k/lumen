@@ -28,8 +28,6 @@
 }
 
 .starter-app__header,
-.starter-app__filters,
-.starter-app__actions,
 .starter-app__toolbar,
 .starter-app__check,
 .starter-app__stepper,
@@ -53,7 +51,6 @@
 .starter-app__main,
 .starter-app__workspace,
 .starter-app__catalog,
-.starter-app__checkout,
 .starter-app__ledger,
 .starter-app__grid,
 .starter-app__stats,
@@ -101,13 +98,11 @@
   inline-size: auto;
 }
 
-.starter-app__filters,
 .starter-app__toolbar,
 .starter-app__inline-form {
   align-items: end;
 }
 
-.starter-app__filters > *,
 .starter-app__inline-form > :first-child {
   flex: 1 1 13rem;
 }
@@ -139,7 +134,6 @@
   margin: clamp(1rem, 6vh, 5rem) auto;
 }
 
-.starter-app__workspace form:not(.starter-app__inline-form),
 .starter-app__grid [data-slot="card-content"] {
   display: grid;
   gap: var(--ui-space-md);

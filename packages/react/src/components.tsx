@@ -106,6 +106,8 @@ import {
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
 import {
+  ArrowRight,
+  ArrowUpRight,
   Calendar as CalendarIcon,
   Check,
   ChevronLeft,
@@ -4125,8 +4127,10 @@ export const Form = (props: FormProps) => {
     className,
     enhance = false,
     errors,
+    density,
     failureMessage,
     fieldVariant,
+    preset,
     labelPlacement,
     messages,
     onSuccess,
@@ -4139,7 +4143,7 @@ export const Form = (props: FormProps) => {
   // Presence, not value: a form whose errors start undefined must not remount when they arrive.
   const managed = ['errors', 'messages', 'submit', 'validate'].some(name => name in props)
 
-  const appearance = resolveLumenFormAppearance({ fieldVariant, labelPlacement })
+  const appearance = resolveLumenFormAppearance({ density, fieldVariant, labelPlacement, preset })
 
   if (managed || typeof children === 'function') {
     return (
@@ -8394,9 +8398,35 @@ export const AnimatedPortrait = ({ className, ...props }: AnimatedPortraitProps)
 
 export type ButtonLinkProps = ComponentPropsWithRef<'a'> & {
   asChild?: boolean
+  /** Opens the link in a new tab and adds `noreferrer noopener` to `rel`. */
+  newTab?: boolean
   shape?: 'default' | 'icon'
+  /** Draws a decorative trailing arrow: `arrow-up-right` with `newTab`, otherwise `arrow-right`. */
+  showArrow?: boolean
   variant?: 'ghost' | 'inline' | 'outline' | 'primary' | 'secondary' | 'unstyled'
 }
+
+type ButtonLinkChildProps = ButtonChildProps & { rel?: string | undefined; target?: string | undefined }
+
+const getButtonLinkNewTabRel = (...values: (string | undefined)[]): string => {
+  const tokens = new Set(['noreferrer', 'noopener'])
+
+  for (const rel of values) {
+    for (const token of rel?.split(/\s+/) ?? []) {
+      if (token) tokens.add(token)
+    }
+  }
+
+  return [...tokens].join(' ')
+}
+
+const ButtonLinkArrow = ({ newTab }: { newTab: boolean }) => (
+  <Icon
+    className="size-4 shrink-0 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none"
+    decorative
+    icon={newTab ? ArrowUpRight : ArrowRight}
+  />
+)
 
 const getButtonLinkVariantClass = (variant: NonNullable<ButtonLinkProps['variant']>): string => {
   if (variant === 'unstyled') return 'ui-button-link--unstyled'
@@ -8410,8 +8440,12 @@ export const ButtonLink = ({
   asChild = false,
   children,
   className,
+  newTab = false,
   ref,
+  rel,
   shape = 'default',
+  showArrow = false,
+  target,
   variant: variantProp = 'primary',
   ...props
 }: ButtonLinkProps) => {
@@ -8433,28 +8467,48 @@ export const ButtonLink = ({
   if (asChild) {
     const child = children
 
-    if (!isValidElement<ButtonChildProps>(child)) {
+    if (!isValidElement<ButtonLinkChildProps>(child)) {
       throw new Error('ButtonLink with asChild requires exactly one valid React element child.')
     }
 
     const ChildComponent = child.type
 
+    const linkProps = newTab
+      ? { rel: getButtonLinkNewTabRel(child.props.rel, rel), target: '_blank' }
+      : { rel: rel ?? child.props.rel, target: target ?? child.props.target }
+
     return (
       <ChildComponent
         {...child.props}
         {...props}
+        {...linkProps}
         className={composeClassName(buttonLinkClassName, child.props.className)}
         data-slot="button-link"
         ref={ref as Ref<HTMLElement>}
       >
-        {child.props.children}
+        {showArrow ? (
+          <>
+            {child.props.children}
+            <ButtonLinkArrow newTab={newTab} />
+          </>
+        ) : (
+          child.props.children
+        )}
       </ChildComponent>
     )
   }
 
   return (
-    <a className={buttonLinkClassName} data-slot="button-link" ref={ref} {...props}>
+    <a
+      className={buttonLinkClassName}
+      data-slot="button-link"
+      ref={ref}
+      {...props}
+      rel={newTab ? getButtonLinkNewTabRel(rel) : rel}
+      target={newTab ? '_blank' : target}
+    >
       {children}
+      {showArrow ? <ButtonLinkArrow newTab={newTab} /> : null}
     </a>
   )
 }

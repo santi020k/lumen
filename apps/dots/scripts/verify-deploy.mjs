@@ -33,7 +33,7 @@ assert.ok(
   '--pages-project must be a Pages project name'
 )
 const attempts = 10
-const pages = ['/', '/studio', '/explore', '/docs', '/docs/components']
+const pages = ['/', '/showcase', '/studio', '/explore', '/docs', '/docs/components']
 
 const localFile = path => join(dist, path === '/' ? 'index.html' : `${path.slice(1)}/index.html`)
 

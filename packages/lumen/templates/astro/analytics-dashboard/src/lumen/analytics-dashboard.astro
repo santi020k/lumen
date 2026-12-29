@@ -28,6 +28,7 @@ import {
   Table,
   TableCell
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 type Tone = 'danger' | 'neutral' | 'success' | 'warning'
 
@@ -321,7 +322,7 @@ const initials = (name: string): string =>
                   {account.annualValue}
                 </TableCell>
                 <TableCell record="actions" role="cell">
-                  <Button aria-label={`Open actions for ${account.name}`} size="icon" variant="ghost">
+                  <Button aria-label={`Open actions for ${account.name}`} {...buttons.icon}>
                     <Icon decorative name="ellipsis" />
                   </Button>
                 </TableCell>

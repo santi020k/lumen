@@ -37,6 +37,22 @@ export default defineConfig({
     resolve: {
       dedupe: ['@santi020k/lumen-astro'],
       alias: [
+        {
+          find: '@santi020k/lumen-react/form-controls',
+          replacement: fileURLToPath(new URL('../../packages/react/src/form-controls.tsx', import.meta.url))
+        },
+        {
+          find: '@santi020k/lumen-react/summary-charts',
+          replacement: fileURLToPath(new URL('../../packages/react/src/summary-charts.ts', import.meta.url))
+        },
+        {
+          find: '@santi020k/lumen-elements/summary-charts',
+          replacement: fileURLToPath(new URL('../../packages/elements/src/summary-charts.ts', import.meta.url))
+        },
+        {
+          find: '@santi020k/lumen-core/summary-charts',
+          replacement: fileURLToPath(new URL('../../packages/core/src/summary-charts.ts', import.meta.url))
+        },
         // Brand registration and server rendering must share the same icon pack map.
         {
           find: /^@santi020k\/lumen-core\/icons$/,

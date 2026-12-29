@@ -357,6 +357,16 @@ describe('lumen-mcp data snapshot', () => {
     expect(table?.frameworkDetails.elements.attributes).not.toContain('expandedRowIds')
   })
 
+  it('parses the formatter-wrapped Astro Button variant union', () => {
+    const button = resolveComponent('Button', loadLumenData())
+
+    expect(button?.frameworkDetails.astro.props).toContainEqual({
+      name: 'variant',
+      optional: true,
+      type: "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised' | 'wave' | 'iris' | 'orbit' | 'shine' | 'launch'"
+    })
+  })
+
   it('documents wrapped code and Astro motion runtime requirements', () => {
     const data = loadLumenData()
     const accordion = resolveComponent('Accordion', data)
@@ -1918,7 +1928,7 @@ describe('Dioxus contracts', () => {
     }
   }
 
-  it('bundles a lumen-dioxus contract for every catalog component', () => {
+  it('bundles a lumen-dioxus contract for every catalog component', async () => {
     const data = loadLumenData()
     const button = resolveComponent('Button', data)?.dioxus
 
@@ -1944,11 +1954,18 @@ describe('Dioxus contracts', () => {
       language: 'rust',
       sourceFile: 'packages/dioxus/src/button.rs'
     })
+    const source = await fs.promises.readFile(new URL('../../dioxus/src/button.rs', import.meta.url), 'utf8')
+    const variants = source.split('pub enum ButtonVariant {')[1]?.split('}')[0] ?? ''
+    const names = Array.from(variants.matchAll(/^[ \t]*([A-Z][A-Za-z0-9]*),/gmu), match => match[1])
+    expect(names).toContain('Default')
+    const variant = button?.props.find(prop => prop.name === 'variant')
+    expect(variant).toMatchObject({ default: 'Default', type: 'ButtonVariant' })
+    expect(Array.from((variant?.description ?? '').matchAll(/`([^`]+)`/gu), match => match[1])).toEqual(names)
     expect(button?.props).toContainEqual({
-      default: 'Default',
-      description: '`Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, or `Link`',
-      name: 'variant',
-      type: 'ButtonVariant'
+      default: 'None',
+      description: '`Pill` for rounded ends, otherwise the theme radius',
+      name: 'shape',
+      type: 'Option<ButtonShape>'
     })
     expect(button?.example).toContain('use lumen_dioxus::prelude::*;')
     expect(button?.example).toContain('rsx!')
@@ -2605,6 +2622,19 @@ describe('getComponents', () => {
     expect(result.text).toContain('## Related parts')
     expect(result.text).toContain('\n- CardTitle — ')
     expect(result.text).toContain('## Types\n```ts\n')
+  })
+
+  it('keeps related part signatures and expands their types when requested', () => {
+    const dialog = getComponents({ framework: 'react', names: ['Dialog'] })
+    const form = dialog.data.parts?.find(part => part.name === 'DialogForm')
+
+    expect(form?.propsExtends).toContain('LumenFormAppearance')
+    expect(dialog.data.types).not.toHaveProperty('DialogFormState')
+
+    const both = getComponents({ framework: 'react', names: ['Dialog', 'DialogForm'] })
+
+    expect(both.data.types).toHaveProperty('DialogFormState')
+    expect(both.data.types).toHaveProperty('LumenFormAppearance')
   })
 
   it('lists no related parts or types for summary detail or other frameworks', () => {

@@ -561,7 +561,7 @@ test('published Zod preserves bounded collection validation', async () => {
 })
 
 test('published Forge preserves signature verification and rejects malformed signatures', async () => {
-  const forge = { name: 'node-forge', version: '1.4.5' }
+  const forge = { name: 'node-forge', version: '1.5.0' }
   const inventory = spawnSync('pnpm', ['list', '--recursive', forge.name, '--depth', 'Infinity', '--json'], {
     cwd: root,
     encoding: 'utf8'

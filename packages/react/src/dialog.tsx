@@ -7,6 +7,7 @@ import {
   resolveLumenFormErrorFocusTarget,
   setLumenDialogDismissLock
 } from '@santi020k/lumen-core/dialog-form'
+import { type LumenFormAppearance, resolveLumenFormAppearance } from '@santi020k/lumen-core/form-appearance'
 import { getLumenValidationMessageAttributes, type LumenFormValidator } from '@santi020k/lumen-core/form-controller'
 import type { LumenFormErrors } from '@santi020k/lumen-core/forms'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
@@ -123,30 +124,31 @@ export interface DialogFormState {
   pending: boolean
 }
 
-export type DialogFormProps = Omit<ComponentPropsWithRef<'form'>, 'children'> & {
-  children?: ReactNode | ((state: DialogFormState) => ReactNode)
-  /** Shown as a form error when `submit` throws or rejects. Entered values stay in place. */
-  failureMessage?: string | undefined
-  /**
-   * The text for native constraints, such as `resolveLumenValidationMessages('es')`. Without it the
-   * browser's text shows, in the browser's language. A control's own `data-error-*` attribute wins.
-   */
-  messages?: Partial<LumenValidationMessages> | undefined
-  /** Runs after a successful `submit`, once the dialog starts closing. */
-  onSuccess?: (() => void) | undefined
-  /**
-   * Receives the submitted values. Resolve with field or form errors to keep the dialog open and
-   * show them; resolve with nothing to close it. Without `submit`, a valid form submits natively.
-   */
-  submit?: FormSubmit | undefined
-  /**
-   * Checks the values as a whole, such as an end date against its start date, or a schema through
-   * `createLumenSchemaValidator`. Its errors show with the native ones and leave once any edit fixes
-   * them. It runs on every edit and answers synchronously; return errors that need a request from
-   * `submit`.
-   */
-  validate?: LumenFormValidator | undefined
-}
+export type DialogFormProps = Omit<ComponentPropsWithRef<'form'>, 'children'> &
+  LumenFormAppearance & {
+    children?: ReactNode | ((state: DialogFormState) => ReactNode)
+    /** Shown as a form error when `submit` throws or rejects. Entered values stay in place. */
+    failureMessage?: string | undefined
+    /**
+     * The text for native constraints, such as `resolveLumenValidationMessages('es')`. Without it the
+     * browser's text shows, in the browser's language. A control's own `data-error-*` attribute wins.
+     */
+    messages?: Partial<LumenValidationMessages> | undefined
+    /** Runs after a successful `submit`, once the dialog starts closing. */
+    onSuccess?: (() => void) | undefined
+    /**
+     * Receives the submitted values. Resolve with field or form errors to keep the dialog open and
+     * show them; resolve with nothing to close it. Without `submit`, a valid form submits natively.
+     */
+    submit?: FormSubmit | undefined
+    /**
+     * Checks the values as a whole, such as an end date against its start date, or a schema through
+     * `createLumenSchemaValidator`. Its errors show with the native ones and leave once any edit fixes
+     * them. It runs on every edit and answers synchronously; return errors that need a request from
+     * `submit`.
+     */
+    validate?: LumenFormValidator | undefined
+  }
 
 const focusFirstError = (form: HTMLFormElement, errors: LumenFormErrors): void => {
   resolveLumenFormErrorFocusTarget(form, errors)?.focus()
@@ -167,7 +169,11 @@ export const DialogForm = ({
   'aria-busy': ariaBusy,
   children,
   className,
+  density,
   failureMessage = lumenDialogFormFailureMessage,
+  fieldVariant,
+  labelPlacement,
+  preset,
   messages,
   method = 'dialog',
   onSubmit,
@@ -220,6 +226,7 @@ export const DialogForm = ({
     <DialogFormPendingContext value={pending}>
       <FormContext value={context}>
         <form
+          {...resolveLumenFormAppearance({ density, fieldVariant, labelPlacement, preset })}
           {...getLumenValidationMessageAttributes(messages)}
           {...props}
           aria-busy={ariaBusy ?? (pending ? true : undefined)}

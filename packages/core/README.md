@@ -111,6 +111,57 @@ unless the consumer requests `dots`. Numeric sizes become pixels, and bounded CS
 custom-property casing. `resolveLumenLoadingSemantics` supplies decorative or named status defaults;
 adapters must preserve explicit consumer ARIA attributes when applying those defaults.
 
+Use `lumenButtonPresets` for repeated size and variant combinations in Astro or React.
+The compact options are `compact` (outline), `compactGhost` and `compactSecondary`.
+For icon-only actions, choose `icon` (ghost) or `iconOutline` and supply an accessible name.
+For larger actions, `start`, `remix`, `publish` and `discover` share the [button mixer](https://lumen.santi020k.com/docs/components/button#button-mixer) styles.
+Add a trailing icon for launch motion or wrap the label in `TextRoll` for rolling text.
+Override an individual prop after the spread and keep submit and reset behavior on the button itself.
+
+```tsx
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+import { Button, Icon } from '@santi020k/lumen-react'
+
+export const Actions = () => (
+  <>
+    <Button {...buttons.compact} type="reset">
+      Reset filters
+    </Button>
+    <Button {...buttons.icon} aria-label="Delete draft" tone="danger">
+      <Icon decorative name="trash" />
+    </Button>
+  </>
+)
+```
+
+Use `lumenButtonLinkPresets` for navigation. Choose `forward`, `related` or `more` for a primary,
+secondary or inline arrow. `external` and `externalSecondary` open a new tab with a diagonal arrow.
+`source` opens a new tab without the arrow. Give `icon` a label and an icon child.
+
+For [common action groups](https://lumen.santi020k.com/docs/components/button-group#action-groups),
+spread the layout on `Stack` and each action on its button or link. Use just the actions inside
+`FormActions`, `DialogFooter` or a compact `ButtonGroup`. The same props work with Astro imports.
+
+```tsx
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
+import { ButtonLink, Stack } from '@santi020k/lumen-react'
+
+export const Welcome = () => (
+  <Stack {...groups.hero.layout}>
+    <ButtonLink {...groups.hero.primary} href="/docs">
+      Get started
+    </ButtonLink>
+    <ButtonLink {...groups.hero.secondary} href="/templates">
+      Explore templates
+    </ButtonLink>
+  </Stack>
+)
+```
+
+Use `resources` for guide, source and download links. In forms, `edit.discard` resets fields,
+while `edit.save` and `steps.next` submit. Wire `steps.back`, `confirm.cancel` and `confirm.remove`
+to your handlers. Give `toolbar.layout` an accessible label and use `action`, `quiet` or `icon` inside.
+
 `setLumenButtonLoading(button, loading)` toggles Button's loading state on rendered `.ui-button`
 markup from a plain script, such as an Astro Button. It sets `aria-busy`, `aria-disabled`, the
 loading class, and the spinner instead of the native `disabled` attribute, so a focused button keeps
@@ -496,6 +547,11 @@ pluralization, translation review, direction and date/number formatting. Set `di
 layouts; messages alone do not change layout direction.
 
 ## Chart Helpers
+
+Import `createLumenWaffleModel`, `createLumenSlopeModel`, `createRadarGeometry`,
+`createTreemapLayout`, `createColorScale` and `radialReading` from
+`@santi020k/lumen-core/summary-charts` for the same calculations as Astro, React, Web Components
+and React Native. React and Web Components share `@santi020k/lumen-core/styles/summary-charts.css`.
 
 The package root exports `LumenChartSizeOptions`, `LumenChartSize`, and `resolveLumenChartSize`
 for adapter sizing. The resolver defaults to 640 × 240, clamps finite dimensions to at least 240,

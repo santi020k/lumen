@@ -477,6 +477,79 @@ ScrollView {
 - `LumenChoiceList` holds `LumenCheckboxCard` views or a `LumenRadioCardGroup` as rows, on iOS, macOS
   and visionOS.
 
+### Control appearances
+
+Everyday controls take an optional `appearance`. Leave it out to keep the default look. The case
+names match Compose's `Lumen*Appearance` enums and the React Native string unions.
+
+```swift
+LumenCheckbox("Email updates", isChecked: $subscribed, appearance: .tinted)
+LumenRadioGroup("Plan", selection: $plan, options: plans, appearance: .row)
+LumenTabs("Sections", selection: $section, options: sections, appearance: .underline) { section in
+    SectionView(section)
+}
+LumenSegmentedControl("View", selection: $layout, options: [
+    LumenSelectionOption("Grid", value: .grid) { Image(systemName: "square.grid.2x2") },
+    LumenSelectionOption("List", value: .list) { Image(systemName: "list.bullet") },
+], appearance: .icons)
+LumenToggle("Wi-Fi", isOn: $wifi, appearance: .icon)
+LumenSlider("Quality", value: $quality, in: 0...10, step: 1, appearance: .labeled)
+LumenRating("Score", value: $score, appearance: .hearts)
+LumenTextField("Name", text: $name, appearance: .minimal)
+```
+
+| Control                 | `appearance` cases                           | Notes                                                                                                                                  |
+| ----------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `LumenCheckbox`         | `.solid`, `.tinted`, `.outlined`, `.compact` | The mixed state and disabled look are unchanged.                                                                                       |
+| `LumenRadioGroup`       | `.ring`, `.solid`, `.trailing`, `.row`       | `.row` frames each option and tints the selected one.                                                                                  |
+| `LumenTabs`             | `.track`, `.underline`, `.pill`              | Keyboard focus and arrow keys work the same in every look.                                                                             |
+| `LumenSegmentedControl` | `.compact`, `.fill`, `.icons`                | With `.icons`, the option title is the accessible name.                                                                                |
+| `LumenToggle`           | `.standard`, `.compact`, `.icon`             | `.icon` adds a check or cross to the knob. The row keeps its 44-point target.                                                          |
+| `LumenToggleGroup`      | `.connected`, `.separated`, `.pill`          | Inside a `LumenToolbar`, the toolbar's look applies.                                                                                   |
+| `LumenSlider`           | `.continuous`, `.stepped`, `.labeled`        | Ticks come from `step`. `.continuous` hides them, and `.labeled` adds the bounds below the track.                                      |
+| `LumenRating`           | `.stars`, `.hearts`, `.numbers`              | `.numbers` highlights only the chosen score.                                                                                           |
+| `LumenTextField`        | `.outlined`, `.filled`, `.minimal`           | These set the field's `LumenFieldVariant` (`.outline`, `.filled` or `.underline`) and override `lumenFieldVariant(_:)` for that field. |
+
+Empty checkboxes and radio marks both draw a muted-ink edge, so an unselected option stays visible
+next to divider lines. A stepped slider draws its thumb on the nearest step; format `valueLabel`
+from `LumenSlider.displayedValue(_:in:step:)` so the label moves with the thumb. A tab list that
+overflows scrolls and fades the edge that has more tabs past it.
+
+#### SwiftUI variants
+
+SwiftUI adds variants as modifiers, so they combine with any `appearance` and existing
+initializers keep their signatures. Every variant keeps a 44-point target and the theme tokens.
+
+```swift
+LumenCheckbox("Email updates", isChecked: $subscribed, description: "Weekly summary")
+    .markShape(.circular)
+    .layout(.card)
+LumenRadioGroup("Plan", selection: $plan, options: plans.map { plan in
+    LumenSelectionOption(plan.title, value: plan.id).icon { Image(systemName: plan.symbol) }
+})
+.layout(.tiles)
+LumenTabs("Mail", selection: $box, options: [
+    LumenSelectionOption("Inbox", value: .inbox).icon { Image(systemName: "tray") }.badge("3"),
+    LumenSelectionOption("Sent", value: .sent).icon { Image(systemName: "arrow.up") },
+]) { box in MailList(box) }
+.tabLabels(.iconAndTitle)
+.fillsWidth()
+LumenTextField("Project name", text: $name).persistentLabel(placeholder: "Atlas")
+```
+
+| Modifier                                       | Values                                         | Notes                                                                                                            |
+| ---------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `LumenCheckbox.markShape(_:)`                  | `.square` (default), `.rounded`, `.circular`   | The mark keeps its size, so rows still line up.                                                                  |
+| `LumenCheckbox.layout(_:)`                     | `.inline` (default), `.card`, `.row`           | `.card` is a selectable card that tints when checked; `.row` puts the mark at the trailing edge over a hairline. |
+| `LumenRadioGroup.layout(_:)`                   | `.vertical` (default), `.horizontal`, `.tiles` | `.horizontal` stacks when it doesn't fit or at accessibility sizes. Tiles show the option icon above the title.  |
+| `LumenSelectionOption.icon(_:)`                | Any view                                       | Drawn by radio groups and by tabs with an icon label style. The title stays the accessible name.                 |
+| `LumenSelectionOption.badge(_:)`               | A short string                                 | Tabs draw it after the title and read it after the selection state.                                              |
+| `LumenTabs.tabLabels(_:)`                      | `.title` (default), `.icon`, `.iconAndTitle`   | Icon-only tabs are at least 44 points wide. Tabs without an icon keep their title.                               |
+| `LumenTabs.fillsWidth(_:)`                     | `Bool`                                         | Tabs share the offered width equally and still scroll when they don't fit.                                       |
+| `LumenTextField.persistentLabel(placeholder:)` | An optional placeholder                        | Keeps the title above the field while it holds text. The placeholder uses muted ink for contrast.                |
+
+These variants are SwiftUI-only for now; Compose and React Native keep the shared `appearance` cases.
+
 ### Native composition
 
 Selection controls also use native localization keys for their accessibility state values.
@@ -1262,6 +1335,51 @@ labeled `ranges`. A strong actual bar, target marker, readable value labels, and
 data work together. Domains include zero and all measurements; invalid inputs fail closed.
 Null values stay distinct from zero. See the [chart guide](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md#actual-values-and-targets)
 for the input, localization, and domain contracts.
+
+### Summary charts
+
+Nine compact dashboard views follow the Astro summary-chart contract. Plots are decorative to
+VoiceOver; every value also appears as visible text beside the plot.
+
+```swift
+let channels = [
+    LumenSummaryDatum("Search", value: 48),
+    LumenSummaryDatum("Direct", value: 32),
+    LumenSummaryDatum("Referral", value: 20)
+]
+
+LumenWaffleChart(label: "Visits per 100", data: channels)
+LumenTreemap(label: "Traffic sources", data: channels)
+LumenDataLegend(label: "Visits", items: channels.map { LumenDataLegendItem($0.label, value: $0.value) }, orientation: .horizontal)
+LumenSlopeChart(label: "Weekly visits", data: [
+    LumenSlopeDatum("Search", before: 38, after: 48),
+    LumenSlopeDatum("Direct", before: 42, after: 32)
+])
+LumenRadarChart(label: "Review scores", data: [
+    LumenSummaryDatum("Speed", value: 4), LumenSummaryDatum("Quality", value: 5), LumenSummaryDatum("Cost", value: 3)
+], max: 5)
+LumenColorScale(label: "Load", stops: [LumenColorScaleStop("Low", tone: .success), LumenColorScaleStop("High", tone: .danger)])
+LumenGaugeChart(label: "Storage used", value: 64)
+LumenProgressRing(label: "Completed", value: 18, max: 24)
+LumenMetricComparisonCard(label: "Reviews", value: 18, previous: 14, previousLabel: "Last week", better: .higher)
+```
+
+- `LumenWaffleChart` assigns 100 cells by share with the largest remainder method. Set `total`
+  above the sum for an outlined remainder named by `remainderLabel`. `LumenTreemap` sizes tiles by
+  positive value and numbers them by rank in the plot and the list. Both reject negative or
+  nonfinite values.
+- `LumenSlopeChart` uses one shared domain. Pass `nil` for an unavailable endpoint; a fixed
+  `domain` that clips a value is invalid. `LumenRadarChart` needs three or more finite values and
+  clamps the plot from zero to `max` (default 100).
+- `LumenDataLegend` takes numbers, preformatted text, or missing values, which read as
+  `labels.notAvailable`. `LumenColorScale` evenly spaces two or more `Color` or theme-tone stops.
+- `LumenGaugeChart` and `LumenProgressRing` default to `0...100`, clamp the value and show the
+  share of the range. Pass `formatValue` for a reading in original units; an invalid range shows "—".
+- `LumenMetricComparisonCard` renders a `LumenStat` with the signed difference from `previous`.
+  `better: .higher` or `.lower` colors it; the default is neutral. Equal values show `unchangedLabel`.
+- The waffle, slope, radar, treemap and legend views take `LumenChartLabels` for empty, invalid and
+  number formatting, and use the environment
+  locale by default. Empty data and invalid data show different messages.
 
 ### Rankings and paired comparisons
 

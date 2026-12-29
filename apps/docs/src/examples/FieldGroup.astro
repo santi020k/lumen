@@ -1,22 +1,11 @@
 ---
-import { Field, FieldGroup, Input, Label } from '@santi020k/lumen-astro'
+import { FieldGroup } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 ---
 
 <FieldGroup legend="Card details" style="max-width: 26rem;">
-  <Field>
-    <Label for="group-number">Card number</Label>
-    <Input autocomplete="cc-number" id="group-number" inputmode="numeric" name="number" placeholder="1234 1234 1234 1234" />
-  </Field>
-  <Field span="third">
-    <Label for="group-expiry">Expiry</Label>
-    <Input autocomplete="cc-exp" id="group-expiry" inputmode="numeric" name="expiry" placeholder="MM / YY" />
-  </Field>
-  <Field span="third">
-    <Label for="group-code">Code</Label>
-    <Input autocomplete="cc-csc" id="group-code" inputmode="numeric" name="code" placeholder="CVC" />
-  </Field>
-  <Field span="third">
-    <Label for="group-postal">Postal code</Label>
-    <Input autocomplete="postal-code" id="group-postal" name="postal" placeholder="110111" />
-  </Field>
+  <TextField label="Card number" autocomplete="cc-number" id="group-number" inputmode="numeric" name="number" placeholder="1234 1234 1234 1234" />
+  <TextField label="Expiry" span="third" autocomplete="cc-exp" id="group-expiry" inputmode="numeric" name="expiry" placeholder="MM / YY" />
+  <TextField label="Code" span="third" autocomplete="cc-csc" id="group-code" inputmode="numeric" name="code" placeholder="CVC" />
+  <TextField label="Postal code" span="third" autocomplete="postal-code" id="group-postal" name="postal" placeholder="110111" />
 </FieldGroup>

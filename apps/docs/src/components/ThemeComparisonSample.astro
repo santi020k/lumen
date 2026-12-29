@@ -1,5 +1,6 @@
 ---
 import { Badge, Button, Card, Input, Label, Progress, Stack } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 interface Props {
   id: string
@@ -30,9 +31,9 @@ const { id, label, preset } = Astro.props
         <Progress aria-label={`${label} launch readiness`} value={72} />
       </div>
       <div class="theme-sample__actions">
-        <Button size="sm">Publish</Button>
-        <Button size="sm" variant="secondary">Preview</Button>
-        <Button size="sm" tone="danger" variant="ghost">Archive</Button>
+        <Button {...buttons.publish} size="sm">Publish</Button>
+        <Button {...buttons.compactSecondary}>Preview</Button>
+        <Button {...buttons.compactGhost} tone="danger">Archive</Button>
       </div>
     </Stack>
   </Card>

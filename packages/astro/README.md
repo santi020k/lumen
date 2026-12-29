@@ -537,6 +537,32 @@ For quantities, give `NumberField` localized button names with
 `stepper={{ decrement: 'Remove a seat', increment: 'Add a seat' }}`. Mount `UIPrimitives` to
 reveal the buttons. Without JavaScript or with `step="any"`, the native input stays usable.
 
+Choose a coordinated `preset` on `Form` or `DialogForm` and set `density` once for the whole form.
+Import the labelled controls from `@santi020k/lumen-astro/form-controls`. They pass native attributes
+to the underlying control and connect its label, hint and error through `Field`.
+
+```astro
+---
+import { Button, Form, FormActions } from '@santi020k/lumen-astro'
+import { FieldRow, SelectField, TextField, TextareaField } from '@santi020k/lumen-astro/form-controls'
+---
+
+<Form preset="soft" density="comfortable" method="post">
+  <FieldRow columns={2}>
+    <TextField label="Name" name="name" required />
+    <SelectField label="Role" name="role" options={['Writer', 'Editor']} />
+  </FieldRow>
+  <TextareaField label="Bio" name="bio" hint="Shown on your profile." />
+  <FormActions>
+    <Button type="reset" variant="secondary">Discard</Button>
+    <Button type="submit">Save</Button>
+  </FormActions>
+</Form>
+```
+
+`FieldRow` wraps one to three separate fields, defaulting to two columns. Use `FieldGroup` for a joined frame.
+[Compare presets and copy complete recipes](https://lumen.santi020k.com/docs/forms#form-presets).
+
 Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline`, `quiet`, `soft` or
 `inset`) and `labelPlacement` (`top`, `inside` or `start`). Another container takes
 `data-ui-field-variant` and `data-ui-label-placement`. Without a look, fields use the preset’s default.
@@ -1915,6 +1941,57 @@ Translate `labels.clear`, `listbox`, `commands`, `commandResults` and `emptyComm
 decorative icons. Use `description` for supporting text and `empty` for artwork beside the empty
 message.
 
+## Summary charts
+
+Use the `@santi020k/lumen-astro/summary-charts` entry point for static dashboards.
+These components include their styles and need no runtime. The
+[chart gallery](https://lumen.santi020k.com/docs/web/data-visualization/gallery) shows all nine.
+
+```astro
+---
+import {
+  ColorScale, DataLegend, GaugeChart, MetricComparisonCard, ProgressRing,
+  RadarChart, SlopeChart, Treemap, WaffleChart
+} from '@santi020k/lumen-astro/summary-charts'
+
+const channels = [
+  { label: 'Search', value: 48 },
+  { label: 'Direct', value: 32 },
+  { label: 'Referral', value: 20 }
+]
+---
+
+<WaffleChart label="Visits per 100" data={channels} />
+<Treemap label="Traffic sources" data={channels} />
+<DataLegend label="Visits" data={channels} orientation="horizontal" />
+<SlopeChart label="Weekly visits" data={[
+  { label: 'Search', before: 38, after: 48 },
+  { label: 'Direct', before: 42, after: 32 }
+]} />
+<RadarChart label="Review scores" max={5} data={[
+  { label: 'Speed', value: 4 },
+  { label: 'Quality', value: 5 },
+  { label: 'Cost', value: 3 }
+]} />
+<ColorScale label="Load" stops={[
+  { label: 'Low', color: 'hsl(var(--success))' },
+  { label: 'High', color: 'hsl(var(--danger))' }
+]} />
+<GaugeChart label="Storage used" value={64} />
+<ProgressRing label="Completed" value={18} max={24} />
+<MetricComparisonCard label="Reviews" value={18} previous={14} previousLabel="Last week" better="higher" />
+```
+
+- WaffleChart assigns 100 cells by share. Set `total` above the sum for an unfilled remainder.
+  Treemap sizes rectangles by positive value. Both accept nonnegative amounts.
+- SlopeChart uses a shared domain. Pass `null` for an unavailable endpoint. RadarChart needs
+  three or more axes and clamps the plot to the range from zero to `max` (default 100).
+- DataLegend accepts numbers, strings and missing values. ColorScale evenly spaces two or more stops.
+- GaugeChart and ProgressRing default to 0–100. They clamp values and display the percentage
+  of the range. Pass `formatValue` to show a short reading in the original units.
+- MetricComparisonCard displays the signed difference from `previous`. Set `better` to
+  `higher` or `lower` to color the difference. The default is neutral.
+
 ## Chart datum actions
 
 Set `drilldown` on BarChart, LineChart, PieChart, ScatterChart, ComboChart, Heatmap, or RangeChart
@@ -2210,6 +2287,55 @@ Keep links, buttons and other controls outside the card label. New selection car
 link to the Figma library overview; exact component design nodes are not yet published.
 
 ## Button prominence and tone
+
+Use `variant="soft"` for a tinted action, `dashed` to invite additions, or `raised` for a solid
+button whose lower edge flattens on press. Add `shape="pill"` for rounded ends.
+
+On hover or keyboard focus, `wave` fills an outline and `iris` reveals the surface underneath.
+Three more variants play once per interaction when motion is enabled.
+
+- `orbit` moves a gradient around the border.
+- `shine` sweeps a diagonal highlight across a solid fill.
+- `launch` slides the final Lumen Icon out and back in. Place the icon after the label.
+
+To mix these effects with any variant, set the `orbit`, `shine` and `launch` boolean props. Each
+one is off by default and adds only its `ui-button--effect-*` class, so they combine with each
+other, `tone`, `shape` and `liquid`. For a rolling label, put a `TextRoll` inside the button.
+
+```astro
+<Button launch orbit shine variant="outline">
+  <TextRoll text="Get started" />
+  <Icon decorative name="arrow-right" />
+</Button>
+```
+
+Tune each effect with CSS custom properties on the button or an ancestor. Durations take a CSS
+time, directions take `normal` or `reverse`, and colors take any CSS color.
+
+| Effect   | Properties                                                                                | Defaults                             |
+| -------- | ----------------------------------------------------------------------------------------- | ------------------------------------ |
+| Orbit    | `--ui-button-orbit-duration`, `--ui-button-orbit-direction`, `--ui-button-orbit-color`    | `1.25s`, `normal`, the tone accent   |
+| Shine    | `--ui-button-shine-duration`, `--ui-button-shine-direction`, `--ui-button-shine-color`    | `850ms`, `normal`, text color at 26% |
+| Launch   | `--ui-button-launch-duration`, `--ui-button-launch-direction`, `--ui-button-launch-color` | `620ms`, `normal`, the icon color    |
+| TextRoll | `--ui-text-roll-duration`, `--ui-text-roll-distance`, `--ui-text-roll-color`              | `480ms`, `1.25em`, the label color   |
+
+The shine color is painted as given, so include transparency, for example
+`color-mix(in srgb, white 30%, transparent)`. `--ui-text-roll-distance` is signed: set `-1.25em`
+to roll the label down. The color applies to the incoming copy.
+
+```astro
+<Button
+  orbit
+  shine
+  style="--ui-button-orbit-duration: 2s; --ui-button-orbit-direction: reverse; --ui-text-roll-distance: -1.25em"
+>
+  <TextRoll text="Get started" />
+</Button>
+```
+
+Add `data-ui-button-preview` to the `.ui-button` element to play the hover state without a
+pointer, for example to replay a demo. Remove the attribute and add it again on a later frame to
+replay. Disabled, busy and loading buttons ignore it, and reduced motion still turns the effects off.
 
 Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
 Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,

@@ -1,30 +1,80 @@
 ---
-import { Button, Icon, Stack } from '@santi020k/lumen-astro'
+import { Button, Icon, Stack, TextRoll } from '@santi020k/lumen-astro'
 ---
 
-<Stack align="center" direction="horizontal" gap="sm" wrap>
-  <Button>Default</Button>
-  <Button variant="secondary">Secondary</Button>
-  <Button variant="outline">Outline</Button>
-  <Button variant="ghost">Ghost</Button>
-  <Button variant="destructive">Destructive</Button>
-  <Button variant="link">Link</Button>
-</Stack>
-<Stack align="center" direction="horizontal" gap="sm" wrap>
-  <Button size="sm">Small</Button>
-  <Button>Default size</Button>
-  <Button size="lg">Large</Button>
-  <Button aria-label="Settings" size="icon"><Icon name="settings" decorative /></Button>
-</Stack>
-<Stack align="center" direction="horizontal" gap="sm" wrap>
-  <Button loading>Saving</Button>
-  <Button disabled>Disabled</Button>
-</Stack>
-
-<Stack align="center" direction="horizontal" gap="sm" wrap>
-  <Button tone="danger" variant="ghost">Remove draft</Button>
-  <Button tone="danger" variant="outline">Discard changes</Button>
-  <Button tone="danger">Delete project</Button>
-  <Button tone="success" variant="secondary">Approve request</Button>
-  <Button tone="success">Publish update</Button>
+<Stack gap="xl">
+  <Stack gap="sm">
+    <strong>Everyday actions</strong>
+    <Stack align="center" direction="horizontal" gap="sm" wrap>
+      <Button>Default</Button>
+      <Button variant="secondary">Secondary</Button>
+      <Button variant="outline">Outline</Button>
+      <Button variant="ghost">Ghost</Button>
+      <Button variant="destructive"><Icon name="trash" decorative /> Delete</Button>
+      <Button variant="link">Learn more <Icon name="arrow-up-right" decorative /></Button>
+    </Stack>
+    <Stack align="center" direction="horizontal" gap="sm" wrap>
+      <Button variant="soft"><Icon name="check" decorative /> Accept invite</Button>
+      <Button variant="dashed"><Icon name="plus" decorative /> Add item</Button>
+      <Button shape="pill" variant="raised">Continue <Icon name="arrow-right" decorative /></Button>
+    </Stack>
+  </Stack>
+  <Stack gap="sm">
+    <strong>Combined effects</strong>
+    <Stack align="center" direction="horizontal" gap="sm" wrap>
+      <Button launch orbit shape="pill" shine size="lg" style="--ui-button-orbit-color: #67e8f9; background: linear-gradient(115deg, #5124cc, #a51c78); color: white">
+        <TextRoll mode="chars" text="Start building" /> <Icon name="arrow-right" decorative />
+      </Button>
+      <Button orbit size="lg" variant="soft">
+        <Icon name="sparkles" decorative /> <TextRoll text="Remix" />
+      </Button>
+      <Button launch shine size="lg" tone="success">
+        Publish <Icon name="send" decorative />
+      </Button>
+      <Button launch shape="pill" shine size="lg" variant="wave">
+        <TextRoll text="Discover" /> <Icon name="arrow-up-right" decorative />
+      </Button>
+    </Stack>
+  </Stack>
+  <Stack gap="sm">
+    <strong>Animated fills and icons</strong>
+    <Stack align="center" direction="horizontal" gap="sm" wrap>
+      <Button shape="pill" size="lg" variant="orbit"><Icon name="sparkles" decorative /> Generate</Button>
+      <Button size="lg" variant="shine" shape="pill"><Icon name="zap" decorative /> Upgrade</Button>
+      <Button shape="pill" size="lg" variant="launch">Get started <Icon name="arrow-right" decorative /></Button>
+    </Stack>
+    <Stack align="center" direction="horizontal" gap="sm" wrap>
+      <Button shape="pill" size="lg" variant="wave">
+        <TextRoll text="Let's talk" /> <Icon name="arrow-up-right" decorative />
+      </Button>
+      <Button shape="pill" size="lg" variant="iris">
+        <TextRoll mode="chars" text="Explore" /> <Icon name="arrow-right" decorative />
+      </Button>
+      <Button tone="success" variant="wave"><Icon name="check" decorative /> Approve</Button>
+      <Button tone="danger" variant="iris">Discard</Button>
+    </Stack>
+  </Stack>
+  <Stack gap="sm">
+    <strong>Sizes and states</strong>
+    <Stack align="center" direction="horizontal" gap="sm" wrap>
+      <Button size="sm">Small</Button>
+      <Button>Default size</Button>
+      <Button size="lg">Large</Button>
+      <Button aria-label="Settings" size="icon"><Icon name="settings" decorative /></Button>
+    </Stack>
+    <Stack align="center" direction="horizontal" gap="sm" wrap>
+      <Button loading>Saving</Button>
+      <Button disabled>Disabled</Button>
+    </Stack>
+  </Stack>
+  <Stack gap="sm">
+    <strong>Confirmation and danger</strong>
+    <Stack align="center" direction="horizontal" gap="sm" wrap>
+      <Button tone="danger" variant="ghost">Remove draft</Button>
+      <Button tone="danger" variant="outline">Discard changes</Button>
+      <Button tone="danger">Delete project</Button>
+      <Button tone="success" variant="secondary">Approve request</Button>
+      <Button tone="success">Publish update</Button>
+    </Stack>
+  </Stack>
 </Stack>

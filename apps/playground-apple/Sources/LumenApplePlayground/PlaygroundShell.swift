@@ -1,4 +1,4 @@
-// cspell:words Inicio Explorar Crear Biblioteca Ajustes sistema vistazo Flujos producto completos forma propio experimento Cada primitiva vivo Hazlo tuyo Navegar
+// cspell:words Inicio Explorar Crear Biblioteca Ajustes sistema vistazo Flujos producto completos forma propio experimento Cada primitiva vivo Hazlo tuyo Navegar Mostrar galería lista
 import Foundation
 import LumenIcons
 import LumenUI
@@ -213,6 +213,8 @@ struct PlaygroundRootView: View {
     @State private var catalogRequest = UUID()
     @State private var catalogQuery = ""
     @State private var catalogComponent: String? = nil
+    /// Survives fresh catalog requests so a reader who chose the gallery stays in it.
+    @State private var catalogBrowseMode = PlaygroundCatalogBrowseMode.list
     @State private var examplePattern = PlaygroundExamplePattern.release
     @State private var sidebarVisibility = NavigationSplitViewVisibility.all
     @State private var showsAppearance = false
@@ -293,6 +295,24 @@ struct PlaygroundRootView: View {
                 #endif
                 .toolbar {
                     #if os(macOS)
+                    ToolbarItemGroup(placement: .navigation) {
+                        // Only the Library offers a gallery; the control leaves the toolbar elsewhere.
+                        if destination == .components {
+                            LumenIconButton(
+                                name: catalogBrowseMode.toggled.icon,
+                                label: .verbatim(catalogBrowseMode == .list
+                                    ? locale.text("Show gallery", "Mostrar galería")
+                                    : locale.text("Show list", "Mostrar lista")),
+                                intent: .quiet,
+                                size: .sm
+                            ) {
+                                catalogBrowseMode = catalogBrowseMode.toggled
+                            }
+                            .keyboardShortcut("g", modifiers: [.command, .shift])
+                            .help(catalogBrowseMode == .list ? "Show the live gallery (⇧⌘G)" : "Show the list (⇧⌘G)")
+                            .accessibilityIdentifier("toolbar-browse-mode")
+                        }
+                    }
                     ToolbarItemGroup(placement: .automatic) {
                         themePicker.frame(width: 150)
                         appearancePicker.frame(width: 155)
@@ -488,6 +508,7 @@ struct PlaygroundRootView: View {
         case .components:
             ComponentsCatalogView(
                 themePreference: $themePreference,
+                browseMode: $catalogBrowseMode,
                 initialCategory: catalogCategory,
                 initialSection: catalogSection,
                 initialQuery: catalogQuery,
@@ -1229,13 +1250,17 @@ struct PlaygroundThemeSwatch: View {
     private var tile: some View {
         let theme = preset.theme(for: scheme)
         let radius = LumenRadius.md
+        // A miniature screen in the theme's own roles: title type, a surface card with ink and
+        // muted text lines, its primary action, and the brand and accent marks.
         return VStack(alignment: .leading, spacing: 0) {
             LumenText(.verbatim("Aa"), variant: .title)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             Spacer(minLength: LumenSpacing.xs)
             HStack(spacing: LumenSpacing.xs) {
-                Capsule().fill(theme.colors.brandSolid).frame(width: 22, height: 8)
+                Capsule().fill(theme.colors.brandSolid)
+                    .frame(width: 24, height: 9)
+                    .overlay { Capsule().fill(theme.colors.onBrand).frame(width: 10, height: 2) }
                 Circle().fill(theme.colors.brand).frame(width: 8, height: 8)
                 Circle().fill(theme.colors.accent).frame(width: 8, height: 8)
             }
@@ -1244,14 +1269,20 @@ struct PlaygroundThemeSwatch: View {
         .frame(width: tileWidth, height: tileWidth * 0.72, alignment: .topLeading)
         .background(theme.colors.canvas)
         .overlay(alignment: .topTrailing) {
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(theme.colors.surface)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .strokeBorder(theme.colors.line.opacity(0.7), lineWidth: 1)
-                }
-                .frame(width: tileWidth * 0.34, height: tileWidth * 0.26)
-                .padding(LumenSpacing.sm)
+            let cardRadius: CGFloat = 4
+            VStack(alignment: .leading, spacing: 3) {
+                Capsule().fill(theme.colors.ink).frame(width: tileWidth * 0.2, height: 3)
+                Capsule().fill(theme.colors.inkMuted).frame(width: tileWidth * 0.26, height: 2)
+                Capsule().fill(theme.colors.inkMuted.opacity(0.6)).frame(width: tileWidth * 0.16, height: 2)
+            }
+            .padding(5)
+            .frame(width: tileWidth * 0.38, height: tileWidth * 0.3, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: cardRadius, style: .continuous).fill(theme.colors.surface))
+            .overlay {
+                RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
+                    .strokeBorder(theme.colors.line.opacity(0.7), lineWidth: 1)
+            }
+            .padding(LumenSpacing.sm)
         }
         .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         .overlay {

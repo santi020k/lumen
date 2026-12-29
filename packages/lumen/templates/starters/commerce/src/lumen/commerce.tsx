@@ -1,3 +1,4 @@
+import { lumenButtonPresets as buttons, lumenActionGroups as groups } from '@santi020k/lumen-core'
 import {
   Alert,
   Badge,
@@ -9,12 +10,12 @@ import {
   CardHeader,
   CardTitle,
   Empty,
-  Field,
-  Input,
+  Form,
   Label,
   RadioGroup,
-  Select
+  Stack
 } from '@santi020k/lumen-react'
+import { FieldRow, SelectField, TextField } from '@santi020k/lumen-react/form-controls'
 import { type SubmitEvent, useRef, useState } from 'react'
 
 interface Variant {
@@ -301,20 +302,24 @@ export const StarterApp = () => {
               <h1 id="commerce-heading" ref={headingRef} tabIndex={-1}>
                 Shop
               </h1>
-              <div className="starter-app__filters">
-                <Field label="Search products">
-                  <Input
-                    onChange={event => {
-                      setQuery(event.currentTarget.value)
-                    }}
-                    type="search"
-                    value={query}
-                  />
-                </Field>
-                <Field label="Category">
-                  <Select onValueChange={setCategory} options={categoryOptions} value={category} />
-                </Field>
-              </div>
+              <FieldRow>
+                <TextField
+                  label="Search products"
+                  name="query"
+                  onChange={event => {
+                    setQuery(event.currentTarget.value)
+                  }}
+                  type="search"
+                  value={query}
+                />
+                <SelectField
+                  label="Category"
+                  name="category"
+                  onValueChange={setCategory}
+                  options={categoryOptions}
+                  value={category}
+                />
+              </FieldRow>
               {visible.length === 0 ? (
                 <Empty>
                   <h2>No products match</h2>
@@ -346,18 +351,18 @@ export const StarterApp = () => {
                           </CardHeader>
                           <CardContent>
                             <strong>{formatCents(product.price)}</strong>
-                            <Field label="Option">
-                              <Select
-                                onValueChange={value => {
-                                  setSelected(current => ({ ...current, [product.id]: value }))
-                                }}
-                                options={product.variants.map(item => ({
-                                  label: item.stock > 0 ? item.label : `${item.label} (sold out)`,
-                                  value: item.id
-                                }))}
-                                value={variantId}
-                              />
-                            </Field>
+                            <SelectField
+                              label="Option"
+                              name="option"
+                              onValueChange={value => {
+                                setSelected(current => ({ ...current, [product.id]: value }))
+                              }}
+                              options={product.variants.map(item => ({
+                                label: item.stock > 0 ? item.label : `${item.label} (sold out)`,
+                                value: item.id
+                              }))}
+                              value={variantId}
+                            />
                             {variant && variant.stock > 0 && variant.stock <= 3 && (
                               <Badge variant="warning">Only {variant.stock} left</Badge>
                             )}
@@ -406,8 +411,7 @@ export const StarterApp = () => {
                               onClick={() => {
                                 setQuantity(line.variantId, line.quantity - 1)
                               }}
-                              size="icon"
-                              variant="outline"
+                              {...buttons.iconOutline}
                             >
                               −
                             </Button>
@@ -417,8 +421,7 @@ export const StarterApp = () => {
                               onClick={() => {
                                 setQuantity(line.variantId, line.quantity + 1)
                               }}
-                              size="icon"
-                              variant="outline"
+                              {...buttons.iconOutline}
                             >
                               +
                             </Button>
@@ -428,8 +431,7 @@ export const StarterApp = () => {
                               onClick={() => {
                                 setQuantity(line.variantId, 0)
                               }}
-                              size="sm"
-                              variant="ghost"
+                              {...buttons.compactGhost}
                             >
                               Remove
                             </Button>
@@ -465,7 +467,13 @@ export const StarterApp = () => {
         )}
 
         {stage === 'checkout' && (
-          <form aria-labelledby="commerce-heading" className="starter-app__checkout" noValidate onSubmit={placeOrder}>
+          <Form
+            preset="elevated"
+            aria-labelledby="commerce-heading"
+            className="starter-app__checkout"
+            noValidate
+            onSubmit={placeOrder}
+          >
             <h1 id="commerce-heading" ref={headingRef} tabIndex={-1}>
               Checkout
             </h1>
@@ -497,30 +505,33 @@ export const StarterApp = () => {
               </Alert>
             )}
             {(Object.keys(fieldLabels) as (keyof Customer)[]).map(key => (
-              <Field error={errors[key]} key={key} label={fieldLabels[key]} required>
-                <Input
-                  autoComplete={
-                    {
-                      address: 'street-address',
-                      city: 'address-level2',
-                      email: 'email',
-                      name: 'name',
-                      postal: 'postal-code'
-                    }[key]
-                  }
-                  id={`commerce-${key}`}
-                  inputMode={key === 'postal' ? 'numeric' : undefined}
-                  onChange={event => {
-                    const value = event.currentTarget.value
+              <TextField
+                error={errors[key]}
+                key={key}
+                label={fieldLabels[key]}
+                required
+                name={key}
+                autoComplete={
+                  {
+                    address: 'street-address',
+                    city: 'address-level2',
+                    email: 'email',
+                    name: 'name',
+                    postal: 'postal-code'
+                  }[key]
+                }
+                id={`commerce-${key}`}
+                inputMode={key === 'postal' ? 'numeric' : undefined}
+                onChange={event => {
+                  const value = event.currentTarget.value
 
-                    setCustomer(current => ({ ...current, [key]: value }))
+                  setCustomer(current => ({ ...current, [key]: value }))
 
-                    if (errors[key]) setErrors(current => ({ ...current, [key]: undefined }))
-                  }}
-                  type={key === 'email' ? 'email' : 'text'}
-                  value={customer[key]}
-                />
-              </Field>
+                  if (errors[key]) setErrors(current => ({ ...current, [key]: undefined }))
+                }}
+                type={key === 'email' ? 'email' : 'text'}
+                value={customer[key]}
+              />
             ))}
             <RadioGroup>
               <legend>Shipping</legend>
@@ -551,19 +562,19 @@ export const StarterApp = () => {
                 <strong>{formatCents(total)}</strong>
               </dd>
             </dl>
-            <div className="starter-app__actions">
+            <Stack {...groups.steps.layout}>
               <Button
                 onClick={() => {
                   setStage('shop')
                   focusHeading()
                 }}
-                variant="outline"
+                {...groups.steps.back}
               >
                 Back to cart
               </Button>
-              <Button type="submit">Place order</Button>
-            </div>
-          </form>
+              <Button {...groups.steps.next}>Place order</Button>
+            </Stack>
+          </Form>
         )}
 
         {stage === 'confirmed' && order && (

@@ -12,6 +12,17 @@ import {
 } from './form-appearance.js'
 
 describe('form appearance', () => {
+  it('validates coordinated presets and density independently of field overrides', () => {
+    expect(
+      resolveLumenFormAppearance({ preset: 'rounded', density: 'compact', fieldVariant: 'outline' })
+    ).toMatchObject({
+      'data-ui-form-preset': 'rounded',
+      'data-ui-density': 'compact',
+      'data-ui-field-variant': 'outline'
+    })
+    expect(resolveLumenFormAppearance({ preset: 'unknown', density: 'large' })).toEqual(resolveLumenFormAppearance({}))
+  })
+
   it('accepts every published look and label position', () => {
     expect(lumenFieldVariants.map(normalizeLumenFieldVariant)).toEqual([
       'outline',

@@ -89,7 +89,33 @@ Avoid `quiet` for a new form because an empty quiet field is hard to find. Check
 groups without a single frame keep their label on top when the form uses `inside`. For a look of
 your own, set the [field variables](styling-contract.md#form-fields) on the form.
 
+### Coordinated presets
+
+Set `preset` on an Astro or React form, `data-ui-form-preset` on an HTML form, or
+`preset: FormPreset::Soft` in Dioxus. Omit it to inherit the theme. Use the normal button
+for the primary action and `variant="secondary"` for its companion.
+
+| Preset   | Field                                          | Primary | Secondary |
+| -------- | ---------------------------------------------- | ------- | --------- |
+| default  | Outline                                        | Solid   | Outline   |
+| soft     | Soft                                           | Solid   | Soft      |
+| minimal  | Underline                                      | Solid   | Ghost     |
+| elevated | Inset                                          | Raised  | Outline   |
+| rounded  | Soft with rounded ends on single-line controls | Pill    | Soft pill |
+
+An explicit field variant overrides the preset's frame. Specific button variants such as
+`destructive`, `ghost` and `outline` keep their own look. Use `density` (`data-ui-density` in HTML)
+to select `compact`, `comfortable` or `spacious`. This reuses the control height and padding tokens.
+Override `--ui-form-gap` for the spacing between fields and `--ui-field-row-min` for the minimum
+width of a separate column (12rem by default).
+
 ### Form layout
+
+- Import `TextField`, `SelectField`, `TextareaField` and `FieldRow` from the Astro or React
+  package's `/form-controls` entry. Supply a label and name, then pass control attributes directly.
+  Each field accepts a hint, error and span. Use `Field` for custom children.
+- `FieldRow` lays out separate fields in up to one, two or three columns. It wraps when space runs out.
+  [Compare layouts and copy the examples](https://lumen.santi020k.com/docs/forms#form-recipes).
 
 - `FieldGroup` joins short fields people read as one thing, such as card details. Give a `Field`
   `span="half"` or `span="third"` (`data-ui-field-span` in Elements) to share a row.

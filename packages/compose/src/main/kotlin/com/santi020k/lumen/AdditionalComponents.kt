@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -494,6 +497,10 @@ fun <T> LumenPicker(
  * [tone] colors the active track and thumb. Include its meaning in [valueLabel].
  * Use [showsLabel] to hide the heading when the host draws it. The adjustable control keeps
  * its accessible label and value. Step ticks show for ten or fewer intervals.
+ *
+ * [appearance] changes only how the slider is drawn. [LumenSliderAppearance.Stepped] marks each of
+ * [steps] with a larger dot, for up to twenty intervals; [LumenSliderAppearance.Labeled] shows
+ * [valueLabel] in a bubble above the thumb instead of beside the heading.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -507,9 +514,10 @@ fun LumenSlider(
     valueLabel: String = value.toString(),
     enabled: Boolean = true,
     tone: LumenMetricTone = LumenMetricTone.Brand,
-    showsLabel: Boolean = true
+    showsLabel: Boolean = true,
+    appearance: LumenSliderAppearance = LumenSliderAppearance.Continuous
 ) {
-    LumenSlider(label, value, onValueChange, modifier, valueRange, steps, valueLabel, enabled, tone, showsLabel, null)
+    LumenSlider(label, value, onValueChange, modifier, valueRange, steps, valueLabel, enabled, tone, showsLabel, null, appearance)
 }
 
 /** [activeColor] overrides [tone] on the enabled track and thumb. */
@@ -526,10 +534,11 @@ fun LumenSlider(
     enabled: Boolean = true,
     tone: LumenMetricTone = LumenMetricTone.Brand,
     showsLabel: Boolean = true,
-    activeColor: Color?
+    activeColor: Color?,
+    appearance: LumenSliderAppearance = LumenSliderAppearance.Continuous
 ) {
     LumenSliderControl(label, value, onValueChange, modifier, valueRange, steps, valueLabel, enabled, tone, showsLabel,
-        activeColor, precision = null, onEditingCompleted = null)
+        activeColor, precision = null, onEditingCompleted = null, appearance = appearance)
 }
 
 /**
@@ -570,10 +579,11 @@ fun LumenSlider(
     tone: LumenMetricTone = LumenMetricTone.Brand,
     showsLabel: Boolean = true,
     activeColor: Color? = null,
-    onEditingCompleted: ((before: Float, after: Float) -> Unit)? = null
+    onEditingCompleted: ((before: Float, after: Float) -> Unit)? = null,
+    appearance: LumenSliderAppearance = LumenSliderAppearance.Continuous
 ) {
     LumenSliderControl(label, value, onValueChange, modifier, valueRange, steps, valueLabel, enabled, tone, showsLabel,
-        activeColor, precision, onEditingCompleted)
+        activeColor, precision, onEditingCompleted, appearance)
 }
 
 /** Groups slider changes into single edits, applies detents and resets. Updated on every composition. */
@@ -637,8 +647,15 @@ private fun LumenSliderControl(
     showsLabel: Boolean,
     activeColor: Color?,
     precision: LumenSliderPrecision?,
-    onEditingCompleted: ((Float, Float) -> Unit)?
+    onEditingCompleted: ((Float, Float) -> Unit)?,
+    appearance: LumenSliderAppearance = LumenSliderAppearance.Continuous
 ) {
+    val labeled = appearance == LumenSliderAppearance.Labeled
+    val bubbleColors = LocalLumenTheme.current.colors
+    val bubbleMeasurer = rememberTextMeasurer()
+    val bubbleStyle = lumenTextStyle(12.sp, LumenTypography.SemiboldWeight, 16.sp)
+        .copy(color = bubbleColors.canvas, fontFeatureSettings = "tnum")
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val interaction = remember { MutableInteractionSource() }
     val stepCount = steps.coerceAtLeast(0)
     val tracking = precision != null || onEditingCompleted != null
@@ -664,22 +681,43 @@ private fun LumenSliderControl(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 LumenFieldLabel(label, modifier = Modifier.weight(1f, fill = false))
-                Text(
-                    valueLabel,
-                    color = LocalLumenTheme.current.colors.inkMuted,
-                    style = lumenTextStyle(14.sp, lineHeight = 19.6.sp).copy(fontFeatureSettings = "tnum")
-                )
+                if (!labeled) {
+                    Text(
+                        valueLabel,
+                        color = LocalLumenTheme.current.colors.inkMuted,
+                        style = lumenTextStyle(14.sp, lineHeight = 19.6.sp).copy(fontFeatureSettings = "tnum")
+                    )
+                }
             }
         }
         val slider = remember(stepCount, valueRange) { SliderState(value, stepCount, valueRange) }
         slider.value = value.coerceIn(valueRange.start, valueRange.endInclusive)
+        // A stepped slider reports the stop the thumb shows, so the caller's value label never lags it.
+        val report: (Float) -> Unit = if (tracking) editing::change else onValueChange
+        val reportStop: (Float) -> Unit = { raw -> report(lumenSliderStepValue(raw, valueRange, stepCount)) }
         Slider(
             state = slider,
-            onValueChange = if (tracking) editing::change else onValueChange,
+            onValueChange = if (stepCount > 0) reportStop else report,
             onValueChangeFinished = if (tracking) editing::finish else null,
             enabled = enabled,
             interactionSource = interaction,
             modifier = Modifier
+                .then(
+                    if (labeled) {
+                        Modifier
+                            .lumenSliderValueBubble(
+                                valueLabel,
+                                lumenSliderFraction(slider.value, valueRange),
+                                rtl,
+                                bubbleMeasurer,
+                                bubbleStyle,
+                                bubbleColors.ink
+                            )
+                            .padding(top = LumenSliderBubbleReserve)
+                    } else {
+                        Modifier
+                    }
+                )
                 .lumenDoubleTapObserver(resettable, editing)
                 .semantics {
                     contentDescription = label
@@ -691,7 +729,8 @@ private fun LumenSliderControl(
             thumb = { LumenSliderThumb(enabled, tone = tone, activeColor = activeColor) },
             track = { state ->
                 val active = lumenSliderActiveSpan(lumenSliderFraction(state.value, state.trackRange), neutral)
-                LumenSliderTrack(active.start, active.endInclusive, stepCount, enabled, tone, activeColor, neutral)
+                LumenSliderTrack(active.start, active.endInclusive, stepCount, enabled, tone, activeColor, neutral,
+                    stepped = appearance == LumenSliderAppearance.Stepped)
             }
         )
     }

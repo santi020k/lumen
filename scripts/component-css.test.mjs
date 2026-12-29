@@ -1430,6 +1430,25 @@ const assertFieldFocusRing = body => {
   assert.ok(compact.includes(`box-shadow: var(--ui-field-focus-shadow, var(--_ui-field-focus-shadow, ${shadow}));`))
 }
 
+// The formatter may wrap a long scope header, so compare headers with their whitespace collapsed.
+const collapseHeader = header => header.replaceAll(/\s+/gu, ' ').replaceAll('( ', '(').replaceAll(' )', ')')
+
+// Form presets share the looks of the named variants: each look's scope lists every root that selects it.
+const fieldLookRoots = {
+  filled: ['[data-ui-field-variant="filled"]'],
+  underline: ['[data-ui-field-variant="underline"]', '[data-ui-form-preset="minimal"]:not([data-ui-field-variant])'],
+  quiet: ['[data-ui-field-variant="quiet"]'],
+  soft: [
+    '[data-ui-field-variant="soft"]',
+    '[data-ui-form-preset="soft"]:not([data-ui-field-variant])',
+    '[data-ui-form-preset="rounded"]:not([data-ui-field-variant])'
+  ],
+  inset: ['[data-ui-field-variant="inset"]', '[data-ui-form-preset="elevated"]:not([data-ui-field-variant])'],
+  reset: ['[data-ui-field-variant]', '[data-ui-form-preset]']
+}
+const fieldLookScope = name => `@scope (${fieldLookRoots[name].join(', ')}) to ([data-ui-field-variant])`
+const inFieldLook = (rule, name) => rule.ancestors.map(collapseHeader).includes(fieldLookScope(name))
+
 test('open pickers keep the field focus ring', async () => {
   for (const [path, pickers] of [
     ['packages/lumen/styles.css', ['select', 'date-picker']],
@@ -1527,14 +1546,11 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
       )
       assert.ok(hover.body.includes('border-color: var(--_ui-field-frame, var(--_ui-field-edge));'))
 
-      const variant = name => {
-        const scope = `@scope ([data-ui-field-variant="${name}"]) to ([data-ui-field-variant])`
-
-        return rules
-          .filter(rule => rule.selectors.includes(field) && rule.ancestors.includes(scope))
+      const variant = name =>
+        rules
+          .filter(rule => rule.selectors.includes(field) && inFieldLook(rule, name))
           .map(rule => rule.body)
           .join('\n')
-      }
       const filled = variant('filled')
       const underline = variant('underline')
       const quiet = variant('quiet')
@@ -1563,13 +1579,8 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
       assert.ok(!inset.includes('--_ui-field-frame: transparent;'), `${path}: inset ${field} keeps its frame`)
 
       // Any explicit look first clears the values a theme preset sets as its default look.
-      const resetScope = '@scope ([data-ui-field-variant]) to ([data-ui-field-variant])'
-      const reset = rules.find(rule => rule.selectors.includes(field) && rule.ancestors.includes(resetScope))
-      const firstLook = rules.find(
-        rule =>
-          rule.selectors.includes(field) &&
-          rule.ancestors.includes('@scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant])')
-      )
+      const reset = rules.find(rule => rule.selectors.includes(field) && inFieldLook(rule, 'reset'))
+      const firstLook = rules.find(rule => rule.selectors.includes(field) && inFieldLook(rule, 'filled'))
 
       assert.ok(reset && rules.indexOf(reset) < rules.indexOf(firstLook), `${path}: explicit looks reset ${field}`)
 
@@ -1617,8 +1628,6 @@ test('theme presets give unnamed fields their own look and yield to any explicit
   }
 
   // The formatter may wrap a long scope header, so compare headers with their whitespace collapsed.
-  const normalize = header => header.replaceAll(/\s+/gu, ' ').replaceAll('( ', '(').replaceAll(' )', ')')
-
   for (const [preset, expected] of Object.entries(looks)) {
     for (const path of [`packages/lumen/styles/themes/${preset}.css`, `packages/core/styles/themes/${preset}.css`]) {
       const rules = rulesWithAncestors(await read(path))
@@ -1627,7 +1636,7 @@ test('theme presets give unnamed fields their own look and yield to any explicit
       const defaults = rules.filter(
         rule =>
           rule.ancestors[0] === '@layer lumen.components.field-defaults' &&
-          rule.ancestors.map(normalize).includes(scope) &&
+          rule.ancestors.map(collapseHeader).includes(scope) &&
           rule.selectors.includes('.ui-input')
       )
       const body = defaults.map(rule => rule.body.replaceAll(/\s+/gu, ' ')).join('\n')
@@ -1644,16 +1653,24 @@ test('theme presets give unnamed fields their own look and yield to any explicit
   const css = await read('packages/lumen/styles.css')
 
   // Frameless looks bring their frame back when more contrast is requested or colors are forced.
-  assert.match(
-    css,
-    /@media \(prefers-contrast: more\), \(forced-colors: active\) \{\s*@scope \(\[data-ui-field-variant="soft"\]\) to \(\[data-ui-field-variant\]\) \{[^}]*--_ui-field-frame: initial;/u
-  )
-
-  // Filled and Quiet draw no frame at rest, so forced colors bring it back as well.
-  assert.match(
-    css,
-    /@media \(prefers-contrast: more\), \(forced-colors: active\) \{\s*@scope \(\[data-ui-field-variant="filled"\], \[data-ui-field-variant="quiet"\]\) to \(\[data-ui-field-variant\]\) \{[^}]*--_ui-field-frame: initial;/u
-  )
+  const contrast = '@media (prefers-contrast: more), (forced-colors: active)'
+  const contrastRules = rulesWithAncestors(css).filter(rule => rule.ancestors.includes(contrast))
+  for (const scope of [
+    fieldLookScope('soft'),
+    '@scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant])'
+  ]) {
+    for (const field of ['.ui-input', '.ui-textarea', '.ui-select', '.ui-input-otp', '.ui-input-group']) {
+      assert.ok(
+        contrastRules.some(
+          rule =>
+            rule.selectors.includes(field) &&
+            rule.ancestors.map(collapseHeader).includes(scope) &&
+            rule.body.includes('--_ui-field-frame: initial;')
+        ),
+        `${scope}: restore the ${field} frame`
+      )
+    }
+  }
 })
 
 test('fields keep their look with autofill, under forced colors and with enlarged text', async () => {
@@ -1822,9 +1839,7 @@ test('pickers, search, dates and passwords show their action cues', async () => 
 
   // A line can't follow a pill, so underline squares the search field.
   const underline = rulesWithAncestors(css).find(
-    rule =>
-      rule.selectors.includes('.ui-search-field') &&
-      rule.ancestors.includes('@scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant])')
+    rule => rule.selectors.includes('.ui-search-field') && inFieldLook(rule, 'underline')
   )
 
   assert.ok(underline?.body.includes('--_ui-search-radius: 0px;'))

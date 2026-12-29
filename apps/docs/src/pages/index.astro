@@ -11,8 +11,10 @@ import {
   Link,
   RevealGroup,
   ScrollReveal,
+  Stack,
   Stat
 } from '@santi020k/lumen-astro'
+import { lumenActionGroups as groups, lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import HomeDots from '../components/HomeDots.astro'
 import HomeLight from '../components/HomeLight.astro'
@@ -87,10 +89,10 @@ const pad = (value: number) => String(value).padStart(2, '0')
         </Fragment>
         <HomeLight slot="aside" />
         <Fragment slot="actions">
-          <DotBorder class="home-action-border"><ButtonLink class="home-button-lg" href="/docs" showArrow variant="primary">
+          <DotBorder class="home-action-border"><ButtonLink {...groups.hero.primary} class="home-button-lg" href="/docs">
             Get started
           </ButtonLink></DotBorder>
-          <ButtonLink class="home-button-lg" href="/docs/components" variant="secondary">
+          <ButtonLink class="home-button-lg" href="/docs/components" {...groups.hero.secondary}>
             Browse components
           </ButtonLink>
         </Fragment>
@@ -162,15 +164,15 @@ const pad = (value: number) => String(value).padStart(2, '0')
             The Lumen skill and MCP server give your agent the right components, tokens and API
             details, then check its work.
           </p>
-          <div class="home-ai__actions">
-            <ButtonLink href="/docs/ai-skill" showArrow variant="primary">
+          <Stack {...groups.hero.layout} class="home-ai__actions" align="center">
+            <ButtonLink {...groups.hero.primary} href="/docs/ai-skill">
               Explore the AI skill
             </ButtonLink>
             <ButtonLink href="/docs/mcp" variant="inline">
               Add live MCP context
             </ButtonLink>
-          </div>
-          <ButtonLink class="home-ai__benchmark" href="/benchmark#lumen-title" showArrow variant="inline">
+          </Stack>
+          <ButtonLink {...linkPresets.more} class="home-ai__benchmark" href="/benchmark#lumen-title">
             See what Claude Code built with it
           </ButtonLink>
         </div>
@@ -572,10 +574,7 @@ const pad = (value: number) => String(value).padStart(2, '0')
     line-height: 1.7;
   }
 
-  .home-ai__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+  :global(.home-ai__actions) {
     gap: .65rem;
     margin-top: .5rem;
   }

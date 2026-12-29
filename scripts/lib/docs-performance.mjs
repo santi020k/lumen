@@ -19,9 +19,10 @@ export const lcpLimits = new Map([
   ['/starters/astro/portfolio', 1203]
 ])
 
-// Keep all four Dots entry points within the 2.5 second mobile LCP target.
+// Keep all five Dots entry points within the 2.5 second mobile LCP target.
 export const dotsLcpLimits = new Map([
   ['/', 2500],
+  ['/showcase', 2500],
   ['/studio', 2500],
   ['/docs', 2500],
   ['/explore', 2500]

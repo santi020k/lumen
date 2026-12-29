@@ -142,6 +142,7 @@ const fileFacades = new Set([
   'BulletChartComponentsKt',
   'ExpandedChartComponentsKt',
   'ComparisonChartComponentsKt',
+  'SummaryChartComponentsKt',
   'AdaptiveListDetailComponentsKt',
   'AppBarComponentsKt',
   'MultiSelectComponentsKt',

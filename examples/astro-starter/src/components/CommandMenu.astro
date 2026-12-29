@@ -1,4 +1,5 @@
 ---
+import { buttons } from '../lib/buttons'
 import '../styles/command-menu.css'
 
 import Command from '@santi020k/lumen-astro/components/Command'
@@ -221,7 +222,7 @@ const pageIcons: Record<StarterPageId, string> = {
       </Empty>
     </div>
   </Command>
-  <DialogClose class="starter-command-close" variant="ghost" size="icon" aria-label="Close search">
+  <DialogClose class="starter-command-close" {...buttons.icon} aria-label="Close search">
     <Icon name="x" decorative />
   </DialogClose>
   <div class="starter-command-footer">

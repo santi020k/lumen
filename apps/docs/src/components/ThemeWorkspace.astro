@@ -1,5 +1,6 @@
 ---
 import { Badge, Button, Card, Checkbox, Field, Input, Label, Stack } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 const tasks = ['Review the color palette', 'Check mobile navigation', 'Send the launch brief']
 ---
@@ -27,7 +28,7 @@ const tasks = ['Review the color palette', 'Check mobile navigation', 'Send the 
     </div>
     <div class="workspace-heading">
       <span role="status" data-task-status>Changes stay in this preview.</span>
-      <Button variant="ghost" size="sm" data-reset-tasks>Reset tasks</Button>
+      <Button {...buttons.compactGhost} data-reset-tasks>Reset tasks</Button>
     </div>
   </Stack>
 </Card>

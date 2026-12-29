@@ -1,4 +1,5 @@
 ---
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
 import '../../styles/ai-guides.css'
 
 import { Alert, Badge, ButtonLink, Code, CodeTabs, Container, Link, Prose, Stack } from '@santi020k/lumen-astro'
@@ -46,11 +47,11 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
         <p>By {guide.author} · <time datetime={guide.publishedAt}>November 9, 2026</time></p>
       </Prose>
 
-      <Stack direction="horizontal" gap="related" wrap>
-        <ButtonLink href="/starters/astro" showArrow>Explore the starter</ButtonLink>
+      <Stack {...groups.resources.layout}>
+        <ButtonLink href="/starters/astro" {...groups.resources.guide}>Explore the starter</ButtonLink>
         <ButtonLink href={astroThemesUrl} variant="secondary">View on Astro Themes</ButtonLink>
-        <ButtonLink href={sourceUrl} newTab variant="secondary">View source</ButtonLink>
-        <ButtonLink href="/downloads/lumen-astro-starter.zip" download variant="secondary">Download ZIP</ButtonLink>
+        <ButtonLink {...groups.resources.source} href={sourceUrl}>View source</ButtonLink>
+        <ButtonLink href="/downloads/lumen-astro-starter.zip" {...groups.resources.download}>Download ZIP</ButtonLink>
       </Stack>
 
       <Prose>
@@ -220,9 +221,9 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
             notice with copies or substantial portions of the starter.
           </p>
         </Prose>
-        <Stack direction="horizontal" gap="related" wrap>
-          <ButtonLink href="/starters/astro/dashboard" showArrow>Try the dashboard</ButtonLink>
-          <ButtonLink href="/docs/frameworks/astro" variant="secondary">Read the Astro component guide</ButtonLink>
+        <Stack {...groups.resources.layout}>
+          <ButtonLink href="/starters/astro/dashboard" {...groups.resources.guide}>Try the dashboard</ButtonLink>
+          <ButtonLink href="/docs/frameworks/astro" {...groups.hero.secondary}>Read the Astro component guide</ButtonLink>
         </Stack>
       </Stack>
     </Stack>

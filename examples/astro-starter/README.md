@@ -247,7 +247,7 @@ the lockfile you use.
 
 Keep the exact `@santi020k/quality` version in `package.json` and `.quality-version` in sync.
 When adopting Quality 5 in a customized project, preview the migration with
-`npx @santi020k/quality@5.0.0 migrate` or `pnpm dlx @santi020k/quality@5.0.0 migrate`
+`npx @santi020k/quality@5.1.0 migrate` or `pnpm dlx @santi020k/quality@5.1.0 migrate`
 before changing these pins. Review the report and merge changes into your existing
 `quality.yml` and CI workflow. Keep any custom tasks and hooks. After installing, run
 `quality:doctor` and `validate` with your package manager.

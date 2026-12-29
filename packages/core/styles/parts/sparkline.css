@@ -35,8 +35,8 @@
 @layer lumen.components {
   .ui-sparkline__area {
     fill: var(--ui-chart-color);
-    fill-opacity: 0.2;
-    mask-image: linear-gradient(#000, transparent);
+    fill-opacity: 0.24;
+    mask-image: linear-gradient(#000, rgb(0 0 0 / 0.35) 55%, transparent);
     stroke: none;
   }
 }
@@ -61,6 +61,7 @@
     border: 2px solid var(--ui-chart-color);
     border-radius: 50%;
     background: hsl(var(--surface));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-chart-color) 18%, transparent);
     pointer-events: none;
   }
 }

@@ -13,5 +13,8 @@
     color: hsl(var(--danger));
     font-size: var(--ui-text-label);
     line-height: 1.5;
+    /* A long message or an unbroken value in it wraps under the field instead of overflowing. */
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
 }

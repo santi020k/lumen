@@ -14,6 +14,7 @@ import {
   SplitText,
   ViewProgress
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import MotionContact from './MotionContact.astro'
 import contactSource from './MotionContact.astro?raw'
 import MotionHero from './MotionHero.astro'
@@ -50,7 +51,7 @@ const images = ['coast-morning', 'highland-path', 'lake-dusk', 'workspace-desk']
     <div class="preview">
       <div class="bar">
         <span>Live preview</span>
-        <Button size="sm" variant="outline" data-replay><Icon decorative name="rotate-ccw" size="sm" /> Replay</Button>
+        <Button {...buttons.compact} data-replay><Icon decorative name="rotate-ccw" size="sm" /> Replay</Button>
       </div>
       <div class="window" tabindex="0" role="region" aria-label="Scrollable motion preview">
         <MotionHero images={images} />

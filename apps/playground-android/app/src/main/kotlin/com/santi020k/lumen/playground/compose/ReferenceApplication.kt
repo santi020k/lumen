@@ -1,3 +1,4 @@
+// cspell:words patrones desliza pestañas verlos todos Movimiento Éxito Simula éxito Finalizar Añade revisado continuar vacías Añadir bloqueada pruebas completa Resultado
 // cspell:words Explorar Crear Biblioteca Volver Patrones producto estado real validación respuesta
 // cspell:words Galería regresiones accesibilidad Previsualizar ancho estrecho texto cambios conexión pendientes sincronizar ediciones permanecen dispositivo hasta vuelva pierde cierras aplicación Reintentar sincronización Todos están sincronizados intento terminó ya guardadas dispositivos Simular Progreso revisión Pantallas revisadas lector pantalla Todavía faltan bienvenida revisar Controles cumplen área táctil mínima Traducciones hablantes nativos
 package com.santi020k.lumen.playground.compose
@@ -43,22 +44,18 @@ import com.santi020k.lumen.LumenBadge
 import com.santi020k.lumen.LumenBadgeTone
 import com.santi020k.lumen.LumenBanner
 import com.santi020k.lumen.LumenBannerVariant
-import com.santi020k.lumen.LumenBarChart
 import com.santi020k.lumen.LumenButton
 import com.santi020k.lumen.LumenButtonGroup
 import com.santi020k.lumen.LumenButtonIntent
 import com.santi020k.lumen.LumenButtonTone
 import com.santi020k.lumen.LumenCard
-import com.santi020k.lumen.LumenChartDatum
-import com.santi020k.lumen.LumenChartSeries
-import com.santi020k.lumen.LumenChartTone
-import com.santi020k.lumen.LumenChartX
 import com.santi020k.lumen.LumenCheckbox
 import com.santi020k.lumen.LumenColors
 import com.santi020k.lumen.LumenDivider
 import com.santi020k.lumen.LumenEmptyState
 import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconResource
+import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenIllustration
 import com.santi020k.lumen.LumenIllustrationSize
@@ -82,6 +79,7 @@ import com.santi020k.lumen.LumenSurface
 import com.santi020k.lumen.LumenSurfacePadding
 import com.santi020k.lumen.LumenSurfaceTone
 import com.santi020k.lumen.LumenTabs
+import com.santi020k.lumen.LumenTabsAppearance
 import com.santi020k.lumen.LumenText
 import com.santi020k.lumen.LumenTextField
 import com.santi020k.lumen.LumenTextTone
@@ -118,16 +116,18 @@ internal enum class PlaygroundDestination {
     }
 }
 
-internal enum class ExamplePattern(val label: String) {
-    Release("Release"),
-    Health("Health"),
-    Profile("Profile"),
-    Workspace("Workspace"),
-    ListDetail("List/detail"),
-    Motion("Motion")
+internal enum class ExamplePattern(val label: String, val spanish: String) {
+    Release("Release", "Versión"),
+    Health("Health", "Estado"),
+    Profile("Profile", "Perfil"),
+    Workspace("Workspace", "Espacio de trabajo"),
+    ListDetail("List/detail", "Lista y detalle"),
+    Motion("Motion", "Movimiento")
 }
 
-private enum class ExampleState { Loading, Empty, Error, Success }
+private enum class ExampleState(val spanish: String) {
+    Loading("Cargando"), Empty("Vacío"), Error("Error"), Success("Éxito")
+}
 
 @Composable
 internal fun LumenReferenceApplication(
@@ -312,19 +312,14 @@ private fun ExamplesScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         PlaygroundPage { layout ->
             item {
-                PlaygroundPageHeader(
-                    tr("Explore", "Explorar"),
-                    tr(
-                        "Product patterns with real state, validation and feedback.",
-                        "Patrones de producto con estado real, validación y respuesta."
-                    )
-                )
+                LumenText(tr("Explore", "Explorar"), variant = LumenTextVariant.Title)
             }
             item {
                 LumenTabs(
-                    label = "Example pattern",
-                    options = ExamplePattern.entries.map { LumenSelectionOption(it.name, it.label) },
+                    label = tr("Example pattern", "Patrón de ejemplo"),
+                    options = ExamplePattern.entries.map { LumenSelectionOption(it.name, tr(it.label, it.spanish)) },
                     value = pattern.name,
+                    appearance = LumenTabsAppearance.Underline,
                     onValueChange = { onPatternChange(ExamplePattern.valueOf(it)) }
                 ) {
                     Box(modifier = Modifier.padding(top = LumenSpacing.Md)) {
@@ -472,14 +467,21 @@ private fun ReleasePattern(
                     }
                 }
             ) {
-                LumenSurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    tone = LumenSurfaceTone.Muted,
-                    padding = LumenSurfacePadding.Lg
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
-                        ExampleStateControl("Release state", state, onStateChange)
+                var controlsExpanded by rememberSaveable { mutableStateOf(false) }
+                Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                    LumenSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        tone = LumenSurfaceTone.Muted,
+                        padding = LumenSurfacePadding.Lg
+                    ) {
                         ExampleStateContent(state, onStateChange)
+                    }
+                    PlaygroundDemoControls(
+                        expanded = controlsExpanded,
+                        onExpandedChange = { controlsExpanded = it },
+                        description = tr("Simulate loading, empty, error and success", "Simula carga, estado vacío, error y éxito")
+                    ) {
+                        ExampleStateControl("Release state", state, onStateChange)
                     }
                 }
             }
@@ -491,7 +493,7 @@ private fun ReleasePattern(
 private fun ExampleStateControl(label: String, state: ExampleState, onStateChange: (ExampleState) -> Unit) {
     LumenSegmentedControl(
         label = label,
-        options = ExampleState.entries.map { LumenSelectionOption(it.name, it.name) },
+        options = ExampleState.entries.map { LumenSelectionOption(it.name, tr(it.name, it.spanish)) },
         value = state.name,
         onValueChange = { onStateChange(ExampleState.valueOf(it)) },
         showLabel = false
@@ -508,43 +510,43 @@ private fun ExampleStateContent(state: ExampleState, onStateChange: (ExampleStat
             ) {
                 LumenSkeleton(width = 40.dp, height = 40.dp, shape = LumenSkeletonShape.Circle)
                 Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                    LumenSkeleton(width = 170.dp, height = 14.dp, label = "Loading release review")
+                    LumenSkeleton(width = 170.dp, height = 14.dp, label = tr("Loading release review", "Cargando la revisión de la versión"))
                     LumenSkeleton(width = 110.dp, height = 10.dp)
                 }
             }
             LumenButton(onClick = { onStateChange(ExampleState.Success) }, intent = LumenButtonIntent.Secondary) {
-                Text("Finish loading")
+                Text(tr("Finish loading", "Finalizar carga"))
             }
         }
         ExampleState.Empty -> LumenEmptyState(
-            title = "No release notes",
-            description = "Add the first reviewed change to continue.",
+            title = tr("No release notes", "Sin notas de versión"),
+            description = tr("Add the first reviewed change to continue.", "Añade el primer cambio revisado para continuar."),
             graphic = {
                 LumenIllustration(
                     variant = LumenIllustrationVariant.Empty,
                     size = LumenIllustrationSize.Sm,
-                    label = "Empty release notes"
+                    label = tr("Empty release notes", "Notas de versión vacías")
                 )
             },
             actions = {
-                LumenButton(onClick = { onStateChange(ExampleState.Success) }) { Text("Add example note") }
+                LumenButton(onClick = { onStateChange(ExampleState.Success) }) { Text(tr("Add example note", "Añadir nota de ejemplo")) }
             }
         )
         ExampleState.Error -> Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
             LumenAlert(modifier = Modifier.fillMaxWidth(), variant = LumenAlertVariant.Destructive) {
                 Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                    LumenText("Review blocked", variant = LumenTextVariant.Label, tone = LumenTextTone.Danger)
-                    LumenText("Accessibility evidence is missing.", tone = LumenTextTone.Soft)
+                    LumenText(tr("Review blocked", "Revisión bloqueada"), variant = LumenTextVariant.Label, tone = LumenTextTone.Danger)
+                    LumenText(tr("Accessibility evidence is missing.", "Faltan pruebas de accesibilidad."), tone = LumenTextTone.Soft)
                 }
             }
             LumenButton(onClick = { onStateChange(ExampleState.Success) }, intent = LumenButtonIntent.Secondary) {
-                Text("Restore reviewed state")
+                Text(tr("Restore reviewed state", "Restaurar estado revisado"))
             }
         }
         ExampleState.Success -> LumenAlert(modifier = Modifier.fillMaxWidth(), variant = LumenAlertVariant.Success) {
             Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-                LumenText("Ready for review", variant = LumenTextVariant.Label, tone = LumenTextTone.Success)
-                LumenText("The local checklist is complete.", tone = LumenTextTone.Soft)
+                LumenText(tr("Ready for review", "Listo para revisión"), variant = LumenTextVariant.Label, tone = LumenTextTone.Success)
+                LumenText(tr("The local checklist is complete.", "La lista de verificación local está completa."), tone = LumenTextTone.Soft)
             }
         }
     }
@@ -557,60 +559,21 @@ private fun HealthPattern(
     state: ExampleState,
     onStateChange: (ExampleState) -> Unit
 ) {
-    val largestCategories = catalog.sortedByDescending { it.componentCount }.take(6)
-    val largest = largestCategories.firstOrNull()
-    val series = remember(catalog) {
-        LumenChartSeries(
-            id = "catalog",
-            label = "Components",
-            tone = LumenChartTone.Accent,
-            data = largestCategories.map {
-                LumenChartDatum(it.name, LumenChartX.Category(it.name), it.componentCount.toDouble())
-            }
-        )
-    }
-    val componentCount = catalog.sumOf { it.componentCount }
+    var controlsExpanded by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        PlaygroundMetricStrip(
-            listOfNotNull(
-                PlaygroundMetric("Components", componentCount.toString()),
-                PlaygroundMetric("Categories", catalog.size.toString()),
-                largest?.let { category ->
-                    PlaygroundMetric("Largest", category.componentCount.toString(), detail = category.name)
-                }
-            )
-        )
-        PatternColumns(
-            wide,
-            first = {
-                PlaygroundOpenSection(
-                    title = "Catalog distribution",
-                    subtitle = "Largest six categories by checked-in component count"
+        CatalogHealthDashboard(wide, catalog)
+        PlaygroundOpenSection(title = tr("Health state", "Estado del catálogo"), subtitle = tr("The operational outcome for this catalog", "Resultado de la revisión del catálogo")) {
+            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+                ExampleStateContent(state, onStateChange)
+                PlaygroundDemoControls(
+                    expanded = controlsExpanded,
+                    onExpandedChange = { controlsExpanded = it },
+                    description = tr("Simulate loading, empty, error and success", "Simula carga, estado vacío, error y éxito")
                 ) {
-                    LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
-                        LumenBarChart(
-                            series = listOf(series),
-                            label = "Component counts for the six largest Android catalog categories",
-                            showData = false
-                        )
-                    }
-                }
-            },
-            second = {
-                PlaygroundOpenSection(title = "Health state", subtitle = "Change the operational outcome") {
-                    LumenSurface(
-                        modifier = Modifier.fillMaxWidth(),
-                        tone = LumenSurfaceTone.Muted,
-                        padding = LumenSurfacePadding.Lg
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg)) {
-                            ExampleStateControl("Catalog health state", state, onStateChange)
-                            ExampleStateContent(state, onStateChange)
-                        }
-                    }
+                    ExampleStateControl(tr("Catalog health state", "Estado del catálogo"), state, onStateChange)
                 }
             }
-        )
+        }
     }
 }
 

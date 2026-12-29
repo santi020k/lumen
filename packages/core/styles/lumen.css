@@ -434,6 +434,7 @@
   }
 
   [data-ui-density="compact"] {
+    --ui-form-gap: 0.75rem;
     --ui-density-control-height: 2.25rem;
     --ui-density-control-padding: 0.625rem;
     --ui-density-button-padding: 0.375rem 0.75rem;
@@ -445,6 +446,7 @@
   }
 
   [data-ui-density="comfortable"] {
+    --ui-form-gap: 1rem;
     --ui-density-control-height: 2.75rem;
     --ui-density-control-padding: 0.75rem;
     --ui-density-button-padding: 0.5rem 1rem;
@@ -456,6 +458,7 @@
   }
 
   [data-ui-density="spacious"] {
+    --ui-form-gap: 1.5rem;
     --ui-density-control-height: 3.25rem;
     --ui-density-control-padding: 1rem;
     --ui-density-button-padding: 0.75rem 1.25rem;
@@ -971,7 +974,7 @@
   }
 
   .ui-animated-portrait {
-    animation: ui-animated-portrait-reveal 400ms ease-out both;
+    animation: ui-animated-portrait-reveal var(--ui-duration-slow) var(--ui-ease-emphasized) both;
     isolation: isolate;
     margin-inline: auto;
     max-width: 22rem;
@@ -1040,12 +1043,15 @@
     overflow: hidden;
     padding: 0.75rem;
     position: relative;
-    transition: box-shadow 500ms ease;
+    transition: box-shadow var(--ui-duration-slow) var(--ui-ease);
     z-index: 0;
   }
 
-  .ui-animated-portrait__card:hover {
-    box-shadow: 0 20px 60px -15px hsl(var(--brand) / 0.15);
+  /* The glow is a pointer affordance; a tap on a touch screen must not leave it stuck on. */
+  @media (hover: hover) {
+    .ui-animated-portrait__card:hover {
+      box-shadow: 0 20px 60px -15px hsl(var(--brand) / 0.15);
+    }
   }
 
   .ui-animated-portrait__grid {
@@ -1222,6 +1228,22 @@
     .ui-animated-portrait__card {
       transition: none;
     }
+  }
+
+  /* A local reduced-motion boundary stills the portrait the way the system preference does. */
+  .ui-animated-portrait:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-animated-portrait:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+    :is(
+      .ui-animated-portrait__glow,
+      .ui-animated-portrait__orbit,
+      .ui-animated-portrait__badge,
+      .ui-animated-portrait__status
+    ) {
+    animation: none;
+  }
+
+  .ui-animated-portrait:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-animated-portrait__card {
+    transition: none;
   }
 
   .panel-surface {
@@ -1556,6 +1578,41 @@
     user-select: none;
   }
 
+  /* Keep independent timelines so effects can run together on the same interaction.
+     Public knobs: --ui-button-{orbit,shine,launch}-{duration,direction,color}.
+     [data-ui-button-preview] plays the hover state for documentation replays. */
+  .ui-button:where(
+    :is(:focus-visible, [data-ui-button-preview]):not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    )
+  ) {
+    --_ui-button-orbit: ui-button-orbit var(--ui-button-orbit-duration, 1.25s) ease-in-out
+      var(--ui-button-orbit-direction, normal);
+    --_ui-button-shine: ui-button-shine var(--ui-button-shine-duration, 850ms) ease-in-out
+      var(--ui-button-shine-direction, normal);
+    --_ui-button-launch: ui-button-launch var(--ui-button-launch-duration, 620ms) linear
+      var(--ui-button-launch-direction, normal);
+    --_ui-button-hover-shadow: var(--ui-shadow-md);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ui-button:where(
+      :hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading)
+    ) {
+      --_ui-button-orbit: ui-button-orbit var(--ui-button-orbit-duration, 1.25s) ease-in-out
+        var(--ui-button-orbit-direction, normal);
+      --_ui-button-shine: ui-button-shine var(--ui-button-shine-duration, 850ms) ease-in-out
+        var(--ui-button-shine-direction, normal);
+      --_ui-button-launch: ui-button-launch var(--ui-button-launch-duration, 620ms) linear
+        var(--ui-button-launch-direction, normal);
+      --_ui-button-hover-shadow: var(--ui-shadow-md);
+    }
+  }
+
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
   .ui-button__content {
     display: inline-flex;
@@ -1696,22 +1753,431 @@
     background: hsl(var(--surface-strong));
   }
 
+  :where([data-ui-form-preset="rounded"]) .ui-button:is(.ui-button--default, .ui-button--secondary),
+  .ui-button.ui-button--pill {
+    border-radius: 999px;
+  }
+
+  [data-ui-form-preset="elevated"] .ui-button--default,
+  :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
+  .ui-button:is(.ui-button--soft, .ui-button--dashed, .ui-button--raised) {
+    --_ui-button-accent: hsl(var(--_ui-button-tone, var(--brand)));
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
+  .ui-button--soft,
+  .ui-button--dashed {
+    color: color-mix(in srgb, var(--_ui-button-accent) 38%, hsl(var(--ink)));
+  }
+
+  :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
+  .ui-button--soft {
+    background: color-mix(in srgb, var(--_ui-button-accent) 12%, hsl(var(--surface)));
+    border-color: color-mix(in srgb, var(--_ui-button-accent) 24%, hsl(var(--surface)));
+  }
+
+  .ui-button.ui-button--dashed {
+    background: transparent;
+    border-style: dashed;
+    border-color: color-mix(in srgb, currentColor 48%, hsl(var(--line)));
+  }
+
+  [data-ui-form-preset="elevated"] .ui-button--default,
+  .ui-button.ui-button--raised {
+    --_ui-button-fill: hsl(var(--_ui-button-tone, var(--brand-solid)));
+    --_ui-button-base: color-mix(in srgb, var(--_ui-button-fill) 70%, black);
+    background: var(--_ui-button-fill);
+    color: hsl(var(--_ui-button-on-tone, var(--on-brand)));
+    box-shadow:
+      var(--ui-button-edge),
+      0 3px 0 var(--_ui-button-base),
+      var(--ui-shadow-sm);
+  }
+
+  @media (hover: hover) {
+    :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
+      .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(
+        :hover:not([aria-disabled="true"], :disabled)
+      ),
+    .ui-button--soft:where(:hover:not([aria-disabled="true"], :disabled)) {
+      background: color-mix(in srgb, var(--_ui-button-accent) 18%, hsl(var(--surface)));
+    }
+
+    .ui-button.ui-button--dashed:where(:hover:not([aria-disabled="true"], :disabled)) {
+      background: color-mix(in srgb, var(--_ui-button-accent) 6%, hsl(var(--surface)));
+      border-color: currentColor;
+    }
+
+    [data-ui-form-preset="elevated"] .ui-button--default:where(:hover:not([aria-disabled="true"], :disabled)),
+    .ui-button.ui-button--raised:where(:hover:not([aria-disabled="true"], :disabled)) {
+      box-shadow:
+        var(--ui-button-edge),
+        0 3px 0 var(--_ui-button-base),
+        var(--ui-shadow-md);
+    }
+  }
+
+  :is([data-ui-form-preset="elevated"] .ui-button--default, .ui-button.ui-button--raised):where(
+    :active:not(:disabled, [aria-disabled="true"], .ui-button--disabled, .ui-button--loading)
+  ) {
+    box-shadow: inset 0 2px 4px hsl(0 0% 0% / 0.24);
+  }
+
+  /* The reveal sits behind the original label. Liquid press feedback uses ::before. */
+  .ui-button--wave,
+  .ui-button--iris {
+    --_ui-button-solid: hsl(var(--_ui-button-tone, var(--brand-solid)));
+    --_ui-button-on-solid: hsl(var(--_ui-button-on-tone, var(--on-brand)));
+    --_ui-button-paper: hsl(var(--surface));
+    --_ui-button-on-paper: color-mix(in srgb, hsl(var(--_ui-button-tone, var(--ink))) 55%, hsl(var(--ink)));
+    --_ui-button-clip: var(--_ui-button-rest);
+    isolation: isolate;
+    transition: none;
+    overflow: hidden;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-color: color-mix(in srgb, var(--_ui-button-solid) 36%, hsl(var(--line)));
+    color: var(--_ui-button-label);
+    box-shadow: var(--ui-shadow-sm);
+  }
+
+  .ui-button--wave {
+    --_ui-button-rest: ellipse(80% 0% at 50% 100%);
+    --_ui-button-open: ellipse(80% 145% at 50% 100%);
+    --_ui-button-fill: var(--_ui-button-solid);
+    --_ui-button-label: var(--_ui-button-on-paper);
+    --_ui-button-inverse: var(--_ui-button-on-solid);
+    background: var(--_ui-button-paper);
+  }
+
+  .ui-button--iris {
+    --_ui-button-rest: circle(0% at 88% 50%);
+    --_ui-button-open: circle(150% at 88% 50%);
+    --_ui-button-fill: var(--_ui-button-paper);
+    --_ui-button-label: var(--_ui-button-on-solid);
+    --_ui-button-inverse: var(--_ui-button-on-paper);
+    background: var(--_ui-button-solid);
+  }
+
+  .ui-button--iris:dir(rtl) {
+    --_ui-button-rest: circle(0% at 12% 50%);
+    --_ui-button-open: circle(150% at 12% 50%);
+  }
+
+  .ui-button:is(.ui-button--wave, .ui-button--iris)::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--_ui-button-fill);
+    clip-path: var(--_ui-button-clip);
+    content: "";
+    pointer-events: none;
+  }
+
+  .ui-button:is(.ui-button--wave, .ui-button--iris):where(
+    :is(:focus-visible, [data-ui-button-preview]):not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    )
+  ) {
+    --_ui-button-clip: var(--_ui-button-open);
+    color: var(--_ui-button-inverse);
+    box-shadow: var(--ui-shadow-md);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ui-button:is(.ui-button--wave, .ui-button--iris):where(
+      :hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"], .ui-button--disabled, .ui-button--loading)
+    ) {
+      --_ui-button-clip: var(--_ui-button-open);
+      color: var(--_ui-button-inverse);
+      box-shadow: var(--ui-shadow-md);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-button:is(.ui-button--wave, .ui-button--iris):not(
+      :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+    ) {
+      transition:
+        color 100ms ease 75ms,
+        box-shadow 420ms var(--ui-ease),
+        transform var(--ui-duration-fast) var(--ui-ease);
+    }
+
+    .ui-button:is(.ui-button--wave, .ui-button--iris):not(
+      :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+    )::after {
+      transition: clip-path 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ui-button:is(.ui-button--wave, .ui-button--iris)::after {
+      display: none;
+    }
+  }
+
+  /* Each interaction plays once. The resting design also works without animation. */
+  @property --_ui-button-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  @keyframes ui-button-orbit {
+    to {
+      --_ui-button-angle: 360deg;
+    }
+  }
+
+  @keyframes ui-button-shine {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  @keyframes ui-button-launch {
+    from {
+      translate: 0 0;
+      animation-timing-function: ease-in;
+    }
+    45% {
+      translate: var(--_ui-button-travel, 120%) 0;
+      opacity: 1;
+    }
+    46% {
+      translate: var(--_ui-button-travel, 120%) 0;
+      opacity: 0;
+    }
+    47% {
+      translate: calc(-1 * var(--_ui-button-travel, 120%)) 0;
+      opacity: 0;
+    }
+    48% {
+      translate: calc(-1 * var(--_ui-button-travel, 120%)) 0;
+      opacity: 1;
+      animation-timing-function: ease-out;
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+
+  .ui-button:is(.ui-button--orbit, .ui-button--shine, .ui-button--launch, .ui-button--effect-orbit) {
+    --_ui-button-accent: hsl(var(--_ui-button-tone, var(--brand)));
+    --_ui-button-solid: hsl(var(--_ui-button-tone, var(--brand-solid)));
+    --_ui-button-contrast: hsl(var(--_ui-button-on-tone, var(--on-brand)));
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Resolve the angle on the painted layer. The standalone border leaves the base fill intact. */
+  .ui-button--orbit,
+  .ui-button--effect-orbit::before {
+    --_ui-button-spark: var(--ui-button-orbit-color, hsl(var(--_ui-button-tone, var(--chart-series-2, var(--accent)))));
+    --_ui-button-orbit-accent: var(--ui-button-orbit-color, var(--_ui-button-accent));
+    --_ui-button-ring: conic-gradient(
+      from var(--_ui-button-angle, 0deg),
+      var(--_ui-button-orbit-accent),
+      var(--_ui-button-spark) 13%,
+      hsl(var(--line)) 30%,
+      var(--_ui-button-orbit-accent) 50%,
+      var(--_ui-button-spark) 63%,
+      hsl(var(--line)) 80%,
+      var(--_ui-button-orbit-accent)
+    );
+  }
+
+  .ui-button.ui-button--orbit {
+    border: 2px solid transparent;
+    background-color: hsl(var(--surface));
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    background-image: linear-gradient(hsl(var(--surface)), hsl(var(--surface))), var(--_ui-button-ring);
+    color: hsl(var(--ink));
+  }
+
+  @supports (mask-composite: exclude) {
+    @media (forced-colors: none) {
+      .ui-button--effect-orbit:not(
+        .ui-button--orbit,
+        :disabled,
+        [aria-disabled="true"],
+        .ui-button--disabled,
+        [data-ui-liquid-press]
+      )::before {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        padding: 2px;
+        background: var(--_ui-button-ring);
+        mask:
+          linear-gradient(white 0 0) content-box,
+          linear-gradient(white 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+      }
+    }
+  }
+
+  .ui-button--orbit:where(:not(:disabled, [aria-disabled="true"], .ui-button--disabled)) :where(.ui-icon) {
+    color: var(--_ui-button-accent);
+  }
+
+  .ui-button--shine,
+  .ui-button--effect-shine {
+    isolation: isolate;
+  }
+
+  .ui-button--shine {
+    background:
+      linear-gradient(165deg, color-mix(in srgb, var(--_ui-button-contrast) 9%, transparent), transparent 55%),
+      var(--_ui-button-solid);
+    color: var(--_ui-button-contrast);
+    box-shadow: var(--_ui-button-hover-shadow, var(--ui-button-edge), var(--ui-shadow-sm));
+  }
+
+  .ui-button--launch {
+    background: color-mix(in srgb, var(--_ui-button-accent) 13%, hsl(var(--surface)));
+    color: color-mix(in srgb, var(--_ui-button-accent) 38%, hsl(var(--ink)));
+  }
+
+  .ui-button--launch:dir(rtl),
+  .ui-button--effect-launch:dir(rtl) {
+    --_ui-button-travel: -120%;
+  }
+
+  /* Elements accepts the icon directly. The other adapters wrap the button content. */
+  .ui-button--launch:where(:not(.ui-button--icon)) > :where(.ui-icon):last-child,
+  .ui-button--launch:where(:not(.ui-button--icon)) > .ui-button__content > :where(.ui-icon):last-child {
+    --ui-icon-size: 1.85em;
+    overflow: hidden;
+    padding: 0.38em;
+    border-radius: 50%;
+    margin-block: -0.25em;
+    margin-inline-end: -0.4em;
+    background: hsl(var(--surface));
+    box-shadow: 0 1px 3px hsl(var(--ink) / 0.12);
+  }
+
+  .ui-button--launch:is(:disabled, [aria-disabled="true"], .ui-button--disabled):not(.ui-button--loading)
+    :where(.ui-icon) {
+    background: hsl(var(--surface-strong));
+    color: inherit;
+  }
+
+  .ui-button:is(.ui-button--orbit, .ui-button--launch) {
+    box-shadow: var(--_ui-button-hover-shadow, none);
+  }
+
+  .ui-button--effect-launch > :where(.ui-icon):last-child,
+  .ui-button--effect-launch > .ui-button__content > :where(.ui-icon):last-child {
+    overflow: hidden;
+  }
+
+  /* Without --ui-button-launch-color the glyph keeps its icon's color. */
+  .ui-button:is(.ui-button--launch, .ui-button--effect-launch):not(
+      :disabled,
+      [aria-disabled="true"],
+      .ui-button--disabled
+    )
+    > :where(.ui-icon):last-child
+    > :where(svg),
+  .ui-button:is(.ui-button--launch, .ui-button--effect-launch):not(
+      :disabled,
+      [aria-disabled="true"],
+      .ui-button--disabled
+    )
+    > .ui-button__content
+    > :where(.ui-icon):last-child
+    > :where(svg) {
+    color: var(--ui-button-launch-color, currentcolor);
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-button--orbit:not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)),
+    .ui-button--effect-orbit:not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *))::before {
+      animation: var(--_ui-button-orbit, none);
+    }
+
+    /* Only the background image moves, leaving Wave and Iris free to clip their fill. */
+    .ui-button:is(.ui-button--shine, .ui-button--effect-shine):not(
+      :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+    )::after {
+      --_ui-button-glint: var(--ui-button-shine-color, color-mix(in srgb, currentColor 26%, transparent));
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      z-index: -1;
+      background-image: linear-gradient(
+        112deg,
+        transparent 38%,
+        var(--_ui-button-glint) 47%,
+        transparent 49% 52%,
+        var(--_ui-button-glint) 53%,
+        transparent 62%
+      );
+      background-size: 300% 100%;
+      background-position: 100% 0;
+      pointer-events: none;
+      content: "";
+      animation: var(--_ui-button-shine, none);
+    }
+
+    .ui-button:is(.ui-button--launch, .ui-button--effect-launch):not(
+        :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+      )
+      > :where(.ui-icon):last-child
+      > svg,
+    .ui-button:is(.ui-button--launch, .ui-button--effect-launch):not(
+        :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+      )
+      > .ui-button__content
+      > :where(.ui-icon):last-child
+      > svg {
+      animation: var(--_ui-button-launch, none);
+    }
+  }
+
+  :is([data-ui-form-preset="default"], [data-ui-form-preset="elevated"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
   .ui-button--outline {
     background: hsl(var(--surface) / 0.76);
     border-color: hsl(var(--line));
     color: hsl(var(--ink));
   }
 
+  :is([data-ui-form-preset="default"], [data-ui-form-preset="elevated"])
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(:hover),
   .ui-button--outline:hover {
     border-color: hsl(var(--brand) / 0.48);
     color: hsl(var(--brand));
   }
 
+  [data-ui-form-preset="minimal"] .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
   .ui-button--ghost {
     background: transparent;
     color: hsl(var(--ink-soft));
   }
 
+  [data-ui-form-preset="minimal"]
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(:hover),
   .ui-button--ghost:hover {
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
@@ -2972,6 +3438,7 @@
     align-items: baseline;
     color: hsl(var(--ink));
     font-variant-numeric: tabular-nums;
+    font-weight: 600;
     white-space: nowrap;
   }
 
@@ -6402,6 +6869,12 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
 
+  .ui-alert,
+  .ui-toast__body {
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+
   .ui-toast__body {
     min-width: 0;
   }
@@ -6886,9 +7359,13 @@
     font: inherit;
     font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
+    /* Motion tokens time every state change both ways, so leaving hover or focus settles at the
+       same pace it arrived and motion intensity tunes it. */
     transition:
-      border-color 160ms ease,
-      box-shadow 160ms ease;
+      background-color var(--ui-duration-fast) var(--ui-ease),
+      border-color var(--ui-duration-fast) var(--ui-ease),
+      box-shadow var(--ui-duration) var(--ui-ease),
+      opacity var(--ui-duration-fast) var(--ui-ease);
   }
 
   /* The fixed height grows with the text line, so enlarged or scaled text never clips inside the
@@ -6945,12 +7422,20 @@
     background-repeat: no-repeat;
   }
 
-  .ui-input:disabled,
-  .ui-textarea:disabled,
-  .ui-select:disabled,
-  .ui-input-otp:disabled {
+  /* aria-disabled fields stay focusable and readable, so they share the disabled look. */
+  .ui-input:is(:disabled, [aria-disabled="true"]),
+  .ui-textarea:is(:disabled, [aria-disabled="true"]),
+  .ui-select:is(:disabled, [aria-disabled="true"]),
+  .ui-input-otp:is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
     opacity: 0.55;
+  }
+
+  /* A field that is checking or loading its value keeps its frame and says so with the cursor. */
+  .ui-input[aria-busy="true"],
+  .ui-textarea[aria-busy="true"],
+  .ui-select[aria-busy="true"] {
+    cursor: progress;
   }
 
   .ui-combobox__list,
@@ -6969,46 +7454,59 @@
     width: 100%;
   }
 
-  /* Hover stays neutral; brand color marks focus and selection. Open pickers keep their ring. */
-  .ui-input:not(
-    :disabled,
-    [aria-disabled="true"],
-    [readonly],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible,
-    [aria-expanded="true"]
-  ):hover,
-  .ui-textarea:not(
-    :disabled,
-    [aria-disabled="true"],
-    [readonly],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible
-  ):hover,
-  .ui-select:not(
-    :disabled,
-    [aria-disabled="true"],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible,
-    [aria-expanded="true"]
-  ):hover,
-  .ui-input-otp:not(
-    :disabled,
-    [aria-disabled="true"],
-    [readonly],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible
-  ):hover {
-    --_ui-field-edge: var(
-      --ui-field-border-color,
-      var(--_ui-field-hover-edge, color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%))
-    );
+  /* Hover stays neutral; brand color marks focus and selection. Open pickers keep their ring.
+     Only pointers that hover get it, so a tap on a touch screen never leaves a stuck darker edge. */
+  @media (hover: hover) {
+    .ui-input:not(
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover,
+    .ui-textarea:not(
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible
+    ):hover,
+    .ui-select:not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover,
+    .ui-input-otp:not(
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible
+    ):hover {
+      --_ui-field-edge: var(
+        --ui-field-border-color,
+        var(--_ui-field-hover-edge, color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%))
+      );
 
-    border-color: var(--_ui-field-frame, var(--_ui-field-edge));
+      border-color: var(--_ui-field-frame, var(--_ui-field-edge));
+    }
+  }
+
+  /* A native picker answers a press with a faint fill, on touch as well as with a pointer. The mix
+     starts from the field's own fill, so --ui-field-bg overrides keep their color. */
+  .ui-select:not(:disabled, [aria-disabled="true"]):active {
+    background-color: color-mix(
+      in srgb,
+      hsl(var(--surface-muted)) 55%,
+      var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))))
+    );
   }
 
   /* A combobox reads as a picker: it reuses the Select chevron (token-colored, RTL-aware). */
@@ -7195,8 +7693,16 @@
     justify-self: end;
   }
 
-  .ui-number-field__stepper > button[type="button"]:where(:enabled):hover {
-    background: hsl(var(--ink) / 0.07);
+  /* Hover is a pointer affordance; a press shows on every input and reads a step deeper. */
+  @media (hover: hover) {
+    .ui-number-field__stepper > button[type="button"]:where(:enabled):hover {
+      background: hsl(var(--ink) / 0.07);
+      color: hsl(var(--ink));
+    }
+  }
+
+  .ui-number-field__stepper > button[type="button"]:where(:enabled):active {
+    background: hsl(var(--ink) / 0.12);
     color: hsl(var(--ink));
   }
 
@@ -10934,7 +11440,11 @@
   .ui-data-table {
     --ui-table-cell-padding: var(--ui-density-table-padding, 0.625rem 1rem);
     /* Opaque, so a sticky header covers the rows that scroll under it. */
-    --_ui-table-head-fill: color-mix(in srgb, hsl(var(--surface-muted)) 64%, hsl(var(--surface)));
+    --_ui-table-head-fill: color-mix(in srgb, hsl(var(--surface-muted)) 76%, hsl(var(--surface)));
+    /* Sorted headers and totals take opaque tints too, so stuck and pinned cells still cover rows. */
+    --_ui-table-sorted-fill: color-mix(in srgb, hsl(var(--brand-soft)) 64%, var(--_ui-table-head-fill));
+    --_ui-table-total-fill: color-mix(in srgb, hsl(var(--surface-muted)) 44%, hsl(var(--surface)));
+    --_ui-table-row-line: hsl(var(--line) / 0.56);
     /* Avatars in rows default one step smaller, beside a name on a 1.25rem line. */
     --ui-avatar-size: 2rem;
 
@@ -10943,6 +11453,7 @@
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-sm);
   }
 
   /* A scrolling table is a focusable region (role="region", tabindex="0") so a keyboard can scroll it. */
@@ -11153,6 +11664,7 @@
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-sm);
   }
 
   .ui-table-scroll > .ui-scroll-cue {
@@ -11162,6 +11674,7 @@
   .ui-table-scroll > :is(.ui-table-wrap, .ui-data-table) {
     border: 0;
     border-radius: inherit;
+    box-shadow: none;
   }
 
   .ui-table-scroll:has(> .ui-scroll-cue:not([hidden])) > :is(.ui-table-wrap, .ui-data-table) {
@@ -11179,7 +11692,7 @@
   /* An explicit title cell names its record, in Table as in DataTable. */
   :is(.ui-table-wrap, .ui-data-table) tbody .ui-table__cell--title {
     color: hsl(var(--ink));
-    font-weight: 500;
+    font-weight: 550;
   }
 
   /* A title with a meta line names the record, so automatic column sizing never squeezes it to one
@@ -11265,6 +11778,10 @@
       content: "";
     }
 
+    .ui-table-wrap--records tfoot tr {
+      background: var(--_ui-table-total-fill);
+    }
+
     .ui-table-wrap--records :is(tbody, tfoot) tr + tr,
     .ui-table-wrap--records tbody + tfoot > tr:first-child {
       border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
@@ -11336,6 +11853,7 @@
     .ui-table-wrap--records tfoot tr > :is(th, td) {
       flex: 0 1 auto;
       border-top: 0;
+      background: transparent;
     }
 
     .ui-table-wrap--records tfoot tr > th {
@@ -11545,7 +12063,7 @@
 
   .ui-table-wrap td,
   .ui-data-table td {
-    border-bottom: 1px solid hsl(var(--line) / 0.72);
+    border-bottom: 1px solid var(--_ui-table-row-line);
     color: hsl(var(--ink-soft));
     padding: var(--ui-table-cell-padding);
   }
@@ -11565,7 +12083,7 @@
     tr:where(:not([data-ui-datatable-detail], :has(> .ui-table__cell--title)))
     > td:where(:first-child:not(.ui-data-table__selection), .ui-data-table__selection + td) {
     color: hsl(var(--ink));
-    font-weight: 500;
+    font-weight: 550;
   }
 
   .ui-data-table th[data-numeric="true"] .ui-data-table__sort {
@@ -11607,13 +12125,16 @@
     }
   }
 
-  /* Totals sit under a full-strength divider and read in ink. */
+  /* Totals sit under a full-strength divider on a subtle tint and read in ink. */
   .ui-table-wrap tfoot :is(th, td),
   .ui-data-table tfoot :is(th, td) {
     border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-bottom: 0;
+    background: var(--_ui-table-total-fill);
     color: hsl(var(--ink));
     font-weight: 600;
+    /* Totals are figures; tabular digits keep them under the column's values. */
+    font-variant-numeric: tabular-nums;
   }
 
   /* An empty table says so in one centered row. */
@@ -11703,6 +12224,31 @@
     line-height: 1;
   }
 
+  /* Reserve the disclosure's space on wrapped lines and folded metadata too. */
+  .ui-data-table .ui-table__value:has(> .ui-data-table__expand:not([hidden])),
+  .ui-data-table .ui-table__value:has(> .ui-data-table__expand:not([hidden])) + .ui-table__meta {
+    padding-inline-start: calc(max(1.5rem, var(--ui-density-target-min, 0rem)) + 0.125rem);
+  }
+
+  /* Align notes with the record column, beyond the selection checkbox. */
+  .ui-data-table :where(tr:has(> .ui-data-table__selection)) + tr[data-ui-datatable-detail] > :where(td) {
+    padding-inline-start: 3rem;
+  }
+
+  @container ui-table (width < 30rem) {
+    .ui-table-wrap--condensed table {
+      --ui-table-cell-padding: var(--ui-density-table-padding, 0.625rem);
+    }
+
+    .ui-table-wrap--condensed .ui-data-table__sort {
+      gap: 0.25rem;
+    }
+  }
+
+  .ui-table__skeleton-row :is(.ui-table__cell--trailing, [data-numeric="true"]) > :where(.ui-skeleton) {
+    margin-inline-start: auto;
+  }
+
   /* A record's disclosure sits inline before its first value. */
   .ui-data-table__expand {
     margin-inline-end: 0.25rem;
@@ -11721,8 +12267,22 @@
     color: hsl(var(--ink-muted));
   }
 
-  .ui-data-table .ui-data-table__expand:hover {
-    background: hsl(var(--surface-strong));
+  .ui-data-table .ui-table__value > .ui-data-table__expand {
+    float: inline-start;
+    margin-block: -0.125rem;
+    margin-inline-start: calc(-1 * max(1.5rem, var(--ui-density-target-min, 0rem)) - 0.375rem);
+  }
+
+  @media (hover: hover) {
+    .ui-data-table .ui-data-table__expand:hover {
+      background: hsl(var(--surface-strong));
+      color: hsl(var(--ink));
+    }
+  }
+
+  /* An open disclosure keeps a brand tint, so the expanded record is easy to find again. */
+  .ui-data-table .ui-data-table__expand[aria-expanded="true"] {
+    background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
   }
 
@@ -11741,7 +12301,13 @@
     border-bottom-color: transparent;
   }
 
+  /* The open record shares its details' muted fill; :where keeps hover and selection on top. */
+  .ui-data-table tbody tr:where([data-expanded="true"]) > :is(th, td) {
+    background: hsl(var(--surface-muted) / 0.5);
+  }
+
   .ui-data-table tbody tr[data-ui-datatable-detail] > td {
+    padding-block-start: 0.125rem;
     background: hsl(var(--surface-muted) / 0.5);
     color: hsl(var(--ink-soft));
   }
@@ -11770,13 +12336,24 @@
   }
 
   .ui-data-table tbody tr[data-state="selected"] {
+    --_ui-table-selection-mark: linear-gradient(to right, hsl(var(--brand-solid)) 2px, transparent 2px);
+
     background: hsl(var(--brand-soft));
+  }
+
+  .ui-data-table:dir(rtl) tbody tr[data-state="selected"] {
+    --_ui-table-selection-mark: linear-gradient(to left, hsl(var(--brand-solid)) 2px, transparent 2px);
   }
 
   /* Selected cells repaint the brand-soft fill so pointer hover cannot hide the selection. */
   .ui-data-table tbody tr[data-state="selected"] > :is(th, td) {
     background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
+  }
+
+  /* Keep the selection marker independent of the pinned column's animated shadow. */
+  .ui-data-table tbody tr[data-state="selected"] > :first-child {
+    background-image: var(--_ui-table-selection-mark);
   }
 
   /* A collapsed detail row is hidden, so the record before it is the last visible row. */
@@ -11830,6 +12407,20 @@
 
     .ui-table-wrap--records tbody tr:has(.ui-table__row-link):hover {
       background: hsl(var(--surface-muted));
+    }
+
+    /* Cards keep the open record's cells clear; the detail block below carries the fill. */
+    .ui-table-wrap--records table tbody tr:where([data-expanded="true"]) > :is(th, td) {
+      background: transparent;
+    }
+
+    /* In a stacked layout the whole card carries the selection marker. */
+    .ui-table-wrap--records table tbody tr[data-state="selected"] {
+      background-image: var(--_ui-table-selection-mark);
+    }
+
+    .ui-table-wrap--records table tbody tr[data-state="selected"] > :first-child {
+      background-image: none;
     }
 
     .ui-table-wrap--records tbody tr[data-ui-datatable-detail] > td {
@@ -13036,6 +13627,9 @@
     font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
+    /* Long translations wrap into even lines and never push the panel wider than its column. */
+    overflow-wrap: anywhere;
+    text-wrap: balance;
   }
 
   .ui-empty > :where(h2, h3, h4) + :where(p) {
@@ -13291,6 +13885,7 @@
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-sm);
     color: hsl(var(--ink));
   }
 
@@ -13310,6 +13905,7 @@
   .ui-reorderable-list__content {
     min-width: 0;
     flex: 1 1 auto;
+    font-weight: 500;
     overflow-wrap: anywhere;
   }
 
@@ -13318,6 +13914,7 @@
     margin-block-start: 0.125rem;
     color: hsl(var(--ink-muted));
     font-size: var(--ui-text-body-sm);
+    font-weight: 400;
   }
 
   .ui-reorderable-list__handle,
@@ -13330,7 +13927,7 @@
     border: 0;
     border-radius: var(--ui-radius);
     background: transparent;
-    color: hsl(var(--ink-soft));
+    color: hsl(var(--ink-muted));
     cursor: pointer;
     font: inherit;
     place-items: center;
@@ -15569,7 +16166,7 @@
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
-    box-shadow: 0 2px 8px hsl(var(--ink) / 0.025);
+    box-shadow: var(--ui-shadow-sm);
     padding: clamp(1rem, 3vw, 1.5rem);
     font-variant-numeric: tabular-nums;
   }
@@ -15588,18 +16185,19 @@
     flex-wrap: wrap;
     align-items: end;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.5rem 0.75rem;
   }
 
   .ui-chart__heading {
     display: grid;
-    gap: 0.375rem;
+    gap: 0.25rem;
   }
 
   .ui-chart__heading h3 {
-    font-size: var(--ui-text-body-md);
+    font-size: var(--ui-text-title);
     font-weight: 650;
     letter-spacing: -0.025em;
+    line-height: var(--ui-text-title-leading);
   }
 
   .ui-chart__heading p {
@@ -15618,9 +16216,10 @@
      with or without the .ui-chart__heading wrapper. */
   .ui-chart > header :where(h2, h3) {
     color: hsl(var(--ink));
-    font-size: var(--ui-text-body-md);
+    font-size: var(--ui-text-title);
     font-weight: 650;
     letter-spacing: -0.025em;
+    line-height: var(--ui-text-title-leading);
   }
 
   .ui-chart > header :where(h2, h3) + :where(p) {
@@ -15703,16 +16302,26 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
 
+  .ui-chart > .ui-chart__data + figcaption {
+    margin-block-start: -0.625rem;
+  }
+
   .ui-chart__legend,
   .ui-heatmap__legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
+    gap: 0.375rem 0.875rem;
     margin: 0;
     padding: 0;
     color: hsl(var(--ink-soft));
     font-size: var(--ui-text-caption);
     list-style: none;
+  }
+
+  /* The screen-reader summary can sit between the header and the legend. */
+  .ui-chart > header + .ui-chart__legend,
+  .ui-chart > header + [data-ui-chart-summary] + .ui-chart__legend {
+    margin-block-start: -0.375rem;
   }
 
   /* biome-ignore lint/style/noDescendingSpecificity: unrelated attachment-list row rule above; no cascade-safe reorder */
@@ -15723,9 +16332,8 @@
   }
 
   .ui-chart__grid line {
-    stroke: hsl(var(--chart-grid) / 0.5);
+    stroke: hsl(var(--chart-grid) / 0.32);
     stroke-width: 1;
-    stroke-dasharray: 2 5;
   }
 
   .ui-chart__grid text,
@@ -15861,14 +16469,13 @@
   }
 
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
-  /* A compact inline disclosure: the data table opens full width below it. */
+  /* Let the full row open the data table. */
   .ui-chart__data summary {
-    inline-size: fit-content;
     min-height: max(2rem, var(--ui-density-target-min, 0rem));
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-inline-start: -0.5rem;
+    overflow-wrap: anywhere;
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink-soft));
     cursor: pointer;
@@ -15883,12 +16490,26 @@
     display: none;
   }
 
+  .ui-chart .ui-chart__data > :where(summary)::before {
+    box-sizing: border-box;
+    width: 0.875rem;
+    height: 0.75rem;
+    flex: 0 0 auto;
+    border: var(--ui-border-width, 1px) solid currentColor;
+    border-radius: 2px;
+    background:
+      linear-gradient(currentColor, currentColor) 0 35% / 100% var(--ui-border-width, 1px) no-repeat,
+      linear-gradient(currentColor, currentColor) 45% 0 / var(--ui-border-width, 1px) 100% no-repeat;
+    content: "";
+    opacity: 0.8;
+  }
+
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
   .ui-chart__data summary::after {
     width: 0.4375rem;
     height: 0.4375rem;
     flex: 0 0 auto;
-    margin-inline-end: 0.125rem;
+    margin-inline: auto 0.25rem;
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
     content: "";
@@ -15916,6 +16537,7 @@
   }
 
   .ui-chart__data > div {
+    container-type: inline-size;
     max-height: 20rem;
     overflow: auto;
     overscroll-behavior: contain;
@@ -15954,7 +16576,7 @@
   /* Row headers share the body divider so a row's line does not change tone under the first column. */
   .ui-table-wrap tbody th,
   .ui-data-table tbody th {
-    border-bottom-color: hsl(var(--line) / 0.72);
+    border-bottom-color: var(--_ui-table-row-line);
   }
 
   /* The frame draws the bottom edge, so the last body row (row headers included) must not add a second line. */
@@ -16030,13 +16652,35 @@
     background: hsl(var(--surface-muted));
   }
 
+  /* Leave room for values beside long translated row labels, even in a narrow card. */
+  .ui-chart__data tr > th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    min-inline-size: min(9rem, 40cqi);
+    max-inline-size: min(18rem, 40cqi);
+    overflow-wrap: anywhere;
+    white-space: normal;
+    border-inline-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+  }
+
+  .ui-chart__data tbody th:first-child {
+    background: hsl(var(--surface));
+  }
+
   /* The active sort column reads in full ink beside its brand chevron. */
   .ui-data-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
+    background: var(--_ui-table-sorted-fill);
     color: hsl(var(--ink));
+  }
+
+  .ui-chart__data thead tr > th:first-child {
+    z-index: 2;
   }
 
   /* A plain table that marks its sorted column (aria-sort) shows the direction beside the label. */
   .ui-table-wrap thead th:is([aria-sort="ascending"], [aria-sort="descending"]):not(:has(.ui-data-table__sort)) {
+    background: var(--_ui-table-sorted-fill);
     color: hsl(var(--ink));
   }
 
@@ -16044,10 +16688,31 @@
     background: var(--_ui-table-head-fill);
   }
 
+  /* The pinned totals cell repaints the totals tint over its own opaque surface. */
+  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) :where(tfoot) tr > :is(th, td):first-child {
+    background: var(--_ui-table-total-fill);
+  }
+
+  .ui-chart__data tbody tr:nth-child(even) > th:first-child {
+    background: color-mix(in srgb, hsl(var(--surface-muted)) 40%, hsl(var(--surface)));
+  }
+
+  .ui-chart__data tbody tr:hover > th:first-child {
+    background: hsl(var(--brand-soft));
+  }
+
   /* A totals row draws its own top divider, so a row header above it drops its line too. */
   .ui-table-wrap tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th,
   .ui-data-table tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th {
     border-bottom: 0;
+  }
+
+  /* Keep the active sort tint on the pinned corner. */
+  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records)
+    thead
+    tr
+    > th:first-child:where([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
+    background: var(--_ui-table-sorted-fill);
   }
 
   /* The pinned header cell stays above both the stuck header row and the pinned column. */
@@ -16325,7 +16990,7 @@
 
   .ui-bar-chart__marks rect {
     fill: var(--ui-chart-color);
-    rx: 3px;
+    rx: 5px;
   }
 
   .ui-scatter-chart__marks circle {
@@ -16336,7 +17001,7 @@
 
   .ui-heatmap__cells rect {
     fill: hsl(var(--chart-sequential-high));
-    stroke: hsl(var(--canvas));
+    stroke: hsl(var(--surface));
     stroke-width: 2px;
     rx: 4px;
   }
@@ -16354,7 +17019,7 @@
   .ui-chart__legend button {
     min-height: 2rem;
     gap: 0.5rem;
-    border: 1px solid hsl(var(--line) / 0.65);
+    border: var(--ui-border-width, 1px) solid hsl(var(--line) / 0.65);
     border-radius: 999px;
     background: hsl(var(--surface));
     padding: 0.25rem 0.625rem;
@@ -16362,16 +17027,29 @@
   }
 
   .ui-chart__legend button::before {
-    width: 0.4rem;
-    height: 0.4rem;
+    box-sizing: border-box;
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: 0 0 auto;
     border-radius: 50%;
     background: var(--ui-chart-color);
     content: "";
   }
 
+  .ui-chart__legend button[aria-pressed="true"]:not(:disabled) {
+    border-color: color-mix(in srgb, var(--ui-chart-color) 40%, hsl(var(--line)));
+    background: color-mix(in srgb, var(--ui-chart-color) 10%, hsl(var(--surface)));
+    color: hsl(var(--ink));
+  }
+
   .ui-chart__legend button[aria-pressed="false"] {
-    opacity: 0.55;
+    color: hsl(var(--ink-soft));
     text-decoration: line-through;
+  }
+
+  .ui-chart__legend button[aria-pressed="false"]::before {
+    border: var(--ui-border-width, 1px) solid var(--ui-chart-color);
+    background: transparent;
   }
 
   .ui-chart__inspection {
@@ -16380,38 +17058,46 @@
     inset: var(--ui-chart-inspection-y, 7rem) auto auto var(--ui-chart-inspection-x, 1.5rem);
     max-width: calc(100% - 3rem);
     min-width: min(12rem, 70%);
-    border: 1px solid var(--_ui-surface-line);
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
-    box-shadow: 0 8px 24px hsl(var(--ink) / 0.12);
-    padding: 0.875rem;
+    box-shadow: var(--ui-shadow-md);
+    padding: 0.75rem 0.875rem;
     font-size: var(--ui-text-caption);
     pointer-events: none;
   }
 
   .ui-chart__inspection > div {
+    overflow-wrap: anywhere;
     display: grid;
-    gap: 0.625rem;
+    gap: 0.5rem;
   }
 
   .ui-chart__inspection strong {
-    color: hsl(var(--ink-soft));
-    font-size: var(--ui-text-micro);
-    font-weight: 500;
+    border-block-end: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-caption);
+    font-weight: 600;
+    padding-block-end: 0.5rem;
   }
 
   .ui-chart__inspection [data-ui-chart-series-value]:not([hidden]) {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    color: hsl(var(--ink-soft));
   }
 
   .ui-chart__inspection b {
+    color: hsl(var(--ink));
+    font-variant-numeric: tabular-nums;
     margin-inline-start: auto;
+    padding-inline-start: 0.75rem;
     font-weight: 650;
   }
 
   .ui-chart__inspection i {
+    flex-shrink: 0;
     width: 0.4rem;
     height: 0.4rem;
     border-radius: 50%;
@@ -16586,12 +17272,39 @@
   }
 
   .ui-chart__legend li > span {
+    flex: 0 0 auto;
     width: 0.5rem;
     height: 0.5rem;
-    border-radius: 0.15rem;
+    border-radius: 0.125rem;
     background: var(--ui-chart-color);
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
+
+  .ui-line-chart .ui-chart__legend li > span,
+  .ui-line-chart .ui-chart__legend button::before {
+    width: 0.875rem;
+    height: 0.5rem;
+    border-radius: 0;
+    background:
+      radial-gradient(circle, var(--ui-chart-color) 0 0.15625rem, transparent calc(0.15625rem + 0.5px)),
+      linear-gradient(var(--ui-chart-color), var(--ui-chart-color)) center / 100% 0.125rem no-repeat;
+  }
+
+  .ui-line-chart .ui-chart__legend button[aria-pressed="false"]::before {
+    border: 0;
+    background:
+      radial-gradient(
+        circle,
+        hsl(var(--surface)) 0 0.09375rem,
+        var(--ui-chart-color) calc(0.09375rem + 0.5px) 0.1875rem,
+        transparent calc(0.1875rem + 0.5px)
+      ),
+      linear-gradient(var(--ui-chart-color), var(--ui-chart-color)) center / 100% var(--ui-border-width, 1px) no-repeat;
+  }
+
+  :is(.ui-pie-chart, .ui-scatter-chart) .ui-chart__legend li > span {
+    border-radius: 50%;
+  }
 
   .ui-line-chart__line,
   .ui-sparkline__line {
@@ -16603,15 +17316,15 @@
   .ui-line-chart__area,
   .ui-sparkline__area {
     fill: var(--ui-chart-color);
-    fill-opacity: 0.2;
-    mask-image: linear-gradient(#000, transparent);
+    fill-opacity: 0.24;
+    mask-image: linear-gradient(#000, rgb(0 0 0 / 0.35) 55%, transparent);
     stroke: none;
   }
 
   .ui-line-chart__point {
     fill: hsl(var(--surface));
     stroke: var(--ui-chart-color);
-    stroke-width: 2;
+    stroke-width: 2.5;
   }
 
   .ui-line-chart__series.ui-chart-tone--series-2 .ui-line-chart__line {
@@ -16654,6 +17367,7 @@
     border: 2px solid var(--ui-chart-color);
     border-radius: 50%;
     background: hsl(var(--surface));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-chart-color) 18%, transparent);
     pointer-events: none;
   }
 
@@ -17352,7 +18066,7 @@
   }
 
   .ui-agenda :where(li, [data-ui-agenda-item]) + :where(li, [data-ui-agenda-item]) {
-    border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+    border-block-start: var(--ui-border-width, 1px) solid hsl(var(--line) / 0.56);
   }
 
   .ui-agenda :where(li:last-child, [data-ui-agenda-item]:last-child) {
@@ -17367,8 +18081,9 @@
 
   .ui-agenda :where(li, [data-ui-agenda-item]) > :where(time, small, span:not([class])) {
     flex-shrink: 0;
-    color: hsl(var(--ink-muted));
+    color: color-mix(in srgb, hsl(var(--brand)) 30%, hsl(var(--ink-soft)));
     font-size: var(--ui-text-label);
+    font-weight: 500;
   }
 
   .ui-schedule :where([data-ui-schedule-slot]) {
@@ -17385,7 +18100,7 @@
   }
 
   .ui-schedule :where([data-ui-schedule-slot] + [data-ui-schedule-slot]) {
-    border-inline-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+    border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line) / 0.56);
   }
 
   .ui-schedule
@@ -17394,7 +18109,7 @@
       [data-ui-schedule-slot] > header :is(h1, h2, h3, h4, h5, h6)
     ) {
     margin: 0;
-    color: hsl(var(--ink-soft));
+    color: hsl(var(--ink));
     font-size: var(--ui-text-label);
     font-weight: 600;
     line-height: 1.4;
@@ -17423,6 +18138,7 @@
     border-inline-start: 3px solid hsl(var(--brand));
     border-radius: calc(var(--ui-radius-sm) / 2);
     background: hsl(var(--brand-soft));
+    box-shadow: var(--ui-shadow-sm);
     color: hsl(var(--ink));
     font-size: var(--ui-text-label);
     font-weight: 500;
@@ -17433,9 +18149,9 @@
 
   .ui-schedule :where(li, [data-ui-schedule-event]) > :where(time, small) {
     display: block;
-    color: hsl(var(--ink-soft));
+    color: color-mix(in srgb, hsl(var(--brand)) 30%, hsl(var(--ink-soft)));
     font-size: var(--ui-text-caption);
-    font-weight: 400;
+    font-weight: 500;
   }
 
   .ui-schedule :where([data-ui-schedule-event][draggable="true"]) {
@@ -17814,7 +18530,7 @@
 
   /* TreeGrid: a flat table. The frame is the only boundary; rows are divided by hairlines. */
   .ui-tree-grid {
-    --ui-tree-grid-cell-x: 0.75rem;
+    --ui-tree-grid-cell-x: clamp(0.375rem, 1.6vw, 0.75rem);
     --ui-tree-grid-indent: 1rem;
 
     padding: 0;
@@ -17830,7 +18546,8 @@
     align-items: center;
     min-block-size: 2.5rem;
     border: 0;
-    border-block-end: 1px solid hsl(var(--line) / 0.72);
+    /* Body rows use the Table row hairline; the sticky header keeps the full-strength rule. */
+    border-block-end: 1px solid hsl(var(--line) / 0.56);
     border-radius: 0;
     background: transparent;
     color: hsl(var(--ink));
@@ -17873,7 +18590,7 @@
     z-index: 1;
     min-block-size: 2.25rem;
     border-block-end-color: var(--_ui-surface-line);
-    background: hsl(var(--surface));
+    background: color-mix(in srgb, hsl(var(--surface-muted)) 76%, hsl(var(--surface)));
   }
 
   /* aria-level drives indentation; an inline --ui-tree-grid-depth overrides it for deeper trees. */
@@ -17930,6 +18647,7 @@
   }
 
   .ui-tree-grid :where([role="row"][aria-expanded="true"]) > :first-child::before {
+    background-color: hsl(var(--ink-soft));
     rotate: 90deg;
   }
 
@@ -17949,8 +18667,19 @@
     background: hsl(var(--surface-muted) / 0.72);
   }
 
+  /* Selection matches Table: a brand-soft fill with a 2px brand-solid mark on the inline-start edge.
+     The mark is an inset shadow, so it adds no width and disappears in forced colors. */
   .ui-tree-grid :where([role="row"][aria-selected="true"], [role="row"][data-selected="true"]) {
     background: hsl(var(--brand-soft));
+    box-shadow: inset 2px 0 0 hsl(var(--brand-solid));
+  }
+
+  .ui-tree-grid:dir(rtl) :where([role="row"][aria-selected="true"], [role="row"][data-selected="true"]) {
+    box-shadow: inset -2px 0 0 hsl(var(--brand-solid));
+  }
+
+  .ui-tree-grid :where([role="row"][aria-selected="true"] > *, [role="row"][data-selected="true"] > *) {
+    color: hsl(var(--ink));
   }
 
   .ui-tree-grid :where([role="row"][aria-disabled="true"] > *) {
@@ -17997,7 +18726,7 @@
 
   .ui-virtual-list > :not([data-ui-virtual-list-spacer]) + :not([data-ui-virtual-list-spacer]),
   .ui-virtual-list > [data-ui-virtual-list-content] > :not([data-ui-virtual-list-index="0"]) {
-    border-block-start: 1px solid hsl(var(--line) / 0.72);
+    border-block-start: 1px solid hsl(var(--line) / 0.56);
   }
 
   .ui-virtual-list > :not([data-ui-virtual-list-spacer], [data-ui-virtual-list-content]):hover,
@@ -18076,7 +18805,7 @@
     inset-block: 0.25rem;
     inset-inline-start: calc(0.9375rem - 0.5px);
     width: 1px;
-    background: hsl(var(--line));
+    background: hsl(var(--line) / 0.72);
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
 
@@ -18123,10 +18852,18 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
 
+  /* Selection is a brand-soft fill with a faint brand ring, so it holds against hover and glass. */
   .ui-tree :where([aria-selected="true"], [data-selected="true"]) {
     background: hsl(var(--brand-soft));
+    box-shadow: inset 0 0 0 1px hsl(var(--brand) / 0.22);
     color: hsl(var(--ink));
     font-weight: 500;
+  }
+
+  /* The current location (aria-current) is a heavier label without a fill, distinct from selection. */
+  .ui-tree :where([role="treeitem"][aria-current]:not([aria-current="false"])) {
+    color: hsl(var(--ink));
+    font-weight: 600;
   }
 
   .ui-tree :where([role="treeitem"][aria-disabled="true"]) {
@@ -18898,12 +19635,25 @@
     resize: none;
   }
 
-  .ui-input:disabled,
-  .ui-textarea:disabled,
-  .ui-select:disabled,
-  .ui-input-otp:disabled {
+  .ui-input:is(:disabled, [aria-disabled="true"]),
+  .ui-textarea:is(:disabled, [aria-disabled="true"]),
+  .ui-select:is(:disabled, [aria-disabled="true"]),
+  .ui-input-otp:is(:disabled, [aria-disabled="true"]) {
     background-color: hsl(var(--surface-muted));
     box-shadow: none;
+  }
+
+  /* Placeholder text in a disabled field would sit at muted ink times the field opacity, so it
+     steps up to soft ink and stays legible. */
+  .ui-input:is(:disabled, [aria-disabled="true"])::placeholder,
+  .ui-textarea:is(:disabled, [aria-disabled="true"])::placeholder {
+    color: hsl(var(--ink-soft));
+  }
+
+  /* Numeric entry lines its digits up as they change, so values do not shimmy while typing. */
+  .ui-number-field,
+  .ui-input:is([type="number"], [inputmode="numeric"], [inputmode="decimal"]) {
+    font-variant-numeric: tabular-nums;
   }
 
   /* One invalid treatment for every field: a danger border at rest, and the focus ring in danger.
@@ -19361,9 +20111,9 @@
   }
 
   .ui-stat-label {
-    color: hsl(var(--ink-muted));
+    color: hsl(var(--ink-soft));
     font-size: var(--ui-text-label);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.25rem;
   }
 
@@ -19375,16 +20125,22 @@
 
   .ui-stat-value {
     color: var(--ui-stat-tone-color, hsl(var(--ink)));
-    font-size: min(var(--ui-text-headline), 1.75rem);
+    /* Dense dashboards on phones fit two Stats a row; the value eases down to 1.375rem there and
+       reaches the full 1.75rem at about 830px of viewport. */
+    font-size: clamp(1.375rem, 1.1rem + 1.25vw, min(var(--ui-text-headline), 1.75rem));
     font-weight: var(--ui-heading-weight, 600);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--ui-heading-tracking, -0.02em);
     line-height: 1.2;
   }
 
+  :where(.ui-stat > :is(.ui-stat-label, .ui-stat-icon)) + .ui-stat-value {
+    margin-block-start: 0.125rem;
+  }
+
   /* A little more air separates the value from the context below it. */
   .ui-stat-value:not(:last-child) {
-    margin-block-end: 0.25rem;
+    margin-block-end: 0.375rem;
   }
 
   .ui-stat-description {
@@ -19444,7 +20200,9 @@
     inline-size: fit-content;
     max-inline-size: 100%;
     padding: 0.0625rem 0.5rem;
-    border: var(--ui-border-width, 1px) solid transparent;
+    /* A faint currentColor outline defines the badge on tinted and glass surfaces; forced colors
+       still draw the border in the system text color. */
+    border: var(--ui-border-width, 1px) solid color-mix(in srgb, currentColor 22%, transparent);
     border-radius: 999px;
     background: color-mix(in srgb, currentColor 10%, transparent);
     font-size: var(--ui-text-caption);
@@ -19549,7 +20307,7 @@
     border: 0;
     border-radius: var(--ui-radius-sm);
     background: transparent;
-    color: hsl(var(--line));
+    color: hsl(var(--ink-muted));
     font-size: calc(var(--ui-text-body) * 1.25);
     line-height: 1;
     cursor: pointer;
@@ -19559,11 +20317,13 @@
   }
 
   .ui-rating__star :where(svg) {
-    fill: currentColor;
+    fill: var(--_ui-rating-fill, none);
     stroke: currentColor;
   }
 
   .ui-rating__star[data-active="true"] {
+    --_ui-rating-fill: currentColor;
+
     color: hsl(var(--warning));
   }
 
@@ -19575,10 +20335,14 @@
   /* Hovering previews the score: the hovered star and every star before it light up. */
   @media (hover: hover) {
     .ui-rating:not(.ui-rating--readonly):has(.ui-rating__star:hover) .ui-rating__star {
-      color: hsl(var(--line));
+      --_ui-rating-fill: none;
+
+      color: hsl(var(--ink-muted));
     }
 
     .ui-rating:not(.ui-rating--readonly) .ui-rating__star:is(:hover, :has(~ .ui-rating__star:hover)) {
+      --_ui-rating-fill: currentColor;
+
       color: hsl(var(--warning));
     }
   }
@@ -19656,11 +20420,13 @@
   .ui-meter {
     display: block;
     inline-size: 100%;
-    block-size: 0.5rem;
+    block-size: 0.625rem;
     appearance: none;
     border: 0;
     border-radius: 999px;
     background: hsl(var(--surface-strong));
+    outline: 1px solid hsl(var(--ink) / 0.08);
+    outline-offset: -1px;
     overflow: hidden;
   }
 
@@ -19820,7 +20586,7 @@
     inset-inline-start: 5px;
     width: 2px;
     height: calc(100% - 1.25rem);
-    background-color: hsl(var(--line));
+    background-color: hsl(var(--line) / 0.72);
   }
 
   .ui-timeline-item:last-child > .ui-timeline-item__tail {
@@ -19846,6 +20612,9 @@
     height: 12px;
     border: 2px solid hsl(var(--brand));
     border-radius: 50%;
+    /* A brand-soft core and a surface halo lift the marker off the tail without a heavier ring. */
+    background-color: hsl(var(--brand-soft));
+    box-shadow: 0 0 0 2px hsl(var(--surface));
     inset-inline-start: 0;
     top: 0.3125rem;
   }
@@ -19869,8 +20638,9 @@
 
   .ui-timeline-item__content > :where(time) {
     display: block;
-    color: hsl(var(--ink-muted));
+    color: color-mix(in srgb, hsl(var(--brand)) 30%, hsl(var(--ink-soft)));
     font-size: var(--ui-text-label);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
 
@@ -20032,12 +20802,20 @@
     border-radius: 0;
   }
 
-  /* CoverImage hover lift + bottom gradient overlay */
+  /* CoverImage hover lift + bottom gradient overlay. The lift follows the motion intensity through
+     --ui-hover-lift (twice the control lift, so 4px at standard), which calm and data-ui-motion="reduce"
+     set to zero. It applies only to pointers that hover, so a tap never leaves the image raised. */
   .ui-cover-image--hover {
-    transition: transform 300ms ease;
+    transition: translate var(--ui-duration-slow) var(--ui-ease);
   }
-  .ui-cover-image--hover:hover {
-    transform: translateY(-0.25rem);
+  @media (hover: hover) {
+    .ui-cover-image--hover:hover {
+      translate: 0 calc(var(--ui-hover-lift, -2px) * 2);
+    }
+  }
+  .ui-cover-image--hover:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    transition: none;
+    translate: none;
   }
   .ui-cover-image__bottom-gradient {
     position: absolute;
@@ -20053,7 +20831,7 @@
       transition: none;
     }
     .ui-cover-image--hover:hover {
-      transform: none;
+      translate: none;
     }
   }
 
@@ -20819,8 +21597,9 @@
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: 0.5rem;
     overflow: hidden;
-    /* The 1px gaps draw the dividers, in the same softened line as the frame. */
-    background: var(--_ui-surface-line);
+    /* The 1px gaps draw the dividers, one step softer than the frame, as Table rows do. */
+    background: hsl(var(--line) / 0.56);
+    box-shadow: var(--ui-shadow-sm);
   }
   .ui-descriptions__item {
     min-width: 0;
@@ -20831,15 +21610,19 @@
     padding: 0.75rem 1rem;
     background: hsl(var(--surface));
   }
+  /* The term is quiet metadata, like a Table header; the detail carries the value. */
   .ui-descriptions__term {
     display: block;
     font-size: var(--ui-text-label);
-    color: hsl(var(--ink-soft));
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: hsl(var(--ink-muted));
   }
   .ui-descriptions__detail {
     display: block;
     margin: 0;
     color: hsl(var(--ink));
+    font-weight: 500;
   }
 
   /* Popconfirm */
@@ -21465,7 +22248,7 @@
 @layer lumen.components {
   .ui-form {
     display: grid;
-    gap: 1rem;
+    gap: var(--ui-form-gap, 1rem);
   }
 
   .ui-form[aria-busy="true"] {
@@ -21477,6 +22260,9 @@
     color: hsl(var(--danger));
     font-size: var(--ui-text-label);
     line-height: 1.5;
+    /* A long message or an unbroken value in it wraps under the field instead of overflowing. */
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
 
   /* Decorative: the control's own `required` tells assistive technology. */
@@ -22546,6 +23332,25 @@
     list-style: none;
   }
 
+  /* Cap the column count while letting each row wrap inside a narrow section or dialog. */
+  .ui-grid[data-ui-field-row] {
+    --_ui-row-columns: 2;
+    --ui-grid-gap: var(--ui-form-gap, 1rem);
+    --ui-grid-min: max(
+      var(--ui-field-row-min, 12rem),
+      calc((100% + var(--ui-grid-gap)) / var(--_ui-row-columns) - var(--ui-grid-gap))
+    );
+    align-items: start;
+  }
+
+  .ui-grid[data-ui-field-row="1"] {
+    --_ui-row-columns: 1;
+  }
+
+  .ui-grid[data-ui-field-row="3"] {
+    --_ui-row-columns: 3;
+  }
+
   .ui-grid--columns-1 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
@@ -22905,9 +23710,10 @@
    recede, and the state is a small pill instead of a tinted row. */
   .ui-change-summary__heading {
     color: hsl(var(--ink));
-    font-size: var(--ui-text-body-md);
+    font-size: var(--ui-text-title);
+    letter-spacing: -0.025em;
     font-weight: 600;
-    line-height: 1.4;
+    line-height: var(--ui-text-title-leading);
   }
   .ui-change-summary__summary {
     color: hsl(var(--ink-muted));
@@ -22917,9 +23723,12 @@
     margin-block-start: calc(0.125rem - var(--ui-space-related));
   }
   .ui-change-summary__list {
+    container-type: inline-size;
+    min-inline-size: 0;
+    box-shadow: var(--ui-shadow-sm);
     margin: 0;
     border: var(--ui-border-width) solid var(--_ui-surface-line);
-    border-radius: var(--ui-radius);
+    border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
     overflow: hidden;
   }
@@ -22927,17 +23736,19 @@
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
     align-items: start;
-    gap: 0.25rem 1rem;
+    gap: 0.625rem 1rem;
+    font-variant-numeric: tabular-nums;
     padding: 0.75rem 1rem;
     color: hsl(var(--ink));
     font-size: var(--ui-text-body-sm);
     line-height: 1.25rem;
   }
   .ui-change-summary__item + .ui-change-summary__item {
-    border-top: var(--ui-border-width) solid var(--_ui-surface-line);
+    border-top: var(--ui-border-width) solid hsl(var(--line) / 0.56);
   }
   .ui-change-summary__item dt {
     display: flex;
+    overflow-wrap: anywhere;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.25rem;
@@ -22956,11 +23767,14 @@
     text-decoration-color: hsl(var(--danger) / 0.7);
   }
   .ui-change-summary__item[data-changed="true"] > dd:nth-of-type(2) {
-    font-weight: 500;
+    font-weight: 600;
   }
   .ui-change-summary__state {
     display: inline-flex;
-    padding-inline: 0.375rem;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    border: var(--ui-border-width, 1px) solid color-mix(in srgb, currentColor 18%, transparent);
+    padding-inline: 0.4375rem;
     border-radius: 999px;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-muted));
@@ -22970,7 +23784,7 @@
   }
   .ui-change-summary__item[data-changed="true"] .ui-change-summary__state {
     background: hsl(var(--brand-soft));
-    color: hsl(var(--brand));
+    color: color-mix(in srgb, hsl(var(--brand)) 60%, hsl(var(--ink)));
   }
   /* Inline-block keeps the struck-through value's decoration off its label. */
   .ui-change-summary__value-label {
@@ -22979,12 +23793,13 @@
     margin-block-end: 0.125rem;
     color: hsl(var(--ink-muted));
     font-size: var(--ui-text-caption);
-    font-weight: 400;
+    font-weight: 500;
   }
   /* A filter toolbar: the disclosure is a compact chevron control on the header line with the result
    count at its end, the controls share one wrapping row, and active filters read as chips. */
   .ui-filter-bar {
     grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
   }
   .ui-filter-bar > details {
     grid-row: 1;
@@ -23001,12 +23816,16 @@
     padding-block: 0;
     color: hsl(var(--ink));
     cursor: pointer;
-    font-size: var(--ui-text-body-sm);
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     list-style: none;
     padding-inline: 0.5rem 0.375rem;
     user-select: none;
     transition: background-color var(--ui-duration-fast) var(--ui-ease);
+    overflow-wrap: anywhere;
+  }
+  .ui-filter-bar:where(:has(> .ui-filter-bar__results:not(:empty))) summary {
+    max-inline-size: 50%;
   }
   .ui-filter-bar summary::-webkit-details-marker {
     display: none;
@@ -23043,6 +23862,8 @@
     outline-offset: 2px;
   }
   .ui-filter-bar__results {
+    overflow-wrap: anywhere;
+    font-weight: 500;
     color: hsl(var(--ink-soft));
   }
   .ui-filter-bar > .ui-filter-bar__results {
@@ -23082,8 +23903,9 @@
   }
   .ui-filter-bar__active > .ui-button--outline {
     border-radius: 999px;
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink-soft));
+    border-color: color-mix(in srgb, hsl(var(--brand)) 28%, var(--_ui-surface-line));
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--ink));
     padding-inline-end: 0.375rem;
   }
   .ui-filter-bar__active > .ui-button--outline:hover {
@@ -23097,8 +23919,9 @@
     align-items: center;
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
     border-radius: 999px;
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink-soft));
+    border-color: color-mix(in srgb, hsl(var(--brand)) 28%, var(--_ui-surface-line));
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--ink));
     font-size: var(--ui-text-caption);
     font-weight: 500;
     padding-inline: 0.625rem;
@@ -23118,12 +23941,33 @@
       border: 1px solid CanvasText;
     }
   }
-  @media (max-width: 48rem) {
+  /* A review panel can be narrower than the page that contains it. */
+  @container (width < 32rem) {
     .ui-change-summary__item {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .ui-change-summary__item dt {
       grid-column: 1 / -1;
+      flex-flow: row wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.375rem;
+    }
+    .ui-filter-bar > .ui-filter-bar__results:not(:empty) {
+      grid-row: auto;
+      justify-self: start;
+      min-height: 0;
+      max-inline-size: 100%;
+      text-align: start;
+    }
+    .ui-filter-bar:where(:has(> .ui-filter-bar__results:not(:empty))) summary {
+      max-inline-size: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ui-filter-bar summary,
+    .ui-filter-bar summary::after {
+      transition: none;
     }
   }
 
@@ -23650,11 +24494,15 @@
     color: hsl(var(--ink-soft));
     font-size: var(--ui-text-body-sm);
     margin: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
   .ui-calendar-heatmap__plot {
     overflow-x: auto;
     max-width: 100%;
-    padding: 0.5rem 0;
+    padding: 0.25rem 0;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
   }
   .ui-calendar-heatmap__plot svg {
     display: block;
@@ -23672,7 +24520,7 @@
   }
   .ui-calendar-heatmap__cell[data-missing] {
     fill: hsl(var(--surface-muted));
-    stroke: hsl(var(--line));
+    stroke: hsl(var(--line) / 0.55);
   }
   .ui-calendar-heatmap__missing {
     fill: hsl(var(--ink-muted));
@@ -23682,6 +24530,9 @@
    the weekday labels in every adapter. */
   .ui-calendar-heatmap__plot svg > text:nth-of-type(-n + 7):nth-of-type(even) {
     display: none;
+  }
+  .ui-calendar-heatmap__legend > :last-child {
+    margin-inline-start: auto;
   }
   .ui-calendar-heatmap__legend {
     display: flex;
@@ -26337,8 +27188,9 @@
   }
 
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    /* --ui-text-roll-distance is signed and inherits, so an ancestor can set -1.25em to roll down. */
     .ui-text-roll {
-      --ui-text-roll-distance: 1.25em;
+      --_ui-text-roll-distance: var(--ui-text-roll-distance, 1.25em);
       line-height: 1.25;
     }
 
@@ -26353,7 +27205,7 @@
 
     .ui-text-roll__line,
     .ui-text-roll__glyph {
-      text-shadow: 0 var(--ui-text-roll-distance) currentcolor;
+      text-shadow: 0 var(--_ui-text-roll-distance) var(--ui-text-roll-color, currentcolor);
       transition: translate var(--ui-text-roll-duration, 480ms) var(--ui-ease);
     }
 
@@ -26361,18 +27213,30 @@
       transition-delay: calc(var(--ui-text-roll-index, 0) * var(--ui-text-roll-stagger, 18ms));
     }
 
-    :is(a, button, [data-ui-text-roll-trigger]):not(:disabled, [aria-disabled="true"]):focus-visible
+    :is(a, button, lumen-button, [data-ui-text-roll-trigger]):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-busy="true"],
+        [data-ui-motion="reduce"],
+        [data-ui-motion="reduce"] *
+      ):is(:focus-visible, [data-ui-button-preview])
       .ui-text-roll
       :is(.ui-text-roll__line, .ui-text-roll__glyph) {
-      translate: 0 calc(-1 * var(--ui-text-roll-distance));
+      translate: 0 calc(-1 * var(--_ui-text-roll-distance));
     }
   }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    :is(a, button, [data-ui-text-roll-trigger]):not(:disabled, [aria-disabled="true"]):hover
+    :is(a, button, lumen-button, [data-ui-text-roll-trigger]):not(
+        :disabled,
+        [aria-disabled="true"],
+        [aria-busy="true"],
+        [data-ui-motion="reduce"],
+        [data-ui-motion="reduce"] *
+      ):hover
       .ui-text-roll
       :is(.ui-text-roll__line, .ui-text-roll__glyph) {
-      translate: 0 calc(-1 * var(--ui-text-roll-distance));
+      translate: 0 calc(-1 * var(--_ui-text-roll-distance));
     }
   }
 
@@ -26530,7 +27394,7 @@
       --ui-button-link-radius: var(--ui-radius-sm);
     }
 
-    .ui-button:is(.ui-button--default, .ui-button--primary):not(
+    .ui-button:is(.ui-button--default, .ui-button--primary):not(:where([data-ui-form-preset="elevated"] *)):not(
       :disabled,
       [aria-disabled="true"],
       .ui-button--disabled
@@ -26538,7 +27402,7 @@
       box-shadow: var(--ui-button-edge), var(--ui-shadow-sm);
       font-weight: 550;
     }
-    .ui-button:is(.ui-button--default, .ui-button--primary):not(
+    .ui-button:is(.ui-button--default, .ui-button--primary):not(:where([data-ui-form-preset="elevated"] *)):not(
       .ui-button--tone-danger,
       .ui-button--tone-success,
       :disabled,
@@ -26551,14 +27415,14 @@
       border-color: transparent;
       box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
     }
-    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):is(
-      :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
-      .ui-button--loading
-    ) {
+    .ui-button--secondary:not(:where([data-ui-form-preset] *)):not(
+      .ui-button--tone-danger,
+      .ui-button--tone-success
+    ):is(:not(:disabled, [aria-disabled="true"], .ui-button--disabled), .ui-button--loading) {
       background: hsl(var(--brand-soft));
       color: hsl(var(--brand));
     }
-    .ui-button--secondary:not(
+    .ui-button--secondary:not(:where([data-ui-form-preset] *)):not(
       .ui-button--tone-danger,
       .ui-button--tone-success,
       :disabled,
@@ -26882,7 +27746,7 @@
      explicit look, `outline` included, first clears those values, so a container's choice always
      wins over the preset, even when the preset root sits inside the container. The looks below
      come later in this layer and set their own values on top. */
-  @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant], [data-ui-form-preset]) to ([data-ui-field-variant]) {
     .ui-input,
     .ui-textarea,
     .ui-select,
@@ -26953,7 +27817,9 @@
     }
   }
 
-  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant="underline"], [data-ui-form-preset="minimal"]:not([data-ui-field-variant])) to (
+    [data-ui-field-variant]
+  ) {
     .ui-input,
     .ui-textarea,
     .ui-select,
@@ -27051,7 +27917,11 @@
   /* A tinted, rounded field with no frame at rest. Focus draws the usual brand edge and ring, and an
      error still draws its danger border, so neither state depends on the tint. Hover deepens the
      tint instead of drawing a frame. */
-  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+  @scope (
+    [data-ui-field-variant="soft"],
+    [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+    [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+  ) to ([data-ui-field-variant]) {
     .ui-input,
     .ui-textarea,
     .ui-select,
@@ -27102,7 +27972,18 @@
 
   /* The frame stays and the field sits a step into the surface: a muted fill and a soft inner
      shadow along the top edge. Focus keeps that shadow under the usual ring. */
-  @scope ([data-ui-field-variant="inset"]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-form-preset="rounded"]:not([data-ui-field-variant])) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-select,
+    .ui-input-group {
+      --_ui-field-radius: 999px;
+      --_ui-field-padding: max(1rem, var(--ui-density-control-padding, 0.75rem));
+    }
+  }
+
+  @scope ([data-ui-field-variant="inset"], [data-ui-form-preset="elevated"]:not([data-ui-field-variant])) to (
+    [data-ui-field-variant]
+  ) {
     .ui-input,
     .ui-textarea,
     .ui-select,
@@ -27137,7 +28018,11 @@
 
   /* Strong contrast and forced colors need a visible frame on all three frameless looks. */
   @media (prefers-contrast: more), (forced-colors: active) {
-    @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    @scope (
+      [data-ui-field-variant="soft"],
+      [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+      [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+    ) to ([data-ui-field-variant]) {
       .ui-input,
       .ui-textarea,
       .ui-select,
@@ -27498,7 +28383,7 @@
   }
 
   .ui-form-section > [data-slot="form-section-fields"] {
-    gap: 1rem;
+    gap: var(--ui-form-gap, 1rem);
   }
 
   .ui-form-section [data-slot="form-section-title"],

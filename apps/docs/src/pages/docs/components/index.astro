@@ -15,6 +15,7 @@ import {
   Switch,
   Tabs
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import CatalogMiniature from '../../../components/CatalogMiniature.astro'
 import CatalogPreview from '../../../components/CatalogPreview.astro'
 import ComponentFavorite from '../../../components/ComponentFavorite.astro'
@@ -85,6 +86,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
     <header class="components-hero docs-start">
       <h1><span class="docs-title">Components</span></h1>
       <div class="components-hero__links">
+        <Link href="/docs/web/gallery">Interactive gallery</Link>
         <Link href={`${dotsDocs}/components`}>Dots component guides</Link>
         <Link href={universeHref}>Explore the universe <Icon decorative name="arrow-up-right" size="sm" /></Link>
       </div>
@@ -194,7 +196,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
           <DotSearchMark />
           <h2>No components found</h2>
           <p>Try a component name, category, or a broader use case.</p>
-          <Button data-clear-filter size="sm" variant="outline">Clear search</Button>
+          <Button data-clear-filter {...buttons.compact}>Clear search</Button>
         </Empty>
       </div>
     </div>

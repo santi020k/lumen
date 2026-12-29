@@ -296,14 +296,12 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
             <Button
               aria-pressed="true"
               data-ui-theme-scheme="light"
-              type="button"
               variant="secondary"
             >Light
             </Button>
             <Button
               aria-pressed="false"
               data-ui-theme-scheme="dark"
-              type="button"
               variant="outline"
             >Dark
             </Button>
@@ -372,21 +370,18 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
             <Button
               aria-pressed="true"
               data-ui-theme-export-format="css"
-              type="button"
               variant="secondary"
             >CSS
             </Button>
             <Button
               aria-pressed="false"
               data-ui-theme-export-format="figma"
-              type="button"
               variant="outline"
             >Figma
             </Button>
             <Button
               aria-pressed="false"
               data-ui-theme-export-format="tokens"
-              type="button"
               variant="outline"
             >JSON
             </Button>
@@ -399,13 +394,13 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
           rows={18}
         >{defaultCss}
         </Textarea>
-        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <Button data-ui-theme-export type="button">Copy CSS</Button>
-          <Button data-ui-theme-import type="button" variant="outline">Import CSS</Button>
-          <Button data-ui-theme-check-contrast type="button" variant="secondary">Fix Contrast</Button>
+        <Stack direction="horizontal" gap="sm" wrap>
+          <Button data-ui-theme-export>Copy CSS</Button>
+          <Button data-ui-theme-import variant="outline">Import CSS</Button>
+          <Button data-ui-theme-check-contrast variant="secondary">Fix Contrast</Button>
           <ButtonLink data-create-theme-handoff href="/create?theme=custom&amp;hue=264&amp;accentHue=54" variant="secondary">Start with these base colors</ButtonLink>
           <ButtonLink href="/docs/theme-packs" variant="inline">Export a portable theme pack</ButtonLink>
-        </div>
+        </Stack>
         <p>Transfer the preset or generated hues to a starter. Copy the CSS to retain manual colors, dimensions, typography, and elevation. Density applies only to this preview.</p>
       </Card>
     </ThemeBuilder>

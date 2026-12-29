@@ -7,8 +7,8 @@ import Eyebrow from '@santi020k/lumen-astro/components/Eyebrow'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 import Link from '@santi020k/lumen-astro/components/Link'
 import Pill from '@santi020k/lumen-astro/components/Pill'
-
 import type { ProjectData } from '../../content.config'
+import { buttons } from '../../lib/buttons'
 import { starterDetailHref } from '../../site'
 import ProjectArt from './ProjectArt.astro'
 
@@ -35,7 +35,7 @@ const caseStudyHref = starterDetailHref(basePath, 'portfolio', id)
     <div class="starter-folio-detail-copy">
       <div class="starter-folio-detail-top">
         <Eyebrow>{data.client} · {data.category} · {data.year}</Eyebrow>
-        <DialogClose aria-label="Close case study" size="icon" variant="ghost">
+        <DialogClose aria-label="Close case study" {...buttons.icon}>
           <Icon name="x" />
         </DialogClose>
       </div>

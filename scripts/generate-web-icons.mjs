@@ -135,6 +135,7 @@ const componentIconNames = [
   'ArrowDown',
   'ArrowLeft',
   'ArrowRight',
+  'ArrowUpRight',
   'ArrowUp',
   'Calendar',
   'Check',

@@ -43,6 +43,7 @@ test('only Studio and known component pages count, by slug and never by address'
 
   for (const path of [
     '/',
+    '/showcase',
     '/docs',
     '/docs/components',
     '/docs/components/unknown',

@@ -12,6 +12,32 @@ export interface ComponentExampleVariant {
 
 /** Extra live examples shown after a component's main example, each with its own framework code. */
 export const componentExampleVariants: Readonly<Partial<Record<string, readonly ComponentExampleVariant[]>>> = {
+  Button: [
+    {
+      example: 'ButtonPresets',
+      id: 'button-presets',
+      title: 'Reusable button presets',
+      description: [
+        'In Astro and React, spread a preset from ',
+        { code: 'lumenButtonPresets' },
+        ' for the mixer styles, compact actions or icon buttons. Add a trailing icon for launch motion. Label icon-only buttons with ',
+        { code: 'aria-label' },
+        '.'
+      ]
+    }
+  ],
+  ButtonGroup: [
+    {
+      example: 'ActionGroups',
+      id: 'action-groups',
+      title: 'Common action groups',
+      description: [
+        'Spread the layout from ',
+        { code: 'lumenActionGroups' },
+        ' onto Stack to wrap actions on narrow screens. Inside FormActions or DialogFooter, use just the named button props. Discard resets the form. Save and Next submit it. Connect Back, Cancel and Delete to your own handlers.'
+      ]
+    }
+  ],
   CheckboxCard: [
     {
       example: 'CheckboxCardChip',

@@ -65,3 +65,27 @@ test('MediaFilmstrip items default to the thumbnail size', async ({ page }) => {
 
   for (const width of widths) expect(width).toBeCloseTo(9 * rem, 0)
 })
+
+test('the local motion preference stops portrait loops and cover travel', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/docs/components/animated-portrait')
+  const preview = page.locator('.framework-example__preview').first()
+  await preview.evaluate(element => {
+    element.setAttribute('data-ui-motion', 'reduce')
+  })
+  const portrait = preview.locator('.ui-animated-portrait')
+  await expect(portrait).toHaveCSS('animation-name', 'none')
+  await expect(portrait.locator('.ui-animated-portrait__orbit').first()).toHaveCSS('animation-name', 'none')
+
+  await page.goto('/docs/components/cover-image')
+  const cover = preview.locator('.ui-cover-image').first()
+  await preview.evaluate(element => {
+    element.setAttribute('data-ui-motion', 'reduce')
+  })
+  await cover.evaluate(element => {
+    element.classList.add('ui-cover-image--hover')
+  })
+  await cover.hover()
+  await expect(cover).toHaveCSS('translate', 'none')
+  await expect(cover).toHaveCSS('transform', 'none')
+})

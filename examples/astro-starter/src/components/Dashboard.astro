@@ -26,7 +26,6 @@ import SectionHeader from '@santi020k/lumen-astro/components/SectionHeader'
 import Select from '@santi020k/lumen-astro/components/Select'
 import Sidebar from '@santi020k/lumen-astro/components/Sidebar'
 import SidebarItem from '@santi020k/lumen-astro/components/SidebarItem'
-import SidebarTrigger from '@santi020k/lumen-astro/components/SidebarTrigger'
 import Sparkline from '@santi020k/lumen-astro/components/Sparkline'
 import Stat from '@santi020k/lumen-astro/components/Stat'
 import StatDescription from '@santi020k/lumen-astro/components/StatDescription'
@@ -54,9 +53,6 @@ import {
   periods,
   summarizePeriod
 } from './dashboard/data'
-
-// The sheet sidebar and both of its triggers share this id.
-const navigationId = 'starter-dashboard-nav'
 
 const usd = new Intl.NumberFormat('en-US', { currency: 'USD', maximumFractionDigits: 0, style: 'currency' })
 
@@ -243,19 +239,18 @@ const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
 ---
 
 <Container size="lg" class="starter-dashboard">
-  <Sidebar aria-label="Dashboard" class="starter-dashboard-sidebar" collapse="sheet" id={navigationId}>
+  <Sidebar aria-label="Dashboard" class="starter-dashboard-sidebar">
     <div class="starter-dashboard-sidebar__head">
       <p class="starter-workspace">
         <span aria-hidden="true" class="starter-workspace__mark">f</span>
         <span>form <small>studio</small></span>
       </p>
-      <SidebarTrigger action="close" label="Close dashboard menu" target={navigationId} />
     </div>
     <nav aria-label="Dashboard sections">
       <SidebarItem current href="#overview" label="Overview">
         <Icon slot="icon" name="layout-dashboard" size="sm" />
       </SidebarItem>
-      <SidebarItem href="#revenue" label="Revenue">
+      <SidebarItem href="#revenue" label="Performance">
         <Icon slot="icon" name="chart-spline" size="sm" />
       </SidebarItem>
       <SidebarItem href="#categories" label="Categories">
@@ -282,17 +277,17 @@ const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
 
   <div class="starter-dashboard-content" id="overview">
     <div class="starter-dashboard-bar">
-      <SidebarTrigger target={navigationId}>
-        <Icon name="panel-left" size="sm" />
-        Dashboard menu
-      </SidebarTrigger>
       <Badge variant="secondary">
         <StatusDot tone="neutral" />
         Illustrative data
       </Badge>
     </div>
 
-    <PageHeader eyebrow="form studio" title="Your store at a glance">
+    <PageHeader eyebrow="form studio">
+      <Fragment slot="title">
+        <span class="starter-wide-title">Your store at a glance</span>
+        <span class="starter-phone-title">Form Studio</span>
+      </Fragment>
       <span slot="description" data-period-status role="status">
         Illustrative results for the last 30 days, compared with the period before.
       </span>
@@ -311,6 +306,7 @@ const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
       const isDefault = period.id === defaultPeriod
       const top = topCategory(period)
       const flow = revenueFlow(period)
+      const metrics = metricsFor(period)
 
       return (
         <section
@@ -321,11 +317,11 @@ const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
           aria-label={`Results for the ${days}`}
         >
           <StatGroup aria-label="Key metrics" class="starter-metrics" dividers role="group">
-            {metricsFor(period).map(metric => {
+            {metrics.map(metric => {
               const trend = trendOf(metric.change)
 
               return (
-                <Stat class={metric.primary ? 'starter-metric starter-metric--primary' : 'starter-metric'}>
+                <Stat data-summary={metric.label} data-featured={metric.primary ? '' : undefined} class={metric.primary ? 'starter-metric starter-metric--primary' : 'starter-metric'}>
                   <StatLabel>{metric.label}</StatLabel>
                   <StatIcon>
                     <Icon name={metric.icon} size="sm" />
@@ -402,20 +398,55 @@ const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
               data-period-anchor="revenue"
               id={isDefault ? 'revenue' : undefined}
             >
-              <CardHeader>
-                <CardTitle as="h2" id={`starter-revenue-title-${period.id}`}>Revenue over time</CardTitle>
-                <CardDescription as="p">{period.interval} revenue in US dollars, {days}.</CardDescription>
-              </CardHeader>
-              <LineChart
-                interactive
-                aria-label={`Revenue chart, ${days}`}
-                formatValue={formatCompactUsd}
-                height={280}
-                presentation="bare"
-                series={revenueSeries(period)}
-                width={480}
-                summary={revenueSummary(period)}
-              />
+              <div class="starter-chart-heading">
+                <CardTitle as="h2" id={`starter-revenue-title-${period.id}`}>Performance<span class="starter-static-metric"> · Revenue</span></CardTitle>
+                <Field class="starter-chart-picker" hidden>
+                  <VisuallyHidden><Label for={`chart-${period.id}`}>Chart metric</Label></VisuallyHidden>
+                  <Select
+                    id={`chart-${period.id}`}
+                    data-chart-metric
+                    options={metrics.map(metric => metric.label)}
+                    value="Revenue"
+                  />
+                </Field>
+              </div>
+              {metrics.map(metric => {
+                const trend = trendOf(metric.change)
+                const display = (value: number) =>
+                  metric.prefix + value.toLocaleString('en-US', {
+                    minimumFractionDigits: metric.decimals,
+                    maximumFractionDigits: metric.decimals
+                  }) + metric.suffix
+                const description = `${period.interval} ${metric.label.toLowerCase()}${metric.prefix ? " in USD" : ""}, ${days}`
+                return (
+                  <div class="starter-plot" data-chart-panel={metric.label} hidden={!metric.primary}>
+                    <div class="starter-total">
+                      <strong>{display(metric.value)}</strong>
+                      <StatTrend tone={trend.tone}>
+                        <Icon name={trend.icon} size="sm" />
+                        {metric.changeText}
+                        <VisuallyHidden>compared with the previous period</VisuallyHidden>
+                      </StatTrend>
+                    </div>
+                    <CardDescription as="p">{description}</CardDescription>
+                    <LineChart
+                      interactive
+                      aria-label={description}
+                      formatValue={metric.primary ? formatCompactUsd : display}
+                      height={280}
+                      presentation="bare"
+                      series={metric.primary ? revenueSeries(period) : [{
+                        id: 'current',
+                        label: metric.label,
+                        tone: metric.tone,
+                        data: pointsFor(period, metric.points)
+                      }]}
+                      width={480}
+                      summary={metric.primary ? revenueSummary(period) : `${description}. ${metric.label} for the period: ${display(metric.value)}.`}
+                    />
+                  </div>
+                )
+              })}
             </Card>
             <Card
               as="section"
@@ -440,7 +471,7 @@ const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
                       id: 'categories',
                       label: 'Revenue (USD)',
                       tone: 'brand',
-                      data: period.categories.map(category => ({ x: category.label, y: category.value }))
+                      data: period.categories.map(category => ({ x: `${category.label} · ${usd.format(category.value)}`, y: category.value }))
                     }
                   ]}
                   summary={categorySummary(period)}

@@ -10,6 +10,7 @@ import FormattedNumber from '@santi020k/lumen-astro/components/FormattedNumber'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 import Link from '@santi020k/lumen-astro/components/Link'
 import Segmented from '@santi020k/lumen-astro/components/Segmented'
+import { buttons } from '../../lib/buttons'
 
 import ProductArt from '../ProductArt.astro'
 
@@ -33,7 +34,7 @@ const finishLabelId = `${dialogId}-finish`
     <div class="starter-quick-view-details">
       <div class="starter-quick-view-top">
         <Eyebrow>{product.category}</Eyebrow>
-        <DialogClose aria-label="Close quick view" size="icon" variant="ghost">
+        <DialogClose aria-label="Close quick view" {...buttons.icon}>
           <Icon name="x" />
         </DialogClose>
       </div>

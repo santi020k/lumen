@@ -4,6 +4,24 @@
 
 ### Minor Changes
 
+- Share ButtonLink presets and common action groups across Astro and React. React ButtonLink now supports showArrow and newTab.
+
+- Share action, compact and icon button presets across Astro and React.
+
+- Customize Button motion timing, direction and colors with CSS variables and preview combinations in the docs mixer.
+
+- Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.
+
+- Add WaffleChart, SlopeChart, DataLegend, RadarChart, Treemap, ColorScale, GaugeChart, ProgressRing and MetricComparisonCard with shared summary chart models.
+
+- Coordinate fields and actions with five form presets and shared density settings. Compose responsive rows and labelled fields with the Astro and React form-controls entry points.
+
+- Add Orbit, Shine and Launch button variants with a traveling border, a diagonal highlight and a moving icon on hover or keyboard focus.
+
+- Add wave and iris Button fills for pointer hover and keyboard focus, with a static color change for reduced motion.
+
+- Add soft, dashed and raised Button variants and an optional pill shape across Astro, React, Web Components and Dioxus.
+
 - Add exact currency editing, nested filters, grid paste with undo and an async button controller with retry support.
 
 - Add scroll-driven section curves to ViewProgress and seven heading effects to SplitText. Show one-time reveals immediately after fast scrolling and anchor jumps.
@@ -17,6 +35,8 @@
 - Animate image dots with adjustable flow and direction and keep the Afterglow palette editable in Dot Studio.
 
 - Build particle scenes on load and scroll with bindDotScroll and shape up to 20,000 dots into a flowing ribbon.
+
+- Expose the dot effect runtime through a dedicated import for pages that only need effects.
 
 - Move particles between live scenes on scroll and limit the number of dots in mobile previews.
 
@@ -36,6 +56,18 @@
 
 ### Patch Changes
 
+- Honor late button cancellations, group selection controls efficiently during form submission, and preserve decimal waffle totals and fixed slope chart limits.
+
+- Improve visual hierarchy across trees, lists, schedules and review panels. Clarify ratings, meters and filters, and give maps more space on small screens.
+
+- Make table headers, totals, sorted columns, and selected rows easier to scan. Align expanded details and loading placeholders, and give narrow tables more room for values.
+
+- Refresh web chart headings, legends, value panels and data disclosures, and give stat cards and sparkline endpoints clearer emphasis.
+
+- Keep row labels visible when scrolling wide chart and heatmap tables. Tap to inspect line charts without selecting points during a swipe, and use Left Arrow to start at the last point.
+
+- Respect reduced motion on portraits and cover images, improve feedback on form controls and keep dashboard figures aligned on narrow screens.
+
 - Ignore unfinished nested filters and preserve saved filters that exceed the URL length limit.
 
 - Ignore stale field errors after edits, keep voice notes when a reset is cancelled, and stop drawing completed one-shot animations. Preserve network lines in SVG exports and limit signature events to the drawing pointer.
@@ -44,7 +76,11 @@
 
 - Keep background layers in sync with the dot timeline when scrubbing, reversing and exporting keyframes.
 
+- Keep controls inside a pending or failed DotSurface out of the keyboard focus order until its content is ready.
+
 - Keep dashboard search drafts and keyboard focus when resizing between the phone sheet, rail and full sidebar.
+
+- Keep dot canvases visible through same-size layout refreshes and reuse latitude calculations when creating globe dots.
 
 - Keep keyboard focus on the sidebar link or its menu trigger as the viewport changes.
 
@@ -59,6 +95,8 @@
 - Reduce per-frame work in Dot Studio animations and adaptive Dot Field patterns while preserving dot density and drawing order.
 
 - Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
+
+- Settle AnimatedNumber counts at the formatted value when motion is paused or the system switches to reduced motion.
 
 - Shape Afterglow portrait highlights around facial contours and draw flowing sparks from shadows in the photo.
 

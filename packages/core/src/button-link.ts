@@ -12,3 +12,14 @@ const isLumenButtonLinkVariant = (value: unknown): value is LumenButtonLinkVaria
 
 export const normalizeLumenButtonLinkVariant = (value: unknown): LumenButtonLinkVariant =>
   isLumenButtonLinkVariant(value) ? value : 'primary'
+
+/** ButtonLink props shared by Astro and React. Leave destinations and accessible names to the caller. */
+export const lumenButtonLinkPresets = {
+  forward: { showArrow: true },
+  related: { variant: 'secondary', showArrow: true },
+  more: { variant: 'inline', showArrow: true },
+  external: { newTab: true, showArrow: true },
+  externalSecondary: { variant: 'secondary', newTab: true, showArrow: true },
+  source: { variant: 'secondary', newTab: true },
+  icon: { shape: 'icon', variant: 'ghost' }
+} as const

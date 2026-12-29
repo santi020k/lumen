@@ -104,6 +104,10 @@
     },
     "./styles/data-table-view.css": "./styles/data-table-view.css",
     "./styles/workspace-panel.css": "./styles/workspace-panel.css",
+    "./form-controls": {
+      "types": "./dist/form-controls.d.ts",
+      "import": "./dist/form-controls.js"
+    },
     "./forms": {
       "types": "./dist/form-workflow.d.ts",
       "import": "./dist/form-workflow.js"
@@ -217,6 +221,10 @@
     "./collection-movement": {
       "types": "./dist/collection-movement.d.ts",
       "import": "./dist/collection-movement.js"
+    },
+    "./summary-charts": {
+      "types": "./dist/summary-charts.d.ts",
+      "import": "./dist/summary-charts.js"
     },
     "./scenes": {
       "types": "./dist/scenes.d.ts",

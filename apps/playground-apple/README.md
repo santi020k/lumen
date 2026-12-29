@@ -47,10 +47,21 @@ Settings. Explore and Library keep the `examples` and `components` launch and ac
   including loading, empty, error, success, disabled, validation, and destructive states.
   The Motion pattern adds expandable content, simulated save feedback, and a native sheet. Demo
   effects respect Reduce Motion and a local reduction toggle; sheet presentation follows the system.
+  Health derives every figure from the live catalog: a featured total, compact metrics, and a
+  category list whose selection, also available from the chart, drives a comparison. Forced
+  states sit in a collapsible **Demo controls** panel; in Workspace it opens from **Demo settings**.
+  Phone widths show the patterns as wrapping chips instead of a tab strip.
 - Library opens a searchable directory grouped by category. Wide content panes show two
   columns of component rows; narrow panes retain one. Select a row to try its
-  focused example, then return to the same search and category. Deterministic `--component` launches
-  continue to render examples directly for screenshot automation.
+  focused example, then return to the same search and category. **Browse as → Gallery** shows
+  cards for the same filtered catalog, with live samples for common controls and a link to every
+  full example. A style menu on each control card lists every appearance and SwiftUI variant with
+  its position, such as "2 of 9". Cards keep their sample state while you scroll or change
+  settings; **Reset** restores one card, and **Expand** opens its sample at full width. **Compare
+  states** in the preview settings shows selection, field and action states side by side on wide
+  panes and as a stacked checklist on narrow ones. On the Mac, **Shift-Command-G** switches modes and **Command-[** returns from an
+  example. Deterministic `--component` launches always use the list and render examples directly
+  for screenshot automation.
   Choose **App UI** for the existing catalog or **Wearables** for eight searchable, watch-sized
   previews. Each section retains its filters and demo state when switching sections. Wearable
   previews use public app components and the shared theme; they do not emulate watchOS input or

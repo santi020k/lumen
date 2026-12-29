@@ -1,5 +1,6 @@
 ---
 import { Badge, ButtonLink, Card, Icon, Link, Table } from '@santi020k/lumen-astro'
+import { lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 const deliverySnapshot = 'b328b53f'
 const deliverySource = `https://github.com/santi020k/lumen/tree/${deliverySnapshot}/tests/fixtures/delivery`
@@ -94,7 +95,7 @@ const deliveryRoutes = [
       <div>
         <h3>How it’s measured</h3>
         <p>Cold Chromium loads with selective CSS and CSS inlining disabled. Assets are individually compressed with gzip level 9.</p>
-        <ButtonLink class="route-delivery__method" href={deliveryEvidence} showArrow variant="inline">Read the measurement method</ButtonLink>
+        <ButtonLink {...linkPresets.more} class="route-delivery__method" href={deliveryEvidence}>Read the measurement method</ButtonLink>
       </div>
       <div>
         <h3>Read it in context</h3>

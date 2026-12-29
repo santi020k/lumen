@@ -7,16 +7,20 @@ Buttons, surfaces, feedback, form basics, tabs, and icons. Every example below c
 
 Runs an action. Defaults to `type="button"`, so it never submits a form by accident.
 
-| Prop       | Type                       | Default    | Description                                                          |
-| ---------- | -------------------------- | ---------- | -------------------------------------------------------------------- |
-| `variant`  | `ButtonVariant`            | `Default`  | `Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, or `Link` |
-| `tone`     | `Option<ButtonTone>`       | `None`     | `Danger` or `Success`, independent of the variant                    |
-| `size`     | `ButtonSize`               | `Default`  | `Default`, `Sm`, `Lg`, or `Icon` (give icon buttons an `aria_label`) |
-| `disabled` | `bool`                     | `false`    | Disables the button                                                  |
-| `loading`  | `bool`                     | `false`    | Spinner, `aria-busy`, `aria-disabled`; keeps focus, ignores clicks   |
-| `liquid`   | `bool`                     | `false`    | Liquid press highlight; sets `data-ui-liquid="true"`                 |
-| `r#type`   | `String`                   | `"button"` | The native button type                                               |
-| `onclick`  | `EventHandler<MouseEvent>` |            | Click handler                                                        |
+| Prop       | Type                       | Default    | Description                                                                                                                                  |
+| ---------- | -------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`  | `ButtonVariant`            | `Default`  | `Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, `Link`, `Soft`, `Dashed`, `Raised`, `Wave`, `Iris`, `Orbit`, `Shine`, or `Launch` |
+| `shape`    | `Option<ButtonShape>`      | `None`     | `Pill` for rounded ends, otherwise the theme radius                                                                                          |
+| `tone`     | `Option<ButtonTone>`       | `None`     | `Danger` or `Success`, independent of the variant                                                                                            |
+| `size`     | `ButtonSize`               | `Default`  | `Default`, `Sm`, `Lg`, or `Icon` (give icon buttons an `aria_label`)                                                                         |
+| `disabled` | `bool`                     | `false`    | Disables the button                                                                                                                          |
+| `loading`  | `bool`                     | `false`    | Spinner, `aria-busy`, `aria-disabled`; keeps focus, ignores clicks                                                                           |
+| `liquid`   | `bool`                     | `false`    | Liquid press highlight; sets `data-ui-liquid="true"`                                                                                         |
+| `orbit`    | `bool`                     | `false`    | Rotates a gradient around the border                                                                                                         |
+| `shine`    | `bool`                     | `false`    | Sweeps a diagonal highlight across the button                                                                                                |
+| `launch`   | `bool`                     | `false`    | Slides the final icon out and back in                                                                                                        |
+| `r#type`   | `String`                   | `"button"` | The native button type                                                                                                                       |
+| `onclick`  | `EventHandler<MouseEvent>` |            | Click handler                                                                                                                                |
 
 ```rust
 let mut saved = use_signal(|| false);
@@ -32,6 +36,19 @@ start it in the center. Key repeats don't restart it. Clicks, focus and the butt
 same.
 
 Browsers and webviews animate the press. Dioxus Native keeps the regular button.
+
+`orbit`, `shine` and `launch` mix the matching variant effects into any variant. Each is off by
+default and adds only its class, so they combine with each other, `tone`, `shape` and `liquid`.
+For a rolling label, put a `TextRoll` inside the button, and place a `launch` icon after the label.
+
+```rust
+rsx! {
+    Button { variant: ButtonVariant::Outline, orbit: true, shine: true, launch: true,
+        TextRoll { text: "Get started" }
+        Icon { icon: &icons::lucide::ARROW_RIGHT }
+    }
+}
+```
 
 ## Card
 

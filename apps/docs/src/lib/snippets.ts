@@ -1,4 +1,11 @@
-import { lumenComponentNames, lumenTableRecordSlots, resolveLumenTableCellClasses } from '@santi020k/lumen-core'
+import {
+  lumenActionGroups,
+  lumenButtonLinkPresets,
+  lumenButtonPresets,
+  lumenComponentNames,
+  lumenTableRecordSlots,
+  resolveLumenTableCellClasses
+} from '@santi020k/lumen-core'
 import ts from 'typescript'
 
 import { getDioxusExample } from '../data/dioxus'
@@ -39,7 +46,7 @@ const toKebabCase = (name: string): string => {
   return output.join('')
 }
 
-const valueDefaultTags = ['Checkbox', 'DatePicker', 'Input', 'InputOTP', 'Slider', 'Switch', 'Textarea']
+const valueDefaultTags = ['Checkbox', 'DatePicker', 'Input', 'InputOTP', 'Slider', 'Switch', 'Textarea', 'TextField']
 
 const valueDefaultPattern = new RegExp(`<(${valueDefaultTags.join('|')})([^>]*?) value="`, 'g')
 
@@ -479,6 +486,9 @@ const toReactBody = (body: string, styles: string[]) =>
     .replaceAll(/(?<=\s)(tabIndex|aria-level|colSpan|rowSpan)="(-?\d+)"/g, '$1={$2}')
     .replaceAll(/<!--([\s\S]*?)-->/g, '{/*$1*/}')
 
+const isAstroComponentImport = (specifier: string) =>
+  specifier === '@santi020k/lumen-astro' || specifier === '@santi020k/lumen-astro/form-controls'
+
 const reactDeclarations = (frontmatter: string): string => {
   const source = ts.createSourceFile('example.ts', frontmatter, ts.ScriptTarget.Latest, true)
 
@@ -487,7 +497,7 @@ const reactDeclarations = (frontmatter: string): string => {
       statement =>
         !ts.isImportDeclaration(statement) ||
         !ts.isStringLiteral(statement.moduleSpecifier) ||
-        statement.moduleSpecifier.text !== '@santi020k/lumen-astro'
+        !isAstroComponentImport(statement.moduleSpecifier.text)
     )
     .map(statement => statement.getFullText(source).trim())
     .join('\n\n')
@@ -502,7 +512,7 @@ const toReactSnippet = (body: string, frontmatter: string): string => {
     statement =>
       ts.isImportDeclaration(statement) &&
       ts.isStringLiteral(statement.moduleSpecifier) &&
-      statement.moduleSpecifier.text === '@santi020k/lumen-astro'
+      isAstroComponentImport(statement.moduleSpecifier.text)
   )
 
   const importLine =
@@ -629,11 +639,75 @@ const elementsTableCell = (source: string, tag: MarkupTag): { element: 'td' | 't
   return { element, text: `<${element}${attributes}>${label}${tag.selfClosing ? `</${element}>` : ''}` }
 }
 
+const expandActionPresets = (name: string, source: string): string => {
+  let body = source
+
+  const expand = (prefix: string, presets: Record<string, Record<string, string | boolean>>) => {
+    for (const [key, preset] of Object.entries(presets)) {
+      const attributes = Object.entries(preset)
+        .map(([prop, value]) => (value === true ? prop : `${prop}="${value}"`))
+        .join(' ')
+
+      body = body.replaceAll(`{...${prefix}.${key}}`, attributes)
+    }
+  }
+
+  if (name === 'ButtonPresets') expand('buttons', lumenButtonPresets)
+  if (name === 'ButtonLink') expand('links', lumenButtonLinkPresets)
+  if (name === 'ButtonGroup' || name === 'ActionGroups') {
+    for (const [key, group] of Object.entries(lumenActionGroups)) expand(`groups.${key}`, group)
+  }
+
+  return body
+}
+
+// Elements keeps presentation on the host and navigation on its child anchor.
+const elementsButtonLink = (source: string, tag: MarkupTag) => {
+  const host: string[] = []
+  const anchor: string[] = []
+  let newTab = false
+  let showArrow = false
+  let cursor = whitespaceEnd(source, tag.nameEnd)
+
+  while (cursor < tag.end - 1) {
+    const { name, end } = snippetAttribute(source, cursor)
+
+    if (end <= cursor) break
+    if (name === 'showArrow') showArrow = true
+    else if (name === 'newTab') newTab = true
+    else {
+      const target = name === 'shape' || name === 'variant' || name === 'slot' ? host : anchor
+      target.push(' ', source.slice(cursor, end))
+    }
+    cursor = whitespaceEnd(source, end)
+  }
+
+  if (newTab) anchor.push(' target="_blank" rel="noreferrer noopener"')
+  const arrow = newTab ? 'arrow-up-right' : 'arrow-right'
+
+  const icon = showArrow ? ` <lumen-icon name="${arrow}" decorative></lumen-icon>` : ''
+
+  return {
+    open: `<lumen-button-link${host.join('')}><a${anchor.join('')}>`,
+    close: `${icon}</a></lumen-button-link>`
+  }
+}
+
 const toElementsSnippet = (body: string, registrations?: string[]): string => {
   const source = stripEmbeddedAstroBlocks(body)
   const tableCells: ('td' | 'th')[] = []
+  let linkEnd = ''
 
   const output = transformMarkup(source, tag => {
+    if (tag.name === 'ButtonLink') {
+      if (tag.closing) return { end: tag.end, text: linkEnd }
+
+      const link = elementsButtonLink(source, tag)
+      linkEnd = link.close
+
+      return { end: tag.end, text: link.open }
+    }
+
     if (tag.name !== 'TableCell') return { end: tag.end, text: elementsTag(source, tag) }
 
     if (tag.closing) return { end: tag.end, text: `</${tableCells.pop() ?? 'td'}>` }
@@ -1158,7 +1232,8 @@ export function Example() {
   )
 }
 `,
-  FormFieldVariants: `import { Field, Form, Grid, Input, Label, NativeSelect } from '@santi020k/lumen-react'
+  FormFieldVariants: `import { Field, Form, Grid, Label, NativeSelect } from '@santi020k/lumen-react'
+import { TextField } from '@santi020k/lumen-react/form-controls'
 
 const variants = ['outline', 'filled', 'underline', 'quiet', 'soft', 'inset'] as const
 
@@ -1166,10 +1241,7 @@ export const Example = () => (
   <Grid columns="auto" gap="xl" minItemWidth="13rem">
     {variants.map(variant => (
       <Form aria-label={\`\${variant} fields\`} fieldVariant={variant} key={variant}>
-        <Field>
-          <Label htmlFor={\`\${variant}-name\`}>Name</Label>
-          <Input defaultValue="Ada Lovelace" id={\`\${variant}-name\`} name="name" />
-        </Field>
+        <TextField defaultValue="Ada Lovelace" label="Name" name="name" />
         <Field>
           <Label htmlFor={\`\${variant}-role\`}>Role</Label>
           <NativeSelect id={\`\${variant}-role\`} name="role" options={['Editor', 'Viewer', 'Owner']} />
@@ -1177,21 +1249,6 @@ export const Example = () => (
       </Form>
     ))}
   </Grid>
-)
-`,
-  FormLabelPlacement: `import { Field, Form, Input, Label, Textarea } from '@santi020k/lumen-react'
-
-export const Example = () => (
-  <>
-    <Form aria-label="Labels inside the field" labelPlacement="inside">
-      <Field><Label htmlFor="inside-name">Full name</Label><Input id="inside-name" name="name" /></Field>
-      <Field><Label htmlFor="inside-notes">Delivery notes</Label><Textarea id="inside-notes" name="notes" /></Field>
-    </Form>
-    <Form aria-label="Labels beside the field" fieldVariant="filled" labelPlacement="start">
-      <Field><Label htmlFor="start-name">Full name</Label><Input id="start-name" name="name" /></Field>
-      <Field><Label htmlFor="start-email">Email</Label><Input id="start-email" name="email" type="email" /></Field>
-    </Form>
-  </>
 )
 `,
   RadioCardTile: `import { Grid, Icon, RadioCard, RadioGroup } from '@santi020k/lumen-react'
@@ -1219,50 +1276,18 @@ export const Example = () => (
   </CheckboxGroup>
 )
 `,
-  FieldGroup: `import { Field, FieldGroup, Input, Label } from '@santi020k/lumen-react'
-
-export const Example = () => (
-  <FieldGroup legend="Card details">
-    <Field>
-      <Label htmlFor="card-number">Card number</Label>
-      <Input autoComplete="cc-number" id="card-number" inputMode="numeric" name="number" />
-    </Field>
-    <Field span="half">
-      <Label htmlFor="card-expiry">Expiry</Label>
-      <Input autoComplete="cc-exp" id="card-expiry" inputMode="numeric" name="expiry" placeholder="MM / YY" />
-    </Field>
-    <Field span="half">
-      <Label htmlFor="card-code">Code</Label>
-      <Input autoComplete="cc-csc" id="card-code" inputMode="numeric" name="code" />
-    </Field>
-  </FieldGroup>
-)
-`,
-  FormSection: `import { Field, Form, FormSection, Input, Label, Textarea } from '@santi020k/lumen-react'
-
-export const Example = () => (
-  <Form>
-    <FormSection description="People see this on your public page." title="Profile">
-      <Field><Label htmlFor="display-name">Display name</Label><Input id="display-name" name="name" /></Field>
-      <Field><Label htmlFor="bio">Bio</Label><Textarea id="bio" name="bio" rows={3} /></Field>
-    </FormSection>
-    <FormSection description="We send receipts and security alerts here." title="Contact">
-      <Field><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" /></Field>
-    </FormSection>
-  </Form>
-)
-`,
-  FormActions: `import { Button, Field, Form, FormActions, Input, Label } from '@santi020k/lumen-react'
+  FormActions: `import { Button, Form, FormActions } from '@santi020k/lumen-react'
+import { TextField } from '@santi020k/lumen-react/form-controls'
 import { useState } from 'react'
 
 export const Example = () => {
   const [dirty, setDirty] = useState(false)
 
   return (
-    <Form onChange={() => setDirty(true)} onReset={() => setDirty(false)}>
-      <Field><Label htmlFor="workspace">Workspace name</Label><Input id="workspace" name="workspace" /></Field>
+    <Form preset="elevated" onChange={() => setDirty(true)} onReset={() => setDirty(false)}>
+      <TextField label="Workspace name" name="workspace" defaultValue="Lumen" />
       <FormActions status={dirty ? 'Unsaved changes' : ''}>
-        <Button type="reset" variant="ghost">Discard</Button>
+        <Button type="reset" variant="secondary">Discard</Button>
         <Button type="submit">Save changes</Button>
       </FormActions>
     </Form>
@@ -1611,16 +1636,15 @@ export const Example = ({ requestAccess }: { requestAccess: FormSubmit }) => (
     <Button type="submit">Request access</Button>
   </Form>
 )`,
-  Form: `import { Button, ErrorSummary, Field, Form, type FormSubmit, Input } from '@santi020k/lumen-react'
+  Form: `import { Button, ErrorSummary, Form, type FormSubmit } from '@santi020k/lumen-react'
+import { TextField } from '@santi020k/lumen-react/form-controls'
 
 export const Example = ({ saveWorkspace }: { saveWorkspace: FormSubmit }) => (
-  <Form submit={saveWorkspace}>
+  <Form preset="soft" submit={saveWorkspace}>
     {({ pending }) => (
       <>
         <ErrorSummary />
-        <Field label="Workspace name" name="name" required>
-          <Input data-error-required="Enter a workspace name." />
-        </Field>
+        <TextField label="Workspace name" name="name" required data-error-required="Enter a workspace name." />
         <Button loading={pending} type="submit">Save workspace</Button>
       </>
     )}
@@ -1720,12 +1744,9 @@ import {
   DialogForm,
   DialogHeader,
   DialogTitle,
-  ErrorSummary,
-  Field,
-  FieldError,
-  Input,
-  Label
+  ErrorSummary
 } from '@santi020k/lumen-react'
+import { TextField } from '@santi020k/lumen-react/form-controls'
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -1745,34 +1766,20 @@ export function Example() {
     <>
       <Button onClick={() => setOpen(true)}>Rename project</Button>
       <Dialog open={open} onOpenChange={setOpen} aria-labelledby="rename-title">
-        <DialogForm failureMessage="The project was not renamed. Try again." submit={renameProject}>
-          {({ errors, pending }) => {
-            const error = errors.fields.find(item => item.name === 'name')?.message
-
-            return (
-              <>
-                <DialogHeader><DialogTitle id="rename-title">Rename project</DialogTitle></DialogHeader>
-                <DialogBody>
-                  <ErrorSummary errors={errors} heading="Check these fields" id="rename-errors" />
-                  <Field invalid={Boolean(error)}>
-                    <Label htmlFor="project-name">Project name</Label>
-                    <Input
-                      aria-describedby="project-name-error"
-                      aria-invalid={Boolean(error)}
-                      id="project-name"
-                      name="name"
-                      required
-                    />
-                    <FieldError id="project-name-error" message={error} />
-                  </Field>
-                </DialogBody>
-                <DialogFooter>
-                  <DialogClose variant="outline">Cancel</DialogClose>
-                  <Button type="submit" loading={pending}>Rename</Button>
-                </DialogFooter>
-              </>
-            )
-          }}
+        <DialogForm preset="soft" failureMessage="The project was not renamed. Try again." submit={renameProject}>
+          {({ pending }) => (
+            <>
+              <DialogHeader><DialogTitle id="rename-title">Rename project</DialogTitle></DialogHeader>
+              <DialogBody>
+                <ErrorSummary heading="Check these fields" id="rename-errors" />
+                <TextField id="project-name" label="Project name" name="name" required hint="Type “taken” to see a server error." />
+              </DialogBody>
+              <DialogFooter>
+                <DialogClose variant="secondary">Cancel</DialogClose>
+                <Button type="submit" loading={pending}>Rename</Button>
+              </DialogFooter>
+            </>
+          )}
         </DialogForm>
       </Dialog>
     </>
@@ -1880,22 +1887,6 @@ export const Example = () => (
   <AnimatedPortrait>
     <Image alt="Portrait of a smiling man with short grey-flecked hair and a trimmed beard" src="/demo-media/portrait-beard.webp" width={800} height={800} />
   </AnimatedPortrait>
-)
-`,
-  ButtonLink: `import { ButtonLink, Icon, Stack } from '@santi020k/lumen-react'
-
-export const Example = () => (
-  <Stack direction="horizontal" gap="sm" wrap>
-    <ButtonLink href="https://santi020k.com" target="_blank" rel="noopener noreferrer">
-      Visit Santiago <Icon decorative name="arrow-up-right" />
-    </ButtonLink>
-    <ButtonLink href="/docs" variant="outline">
-      Read the docs
-    </ButtonLink>
-    <ButtonLink aria-label="Santiago's website" href="https://santi020k.com" shape="icon" variant="secondary" target="_blank" rel="noopener noreferrer">
-      <Icon decorative name="globe" />
-    </ButtonLink>
-  </Stack>
 )
 `,
   Combobox: `import { Combobox, Stack } from '@santi020k/lumen-react'
@@ -2515,7 +2506,7 @@ const elementsOverrides: Record<string, string> = {
 `,
   FormLabelPlacement: `${elementsHeader}
 
-<form data-ui-form aria-label="Labels inside the field" data-ui-label-placement="inside">
+<form data-ui-form data-ui-form-preset="soft" aria-label="Labels inside the field" data-ui-label-placement="inside">
   <lumen-field>
     <lumen-label id="inside-name-label">Full name</lumen-label>
     <lumen-input aria-labelledby="inside-name-label" id="inside-name" name="name"></lumen-input>
@@ -3346,7 +3337,7 @@ if (chart instanceof LumenBulletChartElement) {
 <lumen-dialog id="rename-dialog">
   <dialog aria-labelledby="rename-title">
     <lumen-dialog-form failure-message="The project was not renamed. Try again.">
-      <form data-ui-form id="rename-form" method="dialog">
+      <form data-ui-form data-ui-form-preset="soft" id="rename-form" method="dialog">
         <lumen-dialog-header><lumen-dialog-title><h2 id="rename-title">Rename project</h2></lumen-dialog-title></lumen-dialog-header>
         <lumen-dialog-body>
           <lumen-error-summary hidden aria-labelledby="rename-errors-heading"><h2 id="rename-errors-heading">Check these fields</h2><ul></ul></lumen-error-summary>
@@ -3598,7 +3589,7 @@ const accent = "hsl(var(--accent))";</code></pre>
 `,
   Form: `${elementsHeader}
 
-<form data-ui-form>
+<form data-ui-form data-ui-form-preset="soft">
   <section class="ui-error-summary" data-ui-error-summary hidden tabindex="-1" aria-labelledby="form-errors-heading">
     <h2 id="form-errors-heading">There is a problem</h2>
     <ul></ul>
@@ -3686,7 +3677,10 @@ export const buildSnippets = (
   const raw = name === 'Icon' && example.includes('LivingIconsPlayground') ? iconSnippet() : example
   const { body, frontmatter } = splitExample(raw)
   // Only the Astro render-prop examples need hand-written adapters. Keep ordinary form markup intact.
-  const translateForm = (name === 'Field' || name === 'Form') && !/<Field\b[^>]*>\s*\{\s*\([^)]*\)\s*=>/u.test(body)
+  const translateForm =
+    (name === 'Field' || name === 'Form') &&
+    !body.includes('<TextField') &&
+    !/<Field\b[^>]*>\s*\{\s*\([^)]*\)\s*=>/u.test(body)
   let reactBody = body
 
   if (name === 'DataTable') reactBody = reactDataTableBody
@@ -3714,6 +3708,8 @@ export const buildSnippets = (
           : body.slice(start, tag.end)
     }))
 
+  const elementsBody = expandActionPresets(name, body)
+
   return [
     { code: toAstroSnippet(raw), label: 'Astro', lang: 'astro' },
     {
@@ -3727,7 +3723,9 @@ export const buildSnippets = (
     {
       code:
         (translateForm ? undefined : elementsOverrides[name]) ??
-        (elementsDataCharts.has(name) ? toElementsDataChartSnippet(name, body, frontmatter) : toElementsSnippet(body)),
+        (elementsDataCharts.has(name)
+          ? toElementsDataChartSnippet(name, body, frontmatter)
+          : toElementsSnippet(elementsBody)),
       label: 'Elements',
       lang: 'html'
     },

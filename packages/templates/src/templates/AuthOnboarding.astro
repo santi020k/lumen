@@ -4,16 +4,16 @@ import {
   Button,
   Card,
   Checkbox,
-  Field,
-  FieldError,
+  Form,
+  FormActions,
   Icon,
-  Input,
-  Label,
   Link,
   RadioCard,
   RadioGroup,
   Stepper
 } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 import LoginExamples from '../components/LoginExamples.astro'
 ---
@@ -55,32 +55,25 @@ import LoginExamples from '../components/LoginExamples.astro'
         <p>We’ll use these details to prepare the right starting point.</p>
       </div>
 
-      <form class="template-onboarding__form">
-        <Field controlId="workspace-name">
-          <Label for="workspace-name">Workspace name</Label>
-          <Input
-            autocomplete="organization"
-            id="workspace-name"
-            name="workspace"
-            placeholder="Northstar Labs"
-            required
-          />
-        </Field>
-
-        <Field controlId="work-email" describedBy="work-email-error">
-          <Label for="work-email">Work email</Label>
-          <Input
-            aria-describedby="work-email-error"
-            aria-invalid="true"
-            autocomplete="email"
-            id="work-email"
-            name="email"
-            required
-            type="email"
-            value="maya@example"
-          />
-          <FieldError id="work-email-error" message="Enter a complete email address, such as maya@example.com." />
-        </Field>
+      <Form class="template-onboarding__form" enhance={false} preset="soft">
+        <TextField
+          autocomplete="organization"
+          id="workspace-name"
+          label="Workspace name"
+          name="workspace"
+          placeholder="Northstar Labs"
+          required
+        />
+        <TextField
+          autocomplete="email"
+          error="Enter a complete email address, such as maya@example.com."
+          id="work-email"
+          label="Work email"
+          name="email"
+          required
+          type="email"
+          value="maya@example"
+        />
 
         <RadioGroup class="template-onboarding__choices">
           <legend>What are you setting up?</legend>
@@ -110,17 +103,17 @@ import LoginExamples from '../components/LoginExamples.astro'
           <span>Send occasional product and onboarding tips</span>
         </label>
 
-        <div class="template-onboarding__actions">
-          <Button variant="ghost">
+        <FormActions class="template-onboarding__actions">
+          <Button variant="secondary">
             <Icon name="arrow-left" size="sm" />
             Back
           </Button>
-          <Button type="submit">
+          <Button {...buttons.start} type="submit">
             Continue
             <Icon name="arrow-right" size="sm" />
           </Button>
-        </div>
-      </form>
+        </FormActions>
+      </Form>
 
       <p class="template-onboarding__signin">
         <Link href="#login-examples-title">Explore login examples</Link> or visit the <Link href="/templates">template gallery</Link>.

@@ -28,7 +28,10 @@ interface Props {
 const { breadcrumbs, description, noindex = false, title } = Astro.props
 const path = Astro.url.pathname
 const studio = path === '/studio'
+// The showcase keeps the original homepage journey, so it shares the home masthead and foundation.
+const journeyPage = path === '/' || path === '/showcase' || path === '/showcase/'
 const nav = [
+  ['/showcase', 'Showcase'],
   ['/explore', 'Explore'],
   ['/docs', 'Docs']
 ] as const
@@ -67,7 +70,7 @@ const jsonLd = serializeJsonLd(
     {analytics && <Analytics />}
     <ClientRouter />
   </head>
-  <body data-dots-page={studio ? undefined : path === '/' ? 'home' : 'guide'}>
+  <body data-dots-page={studio ? undefined : journeyPage ? 'home' : 'guide'}>
     <UIPrimitives />
     <SkipLink href="#content">Skip to content</SkipLink>
     <header class="mast">

@@ -94,7 +94,6 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
                   aria-pressed={name === 'clay' ? 'true' : 'false'}
                   data-palette-starter={name}
                   title={starter.description}
-                  type="button"
                   variant="outline"
                 >
                   {starter.label}
@@ -238,9 +237,9 @@ const markup = `<html data-theme="light" data-lumen-preset="luminous" data-lumen
                   <Input id="palette-preview-field" value="Northwind" />
                 </Field>
                 <Stack direction="horizontal" wrap>
-                  <Button type="button">Save changes</Button>
-                  <Button type="button" variant="secondary">Preview</Button>
-                  <Button type="button" variant="outline">Cancel</Button>
+                  <Button>Save changes</Button>
+                  <Button variant="secondary">Preview</Button>
+                  <Button variant="outline">Cancel</Button>
                 </Stack>
                 <Alert variant="success">Saved. Everyone in the workspace sees the update.</Alert>
                 <Alert variant="destructive">Two members lost access when the plan changed.</Alert>

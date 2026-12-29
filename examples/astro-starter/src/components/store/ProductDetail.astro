@@ -1,4 +1,5 @@
 ---
+import { links } from '../../lib/buttons'
 import '../../styles/storefront.css'
 
 import Badge from '@santi020k/lumen-astro/components/Badge'
@@ -144,7 +145,7 @@ const framePrefix = `product-${product.id}-frame`
   <Container as="section" size="lg" class="starter-section starter-section-ruled" aria-labelledby="related-title">
     <SectionHeader class="starter-section-header" eyebrow="Keep browsing">
       <span slot="title" id="related-title">You might also like</span>
-      <ButtonLink slot="actions" href={`${storeHref}#collection`} showArrow variant="secondary">
+      <ButtonLink slot="actions" href={`${storeHref}#collection`} {...links.related}>
         All products
       </ButtonLink>
     </SectionHeader>

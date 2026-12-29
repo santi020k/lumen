@@ -11,6 +11,7 @@ import {
   Link,
   Segmented
 } from '@santi020k/lumen-astro'
+import { lumenActionGroups as groups, lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import type { FrameworkSnippet } from '../lib/snippets'
 
@@ -49,6 +50,12 @@ const codeTabItems = snippets.map(snippet => ({
   value: snippet.label.toLowerCase()
 }))
 
+const previewWidths = [
+  { icon: 'monitor', label: 'Desktop preview width', width: 'desktop' },
+  { icon: 'tablet', label: 'Tablet preview width', width: 'tablet' },
+  { icon: 'smartphone', label: 'Phone preview width', width: 'phone' }
+] as const
+
 const stressControls = [
   { label: 'Preview zoom', name: 'zoom', options: ['100%', '150%', '200%'] },
   { label: 'Direction', name: 'direction', options: ['Inherit', 'LTR', 'RTL'] },
@@ -65,22 +72,19 @@ const stressControls = [
       </Badge>
       <span class="framework-example__caption">Example code</span>
       <Button
+        {...groups.toolbar.action}
         data-stress-toggle
         hidden
         aria-controls={`${groupId}-stress`}
         aria-expanded="false"
-        size="sm"
-        variant="outline"
       >
         <Icon decorative name="scan-line" size="sm" />
         Stress test<span data-stress-active hidden> · On</span>
       </Button>
       <Button
+        {...groups.toolbar.action}
         data-pin-preview
         hidden
-        type="button"
-        size="sm"
-        variant="outline"
         aria-controls={`${groupId}-comparison`}
         aria-expanded="false"
       >
@@ -89,66 +93,23 @@ const stressControls = [
     </div>
     <div class="framework-example__tools">
       <ButtonGroup aria-label="Preview container width">
-        <Button
-          aria-label="Desktop preview width"
-          aria-pressed="true"
-          data-playground-width="desktop"
-          size="icon"
-          variant="ghost"
-        >
-          <Icon decorative name="monitor" size="sm" />
-        </Button>
-        <Button
-          aria-label="Tablet preview width"
-          aria-pressed="false"
-          data-playground-width="tablet"
-          size="icon"
-          variant="ghost"
-        >
-          <Icon decorative name="tablet" size="sm" />
-        </Button>
-        <Button
-          aria-label="Phone preview width"
-          aria-pressed="false"
-          data-playground-width="phone"
-          size="icon"
-          variant="ghost"
-        >
-          <Icon decorative name="smartphone" size="sm" />
-        </Button>
+        {previewWidths.map(({ icon, label, width }) => (
+          <Button {...groups.toolbar.icon} aria-label={label} aria-pressed={width === 'desktop' ? 'true' : 'false'} data-playground-width={width}>
+            <Icon decorative name={icon} size="sm" />
+          </Button>
+        ))}
       </ButtonGroup>
       <span class="framework-example__tool-divider" aria-hidden="true"></span>
-      <Button
-        aria-label="Toggle color theme"
-        data-theme-toggle
-        size="icon"
-        variant="ghost"
-      >
+      <Button {...groups.toolbar.icon} aria-label="Toggle color theme" data-theme-toggle>
         <Icon decorative name="sun-moon" size="sm" />
       </Button>
-      <Button
-        aria-label="Toggle preview grid"
-        aria-pressed="false"
-        data-playground-grid
-        size="icon"
-        variant="ghost"
-      >
+      <Button {...groups.toolbar.icon} aria-label="Toggle preview grid" aria-pressed="false" data-playground-grid>
         <Icon decorative name="grid-3x3" size="sm" />
       </Button>
-      <Button
-        aria-label="View preview fullscreen"
-        data-playground-fullscreen
-        size="icon"
-        variant="ghost"
-      >
+      <Button {...groups.toolbar.icon} aria-label="View preview fullscreen" data-playground-fullscreen>
         <Icon decorative name="maximize" size="sm" />
       </Button>
-      <Button
-        aria-label="Reset playground"
-        data-playground-reset
-        size="icon"
-        variant="ghost"
-      >
+      <Button {...groups.toolbar.icon} aria-label="Reset playground" data-playground-reset>
         <Icon decorative name="rotate-ccw" size="sm" />
       </Button>
     </div>
@@ -220,12 +181,9 @@ const stressControls = [
         items={codeTabItems}
         storageKey="lumen-docs-framework"
       />
-      <ButtonLink
+      <ButtonLink {...linkPresets.externalSecondary}
         class="framework-example__browser-link"
         href={stackBlitzUrl.toString()}
-        newTab
-        showArrow
-        variant="secondary"
       >
         Edit {componentName} in browser
       </ButtonLink>
@@ -502,11 +460,8 @@ const stressControls = [
   }
 
   .framework-example__tools :global(.ui-button) {
-    width: 2.15rem;
-    min-width: 2.15rem;
-    height: 2.15rem;
-    min-height: 2.15rem;
-    padding: 0;
+    --ui-button-min-height: 2.15rem;
+    flex-shrink: 0;
   }
 
   .framework-example__tools :global([aria-pressed="true"]) {

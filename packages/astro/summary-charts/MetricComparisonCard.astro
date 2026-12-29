@@ -1,0 +1,33 @@
+---
+import Stat from '../components/Stat.astro'
+import StatDescription from '../components/StatDescription.astro'
+import StatTrend from '../components/StatTrend.astro'
+
+interface Props {
+  label: string
+  value: number
+  previous: number
+  previousLabel: string
+  formatValue?: (value: number) => string
+  better?: 'higher' | 'lower' | 'neutral'
+  class?: string
+}
+
+const {
+  label,
+  value,
+  previous,
+  previousLabel,
+  formatValue = String,
+  better = 'neutral',
+  class: className = ''
+} = Astro.props
+const change = value - previous
+const direction = change > 0 === (better === 'higher') ? 'success' : 'danger'
+const tone = !change || better === 'neutral' ? 'neutral' : direction
+---
+<Stat class={className} label={label} value={Number.isFinite(value) ? formatValue(value) : '—'}>
+  {Number.isFinite(change) && <StatTrend tone={tone}>{change > 0 ? '+' : ''}{formatValue(change)}</StatTrend>}
+  <StatDescription>{previousLabel} {Number.isFinite(previous) ? formatValue(previous) : '—'}</StatDescription>
+  <slot />
+</Stat>

@@ -16,7 +16,6 @@ const COLUMN: &str = "display: flex; flex-direction: column; gap: 16px;";
 pub fn NavigationSection() -> Element {
     rsx! {
         section { style: COLUMN,
-            h2 { class: "ui-label", "Navigation" }
             SiteChrome {}
             PageLocation {}
             Menus {}

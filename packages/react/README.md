@@ -613,6 +613,32 @@ as the second argument for lists, numbers, checkboxes or nested values. `DialogF
 `validate` and `messages` too. For steps, repeatable rows or draft tracking, use the
 [workflow hooks](../../docs/powerful-forms.md).
 
+Choose a coordinated `preset` on `Form` or `DialogForm` and set `density` once for the whole form.
+Import the labelled controls from `@santi020k/lumen-react/form-controls`. They pass native attributes
+to the underlying control and connect its label, hint and error through `Field`.
+
+```tsx
+import { Button, Form, FormActions } from '@santi020k/lumen-react'
+import { FieldRow, SelectField, TextField, TextareaField } from '@santi020k/lumen-react/form-controls'
+
+;<Form preset="soft" density="comfortable" method="post">
+  <FieldRow columns={2}>
+    <TextField label="Name" name="name" required />
+    <SelectField label="Role" name="role" options={['Writer', 'Editor']} />
+  </FieldRow>
+  <TextareaField label="Bio" name="bio" hint="Shown on your profile." />
+  <FormActions>
+    <Button type="reset" variant="secondary">
+      Discard
+    </Button>
+    <Button type="submit">Save</Button>
+  </FormActions>
+</Form>
+```
+
+`FieldRow` wraps one to three separate fields, defaulting to two columns. Use `FieldGroup` for a joined frame.
+[Compare presets and copy complete recipes](https://lumen.santi020k.com/docs/forms#form-presets).
+
 Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline`, `quiet`, `soft` or
 `inset`) and `labelPlacement` (`top`, `inside` or `start`). Another container takes
 `data-ui-field-variant` and `data-ui-label-placement`. Without a look, fields use the preset’s default.
@@ -911,6 +937,12 @@ while it was closed. The visible trigger receives `aria-invalid`, `aria-describe
 explicit application validation attributes remain authoritative.
 
 ## Compatibility wrappers
+
+Spread `lumenButtonLinkPresets` or `lumenActionGroups` from `@santi020k/lumen-core` onto
+[links](https://lumen.santi020k.com/docs/components/button-link) and
+[action groups](https://lumen.santi020k.com/docs/components/button-group#action-groups).
+`ButtonLink` accepts `showArrow` and `newTab` even with `asChild`. Opening a new tab adds
+`noreferrer noopener` and changes the optional arrow to point up and right.
 
 The common wrapper primitives preserve their underlying DOM handles with React 19's ref-as-prop
 contract. `Button`, `ButtonLink`, `Link`, `Input`, `Textarea`, `Label`, `Badge`, `Card`, and
@@ -2554,6 +2586,28 @@ installation, runnable examples and the provider-neutral AI conversation workflo
 
 ## Button prominence and tone
 
+Use `variant="soft"` for a tinted action, `dashed` to invite additions, or `raised` for a solid
+button whose lower edge flattens on press. Add `shape="pill"` for rounded ends.
+
+On hover or keyboard focus, `wave` fills an outline and `iris` reveals the surface underneath.
+Three more variants play once per interaction when motion is enabled.
+
+- `orbit` moves a gradient around the border.
+- `shine` sweeps a diagonal highlight across a solid fill.
+- `launch` slides the final Lumen Icon out and back in. Place the icon after the label.
+
+To mix these effects with any variant, set the `orbit`, `shine` and `launch` boolean props. Each
+one is off by default and adds only its `ui-button--effect-*` class, so they combine with each
+other, `tone`, `shape`, `liquid` and `asChild`. For a rolling label, put a `TextRoll` inside the
+button.
+
+```tsx
+;<Button launch orbit shine variant="outline">
+  <TextRoll text="Get started" />
+  <Icon icon={ArrowRight} decorative />
+</Button>
+```
+
 Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
 Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
 and the default variant for the primary action. Tone changes color only; keep explicit action
@@ -2740,6 +2794,59 @@ function EditAction({ edit }: { edit: () => void }) {
   )
 }
 ```
+
+## Summary charts
+
+The nine components in `@santi020k/lumen-react/summary-charts` render on the server.
+Load the shared summary styles alongside the foundation.
+
+```tsx
+import '@santi020k/lumen-react/styles/foundation.css'
+import '@santi020k/lumen-core/styles/summary-charts.css'
+import {
+  ColorScale,
+  DataLegend,
+  GaugeChart,
+  MetricComparisonCard,
+  ProgressRing,
+  RadarChart,
+  SlopeChart,
+  Treemap,
+  WaffleChart
+} from '@santi020k/lumen-react/summary-charts'
+
+const sources = [
+  { label: 'Search', value: 48 },
+  { label: 'Direct', value: 32 },
+  { label: 'Links', value: 20 }
+]
+
+export function Overview() {
+  return (
+    <>
+      <WaffleChart label="Visits" data={sources} />
+      <Treemap label="Sources" data={sources} />
+      <RadarChart label="Channel scores" data={sources} />
+      <SlopeChart label="Weekly visits" data={[{ label: 'Search', before: 41, after: 48 }]} />
+      <GaugeChart label="Capacity" value={72} />
+      <ProgressRing label="Reviews" value={18} max={24} />
+      <MetricComparisonCard label="Visits" value={100} previous={85} previousLabel="Last week" better="higher">
+        <DataLegend label="By channel" data={sources} />
+      </MetricComparisonCard>
+      <ColorScale
+        label="Load"
+        stops={[
+          { label: 'Low', color: 'green' },
+          { label: 'High', color: 'orange' }
+        ]}
+      />
+    </>
+  )
+}
+```
+
+Pass a larger `total` to leave empty waffle cells. Use `null` for missing slope endpoints.
+The gauge and ring clamp readings to the given bounds and accept a `formatValue` callback.
 
 ## Motion scenes
 

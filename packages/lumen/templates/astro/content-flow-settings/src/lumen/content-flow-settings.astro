@@ -7,11 +7,10 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-  Field,
-  Input,
-  Label,
+  Form,
   Stack
 } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 ---
 
 <Card as="section" aria-labelledby="notification-heading">
@@ -19,11 +18,13 @@ import {
     <CardTitle as="h2" id="notification-heading">Notifications</CardTitle>
     <CardDescription>Choose where your team receives updates.</CardDescription>
   </CardHeader>
-  <CardContent>
-    <Stack gap="group">
-      <Field><Label for="team-name">Team name</Label><Input id="team-name" name="team" autocomplete="organization" /></Field>
-      <Field><Label for="team-email">Team email</Label><Input id="team-email" name="email" type="email" autocomplete="email" /></Field>
-    </Stack>
-  </CardContent>
-  <CardFooter><Button>Save preferences</Button><Button variant="secondary">Discard changes</Button></CardFooter>
+  <Form preset="soft" method="dialog">
+    <CardContent>
+      <Stack gap="group">
+        <TextField id="team-name" label="Team name" name="team" autocomplete="organization" />
+        <TextField id="team-email" label="Team email" name="email" type="email" autocomplete="email" />
+      </Stack>
+    </CardContent>
+    <CardFooter><Button type="submit">Save preferences</Button><Button type="reset" variant="secondary">Discard changes</Button></CardFooter>
+  </Form>
 </Card>

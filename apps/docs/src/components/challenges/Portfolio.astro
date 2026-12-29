@@ -1,6 +1,7 @@
 ---
 // cspell:words Lola Paz Bogotá Pepa Onda Oficina
 import { Button, Icon, Link, Stack } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 const projects = [
   {
@@ -72,10 +73,10 @@ const bars = Array.from({ length: 42 }, (_, i) => ({
         </Button>
         <span class="timer" data-counter>00:00 / 00:12</span>
         <div class="steps" hidden data-steps>
-          <Button size="icon" variant="outline" aria-label="Previous project" data-previous>
+          <Button {...buttons.iconOutline} aria-label="Previous project" data-previous>
             <Icon name="arrow-left" decorative />
           </Button>
-          <Button size="icon" variant="outline" aria-label="Next project" data-next>
+          <Button {...buttons.iconOutline} aria-label="Next project" data-next>
             <Icon name="arrow-right" decorative />
           </Button>
           <Button variant="outline" data-reset>All projects</Button>
