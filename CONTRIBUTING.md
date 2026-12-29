@@ -35,7 +35,7 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 5.0.0](https://github.com/santi020k/quality/releases/tag/v5.0.0) before running the hook installer.
+Install [Quality CLI 5.1.0](https://github.com/santi020k/quality/releases/tag/v5.1.0) before running the hook installer.
 `.quality-version` pins that release, and newer 5.x releases warn about an older pin.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
@@ -311,7 +311,7 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 
 CI, Apple native checks, Dioxus, GPUI and Figma plan with Quality’s
 [incremental CI action](https://github.com/santi020k/quality/blob/main/docs/incremental-ci.md), pinned
-to the same v5.0.0 commit as the other Quality actions. Each workflow reads its
+to the same v5.1.0 commit as the other Quality actions. Each workflow reads its
 `scripts/incremental-*.json` file from the checkout. CI and Apple run the planner as a step of their
 existing classification jobs. The path classifier still decides which checks apply, and the planner
 only decides whether a selected check can reuse an earlier success.
@@ -366,8 +366,8 @@ Run `pnpm run test:release-workflows` for local replay fixtures. See
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v5.0.0 source revision
-`cf8143f33e8117b7e55841585482730824817a73`. Workflows that run the CLI itself use
+All shared Quality workflows and setup actions are pinned to the published v5.1.0 source revision
+`beb2498b9d447eb992ceb3f96f4f919037ec32e9`. Workflows that run the CLI itself use
 `santi020k/quality/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
 outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate

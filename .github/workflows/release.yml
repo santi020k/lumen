@@ -43,7 +43,7 @@ jobs:
         run: git update-ref refs/heads/main "$GITHUB_SHA"
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
+        uses: santi020k/quality/actions/setup-pnpm@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -57,7 +57,7 @@ jobs:
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@cf8143f33e8117b7e55841585482730824817a73 # v5.0.0
+        uses: santi020k/quality/actions/setup-quality@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
 
       - name: Resolve packages pending publication
         id: scope
