@@ -67,21 +67,25 @@ const stops = [
     --ink: 36 33% 97%;
     --ink-soft: 240 10% 83%;
     --canvas: 240 20% 4%;
+    --flight-night: #08080c;
+    --sky: color-mix(in srgb, var(--flight-night), #393068 calc(100% * var(--flight-dusk, 0)));
+    --horizon: color-mix(in srgb, var(--sky), #f9f6f1 calc(100% * var(--flight-light, 0)));
+    background: var(--horizon);
     --surface-muted: 240 10% 17%;
     --brand: 18 100% 69%;
     --on-brand: 240 20% 4%;
     --line: 240 5% 21%;
   }
-  :global(body:has(.story) .mast) {position:fixed;background:linear-gradient(hsl(var(--canvas)),transparent)}
+  :global(body:has(.story) .mast) {position:fixed;background:linear-gradient(var(--horizon),transparent)}
   :global(body:has(.story) .mast-row.shell) {border:0}
-  :global(body:has(.story[data-paper])), .story[data-paper] {--ink:240 20% 8%;--ink-soft:240 15% 27%;--surface-muted:36 12% 88%;--canvas:36 40% 96%;--brand:12 80% 35%;background:hsl(var(--canvas));color:hsl(var(--ink))}
-  :global(:root[data-theme="dark"] body:has(.story)) {--canvas:242 35% 3%;--brand:264 100% 78%}
+  :global(body:has(.story[data-paper])), .story[data-paper] {--canvas:36 40% 96%;--ink:240 20% 8%;--ink-soft:240 15% 27%;--surface-muted:36 12% 88%;--brand:12 80% 35%;color:hsl(var(--ink))}
+  :global(:root[data-theme="dark"] body:has(.story)) {--flight-night:hsl(242 35% 3%);--canvas:242 35% 3%;--brand:264 100% 78%}
   .story {isolation:isolate}
   .stage::before {content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse 45% 48% at 22% 50%,#f8532410,transparent),radial-gradient(ellipse 44% 52% at 80% 50%,#765aff18,transparent)}
-  .story[data-paper] .stage::before {display:none}
+  .stage::before {opacity:calc(1 - var(--flight-light, 0))}
   .stage {position:sticky;top:0;height:100dvh;display:grid;place-items:center;overflow:hidden}
   .stage > * {grid-area:1/1}
-  canvas {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+  canvas {position:absolute;inset:0;width:100%;height:100%;z-index:-1;mask-image:linear-gradient(transparent,black min(16vh,8rem),black calc(100% - min(16vh,8rem)),transparent)}
   h1 {font-size:14vw}
   .fallback {margin-top:40vh}
   .story[data-ready] h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

@@ -1,5 +1,6 @@
 import { bindDotScroll, type DotScrollFrame } from '@santi020k/lumen-dots'
 import { ease, lettering, type Point, particles, portrait } from './constellation'
+import { followFlight } from './flight-progress'
 import { sampleWord, wordmark } from './wordmark'
 
 const colors = [
@@ -12,6 +13,19 @@ const colors = [
   ['#8c73ff', '#ab78ff', '#d784ff', '#df82ff', '#ee88db', '#ff94ac', '#ffa07a'],
   ['#ff8a51', '#ffb67b', '#ffdfa4', '#fff1e3', '#ffd2e6', '#ff99ab', '#ff7968']
 ] as const
+
+const paletteAt = (scene: number, dark: boolean) =>
+  dark && (scene === 3 || scene === 4) ? colors[1] : (colors[scene] ?? colors[0])
+
+const blend = (a: string, b: string, t: number) => {
+  if (t === 0 || a === b) return a
+  if (t === 1) return b
+  const channels = [1, 3, 5].map(offset => {
+    const start = Number.parseInt(a.slice(offset, offset + 2), 16)
+    return Math.round(start + (Number.parseInt(b.slice(offset, offset + 2), 16) - start) * t)
+  })
+  return `rgb(${channels.join(' ')})`
+}
 
 export const mountStory = (root: HTMLElement) => {
   const canvas = root.querySelector('canvas')
@@ -36,6 +50,9 @@ export const mountStory = (root: HTMLElement) => {
   let word: Point[] = []
   let active = -1
   let raf = 0
+  let displayed = 0
+  let previousTime = 0
+  let light = -1
   let pointerX = -1000
   let pointerY = -1000
   let dark = document.documentElement.dataset.theme === 'dark'
@@ -81,26 +98,41 @@ export const mountStory = (root: HTMLElement) => {
     if (!frame || signal.aborted) return
     const { width, height, reduced, intro } = frame
     const time = reduced ? 0 : now / 1000
-    const progress = reduced ? Math.round(frame.progress) : frame.progress
+    const elapsed = previousTime ? Math.min(64, now - previousTime) : 0
+    let progress = frame.progress
+    if (reduced) progress = Math.round(progress)
+    else if (previousTime) progress = followFlight(displayed, progress, elapsed)
+    const speed = elapsed && !reduced ? Math.min(1, (Math.abs(progress - displayed) * 550) / elapsed) : 0
+    displayed = progress
+    previousTime = now
     const index = Math.floor(progress)
-    const amount = ease((progress - index - 0.14) / 0.72)
+    const amount = ease((progress - index - 0.06) / 0.88)
     const stage = Math.round(progress)
     select(stage)
-    const paper = !dark && (stage === 3 || stage === 4)
-    root.toggleAttribute('data-paper', paper)
+    const last = Math.min(index + 1, 7)
+    const paper = dark ? 0 : ease((progress - 2.12) / 0.76) - ease((progress - 4.12) / 0.76)
+    if (paper !== light) {
+      light = paper
+      root.toggleAttribute('data-paper', paper > 0.75)
+      document.body.style.setProperty('--flight-dusk', String(ease(paper * 2)))
+      document.body.style.setProperty('--flight-light', String(ease(paper * 2 - 1)))
+    }
     const reveal = ease((progress - 6.76) / 0.24)
     finish.hidden = reveal === 0
     if (reveal) finish.style.transform = `scale(${reveal})`
-    const palette = dark && (stage === 3 || stage === 4) ? colors[1] : (colors[stage] ?? colors[0])
+    const destination = paletteAt(last, dark)
+    const palette = paletteAt(index, dark).map((tone, i) => blend(tone, destination[i] ?? tone, amount))
     const paths = palette.map(() => new Path2D())
     ctx.clearRect(-width / 2, -height / 2, width, height)
     const birth = ease((intro - 0.06) / 0.94)
     const collapse = 1 - ease((progress - 6.46) / 0.29) + ease((progress - 6.76) / 0.24)
     const mix = amount * (1 - amount) * 4
     const amplitude = height * 0.08
-    const weight = 1 - mix
     const spin = time * 0.08
-    const last = Math.min(index + 1, 7)
+    const roll = mix * (index % 2 ? -0.19 : 0.19)
+    const sin = Math.sin(roll)
+    const cos = Math.cos(roll)
+    const trail = speed * mix
     const factor = width < 700 ? 1.06 : 1.16
     if (birth < 0.05 || collapse < 0.15) {
       ctx.fillStyle = '#ffaf84'
@@ -116,27 +148,38 @@ export const mountStory = (root: HTMLElement) => {
         const { u, v, z, star, stops: poses } = p
         const from = (index === 6 ? word[i] : poses[index]) ?? star
         const to = (last === 6 ? word[i] : poses[last]) ?? star
-        let x = from.x + (to.x - from.x) * amount
-        let y = from.y + (to.y - from.y) * amount
-        let r = from.size + (to.size - from.size) * amount
-        if (index === 0 && amount > 0) {
-          x += from.x * mix * 1.3
-          y += from.y * mix * 1.3
-        }
-        x += (u - 0.5) * width * mix * 0.38
-        y += (v - 0.5) * height * mix * 0.55
-        if (stage === 1) {
+        // The camera crosses each particle plane at a different point in the scroll.
+        // At the near clip the outgoing dot disappears and its next pose starts in the distance.
+        const crossing = 0.24 + z * 0.54
+        const outgoing = amount < crossing
+        const scene = outgoing ? index : last
+        const pose = outgoing ? from : to
+        const travel = outgoing ? amount / crossing : (1 - amount) / (1 - crossing)
+        const zoom = outgoing ? 1 / Math.max(0.055, 1 - travel) : 1 / (1 + travel * travel * 3.4)
+        const visibility = 1 - ease((travel - 0.78) / 0.22)
+        if (!visibility) continue
+        let x = pose.x
+        let y = pose.y
+        let r = pose.size * visibility * (outgoing ? Math.min(5, zoom ** 0.78) : Math.sqrt(zoom))
+        if (scene === 1) {
           const a = x * Math.cos(spin) - (y + x * 0.28) * 2 * Math.sin(spin)
-          y += weight * (x * Math.sin(spin) * 0.5 + (y + x * 0.28) * Math.cos(spin) - a * 0.28 - y)
-          x += (a - x) * weight
+          y = x * Math.sin(spin) * 0.5 + (y + x * 0.28) * Math.cos(spin) - a * 0.28
+          x = a
         }
-        if (stage === 3 && i % 6) y += weight * Math.abs(x) * 0.38 * Math.sin(time * 2.6)
-        if (stage === 5) {
+        if (scene === 3 && i % 6) y += Math.abs(x) * 0.38 * Math.sin(time * 2.6)
+        if (scene === 5) {
           const phase = u * 12 + time * 1.6 + v * 3
-          y += weight * amplitude * (Math.sin(phase) + Math.cos(phase * 1.65)) * (1 + 0.45 * Math.sin(time + u * 6))
+          y += amplitude * (Math.sin(phase) + Math.cos(phase * 1.65)) * (1 + 0.45 * Math.sin(time + u * 6))
         }
-        if (stage === 6) y -= weight * height * 0.072
-        if (stage === 0 && i > field.length * 0.65) y += weight * 9 * Math.sin(time * 0.7 + u * 9)
+        if (scene === 6) y -= height * 0.072
+        if (scene === 0 && i > field.length * 0.65) y += 9 * Math.sin(time * 0.7 + u * 9)
+        if (mix > 0) {
+          const lateral = (u - 0.5) * width * (outgoing ? 0.18 : 0.055) * mix
+          const lift = (v - 0.5) * height * (outgoing ? 0.25 : 0.075) * mix
+          const rotated = x * cos - y * sin
+          y = (x * sin + y * cos + lift) * zoom
+          x = (rotated + lateral) * zoom
+        }
         x *= birth * collapse
         y *= birth * collapse
         if (!reduced && birth === 1 && collapse === 1 && stage !== 7) {
@@ -150,7 +193,8 @@ export const mountStory = (root: HTMLElement) => {
           }
         }
         r *= factor * (0.86 + 0.14 * Math.sin(time * 1.5 + z * 14))
-        if (stage === 7) r *= collapse * 0.85
+        if (scene === 7) r *= collapse * 0.85
+        if (Math.abs(x) > width * 0.6 + r || Math.abs(y) > height * 0.6 + r) continue
         const band = Math.min(
           6,
           Math.max(0, Math.floor(7 * (0.5 + x / width + (y / height) * 0.32 + 0.14 * (z - 0.5))))
@@ -158,15 +202,32 @@ export const mountStory = (root: HTMLElement) => {
         if (r > 0.08) {
           const path = paths[band]
           if (!path) continue
-          path.moveTo(x + r, y)
-          path.arc(x, y, r, 0, Math.PI * 2)
+          const streak = outgoing ? trail * (zoom - 1) * 0.035 : 0
+          const radius = Math.sqrt(x * x + y * y)
+          const length = radius * streak
+          if (length > 0.35) {
+            path.moveTo(x + (x * r) / radius, y + (y * r) / radius)
+            path.ellipse(
+              x * (1 - streak * 0.5),
+              y * (1 - streak * 0.5),
+              length * 0.5 + r,
+              r,
+              Math.atan2(y, x),
+              0,
+              Math.PI * 2
+            )
+          } else {
+            path.moveTo(x + r, y)
+            path.arc(x, y, r, 0, Math.PI * 2)
+          }
         }
       }
     paths.forEach((path, i) => {
       ctx.fillStyle = palette[i] ?? palette[0]
       ctx.fill(path)
     })
-    if (!reduced && stage !== 7) raf = requestAnimationFrame(draw)
+    if (!reduced && (stage !== 7 || progress !== frame.progress)) raf = requestAnimationFrame(draw)
+    else if (reduced) previousTime = 0
   }
   const schedule = () => {
     if (!raf && !signal.aborted) raf = requestAnimationFrame(draw)
@@ -228,6 +289,8 @@ export const mountStory = (root: HTMLElement) => {
   root.addEventListener('pointerleave', clear, { signal })
   root.addEventListener('pointercancel', clear, { signal })
   return () => {
+    document.body.style.removeProperty('--flight-dusk')
+    document.body.style.removeProperty('--flight-light')
     controller.abort()
     observer.disconnect()
     image.onload = null
