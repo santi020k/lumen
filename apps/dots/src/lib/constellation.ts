@@ -87,15 +87,13 @@ export const portrait = (photo: HTMLImageElement, count: number) => {
 
 export const density = (width: number) => (width < 700 ? 8500 : 17800)
 
-export const particles = (width: number, height: number, face: Point[]) => {
+export const particles = (width: number, height: number) => {
   const mobile = width < 700
   const count = density(width)
   const random = createDotRandom(941)
   const span = Math.min(width, height * 1.65)
   const scale = Math.min(width * 0.91, height * 0.69)
   const title = lettering(mobile ? ['Lumen', 'Dots'] : ['Lumen Dots'], span * 0.81, height * 0.46, count * 0.58)
-  const skyDot = mountainSky(width, height)
-  const birdDots = hummingbird(birdSpan(width, height), count)
   return Array.from({ length: count }, (_, i) => {
     const u = random()
     const v = random()
@@ -114,8 +112,30 @@ export const particles = (width: number, height: number, face: Point[]) => {
       size: (haze ? 0.32 : 0.56) + random() ** 5 * 1.44,
       tone: radius < 0.12 ? 0.53 : 0.45 + 0.42 * Math.sin(arm + radius * 2.8)
     }
+    const wave = point((u - 0.5) * width, 0, 0.52 + random() ** 3 * 0.85)
+    const thread = Math.floor(v * 16) / 16
+    const orbitX = Math.cos(a) * (0.43 + 0.11 * thread)
+    const orbitY = Math.sin(a) * (0.22 + 0.04 * thread) - orbitX * 0.17 + 0.036 * Math.sin(7 * a + thread * 2.2)
+    const orbit = point(orbitX * span, orbitY * (mobile ? scale * 1.62 : span), (0.32 + z ** 4 * 1.45) * (0.6 + v))
+    const star = point((u - 0.5) * width, (v - 0.5) * height, 0.22 + z ** 6)
+    const start = title[i] ?? (i % 4 ? orbit : star)
+    const loop = thread * tau
+    const ring = scale * (0.365 + 0.072 * Math.cos(a * 7 + loop) + 0.046 * Math.cos(a * 3 - loop))
+    const end = point(Math.cos(a) * ring, Math.sin(a) * ring, 0.4 + 0.64 * (1 + Math.sin(a * 7 + loop)) * 0.5)
+    const stops: Point[] = [start, galaxy, galaxy, star, star, wave, star, end]
+    return { u, v, z, part, star, stops }
+  })
+}
+
+type Field = ReturnType<typeof particles>
+
+// The first transition only uses the title and galaxy. Fill later poses in place
+// so loading the portrait never rebuilds the field or changes flight paths.
+export const setPortrait = (field: Field, face: Point[], scale: number) => {
+  const count = field.length
+  for (const [i, particle] of field.entries()) {
     const sample = face[i]
-    const fallback = face.length ? point(0, 0, 0) : galaxy
+    const fallback = face.length ? point(0, 0, 0) : particle.stops[1]
     const head = sample
       ? {
           ...sample,
@@ -127,20 +147,20 @@ export const particles = (width: number, height: number, face: Point[]) => {
           size: sample.size * scale * Math.sqrt(0.84 / count)
         }
       : fallback
-    const bird = birdDots[i] ?? point(0, 0, 0)
+    if (head) particle.stops[2] = head
+  }
+}
+
+export const setBird = (field: Field, width: number, height: number) => {
+  const bird = hummingbird(birdSpan(width, height), field.length)
+  for (const [i, particle] of field.entries()) particle.stops[3] = bird[i] ?? point(0, 0, 0)
+}
+
+export const setTerrain = (field: Field, width: number, height: number) => {
+  const skyDot = mountainSky(width, height)
+  const scale = Math.min(width * 0.91, height * 0.69)
+  for (const { u, v, part, stops } of field) {
     const terrain = landscape(u, v, part, width, scale)
-    const mountains = terrain.size ? terrain : skyDot()
-    const wave = point((u - 0.5) * width, 0, 0.52 + random() ** 3 * 0.85)
-    const thread = Math.floor(v * 16) / 16
-    const orbitX = Math.cos(a) * (0.43 + 0.11 * thread)
-    const orbitY = Math.sin(a) * (0.22 + 0.04 * thread) - orbitX * 0.17 + 0.036 * Math.sin(7 * a + thread * 2.2)
-    const orbit = point(orbitX * span, orbitY * (mobile ? scale * 1.62 : span), (0.32 + z ** 4 * 1.45) * (0.6 + v))
-    const star = point((u - 0.5) * width, (v - 0.5) * height, 0.22 + z ** 6)
-    const start = title[i] ?? (i % 4 ? orbit : star)
-    const loop = thread * tau
-    const ring = scale * (0.365 + 0.072 * Math.cos(a * 7 + loop) + 0.046 * Math.cos(a * 3 - loop))
-    const end = point(Math.cos(a) * ring, Math.sin(a) * ring, 0.4 + 0.64 * (1 + Math.sin(a * 7 + loop)) * 0.5)
-    const stops: Point[] = [start, galaxy, head, bird, mountains, wave, star, end]
-    return { u, v, z, star, stops }
-  })
+    stops[4] = terrain.size ? terrain : skyDot()
+  }
 }

@@ -1,5 +1,15 @@
 import { bindDotScroll, type DotScrollFrame } from '@santi020k/lumen-dots'
-import { density, ease, lettering, type Point, particles, portrait } from './constellation'
+import {
+  density,
+  ease,
+  lettering,
+  type Point,
+  particles,
+  portrait,
+  setBird,
+  setPortrait,
+  setTerrain
+} from './constellation'
 import { followFlight } from './flight-progress'
 import { hoverMotion } from './hover-motion'
 import { birdSpan } from './hummingbird'
@@ -78,6 +88,33 @@ export const mountStory = (root: HTMLElement) => {
     word = lettering(lines, Math.min(frame.width * 0.88, frame.height * 1.4), frame.height * 0.3, field.length * 0.76)
     edit.href = wordmark(text, 2).href
   }
+  let prepared = 0
+  let portraitReady = false
+  const prepare = () => {
+    if (!frame || signal.aborted) return
+    const { width, height } = frame
+    const progress = Math.max(displayed, frame.progress)
+    if (progress > 0 && !portraitReady && image.naturalWidth) {
+      if (density(width) !== sampled) {
+        sampled = density(width)
+        face = portrait(image, sampled)
+      }
+      setPortrait(field, face, Math.min(width * 0.91, height * 0.69))
+      portraitReady = true
+    }
+    if (progress > 1 && prepared < 2) {
+      setBird(field, width, height)
+      prepared = 2
+    }
+    if (progress > 2 && prepared < 3) {
+      setTerrain(field, width, height)
+      prepared = 3
+    }
+    if (progress > 4 && prepared < 4) {
+      write()
+      prepared = 4
+    }
+  }
   const resize = () => {
     if (!frame || signal.aborted) return
     const { width, height } = frame
@@ -85,12 +122,10 @@ export const mountStory = (root: HTMLElement) => {
     canvas.width = Math.round(width * ratio)
     canvas.height = Math.round(height * ratio)
     ctx.setTransform(ratio, 0, 0, ratio, (width * ratio) / 2, (height * ratio) / 2)
-    if (image.naturalWidth && density(width) !== sampled) {
-      sampled = density(width)
-      face = portrait(image, sampled)
-    }
-    field = particles(width, height, face)
-    write()
+    field = particles(width, height)
+    prepared = 0
+    portraitReady = false
+    prepare()
   }
   const select = (index: number) => {
     const stop = stops[index]
@@ -320,10 +355,11 @@ export const mountStory = (root: HTMLElement) => {
     const changed = reading.width !== frame?.width || reading.height !== frame.height
     frame = reading
     if (changed) resize()
+    else prepare()
     schedule()
   })
   image.onload = () => {
-    resize()
+    prepare()
     schedule()
   }
   image.src = '/afterglow-source.webp'
