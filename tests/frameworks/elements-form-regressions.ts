@@ -103,6 +103,10 @@ test('Elements native dialogs preserve interior clicks and dismiss only backdrop
   })
 
   const dialog = page.locator('#padding-review-dialog')
+
+  // The entry transition moves the top edge farther than the backdrop click offset.
+  await dialog.hover({ trial: true })
+
   const bounds = await dialog.boundingBox()
 
   if (!bounds) throw new Error('Missing open dialog bounds')
