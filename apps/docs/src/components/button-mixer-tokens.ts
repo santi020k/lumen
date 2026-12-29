@@ -50,11 +50,19 @@ export function parseTokens(data: unknown): Tokens {
   return result
 }
 
+const metricProperties = {
+  radius: '--mix-global-radius',
+  padding: '--mix-global-padding',
+  gap: '--mix-global-gap',
+  shadow: '--mix-global-shadow',
+  tempo: '--mix-global-tempo'
+} as const satisfies { [Key in Metric]: `--mix-global-${Key}` }
+
 export function tokenDeclarations(tokens: Tokens) {
   return metrics.flatMap(({ key }) => {
     const n = tokens[key]
     if (n === undefined) return []
-    return [`--mix-global-${key}: ${key === 'tempo' ? n / 100 : `${n}px`}`]
+    return [`${metricProperties[key]}: ${key === 'tempo' ? n / 100 : `${n}px`}`]
   })
 }
 
@@ -76,22 +84,24 @@ export function customize(
   preview = false
 ) {
   const { rules } = parts
-  if (tokens.radius !== undefined) rules.push('border-radius: var(--mix-global-radius)')
-  if (tokens.padding !== undefined) rules.push('padding-inline: var(--mix-global-padding)')
-  if (tokens.gap !== undefined) rules.push('gap: var(--mix-global-gap)')
+  if (tokens.radius !== undefined) rules.push(`border-radius: var(${metricProperties.radius})`)
+  if (tokens.padding !== undefined) rules.push(`padding-inline: var(${metricProperties.padding})`)
+  if (tokens.gap !== undefined) rules.push(`gap: var(${metricProperties.gap})`)
   if (tokens.shadow !== undefined)
-    rules.push('box-shadow: 0 calc(var(--mix-global-shadow) / 3) var(--mix-global-shadow) rgb(0 0 0 / 22%)')
+    rules.push(
+      `box-shadow: 0 calc(var(${metricProperties.shadow}) / 3) var(${metricProperties.shadow}) rgb(0 0 0 / 22%)`
+    )
   if (tokens.tempo !== undefined) {
     for (const [i, rule] of parts.variables.entries()) {
       if (rule.startsWith('--ui-') && rule.includes('-duration: ')) {
         const [property, value] = rule.split(': ')
-        parts.variables[i] = `${property}: calc(${value} * var(--mix-global-tempo))`
+        parts.variables[i] = `${property}: calc(${value} * var(${metricProperties.tempo}))`
       }
     }
     for (const [i, rule] of rules.entries()) {
       if (rule.includes('-duration: ')) {
         const [property, value] = rule.split(': ')
-        rules[i] = `${property}: calc(${value} * var(--mix-global-tempo))`
+        rules[i] = `${property}: calc(${value} * var(${metricProperties.tempo}))`
       }
     }
   }
