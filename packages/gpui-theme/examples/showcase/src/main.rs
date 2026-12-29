@@ -64,7 +64,10 @@ fn fitted_radius(radius: f32, side: f32) -> f32 {
 fn step_preset(current: LumenPreset, delta: isize) -> LumenPreset {
     let all = LumenPreset::ALL;
     let len = all.len() as isize;
-    let index = all.iter().position(|&preset| preset == current).unwrap_or(0) as isize;
+    let index = all
+        .iter()
+        .position(|&preset| preset == current)
+        .unwrap_or(0) as isize;
     all[(index + delta).rem_euclid(len) as usize]
 }
 
@@ -216,7 +219,11 @@ impl LumenShowcase {
                     .gap_1()
                     .pb_1()
                     .overflow_x_scroll()
-                    .children(presets.into_iter().map(|button| div().flex_none().child(button))),
+                    .children(
+                        presets
+                            .into_iter()
+                            .map(|button| div().flex_none().child(button)),
+                    ),
             )
     }
 }
@@ -255,11 +262,16 @@ impl Render for LumenShowcase {
         ];
 
         let icon_names = ["sparkles", "search", "terminal", "shield-check", "layers"];
-        let selected = self
-            .selected_swatch
-            .and_then(|name| swatch_items.iter().find(|(label, _)| *label == name).copied());
+        let selected = self.selected_swatch.and_then(|name| {
+            swatch_items
+                .iter()
+                .find(|(label, _)| *label == name)
+                .copied()
+        });
         let swatch_detail = match selected {
-            Some((label, color)) => format!("{label} · {} · click again to clear", color.to_hex_string()),
+            Some((label, color)) => {
+                format!("{label} · {} · click again to clear", color.to_hex_string())
+            }
             None => "Click a swatch to inspect its token.".to_string(),
         };
 
@@ -323,7 +335,10 @@ impl Render for LumenShowcase {
                                             .ghost()
                                             .label("Previous preset")
                                             .on_click(cx.listener(|this, _, _, cx| {
-                                                this.select_preset(step_preset(this.preset, -1), cx);
+                                                this.select_preset(
+                                                    step_preset(this.preset, -1),
+                                                    cx,
+                                                );
                                             })),
                                     )
                                     .child(
@@ -397,15 +412,20 @@ impl Render for LumenShowcase {
                                         .px_2()
                                         .py_1()
                                         .border_1()
-                                        .border_color(if is_selected { selected_border } else { border })
+                                        .border_color(if is_selected {
+                                            selected_border
+                                        } else {
+                                            border
+                                        })
                                         .rounded(chip_radius)
                                         .cursor_pointer()
                                         .on_click(cx.listener(move |this, _, _, cx| {
-                                            this.selected_swatch = if this.selected_swatch == Some(label) {
-                                                None
-                                            } else {
-                                                Some(label)
-                                            };
+                                            this.selected_swatch =
+                                                if this.selected_swatch == Some(label) {
+                                                    None
+                                                } else {
+                                                    Some(label)
+                                                };
                                             cx.notify();
                                         }))
                                         .child(
@@ -569,7 +589,10 @@ mod tests {
 
     #[core::prelude::v1::test]
     fn theme_radii_fit_swatches_and_chart_bars() {
-        assert_eq!(fitted_radius(9999.0, CHART_BAR_HEIGHT), CHART_BAR_HEIGHT / 2.0);
+        assert_eq!(
+            fitted_radius(9999.0, CHART_BAR_HEIGHT),
+            CHART_BAR_HEIGHT / 2.0
+        );
         assert_eq!(fitted_radius(0.0, SWATCH_SIZE), 0.0);
         assert_eq!(fitted_radius(-2.0, SWATCH_SIZE), 0.0);
         for &preset in LumenPreset::ALL {

@@ -200,9 +200,11 @@ impl Workbench {
             .child(LumenThemePicker::new("theme").vertical())
             .child(Self::section_label("Try a question", cx))
             .child(
-                v_flex()
-                    .gap_1()
-                    .children(self.sample_prompts(cx).into_iter().map(|button| button.w_full())),
+                v_flex().gap_1().children(
+                    self.sample_prompts(cx)
+                        .into_iter()
+                        .map(|button| button.w_full()),
+                ),
             )
     }
 

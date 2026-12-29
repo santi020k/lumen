@@ -156,7 +156,12 @@ fn group(slug: &str) -> GalleryGroup {
 
 /// A link can target this group. Hidden demos stay mounted to preserve their state.
 #[component]
-fn GallerySection(slug: &'static str, selected: String, query: String, children: Element) -> Element {
+fn GallerySection(
+    slug: &'static str,
+    selected: String,
+    query: String,
+    children: Element,
+) -> Element {
     let info = group(slug);
     let visible = group_matches(&info, &selected, &query);
     // An inline `display` would override the `hidden` attribute, so hide through the style too.
@@ -426,7 +431,9 @@ mod tests {
     fn group_slugs_are_unique() {
         for (index, info) in GROUPS.iter().enumerate() {
             assert!(
-                GROUPS[index + 1..].iter().all(|other| other.slug != info.slug),
+                GROUPS[index + 1..]
+                    .iter()
+                    .all(|other| other.slug != info.slug),
                 "duplicate gallery slug {}",
                 info.slug
             );

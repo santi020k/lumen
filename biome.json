@@ -23,7 +23,6 @@
       "!packages/gpui/test-support/target",
       "!vendor/zbus/checks/target",
       "!vendor/zbus/zbus-4.4.0/target",
-      "!vendor/zbus/zbus-5.19.0/target",
       "!**/.build",
       "!**/.swiftpm",
       "!apps/playground-harmony/harmony",
