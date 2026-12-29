@@ -338,10 +338,18 @@ function watchMixer() {
     controller.abort()
     setupMixer()
   }
-  controller.signal.addEventListener('abort', () => { observer.disconnect(); })
+  controller.signal.addEventListener('abort', () => {
+    observer.disconnect()
+  })
   root.addEventListener('focusin', activate, { signal: controller.signal })
   root.addEventListener('pointerdown', activate, { signal: controller.signal })
-  document.addEventListener('astro:before-swap', () => { controller.abort(); }, { signal: controller.signal })
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      controller.abort()
+    },
+    { signal: controller.signal }
+  )
   observer.observe(root)
 }
 
