@@ -336,6 +336,14 @@ for (const theme of themes) {
     test(`${slug} page renders consistently (${theme})`, async ({ page }) => {
       await preparePage(page, `/docs/components/${slug}`, theme)
 
+      if (slug === 'button') {
+        // A full-page capture never scrolls the lazy mixer into the viewport.
+        const mixer = page.locator('#button-mixer')
+        await mixer.scrollIntoViewIfNeeded()
+        await expect(mixer).toHaveAttribute('data-ready', '')
+        await page.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); })
+      }
+
       await expect(page).toHaveScreenshot(`${slug}-${theme}.png`, {
         fullPage: true
       })
