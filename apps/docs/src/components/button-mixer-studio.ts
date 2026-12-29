@@ -242,7 +242,9 @@ export function setupStudio(root: HTMLElement, refresh: () => void) {
       if (previous) setTokens(previous)
       setTokens(next, previous)
     },
-    receive: (next: Tokens, preview: boolean) => { setTokens(next, preview ? (original ?? tokens) : undefined); },
+    receive: (next: Tokens, preview: boolean) => {
+      setTokens(next, preview ? (original ?? tokens) : undefined)
+    },
     load: (colors?: Overrides) => {
       local = structuredClone(colors ?? {})
     },
