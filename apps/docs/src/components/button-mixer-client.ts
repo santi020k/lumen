@@ -9,6 +9,7 @@ import {
   type SavedMix
 } from './button-mixer'
 import { buttonClass, buttonSource, buttonStyles } from './button-mixer-code'
+import { setupComparison, starter } from './button-mixer-compare'
 import { setupHistory } from './button-mixer-history'
 import { paintButton } from './button-mixer-preview'
 import { download, setupShelf } from './button-mixer-shelf'
@@ -131,6 +132,7 @@ function setupMixer() {
   root.querySelector('[data-open-file]')?.addEventListener('click', () => {
     root.querySelector<HTMLInputElement>('[data-import-mix]')?.click()
   })
+  const comparison = setupComparison(root, () => { render(); })
   let source: HTMLInputElement | undefined
   const render = () => {
     const state = snapshot()
@@ -175,6 +177,7 @@ function setupMixer() {
       if (button.disabled) button.removeAttribute('data-ui-button-preview')
     }
     studio.update(buttonStyles(result, 'mix-current', false, dark, { design, tokens: studio.tokens(), preview: true }))
+    comparison.update({ ...state, name: title?.value.trim() ?? '' }, studio.tokens(), preview)
     record(source)
     source = undefined
     if (preview !== 'default') return
@@ -223,7 +226,7 @@ function setupMixer() {
     })
     render()
   }
-  const shelf = setupShelf(root, snapshot, load, studio.tokens, studio.receive, render)
+  const shelf = setupShelf(root, snapshot, load, studio.tokens, studio.receive, render, comparison.compare)
   const record = setupHistory(
     root,
     () => ({
@@ -246,7 +249,7 @@ function setupMixer() {
     const preset = presets[base]
     if (!preset) return
     shelf?.clear()
-    load({ base, name: '', design: initialDesign(preset), settings: initialSettings(preset) })
+    load(starter(base))
   }
   for (const auto of root.querySelectorAll('[data-theme-color]')) {
     auto.addEventListener('click', () => {
@@ -284,16 +287,20 @@ function setupMixer() {
   })
   root.addEventListener('input', event => {
     const input = event.target
-    if (!(input instanceof HTMLInputElement) || input.type === 'file') return
+    if (!(input instanceof HTMLInputElement) || input.type === 'file' || input.hasAttribute('data-folder-name')) return
     if (input.closest('.studio') && input.name !== 'mix-scope') shelf?.selectSingleFile()
     if (input.name === 'mix-state' && input.value === 'default') {
       render()
       window.clearTimeout(timer)
-      for (const button of samples) button.removeAttribute('data-ui-button-preview')
+      for (const button of root.querySelectorAll('[data-sample],[data-reference]'))
+        button.removeAttribute('data-ui-button-preview')
       return
     }
     if (input === title || input.closest('.output')) {
-      if (input === title) record(input)
+      if (input === title) {
+        comparison.rename(input.value.trim())
+        record(input)
+      }
       if (input === globalTokens) shelf?.selectSingleFile()
       if (useCss && (input === globalTokens || (input.name === 'mix-format' && format() === 'css')))
         useCss.checked = true

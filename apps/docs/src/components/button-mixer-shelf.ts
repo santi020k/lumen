@@ -1,6 +1,7 @@
 import { maxSavedMixes, parseSavedMixes, type SavedMix } from './button-mixer'
 import { buttonLibrary } from './button-mixer-code'
 import { setupGallery } from './button-mixer-gallery'
+import { setupLibrary } from './button-mixer-library'
 import type { Tokens } from './button-mixer-tokens'
 import {
   decodeShare,
@@ -180,7 +181,8 @@ export function setupShelf(
   load: (item: SavedMix) => void,
   tokens: () => Tokens,
   receive: (next: Tokens, preview: boolean) => void,
-  refresh: () => void
+  refresh: () => void,
+  compare: (item: SavedMix) => void
 ) {
   const list = root.querySelector<HTMLElement>('[data-saved-list]')
   const template = root.querySelector<HTMLTemplateElement>('[data-saved-template]')
@@ -232,9 +234,7 @@ export function setupShelf(
     name.value = item?.name ?? ''
     status.textContent = ''
     updateActions()
-    for (const choice of list.querySelectorAll('button')) {
-      choice.setAttribute('aria-pressed', String(choice.textContent === item?.name))
-    }
+    manager.select(item)
   }
 
   const exportCss = root.querySelector<HTMLButtonElement>('[data-export-library]')
@@ -244,21 +244,29 @@ export function setupShelf(
     library = buttonLibrary(items)
     exported = false
     if (exportCss) exportCss.disabled = !items.length
-    list.replaceChildren()
-    list.hidden = items.length === 0
-    for (const [index, item] of items.entries()) {
-      const choice = template.content.firstElementChild?.cloneNode(true)
-      if (!(choice instanceof HTMLButtonElement)) continue
-      choice.textContent = item.name
-      choice.title = `.${library.classes[index]}`
-      choice.setAttribute('aria-pressed', String(item === active))
-      choice.addEventListener('click', () => {
-        select(item)
-        load(item)
-      })
-      list.append(choice)
-    }
+    manager.draw(items, library.classes, active)
   }
+  const manager = setupLibrary(root, list, template, {
+    compare,
+    status,
+    choose: item => {
+      select(item)
+      load(item)
+    },
+    commit: (next, copy) => {
+      const selected = active?.name
+      if (!persist(next)) return false
+      active = items.find(item => item.name === selected)
+      status.textContent = ''
+      draw()
+      if (copy) {
+        select(copy)
+        load(copy)
+        status.textContent = `Created “${copy.name}”.`
+      } else refresh()
+      return true
+    }
+  })
   draw()
   exportCss?.addEventListener('click', () => {
     if (!items.length) return
@@ -305,7 +313,7 @@ export function setupShelf(
       status.textContent = `All ${maxSavedMixes} slots are full. Update or delete a preset first.`
       return
     }
-    const item = { ...snapshot(), name: title }
+    const item = { ...(updating ? active : {}), ...snapshot(), name: title }
     const next = updating ? items.map(entry => (entry === active ? item : entry)) : [...items, item]
     if (!persist(next)) return
     draw()
@@ -335,7 +343,7 @@ export function setupShelf(
     status,
     current: () => {
       const title = name.value.trim()
-      return { ...snapshot(), name: title || active?.name || '' }
+      return { ...active, ...snapshot(), name: title || active?.name || '' }
     },
     items: () => items,
     loadShared: (item, shared) => {

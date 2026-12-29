@@ -47,6 +47,7 @@ export function paintButton(
   button.classList.toggle('ui-button--lg', design.size === 'lg')
   button.classList.toggle('ui-button--pill', design.shape === 'pill')
 
+  button.toggleAttribute('data-long-label', design.label.length > 16)
   updateLabel(button, design.label)
   if (button.dataset.icon !== design.icon) {
     const content = button.querySelector('.ui-button__content')

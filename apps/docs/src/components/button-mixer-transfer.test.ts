@@ -4,6 +4,7 @@ import {
   durationBounds,
   initialDesign,
   initialSettings,
+  maxCollectionLength,
   maxLabelLength,
   maxNameLength,
   maxSavedMixes,
@@ -17,6 +18,7 @@ import {
   encodeShare,
   exportFileName,
   exportMixes,
+  fingerprint,
   maxImportBytes,
   maxShareLength,
   mergeMixes,
@@ -275,6 +277,77 @@ test('imports reject malformed or misplaced token packages', () => {
     file({ version: 3, tokens: {} })
   ])
     expect(parseImport(text)).toEqual({ ok: false, reason: 'invalid' })
+})
+
+const organized = (name = 'Launch', base = 0): SavedMix => ({
+  ...savedMix(name, base),
+  favorite: true,
+  collection: 'Launch week'
+})
+
+test('share links never carry favorite or collection metadata', () => {
+  const item = organized()
+  const payload: unknown = JSON.parse(atob(mixParam(item).replaceAll('-', '+').replaceAll('_', '/')))
+  expect(payload).not.toHaveProperty('favorite')
+  expect(payload).not.toHaveProperty('collection')
+  expect(decodeShare(encodeShare(item, {}))).toEqual({ kind: 'mix', mix: savedMix(), tokens: {} })
+  // A hand-made link that includes metadata still loads only the design.
+  const result = decodeShare(`#button-mixer?v=1&mix=${base64Url(item)}`)
+  expect(result).toEqual({ kind: 'mix', mix: savedMix() })
+})
+
+test('exports keep favorite and collection and omit false or empty values', () => {
+  const items = [organized('One'), { ...savedMix('Two', 2), favorite: false, collection: '' }]
+  const file = exportMixes(items, {})
+  const backup: unknown = JSON.parse(file)
+  expect(backup).toHaveProperty('presets.0.favorite', true)
+  expect(backup).toHaveProperty('presets.0.collection', 'Launch week')
+  expect(backup).not.toHaveProperty('presets.1.favorite')
+  expect(backup).not.toHaveProperty('presets.1.collection')
+  expect(parseImport(file)).toEqual({
+    ok: true,
+    mixes: [organized('One'), savedMix('Two', 2)],
+    rejected: 0,
+    tokens: {}
+  })
+  expect(parseImport(exportMixes([organized()]))).toEqual({ ok: true, mixes: [organized()], rejected: 0 })
+})
+
+test('exports trim and bound collections so they always import back', () => {
+  const long = { ...savedMix(), collection: `  ${'c'.repeat(maxCollectionLength - 1)}🚀 extra  ` }
+  const exported: unknown = JSON.parse(exportMixes([long]))
+  expect(exported).toHaveProperty('presets.0.collection', 'c'.repeat(maxCollectionLength - 1))
+  const bad = { ...savedMix(), collection: 'Bad\u0000name' }
+  const invalid: unknown = JSON.parse(exportMixes([bad]))
+  expect(invalid).not.toHaveProperty('presets.0.collection')
+  const imported = parseImport(exportMixes([long]))
+  expect(imported.ok && imported.mixes[0]?.collection).toBe('c'.repeat(maxCollectionLength - 1))
+})
+
+test('imports drop malformed metadata but keep the preset', () => {
+  const result = parseImport(JSON.stringify([{ ...savedMix(), favorite: 'yes', collection: 7 }]))
+  expect(result).toEqual({ ok: true, mixes: [savedMix()], rejected: 0 })
+})
+
+test('duplicate matching compares favorite and collection', () => {
+  const existing = [organized('Launch')]
+  const same = mergeMixes(existing, [organized('Launch')], maxSavedMixes)
+  expect(same).toMatchObject({ added: [], duplicates: 1 })
+  const regrouped = mergeMixes(existing, [{ ...organized('Launch'), collection: 'Archive' }], maxSavedMixes)
+  expect(regrouped.added.map(item => item.name)).toEqual(['Launch (2)'])
+  const plain = mergeMixes(existing, [savedMix('Launch')], maxSavedMixes)
+  expect(plain).toMatchObject({ duplicates: 0, renamed: 1 })
+  // Explicit false and empty values match an entry that omits them.
+  const legacy = mergeMixes(
+    [savedMix('Launch')],
+    [{ ...savedMix('Launch'), favorite: false, collection: '' }],
+    maxSavedMixes
+  )
+  expect(legacy).toMatchObject({ added: [], duplicates: 1 })
+})
+
+test('fingerprint ignores library metadata so the editor still matches its saved preset', () => {
+  expect(fingerprint(organized())).toBe(fingerprint(savedMix()))
 })
 
 test('export file names are readable slugs', () => {

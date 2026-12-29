@@ -1,4 +1,4 @@
-import { maxNameLength, parseSavedMixes, type SavedMix } from './button-mixer'
+import { maxCollectionLength, maxNameLength, parseSavedMixes, type SavedMix } from './button-mixer'
 import { fields, metrics, modes, parseOverrides, parseTokens, states, type Tokens } from './button-mixer-tokens'
 
 const shareFragment = 'button-mixer'
@@ -84,12 +84,27 @@ function readTokens(value: unknown): Tokens | undefined {
   return tokens
 }
 
+// Links leave the device, so they carry only the design. Favorite and collection stay private.
 const shareable = (item: SavedMix): SavedMix => ({
   name: clipText(item.name.trim() || item.design.label, maxNameLength),
   base: item.base,
   design: item.design,
   settings: item.settings
 })
+
+const withoutMetadata = ({ name, base, design, settings }: SavedMix): SavedMix => ({ name, base, design, settings })
+
+// Export files are the user's own backup, so they keep valid metadata and omit false or empty values.
+const exportable = (item: SavedMix): SavedMix => {
+  const entry = shareable(item)
+  if (item.favorite === true) entry.favorite = true
+  if (typeof item.collection !== 'string') return entry
+  const collection = clipText(item.collection.trim(), maxCollectionLength)
+  // Reuse the storage rules, which also reject control characters, so every export imports back.
+  const checked = collection ? normalizeMix({ ...entry, collection }) : undefined
+  if (checked?.collection) entry.collection = checked.collection
+  return entry
+}
 
 /**
  * Returns the fragment, without `#`, that restores this mix. Passing `tokens`, even `{}`, writes a version 2
@@ -124,8 +139,10 @@ export function decodeShare(hash: string): ShareResult {
   if (version === shareVersion ? params.has('tokens') : version !== tokenShareVersion) return { kind: 'invalid' }
   if (version === tokenShareVersion && (shared === null || !isBase64Url(shared))) return { kind: 'invalid' }
   try {
-    const mix = normalizeMix(JSON.parse(decodeBase64Url(payload)))
-    if (!mix) return { kind: 'invalid' }
+    const parsed = normalizeMix(JSON.parse(decodeBase64Url(payload)))
+    if (!parsed) return { kind: 'invalid' }
+    // A link never sets library metadata, even when a hand-made payload includes it.
+    const mix = withoutMetadata(parsed)
     if (shared === null) return { kind: 'mix', mix }
     const tokens = readTokens(JSON.parse(decodeBase64Url(shared)))
     return tokens ? { kind: 'mix', mix, tokens } : { kind: 'invalid' }
@@ -136,7 +153,7 @@ export function decodeShare(hash: string): ShareResult {
 
 /** Passing `tokens`, even `{}`, writes a version 2 file that also carries the shared button tokens. */
 export function exportMixes(items: SavedMix[], tokens?: Tokens) {
-  const presets = items.map(shareable)
+  const presets = items.map(exportable)
   const file =
     tokens === undefined
       ? { format: exportFormat, version: 1, presets }
@@ -201,6 +218,13 @@ export const fingerprint = (item: SavedMix) => {
   return JSON.stringify({ base, design, settings })
 }
 
+// Duplicate matching also compares favorite and collection, so an import that only reorganizes a
+// preset is kept. `fingerprint` stays design-only for comparing the editor with a saved preset.
+const duplicateKey = (item: SavedMix) => {
+  const { base, design, settings, favorite, collection } = normalizeMix(item) ?? item
+  return JSON.stringify({ base, design, settings, favorite: favorite === true, collection: collection ?? '' })
+}
+
 const renamedName = (name: string, count: number) => {
   const suffix = ` (${count})`
   return `${clipText(name, maxNameLength - suffix.length)}${suffix}`
@@ -251,12 +275,12 @@ export function mergeMixes(existing: SavedMix[], incoming: SavedMix[], max: numb
     if (names) names.push(name)
     else namesByDesign.set(design, [name])
   }
-  for (const item of existing) remember(fingerprint(item), item.name)
+  for (const item of existing) remember(duplicateKey(item), item.name)
   let renamed = 0
   let duplicates = 0
   let full = 0
   for (const item of incoming) {
-    const design = fingerprint(item)
+    const design = duplicateKey(item)
     if (namesByDesign.get(design)?.some(name => isNameVariant(name, item.name))) {
       duplicates++
       continue

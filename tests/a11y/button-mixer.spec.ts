@@ -118,3 +118,35 @@ test('contrast fixes are reversible and only affect the requested theme', async 
   await m.locator('[data-redo]').click()
   await expect(light).toHaveAttribute('data-grade', 'pass')
 })
+
+test('the preset library keeps collections, favorites and order while comparing both themes', async ({ page }) => {
+  await page.goto('/docs/components/button#button-mixer')
+  const mixer = page.locator('#button-mixer[data-ready]')
+  for (const index of [0, 1]) {
+    await mixer.locator(`[data-gallery-apply="${index}"]`).first().click()
+    await mixer.locator('[data-save]').click()
+  }
+  const rows = mixer.locator('.saved-row')
+  const first = rows.first()
+  await first.locator('[data-action=favorite]').press('Space')
+  await first.locator('[data-action=collection]').click()
+  await mixer.locator('[data-folder-name]').fill('Launch')
+  await mixer.locator('[data-folder-name]').press('Enter')
+  await first.locator('[data-action=duplicate]').click()
+  await rows.nth(1).locator('[data-action=down]').click()
+  await page.reload()
+  await expect(mixer.locator('[data-item-name]')).toHaveText(['Ultraviolet', 'Acid flash', 'Ultraviolet (2)'])
+  for (const name of ['Favorites', 'Launch']) {
+    await mixer.locator('[data-filters]').getByText(name).click()
+    await expect(rows).toHaveCount(2)
+  }
+  await mixer.locator('[data-filters]').getByText(/^All/).click()
+  await first.locator('[data-choice]').click()
+  await rows.nth(1).locator('[data-action=compare]').click()
+  await mixer.getByLabel('Button text').fill('Edited')
+  await expect(mixer.locator('[data-reference] [data-plain]')).toHaveText(['Boost', 'Boost'])
+  await mixer.locator('[name=mix-state][value=disabled]').check()
+  await expect(mixer.locator('.stage button:disabled:not([hidden])')).toHaveCount(4)
+  await mixer.locator('[data-compare-toggle]').click()
+  await expect(mixer.locator('[data-reference]')).toHaveCount(0)
+})

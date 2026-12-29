@@ -5,6 +5,7 @@ import {
   darkMix,
   initialDesign,
   initialSettings,
+  maxCollectionLength,
   maxSavedMixes,
   mix,
   mixerIcons,
@@ -245,4 +246,33 @@ test('saved mixes drop unknown keys and stay bounded', () => {
   expect(parsed).toEqual(savedMix())
   expect(parseSavedMixes(JSON.stringify(Array.from({ length: 100 }, savedMix)))).toHaveLength(maxSavedMixes)
   expect(parseSavedMixes(`[${'['.repeat(5000)}${']'.repeat(5000)}]`)).toEqual([])
+})
+
+test('saved mixes keep valid favorite and collection metadata', () => {
+  const organized = { ...savedMix(), favorite: true, collection: 'Launch week' }
+  expect(parseSavedMixes(JSON.stringify([organized]))).toEqual([organized])
+  const [trimmed] = parseSavedMixes(JSON.stringify([{ ...savedMix(), collection: '  Hero  ' }]))
+  expect(trimmed?.collection).toBe('Hero')
+  const bounded = 'x'.repeat(maxCollectionLength)
+  expect(parseSavedMixes(JSON.stringify([{ ...savedMix(), collection: bounded }]))[0]?.collection).toBe(bounded)
+})
+
+test('saved mixes omit false, empty and malformed metadata without dropping the preset', () => {
+  // Legacy entries without metadata and entries with unusable metadata all load as plain presets.
+  for (const metadata of [
+    {},
+    { favorite: false, collection: '' },
+    { favorite: 'yes', collection: '   ' },
+    { favorite: 1, collection: 42 },
+    { favorite: null, collection: 'x'.repeat(maxCollectionLength + 1) },
+    { collection: 'Bad\nname' },
+    { collection: ['Hero'] }
+  ]) {
+    const [parsed] = parseSavedMixes(JSON.stringify([{ ...savedMix(), ...metadata }]))
+    expect(parsed).toEqual(savedMix())
+    expect(parsed && 'favorite' in parsed).toBe(false)
+    expect(parsed && 'collection' in parsed).toBe(false)
+  }
+  const long = 'x'.repeat(5000)
+  expect(parseSavedMixes(JSON.stringify([{ ...savedMix(), collection: long }]))).toEqual([savedMix()])
 })

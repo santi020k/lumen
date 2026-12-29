@@ -16,8 +16,7 @@ import {
   darkMix,
   durationBounds,
   effects,
-  initialDesign,
-  initialSettings,
+  maxCollectionLength,
   maxLabelLength,
   maxNameLength,
   mix,
@@ -25,13 +24,22 @@ import {
   presets
 } from './button-mixer'
 
+import { starter } from './button-mixer-compare'
 import { gallery, galleryPageSize } from './button-mixer-gallery'
 
 import { fields, metrics, modes, states } from './button-mixer-tokens'
 
 const names = { from: 'From', to: 'To', ink: 'Text', border: 'Border' }
-const design = initialDesign(presets[0])
-const first = mix(presets[0], initialSettings(presets[0]))
+const { design, settings } = starter(0)
+const first = mix(presets[0], settings, design)
+const rowActions = [
+  ['favorite', 'star', 'Favorite'],
+  ['collection', 'folder', 'Move to collection'],
+  ['duplicate', 'copy', 'Duplicate'],
+  ['up', 'arrow-up', 'Move up'],
+  ['down', 'arrow-down', 'Move down'],
+  ['compare', 'columns-2', 'Compare']
+] as const
 ---
 
 <section id="button-mixer" aria-labelledby="mixer-title">
@@ -55,7 +63,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
           <div class="pair" hidden={index >= galleryPageSize}>
             {(['light','dark'] as const).map(mode => (
               <div class="swatch" data-theme={`lumen-${mode}`}>
-                <Button data-gallery-apply={index} aria-label={`${design.label} · Apply ${name} (${mode})`}
+              <Button data-gallery-apply={index} aria-label={`${design.label} · Apply ${name} (${mode})`}
                   size={design.size} {...(design.shape === 'pill' ? {shape:design.shape} : {})}
                   orbit={recipe.props.includes('orbit')} shine={recipe.props.includes('shine')}
                   launch={recipe.props.includes('launch')} style={mode === 'dark' ? dark.style : recipe.style}>
@@ -67,6 +75,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
             ))}
             <div class="section-bar">
               <strong>{name}</strong>
+              <Button data-compare-gallery={index} title="Compare with current button" aria-label={`Compare ${name}`} {...buttons.compactGhost}><Icon name="columns-2" size="sm" decorative /></Button>
               <Button data-gallery-apply={index} aria-label={`Apply ${name}`} {...buttons.compactGhost}>
                 Apply <Icon name="arrow-down" size="sm" decorative />
               </Button>
@@ -76,18 +85,34 @@ const first = mix(presets[0], initialSettings(presets[0]))
       })}
     </div>
   </section>
+  <div class="section-bar quick">
+    <h4>Quick start</h4>
+    <Button data-compare-toggle aria-pressed="false" {...buttons.compact}><Icon name="columns-2" size="sm" decorative /> <span data-compare-label>Compare</span></Button>
+  </div>
   <div class="starters" role="group" aria-label="Button presets">
-    {presets.map(({ label,icon,button }, index) => (
-      <Button data-preset={index} aria-pressed={index === 0} {...button} size="sm">
-        {label} <Icon name={icon} decorative size="sm" />
-      </Button>
-    ))}
+    {presets.map(({ label,icon }, index) => {
+      const option=starter(index)
+      const recipe=mix(presets[0],option.settings,option.design)
+      return (
+        <Button data-preset={index} aria-pressed={index === 0} style={recipe.style} size="default"
+          {...(option.design.shape==='pill'?{shape:option.design.shape}:{})}
+          launch={recipe.props.includes('launch')} orbit={recipe.props.includes('orbit')} shine={recipe.props.includes('shine')}>
+          {label} <Icon name={icon} decorative size="sm" />
+        </Button>
+      )
+    })}
   </div>
   <div class="editor">
   <div class="stages">
     <div class="state-bar">
       <Segmented aria-label="Preview state" name="mix-state" visualSize="sm" value="default"
         options={['Default','Hover','Pressed','Focus','Disabled'].map(label=>({label,value:label.toLowerCase()}))} />
+    </div>
+    <div data-compare-heading hidden>
+      <div><small>Live</small><strong data-compare-current></strong>
+        <Button data-pin-current title="Pin current design" aria-label="Pin current design" {...buttons.compactGhost}><Icon name="pin" size="sm" decorative /></Button>
+      </div>
+      <div><small>Pinned</small><strong data-compare-pinned></strong></div>
     </div>
     {(['light','dark'] as const).map(mode => (
       <div class="stage" data-theme={`lumen-${mode}`}>
@@ -102,8 +127,6 @@ const first = mix(presets[0], initialSettings(presets[0]))
     ))}
   </div>
   <div class="shelf">
-    <div data-saved-list class="presets" role="group" aria-label="My presets" hidden></div>
-    <template data-saved-template><Button {...buttons.compactSecondary} /></template>
     <div class="save-row">
       <div class="history" role="group" aria-label="Edit history">
         <Button data-undo {...buttons.compactGhost} aria-label="Undo" title="Undo (⌘/Ctrl Z)" disabled><Icon name="undo-2" decorative size="sm"/></Button>
@@ -113,6 +136,34 @@ const first = mix(presets[0], initialSettings(presets[0]))
       <Button data-save size="sm">Save preset</Button>
       <Button data-remove {...buttons.compactGhost} tone="danger" hidden>Delete</Button>
     </div>
+    <section class="library" data-library hidden aria-label="Preset library">
+      <div class="library-bar">
+        <strong>My presets</strong>
+        <div data-filters role="group" aria-label="Filter presets"></div>
+      </div>
+      <div data-saved-list role="group" aria-label="My presets"></div>
+      <p data-empty hidden>No favorites yet. Star a preset to add it here.</p>
+      <template data-chip><Button {...buttons.compactGhost}/></template>
+      <template data-saved-template>
+        <div class="saved-row" role="group">
+          <Button data-choice {...buttons.compactGhost}><span data-dot></span><span data-item-name></span><span data-group-name></span></Button>
+          {rowActions.map(([key,icon,label])=>(
+            <Button data-action={key} title={label} aria-label={label} {...buttons.compactGhost}><Icon name={icon} decorative size="sm"/></Button>
+          ))}
+        </div>
+      </template>
+      <div data-organize hidden>
+        <div class="section-bar">
+          <strong data-moving></strong>
+          <Button data-close-folder aria-label="Close collections" {...buttons.compactGhost}><Icon name="x" size="sm" decorative/></Button>
+        </div>
+        <div data-folders role="group" aria-label="Choose collection"></div>
+        <div class="folder-field">
+          <Input data-folder-name visualSize="sm" maxlength={maxCollectionLength} aria-label="New collection name" placeholder="New collection"/>
+          <Button data-create-folder {...buttons.compactSecondary}>Create &amp; move</Button>
+        </div>
+      </div>
+    </section>
     <div class="files">
       <Button data-open-file {...buttons.compactGhost}><Icon name="upload" size="sm" decorative /> Import JSON</Button>
       <Input data-import-mix type="file" accept=".json,application/json" aria-label="Import presets" hidden />
@@ -215,10 +266,10 @@ const first = mix(presets[0], initialSettings(presets[0]))
     </div>
     <div class="palette-options">
       <Label class="toggle"><Switch id="mix-split" />Separate light and dark colors</Label>
-      <Label class="toggle"><Switch id="mix-gradient" />Gradient</Label>
+      <Label class="toggle"><Switch id="mix-gradient" checked />Gradient</Label>
     </div>
     <div class="fill">
-      <div data-gradient-options hidden>
+      <div data-gradient-options>
         {(['light','dark'] as const).map(mode=>(
           <div class="palette" data-theme={`lumen-${mode}`} data-palette={mode} hidden={mode==='dark'}>
             <span><Icon name={mode==='light'?'sun':'moon'} decorative size="sm" />{mode==='light'?'Light':'Dark'}</span>
@@ -437,7 +488,54 @@ const first = mix(presets[0], initialSettings(presets[0]))
   .pair:is(:hover,:focus-within) {border-color:hsl(var(--brand))}
   .swatch {display:grid;place-items:center;min-height:5.75rem;background:radial-gradient(circle,hsl(var(--ink) / .085) .75px,transparent 1px) center / 12px 12px,hsl(var(--canvas))}
   .pair > .section-bar {grid-column:1/-1;border-top:1px solid hsl(var(--line));padding:.25rem .35rem .25rem .9rem;font-size:.875rem}
-  .pair strong {font-weight:600}
+  .pair strong {font-weight:600;margin-right:auto}
+  .pair :global([data-compare-gallery]){padding-inline:.5rem}
+  .quick {margin-bottom:-.55rem}
+  .quick :global([aria-pressed=true]){background:hsl(var(--brand-soft));color:hsl(var(--brand))}
+  .stages[data-comparing] {grid-template-columns:minmax(0,1fr);position:static}
+  .stages[data-comparing] .stage {grid-template-columns:repeat(2,minmax(0,1fr));min-height:8.5rem;padding:2.25rem 0 1rem}
+  .stages[data-comparing] .stage:after{content:"";position:absolute;inset-block:1rem;left:50%;border-left:1px solid hsl(var(--line));pointer-events:none}
+  .stages[data-comparing] :global(.ui-button[data-state]) {max-width:calc(100% - 1rem);height:auto;overflow-wrap:anywhere;white-space:normal}
+  [data-compare-heading] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:hsl(var(--surface-muted));padding-bottom:.6rem}
+  [data-compare-heading][hidden]{display:none}
+  [data-compare-heading]>div {display:flex;align-items:center;justify-content:center;gap:.5rem;padding-inline:.4rem;font-size:.83rem}
+  [data-compare-heading] small{color:hsl(var(--ink-muted));font-weight:500}
+  [data-compare-heading] strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  [data-compare-heading] :global(button){padding-inline:.4rem}
+  .library {background:hsl(var(--surface));border:1px solid hsl(var(--line));border-radius:.75rem;font-size:.83rem;min-width:0;overflow:hidden}
+  .library-bar,.folder-field,[data-filters],[data-folders],.library :global(.saved-row) {display:flex;align-items:center}
+  .library-bar {padding:.4rem .75rem;gap:.6rem;flex-wrap:wrap;border-bottom:1px solid hsl(var(--line))}
+  .library-bar strong {margin-right:auto}
+  [data-filters],[data-folders] {gap:.2rem;flex-wrap:wrap;min-width:0}
+  [data-saved-list]{max-height:14rem;overflow:auto}
+  .library :global(.saved-row){padding:.25rem .35rem;gap:.12rem}
+  .library :global(.saved-row+.saved-row){border-top:1px solid hsl(var(--line) / .65)}
+  .library :global(button){font-size:.78rem;padding-inline:.55rem}
+  .library :global([data-choice]){flex:1;min-width:0;justify-content:flex-start;height:auto;text-align:left}
+  .library :global([data-choice] .ui-button__content){min-width:0;justify-content:flex-start;width:100%}
+  .library :global([data-item-name]),.library :global([data-group-name]){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .library :global([data-group-name]){margin-left:auto;max-width:42%;color:hsl(var(--ink-muted));font-weight:400}
+  .library :global([data-dot]){height:.9rem;width:.9rem;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1px hsl(var(--ink) / .12)}
+  .shelf .library :global([aria-pressed=true]) {box-shadow:none;color:hsl(var(--brand));background:hsl(var(--brand-soft))}
+  .shelf .library :global([data-action=favorite][aria-pressed=true]){background:transparent;color:hsl(var(--ink))}
+  .library :global([data-action=favorite][aria-pressed=true] svg){fill:currentColor}
+  [data-organize]{display:grid;gap:.55rem;border-top:1px solid hsl(var(--line));padding:.7rem}
+  [data-moving]{overflow-wrap:anywhere}
+  .folder-field {gap:.4rem}
+  .folder-field :global(input){flex:1;min-width:0}
+  [data-empty]{padding:.75rem}
+  @container (max-width: 520px) {
+    .library :global([data-action]){padding-inline:.27rem;min-width:1.65rem}
+    .library :global([data-group-name]){display:none}
+    .library :global(.saved-row){padding-inline:.15rem;gap:0}
+    .library :global([data-choice]){padding-inline:.3rem}
+    .library-bar {gap:.25rem}
+    .stages[data-comparing] :global(.ui-button[data-state]){padding-inline:.6rem}
+    [data-compare-heading] small {display:none}
+  }
+  @media(max-width:680px){
+    .stages[data-comparing] :global(.ui-button--pill[data-long-label]) {padding:1.15rem .95rem;font-size:.8125rem}
+  }
   .stages {scroll-margin-top:10rem}
   .starters {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;padding:.25rem}
   .starters :global([aria-pressed=true]) {outline:2px solid hsl(var(--brand));outline-offset:3px}

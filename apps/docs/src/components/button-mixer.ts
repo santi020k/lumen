@@ -58,6 +58,7 @@ export const durationBounds = { min: 150, max: 2500 } as const
 export const maxSavedMixes = 24
 export const maxNameLength = 40
 export const maxLabelLength = 64
+export const maxCollectionLength = 32
 
 export interface Design {
   states?: Overrides
@@ -85,6 +86,9 @@ export interface SavedMix {
   base: number
   design: Design
   settings: Setting[]
+  // Private library metadata. Stored and exported, never shared through links. Absent means false or none.
+  favorite?: boolean
+  collection?: string
 }
 
 const defaultGradient = { from: '#6435db', to: '#b51d69', angle: 115, ink: '#ffffff' } as const
@@ -267,7 +271,13 @@ export function parseSavedMixes(raw: string): SavedMix[] {
       continue
     const design = parseDesign(item.design)
     const settings = parseSettings(item.settings)
-    if (design && settings) mixes.push({ name, base, design, settings })
+    if (!design || !settings) continue
+    const saved: SavedMix = { name, base, design, settings }
+    // Invalid metadata is dropped on its own so a damaged flag never costs the whole preset.
+    if (item.favorite === true) saved.favorite = true
+    const collection = parseText(item.collection, maxCollectionLength)
+    if (collection !== undefined) saved.collection = collection
+    mixes.push(saved)
   }
   return mixes
 }
