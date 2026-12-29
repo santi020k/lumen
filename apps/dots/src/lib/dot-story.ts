@@ -90,6 +90,7 @@ export const mountStory = (root: HTMLElement) => {
   }
   let prepared = 0
   let portraitReady = false
+  let waitingForFont = false
   const prepare = () => {
     if (!frame || signal.aborted) return
     const { width, height } = frame
@@ -122,6 +123,7 @@ export const mountStory = (root: HTMLElement) => {
     canvas.width = Math.round(width * ratio)
     canvas.height = Math.round(height * ratio)
     ctx.setTransform(ratio, 0, 0, ratio, (width * ratio) / 2, (height * ratio) / 2)
+    waitingForFont = !document.fonts.check('800 360px "Lumen Geist"', 'Lumen Dots')
     field = particles(width, height)
     prepared = 0
     portraitReady = false
@@ -167,7 +169,7 @@ export const mountStory = (root: HTMLElement) => {
       document.body.style.setProperty('--flight-light', String(ease(paper * 2 - 1)))
     }
     const reveal = ease((progress - 6.76) / 0.24)
-    finish.hidden = reveal === 0
+    if (finish.hidden !== (reveal === 0)) finish.hidden = reveal === 0
     if (reveal) finish.style.transform = `scale(${reveal})`
     const destination = paletteAt(last, dark)
     const layers = paletteAt(index, dark).map((tone, i) => ({
@@ -210,6 +212,7 @@ export const mountStory = (root: HTMLElement) => {
     const sin = Math.sin(roll)
     const cos = Math.cos(roll)
     const trail = speed * mix
+    const followsPointer = !reduced && birth === 1 && collapse === 1 && stage !== 7 && pointerX >= 0
     const factor = width < 700 ? 1.06 : 1.16
     if (birth < 0.05 || collapse < 0.15) {
       ctx.fillStyle = '#ffaf84'
@@ -221,7 +224,9 @@ export const mountStory = (root: HTMLElement) => {
       ctx.shadowBlur = 0
     }
     if (birth > 0.005 && collapse > 0.005)
-      for (const [i, p] of field.entries()) {
+      for (let i = 0; i < field.length; i += 1) {
+        const p = field[i]
+        if (!p) continue
         const { u, v, z, star, stops: poses } = p
         const from = (index === 6 ? word[i] : poses[index]) ?? star
         const to = (last === 6 ? word[i] : poses[last]) ?? star
@@ -301,11 +306,12 @@ export const mountStory = (root: HTMLElement) => {
         }
         x *= birth * collapse
         y *= birth * collapse
-        if (!reduced && birth === 1 && collapse === 1 && stage !== 7) {
+        if (followsPointer) {
           const dx = x + width / 2 - pointerX
           const dy = y + height / 2 - pointerY
-          const distance = Math.sqrt(dx * dx + dy * dy)
-          if (distance < 180) {
+          const squared = dx * dx + dy * dy
+          if (squared < 180 * 180) {
+            const distance = Math.sqrt(squared)
             const force = (1 - distance / 180) ** 2 * (0.95 + 0.45 * Math.cos(distance / 14 - time * 4))
             x += dx * force
             y += dy * force
@@ -329,7 +335,7 @@ export const mountStory = (root: HTMLElement) => {
           const path = layer.paths.at(-1)
           if (!path) continue
           const streak = outgoing ? trail * (zoom - 1) * 0.035 : 0
-          const radius = Math.sqrt(x * x + y * y)
+          const radius = streak > 0 ? Math.sqrt(x * x + y * y) : 0
           const length = radius * streak
           if (length > 0.35) {
             path.moveTo(x + (x * r) / radius, y + (y * r) / radius)
@@ -376,6 +382,8 @@ export const mountStory = (root: HTMLElement) => {
   image.src = '/afterglow-source.webp'
   const refreshLettering = async () => {
     await document.fonts.ready
+    // The initial frame often used the loaded font already. Keep its sampled field.
+    if (!waitingForFont || signal.aborted) return
     resize()
     schedule()
   }
