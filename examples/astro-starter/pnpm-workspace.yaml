@@ -17,3 +17,5 @@ overrides:
   "css-select@>=5.0.0 <7.0.0": 7.0.0
   "css-what@>=6.0.0 <8.1.0": 8.1.0
   "css-select@7.0.0>domutils": 4.1.2
+  # Astro Doctor pins parse5 8.0.1. Match the patched parser used by the site.
+  "@santi020k/astro-doctor@2.0.0>parse5": 8.1.1

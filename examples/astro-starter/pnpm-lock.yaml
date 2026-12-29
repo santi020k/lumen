@@ -185,6 +185,7 @@ overrides:
   css-select@>=5.0.0 <7.0.0: 7.0.0
   css-what@>=6.0.0 <8.1.0: 8.1.0
   css-select@7.0.0>domutils: 4.1.2
+  '@santi020k/astro-doctor@2.0.0>parse5': 8.1.1
 
 importers:
 
@@ -1739,10 +1740,6 @@ packages:
   emoji-regex@10.6.0:
     resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
 
-  entities@8.1.0:
-    resolution: {integrity: sha512-kxL7msIffSuh9aaFAMD7rxAIuTRMAHMeBtgHW2yUdWw732ZNh4MehkF2gdjvtdmikkaIP9bFDDJOPlsvm7avrA==}
-    engines: {node: '>=20.19.0'}
-
   entities@9.0.0:
     resolution: {integrity: sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==}
     engines: {node: '>=20.19.0'}
@@ -2249,9 +2246,6 @@ packages:
 
   parse-css-color@0.2.1:
     resolution: {integrity: sha512-bwS/GGIFV3b6KS4uwpzCFj4w297Yl3uqnSgIPsoQkx7GMLROXfMnWvxfNkL0oh8HVhZA4hvJoEoEIqonfJ3BWg==}
-
-  parse5@8.0.1:
-    resolution: {integrity: sha512-z1e/HMG90obSGeidlli3hj7cbocou0/wa5HacvI3ASx34PecNjNQeaHNo5WIZpWofN9kgkqV1q5YvXe3F0FoPw==}
 
   parse5@8.1.1:
     resolution: {integrity: sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==}
@@ -3636,7 +3630,7 @@ snapshots:
       eslint: 10.12.0(jiti@2.7.0)
       glob: 14.0.9
       jiti: 2.7.0
-      parse5: 8.0.1
+      parse5: 8.1.1
       playwright-core: 1.64.0
       saxes: 6.0.0
       semver: 7.8.6
@@ -4252,8 +4246,6 @@ snapshots:
 
   emoji-regex@10.6.0: {}
 
-  entities@8.1.0: {}
-
   entities@9.0.0: {}
 
   es-module-lexer@3.0.5: {}
@@ -4725,10 +4717,6 @@ snapshots:
     dependencies:
       color-name: 1.1.4
       hex-rgb: 4.3.0
-
-  parse5@8.0.1:
-    dependencies:
-      entities: 8.1.0
 
   parse5@8.1.1:
     dependencies:
