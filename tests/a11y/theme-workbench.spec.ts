@@ -170,7 +170,7 @@ test('appearance gallery compares every scoped Lumen theme in light and dark', a
   const aura = gallery.locator('li[data-lumen-preset="aura"]')
   await expect(aura.getByRole('heading', { level: 3, name: 'Aura' })).toBeVisible()
   await expect(aura).toHaveCSS('--canvas', '246 30% 6%')
-  await expect(aura.getByRole('button', { name: 'Publish' })).toHaveCSS('background-color', 'rgb(92, 204, 152)')
+  await expect(aura.locator('.ui-button--tone-success')).toHaveCSS('background-color', 'rgb(92, 204, 152)')
   await expect(aura.locator('.ui-progress__bar')).toHaveCSS('background-image', /^linear-gradient\(/u)
   await expect(aura.locator('.ui-progress__bar')).toHaveCSS('background-color', 'rgb(147, 145, 247)')
 })
