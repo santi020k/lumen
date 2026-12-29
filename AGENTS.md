@@ -128,6 +128,10 @@ and visual guidance.
 - A major release moves every published package and app to `X.0.0`. For minor and patch releases,
   bump only changed packages and apps, each from its own version. Follow
   [Shared major versions](CONTRIBUTING.md#shared-major-versions).
+- When a new feature increases size, compare the before and after measurements. If the feature
+  justifies the growth, raise only the affected budget and document the measurements, reason and
+  new limit with the change. Keep size checks enabled. Avoid optimizations that risk breaking
+  functionality, accessibility or the user experience just to meet the previous limit.
 - Keep generated or built output out of commits unless the repo already tracks it.
 - Playwright screenshot baselines live in `santi020k/lumen-visual-baselines`, not in this
   repository. After `test:visual:update`, run `pnpm run push:visual-baselines` and commit the
