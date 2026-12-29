@@ -67,10 +67,19 @@ surface. Its jobs need a non-draft release PR, so a draft shows Apple evidence a
 is marked ready. Docs Performance and release canaries use path filters. If a workflow never ran,
 the report shows missing evidence. Review that gap before relying on a result.
 
-For a Watch failure, use `bash scripts/pre-push-apple.sh watch` on macOS to create a disposable
-simulator. The Swift and Apple qualification checks depend on that result. For mobile budgets,
-run `pnpm run docs:build` followed by `pnpm run check:docs-performance`. The broader
-`pnpm run validate:repo` includes the release contract checks.
+On macOS, run `export DEVELOPER_DIR="$(node scripts/apple-toolchain.mjs developer-dir)"`
+before checking parity to use the same stable Xcode as the hook. A command for a single
+failed check can help isolate the cause before the next full push.
+
+| Failed job            | Local reproduction                                                                                 |
+| --------------------- | -------------------------------------------------------------------------------------------------- |
+| Apple Watch           | `bash scripts/pre-push-apple.sh watch`                                                             |
+| Apple capture group 2 | `bash scripts/pre-push-apple.sh capture-group 2` on macOS, substituting the failed group number    |
+| Browser motion        | `bash scripts/pre-push-web.sh motion` after the workspace build and browser installation           |
+| Docs mobile budgets   | `pnpm run docs:build && pnpm run check:docs-performance`                                           |
+| Dots mobile budgets   | `pnpm exec turbo run build --filter=@santi020k/lumen-dots-site && pnpm run check:dots-performance` |
+
+The broader `pnpm run validate:repo` includes the release contract checks.
 
 The four-hour evidence limit applies to the exact commit. Compare local Node, pnpm, Java and
 Xcode versions against the declared pins with `ci parity`.

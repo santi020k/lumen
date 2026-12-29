@@ -98,13 +98,43 @@ export const createEvidence = ({
   }
 }
 
-/** Fails closed unless every expected shard reported exactly once for this run attempt. */
+const PIN = /^([1-9]\d{0,5}):([1-9]\d{0,18})$/u
+
+/**
+ * Reads the `evidence-<shard>` = `<attempt>:<artifact id>` outputs of the capture matrix. A
+ * partial rerun replaces only the rerun groups' outputs, so each group pins its latest attempt.
+ */
+export const pinEvidence = (outputs, selection, runAttempt) => {
+  const current = Number(runAttempt)
+  if (!Number.isSafeInteger(current) || current < 1) throw new Error('Missing current run attempt')
+  if (typeof outputs !== 'object' || outputs === null || Array.isArray(outputs))
+    throw new Error('Missing native capture evidence pins')
+
+  const keys = Array.from({ length: shardCount(selection) }, (_, index) => `evidence-${index}`)
+  const unexpected = Object.keys(outputs).filter(key => !keys.includes(key))
+  if (unexpected.length) throw new Error(`Unexpected native capture evidence pins: ${unexpected.join(', ')}`)
+
+  const pins = keys.map((key, index) => {
+    const match = typeof outputs[key] === 'string' ? PIN.exec(outputs[key]) : null
+    if (!match) throw new Error(`Missing native capture group pin: ${index}`)
+    if (Number(match[1]) > current) throw new Error(`Native capture group ${index} is pinned to a later attempt`)
+    return { attempt: match[1], artifactId: match[2] }
+  })
+
+  if (new Set(pins.map(pin => pin.artifactId)).size !== pins.length)
+    throw new Error('Native capture groups share an evidence artifact')
+
+  return pins
+}
+
+/** Fails closed unless every expected shard reported exactly once, from its pinned attempt. */
 export const validateEvidence = (
   records,
-  { catalog, manifest, selection, revision, runId, runAttempt, productsDigest }
+  { catalog, manifest, selection, revision, runId, runAttempt, productsDigest, pins }
 ) => {
   if (!isDigest(productsDigest)) throw new Error('Missing native capture build digest')
 
+  const pinned = pinEvidence(pins, selection, runAttempt)
   const count = shardCount(selection)
   const manifestDigest = sha256(manifest)
   const seen = new Map()
@@ -129,8 +159,8 @@ export const validateEvidence = (
 
     if (record.schemaVersion !== 1) fail('has unsupported evidence')
     if (record.revision !== revision) fail('ran a different revision')
-    if (record.runId !== String(runId) || record.runAttempt !== String(runAttempt))
-      fail('belongs to a different run or attempt; rerun every Apple capture job')
+    if (record.runId !== String(runId) || record.runAttempt !== pinned[index].attempt)
+      fail('belongs to a different run or attempt than its pinned evidence')
     if (record.productsDigest !== productsDigest) fail('used different native products')
     if (record.manifestDigest !== manifestDigest) fail('compared a different baseline manifest')
     if (record.count !== plan.count || record.mode !== plan.mode || record.selection !== selection)
@@ -231,6 +261,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await mkdir(path, { recursive: true })
     await writeFile(join(path, `shard-${index}.json`), `${JSON.stringify(evidence)}\n`)
     process.stdout.write(`Recorded native capture group ${index}: ${evidence.components.length} compared.\n`)
+  } else if (mode === 'pins') {
+    const pins = pinEvidence(JSON.parse(env.CAPTURE_PINS ?? 'null'), selection, env.GITHUB_RUN_ATTEMPT)
+
+    process.stdout.write(`ids=${pins.map(pin => pin.artifactId).join(',')}\n`)
   } else if (mode === 'verify' && path) {
     const records = validateEvidence(await readJsonFiles(path), {
       catalog,
@@ -239,13 +273,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       revision: revisionOf(),
       runId: env.GITHUB_RUN_ID,
       runAttempt: env.GITHUB_RUN_ATTEMPT,
-      productsDigest: env.PRODUCTS_DIGEST
+      productsDigest: env.PRODUCTS_DIGEST,
+      pins: JSON.parse(env.CAPTURE_PINS ?? 'null')
     })
     const summary = summarize(records)
 
     process.stdout.write(summary)
     if (env.GITHUB_STEP_SUMMARY) await writeFile(env.GITHUB_STEP_SUMMARY, summary, { flag: 'a' })
   } else {
-    throw new Error('Usage: apple-capture-evidence.mjs record|verify directory')
+    throw new Error('Usage: apple-capture-evidence.mjs record|verify directory, or pins')
   }
 }

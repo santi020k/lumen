@@ -481,6 +481,29 @@ test('replay small follow-ups from release PRs 146 and 154', async () => {
   }
 })
 
+test('a release fix to Apple reporting or local hooks keeps unrelated hosted successes', async () => {
+  const paths = [
+    '.github/workflows/apple-native.yml',
+    '.github/scripts/apple-capture-evidence.mjs',
+    '.github/scripts/apple-capture-evidence.test.mjs',
+    'scripts/check-release-workflows.test.mjs',
+    'scripts/pre-push-apple.sh',
+    'scripts/pre-push-web.sh',
+    'scripts/pre-push.test.mjs'
+  ]
+  const ref = 'release/v7.2.0'
+  for (const config of [ci, gpui, dioxus, figma]) {
+    assert.deepEqual(await jobs(paths, ref, '', { config }), [])
+    assert.deepEqual(await jobs([...paths, 'quality.yml'], ref, '', { config }), Object.keys(config.jobs).sort())
+  }
+  assert.deepEqual(await jobs(paths, ref, '', { config: apple }), appleSurfaces)
+  const retry = await jobs(paths, ref, 'Browser interaction contracts (motion)', { details: true })
+  assert.deepEqual(
+    retry.matrix['browser-contracts'].include.map(entry => entry.lane),
+    ['motion']
+  )
+})
+
 test('PR 158 starter and gallery fixes reuse unaffected results after a long local push', async () => {
   const paths = [
     'apps/docs/public/native-components/apple/color-scale.webp',

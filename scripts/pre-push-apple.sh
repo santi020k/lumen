@@ -2,6 +2,17 @@
 # cspell:words ARCHS simctl bootstatus xctestrun udid watchos
 set -euo pipefail
 
+if [[ ${1:-} == capture-group ]]; then
+  if [[ $# != 2 || ! ${2:-} =~ ^[0-3]$ ]]; then
+    echo "Expected a full-catalog Apple capture group from 0 to 3." >&2
+    exit 2
+  fi
+  if [[ $(uname -s) != Darwin ]]; then
+    echo "Reproducing an Apple capture group requires macOS." >&2
+    exit 1
+  fi
+fi
+
 if [[ $(uname -s) != Darwin ]]; then
   echo "Apple and Darwin screenshot checks require macOS and remain required in CI."
   exit 0
@@ -67,7 +78,7 @@ case "${1:-}" in
     create_device Apple-Watch-Series-12-46mm watchOS
     LUMEN_WATCH_SIMULATOR_UDID="$device" "$gate" watch
     ;;
-  captures)
+  captures|capture-group)
     derived="$PWD/apps/playground-apple/.build/pre-push"
     xcodebuild -project apps/playground-apple/LumenApplePlayground.xcodeproj \
       -scheme LumenApplePlaygroundPerformance -configuration Debug \
@@ -75,11 +86,18 @@ case "${1:-}" in
       ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build-for-testing
     export LUMEN_CAPTURE_PRODUCTS="$derived/Build/Products"
     node .github/scripts/apple-capture-products.mjs record "$LUMEN_CAPTURE_PRODUCTS"
-    create_device iPad-Air-11-inch-M4 iOS
-    open_components
     create_device iPhone-18-Pro-Max iOS
-    open_components
-    LUMEN_SIMULATOR_UDID="$device" "$gate" captures
+    if [[ $1 == captures ]]; then
+      LUMEN_SIMULATOR_UDID="$device" "$gate" captures
+    else
+      # Local diagnosis only. The push hook always runs the complete catalog.
+      LUMEN_SIMULATOR_UDID="$device" bash scripts/verify-phone-captures.sh apple "$2"
+    fi
+    if [[ $1 == captures || $2 == 0 ]]; then open_components; fi
+    if [[ $1 == captures || $2 == 1 ]]; then
+      create_device iPad-Air-11-inch-M4 iOS
+      open_components
+    fi
     ;;
   *) echo "Unknown Apple pre-push check: ${1:-}" >&2; exit 2 ;;
 esac

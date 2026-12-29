@@ -355,7 +355,8 @@ jobs:
     # The a11y shard alone takes about 14 minutes; five suites run one after another.
     timeout-minutes: 35
     strategy:
-      fail-fast: true
+      # Keep a passing shard available when only its sibling needs a retry.
+      fail-fast: false
       matrix:
         shard: [1, 2]
     env:
@@ -426,7 +427,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-browser-${{ matrix.shard }}
+          name: release-browser-${{ matrix.shard }}-${{ github.run_attempt }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7

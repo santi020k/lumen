@@ -439,8 +439,14 @@ also appears in the log for review. The existing whole-image tolerance determine
 
 Apple CI builds the simulator products once. Each group validates the archive digest, captures
 and compares its assigned views, then uploads a compact report for 14 days. The final job
-requires complete coverage in the same run attempt. Rerun **all jobs** after a group failure
-so the reports share an attempt. Failed captures stay available for three days. Compare the
+requires complete coverage of one run, revision, build and baseline. It downloads the exact
+artifact ID each successful group reported and checks the attempt for that group.
+
+For a simulator outage, use **Re-run failed jobs** while the original build archive is available
+(one day). An expired archive requires a fresh build and all its groups. A code change needs
+a new run. On macOS, `bash scripts/pre-push-apple.sh capture-group 2` reproduces group 2 of the
+full catalog. Replace `2` with the failed group number from 0 to 3. The push hook always checks
+the complete catalog. Failed captures stay available for three days. Compare the
 capture and comparison times, image bytes and overall job durations in the Actions summary
 before changing concurrency or readiness thresholds.
 

@@ -24,7 +24,7 @@
       },
       {
         "name": "Build and validate (22.x)",
-        "rerun": ["pnpm", "run", "validate"],
+        "rerun": ["quality", "ci", "local"],
         "needs": ["Classify pull request", "Build workspace (22.x)"]
       }
     ],
@@ -97,22 +97,22 @@
       },
       {
         "name": "Apple capture group 0",
-        "hosted_only": true,
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "capture-group", "0"],
         "needs": ["Build native capture products"]
       },
       {
         "name": "Apple capture group 1",
-        "hosted_only": true,
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "capture-group", "1"],
         "needs": ["Build native capture products"]
       },
       {
         "name": "Apple capture group 2",
-        "hosted_only": true,
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "capture-group", "2"],
         "needs": ["Build native capture products"]
       },
       {
         "name": "Apple capture group 3",
-        "hosted_only": true,
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "capture-group", "3"],
         "needs": ["Build native capture products"]
       },
       {
@@ -169,8 +169,21 @@
     "max_evidence_age_hours": 4,
     "jobs": [
       {
-        "name": "lighthouse",
+        "name": "Mobile budgets (docs)",
         "rerun": ["sh", "-ec", "pnpm run docs:build && pnpm run check:docs-performance"]
+      },
+      {
+        "name": "Mobile budgets (dots)",
+        "rerun": [
+          "sh",
+          "-ec",
+          "pnpm exec turbo run build --filter=@santi020k/lumen-dots-site && pnpm run check:dots-performance"
+        ]
+      },
+      {
+        "name": "lighthouse",
+        "hosted_only": true,
+        "needs": ["Mobile budgets (docs)", "Mobile budgets (dots)"]
       }
     ],
     "tools": [

@@ -42,13 +42,29 @@ const runtime = (script, env) => {
 
 // Omit only platform sources that these checks cannot read. All shared inputs,
 // fixture data, build scripts, dependency pins and generated files remain keyed.
-export function independentDirectories([script, mode]) {
+// The browser motion specs run only in Playwright, which none of these native checks start.
+const browserMotionSpecs = 'tests/motion'
+
+export function independentDirectories([script, mode, ...rest]) {
+  if (rest.length) return []
   if (script === 'scripts/pre-push-rust.sh' && mode === 'crates')
-    return ['packages/swift/Sources', 'packages/swift/Tests', 'packages/compose/src']
+    return ['packages/swift/Sources', 'packages/swift/Tests', 'packages/compose/src', browserMotionSpecs]
   if (script === 'scripts/pre-push-apple.sh' && mode === 'swift-package')
-    return ['packages/dioxus/src', 'packages/gpui/src', 'packages/gpui-ce/src', 'packages/compose/src']
+    return [
+      'packages/dioxus/src',
+      'packages/gpui/src',
+      'packages/gpui-ce/src',
+      'packages/compose/src',
+      browserMotionSpecs
+    ]
   if (script === 'scripts/pre-push-android.sh' && mode === 'packages')
-    return ['packages/dioxus/src', 'packages/gpui/src', 'packages/gpui-ce/src', 'packages/swift/Tests']
+    return [
+      'packages/dioxus/src',
+      'packages/gpui/src',
+      'packages/gpui-ce/src',
+      'packages/swift/Tests',
+      browserMotionSpecs
+    ]
   return []
 }
 

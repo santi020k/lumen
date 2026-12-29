@@ -302,6 +302,13 @@ jobs:
     if: github.event.repository.private == false && needs.classify.outputs.captures == 'true'
     runs-on: xcode-27
     timeout-minutes: 60
+    # Matrix outputs combine per group and survive a partial rerun, so the gate pins each
+    # group's latest successful attempt and evidence artifact.
+    outputs:
+      evidence-0: ${{ steps.pin.outputs.evidence-0 }}
+      evidence-1: ${{ steps.pin.outputs.evidence-1 }}
+      evidence-2: ${{ steps.pin.outputs.evidence-2 }}
+      evidence-3: ${{ steps.pin.outputs.evidence-3 }}
     strategy:
       fail-fast: false
       matrix:
@@ -432,6 +439,7 @@ jobs:
           PRODUCTS_ARCHIVE: ${{ runner.temp }}/capture-download/capture-products.tar.gz
       # Attempt-scoped names keep a rerun from mixing evidence with an earlier attempt.
       - name: Upload native capture evidence
+        id: upload-evidence
         if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -439,6 +447,13 @@ jobs:
           path: ${{ runner.temp }}/capture-evidence/shard-${{ matrix.shard }}.json
           if-no-files-found: error
           retention-days: 14
+      - name: Pin native capture evidence for the final gate
+        id: pin
+        env:
+          ARTIFACT_ID: ${{ steps.upload-evidence.outputs.artifact-id }}
+        run: |
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          echo "evidence-${CAPTURE_SHARD}=${GITHUB_RUN_ATTEMPT}:${ARTIFACT_ID}" >> "$GITHUB_OUTPUT"
 
       - name: Keep native capture failure evidence
         if: failure()
@@ -456,9 +471,12 @@ jobs:
     needs: [classify, capture-build, capture-shards]
     if: always() && github.event.repository.private == false
     # Each macOS group compares its own PNGs. This gate verifies their evidence covers the
-    # exact plan for this revision, run attempt, build and baseline, without images.
+    # exact plan for this revision, run, build and baseline, without images. Every group must
+    # have succeeded in its latest attempt; "Re-run failed jobs" keeps the others' pinned evidence.
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      CAPTURE_PINS: ${{ toJSON(needs.capture-shards.outputs) }}
     steps:
       - name: Require every selected native capture group
         env:
@@ -496,11 +514,17 @@ jobs:
         if: needs.classify.outputs.captures == 'true'
         with:
           node-version: 22.x
+      - name: Pin verification reports from Apple capture groups
+        id: evidence
+        if: needs.classify.outputs.captures == 'true'
+        env:
+          COMPONENTS: ${{ needs.classify.outputs.components }}
+        run: node .github/scripts/apple-capture-evidence.mjs pins >> "$GITHUB_OUTPUT"
       - name: Collect verification reports from Apple capture groups
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.classify.outputs.captures == 'true'
         with:
-          pattern: apple-capture-evidence-a${{ github.run_attempt }}-*
+          artifact-ids: ${{ steps.evidence.outputs.ids }}
           path: ${{ runner.temp }}/capture-evidence
       - name: Verify selected native capture groups
         if: needs.classify.outputs.captures == 'true' && needs.classify.outputs.components != ''

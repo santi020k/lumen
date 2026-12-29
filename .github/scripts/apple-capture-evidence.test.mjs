@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createEvidence, parseTimings, shardPlan, summarize, validateEvidence } from './apple-capture-evidence.mjs'
+import {
+  createEvidence,
+  parseTimings,
+  pinEvidence,
+  shardPlan,
+  summarize,
+  validateEvidence
+} from './apple-capture-evidence.mjs'
 
 const catalog = 'Badge\nButton\nCard\nIcon button\nSheet\nTour\nKanban board\nQR code\n'
 const manifest = '{"schemaVersion":1,"captures":[]}\n'
@@ -28,8 +35,18 @@ const recordAll = (selection = '', overrides = {}) =>
     })
   })
 
+const pinsFor = (records, ids = records.map((_, index) => String(101 + index))) =>
+  Object.fromEntries(records.map((record, index) => [`evidence-${index}`, `${record.runAttempt}:${ids[index]}`]))
+
 const verify = (records, selection = '', overrides = {}) =>
-  validateEvidence(records, { catalog, manifest, selection, ...context, ...overrides })
+  validateEvidence(records, {
+    catalog,
+    manifest,
+    selection,
+    ...context,
+    pins: pinsFor(Array.from({ length: selection ? 2 : 4 }, () => ({ runAttempt: context.runAttempt }))),
+    ...overrides
+  })
 
 test('full, selected and navigation-only plans validate with timings and bytes', () => {
   const full = verify(recordAll())
@@ -79,8 +96,6 @@ test('missing, duplicate, foreign or stale evidence fails closed', () => {
 
   assert.throws(() => verify(records, '', { revision: 'other' }), /different revision/u)
 
-  assert.throws(() => verify(records, '', { runAttempt: '3' }), /run or attempt/u)
-
   assert.throws(() => verify(records, '', { runId: '43' }), /run or attempt/u)
 
   assert.throws(() => verify(records, '', { productsDigest: 'b'.repeat(64) }), /different native products/u)
@@ -108,6 +123,82 @@ test('missing, duplicate, foreign or stale evidence fails closed', () => {
   assert.throws(() => verify(recordAll('icon-button,tour')), /different capture plan/u)
 
   assert.throws(() => verify(recordAll(), 'icon-button,tour'), /Unexpected/u)
+})
+
+test('a partial rerun keeps earlier groups and pins the rerun group to its latest attempt', () => {
+  // Attempt 1 passed groups 0, 1 and 3; attempt 2 reran only group 2.
+  const first = recordAll('', { runAttempt: '1' })
+  const records = first.map((record, index) => (index === 2 ? recordAll()[2] : record))
+  const pins = pinsFor(records)
+
+  assert.deepEqual(
+    verify(records, '', { pins }).map(record => record.runAttempt),
+    ['1', '1', '2', '1']
+  )
+
+  assert.deepEqual(
+    pinEvidence(pins, '', '2').map(pin => pin.artifactId),
+    ['101', '102', '103', '104']
+  )
+
+  // Every group still needs the same build, revision, plan and full coverage.
+  assert.throws(
+    () =>
+      verify(
+        records.map((record, index) => (index === 2 ? { ...record, productsDigest: 'b'.repeat(64) } : record)),
+        '',
+        { pins }
+      ),
+    /different native products/u
+  )
+
+  assert.throws(
+    () =>
+      verify(
+        records.map((record, index) => (index === 1 ? { ...record, revision: 'other' } : record)),
+        '',
+        { pins }
+      ),
+    /different revision/u
+  )
+
+  assert.throws(() => verify(records.slice(0, 3), '', { pins }), /Missing native capture group evidence: 3/u)
+})
+
+test('pins reject missing, stale, future, shared or unexpected evidence', () => {
+  const records = recordAll('', { runAttempt: '1' })
+  const pins = pinsFor(records)
+
+  // A stale earlier success cannot stand in for the group's later pinned attempt.
+  assert.throws(() => verify(records, '', { pins: { ...pins, 'evidence-2': '2:103' } }), /run or attempt/u)
+
+  assert.throws(() => verify(recordAll(), '', { pins }), /run or attempt/u)
+
+  assert.throws(() => verify(records, '', { pins: { ...pins, 'evidence-0': '3:101' } }), /later attempt/u)
+
+  const withoutOne = Object.fromEntries(Object.entries(pins).filter(([key]) => key !== 'evidence-1'))
+  assert.throws(() => verify(records, '', { pins: withoutOne }), /Missing native capture group pin: 1/u)
+
+  for (const value of ['', '1', '0:101', '1:0', '1:abc', '1:101:2', ' 1:101', 1])
+    assert.throws(() => verify(records, '', { pins: { ...pins, 'evidence-3': value } }), /pin: 3/u)
+
+  assert.throws(() => verify(records, '', { pins: { ...pins, 'evidence-3': '1:101' } }), /share an evidence artifact/u)
+
+  assert.throws(
+    () => verify(records, '', { pins: { ...pins, 'evidence-4': '1:105' } }),
+    /Unexpected native capture evidence pins/u
+  )
+
+  for (const value of [null, undefined, [], '1:101'])
+    assert.throws(() => verify(records, '', { pins: value }), /evidence pins/u)
+
+  assert.throws(() => pinEvidence(pins, '', ''), /current run attempt/u)
+
+  // A focused run pins only its two groups.
+  assert.throws(
+    () => pinEvidence(pins, 'icon-button,tour', '1'),
+    /Unexpected native capture evidence pins: evidence-2/u
+  )
 })
 
 test('recording requires the planned assignment, every screenshot and valid timings', () => {

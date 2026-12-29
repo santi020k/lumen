@@ -7,9 +7,21 @@ case "$platform" in
   apple|android|react-native) ;;
   *) exit 2 ;;
 esac
+if (( $# > 1 )) && [[ $platform != apple || $# != 2 || ! $2 =~ ^[0-3]$ ]]; then
+  echo "Only Apple accepts an optional capture group from 0 to 3." >&2
+  exit 2
+fi
 mkdir -p test-results
 root=$(mktemp -d "$PWD/test-results/$platform-captures.XXXXXXXX")
 echo "Failure evidence stays in $root"
+if (( $# == 2 )); then
+  # Use the same full-catalog assignments and slug filter as apple-native.yml.
+  COMPONENTS='' node .github/scripts/apple-capture-shard.mjs "$2" 4 > "$root/components.txt"
+  components=()
+  while IFS= read -r component; do components+=("$component"); done < "$root/components.txt"
+  slugs=$(tr '[:upper:] ' '[:lower:]-' < "$root/components.txt" | paste -sd , -)
+  test -n "$slugs"
+fi
 tolerance=0.12
 for appearance in light dark; do
   output="$root"
@@ -20,7 +32,12 @@ for appearance in light dark; do
   fi
   case "$platform" in
     apple)
-      CI_XCODE_CLOUD=1 LUMEN_CAPTURE_APPEARANCE="$appearance" apps/playground-apple/scripts/capture-component-screenshots.sh "$output"
+      if (( $# == 2 )); then
+        compare+=("--components=$slugs")
+        CI_XCODE_CLOUD=1 LUMEN_CAPTURE_APPEARANCE="$appearance" apps/playground-apple/scripts/capture-component-screenshots.sh "$output" "${components[@]}"
+      else
+        CI_XCODE_CLOUD=1 LUMEN_CAPTURE_APPEARANCE="$appearance" apps/playground-apple/scripts/capture-component-screenshots.sh "$output"
+      fi
       ;;
     android)
       dark=false

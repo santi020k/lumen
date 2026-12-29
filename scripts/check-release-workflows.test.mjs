@@ -328,12 +328,22 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     'apple-capture-evidence.mjs record',
     'if: success()',
     `name: apple-capture-evidence-a\${{ github.run_attempt }}-s\${{ matrix.shard }}`,
+    'id: pin',
+    `ARTIFACT_ID: \${{ steps.upload-evidence.outputs.artifact-id }}`,
+    `echo "evidence-\${CAPTURE_SHARD}=\${GITHUB_RUN_ATTEMPT}:\${ARTIFACT_ID}" >> "$GITHUB_OUTPUT"`,
     'if: failure()',
     `name: apple-capture-failure-a\${{ github.run_attempt }}-s\${{ matrix.shard }}`,
     'retention-days: 3'
   ])
 
   assert.doesNotMatch(captureShards, /apps\/playground-apple\/Screenshots\/\*\.png|apple-captures-/u)
+
+  // Each group publishes its own pin, so a partial rerun replaces only the rerun groups.
+  for (const shard of [0, 1, 2, 3])
+    assert.ok(
+      captureShards.includes(`evidence-${shard}: \${{ steps.pin.outputs.evidence-${shard} }}`),
+      `capture group ${shard} must publish its evidence pin`
+    )
 
   const capturesGate = appleWorkflow.slice(
     appleWorkflow.indexOf('\n  captures:'),
@@ -342,15 +352,21 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
 
   assertOrderedCommands(capturesGate, 'native capture evidence gate', [
     'name: Apple captures',
+    `CAPTURE_PINS: \${{ toJSON(needs.capture-shards.outputs) }}`,
     'test "$BUILD_RESULT" = success',
     'test "$CAPTURE_RESULT" = success',
     'apps/docs/src/data/native-component-captures.json',
-    `pattern: apple-capture-evidence-a\${{ github.run_attempt }}-*`,
+    'apple-capture-evidence.mjs pins >> "$GITHUB_OUTPUT"',
+    `artifact-ids: \${{ steps.evidence.outputs.ids }}`,
     `PRODUCTS_DIGEST: \${{ needs.capture-build.outputs.products-digest }}`,
     'apple-capture-evidence.mjs verify'
   ])
 
-  assert.doesNotMatch(capturesGate, /setup-pnpm|sync-native-component-captures|apple-captures-/u)
+  // Reports come only from pinned artifact IDs, never from a name pattern or another run.
+  assert.doesNotMatch(
+    capturesGate,
+    /setup-pnpm|sync-native-component-captures|apple-captures-|pattern: apple-capture-evidence|run-id:|github-token:/u
+  )
 
   assertOrderedCommands(appleWorkflow, 'Components navigation on both device sizes', [
     'if: matrix.shard == 0 || matrix.shard == 1',
