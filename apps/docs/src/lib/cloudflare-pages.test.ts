@@ -111,7 +111,7 @@ test('applies shared and route-specific gzip limits and counts each stylesheet o
 
     expect(pages).toHaveLength(2)
     expect(pages).toContainEqual({ route: '/', bytes, limit: 132036 })
-    expect(pages).toContainEqual({ route: '/starters/astro', bytes, limit: 87950 })
+    expect(pages).toContainEqual({ route: '/starters/astro', bytes, limit: 100700 })
     expect(lcpLimits.get('/')).toBeLessThan(2253)
     expect(lcpLimits.get('/starters/astro/blog/accessible-defaults')).toBe(1203)
   } finally {
