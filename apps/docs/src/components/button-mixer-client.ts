@@ -132,7 +132,9 @@ function setupMixer() {
   root.querySelector('[data-open-file]')?.addEventListener('click', () => {
     root.querySelector<HTMLInputElement>('[data-import-mix]')?.click()
   })
-  const comparison = setupComparison(root, () => { render(); })
+  const comparison = setupComparison(root, () => {
+    render()
+  })
   let source: HTMLInputElement | undefined
   const render = () => {
     const state = snapshot()
