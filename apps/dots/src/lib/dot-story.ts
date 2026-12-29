@@ -131,8 +131,10 @@ export const mountStory = (root: HTMLElement) => {
     finish.hidden = reveal === 0
     if (reveal) finish.style.transform = `scale(${reveal})`
     const destination = paletteAt(last, dark)
-    const palette = paletteAt(index, dark).map((tone, i) => blend(tone, destination[i] ?? tone, amount))
-    const paths = palette.map(() => new Path2D())
+    const layers = paletteAt(index, dark).map((tone, i) => ({
+      color: blend(tone, destination[i] ?? tone, amount),
+      path: new Path2D()
+    }))
     ctx.clearRect(-width / 2, -height / 2, width, height)
     const birth = ease((intro - 0.06) / 0.94)
     const collapse = 1 - ease((progress - 6.46) / 0.29) + ease((progress - 6.76) / 0.24)
@@ -230,7 +232,7 @@ export const mountStory = (root: HTMLElement) => {
           Math.max(0, Math.floor(7 * (pose.tone ?? 0.5 + x / width + (y / height) * 0.32 + 0.14 * (z - 0.5))))
         )
         if (r > 0.08) {
-          const path = paths[band]
+          const path = layers[band]?.path
           if (!path) continue
           const streak = outgoing ? trail * (zoom - 1) * 0.035 : 0
           const radius = Math.sqrt(x * x + y * y)
@@ -252,10 +254,10 @@ export const mountStory = (root: HTMLElement) => {
           }
         }
       }
-    paths.forEach((path, i) => {
-      ctx.fillStyle = palette[i] ?? colors[0][0]
+    for (const { color, path } of layers) {
+      ctx.fillStyle = color
       ctx.fill(path)
-    })
+    }
     if (!reduced && (stage !== 7 || progress !== frame.progress)) raf = requestAnimationFrame(draw)
     else if (reduced) previousTime = 0
   }
