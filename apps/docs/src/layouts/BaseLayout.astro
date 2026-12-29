@@ -61,6 +61,7 @@ interface Props {
     href: string
     label: string
   }[]
+  contentLayout?: 'docs' | 'home'
   description: string
   noindex?: boolean
   socialImage?: string
@@ -72,6 +73,7 @@ interface Props {
 const {
   article,
   breadcrumbs = [],
+  contentLayout,
   description,
   noindex = false,
   socialImage,
@@ -268,7 +270,7 @@ const structuredData = composeJsonLd(
       }
     </script>
   </head>
-  <body class:list={[templatePreview && 'docs-template-preview']}>
+  <body data-content-layout={contentLayout} class:list={[templatePreview && 'docs-template-preview']}>
     <UIPrimitives />
     <div class="docs-loading" hidden>
       <DotStatus pattern="ripple" label="Loading page" />

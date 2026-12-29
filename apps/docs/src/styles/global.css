@@ -863,13 +863,10 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   );
 }
 
-.docs-site-content:has(.docs-shell, .home) + .docs-site-footer {
+/* The layout knows the footer spacing at render time. A :has() query over the full
+   content tree would invalidate it whenever a nested control changes visibility. */
+body[data-content-layout] > .docs-site-footer {
   margin-top: 0;
-}
-
-/* Template pages end with their resource links, so the footer only needs a short gap. */
-.docs-site-content:has(.docs-template-resources) + .docs-site-footer {
-  margin-top: clamp(1.5rem, 4vw, 3rem);
 }
 
 .docs-shell__wash {
@@ -1432,7 +1429,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 }
 
 @media (max-width: 24rem) {
-  body:has(.docs-shell) {
+  body[data-content-layout="docs"] {
     container: docs-viewport / inline-size;
   }
 }

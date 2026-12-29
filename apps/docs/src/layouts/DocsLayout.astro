@@ -38,7 +38,7 @@ if (currentPath === '/changelog') navigationLabel = 'Changelog'
 const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavigation) && pageNavigation.length >= 3)
 ---
 
-<BaseLayout skipTargetId="docs-main-content" breadcrumbs={getDocsBreadcrumbs(currentPath, breadcrumbLabel ?? title, breadcrumbs)} description={description} title={title}>
+<BaseLayout contentLayout="docs" skipTargetId="docs-main-content" breadcrumbs={getDocsBreadcrumbs(currentPath, breadcrumbLabel ?? title, breadcrumbs)} description={description} title={title}>
   <div class="docs-shell" data-page-rail={reservesPageRail ? 'reserved' : undefined}>
     <div class="docs-shell__wash" aria-hidden="true"></div>
     <aside
