@@ -1346,11 +1346,17 @@ export const useSelect = ({
         ...event,
         target: field,
         currentTarget: field,
-        preventDefault: () => { event.preventDefault(); },
-        stopPropagation: () => { event.stopPropagation(); },
+        preventDefault: () => {
+          event.preventDefault()
+        },
+        stopPropagation: () => {
+          event.stopPropagation()
+        },
         isDefaultPrevented: () => event.isDefaultPrevented(),
         isPropagationStopped: () => event.isPropagationStopped(),
-        persist: () => { event.persist(); }
+        persist: () => {
+          event.persist()
+        }
       })
     },
     ref: rootRef as Ref<HTMLDivElement>
