@@ -4406,7 +4406,7 @@ describe('v6 selection visuals', () => {
       borderRadius: theme.radii.md,
       maxWidth: '100%'
     })
-    expect(readProp(tabList, 'contentContainerStyle')).toEqual({ gap: 4, padding: 4 })
+    expect(readProp(tabList, 'contentContainerStyle')).toEqual({ flexGrow: 0, gap: 4, padding: 4 })
     const [selected, idle] = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'tab')
 
     if (!selected || !idle) throw new Error('Expected two tabs.')

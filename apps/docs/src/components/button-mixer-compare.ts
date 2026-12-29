@@ -49,7 +49,9 @@ export function setupComparison(root: HTMLElement, refresh: () => void) {
     if (pinned) pin()
     else pin(gallery.find(item => item.design.label !== current?.design.label))
   })
-  root.querySelector('[data-pin-current]')?.addEventListener('click', () => { pin(current); })
+  root.querySelector('[data-pin-current]')?.addEventListener('click', () => {
+    pin(current)
+  })
   for (const action of root.querySelectorAll<HTMLButtonElement>('[data-compare-gallery]')) {
     action.addEventListener('click', () => {
       const item = gallery[Number(action.dataset.compareGallery)]
