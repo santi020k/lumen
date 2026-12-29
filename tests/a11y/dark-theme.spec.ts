@@ -152,6 +152,7 @@ const getDarkThemeAccessibilityReport = async (page: Page, sectionIndex: number 
 
       const style = window.getComputedStyle(element)
       const rect = element.getBoundingClientRect()
+      if (rect.width <= 1 && rect.height <= 1 && style.clipPath === 'inset(50%)') return false
 
       return (
         rect.width > 0 &&
@@ -265,7 +266,29 @@ const getDarkThemeAccessibilityReport = async (page: Page, sectionIndex: number 
       if (!foreground) continue
 
       const blendedForeground = foreground[3] < 1 ? blend(foreground, background) : foreground
-      const contrast = contrastRatio(blendedForeground, background)
+      let contrast = contrastRatio(blendedForeground, background)
+      const button = element.closest('button')
+      const image = button && window.getComputedStyle(button).backgroundImage
+      if (image?.startsWith('linear-gradient(')) {
+        const stops = Array.from(image.matchAll(/rgba?\([^)]+\)/gu), match => parseRgb(match[0]))
+        const [start, end] = stops
+        if (stops.length === 2 && start && end) {
+          // Sample the rendered fill, including both ends, instead of the page behind it.
+          contrast = Math.min(
+            ...Array.from({ length: 21 }, (_, i) => {
+              const t = i / 20
+              const fill: Rgb = [
+                start[0] * (1 - t) + end[0] * t,
+                start[1] * (1 - t) + end[1] * t,
+                start[2] * (1 - t) + end[2] * t,
+                start[3] * (1 - t) + end[3] * t
+              ]
+              const surface = blend(fill, background)
+              return contrastRatio(blend(foreground, surface), surface)
+            })
+          )
+        }
+      }
       const threshold = getTextThreshold(element)
 
       if (contrast < threshold) {
@@ -318,13 +341,13 @@ const getDarkThemeAccessibilityReport = async (page: Page, sectionIndex: number 
 
     const focusFailures: FocusFailure[] = []
     const focusable = [...root.querySelectorAll<HTMLElement>(focusableSelectors.join(','))]
-      .filter(element => !shouldSkipElement(element))
+      .filter(element => !element.closest('[inert]') && !shouldSkipElement(element))
       .slice(0, 36)
 
     const focusableSelector = focusableSelectors.map(selector => selector.replace(/^(header|main) /, '')).join(',')
 
-    const getRing = (target: Element) => {
-      const style = window.getComputedStyle(target)
+    const getRing = (target: Element, pseudo?: string) => {
+      const style = window.getComputedStyle(target, pseudo)
       const outline =
         style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) >= 2
           ? `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor} ${style.outlineOffset}`
@@ -354,7 +377,8 @@ const getDarkThemeAccessibilityReport = async (page: Page, sectionIndex: number 
     for (const element of focusable) {
       const wrappers = getOwnWrappers(element)
       // Wrappers hold no other listed control, so the previously focused one can't style them.
-      const restingRings = wrappers.map(getRing)
+      const restingRings = wrappers.map(wrapper => getRing(wrapper))
+      const restingOverlay = getRing(element, '::after').outline
 
       element.focus()
 
@@ -369,7 +393,17 @@ const getDarkThemeAccessibilityReport = async (page: Page, sectionIndex: number 
         )
       })
 
-      if (ring.outline === 'none' && ring.shadow === 'none' && !hasWrapperRing) {
+      const after = window.getComputedStyle(element, '::after')
+      const overlay = getRing(element, '::after').outline
+      const hasOverlayRing =
+        after.content !== 'none' &&
+        after.position === 'absolute' &&
+        after.display !== 'none' &&
+        after.visibility === 'visible' &&
+        Number(after.opacity) > 0 &&
+        overlay !== 'none' &&
+        overlay !== restingOverlay
+      if (ring.outline === 'none' && ring.shadow === 'none' && !hasWrapperRing && !hasOverlayRing) {
         focusFailures.push({
           selector: getSelector(element),
           tag: element.tagName.toLowerCase()

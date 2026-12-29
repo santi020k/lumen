@@ -63,6 +63,20 @@ test('Tour.astro marks the dialog popover with an accessible label and tabindex=
   expect(source).toContain('role="dialog"')
 })
 
+test('positions the tour above a target near the bottom right corner', () => {
+  const { opener, popover } = tourFixture()
+  const target = document.getElementById('step-target')
+  if (!target) throw new Error('Missing step target')
+  vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(window.innerWidth - 30, window.innerHeight - 40, 20, 30)
+  )
+  vi.spyOn(popover, 'offsetWidth', 'get').mockReturnValue(260)
+  vi.spyOn(popover, 'offsetHeight', 'get').mockReturnValue(120)
+  opener.click()
+  expect(popover.style.top).toBe(`${window.innerHeight - 168}px`)
+  expect(popover.style.left).toBe(`${window.innerWidth - 268}px`)
+})
+
 test('opens via opener with colon ID, moves focus across steps, and restores focus on Escape', () => {
   const { opener, root, steps } = tourFixture('tour:1')
   const firstStepClose = steps[0]?.querySelector<HTMLButtonElement>('[data-ui-tour-close]')

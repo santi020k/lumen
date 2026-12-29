@@ -373,6 +373,8 @@ test('dashboard periods and portfolio categories update the visible content', as
   await expect(page.getByRole('columnheader', { name: 'Amount' })).toHaveAttribute('data-numeric', 'true')
   await expect(page.locator('[data-order-status="Shipped"] td[data-numeric="true"]')).toBeVisible()
   await page.getByRole('navigation', { name: 'Template previews' }).getByRole('link', { name: 'Portfolio' }).click()
+  await page.waitForLoadState('load')
+  await expect(page.locator('[data-starter-share]')).toHaveAttribute('data-copy-value', /.+/)
   const projectFilters = page.getByRole('group', { name: 'Filter projects' })
   await projectFilters.getByRole('radio', { name: 'Product', exact: true }).check()
   await expect(page.locator('[data-project-category]:visible')).toHaveCount(2)
@@ -708,6 +710,7 @@ test('the mode toggle reveals the new mode as a circle from the toggle', async (
   const toggle = page.getByRole('button', { name: 'Switch to dark mode' })
   await expect(toggle).toBeVisible()
 
+  await expect(toggle).toHaveAttribute('data-ui-bound', 'true')
   const reveal = await toggle.evaluate(button => {
     const root = document.documentElement
 

@@ -531,6 +531,15 @@ const initial = {
     border-color: transparent;
   }
 
+  /* Keep the last select menu above the preview and outside the animated disclosure. */
+  :global(.form-playground .fp-options[open]:focus-within) {
+    z-index: 2;
+  }
+
+  :global(.form-playground .fp-options[open]::details-content) {
+    overflow: visible;
+  }
+
   :global(.form-playground .fp-options[open] > summary) {
     margin-block-end: 0.25rem;
   }

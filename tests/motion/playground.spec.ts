@@ -5,6 +5,8 @@ import { expect, test } from '@playwright/test'
 import { chooseMotionOption } from './playground-controls.js'
 
 const route = '/docs/motion-playground'
+const disclosureSelector =
+  '[data-motion-playground] [data-ui-collapsible]:has(> summary:text-is("What happens in older browsers?"))'
 const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
   'axe-core/axe.min.js'
 )
@@ -126,13 +128,13 @@ test('save feedback announces completion without losing the button focus', async
 
 test('native disclosures and dialogs keep their keyboard behavior', async ({ page }) => {
   await page.goto(route)
-  const summary = page.locator('[data-motion-playground] [data-ui-collapsible] > summary')
+  const summary = page.locator(`${disclosureSelector} > summary`)
   await summary.focus()
   await page.keyboard.press('Enter')
-  await expect(page.locator('[data-motion-playground] [data-ui-collapsible]')).toHaveAttribute('open', '')
+  await expect(page.locator(disclosureSelector)).toHaveAttribute('open', '')
   await expect(page.getByText('The content opens immediately.', { exact: false }).first()).toBeVisible()
   await page.keyboard.press('Enter')
-  await expect(page.locator('[data-motion-playground] [data-ui-collapsible]')).not.toHaveAttribute('open')
+  await expect(page.locator(disclosureSelector)).not.toHaveAttribute('open')
   const trigger = page.getByRole('button', { name: 'Open dialog' })
   await trigger.click()
   await expect(page.getByRole('dialog', { name: 'Review the transition' })).toBeVisible()
@@ -151,11 +153,9 @@ test('system and local reduced motion skip presence and disclosure animation', a
   await expect(root.locator('[data-motion-preference-status]')).toContainText('Your system requests reduced motion')
   await page.getByRole('button', { name: 'Replay entrance' }).click()
   expect(await page.locator('[data-motion-sample]').evaluate(element => element.getAnimations().length)).toBe(0)
-  await page.locator('[data-motion-playground] [data-ui-collapsible] > summary').click()
+  await page.locator(`${disclosureSelector} > summary`).click()
   expect(
-    await page
-      .locator('[data-motion-playground] [data-ui-collapsible]')
-      .evaluate(element => element.getAnimations({ subtree: true }).length)
+    await page.locator(disclosureSelector).evaluate(element => element.getAnimations({ subtree: true }).length)
   ).toBe(0)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(root).toHaveAttribute('data-ui-motion', 'expressive')
@@ -253,12 +253,12 @@ test('native preferences and disclosure content remain usable without JavaScript
   await expect(preference).toHaveValue('system')
   await preference.selectOption('calm')
   await expect(preference).toHaveValue('calm')
-  const summary = page.locator('[data-motion-playground] [data-ui-collapsible] > summary')
+  const summary = page.locator(`${disclosureSelector} > summary`)
   await summary.click()
-  await expect(page.locator('[data-motion-playground] [data-ui-collapsible]')).toHaveAttribute('open', '')
-  await expect(page.locator('[data-motion-playground] [data-ui-collapsible] > p')).toBeVisible()
+  await expect(page.locator(disclosureSelector)).toHaveAttribute('open', '')
+  await expect(page.locator(`${disclosureSelector} > p`)).toBeVisible()
   await summary.click()
-  await expect(page.locator('[data-motion-playground] [data-ui-collapsible]')).not.toHaveAttribute('open')
+  await expect(page.locator(disclosureSelector)).not.toHaveAttribute('open')
   await context.close()
 })
 
@@ -319,7 +319,7 @@ test('local reduction also works on the motion component itself', async ({ page 
 test('supporting browsers interpolate disclosure height in both directions', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto(route)
-  const disclosure = page.locator('[data-motion-playground] [data-ui-collapsible]')
+  const disclosure = page.locator(disclosureSelector)
   const supported = await page.evaluate(
     () => CSS.supports('interpolate-size', 'allow-keywords') && CSS.supports('selector(details::details-content)')
   )

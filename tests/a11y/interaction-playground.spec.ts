@@ -191,7 +191,6 @@ test('form appearance and states update the actual controls and the Astro exampl
 
   const state = options.getByRole('combobox', { name: 'State', exact: true })
   const choose = async (name: string) => {
-    await state.scrollIntoViewIfNeeded()
     await state.press('Enter')
     await page.getByRole('option', { name, exact: true }).click()
   }

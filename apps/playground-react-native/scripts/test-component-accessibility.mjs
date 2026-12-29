@@ -199,6 +199,8 @@ try {
   await toggleCard.getByRole('button', { name: 'Expand and compare' }).click()
   await expect(sampleToggle).toHaveCount(2)
   await toggleCard.getByRole('button', { name: 'Reset Toggle' }).click()
+  await expect(sampleToggle.and(page.locator('[aria-checked="true"]'))).toHaveCount(2)
+  await toggleCard.getByRole('button', { name: 'Collapse' }).click()
   await expect(sampleToggle).toHaveAttribute('aria-checked', 'true')
   await expect(toggleCard.getByRole('button', { name: 'Toggle style: Standard, 1 of 3' })).toBeVisible()
   await expect(toggleCard).toBeVisible()

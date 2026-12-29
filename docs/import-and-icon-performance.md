@@ -115,6 +115,28 @@ Shared component styles and the Dots theme also ship in the starter previews. Th
 remains 132,036 bytes. The other 1,085 pages keep their previous limits, including the dashboard
 starter. The mobile Lighthouse limits are unchanged.
 
+## Route and subscribe-form sizes in 7.2
+
+The 7.2 Button adds composable motion effects, fills and variants. Dialog adds layout
+and transition styles. These shared styles also reach the selective subscribe forms.
+The table compares gzip bytes from the 7.1 Astro fixtures and the packed forms above
+with `fea367263` on Node 22.23.5. The affected limits add 5%, rounded up to 50 bytes.
+
+| Fixture                 | 7.1 gzip | 7.2 gzip | Old limit | New limit |
+| ----------------------- | -------: | -------: | --------: | --------: |
+| Static CSS              |    9,574 |   11,422 |     9,600 |    12,000 |
+| Static runtime CSS      |    9,685 |   11,533 |    10,100 |    12,150 |
+| Dialog CSS              |   13,319 |   17,831 |    13,400 |    18,750 |
+| React subscribe form    |   74,429 |   76,928 |    75,000 |    80,800 |
+| Elements subscribe form |   22,719 |   25,061 |    23,900 |    26,350 |
+
+Run `pnpm run measure:route-delivery` and `pnpm run measure:subscribe-form` to repeat.
+For 7.1 route measurements, set `LUMEN_DELIVERY_ASTRO_DIR=apps/figma-plugin/node_modules/lumen-astro-v7-1`
+and `LUMEN_DELIVERY_LABEL=lumen-7.1.0`. React still traverses 44 modules and Elements 39.
+Route JavaScript limits and the 45-module ceiling are unchanged. The forms route now
+loads the separate field description controller alongside validation, so standalone
+fields can associate hints and errors without loading form submission code.
+
 ## December 26, 2026 Astro route delivery
 
 The same six cold Chromium fixtures ran against the installed 7.0.0 Astro and Core packages and

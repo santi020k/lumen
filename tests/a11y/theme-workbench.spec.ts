@@ -166,12 +166,13 @@ test('appearance gallery compares every scoped Lumen theme in light and dark', a
   await expect(studio).toHaveCSS('--canvas', '0 0% 4%')
   await expect(studio).toHaveCSS('--ui-density-control-height', '2rem')
 
-  // Aura's dark tile paints its publish action with the light-stop gradient over the solid brand.
+  // Aura's dark tile paints its progress bar with the light-stop gradient over the solid brand.
   const aura = gallery.locator('li[data-lumen-preset="aura"]')
   await expect(aura.getByRole('heading', { level: 3, name: 'Aura' })).toBeVisible()
   await expect(aura).toHaveCSS('--canvas', '246 30% 6%')
-  await expect(aura.locator('.ui-button--default')).toHaveCSS('background-image', /^linear-gradient\(/u)
-  await expect(aura.locator('.ui-button--default')).toHaveCSS('background-color', 'rgb(147, 145, 247)')
+  await expect(aura.getByRole('button', { name: 'Publish' })).toHaveCSS('background-color', 'rgb(92, 204, 152)')
+  await expect(aura.locator('.ui-progress__bar')).toHaveCSS('background-image', /^linear-gradient\(/u)
+  await expect(aura.locator('.ui-progress__bar')).toHaveCSS('background-color', 'rgb(147, 145, 247)')
 })
 
 test('the theme workspace keeps edits across motion changes and restores its sample tasks', async ({ page }) => {

@@ -326,7 +326,7 @@ test('catalog and component headings keep artwork out of the title and show cate
   await page.goto('/docs/components')
   const navigation = page.locator('#navigation')
 
-  await expect(navigation.getByRole('heading', { name: 'Navigation' })).toBeVisible()
+  await expect(navigation.getByRole('heading', { name: 'Navigation', level: 2 })).toBeVisible()
   await expect(page.locator('.components-section__heading .ui-dot-illustration')).toHaveCount(0)
   const count = navigation.locator('[data-category-count]')
   await expect(count).toHaveText(String(await navigation.locator('[data-component-card]').count()))

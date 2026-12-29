@@ -23,11 +23,16 @@ test('the curved section follows scrolling in both directions and holds a static
   await position(-0.1)
   const supported = await page.evaluate(() => CSS.supports('animation-timeline: view()'))
   if (supported) {
-    await expect.poll(radius).toMatch(/^50% 96px$/u)
+    // On short previews the 3rem overlap already puts the curve inside its animation range.
+    await expect.poll(radius).toMatch(/^50% [\d.]+px$/u)
+    const initial = await radius()
+    const depth = (value: string) => Number.parseFloat(value.slice(4))
+    expect(depth(initial)).toBeGreaterThan(0)
+    expect(depth(initial)).toBeLessThanOrEqual(96)
     await position(0.9)
-    await expect.poll(radius).not.toEqual('50% 96px')
+    await expect.poll(async () => depth(await radius())).toBeLessThan(depth(initial))
     await position(-0.1)
-    await expect.poll(radius).toBe('50% 96px')
+    await expect.poll(radius).toBe(initial)
   }
   await position(0.6)
   const offset = () =>

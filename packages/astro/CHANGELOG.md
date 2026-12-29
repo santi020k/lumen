@@ -30,6 +30,8 @@
 
 ### Patch Changes
 
+- Keep Tour actions in reach when the target sits near the bottom or right edge of the viewport.
+
 - Respect reduced motion on portraits and cover images, improve feedback on form controls and keep dashboard figures aligned on narrow screens.
 
 - Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.

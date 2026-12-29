@@ -79,7 +79,7 @@ const testCli = !requestedPackages || requestedPackages.has('@santi020k/lumen')
 const reactDependencies = ['react@19.2.3', 'react-dom@19.2.3']
 
 const consumerDependencies = subscribeOnly
-  ? reactDependencies
+  ? [...reactDependencies, 'typescript@6.0.3']
   : [
       ...reactDependencies,
       '@hookform/resolvers@5.9.1',

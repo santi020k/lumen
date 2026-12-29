@@ -2207,7 +2207,7 @@ behaviorTest(
     const preview = page.locator('.component-doc-preview')
     const opener = preview.getByRole('button', { name: 'Rename project' })
     const dialog = preview.locator('dialog')
-    const name = dialog.getByLabel('Project name', { exact: true })
+    const name = dialog.getByRole('textbox', { name: 'Project name', exact: true })
     const summary = dialog.locator('[data-ui-error-summary]')
     const submit = dialog.getByRole('button', { name: 'Rename', exact: true })
 

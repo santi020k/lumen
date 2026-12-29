@@ -81,8 +81,12 @@ test('filled amounts past 15 digits report overflow instead of truncating silent
 
 test('searchable selects separate empty catalogs from no matches and submit option values', async ({ page }) => {
   const { form, amount, city, tag, submission } = await openCompatibility(page)
-  const cityRoot = form.locator('[data-ui-combobox]').filter({ has: city })
-  const tagRoot = form.locator('[data-ui-combobox]').filter({ has: tag })
+  const cityRoot = form
+    .locator('[data-ui-combobox]')
+    .filter({ has: page.getByRole('combobox', { name: 'Delivery city', exact: true }) })
+  const tagRoot = form
+    .locator('[data-ui-combobox]')
+    .filter({ has: page.getByRole('combobox', { name: 'Catalog tag', exact: true }) })
 
   await expect(city).toHaveValue('Bogotá')
 
