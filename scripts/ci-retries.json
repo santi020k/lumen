@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Browser interaction contracts (interactions-1)",
+    "rerun": ["bash", "scripts/pre-push-web.sh", "interactions-1"]
+  },
+  {
+    "name": "Browser interaction contracts (interactions-2)",
+    "rerun": ["bash", "scripts/pre-push-web.sh", "interactions-2"]
+  },
+  {
+    "name": "Browser interaction contracts (frameworks)",
+    "rerun": ["bash", "scripts/pre-push-web.sh", "frameworks"]
+  },
+  {
+    "name": "Browser interaction contracts (motion)",
+    "rerun": ["bash", "scripts/pre-push-web.sh", "motion"]
+  },
+  {
+    "name": "Browser interaction contracts (coverage)",
+    "rerun": ["bash", "scripts/pre-push-web.sh", "coverage"]
+  },
+  {
+    "name": "Compose library",
+    "rerun": ["bash", "scripts/pre-push-android.sh", "packages"]
+  },
+  {
+    "name": "Compose device checks (instrumentation)",
+    "rerun": ["bash", "scripts/pre-push-android.sh", "instrumentation"]
+  },
+  {
+    "name": "Compose device checks (captures)",
+    "rerun": ["bash", "scripts/pre-push-android.sh", "captures"]
+  },
+  {
+    "name": "React Native captures",
+    "rerun": ["bash", "scripts/pre-push-react-native.sh"]
+  },
+  {
+    "name": "MCP compatibility (Node 20)",
+    "rerun": ["bash", "scripts/pre-push-web.sh", "mcp"]
+  },
+  {
+    "name": "Accessibility checks (1/2)",
+    "rerun": ["bash", "scripts/pre-push-web.sh", "accessibility-1"]
+  },
+  {
+    "name": "Accessibility checks (2/2)",
+    "rerun": ["bash", "scripts/pre-push-web.sh", "accessibility-2"]
+  }
+]

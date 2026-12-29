@@ -180,6 +180,10 @@ hooks:
           - scripts/pre-push.test.mjs
       - name: "Check Rust formatting, shared code and dependency advisories"
         run: [bash, scripts/pre-push-rust.sh, preflight]
+      # Clippy and minimum Rust versions fail fastest, so they report before the Swift and
+      # workspace checks. The Rust tests run later beside Node compatibility.
+      - name: Lint Rust crates and check their minimum Rust versions
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-rust.sh, lint]
       - name: Run Swift package and consumer tests on macOS
         run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, swift-package]
       - name: Validate the complete workspace or restore its validated build
@@ -216,14 +220,14 @@ hooks:
             pnpm --filter @santi020k/lumen-dots-site run build
             pnpm run check:dots-performance
             exit "$docs_status"
-      - name: Check Rust crates and Node compatibility in parallel
+      - name: Test and package Rust crates and check Node compatibility in parallel
         run:
           [
             node,
             scripts/pre-push.mjs,
             --parallel,
             scripts/pre-push-rust.sh,
-            crates,
+            tests,
             --and,
             scripts/pre-push-web.sh,
             compatibility,

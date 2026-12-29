@@ -26,14 +26,29 @@ function pushRecord() {
   if (input.isFile() && input.size <= 65536) return readFileSync(0, 'utf8')
 }
 
+// Members come from quality.yml as fixed script paths and modes, so a plain join is the
+// command to rerun. Output is inherited, so nothing here repeats it.
+export const memberCommand = member => ['bash', ...member].join(' ')
+
+export function memberOutcome(member, code, signal) {
+  const command = memberCommand(member)
+  if (code === 0) return { status: 0, message: `Passed ${command}\n` }
+  const reason = signal ? `signal ${signal}` : `exit status ${code ?? 1}`
+  return {
+    status: code || 1,
+    message: `Failed ${command} with ${reason}.\nReproduce: ${command}\n`
+  }
+}
+
 function runMember(args) {
-  process.stdout.write(`Starting ${args.join(' ')}\n`)
+  process.stdout.write(`Starting ${memberCommand(args)}\n`)
   return new Promise((resolve, reject) => {
     const child = spawn('bash', args, { stdio: ['ignore', 'inherit', 'inherit'] })
     child.once('error', reject)
-    child.once('close', code => {
-      process.stdout.write(`${code === 0 ? 'Passed' : 'Failed'} ${args.join(' ')}\n`)
-      resolve(code ?? 1)
+    child.once('close', (code, signal) => {
+      const { status, message } = memberOutcome(args, code, signal)
+      ;(status ? process.stderr : process.stdout).write(message)
+      resolve(status)
     })
   })
 }
@@ -52,8 +67,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const record = pushRecord()
     process.exitCode =
       args[0] === '--parallel'
-        ? await parallelChecks(groupMembers(args.slice(1)), member =>
-            runPushStep(process.cwd(), member, process.env, () => runMember(member), record)
+        ? await parallelChecks(
+            groupMembers(args.slice(1)),
+            member => runPushStep(process.cwd(), member, process.env, () => runMember(member), record),
+            undefined,
+            { name: memberCommand }
           )
         : runPushStep(process.cwd(), args, process.env, () => run('bash', args), record)
   } else {

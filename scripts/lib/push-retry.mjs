@@ -44,11 +44,19 @@ const runtime = (script, env) => {
 // fixture data, build scripts, dependency pins and generated files remain keyed.
 // The browser motion specs run only in Playwright, which none of these native checks start.
 const browserMotionSpecs = 'tests/motion'
+const rustModes = ['lint', 'tests', 'crates']
+// These browser suites build the docs, React, Elements, Next.js smoke app and Figma plugin. None
+// of those builds, servers or specs reads the Swift tests or the Compose library sources, and no
+// JavaScript workspace depends on them. The Swift sources, the Compose phone module, the MCP
+// generator inputs and every other suite stay keyed. Recheck the reads before adding a mode.
+const nativeOnlyWebModes = ['motion', 'interactions', 'frameworks']
 
 export function independentDirectories([script, mode, ...rest]) {
   if (rest.length) return []
-  if (script === 'scripts/pre-push-rust.sh' && mode === 'crates')
+  if (script === 'scripts/pre-push-rust.sh' && rustModes.includes(mode))
     return ['packages/swift/Sources', 'packages/swift/Tests', 'packages/compose/src', browserMotionSpecs]
+  if (script === 'scripts/pre-push-web.sh' && nativeOnlyWebModes.includes(mode))
+    return ['packages/swift/Tests', 'packages/compose/src']
   if (script === 'scripts/pre-push-apple.sh' && mode === 'swift-package')
     return [
       'packages/dioxus/src',
@@ -68,6 +76,22 @@ export function independentDirectories([script, mode, ...rest]) {
   return []
 }
 
+// Only the advisory readiness workflow reads these files. Keep their exact paths here
+// so edits to other workflows and policy files still invalidate every pass.
+export function sourceInputs(args) {
+  const independent = independentDirectories(args)
+  if (!independent.length) return {}
+  return {
+    independent,
+    independentFiles: [
+      '.github/workflows/release-readiness.yml',
+      'quality-readiness.json',
+      'scripts/ci-retries.json',
+      'docs/release-readiness.md'
+    ]
+  }
+}
+
 export function runPushStep(cwd, args, env, run, record) {
   const directory = join(cwd, 'node_modules', '.cache', 'lumen', 'pre-push')
   const identity = () =>
@@ -77,7 +101,7 @@ export function runPushStep(cwd, args, env, run, record) {
       env,
       record,
       runtime: () => runtime(args[0], env),
-      independent: independentDirectories(args)
+      ...sourceInputs(args)
     })
 
   return cachedCheck({ directory, args, identity, maxAge: retryWindow }, run)

@@ -348,6 +348,7 @@ jobs:
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Install Playwright browsers
+        if: matrix.lane != 'coverage'
         uses: ./.github/actions/setup-playwright
         with:
           browsers: ${{ matrix.lane == 'motion' && 'chromium webkit' || 'chromium firefox webkit' }}
@@ -376,11 +377,12 @@ jobs:
         run: pnpm run measure:subscribe-form
 
       - name: Enforce web unit coverage
-        if: matrix.lane == 'motion'
+        if: matrix.lane == 'coverage'
         env:
           # This run owns the runner, unlike the suites Turbo schedules side by side.
           LUMEN_VITEST_MAX_WORKERS: 4
-        run: pnpm run test:web-coverage
+        # Astro tests import built Core entry points, even when the motion lane is reused.
+        run: pnpm exec turbo run build --filter=@santi020k/lumen-core && pnpm run test:web-coverage
 
       - name: Preserve browser failure diagnostics
         if: failure()

@@ -54,7 +54,14 @@ run_mode() (
       "$mcp_node" packages/mcp/scripts/smoke-package.mjs
       ;;
     coverage)
-      LUMEN_VITEST_MAX_WORKERS=4 pnpm run test:web-coverage
+      # A focused retry also works before the workspace build.
+      pnpm exec turbo run build --filter=@santi020k/lumen-core
+      # Follow the local Vitest worker limit. Only the dedicated CI runner forces four.
+      pnpm run test:web-coverage
+      ;;
+    interactions-1|interactions-2)
+      firefox_profile
+      pnpm run test:interactions --shard="${1#interactions-}/2"
       ;;
     interactions)
       firefox_profile
@@ -67,6 +74,14 @@ run_mode() (
       )
       pnpm run test:figma-plugin
       pnpm --filter @santi020k/lumen-figma-plugin run package
+      ;;
+    accessibility-1|accessibility-2)
+      pnpm run test:a11y --shard="${1#accessibility-}/2"
+      if [[ $1 == accessibility-1 ]]; then
+        for suite in editorial product-workflows portable-editorial rendered-audit; do
+          pnpm run "test:$suite" --project=chromium
+        done
+      fi
       ;;
     accessibility)
       for suite in a11y editorial product-workflows portable-editorial rendered-audit; do
@@ -81,7 +96,7 @@ run_mode() (
 )
 
 if (($# > 1)); then
-  echo "Usage: bash scripts/pre-push-web.sh [compatibility|${modes[*]}]" >&2
+  echo "Usage: bash scripts/pre-push-web.sh [compatibility|${modes[*]}|interactions-{1,2}|accessibility-{1,2}]" >&2
   exit 2
 fi
 

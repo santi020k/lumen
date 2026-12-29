@@ -25,7 +25,10 @@ if [[ ${1:-} == packages ]]; then
   pnpm run check:react-native-native-package:android
   exit 0
 fi
-[[ ${1:-} == device ]] || exit 2
+case ${1:-} in
+  device|instrumentation|captures) ;;
+  *) exit 2 ;;
+esac
 
 # Keep Gradle and adb off any personal devices or unrelated emulators. The
 # emulator and its clients use a dedicated adb server and a private AVD folder.
@@ -92,17 +95,21 @@ fi
 "$adb" shell input keyevent 224
 "$adb" shell wm dismiss-keyguard
 
-# Gradle's test worker can contact the default adb server and report success with
-# zero tests. Run each test APK on the private emulator and require a JUnit result.
-"$gradle" --no-daemon -p packages/compose assembleDebugAndroidTest
-for sources in packages/compose/src/androidTest packages/compose/*/src/androidTest; do
-  output="${sources%/src/androidTest}/build/outputs/apk/androidTest/debug"
-  package_id=$(node -p "require('./' + process.argv[1]).applicationId" "$output/output-metadata.json")
-  echo "Running $package_id on $ANDROID_SERIAL"
-  "$adb" install -r -t "$output"/*.apk
-  "$adb" shell am instrument -w "$package_id/androidx.test.runner.AndroidJUnitRunner" \
-    | node scripts/check-android-instrumentation.mjs
-done
+if [[ $1 != captures ]]; then
+  # Gradle's test worker can contact the default adb server and report success with
+  # zero tests. Run each test APK on the private emulator and require a JUnit result.
+  "$gradle" --no-daemon -p packages/compose assembleDebugAndroidTest
+  for sources in packages/compose/src/androidTest packages/compose/*/src/androidTest; do
+    output="${sources%/src/androidTest}/build/outputs/apk/androidTest/debug"
+    package_id=$(node -p "require('./' + process.argv[1]).applicationId" "$output/output-metadata.json")
+    echo "Running $package_id on $ANDROID_SERIAL"
+    "$adb" install -r -t "$output"/*.apk
+    "$adb" shell am instrument -w "$package_id/androidx.test.runner.AndroidJUnitRunner" \
+      | node scripts/check-android-instrumentation.mjs
+  done
+fi
 
-"$gradle" --no-daemon -p apps/playground-android :app:assembleDebug :app:installDebug
-bash scripts/verify-phone-captures.sh android
+if [[ $1 != instrumentation ]]; then
+  "$gradle" --no-daemon -p apps/playground-android :app:assembleDebug :app:installDebug
+  bash scripts/verify-phone-captures.sh android
+fi

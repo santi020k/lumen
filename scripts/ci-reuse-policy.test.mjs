@@ -487,6 +487,18 @@ test('a release fix to Apple reporting or local hooks keeps unrelated hosted suc
     '.github/scripts/apple-capture-evidence.mjs',
     '.github/scripts/apple-capture-evidence.test.mjs',
     'scripts/check-release-workflows.test.mjs',
+    'scripts/pre-push.mjs',
+    'scripts/lib/parallel-hooks.mjs',
+    'scripts/lib/push-retry.mjs',
+    'scripts/pre-push-rust.sh',
+    'scripts/pre-push-android.sh',
+    'scripts/pre-push-react-native.sh',
+    'scripts/ci-retries.json',
+    'quality-readiness.json',
+    'scripts/quality-pilots.test.mjs',
+    'scripts/pilot-release-readiness.mjs',
+    'docs/release-readiness.md',
+    '.github/workflows/release-readiness.yml',
     'scripts/pre-push-apple.sh',
     'scripts/pre-push-web.sh',
     'scripts/pre-push.test.mjs'
@@ -578,7 +590,9 @@ test('matrix retries isolate failed lanes and respect shared and lane-specific i
   const failed = await selected(ci, ['tests/frameworks/list-box.spec.ts'], 'Browser interaction contracts (motion)')
   assert.deepEqual(lanes(failed, browser), ['frameworks', 'motion'])
   const shared = await selected(ci, ['pnpm-lock.yaml'])
-  assert.deepEqual(lanes(shared, browser), ['interactions-1', 'interactions-2', 'frameworks', 'motion'])
+  assert.deepEqual(lanes(shared, browser), ['interactions-1', 'interactions-2', 'frameworks', 'motion', 'coverage'])
+  const coverage = await selected(ci, [], 'Browser interaction contracts (coverage)')
+  assert.deepEqual(lanes(coverage, browser), ['coverage'])
   const watch = await selected(apple, [], 'Run Apple watch')
   assert.deepEqual(lanes(watch, 'swift-checks'), ['watch'])
   const examples = await selected(gpui, [], 'GPUI example (showcase)')

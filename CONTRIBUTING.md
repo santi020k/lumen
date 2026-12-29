@@ -152,18 +152,31 @@ test, web coverage, interactions, framework and Figma checks, and accessibility 
 tests each have a separate step. Use `quality ci plan` to find the number for
 `quality ci local --step N`. A retry of the same push can reuse the steps that passed.
 
-The pre-push hook pairs Rust crates with Node compatibility, then Android packages with
-Apple Watch tests. Each pair finishes before the next step. Capture jobs stay separate.
-The helper in `scripts/lib/parallel-hooks.mjs` comes from Quality's
-`quality hooks parallel-helper` command. It is checked in so the pinned 5.1 CLI can use it.
+Rust runs in three phases. The preflight checks formatting, shared code and advisories. Right
+after it, `bash scripts/pre-push-rust.sh lint` runs Clippy and the minimum Rust version checks,
+before the Swift and workspace steps. Later, `bash scripts/pre-push-rust.sh tests` runs the
+tests, documentation, target checks, feature sizes and packaging. `crates` still runs lint and
+then tests. A failed Cargo command prints its crate, script line, exit status and a
+`(cd … && cargo …)` command to rerun it, without the environment.
+
+The pre-push hook pairs the Rust tests with Node compatibility, then Android packages with
+Apple Watch tests. Each pair finishes before the next step. Capture jobs stay separate. A
+failed member prints its exit status and the `bash …` command that reruns it, and the group
+ends with a summary naming every failed member. The helper in
+`scripts/lib/parallel-hooks.mjs` comes from Quality's `quality hooks parallel-helper`
+command. It is checked in so the pinned 5.1 CLI can use it.
 
 A single verified fast-forward or new branch push can reuse successful checks for four
 hours in the same worktree. A new branch must match Git's update record and the clean
 checkout. Multiple refs, manual runs, failed checks and uncertain inputs get fresh checks.
-The command, runtime settings and push base (or new branch) must match. Only the Rust
-crates, Swift package and Android package checks can reuse results across commits.
-Each includes every tracked path except the browser motion tests and unrelated platform directories listed in
-`scripts/lib/push-retry.mjs`. Review those lists when adding cross-platform dependencies.
+The command, runtime settings and push base (or new branch) must match. Rust lint and tests
+keep separate records. Only the Rust lint and test phases, the Swift package and Android package
+checks, and the motion, interaction and framework web suites can reuse results across commits.
+These checks exclude four files used only for the advisory readiness report. The native checks
+also exclude the browser motion tests and unrelated platform directories. The three web suites
+also exclude `packages/swift/Tests` and `packages/compose/src`. Other web suites always use the
+exact revision. Review the lists in `scripts/lib/push-retry.mjs` and the tests in
+`scripts/pre-push.test.mjs` when adding cross-platform dependencies.
 
 Dependency setup, release checks, Rust advisory checks, visual baseline comparison, deployment
 preparation and performance budgets run on every push. GitHub still runs its full selected checks.

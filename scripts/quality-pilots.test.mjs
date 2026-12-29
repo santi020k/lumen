@@ -179,7 +179,7 @@ test('Quality reproduces the failing mobile site or Apple capture group locally'
     const job = apple.find(entry => entry.name === `Apple capture group ${index}`)
     assert.deepEqual(job.rerun, ['bash', 'scripts/pre-push-apple.sh', 'capture-group', index])
   }
-  // Quality treats every named job as mandatory. Only the aggregate knows which lanes ran.
+  // Only the aggregate knows which lanes ran. Keep conditional jobs out of the release gate.
   const ci = jobs('.github/workflows/ci.yml')
   assert.ok(!ci.some(job => job.name.startsWith('Browser interaction contracts')))
   assert.deepEqual(ci.find(job => job.name === 'Build and validate (22.x)').rerun, ['quality', 'ci', 'local'])
@@ -209,6 +209,8 @@ test('readiness reports follow every policy workflow without becoming a gate', a
   assert.doesNotMatch(readiness, /ref: \$\{\{[^}]*(?:head_sha|head_branch|head\.sha|steps\.pr)/u)
 
   assert.match(readiness, /sparse-checkout: \|\n\s+\.quality-version\n\s+quality-readiness\.json\n/u)
+
+  assert.match(readiness, /quality-readiness\.json\n\s+scripts\/ci-retries\.json\n/u)
 
   assert.match(readiness, /persist-credentials: false/u)
 
@@ -445,5 +447,68 @@ test('continuous validation runs these pilot regressions', () => {
   // Editing the readiness workflow or policy reruns these tests without rebuilding the docs.
   for (const input of ['.github/', 'scripts/', 'quality-readiness.json', 'quality-validation.json']) {
     assert.ok(graph.nodes['ci-contract-tests'].inputs.includes(input) || graph.global_inputs.includes(input), input)
+  }
+})
+
+test('every conditional CI job has a trusted local reproduction command', async () => {
+  const { jobs } = JSON.parse(await read('scripts/incremental-ci.json'))
+  const lanes = JSON.parse(await read('scripts/ci-retries.json'))
+  const names = Object.values(jobs)
+    .filter(job => !job.steps)
+    .flatMap(job => (job.lanes ? Object.values(job.lanes).map(lane => lane.name) : [job.name]))
+  assert.deepEqual(lanes.map(lane => lane.name).sort(), names.sort())
+  for (const { rerun } of lanes) {
+    assert.equal(rerun[0], 'bash')
+    assert.match(rerun[1], /^scripts\/pre-push-[a-z-]+\.sh$/u)
+    assert.ok(rerun.length === 2 || (rerun.length === 3 && /^[a-z0-9-]+$/u.test(rerun[2])))
+    const source = await read(rerun[1])
+    if (rerun[2]) assert.ok(source.includes(rerun[2]), rerun[2])
+  }
+})
+
+test('readiness keeps the pinned gate and reports only trusted commands for failed lanes', async () => {
+  const doctor = stepScript(readiness, 'Check readiness')
+  const summary = stepScript(readiness, 'Write summary')
+  const fixture = `
+    mkdir -p "$RUNNER_TEMP/scripts"
+    cp quality-readiness.json "$RUNNER_TEMP/"
+    cp scripts/ci-retries.json "$RUNNER_TEMP/scripts/"
+    cd "$RUNNER_TEMP"
+    printf '%s\\n' "$VERSION" > .quality-version
+    quality() {
+      if [[ "$1" == release ]]; then
+        [[ "$*" == 'release doctor --pr 42 --format json' ]] || return 2
+        echo '{}'
+      else
+        [[ "$*" == 'ci diagnose --pr 42 --format json --policy '* ]] || return 2
+        cp "$8" selected.json
+        echo '{"workflows":{".github/workflows/ci.yml":{"diagnosis":{"upstream":[{"name":"Browser interaction contracts (motion)","reproduce":["untrusted"]},{"name":"evil"},{"name":"Accessibility checks (2/2)"}]}}}}'
+      fi
+      return 1
+    }
+  `
+  for (const version of ['5.1.0', '5.4.0']) {
+    const result = await runStep(
+      [fixture, doctor, summary, 'cat selected.json', 'cat "$GITHUB_STEP_SUMMARY" >&2'].join('\n'),
+      { VERSION: version, GITHUB_REPOSITORY: 'owner/repo', PR: '42', HEAD_SHA: sha },
+      { output: sha }
+    )
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.outputs.ready, 'false')
+    const selected = JSON.parse(result.stdout.slice(result.stdout.indexOf('[')))
+    const jobs = selected.find(entry => entry.workflow.name === 'CI').jobs
+    const gate = jobs.find(job => job.name === 'Build and validate (22.x)')
+    const motion = 'Browser interaction contracts (motion)'
+    assert.equal(gate.needs.includes(motion), version === '5.4.0')
+    if (version === '5.1.0') assert.deepEqual(selected, policies)
+    else {
+      const lane = jobs.find(job => job.name === motion)
+      assert.equal(lane.required, false)
+      assert.deepEqual(lane.rerun, ['bash', 'scripts/pre-push-web.sh', 'motion'])
+    }
+    const advice = result.stderr.split('<details>')[0]
+    assert.match(advice, /bash scripts\/pre-push-web\.sh motion/u)
+    assert.match(advice, /bash scripts\/pre-push-web\.sh accessibility-2/u)
+    assert.doesNotMatch(advice, /untrusted|evil|accessibility-1/u)
   }
 })

@@ -99,6 +99,7 @@ jobs:
           sparse-checkout: |
             .quality-version
             quality-readiness.json
+            scripts/ci-retries.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
@@ -133,8 +134,20 @@ jobs:
           ready=false
           if [[ "$status" -eq 0 ]]; then ready=true; fi
           if [[ "$ready" == 'false' ]]; then
-            # Diagnosis separates the first failing job from the jobs that only failed because of it.
-            quality ci diagnose --pr "$PR" --format json > "$out/diagnose.json" || true
+            # Only diagnosis needs conditional jobs. Older Quality CLIs treat every listed job as mandatory.
+            policy=quality-readiness.json
+            if [[ "$(<.quality-version)" != 5.[0-3].* ]]; then
+              policy="$RUNNER_TEMP/diagnosis-policy.json"
+              jq --slurpfile lanes scripts/ci-retries.json '
+                (.[] | select(.workflow.path == ".github/workflows/ci.yml") | .jobs) |=
+                  (map(if .name == "Build and validate (22.x)" then .needs += ($lanes[0] | map(.name)) else . end)
+                   + ($lanes[0] | map(. + {required: false, needs: ["Fast repository checks / pnpm CI"]})))
+              ' quality-readiness.json > "$policy"
+            fi
+            quality ci diagnose --pr "$PR" --format json --policy "$policy" > "$out/diagnose.json" || {
+              status=$?
+              if [[ "$status" -ne 1 ]]; then exit "$status"; fi
+            }
           fi
           # The PR may have advanced between the first lookup and the doctor command.
           current="$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json headRefOid,state --jq 'select(.state == "OPEN") | .headRefOid')"
@@ -185,6 +198,15 @@ jobs:
             fi
             echo 'Advisory only. Release approvals, required checks and publication gates are unchanged.'
             echo
+            # Display only commands from the trusted checkout. Never execute a value from the report.
+            if [[ -s "$out/diagnose.json" ]]; then
+              jq -r --slurpfile lanes scripts/ci-retries.json '
+                .workflows[".github/workflows/ci.yml"].diagnosis.upstream[]? as $failure
+                | $lanes[0][] | select(.name == $failure.name)
+                | "- Reproduce **\(.name)** locally with `\(.rerun | join(" "))`"
+              ' "$out/diagnose.json"
+              echo
+            fi
             section 'Doctor report' "$out/doctor.json"
             section 'Diagnosis' "$out/diagnose.json"
           } >> "$GITHUB_STEP_SUMMARY"

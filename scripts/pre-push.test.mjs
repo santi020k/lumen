@@ -1,3 +1,4 @@
+// cspell:words RUSTDOCFLAGS
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -9,8 +10,8 @@ import { isDeepStrictEqual } from 'node:util'
 
 import { captureShard } from '../.github/scripts/apple-capture-shard.mjs'
 import { pushKey } from './lib/parallel-hooks.mjs'
-import { independentDirectories, runPushStep } from './lib/push-retry.mjs'
-import { groupMembers, workspaceCommand } from './pre-push.mjs'
+import { independentDirectories, runPushStep, sourceInputs } from './lib/push-retry.mjs'
+import { groupMembers, memberCommand, memberOutcome, workspaceCommand } from './pre-push.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const read = path => readFileSync(resolve(root, path), 'utf8')
@@ -32,6 +33,7 @@ const quickStep = ['sh', '-ec', 'pnpm run check:format && pnpm run lint:spell']
 const installStep = ['pnpm', 'install', '--frozen-lockfile']
 // The order of `bash scripts/pre-push-web.sh` with no mode, and of its hook steps.
 const webModes = ['motion', 'mcp', 'coverage', 'interactions', 'frameworks', 'accessibility']
+const nativeOnlyWebModes = ['motion', 'interactions', 'frameworks']
 
 test('pre-push requires full validation on a miss and restores outputs on a clean stamp hit', () => {
   assert.equal(workspaceCommand(false), 'validate')
@@ -142,7 +144,7 @@ test('the push range is verified and live checks remain outside the retry cache'
   const groups = steps.filter(step => step[2] === '--parallel').map(step => groupMembers(step.slice(3)))
   assert.deepEqual(groups, [
     [
-      ['scripts/pre-push-rust.sh', 'crates'],
+      ['scripts/pre-push-rust.sh', 'tests'],
       ['scripts/pre-push-web.sh', 'compatibility']
     ],
     [
@@ -204,7 +206,8 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
 
   for (const required of [
     ['scripts/pre-push-rust.sh', 'preflight'],
-    ['scripts/pre-push-rust.sh', 'crates'],
+    ['scripts/pre-push-rust.sh', 'lint'],
+    ['scripts/pre-push-rust.sh', 'tests'],
     ['scripts/pre-push-web.sh'],
     ['scripts/pre-push-web.sh', 'compatibility'],
     ['scripts/pre-push-android.sh', 'packages'],
@@ -233,6 +236,247 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
     assert.ok(quick < costly, String(costly))
 
   assert.ok(validate < sequenceIndex(['scripts/pre-push-apple.sh', 'visual']))
+
+  // Rust lint reports right after the preflight, before Swift and the workspace. The Rust tests
+  // stay paired with Node compatibility, after the workspace build.
+  const preflight = stepIndex(['bash', 'scripts/pre-push-rust.sh', 'preflight'])
+  const rustLint = stepIndex([...validateStep, 'scripts/pre-push-rust.sh', 'lint'])
+  const rustTests = sequenceIndex(['--parallel', 'scripts/pre-push-rust.sh', 'tests'])
+
+  assert.equal(rustLint, preflight + 1)
+
+  assert.ok(rustLint < swiftPackage && swiftPackage < validate && validate < rustTests)
+
+  assert.equal(sequenceIndex(['scripts/pre-push-rust.sh', 'crates']), -1, 'the hook runs each phase once')
+})
+
+// Runs the Rust gate with a logging Cargo stub, so no toolchain is needed.
+async function rustGate(t) {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-rust-'))
+
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+
+  const bin = resolve(cwd, 'bin')
+  const log = resolve(cwd, 'log')
+
+  await mkdir(bin)
+  await mkdir(resolve(cwd, 'packages/gpui-theme'), { recursive: true })
+  await writeFile(resolve(cwd, 'packages/gpui-theme/Cargo.lock'), '')
+  await writeFile(resolve(cwd, 'stub'), 'x')
+  // Report Linux so no Xcode lookup runs, and archive a fixture instead of the checkout.
+  await writeFile(resolve(bin, 'uname'), '#!/bin/sh\necho Linux\n', { mode: 0o755 })
+  // The git stub lists one lockfile and answers the advisory review with the reviewed trees.
+  await writeFile(
+    resolve(bin, 'git'),
+    [
+      '#!/bin/sh',
+      'case $1 in',
+      '  archive) cd "$STUB_DIR" && tar -cf - packages ;;',
+      "  ls-files) printf '%s\\0' packages/gpui-theme/Cargo.lock ;;",
+      `  --git-dir=*) for last; do :; done; crate=\${last#HEAD:crates/}`,
+      '    sed -n "s/^  $crate=\\([0-9a-f]*\\).*/\\1/p" "$ROOT/scripts/check-zbus-backports.sh" ;;',
+      '  *) exit 1 ;;',
+      'esac',
+      ''
+    ].join('\n'),
+    { mode: 0o755 }
+  )
+  const audit = resolve(cwd, 'cache/lumen/cargo-audit-0.23.0/bin')
+
+  await mkdir(audit, { recursive: true })
+  await writeFile(
+    resolve(audit, 'cargo-audit'),
+    [
+      '#!/bin/sh',
+      'if [ "$1" = --version ]; then echo "cargo-audit 0.23.0"; exit; fi',
+      `printf 'cargo-audit|%s\\n' "$*" >> "$LOG"`,
+      ''
+    ].join('\n'),
+    { mode: 0o755 }
+  )
+  await writeFile(
+    resolve(bin, 'cargo'),
+    [
+      '#!/bin/sh',
+      `case $PWD in "$ROOT") dir=. ;; "$ROOT"/*) dir=\${PWD#"$ROOT"/} ;; *) dir=workspace ;; esac`,
+      `printf '%s|%s|%s\\n' "$dir" "\${CARGO_PROFILE_RELEASE_STRIP:-}" "$*" >> "$LOG"`,
+      'case "$*" in *--workspace*) mkdir -p target/package && cp "$STUB_DIR/stub" lib.rs && tar -czf target/package/lumen-gpui-theme-0.crate lib.rs ;; esac',
+      'if [ "$*" = "$FAIL" ]; then exit 9; fi',
+      ''
+    ].join('\n'),
+    { mode: 0o755 }
+  )
+
+  return (mode, fail = '') => {
+    writeFileSync(log, '')
+
+    const result = spawnSync('bash', ['scripts/pre-push-rust.sh', mode], {
+      cwd: root,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        FAIL: fail,
+        LOG: log,
+        ROOT: root,
+        STUB_DIR: cwd,
+        LUMEN_TEST_SECRET: 'do-not-print',
+        XDG_CACHE_HOME: resolve(cwd, 'cache'),
+        PATH: `${bin}${delimiter}${process.env.PATH}`
+      }
+    })
+
+    return { ...result, calls: readFileSync(log, 'utf8').split('\n').filter(Boolean) }
+  }
+}
+
+test('the Rust lint and test phases together run every Cargo command of the full run', async t => {
+  const rust = await rustGate(t)
+  const lint = rust('lint')
+  const tests = rust('tests')
+  const crates = rust('crates')
+
+  for (const result of [lint, tests, crates]) assert.equal(result.status, 0, result.stderr)
+
+  assert.deepEqual(crates.calls, [...lint.calls, ...tests.calls])
+
+  const command = call => call.split('|')[2]
+
+  for (const call of lint.calls) assert.match(command(call), /^(clippy |\+\d+\.\d+\.\d+ check )/u, call)
+
+  assert.ok(tests.calls.every(call => !command(call).startsWith('clippy')))
+
+  for (const crate of ['gpui-fonts', 'gpui-theme', 'gpui', 'gpui-ce', 'dioxus']) {
+    assert.ok(
+      lint.calls.some(call => call.startsWith(`packages/${crate}|`)),
+      crate
+    )
+
+    assert.ok(
+      tests.calls.some(call => call.includes(crate)),
+      crate
+    )
+  }
+
+  for (const required of [
+    'packages/gpui-ce||clippy --locked --all-targets --all-features -- -D warnings',
+    'packages/dioxus||clippy --locked --lib --no-default-features -- -D warnings',
+    '.||package --manifest-path packages/gpui-fonts/Cargo.toml --locked',
+    'packages/gpui-theme||+1.85.0 test --locked --manifest-path ../gpui-fonts/Cargo.toml --ignore-rust-version',
+    '.||doc --manifest-path packages/gpui/Cargo.toml --locked --no-deps',
+    'packages/dioxus|symbols|run --locked --release --example feature_size --no-default-features',
+    'packages/dioxus||package --locked',
+    'workspace||package --locked --workspace --all-features'
+  ])
+    assert.equal(tests.calls.concat(lint.calls).filter(call => call === required).length, 1, required)
+
+  assert.equal(tests.calls.at(-1), 'workspace||package --locked --workspace --all-features')
+
+  // Every feature-size run strips symbols, and only those runs do.
+  const featureSize = 'packages/dioxus|symbols|run --locked --release --example feature_size --no-default-features'
+
+  assert.deepEqual(
+    tests.calls.filter(call => call.includes('feature_size')),
+    ['', ' --features icon-names', ' --features locale-data', ' --features default'].map(flags => featureSize + flags)
+  )
+
+  assert.ok(crates.calls.every(call => call.includes('feature_size') === call.split('|')[1].length > 0))
+
+  for (const required of ['test --locked', 'doc --locked --no-deps --all-features'])
+    assert.ok(
+      tests.calls.some(call => command(call) === required),
+      required
+    )
+
+  for (const mode of ['', 'unknown']) assert.equal(rust(mode).status, 2, mode)
+})
+
+test('the Rust preflight checks formatting, audits each lockfile and reviews the D-Bus advisories', async t => {
+  const rust = await rustGate(t)
+  const preflight = rust('preflight')
+
+  assert.equal(preflight.status, 0, preflight.stderr)
+
+  const crates = [
+    'gpui-fonts',
+    'gpui-theme',
+    'gpui',
+    'gpui-ce',
+    'dioxus',
+    'gpui-theme/examples/showcase',
+    'gpui-theme/examples/gpui-ce'
+  ]
+
+  assert.deepEqual(preflight.calls, [
+    ...crates.map(crate => `.||fmt --manifest-path packages/${crate}/Cargo.toml --check`),
+    'cargo-audit|audit --file packages/gpui-theme/Cargo.lock',
+    '.||+stable test --locked --manifest-path vendor/zbus/checks/Cargo.toml'
+  ])
+
+  const failing = 'fmt --manifest-path packages/gpui/Cargo.toml --check'
+  const failed = rust('preflight', failing)
+
+  assert.equal(failed.status, 9)
+
+  assert.equal(failed.calls.at(-1), `.||${failing}`, 'later checks do not run')
+
+  assert.ok(failed.stderr.includes(`Reproduce: (cd . && cargo ${failing})`), failed.stderr)
+})
+
+test('a failed Cargo command names its crate, line, status and rerun without the environment', async t => {
+  const rust = await rustGate(t)
+  const failing = 'test --locked --features brand-icons'
+  const result = rust('tests', failing)
+
+  assert.equal(result.status, 9)
+
+  assert.equal(result.calls.at(-1), `packages/dioxus||${failing}`, 'later commands do not run')
+
+  assert.match(result.stderr, /Rust check failed: dioxus \(line \d+, exit status 9\)/u)
+
+  assert.ok(result.stderr.includes(`Reproduce: (cd packages/dioxus && cargo ${failing})`), result.stderr)
+
+  for (const leaked of ['do-not-print', 'CARGO_TARGET_DIR', 'RUSTDOCFLAGS', 'PATH='])
+    assert.ok(!result.stderr.includes(leaked), leaked)
+
+  const script = read('scripts/pre-push-rust.sh').split('\n')
+  const line = Number(/line (\d+)/u.exec(result.stderr)?.[1])
+
+  assert.ok(script[line - 1]?.includes(failing), 'the reported line is the failing check')
+
+  const lint = rust('lint', 'clippy --locked --all-targets -- -D warnings')
+
+  assert.equal(lint.status, 9)
+
+  assert.equal(lint.calls.length, 1)
+
+  assert.ok(lint.stderr.includes('Rust check failed: gpui-fonts'), lint.stderr)
+
+  // A feature-size failure reruns with its constant strip setting and nothing else.
+  const size = 'run --locked --release --example feature_size --no-default-features --features icon-names'
+  const sized = rust('tests', size)
+
+  assert.equal(sized.status, 9)
+
+  assert.ok(
+    sized.stderr.includes(`Reproduce: (cd packages/dioxus && CARGO_PROFILE_RELEASE_STRIP=symbols cargo ${size})`),
+    sized.stderr
+  )
+
+  // The temporary workspace is gone after the run, so the rerun is the tests phase itself.
+  const workspace = rust('tests', 'package --locked --workspace --all-features')
+
+  assert.equal(workspace.status, 9)
+
+  assert.match(workspace.stderr, /Rust check failed: gpui-fonts and gpui-theme workspace \(line \d+, exit status 9\)/u)
+
+  assert.ok(workspace.stderr.includes('Reproduce: bash scripts/pre-push-rust.sh tests'), workspace.stderr)
+
+  for (const result of [sized, workspace]) {
+    assert.doesNotMatch(result.stderr, /\(cd \. &&|mktemp|tmp/u)
+
+    for (const leaked of ['do-not-print', 'CARGO_TARGET_DIR', 'RUSTDOCFLAGS', 'PATH='])
+      assert.ok(!result.stderr.includes(leaked), leaked)
+  }
 })
 
 test('local platform checks use the canonical tests and never update baselines or deploy', () => {
@@ -264,16 +508,18 @@ test('local platform checks use the canonical tests and never update baselines o
 
   assert.ok(web.includes('pnpm --filter @santi020k/lumen-figma-plugin run package'))
 
+  // Local coverage shares the machine. Keep Vitest's bounded default and explicit worker overrides.
+  assert.doesNotMatch(web, /LUMEN_VITEST_MAX_WORKERS=\d/u)
+
   assert.ok(rust.includes('bash scripts/check-zbus-backports.sh'))
 
   assert.ok(rust.includes('for features in none icon-names locale-data default'))
 
-  assert.ok(rust.includes('cargo run --locked --release --example feature_size'))
-
   for (const mode of ['swift-package', 'watch', 'react-native', 'visual', 'framework-visual', 'captures'])
     assert.ok(apple.includes(`"$gate" ${mode}`), mode)
 
-  for (const required of ['cargo fmt', 'cargo clippy', '-D warnings', 'cargo test', 'cargo-audit', 'examples/showcase'])
+  // The Rust gate's Cargo calls and flags are checked through the Cargo stub above.
+  for (const required of ['-D warnings', 'cargo-audit 0.23.0', 'examples/showcase'])
     assert.ok(rust.includes(required), required)
 
   for (const name of ['android', 'apple', 'react-native', 'rust', 'web']) {
@@ -348,6 +594,8 @@ test('only reviewed source checks can reuse passes across revisions', () => {
 
   // Only the native source checks may ignore the browser motion specs.
   for (const source of [
+    ['scripts/pre-push-rust.sh', 'lint'],
+    ['scripts/pre-push-rust.sh', 'tests'],
     ['scripts/pre-push-rust.sh', 'crates'],
     ['scripts/pre-push-apple.sh', 'swift-package'],
     ['scripts/pre-push-android.sh', 'packages']
@@ -365,9 +613,43 @@ test('only reviewed source checks can reuse passes across revisions', () => {
     ['scripts/pre-push-android.sh', 'device'],
     ['scripts/pre-push-react-native.sh'],
     ['scripts/pre-push-web.sh', 'compatibility'],
-    ...webModes.map(mode => ['scripts/pre-push-web.sh', mode])
+    ...['mcp', 'coverage', 'accessibility'].map(mode => ['scripts/pre-push-web.sh', mode])
   ])
     assert.deepEqual(independentDirectories(gate), [], gate.join(' '))
+
+  // Three browser suites may skip only the native-only Swift tests and Compose library sources.
+  for (const mode of nativeOnlyWebModes) {
+    assert.deepEqual(independentDirectories(['scripts/pre-push-web.sh', mode]), [
+      'packages/swift/Tests',
+      'packages/compose/src'
+    ])
+
+    assert.deepEqual(independentDirectories(['scripts/pre-push-web.sh', mode, 'extra']), [], mode)
+  }
+})
+
+test('the native-only directories skipped by three web suites are never read by them', () => {
+  // The browser builds, servers and specs of these suites. A reference to a skipped directory
+  // here means the suite reads it and must key it again.
+  const sources = [
+    'playwright.motion.config.ts',
+    'playwright.interactions.config.ts',
+    'playwright.conformance.config.ts',
+    'playwright.figma.config.ts',
+    'scripts/measure-route-delivery.mjs',
+    'scripts/smoke-consumer-packages.mjs',
+    'apps/docs/astro.config.ts',
+    'apps/docs/scripts/prepare-native-live-previews.mjs',
+    'apps/figma-plugin/scripts/build.mjs',
+    'apps/figma-plugin/scripts/package.mjs',
+    'apps/figma-plugin/scripts/verify-generated.mjs',
+    'apps/figma-plugin/scripts/verify-web-consumers.mjs'
+  ]
+
+  for (const path of sources) assert.doesNotMatch(read(path), /swift\/Tests|compose\/src\b/u, path)
+
+  // No JavaScript workspace or Turbo task depends on the native packages.
+  assert.doesNotMatch(read('turbo.json'), /compose|swift/iu)
 })
 
 test('a change confined to the browser motion specs keeps only native source passes', async t => {
@@ -391,13 +673,15 @@ test('a change confined to the browser motion specs keeps only native source pas
 
   const base = await commit('scripts/shared.mjs', 'one')
   const spec = 'tests/motion/docs-navigation.spec.ts'
+  const reporting = sourceInputs(['scripts/pre-push-web.sh', 'motion']).independentFiles
+  for (const path of reporting) await commit(path, 'first')
   const key = (args, head) =>
     pushKey({
       cwd,
       args,
       env: { QUALITY_HOOK: 'pre-push', QUALITY_PUSH_BASE: base, QUALITY_PUSH_HEAD: head },
       runtime: () => [],
-      independent: independentDirectories(args)
+      ...sourceInputs(args)
     })?.key
   const checks = [
     ['scripts/pre-push-rust.sh', 'crates'],
@@ -412,6 +696,7 @@ test('a change confined to the browser motion specs keeps only native source pas
 
   const first = keys(await commit(spec, 'first'))
   const motionOnly = keys(await commit(spec, 'second'))
+  const advisory = keys(await commit('scripts/ci-retries.json', 'second'))
   const shared = keys(await commit('scripts/shared.mjs', 'two'))
 
   for (const value of [...first, ...motionOnly, ...shared]) assert.ok(value)
@@ -421,8 +706,99 @@ test('a change confined to the browser motion specs keeps only native source pas
   for (const [index, args] of checks.entries()) {
     if (index >= 3) assert.notEqual(motionOnly[index], first[index], args.join(' '))
 
-    assert.notEqual(shared[index], motionOnly[index], args.join(' '))
+    if (index < 4) assert.equal(advisory[index], motionOnly[index], args.join(' '))
+    else assert.notEqual(advisory[index], motionOnly[index], args.join(' '))
+    assert.notEqual(shared[index], advisory[index], args.join(' '))
   }
+})
+
+test('native-only edits keep three web passes and every shared edit invalidates them', async t => {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-web-independent-'))
+
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  const commit = async (path, content) => {
+    await mkdir(dirname(resolve(cwd, path)), { recursive: true })
+    await writeFile(resolve(cwd, path), content)
+    git('add', path)
+    git('commit', '-qm', path)
+
+    return git('rev-parse', 'HEAD')
+  }
+
+  git('init', '--quiet', '--initial-branch=main')
+  git('config', 'user.email', 'push@example.com')
+  git('config', 'user.name', 'Push Test')
+
+  const base = await commit('scripts/shared.mjs', 'one')
+  const checks = webModes.map(mode => ['scripts/pre-push-web.sh', mode])
+  const keys = head =>
+    checks.map(
+      args =>
+        pushKey({
+          cwd,
+          args,
+          env: { QUALITY_HOOK: 'pre-push', QUALITY_PUSH_BASE: base, QUALITY_PUSH_HEAD: head },
+          runtime: () => [],
+          independent: independentDirectories(args)
+        })?.key
+    )
+  const reused = index => nativeOnlyWebModes.includes(webModes[index])
+
+  let previous = keys(await commit('packages/swift/Tests/LumenUITests/A.swift', 'first'))
+
+  for (const path of ['packages/swift/Tests/LumenUITests/A.swift', 'packages/compose/src/main/B.kt']) {
+    const next = keys(await commit(path, 'native only'))
+
+    for (const [index, value] of next.entries()) {
+      assert.ok(value)
+
+      if (reused(index)) assert.equal(value, previous[index], `${webModes[index]} ${path}`)
+      else assert.notEqual(value, previous[index], `${webModes[index]} ${path}`)
+    }
+
+    previous = next
+  }
+
+  // Shared and look-alike paths stay keyed for every web suite, including the motion specs.
+  for (const path of [
+    'packages/swift/Sources/LumenUI/C.swift',
+    'packages/compose/phone/src/main/D.kt',
+    'packages/compose/build.gradle.kts',
+    'packages/compose/src-extra/E.kt',
+    'tests/motion/docs-navigation.spec.ts',
+    'scripts/shared.mjs'
+  ]) {
+    const next = keys(await commit(path, 'shared'))
+
+    for (const [index, value] of next.entries()) assert.notEqual(value, previous[index], `${webModes[index]} ${path}`)
+
+    previous = next
+  }
+})
+
+test('a failed parallel member reports its exit status and a direct rerun command', () => {
+  const member = ['scripts/pre-push-rust.sh', 'tests']
+
+  assert.equal(memberCommand(member), 'bash scripts/pre-push-rust.sh tests')
+
+  assert.deepEqual(memberOutcome(member, 0, null), {
+    status: 0,
+    message: 'Passed bash scripts/pre-push-rust.sh tests\n'
+  })
+
+  assert.deepEqual(memberOutcome(member, 9, null), {
+    status: 9,
+    message:
+      'Failed bash scripts/pre-push-rust.sh tests with exit status 9.\nReproduce: bash scripts/pre-push-rust.sh tests\n'
+  })
+
+  const signalled = memberOutcome(member, null, 'SIGTERM')
+
+  assert.equal(signalled.status, 1)
+
+  assert.ok(signalled.message.includes('with signal SIGTERM.'))
 })
 
 test('each web suite is a retryable step and the legacy run still covers all of them', async t => {
@@ -493,10 +869,25 @@ test('each web suite is a retryable step and the legacy run still covers all of 
     webModes.flatMap(mode => web(mode).calls)
   )
 
+  for (const shard of [1, 2]) {
+    const interactions = web(`interactions-${shard}`)
+    assert.equal(interactions.status, 0, interactions.stderr)
+    assert.deepEqual(interactions.calls, [
+      `${process.platform === 'darwin' ? 'firefox' : ''}|run test:interactions --shard=${shard}/2`
+    ])
+    const accessibility = web(`accessibility-${shard}`)
+    assert.equal(accessibility.status, 0, accessibility.stderr)
+    const recipes = ['editorial', 'product-workflows', 'portable-editorial', 'rendered-audit']
+    assert.deepEqual(accessibility.calls, [
+      `|run test:a11y --shard=${shard}/2`,
+      ...(shard === 1 ? recipes.map(suite => `|run test:${suite} --project=chromium`) : [])
+    ])
+  }
   const commands = full.calls.map(call => call.slice(call.indexOf('|') + 1))
 
   for (const required of [
     'node packages/mcp/scripts/smoke-package.mjs',
+    'exec turbo run build --filter=@santi020k/lumen-core',
     'run test:web-coverage',
     'run test:interactions',
     'run test:framework-conformance',
@@ -513,6 +904,10 @@ test('each web suite is a retryable step and the legacy run still covers all of 
     assert.equal(commands.filter(command => command === required).length, 1, required)
 
   assert.ok(commands.indexOf('run test:motion') < commands.indexOf('run test:web-coverage'))
+  assert.deepEqual(web('coverage').calls, [
+    '|exec turbo run build --filter=@santi020k/lumen-core',
+    '|run test:web-coverage'
+  ])
 
   // Only the Firefox suites get the private macOS profile.
   const firefox = full.calls.filter(call => call.startsWith('firefox|')).map(call => call.slice('firefox|'.length))
@@ -543,4 +938,7 @@ test('a failed parallel member blocks the hook and its sibling finishes', async 
   )
   assert.equal(result.status, 23, result.stderr)
   assert.equal(readFileSync(resolve(cwd, 'result'), 'utf8').trim(), 'done')
+  assert.ok(result.stderr.includes('Failed bash one.sh with exit status 23.\nReproduce: bash one.sh\n'), result.stderr)
+  assert.ok(result.stdout.includes('Passed bash two.sh'), result.stdout)
+  assert.ok(result.stderr.endsWith('Failed parallel checks: bash one.sh (exit 23)\n'), result.stderr)
 })

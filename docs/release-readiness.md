@@ -21,7 +21,8 @@ When the branch has moved on, the report is skipped: the run for the new head tr
 report. A newer report for the same commit cancels a pending one. Reports need no workspace install.
 
 When the doctor fails, the workflow also runs `quality ci diagnose`. The job summary shows the pull
-request, revision, draft state and both JSON reports. The
+request, revision, draft state and both JSON reports. For a failed CI lane, the summary includes
+a local command from [the retry list](../scripts/ci-retries.json). The
 `release-readiness-<pr>-<sha>-<attempt>` artifact keeps them for 14 days. An automatic report
 succeeds even when the PR is not ready: the first workflow to finish always arrives before the
 others. Read **Ready** in the newest summary for the head commit.
@@ -29,8 +30,8 @@ others. Read **Ready** in the newest summary for the head commit.
 ### Safety
 
 - The token is read-only: `contents`, `actions` and `pull-requests`. No secrets are used.
-- The workflow never checks out pull request code. It reads only `.quality-version` and
-  `quality-readiness.json` through a sparse checkout of the trusted ref: the default branch for
+- The workflow never checks out pull request code. Its sparse checkout includes only `.quality-version`,
+  `quality-readiness.json` and `scripts/ci-retries.json`. It uses the default branch for
   `workflow_run`, or the ref a maintainer dispatches from. Policy changes in a release PR take
   effect on the default branch after the merge. Use a manual run from the release branch to check them earlier.
 - Event values reach the shell only through environment variables. Manual input must be a PR number.
@@ -78,6 +79,18 @@ failed check can help isolate the cause before the next full push.
 | Browser motion        | `bash scripts/pre-push-web.sh motion` after the workspace build and browser installation           |
 | Docs mobile budgets   | `pnpm run docs:build && pnpm run check:docs-performance`                                           |
 | Dots mobile budgets   | `pnpm exec turbo run build --filter=@santi020k/lumen-dots-site && pnpm run check:dots-performance` |
+
+The browser matrix runs coverage separately from motion. For example, after preparing the
+workspace, use `bash scripts/pre-push-web.sh coverage` for coverage or
+`bash scripts/pre-push-web.sh interactions-2` for the second interaction shard.
+On GitHub, use **Re-run failed jobs** to retry the same revision. After a fix, the incremental
+planner checks which successful lanes have unchanged inputs. Use `ci:full` for a fresh run.
+
+The release doctor always uses the four policies in `quality-readiness.json`. Quality 5.1
+treats every listed job as required, so the workflow looks up conditional job commands for
+the summary separately. With Quality 5.4, the workflow also adds those lanes to a temporary
+diagnosis policy with `"required": false`. This lets Quality trace a blocked aggregate to the
+failed lane. The aggregate remains required and checks every selected result.
 
 The broader `pnpm run validate:repo` includes the release contract checks.
 

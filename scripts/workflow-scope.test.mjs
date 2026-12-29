@@ -1709,8 +1709,10 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
     'interactions-1',
     'interactions-2',
     'frameworks',
-    'motion'
+    'motion',
+    'coverage'
   ])
+  assert.match(job, /Install Playwright browsers\n\s+if: matrix\.lane != 'coverage'/u)
 
   assert.match(job, /fail-fast: false/u)
 
@@ -1740,7 +1742,8 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
       "matrix.lane == 'motion'",
     'pnpm run test:motion && pnpm run check:route-delivery': "matrix.lane == 'motion'",
     'pnpm run measure:subscribe-form': "matrix.lane == 'motion'",
-    'pnpm run test:web-coverage': "matrix.lane == 'motion'"
+    'pnpm exec turbo run build --filter=@santi020k/lumen-core && pnpm run test:web-coverage':
+      "matrix.lane == 'coverage'"
   })
 
   // Both halves of the split suite must be scheduled, and nothing else may be sharded.
