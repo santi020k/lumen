@@ -81,8 +81,13 @@ export function setupLibrary(root: HTMLElement, list: HTMLElement, template: HTM
     editing = item
     moving.textContent = `Move “${item.name}”`
     folders?.replaceChildren()
-    button(folders, 'No collection', !item.collection, () => { move(); })
-    for (const group of groupNames()) button(folders, group, group === item.collection, () => { move(group); })
+    button(folders, 'No collection', !item.collection, () => {
+      move()
+    })
+    for (const group of groupNames())
+      button(folders, group, group === item.collection, () => {
+        move(group)
+      })
     organizer.hidden = false
     field.value = ''
     field.focus()
@@ -121,9 +126,16 @@ export function setupLibrary(root: HTMLElement, list: HTMLElement, template: HTM
     filters?.replaceChildren()
     const groups = groupNames()
     if (filter && !groups.includes(filter)) filter = undefined
-    button(filters, `All · ${items.length}`, !favorites && !filter, () => { filterBy(); })
-    button(filters, 'Favorites', favorites, () => { filterBy(undefined, true); })
-    for (const group of groups) button(filters, group, group === filter, () => { filterBy(group); })
+    button(filters, `All · ${items.length}`, !favorites && !filter, () => {
+      filterBy()
+    })
+    button(filters, 'Favorites', favorites, () => {
+      filterBy(undefined, true)
+    })
+    for (const group of groups)
+      button(filters, group, group === filter, () => {
+        filterBy(group)
+      })
     const shown = visible()
     if (empty) empty.hidden = Boolean(shown.length)
     list.replaceChildren()
@@ -145,7 +157,9 @@ export function setupLibrary(root: HTMLElement, list: HTMLElement, template: HTM
       choice.title = `${item.name} · .${classes[items.indexOf(item)]}`
       choice.setAttribute('aria-label', item.name)
       choice.setAttribute('aria-pressed', String(active === item))
-      choice.addEventListener('click', () => { actions.choose(item); })
+      choice.addEventListener('click', () => {
+        actions.choose(item)
+      })
       for (const control of row.querySelectorAll<HTMLButtonElement>('[data-action]')) {
         const action = control.dataset.action
         if (action === 'favorite') control.setAttribute('aria-pressed', String(Boolean(item.favorite)))
