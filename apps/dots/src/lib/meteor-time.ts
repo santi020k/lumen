@@ -23,3 +23,19 @@ export const meteorTime = (seconds: number): { index: number; progress: number }
 
   return undefined
 }
+
+// Reserve the end of the pass for the trail to fade after the head burns out.
+export const burnout = 0.83
+
+const smoothstep = (edge0: number, edge1: number, value: number): number => {
+  const t = Math.min(1, Math.max(0, (value - edge0) / (edge1 - edge0)))
+
+  return t * t * (3 - 2 * t)
+}
+
+/** Returns a smooth 0..1 brightness for a pass: rising until 0.12, fading from 0.69 to 0.83, zero elsewhere. */
+export const meteorLight = (progress: number): number => {
+  if (!Number.isFinite(progress) || progress <= 0 || progress >= burnout) return 0
+
+  return smoothstep(0, 0.12, progress) * (1 - smoothstep(0.69, burnout, progress))
+}

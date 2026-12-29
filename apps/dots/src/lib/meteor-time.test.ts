@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { meteorTime } from './meteor-time.js'
+import { meteorLight, meteorTime } from './meteor-time.js'
 
 test('is idle between passes', () => {
   expect(meteorTime(0)).toBeUndefined()
@@ -24,4 +24,20 @@ test('loops every twelve seconds and wraps negative time', () => {
   expect(meteorTime(-7.2)?.index).toBe(1)
   expect(meteorTime(Number.NaN)).toBeUndefined()
   expect(meteorTime(Number.POSITIVE_INFINITY)).toBeUndefined()
+})
+
+test('ramps meteor light in, holds it, and fades it out', () => {
+  expect(meteorLight(-0.1)).toBe(0)
+  expect(meteorLight(0)).toBe(0)
+  expect(meteorLight(0.06)).toBeCloseTo(0.5, 12)
+  expect(meteorLight(0.12)).toBe(1)
+  expect(meteorLight(0.4)).toBe(1)
+  expect(meteorLight(0.69)).toBe(1)
+  expect(meteorLight(0.76)).toBeCloseTo(0.5, 12)
+  expect(meteorLight(0.83)).toBe(0)
+  expect(meteorLight(1)).toBe(0)
+  expect(meteorLight(1.5)).toBe(0)
+  expect(meteorLight(Number.NaN)).toBe(0)
+  expect(meteorLight(0.03)).toBeLessThan(meteorLight(0.09))
+  expect(meteorLight(0.72)).toBeGreaterThan(meteorLight(0.8))
 })
