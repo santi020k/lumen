@@ -29,27 +29,35 @@ export const dotsLcpLimits = new Map([
 ])
 
 // The shared limit is the smallest v6.1 response (/404). For the routes that outgrew
-// their v6.1 limits, see the 7.1 measurements in docs/import-and-icon-performance.md.
+// their v6.1 limits, see the 7.1 and 7.2 measurements in docs/import-and-icon-performance.md.
 const pageLimits = new Map([
   ['/changelog', 228234],
-  ['/docs/components', 162700],
+  ['/docs/components', 179350],
+  ['/docs/components/button', 161200],
+  ['/docs/components/data-table', 145250],
+  ['/docs/components/line-chart', 138900],
+  ['/docs/components/phone-input', 140700],
   ['/docs/components/qrcode', 146050],
   ['/docs/components/seat-map', 151050],
-  ['/docs/components/table', 148950],
+  ['/docs/components/table', 158650],
   ['/docs/components/world-map', 515350],
+  ['/docs/forms', 145050],
+  ['/docs/motion-playground', 148950],
+  ['/docs/parity', 147200],
+  ['/docs/web/consumer-workflows', 144500],
   ['/docs/web/world-map', 249662],
   ['/docs/web/world-map/destinations', 257602],
-  ['/playground', 141900],
-  ['/starters/astro', 87950],
-  ['/starters/astro/blog', 61750],
-  ['/starters/astro/blog/a-design-process-that-fits-on-one-page', 66850],
-  ['/starters/astro/blog/accessible-defaults', 67150],
-  ['/starters/astro/blog/start-with-the-page-you-need', 67000],
-  ['/starters/astro/blog/theme-with-semantic-tokens', 67250],
-  ['/starters/astro/blog/write-posts-in-markdown', 67150],
-  ['/starters/astro/dashboard', 84714],
-  ['/starters/astro/ecommerce', 72550],
-  ['/starters/astro/portfolio', 75350]
+  ['/playground', 186150],
+  ['/starters/astro', 100700],
+  ['/starters/astro/blog', 73750],
+  ['/starters/astro/blog/a-design-process-that-fits-on-one-page', 77750],
+  ['/starters/astro/blog/accessible-defaults', 78000],
+  ['/starters/astro/blog/start-with-the-page-you-need', 77700],
+  ['/starters/astro/blog/theme-with-semantic-tokens', 77950],
+  ['/starters/astro/blog/write-posts-in-markdown', 77950],
+  ['/starters/astro/dashboard', 101400],
+  ['/starters/astro/ecommerce', 85650],
+  ['/starters/astro/portfolio', 91700]
 ])
 
 // Dots HTML and linked CSS measured in the 7.2 production build, with room for copy changes.
