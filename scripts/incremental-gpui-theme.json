@@ -1,11 +1,13 @@
 {
   "workflow": "gpui-theme.yml",
   "fullLabels": ["ci:full"],
-  "maxAgeHours": 4,
+  "maxAgeHours": 12,
   "baseFromRunName": true,
   "shared": [
     ".quality-version",
-    "**/package.json",
+    "package.json",
+    "packages/**/package.json",
+    "apps/**/package.json",
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
     "turbo.json",
@@ -57,9 +59,24 @@
     "scripts/workflow-scope.test.mjs",
     "tilde.toml",
     "registry/lumen-7-contract.json",
+    "registry/web-api-baseline.json",
     "scripts/smoke-swift-package-candidate.mjs",
     "scripts/swift-api-products.mjs",
-    "scripts/swift-api-products.test.mjs"
+    "scripts/swift-api-products.test.mjs",
+    "scripts/apple-capture-catalog.test.mjs",
+    "scripts/lib/docs-performance.mjs",
+    "scripts/ci-reuse-policy.test.mjs",
+    "scripts/incremental-*.json",
+    "CONTRIBUTING.md",
+    "apps/docs/scripts/capture-stable-frame.mjs",
+    "apps/docs/scripts/sync-native-component-captures.mjs",
+    "apps/docs/public/native-components/**",
+    "apps/docs/public/og/**",
+    "apps/docs/src/data/native-component-capture*",
+    "apps/dots/**",
+    "examples/astro-starter/**",
+    "tests/motion/**",
+    "tests/figma/**"
   ],
   "jobs": {
     "msrv": {
@@ -69,13 +86,23 @@
     "examples": {
       "paths": ["packages/gpui-theme/**", "scripts/apple-toolchain.mjs"],
       "lanes": {
-        "showcase": { "name": "GPUI example (showcase)", "matrix": { "example": "showcase" } },
-        "gpui-ce": { "name": "GPUI example (gpui-ce)", "matrix": { "example": "gpui-ce" } }
+        "showcase": {
+          "name": "GPUI example (showcase)",
+          "matrix": {
+            "example": "showcase"
+          }
+        },
+        "gpui-ce": {
+          "name": "GPUI example (gpui-ce)",
+          "matrix": {
+            "example": "gpui-ce"
+          }
+        }
       }
     },
     "gpui": {
       "name": "lumen-gpui crate",
-      "paths": ["packages/gpui/**"]
+      "paths": ["packages/gpui/**", "scripts/apple-toolchain.mjs"]
     },
     "gpui-ce": {
       "name": "lumen-gpui-ce crate",
@@ -84,7 +111,8 @@
         "packages/gpui/src/ai/state.rs",
         "packages/gpui/src/form/state.rs",
         "packages/gpui/src/dots/model.rs",
-        "packages/gpui/src/dots/scene.rs"
+        "packages/gpui/src/dots/scene.rs",
+        "scripts/apple-toolchain.mjs"
       ]
     }
   }

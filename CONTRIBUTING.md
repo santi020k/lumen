@@ -337,11 +337,19 @@ groups and the `Compare the complete native catalog` step of **Apple captures** 
 because `needs` links them. A focused comparison never supplies full-catalog evidence. A skipped
 step looks back to the last real execution. Missing or ambiguous evidence requires a fresh run.
 
-On follow-ups the planner looks back up to four hours (`maxAgeHours`) for successes on the same PR,
+On follow-ups the planner looks back up to 12 hours for CI, Dioxus, GPUI and Figma, and four hours
+for Apple (`maxAgeHours`). This covers long local pushes. Results must come from the same PR,
 workflow and base. It compares the last successful ancestor with the new head. Missing evidence,
 a failed lane or an uncertain comparison triggers a retry. Add `ci:full` before the next run to
 disable reuse within the selected scope. The configuration and workflow files are shared inputs,
 so editing either one reruns every job.
+
+An unmapped path reruns every job. Map each input to the jobs or lanes that read it and replay
+representative updates in `scripts/ci-reuse-policy.test.mjs`. The Astro starter has a separate
+workspace, so changing its dependencies selects web checks. Root workspace dependencies still
+invalidate every result. Motion and Figma specs select their own browser lanes. The first
+accessibility shard also owns the editorial, product workflow and rendered audit suites.
+Release qualification, including the full Apple suite, still requires fresh evidence.
 
 Preserve the PR number and full event base SHA at the end of each participating workflow’s
 `run-name`. The Actions API can update the nested PR head and base on earlier runs when the branch

@@ -1,13 +1,14 @@
 {
   "workflow": "ci.yml",
   "fullLabels": ["ci:full"],
-  "maxAgeHours": 4,
+  "maxAgeHours": 12,
   "baseFromRunName": true,
   "shared": [
     ".github/actions/**",
     "scripts/classify-workflow-paths.mjs",
     "package.json",
-    "**/package.json",
+    "packages/**/package.json",
+    "apps/**/package.json",
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
     "turbo.json",
@@ -27,7 +28,14 @@
     "packages/gpui/**",
     ".changeset/*.md",
     "scripts/check-docs-performance.mjs",
-    "scripts/check-release-workflows.test.mjs"
+    "scripts/check-release-workflows.test.mjs",
+    "scripts/apple-capture-catalog.test.mjs",
+    "scripts/lib/docs-performance.mjs",
+    "scripts/ci-reuse-policy.test.mjs",
+    "scripts/incremental-*.json",
+    "CONTRIBUTING.md",
+    "docs/import-and-icon-performance.md",
+    "docs/playgrounds.md"
   ],
   "jobs": {
     "native-android": {
@@ -38,11 +46,15 @@
       "lanes": {
         "instrumentation": {
           "name": "Compose device checks (instrumentation)",
-          "matrix": { "suite": "instrumentation" }
+          "matrix": {
+            "suite": "instrumentation"
+          }
         },
         "captures": {
           "name": "Compose device checks (captures)",
-          "matrix": { "suite": "captures" },
+          "matrix": {
+            "suite": "captures"
+          },
           "paths": [
             "apps/playground-android/**",
             "apps/docs/public/native-components/**",
@@ -60,19 +72,33 @@
     },
     "browser-contracts": {
       "lanes": {
-        "interactions-1": { "name": "Browser interaction contracts (interactions-1)" },
-        "interactions-2": { "name": "Browser interaction contracts (interactions-2)" },
-        "frameworks": { "name": "Browser interaction contracts (frameworks)", "paths": ["tests/frameworks/**"] },
-        "motion": { "name": "Browser interaction contracts (motion)" }
+        "interactions-1": {
+          "name": "Browser interaction contracts (interactions-1)",
+          "paths": ["tests/a11y/component-interactions.spec.ts", "playwright.interactions.config.ts"]
+        },
+        "interactions-2": {
+          "name": "Browser interaction contracts (interactions-2)",
+          "paths": ["tests/a11y/component-interactions.spec.ts", "playwright.interactions.config.ts"]
+        },
+        "frameworks": {
+          "name": "Browser interaction contracts (frameworks)",
+          "paths": [
+            "tests/frameworks/**",
+            "tests/figma/**",
+            "playwright.figma.config.ts",
+            "playwright.conformance.config.ts"
+          ]
+        },
+        "motion": {
+          "name": "Browser interaction contracts (motion)",
+          "paths": ["tests/motion/**", "playwright.motion.config.ts"]
+        }
       },
       "paths": [
         "apps/playground-android/Store/**",
         "apps/playground-apple/Store/**",
         "apps/playground-react-native/**",
         "packages/react-native/**",
-        "tests/motion/**",
-        "tests/editorial/**",
-        "tests/product-workflows/**",
         "packages/dioxus/assets/**",
         "packages/gpui-theme/**",
         "apps/docs/**",
@@ -89,7 +115,10 @@
         "packages/templates/**",
         "packages/icons-brand/**",
         "examples/astro-starter/**",
-        "tests/a11y/**"
+        "tests/a11y/focus-navigation.ts",
+        "tests/a11y/open-preview.ts",
+        "tests/a11y/chart-activation.ts",
+        "tests/a11y/component-coverage.ts"
       ]
     },
     "react-native-captures": {
@@ -111,6 +140,7 @@
       "name": "MCP compatibility (Node 20)",
       "paths": [
         "packages/mcp/**",
+        "registry/web-api-baseline.json",
         "packages/compose/**",
         "packages/react-native/**",
         "packages/swift/**",
@@ -141,9 +171,14 @@
     },
     "mcp-evaluation": {
       "name": "Build workspace (22.x)",
-      "steps": { "evaluate": { "name": "Run MCP quality evaluations" } },
+      "steps": {
+        "evaluate": {
+          "name": "Run MCP quality evaluations"
+        }
+      },
       "paths": [
         "packages/mcp/**",
+        "registry/web-api-baseline.json",
         "packages/compose/**",
         "packages/react-native/**",
         "packages/swift/**",
@@ -174,17 +209,25 @@
     },
     "accessibility": {
       "lanes": {
-        "first": { "name": "Accessibility checks (1/2)", "matrix": { "shard": 1 } },
-        "second": { "name": "Accessibility checks (2/2)", "matrix": { "shard": 2 } }
+        "first": {
+          "name": "Accessibility checks (1/2)",
+          "matrix": {
+            "shard": 1
+          },
+          "paths": ["tests/editorial/**", "tests/product-workflows/**", "tests/rendered-audit/**"]
+        },
+        "second": {
+          "name": "Accessibility checks (2/2)",
+          "matrix": {
+            "shard": 2
+          }
+        }
       },
       "paths": [
         "apps/playground-android/Store/**",
         "apps/playground-apple/Store/**",
         "apps/playground-react-native/**",
         "packages/react-native/**",
-        "tests/motion/**",
-        "tests/editorial/**",
-        "tests/product-workflows/**",
         "packages/dioxus/assets/**",
         "packages/gpui-theme/**",
         "apps/docs/**",
@@ -202,7 +245,8 @@
         "packages/icons-brand/**",
         "examples/astro-starter/**",
         "tests/a11y/**",
-        "tests/rendered-audit/**"
+        "tests/motion/playground-controls.ts",
+        "playwright.a11y.config.ts"
       ]
     }
   }

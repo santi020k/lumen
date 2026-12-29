@@ -1,11 +1,13 @@
 {
   "workflow": "dioxus.yml",
   "fullLabels": ["ci:full"],
-  "maxAgeHours": 4,
+  "maxAgeHours": 12,
   "baseFromRunName": true,
   "shared": [
     ".quality-version",
-    "**/package.json",
+    "package.json",
+    "packages/**/package.json",
+    "apps/**/package.json",
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
     "turbo.json",
@@ -50,7 +52,24 @@
     "scripts/check-release-workflows.test.mjs",
     "tests/frameworks/**",
     "apps/docs/src/styles/**",
-    ".github/workflows/dioxus-visual.yml"
+    ".github/workflows/dioxus-visual.yml",
+    "scripts/apple-capture-catalog.test.mjs",
+    "scripts/lib/docs-performance.mjs",
+    "scripts/ci-reuse-policy.test.mjs",
+    "scripts/incremental-*.json",
+    "CONTRIBUTING.md",
+    "apps/docs/scripts/capture-stable-frame.mjs",
+    "apps/docs/scripts/sync-native-component-captures.mjs",
+    "apps/docs/public/native-components/**",
+    "apps/docs/public/og/**",
+    "apps/docs/src/data/native-component-capture*",
+    "apps/docs/src/layouts/**",
+    "apps/docs/src/components/**",
+    "apps/docs/src/lib/**",
+    "apps/dots/**",
+    "examples/astro-starter/**",
+    "tests/motion/**",
+    "tests/figma/**"
   ],
   "jobs": {
     "compatibility": {

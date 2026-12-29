@@ -220,7 +220,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^packages\/gpui-theme\/(?:Cargo\.toml|README\.md|themes\/|src\/)/u,
     /^scripts\/(?:lib\/dioxus-catalog\.mjs|sync-dioxus-version\.mjs|sync-gpui-version\.mjs)$/u,
     /^(?:fonts|icons|tokens)\//u,
-    /^registry\/(?:lumen\.registry|native-components|release-manifest)\.json$/u,
+    /^registry\/(?:lumen\.registry|native-components|release-manifest|web-api-baseline)\.json$/u,
     /^apps\/docs\/src\/data\/(?:site-themes|docs|native-components|arkui-components\.generated)\.ts$/u,
     /^apps\/playground-harmony\/README\.md$/u,
     /^packages\/gpui\/(?:README\.md|src\/lib\.rs)$/u,

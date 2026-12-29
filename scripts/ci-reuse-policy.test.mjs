@@ -441,6 +441,7 @@ test('live PR links cannot replace the event base or the job head', async () => 
 
 test('MCP source readers and Swift version checks invalidate their previous results', async () => {
   for (const path of [
+    'registry/web-api-baseline.json',
     'packages/swift-widget/README.md',
     'packages/gpui/src/lib.rs',
     'packages/gpui/README.md',
@@ -478,6 +479,70 @@ test('replay small follow-ups from release PRs 146 and 154', async () => {
       paths[0].startsWith('tests/') ? ['browser-contracts'] : ['accessibility', 'browser-contracts']
     )
   }
+})
+
+test('PR 158 starter and gallery fixes reuse unaffected results after a long local push', async () => {
+  const paths = [
+    'apps/docs/public/native-components/apple/color-scale.webp',
+    'apps/docs/public/og/manifest.json',
+    'apps/docs/scripts/capture-stable-frame.mjs',
+    'apps/docs/scripts/sync-native-component-captures.mjs',
+    'apps/docs/src/data/native-component-captures.json',
+    'apps/docs/src/data/native-component-capture-sync.test.ts',
+    'apps/docs/src/layouts/BaseLayout.astro',
+    'apps/docs/src/pages/index.astro',
+    'apps/docs/src/styles/global.css',
+    'apps/playground-apple/scripts/capture-component-screenshots.sh',
+    'docs/playgrounds.md',
+    'examples/astro-starter/package.json',
+    'examples/astro-starter/pnpm-lock.yaml',
+    'examples/astro-starter/pnpm-workspace.yaml',
+    'scripts/apple-capture-catalog.test.mjs'
+  ]
+  const prior = { created_at: new Date(Date.now() - 6 * 3600_000).toISOString() }
+  const ref = 'release/v7.2.0'
+  const result = await jobs(paths, ref, '', { prior, details: true })
+  assert.deepEqual(
+    Object.keys(result.jobs)
+      .filter(id => result.jobs[id])
+      .sort(),
+    ['accessibility', 'browser-contracts', 'native-android-device', 'react-native-captures']
+  )
+  assert.deepEqual(
+    result.matrix['native-android-device'].include.map(row => row.lane),
+    ['captures']
+  )
+  for (const config of [gpui, dioxus]) assert.deepEqual(await jobs(paths, ref, '', { prior, config }), [])
+  assert.deepEqual(await jobs(paths, ref, '', { prior, config: figma }), ['apple-exports'])
+  const retry = await jobs(paths, ref, 'Compose library', { prior, details: true })
+  assert.equal(retry.jobs['native-android'], true)
+  assert.deepEqual(await jobs(['docs/import-and-icon-performance.md', 'scripts/lib/docs-performance.mjs']), [])
+  assert.deepEqual(await jobs(['docs/import-and-icon-performance.md', 'new-input.txt']), all)
+  assert.deepEqual(await jobs(['scripts/apple-toolchain.mjs'], ref, '', { config: gpui }), [
+    'examples',
+    'gpui',
+    'gpui-ce'
+  ])
+  assert.deepEqual(await jobs(['scripts/apple-toolchain.mjs'], ref, '', { config: figma }), ['apple-exports'])
+})
+
+test('suite edits rerun the lanes that execute them', async () => {
+  const lanes = async path => {
+    const plan = await jobs([path], 'feat/test', '', { details: true })
+    return Object.entries(plan.jobs).flatMap(([id, selected]) =>
+      selected ? plan.matrix[id].include.map(row => row.lane) : []
+    )
+  }
+  assert.deepEqual(await lanes('tests/motion/docs-navigation.spec.ts'), ['motion'])
+  assert.deepEqual(await lanes('tests/motion/playground-controls.ts'), ['motion', 'first', 'second'])
+  assert.deepEqual(await lanes('tests/figma/bundle.spec.ts'), ['frameworks'])
+  assert.deepEqual(await lanes('tests/product-workflows/consumer-improvements.spec.ts'), ['first'])
+  assert.deepEqual(await lanes('tests/a11y/component-interactions.spec.ts'), [
+    'interactions-1',
+    'interactions-2',
+    'first',
+    'second'
+  ])
 })
 
 test('matrix retries isolate failed lanes and respect shared and lane-specific inputs', async () => {
