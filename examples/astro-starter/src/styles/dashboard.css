@@ -128,7 +128,7 @@
   font-weight: 650;
 }
 
-/* The full comparison replaces duplicate sparklines on phones. */
+/* On phones, show the full comparison in place of duplicate trend charts. */
 .starter-chart-heading:has(.starter-chart-picker:not([hidden])) .starter-static-metric,
 .starter-mobile-sections,
 .starter-phone-title,
