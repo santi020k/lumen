@@ -1,5 +1,8 @@
 import { createDotRandom } from '@santi020k/lumen-core/dot-model'
 
+import { hummingbird, landscape } from './dot-landscapes'
+import { samplePortrait } from './portrait-sampling'
+
 const tau = Math.PI * 2
 export const ease = (value: number) => {
   const t = Math.max(0, Math.min(1, value))
@@ -10,9 +13,11 @@ export interface Point {
   x: number
   y: number
   size: number
+  tone?: number
+  wing?: number
 }
 
-const point = (x: number, y: number, size = 1) => ({ x, y, size })
+const point = (x: number, y: number, size = 1): Point => ({ x, y, size })
 
 // Sample on a regular grid, then shuffle once to give each letter a mix of flight paths.
 export const lettering = (lines: string[], width: number, height: number, count: number) => {
@@ -50,72 +55,73 @@ export const lettering = (lines: string[], width: number, height: number, count:
   return dots
 }
 
-export const portrait = (photo: HTMLImageElement) => {
+export const portrait = (photo: HTMLImageElement, count: number) => {
   const mask = document.createElement('canvas')
-  mask.width = 240
-  mask.height = 240
+  const side = 512
+  mask.width = side
+  mask.height = side
   const ctx = mask.getContext('2d')
   if (!ctx) return []
-  ctx.drawImage(photo, 0, 0, 240, 240)
-  const pixels = ctx.getImageData(0, 0, 240, 240).data
-  const dots: Point[] = []
-  const random = createDotRandom(82)
-  for (let i = 0; i < pixels.length; i += 4) {
-    const x = ((i / 4) % 240) / 240 - 0.5
-    const y = Math.floor(i / 960) / 240 - 0.5
-    const warmth = (pixels[i] ?? 0) - (pixels[i + 2] ?? 0)
-    const light = (pixels[i + 1] ?? 0) / 255
-    if (warmth < 8 && light > 0.48) continue
-    if (random() < 0.46 + light * 0.52) dots.push(point(x, y, 0.18 + light * 1.95))
+  ctx.drawImage(photo, 0, 0, side, side)
+  const dots = samplePortrait(ctx.getImageData(0, 0, side, side).data, side, count)
+  const random = createDotRandom(318)
+  for (let i = dots.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    const a = dots[i]
+    const b = dots[j]
+    if (a && b) {
+      dots[i] = b
+      dots[j] = a
+    }
   }
   return dots
 }
 
+export const density = (width: number) => (width < 700 ? 8500 : 17800)
+
 export const particles = (width: number, height: number, face: Point[]) => {
   const mobile = width < 700
-  const count = mobile ? 4400 : 10500
+  const count = density(width)
   const random = createDotRandom(941)
   const span = Math.min(width, height * 1.65)
   const scale = Math.min(width * 0.91, height * 0.69)
-  const title = lettering(mobile ? ['Lumen', 'Dots'] : ['Lumen Dots'], span * 0.81, height * 0.46, count * 0.64)
+  const title = lettering(mobile ? ['Lumen', 'Dots'] : ['Lumen Dots'], span * 0.81, height * 0.46, count * 0.58)
   return Array.from({ length: count }, (_, i) => {
     const u = random()
     const v = random()
     const z = random()
     const a = u * tau
-    const radius = v ** 0.77
-    const angle = radius * 5 + ((i % 4) * tau) / 4 + (z - 0.5) * (i % 5 ? 0.42 : 3)
+    const part = random()
+    const radius = v ** 0.93
+    const haze = part < 0.28
+    const arm = ((i % 3) * tau) / 3
+    const angle = arm + Math.log(1 + radius * 6) * 3.35 + (random() - 0.5) * (haze ? 4 : 0.38)
     const gx = radius * Math.cos(angle)
     const gy = radius * Math.sin(angle)
-    const galaxy = point(
-      gx * span * 0.49,
-      gy * span * 0.21 - gx * span * 0.14 + (random() - 0.5) * scale * 0.09,
-      0.55 + z
-    )
-    const sample = face[Math.floor(random() * face.length)]
-    const head = sample ? point(sample.x * scale, sample.y * scale, sample.size) : galaxy
-    // A swept wing with scalloped primary feathers and a narrow tail.
-    const wing = Math.abs(2 * u - 1)
-    const chord = (1 - wing ** 3) * (0.19 + 0.04 * Math.cos(wing * 44))
-    const bird =
-      i % 6
-        ? point((u - 0.5) * scale, scale * (v * chord - 0.31 * Math.sin(wing * 2.2) - 0.03), 0.55 + z)
-        : point(
-            (v - 0.5) * scale * (u < 0.7 ? 0.1 * Math.sin(u * 4.2) : 0.31 * u ** 5),
-            scale * (u * 0.54 - 0.17),
-            0.65 + z
-          )
-    const x = u - 0.5
-    const ridge =
-      Math.abs(x + 0.12) * 0.58 + 0.085 * Math.sin(x * 17) + 0.019 * Math.cos(x * 49) + 0.008 * Math.sin(x * 124)
-    const mountains = point(x * width, (ridge * (1 - v) + v * 0.54 - 0.29) * scale, 1.3 - v)
-    const wave = point(x * width, (v - 0.5) * scale * 0.23, 0.5 + z)
-    const orbitX = Math.cos(a) * (0.43 + 0.11 * v)
-    const orbitY = Math.sin(a) * (0.22 + 0.04 * v) - orbitX * 0.17 + 0.036 * Math.sin(7 * a + v)
+    const galaxy = {
+      x: gx * span * 0.48,
+      y: gy * span * 0.235 - gx * span * 0.135 + (random() - 0.5) * scale * (haze ? 0.19 : 0.038),
+      size: (haze ? 0.32 : 0.56) + random() ** 5 * 1.44,
+      tone: radius < 0.12 ? 0.53 : 0.45 + 0.42 * Math.sin(arm + radius * 2.8)
+    }
+    const sample = face[i]
+    const fallback = face.length ? point(0, 0, 0) : galaxy
+    const head = sample
+      ? { ...sample, x: sample.x * scale, y: sample.y * scale, size: sample.size * scale * Math.sqrt(0.84 / count) }
+      : fallback
+    const bird = hummingbird(u, v, part, Math.min(width * 0.9, height * 0.81))
+    const mountains = landscape(u, v, part, width, scale)
+    const wave = point((u - 0.5) * width, 0, 0.52 + random() ** 3 * 0.85)
+    const thread = Math.floor(v * 16) / 16
+    const orbitX = Math.cos(a) * (0.43 + 0.11 * thread)
+    const orbitY = Math.sin(a) * (0.22 + 0.04 * thread) - orbitX * 0.17 + 0.036 * Math.sin(7 * a + thread * 2.2)
     const orbit = point(orbitX * span, orbitY * (mobile ? scale * 1.62 : span), (0.32 + z ** 4 * 1.45) * (0.6 + v))
     const star = point((u - 0.5) * width, (v - 0.5) * height, 0.22 + z ** 6)
     const start = title[i] ?? (i % 4 ? orbit : star)
-    const end = point(Math.cos(a) * scale * (0.32 + 0.15 * v), Math.sin(a) * scale * (0.32 + 0.15 * v), 0.32 + z ** 4)
-    return { u, v, z, star, stops: [start, galaxy, head, bird, mountains, wave, star, end] }
+    const loop = thread * tau
+    const ring = scale * (0.365 + 0.072 * Math.cos(a * 7 + loop) + 0.046 * Math.cos(a * 3 - loop))
+    const end = point(Math.cos(a) * ring, Math.sin(a) * ring, 0.4 + 0.64 * (1 + Math.sin(a * 7 + loop)) * 0.5)
+    const stops: Point[] = [start, galaxy, head, bird, mountains, wave, star, end]
+    return { u, v, z, star, stops }
   })
 }

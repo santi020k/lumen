@@ -1,21 +1,25 @@
 import { bindDotScroll, type DotScrollFrame } from '@santi020k/lumen-dots'
-import { ease, lettering, type Point, particles, portrait } from './constellation'
+import { density, ease, lettering, type Point, particles, portrait } from './constellation'
 import { followFlight } from './flight-progress'
 import { sampleWord, wordmark } from './wordmark'
 
 const colors = [
   ['#ff774b', '#ffae73', '#ffdbab', '#ffafd1', '#da9aff', '#aa92ff', '#807cff'],
   ['#5150fa', '#9184ff', '#c1aeff', '#fff6ed', '#ffb6dc', '#f475bc', '#fc8151'],
-  ['#ff7742', '#ff9261', '#ffbc88', '#ffe2be', '#ffdab9', '#ffa180', '#ff6969'],
+  ['#824263', '#bd5366', '#f27257', '#ff9460', '#ffbd8a', '#ffdfb7', '#fff4d9'],
   ['#6342cd', '#4733a1', '#ec4c33', '#ef792d', '#e34862', '#9a3898', '#5336bf'],
-  ['#36348b', '#4843c3', '#3276ce', '#229b9b', '#2883d3', '#564fdc', '#373486'],
+  ['#1c215f', '#293d91', '#3551ad', '#306ac6', '#398fc8', '#63b3c9', '#fa6532'],
   ['#8268ff', '#9e74ff', '#ff6db2', '#ff9c6b', '#fc4770', '#b475ff', '#6c7aff'],
   ['#8c73ff', '#ab78ff', '#d784ff', '#df82ff', '#ee88db', '#ff94ac', '#ffa07a'],
   ['#ff8a51', '#ffb67b', '#ffdfa4', '#fff1e3', '#ffd2e6', '#ff99ab', '#ff7968']
 ] as const
 
-const paletteAt = (scene: number, dark: boolean) =>
-  dark && (scene === 3 || scene === 4) ? colors[1] : (colors[scene] ?? colors[0])
+const nightPeaks = ['#6866dc', '#717cff', '#7eaeff', '#83c7fe', '#93ddf2', '#899aca', '#ff9959']
+const paletteAt = (scene: number, dark: boolean) => {
+  if (dark && scene === 4) return nightPeaks
+  if (dark && scene === 3) return colors[1]
+  return colors[scene] ?? colors[0]
+}
 
 const blend = (a: string, b: string, t: number) => {
   if (t === 0 || a === b) return a
@@ -46,7 +50,9 @@ export const mountStory = (root: HTMLElement) => {
   const { signal } = controller
   let frame: DotScrollFrame | undefined
   let field: ReturnType<typeof particles> = []
+  const image = new Image()
   let face: Point[] = []
+  let sampled = 0
   let word: Point[] = []
   let active = -1
   let raf = 0
@@ -75,6 +81,10 @@ export const mountStory = (root: HTMLElement) => {
     canvas.width = Math.round(width * ratio)
     canvas.height = Math.round(height * ratio)
     ctx.setTransform(ratio, 0, 0, ratio, (width * ratio) / 2, (height * ratio) / 2)
+    if (image.naturalWidth && density(width) !== sampled) {
+      sampled = density(width)
+      face = portrait(image, sampled)
+    }
     field = particles(width, height, face)
     write()
   }
@@ -128,6 +138,18 @@ export const mountStory = (root: HTMLElement) => {
     const collapse = 1 - ease((progress - 6.46) / 0.29) + ease((progress - 6.76) / 0.24)
     const mix = amount * (1 - amount) * 4
     const amplitude = height * 0.08
+    // Keep the core glow behind the stars, fading it as the camera leaves the disk.
+    if (stage === 1) {
+      const core = Math.min(width, height) * 0.24
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, core)
+      glow.addColorStop(0, '#fff3dcba')
+      glow.addColorStop(0.18, '#ff94c555')
+      glow.addColorStop(1, '#9a60ff00')
+      ctx.globalAlpha = 1 - mix
+      ctx.fillStyle = glow
+      ctx.fillRect(-core, -core, core * 2, core * 2)
+      ctx.globalAlpha = 1
+    }
     const spin = time * 0.08
     const roll = mix * (index % 2 ? -0.19 : 0.19)
     const sin = Math.sin(roll)
@@ -166,13 +188,21 @@ export const mountStory = (root: HTMLElement) => {
           y = x * Math.sin(spin) * 0.5 + (y + x * 0.28) * Math.cos(spin) - a * 0.28
           x = a
         }
-        if (scene === 3 && i % 6) y += Math.abs(x) * 0.38 * Math.sin(time * 2.6)
+        if (scene === 3 && pose.wing) {
+          const beat = Math.sin(time * 3.5 + pose.wing * 0.2)
+          const reach = Math.hypot(x, y)
+          y += reach * (beat * 0.19 + 0.09)
+          x += reach * beat * 0.075 * pose.wing
+        }
         if (scene === 5) {
-          const phase = u * 12 + time * 1.6 + v * 3
+          const strand = Math.floor(v * 32) / 32
+          const phase = u * 12 + time * 1.6 + strand * 3
+          y += (strand - 0.5) * amplitude * 2.1
+          y += amplitude * 0.22 * Math.sin(4 * phase + strand * 8) * Math.cos(time + u * 7)
           y += amplitude * (Math.sin(phase) + Math.cos(phase * 1.65)) * (1 + 0.45 * Math.sin(time + u * 6))
         }
         if (scene === 6) y -= height * 0.072
-        if (scene === 0 && i > field.length * 0.65) y += 9 * Math.sin(time * 0.7 + u * 9)
+        if (scene === 0 && i > field.length * 0.59) y += 9 * Math.sin(time * 0.7 + u * 9)
         if (mix > 0) {
           const lateral = (u - 0.5) * width * (outgoing ? 0.18 : 0.055) * mix
           const lift = (v - 0.5) * height * (outgoing ? 0.25 : 0.075) * mix
@@ -197,7 +227,7 @@ export const mountStory = (root: HTMLElement) => {
         if (Math.abs(x) > width * 0.6 + r || Math.abs(y) > height * 0.6 + r) continue
         const band = Math.min(
           6,
-          Math.max(0, Math.floor(7 * (0.5 + x / width + (y / height) * 0.32 + 0.14 * (z - 0.5))))
+          Math.max(0, Math.floor(7 * (pose.tone ?? 0.5 + x / width + (y / height) * 0.32 + 0.14 * (z - 0.5))))
         )
         if (r > 0.08) {
           const path = paths[band]
@@ -223,7 +253,7 @@ export const mountStory = (root: HTMLElement) => {
         }
       }
     paths.forEach((path, i) => {
-      ctx.fillStyle = palette[i] ?? palette[0]
+      ctx.fillStyle = palette[i] ?? colors[0][0]
       ctx.fill(path)
     })
     if (!reduced && (stage !== 7 || progress !== frame.progress)) raf = requestAnimationFrame(draw)
@@ -241,9 +271,7 @@ export const mountStory = (root: HTMLElement) => {
     if (changed) resize()
     schedule()
   })
-  const image = new Image()
   image.onload = () => {
-    face = portrait(image)
     resize()
     schedule()
   }
