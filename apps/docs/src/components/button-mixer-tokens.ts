@@ -119,8 +119,10 @@ export function customize(
         if (mode === 'light') {
           const fallback = state === 'disabled' ? 'revert-layer' : base(prop)
           const declaration = `${prop}: var(${token}, ${fallback})`
-          if (state === 'default') rules.push(declaration)
-          else entries.push(declaration)
+          const destination = state === 'default' ? rules : entries
+          destination.push(declaration)
+          // A rolled label remains visible after the transition. Keep its ink in sync with an explicit state.
+          if (prop === 'color') destination.push(`--ui-text-roll-color: var(${token}, ${base('--ui-text-roll-color')})`)
           if (state === 'focus' && prop === 'border-color')
             entries.push(`outline-color: var(${token}, hsl(var(--brand)))`)
         }

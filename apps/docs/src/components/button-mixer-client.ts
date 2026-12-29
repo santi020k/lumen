@@ -9,6 +9,7 @@ import {
   type SavedMix
 } from './button-mixer'
 import { buttonClass, buttonSource, buttonStyles } from './button-mixer-code'
+import { setupHistory } from './button-mixer-history'
 import { paintButton } from './button-mixer-preview'
 import { download, setupShelf } from './button-mixer-shelf'
 import { setupStudio } from './button-mixer-studio'
@@ -130,6 +131,7 @@ function setupMixer() {
   root.querySelector('[data-open-file]')?.addEventListener('click', () => {
     root.querySelector<HTMLInputElement>('[data-import-mix]')?.click()
   })
+  let source: HTMLInputElement | undefined
   const render = () => {
     const state = snapshot()
     const { design, settings } = state
@@ -173,6 +175,8 @@ function setupMixer() {
       if (button.disabled) button.removeAttribute('data-ui-button-preview')
     }
     studio.update(buttonStyles(result, 'mix-current', false, dark, { design, tokens: studio.tokens(), preview: true }))
+    record(source)
+    source = undefined
     if (preview !== 'default') return
     const duration = Math.max(
       ...settings.filter(s => s.enabled).map(s => s.duration + (s.id === 'roll' ? design.label.length * 18 : 0)),
@@ -219,7 +223,25 @@ function setupMixer() {
     })
     render()
   }
-  const shelf = setupShelf(root, snapshot, load, studio.tokens)
+  const shelf = setupShelf(root, snapshot, load, studio.tokens, studio.receive, render)
+  const record = setupHistory(
+    root,
+    () => ({
+      mix: snapshot(),
+      selection: shelf?.selection(),
+      globals: studio.tokenState(),
+      text: label.value
+    }),
+    entry => {
+      if (entry.selection && !shelf?.restore(entry.selection)) return false
+      studio.restore(entry.globals.tokens, entry.globals.original)
+      load(entry.mix)
+      label.value = entry.text
+      const shareField = root.querySelector<HTMLInputElement>('[data-share-url]')
+      if (shareField) shareField.hidden = true
+      return true
+    }
+  )
   const reset = (base: number) => {
     const preset = presets[base]
     if (!preset) return
@@ -271,6 +293,7 @@ function setupMixer() {
       return
     }
     if (input === title || input.closest('.output')) {
+      if (input === title) record(input)
       if (input === globalTokens) shelf?.selectSingleFile()
       if (useCss && (input === globalTokens || (input.name === 'mix-format' && format() === 'css')))
         useCss.checked = true
@@ -280,6 +303,7 @@ function setupMixer() {
     }
     const shareField = root.querySelector<HTMLInputElement>('[data-share-url]')
     if (shareField) shareField.hidden = true
+    source = input
     if (input.type === 'color' && input.closest('[data-effect]')) input.setAttribute('data-custom', '')
     render()
   })

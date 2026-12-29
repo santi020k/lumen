@@ -46,7 +46,7 @@ const first = mix(presets[0], initialSettings(presets[0]))
       <h4 id="gallery-title"><Icon name="sparkles" decorative /> Preset gallery</h4>
       <Button data-expand-gallery {...buttons.compact} aria-expanded="false" aria-controls="gallery-list">Show all {gallery.length}</Button>
     </div>
-    <p>Hover or focus to compare light and dark. Choose either preview to edit it.</p>
+    <p>Choose either preview to edit.</p>
     <div id="gallery-list">
       {gallery.map(({design, settings, name}, index) => {
         const recipe = mix(presets[0], settings, design)
@@ -105,6 +105,10 @@ const first = mix(presets[0], initialSettings(presets[0]))
     <div data-saved-list class="presets" role="group" aria-label="My presets" hidden></div>
     <template data-saved-template><Button {...buttons.compactSecondary} /></template>
     <div class="save-row">
+      <div class="history" role="group" aria-label="Edit history">
+        <Button data-undo {...buttons.compactGhost} aria-label="Undo" title="Undo (⌘/Ctrl Z)" disabled><Icon name="undo-2" decorative size="sm"/></Button>
+        <Button data-redo {...buttons.compactGhost} aria-label="Redo" title="Redo (⌘/Ctrl Shift Z)" disabled><Icon name="redo-2" decorative size="sm"/></Button>
+      </div>
       <Input data-save-name maxlength={maxNameLength} aria-label="Preset name" placeholder="Name your preset" visualSize="sm" />
       <Button data-save size="sm">Save preset</Button>
       <Button data-remove {...buttons.compactGhost} tone="danger" hidden>Delete</Button>
@@ -116,7 +120,11 @@ const first = mix(presets[0], initialSettings(presets[0]))
       <Button data-export-all {...buttons.compactGhost}>Export all JSON</Button>
       <Button data-export-library {...buttons.compactSecondary}><Icon name="download" size="sm" decorative /> Export all CSS</Button>
     </div>
-    <p>Export all CSS saves both themes in one file with global tokens on <code>:root</code>.</p>
+    <div data-token-preview hidden>
+      <span>Previewing shared tokens</span>
+      <Button data-keep-tokens {...buttons.compactSecondary}>Keep tokens</Button>
+      <Button data-revert-tokens {...buttons.compactGhost}>Use mine</Button>
+    </div>
     <p role="status" data-save-status></p>
     <Input hidden readonly data-share-url aria-label="Share link" />
   </div>
@@ -144,23 +152,28 @@ const first = mix(presets[0], initialSettings(presets[0]))
         <p data-scope-note>Choose a state above. Reset a palette to inherit its global or base colors.</p>
       </div>
       <div class="scores" aria-live="polite">
-        <h4>Text contrast</h4>
+        <h4 title="Lowest contrast sampled across each fill, excluding animation and overlays">Text contrast</h4>
         <div class="score-head"><span>State</span><span>Light</span><span>Dark</span></div>
         {states.map(state=>(
           <div class="score-row" data-score={state}>
             <Button data-check-state={state} {...buttons.compactGhost}>{state.charAt(0).toUpperCase()+state.slice(1)}</Button>
-            {modes.map(mode=><span data-ratio={mode}>—</span>)}
+            {modes.map(mode=>(
+              <div class="score-cell">
+                <span data-ratio={mode}>—</span>
+                <Button data-fix={mode} hidden {...buttons.compactSecondary} aria-label={`Fix ${mode} ${state} contrast`}>Fix</Button>
+              </div>
+            ))}
           </div>
         ))}
-        <p>Normal text needs 4.5:1 for AA and 7:1 for AAA. Disabled scores are informational.</p>
+        <p>AA ≥ 4.5:1 · AAA ≥ 7:1 · Disabled is informational.</p>
       </div>
     </div>
-    <p class="method">Scores use the lowest sampled contrast across each fill, excluding animations and overlays.</p>
+
     <div class="section-bar">
       <h4><Icon name="sliders-horizontal" decorative />Global tokens</h4>
       <Button data-clear-tokens {...buttons.compactGhost}>Reset global tokens</Button>
     </div>
-    <p>Applies to all presets in this browser and both CSS downloads. Pick All presets to edit shared state colors.</p>
+    <p>Included in links, JSON and CSS.</p>
     <div class="metrics">
       {metrics.map(({key,label,min,max,value,unit})=>(
         <div class="metric">
@@ -345,7 +358,32 @@ const first = mix(presets[0], initialSettings(presets[0]))
   .score-row span {font-size:.75rem;font-weight:600;white-space:nowrap}
   .score-row [data-grade=pass]{color:hsl(var(--success))}
   .score-row [data-grade=fail]{color:hsl(var(--danger))}
-  .method {padding-bottom:1rem;border-bottom:1px solid hsl(var(--line))}
+  .workbench {padding-block:.1rem 1rem;border-bottom:1px solid hsl(var(--line))}
+  .history,.score-cell,[data-token-preview] {display:flex;align-items:center;gap:.25rem}
+  .history {gap:.125rem}
+  .history :global(button){padding:0;width:2rem}
+  .score-cell {justify-content:center;flex-wrap:wrap}
+  .score-cell :global([data-fix]){height:1.65rem;min-height:1.65rem;padding-inline:.4rem;font-size:.73rem}
+  .score-cell :global([hidden]){display:none}
+  [data-token-preview]{gap:.5rem;flex-wrap:wrap;font-size:.8rem}
+  [data-token-preview] span{margin-right:auto}
+  .studio>.section-bar {gap:.5rem}
+  .score-row :global([data-check-state]){justify-content:flex-start;padding-left:.5rem}
+  .score-head span:first-child {text-align:left;padding-left:.5rem}
+  .scores p {line-height:1.45}
+  .score-row:not([data-active]) {border-bottom:1px solid hsl(var(--line) / .6);border-radius:0}
+  .shelf .files {gap:.5rem}
+  .shelf .files :global([data-export-library]) {margin-left:auto}
+  @container(max-width: 470px){
+    .shelf .files :global([data-export-library]) {margin-left:0}
+    .shelf .save-row {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.3rem}
+    .shelf .save-row :global([data-remove]) {grid-column:3}
+    .history :global(button){width:1.8rem}
+    .shelf .save-row :global(input){min-width:0;width:100%}
+    .score-head,.score-row {grid-template-columns:4.6rem repeat(2,minmax(0,1fr))}
+    .score-cell {gap:.15rem}
+    .score-row span {font-size:.7rem}
+  }
   .metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem}
   .metric {font-size:.85rem;gap:.35rem}
   .metric output {min-width:3rem}

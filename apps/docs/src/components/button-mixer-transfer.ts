@@ -1,8 +1,12 @@
 import { maxNameLength, parseSavedMixes, type SavedMix } from './button-mixer'
+import { fields, metrics, modes, parseOverrides, parseTokens, states, type Tokens } from './button-mixer-tokens'
 
 const shareFragment = 'button-mixer'
+// Version 1 carries a mix alone. Version 2 adds the shared button tokens; both stay readable.
 const shareVersion = '1'
-export const maxShareLength = 4096
+const tokenShareVersion = '2'
+// Fragments never reach a server, so the bound only needs to hold the largest valid mix plus tokens.
+export const maxShareLength = 8192
 export const maxImportBytes = 256 * 1024
 const exportFormat = 'lumen-button-mixer'
 
@@ -56,6 +60,30 @@ function normalizeMix(value: unknown): SavedMix | undefined {
   }
 }
 
+const hasOnlyKeys = (value: Record<string, unknown>, allowed: readonly string[]) =>
+  Object.keys(value).every(key => allowed.includes(key))
+
+const metricKeys: readonly string[] = metrics.map(({ key }) => key)
+
+/**
+ * Validates a received token package. Unlike `parseTokens`, which drops bad fields, any unknown key or
+ * invalid value rejects the whole package, so a damaged link or file never applies half its tokens.
+ */
+function readTokens(value: unknown): Tokens | undefined {
+  if (!isRecord(value) || !hasOnlyKeys(value, [...metricKeys, 'states'])) return undefined
+  const tokens = parseTokens(value)
+  for (const key of metricKeys) if (value[key] !== undefined && !(key in tokens)) return undefined
+  const colors = value.states
+  if (colors === undefined) return tokens
+  if (!isRecord(colors) || !hasOnlyKeys(colors, states) || !parseOverrides(colors)) return undefined
+  for (const entry of Object.values(colors)) {
+    if (!isRecord(entry) || !hasOnlyKeys(entry, modes)) return undefined
+    for (const palette of Object.values(entry))
+      if (!isRecord(palette) || !hasOnlyKeys(palette, fields)) return undefined
+  }
+  return tokens
+}
+
 const shareable = (item: SavedMix): SavedMix => ({
   name: clipText(item.name.trim() || item.design.label, maxNameLength),
   base: item.base,
@@ -63,19 +91,25 @@ const shareable = (item: SavedMix): SavedMix => ({
   settings: item.settings
 })
 
-/** Returns the fragment, without `#`, that restores this mix. */
-export function encodeShare(item: SavedMix) {
+/**
+ * Returns the fragment, without `#`, that restores this mix. Passing `tokens`, even `{}`, writes a version 2
+ * link that also restores the shared button tokens; without it the link stays version 1.
+ */
+export function encodeShare(item: SavedMix, tokens?: Tokens) {
   const payload = encodeBase64Url(JSON.stringify(shareable(item)))
-  return `${shareFragment}?v=${shareVersion}&mix=${payload}`
+  if (tokens === undefined) return `${shareFragment}?v=${shareVersion}&mix=${payload}`
+  const shared = encodeBase64Url(JSON.stringify(parseTokens(tokens)))
+  return `${shareFragment}?v=${tokenShareVersion}&mix=${payload}&tokens=${shared}`
 }
 
 /** Builds a share URL from any page URL, including `file:` previews, by replacing its fragment. */
-export function shareUrl(href: string, item: SavedMix) {
+export function shareUrl(href: string, item: SavedMix, tokens?: Tokens) {
   const index = href.indexOf('#')
-  return `${index === -1 ? href : href.slice(0, index)}#${encodeShare(item)}`
+  return `${index === -1 ? href : href.slice(0, index)}#${encodeShare(item, tokens)}`
 }
 
-type ShareResult = { kind: 'none' } | { kind: 'invalid' } | { kind: 'mix'; mix: SavedMix }
+/** `tokens` is present only for version 2 links; `{}` means the sender shared no token overrides. */
+type ShareResult = { kind: 'none' } | { kind: 'invalid' } | { kind: 'mix'; mix: SavedMix; tokens?: Tokens }
 
 export function decodeShare(hash: string): ShareResult {
   const fragment = hash.startsWith('#') ? hash.slice(1) : hash
@@ -83,18 +117,31 @@ export function decodeShare(hash: string): ShareResult {
   if (!fragment.startsWith(prefix)) return { kind: 'none' }
   if (fragment.length > maxShareLength) return { kind: 'invalid' }
   const params = new URLSearchParams(fragment.slice(prefix.length))
+  const version = params.get('v')
   const payload = params.get('mix')
-  if (params.get('v') !== shareVersion || payload === null || !isBase64Url(payload)) return { kind: 'invalid' }
+  const shared = params.get('tokens')
+  if (payload === null || !isBase64Url(payload)) return { kind: 'invalid' }
+  if (version === shareVersion ? params.has('tokens') : version !== tokenShareVersion) return { kind: 'invalid' }
+  if (version === tokenShareVersion && (shared === null || !isBase64Url(shared))) return { kind: 'invalid' }
   try {
     const mix = normalizeMix(JSON.parse(decodeBase64Url(payload)))
-    return mix ? { kind: 'mix', mix } : { kind: 'invalid' }
+    if (!mix) return { kind: 'invalid' }
+    if (shared === null) return { kind: 'mix', mix }
+    const tokens = readTokens(JSON.parse(decodeBase64Url(shared)))
+    return tokens ? { kind: 'mix', mix, tokens } : { kind: 'invalid' }
   } catch {
     return { kind: 'invalid' }
   }
 }
 
-export function exportMixes(items: SavedMix[]) {
-  return `${JSON.stringify({ format: exportFormat, version: 1, presets: items.map(shareable) }, null, 2)}\n`
+/** Passing `tokens`, even `{}`, writes a version 2 file that also carries the shared button tokens. */
+export function exportMixes(items: SavedMix[], tokens?: Tokens) {
+  const presets = items.map(shareable)
+  const file =
+    tokens === undefined
+      ? { format: exportFormat, version: 1, presets }
+      : { format: exportFormat, version: 2, tokens: parseTokens(tokens), presets }
+  return `${JSON.stringify(file, null, 2)}\n`
 }
 
 export function exportFileName(name?: string) {
@@ -108,7 +155,12 @@ export function exportFileName(name?: string) {
   return `lumen-button-${slug || 'preset'}.json`
 }
 
-type ImportResult = { ok: true; mixes: SavedMix[]; rejected: number } | { ok: false; reason: 'invalid' | 'empty' }
+/**
+ * `tokens` is present only for version 2 export files. A version 2 file with valid tokens succeeds even
+ * when it holds no usable presets, because the tokens alone are worth importing.
+ */
+type ImportResult =
+  { ok: true; mixes: SavedMix[]; rejected: number; tokens?: Tokens } | { ok: false; reason: 'invalid' | 'empty' }
 
 /** Accepts an export file, a bare array or a single preset; malformed entries are counted, not trusted. */
 export function parseImport(text: string): ImportResult {
@@ -120,10 +172,16 @@ export function parseImport(text: string): ImportResult {
     return { ok: false, reason: 'invalid' }
   }
   let entries: unknown[]
+  let tokens: Tokens | undefined
   if (Array.isArray(data)) entries = data
   else if (isRecord(data) && 'presets' in data) {
-    if (data.format !== exportFormat || data.version !== 1 || !Array.isArray(data.presets))
-      return { ok: false, reason: 'invalid' }
+    if (data.format !== exportFormat || !Array.isArray(data.presets)) return { ok: false, reason: 'invalid' }
+    if (data.version === 1) {
+      if ('tokens' in data) return { ok: false, reason: 'invalid' }
+    } else if (data.version === 2) {
+      tokens = readTokens(data.tokens)
+      if (!tokens) return { ok: false, reason: 'invalid' }
+    } else return { ok: false, reason: 'invalid' }
     entries = data.presets
   } else if (isRecord(data)) entries = [data]
   else return { ok: false, reason: 'invalid' }
@@ -132,8 +190,10 @@ export function parseImport(text: string): ImportResult {
     const mix = normalizeMix(entry)
     if (mix) mixes.push(mix)
   }
+  const rejected = entries.length - mixes.length
+  if (tokens && (mixes.length || !entries.length)) return { ok: true, mixes, rejected, tokens }
   if (mixes.length === 0) return { ok: false, reason: 'empty' }
-  return { ok: true, mixes, rejected: entries.length - mixes.length }
+  return { ok: true, mixes, rejected }
 }
 
 export const fingerprint = (item: SavedMix) => {

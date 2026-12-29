@@ -1,5 +1,6 @@
 import { buttonLibrary } from './button-mixer-code'
 import { gradientStops, measureContrast, resolveColor } from './button-mixer-contrast'
+import { fixContrast } from './button-mixer-fix'
 import { gallery } from './button-mixer-gallery'
 import {
   fields,
@@ -56,7 +57,10 @@ export function setupStudio(root: HTMLElement, refresh: () => void) {
   const active = () =>
     states.find(state => root.querySelector(`[name=mix-state][value="${state}"]:checked`)) ?? 'default'
   const shared = () => Boolean(root.querySelector('[name=mix-scope][value=global]:checked'))
+  const banner = root.querySelector<HTMLElement>('[data-token-preview]')
+  let original: Tokens | undefined
   const persist = () => {
+    if (original) return
     try {
       localStorage.setItem(storageKey, JSON.stringify(tokens))
     } catch {
@@ -125,6 +129,39 @@ export function setupStudio(root: HTMLElement, refresh: () => void) {
     sync()
     return sync
   })
+  function setTokens(next: Tokens, previous?: Tokens) {
+    original = previous
+    tokens = structuredClone(next)
+    if (banner) banner.hidden = !original
+    for (const sync of controls) sync()
+    persist()
+  }
+  root.querySelector('[data-keep-tokens]')?.addEventListener('click', () => {
+    setTokens(tokens)
+    refresh()
+  })
+  root.querySelector('[data-revert-tokens]')?.addEventListener('click', () => {
+    if (original) setTokens(original)
+    refresh()
+  })
+  const fixes = new Map<Element, Palette>()
+  for (const state of states)
+    for (const mode of modes) {
+      const action = root.querySelector<HTMLButtonElement>(`[data-score=${state}] [data-fix=${mode}]`)
+      action?.addEventListener('click', () => {
+        const palette = fixes.get(action)
+        if (!palette) return
+        const radio = root.querySelector<HTMLInputElement>(`[name=mix-state][value=${state}]`)
+        if (radio) radio.checked = true
+        if (shared() && local[state]?.[mode]) {
+          const scope = root.querySelector<HTMLInputElement>('[name=mix-scope][value=local]')
+          if (scope) scope.checked = true
+        }
+        change(mode, fixContrast(palette))
+        refresh()
+        root.querySelector<HTMLButtonElement>(`[data-check-state=${state}]`)?.focus({ preventScroll: true })
+      })
+    }
   root.querySelector('[data-clear-tokens]')?.addEventListener('click', () => {
     tokens = {}
     persist()
@@ -138,10 +175,7 @@ export function setupStudio(root: HTMLElement, refresh: () => void) {
     const heading = root.querySelector('[data-current-state]')
     if (heading) heading.textContent = `${state.charAt(0).toUpperCase()}${state.slice(1)} colors`
     const note = root.querySelector('[data-scope-note]')
-    if (note)
-      note.textContent = shared()
-        ? 'Shared colors apply immediately. Preset overrides take priority.'
-        : 'Edit a swatch to override this state. Reset to inherit shared or base colors.'
+    if (note) note.textContent = shared() ? 'Preset overrides take priority.' : 'Reset to inherit shared colors.'
     for (const mode of modes) {
       const sample = root.querySelector<HTMLButtonElement>(
         `.stage[data-theme=lumen-${mode}] [data-sample]:not([hidden])`
@@ -174,6 +208,12 @@ export function setupStudio(root: HTMLElement, refresh: () => void) {
         const value = score ? `${(Math.floor(score * 100) / 100).toFixed(2)}:1 ${grade}` : 'Unknown'
         if (cell.textContent !== value) cell.textContent = value
         cell.setAttribute('aria-label', `${mode} ${target} contrast ${cell.textContent}`)
+        const action = row?.querySelector<HTMLButtonElement>(`[data-fix=${mode}]`)
+        if (action) {
+          action.hidden = !score || score >= 4.5
+          if (action.hidden) fixes.delete(action)
+          else fixes.set(action, readPalette(probe))
+        }
         if (target !== state) continue
         const box = paletteBox(mode)
         const custom = local[state]?.[mode]
@@ -197,6 +237,12 @@ export function setupStudio(root: HTMLElement, refresh: () => void) {
   return {
     update,
     tokens: () => tokens,
+    tokenState: () => ({ tokens, original }),
+    restore: (next: Tokens, previous?: Tokens) => {
+      if (previous) setTokens(previous)
+      setTokens(next, previous)
+    },
+    receive: (next: Tokens, preview: boolean) => { setTokens(next, preview ? (original ?? tokens) : undefined); },
     load: (colors?: Overrides) => {
       local = structuredClone(colors ?? {})
     },

@@ -22,10 +22,11 @@ interface TransferOptions {
   root: HTMLElement
   name: HTMLInputElement
   status: HTMLElement
+  tokens: () => Tokens
   current: () => SavedMix
   items: () => SavedMix[]
-  loadShared: (item: SavedMix) => void
-  importMixes: (incoming: SavedMix[]) => MergeResult | undefined
+  loadShared: (item: SavedMix, shared?: Tokens) => void
+  importMixes: (incoming: SavedMix[], shared?: Tokens) => MergeResult | undefined
 }
 
 export function download(fileName: string, text: string, type = 'application/json') {
@@ -42,7 +43,7 @@ export function download(fileName: string, text: string, type = 'application/jso
   }, 0)
 }
 
-function setupTransfer({ root, name, status, current, items, loadShared, importMixes }: TransferOptions) {
+function setupTransfer({ root, name, status, current, items, loadShared, importMixes, tokens }: TransferOptions) {
   const share = root.querySelector<HTMLButtonElement>('[data-share-mix]')
   const shareField = root.querySelector<HTMLInputElement>('[data-share-url]')
   const exportOne = root.querySelector<HTMLButtonElement>('[data-export-mix]')
@@ -61,7 +62,7 @@ function setupTransfer({ root, name, status, current, items, loadShared, importM
   }
 
   const copyLink = async () => {
-    const url = shareUrl(window.location.href, current())
+    const url = shareUrl(window.location.href, current(), tokens())
     const fallback = () => {
       status.textContent = showShareField(url)
         ? 'Copy the share link below.'
@@ -74,7 +75,7 @@ function setupTransfer({ root, name, status, current, items, loadShared, importM
     try {
       await navigator.clipboard.writeText(url)
       if (shareField) shareField.hidden = true
-      status.textContent = 'Share link copied. It opens this design without saving it.'
+      status.textContent = 'Link copied with global tokens.'
     } catch {
       fallback()
     }
@@ -86,7 +87,7 @@ function setupTransfer({ root, name, status, current, items, loadShared, importM
   exportOne?.addEventListener('click', () => {
     const item = current()
     const named = { ...item, name: item.name || item.design.label }
-    download(exportFileName(named.name), exportMixes([named]))
+    download(exportFileName(named.name), exportMixes([named], tokens()))
     status.textContent = `Exported “${named.name}”.`
   })
 
@@ -96,7 +97,7 @@ function setupTransfer({ root, name, status, current, items, loadShared, importM
       status.textContent = 'There are no saved presets to export yet.'
       return
     }
-    download(exportFileName(), exportMixes(saved))
+    download(exportFileName(), exportMixes(saved, tokens()))
     status.textContent = `Exported ${plural(saved.length, 'saved preset')}.`
   })
 
@@ -119,9 +120,11 @@ function setupTransfer({ root, name, status, current, items, loadShared, importM
             : 'That file is not a valid button preset export.'
         return
       }
-      const result = importMixes(parsed.mixes)
+      const result = importMixes(parsed.mixes, parsed.tokens)
       if (!result) return
       const notes: string[] = []
+      if (parsed.tokens && (result.added.length || result.duplicates || !parsed.mixes.length))
+        notes.push('Global tokens imported')
       if (result.renamed) notes.push(`${plural(result.renamed, 'name')} changed to avoid overwriting`)
       if (result.duplicates) notes.push(`${plural(result.duplicates, 'duplicate')} skipped`)
       if (result.full) notes.push(`${result.full} left out because all ${maxSavedMixes} slots are full`)
@@ -132,7 +135,7 @@ function setupTransfer({ root, name, status, current, items, loadShared, importM
         status.textContent = `Imported ${plural(result.added.length, 'preset')} and loaded “${first.name}”.${detail}`
       else if (result.full)
         status.textContent = `All ${maxSavedMixes} slots are full. Delete a preset before importing.${detail}`
-      else status.textContent = `Nothing new to import.${detail}`
+      else status.textContent = `No new presets.${detail}`
     } catch {
       status.textContent = 'Could not read that file.'
     }
@@ -155,7 +158,7 @@ function setupTransfer({ root, name, status, current, items, loadShared, importM
       status.textContent = 'This share link is invalid or incomplete. The current design is unchanged.'
       return
     }
-    loadShared(result.mix)
+    loadShared(result.mix, result.tokens)
     status.textContent = `Opened shared preset “${result.mix.name}”. Save it to keep it in this browser.`
     name.focus({ preventScroll: true })
   }
@@ -175,7 +178,9 @@ export function setupShelf(
   root: HTMLElement,
   snapshot: () => SavedMix,
   load: (item: SavedMix) => void,
-  tokens: () => Tokens
+  tokens: () => Tokens,
+  receive: (next: Tokens, preview: boolean) => void,
+  refresh: () => void
 ) {
   const list = root.querySelector<HTMLElement>('[data-saved-list]')
   const template = root.querySelector<HTMLTemplateElement>('[data-saved-template]')
@@ -274,7 +279,7 @@ export function setupShelf(
     draft = item
     name.value = uniqueName(item.name, new Set(items.map(entry => entry.name)))
     load(item)
-    status.textContent = `${item.name} applied. Save it to include it in your CSS file.`
+    status.textContent = `${item.name} applied.`
   })
   name.addEventListener('input', updateActions)
   name.addEventListener('keydown', event => {
@@ -318,12 +323,14 @@ export function setupShelf(
     if (!persist(items.filter(item => item !== active))) return
     draw()
     select()
+    refresh()
     status.textContent = `“${title}” deleted. The current design is still available.`
     name.focus()
   })
   remove.addEventListener('blur', updateActions)
   setupTransfer({
     root,
+    tokens,
     name,
     status,
     current: () => {
@@ -331,17 +338,26 @@ export function setupShelf(
       return { ...snapshot(), name: title || active?.name || '' }
     },
     items: () => items,
-    loadShared: item => {
+    loadShared: (item, shared) => {
+      if (shared) receive(shared, true)
       select()
       name.value = item.name
       load(item)
       updateActions()
     },
-    importMixes: (incoming): MergeResult | undefined => {
+    importMixes: (incoming, shared): MergeResult | undefined => {
       const result = mergeMixes(items, incoming, maxSavedMixes)
       const first = result.added[0]
-      if (!first) return result
+      if (!first) {
+        if (shared && (result.duplicates || !incoming.length)) {
+          receive(shared, false)
+          exported = false
+          refresh()
+        }
+        return result
+      }
       if (!persist(result.next)) return undefined
+      if (shared) receive(shared, false)
       draw()
       select(first)
       load(first)
@@ -351,6 +367,24 @@ export function setupShelf(
   return {
     clear: () => {
       select()
+    },
+    selection: () => ({ items, saved: active?.name, draft, name: name.value }),
+    restore: (selection: {
+      items: SavedMix[]
+      saved: string | undefined
+      draft: SavedMix | undefined
+      name: string
+    }) => {
+      if (JSON.stringify(items) !== JSON.stringify(selection.items)) {
+        if (!persist(selection.items)) return false
+        draw()
+      }
+      select(items.find(item => item.name === selection.saved))
+      draft = selection.draft
+      name.value = selection.name
+      exported = false
+      updateActions()
+      return true
     },
     selected: () => active ?? draft,
     className: () => (active && name.value.trim() === active.name ? library.classes[items.indexOf(active)] : undefined),

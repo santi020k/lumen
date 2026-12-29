@@ -1,6 +1,16 @@
 import { expect, test } from 'vitest'
 
-import { initialDesign, initialSettings, maxNameLength, maxSavedMixes, presets, type SavedMix } from './button-mixer'
+import {
+  durationBounds,
+  initialDesign,
+  initialSettings,
+  maxLabelLength,
+  maxNameLength,
+  maxSavedMixes,
+  presets,
+  type SavedMix
+} from './button-mixer'
+import { metrics, type Overrides, states, type Tokens } from './button-mixer-tokens'
 import {
   clipText,
   decodeShare,
@@ -132,6 +142,139 @@ test('renamed presets stay within the name limit without splitting characters', 
   expect(name.endsWith(' (2)')).toBe(true)
   expect(clipText('ab🚀', 3)).toBe('ab')
   expect(uniqueName('Fresh', new Set(['Other']))).toBe('Fresh')
+})
+
+const palette = { from: '#aaaaaa', to: '#bbbbbb', ink: '#cccccc', border: '#dddddd' }
+
+const fullOverrides = (): Overrides => {
+  const overrides: Overrides = {}
+  for (const state of states) overrides[state] = { light: { ...palette }, dark: { ...palette, from: '#123456' } }
+  return overrides
+}
+
+/** Every metric at its widest value and every state in both modes. */
+const fullTokens = (): Tokens => {
+  const tokens: Tokens = { states: fullOverrides() }
+  for (const { key, max } of metrics) tokens[key] = max
+  return tokens
+}
+
+/** The longest mix the validators accept: three UTF-8 bytes per name and label unit, every color set. */
+const largestMix = (): SavedMix => {
+  const preset = presets[0]
+  return {
+    name: '雪'.repeat(maxNameLength),
+    base: 0,
+    design: {
+      ...initialDesign(preset),
+      label: '雪'.repeat(maxLabelLength),
+      gradient: true,
+      angle: 360,
+      states: fullOverrides(),
+      dark: { from: '#111111', to: '#222222', ink: '#333333' }
+    },
+    settings: initialSettings(preset).map(setting => ({
+      ...setting,
+      enabled: true,
+      reversed: true,
+      duration: durationBounds.max,
+      color: '#abcdef',
+      darkColor: '#fedcba'
+    }))
+  }
+}
+
+const base64Url = (value: unknown) =>
+  btoa(JSON.stringify(value)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
+
+const mixParam = (item: SavedMix) => new URLSearchParams(encodeShare(item).split('?')[1]).get('mix') ?? ''
+
+test('a share link round-trips the mix with every token and state', () => {
+  const item = largestMix()
+  const tokens = fullTokens()
+  const fragment = encodeShare(item, tokens)
+  expect(fragment.startsWith('button-mixer?v=2&mix=')).toBe(true)
+  expect(decodeShare(`#${fragment}`)).toEqual({ kind: 'mix', mix: item, tokens })
+})
+
+test('links without tokens stay version 1 and differ from an explicit empty package', () => {
+  const item = savedMix()
+  const legacy = decodeShare(encodeShare(item))
+  expect(encodeShare(item).startsWith('button-mixer?v=1&mix=')).toBe(true)
+  expect(legacy).toEqual({ kind: 'mix', mix: item })
+  expect('tokens' in legacy).toBe(false)
+  expect(decodeShare(encodeShare(item, {}))).toEqual({ kind: 'mix', mix: item, tokens: {} })
+  const url = shareUrl('file:///tmp/docs/index.html#old', item, { radius: 4 })
+  expect(url.startsWith('file:///tmp/docs/index.html#button-mixer?v=2&mix=')).toBe(true)
+  expect(decodeShare(new URL(url).hash)).toEqual({ kind: 'mix', mix: item, tokens: { radius: 4 } })
+})
+
+test('the largest mix with every token fits the share limit', () => {
+  const url = shareUrl('https://example.test/components/button/', largestMix(), fullTokens())
+  const hash = new URL(url).hash
+  expect(hash.length - 1).toBeLessThanOrEqual(maxShareLength)
+  expect(decodeShare(hash)).toMatchObject({ kind: 'mix' })
+})
+
+test('shared tokens are canonicalized before encoding', () => {
+  const tokens: Tokens = { radius: 12, padding: 999, gap: 2.5 }
+  expect(decodeShare(encodeShare(savedMix(), tokens))).toEqual({ kind: 'mix', mix: savedMix(), tokens: { radius: 12 } })
+})
+
+test('malformed token packages reject the whole link', () => {
+  const mix = mixParam(savedMix())
+  const badPalette = { ...palette, from: 'red' }
+  for (const tokens of [
+    [],
+    'radius',
+    { radius: 99 },
+    { radius: '12' },
+    { radius: 12, extra: 1 },
+    { states: [] },
+    { states: { glow: { light: palette } } },
+    { states: { hover: { dim: palette } } },
+    { states: { hover: { light: badPalette } } },
+    { states: { hover: { light: { ...palette, glow: '#000000' } } } },
+    { states: { hover: { light: { from: '#000000' } } } }
+  ])
+    expect(decodeShare(`#button-mixer?v=2&mix=${mix}&tokens=${base64Url(tokens)}`)).toEqual({ kind: 'invalid' })
+  for (const hash of [
+    `#button-mixer?v=2&mix=${mix}`,
+    `#button-mixer?v=2&mix=${mix}&tokens=`,
+    `#button-mixer?v=2&mix=${mix}&tokens=not+base64!`,
+    `#button-mixer?v=1&mix=${mix}&tokens=e30`,
+    `#button-mixer?v=3&mix=${mix}&tokens=e30`
+  ])
+    expect(decodeShare(hash)).toEqual({ kind: 'invalid' })
+})
+
+test('exports with tokens import back and keep legacy files working', () => {
+  const items = [savedMix('One'), largestMix()]
+  const tokens = fullTokens()
+  const file = exportMixes(items, tokens)
+  expect(JSON.parse(file)).toMatchObject({ version: 2, tokens })
+  expect(parseImport(file)).toEqual({ ok: true, mixes: items, rejected: 0, tokens })
+  const legacy = exportMixes(items)
+  expect(JSON.parse(legacy)).not.toHaveProperty('tokens')
+  const imported = parseImport(legacy)
+  expect(imported).toEqual({ ok: true, mixes: items, rejected: 0 })
+  expect('tokens' in imported).toBe(false)
+  expect(parseImport(exportMixes([], {}))).toEqual({ ok: true, mixes: [], rejected: 0, tokens: {} })
+  expect(parseImport(exportMixes([]))).toEqual({ ok: false, reason: 'empty' })
+})
+
+test('imports reject malformed or misplaced token packages', () => {
+  const presets = [savedMix()]
+  const file = (fields: Record<string, unknown>) => JSON.stringify({ format: 'lumen-button-mixer', presets, ...fields })
+  for (const text of [
+    file({ version: 2 }),
+    file({ version: 2, tokens: [] }),
+    file({ version: 2, tokens: { radius: -1 } }),
+    file({ version: 2, tokens: { states: { hover: { light: { ...palette, ink: '#fff' } } } } }),
+    file({ version: 1, tokens: {} }),
+    file({ version: 3, tokens: {} })
+  ])
+    expect(parseImport(text)).toEqual({ ok: false, reason: 'invalid' })
 })
 
 test('export file names are readable slugs', () => {
