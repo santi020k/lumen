@@ -5,6 +5,13 @@ use dioxus::prelude::*;
 use lumen_dioxus::ChartTone;
 use lumen_dioxus::summary_charts::*;
 
+// Formatter callbacks need a runtime when Dioxus builds the props.
+fn render_with_callbacks(build: fn() -> Element) -> String {
+    let mut dom = VirtualDom::new(build);
+    dom.rebuild_in_place();
+    dioxus_ssr::render(&dom)
+}
+
 fn channels() -> Vec<SummaryDatum> {
     vec![
         SummaryDatum::new("Search", 48.0),
@@ -179,21 +186,23 @@ fn slope_domain_rejects_clipping_and_widens_flat_data() {
 
 #[test]
 fn legend_formats_numbers_text_and_missing_values() {
-    let html = dioxus_ssr::render_element(rsx! {
-        DataLegend {
-            label: "Visits",
-            orientation: lumen_dioxus::Orientation::Horizontal,
-            data: vec![
-                DataLegendItem::new("Search", 1200.0),
-                DataLegendItem::new("Direct", "Twelve"),
-                DataLegendItem::new("Referral", None::<f64>),
-                DataLegendItem::new("Paid", f64::NAN),
-                DataLegendItem::new("Email", "  "),
-                DataLegendItem::new("   ", 5.0),
-                DataLegendItem::new("Other", 3.0).muted(),
-                DataLegendItem::new("Social", 2.0).with_tone(ChartTone::Danger),
-            ],
-            format_value: |value: f64| format!("{value} visits"),
+    let html = render_with_callbacks(|| {
+        rsx! {
+            DataLegend {
+                label: "Visits",
+                orientation: lumen_dioxus::Orientation::Horizontal,
+                data: vec![
+                    DataLegendItem::new("Search", 1200.0),
+                    DataLegendItem::new("Direct", "Twelve"),
+                    DataLegendItem::new("Referral", None::<f64>),
+                    DataLegendItem::new("Paid", f64::NAN),
+                    DataLegendItem::new("Email", "  "),
+                    DataLegendItem::new("   ", 5.0),
+                    DataLegendItem::new("Other", 3.0).muted(),
+                    DataLegendItem::new("Social", 2.0).with_tone(ChartTone::Danger),
+                ],
+                format_value: |value: f64| format!("{value} visits"),
+            }
         }
     });
     assert!(html.contains("aria-label=\"Visits\""));
@@ -344,8 +353,10 @@ fn gauge_and_ring_expose_clamped_readings() {
     assert!(html.contains(">64%</strong>"), "{html}");
     assert!(html.contains("ui-gauge-chart__value"));
 
-    let html = dioxus_ssr::render_element(rsx! {
-        ProgressRing { label: "Completed", value: 30.0, max: 24.0, format_value: |value: f64| format!("{value} tasks") }
+    let html = render_with_callbacks(|| {
+        rsx! {
+            ProgressRing { label: "Completed", value: 30.0, max: 24.0, format_value: |value: f64| format!("{value} tasks") }
+        }
     });
     assert!(html.contains("role=\"progressbar\""));
     assert!(html.contains("aria-valuenow=\"24\""));
