@@ -421,9 +421,22 @@ test('CI delegates path decisions and keeps package-family gates independent', (
   )
 })
 
+test('workflow action steps have readable names in the run log', async () => {
+  for (const file of await readdir(resolve(repositoryRoot, '.github/workflows'))) {
+    if (!/\.ya?ml$/u.test(file)) continue
+    const workflow = await readRepositoryFile(`.github/workflows/${file}`)
+    for (const step of workflow.split(/^ {6}- /gmu).slice(1)) {
+      const action = /^(?: {8})?uses: (\S+)/mu.exec(step)
+      if (action) assert.match(step, /^(?: {8})?name: \S/mu, `${file} needs a name for ${action[1]}`)
+    }
+  }
+})
+
 test('release pull request detection trusts only same-repository release branches', async () => {
   const match =
-    /- name: Detect release pull request[\s\S]*?\n\s+run: \|\n([\s\S]*?)\n\n\s+- uses: actions\/checkout/u.exec(ci)
+    /- name: Detect release pull request[\s\S]*?\n\s+run: \|\n([\s\S]*?)\n\n\s+- name: [^\n]+\n\s+uses: actions\/checkout/u.exec(
+      ci
+    )
 
   assert.ok(match, 'CI must define executable release pull request detection')
 

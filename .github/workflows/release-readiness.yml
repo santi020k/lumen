@@ -81,7 +81,7 @@ jobs:
           # Evidence belongs to one revision. A report for an older head would describe the wrong commit;
           # the run for the new head triggers its own report.
           if [[ "$EVENT_NAME" == 'workflow_run' && "$head" != "$RUN_SHA" ]]; then
-            skip "$RUN_NAME finished for $RUN_SHA, but #$number now points at $head."
+            skip "$RUN_NAME finished for ${RUN_SHA:0:8}, but #$number now points at ${head:0:8}."
           fi
           {
             echo 'skip=false'
@@ -92,7 +92,8 @@ jobs:
           } | tee -a "$GITHUB_OUTPUT"
 
       # Trusted policy only: the default branch for workflow_run, or the ref a maintainer dispatched.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.pr.outputs.skip != 'true'
         with:
           sparse-checkout: |
@@ -101,7 +102,8 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.pr.outputs.skip != 'true'
         with:
           node-version: 22.x
@@ -172,7 +174,7 @@ jobs:
             echo '| Field | Value |'
             echo '| --- | --- |'
             echo "| Pull request | #${PR} (\`${BRANCH}\`) |"
-            echo "| Revision | \`${HEAD_SHA}\` |"
+            echo "| Revision | [\`${HEAD_SHA:0:8}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$HEAD_SHA) |"
             echo "| Draft | ${DRAFT} |"
             echo "| Triggered by | ${TRIGGER} |"
             echo "| Ready | ${READY:-not checked} |"

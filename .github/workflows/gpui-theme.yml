@@ -1,6 +1,7 @@
 name: GPUI Theme
 # The PR object in the runs API follows the live branch. Preserve the event base.
 run-name: >-
+  Check GPUI crates and themes ·
   ${{ github.event_name == 'pull_request' && format('PR #{0} · base {1}', github.event.pull_request.number, github.event.pull_request.base.sha) || github.ref_name }}
 
 on:
@@ -76,11 +77,13 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       # The planner reads only its configuration from the checkout.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: scripts
           persist-credentials: false
-      - id: plan
+      - name: Decide which checks can reuse earlier results
+        id: plan
         uses: santi020k/quality/actions/incremental-ci@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
         with:
           config: scripts/incremental-gpui-theme.json
@@ -93,7 +96,8 @@ jobs:
       run:
         working-directory: packages/gpui-theme
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -173,7 +177,8 @@ jobs:
       run:
         working-directory: packages/gpui-theme
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -209,7 +214,8 @@ jobs:
       run:
         working-directory: packages/gpui-theme/examples/${{ matrix.example }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -229,7 +235,8 @@ jobs:
         # A new stable toolchain can't reuse the previous build, so the key names the exact rustc.
         run: echo "rustc=$(rustc -vV | awk '/^commit-hash/ { print $2 }')" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Cache Rust builds
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry/index
@@ -261,7 +268,8 @@ jobs:
       run:
         working-directory: packages/gpui
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -280,7 +288,8 @@ jobs:
         # A new stable toolchain can't reuse the previous build, so the key names the exact rustc.
         run: echo "rustc=$(rustc -vV | awk '/^commit-hash/ { print $2 }')" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Cache Rust builds
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry/index
@@ -319,7 +328,8 @@ jobs:
       run:
         working-directory: packages/gpui-ce
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -338,7 +348,8 @@ jobs:
         # A new stable toolchain can't reuse the previous build, so the key names the exact rustc.
         run: echo "rustc=$(rustc -vV | awk '/^commit-hash/ { print $2 }')" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Cache Rust builds
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry/index

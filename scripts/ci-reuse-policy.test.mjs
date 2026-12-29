@@ -54,7 +54,7 @@ const jobs = async (
   }
   const original = {
     id: 2,
-    display_title: `PR #1 · base ${baseSha}`,
+    display_title: `Check Lumen packages and docs · PR #1 · base ${baseSha}`,
     event: 'pull_request',
     path: `.github/workflows/${config.workflow}`,
     head_sha: previous,

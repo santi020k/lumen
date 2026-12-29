@@ -30,7 +30,8 @@ jobs:
     # Secrets are scoped to steps: the signing key reaches only the signing Gradle run, and the
     # Maven Central credentials reach only the upload and status requests.
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 

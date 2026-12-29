@@ -90,7 +90,8 @@ jobs:
           echo "branch=$branch" | tee -a "$GITHUB_OUTPUT"
           echo "RELEASE_BRANCH=$branch" >> "$GITHUB_ENV"
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.branch.outputs.skip != 'true'
         with:
           ref: ${{ github.event_name == 'push' && github.sha || steps.branch.outputs.branch }}
@@ -143,7 +144,7 @@ jobs:
                 base="$candidate"
                 reason='last successful push run'
               else
-                reason="last successful push run $candidate is not an ancestor"
+                reason="last successful push run ${candidate:0:8} is not an ancestor"
               fi
             else
               reason='GitHub API unavailable'
@@ -202,6 +203,13 @@ jobs:
           VALIDATE_OUTCOME: ${{ steps.validate.outcome }}
           FLAKY_OUTCOME: ${{ steps.flaky.outcome }}
         run: |
+          commit_link() {
+            if [[ -n "$1" ]]; then
+              echo "[\`${1:0:8}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$1)"
+            else
+              echo "$2"
+            fi
+          }
           section() {
             local title="$1" file="$2"
             [[ -s "$file" ]] || return 0
@@ -220,9 +228,9 @@ jobs:
             echo "| Field | Value |"
             echo "| --- | --- |"
             echo "| Branch | \`${BRANCH:-unknown}\` |"
-            echo "| Commit | \`${HEAD_SHA:-unknown}\` |"
+            echo "| Commit | $(commit_link "$HEAD_SHA" unknown) |"
             echo "| Scope | ${MODE:-unknown} (${REASON:-scope not chosen}) |"
-            echo "| Base | \`${BASE:-none}\` |"
+            echo "| Base | $(commit_link "$BASE" none) |"
             echo "| Attempts | ${REPEAT:-unknown} |"
             echo "| Environment | \`${ENVIRONMENT:-unknown}\` |"
             echo "| Validation | ${VALIDATE_OUTCOME:-not run} |"

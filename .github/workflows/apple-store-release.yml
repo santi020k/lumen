@@ -29,10 +29,12 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       APPLE_RELEASE_PLATFORM: ${{ inputs.platform }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
       - name: Require merged main and synchronized release metadata
@@ -71,4 +73,4 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git tag -a "$tag" "$GITHUB_SHA" -m "Uploaded Apple $platform $version from $GITHUB_SHA"
           git push origin "refs/tags/$tag"
-          echo "Uploaded $platform $version from $GITHUB_SHA; tag $tag. Store review and customer rollout remain held." >> "$GITHUB_STEP_SUMMARY"
+          echo "Uploaded $platform $version from [\`${GITHUB_SHA:0:8}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA). Tagged as \`$tag\`. Store review and customer rollout remain held." >> "$GITHUB_STEP_SUMMARY"

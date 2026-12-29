@@ -32,7 +32,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
 
@@ -85,7 +86,7 @@ jobs:
           {
             echo "## iOS release launched"
             echo
-            echo "Created \`$RELEASE_TAG\` at \`$GITHUB_SHA\`."
+            echo "Created \`$RELEASE_TAG\` at [\`${GITHUB_SHA:0:8}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)."
             echo "The Xcode Cloud App Store Release workflow will validate, test, archive, sign, and upload this tag to App Store Connect."
           } >> "$GITHUB_STEP_SUMMARY"
 
