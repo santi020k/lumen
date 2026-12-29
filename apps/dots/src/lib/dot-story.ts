@@ -1,10 +1,10 @@
 import { bindDotScroll, type DotScrollFrame } from '@santi020k/lumen-dots'
 import { density, ease, lettering, type Point, particles, portrait } from './constellation'
 import { followFlight } from './flight-progress'
-import { drawOrbits, orbits } from './galaxy-orbits'
 import { hoverMotion } from './hover-motion'
 import { birdSpan } from './hummingbird'
 import { skyOffsets } from './mountain-sky'
+import { drawShootingStar } from './shooting-star'
 import { sampleWord, wordmark } from './wordmark'
 
 const colors = [
@@ -143,9 +143,7 @@ export const mountStory = (root: HTMLElement) => {
     const birth = ease((intro - 0.06) / 0.94)
     const collapse = 1 - ease((progress - 6.46) / 0.29) + ease((progress - 6.76) / 0.24)
     const mix = amount * (1 - amount) * 4
-    const orbitOpacity = stage === 1 ? birth * (1 - mix) : 0
-    const orbitZoom = index === 0 ? 1 - mix * 0.54 : 1 + mix * 0.78
-    const planets = orbitOpacity > 0 ? orbits(time, width, height, orbitZoom) : []
+    const meteorOpacity = stage === 1 ? birth * (1 - mix) : 0
     const amplitude = height * 0.08
     // Keep the core glow behind the stars, fading it as the camera leaves the disk.
     if (stage === 1) {
@@ -277,14 +275,6 @@ export const mountStory = (root: HTMLElement) => {
         r *= factor * (0.86 + 0.14 * Math.sin(time * 1.5 + z * 14))
         if (scene === 7) r *= collapse * 0.85
         if (Math.abs(x) > width * 0.6 + r || Math.abs(y) > height * 0.6 + r) continue
-        // Dim background stars behind each planet without painting a solid disk.
-        if (planets.length) {
-          for (const planet of planets) {
-            const dx = x - planet.x
-            const dy = y - planet.y
-            if (dx * dx + dy * dy < planet.radius * planet.radius) r *= 1 - orbitOpacity
-          }
-        }
         const band = Math.min(
           6,
           Math.max(0, Math.floor(7 * (pose.tone ?? 0.5 + x / width + (y / height) * 0.32 + 0.14 * (z - 0.5))))
@@ -316,7 +306,7 @@ export const mountStory = (root: HTMLElement) => {
       ctx.fillStyle = color
       ctx.fill(path)
     }
-    if (planets.length) drawOrbits(ctx, planets, time, width, height, orbitOpacity)
+    if (meteorOpacity > 0) drawShootingStar(ctx, time, width, height, meteorOpacity)
     if (reduced) previousTime = 0
     else raf = requestAnimationFrame(draw)
   }
