@@ -871,7 +871,7 @@ files = [
     ".github/workflows/rust-audit.yml",
     "vendor/zbus/**",
 ]
-words = ["zbus", "zvariant", "accesskit", "atspi"]
+words = ["zbus", "zvariant", "accesskit", "atspi", "winit"]
 
 [[overrides]]
 files = ["vendor/zbus/checks/tests/headers.rs"]

@@ -119,8 +119,10 @@ module_name_repetitions = "allow"
 must_use_candidate = "allow"
 
 # Use the upstream AT-SPI migration while Blitz requires AccessKit 0.17.
-# Keep the shared types on the same source as the Unix adapter.
+# Pin the platform adapters with their shared types. Blitz needs the published
+# winit adapter's two-argument event loop API.
 [patch.crates-io]
 accesskit = { git = "https://github.com/AccessKit/accesskit", rev = "9dfad9796f71563a78bc6a7d5f01b111d80e63e6" }
-accesskit_consumer = { git = "https://github.com/AccessKit/accesskit", rev = "9dfad9796f71563a78bc6a7d5f01b111d80e63e6" }
+accesskit_macos = { git = "https://github.com/AccessKit/accesskit", rev = "9dfad9796f71563a78bc6a7d5f01b111d80e63e6" }
 accesskit_unix = { git = "https://github.com/AccessKit/accesskit", rev = "9dfad9796f71563a78bc6a7d5f01b111d80e63e6" }
+accesskit_windows = { git = "https://github.com/AccessKit/accesskit", rev = "9dfad9796f71563a78bc6a7d5f01b111d80e63e6" }

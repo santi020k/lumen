@@ -62,14 +62,19 @@ for crate in dioxus gpui gpui-ce gpui-theme/examples/gpui-ce gpui-theme/examples
     fail "$lock resolves zvariant ${found:-none}. Expected exactly 5.15.2."
   fi
 
-  # The Dioxus gallery takes its AT-SPI stack from one reviewed AccessKit commit.
+  # The Dioxus gallery takes its AccessKit platform adapters from one reviewed commit, so the
+  # shared types match every platform adapter.
   if [[ $crate == dioxus ]]; then
-    for name in accesskit accesskit_atspi_common accesskit_consumer accesskit_unix; do
+    for name in accesskit accesskit_atspi_common accesskit_consumer accesskit_macos \
+      accesskit_unix accesskit_windows; do
       found=$(packages "$lock" | awk -v crate="$name" '$1 == crate { print $3 }' | sort -u | paste -sd ' ' -)
       if [[ $found != "$accesskit_source" ]]; then
         fail "$lock resolves $name from ${found:-nothing}. Expected AccessKit commit $accesskit_rev."
       fi
     done
+    if [[ $(versions "$lock" accesskit_winit) != 0.23.1 ]]; then
+      fail "$lock needs the published accesskit_winit 0.23.1 API for Blitz."
+    fi
   fi
 done
 
