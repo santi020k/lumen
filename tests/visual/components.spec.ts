@@ -341,7 +341,9 @@ for (const theme of themes) {
         const mixer = page.locator('#button-mixer')
         await mixer.scrollIntoViewIfNeeded()
         await expect(mixer).toHaveAttribute('data-ready', '')
-        await page.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); })
+        await page.evaluate(() => {
+          window.scrollTo({ top: 0, behavior: 'instant' })
+        })
       }
 
       await expect(page).toHaveScreenshot(`${slug}-${theme}.png`, {
