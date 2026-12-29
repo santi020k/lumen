@@ -37,7 +37,7 @@ const pageLimits = new Map([
   ['/docs/components/data-table', 145250],
   ['/docs/components/line-chart', 138900],
   ['/docs/components/phone-input', 140700],
-  ['/docs/components/qrcode', 146050],
+  ['/docs/components/qrcode', 153400],
   ['/docs/components/seat-map', 151050],
   ['/docs/components/table', 158650],
   ['/docs/components/world-map', 515350],

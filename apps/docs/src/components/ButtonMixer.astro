@@ -336,6 +336,11 @@ const rowActions = [
 </script>
 
 <style>
+  /* Keep the offscreen controls in the document without laying out the entire editor at first paint. */
+  #button-mixer:not([data-ready]) {
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto 300rem;
+  }
   #button-mixer {
     container-type:inline-size;
     scroll-margin-top:10rem;

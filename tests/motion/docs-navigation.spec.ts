@@ -16,7 +16,17 @@ const recordSwaps = async (page: Page) => {
 
 test('section navigation reverses on Back and respects reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    document.addEventListener(
+      'astro:page-load',
+      () => {
+        document.documentElement.dataset.routerReady = 'true'
+      },
+      { once: true }
+    )
+  })
   await page.goto('/blog')
+  await expect(page.locator('html')).toHaveAttribute('data-router-ready', 'true')
   await recordSwaps(page)
   const root = page.locator('html')
   const community = page.locator('.docs-nav-link[href="/community"]')

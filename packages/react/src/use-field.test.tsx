@@ -199,8 +199,18 @@ test('passes typed values through to value-based controls', () => {
   expect(onBlur).toHaveBeenCalledOnce()
 })
 
-const SelectField = ({ name, options, value }: { name: string; options: string[]; value: string }) => {
-  const field = useLumenField({ id: name, name, onValueChange: () => undefined, value })
+const SelectField = ({
+  name,
+  options,
+  value,
+  onBlur
+}: {
+  name: string
+  options: string[]
+  value: string
+  onBlur?: () => void
+}) => {
+  const field = useLumenField({ id: name, name, onBlur, onValueChange: () => undefined, value })
 
   return <Select {...field.controlProps} options={options} />
 }
@@ -210,4 +220,63 @@ test('spreads onto Select', () => {
 
   expect(markup).toContain('id="plan"')
   expect(markup).toContain('name="plan"')
+})
+
+test('a Select field reports blur only when focus leaves the whole control', () => {
+  const onBlur = vi.fn()
+  const container = mount(
+    <>
+      <SelectField name="plan" options={['free', 'pro']} value="pro" onBlur={onBlur} />
+      <button type="button">Next</button>
+    </>
+  )
+  const trigger = requireElement(container, '[data-ui-select-trigger]', HTMLButtonElement)
+  const outside = requireElement(container, ':scope > button', HTMLButtonElement)
+  const native = requireElement(container, 'select', HTMLSelectElement)
+  act(() => {
+    native.focus()
+  })
+  expect(document.activeElement).toBe(trigger)
+  expect(onBlur).not.toHaveBeenCalled()
+  act(() => {
+    trigger.click()
+  })
+  const option = requireElement(container, '[role="option"]', HTMLButtonElement)
+  act(() => {
+    option.focus()
+  })
+  expect(document.activeElement).toBe(option)
+  expect(onBlur).not.toHaveBeenCalled()
+  act(() => {
+    outside.focus()
+  })
+  expect(onBlur).toHaveBeenCalledExactlyOnceWith()
+  expect(trigger.getAttribute('aria-expanded')).toBe('false')
+})
+
+test('Select blur exposes the native field without sending a second blur to the form', () => {
+  const formBlur = vi.fn()
+  const values: string[] = []
+  const container = mount(
+    <form>
+      <Select
+        name="plan"
+        options={['free', 'pro']}
+        defaultValue="pro"
+        onBlur={event => {
+          values.push(event.currentTarget.name, event.target.value)
+        }}
+      />
+    </form>
+  )
+  const trigger = requireElement(container, '[data-ui-select-trigger]', HTMLButtonElement)
+  requireElement(container, 'form', HTMLFormElement).addEventListener('focusout', formBlur)
+  act(() => {
+    trigger.focus()
+  })
+  act(() => {
+    trigger.blur()
+  })
+  expect(values).toEqual(['plan', 'pro'])
+  expect(formBlur).toHaveBeenCalledOnce()
 })

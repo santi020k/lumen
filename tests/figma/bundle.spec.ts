@@ -16,7 +16,12 @@ const openBundle = async (page: Page) => {
       const frame = document.createElement('iframe');
       frame.setAttribute('sandbox', 'allow-scripts allow-downloads');
       const figma = {
-        showUI: html => { frame.srcdoc = html; document.body.append(frame) },
+        showUI: (html, options) => {
+          frame.width = options.width;
+          frame.height = options.height;
+          frame.srcdoc = html;
+          document.body.append(frame);
+        },
         on: () => {}, root: { setRelaunchData: () => {} },
         currentPage: { on: () => {}, selection: [{ id: 'test', name: 'Real bridge test', type: 'TEXT', visible: true, characters: 'Hello Lumen' }] },
         ui: { postMessage: pluginMessage => frame.contentWindow.postMessage({ pluginMessage }, '*') }

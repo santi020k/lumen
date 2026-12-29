@@ -32,6 +32,8 @@
 
 ### Patch Changes
 
+- Validate Select fields on blur when focus leaves the trigger and options. Moving between them keeps the field active.
+
 - Respect reduced motion on portraits and cover images, improve feedback on form controls and keep dashboard figures aligned on narrow screens.
 
 - Changing a named `Rating` now updates managed form validation after the new score is available.

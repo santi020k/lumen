@@ -232,6 +232,7 @@ const services = [
         </p>
         <Progress
           aria-label="Progress toward free shipping"
+          aria-valuetext={`$0.00 of $${freeShippingThreshold.toFixed(2)}`}
           data-shipping-progress
           max={freeShippingThreshold}
           value={0}

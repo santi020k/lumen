@@ -251,6 +251,8 @@ export interface SelectOption {
 type SelectOptionInput = SelectOption | string
 
 export interface SelectOptions {
+  /** Runs once when focus leaves the composite control, with the native select as the field. */
+  onBlur?: ComponentPropsWithRef<'select'>['onBlur']
   defaultValue?: string | undefined
   disabled?: boolean | undefined
   id?: string | undefined
@@ -1133,6 +1135,7 @@ export const useSelect = ({
   disabled = false,
   id,
   name,
+  onBlur,
   onValueChange,
   options = [],
   placeholder,
@@ -1333,6 +1336,22 @@ export const useSelect = ({
       resetTypeahead()
 
       close()
+
+      if (!onBlur) return
+      const field = event.currentTarget.querySelector('select')
+      if (!field) return
+
+      // Report one field blur with the native name and value, without bubbling a second event to the form.
+      onBlur({
+        ...event,
+        target: field,
+        currentTarget: field,
+        preventDefault: () => { event.preventDefault(); },
+        stopPropagation: () => { event.stopPropagation(); },
+        isDefaultPrevented: () => event.isDefaultPrevented(),
+        isPropagationStopped: () => event.isPropagationStopped(),
+        persist: () => { event.persist(); }
+      })
     },
     ref: rootRef as Ref<HTMLDivElement>
   }

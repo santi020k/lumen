@@ -24,16 +24,14 @@ const shipping = document.querySelector<HTMLElement>('[data-shipping]')
 
 const shippingThreshold = Number(shipping?.dataset.threshold)
 
-const currency = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD'
-})
-
-const wholeCurrency = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0
-})
+let dollars: Intl.NumberFormat | undefined
+const formatPrice = (amount: number): string => {
+  dollars ??= new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD'
+  })
+  return dollars.format(amount)
+}
 
 const announce = (message: string) => {
   cartStatus?.replaceChildren(message)
@@ -106,14 +104,15 @@ const renderShipping = (total: number) => {
 
   let message = 'Your order qualifies for free shipping.'
 
-  if (total === 0) message = `Free shipping on orders over ${wholeCurrency.format(shippingThreshold)}.`
-  else if (remaining > 0) message = `Add ${currency.format(remaining)} more for free shipping.`
+  if (total === 0)
+    message = `Free shipping on orders over ${shippingThreshold.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}.`
+  else if (remaining > 0) message = `Add ${formatPrice(remaining)} more for free shipping.`
 
   shipping.querySelector('[data-shipping-message]')?.replaceChildren(message)
 
   progress?.setAttribute('aria-valuenow', String(progressValue))
 
-  progress?.setAttribute('aria-valuetext', `${currency.format(progressValue)} of ${currency.format(shippingThreshold)}`)
+  progress?.setAttribute('aria-valuetext', `${formatPrice(progressValue)} of ${formatPrice(shippingThreshold)}`)
 
   const indicator = progress?.querySelector<HTMLElement>('[data-slot="progress-indicator"]')
 
@@ -135,7 +134,7 @@ const renderCart = (): number => {
 
     if (input) input.value = String(Math.max(quantity, 1))
 
-    row.querySelector('[data-cart-line-total]')?.replaceChildren(currency.format(lineTotal))
+    row.querySelector('[data-cart-line-total]')?.replaceChildren(formatPrice(lineTotal))
 
     count += quantity
 
@@ -144,7 +143,7 @@ const renderCart = (): number => {
 
   document.querySelector('[data-cart-count]')?.replaceChildren(String(count))
 
-  document.querySelector('[data-cart-total] [data-slot="stat-value"]')?.replaceChildren(currency.format(total))
+  document.querySelector('[data-cart-total] [data-slot="stat-value"]')?.replaceChildren(formatPrice(total))
 
   const empty = document.querySelector<HTMLElement>('[data-cart-empty]')
 
@@ -216,7 +215,7 @@ const addLine = (button: HTMLElement) => {
 
   if (quickViewStatus) {
     flyToBag(button)
-    quickViewStatus.replaceChildren(`Added. ${current + 1} in your bag, subtotal ${currency.format(total)}.`)
+    quickViewStatus.replaceChildren(`Added. ${current + 1} in your bag, subtotal ${formatPrice(total)}.`)
 
     return
   }
@@ -224,7 +223,7 @@ const addLine = (button: HTMLElement) => {
   showCartToast({
     id: toastId,
     title: 'Added to your bag',
-    description: `${name}. Subtotal ${currency.format(total)}.`,
+    description: `${name}. Subtotal ${formatPrice(total)}.`,
     variant: 'default',
     action: viewBag
   })
@@ -318,7 +317,8 @@ checkout?.addEventListener('click', () => {
   announce('This is a demo checkout. Your bag is ready to connect to a commerce provider. No order has been placed.')
 })
 
-renderCart()
+// The server already renders an empty bag. Restore only saved items on first load.
+if (quantities.size > 0) renderCart()
 
 // Back from a product page, a cached storefront still holds the old quantities.
 window.addEventListener('pageshow', event => {

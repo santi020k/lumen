@@ -115,6 +115,12 @@ Shared component styles and the Dots theme also ship in the starter previews. Th
 remains 132,036 bytes. The other 1,085 pages keep their previous limits, including the dashboard
 starter. The mobile Lighthouse limits are unchanged.
 
+The QR code page includes the expanded fallback and styling examples. On the hosted
+Linux build with Node 22.24.0, the page and linked CSS measured 146,059 gzip bytes
+against the 146,050-byte limit in the table. The hosted measurement sets the final
+limit for this route at 153,400 bytes, including 5% headroom rounded up to 50 bytes.
+The shared limit and Lighthouse targets stay unchanged.
+
 ## Route and subscribe-form sizes in 7.2
 
 The 7.2 Button adds composable motion effects, fills and variants. Dialog adds layout

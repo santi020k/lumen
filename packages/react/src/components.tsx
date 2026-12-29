@@ -5777,7 +5777,16 @@ export const Schedule = ({ className, glass = false, ...props }: ScheduleProps) 
 export interface SelectProps
   extends Omit<
       NativeSelectProps,
-      'defaultValue' | 'disabled' | 'id' | 'name' | 'onChange' | 'options' | 'placeholder' | 'required' | 'value'
+      | 'defaultValue'
+      | 'disabled'
+      | 'id'
+      | 'name'
+      | 'onBlur'
+      | 'onChange'
+      | 'options'
+      | 'placeholder'
+      | 'required'
+      | 'value'
     >,
     SelectOptions {
   /** Shown in the open listbox when there are no options. Localize it with the surrounding copy. */
@@ -5886,6 +5895,7 @@ export const Select = ({
   id,
   inputRef,
   name,
+  onBlur,
   onChange,
   onFocus,
   onValueChange,
@@ -5899,6 +5909,7 @@ export const Select = ({
   const sourceOptions = useSelectSourceOptions(children, options, placeholder)
 
   const select = useSelect({
+    onBlur,
     defaultValue,
     disabled,
     id,

@@ -111,7 +111,7 @@ test('a healthy deployment passes in a bounded number of requests', async () => 
   expect(report.failures).toEqual([])
   expect(report).toMatchObject({ pages: 2, links: 1, images: 2, requests: 7 })
   expect(requested).toContain(`${origin}${missingProbePath}`)
-  expect(requested.every(url => url.startsWith(origin) || url.startsWith(pagesOrigin))).toBe(true)
+  expect(requested.every(url => [origin, pagesOrigin].includes(new URL(url).origin))).toBe(true)
 })
 
 test('broken links, wrong social images, a catch-all fallback and another Pages release fail', async () => {

@@ -610,6 +610,12 @@ const stressControls = [
       0 1rem 2.5rem hsl(var(--ink) / 0.08);
   }
 
+  /* The long Button sample follows the full gallery. Keep the source searchable off screen. */
+  [data-framework-example="code-button"] :global(.ui-code-tabs__panel) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 280rem;
+  }
+
   .framework-example__code {
     border-inline: 0;
     border-bottom: 0;

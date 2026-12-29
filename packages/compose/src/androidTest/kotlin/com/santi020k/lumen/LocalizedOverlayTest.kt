@@ -12,9 +12,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -39,6 +41,7 @@ class LocalizedOverlayTest {
     fun narrowSheetKeepsTheDraftAndUpdatesBothSlotsWhenLanguageChanges() {
         val language = mutableStateOf("es")
         val draft = TextFieldState()
+        lateinit var focus: FocusManager
         rule.setContent {
             val host = LocalContext.current
             val configuration = Configuration(LocalConfiguration.current).apply {
@@ -56,6 +59,7 @@ class LocalizedOverlayTest {
                     LumenSheet(true, {}, Modifier.width(320.dp).heightIn(max = 440.dp), actions = {
                         Text(stringResource(android.R.string.cancel))
                     }) {
+                        focus = LocalFocusManager.current
                         assertEquals(2f, LocalDensity.current.fontScale, 0f)
                         val locale = LocalConfiguration.current.locales[0]
                         val label = if (locale.language == "es") "Observaciones adicionales" else "Additional notes"
@@ -67,6 +71,8 @@ class LocalizedOverlayTest {
         }
         rule.onNodeWithText("Cancelar es").assertExists()
         rule.onNodeWithTag("draft").performTextInput("abc")
+        // Finish editing before scrolling so the IME does not pull the draft back into view.
+        rule.runOnIdle { focus.clearFocus() }
         rule.onNodeWithText("Cancelar").performScrollTo().assertIsDisplayed()
         rule.runOnIdle { language.value = "en" }
         rule.onNodeWithText("Cancel en").assertExists()

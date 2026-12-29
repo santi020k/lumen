@@ -6,7 +6,12 @@ test('samples export colors independently of the editor theme', async ({ page })
   await page.goto('/')
   const art = page.locator('.selection-art')
   const panel = page.locator('html')
-  const accent = () => art.evaluate(element => getComputedStyle(element).color)
+  const accent = () =>
+    art.evaluate(async element => {
+      const transitions = element.getAnimations().filter(animation => animation instanceof CSSTransition)
+      await Promise.allSettled(transitions.map(transition => transition.finished))
+      return getComputedStyle(element).color
+    })
   await page.getByRole('combobox', { name: 'Project appearance' }).click()
   await page.getByRole('option', { name: 'Paper', exact: true }).click()
   await page.getByRole('radio', { name: 'Light' }).check()

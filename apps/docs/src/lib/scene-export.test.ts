@@ -121,8 +121,14 @@ describe('exportScene defaults', () => {
     expect(astro).toContain('<Card glass>')
     expect(astro).toContain('<Stack gap="group">')
     expect(astro).toContain('<CardTitle>{"Launch sequence"}</CardTitle>')
-    expect(astro).toContain('<Button liquid>Launch<Icon name="arrow-right" decorative size="sm" /></Button>')
+    expect(astro).toContain('<Button liquid>{"Launch"}<Icon name="arrow-right" decorative size="sm" /></Button>')
     expect(astro).not.toContain('<Rating')
+  })
+
+  it('quotes action labels in React and React Native expressions', () => {
+    for (const framework of ['react', 'react-native'] as const) {
+      expect(exportScene(params(), framework)).toContain('>{"Launch"}<')
+    }
   })
 
   it('places the title after the first two layers', () => {

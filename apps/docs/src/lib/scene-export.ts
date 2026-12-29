@@ -1001,7 +1001,7 @@ const jsxLayer = (key: BuiltinLayer, model: SceneModel, react: boolean): string 
     case 'icon':
       return `<Icon name="${scene.icon}" decorative size="xl" />`
     case 'badge':
-      return `<Badge variant="secondary" dot>${escapeHtml(scene.caption)}</Badge>`
+      return `<Badge variant="secondary" dot>{${jsString(scene.caption)}}</Badge>`
     case 'progress':
       return '<Progress aria-label="Completion" value={68} />'
     case 'rating':
@@ -1009,7 +1009,7 @@ const jsxLayer = (key: BuiltinLayer, model: SceneModel, react: boolean): string 
     case 'input':
       return `<Input aria-label="${inputLabel(model)}" placeholder="${inputPlaceholder(model)}" ${react ? 'maxLength' : 'maxlength'}={80} />`
     case 'action':
-      return `<Button liquid>${escapeHtml(scene.action)}<Icon name="arrow-right" decorative size="sm" /></Button>`
+      return `<Button liquid>{${jsString(scene.action)}}<Icon name="arrow-right" decorative size="sm" /></Button>`
   }
 }
 
@@ -1653,7 +1653,7 @@ const reactNativeLayer = (key: BuiltinLayer, model: SceneModel): string => {
     case 'icon':
       return `<LumenIcon decorative icon={Lumen${pascalCase(scene.icon)}IconGraphic} size="lg" />`
     case 'badge':
-      return `<LumenBadge>${escapeHtml(scene.caption)}</LumenBadge>`
+      return `<LumenBadge>{${jsString(scene.caption)}}</LumenBadge>`
     case 'progress':
       return '<LumenProgress label="Completion" value={68} />'
     case 'rating':
@@ -1669,7 +1669,7 @@ const reactNativeLayer = (key: BuiltinLayer, model: SceneModel): string => {
         '/>'
       ].join('\n')
     case 'action':
-      return `<LumenButton onPress={() => {}}>${escapeHtml(scene.action)}</LumenButton>`
+      return `<LumenButton onPress={() => {}}>{${jsString(scene.action)}}</LumenButton>`
   }
 }
 
