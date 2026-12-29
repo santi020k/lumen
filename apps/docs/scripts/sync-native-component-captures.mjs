@@ -50,7 +50,47 @@ if (
   )
 }
 
-const getComponentsWithCapturesForPlatform = platform => getNativeComponentsForPlatform(platform)
+// Playground-only previews have no documentation page, but each platform gallery that captures them
+// still needs a committed reference. Names and slugs come from the generated capture catalog.
+const previewCaptureCatalogs = {
+  apple: join(repositoryRoot, 'apps/playground-apple/scripts/component-capture-catalog.generated.txt')
+}
+const playgroundCatalog = JSON.parse(
+  await readFile(join(repositoryRoot, 'registry/native-playground-catalog.json'), 'utf8')
+)
+if (playgroundCatalog.schemaVersion !== 1 || !Array.isArray(playgroundCatalog.categories)) {
+  throw new Error('Unsupported native playground catalog.')
+}
+const previewIds = playgroundCatalog.categories.flatMap(category => category.previewIds ?? [])
+const previewComponents = Object.fromEntries(
+  await Promise.all(
+    knownPlatforms.map(async platform => {
+      const catalogPath = previewCaptureCatalogs[platform]
+      if (!catalogPath) return [platform, []]
+      const captured = new Map(
+        (await readFile(catalogPath, 'utf8'))
+          .split(/\r?\n/u)
+          .filter(Boolean)
+          .map(name => [name.toLowerCase().replaceAll(' ', '-'), name])
+      )
+      const documented = new Set(getNativeComponentsForPlatform(platform).map(component => component.slug))
+      const previews = previewIds.filter(slug => !documented.has(slug))
+      const uncaptured = previews.filter(slug => !captured.has(slug))
+      if (uncaptured.length > 0) {
+        throw new Error(`The ${platform} capture catalog is missing playground previews: ${uncaptured.join(', ')}`)
+      }
+      return [platform, previews.map(slug => ({ name: captured.get(slug), slug }))]
+    })
+  )
+)
+const previewKeys = new Set(
+  knownPlatforms.flatMap(platform => previewComponents[platform].map(component => `${platform}:${component.slug}`))
+)
+
+const getComponentsWithCapturesForPlatform = platform => [
+  ...getNativeComponentsForPlatform(platform),
+  ...previewComponents[platform]
+]
 
 const chartSlugs = new Set([
   'sparkline',
@@ -366,7 +406,7 @@ if (checkOnly) {
       }
     }
 
-    if (chartSlugs.has(capture.slug)) {
+    if (chartSlugs.has(capture.slug) || previewKeys.has(`${capture.platform}:${capture.slug}`)) {
       const digestKey = `${capture.platform}:${digest}`
       const duplicateSlug = chartCaptureDigests.get(digestKey)
 

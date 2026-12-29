@@ -17,9 +17,13 @@ const run = promisify(execFile)
 // Hosted simulators occasionally stall a single `simctl io` call. Recover from a bounded
 // number of timeouts only; every other failure still fails the capture immediately.
 const maxTimeoutRetries = 2
+// Reserved for a screenshot call that still times out after every retry, so the caller
+// can tell a stalled simulator apart from unstable frames and other failures.
+const screenshotStalledStatus = 75
 const isTimeout = error => error?.killed === true || error?.code === 'ETIMEDOUT'
 let deadline = Date.now() + 60_000
 let timeoutRetries = 0
+let stalled = false
 let previous
 let stable = 0
 try {
@@ -29,7 +33,11 @@ try {
     try {
       await run('xcrun', ['simctl', 'io', device, 'screenshot', temporary], { timeout: 30_000 })
     } catch (error) {
-      if (!isTimeout(error) || timeoutRetries >= maxTimeoutRetries) throw error
+      if (!isTimeout(error)) throw error
+      if (timeoutRetries >= maxTimeoutRetries) {
+        stalled = true
+        break
+      }
       timeoutRetries += 1
       process.stderr.write(
         `simctl screenshot timed out for ${output}; retry ${timeoutRetries} of ${maxTimeoutRetries}\n`
@@ -49,8 +57,14 @@ try {
     if (stable >= 2) break
     previous = content
   }
-  if (stable < 2) throw new Error(`No stable component frame for ${output}`)
-  await rename(temporary, output)
+  if (stalled) {
+    process.stderr.write(`simctl screenshot kept timing out for ${output} after ${maxTimeoutRetries} retries\n`)
+    process.exitCode = screenshotStalledStatus
+  } else if (stable < 2) {
+    throw new Error(`No stable component frame for ${output}`)
+  } else {
+    await rename(temporary, output)
+  }
 } finally {
   await rm(temporary, { force: true })
 }

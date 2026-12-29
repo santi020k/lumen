@@ -3,16 +3,25 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, test as it } from 'vitest'
 
+import playgroundCatalog from '../../../../registry/native-playground-catalog.json'
 import { getNativeComponentCapture, nativeComponentCaptures } from './native-component-captures'
 import { getNativeComponentsForPlatform } from './native-components'
 
 const platforms = ['react-native', 'apple', 'android'] as const
 
+// The Apple gallery also captures playground-only previews, which have no documentation page.
+const applePreviewSlugs = playgroundCatalog.categories
+  .flatMap(category => category.previewIds ?? [])
+  .filter(slug => !getNativeComponentsForPlatform('apple').some(component => component.slug === slug))
+
 describe('native component captures', () => {
-  it('covers every documented platform component exactly once', () => {
-    const expected = platforms.flatMap(platform =>
-      getNativeComponentsForPlatform(platform).map(component => `${platform}:${component.slug}`)
-    )
+  it('covers every documented platform component and Apple playground preview exactly once', () => {
+    const expected = [
+      ...platforms.flatMap(platform =>
+        getNativeComponentsForPlatform(platform).map(component => `${platform}:${component.slug}`)
+      ),
+      ...applePreviewSlugs.map(slug => `apple:${slug}`)
+    ]
     const actual = nativeComponentCaptures.map(capture => `${capture.platform}:${capture.slug}`)
 
     expect(new Set(actual).size).toBe(actual.length)
@@ -29,6 +38,14 @@ describe('native component captures', () => {
         expect(capture.height).toBeGreaterThan(0)
         expect(capture.width).toBeGreaterThan(0)
       }
+    }
+
+    for (const slug of applePreviewSlugs) {
+      expect(getNativeComponentCapture('apple', slug)).toMatchObject({
+        device: 'iPhone simulator',
+        src: `/native-components/apple/${slug}.webp`,
+        dark: { src: `/native-components/apple/${slug}-dark.webp` }
+      })
     }
   })
 

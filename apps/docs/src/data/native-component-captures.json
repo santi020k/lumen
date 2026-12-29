@@ -3090,6 +3090,22 @@
       "width": 900
     },
     {
+      "alt": "Color scale rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/color-scale-dark.webp",
+        "sha256": "0d9a70934d7866c1216735eda6913c752a943ab6f7d493e23214fd5560b2be40",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "4f408ae1fca3ba8b5db64f80b97d8ff382bd0aebb3fa63bef217f9a397ce36f6",
+      "slug": "color-scale",
+      "src": "/native-components/apple/color-scale.webp",
+      "width": 900
+    },
+    {
       "alt": "Combo chart rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3119,6 +3135,22 @@
       "sha256": "6acdc5cbc885b434ce6d115ebca26a2c7429ef1a3de928b101322c664cdc472d",
       "slug": "command",
       "src": "/native-components/apple/command.webp",
+      "width": 900
+    },
+    {
+      "alt": "Data legend rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/data-legend-dark.webp",
+        "sha256": "d4d1719a46019bdd3c586c6e7c1937fbea91eed14ca7312825bb81cec87bb57c",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "e39acadcfd00172fdea1a1d2edc6196d14fb1e84b5233f923545076c72c2f41f",
+      "slug": "data-legend",
+      "src": "/native-components/apple/data-legend.webp",
       "width": 900
     },
     {
@@ -3522,6 +3554,22 @@
       "width": 900
     },
     {
+      "alt": "Gauge chart rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/gauge-chart-dark.webp",
+        "sha256": "bbf5a7e723a1742f0580c47bbc0fb61fbf1bd2c5dadbe25206f67431f3ba542f",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "f731f4dea5f35ac882531239dcbee844847d4414be4e960c20fc6637389fe4c4",
+      "slug": "gauge-chart",
+      "src": "/native-components/apple/gauge-chart.webp",
+      "width": 900
+    },
+    {
       "alt": "Graphic rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3922,6 +3970,22 @@
       "width": 900
     },
     {
+      "alt": "Metric comparison card rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/metric-comparison-card-dark.webp",
+        "sha256": "0a1d3d17e6379967de30f4a4da0963fe8ae3383dfec353305a30a1ecea741a11",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "ad7ef0262169559ae4832150773283637623fffb50a4e8085cf82dce65ce6d1c",
+      "slug": "metric-comparison-card",
+      "src": "/native-components/apple/metric-comparison-card.webp",
+      "width": 900
+    },
+    {
       "alt": "Multi select rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -4066,6 +4130,22 @@
       "width": 900
     },
     {
+      "alt": "Progress ring rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/progress-ring-dark.webp",
+        "sha256": "a4be01df138cfc2ae8b2cc7f273d7e4b631abff1b88120689a075ab4c8ecb478",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "cd622a884b219a06ddccbd8ac187b689ca634f4b4e3b35ae1331339673d627ca",
+      "slug": "progress-ring",
+      "src": "/native-components/apple/progress-ring.webp",
+      "width": 900
+    },
+    {
       "alt": "Prompt composer rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -4111,6 +4191,22 @@
       "sha256": "3d2aa51b6fd9278f1b9760703cb177dd4afee803c3722fd41d1d0bb1e809531a",
       "slug": "qr-code",
       "src": "/native-components/apple/qr-code.webp",
+      "width": 900
+    },
+    {
+      "alt": "Radar chart rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/radar-chart-dark.webp",
+        "sha256": "04bbd7d355b9aef719494f837af908074b613c3a9be077c6daa98f3db92d5d5e",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "74dea4fb1de70a5b8e9acf645d73b54894b0ca53e215d03c80d0fdbb55c531e6",
+      "slug": "radar-chart",
+      "src": "/native-components/apple/radar-chart.webp",
       "width": 900
     },
     {
@@ -4409,6 +4505,22 @@
       "sha256": "a9f40d2350e58fcb446985ebe95b1a4232287ed3d3fed0cf592a30f5ba0172a3",
       "slug": "slider",
       "src": "/native-components/apple/slider.webp",
+      "width": 900
+    },
+    {
+      "alt": "Slope chart rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/slope-chart-dark.webp",
+        "sha256": "e1c5c839a30a9dd388103b3701db33c7a81a3dd68094fd7816155c2f52187c68",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "78775caa9fbe16e0412dd6d96e2a21fe6d9ee35aa04923d01dc78fed6b2bd9c6",
+      "slug": "slope-chart",
+      "src": "/native-components/apple/slope-chart.webp",
       "width": 900
     },
     {
@@ -5027,6 +5139,38 @@
       "sha256": "10006eb33ed3d6e3f9ed42bc628ac1b0e2db67c9034ba595e80fc75cfafcbe02",
       "slug": "tree-select",
       "src": "/native-components/apple/tree-select.webp",
+      "width": 900
+    },
+    {
+      "alt": "Treemap rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/treemap-dark.webp",
+        "sha256": "ba3aa35561e8d9e1cd67806d1358c3fdbf72c4aac67e77c3b9517b1654d6c2bd",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "bc90a0ba678a31cd5ac77ae94a327dec2ff4518bfc05f6a3ee15de594214b815",
+      "slug": "treemap",
+      "src": "/native-components/apple/treemap.webp",
+      "width": 900
+    },
+    {
+      "alt": "Waffle chart rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/waffle-chart-dark.webp",
+        "sha256": "d2f7321e258990569434f780736e873df60b4afd75cda2c758fa5b1961f4927f",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "187857127ce2e3d28e82d52b5437e577b1a0a5b35c6cbc2b6549b15154d6a7b5",
+      "slug": "waffle-chart",
+      "src": "/native-components/apple/waffle-chart.webp",
       "width": 900
     },
     {

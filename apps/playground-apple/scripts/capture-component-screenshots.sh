@@ -74,6 +74,26 @@ xcrun simctl install "${device_id}" "${app_path}"
 data_container="$(xcrun simctl get_app_container "${device_id}" "${bundle_id}" data)"
 ready_file="${data_container}/tmp/lumen-component-capture-ready"
 
+# Must match screenshotStalledStatus in capture-stable-frame.mjs.
+screenshot_stalled_status=75
+simulator_rebooted=false
+
+# Called only as a plain command so that `set -e` still applies inside it.
+launch_component() {
+  xcrun simctl terminate "${device_id}" "${bundle_id}" 2>/dev/null || true
+  rm -f "$ready_file"
+  xcrun simctl launch "${device_id}" "${bundle_id}" --component "$1" "${appearance_arguments[@]}" --capture-ready
+  local ready=false attempt
+  for (( attempt=0; attempt<240; attempt++ )); do
+    if [[ -s "$ready_file" ]]; then ready=true; break; fi
+    sleep 0.25
+  done
+  if [[ "$ready" != true ]]; then
+    echo "The component view did not become ready for capture: $1" >&2
+    exit 1
+  fi
+}
+
 for component in "${components[@]}"; do
   # The interaction test below supplies the only approved viewport for these examples.
   if [[ "$theme" == lumen ]]; then
@@ -82,24 +102,32 @@ for component in "${components[@]}"; do
     esac
   fi
   slug="$(printf '%s' "${component}" | tr '[:upper:] ' '[:lower:]-')"
-  xcrun simctl terminate "${device_id}" "${bundle_id}" 2>/dev/null || true
-  rm -f "$ready_file"
-  xcrun simctl launch "${device_id}" "${bundle_id}" --component "${component}" "${appearance_arguments[@]}" --capture-ready
-  ready=false
-  for (( attempt=0; attempt<240; attempt++ )); do
-    if [[ -s "$ready_file" ]]; then ready=true; break; fi
-    sleep 0.25
-  done
-  if [[ "$ready" != true ]]; then
-    echo "The component view did not become ready for capture: ${component}" >&2
-    exit 1
-  fi
+  launch_component "$component"
   if [[ -n "${LUMEN_CAPTURE_SETTLE_SECONDS:-}" ]]; then
     sleep "$LUMEN_CAPTURE_SETTLE_SECONDS"
     xcrun simctl io "${device_id}" screenshot "${output_dir}/${slug}.png"
-  else
-    node "$playground_dir/../docs/scripts/capture-stable-frame.mjs" "$device_id" "$output_dir/$slug.png"
+    continue
   fi
+  capture_status=0
+  node "$playground_dir/../docs/scripts/capture-stable-frame.mjs" "$device_id" "$output_dir/$slug.png" \
+    || capture_status=$?
+  # A persistently stalled screenshot service recovers only after a reboot. Restrict that to
+  # the disposable simulator a GitHub Actions capture job created, and to a single reboot.
+  if (( capture_status == screenshot_stalled_status )) \
+    && [[ "$simulator_rebooted" != true && "${GITHUB_ACTIONS:-}" == true \
+      && -n "${LUMEN_SIMULATOR_UDID:-}" && -n "${LUMEN_CAPTURE_PRODUCTS:-}" ]]; then
+    simulator_rebooted=true
+    echo "Rebooting simulator ${device_id} once after a stalled screenshot of ${component}" >&2
+    xcrun simctl shutdown "${device_id}"
+    xcrun simctl boot "${device_id}"
+    xcrun simctl bootstatus "${device_id}" -b
+    xcrun simctl ui "${device_id}" appearance "$appearance"
+    launch_component "$component"
+    capture_status=0
+    node "$playground_dir/../docs/scripts/capture-stable-frame.mjs" "$device_id" "$output_dir/$slug.png" \
+      || capture_status=$?
+  fi
+  if (( capture_status != 0 )); then exit "$capture_status"; fi
 done
 
 for interaction in "Tour" "Kanban board" "Kanban column"; do

@@ -20,6 +20,23 @@ const nativeComponentsFixture = [
   ''
 ].join('\n')
 
+// The script derives playground-only previews from the canonical catalog and Apple capture list.
+const writePlaygroundCatalogs = async (
+  root: string,
+  previewIds: readonly string[] = [],
+  appleCaptures: readonly string[] = []
+): Promise<void> => {
+  const catalog = join(root, 'registry/native-playground-catalog.json')
+  const captures = join(root, 'apps/playground-apple/scripts/component-capture-catalog.generated.txt')
+  await mkdir(dirname(catalog), { recursive: true })
+  await mkdir(dirname(captures), { recursive: true })
+  await writeFile(
+    catalog,
+    JSON.stringify({ schemaVersion: 1, categories: [{ id: 'data', componentIds: [], previewIds }] })
+  )
+  await writeFile(captures, appleCaptures.map(name => `${name}\n`).join(''))
+}
+
 test.each(['widget-text', 'widget-icon', 'widget-badge', 'widget-compact-stat'])(
   '%s sync requires a WidgetKit host capture instead of a standalone primitive preview',
   async slug => {
@@ -39,6 +56,7 @@ test.each(['widget-text', 'widget-icon', 'widget-badge', 'widget-compact-stat'])
         await readFile(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
       )
       await symlink(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(docs, 'node_modules'), 'dir')
+      await writePlaygroundCatalogs(root)
       // The fixture module is fixed code; the component list it returns is data in a JSON file.
       await writeFile(join(dirname(manifest), 'native-components.json'), JSON.stringify([{ name: 'Widget', slug }]))
       await writeFile(join(dirname(manifest), 'native-components.ts'), nativeComponentsFixture)
@@ -68,6 +86,82 @@ test.each(['widget-text', 'widget-icon', 'widget-badge', 'widget-compact-stat'])
   }
 )
 
+test('Apple playground previews sync, check, and compare both modes without documentation pages', {
+  timeout: 30_000
+}, async () => {
+  const root = await mkdtemp(join(tmpdir(), 'lumen-playground-preview-'))
+  const docs = join(root, 'apps/docs')
+  const script = join(docs, 'scripts/sync-native-component-captures.mjs')
+  const manifest = join(docs, 'src/data/native-component-captures.json')
+  const sourceDirectory = join(root, 'apps/playground-apple/Screenshots')
+  const png = (background: string): Promise<Buffer> =>
+    sharp({ create: { width: 60, height: 90, channels: 3, background } })
+      .png()
+      .toBuffer()
+
+  try {
+    for (const directory of [dirname(script), dirname(manifest), join(sourceDirectory, 'dark')]) {
+      await mkdir(directory, { recursive: true })
+    }
+    await writeFile(
+      script,
+      await readFile(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
+    )
+    await symlink(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(docs, 'node_modules'), 'dir')
+    await writePlaygroundCatalogs(root, ['waffle-chart', 'treemap'], ['Stat', 'Waffle chart', 'Treemap'])
+    await writeFile(join(dirname(manifest), 'native-components.json'), '[]')
+    await writeFile(join(dirname(manifest), 'native-components.ts'), nativeComponentsFixture)
+    await writeFile(manifest, JSON.stringify({ schemaVersion: 1, captures: [] }))
+    const sources = new Map([
+      ['waffle-chart.png', '#ffffff'],
+      ['treemap.png', '#ddeeff'],
+      ['dark/waffle-chart.png', '#111111'],
+      ['dark/treemap.png', '#112233']
+    ])
+    for (const [path, background] of sources) await writeFile(join(sourceDirectory, path), await png(background))
+
+    const selection = '--components=waffle-chart,treemap'
+    await execute(process.execPath, [script, '--platform=apple', selection])
+    const synced: unknown = JSON.parse(await readFile(manifest, 'utf8'))
+    expect(synced).toMatchObject({
+      captures: [
+        { slug: 'treemap', dark: { src: '/native-components/apple/treemap-dark.webp' } },
+        {
+          alt: 'Waffle chart rendered in the iPhone simulator Lumen playground',
+          device: 'iPhone simulator',
+          slug: 'waffle-chart',
+          src: '/native-components/apple/waffle-chart.webp',
+          dark: { src: '/native-components/apple/waffle-chart-dark.webp' }
+        }
+      ]
+    })
+
+    expect((await execute(process.execPath, [script, '--check'])).stdout).toContain('Checked 2')
+    const compare = [script, '--compare', '--platform=apple', '--source=default', '--tolerance=0.12', selection]
+    expect((await execute(process.execPath, compare)).stdout).toContain('Compared 2')
+    expect((await execute(process.execPath, [...compare, '--compare-dark'])).stdout).toContain('Compared 2')
+    await writeFile(join(sourceDirectory, 'dark/treemap.png'), await png('#ffffff'))
+    await expect(execute(process.execPath, [...compare, '--compare-dark'])).rejects.toThrow('beyond tolerance')
+    await rm(join(sourceDirectory, 'treemap.png'))
+    await expect(execute(process.execPath, compare)).rejects.toThrow('coverage is incomplete')
+
+    // Previews join the distinctness check, so a duplicated gallery frame cannot pass as a reference.
+    await writeFile(join(sourceDirectory, 'treemap.png'), await png('#ffffff'))
+    await execute(process.execPath, [script, '--platform=apple', '--components=treemap'])
+    await expect(execute(process.execPath, [script, '--check'])).rejects.toThrow('must be visually distinct')
+
+    await writeFile(manifest, JSON.stringify({ schemaVersion: 1, captures: [] }))
+    await expect(execute(process.execPath, [script, '--check'])).rejects.toThrow('does not match')
+    await expect(execute(process.execPath, [...compare.slice(0, -1), '--components=slope-chart'])).rejects.toThrow(
+      'Unknown native component slug: slope-chart'
+    )
+    await writePlaygroundCatalogs(root, ['waffle-chart', 'treemap'], ['Stat', 'Waffle chart'])
+    await expect(execute(process.execPath, compare)).rejects.toThrow('missing playground previews: treemap')
+  } finally {
+    await rm(root, { force: true, recursive: true })
+  }
+})
+
 test.each([
   { name: 'focused', arguments: ['--platform=android', '--components=stat'] },
   { name: 'full', arguments: [] }
@@ -93,6 +187,7 @@ test.each([
         await readFile(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
       )
       await symlink(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(docs, 'node_modules'), 'dir')
+      await writePlaygroundCatalogs(root)
       await writeFile(
         join(dirname(manifest), 'native-components.ts'),
         "export const getNativeComponentsForPlatform = (platform: string) => platform === 'android' ? [{ name: 'Stat', slug: 'stat' }] : []\n"
@@ -186,6 +281,7 @@ test('dark-only sync preserves the light gallery and requires a real dark captur
       await readFile(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
     )
     await symlink(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(docs, 'node_modules'), 'dir')
+    await writePlaygroundCatalogs(root)
     await writeFile(
       join(dirname(manifest), 'native-components.ts'),
       "export const getNativeComponentsForPlatform = (platform: string) => platform === 'android' ? [{ name: 'Stat', slug: 'stat' }] : []\n"
@@ -260,6 +356,7 @@ test('metadata-only sync repairs selected metadata without writing images or cha
       await readFile(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
     )
     await symlink(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(docs, 'node_modules'), 'dir')
+    await writePlaygroundCatalogs(root)
     await writeFile(
       join(dirname(manifest), 'native-components.ts'),
       "export const getNativeComponentsForPlatform = (platform: string) => platform === 'react-native' ? [] : [{ name: 'Card', slug: 'card' }, { name: 'Stat', slug: 'stat' }]\n"

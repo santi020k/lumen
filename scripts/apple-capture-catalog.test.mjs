@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 
-// cspell:words simctl
+// cspell:words simctl bootstatus
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const scriptPath = join(repositoryRoot, 'apps/playground-apple/scripts/capture-component-screenshots.sh')
@@ -156,7 +156,8 @@ fi
       await readFile(join(repositoryRoot, 'apps/docs/src/data/native-component-captures.json'), 'utf8')
     )
 
-    // Playground previews are captured alongside documented components before they have docs pages.
+    // Playground previews are captured and compared alongside documented components before they
+    // have docs pages, so every captured phone entry needs a committed reference.
     const playground = JSON.parse(
       await readFile(join(repositoryRoot, 'registry/native-playground-catalog.json'), 'utf8')
     )
@@ -164,12 +165,15 @@ fi
     const expectedPhoneSlugs = manifest.captures
       .filter(capture => capture.platform === 'apple' && capture.device === 'iPhone simulator')
       .map(capture => capture.slug)
-      .concat(previewSlugs)
       .sort()
 
     const capturedSlugs = catalog.map(name => name.toLowerCase().replaceAll(' ', '-')).sort()
 
     assert.deepEqual(capturedSlugs, expectedPhoneSlugs)
+
+    for (const slug of previewSlugs) {
+      assert.ok(capturedSlugs.includes(slug), `Missing Apple playground preview capture ${slug}`)
+    }
 
     for (const addition of [
       'Tooltip',
@@ -278,6 +282,163 @@ fi
     assert.equal(await readFile(join(output, 'tour.png'), 'utf8'), 'verified tour')
 
     assert.equal(await readFile(join(output, 'kanban-column.png'), 'utf8'), 'verified kanban')
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('a stalled screenshot reboots only the GitHub Actions workflow simulator, once', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'lumen-apple-capture-stall-'))
+  const bin = join(directory, 'bin')
+  const log = join(directory, 'events.log')
+  const counter = join(directory, 'captures.count')
+  const output = join(directory, 'screenshots')
+  const container = join(directory, 'container')
+  const shellSetup = join(directory, 'capture-fixture.bash')
+
+  try {
+    await mkdir(bin)
+
+    await writeFile(shellSetup, 'sleep() { :; }\n')
+
+    await writeFile(join(bin, 'xcodebuild'), '#!/usr/bin/env bash\n', { mode: 0o755 })
+
+    await writeFile(
+      join(bin, 'xcrun'),
+      `#!/usr/bin/env bash
+case "$1 $2" in
+  "simctl boot"|"simctl shutdown"|"simctl bootstatus") printf '%s\\n' "$2" >> "$LUMEN_CAPTURE_TEST_LOG" ;;
+  "simctl get_app_container") printf '%s\\n' "$LUMEN_CAPTURE_TEST_CONTAINER" ;;
+  "simctl ui")
+    if (( $# == 4 )); then printf 'light\\n'; else printf 'appearance %s\\n' "$5" >> "$LUMEN_CAPTURE_TEST_LOG"; fi ;;
+  "simctl launch")
+    mkdir -p "$LUMEN_CAPTURE_TEST_CONTAINER/tmp"
+    printf 'ready' > "$LUMEN_CAPTURE_TEST_CONTAINER/tmp/lumen-component-capture-ready"
+    printf 'launch %s\\n' "$6" >> "$LUMEN_CAPTURE_TEST_LOG" ;;
+esac
+`,
+      { mode: 0o755 }
+    )
+
+    // Stands in for capture-stable-frame.mjs with a scripted exit status per call.
+    await writeFile(
+      join(bin, 'node'),
+      `#!/usr/bin/env bash
+if [[ "$1" == */capture-stable-frame.mjs ]]; then
+  count=$(( $(cat "$LUMEN_CAPTURE_TEST_COUNTER" 2>/dev/null || printf 0) + 1 ))
+  printf '%s' "$count" > "$LUMEN_CAPTURE_TEST_COUNTER"
+  read -r -a statuses <<< "$LUMEN_CAPTURE_TEST_STATUSES"
+  status="\${statuses[count - 1]:-0}"
+  printf 'capture %s %s\\n' "\${3##*/}" "$status" >> "$LUMEN_CAPTURE_TEST_LOG"
+  if (( status == 0 )); then printf 'frame' > "$3"; fi
+  exit "$status"
+fi
+exec "$LUMEN_CAPTURE_TEST_NODE" "$@"
+`,
+      { mode: 0o755 }
+    )
+
+    const products = join(directory, 'products')
+
+    await mkdir(join(products, 'Debug-iphonesimulator', 'LumenApplePlayground.app'), { recursive: true })
+
+    await mkdir(join(products, 'Debug-iphonesimulator', 'LumenApplePlaygroundUITests-Runner.app'))
+
+    await writeFile(join(products, 'capture.xctestrun'), '')
+
+    const revision = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: repositoryRoot, encoding: 'utf8' }).stdout.trim()
+
+    await writeFile(join(products, 'lumen-capture-build.json'), JSON.stringify({ revision, toolchain: '' }))
+
+    const app = join(directory, 'Local.app')
+
+    await mkdir(app)
+
+    const capture = async (components, statuses, { githubActions = true, shared = true } = {}) => {
+      await writeFile(log, '')
+
+      await rm(counter, { force: true })
+
+      await rm(output, { recursive: true, force: true })
+
+      const result = spawnSync('bash', [scriptPath, output, ...components], {
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          CI: 'true',
+          GITHUB_ACTIONS: githubActions ? 'true' : '',
+          LUMEN_CAPTURE_SETTLE_SECONDS: '',
+          LUMEN_CAPTURE_APP: shared ? '' : app,
+          LUMEN_CAPTURE_PRODUCTS: shared ? products : '',
+          LUMEN_SIMULATOR_UDID: 'fixture-device',
+          LUMEN_CAPTURE_APPEARANCE: 'light',
+          LUMEN_CAPTURE_THEME: 'lumen',
+          LUMEN_CAPTURE_TEXT: '',
+          BASH_ENV: shellSetup,
+          LUMEN_CAPTURE_TEST_LOG: log,
+          LUMEN_CAPTURE_TEST_COUNTER: counter,
+          LUMEN_CAPTURE_TEST_CONTAINER: container,
+          LUMEN_CAPTURE_TEST_STATUSES: statuses,
+          LUMEN_CAPTURE_TEST_NODE: process.execPath,
+          PATH: `${bin}:${process.env.PATH}`
+        },
+        timeout: 30_000
+      })
+
+      return { status: result.status, stderr: result.stderr, events: (await readFile(log, 'utf8')).trim().split('\n') }
+    }
+
+    const setup = ['boot', 'bootstatus', 'appearance light']
+    const reboot = ['shutdown', 'boot', 'bootstatus', 'appearance light']
+
+    // A stall reboots the disposable simulator, relaunches the same component and captures it again.
+    const recovered = await capture(['Card'], '75 0')
+
+    assert.equal(recovered.status, 0, recovered.stderr)
+
+    assert.deepEqual(recovered.events, [
+      ...setup,
+      'launch Card',
+      'capture card.png 75',
+      ...reboot,
+      'launch Card',
+      'capture card.png 0',
+      'appearance light'
+    ])
+
+    assert.equal(await readFile(join(output, 'card.png'), 'utf8'), 'frame')
+
+    // A second stall after the reboot still fails with the stall status.
+    const stalledAgain = await capture(['Card'], '75 75')
+
+    assert.equal(stalledAgain.status, 75)
+
+    assert.equal(stalledAgain.events.filter(event => event === 'shutdown').length, 1)
+
+    // Only one reboot per run, even when a later component stalls.
+    const laterStall = await capture(['Card', 'Badge'], '75 0 75')
+
+    assert.equal(laterStall.status, 75)
+
+    assert.equal(laterStall.events.filter(event => event === 'shutdown').length, 1)
+
+    assert.equal(laterStall.events.at(-2), 'capture badge.png 75')
+
+    // Unstable frames and other failures never trigger a reboot.
+    const unstable = await capture(['Card'], '1')
+
+    assert.equal(unstable.status, 1)
+
+    assert.ok(!unstable.events.includes('shutdown'))
+
+    // Outside GitHub Actions or without the shared workflow products, a stall fails as is.
+    for (const options of [{ githubActions: false }, { shared: false }]) {
+      const local = await capture(['Card'], '75 0', options)
+
+      assert.equal(local.status, 75)
+
+      assert.ok(!local.events.includes('shutdown'))
+    }
   } finally {
     await rm(directory, { recursive: true, force: true })
   }

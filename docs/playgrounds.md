@@ -48,7 +48,9 @@ maps every shared phone component from the native contract registry into shared 
 categories. The Data category also lists nine opt-in summary components under `previewIds`.
 Open **Components → Data** and choose **List** to browse them, or search for a component
 such as **Waffle chart** or **Progress ring**. These previews appear in React Native, SwiftUI
-and Compose without adding entries to the paused ArkUI catalog. Run
+and Compose without adding entries to the paused ArkUI catalog. The Apple capture suite also
+compares all nine previews against light and dark references, even though they have no
+individual documentation pages. Run
 `pnpm run generate:native-playground-catalogs` after changing that source and
 `pnpm run check:native-playground-structure` to verify the shared application structure.
 
