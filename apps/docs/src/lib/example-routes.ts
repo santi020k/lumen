@@ -5,6 +5,7 @@ import type { AstroIntegration } from 'astro'
 import { componentExampleVariants } from '../data/component-example-variants'
 import { componentDocs } from '../data/docs'
 import { reactHookGuides } from '../data/react-hooks'
+import { getComponentLab } from './component-lab'
 import { type ExampleRoute, writeExampleRoutes } from './example-route-files'
 import { toSlug } from './routes'
 
@@ -23,7 +24,12 @@ export const exampleRoutes = (): ExampleRoute[] => [
     pattern: `/docs/components/${toSlug(component.name)}`,
     page: 'components/ComponentDocPage.astro',
     props: { name: component.name },
-    examples: componentPageExamples(component)
+    examples: componentPageExamples(component),
+    widgets: [
+      ...(component.name === 'Button' ? ['ButtonMixer'] : []),
+      ...(component.name === 'VoiceRecorder' ? ['VoiceRecorderDemo'] : []),
+      ...(getComponentLab(component.name) ? ['ComponentLab'] : [])
+    ]
   })),
   ...reactHookGuides.map(hook => ({
     pattern: `/docs/frameworks/react/hooks/${hook.slug}`,
@@ -34,7 +40,7 @@ export const exampleRoutes = (): ExampleRoute[] => [
 ]
 
 // The data that decides which routes exist and which examples each imports.
-const routeData = ['data/docs.ts', 'data/component-example-variants.ts', 'data/react-hooks.ts']
+const routeData = ['lib/component-lab.ts', 'data/docs.ts', 'data/component-example-variants.ts', 'data/react-hooks.ts']
 
 /**
  * Astro gives a route the CSS of every component its module graph reaches, and a dynamic route is one
