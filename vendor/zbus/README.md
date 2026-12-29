@@ -1,10 +1,11 @@
 # D-Bus dependency checks
 
-Two advisories affect zbus message handling on Linux and FreeBSD. See
-[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html) and
-[GHSA-v9rf-3vmw-55xv](https://github.com/advisories/GHSA-v9rf-3vmw-55xv). Lumen's tracked
-lockfiles resolve only registry releases that include both fixes. They use zbus 5.19.2 or 6.10.0 and
-zvariant 5.15.2. The local zbus 4 backport is gone.
+The D-Bus checks cover [RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html)
+and the two records for [GHSA-v9rf-3vmw-55xv](https://github.com/advisories/GHSA-v9rf-3vmw-55xv),
+[RUSTSEC-2026-0740](https://rustsec.org/advisories/RUSTSEC-2026-0740.html) for zbus and
+[RUSTSEC-2026-0741](https://rustsec.org/advisories/RUSTSEC-2026-0741.html) for zvariant.
+Lumen's tracked lockfiles use zbus 5.19.2 or 6.10.0 and zvariant 5.15.2.
+The local zbus 4 backport is gone.
 
 The Dioxus gallery uses Blitz and the AccessKit AT-SPI backend for screen readers.
 Its [workspace manifest](../../packages/dioxus/Cargo.toml) pins AccessKit and the Unix, macOS
