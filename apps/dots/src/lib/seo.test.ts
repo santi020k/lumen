@@ -53,7 +53,7 @@ test('redirects, embeds and the 404 page stay out of search', () => {
     expect(isIndexablePath(path)).toBe(false)
   }
 
-  for (const path of ['/', '/studio', '/explore', '/docs', '/docs/api', '/docs/components/dot-field']) {
+  for (const path of ['/', '/showcase', '/studio', '/explore', '/docs', '/docs/api', '/docs/components/dot-field']) {
     expect(isIndexablePath(path)).toBe(true)
   }
 })

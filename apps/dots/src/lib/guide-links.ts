@@ -15,3 +15,8 @@ export const legacyGuidePath = (url: URL): string | undefined => {
   const next = new URL(target, url)
   return next.pathname + url.search + next.hash
 }
+
+const showcaseSections = new Set(['#headline', '#afterglow', '#playground', '#sound', '#picks', '#create'])
+
+export const legacyShowcasePath = (url: URL) =>
+  url.pathname === '/' && showcaseSections.has(url.hash) ? `/showcase${url.search}${url.hash}` : undefined

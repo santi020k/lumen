@@ -46,7 +46,7 @@ import { exampleScene, maxSharedLinkChars, webExample } from '../../lib/web-exam
 
     <section id="scroll" aria-labelledby="scroll-title">
       <h2 id="scroll-title">Build a scene on scroll</h2>
-      <p>Remix <Link href="/studio?preset=solar-tide">Solar Tide</Link> to shape the ribbon on the homepage. In Studio, change the amplitude to deepen the folds or adjust the density up to 20,000 dots.</p>
+      <p>Remix <Link href="/studio?preset=solar-tide">Solar Tide</Link> to shape the ribbon in the <Link href="/showcase">showcase</Link>. In Studio, change the amplitude to deepen the folds or adjust the density up to 20,000 dots.</p>
       <p>Mark two sections with <code>data-dot-stop</code>. The example below assembles the ribbon on load and scatters it as the second section reaches the top. Scroll back to draw it again. Reduced motion keeps the ribbon intact.</p>
       <Code variant="block" label="HTML" copy wrap code={`<main id="story">
   <section data-dot-stop id="tide" style="height: 100vh"></section>
@@ -68,7 +68,7 @@ const stopScroll = bindDotScroll(story, ({ intro, progress, reduced }) => {
 
     <section id="sequence" aria-labelledby="sequence-title">
       <h2 id="sequence-title">Time three scenes with DotSequence</h2>
-      <p>On the <Link href="/">homepage</Link>, the same particles form a ribbon, a portrait and a wordmark. This smaller example uses the same timing to assemble a different pattern in each section. Try scrolling slowly, then flick back to the first scene.</p>
+      <p>In the <Link href="/showcase">showcase</Link>, the same particles form a ribbon, a portrait and a wordmark. This smaller example uses the same timing to assemble a different pattern in each section. Try scrolling slowly, then flick back to the first scene.</p>
       <Code variant="block" label="HTML" copy wrap code={`<main id="sequence-demo">
   <section data-dot-stop style="min-height: 100svh">Ribbon</section>
   <section data-dot-stop style="min-height: 100svh">Galaxy</section>

@@ -12,6 +12,8 @@ The static site builds into `apps/dots/dist` with `pnpm --filter @santi020k/lume
 
 | Page                                                | Source                                                                         |
 | --------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [Home](src/pages/index.astro)                       | Scroll through eight scenes and send a custom wordmark to Studio               |
+| [Showcase](src/pages/showcase.astro)                | The scroll-driven particle journey through every kind of dot art               |
 | [Studio](src/pages/studio.astro)                    | The shared [editor](../docs/src/components/DotStudio.astro) and project format |
 | [Explore](src/pages/explore.astro)                  | Presets, artwork, the component map and interactive effects                    |
 | [Components](src/pages/docs/components/index.astro) | Registry entries and the same live examples and snippets as Lumen              |
@@ -63,7 +65,7 @@ The shared layout sets canonical URLs, social tags and structured data. Redirect
 page and both artwork embeds stay out of the sitemap.
 
 Run `pnpm --dir apps/dots doctor` for Astro Doctor. After building, `pnpm run check:dots-performance`
-measures the home page, Studio, Explore and Docs with the workspace Lighthouse runner.
+measures the home page, Showcase, Studio, Explore and Docs with the workspace Lighthouse runner.
 
 ## Optional usage counts
 

@@ -54,7 +54,7 @@ test('Solar Tide opens the same full-density ribbon in Studio', () => {
   expect(config.scenes[0]).toMatchObject({ pattern: 'ribbon', density: 16800, gesture: 'swirl' })
 })
 
-test('the homepage Afterglow matches the Studio preset, including its subtle rightward flow', () => {
+test('the showcase Afterglow matches the Studio preset, including its subtle rightward flow', () => {
   const portrait = galleryPresets.find(item => item.name === 'Afterglow')
   if (!portrait) throw new Error('Missing Afterglow preset')
   expect(portrait.href).toBe('/studio?preset=afterglow')

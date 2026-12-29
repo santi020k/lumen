@@ -19,7 +19,7 @@ vi.mock('@santi020k/lumen-core/dot-studio', () => ({ bindDotComposition: vi.fn()
 
 const { DotSequence } = await import('./index.js')
 
-// The homepage timing: wave to portrait, then portrait to lettering.
+// The showcase timing: wave to portrait, then portrait to lettering.
 const transitions = [
   { start: 0.1, end: 0.845 },
   { start: 0.12, end: 0.865 }
