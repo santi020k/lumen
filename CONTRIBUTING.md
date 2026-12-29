@@ -145,12 +145,20 @@ in the shared Git directory, so any worktree of the checkout can reuse them. A t
 own worktree and fast-forwarded into the release branch has the same tree there. Each record also
 includes a digest of the Node.js version, platform, architecture, `NODE_OPTIONS`, `CI`, `PLAYWRIGHT_*`
 and `LUMEN_*` settings. Validation runs again when any of them differ. A new commit with a different
-tree, a checkout with local changes, or an edit made during the run always gets a full validation. On a retry of the same
-single-branch fast-forward push, Quality verifies the base and head commits and the clean checkout.
-For four hours, the hook can reuse successful platform, browser and consumer checks in that worktree
-when the command and runtime match. A failed or interrupted step runs again. Manual runs always
-execute those checks and invalidate their previous results. New branches and pushes with multiple
-refs run the full set.
+tree, a checkout with local changes, or an edit made during the run always gets a full validation.
+
+The pre-push hook pairs Rust crates with Node compatibility, then Android packages with
+Apple Watch tests. Each pair finishes before the next step. Capture jobs stay separate.
+The helper in `scripts/lib/parallel-hooks.mjs` comes from Quality's
+`quality hooks parallel-helper` command. It is checked in so the pinned 5.1 CLI can use it.
+
+A single verified fast-forward or new branch push can reuse successful checks for four
+hours in the same worktree. A new branch must match Git's update record and the clean
+checkout. Multiple refs, manual runs, failed checks and uncertain inputs get fresh checks.
+The command, runtime settings and push base (or new branch) must match. Only the Rust
+crates, Swift package and Android package checks can reuse results across commits.
+Each includes every tracked path except unrelated platform directories listed in
+`scripts/lib/push-retry.mjs`. Review those lists when adding cross-platform dependencies.
 
 Dependency setup, release checks, Rust advisory checks, visual baseline comparison, deployment
 preparation and performance budgets run on every push. GitHub still runs its full selected checks.

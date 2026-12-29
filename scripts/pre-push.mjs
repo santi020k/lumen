@@ -1,6 +1,8 @@
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
+import { fstatSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
+import { parallelChecks } from './lib/parallel-hooks.mjs'
 import { runPushStep } from './lib/push-retry.mjs'
 import { isValidated } from './lib/validation-stamp.mjs'
 
@@ -16,11 +18,44 @@ const run = (command, args) => {
   return result.status ?? 1
 }
 
+// Quality replays Git's finite update stream from a separate file for each step.
+// Never wait for interactive stdin on a manual invocation.
+function pushRecord() {
+  if (process.env.QUALITY_HOOK !== 'pre-push' || process.env.QUALITY_PUSH_HEAD) return
+  const input = fstatSync(0)
+  if (input.isFile() && input.size <= 65536) return readFileSync(0, 'utf8')
+}
+
+function runMember(args) {
+  process.stdout.write(`Starting ${args.join(' ')}\n`)
+  return new Promise((resolve, reject) => {
+    const child = spawn('bash', args, { stdio: ['ignore', 'inherit', 'inherit'] })
+    child.once('error', reject)
+    child.once('close', code => {
+      process.stdout.write(`${code === 0 ? 'Passed' : 'Failed'} ${args.join(' ')}\n`)
+      resolve(code ?? 1)
+    })
+  })
+}
+
+export function groupMembers(args) {
+  const separator = args.indexOf('--and')
+  if (separator < 1 || separator >= args.length - 1 || args.lastIndexOf('--and') !== separator)
+    throw new Error('Expected two independent commands')
+  return [args.slice(0, separator), args.slice(separator + 1)]
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2)
 
   if (args.length) {
-    process.exitCode = runPushStep(process.cwd(), args, process.env, () => run('bash', args))
+    const record = pushRecord()
+    process.exitCode =
+      args[0] === '--parallel'
+        ? await parallelChecks(groupMembers(args.slice(1)), member =>
+            runPushStep(process.cwd(), member, process.env, () => runMember(member), record)
+          )
+        : runPushStep(process.cwd(), args, process.env, () => run('bash', args), record)
   } else {
     const command = workspaceCommand(isValidated(process.cwd()))
 

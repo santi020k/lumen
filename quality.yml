@@ -142,7 +142,7 @@ hooks:
   pre-commit:
     - { name: Check staged files, run: [pnpm, run, pre-commit] }
   pre-push:
-    # Only a verified fast-forward can reuse successful independent steps on retry.
+    # Verify clean branch updates and single new branches before reusing passes.
     # Keep setup, audits, baseline checks and deployment preparation live.
     expose_push_range: true
     steps:
@@ -209,20 +209,36 @@ hooks:
             pnpm run check:docs-performance
             pnpm --filter @santi020k/lumen-dots-site run build
             pnpm run check:dots-performance
-      - name: "Check Rust lints, tests, docs and native examples"
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-rust.sh, crates]
-      - name: Check workspace compatibility with Node 22 and 24
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, compatibility]
+      - name: Check Rust crates and Node compatibility in parallel
+        run:
+          [
+            node,
+            scripts/pre-push.mjs,
+            --parallel,
+            scripts/pre-push-rust.sh,
+            crates,
+            --and,
+            scripts/pre-push-web.sh,
+            compatibility,
+          ]
       - name: "Verify UI, accessibility, motion and browser contracts"
         run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh]
       - name: Test the packed iOS consumer and SwiftUI exports on macOS
         run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, consumers]
-      - name: "Test Compose, Android consumers and mobile exports"
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-android.sh, packages]
+      - name: Test Android packages and Apple Watch in parallel
+        run:
+          [
+            node,
+            scripts/pre-push.mjs,
+            --parallel,
+            scripts/pre-push-android.sh,
+            packages,
+            --and,
+            scripts/pre-push-apple.sh,
+            watch,
+          ]
       - name: Compare packed React Native captures and accessibility
         run: [node, scripts/pre-push.mjs, scripts/pre-push-react-native.sh]
-      - name: Test Apple Watch controls and VoiceOver on macOS
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, watch]
       - name: Run iPhone and iPad smoke tests and compare Apple captures on macOS
         run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, captures]
       - name: Run Compose instrumentation and compare Android captures

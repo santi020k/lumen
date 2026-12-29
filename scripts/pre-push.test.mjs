@@ -7,8 +7,8 @@ import { delimiter, resolve } from 'node:path'
 import test from 'node:test'
 import { isDeepStrictEqual } from 'node:util'
 
-import { runPushStep } from './lib/push-retry.mjs'
-import { workspaceCommand } from './pre-push.mjs'
+import { independentDirectories, runPushStep } from './lib/push-retry.mjs'
+import { groupMembers, workspaceCommand } from './pre-push.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const read = path => readFileSync(resolve(root, path), 'utf8')
@@ -135,7 +135,17 @@ test('only successful checks of the same verified clean push can be reused', asy
 test('the push range is verified and live checks remain outside the retry cache', () => {
   assert.equal(hook.expose_push_range, true)
 
-  assert.ok(stepIndex(['node', 'scripts/pre-push.mjs', 'scripts/pre-push-apple.sh', 'watch']) >= 0)
+  const groups = steps.filter(step => step[2] === '--parallel').map(step => groupMembers(step.slice(3)))
+  assert.deepEqual(groups, [
+    [
+      ['scripts/pre-push-rust.sh', 'crates'],
+      ['scripts/pre-push-web.sh', 'compatibility']
+    ],
+    [
+      ['scripts/pre-push-android.sh', 'packages'],
+      ['scripts/pre-push-apple.sh', 'watch']
+    ]
+  ])
 
   assert.ok(stepIndex(['bash', 'scripts/pre-push-apple.sh', 'visual']) >= 0)
 
@@ -277,4 +287,25 @@ test('local platform checks use the canonical tests and never update baselines o
 
     assert.equal(syntax.status, 0, syntax.stderr)
   }
+})
+
+test('only reviewed source checks can reuse passes across revisions', () => {
+  assert.ok(independentDirectories(['scripts/pre-push-rust.sh', 'crates']).includes('packages/swift/Tests'))
+  assert.deepEqual(independentDirectories(['scripts/pre-push-apple.sh', 'captures']), [])
+  assert.deepEqual(independentDirectories(['scripts/pre-push-web.sh']), [])
+  assert.throws(() => groupMembers(['one', '--and']))
+})
+
+test('a failed parallel member blocks the hook and its sibling finishes', async t => {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-group-'))
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+  await writeFile(resolve(cwd, 'one.sh'), 'exit 23\n')
+  await writeFile(resolve(cwd, 'two.sh'), 'echo done > result\n')
+  const result = spawnSync(
+    process.execPath,
+    [resolve(root, 'scripts/pre-push.mjs'), '--parallel', 'one.sh', '--and', 'two.sh'],
+    { cwd, encoding: 'utf8' }
+  )
+  assert.equal(result.status, 23, result.stderr)
+  assert.equal(readFileSync(resolve(cwd, 'result'), 'utf8').trim(), 'done')
 })
