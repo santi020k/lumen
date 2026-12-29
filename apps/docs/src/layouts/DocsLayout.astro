@@ -95,7 +95,6 @@ const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavi
       </div>
       <div class="docs-mobile-drawer__body">
         <DocsPlatformSelect currentPath={currentPath} id="docs-platform-select-drawer" />
-        <DocsNavigation currentPath={currentPath} platform={activePlatform} />
       </div>
     </Drawer>
   </div>
@@ -128,6 +127,12 @@ const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavi
     const drawer = document.getElementById('docs-mobile-navigation')
 
     if (!(drawer instanceof HTMLDialogElement)) return
+
+    // The drawer requires JavaScript. Share the server-rendered sidebar links on every route.
+    const body = drawer.querySelector('.docs-mobile-drawer__body')
+    const navigation = document.querySelector('[data-docs-sidebar] [data-docs-nav]')
+
+    if (body && navigation && !body.querySelector('[data-docs-nav]')) body.append(navigation.cloneNode(true))
 
     drawerBreakpointController = new AbortController()
 

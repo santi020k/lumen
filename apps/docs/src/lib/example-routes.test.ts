@@ -18,6 +18,15 @@ const sourceRoot = fileURLToPath(new URL('../', import.meta.url))
 describe('per-page example routes', () => {
   const routes = exampleRoutes()
 
+  it('imports interactive widgets only for pages that render them', () => {
+    const widgets = (name: string) => routes.find(route => route.props.name === name)?.widgets
+
+    expect(widgets('Button')).toEqual(['ButtonMixer', 'ComponentLab'])
+    expect(widgets('Input')).toEqual(['ComponentLab'])
+    expect(widgets('VoiceRecorder')).toEqual(['VoiceRecorderDemo'])
+    expect(widgets('Table')).toEqual([])
+  })
+
   it('serves every component and React hook guide at its documented URL, once', () => {
     expect(routes.map(route => route.pattern)).toEqual([
       ...componentDocs.map(component => `/docs/components/${toSlug(component.name)}`),

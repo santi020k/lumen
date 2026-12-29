@@ -10,6 +10,7 @@ export interface ExampleRoute {
   props: Readonly<Record<string, string>>
   /** The live examples the page renders, relative to src/examples and without `.astro`. */
   examples: readonly string[]
+  widgets?: readonly string[]
 }
 
 const propName = /^[a-z][A-Za-z]*$/u
@@ -34,8 +35,17 @@ export const renderExampleRoute = (
     return ` ${name}={${JSON.stringify(value)}}`
   })
 
+  const widgets = route.widgets ?? []
+  const imports = widgets.map(name => {
+    if (!/^[A-Z][A-Za-z]*$/u.test(name)) throw new Error(`Invalid widget "${name}"`)
+    props.push(` ${name}={${name}}`)
+
+    return `import ${name} from ${importPath(directory, path.join(sourceRoot, 'components', `${name}.astro`))}`
+  })
+
   return [
     '---',
+    ...imports,
     `import Page from ${importPath(directory, path.join(sourceRoot, route.page))}`,
     ...route.examples.map(
       (example, index) =>
