@@ -7,6 +7,16 @@ const preset = presets[0]
 const design = { ...initialDesign(preset), label: 'Read "A & B" <more>', gradient: true }
 const recipe = mix(preset, initialSettings(preset), design)
 
+const reference = (name: string) => `var(${name})`
+const names = (css: string, pattern: RegExp) => new Set(Array.from(css.matchAll(pattern), match => match[1]))
+// Every button or mixer variable the generated CSS reads must also be declared by that same CSS.
+const expectDeclaredVariables = (css: string) => {
+  const declared = names(css, /(--[\w-]+)\s*:/gu)
+  const consumed = [...names(css, /var\(\s*(--(?:btn|mix)-[\w-]+)/gu)]
+  expect(consumed.length).toBeGreaterThan(0)
+  expect(consumed.filter(name => !declared.has(name))).toEqual([])
+}
+
 test('framework snippets keep the same effects and safely quote custom labels', () => {
   const jsx = buttonSource(recipe, design, 'react')
   expect(jsx).toContain("from '@santi020k/lumen-react'")
@@ -43,6 +53,8 @@ test('a downloaded class replaces the inline styles in all three frameworks', ()
   expect(global).toContain(
     '--btn-aurora-2-background: linear-gradient(var(--btn-aurora-2-angle), var(--btn-aurora-2-from), var(--btn-aurora-2-to))'
   )
+  expectDeclaredVariables(scoped)
+  expectDeclaredVariables(global)
 })
 
 const darkPalette = { from: '#111111', to: '#222222', ink: '#eeeeee' }
@@ -105,20 +117,22 @@ test('dual themes keep light and dark tokens in one root and map them per theme'
   const darkMap = section(css, darkSelector)
   const systemMap = section(css, systemSelector)
   for (const property of ['background', 'color', 'orbit-color', 'shine-color']) {
-    expect(lightMap).toContain(`--btn-a-${property}-theme: var(--btn-a-${property})`)
-    expect(darkMap).toContain(`--btn-a-${property}-theme: var(--btn-a-${property}-dark)`)
-    expect(systemMap).toContain(`--btn-a-${property}-theme: var(--btn-a-${property}-dark)`)
+    const themed = `--btn-a-${property}-theme`
+    expect(lightMap).toContain(`${themed}: ${reference(`--btn-a-${property}`)}`)
+    expect(darkMap).toContain(`${themed}: ${reference(`--btn-a-${property}-dark`)}`)
+    expect(systemMap).toContain(`${themed}: ${reference(`--btn-a-${property}-dark`)}`)
   }
   expect(lightMap).not.toContain('duration')
   expect(css.indexOf(lightSelector)).toBeLessThan(css.indexOf(darkSelector))
   const rule = section(css, '.btn-a {')
-  expect(rule).toContain('background: var(--btn-a-background-theme)')
-  expect(rule).toContain('color: var(--btn-a-color-theme)')
-  expect(rule).toContain('--ui-button-orbit-color: var(--btn-a-orbit-color-theme)')
-  expect(rule).toContain('--ui-button-shine-color: var(--btn-a-shine-color-theme)')
+  expect(rule).toContain(`background: ${reference('--btn-a-background-theme')}`)
+  expect(rule).toContain(`color: ${reference('--btn-a-color-theme')}`)
+  expect(rule).toContain(`--ui-button-orbit-color: ${reference('--btn-a-orbit-color-theme')}`)
+  expect(rule).toContain(`--ui-button-shine-color: ${reference('--btn-a-shine-color-theme')}`)
   expect(rule).toContain('--ui-button-orbit-duration: var(--btn-a-orbit-duration)')
   // Only the variables block may hold colors; the mappings and the class read tokens.
   for (const mapped of [lightMap, darkMap, systemMap, rule]) expect(mapped).not.toMatch(/#[0-9a-f]{6}/iu)
+  expectDeclaredVariables(css)
 })
 
 test('global dual themes keep shared effect values in the root and theme only the colors', () => {
@@ -132,8 +146,9 @@ test('global dual themes keep shared effect values in the root and theme only th
   expect(section(css, darkSelector)).toContain('--ui-button-orbit-color: var(--btn-a-orbit-color-dark)')
   expect(section(css, systemSelector)).toContain('--ui-button-shine-color: var(--btn-a-shine-color-dark)')
   const rule = section(css, '.btn-a {')
-  expect(rule).toContain('background: var(--btn-a-background-theme)')
+  expect(rule).toContain(`background: ${reference('--btn-a-background-theme')}`)
   expect(rule).not.toContain('--ui-')
+  expectDeclaredVariables(css)
 })
 
 test('a different dark angle gets its own token', () => {
@@ -151,6 +166,7 @@ test('a different dark angle gets its own token', () => {
   expect(css).toContain(
     '--btn-a-background-dark: linear-gradient(var(--btn-a-angle-dark), var(--btn-a-from-dark), var(--btn-a-to-dark))'
   )
+  expectDeclaredVariables(css)
 })
 
 test('plain web buttons omit unused components and empty styles', () => {
@@ -187,12 +203,12 @@ test('a library export shares one root and keeps every preset on its own class',
   expect(root).not.toMatch(/^\s*--ui-/mu)
   for (const name of classes.slice(0, 5)) {
     expect(root).toContain(`--${name}-orbit-duration: 1250ms`)
-    expect(root).toContain(
-      `--${name}-background: linear-gradient(var(--${name}-angle), var(--${name}-from), var(--${name}-to))`
-    )
-    expect(css).toContain(`.${name} {\n  background: var(--${name}-background)`)
-    expect(css).toContain(`--ui-button-orbit-duration: var(--${name}-orbit-duration)`)
+    const [angle, from, to] = ['angle', 'from', 'to'].map(part => reference(`--${name}-${part}`))
+    expect(root).toContain(`--${name}-background: linear-gradient(${angle}, ${from}, ${to})`)
+    expect(css).toContain(`.${name} {\n  background: ${reference(`--${name}-background`)}`)
+    expect(css).toContain(`--ui-button-orbit-duration: ${reference(`--${name}-orbit-duration`)}`)
   }
+  expectDeclaredVariables(css)
   // The single export uses the same names and values.
   const single = buttonStyles(mix(preset, initialSettings(preset), saved('Aurora').design), 'btn-aurora', false)
   for (const line of single.split('\n').filter(entry => entry.startsWith('  '))) expect(css).toContain(line)
@@ -218,11 +234,12 @@ test('a library export themes dual presets in shared blocks and leaves the other
   expect(root).toContain('--btn-aurora-dark-from-dark: #333333')
   expect(root).not.toContain('--btn-single-from-dark')
   const darkMap = section(css, darkSelector)
-  expect(darkMap).toContain('--btn-aurora-background-theme: var(--btn-aurora-background-dark)')
-  expect(darkMap).toContain('--btn-aurora-dark-background-theme: var(--btn-aurora-dark-background-dark)')
+  expect(darkMap).toContain(`--btn-aurora-background-theme: ${reference('--btn-aurora-background-dark')}`)
+  expect(darkMap).toContain(`--btn-aurora-dark-background-theme: ${reference('--btn-aurora-dark-background-dark')}`)
   expect(darkMap).not.toContain('btn-single')
-  expect(css).toContain('.btn-aurora {\n  background: var(--btn-aurora-background-theme)')
-  expect(css).toContain('.btn-single {\n  background: var(--btn-single-background)')
+  expect(css).toContain(`.btn-aurora {\n  background: ${reference('--btn-aurora-background-theme')}`)
+  expect(css).toContain(`.btn-single {\n  background: ${reference('--btn-single-background')}`)
+  expectDeclaredVariables(css)
   // The single export of a dual preset uses the same names and values.
   const single = buttonStyles(
     mix(preset, themedSettings, themedDesign),
@@ -264,14 +281,31 @@ test('state overrides take priority over shared tokens and travel with the prese
   })
   expect(css.match(/--mix-global-radius: 13px/gu)).toHaveLength(1)
   expect(css).toContain('--mix-btn-custom-hover-dark-from: #fedcba')
-  expect(css).toContain('var(--mix-global-hover-dark-from)')
+  expect(css).toContain('--mix-global-hover-dark-from: #123456')
+  expect(css).toContain(reference('--mix-global-hover-dark-from'))
   expect(css).toContain('var(--mix-btn-custom-hover-dark-from)')
   expect(css).toContain('--mix-global-tempo: 1.5')
   expect(css).toContain('.btn-custom:hover:not(')
   expect(css).toContain('--mix-btn-custom-disabled-light-ink: #ffffff')
+  expectDeclaredVariables(css)
   const invalid = {
     ...custom,
     design: { ...custom.design, states: { hover: { light: { ...light, from: 'red; } body {' } } } }
   }
   expect(buttonLibrary([invalid]).classes).toEqual([])
+})
+
+test('shared padding, gap and shadow are declared once and read by every preset', () => {
+  const { css, classes } = buttonLibrary([saved('Wide'), saved('Narrow')], { padding: 20, gap: 6, shadow: 9 })
+  expect(classes).toEqual(['btn-wide', 'btn-narrow'])
+  for (const declaration of ['--mix-global-padding: 20px', '--mix-global-gap: 6px', '--mix-global-shadow: 9px'])
+    expect(css.split(declaration)).toHaveLength(2)
+  const shadow = reference('--mix-global-shadow')
+  for (const name of classes) {
+    const rule = section(css, `.${name} {`)
+    expect(rule).toContain(`padding-inline: ${reference('--mix-global-padding')}`)
+    expect(rule).toContain(`gap: ${reference('--mix-global-gap')}`)
+    expect(rule).toContain(`box-shadow: 0 calc(${shadow} / 3) ${shadow} rgb(0 0 0 / 22%)`)
+  }
+  expectDeclaredVariables(css)
 })

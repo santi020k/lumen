@@ -55,8 +55,12 @@ export function setupHistory<T>(root: HTMLElement, read: () => T, restore: (entr
       sync()
     }
   }
-  undo?.addEventListener('click', () => { move(false); })
-  redo?.addEventListener('click', () => { move(true); })
+  undo?.addEventListener('click', () => {
+    move(false)
+  })
+  redo?.addEventListener('click', () => {
+    move(true)
+  })
   root.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing || event.altKey || !(event.metaKey || event.ctrlKey)) return
     if (event.target instanceof HTMLInputElement && ['text', 'search', 'url'].includes(event.target.type)) return
