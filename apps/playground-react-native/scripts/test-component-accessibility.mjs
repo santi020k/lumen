@@ -185,7 +185,7 @@ try {
   gallery.searchParams.set('category', 'forms')
   await page.goto(gallery.href, { waitUntil: 'load' })
   const toggleCard = page.getByTestId('gallery-card-toggle')
-  const sampleToggle = toggleCard.getByRole('switch')
+  const sampleToggle = toggleCard.getByRole('switch', { name: 'Notifications', exact: true })
   await expect(sampleToggle).toHaveAttribute('aria-checked', 'true')
   await toggleCard.getByRole('button', { name: 'Standard · 1 of 3' }).click()
   await toggleCard.getByRole('radio', { name: 'Compact' }).click()
