@@ -870,7 +870,9 @@ test('release preflight fetches the history required by release revision checks'
 test('browser sharding covers the entire suite and native consumers run independently', () => {
   const browser = canary.split('  browser:\n')[1]
 
-  assert.match(browser, /fail-fast: true/u)
+  assert.match(browser, /fail-fast: false/u)
+
+  assert.ok(browser.includes(`name: release-browser-\${{ matrix.shard }}-\${{ github.run_attempt }}`))
 
   assert.match(browser, /shard: \[1, 2\]/u)
 
@@ -1619,6 +1621,27 @@ test('path classification uses a partial checkout that still contains its only i
 
       assert.doesNotMatch(checkout, /sparse-checkout/u)
     }
+  }
+})
+
+test('mobile budgets run independently and the lighthouse gate requires both sites', async () => {
+  const performance = await readRepositoryFile('.github/workflows/docs-performance.yml')
+  const [matrix, gate] = performance.split('\n  lighthouse:\n')
+
+  assert.match(matrix, /fail-fast: false\s+matrix:\s+site: \[docs, dots\]/u)
+  assert.match(matrix, /if: matrix\.site == 'docs'\s+run: pnpm run docs:build/u)
+  assert.match(matrix, /if: matrix\.site == 'docs'\s+run: pnpm run check:docs-performance/u)
+  assert.match(
+    matrix,
+    /if: matrix\.site == 'dots'\s+run: \|\s+pnpm exec turbo run build --filter=@santi020k\/lumen-dots-site\s+pnpm run check:dots-performance/u
+  )
+  assert.ok(matrix.includes(`name: \${{ matrix.site }}-lighthouse-\${{ github.run_attempt }}`))
+  assert.match(gate, /needs: budgets\s+if: always\(\)/u)
+  assert.ok(gate.includes(`BUDGET_RESULT: \${{ needs.budgets.result }}`))
+  const script = gate.split('run: ')[1]
+  for (const result of ['success', 'skipped', 'cancelled', 'failure', '']) {
+    const check = spawnSync('bash', ['-ec', script], { env: { BUDGET_RESULT: result } })
+    assert.equal(check.status, result === 'success' ? 0 : 1, result)
   }
 })
 

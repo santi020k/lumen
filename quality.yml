@@ -186,6 +186,10 @@ hooks:
         command: node
         args: [scripts/pre-push.mjs]
       - { name: Prepare the CI browsers, run: [pnpm, exec, playwright, install, chromium, firefox, webkit] }
+      # Motion failed late on earlier release pushes, so it reports first. Each web suite below is
+      # its own retryable step; `bash scripts/pre-push-web.sh` with no mode still runs all of them.
+      - name: Verify primitive motion, reduced motion and route delivery
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, motion]
       - name: Compare the pinned docs and framework screenshots on macOS
         run: [bash, scripts/pre-push-apple.sh, visual]
       - name: Check the deployment output and mobile performance
@@ -206,9 +210,12 @@ hooks:
             artifact=.github/scripts/docs-deployment-artifact.mjs
             digest=$(node "$artifact" record "$work/docs.tar.gz" "$work/manifest.json")
             node "$artifact" verify "$work/docs.tar.gz" "$work/manifest.json" "$digest"
-            pnpm run check:docs-performance
+            # Report both mobile audits even if the first site misses its budget.
+            docs_status=0
+            pnpm run check:docs-performance || docs_status=$?
             pnpm --filter @santi020k/lumen-dots-site run build
             pnpm run check:dots-performance
+            exit "$docs_status"
       - name: Check Rust crates and Node compatibility in parallel
         run:
           [
@@ -221,8 +228,16 @@ hooks:
             scripts/pre-push-web.sh,
             compatibility,
           ]
-      - name: "Verify UI, accessibility, motion and browser contracts"
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh]
+      - name: Verify the packed MCP servers on Node 20
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, mcp]
+      - name: Enforce web unit coverage
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, coverage]
+      - name: Run cross-browser interaction contracts
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, interactions]
+      - name: Run cross-browser framework and Figma plugin contracts
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, frameworks]
+      - name: Run accessibility, editorial, product workflow and rendered audit checks
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, accessibility]
       - name: Test the packed iOS consumer and SwiftUI exports on macOS
         run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, consumers]
       - name: Test Android packages and Apple Watch in parallel

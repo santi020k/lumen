@@ -120,7 +120,13 @@ test('readiness policies name existing workflows and jobs', async () => {
       // Matrix and reusable jobs render "Name (value)", "Name value" or "Caller / Callee".
       const stem = job.name.split(' / ')[0].replace(/ \([^)]*\)$/u, '')
       const templated = job.name.replace(/ [^ ]+$/u, '')
-      const candidates = [`name: ${job.name}\n`, `name: ${stem}\n`, `name: ${templated} \${{`, `\n  ${job.name}:\n`]
+      const candidates = [
+        `name: ${job.name}\n`,
+        `name: ${stem}\n`,
+        `name: ${stem} (\${{`,
+        `name: ${templated} \${{`,
+        `\n  ${job.name}:\n`
+      ]
 
       assert.ok(
         candidates.some(candidate => source.includes(candidate)),
@@ -153,6 +159,30 @@ test('full Apple qualification stays mandatory release evidence', () => {
   ])
 
   assert.ok(apple.tools.some(tool => tool.name === 'xcode' && tool.compare === 'exact'))
+})
+
+test('Quality reproduces the failing mobile site or Apple capture group locally', async () => {
+  const jobs = path => policies.find(entry => entry.workflow.path === path).jobs
+  const performance = '.github/workflows/docs-performance.yml'
+  const workflow = await read(performance)
+  const budgets = jobs(performance)
+  const sites = ['Mobile budgets (docs)', 'Mobile budgets (dots)']
+
+  assert.deepEqual(budgets.find(job => job.name === 'lighthouse').needs, sites)
+  for (const name of sites) {
+    const [shell, flags, commands] = budgets.find(job => job.name === name).rerun
+    assert.deepEqual([shell, flags], ['sh', '-ec'])
+    for (const command of commands.split(' && ')) assert.ok(workflow.includes(command), command)
+  }
+  const apple = jobs('.github/workflows/apple-native.yml')
+  for (const index of ['0', '1', '2', '3']) {
+    const job = apple.find(entry => entry.name === `Apple capture group ${index}`)
+    assert.deepEqual(job.rerun, ['bash', 'scripts/pre-push-apple.sh', 'capture-group', index])
+  }
+  // Quality treats every named job as mandatory. Only the aggregate knows which lanes ran.
+  const ci = jobs('.github/workflows/ci.yml')
+  assert.ok(!ci.some(job => job.name.startsWith('Browser interaction contracts')))
+  assert.deepEqual(ci.find(job => job.name === 'Build and validate (22.x)').rerun, ['quality', 'ci', 'local'])
 })
 
 test('readiness reports follow every policy workflow without becoming a gate', async () => {

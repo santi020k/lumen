@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { delimiter, resolve } from 'node:path'
+import { delimiter, dirname, resolve } from 'node:path'
 import test from 'node:test'
 import { isDeepStrictEqual } from 'node:util'
 
+import { captureShard } from '../.github/scripts/apple-capture-shard.mjs'
+import { pushKey } from './lib/parallel-hooks.mjs'
 import { independentDirectories, runPushStep } from './lib/push-retry.mjs'
 import { groupMembers, workspaceCommand } from './pre-push.mjs'
 
@@ -28,6 +30,8 @@ const textIndex = text => steps.findIndex(step => step.some(value => value.inclu
 const validateStep = ['node', 'scripts/pre-push.mjs']
 const quickStep = ['sh', '-ec', 'pnpm run check:format && pnpm run lint:spell']
 const installStep = ['pnpm', 'install', '--frozen-lockfile']
+// The order of `bash scripts/pre-push-web.sh` with no mode, and of its hook steps.
+const webModes = ['motion', 'mcp', 'coverage', 'interactions', 'frameworks', 'accessibility']
 
 test('pre-push requires full validation on a miss and restores outputs on a clean stamp hit', () => {
   assert.equal(workspaceCommand(false), 'validate')
@@ -289,11 +293,242 @@ test('local platform checks use the canonical tests and never update baselines o
   }
 })
 
+test('a local Apple group captures and compares the hosted assignment in both appearances', async t => {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-group-'))
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+  const script = 'scripts/verify-phone-captures.sh'
+  const playground = 'apps/playground-apple/scripts'
+  await mkdir(resolve(cwd, playground), { recursive: true })
+  await mkdir(resolve(cwd, 'scripts'))
+  await mkdir(resolve(cwd, '.github/scripts'), { recursive: true })
+  for (const file of [
+    script,
+    '.github/scripts/apple-capture-shard.mjs',
+    `${playground}/component-capture-catalog.generated.txt`
+  ])
+    await copyFile(resolve(root, file), resolve(cwd, file))
+  await writeFile(
+    resolve(cwd, playground, 'capture-component-screenshots.sh'),
+    '#!/bin/sh\nshift\nprintf "%s\\n" "$@" > "$LUMEN_CAPTURE_APPEARANCE"\n',
+    { mode: 0o755 }
+  )
+  await writeFile(resolve(cwd, 'pnpm'), '#!/bin/sh\necho "$*" >> compare\n', { mode: 0o755 })
+  const run = (...args) =>
+    spawnSync('bash', [script, ...args], {
+      cwd,
+      encoding: 'utf8',
+      env: { ...process.env, COMPONENTS: 'ignored', PATH: `${cwd}${delimiter}${process.env.PATH}` }
+    })
+  for (const args of [
+    ['apple', '4'],
+    ['apple', '0', '1'],
+    ['android', '2']
+  ])
+    assert.equal(run(...args).status, 2)
+
+  const result = run('apple', '2')
+  assert.equal(result.status, 0, result.stderr)
+  const group = captureShard(read(`${playground}/component-capture-catalog.generated.txt`), 2, 4)
+  const slugs = group.map(name => name.toLowerCase().replaceAll(' ', '-')).join(',')
+  const comparisons = readFileSync(resolve(cwd, 'compare'), 'utf8').trim().split('\n')
+  assert.equal(comparisons.length, 2)
+  for (const [index, appearance] of ['light', 'dark'].entries()) {
+    assert.deepEqual(readFileSync(resolve(cwd, appearance), 'utf8').trim().split('\n'), group)
+    assert.ok(comparisons[index].includes(`--components=${slugs} `))
+    assert.equal(comparisons[index].includes('--compare-dark'), index === 1)
+    assert.ok(comparisons[index].includes('--tolerance=0.12'))
+  }
+})
+
 test('only reviewed source checks can reuse passes across revisions', () => {
   assert.ok(independentDirectories(['scripts/pre-push-rust.sh', 'crates']).includes('packages/swift/Tests'))
   assert.deepEqual(independentDirectories(['scripts/pre-push-apple.sh', 'captures']), [])
   assert.deepEqual(independentDirectories(['scripts/pre-push-web.sh']), [])
   assert.throws(() => groupMembers(['one', '--and']))
+
+  // Only the native source checks may ignore the browser motion specs.
+  for (const source of [
+    ['scripts/pre-push-rust.sh', 'crates'],
+    ['scripts/pre-push-apple.sh', 'swift-package'],
+    ['scripts/pre-push-android.sh', 'packages']
+  ]) {
+    assert.ok(independentDirectories(source).includes('tests/motion'), source.join(' '))
+
+    assert.deepEqual(independentDirectories([...source, 'extra']), [], source.join(' '))
+  }
+
+  for (const gate of [
+    ['scripts/pre-push-rust.sh', 'preflight'],
+    ['scripts/pre-push-apple.sh', 'visual'],
+    ['scripts/pre-push-apple.sh', 'consumers'],
+    ['scripts/pre-push-apple.sh', 'watch'],
+    ['scripts/pre-push-android.sh', 'device'],
+    ['scripts/pre-push-react-native.sh'],
+    ['scripts/pre-push-web.sh', 'compatibility'],
+    ...webModes.map(mode => ['scripts/pre-push-web.sh', mode])
+  ])
+    assert.deepEqual(independentDirectories(gate), [], gate.join(' '))
+})
+
+test('a change confined to the browser motion specs keeps only native source passes', async t => {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-independent-'))
+
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  const commit = async (path, content) => {
+    await mkdir(dirname(resolve(cwd, path)), { recursive: true })
+    await writeFile(resolve(cwd, path), content)
+    git('add', path)
+    git('commit', '-qm', path)
+
+    return git('rev-parse', 'HEAD')
+  }
+
+  git('init', '--quiet', '--initial-branch=main')
+  git('config', 'user.email', 'push@example.com')
+  git('config', 'user.name', 'Push Test')
+
+  const base = await commit('scripts/shared.mjs', 'one')
+  const spec = 'tests/motion/docs-navigation.spec.ts'
+  const key = (args, head) =>
+    pushKey({
+      cwd,
+      args,
+      env: { QUALITY_HOOK: 'pre-push', QUALITY_PUSH_BASE: base, QUALITY_PUSH_HEAD: head },
+      runtime: () => [],
+      independent: independentDirectories(args)
+    })?.key
+  const checks = [
+    ['scripts/pre-push-rust.sh', 'crates'],
+    ['scripts/pre-push-apple.sh', 'swift-package'],
+    ['scripts/pre-push-android.sh', 'packages'],
+    ['scripts/pre-push-web.sh', 'motion'],
+    ['scripts/pre-push-web.sh', 'accessibility'],
+    ['scripts/pre-push-apple.sh', 'visual'],
+    ['scripts/pre-push-android.sh', 'device']
+  ]
+  const keys = head => checks.map(args => key(args, head))
+
+  const first = keys(await commit(spec, 'first'))
+  const motionOnly = keys(await commit(spec, 'second'))
+  const shared = keys(await commit('scripts/shared.mjs', 'two'))
+
+  for (const value of [...first, ...motionOnly, ...shared]) assert.ok(value)
+
+  assert.deepEqual(motionOnly.slice(0, 3), first.slice(0, 3))
+
+  for (const [index, args] of checks.entries()) {
+    if (index >= 3) assert.notEqual(motionOnly[index], first[index], args.join(' '))
+
+    assert.notEqual(shared[index], motionOnly[index], args.join(' '))
+  }
+})
+
+test('each web suite is a retryable step and the legacy run still covers all of them', async t => {
+  const webStep = mode => stepIndex(['node', 'scripts/pre-push.mjs', 'scripts/pre-push-web.sh', mode])
+  const indexes = webModes.map(webStep)
+
+  for (const [index, mode] of webModes.entries()) assert.ok(indexes[index] >= 0, mode)
+
+  assert.deepEqual(
+    [...indexes].sort((a, b) => a - b),
+    indexes,
+    'web suites run in the documented order'
+  )
+
+  // Motion reports right after the browsers are ready, before the other costly gates.
+  const motion = webStep('motion')
+
+  assert.equal(motion, stepIndex(['pnpm', 'exec', 'playwright', 'install', 'chromium', 'firefox', 'webkit']) + 1)
+
+  for (const later of [
+    stepIndex(['bash', 'scripts/pre-push-apple.sh', 'visual']),
+    textIndex('pnpm run check:docs-performance'),
+    sequenceIndex(['scripts/pre-push-web.sh', 'compatibility'])
+  ])
+    assert.ok(motion < later, String(later))
+
+  // The hook runs the suites one by one, never the whole web script as one cached step.
+  assert.equal(stepIndex([...validateStep, 'scripts/pre-push-web.sh']), -1)
+
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-web-modes-'))
+
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+
+  const log = resolve(cwd, 'log')
+  const node = resolve(cwd, 'mcp-node')
+
+  await writeFile(
+    resolve(cwd, 'pnpm'),
+    `#!/bin/sh\nprintf '%s|%s\\n' "\${MOZ_APP_DATA:+firefox}" "$*" >> "$LOG"\ncase "$*" in *dlx*) printf '%s\\n' "$STUB_NODE" ;; esac\n`,
+    { mode: 0o755 }
+  )
+  await writeFile(node, `#!/bin/sh\nprintf '|node %s\\n' "$*" >> "$LOG"\n`, { mode: 0o755 })
+
+  const web = (...args) => {
+    writeFileSync(log, '')
+
+    const result = spawnSync('bash', ['scripts/pre-push-web.sh', ...args], {
+      cwd: root,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        MOZ_APP_DATA: undefined,
+        LOG: log,
+        STUB_NODE: node,
+        PATH: `${cwd}${delimiter}${process.env.PATH}`
+      }
+    })
+
+    return { ...result, calls: readFileSync(log, 'utf8').split('\n').filter(Boolean) }
+  }
+
+  const full = web()
+
+  assert.equal(full.status, 0, full.stderr)
+
+  assert.deepEqual(
+    full.calls,
+    webModes.flatMap(mode => web(mode).calls)
+  )
+
+  const commands = full.calls.map(call => call.slice(call.indexOf('|') + 1))
+
+  for (const required of [
+    'node packages/mcp/scripts/smoke-package.mjs',
+    'run test:web-coverage',
+    'run test:interactions',
+    'run test:framework-conformance',
+    'run test:figma-plugin',
+    '--filter @santi020k/lumen-figma-plugin run package',
+    '--filter @santi020k/lumen-motion run test:browser',
+    'run test:motion',
+    'run check:route-delivery',
+    'run measure:subscribe-form',
+    ...['a11y', 'editorial', 'product-workflows', 'portable-editorial', 'rendered-audit'].map(
+      suite => `run test:${suite} --max-failures=1`
+    )
+  ])
+    assert.equal(commands.filter(command => command === required).length, 1, required)
+
+  assert.ok(commands.indexOf('run test:motion') < commands.indexOf('run test:web-coverage'))
+
+  // Only the Firefox suites get the private macOS profile.
+  const firefox = full.calls.filter(call => call.startsWith('firefox|')).map(call => call.slice('firefox|'.length))
+
+  assert.deepEqual(
+    firefox,
+    process.platform === 'darwin' ? ['run test:interactions', 'run test:framework-conformance'] : []
+  )
+
+  for (const args of [['unknown'], [''], ['motion', 'extra']]) {
+    const rejected = web(...args)
+
+    assert.equal(rejected.status, 2, args.join(' '))
+
+    assert.deepEqual(rejected.calls, [], args.join(' '))
+  }
 })
 
 test('a failed parallel member blocks the hook and its sibling finishes', async t => {

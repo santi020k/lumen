@@ -147,6 +147,11 @@ includes a digest of the Node.js version, platform, architecture, `NODE_OPTIONS`
 and `LUMEN_*` settings. Validation runs again when any of them differ. A new commit with a different
 tree, a checkout with local changes, or an edit made during the run always gets a full validation.
 
+After browser installation, the hook checks motion and route delivery first. The MCP smoke
+test, web coverage, interactions, framework and Figma checks, and accessibility and recipe
+tests each have a separate step. Use `quality ci plan` to find the number for
+`quality ci local --step N`. A retry of the same push can reuse the steps that passed.
+
 The pre-push hook pairs Rust crates with Node compatibility, then Android packages with
 Apple Watch tests. Each pair finishes before the next step. Capture jobs stay separate.
 The helper in `scripts/lib/parallel-hooks.mjs` comes from Quality's
@@ -157,7 +162,7 @@ hours in the same worktree. A new branch must match Git's update record and the 
 checkout. Multiple refs, manual runs, failed checks and uncertain inputs get fresh checks.
 The command, runtime settings and push base (or new branch) must match. Only the Rust
 crates, Swift package and Android package checks can reuse results across commits.
-Each includes every tracked path except unrelated platform directories listed in
+Each includes every tracked path except the browser motion tests and unrelated platform directories listed in
 `scripts/lib/push-retry.mjs`. Review those lists when adding cross-platform dependencies.
 
 Dependency setup, release checks, Rust advisory checks, visual baseline comparison, deployment
@@ -449,12 +454,14 @@ namespace bound to the resolved Node, pnpm, OS, and architecture. It then runs t
 so cached dependency outputs never substitute for fresh pages or the deployment archive. Social cards are the
 exception: with the same renderer versions, the job restores the index of the last deployment's cards, and the
 generator redraws each tracked card whose data, sources, configuration or bytes no longer match it. The docs performance workflow reuses browser binaries while refreshing system dependencies,
-and reads the Turbo remote cache that CI populates; only the deployment build is always fresh.
+and reads the Turbo remote cache that CI populates. The deployment build is always fresh.
+The docs and Dots mobile audits run independently. Both must pass for `lighthouse` to pass.
 
 CI runs repository lint, workflow contracts, and dependency security before expensive builds.
 Release canaries also check version, API, and coordinated release contracts in that preflight.
-Failures stop downstream jobs; browser shards cancel their sibling on failure and stop at the
-first failed test. All accessibility tests remain covered across two shards. Packed npm, browser,
+Preflight failures stop downstream jobs. Each browser shard stops at its first failed test
+and lets the other shard finish. **Re-run failed jobs** retries the failed shards on the same
+revision. All accessibility tests remain covered across two shards. Packed npm, browser,
 Compose, and packed React Native Android checks run in separate lanes after preflight.
 CI and the release canaries share some gates. For a pull request into `main`, the canary classifier
 reports the gates CI already schedules for the same paths (`ci-preflight`, `ci-compose`, and

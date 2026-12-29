@@ -48,7 +48,8 @@ try {
     ['Run Apple watch', 'Run the selected Swift checks'],
     ['Apple swift', 'Require Swift package and watch results'],
     ['Apple full qualification', 'Require every Apple surface before signing eligibility'],
-    ['lighthouse', 'Check mobile Lighthouse budgets']
+    ['Mobile budgets (dots)', 'Build Dots and check its mobile budgets'],
+    ['lighthouse', 'Require both mobile budget checks']
   ])
   for (const run of runs) {
     for (const job of run.jobs) {
@@ -64,6 +65,10 @@ try {
   assert.equal(reports[apple].diagnosis.downstream.length, 2)
   assert.deepEqual(
     reports[docs].diagnosis.upstream.map(job => job.name),
+    ['Mobile budgets (dots)']
+  )
+  assert.deepEqual(
+    reports[docs].diagnosis.downstream.map(job => job.name),
     ['lighthouse']
   )
   process.stdout.write('Lumen readiness fixtures passed. No hosted checks ran.\n')
