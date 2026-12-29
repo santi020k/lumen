@@ -12,6 +12,7 @@ test('inspect one component at a time and keep the last report if a request fail
   await expect(dashboard.locator('[data-quality-check]')).toHaveCount(9)
   await expect(dashboard).toContainText('Escape returned focus to the trigger.')
   await input.fill('DotField')
+  await expect(dashboard.getByRole('option', { name: 'DotField', exact: true })).toBeVisible()
   await input.press('ArrowDown')
   await input.press('Enter')
   await submit.press('Enter')
@@ -21,6 +22,7 @@ test('inspect one component at a time and keep the last report if a request fail
 
   await page.route('**/quality/Button.json', route => route.abort())
   await input.fill('Button')
+  await dashboard.getByRole('option', { name: 'Button', exact: true }).click()
   await submit.click()
   await expect(dashboard.locator('[data-quality-status]')).toContainText('Try again')
   await expect(name).toHaveText('DotField')

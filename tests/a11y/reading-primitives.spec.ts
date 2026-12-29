@@ -41,6 +41,11 @@ for (const framework of ['astro', 'react', 'elements']) {
           await page.evaluate(value => {
             document.documentElement.dataset.theme = value
           }, theme)
+          // Wait for link colors to finish transitioning before measuring contrast.
+          await page.evaluate(async () => {
+            const transitions = document.getAnimations().filter(animation => animation instanceof CSSTransition)
+            await Promise.allSettled(transitions.map(transition => transition.finished))
+          })
           const violations: unknown = await page.evaluate(
             'axe.run("main", { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)'
           )
@@ -170,7 +175,12 @@ for (const width of [390, 1440]) {
           for (const state of ['rest', 'hover', 'focus'] as const) {
             const link = await setPillState(page, index, state, browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
             const selector = `a.ui-pill:nth-child(${index + 1})`
-            const violations: unknown = await page.evaluate(
+            // Wait for link colors to finish transitioning before measuring contrast.
+          await page.evaluate(async () => {
+            const transitions = document.getAnimations().filter(animation => animation instanceof CSSTransition)
+            await Promise.allSettled(transitions.map(transition => transition.finished))
+          })
+          const violations: unknown = await page.evaluate(
               `axe.run(${JSON.stringify(selector)}, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)`
             )
             expect(violations).toEqual([])

@@ -123,7 +123,7 @@ test('studio tools keep layout, triggers and saved scenes together', async ({ pa
   await studio.locator('[data-reset-scene]').click()
   await tools.click()
   await dialog.getByRole('button', { name: 'My scenes' }).click()
-  await dialog.getByRole('button', { name: 'Mobile card copy' }).click()
+  await dialog.getByRole('button', { name: 'Mobile card copy', exact: true }).click()
   await expect(stage).toHaveAttribute('data-arrange', 'grid')
   await expect(studio.locator('[data-trigger=hover]')).toHaveAttribute('aria-pressed', 'true')
 })
