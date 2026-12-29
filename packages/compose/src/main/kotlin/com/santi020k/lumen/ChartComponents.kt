@@ -706,7 +706,7 @@ internal val LumenChartPointStrokeWidth = 2.dp
 /**
  * Draws one line series. Each run of available points is its own path, so a missing value breaks
  * the line cleanly while its category keeps its label. An area fades from the series color at
- * [LumenChartMetrics.AreaOpacity] to transparent at the baseline, and [markers] ring every point.
+ * [LumenChartMetrics.AreaOpacity] to transparent at the baseline, and markers ring every point.
  */
 private fun DrawScope.drawLumenLineSeries(
     series: LumenChartSeries,

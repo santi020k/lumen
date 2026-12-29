@@ -140,6 +140,25 @@ class ControlAppearancesTest {
         assertTrue(fine in range)
     }
 
+    @Test fun steppedSlidersRoundHalfStepsUp() {
+        val range = 0f..100f
+        // Half steps round up, including those half-to-even rounding would send down.
+        assertEquals(10f, lumenSliderStepValue(5f, range, 9), 0.0001f)
+        assertEquals(30f, lumenSliderStepValue(25f, range, 9), 0.0001f)
+        assertEquals(40f, lumenSliderStepValue(35f, range, 9), 0.0001f)
+        assertEquals(100f, lumenSliderStepValue(95f, range, 9), 0.0001f)
+        assertEquals(60f, lumenSliderStepValue(64.99f, range, 9), 0.0001f)
+        assertEquals(0f, lumenSliderStepValue(4.99f, range, 9), 0.0001f)
+        // Offset and negative ranges round half steps toward the end.
+        assertEquals(15f, lumenSliderStepValue(12.5f, 10f..20f, 1), 0.0001f)
+        assertEquals(-5f, lumenSliderStepValue(-7.5f, -10f..10f, 3), 0.0001f)
+        assertEquals(5f, lumenSliderStepValue(2.5f, -10f..10f, 3), 0.0001f)
+        // Non-finite values and spans still pass through.
+        assertEquals(Float.POSITIVE_INFINITY, lumenSliderStepValue(Float.POSITIVE_INFINITY, range, 9), 0f)
+        assertEquals(1f, lumenSliderStepValue(1f, -Float.MAX_VALUE..Float.MAX_VALUE, 9), 0f)
+        assertEquals(5f, lumenSliderStepValue(5f, 10f..0f, 4), 0f)
+    }
+
     @Test fun insideFieldLabelsUseSoftInkForContrast() {
         for (colors in palettes) {
             assertEquals(colors.inkSoft, lumenFieldLabelColor(colors, inside = true))

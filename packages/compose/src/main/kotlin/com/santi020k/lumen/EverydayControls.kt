@@ -73,7 +73,7 @@ internal fun lumenAccordionExpansion(items: List<LumenAccordionItem>, expanded: 
     else items.firstOrNull { it.value in expanded }?.let { setOf(it.value) } ?: emptySet()
 
 /**
- * The accordion indicator at an open [progress] from 0 (collapsed) to 1 (expanded): the chevron
+ * The accordion indicator at an open progress from 0 (collapsed) to 1 (expanded): the chevron
  * turns over, the plus's vertical bar turns flat and fades over the minus beneath it, and the
  * flush variant's brand marker fades into its reserved slot.
  */

@@ -192,7 +192,7 @@ private class LumenSecretValueMemory {
     var copyFocused = false
 }
 
-/** The last state reported to `onStateChange`; it outlives a [label] reset so the reset reports Hidden. */
+/** The last state reported to `onStateChange`; it outlives a `label` reset so the reset reports Hidden. */
 private class LumenSecretValueReport {
     var state = LumenSecretValueState.Hidden
 }

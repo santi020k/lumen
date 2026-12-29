@@ -118,10 +118,14 @@ internal fun lumenSliderStepValue(value: Float, range: ClosedFloatingPointRange<
     val span = range.endInclusive - range.start
     if (steps <= 0 || !value.isFinite() || !span.isFinite() || span <= 0f) return value
     val intervals = steps.toLong() + 1
-    val fraction = ((value - range.start) / span).coerceIn(0f, 1f)
-    val stop = kotlin.math.round(fraction.toDouble() * intervals).toLong().coerceIn(0L, intervals)
+    val start = range.start.toDouble()
+    val spanD = range.endInclusive.toDouble() - start
+    // Multiply in Double before dividing so 65 on a 0..100 / 10-interval track stays exactly 6.5.
+    val position = ((value.toDouble() - start) * intervals / spanD).coerceIn(0.0, intervals.toDouble())
+    // Half steps round up, as Material places the thumb; kotlin.math.round would round half to even.
+    val stop = kotlin.math.floor(position + 0.5).toLong().coerceIn(0L, intervals)
     if (stop == intervals) return range.endInclusive
-    return (range.start + span * (stop.toDouble() / intervals)).toFloat().coerceIn(range.start, range.endInclusive)
+    return (start + spanD * stop / intervals).toFloat().coerceIn(range.start, range.endInclusive)
 }
 
 /** The neutral marker: a short ink-soft bar across the track. */
