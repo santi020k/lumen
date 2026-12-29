@@ -4,41 +4,32 @@
 # A canonical repository script replaces analyzer checks when one is detected,
 # while the analyzers remain available to `quality format` and `quality fix`.
 version: 1
-stack:
-  required: [quality, pawl, commitprompt, tilde, og, lumen, astro-doctor]
-output: pretty
-baseline: .quality-baseline.json
+extends: "@santi020k/way@1"
 tools:
-  actionlint:
-    enabled: true
-    required: true
-  android-lint:
-    enabled: true
-    check: false
-    required: true
-  astro-check:
-    enabled: true
-    check: false
-    required: true
-  eslint:
-    enabled: true
-    check: false
-    required: true
-  knip:
-    enabled: true
-    check: false
-    required: true
+  cargo-clippy:
+    depends_on: [desktop-assets]
+  android-lint: reported
+  astro-check: reported
+  eslint: reported
+  knip: reported
   santi-og:
     enabled: true
     working_directory: apps/docs
     depends_on: [repository-check]
     requires_files: [apps/docs/.og-cache.json, apps/docs/dist/index.html]
     required: true
-  tilde:
-    enabled: true
-    check: false
-    required: true
+  tilde: { check: false }
 tasks:
+  # Clippy expands the Tauri macro before the starter has a Vite project.
+  desktop-assets:
+    working_directory: packages/lumen/templates/starters/desktop
+    run:
+      [
+        node,
+        --input-type=module,
+        -e,
+        "import './src-tauri/icons.mjs'; import { mkdir } from 'node:fs/promises'; await mkdir('dist', { recursive: true })",
+      ]
   pawl:
     name: Pawl repository lint (Biome and ESLint)
     command: node
@@ -47,37 +38,29 @@ tasks:
     parser: eslint-json
   astro-doctor:
     name: Astro Doctor
-    command: pnpm
-    args:
-      [
-        --silent,
-        exec,
-        astro-doctor,
-        --require-files,
-        --format,
-        github,
-        --no-telemetry,
-        --fail-on,
-        warning,
-        --baseline,
-        .astro-doctor-baseline.json,
-      ]
     working_directory: apps/docs
-    required: true
     extensions: [astro]
-    config_files:
-      - package.json
-      - astro.config.ts
-      - .astro-doctor-baseline.json
-      - pnpm-lock.yaml
+    config_files: [package.json, astro.config.ts, .astro-doctor-baseline.json, pnpm-lock.yaml]
     parser: github-annotations
+    run:
+      - pnpm
+      - --silent
+      - exec
+      - astro-doctor
+      - --require-files
+      - --format
+      - github
+      - --no-telemetry
+      - --fail-on
+      - warning
+      - --baseline
+      - .astro-doctor-baseline.json
   dots-og-audit:
     name: Dots social image and metadata audit
     uses: og-audit
     working_directory: apps/dots
     requires_files: [apps/dots/dist/index.html]
     depends_on: [repository-check]
-    required: true
   repository-check:
     outputs: [apps/docs/.og-cache.json, apps/docs/dist/index.html, apps/dots/dist/index.html]
     name: Repository validation
@@ -94,7 +77,6 @@ tasks:
     name: Docs social image and metadata audit
     uses: og-audit
     working_directory: apps/docs
-    required: true
     # validate:repo builds the docs that the audit reads.
     depends_on: [repository-check]
     # The report lists every page and exceeds the default output limit.
@@ -157,39 +139,20 @@ deploy:
           - https://lumen.santi020k.com/downloads/lumen-astro-starter.zip
         revision_url: https://lumen.santi020k.com/release.json
 hooks:
-  commit-msg:
-    steps:
-      # Reads .commitlintrc.json, the rules Commitprompt also follows, without starting Node.js.
-      - name: Validate commit message
-        command: quality
-        args: [commit, check]
-        pass_hook_args: true
   pre-commit:
-    steps:
-      - name: Check staged files
-        command: pnpm
-        args: [run, pre-commit]
-  pre-pull:
-    steps:
-      - name: Check local changes for whitespace errors
-        command: git
-        args: [diff, --check, HEAD, --]
+    - { name: Check staged files, run: [pnpm, run, pre-commit] }
   pre-push:
     # Only a verified fast-forward can reuse successful independent steps on retry.
     # Keep setup, audits, baseline checks and deployment preparation live.
     expose_push_range: true
     steps:
       - uses: stack-check
-      - name: Install the locked workspace dependencies
-        command: pnpm
-        args: [install, --frozen-lockfile]
+      - { name: Install the locked workspace dependencies, run: [pnpm, install, --frozen-lockfile] }
       # Needs no build, so formatting and spelling mistakes fail before the Swift
       # tests. The workspace validation below repeats both, so its stamp still covers every check.
       - name: Check formatting and spelling
-        command: sh
-        args: [-ec, pnpm run check:format && pnpm run lint:spell]
-      - name: Lint GitHub Actions
-        uses: actionlint
+        run: [sh, -ec, pnpm run check:format && pnpm run lint:spell]
+      - { name: Lint GitHub Actions, uses: actionlint }
       - name: Check the release scope and change files
         command: sh
         args:
@@ -205,9 +168,9 @@ hooks:
               main|chore/*|ci/*|docs/*|renovate/*|dependabot/*) quality release status ;;
               *) quality release status --since origin/main ;;
             esac
-      - name: Test workflow, release and deployment contracts
-        command: node
-        args:
+      - name: "Test workflow, release and deployment contracts"
+        run:
+          - node
           - --test
           - .github/scripts/docs-deployment-artifact.test.mjs
           - .github/scripts/deployment-guard.test.mjs
@@ -215,21 +178,16 @@ hooks:
           - scripts/generate-release-manifest.test.mjs
           - scripts/quality-impact.test.mjs
           - scripts/pre-push.test.mjs
-      - name: Check Rust formatting, shared code and dependency advisories
-        command: bash
-        args: [scripts/pre-push-rust.sh, preflight]
+      - name: "Check Rust formatting, shared code and dependency advisories"
+        run: [bash, scripts/pre-push-rust.sh, preflight]
       - name: Run Swift package and consumer tests on macOS
-        command: node
-        args: [scripts/pre-push.mjs, scripts/pre-push-apple.sh, swift-package]
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, swift-package]
       - name: Validate the complete workspace or restore its validated build
         command: node
         args: [scripts/pre-push.mjs]
-      - name: Prepare the CI browsers
-        command: pnpm
-        args: [exec, playwright, install, chromium, firefox, webkit]
+      - { name: Prepare the CI browsers, run: [pnpm, exec, playwright, install, chromium, firefox, webkit] }
       - name: Compare the pinned docs and framework screenshots on macOS
-        command: bash
-        args: [scripts/pre-push-apple.sh, visual]
+        run: [bash, scripts/pre-push-apple.sh, visual]
       - name: Check the deployment output and mobile performance
         command: sh
         args:
@@ -251,30 +209,21 @@ hooks:
             pnpm run check:docs-performance
             pnpm --filter @santi020k/lumen-dots-site run build
             pnpm run check:dots-performance
-      - name: Check Rust lints, tests, docs and native examples
-        command: node
-        args: [scripts/pre-push.mjs, scripts/pre-push-rust.sh, crates]
+      - name: "Check Rust lints, tests, docs and native examples"
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-rust.sh, crates]
       - name: Check workspace compatibility with Node 22 and 24
-        command: node
-        args: [scripts/pre-push.mjs, scripts/pre-push-web.sh, compatibility]
-      - name: Verify UI, accessibility, motion and browser contracts
-        command: node
-        args: [scripts/pre-push.mjs, scripts/pre-push-web.sh]
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, compatibility]
+      - name: "Verify UI, accessibility, motion and browser contracts"
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh]
       - name: Test the packed iOS consumer and SwiftUI exports on macOS
-        command: node
-        args: [scripts/pre-push.mjs, scripts/pre-push-apple.sh, consumers]
-      - name: Test Compose, Android consumers and mobile exports
-        command: node
-        args: [scripts/pre-push.mjs, scripts/pre-push-android.sh, packages]
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, consumers]
+      - name: "Test Compose, Android consumers and mobile exports"
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-android.sh, packages]
       - name: Compare packed React Native captures and accessibility
-        command: node
-        args: [scripts/pre-push.mjs, scripts/pre-push-react-native.sh]
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-react-native.sh]
       - name: Test Apple Watch controls and VoiceOver on macOS
-        command: node
-        args: [scripts/pre-push.mjs, scripts/pre-push-apple.sh, watch]
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, watch]
       - name: Run iPhone and iPad smoke tests and compare Apple captures on macOS
-        command: node
-        args: [scripts/pre-push.mjs, scripts/pre-push-apple.sh, captures]
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, captures]
       - name: Run Compose instrumentation and compare Android captures
-        command: node
-        args: [scripts/pre-push.mjs, scripts/pre-push-android.sh, device]
+        run: [node, scripts/pre-push.mjs, scripts/pre-push-android.sh, device]

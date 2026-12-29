@@ -5,13 +5,29 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { delimiter, resolve } from 'node:path'
 import test from 'node:test'
+import { isDeepStrictEqual } from 'node:util'
 
 import { runPushStep } from './lib/push-retry.mjs'
 import { workspaceCommand } from './pre-push.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const read = path => readFileSync(resolve(root, path), 'utf8')
-const hook = read('quality.yml').split('\n  pre-push:\n')[1]
+// Inspect expanded steps so the assertions work for compact and inherited policies.
+const policy = execFileSync(process.env.QUALITY_BIN || 'quality', ['config', 'show', '--format', 'json'], {
+  cwd: root,
+  encoding: 'utf8'
+})
+const hook = JSON.parse(policy).config.hooks['pre-push']
+const steps = hook.steps.map(({ command, args = [] }) => [command, ...args])
+const stepIndex = argv => steps.findIndex(step => isDeepStrictEqual(step, argv))
+const containsSequence = (argv, sequence) =>
+  argv.some((_, start) => sequence.every((value, offset) => argv[start + offset] === value))
+const sequenceIndex = sequence => steps.findIndex(step => containsSequence(step, sequence))
+const textIndex = text => steps.findIndex(step => step.some(value => value.includes(text)))
+
+const validateStep = ['node', 'scripts/pre-push.mjs']
+const quickStep = ['sh', '-ec', 'pnpm run check:format && pnpm run lint:spell']
+const installStep = ['pnpm', 'install', '--frozen-lockfile']
 
 test('pre-push requires full validation on a miss and restores outputs on a clean stamp hit', () => {
   assert.equal(workspaceCommand(false), 'validate')
@@ -20,9 +36,13 @@ test('pre-push requires full validation on a miss and restores outputs on a clea
 
   assert.equal(JSON.parse(read('package.json')).scripts['pre-push'], 'quality ci local')
 
-  assert.ok(hook.includes('args: [scripts/pre-push.mjs]'))
+  assert.ok(stepIndex(validateStep) >= 0)
 
-  assert.doesNotMatch(hook, /check:affected|--changed|run, pre-push/u)
+  for (const step of steps) {
+    assert.ok(!step.some(value => /check:affected|--changed/u.test(value)), step.join(' '))
+
+    assert.ok(!containsSequence(step, ['run', 'pre-push']), step.join(' '))
+  }
 })
 
 test('a workspace validation failure reaches the hook with its exit code', async () => {
@@ -113,13 +133,13 @@ test('only successful checks of the same verified clean push can be reused', asy
 })
 
 test('the push range is verified and live checks remain outside the retry cache', () => {
-  assert.ok(hook.includes('expose_push_range: true'))
+  assert.equal(hook.expose_push_range, true)
 
-  assert.ok(hook.includes('args: [scripts/pre-push.mjs, scripts/pre-push-apple.sh, watch]'))
+  assert.ok(stepIndex(['node', 'scripts/pre-push.mjs', 'scripts/pre-push-apple.sh', 'watch']) >= 0)
 
-  assert.ok(hook.includes('args: [scripts/pre-push-apple.sh, visual]'))
+  assert.ok(stepIndex(['bash', 'scripts/pre-push-apple.sh', 'visual']) >= 0)
 
-  assert.ok(hook.includes('args: [scripts/pre-push-rust.sh, preflight]'))
+  assert.ok(stepIndex(['bash', 'scripts/pre-push-rust.sh', 'preflight']) >= 0)
 })
 
 test('Android instrumentation requires a successful nonempty result for each test APK', () => {
@@ -149,41 +169,56 @@ test('Android instrumentation requires a successful nonempty result for each tes
 
 test('the workspace stamp cannot skip the CI-only failures seen on release pushes', () => {
   for (const required of [
-    'uses: stack-check',
-    'args: [install, --frozen-lockfile]',
-    'uses: actionlint',
+    ['quality', 'stack', 'check'],
+    installStep,
+    ['quality', 'check', '--only', 'actionlint', '--require-checks']
+  ])
+    assert.ok(stepIndex(required) >= 0, required.join(' '))
+
+  for (const required of [
     'quality release status --since origin/main',
     'node scripts/release-scope.mjs --github-output',
     '.github/scripts/docs-deployment-artifact.test.mjs',
-    'scripts/pre-push-rust.sh, preflight',
-    'scripts/pre-push-rust.sh, crates',
     'pnpm --filter @santi020k/lumen-docs exec astro build',
     'pnpm --filter @santi020k/lumen-docs run prepare:cloudflare',
     'node "$artifact" verify',
     'pnpm run check:docs-performance',
     'pnpm run check:dots-performance',
-    'scripts/pre-push-web.sh',
-    'scripts/pre-push-web.sh, compatibility',
-    'scripts/pre-push-react-native.sh',
-    'scripts/pre-push-android.sh, packages',
-    'scripts/pre-push-android.sh, device'
+    'scripts/pre-push-react-native.sh'
   ])
-    assert.ok(hook.includes(required), required)
+    assert.ok(textIndex(required) >= 0, required)
+
+  for (const required of [
+    ['scripts/pre-push-rust.sh', 'preflight'],
+    ['scripts/pre-push-rust.sh', 'crates'],
+    ['scripts/pre-push-web.sh'],
+    ['scripts/pre-push-web.sh', 'compatibility'],
+    ['scripts/pre-push-android.sh', 'packages'],
+    ['scripts/pre-push-android.sh', 'device']
+  ])
+    assert.ok(sequenceIndex(required) >= 0, required.join(' '))
 
   for (const mode of ['swift-package', 'consumers', 'watch', 'visual', 'captures'])
-    assert.ok(hook.includes(`scripts/pre-push-apple.sh, ${mode}`), mode)
+    assert.ok(sequenceIndex(['scripts/pre-push-apple.sh', mode]) >= 0, mode)
 
-  assert.ok(hook.indexOf('swift-package') < hook.indexOf('args: [scripts/pre-push.mjs]'))
+  const swiftPackage = sequenceIndex(['scripts/pre-push-apple.sh', 'swift-package'])
+  const validate = stepIndex(validateStep)
+
+  assert.ok(validate >= 0)
+
+  assert.ok(swiftPackage < validate)
 
   // Inexpensive formatting and spelling checks run live, after setup and before any costly test.
-  const quick = hook.indexOf('args: [-ec, pnpm run check:format && pnpm run lint:spell]')
+  const quick = stepIndex(quickStep)
 
-  assert.ok(quick > hook.indexOf('args: [install, --frozen-lockfile]'))
+  assert.ok(quick >= 0)
 
-  for (const costly of ['scripts/pre-push-rust.sh, preflight', 'swift-package', 'args: [scripts/pre-push.mjs]'])
-    assert.ok(quick < hook.indexOf(costly), costly)
+  assert.ok(quick > stepIndex(installStep))
 
-  assert.ok(hook.indexOf('args: [scripts/pre-push.mjs]') < hook.indexOf('scripts/pre-push-apple.sh, visual'))
+  for (const costly of [sequenceIndex(['scripts/pre-push-rust.sh', 'preflight']), swiftPackage, validate])
+    assert.ok(quick < costly, String(costly))
+
+  assert.ok(validate < sequenceIndex(['scripts/pre-push-apple.sh', 'visual']))
 })
 
 test('local platform checks use the canonical tests and never update baselines or deploy', () => {
@@ -230,7 +265,7 @@ test('local platform checks use the canonical tests and never update baselines o
   for (const name of ['android', 'apple', 'react-native', 'rust', 'web']) {
     const path = `scripts/pre-push-${name}.sh`
 
-    assert.ok(hook.includes(path))
+    assert.ok(textIndex(path) >= 0, path)
 
     const script = read(path)
 

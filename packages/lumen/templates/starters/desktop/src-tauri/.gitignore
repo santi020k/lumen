@@ -1,0 +1,6 @@
+# Local Cargo and Tauri output when checking the template before scaffolding.
+/Cargo.lock
+/gen/
+/icons/icon.ico
+/icons/icon.png
+/target/

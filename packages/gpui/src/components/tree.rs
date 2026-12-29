@@ -303,6 +303,15 @@ impl Navigation {
     }
 }
 
+// Indent from the inline start edge.
+fn indent_row<T: gpui::Styled>(row: T, rtl: bool, indent: f32) -> T {
+    if rtl {
+        row.pr(px(indent)).pl(px(6.))
+    } else {
+        row.pl(px(indent)).pr(px(6.))
+    }
+}
+
 impl RenderOnce for Tree {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let rows = window.with_id(self.id.clone(), |window| {
@@ -346,14 +355,7 @@ impl RenderOnce for Tree {
                 .flex_row_dir(cx)
                 .w_full()
                 .min_w_0()
-                .map(|row| {
-                    // Indent from the inline start edge.
-                    if rtl {
-                        row.pr(px(indent)).pl(px(6.))
-                    } else {
-                        row.pl(px(indent)).pr(px(6.))
-                    }
-                })
+                .map(|row| indent_row(row, rtl, indent))
                 .py(px(4.))
                 .gap(px(6.))
                 .text_sm()
