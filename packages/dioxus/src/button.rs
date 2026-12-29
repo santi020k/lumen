@@ -126,6 +126,10 @@ impl ButtonSize {
 
 /// Props for [`Button`].
 #[derive(Props, Clone, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent public Button effects compose with loading and disabled. Revisit with the next major props review."
+)]
 pub struct ButtonProps {
     /// Visual treatment.
     #[props(default)]

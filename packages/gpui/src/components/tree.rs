@@ -251,6 +251,15 @@ struct Navigation {
 }
 
 impl Navigation {
+    fn from_rows(rows: &[Row], actions: Actions, rtl: bool) -> Self {
+        Self {
+            levels: rows.iter().map(|row| row.level).collect(),
+            focus: rows.iter().map(|row| row.focus.clone()).collect(),
+            actions,
+            rtl,
+        }
+    }
+
     fn move_focus(
         &self,
         mut indices: impl Iterator<Item = usize>,
@@ -301,12 +310,7 @@ impl RenderOnce for Tree {
         });
         let entry = tab_entry(&rows, self.selected.as_ref(), window);
         let rtl = LayoutDirection::global(cx).is_rtl();
-        let nav = Rc::new(Navigation {
-            levels: rows.iter().map(|r| r.level).collect(),
-            focus: rows.iter().map(|r| r.focus.clone()).collect(),
-            actions: self.actions,
-            rtl,
-        });
+        let nav = Rc::new(Navigation::from_rows(&rows, self.actions, rtl));
         // A collapsed branch points toward the reading direction.
         let collapsed = if rtl { "◂" } else { "▸" };
         let theme = cx.theme();

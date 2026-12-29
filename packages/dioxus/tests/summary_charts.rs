@@ -104,7 +104,7 @@ fn waffle_rejects_invalid_values_and_reports_empty_data() {
     ];
     for model in invalid {
         assert!(!model.valid, "{model:?}");
-        assert!(model.rows.is_empty());
+        assert_eq!(model.rows, [] as [WaffleRow; 0]);
     }
 
     assert!(waffle_model(&[], None).empty);

@@ -11,12 +11,12 @@ use gpui::prelude::FluentBuilder as _;
 use gpui::{
     AnyElement, App, Bounds, Div, ElementId, FontWeight, Hsla, InteractiveElement as _,
     IntoElement, ParentElement, PathBuilder, Pixels, Point, RenderOnce, Rgba, Role, SharedString,
-    Stateful, StatefulInteractiveElement as _, Styled as _, Window, canvas, div, fill, point, px,
+    Stateful, StatefulInteractiveElement as _, Styled as _, Window, canvas, div, point, px,
     relative, size,
 };
 use lumen_gpui_theme::LumenColor;
 
-use crate::summary_charts::chart_ink;
+use crate::summary_charts::{channels, chart_ink, faded, fill, finite, from_channels, to_hsla};
 use crate::summary_charts_model::{
     Anchor, ChangeTone, Chart, ChartTone, GAUGE_START, GAUGE_SWEEP, LegendItem, LegendValue,
     MetricBetter, RING_START, RING_SWEEP, Radar, SlopeDatum, SummaryDatum, Tile, arc_band, as_f64,
@@ -98,27 +98,14 @@ impl ChartInk {
 
 /// A token color as a GPUI color.
 pub(crate) fn token(color: LumenColor) -> Hsla {
-    Hsla::from(gpui::rgba(color.to_u32_rgba()))
+    to_hsla(gpui::rgba(color.to_u32_rgba()))
 }
 
 /// `amount` of `a` mixed with the rest of `b`, like CSS `color-mix(in srgb, a amount, b)`.
 fn mix(a: Hsla, b: Hsla, amount: f32) -> Hsla {
-    let (a, b) = (Rgba::from(a), Rgba::from(b));
+    let (a, b) = (channels(a), channels(b));
     let t = amount.clamp(0., 1.);
-    let lerp = |x: f32, y: f32| x * t + y * (1. - t);
-    Hsla::from(Rgba {
-        r: lerp(a.r, b.r),
-        g: lerp(a.g, b.g),
-        b: lerp(a.b, b.b),
-        a: lerp(a.a, b.a),
-    })
-}
-
-fn faded(color: Hsla, alpha: f32) -> Hsla {
-    Hsla {
-        a: color.a * alpha,
-        ..color
-    }
+    from_channels(std::array::from_fn(|i| a[i] * t + b[i] * (1. - t)))
 }
 
 #[allow(
@@ -341,7 +328,7 @@ fn legend(
             .child(
                 div()
                     .min_w_0()
-                    .when(!horizontal, |this| this.flex_1())
+                    .when(!horizontal, gpui::Styled::flex_1)
                     .text_color(ink.ink_soft)
                     .child(entry.label),
             )
@@ -613,7 +600,7 @@ legend_methods!(SlopeChart);
 
 type SlopeLine = (Option<f64>, Option<f64>, Hsla);
 
-fn paint_slope(bounds: Bounds<Pixels>, lines: &[SlopeLine], ink: ChartInk, window: &mut Window) {
+fn paint_slope(bounds: Bounds<Pixels>, lines: &[SlopeLine], ink: &ChartInk, window: &mut Window) {
     let (x, y, width, height) = frame(bounds);
     let at = |column: f64, position: f64| (x + column * width, y + position * height);
     paint_shape(window, &segment((x, y), (x, y + height), 1.), ink.line);
@@ -708,7 +695,7 @@ impl RenderOnce for SlopeChart {
             .child(
                 canvas(
                     |_, _, _| (),
-                    move |bounds, (), window, _| paint_slope(bounds, &lines, ink, window),
+                    move |bounds, (), window, _| paint_slope(bounds, &lines, &ink, window),
                 )
                 .size_full(),
             );
@@ -899,7 +886,7 @@ impl RadarChart {
 
 figure_methods!(RadarChart);
 
-fn paint_radar(bounds: Bounds<Pixels>, model: &Radar, ink: ChartInk, window: &mut Window) {
+fn paint_radar(bounds: Bounds<Pixels>, model: &Radar, ink: &ChartInk, window: &mut Window) {
     let (x, y, width, height) = frame(bounds);
     let scale = width / 200.;
     let at = |(u, v): (f64, f64)| (x + u * width, y + v * height);
@@ -1049,7 +1036,7 @@ impl RenderOnce for RadarChart {
             .child(
                 canvas(
                     |_, _, _| (),
-                    move |bounds, (), window, _| paint_radar(bounds, &model, ink, window),
+                    move |bounds, (), window, _| paint_radar(bounds, &model, &ink, window),
                 )
                 .size_full(),
             )
@@ -1294,7 +1281,7 @@ impl From<Hsla> for ScaleColor {
 
 impl From<Rgba> for ScaleColor {
     fn from(color: Rgba) -> Self {
-        Self::Custom(color.into())
+        Self::Custom(to_hsla(color))
     }
 }
 
@@ -1302,10 +1289,7 @@ impl ScaleColor {
     fn resolve(self, ink: &ChartInk) -> Option<Hsla> {
         match self {
             Self::Tone(tone) => Some(ink.tone(tone)),
-            Self::Custom(color) => [color.h, color.s, color.l, color.a]
-                .iter()
-                .all(|component| component.is_finite())
-                .then_some(color),
+            Self::Custom(color) => finite(color).then_some(color),
         }
     }
 }
@@ -1369,12 +1353,7 @@ fn scale_color(colors: &[Hsla], t: f64) -> Hsla {
     match (colors.get(index), colors.get(index + 1)) {
         (Some(from), Some(to)) => mix(*to, *from, local),
         (Some(only), None) | (None, Some(only)) => *only,
-        (None, None) => Hsla {
-            h: 0.,
-            s: 0.,
-            l: 0.,
-            a: 0.,
-        },
+        (None, None) => gpui::transparent_black(),
     }
 }
 
@@ -1821,19 +1800,12 @@ mod tests {
     use super::*;
 
     fn ink() -> ChartInk {
-        let gray = Hsla {
-            h: 0.,
-            s: 0.,
-            l: 0.5,
-            a: 1.,
-        };
-        let series = std::array::from_fn(|index| Hsla {
-            h: single(as_f64(index)) / 8.,
-            ..gray
-        });
+        let gray = gpui::hsla(0., 0., 0.5, 1.);
+        let series =
+            std::array::from_fn(|index| gpui::hsla(single(as_f64(index)) / 8., 1., 0.5, 1.));
         ChartInk {
             ink: gray,
-            ink_soft: Hsla { l: 0.4, ..gray },
+            ink_soft: gpui::hsla(0., 0., 0.4, 1.),
             ink_muted: gray,
             surface: gray,
             surface_muted: gray,
@@ -1841,13 +1813,9 @@ mod tests {
             line: gray,
             brand: gray,
             accent: gray,
-            success: Hsla { h: 0.33, ..gray },
+            success: gpui::hsla(0.33, 1., 0.5, 1.),
             warning: gray,
-            danger: Hsla {
-                h: 0.,
-                s: 1.,
-                ..gray
-            },
+            danger: gpui::hsla(0., 1., 0.5, 1.),
             series,
             text: 14.,
             radius: 6.,
@@ -1879,22 +1847,19 @@ mod tests {
     #[test]
     fn scale_colors_resolve_and_interpolate() {
         let ink = ink();
-        let broken = Hsla {
-            h: f32::NAN,
-            ..ink.ink
-        };
+        let broken = gpui::hsla(f32::NAN, 0., 0.5, 1.);
         assert_eq!(ScaleColor::Custom(broken).resolve(&ink), None);
         assert_eq!(
             ScaleColor::from(ChartTone::Danger).resolve(&ink),
             Some(ink.danger)
         );
 
-        let black = Hsla::from(gpui::rgba(0x00_00_00_ff));
-        let white = Hsla::from(gpui::rgba(0xff_ff_ff_ff));
-        let start = Rgba::from(scale_color(&[black, white], 0.));
-        let middle = Rgba::from(scale_color(&[black, white], 0.5));
-        let end = Rgba::from(scale_color(&[black, white, black], 1.));
-        assert!(start.r < 0.01 && (middle.r - 0.5).abs() < 0.01 && end.r < 0.01);
+        let black = to_hsla(gpui::rgba(0x00_00_00_ff));
+        let white = to_hsla(gpui::rgba(0xff_ff_ff_ff));
+        let start = channels(scale_color(&[black, white], 0.));
+        let middle = channels(scale_color(&[black, white], 0.5));
+        let end = channels(scale_color(&[black, white, black], 1.));
+        assert!(start[0] < 0.01 && (middle[0] - 0.5).abs() < 0.01 && end[0] < 0.01);
     }
 
     #[test]

@@ -59,7 +59,7 @@ class LocalizedOverlayTest {
                         assertEquals(2f, LocalDensity.current.fontScale, 0f)
                         val locale = LocalConfiguration.current.locales[0]
                         val label = if (locale.language == "es") "Observaciones adicionales" else "Additional notes"
-                        Text(LocalContext.current.getString(android.R.string.cancel) + " " + locale.language)
+                        Text(stringResource(android.R.string.cancel) + " " + locale.language)
                         LumenTextarea(draft, label, Modifier.testTag("draft"))
                     }
                 }
@@ -81,8 +81,9 @@ class LocalizedOverlayTest {
     fun dialogSlotRestoresCallerResourcesEvenWhenTheWindowOverridesThem() {
         rule.setContent {
             val host = LocalContext.current
+            val configuration = LocalConfiguration.current
             fun resources(language: String) = host.createConfigurationContext(
-                Configuration(host.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) }
+                Configuration(configuration).apply { setLocale(Locale.forLanguageTag(language)) }
             ).resources
             CompositionLocalProvider(LocalResources provides resources("es")) {
                 val action = lumenLocalizedOverlayContent { Text(stringResource(android.R.string.cancel)) }

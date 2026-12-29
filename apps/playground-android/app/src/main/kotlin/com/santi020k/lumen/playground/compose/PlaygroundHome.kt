@@ -288,7 +288,7 @@ private fun HomeHero(onCreate: () -> Unit, onExplore: () -> Unit, onBrowse: () -
                 // Keep the primary action prominent. Let the other actions wrap at larger text sizes.
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
                     create(Modifier.fillMaxWidth())
-                    if (maxWidth >= 336.dp * LocalDensity.current.fontScale) {
+                    if (this@BoxWithConstraints.maxWidth >= 336.dp * LocalDensity.current.fontScale) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
                             explore(Modifier.weight(1f))
                             browse(Modifier.weight(1f))

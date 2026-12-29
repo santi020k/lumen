@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
@@ -32,7 +33,7 @@ class PhoneAccessibilityTest {
         val language = Locale.forLanguageTag("es")
         composeRule.setContent {
             val context = LocalContext.current
-            val config = Configuration(context.resources.configuration).apply { setLocale(language) }
+            val config = Configuration(LocalConfiguration.current).apply { setLocale(language) }
             CompositionLocalProvider(LocalResources provides context.createConfigurationContext(config).resources) {
                 LumenTheme {
                     LumenPhoneInput(

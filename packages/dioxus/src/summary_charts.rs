@@ -122,11 +122,11 @@ fn svg_paint(
             .filter_map(|(name, color)| {
                 color
                     .native(paints)
-                    .map(|paint| Attribute::new(*name, paint, None, false))
+                    .map(|paint| Attribute::new(name, paint, None, false))
             })
             .chain(
                 rest.iter()
-                    .map(|(name, value)| Attribute::new(*name, *value, None, false)),
+                    .map(|(name, value)| Attribute::new(name, *value, None, false)),
             )
             .collect();
     }

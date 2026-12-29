@@ -1,7 +1,7 @@
 //! Summary charts for dashboards, like Lumen's Astro `summary-charts` entry point.
 //!
 //! The data models in `summary_charts_model.rs` and the elements in `summary_charts_view.rs` are
-//! identical in `lumen-gpui` and `lumen-gpui-ce`. This file only reads the [`LumenTheme`].
+//! identical in `lumen-gpui` and `lumen-gpui-ce`. This file adapts colors and reads the [`LumenTheme`].
 //!
 //! ```no_run
 //! use lumen_gpui_ce::{
@@ -42,7 +42,7 @@
 //!
 //! [`LumenTheme`]: crate::LumenTheme
 
-use gpui::App;
+use gpui::{App, Hsla, Rgba};
 
 use crate::summary_charts_view::{ChartInk, token};
 use crate::theme::ActiveTheme as _;
@@ -80,4 +80,35 @@ pub(crate) fn chart_ink(cx: &App) -> ChartInk {
         text: theme.typography.font_size_base,
         radius: theme.radii.md,
     }
+}
+
+pub(crate) use gpui::rgb_to_hsla as to_hsla;
+
+pub(crate) fn channels(color: Hsla) -> [f32; 4] {
+    let c = gpui::hsla_to_rgba(color);
+    [c.red, c.green, c.blue, c.alpha]
+}
+
+pub(crate) fn from_channels([r, g, b, a]: [f32; 4]) -> Hsla {
+    to_hsla(Rgba::new(r, g, b, a))
+}
+
+pub(crate) fn faded(mut color: Hsla, alpha: f32) -> Hsla {
+    color.alpha *= alpha;
+    color
+}
+
+pub(crate) fn finite(color: Hsla) -> bool {
+    [
+        color.hue.into_raw_degrees(),
+        color.saturation,
+        color.lightness,
+        color.alpha,
+    ]
+    .into_iter()
+    .all(f32::is_finite)
+}
+
+pub(crate) fn fill(bounds: gpui::Bounds<gpui::Pixels>, color: Hsla) -> gpui::PaintQuad {
+    gpui::PaintQuad::new(bounds).background(color)
 }

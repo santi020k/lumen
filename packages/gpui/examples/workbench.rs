@@ -203,7 +203,7 @@ impl Workbench {
                 v_flex().gap_1().children(
                     self.sample_prompts(cx)
                         .into_iter()
-                        .map(|button| button.w_full()),
+                        .map(gpui::Styled::w_full),
                 ),
             )
     }

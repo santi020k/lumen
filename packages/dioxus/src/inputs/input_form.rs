@@ -41,7 +41,7 @@ impl FormStatus {
     }
 }
 
-/// FormPreset values for the shared web form styles.
+/// `FormPreset` values for the shared web form styles.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum FormPreset {
@@ -70,7 +70,7 @@ impl FormPreset {
     }
 }
 
-/// FormDensity values for the shared web form styles.
+/// `FormDensity` values for the shared web form styles.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum FormDensity {

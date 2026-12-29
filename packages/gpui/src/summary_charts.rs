@@ -40,7 +40,7 @@
 //! let card = MetricComparisonCard::new("Reviews", 18., 14., "Last week").better(MetricBetter::Higher);
 //! ```
 
-use gpui::App;
+use gpui::{App, Hsla, Rgba};
 use gpui_component::ActiveTheme as _;
 
 use crate::components::ink_soft;
@@ -80,4 +80,32 @@ pub(crate) fn chart_ink(cx: &App) -> ChartInk {
         text: spec.typography.font_size_base,
         radius: spec.radii.md,
     }
+}
+
+pub(crate) use gpui::fill;
+
+pub(crate) fn to_hsla(color: Rgba) -> Hsla {
+    color.into()
+}
+
+pub(crate) fn channels(color: Hsla) -> [f32; 4] {
+    let c = Rgba::from(color);
+    [c.r, c.g, c.b, c.a]
+}
+
+pub(crate) fn from_channels([r, g, b, a]: [f32; 4]) -> Hsla {
+    to_hsla(Rgba { r, g, b, a })
+}
+
+pub(crate) fn faded(color: Hsla, alpha: f32) -> Hsla {
+    Hsla {
+        a: color.a * alpha,
+        ..color
+    }
+}
+
+pub(crate) fn finite(color: Hsla) -> bool {
+    [color.h, color.s, color.l, color.a]
+        .into_iter()
+        .all(f32::is_finite)
 }

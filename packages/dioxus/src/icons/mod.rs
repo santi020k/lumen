@@ -264,9 +264,6 @@ pub(crate) fn native_foreground() -> Option<String> {
             | ButtonVariant::Shine,
             _,
         ) => color("on-danger")?,
-        // Native SVG paints do not follow `:hover`, so Wave keeps its resting outline ink.
-        // Orbit keeps its surface ink under the rotating border.
-        (ButtonVariant::Wave | ButtonVariant::Orbit, None) => color("ink")?,
         (ButtonVariant::Soft | ButtonVariant::Dashed | ButtonVariant::Launch, tone) => {
             let accent = color(match tone {
                 Some(ButtonTone::Danger) => "danger",
@@ -286,6 +283,7 @@ pub(crate) fn native_foreground() -> Option<String> {
         }
         (ButtonVariant::Ghost, _) => color("ink-soft")?,
         (ButtonVariant::Link, _) => color("brand")?,
+        // Native SVG paints use the resting ink for Wave and Orbit buttons without a tone.
         _ => color("ink")?,
     };
     Some(format!("rgb({r},{g},{b})"))
