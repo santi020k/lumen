@@ -1,3 +1,4 @@
+import CoreGraphics
 import Testing
 @testable import LumenUI
 
@@ -22,6 +23,7 @@ import Testing
 @Test func gaugeSizesScaleWithTheRing() {
     #expect(LumenGaugeSize.compact.diameter == 72)
     #expect(LumenGaugeSize.standard.stroke == 10)
-    #expect(LumenGaugeSize.large.stroke == 2 * LumenGaugeSize.compact.stroke)
+    let doubledCompactStroke: CGFloat = 2 * LumenGaugeSize.compact.stroke
+    #expect(LumenGaugeSize.large.stroke == doubledCompactStroke)
     #expect(lumenGaugeArcs(fraction: 8.5 / 10, segments: nil).first?.filledEnd == 0.85)
 }

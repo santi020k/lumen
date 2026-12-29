@@ -223,7 +223,7 @@ private let appearanceThemes: [LumenTheme] = [.light, .dark]
         == LumenOverflowEdges(left: false, right: false))
 }
 
-@Test func steppedSlidersDrawAndLabelTheSnappedValue() {
+@MainActor @Test func steppedSlidersDrawAndLabelTheSnappedValue() {
     #expect(LumenSliderMetrics.displayedValue(63, in: 0...100, step: 10) == 60)
     #expect(LumenSliderMetrics.displayedValue(66, in: 0...100, step: 10) == 70)
     #expect(LumenSliderMetrics.displayedValue(63, in: 0...100, step: nil) == 63)

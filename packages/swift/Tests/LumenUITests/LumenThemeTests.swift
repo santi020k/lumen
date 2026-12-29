@@ -383,7 +383,8 @@ import Testing
     // A whole cell ends where the next cell starts, so no partial cell shows.
     #expect(LumenProgressSegments.fillExtent(fraction: 0.25, width: width, count: 4) == 50.75)
     // Half of the third cell.
-    #expect(LumenProgressSegments.fillExtent(fraction: 0.625, width: width, count: 4) == 2 * 50.75 + 47.75 / 2)
+    let halfThirdCellExtent: CGFloat = 2 * 50.75 + 47.75 / 2
+    #expect(LumenProgressSegments.fillExtent(fraction: 0.625, width: width, count: 4) == halfThirdCellExtent)
     #expect(LumenProgressSegments.fillExtent(fraction: .nan, width: width, count: 4) == 0)
     #expect(LumenProgressSegments.fillExtent(fraction: 2, width: width, count: 4) == width)
     // One segment matches the plain track.
