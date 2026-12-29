@@ -172,11 +172,15 @@ export const mountStory = (root: HTMLElement) => {
     const destination = paletteAt(last, dark)
     const layers = paletteAt(index, dark).map((tone, i) => ({
       color: blend(tone, destination[i] ?? tone, amount),
-      path: new Path2D()
+      paths: [new Path2D()],
+      count: 0
     }))
     ctx.clearRect(-width / 2, -height / 2, width, height)
     const birth = ease((intro - 0.06) / 0.94)
     const collapse = 1 - ease((progress - 6.46) / 0.29) + ease((progress - 6.76) / 0.24)
+    // A single path of thousands of overlapping circles is expensive to rasterize
+    // when the field converges. Bound each path and preserve the palette paint order.
+    const batchSize = birth * collapse < 0.5 ? 16 : 64
     const mix = amount * (1 - amount) * 4
     const meteorOpacity = stage === 1 ? birth * (1 - mix) : 0
     const amplitude = height * 0.08
@@ -315,7 +319,14 @@ export const mountStory = (root: HTMLElement) => {
           Math.max(0, Math.floor(7 * (pose.tone ?? 0.5 + x / width + (y / height) * 0.32 + 0.14 * (z - 0.5))))
         )
         if (r > 0.08) {
-          const path = layers[band]?.path
+          const layer = layers[band]
+          if (!layer) continue
+          if (layer.count === batchSize) {
+            layer.paths.push(new Path2D())
+            layer.count = 0
+          }
+          layer.count += 1
+          const path = layer.paths.at(-1)
           if (!path) continue
           const streak = outgoing ? trail * (zoom - 1) * 0.035 : 0
           const radius = Math.sqrt(x * x + y * y)
@@ -337,9 +348,9 @@ export const mountStory = (root: HTMLElement) => {
           }
         }
       }
-    for (const { color, path } of layers) {
+    for (const { color, paths } of layers) {
       ctx.fillStyle = color
-      ctx.fill(path)
+      for (const path of paths) ctx.fill(path)
     }
     if (meteorOpacity > 0) drawShootingStar(ctx, time, width, height, meteorOpacity)
     if (reduced) previousTime = 0

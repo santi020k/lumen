@@ -4,13 +4,13 @@ import { type DotScrollFrame, DotSequence, type DotSequenceFrame, mountDots } fr
 
 import { createWarmup } from './flight-warmup'
 import { journeyQuery, sceneFlight, transitionsFor } from './scene-flight'
-import { lumenColors } from './wordmark'
+import { type HeadingDot, packTitleDots, paintTitleDots, type TitleDots } from './title-dots'
 
 const circle = Math.PI * 2
 
 // Sample the line breaks and font metrics of the real heading. The canvas is
 // decorative and hands the letters back to the selectable HTML as they settle.
-const sampleHeading = (heading: HTMLElement, rect: DOMRect, spacing?: number) => {
+const sampleHeading = (heading: HTMLElement, rect: DOMRect, spacing?: number): HeadingDot[] => {
   const buffer = document.createElement('canvas')
   const pad = 32
   buffer.width = Math.ceil(rect.width) + pad * 2
@@ -102,7 +102,7 @@ const bindSignature = (root: HTMLElement) => {
 
 // Sample incoming text before the frame changes the canvas or heading styles.
 const titleCloud = (heading: HTMLElement) => {
-  let samples: ReturnType<typeof sampleHeading> | undefined
+  let samples: TitleDots | undefined
   let previousWidth = 0
   let previousHeight = 0
   let written: string | null | undefined
@@ -114,7 +114,7 @@ const titleCloud = (heading: HTMLElement) => {
   }
   const stale = (rect: DOMRect) => !samples || rect.width !== previousWidth || rect.height !== previousHeight
   const sample = (rect: DOMRect) => {
-    samples = sampleHeading(heading, rect)
+    samples = packTitleDots(sampleHeading(heading, rect))
     previousWidth = rect.width
     previousHeight = rect.height
   }
@@ -140,20 +140,7 @@ const titleCloud = (heading: HTMLElement) => {
     // Keep the headline readable from the first paint while the particles assemble.
     if (heading.tagName !== 'H1') fade(String(0.06 + 0.94 * rampDot(0.57, 1, amount)))
     if (amount <= 0 || !samples) return
-    const { width, height } = frame
-    for (const dot of samples) {
-      const settle = rampDot(dot.delay, dot.delay + 0.46, amount)
-      const flight = 1 - settle
-      const arc = dot.phase + flight * 2.8
-      const x = rect.left + dot.x + flight * (Math.sin(arc) * 0.36 + 0.15 - dot.depth * 0.3) * width
-      const y = rect.top + dot.y + flight * (0.14 + 0.42 * Math.cos(arc) + 0.18 * dot.depth) * height
-      if (x < 0 || x > width || y < 0 || y > height) continue
-      ctx.globalAlpha = (1 - rampDot(0.81, 1, amount)) * (0.72 + settle * 0.28) * rampDot(0, 0.11, amount)
-      ctx.fillStyle = settle > 0.72 ? dot.hue : (lumenColors[Math.floor(dot.depth * lumenColors.length)] ?? '#4a2cdd')
-      ctx.beginPath()
-      ctx.arc(x, y, dot.size * (0.6 + 0.4 * settle), 0, circle)
-      ctx.fill()
-    }
+    paintTitleDots(ctx, samples, rect.left, rect.top, amount, frame.width, frame.height)
   }
   return { prepare, draw, stale, warm }
 }
@@ -176,6 +163,9 @@ export const bindParticleJourney = (root: HTMLElement) => {
       return { el, tide, finale }
     })
   const scenes = new Map<HTMLElement, DOMRect>()
+  // Only the opening copy reads --arrival. Writing it on the journey root would
+  // restyle every chapter on each intro frame.
+  const arrivalScope = root.querySelector<HTMLElement>('.overture .lead') ?? root
   let arrivalValue: string | undefined
   let ready = false
   let current: DotSequenceFrame | undefined
@@ -266,10 +256,10 @@ export const bindParticleJourney = (root: HTMLElement) => {
       const rect = lines[i]
       if (rect) draw(ctx, rect, entries[i] ?? 0, frame)
     }
-    const opacity = String(rampDot(0.32, 0.83, intro))
+    const opacity = String(Math.round(rampDot(0.32, 0.83, intro) * 1000) / 1000)
     if (arrivalValue !== opacity) {
       arrivalValue = opacity
-      root.style.setProperty('--arrival', opacity)
+      arrivalScope.style.setProperty('--arrival', opacity)
     }
     if (!ready) {
       ready = true
