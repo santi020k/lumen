@@ -22,7 +22,6 @@
       "!packages/gpui-theme/examples/showcase/target",
       "!packages/gpui/test-support/target",
       "!vendor/zbus/checks/target",
-      "!vendor/zbus/zbus-4.4.0/target",
       "!**/.build",
       "!**/.swiftpm",
       "!apps/playground-harmony/harmony",

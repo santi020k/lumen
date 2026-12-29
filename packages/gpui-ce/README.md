@@ -36,10 +36,9 @@ the keyboard, and shows a focus ring during keyboard navigation.
 
 ## Install
 
-On Linux and FreeBSD, check your application's desktop backend for
-[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
-zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
-in your workspace root. Cargo does not inherit patches from libraries.
+On Linux and FreeBSD, check the [D-Bus dependencies](https://github.com/santi020k/lumen/tree/main/vendor/zbus)
+in your application lockfile. Use zbus 5.19.2 or later in the 5.x series, or 6.10.0 or later,
+and zvariant 5.15.2 or later. Cargo resolves the backend in your workspace.
 
 In a `gpui-ce` 0.3 project with Rust 1.95 or newer,
 install the published crate from crates.io.

@@ -10,7 +10,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - .github/workflows/dioxus.yml
-      - vendor/zbus/zbus-4.4.0/**
+      - vendor/zbus/**
       - .github/workflows/publish-dioxus.yml
       - packages/dioxus/**
       - packages/core/styles/**
@@ -37,7 +37,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/dioxus.yml
-      - vendor/zbus/zbus-4.4.0/**
+      - vendor/zbus/**
       - .github/workflows/publish-dioxus.yml
       - packages/dioxus/**
       - packages/core/styles/**

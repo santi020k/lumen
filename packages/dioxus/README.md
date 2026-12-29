@@ -28,9 +28,12 @@ so they also work where there is no JavaScript.
 ## Install
 
 On Linux and FreeBSD, check your application's desktop backend for
-[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
-zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
-in your workspace root. Cargo does not inherit patches from libraries.
+[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html) and
+[GHSA-v9rf-3vmw-55xv](https://github.com/advisories/GHSA-v9rf-3vmw-55xv). Use zbus 5.19.2 or
+6.10.0 and zvariant 5.15.2 or later. If AccessKit still pulls in zbus 4, apply the
+[AccessKit patch](https://github.com/santi020k/lumen/tree/main/vendor/zbus) in your workspace
+root. Cargo does not inherit patches from libraries, so the gallery's patch does not reach your
+app.
 
 In a Dioxus 0.7 project, install the published crate from crates.io.
 

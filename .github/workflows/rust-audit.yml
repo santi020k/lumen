@@ -48,5 +48,5 @@ jobs:
           done < locks
           exit "$failed"
 
-      - name: Verify the D-Bus backports against RustSec and test both header decoders
+      - name: Verify D-Bus dependencies against RustSec and test both header decoders
         run: bash scripts/check-zbus-backports.sh
