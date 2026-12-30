@@ -99,12 +99,33 @@ const ignoredEnvironmentFiles = cwd =>
     .sort()
     .map(file => [file, fileDigest(join(cwd, file))])
 
+// pnpm writes `.modules.yaml` as JSON and refreshes its top-level `prunedAt` timestamp on otherwise
+// identical installs. Keep every other field, including `layoutVersion` and `pendingBuilds`.
+// Legacy YAML content keeps the raw content hash.
+const installationDigest = file => {
+  const content = readFileSync(file)
+  let decoded
+
+  try {
+    decoded = JSON.parse(content.toString('utf8'))
+  } catch {
+    decoded = undefined
+  }
+
+  if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded))
+    return createHash('sha256').update(content).digest('hex')
+
+  return createHash('sha256')
+    .update(JSON.stringify(['json', { ...decoded, prunedAt: undefined }]))
+    .digest('hex')
+}
+
 // The shared stamp excludes worktree-specific PATH entries. Installation metadata
 // and local settings must match even when two worktrees contain identical sources.
 export function workspaceKey(cwd, env) {
   try {
     const file = join(cwd, 'node_modules', '.modules.yaml')
-    const installed = statSync(file, { throwIfNoEntry: false }) ? fileDigest(file) : null
+    const installed = statSync(file, { throwIfNoEntry: false }) ? installationDigest(file) : null
     if (!installed && statSync(join(cwd, 'pnpm-lock.yaml'), { throwIfNoEntry: false })) return
     return createHash('sha256')
       .update(JSON.stringify([runtimeKey(env), installed, ignoredEnvironmentFiles(cwd)]))

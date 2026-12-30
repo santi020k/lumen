@@ -84,6 +84,26 @@ test('a workspace pass requires matching local settings and installed dependenci
   assert.ok(isValidated(directory))
   await writeFile(modules, 'layoutVersion: 2\n')
   assert.equal(isValidated(directory), false)
+  // Legacy YAML keeps the raw content hash, so even a timestamp line counts.
+  await writeFile(modules, 'layoutVersion: 1\nprunedAt: Tue, 29 Dec 2026 10:00:00 GMT\n')
+  assert.equal(isValidated(directory), false)
+  // pnpm's JSON metadata ignores only the top-level prunedAt maintenance timestamp.
+  const installation = { layoutVersion: 5, nodeLinker: 'isolated', pendingBuilds: ['esbuild'] }
+  await writeFile(modules, JSON.stringify({ ...installation, prunedAt: 'Tue, 29 Dec 2026 10:00:00 GMT' }))
+  assert.ok(beginValidation(directory))
+  assert.ok(recordValidation(directory))
+  await writeFile(modules, JSON.stringify({ ...installation, prunedAt: 'Wed, 30 Dec 2026 09:00:00 GMT' }))
+  assert.ok(isValidated(directory))
+  await writeFile(
+    modules,
+    JSON.stringify({ ...installation, pendingBuilds: [], prunedAt: 'Wed, 30 Dec 2026 09:00:00 GMT' })
+  )
+  assert.equal(isValidated(directory), false)
+  await writeFile(
+    modules,
+    JSON.stringify({ ...installation, layoutVersion: 6, prunedAt: 'Wed, 30 Dec 2026 09:00:00 GMT' })
+  )
+  assert.equal(isValidated(directory), false)
   assert.ok(beginValidation(directory))
   await writeFile(join(directory, '.env.local'), 'PUBLIC_EXAMPLE=changed\n')
   assert.equal(recordValidation(directory), undefined)
