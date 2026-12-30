@@ -177,6 +177,44 @@ hooks:
       - name: Validate the complete workspace or restore its validated build
         command: node
         args: [scripts/pre-push.mjs]
+      # Hosted Docs Performance fails most often, so the deployment preparation and mobile audits
+      # report right after the workspace step, before Rust, Swift, motion, visual and device checks.
+      # Lighthouse reads Playwright Chromium, so the browsers install first.
+      - { name: Prepare the CI browsers, run: [pnpm, exec, playwright, install, chromium, firefox, webkit] }
+      # Deployment preparation always runs live. The mobile audits that follow read its output.
+      - name: Prepare and verify the docs deployment output
+        command: sh
+        args:
+          - -ec
+          - |
+            pnpm --filter @santi020k/lumen-docs run prepare:native-live-previews
+            pnpm --filter @santi020k/lumen-docs exec astro build
+            pnpm --filter @santi020k/lumen-docs run generate:og
+            pnpm --filter @santi020k/lumen-docs run postbuild
+            pnpm --filter @santi020k/lumen-docs run prepare:cloudflare
+            dist=apps/docs/cloudflare/dist
+            test -s "$dist/index.html"
+            work=$(mktemp -d)
+            trap 'rm -rf "$work"' EXIT
+            tar -czf "$work/docs.tar.gz" -C "$dist" .
+            artifact=.github/scripts/docs-deployment-artifact.mjs
+            digest=$(node "$artifact" record "$work/docs.tar.gz" "$work/manifest.json")
+            node "$artifact" verify "$work/docs.tar.gz" "$work/manifest.json" "$digest"
+      # One audit at a time keeps Lighthouse timings stable. Each mode first runs the calibrated
+      # diagnostic for the routes hosted runs miss most often, then the full standard audit. Both
+      # report even if the first misses its budget, and a retry reruns only the site that did not pass.
+      - name: Check docs and dots mobile performance
+        run:
+          [
+            node,
+            scripts/pre-push.mjs,
+            --sequential,
+            scripts/pre-push-performance.sh,
+            docs,
+            --and,
+            scripts/pre-push-performance.sh,
+            dots,
+          ]
       - name: "Check Rust formatting, shared code and dependency advisories"
         run: [bash, scripts/pre-push-rust.sh, preflight]
       # Clippy and minimum Rust versions fail fastest, so they report before Swift.
@@ -185,9 +223,8 @@ hooks:
         run: [node, scripts/pre-push.mjs, scripts/pre-push-rust.sh, lint]
       - name: Run Swift package and consumer tests on macOS
         run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, swift-package]
-      - { name: Prepare the CI browsers, run: [pnpm, exec, playwright, install, chromium, firefox, webkit] }
       # WebKit needs a quiet machine. Run motion checks one at a time before screenshots and
-      # audits. Each records its own result, even after a failure in another browser.
+      # the platform schedule. Each records its own result, even after a failure in another browser.
       # `bash scripts/pre-push-web.sh motion` still runs the whole group.
       - name: Verify primitive motion, reduced motion and route delivery
         run:
@@ -215,39 +252,6 @@ hooks:
           ]
       - name: Compare the pinned docs and framework screenshots on macOS
         run: [bash, scripts/pre-push-apple.sh, visual]
-      # Deployment preparation always runs live. The mobile audits that follow read its output.
-      - name: Prepare and verify the docs deployment output
-        command: sh
-        args:
-          - -ec
-          - |
-            pnpm --filter @santi020k/lumen-docs run prepare:native-live-previews
-            pnpm --filter @santi020k/lumen-docs exec astro build
-            pnpm --filter @santi020k/lumen-docs run generate:og
-            pnpm --filter @santi020k/lumen-docs run postbuild
-            pnpm --filter @santi020k/lumen-docs run prepare:cloudflare
-            dist=apps/docs/cloudflare/dist
-            test -s "$dist/index.html"
-            work=$(mktemp -d)
-            trap 'rm -rf "$work"' EXIT
-            tar -czf "$work/docs.tar.gz" -C "$dist" .
-            artifact=.github/scripts/docs-deployment-artifact.mjs
-            digest=$(node "$artifact" record "$work/docs.tar.gz" "$work/manifest.json")
-            node "$artifact" verify "$work/docs.tar.gz" "$work/manifest.json" "$digest"
-      # One audit at a time keeps Lighthouse timings stable. Both report even if the first misses
-      # its budget, and a retry reruns only the site that did not pass.
-      - name: Check docs and dots mobile performance
-        run:
-          [
-            node,
-            scripts/pre-push.mjs,
-            --sequential,
-            scripts/pre-push-performance.sh,
-            docs,
-            --and,
-            scripts/pre-push-performance.sh,
-            dots,
-          ]
       # The remaining platform checks share one bounded schedule, up to three at a time. Both device
       # checks start first. scripts/lib/push-schedule.mjs keeps their exclusive resources and
       # prerequisites and must list exactly these members. Each member keeps its own retry record.

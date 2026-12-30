@@ -173,7 +173,18 @@ To investigate mobile budget failures before another push, use
 [`pnpm run diagnose:mobile-performance --build`](docs/continuous-validation.md#fast-mobile-diagnosis).
 A diagnostic never counts as a required measurement.
 
-After browser installation the hook runs six checks in sequence. It checks motion primitives,
+Hosted Docs Performance fails more often than any other check, so the hook reports it early.
+Right after the workspace step it installs the browsers, prepares and verifies the docs
+deployment output, and runs `bash scripts/pre-push-performance.sh docs`, then `dots`, one at a
+time. Rust, Swift, motion, screenshot and device checks wait for these steps. Each mode first runs the calibrated
+diagnostic for the routes that hosted runs miss most often. It reads the deployment output and
+the Dots build that Turbo restores from the workspace step, so no extra site build runs. A miss
+fails the mode within minutes and prints
+`node scripts/diagnose-mobile-performance.mjs --site=<site>` to rerun the diagnostic. The standard
+audit for that site then does not run. A pass continues to the full standard audit, which stays
+the required measurement. A verified retry reruns only the site that did not pass.
+
+After the Swift package tests the hook runs six checks in sequence. It checks motion primitives,
 then runs the motion suite in desktop Chromium, mobile Chromium and WebKit, then checks route
 delivery and the packed subscribe form. WebKit needs a quiet machine for reliable animation
 timing. Each check reports its own result, so a failed WebKit run can reuse passes from the
@@ -190,7 +201,7 @@ tests, documentation, target checks, feature sizes and packaging. `crates` still
 then tests. A failed Cargo command prints its crate, script line, exit status and a
 `(cd … && cargo …)` command to rerun it, without the environment.
 
-After the mobile audits, one platform schedule runs the Rust tests, Node compatibility, the web
+After the screenshot comparison, one platform schedule runs the Rust tests, Node compatibility, the web
 suites, the Apple consumer, Watch and device checks, the Android package and device checks, and
 the React Native captures. It runs up to three at a time on a machine with at least 12 cores and
 22 GiB of memory. Smaller machines run up to two, limited by available cores. The Apple and

@@ -7,18 +7,25 @@ import { pathToFileURL } from 'node:url'
 // on its already booted iPhone, which measured no slower than the capture-only groups.
 export const NAVIGATION_COST = Object.freeze([0, 16])
 
-/**
- * Assigns each catalog entry, in catalog order, to the group with the lowest planned load,
- * counting navigation as a head start. Ties go to the lower group, so the plan is stable.
- */
-const balance = (components, count) => {
-  const loads = Array.from({ length: count }, (_, index) => NAVIGATION_COST[index] ?? 0)
+// Full runs on PR #158 spent 574–818 seconds on iPad navigation and 84–108 on iPhone.
+// A light/dark pair usually takes 30–40 seconds. Each XCTest case starts two test
+// runners, one per appearance. Give these slower cases separate groups first.
+const fullNavigation = [2, 20]
+const interactions = new Set(['Tour', 'Kanban board', 'Kanban column'])
 
-  return components.map(() => {
+const balance = (components, count, focused) => {
+  const navigation = focused ? NAVIGATION_COST : fullNavigation
+  const loads = Array.from({ length: count }, (_, index) => navigation[index] ?? 0)
+  const plan = components.map((name, index) => ({ index, cost: !focused && interactions.has(name) ? 4 : 1 }))
+  const groups = []
+
+  // Only assignment order changes. Each group still executes in canonical catalog order.
+  for (const { index, cost } of plan.toSorted((a, b) => b.cost - a.cost || a.index - b.index)) {
     const group = loads.indexOf(Math.min(...loads))
-    loads[group] += 1
-    return group
-  })
+    loads[group] += cost
+    groups[index] = group
+  }
+  return groups
 }
 
 export const captureShard = (catalog, index, count, selection = '') => {
@@ -43,7 +50,7 @@ export const captureShard = (catalog, index, count, selection = '') => {
   }
 
   // A small selection can leave group 1 with only the iPad navigation check.
-  const groups = balance(planned, count)
+  const groups = balance(planned, count, Boolean(selection))
 
   return planned.filter((_, position) => groups[position] === index)
 }

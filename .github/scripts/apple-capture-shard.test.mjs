@@ -21,10 +21,16 @@ test('capture groups cover the canonical catalog exactly once, including Tour', 
 
   assert.equal(combined.filter(component => component === 'Tour').length, 1)
 
-  // The iPad group carries its navigation head start; the others stay within one assignment.
-  const regular = [groups[0], groups[2], groups[3]].map(group => group.length)
-  assert.ok(Math.max(...regular) - Math.min(...regular) <= 1)
-  assert.ok(Math.abs(groups[1].length + NAVIGATION_COST[1] - groups[0].length) <= 1)
+  const interactions = ['Tour', 'Kanban board', 'Kanban column']
+  const navigation = [2, 20, 0, 0]
+  const loads = groups.map((group, index) => {
+    assert.deepEqual(group, components.filter(name => group.includes(name)))
+    const cases = group.filter(name => interactions.includes(name))
+    assert.ok(cases.length <= 1)
+    if (index === 1) assert.equal(cases.length, 0)
+    return navigation[index] + group.length + 3 * cases.length
+  })
+  assert.ok(Math.max(...loads) - Math.min(...loads) <= 1)
   assert.throws(() => captureShard(catalog, 0, 2, 'unknown'))
 })
 

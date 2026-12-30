@@ -195,6 +195,10 @@ fi
 
     assert.deepEqual(await capture(['Timeline', 'QR code']), ['Timeline', 'QR code'])
 
+    const launches = await readFile(buildLog, 'utf8')
+    assert.equal(launches.match(/^launch simctl launch --terminate-running-process fixture-device /gmu)?.length, 2)
+    assert.doesNotMatch(launches, /^terminate /mu)
+
     assert.doesNotMatch(await readFile(buildLog, 'utf8'), /testTourCaptureMatchesDocumentation/)
 
     assert.deepEqual(await capture(['Tour']), [])
@@ -314,7 +318,7 @@ case "$1 $2" in
   "simctl launch")
     mkdir -p "$LUMEN_CAPTURE_TEST_CONTAINER/tmp"
     printf 'ready' > "$LUMEN_CAPTURE_TEST_CONTAINER/tmp/lumen-component-capture-ready"
-    printf 'launch %s\\n' "$6" >> "$LUMEN_CAPTURE_TEST_LOG" ;;
+    printf 'launch %s\\n' "$7" >> "$LUMEN_CAPTURE_TEST_LOG" ;;
 esac
 `,
       { mode: 0o755 }

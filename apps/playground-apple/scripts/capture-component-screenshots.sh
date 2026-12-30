@@ -80,9 +80,9 @@ simulator_rebooted=false
 
 # Called only as a plain command so that `set -e` still applies inside it.
 launch_component() {
-  xcrun simctl terminate "${device_id}" "${bundle_id}" 2>/dev/null || true
+  # A single simctl invocation replaces the previous process. XCTest still needs its own stop.
   rm -f "$ready_file"
-  xcrun simctl launch "${device_id}" "${bundle_id}" --component "$1" "${appearance_arguments[@]}" --capture-ready
+  xcrun simctl launch --terminate-running-process "${device_id}" "${bundle_id}" --component "$1" "${appearance_arguments[@]}" --capture-ready
   local ready=false attempt
   for (( attempt=0; attempt<240; attempt++ )); do
     if [[ -s "$ready_file" ]]; then ready=true; break; fi

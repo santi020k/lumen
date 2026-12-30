@@ -433,8 +433,29 @@ test('the push range is verified and live checks remain outside the retry cache'
 
   assert.equal(performance, deployment + 1)
 
-  // Lighthouse stays alone: the schedule starts only after both audits.
-  assert.equal(scheduleIndex, performance + 1)
+  // Hosted Docs Performance fails most often, so the live preparation and both audits follow
+  // the workspace step and the browser installation, before every expensive native or browser step.
+  const browsers = stepIndex(['pnpm', 'exec', 'playwright', 'install', 'chromium', 'firefox', 'webkit'])
+
+  assert.equal(browsers, stepIndex(validateStep) + 1)
+
+  assert.equal(deployment, browsers + 1)
+
+  assert.equal(stepIndex(['bash', 'scripts/pre-push-rust.sh', 'preflight']), performance + 1)
+
+  for (const later of [
+    sequenceIndex(['scripts/pre-push-apple.sh', 'swift-package']),
+    sequenceIndex(motionMembers[0]),
+    stepIndex(['bash', 'scripts/pre-push-apple.sh', 'visual']),
+    scheduleIndex
+  ])
+    assert.ok(performance < later, String(later))
+
+  // Lighthouse stays alone: no step runs beside the sequential audits.
+  assert.ok(!steps[performance].includes('--schedule') && !steps[performance].includes('--parallel'))
+
+  // Only one deployment preparation, so the audits never wait for another docs build.
+  assert.equal(steps.filter(step => step.some(value => value.includes('lumen-docs exec astro build'))).length, 1)
 
   for (const mode of ['--parallel', '--sequential']) assert.ok(Object.hasOwn(groupJobs, mode), mode)
 
@@ -489,7 +510,8 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
 
   for (const required of [
     'pnpm run check:docs-performance',
-    'pnpm --filter @santi020k/lumen-dots-site run build',
+    'pnpm exec turbo run build --filter=@santi020k/lumen-dots-site',
+    'node scripts/diagnose-mobile-performance.mjs "--site=$site"',
     'pnpm run check:dots-performance'
   ])
     assert.ok(performance.includes(required), required)
@@ -1343,33 +1365,62 @@ test('the sequential group never overlaps its members', async t => {
   assert.equal(readFileSync(resolve(cwd, 'order'), 'utf8'), 'one\ntwo\n')
 })
 
-test('the performance script runs exactly one audit per mode', async t => {
+test('the performance script runs the calibrated diagnostic before one standard audit per mode', async t => {
   const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-performance-'))
 
   t.after(() => rm(cwd, { force: true, recursive: true }))
 
   const log = resolve(cwd, 'log')
 
-  await writeFile(resolve(cwd, 'pnpm'), `#!/bin/sh\necho "$*" >> "$LOG"\n`, { mode: 0o755 })
+  await writeFile(resolve(cwd, 'pnpm'), `#!/bin/sh\necho "pnpm $*" >> "$LOG"\n`, { mode: 0o755 })
+  // The diagnostic fails for the site named in FAIL_SITE.
+  await writeFile(
+    resolve(cwd, 'node'),
+    `#!/bin/sh\necho "node $*" >> "$LOG"\n[ "$2" != "--site=$FAIL_SITE" ]\n`,
+    { mode: 0o755 }
+  )
 
-  const audit = (...args) => {
+  const audit = (args, failSite = '') => {
     writeFileSync(log, '')
 
     const result = spawnSync('bash', ['scripts/pre-push-performance.sh', ...args], {
       cwd: root,
       encoding: 'utf8',
-      env: { ...process.env, LOG: log, PATH: `${cwd}${delimiter}${process.env.PATH}` }
+      env: { ...process.env, FAIL_SITE: failSite, LOG: log, PATH: `${cwd}${delimiter}${process.env.PATH}` }
     })
 
     return { ...result, calls: readFileSync(log, 'utf8').split('\n').filter(Boolean) }
   }
 
-  assert.deepEqual(audit('docs').calls, ['run check:docs-performance'])
+  const diagnose = site => `node scripts/diagnose-mobile-performance.mjs --site=${site}`
 
-  assert.deepEqual(audit('dots').calls, ['--filter @santi020k/lumen-dots-site run build', 'run check:dots-performance'])
+  assert.deepEqual(audit(['docs']).calls, [diagnose('docs'), 'pnpm run check:docs-performance'])
+
+  // Turbo restores the Dots output from the workspace build when it is fresh, so no extra build runs.
+  assert.deepEqual(audit(['dots']).calls, [
+    'pnpm exec turbo run build --filter=@santi020k/lumen-dots-site',
+    diagnose('dots'),
+    'pnpm run check:dots-performance'
+  ])
+
+  // A calibrated miss fails the mode early with both rerun commands, and never counts as a pass.
+  for (const site of ['docs', 'dots']) {
+    const failed = audit([site], site)
+
+    assert.equal(failed.status, 1, site)
+
+    assert.ok(!failed.calls.some(call => call.startsWith('pnpm run check:')), site)
+
+    assert.ok(failed.stderr.includes(`Rerun the diagnostic: ${diagnose(site)}`), failed.stderr)
+
+    assert.ok(failed.stderr.includes(`Rerun this check: bash scripts/pre-push-performance.sh ${site}`), failed.stderr)
+  }
+
+  // A miss for the other site leaves this mode's standard audit in place.
+  assert.equal(audit(['docs'], 'dots').status, 0)
 
   for (const args of [[], ['unknown'], ['docs', 'dots'], ['']]) {
-    const rejected = audit(...args)
+    const rejected = audit(args)
 
     assert.equal(rejected.status, 2, args.join(' '))
 
@@ -1671,15 +1722,20 @@ test('each web suite is a retryable step or schedule member and the legacy run s
     'scheduled web suites keep the documented order'
   )
 
-  // Motion reports right after the browsers are ready, before the other costly gates. Its checks
-  // run one at a time as one sequential group, so WebKit never shares the machine.
+  // Motion reports right after the Swift package tests, before screenshots and the schedule. Its
+  // checks run one at a time as one sequential group, so WebKit never shares the machine. The
+  // mobile audits run earlier, so they never share it either.
   const motion = stepIndex([
     ...validateStep,
     '--sequential',
     ...motionMembers.flatMap((member, index) => (index ? ['--and', ...member] : member))
   ])
 
-  assert.equal(motion, stepIndex(['pnpm', 'exec', 'playwright', 'install', 'chromium', 'firefox', 'webkit']) + 1)
+  assert.ok(motion > stepIndex(['pnpm', 'exec', 'playwright', 'install', 'chromium', 'firefox', 'webkit']))
+
+  assert.equal(motion, stepIndex([...validateStep, 'scripts/pre-push-apple.sh', 'swift-package']) + 1)
+
+  assert.ok(motion > sequenceIndex(['scripts/pre-push-performance.sh', 'docs']))
 
   assert.equal(webStep('motion'), -1, 'the hook retries each motion check on its own')
 
@@ -1697,7 +1753,6 @@ test('each web suite is a retryable step or schedule member and the legacy run s
 
   for (const later of [
     stepIndex(['bash', 'scripts/pre-push-apple.sh', 'visual']),
-    sequenceIndex(['scripts/pre-push-performance.sh', 'docs']),
     sequenceIndex(['scripts/pre-push-web.sh', 'compatibility'])
   ])
     assert.ok(motion < later, String(later))

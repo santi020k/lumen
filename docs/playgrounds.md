@@ -467,7 +467,9 @@ Hosted jobs, filtered runs and standalone commands always take fresh screenshots
 full run locally, use `bash scripts/pre-push-apple.sh captures` or
 `bash scripts/pre-push-android.sh device`.
 
-Apple CI builds the simulator products once. Each group validates the archive digest, captures
+Apple CI builds the simulator products once. Full runs spread the three XCTest interactions
+across separate groups and reserve time for iPad and iPhone navigation. Focused selections
+keep their two groups. Each group validates the archive digest, captures
 and compares its assigned views, then uploads a compact report for 14 days. The final job
 requires complete coverage of one run, revision, build and baseline. It downloads the exact
 artifact ID each successful group reported and checks the attempt for that group.

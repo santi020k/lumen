@@ -33,6 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
 
       - name: Resolve and validate version
@@ -72,6 +73,20 @@ jobs:
       # Generated sources are formatted with the workspace's Biome and checked by the GPUI PR workflow.
       - name: Validate documented version
         run: node scripts/sync-gpui-version.mjs --check
+
+      - name: Install the stable Rust toolchain
+        run: |
+          # Pinned to the toolchain that validated this release: a newer stable can add lints that
+          # would fail a rerun from the immutable release tag.
+          rustup toolchain install 1.101.0 --profile minimal --component rustfmt,clippy
+          rustup default 1.101.0
+
+      - name: Check, lint, and test the crate
+        working-directory: packages/gpui-theme
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --all-features --locked -- -D warnings
+          cargo test --all-features --locked
 
       # cargo package replaces the lumen-gpui-fonts path dependency with its crates.io release, so
       # the font crate version this commit pins must be on crates.io first. The Release workflow
@@ -116,20 +131,9 @@ jobs:
             sleep 30
           done
 
-      - name: Install the stable Rust toolchain
-        run: |
-          # Pinned to the toolchain that validated this release: a newer stable can add lints that
-          # would fail a rerun from the immutable release tag.
-          rustup toolchain install 1.101.0 --profile minimal --component rustfmt,clippy
-          rustup default 1.101.0
-
-      - name: Check, lint, test, and package the crate
+      - name: Package the crate against published dependencies
         working-directory: packages/gpui-theme
-        run: |
-          cargo fmt --check
-          cargo clippy --all-targets --all-features --locked -- -D warnings
-          cargo test --all-features --locked
-          cargo package --locked --all-features
+        run: cargo package --locked --all-features
 
   publish:
     name: Publish lumen-gpui-theme
