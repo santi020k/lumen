@@ -444,6 +444,12 @@ on a clean local push can restore verified images from the
 same branch in `.cache/lumen/native-captures/`, even after reinstalling dependencies. The log
 reports how many images it restored for each appearance.
 
+When more than 40 Apple or Android images need a live capture, the run takes them in groups of
+40 in catalog order. Each group except the last is compared on its own at the same tolerance and
+saved only if it passes and the inputs still match, so an interrupted push resumes after the last
+saved group. A group with a pixel mismatch stays unsaved until the full comparison and its
+single retake pass. Capture failures and comparator errors stop the run immediately.
+
 Only a live capture that passes comparison updates the cache. An isolated example edit invalidates
 its own images. Changes to shared native code, the catalog, toolchain or device configuration
 require fresh captures. Missing or damaged entries also run live.

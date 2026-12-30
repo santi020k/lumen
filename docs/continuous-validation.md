@@ -120,3 +120,28 @@ every run that wrote one, even when validation failed. The job fails when any at
 
 Exact-revision readiness for release pull requests is a separate report. See
 [release readiness](release-readiness.md).
+
+## Measure release time
+
+From the checkout that ran the checks, use the validation start printed by `pnpm run validate`,
+the run ID from `quality ci history --hook pre-push` and the numeric IDs from GitHub Actions.
+Select every CI run for the pushed commit and every publication run for its release, including
+any separate package workflows. Repeat `--ci` and `--publish` as needed.
+
+```sh
+pnpm run report:release-timing --validation "$start" --push "$push_id" \
+  --ci "$ci_id" --ci "$apple_id" --publish "$release_id"
+pnpm run report:release-timing --retry --push "$retry_id" --ci "$retry_ci_id"
+```
+
+The release target is strictly under two hours. A retry runs from pre-push through CI and
+must take less than 15 minutes. Include `--validation` on a retry that needed fresh validation.
+Elapsed time includes queueing and gaps between phases. Overlapping workflows count once.
+Add `--json` for the individual timings. A failed, pending or incomplete report cannot meet
+the target. A Release run that only opened a pull request does not establish publication.
+
+The report reads local records and uses `gh api` to inspect only the selected runs. It cannot
+discover omitted workflows or identify the commit for older hook records without a revision.
+Check the selected IDs against the push and release before interpreting the result. The last
+20 successful clean validations keep their commit, start and duration in the worktree's Git
+directory under `lumen/validation-times/`. These records have no effect on approvals or reuse.
