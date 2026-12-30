@@ -146,6 +146,8 @@ jobs:
         run: quality release publish
 
       - name: Verify published npm package family
+        id: family
+        shell: bash
         if: steps.publish.outcome == 'success'
         run: |
           # A companion can ship while the umbrella still points to an earlier release.
@@ -201,6 +203,8 @@ jobs:
             "${audit_args[@]}" \
             --lockfile "$release_audit_directory/package-lock.json"
 
+          # Later steps in this job reuse a record only for the same name, version, registry and revision.
+          audit_registry="$(npm config get registry)"
           jq -r '.[] | [.name, .version] | @tsv' <<<"$audit_packages" |
             while IFS=$'\t' read -r package_name package_version; do
               pnpm run check:npm-release-provenance -- \
@@ -208,6 +212,10 @@ jobs:
                 --version "$package_version" \
                 --revision "$audit_revision" \
                 --lockfile "$release_audit_directory/package-lock.json"
+              if [[ "$package_name" == "@santi020k/lumen" ]]; then
+                printf 'umbrella=%s@%s %s %s\n' \
+                  "$package_name" "$package_version" "$audit_registry" "$audit_revision" >> "$GITHUB_OUTPUT"
+              fi
             done
 
           jq -r '.[] | [.name, .version] | @tsv' <<<"$audit_packages" |
@@ -227,6 +235,7 @@ jobs:
 
       - name: Create repository version tag and GitHub Release
         env:
+          VERIFIED_UMBRELLA: ${{ steps.family.outputs.umbrella }}
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(node -p "require('./packages/lumen/package.json').version")
@@ -254,25 +263,31 @@ jobs:
             exit 1
           fi
 
-          repository_tag_audit_directory="$(mktemp -d)"
-          trap 'rm -rf "$repository_tag_audit_directory"' EXIT
+          # Reuse the family audit only when it verified this exact name, version, registry and revision.
+          registry="$(npm config get registry)"
+          if [[ "$VERIFIED_UMBRELLA" == "@santi020k/lumen@${VERSION} $registry $release_commit" ]]; then
+            echo "@santi020k/lumen@${VERSION} provenance was already verified for ${release_commit}."
+          else
+            repository_tag_audit_directory="$(mktemp -d)"
+            trap 'rm -rf "$repository_tag_audit_directory"' EXIT
 
-          (
-            cd "$repository_tag_audit_directory"
-            npm init --yes >/dev/null
-            npm install \
-              --ignore-scripts \
-              --legacy-peer-deps \
-              --no-audit \
-              --no-fund \
-              -- "@santi020k/lumen@${VERSION}"
-          )
+            (
+              cd "$repository_tag_audit_directory"
+              npm init --yes >/dev/null
+              npm install \
+                --ignore-scripts \
+                --legacy-peer-deps \
+                --no-audit \
+                --no-fund \
+                -- "@santi020k/lumen@${VERSION}"
+            )
 
-          pnpm run check:npm-release-provenance -- \
-            --package "@santi020k/lumen" \
-            --version "$VERSION" \
-            --revision "$release_commit" \
-            --lockfile "$repository_tag_audit_directory/package-lock.json"
+            pnpm run check:npm-release-provenance -- \
+              --package "@santi020k/lumen" \
+              --version "$VERSION" \
+              --revision "$release_commit" \
+              --lockfile "$repository_tag_audit_directory/package-lock.json"
+          fi
 
           if ! git ls-remote --exit-code --tags origin "refs/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
             git config user.name "github-actions[bot]"

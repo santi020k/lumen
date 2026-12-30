@@ -118,6 +118,7 @@ const swiftApiInputs = [
   ...Object.values(swiftApiBaselines),
   'scripts/check-swift-api-baseline.mjs',
   'scripts/smoke-swift-package-candidate.mjs',
+  'scripts/swift-destination-builds.mjs',
   'scripts/swift-api-products.mjs',
   'scripts/swift-api-products.test.mjs'
 ]
@@ -567,9 +568,9 @@ test('release pull requests run source checks and social-image regressions', asy
   assert.ok(shell, 'source validation must expose an executable shell block')
 
   for (const release of ['true', 'false']) {
-    for (const [nodeLine, tasks, lint] of [
-      ['22.x', ['build', 'typecheck', 'test'], release === 'true' ? ['lint'] : []],
-      ['24.x', ['build', 'test'], []]
+    for (const [nodeLine, tasks] of [
+      ['22.x', ['build', 'typecheck', 'test']],
+      ['24.x', ['build', 'test']]
     ]) {
       const result = spawnSync('bash', ['-e', '-c', `pnpm() { printf "%s\\n" "$@"; }\n${shell}`], {
         encoding: 'utf8',
@@ -578,7 +579,7 @@ test('release pull requests run source checks and social-image regressions', asy
 
       assert.equal(result.status, 0, result.stderr)
 
-      // Pawl lints from the root after the build, because typed rules read the built package declarations.
+      // Release lint runs in its own matrix, outside both Node builds.
       assert.deepEqual(result.stdout.trim().split('\n'), [
         'exec',
         'turbo',
@@ -587,11 +588,21 @@ test('release pull requests run source checks and social-image regressions', asy
         '--filter=!@santi020k/lumen-arkui',
         '--filter=!@santi020k/lumen-playground-harmony',
         ...(release === 'false' ? ['--affected'] : []),
-        '--concurrency=50%',
-        ...lint.flatMap(script => ['run', script])
+        '--concurrency=50%'
       ])
     }
   }
+
+  const lintJob = ciWorkflow.split('  release-lint:\n')[1]?.split('  build:\n')[0]
+  assert.ok(lintJob, 'CI must retain the release lint matrix')
+  assert.ok(lintJob.includes("if: needs.classify.outputs.release-pr == 'true'"))
+  assert.ok(lintJob.includes('scope: [apps, packages]'))
+  assertOrderedCommands(lintJob, 'build declarations before each scoped lint', [
+    "pnpm exec turbo run build --filter='./packages/*'",
+    `SCOPE: \${{ matrix.scope }}`,
+    'pnpm run lint "$SCOPE"'
+  ])
+  assert.ok(ciWorkflow.includes(`LINT_RESULT: \${{ needs.release-lint.result }}`))
 
   assert.match(sourceCheck, /NODE_LINE: \$\{\{ matrix\.node-version \}\}/u)
 
@@ -666,6 +677,21 @@ test('release pull requests run source checks and social-image regressions', asy
   const turbo = JSON.parse(await readFile(resolve(repositoryRoot, 'turbo.json'), 'utf8'))
 
   assert.ok(turbo.tasks.test.passThroughEnv.includes('PLAYWRIGHT_BROWSERS_PATH'))
+})
+
+test('the local Turborepo cache stays bounded and skips temporary docs builds', async () => {
+  const turbo = JSON.parse(await readFile(resolve(repositoryRoot, 'turbo.json'), 'utf8'))
+  const docsTurbo = JSON.parse(await readFile(resolve(repositoryRoot, 'apps/docs/turbo.json'), 'utf8'))
+  const docsOutputs = docsTurbo.tasks.build.outputs
+
+  assert.equal(turbo.cacheMaxAge, '7d')
+  assert.equal(turbo.cacheMaxSize, '3GB')
+  assert.ok(turbo.tasks.build.outputs.includes('dist/**'))
+  assert.ok(turbo.tasks.build.outputs.includes('.astro/**'))
+  assert.ok(docsOutputs.includes('$TURBO_EXTENDS$'))
+  assert.ok(docsOutputs.includes('.og-cache.json'))
+  assert.ok(docsOutputs.includes('!.astro/*-dist-*/**'), 'temporary preview builds stay out of the cache')
+  assert.ok(docsOutputs.includes('!.astro/lighthouse/**'), 'Lighthouse reports stay out of the cache')
 })
 
 test('pull-request compatibility checks reuse the affected build outputs', () => {
@@ -879,6 +905,8 @@ test('initial npm publication verifies the complete family before tagging', () =
     '--lockfile "$release_audit_directory/package-lock.json"',
     'pnpm run check:npm-release-provenance',
     '--revision "$audit_revision"',
+    'if [[ "$package_name" == "@santi020k/lumen" ]]',
+    '"$package_name" "$package_version" "$audit_registry" "$audit_revision" >> "$GITHUB_OUTPUT"',
     'name: Create repository version tag and GitHub Release'
   ])
 
@@ -940,6 +968,8 @@ test('initial npm publication verifies the complete family before tagging', () =
 
   assertOrderedCommands(npmWorkflow, 'recoverable repository tag', [
     `npm view "@santi020k/lumen@\${VERSION}" version`,
+    `if [[ "$VERIFIED_UMBRELLA" == "@santi020k/lumen@\${VERSION} $registry $release_commit" ]]; then`,
+    'else',
     'repository_tag_audit_directory="$(mktemp -d)"',
     'cd "$repository_tag_audit_directory"',
     'npm init --yes',
@@ -1776,6 +1806,7 @@ test('Compose instrumentation prepares an awake unlocked emulator before real Ba
 
 test('the starter refresh follows npm verification and proposes only a reviewed update', async () => {
   const workflow = await readWorkflow('astro-starter.yml')
+  assert.doesNotMatch(workflow, /task-cache-(?:path|key):/u)
   const verification = npmWorkflow.indexOf('Verify published npm package family')
   const dispatch = npmWorkflow.indexOf('gh workflow run astro-starter.yml')
 

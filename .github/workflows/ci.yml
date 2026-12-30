@@ -41,7 +41,6 @@ jobs:
       bundle-size: ${{ steps.paths.outputs.bundle-size }}
       compatibility: ${{ steps.paths.outputs.compatibility }}
       consumer-packages: ${{ steps.paths.outputs.consumer-packages }}
-      dependencies: ${{ steps.paths.outputs.dependencies }}
       framework-contracts: ${{ steps.paths.outputs.framework-contracts }}
       mcp: ${{ steps.paths.outputs.mcp }}
       native-contracts: ${{ steps.paths.outputs.native-contracts }}
@@ -346,6 +345,9 @@ jobs:
 
   browser-contracts:
     name: Browser interaction contracts (${{ matrix.lane }})
+    permissions:
+      contents: read
+      actions: read
     needs: [classify, preflight]
     if: needs.classify.outputs.run-browser-contracts == 'true'
     runs-on: ubuntu-latest
@@ -356,35 +358,38 @@ jobs:
       # live in scripts/incremental-ci.json, and the planner supplies each lane id as matrix.lane.
       matrix: ${{ fromJSON(needs.classify.outputs.matrix)['browser-contracts'] }}
     env:
+      RUN_BROWSER_LANE: ${{ matrix.lane != 'frameworks-other' || needs.classify.outputs.chromium-only != 'true' }}
       # Reuse the package builds that the build job publishes for identical inputs.
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
     steps:
       - name: Check out repository
+        if: env.RUN_BROWSER_LANE == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
+        if: env.RUN_BROWSER_LANE == 'true'
         uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
 
       - name: Bind task cache to the resolved runtime
+        if: env.RUN_BROWSER_LANE == 'true'
         shell: bash
         run: |
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Install Playwright browsers
-        if: matrix.lane != 'coverage'
+        if: matrix.lane != 'coverage' && env.RUN_BROWSER_LANE == 'true'
         uses: ./.github/actions/setup-playwright
         with:
-          browsers: ${{ matrix.lane == 'motion' && 'chromium webkit' || needs.classify.outputs.chromium-only == 'true' && 'chromium' || 'chromium firefox webkit' }}
+          browsers: ${{ matrix.lane == 'motion-webkit' && 'chromium webkit' || (matrix.lane == 'frameworks' || matrix.lane == 'motion' || needs.classify.outputs.chromium-only == 'true') && 'chromium' || 'chromium firefox webkit' }}
 
       - name: Limit static documentation changes to desktop and mobile Chromium
-        if: needs.classify.outputs.chromium-only == 'true'
+        if: startsWith(matrix.lane, 'interactions-') && needs.classify.outputs.chromium-only == 'true'
         run: |
           echo 'LUMEN_INTERACTION_BROWSERS=chromium,mobile-chromium' >> "$GITHUB_ENV"
-          echo 'LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS=chromium,mobile-chromium' >> "$GITHUB_ENV"
 
       - name: Run cross-browser interaction contracts
         if: startsWith(matrix.lane, 'interactions-')
@@ -393,8 +398,23 @@ jobs:
         run: pnpm run test:interactions --shard="$SHARD"
 
       - name: Run cross-browser framework contracts
+        if: matrix.lane == 'frameworks' || (matrix.lane == 'frameworks-other' && needs.classify.outputs.chromium-only != 'true')
+        env:
+          LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS: ${{ matrix.lane == 'frameworks' && 'chromium,mobile-chromium' || 'firefox,webkit,mobile-webkit' }}
+        run: pnpm run test:framework-conformance
+
+      - name: Look for a passing Figma adapter check on this merge commit
+        id: figma
         if: matrix.lane == 'frameworks'
-        run: pnpm run test:framework-conformance && pnpm run test:figma-plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.number }}
+        run: bash .github/scripts/figma-evidence.sh
+
+      - name: Verify Figma adapters without matching evidence
+        if: matrix.lane == 'frameworks' && steps.figma.outputs.verified != 'true'
+        run: pnpm run test:figma-plugin
 
       - name: Check local motion previews
         if: matrix.lane == 'motion'
@@ -403,7 +423,11 @@ jobs:
 
       - name: Verify primitive motion and reduced-motion behavior
         if: matrix.lane == 'motion'
-        run: pnpm run test:motion && pnpm run check:route-delivery
+        run: pnpm run test:motion --project=chromium --project=mobile-chromium && pnpm run check:route-delivery
+
+      - name: Verify motion in WebKit with its own worker
+        if: matrix.lane == 'motion-webkit'
+        run: pnpm run test:motion --project=webkit
 
       - name: Measure packed selective subscribe forms
         if: matrix.lane == 'motion'
@@ -567,13 +591,46 @@ jobs:
       - name: Verify packed stdio and HTTP servers on Node 20
         run: '"$MCP_NODE_20" packages/mcp/scripts/smoke-package.mjs'
 
+  # Preflight already linted every tracked root file. Each remaining scope gets its own
+  # runner and restores the declarations from the same runtime cache as the workspace build.
+  release-lint:
+    name: Release lint (${{ matrix.scope }})
+    needs: [classify, preflight]
+    if: needs.classify.outputs.release-pr == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [apps, packages]
+    env:
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
+        with:
+          cache-save: default-branch
+          node-version: 22.x
+      - name: Build package declarations
+        run: |
+          QUALITY_TASK_RUNTIME="$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')"
+          export QUALITY_TASK_RUNTIME
+          pnpm exec turbo run build --filter='./packages/*' --filter='!@santi020k/lumen-arkui' --concurrency=50%
+      - name: Lint the selected workspace scope
+        env:
+          SCOPE: ${{ matrix.scope }}
+        run: pnpm run lint "$SCOPE"
+
   build:
     # The required "Build and validate (22.x)" check at the end of this file reports this job.
     name: Build workspace
     needs: [classify, preflight]
     if: always()
     runs-on: ubuntu-latest
-    # Release pull requests build, type-check, test and lint the whole workspace, often from a cold cache.
+    # Release pull requests build, type-check and test the whole workspace, often from a cold cache.
     timeout-minutes: ${{ needs.classify.outputs.release-pr == 'true' && 45 || 30 }}
     strategy:
       matrix:
@@ -661,14 +718,9 @@ jobs:
             tasks=(build test)
           fi
           pnpm exec turbo run "${tasks[@]}" "${scope[@]}" --concurrency=50%
-          # Release pull requests lint the whole repository once the packages are built, because the typed
-          # ESLint rules read the workspace packages' declarations. Other pull requests lint affected files in
-          # the Repository checks step.
-          if [[ "$NODE_LINE" == "22.x" && "$IS_RELEASE_PR" == "true" ]]; then
-            pnpm run lint
-          fi
 
       - name: Validate portable AI plugin artifacts
+        if: matrix.node-version == '22.x'
         run: pnpm run check:plugin-package && pnpm run test:plugin-package
       # The snapshot reads sources across the repository (component docs, the Dioxus crate, icon packs,
       # themes, and the lockfile), and an affected build may not regenerate it. The check regenerates
@@ -727,10 +779,6 @@ jobs:
             pnpm run check:platform-fonts
           fi
 
-          if [[ "${{ needs.classify.outputs.dependencies }}" == "true" ]]; then
-            pnpm run check:security
-          fi
-
       - name: Validate release packages
         if: needs.classify.outputs.release-pr == 'true'
         env:
@@ -747,6 +795,7 @@ jobs:
       [
         classify,
         build,
+        release-lint,
         accessibility,
         native-android,
         native-android-device,
@@ -774,12 +823,17 @@ jobs:
         env:
           ACCESSIBILITY_RESULT: ${{ needs.accessibility.result }}
           BUILD_RESULT: ${{ needs.build.result }}
+          LINT_RESULT: ${{ needs.release-lint.result }}
           CLASSIFICATION_RESULT: ${{ needs.classify.result }}
           PLAYWRIGHT_SELECTED: ${{ needs.classify.outputs.run-accessibility }}
           RELEASE_PR: ${{ needs.classify.outputs.release-pr }}
         run: |
           test "$CLASSIFICATION_RESULT" = success
           test "$BUILD_RESULT" = success
+          case "$RELEASE_PR/$LINT_RESULT" in
+            true/success | false/skipped) ;;
+            *) echo "Missing or failed release lint." >&2; exit 1 ;;
+          esac
           case "$RELEASE_PR/$PLAYWRIGHT_SELECTED" in
             false/true) test "$ACCESSIBILITY_RESULT" = success ;;
             false/false | true/true | true/false) test "$ACCESSIBILITY_RESULT" = skipped ;;

@@ -67,6 +67,10 @@ case "${1:-}" in
       echo "Review and publish local baseline changes before pushing Lumen." >&2
       exit 1
     fi
+    unset LUMEN_SHARED_DOCS_OUT_DIR
+    if directory=$(node scripts/shared-docs-build.mjs dir); then
+      export LUMEN_SHARED_DOCS_OUT_DIR="$directory"
+    fi
     examples="$(node scripts/local-capture-scope.mjs visual)"
     LUMEN_VISUAL_EXAMPLES="$examples" "$gate" visual
     "$gate" framework-visual

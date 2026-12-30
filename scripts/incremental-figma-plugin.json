@@ -15,7 +15,6 @@
     ".node-version",
     ".nvmrc",
     "apps/figma-plugin/**",
-    "packages/core/**",
     "tokens/**",
     "registry/**",
     "fonts/**",
@@ -24,6 +23,8 @@
     "packages/elements/**"
   ],
   "ignore": [
+    "packages/core/src/*.test.ts",
+    "packages/core/src/**/*.test.ts",
     "docs/**",
     ".changeset/*.md",
     "apps/docs/src/pages/**",
@@ -59,6 +60,7 @@
     "scripts/pre-push.test.mjs",
     "scripts/lib/docs-performance.mjs",
     "scripts/ci-reuse-policy.test.mjs",
+    "scripts/canary-browser-matrix.mjs",
     "scripts/incremental-*.json",
     "CONTRIBUTING.md",
     "apps/docs/scripts/capture-stable-frame.mjs",

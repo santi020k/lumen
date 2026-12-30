@@ -128,14 +128,13 @@ Install the managed hooks with `quality hooks install` after cloning. Every push
 or `pnpm run pre-push` to run them without pushing, and `quality ci local --step N` to reproduce a
 failed step. Keep this list aligned with the workflows when adding a check.
 
-Right after dependency setup, the hook runs `pnpm run check:format` and `pnpm run lint:spell`. They
-need no build, so a formatting or spelling mistake fails before the Rust and Swift tests.
-`pnpm run validate` and `ci:preflight` also start with the Biome format check, and `validate:repo`
-spell-checks before the build. The full Pawl lint still runs after the build.
+The hook validates the workspace before Rust and Swift. Formatting and spelling run once
+inside validation, before the build. The full Pawl lint still runs after the build.
 
 Before the build, `validate:repo` runs up to four independent generator checks and fixture tests at
-once. It prints each step's output on completion and waits for the whole group. Any failure stops
-validation before the build. Set `LUMEN_VALIDATION_CONCURRENCY=1` to run these steps in order.
+once. After lint, it does the same for the registry, Dioxus and GPUI checks. Each group reports
+steps as they finish and waits for all of them before continuing. Packaging stays sequential.
+Set `LUMEN_VALIDATION_CONCURRENCY=1` to run these steps in order.
 Only add steps that leave the checkout unchanged and use separate fixtures. Update the reviewed
 set in `scripts/run-validation-steps.test.mjs` with each addition.
 
@@ -147,6 +146,11 @@ includes a digest of the Node.js version, platform, architecture, `NODE_OPTIONS`
 and `LUMEN_*` settings. Validation runs again when any of them differ. A new commit with a different
 tree, a checkout with local changes, or an edit made during the run always gets a full validation.
 
+For a clean checkout, motion, interactions, visual and accessibility tests share a read-only
+Astro build under `apps/docs/.astro/shared-docs`. The key includes the Git tree, Node runtime,
+public environment variables, CI mode and docs environment files. Each suite starts its own
+server. Dirty checkouts, standalone suites and deployment preparation keep separate builds.
+
 After browser installation, the hook checks motion and route delivery first. The MCP smoke
 test, web coverage, interactions, framework and Figma checks, and accessibility and recipe
 tests each have a separate step. Use `quality ci plan` to find the number for
@@ -154,7 +158,7 @@ tests each have a separate step. Use `quality ci plan` to find the number for
 
 Rust runs in three phases. The preflight checks formatting, shared code and advisories. Right
 after it, `bash scripts/pre-push-rust.sh lint` runs Clippy and the minimum Rust version checks,
-before the Swift and workspace steps. Later, `bash scripts/pre-push-rust.sh tests` runs the
+before the Swift package tests. Later, `bash scripts/pre-push-rust.sh tests` runs the
 tests, documentation, target checks, feature sizes and packaging. `crates` still runs lint and
 then tests. A failed Cargo command prints its crate, script line, exit status and a
 `(cd … && cargo …)` command to rerun it, without the environment.
@@ -324,7 +328,8 @@ too. `apps/docs/.astro-doctor-baseline.json` records the 39 findings that predat
 `set:html` on build-time markup in internal fixture pages. Remove an entry when you fix its finding
 and never add one for new code; `astro-doctor baseline prune` drops the entries that no longer match.
 
-The docs `postbuild` runs `santi-og audit`, which fails the build on social image and metadata
+After generation, docs compare social cards by content, copy changes, remove obsolete cards
+and update only pages whose image URLs changed. The docs `postbuild` runs `santi-og audit`, which fails the build on social image and metadata
 errors. Quality's `og-audit` task reports the same audit by route after `validate:repo` builds the
 docs; after a docs build, `quality check --only og-audit` runs it alone.
 
@@ -478,25 +483,31 @@ and reads the Turbo remote cache that CI populates. The deployment build is alwa
 The docs and Dots mobile audits run independently. Both must pass for `lighthouse` to pass.
 
 CI runs repository lint, workflow contracts, and dependency security before expensive builds.
+Release CI lints apps and packages in parallel after the root lint in preflight. Both scopes
+must pass. Node 22 checks the portable plugin artifacts.
 Release canaries also check version, API, and coordinated release contracts in that preflight.
 Preflight failures stop downstream jobs. Each browser shard stops at its first failed test
-and lets the other shard finish. **Re-run failed jobs** retries the failed shards on the same
-revision. All accessibility tests remain covered across two shards. Packed npm, browser,
+and lets the other shards finish. **Re-run failed jobs** retries the failed shards on the same
+revision. On a PR update, Quality matches each canary shard by its number and the original
+shard count. Retrying shard 3 of 4 still runs partition 3 of 4. Shard 1 has a separate result
+when it also covers the framework, motion and delivery checks. Manual runs include every shard.
+All accessibility tests remain covered across two CI shards or four release canary shards. Packed npm, browser,
 Compose, and packed React Native Android checks run in separate lanes after preflight.
 CI and the release canaries share some gates. For a pull request into `main`, the canary classifier
 reports the gates CI already schedules for the same paths (`ci-preflight`, `ci-compose`, and
 `ci-browser`), and the canary skips its copy of the preflight command, the Compose job, and the
 conformance, motion, route-delivery, and subscribe-form steps. Manual canary runs and pull requests
 into other branches keep every gate, and CI runs those jobs for release pull requests as well.
-CI browser contracts run as four parallel lanes: two shards of the interaction suite, the framework
-and Figma contracts, and motion with delivery measurements and web coverage. Compose library gates
+CI runs seven browser jobs. Two split the interaction suite, two split framework conformance
+between Chromium and Firefox/WebKit, two split motion between Chromium and WebKit, and one
+checks web coverage. The Chromium framework job runs the Figma adapter suite unless the Figma
+workflow already passed that step for the same PR merge commit. Compose library gates
 and emulator checks are separate jobs, because the device checks build the library from source.
 History-dependent checkouts use `fetch-depth: 0` with `filter: blob:none`, which keeps every commit
 and tag for merge-base and release checks without downloading old file contents.
 The dedicated `pnpm run test:motion` suite also runs for ordinary and release pull requests,
 covering primitive motion and reduced-motion behavior in Chromium, WebKit, and mobile Chromium.
-That lane installs only Chromium and WebKit; other interaction lanes retain Firefox coverage.
-The motion suite uses one CI worker so Linux WebKit has enough rendering capacity for real
+Each motion job uses one CI worker so Linux WebKit has enough rendering capacity for real
 animations. Other browser lanes retain their shared worker policy and parallel execution.
 Motion checks build a dedicated production docs output and serve it through Astro preview, matching
 the interaction suite instead of compiling routes during browser actions. Failed browser lanes retain
@@ -512,7 +523,8 @@ GitHub shares a cache saved from `main` with every pull request, but keeps a cac
 request private to it. The `Seed CI caches` workflow therefore saves the pnpm store, Playwright
 browsers, Compose Gradle dependencies, and Swift build directories from `main` whenever their inputs
 change, using the keys the pull request jobs compute. It also runs daily, because the browser system
-packages follow the runner image. Pull requests whose Playwright version, lockfile and Gradle files
+packages follow the runner image. The daily run also restores missing Swift caches by building
+only the targets without a cache for the current Xcode build and manifests. Pull requests whose Playwright version, lockfile and Gradle files
 match `main` then only read those caches, and Apple pull request jobs never write Swift builds. The Figma
 exports save their Gradle cache from `main` for the same reason. Keep
 the keys in both places identical; `scripts/workflow-scope.test.mjs` enforces it. Run the workflow
@@ -521,7 +533,8 @@ Workspace package tests run without a browser. The motion app's browser suite is
 script, which the motion lane of the browser contracts runs after building the preview. The accessibility
 suite runs in two shards beside the build matrix, and the release canaries skip it when CI runs it for the
 same revision. Release pull requests leave it to the canaries. The required `Build and validate (22.x)`
-check passes only when the workspace builds and the selected accessibility shards pass.
+check requires the workspace builds, both release lint jobs on release PRs and the selected
+accessibility shards.
 The matrix limits concurrent Turbo tasks to half the runner's logical CPUs because each Vitest
 suite uses two workers. `LUMEN_VITEST_MAX_WORKERS` raises that bound for a run that owns its machine,
 as the CI coverage lane does. Parallel Playwright suites use two workers locally and up to four in
@@ -561,6 +574,10 @@ retakes only the failing components in that appearance once and compares the ori
 again. A second mismatch, missing screenshot or invalid baseline fails the check. Native failure
 artifacts include the first attempt in `retry-initial`. Retrying an entire Actions job manually
 starts a new capture run.
+
+The Swift consumer check builds up to two destinations at once with separate package and
+build directories. Set `LUMEN_SWIFT_DESTINATION_JOBS=1` for sequential builds. Each widget
+reuses its platform's app build.
 
 Run `pnpm run test:visual` for documentation screenshots. It builds the dependencies and docs through
 `prepare:visual` before starting Playwright, so the server-start budget covers only the preview
@@ -689,8 +706,17 @@ or search data. The same audit checks sitemap coverage and excludes internal/noi
 Keep docs routes without a file extension or trailing slash (except `/`). `pnpm run docs:build`
 packages validated Astro output from `dist` into `cloudflare/dist` with the docs
 `prepare:cloudflare` script, using flat HTML files so Cloudflare Pages serves canonical URLs
-directly. Turbo caches only `dist`: a second copy doubled the cached build, and the remote cache
-rejected the upload. Deploy that artifact; raw directory output redirects to trailing-slash URLs.
+directly. Deploy that artifact. Raw directory output redirects to trailing-slash URLs.
+
+Turbo shares a 3 GB local cache across Git worktrees and evicts entries after seven days.
+To share artifacts with CI, use `pnpm exec turbo login` and `pnpm exec turbo link` with the
+same Vercel team as CI, or export `TURBO_TEAM` and `TURBO_TOKEN` from your secret manager.
+Keep credentials out of Git. CI hashes its runtime and `CI` flag, so local and CI builds may
+use different keys. Use `TURBO_CACHE_MAX_SIZE` to adjust local retention for your machine.
+
+Keep browser test sites, Lighthouse reports and the Cloudflare copy out of the docs build
+archive. Turbo runs `prepare:docs-assets` even on cache hits to copy tracked screenshots
+and launch media from the checkout. Astro copies them itself on a fresh build.
 Keep navigation, sitemap, structured data, and RSS links consistent.
 
 Do not publish generic announcements as guides. A guide should leave a developer able to build or
@@ -710,7 +736,9 @@ routes that exceeded their original limits and the measurements behind the updat
 Mobile Lighthouse covers the homepage, icons, Button documentation, AI guide, five starter
 layouts, and a blog post. Each route must meet its v6.1 LCP in milliseconds, rounded up. See
 `scripts/lib/docs-performance.mjs` for the measurements. Performance must reach 90, accessibility
-and SEO must reach 100, TBT must stay at or below 200 ms, and CLS at or below 0.1. These lab
+and SEO must reach 100, TBT must stay at or below 200 ms, and CLS at or below 0.1. A route that misses only performance,
+LCP or TBT must pass two consecutive fresh Lighthouse runs. The first failed confirmation ends
+that route. Passing routes run once. Each sample keeps its own report and trace. These lab
 checks do not establish field Core Web Vitals. Reports, browser traces, and DevTools logs are generated under
 `apps/docs/.astro/lighthouse` and stay out of commits. The Docs Performance workflow uploads them
 for diagnosing slow hosted runs without changing the budgets.

@@ -21,7 +21,7 @@ import {
 test('Apple checks select web visuals without compiling unrelated native platforms', () => {
   assert.deepEqual(classifyApplePaths(['packages/astro/components/Button.astro']), {
     captures: false,
-    'framework-visual': true,
+    'framework-visual': false,
     full: false,
     'react-native': false,
     reason: 'owned-inputs',
@@ -1080,4 +1080,32 @@ test('watch and phone app sources are independent while shared Swift changes kee
   assert.deepEqual(appleFeedback([watch]), { 'swift-tests': '["watch"]', captures: false })
   assert.deepEqual(appleFeedback([phone, watch]), {})
   assert.deepEqual(appleFeedback([phone, 'packages/swift/Sources/LumenUI/Theme.swift']), {})
+})
+
+test('development PRs reserve framework screenshots for the Next host and its inputs', () => {
+  for (const path of [
+    'apps/dots/src/pages/index.astro',
+    'apps/motion/src/demo.ts',
+    'tests/a11y/button.spec.ts',
+    'tests/motion/picker.spec.ts',
+    'apps/figma-plugin/src/convert.ts',
+    'examples/astro-starter/src/pages/index.astro'
+  ]) {
+    const scope = classifyApplePaths([path])
+    assert.equal(scope['framework-visual'], false, path)
+    assert.equal(scope.visual, true, path)
+    assert.equal(classifyApplePaths([path], { full: true })['framework-visual'], true, path)
+  }
+  for (const path of [
+    'apps/next-smoke/app/layout.tsx',
+    'packages/react/src/Button.tsx',
+    'packages/elements/src/index.ts',
+    'packages/lumen/styles.css',
+    'tests/frameworks/framework-visual-hosts.spec.ts',
+    'tests/visual/baselines.json',
+    'playwright.shared.config.ts',
+    'playwright.frameworks.config.ts'
+  ]) {
+    assert.equal(classifyApplePaths([path])['framework-visual'], true, path)
+  }
 })

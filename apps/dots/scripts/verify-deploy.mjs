@@ -1,13 +1,12 @@
 // Checks that the public Dots site serves the build in `dist`, then runs the bounded post-deploy checks
 // in `deploy-checks.mjs`: every page, internal link and social image. Read-only: it only sends GET requests.
 // Usage: node apps/dots/scripts/verify-deploy.mjs [--origin https://dots.santi020k.com] [--dist apps/dots/dist]
-//   [--pages-project lumen-dots] [--max-requests 800]
+//   [--pages-project lumen-dots] [--max-requests 800] [--concurrency 6]
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
-import { setTimeout as delay } from 'node:timers/promises'
+import { resolve } from 'node:path'
 
 import { checkDeployment } from './deploy-checks.mjs'
+import { planLiveBuild, waitForLiveBuild } from './live-build.mjs'
 
 const readArgument = (name, fallback) => {
   const index = process.argv.indexOf(name)
@@ -25,6 +24,7 @@ const origin = new URL(readArgument('--origin', 'https://dots.santi020k.com')).o
 const dist = resolve(readArgument('--dist', resolve(import.meta.dirname, '../dist')))
 const pagesProject = readArgument('--pages-project', '')
 const maxRequests = Number(readArgument('--max-requests', '800'))
+const concurrency = Number(readArgument('--concurrency', '6'))
 
 assert.ok(origin.startsWith('https://'), `${origin} must use HTTPS`)
 assert.ok(Number.isInteger(maxRequests) && maxRequests > 0, '--max-requests must be a positive integer')
@@ -32,89 +32,31 @@ assert.ok(
   pagesProject === '' || /^[a-z0-9-]{1,58}$/u.test(pagesProject),
   '--pages-project must be a Pages project name'
 )
+assert.ok(Number.isInteger(concurrency) && concurrency >= 1 && concurrency <= 16, '--concurrency must be 1 to 16')
+
 const attempts = 10
-const pages = ['/', '/showcase', '/studio', '/explore', '/docs', '/docs/components']
+const checks = await planLiveBuild({ dist })
 
-const localFile = path => join(dist, path === '/' ? 'index.html' : `${path.slice(1)}/index.html`)
+// Every attempt requests each planned path once, so the retries stay within attempts × checks requests.
+const live = await waitForLiveBuild(checks, {
+  origin,
+  concurrency,
+  attempts,
+  retryDelay: 6_000,
+  maxRequests: attempts * checks.length,
+  log: message => process.stdout.write(`${message}\n`)
+})
 
-// Hashed bundle names change with every source change, so matching them ties the live page to this build.
-const assetReferences = html => {
-  const references = new Set()
-  let start = html.indexOf('/_astro/')
-
-  while (start !== -1) {
-    let end = start
-
-    while (end < html.length && !'"\' )>'.includes(html[end])) end += 1
-    references.add(html.slice(start, end))
-    start = html.indexOf('/_astro/', end)
-  }
-
-  return [...references]
-}
-
-const get = async path => {
-  const response = await fetch(new URL(path, origin), {
-    headers: { 'cache-control': 'no-cache' },
-    signal: AbortSignal.timeout(15_000)
-  })
-
-  assert.equal(response.status, 200, `${path} answered ${response.status}`)
-
-  return Buffer.from(await response.arrayBuffer())
-}
-
-const verify = async () => {
-  for (const path of pages) {
-    const local = await readFile(localFile(path), 'utf8')
-    const live = (await get(path)).toString('utf8')
-    const references = assetReferences(local)
-
-    for (const reference of references) {
-      assert.ok(live.includes(reference), `${path} does not reference ${reference} from this build`)
-    }
-
-    if (path === '/') {
-      assert.ok(references.length > 0, 'The built home page references no bundled assets')
-
-      const asset = references[0]
-
-      assert.ok((await get(asset)).equals(await readFile(join(dist, asset))), `${asset} differs from this build`)
-    }
-  }
-
-  for (const file of [
-    'release.json',
-    'sitemap-index.xml',
-    'robots.txt',
-    'llms.txt',
-    'og/pages/home.webp',
-    'og/pages/studio.webp'
-  ]) {
-    const expected = await readFile(join(dist, file))
-
-    assert.ok((await get(`/${file}`)).equals(expected), `Live ${file} differs from this build`)
-  }
-}
-
-for (let attempt = 1; ; attempt += 1) {
-  try {
-    await verify()
-    process.stdout.write(`${origin} serves the build in ${dist}.\n`)
-    break
-  } catch (error) {
-    if (attempt === attempts) throw error
-
-    process.stdout.write(`Attempt ${attempt} of ${attempts}: ${error.message}. Retrying.\n`)
-    await delay(6_000)
-  }
-}
+process.stdout.write(
+  `${origin} serves the build in ${dist} (${live.requests} requests in ${live.attempts} attempts).\n`
+)
 
 // Runs once, after the retries above confirm that this build is live.
 const report = await checkDeployment({
   origin,
   dist,
   maxRequests,
+  concurrency,
   ...(pagesProject ? { pagesOrigin: `https://${pagesProject}.pages.dev` } : {})
 })
 

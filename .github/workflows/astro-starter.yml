@@ -54,8 +54,6 @@ jobs:
         with:
           node-version: 22.x
           cache-save: default-branch
-          task-cache-path: .turbo/cache
-          task-cache-key: astro-starter
 
       - name: Refresh just the two starter dependencies and verify a clean install
         working-directory: examples/astro-starter

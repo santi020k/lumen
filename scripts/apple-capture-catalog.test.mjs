@@ -457,10 +457,11 @@ test('an interaction capture that never starts restarts the GitHub Actions simul
 
     await writeFile(shellSetup, 'sleep() { :; }\n')
 
-    // Each call prints the scripted output and exits with the scripted status.
+    // Each test call prints the scripted output and exits with the scripted status.
     await writeFile(
       join(bin, 'xcodebuild'),
       `#!/usr/bin/env bash
+if [[ "$1" == -version ]]; then echo "Xcode fixture"; exit 0; fi
 count=$(( $(cat "$LUMEN_CAPTURE_TEST_COUNTER" 2>/dev/null || printf 0) + 1 ))
 printf '%s' "$count" > "$LUMEN_CAPTURE_TEST_COUNTER"
 read -r -a outcomes <<< "$LUMEN_CAPTURE_TEST_OUTCOMES"
@@ -502,7 +503,10 @@ esac
 
     const revision = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: repositoryRoot, encoding: 'utf8' }).stdout.trim()
 
-    await writeFile(join(products, 'lumen-capture-build.json'), JSON.stringify({ revision, toolchain: '' }))
+    await writeFile(
+      join(products, 'lumen-capture-build.json'),
+      JSON.stringify({ revision, toolchain: 'Xcode fixture' })
+    )
 
     const capture = async (outcomes, { githubActions = true } = {}) => {
       await writeFile(log, '')

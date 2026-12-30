@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { promisify } from 'node:util'
 
+import { canaryBrowserMatrix } from './canary-browser-matrix.mjs'
 import { classifyApplePaths, classifyCiPaths } from './classify-workflow-paths.mjs'
 
 const execute = promisify(execFile)
@@ -40,6 +41,7 @@ const jobs = async (
     stepResults = {},
     jobResults = {},
     missingStep = '',
+    missingJobs = [],
     details = false,
     jobSha = previous,
     eventName = 'pull_request'
@@ -78,20 +80,22 @@ const jobs = async (
     } else if (path.includes('/jobs?')) {
       const records = Object.entries(config.jobs).flatMap(([id, job]) => {
         const names = job.lanes ? Object.values(job.lanes).map(lane => lane.name) : [job.name ?? id].flat()
-        return names.map(name => ({
-          name,
-          head_sha: jobSha,
-          steps:
-            name === missingStep
-              ? []
-              : Object.values(job.steps ?? {}).map(step => ({
-                  name: step.name,
-                  conclusion: path.includes('/runs/2/') ? (stepResults[name] ?? 'success') : 'success'
-                })),
-          conclusion: path.includes('/runs/2/')
-            ? (jobResults[name] ?? (name === failed ? 'failure' : 'success'))
-            : 'success'
-        }))
+        return names
+          .filter(name => !missingJobs.includes(name))
+          .map(name => ({
+            name,
+            head_sha: jobSha,
+            steps:
+              name === missingStep
+                ? []
+                : Object.values(job.steps ?? {}).map(step => ({
+                    name: step.name,
+                    conclusion: path.includes('/runs/2/') ? (stepResults[name] ?? 'success') : 'success'
+                  })),
+            conclusion: path.includes('/runs/2/')
+              ? (jobResults[name] ?? (name === failed ? 'failure' : 'success'))
+              : 'success'
+          }))
       })
       response.end(JSON.stringify({ jobs: records }))
     } else if (path.endsWith(headSha)) {
@@ -404,7 +408,7 @@ test('standalone workflows only reuse on PRs with a successful plan and matching
     }
     for (const id of ids) {
       const job = workflow.split(`\n  ${id}:\n`)[1].split('\n    runs-on:')[0]
-      assert.ok(job.includes('needs: plan'))
+      assert.ok(job.includes(id === 'apple-exports' ? 'needs: [plan, web]' : 'needs: plan'))
       const selector = id.includes('-') ? `['${id}']` : `.${id}`
       assert.ok(job.includes(`needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs)${selector}`), id)
     }
@@ -596,8 +600,8 @@ test('a records follow-up reruns web, MCP and React Native consumers but keeps G
   assert.deepEqual(await jobs(paths, ref), consumers)
   // React Native imports the core root entry, so Metro bundles both modules into the captured app.
   for (const path of sources) assert.deepEqual(await jobs([path], ref), consumers, path)
-  // Unit tests and the packed consumer check run in the always-on build job.
-  assert.deepEqual(await jobs([...unitTests, 'scripts/consumer-records-browser.mjs'], ref), [])
+  assert.deepEqual(await jobs(['scripts/consumer-records-browser.mjs'], ref), [])
+  assert.deepEqual(await jobs(unitTests, ref), ['browser-contracts'])
   for (const path of docs) assert.deepEqual(await jobs([path], ref), ['accessibility', 'browser-contracts'], path)
   assert.deepEqual(await jobs(paths, ref, '', { config: gpui }), [])
   assert.deepEqual(await jobs([...paths, 'packages/core/src/index.ts'], ref), all)
@@ -611,8 +615,8 @@ test('suite edits rerun the lanes that execute them', async () => {
       selected ? plan.matrix[id].include.map(row => row.lane) : []
     )
   }
-  assert.deepEqual(await lanes('tests/motion/docs-navigation.spec.ts'), ['motion'])
-  assert.deepEqual(await lanes('tests/motion/playground-controls.ts'), ['motion', 'first', 'second'])
+  assert.deepEqual(await lanes('tests/motion/docs-navigation.spec.ts'), ['motion', 'motion-webkit'])
+  assert.deepEqual(await lanes('tests/motion/playground-controls.ts'), ['motion', 'motion-webkit', 'first', 'second'])
   assert.deepEqual(await lanes('tests/figma/bundle.spec.ts'), ['frameworks'])
   assert.deepEqual(await lanes('tests/product-workflows/consumer-improvements.spec.ts'), ['first'])
   assert.deepEqual(await lanes('tests/a11y/component-interactions.spec.ts'), [
@@ -629,11 +633,19 @@ test('matrix retries isolate failed lanes and respect shared and lane-specific i
   const browser = 'browser-contracts'
   const lanes = (result, id) => result.matrix[id].include.map(row => row.lane)
   const framework = await selected(ci, ['tests/frameworks/list-box.spec.ts'])
-  assert.deepEqual(lanes(framework, browser), ['frameworks'])
+  assert.deepEqual(lanes(framework, browser), ['frameworks', 'frameworks-other'])
   const failed = await selected(ci, ['tests/frameworks/list-box.spec.ts'], 'Browser interaction contracts (motion)')
-  assert.deepEqual(lanes(failed, browser), ['frameworks', 'motion'])
+  assert.deepEqual(lanes(failed, browser), ['frameworks', 'frameworks-other', 'motion'])
   const shared = await selected(ci, ['pnpm-lock.yaml'])
-  assert.deepEqual(lanes(shared, browser), ['interactions-1', 'interactions-2', 'frameworks', 'motion', 'coverage'])
+  assert.deepEqual(lanes(shared, browser), [
+    'interactions-1',
+    'interactions-2',
+    'frameworks',
+    'frameworks-other',
+    'motion',
+    'motion-webkit',
+    'coverage'
+  ])
   const coverage = await selected(ci, [], 'Browser interaction contracts (coverage)')
   assert.deepEqual(lanes(coverage, browser), ['coverage'])
   const watch = await selected(apple, [], 'Run Apple watch')
@@ -751,7 +763,7 @@ test('mobile retries need an actual passing measurement for each unchanged site'
   assert.deepEqual(await sites([], { labels: ['ci:full'] }), ['docs', 'dots'])
 })
 
-test('canary reuse requires every browser shard and preserves shared package checks', async () => {
+test('canary reuse preserves shared package checks and retries failed lanes', async () => {
   const config = policy('release-canary')
   const plan = (path, failed = '', options = {}) => jobs([path], 'release/v7.2.0', failed, { config, ...options })
   const allCanaries = ['browser', 'react-native-android']
@@ -759,8 +771,133 @@ test('canary reuse requires every browser shard and preserves shared package che
   assert.deepEqual(await plan('packages/core/src/index.ts'), allCanaries)
   assert.deepEqual(await plan('unknown.txt'), allCanaries)
   assert.deepEqual(await plan('apps/playground-apple/Home.swift', '', { labels: ['ci:full'] }), allCanaries)
-  for (const name of config.jobs.browser.name) {
+  for (const { name } of Object.values(config.jobs.browser.lanes)) {
     assert.deepEqual(await plan('apps/playground-apple/Home.swift', name), ['browser'])
   }
   assert.deepEqual(await plan('apps/docs/src/pages/index.astro', config.jobs['react-native-android'].name), allCanaries)
+})
+
+test('canary retries keep the original partition and require matching execution evidence', async () => {
+  const config = policy('release-canary')
+  const lanes = Object.values(config.jobs.browser.lanes)
+  const plan = async (total, paths, options = {}, ciBrowser = true) => {
+    const relevant = lanes.filter(
+      lane =>
+        lane.matrix.total === total &&
+        (lane.matrix.shard !== 1 || total !== 4 || lane.name.includes('standalone') !== ciBrowser)
+    )
+    const missingJobs = lanes.filter(lane => !relevant.includes(lane)).map(lane => lane.name)
+    const result = await jobs(paths, total === 2 ? 'feat/demo' : 'release/v7.2.0', '', {
+      config,
+      details: true,
+      missingJobs,
+      ...options
+    })
+    return canaryBrowserMatrix({
+      GITHUB_EVENT_NAME: 'pull_request',
+      CI_ACCESSIBILITY: String(total === 2),
+      CI_BROWSER: String(ciBrowser),
+      PLANNED_JOBS: JSON.stringify(result.jobs),
+      PLANNED_MATRIX: JSON.stringify(result.matrix)
+    })
+  }
+  const unrelated = ['apps/playground-apple/Home.swift']
+  for (const total of [2, 4]) {
+    const rows = Array.from({ length: total }, (_, index) => ({
+      name: `Release browser contracts (${index + 1}/${total})`,
+      shard: index + 1,
+      total
+    }))
+    assert.deepEqual(await plan(total, unrelated), [])
+    for (const row of rows) {
+      assert.deepEqual(await plan(total, unrelated, { jobResults: { [row.name]: 'failure' } }), [row])
+    }
+    assert.deepEqual(await plan(total, ['apps/docs/src/pages/index.astro']), rows)
+    assert.deepEqual(await plan(total, unrelated, { unavailable: true }), rows)
+    assert.deepEqual(await plan(total, unrelated, { labels: ['ci:full'] }), rows)
+    assert.deepEqual(await plan(total, ['unrecognized-input']), rows)
+  }
+  const standalone = 'Release browser contracts (1/4 standalone)'
+  assert.deepEqual(await plan(4, unrelated, { missingJobs: [standalone] }, false), [
+    { name: standalone, shard: 1, total: 4 }
+  ])
+  const manual = canaryBrowserMatrix({ GITHUB_EVENT_NAME: 'workflow_dispatch', PLANNED_JOBS: '{"browser":false}' })
+  assert.equal(manual[0].name, standalone)
+  assert.deepEqual(
+    manual.map(row => row.shard),
+    [1, 2, 3, 4]
+  )
+})
+
+test('core test follow-ups rerun web coverage and retain independent job results', async () => {
+  for (const path of [
+    'packages/core/src/dot-picture.test.ts',
+    'packages/core/src/data-grid-edit.test.ts',
+    'packages/core/src/nested/model.test.ts'
+  ]) {
+    assert.ok(classifyCiPaths([path]).playwright, path)
+    const selection = await jobs([path], 'release/v7.2.0', '', { details: true })
+    assert.deepEqual(
+      Object.keys(selection.jobs).filter(id => selection.jobs[id]),
+      ['browser-contracts'],
+      path
+    )
+    assert.deepEqual(
+      selection.matrix['browser-contracts'].include.map(row => row.lane),
+      ['coverage'],
+      path
+    )
+    for (const config of [gpui, dioxus, figma, policy('release-canary')]) {
+      assert.deepEqual(await jobs([path], 'release/v7.2.0', '', { config }), [], path)
+    }
+    const scope = classifyApplePaths([path])
+    for (const surface of ['swift', 'captures', 'visual', 'framework-visual', 'react-native']) {
+      assert.equal(scope[surface], false, path)
+    }
+    assert.equal(classifyApplePaths([path], { full: true }).full, true)
+  }
+  for (const config of [dioxus, figma, policy('release-canary')]) {
+    assert.deepEqual(
+      await jobs(['packages/core/src/dot-picture.ts'], 'feat/demo', '', { config }),
+      Object.keys(config.jobs).sort()
+    )
+  }
+})
+
+test('the canary action output skips an empty matrix and falls back on missing planner data', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'lumen-browser-matrix-'))
+  const output = join(folder, 'outputs')
+  const run = (planned, include) => {
+    writeFileSync(output, '')
+    const result = spawnSync(process.execPath, ['scripts/canary-browser-matrix.mjs'], {
+      env: {
+        GITHUB_EVENT_NAME: 'pull_request',
+        GITHUB_OUTPUT: output,
+        CI_ACCESSIBILITY: 'false',
+        CI_BROWSER: 'true',
+        PLANNED_JOBS: JSON.stringify({ browser: planned }),
+        PLANNED_MATRIX: JSON.stringify({ browser: { include } })
+      }
+    })
+    assert.equal(result.status, 0, result.stderr.toString())
+    const [flag, matrix] = readFileSync(output, 'utf8').trim().split('\n')
+    const rows = JSON.parse(matrix.slice('matrix='.length)).include
+    assert.equal(flag, `run=${rows.length > 0}`)
+    return rows.map(row => [row.shard, row.total])
+  }
+  try {
+    assert.deepEqual(run(false, []), [])
+    assert.deepEqual(run(true, [{ lane: 'shard-3-of-4' }]), [[3, 4]])
+    assert.deepEqual(run(true, [{ lane: 'shard-1-of-2' }]), [])
+    for (const include of [undefined, [], [{ lane: 'invalid' }]]) {
+      assert.deepEqual(run(true, include), [
+        [1, 4],
+        [2, 4],
+        [3, 4],
+        [4, 4]
+      ])
+    }
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
 })

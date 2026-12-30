@@ -9,7 +9,7 @@ const dependencyFiles =
   /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|apps\/[^/]+\/package\.json|packages\/[^/]+\/package\.json)$/u
 const swiftApiBaseline = /^registry\/swift-(?:(?:fonts|icons|phone|tokens|widget)-)?api-baseline\.json$/u
 const swiftApiTools =
-  /^scripts\/(?:check-swift-api-baseline|swift-api-products(?:\.test)?|smoke-swift-package-candidate)\.mjs$/u
+  /^scripts\/(?:check-swift-api-baseline|swift-api-products(?:\.test)?|swift-destination-builds|smoke-swift-package-candidate)\.mjs$/u
 const packedConsumer =
   /^scripts\/(?:smoke-consumer-packages|react-hook-form-consumer|starter-consumer|consumer-cli-workflows|consumer-mcp-recipes|consumer-records-browser)\.mjs$/u
 const nativeCaptureInput =
@@ -42,6 +42,9 @@ const webAppleChecks = ['visual', 'framework-visual']
  */
 const isOutsideAppleChecks = path =>
   path === 'tilde.toml' ||
+  /^packages\/core\/src\/.+\.test\.ts$/u.test(path) ||
+  path === 'scripts/canary-browser-matrix.mjs' ||
+  path === 'scripts/incremental-release-canary.json' ||
   (/^scripts\/(?:[^/]+\/)*[^/]+\.test\.mjs$/u.test(path) &&
     !/apple|swift|xcode|app-store|playground|native|phone|capture|screenshot|visual|release|workflow/u.test(path))
 
@@ -67,9 +70,10 @@ const appleScopeRules = [
   { pattern: /^(?:packages\/react-native\/|apps\/playground-react-native\/)/u, checks: ['react-native', 'visual'] },
   { pattern: /^(?:apps\/playground-(?:arkui|harmony)|packages\/arkui)\//u, checks: [] },
   {
-    pattern: /^packages\/(?:astro|dots|elements|icons-brand|lumen|react|react-hook-form|templates)\//u,
+    pattern: /^packages\/(?:elements|lumen|react)\//u,
     checks: webAppleChecks
   },
+  { pattern: /^packages\/(?:astro|dots|icons-brand|react-hook-form|templates)\//u, checks: ['visual'] },
   {
     pattern: nativeCaptureInput,
     checks: ['captures', 'visual']
@@ -77,10 +81,17 @@ const appleScopeRules = [
   { pattern: /^docs\/(?:native-components|playgrounds|ai-usage)\.md$/u, checks: ['swift'] },
   { pattern: /^(?:apps\/docs\/|docs\/|[A-Z][A-Z_]*\.md$)/u, checks: ['visual'] },
   { pattern: /^apps\/next-smoke\//u, checks: ['framework-visual'] },
+  // The framework screenshots build the Next host with React and Elements.
+  // The two visual suites share their baseline pin and Playwright settings.
+  {
+    pattern:
+      /^(?:tests\/frameworks\/|tests\/visual\/baselines\.json$|playwright(?:\.(?:frameworks|shared))?\.config\.ts$)/u,
+    checks: webAppleChecks
+  },
   {
     pattern:
       /^(?:apps\/(?:dots|figma-plugin|motion|templates)\/|examples\/astro-starter\/|figma\/|tests\/(?:a11y|editorial|figma|fixtures|frameworks|motion|product-workflows|rendered-audit|visual)\/|playwright(?:\.[^/]*)?\.config\.ts$)/u,
-    checks: webAppleChecks
+    checks: ['visual']
   },
   // The docs show the Compose and Rust packages; no Apple build compiles them.
   {
@@ -403,6 +414,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
 
   const browser = matchesAny(paths, [
     astroStarter,
+    /^scripts\/(?:canary-browser-matrix\.mjs|incremental-release-canary\.json)$/u,
     /^\.github\/workflows\/release-canary\.yml$/u,
     /^\.github\/actions\/setup-playwright\//u,
     /^apps\/(docs|dots|templates)\//u,

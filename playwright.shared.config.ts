@@ -33,5 +33,19 @@ export const resolvePlaywrightWorkers = (
   return Math.max(1, Math.min(limit, cores))
 }
 
+// Only local pre-push steps opt in. Verify the checkout again before every preview.
+export const sharedDocsPreview = (
+  port: string,
+  env: Readonly<Record<string, string | undefined>> = process.env
+): string | undefined => {
+  const directory = env.LUMEN_SHARED_DOCS_OUT_DIR
+  if (!directory) return undefined
+
+  if (!/^\.astro\/shared-docs\/[0-9a-f]{64}$/u.test(directory) || !/^\d{1,5}$/u.test(port))
+    throw new Error('Invalid shared docs preview directory or port')
+
+  return `node scripts/shared-docs-build.mjs ensure ${directory} && LUMEN_DOCS_OUT_DIR=${directory} node apps/docs/node_modules/astro/bin/astro.mjs preview --root apps/docs --ignore-lock --host 127.0.0.1 --port ${port}`
+}
+
 export const playwrightWorkers = resolvePlaywrightWorkers()
 export const docsVisualWorkers = resolvePlaywrightWorkers(process.env, availableParallelism(), 'docs-visual')

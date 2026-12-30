@@ -229,6 +229,8 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
+      # Leave a macOS slot for native capture groups on ready release PRs.
+      max-parallel: ${{ startsWith(github.head_ref, 'release/') && 1 || 2 }}
       # Pushes skip the plan and run both lanes. The planner supplies each lane id as matrix.lane.
       matrix: ${{ fromJSON(needs.plan.result == 'success' && needs.plan.outputs.matrix || '{"examples":{"include":[{"example":"showcase","lane":"showcase"},{"example":"gpui-ce","lane":"gpui-ce"}]}}').examples }}
     defaults:

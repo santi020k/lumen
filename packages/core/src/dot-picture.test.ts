@@ -50,11 +50,15 @@ test('separates nearby lights from black without filling the dark gaps', () => {
   expect(pictureSample(image.pixels, 39).x).toBe(205.5)
 })
 
-test('Afterglow follows the lit subject and clears a plain backdrop without a source file', () => {
+test('Afterglow clears a blank image and a plain backdrop without a source file', () => {
   const frame = new Uint8ClampedArray(dotImageSide ** 2 * 4)
   expect(() => sampleDotImage(frame, 'afterglow')).toThrow('no visible dots')
   frame.fill(255)
   expect(sampleDotImage(frame, 'afterglow')).toEqual(sampleDotImage(frame))
+})
+
+test('Afterglow follows the lit subject on a plain backdrop', () => {
+  const frame = new Uint8ClampedArray(dotImageSide ** 2 * 4).fill(255)
   // A grayscale oval lit from the left, with a dark ridge on the right.
   for (let y = 0; y < dotImageSide; y++) {
     for (let x = 0; x < dotImageSide; x++) {
@@ -88,8 +92,12 @@ test('Afterglow keeps a lit cutout in its silhouette and trails warm and cool sp
         const lit = 225 - 0.24 * x
         const tone = d < 70 && x > 300 ? lit * 0.25 : lit
         // Colors behind transparent pixels must never reach the result.
-        const pixel = alpha < 40 ? [hidden, 255 - hidden, hidden, alpha] : [tone, tone, tone, alpha]
-        frame.set(pixel, 4 * (y * dotImageSide + x))
+        const index = 4 * (y * dotImageSide + x)
+        const hiddenPixel = alpha < 40
+        frame[index] = hiddenPixel ? hidden : tone
+        frame[index + 1] = hiddenPixel ? 255 - hidden : tone
+        frame[index + 2] = hiddenPixel ? hidden : tone
+        frame[index + 3] = alpha
       }
     }
     return frame

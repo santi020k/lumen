@@ -250,23 +250,12 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
   const swiftPackage = sequenceIndex(['scripts/pre-push-apple.sh', 'swift-package'])
   const validate = stepIndex(validateStep)
 
-  assert.ok(validate >= 0)
-
-  assert.ok(swiftPackage < validate)
-
-  // Inexpensive formatting and spelling checks run live, after setup and before any costly test.
-  const quick = stepIndex(quickStep)
-
-  assert.ok(quick >= 0)
-
-  assert.ok(quick > stepIndex(installStep))
-
-  for (const costly of [sequenceIndex(['scripts/pre-push-rust.sh', 'preflight']), swiftPackage, validate])
-    assert.ok(quick < costly, String(costly))
+  assert.ok(validate > stepIndex(installStep))
+  assert.equal(stepIndex(quickStep), -1, 'workspace validation already checks formatting and spelling')
 
   assert.ok(validate < sequenceIndex(['scripts/pre-push-apple.sh', 'visual']))
 
-  // Rust lint reports right after the preflight, before Swift and the workspace. The Rust tests
+  // Rust lint reports right after the preflight, before Swift. The Rust tests
   // stay paired with Node compatibility, after the workspace build.
   const preflight = stepIndex(['bash', 'scripts/pre-push-rust.sh', 'preflight'])
   const rustLint = stepIndex([...validateStep, 'scripts/pre-push-rust.sh', 'lint'])
@@ -274,7 +263,7 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
 
   assert.equal(rustLint, preflight + 1)
 
-  assert.ok(rustLint < swiftPackage && swiftPackage < validate && validate < rustTests)
+  assert.ok(validate < preflight && rustLint < swiftPackage && swiftPackage < rustTests)
 
   assert.equal(sequenceIndex(['scripts/pre-push-rust.sh', 'crates']), -1, 'the hook runs each phase once')
 })
@@ -1300,6 +1289,13 @@ test('each web suite is a retryable step and the legacy run still covers all of 
     { mode: 0o755 }
   )
   await writeFile(node, `#!/bin/sh\nprintf '|node %s\\n' "$*" >> "$LOG"\n`, { mode: 0o755 })
+
+  // Keep these command-routing tests independent of real builds and checkout state.
+  await writeFile(
+    resolve(cwd, 'node'),
+    '#!/bin/sh\ncase "$*" in *shared-docs-build.mjs*) exit 1 ;; *) exit 2 ;; esac\n',
+    { mode: 0o755 }
+  )
 
   const web = (...args) => {
     writeFileSync(log, '')

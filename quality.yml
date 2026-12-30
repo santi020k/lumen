@@ -148,10 +148,6 @@ hooks:
     steps:
       - uses: stack-check
       - { name: Install the locked workspace dependencies, run: [pnpm, install, --frozen-lockfile] }
-      # Needs no build, so formatting and spelling mistakes fail before the Swift
-      # tests. The workspace validation below repeats both, so its stamp still covers every check.
-      - name: Check formatting and spelling
-        run: [sh, -ec, pnpm run check:format && pnpm run lint:spell]
       - { name: Lint GitHub Actions, uses: actionlint }
       - name: Check the release scope and change files
         command: sh
@@ -178,17 +174,17 @@ hooks:
           - scripts/generate-release-manifest.test.mjs
           - scripts/quality-impact.test.mjs
           - scripts/pre-push.test.mjs
+      - name: Validate the complete workspace or restore its validated build
+        command: node
+        args: [scripts/pre-push.mjs]
       - name: "Check Rust formatting, shared code and dependency advisories"
         run: [bash, scripts/pre-push-rust.sh, preflight]
-      # Clippy and minimum Rust versions fail fastest, so they report before the Swift and
-      # workspace checks. The Rust tests run later beside Node compatibility.
+      # Clippy and minimum Rust versions fail fastest, so they report before Swift.
+      # The Rust tests run later beside Node compatibility.
       - name: Lint Rust crates and check their minimum Rust versions
         run: [node, scripts/pre-push.mjs, scripts/pre-push-rust.sh, lint]
       - name: Run Swift package and consumer tests on macOS
         run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, swift-package]
-      - name: Validate the complete workspace or restore its validated build
-        command: node
-        args: [scripts/pre-push.mjs]
       - { name: Prepare the CI browsers, run: [pnpm, exec, playwright, install, chromium, firefox, webkit] }
       # Motion failed late on earlier release pushes, so it reports first. Each web suite below is
       # its own retryable step; `bash scripts/pre-push-web.sh` with no mode still runs all of them.
