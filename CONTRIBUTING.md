@@ -146,6 +146,17 @@ includes a digest of the Node.js version, platform, architecture, `NODE_OPTIONS`
 and `LUMEN_*` settings. Validation runs again when any of them differ. A new commit with a different
 tree, a checkout with local changes, or an edit made during the run always gets a full validation.
 
+After the build, `node scripts/validation-source-checks.mjs` runs `typecheck`, `test:validate`
+(including the web coverage thresholds), `lint`, `lint:astro` and `lint:knip` in that order, one at a
+time, and stops at the first failure. When `pnpm run validate` fails or is interrupted, a retry on
+the same clean commit in the same worktree reuses results from checks that passed. The build and every
+other step still run. Reuse needs the start marker of the current `pnpm run validate`, the same
+HEAD, tree and runtime, and a pass less than four hours old. A hit keeps the original time. The runtime
+includes the Node.js and pnpm versions, `PATH`, the installed `node_modules` state and ignored `.env`
+files. The passes stay in this worktree's Git directory, and a complete validation clears them, so
+the next validation checks everything again. CI, standalone `validate:repo` or check runs, manual
+Quality steps, local changes, untracked files, index flags and unreadable inputs always run fresh.
+
 For a clean checkout, motion, interactions, visual and accessibility tests share a read-only
 Astro build under `apps/docs/.astro/shared-docs`. The key includes the Git tree, Node runtime,
 public environment variables, CI mode and docs environment files. Each suite starts its own
@@ -202,6 +213,10 @@ A verified single-branch push can reuse a successful source check for four hours
 same worktree. Each check explains its decision. A retry may have the same push base
 or start at the last verified commit on that destination branch. A hit keeps the original
 time. Multiple refs, manual runs, failures and uncertain input identities run fresh checks.
+
+The four recipe and rendered audit suites use Turbo to restore matching package builds
+from the compatibility step. Node.js, pnpm, platform and architecture all contribute to the
+runtime key. Each suite still prepares its own fixtures and runs Playwright.
 
 The command, runtime settings, toolchain and all reviewed inputs must match. Capture checks
 also key the comparison revision and selected screens. A focused capture cannot stand in

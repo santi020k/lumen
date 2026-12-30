@@ -7,6 +7,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { lintScopes } from './lint-workspace.mjs'
+import { sourceChecks } from './validation-source-checks.mjs'
 
 const scriptPath = fileURLToPath(new URL('./check-affected-files.mjs', import.meta.url))
 
@@ -112,5 +113,6 @@ test('runs Astro Doctor through the docs script when docs templates or its setti
   )
   assert.match(docs.scripts.doctor, /--fail-on warning --baseline \.astro-doctor-baseline\.json$/u)
   assert.match(source, /run\('pnpm', \['run', 'lint:astro'\]\)/u)
-  assert.match(scripts['validate:repo'], /pnpm run lint:astro/u)
+  assert.ok(sourceChecks.includes('lint:astro'))
+  assert.ok(scripts['validate:repo'].split(' && ').includes('node scripts/validation-source-checks.mjs'))
 })

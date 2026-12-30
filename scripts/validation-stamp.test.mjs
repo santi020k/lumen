@@ -1,12 +1,24 @@
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
-import { mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { mkdir, mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
-import { beginValidation, cleanTree, isValidated, recordValidation, runtimeKey } from './lib/validation-stamp.mjs'
+import {
+  beginValidation,
+  cleanTree,
+  isValidated,
+  recordValidation,
+  runtimeKey,
+  sourceChecksDirectory,
+  validationStart
+} from './lib/validation-stamp.mjs'
+
+const stampScript = fileURLToPath(new URL('./validation-stamp.mjs', import.meta.url))
 
 const repository = async () => {
   const directory = await mkdtemp(join(tmpdir(), 'lumen-validation-stamp-'))
@@ -54,6 +66,25 @@ test('a passed validation of a clean checkout lets that exact tree reuse workspa
     commit('two')
 
     assert.equal(isValidated(directory), false)
+  } finally {
+    await rm(directory, { force: true, recursive: true })
+  }
+})
+
+test('hidden edits and an interrupted recheck cannot reuse an older full pass', async () => {
+  const { directory, git } = await repository()
+  try {
+    beginValidation(directory)
+    assert.ok(recordValidation(directory))
+    assert.equal(isValidated(directory), true)
+    git('update-index', '--assume-unchanged', 'a.txt')
+    assert.equal(isValidated(directory), false)
+    assert.equal(beginValidation(directory), undefined)
+    git('update-index', '--no-assume-unchanged', 'a.txt')
+    assert.ok(beginValidation(directory))
+    assert.equal(isValidated(directory), false)
+    assert.ok(recordValidation(directory))
+    assert.equal(isValidated(directory), true)
   } finally {
     await rm(directory, { force: true, recursive: true })
   }
@@ -149,6 +180,50 @@ test('another worktree reuses a validated tree but repeats validation for a diff
     assert.equal(isValidated(directory), false)
 
     assert.equal(isValidated(other), true)
+  } finally {
+    await rm(other, { force: true, recursive: true })
+
+    await rm(directory, { force: true, recursive: true })
+  }
+})
+
+test('a complete validation clears the partial source-check passes of its own worktree only', async () => {
+  const { directory, git } = await repository()
+  const other = `${directory}-partial`
+  const stamp = (cwd, command) => execFileSync(process.execPath, [stampScript, command], { cwd, stdio: 'ignore' })
+
+  try {
+    git('worktree', 'add', '--quiet', '-b', 'partial', other)
+
+    assert.equal(validationStart(directory), undefined)
+
+    stamp(directory, 'begin')
+
+    // The marker that the source-check runner compares with the clean tree and runtime.
+    assert.equal(validationStart(directory)?.entry, `${cleanTree(directory)} ${runtimeKey()}`)
+
+    assert.equal(validationStart(other), undefined)
+
+    assert.notEqual(sourceChecksDirectory(directory), sourceChecksDirectory(other))
+
+    await Promise.all(
+      [directory, other].map(async cwd => {
+        await mkdir(sourceChecksDirectory(cwd), { recursive: true })
+
+        await writeFile(join(sourceChecksDirectory(cwd), 'pass'), '')
+      })
+    )
+
+    stamp(directory, 'record')
+
+    assert.equal(isValidated(directory), true)
+
+    assert.equal(validationStart(directory), undefined)
+
+    assert.equal(existsSync(sourceChecksDirectory(directory)), false)
+
+    // Another worktree's unfinished validation keeps its passes.
+    assert.equal(existsSync(join(sourceChecksDirectory(other), 'pass')), true)
   } finally {
     await rm(other, { force: true, recursive: true })
 

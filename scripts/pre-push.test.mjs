@@ -25,6 +25,7 @@ import {
   memberOutcome,
   workspaceCommand
 } from './pre-push.mjs'
+import { sourceChecks } from './validation-source-checks.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const read = path => readFileSync(resolve(root, path), 'utf8')
@@ -1383,7 +1384,9 @@ test('only the coverage step of a validated clean tree reuses the coverage that 
   assert.deepEqual(executed, [coverageStep.join(' '), 'mcp'])
 
   // Validation runs the same coverage script the step runs, inside the stamped chain.
-  assert.ok(scripts['validate:repo'].split(' && ').includes('pnpm run test:validate'))
+  assert.ok(sourceChecks.includes('test:validate'))
+
+  assert.ok(scripts['validate:repo'].split(' && ').includes('node scripts/validation-source-checks.mjs'))
 
   assert.ok(scripts['test:validate'].startsWith('pnpm run test:web-coverage && '))
 
@@ -1453,6 +1456,26 @@ test('the group summary lists every member with its state, duration and rerun co
   assert.doesNotMatch(groupSummary(members, passed, 0), /Retry/u)
 })
 
+test('recipe suites restore the same package builds and still run preparation and Playwright live', () => {
+  const { scripts } = JSON.parse(read('package.json'))
+  const turbo = JSON.parse(read('turbo.json'))
+  assert.ok(turbo.globalEnv.includes('QUALITY_TASK_RUNTIME'))
+  assert.ok(turbo.tasks.build.dependsOn.includes('^build'))
+  for (const [suite, packages, prepare] of [
+    ['editorial', ['lumen', 'lumen-astro...'], 'editorial'],
+    ['product-workflows', ['lumen-astro...', 'lumen...'], 'product-workflow'],
+    ['portable-editorial', ['lumen', 'lumen-react...', 'lumen-elements...'], 'portable-editorial'],
+    ['rendered-audit', ['lumen...']]
+  ]) {
+    const filters = packages.map(name => `--filter=@santi020k/${name}`)
+    assert.deepEqual(scripts[`test:${suite}`].split(' && '), [
+      ['turbo run build', ...filters].join(' '),
+      ...(prepare ? [`node packages/lumen/scripts/prepare-${prepare}-consumer.mjs`] : []),
+      `playwright test -c playwright.${suite}.config.ts`
+    ])
+  }
+})
+
 test('each web suite is a retryable step or schedule member and the legacy run still covers all of them', async t => {
   const webStep = mode => stepIndex(['node', 'scripts/pre-push.mjs', 'scripts/pre-push-web.sh', mode])
   const members = webModes.slice(1).map(mode => scheduledIndex(['scripts/pre-push-web.sh', mode]))
@@ -1489,7 +1512,13 @@ test('each web suite is a retryable step or schedule member and the legacy run s
 
   await writeFile(
     resolve(cwd, 'pnpm'),
-    `#!/bin/sh\nprintf '%s|%s\\n' "\${MOZ_APP_DATA:+firefox}" "$*" >> "$LOG"\ncase "$*" in *dlx*) printf '%s\\n' "$STUB_NODE" ;; esac\n`,
+    `#!/bin/sh
+if [ "$*" = --version ]; then echo 12.30.1; exit; fi
+case "$*" in
+  "run test:editorial "*|"run test:portable-editorial "*|"run test:product-workflows "*|"run test:rendered-audit "*)
+    [ "$QUALITY_TASK_RUNTIME" = 'v22.23.5-12.30.1-linux/x64' ] || exit 4 ;;
+esac
+printf '%s|%s\\n' "\${MOZ_APP_DATA:+firefox}" "$*" >> "$LOG"\ncase "$*" in *dlx*) printf '%s\\n' "$STUB_NODE" ;; esac\n`,
     { mode: 0o755 }
   )
   await writeFile(node, `#!/bin/sh\nprintf '|node %s\\n' "$*" >> "$LOG"\n`, { mode: 0o755 })
@@ -1497,7 +1526,14 @@ test('each web suite is a retryable step or schedule member and the legacy run s
   // Keep these command-routing tests independent of real builds and checkout state.
   await writeFile(
     resolve(cwd, 'node'),
-    '#!/bin/sh\ncase "$*" in *shared-docs-build.mjs*) exit 1 ;; *) exit 2 ;; esac\n',
+    `#!/bin/sh
+case "$*" in
+  --version) echo v22.23.5 ;;
+  "-p process.platform"*) echo linux/x64 ;;
+  *shared-docs-build.mjs*) exit 1 ;;
+  *) exit 2 ;;
+esac
+`,
     { mode: 0o755 }
   )
 
@@ -1512,6 +1548,7 @@ test('each web suite is a retryable step or schedule member and the legacy run s
         MOZ_APP_DATA: undefined,
         LOG: log,
         STUB_NODE: node,
+        QUALITY_TASK_RUNTIME: 'unrelated-runtime',
         PATH: `${cwd}${delimiter}${process.env.PATH}`
       }
     })
