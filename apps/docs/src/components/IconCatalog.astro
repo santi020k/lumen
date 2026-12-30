@@ -226,6 +226,13 @@ const searchId = `${id}-search`
       transform 150ms ease;
   }
 
+  /* The square grid tracks size each tile even before its SVG and label are laid out. */
+  @media screen and (max-width: 720px) {
+    [data-icon-grid] button {
+      content-visibility: auto;
+    }
+  }
+
   [data-icon-grid] .ui-button__content {
     display: flex;
     width: 100%;

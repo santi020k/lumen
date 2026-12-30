@@ -176,6 +176,14 @@ const showDotPlayground = currentPath !== '/'
 </div>
 
 <style>
+  /* Reserve the mobile footer until it approaches the viewport on long documentation pages. */
+  @media screen and (max-width: 720px) {
+    .docs-site-footer[data-dot-playground] {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 82.5rem;
+    }
+  }
+
  .docs-site-footer {position:relative;isolation:isolate}
  .docs-site-footer:not([data-dot-playground]) .docs-site-footer__inner { padding-top: 3rem; }
  .docs-site-footer :global([data-play-art]) {position:absolute;inset:0;pointer-events:none;height:100%;z-index:-1}

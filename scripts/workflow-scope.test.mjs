@@ -2105,6 +2105,68 @@ test('Compose library gates and device checks run as independent jobs', async ()
   }
 })
 
+test('Compose consumer install retries once only for a missing Compose compiler plugin', async () => {
+  const device = ci.slice(ci.indexOf('\n  native-android-device:\n'), ci.indexOf('\n  browser-contracts:\n'))
+  const start = device.indexOf('          set -o pipefail\n')
+  const end = device.indexOf('\n          }\n', device.indexOf('          run_phase() {\n'))
+
+  assert.ok(start !== -1 && end > start, 'The device job must define run_phase after enabling pipefail')
+
+  const runPhase = device.slice(start, end + '\n          }'.length).replace(/^ {10}/gmu, '')
+  const directory = await mkdtemp(join(tmpdir(), 'lumen-compose-install-retry-'))
+  const stub = join(directory, 'gradlew')
+
+  await writeFile(
+    stub,
+    `#!/bin/bash
+attempt=$(( $(cat "$STUB_COUNT" 2>/dev/null || echo 0) + 1 ))
+echo "$attempt" > "$STUB_COUNT"
+IFS=, read -r -a outcomes <<< "$STUB_OUTCOMES"
+case "\${outcomes[attempt - 1]}" in
+  ok) echo 'BUILD SUCCESSFUL' ;;
+  miss) echo "> Could not resolve plugin artifact 'org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.2.0'" >&2; exit 1 ;;
+  *) echo 'BUILD FAILED' >&2; exit 3 ;;
+esac
+`,
+    { mode: 0o755 }
+  )
+
+  try {
+    const install = 'Android consumer install'
+    const captures = 'Android light component captures'
+
+    for (const [label, outcomes, status, attempts] of [
+      [install, 'ok', 0, 1],
+      [install, 'error', 3, 1],
+      [install, 'miss,ok', 0, 2],
+      [install, 'miss,miss', 1, 2],
+      [install, 'miss,error', 3, 2],
+      [captures, 'miss,ok', 1, 1]
+    ]) {
+      // GitHub runs an unspecified Linux shell as `bash -e`; the step must not rely on caller options.
+      for (const options of [['-e'], ['-euo', 'pipefail']]) {
+        const count = join(directory, crypto.randomUUID())
+        const result = spawnSync(
+          'bash',
+          [...options, '-c', `${runPhase}\nrun_phase "$PHASE" "$STUB" --flag\necho reached-end`],
+          {
+            encoding: 'utf8',
+            env: { ...process.env, PHASE: label, STUB: stub, STUB_COUNT: count, STUB_OUTCOMES: outcomes }
+          }
+        )
+        const scenario = `${label}/${outcomes}/${options.join(' ')}`
+
+        assert.equal(result.status, status, `${scenario}: ${result.stderr}`)
+        assert.equal(Number(await readFile(count, 'utf8')), attempts, scenario)
+        assert.equal(result.stdout.includes('reached-end'), status === 0, scenario)
+        assert.equal(result.stdout.includes('retrying once'), label === install && attempts === 2, scenario)
+      }
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
 test('main seeds the shared caches with the exact keys pull request jobs read', async () => {
   const seed = await readRepositoryFile('.github/workflows/ci-caches.yml')
   const keys = source => [...source.matchAll(/^ {10}key: (swift-[^\n]+)$/gmu)].map(match => match[1]).sort()

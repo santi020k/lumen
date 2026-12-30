@@ -308,12 +308,32 @@ jobs:
           "$adb" shell wm dismiss-keyguard
           "$adb" shell dumpsys power > "$RUNNER_TEMP/lumen-emulator-power.log"
 
+          # Hosted runners occasionally fail to download the Compose compiler Gradle plugin. Only the
+          # consumer install retries, once, and only for that resolution error; any other failure stops.
+          set -o pipefail
+          compose_plugin_miss="could not resolve plugin artifact 'org.jetbrains.kotlin.plugin.compose:"
           run_phase() {
             local label="$1"
             shift
             local started=$SECONDS
             echo "::group::$label"
-            "$@"
+            if [[ "$label" == 'Android consumer install' ]]; then
+              local log status=0
+              log="$(mktemp)"
+              "$@" 2>&1 | tee "$log" || status=$?
+              if (( status != 0 )) && grep -Fqi -- "$compose_plugin_miss" "$log"; then
+                echo "::warning::$label could not resolve the Compose compiler plugin; retrying once"
+                status=0
+                "$@" || status=$?
+              fi
+              rm -f "$log"
+              if (( status != 0 )); then
+                echo "::endgroup::"
+                return "$status"
+              fi
+            else
+              "$@"
+            fi
             echo "$label completed in $(( SECONDS - started )) seconds"
             echo "::endgroup::"
           }
