@@ -73,6 +73,10 @@ describe('records workspace React example', () => {
     )
     expect(source).toContain('window.history.replaceState')
     expect(source).toContain('urlRecovered: search.has(filterParam) && !parsed')
+    // A cleared filter keeps an explicit marker; only an oversized filter drops the parameter.
+    expect(source).toContain("const clearedFilterValue = 'none'")
+    expect(source).toContain('search.get(filterParam) === clearedFilterValue')
+    expect(source).toMatch(/linkOmitted\s*\?\s*null\s*:/u)
     expect(source).toContain('Remove invalid conditions')
     // The default filter nests a group and uses fixed ids for stable server markup.
     expect(source).toMatch(/createLumenFilterGroup\(\{\s*id: 'health'/u)

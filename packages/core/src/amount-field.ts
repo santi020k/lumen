@@ -19,12 +19,25 @@ const validateFractionDigits = (digits: number): void => {
   }
 }
 
-const amountFormat = (options: LumenAmountOptions) => {
-  const fractionDigits = options.fractionDigits ?? 2
-  let locale = options.locale ?? 'en-US'
+const bidiMarks = ['\u061c', '\u200e', '\u200f'] as const
 
-  validateFractionDigits(fractionDigits)
+/** Locale metadata shared by every precision; `Intl.NumberFormat` is immutable, so reuse is safe. */
+interface AmountLocaleFormat {
+  formatter: Intl.NumberFormat
+  decimal: string
+  group: string | undefined
+  minus: string
+  digits: readonly string[]
+  /** Maps every accepted display character to its ASCII draft character; separators and marks map to ''. */
+  characters: ReadonlyMap<string, string>
+}
 
+/** Bounds the metadata cache so arbitrary locale input cannot grow memory without limit. */
+const localeFormatLimit = 32
+const localeFormats = new Map<string, AmountLocaleFormat>()
+
+const createLocaleFormat = (requested: string): AmountLocaleFormat => {
+  let locale = requested
   let formatter: Intl.NumberFormat
 
   try {
@@ -40,6 +53,54 @@ const amountFormat = (options: LumenAmountOptions) => {
   const minus = formatter.formatToParts(-1).find(part => part.type === 'minusSign')?.value ?? '-'
   const digitFormatter = new Intl.NumberFormat(locale, { useGrouping: false })
   const digits = Array.from({ length: 10 }, (_, digit) => digitFormatter.format(digit))
+  const characters = new Map<string, string>(digits.map((digit, index) => [digit, String(index)]))
+
+  for (let index = 0; index < 10; index += 1) characters.set(String(index), String(index))
+
+  characters.set(decimal, '.')
+
+  characters.set(minus, '-')
+
+  characters.set('-', '-')
+
+  if (group) characters.set(group, '')
+
+  for (const mark of bidiMarks) characters.set(mark, '')
+
+  return { formatter, decimal, group, minus, digits, characters }
+}
+
+const localeFormat = (requested: string): AmountLocaleFormat => {
+  const cached = localeFormats.get(requested)
+
+  if (cached) {
+    // Refresh recency so the least recently used locale is evicted first.
+    localeFormats.delete(requested)
+
+    localeFormats.set(requested, cached)
+
+    return cached
+  }
+
+  const format = createLocaleFormat(requested)
+
+  if (localeFormats.size >= localeFormatLimit) {
+    const oldest = localeFormats.keys().next()
+
+    if (!oldest.done) localeFormats.delete(oldest.value)
+  }
+
+  localeFormats.set(requested, format)
+
+  return format
+}
+
+const amountFormat = (options: LumenAmountOptions) => {
+  const fractionDigits = options.fractionDigits ?? 2
+
+  validateFractionDigits(fractionDigits)
+
+  const { formatter, decimal, group, minus, digits } = localeFormat(options.locale ?? 'en-US')
 
   return { formatter, decimal, group, minus, digits, fractionDigits }
 }
@@ -92,26 +153,12 @@ const normalizeLeadingDecimal = (draft: string): string => {
   return draft.startsWith('-.') ? `-0${draft.slice(1)}` : draft
 }
 
-const bidiMarks = ['\u061c', '\u200e', '\u200f'] as const
-
 /** Maps every accepted display character to its ASCII draft character; separators and marks map to ''. */
-const amountCharacters = (options: LumenAmountOptions): Map<string, string> => {
-  const { decimal, group, minus, digits } = amountFormat(options)
-  const characters = new Map<string, string>(digits.map((digit, index) => [digit, String(index)]))
+const amountCharacters = (options: LumenAmountOptions): ReadonlyMap<string, string> => {
+  // Keep rejecting an invalid precision before any character is translated.
+  validateFractionDigits(options.fractionDigits ?? 2)
 
-  for (let index = 0; index < 10; index += 1) characters.set(String(index), String(index))
-
-  characters.set(decimal, '.')
-
-  characters.set(minus, '-')
-
-  characters.set('-', '-')
-
-  if (group) characters.set(group, '')
-
-  for (const mark of bidiMarks) characters.set(mark, '')
-
-  return characters
+  return localeFormat(options.locale ?? 'en-US').characters
 }
 
 const translateAmountCharacters = (source: string, options: LumenAmountOptions): string | undefined => {

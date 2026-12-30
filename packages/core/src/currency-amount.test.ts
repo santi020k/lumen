@@ -28,6 +28,21 @@ describe('currency format resolution', () => {
     expect(() => resolveLumenCurrencyFormat({ currency: 'USD', fractionDigits: 21 })).toThrow(RangeError)
     expect(resolveLumenCurrencyFormat({ currency: 'USD', locale: 'not a locale!' }).locale).toBe('en-US')
   })
+
+  it('keeps parsing results stable while the bounded metadata cache evicts locales', () => {
+    const euro = { currency: 'EUR', locale: 'de-DE', allowNegative: true }
+    const before = parseLumenCurrencyDraft('-1.234,56 €', euro)
+
+    // More locale and currency pairs than the cache holds, so the German entry is evicted and rebuilt.
+    for (let index = 0; index < 80; index += 1) {
+      parseLumenCurrencyDraft('1', { currency: index % 2 === 0 ? 'USD' : 'JPY', locale: `en-x-c${index}` })
+    }
+
+    expect(before).toBe('-1234.56')
+    expect(parseLumenCurrencyDraft('-1.234,56 €', euro)).toBe(before)
+    expect(parseLumenCurrencyDraft('1 234,56 €', { currency: 'EUR', locale: 'fr-FR' })).toBe('1234.56')
+    expect(formatLumenCurrencyDraft('-1234.5', usd)).toBe('-$1,234.5')
+  })
 })
 
 describe('currency drafts', () => {

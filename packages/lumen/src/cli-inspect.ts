@@ -81,9 +81,10 @@ const defaultUsage = (
   framework: LumenInspectFramework
 ): { example: string; importLine: string } => {
   if (framework === 'astro') {
+    // The `./components/*` export already appends `.astro`, so the specifier omits it.
     return {
       example: `<${name}>…</${name}>`,
-      importLine: `import ${name} from '@santi020k/lumen-astro/components/${name}.astro'`
+      importLine: `import ${name} from '@santi020k/lumen-astro/components/${name}'`
     }
   }
 

@@ -141,6 +141,51 @@ describe('grid cell parsing', () => {
     expect(parseLumenGridCell('5', { key: 'p', type: 'currency' })).toMatchObject({ code: 'invalid' })
   })
 
+  it('reuses number format metadata across a 2,000 by 10 currency and decimal paste', () => {
+    const original = Intl.NumberFormat
+    let constructed = 0
+
+    // Count constructions without changing what the formatter returns.
+    Object.defineProperty(Intl, 'NumberFormat', {
+      configurable: true,
+      writable: true,
+      value: new Proxy(original, {
+        construct: (target, args: ConstructorParameters<typeof Intl.NumberFormat>) => {
+          constructed += 1
+
+          return new target(...args)
+        }
+      })
+    })
+
+    const currencyColumn: LumenGridColumn = { key: 'c', type: 'currency', currency: 'USD', locale: 'en-US' }
+    const decimalColumn: LumenGridColumn = { key: 'd', type: 'decimal', locale: 'en-US', fractionDigits: 2 }
+
+    try {
+      let accepted = 0
+
+      for (let row = 0; row < 2000; row += 1) {
+        for (let cell = 0; cell < 10; cell += 1) {
+          const result =
+            cell % 2 === 0
+              ? parseLumenGridCell(`$1,${String(row % 1000).padStart(3, '0')}.5`, currencyColumn)
+              : parseLumenGridCell(`${row}.25`, decimalColumn)
+
+          if (result.ok) accepted += 1
+        }
+      }
+
+      expect(accepted).toBe(20_000)
+      // Bounded by locale and currency metadata, not by the 20,000 cells.
+      expect(constructed).toBeLessThan(50)
+      expect(parseLumenGridCell('$1,234.5', currencyColumn)).toEqual({ ok: true, value: '1234.50' })
+      expect(parseLumenGridCell('-$7', currencyColumn)).toEqual({ ok: false, code: 'rangeUnderflow' })
+      expect(parseLumenGridCell('1,234.567', decimalColumn)).toMatchObject({ code: 'precision' })
+    } finally {
+      Object.defineProperty(Intl, 'NumberFormat', { configurable: true, writable: true, value: original })
+    }
+  })
+
   it('handles empty, text, enum, boolean, date and custom rules', () => {
     expect(parseLumenGridCell('', { key: 't', required: true })).toMatchObject({ code: 'required' })
     expect(parseLumenGridCell('  ', { key: 'n', type: 'decimal' })).toEqual({ ok: true, value: null })

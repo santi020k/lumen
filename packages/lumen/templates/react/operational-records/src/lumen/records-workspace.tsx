@@ -96,6 +96,11 @@ type FilterUpdate = (update: (root: LumenFilterGroup) => LumenFilterGroup) => vo
 
 const currency = 'USD'
 const filterParam = 'filters'
+/**
+ * Marks a filter the user cleared on purpose. Serialized filters are JSON, so this value never
+ * collides with one, and a missing parameter can keep meaning "show the default view".
+ */
+const clearedFilterValue = 'none'
 const storageKey = createLumenSavedFiltersStorageKey('records-workspace')
 const plans = ['starter', 'growth', 'enterprise']
 
@@ -488,6 +493,11 @@ export const RecordsWorkspace = () => {
 
 const initialView = () => {
   const search = new URLSearchParams(window.location.search)
+
+  if (search.get(filterParam) === clearedFilterValue) {
+    return { initialFilter: createLumenFilterGroup({ id: 'root' }), urlRecovered: false }
+  }
+
   const parsed = readLumenFilterSearchParams(search, { param: filterParam })
 
   return { initialFilter: parsed ?? defaultFilter(), urlRecovered: search.has(filterParam) && !parsed }
@@ -529,11 +539,13 @@ const CustomerEditor = () => {
 
   useEffect(() => {
     const url = new URL(window.location.href)
-    const value = new URLSearchParams(filterQuery).get(filterParam)
+    // A filter without conditions keeps the cleared marker so a reload does not restore the default;
+    // an oversized filter still removes the parameter, so the link never points at an earlier filter.
+    const value = linkOmitted ? null : (new URLSearchParams(filterQuery).get(filterParam) ?? clearedFilterValue)
     if (value === null) url.searchParams.delete(filterParam)
     else url.searchParams.set(filterParam, value)
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.href)
-  }, [filterQuery])
+  }, [filterQuery, linkOmitted])
 
   const persistSaved = (next: LumenSavedFilter[]) => {
     setSaved(next)

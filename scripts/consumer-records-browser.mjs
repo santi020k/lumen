@@ -188,6 +188,22 @@ const checkRecords = async (page, url) => {
   await threshold.fill('1000')
   await warning.waitFor({ state: 'hidden' })
   assert.equal(new URL(page.url()).searchParams.get('filters'), recovered)
+
+  // A deliberately cleared filter keeps an explicit marker, so a reload does not bring the default back.
+  await page.getByRole('button', { name: 'Remove group', exact: true }).click()
+  await page.getByRole('button', { name: 'Remove', exact: true }).click()
+  await count.filter({ hasText: '6 of 6' }).waitFor()
+  await page.waitForURL(value => value.searchParams.get('filters') === 'none')
+  assert.equal(await warning.count(), 0)
+
+  await page.reload()
+  await page.getByRole('heading', { name: 'Customer records' }).waitFor()
+  await count.filter({ hasText: '6 of 6' }).waitFor()
+  const cleared = new URL(page.url())
+  assert.equal(cleared.searchParams.get('filters'), 'none')
+  assert.equal(cleared.searchParams.get('keep'), 'yes')
+  assert.equal(cleared.hash, '#records')
+  assert.equal(await page.getByText('The filter link could not be read.').count(), 0)
 }
 
 const checkFinance = async (page, url) => {

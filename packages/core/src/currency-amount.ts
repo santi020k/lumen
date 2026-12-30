@@ -63,6 +63,34 @@ const stripMarks = (value: string): string => {
   return result
 }
 
+/**
+ * Returns the cached value for `key` or creates and stores it, evicting the least recently used
+ * entry beyond `cacheLimit` so arbitrary locale or currency input cannot grow memory without limit.
+ */
+const remember = <Value>(cache: Map<string, Value>, key: string, create: () => Value): Value => {
+  const cached = cache.get(key)
+
+  if (cached !== undefined) {
+    cache.delete(key)
+
+    cache.set(key, cached)
+
+    return cached
+  }
+
+  const value = create()
+
+  if (cache.size >= cacheLimit) {
+    const oldest = cache.keys().next()
+
+    if (!oldest.done) cache.delete(oldest.value)
+  }
+
+  cache.set(key, value)
+
+  return value
+}
+
 const normalizeCurrencyCode = (currency: string): string => {
   const code = currency.trim().toUpperCase()
 
@@ -116,36 +144,29 @@ const currencySymbols = (locale: string, currency: string): string[] => {
 const baseFormat = (options: LumenCurrencyAmountOptions): Omit<LumenCurrencyFormat, 'fractionDigits'> => {
   const currency = normalizeCurrencyCode(options.currency)
   const display = options.currencyDisplay ?? 'symbol'
-  let locale = options.locale ?? 'en-US'
-  const key = `${locale}|${currency}|${display}`
-  const cached = formatCache.get(key)
+  const requested = options.locale ?? 'en-US'
 
-  if (cached) return cached
+  return remember(formatCache, `${requested}|${currency}|${display}`, () => {
+    let locale = requested
+    let formatter: Intl.NumberFormat
 
-  let formatter: Intl.NumberFormat
+    try {
+      formatter = currencyFormatter(locale, currency, display)
+    } catch {
+      locale = 'en-US'
 
-  try {
-    formatter = currencyFormatter(locale, currency, display)
-  } catch {
-    locale = 'en-US'
+      formatter = currencyFormatter(locale, currency, display)
+    }
 
-    formatter = currencyFormatter(locale, currency, display)
-  }
-
-  const format = {
-    currency,
-    locale,
-    minorUnits: formatter.resolvedOptions().maximumFractionDigits ?? 2,
-    positive: affixes(formatter, 1),
-    negative: affixes(formatter, -1),
-    symbols: currencySymbols(locale, currency)
-  }
-
-  if (formatCache.size >= cacheLimit) formatCache.clear()
-
-  formatCache.set(key, format)
-
-  return format
+    return {
+      currency,
+      locale,
+      minorUnits: formatter.resolvedOptions().maximumFractionDigits ?? 2,
+      positive: affixes(formatter, 1),
+      negative: affixes(formatter, -1),
+      symbols: currencySymbols(locale, currency)
+    }
+  })
 }
 
 /** Resolves locale fallback, minor units and display affixes for a currency. */
@@ -185,11 +206,27 @@ export const formatLumenCurrencyDraft = (draft: string, options: LumenCurrencyAm
   return `${affix.prefix}${body}${affix.suffix}`
 }
 
-const localeMinus = (locale: string): string =>
-  stripMarks(new Intl.NumberFormat(locale).formatToParts(-1).find(part => part.type === 'minusSign')?.value ?? '-')
+interface LocaleSeparators {
+  minus: string
+  group: string | undefined
+}
 
-const localeGroup = (locale: string): string | undefined =>
-  new Intl.NumberFormat(locale, { useGrouping: true }).formatToParts(1000000).find(part => part.type === 'group')?.value
+/** Minus and group separators per resolved locale, bounded like the currency format cache. */
+const separatorCache = new Map<string, LocaleSeparators>()
+
+const localeSeparators = (locale: string): LocaleSeparators =>
+  remember(separatorCache, locale, () => ({
+    minus: stripMarks(
+      new Intl.NumberFormat(locale).formatToParts(-1).find(part => part.type === 'minusSign')?.value ?? '-'
+    ),
+    group: new Intl.NumberFormat(locale, { useGrouping: true })
+      .formatToParts(1000000)
+      .find(part => part.type === 'group')?.value
+  }))
+
+const localeMinus = (locale: string): string => localeSeparators(locale).minus
+
+const localeGroup = (locale: string): string | undefined => localeSeparators(locale).group
 
 interface PeeledCurrency {
   body: string

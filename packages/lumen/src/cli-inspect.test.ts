@@ -25,6 +25,13 @@ describe('lumen inspect', () => {
     expect(report?.styling?.customProperties).toContain('--ui-button-radius')
   })
 
+  it('omits the extension from fallback Astro imports, because the package export adds it', () => {
+    const report = inspectLumenComponent('Reasoning')
+
+    expect(report?.frameworks.astro?.import).toBe("import Reasoning from '@santi020k/lumen-astro/components/Reasoning'")
+    expect(report?.frameworks.astro?.import).not.toMatch(/\.astro'$/u)
+  })
+
   it('finds components by kebab-case name and leaves unknown names undefined', () => {
     expect(inspectLumenComponent('button')?.name).toBe('Button')
     expect(inspectLumenComponent('not-a-component')).toBeUndefined()

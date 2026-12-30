@@ -56,6 +56,8 @@
 
 ### Patch Changes
 
+- Reuse number formatting settings when pasting currency and decimal values into a grid.
+
 - Honor reduced motion on a scene or its parents and omit filters that cannot be restored from a link.
 
 - Honor late button cancellations, group selection controls efficiently during form submission, and preserve decimal waffle totals and fixed slope chart limits.
