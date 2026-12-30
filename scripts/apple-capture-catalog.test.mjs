@@ -590,3 +590,16 @@ test('motion readiness accepts a small moving region but rejects blank frames an
   assert.equal(isSettled(Buffer.from(first).fill(0, 1000, 1500), first, true), false)
   assert.equal(isSettled(Buffer.from(first).fill(200, 1000, 1950), first, true), false)
 })
+
+test('frame capture treats an expired deadline after a screenshot timeout as stalled, never as stable', async () => {
+  const { captureOutcome } = await import('../apps/docs/scripts/frame-stability.mjs')
+  assert.equal(captureOutcome({ stable: 2, stalled: false, timeoutRetries: 0 }), 'stable')
+  assert.equal(captureOutcome({ stable: 2, stalled: false, timeoutRetries: 1 }), 'stable')
+  assert.equal(captureOutcome({ stable: 0, stalled: true, timeoutRetries: 2 }), 'stalled')
+  // A timeout followed by an expired deadline uses the bounded hosted recovery.
+  assert.equal(captureOutcome({ stable: 0, stalled: false, timeoutRetries: 1 }), 'stalled-deadline')
+  assert.equal(captureOutcome({ stable: 1, stalled: false, timeoutRetries: 2 }), 'stalled-deadline')
+  // Pure instability without any timeout still fails.
+  assert.equal(captureOutcome({ stable: 0, stalled: false, timeoutRetries: 0 }), 'unstable')
+  assert.equal(captureOutcome({ stable: 1, stalled: false, timeoutRetries: 0 }), 'unstable')
+})

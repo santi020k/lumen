@@ -6,7 +6,7 @@ import { promisify } from 'node:util'
 
 import sharp from 'sharp'
 
-import { hasContinuousMotion, isSettled } from './frame-stability.mjs'
+import { captureOutcome, hasContinuousMotion, isSettled } from './frame-stability.mjs'
 
 const [device, output] = process.argv.slice(2)
 // These examples animate continuously. Check layout stability on a smoothed sample
@@ -17,8 +17,8 @@ const run = promisify(execFile)
 // Hosted simulators occasionally stall a single `simctl io` call. Recover from a bounded
 // number of timeouts only; every other failure still fails the capture immediately.
 const maxTimeoutRetries = 2
-// Reserved for a screenshot call that still times out after every retry, so the caller
-// can tell a stalled simulator apart from unstable frames and other failures.
+// A screenshot timeout followed by exhausted retries or an expired frame deadline
+// signals a stalled simulator. Ordinary frame instability never requests a reboot.
 const screenshotStalledStatus = 75
 const isTimeout = error => error?.killed === true || error?.code === 'ETIMEDOUT'
 let deadline = Date.now() + 60_000
@@ -57,10 +57,16 @@ try {
     if (stable >= 2) break
     previous = content
   }
-  if (stalled) {
+  const outcome = captureOutcome({ stable, stalled, timeoutRetries })
+  if (outcome === 'stalled') {
     process.stderr.write(`simctl screenshot kept timing out for ${output} after ${maxTimeoutRetries} retries\n`)
     process.exitCode = screenshotStalledStatus
-  } else if (stable < 2) {
+  } else if (outcome === 'stalled-deadline') {
+    process.stderr.write(
+      `No stable component frame for ${output} before the deadline. Simulator stalled after a screenshot timeout.\n`
+    )
+    process.exitCode = screenshotStalledStatus
+  } else if (outcome === 'unstable') {
     throw new Error(`No stable component frame for ${output}`)
   } else {
     await rename(temporary, output)

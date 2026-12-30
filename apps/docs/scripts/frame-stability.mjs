@@ -3,6 +3,15 @@ import { basename } from 'node:path'
 const continuous = new Set(['dot-field', 'dot-status', 'dot-surface', 'spinner', 'skeleton', 'progress'])
 export const hasContinuousMotion = output => continuous.has(basename(output, '.png'))
 
+// Classifies a finished capture loop. A deadline that expires after a screenshot timeout
+// counts as a stalled simulator, so the caller can use its bounded hosted recovery.
+// Unstable frames are never accepted, and instability without a timeout still fails.
+export function captureOutcome({ stable, stalled, timeoutRetries }) {
+  if (stalled) return 'stalled'
+  if (stable >= 2) return 'stable'
+  return timeoutRetries > 0 ? 'stalled-deadline' : 'unstable'
+}
+
 export function isSettled(content, previous, animated) {
   if (!previous || previous.length !== content.length) return false
   let changed = 0
