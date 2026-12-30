@@ -5,6 +5,7 @@ import { resolve, sep } from 'node:path'
 import { replaceFileAtomically } from './atomic-write.js'
 import type { LumenDiagnosticFinding, LumenDiagnosticReport } from './integration-diagnostics.js'
 import { getMarkupStart } from './source-parsing.js'
+import { readStyleImportStatements } from './style-imports.js'
 import { terminalLine } from './terminal-output.js'
 
 type LumenDoctorFixKind = 'duplicate-stylesheet-import' | 'duplicate-runtime-mount' | 'particles-stylesheet'
@@ -84,27 +85,35 @@ const statementSpecifier = (line: string): string | undefined => {
   return trimmed.slice(start + 1, close)
 }
 
-const removeDuplicateStyleImports = (source: string): { changes: LumenDoctorFixChange[]; updated: string } => {
-  const newline = lineEnding(source)
-  const lines = source.split(newline)
+// Match only a whole, standalone line at a parser-confirmed statement offset. This
+// leaves examples, conditional imports and lines with trailing comments untouched.
+const removeDuplicateStyleImports = (
+  source: string,
+  file: string
+): { changes: LumenDoctorFixChange[]; updated: string } => {
   const seen = new Set<string>()
+  const duplicates = new Map<number, number>()
+
+  for (const statement of readStyleImportStatements(source, file)) {
+    if (!statement.editable || !statement.plain || !styleImports.includes(statement.specifier)) continue
+    if (seen.has(statement.specifier)) duplicates.set(statement.start, statement.end)
+    else seen.add(statement.specifier)
+  }
+
+  const newline = lineEnding(source)
   const changes: LumenDoctorFixChange[] = []
   const kept: string[] = []
+  let offset = 0
 
-  for (const [index, line] of lines.entries()) {
-    const specifier = statementSpecifier(line)
+  for (const [index, line] of source.split(newline).entries()) {
+    const start = offset + line.length - line.trimStart().length
+    const end = duplicates.get(start)
 
-    if (specifier && styleImports.includes(specifier)) {
-      if (seen.has(specifier)) {
-        changes.push({ before: line, line: index + 1 })
+    if (end !== undefined && end === offset + line.trimEnd().length) {
+      changes.push({ before: line, line: index + 1 })
+    } else kept.push(line)
 
-        continue
-      }
-
-      seen.add(specifier)
-    }
-
-    kept.push(line)
+    offset += line.length + newline.length
   }
 
   return { changes, updated: kept.join(newline) }
@@ -176,7 +185,7 @@ const fixers: Readonly<
     {
       applies: (finding: LumenDiagnosticFinding) => boolean
       description: string
-      edit: (source: string) => { changes: LumenDoctorFixChange[]; updated: string }
+      edit: (source: string, file: string) => { changes: LumenDoctorFixChange[]; updated: string }
     }
   >
 > = {
@@ -272,7 +281,7 @@ const planEdits = async (
     }
 
     const original = await readFile(path, 'utf8')
-    const { changes, updated } = fixer.edit(original)
+    const { changes, updated } = fixer.edit(original, item.file)
 
     if (!changes.length || updated === original) {
       skipped.push({
@@ -335,7 +344,7 @@ export const fixLumenDiagnostics = async (
 
     let updated = first.original
 
-    for (const edit of group) updated = fixers[edit.fix.kind].edit(updated).updated
+    for (const edit of group) updated = fixers[edit.fix.kind].edit(updated, edit.fix.file).updated
 
     const failure = await writeSafely({ ...first, updated }, hash(first.original))
 

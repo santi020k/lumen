@@ -20,6 +20,7 @@ import { type DeliveryVersion, getDeliveryVersion } from './delivery-version.js'
 import { findParticlesUses, type ParticlesUse } from './particles-deprecation.js'
 import { findMarkupTagEnd, getMarkupStart } from './source-parsing.js'
 import { hasComponentCss } from './style-coverage.js'
+import { readStyleImportStatements } from './style-imports.js'
 import { terminalLine } from './terminal-output.js'
 import { ts } from './typescript-runtime.js'
 import { findLumen6Removals, type Lumen6Removal, readModuleBindings } from './v6-removals.js'
@@ -1313,8 +1314,6 @@ const collectCriticalStyleFindings = (
   ]
 }
 
-const countOccurrences = (source: string, value: string): number => source.split(value).length - 1
-
 interface InternalSelectorContract {
   component?: LumenComponentName
   slot?: string
@@ -1595,7 +1594,8 @@ const collectFrameworkStyleFindings = (
     }
 
     const repeatedInFile = references.flatMap(item =>
-      countOccurrences(item.source, styleImport) > 1
+      readStyleImportStatements(item.source, item.file).filter(statement => statement.specifier === styleImport)
+        .length > 1
         ? [
             finding(
               relative(repositoryRoot, item.file),
