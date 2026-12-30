@@ -157,7 +157,16 @@ test('only reviewed component owners can invalidate a single local screenshot', 
       captureKeys(platform, appearance, catalogText, common + extra, runtime)
     const initial = keys()
     assert.equal(initial.size, 3)
-    for (const path of [other, 'apps/docs/src/pages/index.astro', image('button'), manifest])
+    for (const path of [
+      other,
+      'apps/docs/src/pages/index.astro',
+      'docs/playgrounds.md',
+      'packages/compose/CHANGELOG.md',
+      '.changeset/update.md',
+      'README.md',
+      image('button'),
+      manifest
+    ])
       assert.deepEqual(keys(blob(path)), initial, path)
     const changed = next => [...initial].filter(([name, key]) => key !== next.get(name)).map(([name]) => name)
     assert.deepEqual(changed(keys(blob(isolated))), [slug])

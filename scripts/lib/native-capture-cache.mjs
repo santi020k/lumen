@@ -1,5 +1,6 @@
 // Cache raw device pixels only. Each appearance still goes through the full comparator.
 // Only the live captures in a successful comparison can create or refresh entries.
+// Entries stay valid until their capture inputs change, even across dependency reinstalls.
 import { createHash, randomUUID } from 'node:crypto'
 import {
   closeSync,
@@ -19,17 +20,14 @@ import { isDeepStrictEqual } from 'node:util'
 
 import { captureInputs } from './native-capture-inputs.mjs'
 
-export const maxAge = 4 * 60 * 60 * 1000
 export const sidecarName = '.lumen-capture-cache.json'
 const defaults = {
-  cacheRoot: resolve(import.meta.dirname, '../../node_modules/.cache/lumen/native-captures'),
+  cacheRoot: resolve(import.meta.dirname, '../../.cache/lumen/native-captures'),
   captureInputs,
-  log: message => process.stderr.write(`Native capture cache: ${message}\n`),
-  now: Date.now
+  log: message => process.stderr.write(`Native capture cache: ${message}\n`)
 }
 const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 const png = bytes => bytes && bytes.length > signature.length && bytes.subarray(0, signature.length).equals(signature)
-const fresh = (time, now) => Number.isSafeInteger(time) && time <= now && now - time < maxAge
 const digest = data => createHash('sha256').update(data).digest('hex')
 const stat = path => lstatSync(path, { throwIfNoEntry: false })
 
@@ -66,25 +64,20 @@ function directory({ cacheRoot, platform, appearance }, create = false) {
 }
 
 // One atomic entry per catalog slot bounds disk usage across commits. Protect the
-// timestamp and identity along with the PNG so damaged metadata also forces a miss.
+// identity along with the PNG so damaged metadata also forces a miss.
 export function encodeEntry({ bytes, ...header }) {
   const payload = Buffer.concat([Buffer.from(`${JSON.stringify(header)}\n`), bytes])
   return Buffer.concat([Buffer.from(`${digest(payload)}\n`), payload])
 }
 
-function decodeEntry(data, expected, now) {
+function decodeEntry(data, expected) {
   if (data?.[64] !== 10 || digest(data.subarray(65)) !== data.toString('ascii', 0, 64)) return
   const end = data.subarray(0, 2048).indexOf(10, 65)
   if (end < 0) return
   try {
     const header = JSON.parse(data.toString('utf8', 65, end))
     const bytes = data.subarray(end + 1)
-    if (
-      fresh(header.savedAt, now) &&
-      Object.entries(expected).every(([name, value]) => header[name] === value) &&
-      png(bytes)
-    )
-      return { bytes, savedAt: header.savedAt }
+    if (Object.entries(expected).every(([name, value]) => header[name] === value) && png(bytes)) return bytes
   } catch {
     // A malformed header invalidates this image alone.
   }
@@ -99,48 +92,10 @@ function plan(options) {
   return { platform, appearance, head: inputs.head, keys }
 }
 
-// A unique clock shared by the two appearances and their parent job. An unreadable
-// clock prevents saving a job pass. If it cannot be created, run the devices live.
-const clockPath = (root, id) => join(root, `${id}.time`)
-const readTime = path => Number(readRegular(path, 32)?.toString('utf8'))
-
-export async function withCaptureTime([script, mode], env, execute, root = defaults.cacheRoot) {
-  const device =
-    (script === 'scripts/pre-push-apple.sh' && mode === 'captures') ||
-    (script === 'scripts/pre-push-android.sh' && mode === 'device')
-  if (!device || env.LUMEN_SCHEDULED_CAPTURES !== '1' || env.QUALITY_HOOK !== 'pre-push') return execute(env)
-  const id = randomUUID()
-  const file = clockPath(root, id)
-  try {
-    mkdirSync(root, { recursive: true })
-    if (!stat(root).isDirectory()) return execute(env)
-    writeAtomic(file, String(Date.now()))
-  } catch {
-    return execute(env)
-  }
-  try {
-    return await execute({ ...env, LUMEN_CAPTURE_RUN: id }, () => readTime(file))
-  } finally {
-    try {
-      rmSync(file, { force: true })
-    } catch {
-      defaults.log('could not remove the temporary capture clock')
-    }
-  }
-}
-
-function limitPassTime(root, id, oldest) {
-  if (!/^[0-9a-f-]{36}$/u.test(id)) throw new Error('Invalid capture run')
-  const file = clockPath(root, id)
-  const time = readTime(file)
-  if (!Number.isSafeInteger(time)) throw new Error('Missing job time')
-  writeAtomic(file, String(Math.min(time, oldest)))
-}
-
 // The shell needs only "all", "none" or the missing slugs in catalog order.
 export function restoreCaptures(overrides) {
   const options = { ...defaults, ...overrides }
-  const { appearance, platform, output, log, now } = options
+  const { appearance, platform, output, log } = options
   const restored = []
   const missing = []
   try {
@@ -154,21 +109,16 @@ export function restoreCaptures(overrides) {
       return 'all'
     }
     const folder = directory(options)
-    const createdAt = now()
-    let oldest = createdAt
     for (const [slug, key] of snapshot.keys) {
       const destination = join(output, `${slug}.png`)
       if (stat(destination)) throw new Error(`Existing capture for ${slug}`)
-      const hit =
-        folder && decodeEntry(readRegular(join(folder, `${slug}.bin`)), { platform, appearance, slug, key }, createdAt)
+      const hit = folder && decodeEntry(readRegular(join(folder, `${slug}.bin`)), { platform, appearance, slug, key })
       if (hit) {
-        oldest = Math.min(oldest, hit.savedAt)
-        writeAtomic(destination, hit.bytes)
+        writeAtomic(destination, hit)
         restored.push(slug)
       } else missing.push(slug)
     }
-    if (restored.length && options.runId) limitPassTime(options.cacheRoot, options.runId, oldest)
-    writeAtomic(sidecar, JSON.stringify({ snapshot, createdAt, restored }))
+    writeAtomic(sidecar, JSON.stringify({ snapshot, restored }))
     log(`restored ${restored.length} of ${snapshot.keys.length} ${platform} ${appearance} captures`)
     if (!restored.length) return 'all'
     return missing.length ? missing.join(',') : 'none'
@@ -181,17 +131,16 @@ export function restoreCaptures(overrides) {
 
 export function saveCaptures(overrides) {
   const options = { ...defaults, ...overrides }
-  const { appearance, platform, output, log, now } = options
+  const { appearance, platform, output, log } = options
   try {
     if (!stat(output)?.isDirectory()) return 0
     const sidecar = join(output, sidecarName)
     const data = readRegular(sidecar, 1024 * 1024)
     if (!data) return 0
     rmSync(sidecar)
-    const { snapshot, createdAt, restored } = JSON.parse(data.toString('utf8'))
-    const savedAt = now()
-    if (!fresh(createdAt, savedAt) || !snapshot || !isDeepStrictEqual(snapshot, plan(options))) {
-      log(`skipping ${platform} ${appearance} save because the run expired or its inputs changed`)
+    const { snapshot, restored } = JSON.parse(data.toString('utf8'))
+    if (!snapshot || !Array.isArray(restored) || !isDeepStrictEqual(snapshot, plan(options))) {
+      log(`skipping ${platform} ${appearance} save because its inputs changed`)
       return 0
     }
     const hits = new Set(restored)
@@ -206,7 +155,7 @@ export function saveCaptures(overrides) {
     for (const [slug, key] of live) {
       const bytes = readRegular(join(output, `${slug}.png`))
       if (!png(bytes)) throw new Error(`Invalid PNG for ${slug}`)
-      writeAtomic(join(folder, `${slug}.bin`), encodeEntry({ platform, appearance, slug, key, savedAt, bytes }))
+      writeAtomic(join(folder, `${slug}.bin`), encodeEntry({ platform, appearance, slug, key, bytes }))
     }
     log(`stored ${live.length} live ${platform} ${appearance} captures`)
     return live.length
@@ -228,7 +177,7 @@ export function main(argv, { stdout = process.stdout, stderr = process.stderr } 
     stderr.write('Usage: native-capture-cache.mjs <restore|save> <apple|android> <light|dark> <absolute output>\n')
     return 2
   }
-  const options = { appearance, output, platform, runId: process.env.LUMEN_CAPTURE_RUN }
+  const options = { appearance, output, platform }
   if (command === 'restore') stdout.write(restoreCaptures(options))
   else saveCaptures(options)
   return 0

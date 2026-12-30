@@ -44,10 +44,11 @@ const independent = [
 // Hosted workflow plans, web consumer fixtures and release prose cannot change the
 // local playground binaries. Keep the local hook, its configuration and scripts keyed.
 const independentFiles = new Set([
+  'AGENTS.md',
   'CONTRIBUTING.md',
+  'README.md',
+  'SECURITY.md',
   'quality-readiness.json',
-  'packages/core/CHANGELOG.md',
-  'packages/lumen/CHANGELOG.md',
   'apps/docs/src/data/native-component-captures.json',
   '.github/scripts/figma-evidence.sh',
   'scripts/consumer-records-browser.mjs'
@@ -75,6 +76,8 @@ export function captureKeys(platform, appearance, catalog, tree, runtime) {
     // Links, submodules or unrecognized modes may hide dependencies. Take live screenshots.
     if (!/^100(?:644|755) blob [a-f0-9]+\t/u.test(entry)) return
     const path = entry.slice(entry.indexOf('\t') + 1)
+    if (/^(?:docs\/.+\.md|\.changeset\/[^/]+\.md|(?:apps|packages)\/[^/]+\/(?:README|CHANGELOG)\.md)$/u.test(path))
+      continue
     if (independentFiles.has(path) || /^scripts\/(?:[^/]+\.test\.mjs|incremental-[a-z-]+\.json)$/u.test(path)) continue
     if (independent.some(prefix => path.startsWith(prefix)) || unrelated.some(prefix => path.startsWith(prefix)))
       continue
@@ -180,7 +183,7 @@ export function captureInputs(
     // The UDID is random on each run. The device model and configuration are in the
     // tracked launch scripts. The selected OS build and capture settings are keyed here.
     const settings = Object.keys(env)
-      .filter(name => name.startsWith('LUMEN_') && name !== 'LUMEN_SIMULATOR_UDID' && name !== 'LUMEN_CAPTURE_RUN')
+      .filter(name => name.startsWith('LUMEN_') && name !== 'LUMEN_SIMULATOR_UDID')
       .sort()
       .map(name => [name, env[name]])
     const catalog = readFileSync(

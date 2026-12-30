@@ -70,7 +70,7 @@ elif [[ -n $selected_components ]]; then
 fi
 tolerance=0.12
 cache=false
-if [[ ${QUALITY_HOOK:-} == pre-push && ${LUMEN_SCHEDULED_CAPTURES:-} == 1 && -n ${LUMEN_CAPTURE_RUN:-} &&
+if [[ ${QUALITY_HOOK:-} == pre-push && ${LUMEN_SCHEDULED_CAPTURES:-} == 1 &&
       -z ${GITHUB_ACTIONS:-} && -z ${CI_XCODE_CLOUD:-} && $# == 1 &&
       $platform != react-native && -z $slugs && -z ${LUMEN_CAPTURE_COMPONENTS:-} ]]; then
   cache=true

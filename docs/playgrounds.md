@@ -438,12 +438,14 @@ images. Failed runs leave evidence under `test-results/` or, for scheduled local
 and highlighted difference. A large local difference in a 40-pixel tile or a change in aspect ratio
 also appears in the log for review. The existing whole-image tolerance determines the visual pass.
 
-When a full Apple or Android comparison runs during a clean local push, it can reuse individual
-PNGs from the same branch for four hours. The log reports how many images it restored for each
-appearance. Only a live capture that passed comparison populates
-`node_modules/.cache/lumen/native-captures/`. Reading an image never renews its timestamp.
-An isolated example edit invalidates its own images. Changes to shared native code, the catalog,
-toolchain or device configuration require fresh captures. Missing or damaged entries also run live.
+The four-hour retry window applies to a whole job's result. Individual Apple and Android PNGs
+have no time limit. On a clean local push, a full comparison can reuse verified images from the
+same branch in `.cache/lumen/native-captures/`, even after reinstalling dependencies. The log
+reports how many images it restored for each appearance.
+
+Only a live capture that passes comparison updates the cache. An isolated example edit invalidates
+its own images. Changes to shared native code, the catalog, toolchain or device configuration
+require fresh captures. Missing or damaged entries also run live.
 Every required image is compared with the current gallery and a pixel mismatch still gets one live
 retake. Device navigation and Android instrumentation keep their own checks.
 

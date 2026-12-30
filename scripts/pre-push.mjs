@@ -2,7 +2,6 @@ import { spawn, spawnSync } from 'node:child_process'
 import { fstatSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-import { withCaptureTime } from './lib/native-capture-cache.mjs'
 import { parallelChecks } from './lib/parallel-hooks.mjs'
 import { runPushStep } from './lib/push-retry.mjs'
 import { memberCommand, platformJobs, platformPlan, scheduleEnvironment } from './lib/push-schedule.mjs'
@@ -173,18 +172,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const { members, jobs, options, env } = group(args[0], args.slice(1))
     const record = pushRecord()
     process.exitCode = await runGroup(members, jobs, options, (member, started) =>
-      withCaptureTime(member, env, (childEnv, passTime) =>
-        runPushStep(
-          process.cwd(),
-          member,
-          process.env,
-          () => {
-            started()
-            return liveCheck(member, validated, () => runMember(member, childEnv))
-          },
-          record,
-          passTime
-        )
+      runPushStep(
+        process.cwd(),
+        member,
+        process.env,
+        () => {
+          started()
+          return liveCheck(member, validated, () => runMember(member, env))
+        },
+        record
       )
     )
   } else if (args.length) {

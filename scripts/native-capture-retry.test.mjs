@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  symlinkSync,
+  unlinkSync,
+  utimesSync,
+  writeFileSync
+} from 'node:fs'
 import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join, resolve } from 'node:path'
@@ -9,13 +18,10 @@ import test from 'node:test'
 import {
   main as cacheMain,
   encodeEntry,
-  maxAge,
   restoreCaptures,
   saveCaptures,
-  sidecarName,
-  withCaptureTime
+  sidecarName
 } from './lib/native-capture-cache.mjs'
-import { cachedCheck } from './lib/parallel-hooks.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const helper = 'scripts/native-capture-retry.sh'
@@ -273,14 +279,19 @@ const cacheCatalog = ['button', 'date-picker', 'card']
 const pngBytes = text =>
   Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from(text)])
 const sha = text => createHash('sha256').update(text).digest('hex')
-const savedAt = path => JSON.parse(readFileSync(path).toString('utf8').split('\n')[1]).savedAt
+// The PNG that an entry would restore: everything after the digest and header lines.
+const pixels = path => {
+  const data = readFileSync(path)
+  return data.subarray(data.indexOf(10, 65) + 1)
+}
+const weeksAgo = new Date(Date.now() - 6 * 7 * 24 * 60 * 60 * 1000)
 
-// Each run gets its own output directory; the cache folder, inputs and clock are shared and injectable.
+// Each run gets its own output directory; the cache folder and inputs are shared and injectable.
 const cacheFixture = async t => {
   const base = await mkdtemp(join(tmpdir(), 'lumen-capture-cache-'))
   t.after(() => rm(base, { force: true, recursive: true }))
   const cacheRoot = join(base, 'cache')
-  const state = { clock: 1_800_000_000_000, eligible: true, head: 'a'.repeat(40), keys: {} }
+  const state = { eligible: true, head: 'a'.repeat(40), keys: {} }
   let runs = 0
   const run = (extra = {}) => {
     runs += 1
@@ -292,7 +303,6 @@ const cacheFixture = async t => {
           ? { head: state.head, keys: new Map(cacheCatalog.map(slug => [slug, state.keys[slug] ?? sha(slug)])) }
           : undefined,
       log: () => undefined,
-      now: () => state.clock,
       output: join(base, `run-${runs}`),
       platform: 'apple',
       ...extra
@@ -314,16 +324,15 @@ const cacheFixture = async t => {
 }
 
 test('an empty cache captures everything, then a later run restores every live PNG', async t => {
-  const { capture, entry, run, state } = await cacheFixture(t)
+  const { capture, entry, run } = await cacheFixture(t)
   const first = run()
   assert.equal(restoreCaptures(first), 'all')
   assert.ok(existsSync(join(first.output, sidecarName)))
   capture(first, cacheCatalog)
   assert.equal(saveCaptures(first), 3)
   assert.equal(existsSync(join(first.output, sidecarName)), false)
-  assert.equal(savedAt(entry('card')), state.clock)
+  assert.deepEqual(pixels(entry('card')), pngBytes('live card'))
 
-  state.clock += 1000
   const second = run()
   assert.equal(restoreCaptures(second), 'none')
   for (const slug of cacheCatalog)
@@ -333,8 +342,6 @@ test('an empty cache captures everything, then a later run restores every live P
 test('changed keys leave only those slugs to capture, in catalog order, and save only them', async t => {
   const { capture, entry, run, seed, state } = await cacheFixture(t)
   await seed()
-  const seededAt = state.clock
-  state.clock += 1000
   state.keys = { button: sha('changed button'), card: sha('changed card') }
   const settings = run()
   assert.equal(restoreCaptures(settings), 'button,card')
@@ -342,35 +349,62 @@ test('changed keys leave only those slugs to capture, in catalog order, and save
   assert.deepEqual(readFileSync(join(settings.output, 'date-picker.png')), pngBytes('live date-picker'))
   capture(settings, ['button', 'card'], 'second')
   assert.equal(saveCaptures(settings), 2)
-  assert.equal(savedAt(entry('button')), state.clock)
-  assert.equal(savedAt(entry('date-picker')), seededAt)
+  assert.deepEqual(pixels(entry('button')), pngBytes('second button'))
+  assert.deepEqual(pixels(entry('date-picker')), pngBytes('live date-picker'))
 })
 
-test('a restored entry is never refreshed and expires four hours after its live capture', async t => {
-  const { entry, run, seed, state } = await cacheFixture(t)
+test('entries weeks old still restore, stay untouched by reuse and give way only to changed inputs', async t => {
+  const { capture, entry, run, seed, state } = await cacheFixture(t)
   await seed()
-  const before = readFileSync(entry('button'))
-  state.clock += maxAge - 1
-  const hit = run()
-  assert.equal(restoreCaptures(hit), 'none')
-  assert.equal(saveCaptures(hit), 0)
-  assert.deepEqual(readFileSync(entry('button')), before)
-  state.clock += 1
-  assert.equal(restoreCaptures(run()), 'all')
+  // Even a legacy savedAt field must have no effect on reuse.
+  writeFileSync(
+    entry('card'),
+    encodeEntry({
+      appearance: 'light',
+      bytes: pngBytes('old card'),
+      key: sha('card'),
+      platform: 'apple',
+      savedAt: weeksAgo.getTime(),
+      slug: 'card'
+    })
+  )
+  for (const slug of cacheCatalog) utimesSync(entry(slug), weeksAgo, weeksAgo)
+  const before = Object.fromEntries(
+    cacheCatalog.map(slug => [slug, { bytes: readFileSync(entry(slug)), stat: statSync(entry(slug)) }])
+  )
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const hit = run()
+    assert.equal(restoreCaptures(hit), 'none')
+    assert.deepEqual(readFileSync(join(hit.output, 'card.png')), pngBytes('old card'))
+    assert.equal(saveCaptures(hit), 0)
+  }
+  for (const slug of cacheCatalog) {
+    const now = statSync(entry(slug))
+    assert.deepEqual(readFileSync(entry(slug)), before[slug].bytes, slug)
+    assert.equal(now.ino, before[slug].stat.ino, slug)
+    assert.equal(now.mtimeMs, before[slug].stat.mtimeMs, slug)
+  }
+
+  state.keys = { card: sha('changed card') }
+  const changed = run()
+  assert.equal(restoreCaptures(changed), 'card')
+  capture(changed, ['card'], 'fresh')
+  assert.equal(saveCaptures(changed), 1)
+  assert.deepEqual(pixels(entry('card')), pngBytes('fresh card'))
+  assert.deepEqual(readFileSync(entry('button')), before.button.bytes)
 })
 
-test('corrupt, foreign, future, missing or symlinked entries are captured again', async t => {
-  const { cacheRoot, entry, run, seed, state } = await cacheFixture(t)
+test('corrupt, foreign, missing or symlinked entries are captured again', async t => {
+  const { cacheRoot, entry, run, seed } = await cacheFixture(t)
   const rewrite = fields => path =>
     writeFileSync(
       path,
       encodeEntry({
         appearance: 'light',
         bytes: pngBytes('other'),
-        head: state.head,
         key: sha('card'),
         platform: 'apple',
-        savedAt: state.clock,
         slug: 'card',
         ...fields
       })
@@ -381,14 +415,12 @@ test('corrupt, foreign, future, missing or symlinked entries are captured again'
       bytes[bytes.length - 1] ^= 1
       writeFileSync(path, bytes)
     },
-    future: rewrite({ savedAt: state.clock + 1 }),
-    malformed: path => writeFileSync(path, 'broken\n{not json\n'),
-    timestamp: path => {
+    header: path => {
       const bytes = readFileSync(path)
-      const offset = bytes.indexOf(String(state.clock))
-      bytes[offset] = 48
+      bytes[bytes.indexOf(sha('card'))] ^= 1
       writeFileSync(path, bytes)
     },
+    malformed: path => writeFileSync(path, 'broken\n{not json\n'),
     missing: path => unlinkSync(path),
     'not a PNG': rewrite({ bytes: Buffer.from('plain text') }),
     symlink: path => {
@@ -417,7 +449,7 @@ test('corrupt, foreign, future, missing or symlinked entries are captured again'
   assert.equal(restoreCaptures(run()), 'all')
 })
 
-test('save stores nothing without a matching, fresh plan and every live PNG', async t => {
+test('save stores nothing without a matching plan and every live PNG', async t => {
   const { cacheRoot, capture, run, state } = await cacheFixture(t)
   const attempt = (change, slugs = cacheCatalog) => {
     const settings = run()
@@ -446,11 +478,13 @@ test('save stores nothing without a matching, fresh plan and every live PNG', as
       state.eligible = true
     }
   })
-  attempt(() => {
-    state.clock += maxAge
-  })
   attempt(settings => unlinkSync(join(settings.output, sidecarName)))
   attempt(settings => writeFileSync(join(settings.output, sidecarName), '{"version":1}'))
+  attempt(settings => {
+    const sidecar = join(settings.output, sidecarName)
+    const { snapshot } = JSON.parse(readFileSync(sidecar, 'utf8'))
+    writeFileSync(sidecar, JSON.stringify({ snapshot }))
+  })
   attempt(() => undefined, ['button', 'card'])
   assert.equal(existsSync(cacheRoot), false)
 
@@ -489,9 +523,8 @@ test('a run that never saves, or inputs that are ineligible or fail, leave the c
 })
 
 test('restore refuses an output that already holds catalog PNGs and writes nothing there', async t => {
-  const { run, seed, state } = await cacheFixture(t)
+  const { run, seed } = await cacheFixture(t)
   await seed()
-  state.clock += 1
   const settings = run()
   mkdirSync(settings.output)
   writeFileSync(join(settings.output, 'card.png'), 'stale')
@@ -502,9 +535,8 @@ test('restore refuses an output that already holds catalog PNGs and writes nothi
 })
 
 test('platforms and appearances never share entries', async t => {
-  const { entry, run, seed, state } = await cacheFixture(t)
+  const { entry, run, seed } = await cacheFixture(t)
   await seed()
-  state.clock += 1
   assert.equal(restoreCaptures(run({ platform: 'android' })), 'all')
   assert.equal(restoreCaptures(run({ appearance: 'dark' })), 'all')
   assert.equal(existsSync(entry('card', 'android')), false)
@@ -512,20 +544,18 @@ test('platforms and appearances never share entries', async t => {
 })
 
 test('a successful retake of a restored PNG replaces that entry with the live capture', async t => {
-  const { entry, run, seed, state } = await cacheFixture(t)
+  const { entry, run, seed } = await cacheFixture(t)
   await seed()
-  const seededAt = state.clock
-  state.clock += 1000
+  const button = readFileSync(entry('button'))
   const settings = run()
   assert.equal(restoreCaptures(settings), 'none')
   mkdirSync(join(settings.output, 'retry-initial'))
   writeFileSync(join(settings.output, 'retry-initial', 'card.png'), readFileSync(join(settings.output, 'card.png')))
   writeFileSync(join(settings.output, 'card.png'), pngBytes('retaken card'))
   assert.equal(saveCaptures(settings), 1)
-  assert.equal(savedAt(entry('card')), state.clock)
-  assert.equal(savedAt(entry('button')), seededAt)
+  assert.deepEqual(pixels(entry('card')), pngBytes('retaken card'))
+  assert.deepEqual(readFileSync(entry('button')), button)
 
-  state.clock += 1
   const next = run()
   assert.equal(restoreCaptures(next), 'none')
   assert.deepEqual(readFileSync(join(next.output, 'card.png')), pngBytes('retaken card'))
@@ -542,36 +572,6 @@ test('the cache command rejects unsupported arguments before reading inputs', ()
     ['save', 'apple', 'light', '/tmp/out', 'extra']
   ])
     assert.equal(cacheMain(argv, { stderr: sink, stdout: sink }), 2, argv.join(' '))
-})
-
-test('the parent job cannot turn an almost expired image into four more hours of reuse', async t => {
-  const { cacheRoot, run, seed, state } = await cacheFixture(t)
-  state.clock = Date.now() - maxAge + 60_000
-  await seed()
-  const oldest = state.clock
-  state.clock = Date.now()
-  const args = ['scripts/pre-push-apple.sh', 'captures']
-  const env = { QUALITY_HOOK: 'pre-push', LUMEN_SCHEDULED_CAPTURES: '1' }
-  const settings = { args, directory: cacheRoot, identity: () => ({ head: state.head, key: 'key' }), maxAge }
-  await withCaptureTime(
-    args,
-    env,
-    (child, passTime) =>
-      cachedCheck({ ...settings, passTime }, () => {
-        assert.equal(restoreCaptures(run({ runId: child.LUMEN_CAPTURE_RUN })), 'none')
-        assert.equal(passTime(), oldest)
-        return 0
-      }),
-    cacheRoot
-  )
-  assert.equal(
-    cachedCheck(settings, () => 1),
-    0
-  )
-  assert.equal(
-    cachedCheck({ ...settings, maxAge: maxAge - 120_000 }, () => 1),
-    1
-  )
 })
 
 test('scheduled captures reuse pixels, still compare both full appearances and save only successful runs', async t => {
@@ -612,8 +612,9 @@ done
     )
 
     const scheduled = (changes = {}, plan = [{ result: 'require' }, { result: 'require' }]) =>
-      withCaptureTime(
-        [`scripts/pre-push-${platform}.sh`, platform === 'apple' ? 'captures' : 'device'],
+      run(
+        [platform],
+        plan,
         {
           QUALITY_HOOK: 'pre-push',
           LUMEN_SCHEDULED_CAPTURES: '1',
@@ -621,23 +622,27 @@ done
           GITHUB_ACTIONS: '',
           CI_XCODE_CLOUD: '',
           LUMEN_CAPTURE_DARK: '',
-          LUMEN_CAPTURE_RUN: '',
           ...changes
         },
-        child => run([platform], plan, child, verify),
-        join(cwd, 'node_modules/.cache/lumen/native-captures')
+        verify
       )
-    const cold = await scheduled()
+    const cold = scheduled()
     assert.equal(cold.status, 0, cold.stderr)
     assert.equal(cold.captures.length, 2)
-    const warm = await scheduled()
+    // Simulate another push weeks later in the same checkout.
+    for (const appearance of ['light', 'dark'])
+      for (const slug of cacheCatalog) {
+        const file = join(cwd, '.cache/lumen/native-captures', platform, appearance, `${slug}.bin`)
+        utimesSync(file, weeksAgo, weeksAgo)
+      }
+    const warm = scheduled()
     assert.equal(warm.status, 0, warm.stderr)
     assert.deepEqual(warm.captures, [])
     const changed = { STUB_CHANGED: '1' }
-    const failure = await scheduled(changed, [{ result: 'hard' }])
+    const failure = scheduled(changed, [{ result: 'hard' }])
     assert.notEqual(failure.status, 0)
     assert.deepEqual(failure.captures, ['captured Date picker'])
-    const partial = await scheduled(changed)
+    const partial = scheduled(changed)
     assert.equal(partial.status, 0, partial.stderr)
     assert.deepEqual(partial.captures, ['captured Date picker', 'captured Date picker'])
     for (const result of [warm, partial]) {
@@ -648,7 +653,7 @@ done
       assert.ok(result.compares.every(call => !call.args.some(arg => arg.startsWith('--components='))))
     }
     for (const manual of [{ QUALITY_HOOK: '' }, { GITHUB_ACTIONS: 'true' }]) {
-      const fresh = await scheduled({ ...changed, ...manual })
+      const fresh = scheduled({ ...changed, ...manual })
       assert.equal(fresh.status, 0, fresh.stderr)
       assert.equal(fresh.captures.length, 2)
     }
