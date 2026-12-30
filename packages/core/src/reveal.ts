@@ -29,15 +29,17 @@ type RevealReach =
     }
   | { readonly by: 'none' }
 
+/** Reading bounds inside a skipped content-visibility subtree forces its layout. */
+const isInSkippedContent = (root: HTMLElement): boolean =>
+  typeof root.checkVisibility === 'function' && !root.checkVisibility({ contentVisibilityAuto: true })
+
 /**
  * How a reveal can reach its threshold, or `undefined` while its bounds can't be read yet (an empty
  * box or a skipped content-visibility subtree), so the check runs again once the observers report
  * rendered geometry.
  */
 const readRevealReach = (root: HTMLElement, view: Window, threshold: number): RevealReach | undefined => {
-  // Reading bounds inside a skipped content-visibility subtree forces its layout.
-  if (typeof root.checkVisibility === 'function' && !root.checkVisibility({ contentVisibilityAuto: true }))
-    return undefined
+  if (isInSkippedContent(root)) return undefined
 
   const rectangle = root.getBoundingClientRect()
 
@@ -107,7 +109,8 @@ const shouldShowImmediately = (root: HTMLElement, media: MediaQueryList | null):
 
   const view = root.ownerDocument.defaultView
 
-  if (!view) return false
+  // Skipped content is offscreen, so the group still enters, without forcing its layout here.
+  if (!view || isInSkippedContent(root)) return false
 
   const bounds = root.getBoundingClientRect()
 

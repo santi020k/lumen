@@ -229,6 +229,74 @@ test('refreshes visible tab-panel cues before the next animation frame', () => {
   expect(frames.size).toBe(0)
 })
 
+const skippable = (cue: ReturnType<typeof fixture>) => {
+  const state = { reads: 0, skipped: true }
+
+  Object.defineProperties(cue.viewport, {
+    checkVisibility: {
+      configurable: true,
+      value: (options: CheckVisibilityOptions) => {
+        expect(options.contentVisibilityAuto).toBe(true)
+
+        return !state.skipped
+      }
+    },
+    clientWidth: {
+      configurable: true,
+      get: () => {
+        state.reads += 1
+
+        return cue.size.width
+      }
+    }
+  })
+
+  return state
+}
+
+test('waits for the observer before measuring a skipped scroll region', () => {
+  const cue = fixture()
+  const state = skippable(cue)
+
+  initScrollCues(document)
+  refreshScrollCues(document)
+  fonts.dispatchEvent(new Event('loadingdone'))
+  expect(state.reads).toBe(0)
+  expect(cue.message.hidden).toBe(true)
+  expect(cue.viewport.getAttribute('aria-describedby')).toBe('author-note')
+
+  state.skipped = false
+  observers[0]?.update()
+  flushFrame()
+  expect(state.reads).toBe(1)
+  expect(cue.message.hidden).toBe(false)
+  expect(cue.viewport.getAttribute('aria-describedby')).toBe(`author-note ${cue.message.id}`)
+
+  // Skipped again: the settled cue and every description stay as they were.
+  state.skipped = true
+  cue.size.content = 100
+  refreshScrollCues(document)
+  fonts.dispatchEvent(new Event('loadingdone'))
+  expect(state.reads).toBe(1)
+  expect(cue.message.hidden).toBe(false)
+  expect(cue.viewport.getAttribute('aria-describedby')).toBe(`author-note ${cue.message.id}`)
+})
+
+test('measures skipped content directly when ResizeObserver is unavailable', () => {
+  vi.stubGlobal('ResizeObserver', undefined)
+
+  try {
+    const cue = fixture()
+    const state = skippable(cue)
+
+    initScrollCues(document)
+    expect(state.reads).toBe(1)
+    expect(cue.message.hidden).toBe(false)
+  } finally {
+    vi.stubGlobal('ResizeObserver', MockResizeObserver)
+  }
+})
+
 test('observes font completion once per document and releases it on navigation', () => {
   const addListener = vi.spyOn(fonts, 'addEventListener')
   const removeListener = vi.spyOn(fonts, 'removeEventListener')

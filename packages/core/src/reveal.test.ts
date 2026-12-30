@@ -280,10 +280,14 @@ test('unreachable tall groups stay visible without lowering the requested thresh
   expect(root.dataset.uiRevealThreshold).toBe('0.8')
 })
 
-test('defers bounds reads inside skipped content and checks the threshold when it renders', () => {
+test.each([
+  ['an ordinary reveal', false],
+  ['a reveal group', true]
+])('defers bounds reads inside skipped content for %s and checks the threshold when it renders', (_label, group) => {
   const parent = document.createElement('div')
   const root = fixture(4000)
 
+  if (group) root.dataset.uiRevealGroup = ''
   document.body.append(parent)
   parent.append(root)
   parent.style.overflowY = 'hidden'
