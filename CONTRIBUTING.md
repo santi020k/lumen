@@ -180,7 +180,7 @@ Other web suites still require the exact revision. Review the lists in `scripts/
 `scripts/pre-push.test.mjs` when adding cross-platform dependencies.
 
 Dependency setup, release checks, Rust advisory checks, visual baseline comparison, deployment
-preparation and performance budgets run on every push. GitHub still runs its full selected checks.
+preparation and live audits run on every push. GitHub evaluates reuse independently.
 
 - Install the pinned Quality and pnpm versions and the workspace dependencies. The hook installs
   matching Playwright browsers and caches the pinned Rust audit utility in the user cache. It
@@ -398,8 +398,8 @@ Dioxus, GPUI and Figma each plan once per PR run before scheduling their indepen
 The Rust crate jobs still regenerate and package on every run. Compatibility checks, examples
 and platform builds can reuse results. Changes to mirrored GPUI sources also select GPUI CE.
 Figma packages the current revision only after the gate verifies both native exports. Pushes and
-manual runs require fresh exports. Lighthouse supplies revision-specific readiness evidence and
-runs whenever selected. Security checks keep their existing triggers.
+manual runs require fresh exports. The Lighthouse gate requires both site decisions to succeed.
+A skipped measurement cannot establish a new baseline. Security checks keep their existing triggers.
 
 Run `pnpm run test:release-workflows` for local replay fixtures. See
 [release readiness](docs/release-readiness.md) for parity and evidence checks and
