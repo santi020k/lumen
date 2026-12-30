@@ -216,10 +216,12 @@ Retry the push to reevaluate all checks. The helper in
 `scripts/lib/parallel-hooks.mjs` comes from Quality's `quality hooks parallel-helper`
 command. Lumen also keys the exact files excluded from source checks.
 
-The local target is under two hours for a full release check and under 10 minutes for an incremental push.
-Measure elapsed time with `quality ci history` and the schedule summary. A new tree still
-requires workspace validation. A slow check or a changed input can take a retry over budget.
-There is no time-based exemption.
+The targets are under two hours for a full release from validation through publication, under
+10 minutes for an incremental local push and under 15 minutes for a retry through CI.
+[Measure release time](docs/continuous-validation.md#measure-release-time) with
+`pnpm run report:release-timing`. Use `quality ci history` and the schedule summary to find
+slow local checks. A new tree still requires workspace validation. A slow check or a changed
+input can take a retry over budget. There is no time-based exemption.
 
 A verified single-branch push can reuse a successful source check across linked worktrees
 while its inputs match. Git's common directory keeps the last pass for each command without

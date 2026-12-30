@@ -117,7 +117,40 @@ for appearance in "${appearances[@]}"; do
   if [[ $cache == true ]]; then
     components=()
     pending=$(node scripts/lib/native-capture-cache.mjs restore "$platform" "$appearance" "$output") || pending=all
-    if [[ $pending != all && $pending != none ]]; then
+    groups=''
+    if [[ $pending != none ]]; then
+      groups=$(node scripts/lib/native-capture-cache.mjs groups "$platform" "$appearance" "$output") || groups=''
+    fi
+    if [[ -n $groups ]]; then
+      # A long run saves each group that passes its own comparison, so an interruption keeps
+      # finished groups. The last group and any pixel mismatches wait for the full check.
+      count=$(printf '%s\n' "$groups" | wc -l | tr -d ' ')
+      work=$(mktemp -d "${TMPDIR:-/tmp}/lumen-capture-groups.XXXXXXXX")
+      index=0
+      while IFS= read -r group <&3; do
+        index=$((index + 1))
+        if ! native_capture_retake "$platform" "$output" "$appearance" "$group"; then
+          echo "The $platform $appearance capture of group $index of $count failed." >&2
+          rm -rf "$work"
+          exit 1
+        fi
+        if ((index == count)); then break; fi
+        status=0
+        native_capture_compare "$platform" "$root" "$appearance" "$tolerance" "$group" "$work/$index" || status=$?
+        if ((status == 0)); then
+          node scripts/lib/native-capture-cache.mjs checkpoint "$platform" "$appearance" "$output" "$group" ||
+            echo "Could not save group $index of the $platform $appearance images." >&2
+        elif mismatches=$(native_capture_read_failures "$work/$index" "$group"); then
+          echo "Group $index of $platform $appearance differs and stays unsaved: $mismatches" >&2
+        else
+          echo "Group $index of $platform $appearance could not be compared." >&2
+          rm -rf "$work"
+          exit "$status"
+        fi
+      done 3<<< "$groups"
+      rm -rf "$work"
+      pending=none
+    elif [[ $pending != all && $pending != none ]]; then
       native_capture_names "$platform" "$pending" > "$root/components.txt" || exit 2
       while IFS= read -r component; do components+=("$component"); done < "$root/components.txt"
     fi

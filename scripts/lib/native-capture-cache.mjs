@@ -1,5 +1,6 @@
 // Cache raw device pixels only. Each appearance still goes through the full comparator.
-// Only the live captures in a successful comparison can create or refresh entries.
+// Only the live captures in a successful comparison can create or refresh entries: the full
+// comparison, or the scoped comparison of one group on a long run.
 // Entries stay valid until their capture inputs change, even across dependency reinstalls.
 import { createHash, randomUUID } from 'node:crypto'
 import {
@@ -132,24 +133,57 @@ export function restoreCaptures(overrides) {
   }
 }
 
-export function saveCaptures(overrides) {
+// The sidecar of an unchanged plan, with the slugs restore left to capture.
+function pendingPlan(options, final = false) {
+  const sidecar = join(options.output, sidecarName)
+  const data = readRegular(sidecar, 1024 * 1024)
+  if (!data) return
+  if (final) rmSync(sidecar)
+  const { snapshot, restored } = JSON.parse(data.toString('utf8'))
+  if (!snapshot || !Array.isArray(restored) || !isDeepStrictEqual(snapshot, plan(options))) return
+  const hits = new Set(restored)
+  return snapshot.keys.filter(
+    ([slug]) => !hits.has(slug) || (final && stat(join(options.output, 'retry-initial', `${slug}.png`))?.isFile())
+  )
+}
+
+// Splits more than one group of missing captures into catalog-order lines of groupSize.
+// An empty result keeps the single live capture for small or ineligible runs.
+export function captureGroups(overrides, groupSize = 40) {
+  if (!Number.isSafeInteger(groupSize) || groupSize < 1) return []
+  const options = { ...defaults, ...overrides }
+  try {
+    if (!stat(options.output)?.isDirectory() || stat(join(options.output, 'retry-initial'))) return []
+    const slugs = pendingPlan(options)?.map(([slug]) => slug) ?? []
+    if (slugs.length <= groupSize) return []
+    const groups = []
+    for (let start = 0; start < slugs.length; start += groupSize) groups.push(slugs.slice(start, start + groupSize))
+    return groups
+  } catch (error) {
+    options.log(`capturing ${options.platform} ${options.appearance} screens at once: ${error.message}`)
+    return []
+  }
+}
+
+// A checkpoint saves only the live group just compared by the shell. The final comparison
+// consumes the plan and also saves any restored images that needed a live retake.
+export function saveCaptures(overrides, group) {
   const options = { ...defaults, ...overrides }
   const { appearance, platform, output, log } = options
+  const final = group === undefined
   try {
-    if (!stat(output)?.isDirectory()) return 0
-    const sidecar = join(output, sidecarName)
-    const data = readRegular(sidecar, 1024 * 1024)
-    if (!data) return 0
-    rmSync(sidecar)
-    const { snapshot, restored } = JSON.parse(data.toString('utf8'))
-    if (!snapshot || !Array.isArray(restored) || !isDeepStrictEqual(snapshot, plan(options))) {
-      log(`skipping ${platform} ${appearance} save because its inputs changed`)
+    if (!stat(output)?.isDirectory() || (!final && stat(join(output, 'retry-initial')))) return 0
+    let live = pendingPlan(options, final)
+    if (!live) {
+      log(`skipping ${platform} ${appearance} save because the capture plan is missing or changed`)
       return 0
     }
-    const hits = new Set(restored)
-    const live = snapshot.keys.filter(
-      ([slug]) => !hits.has(slug) || stat(join(output, 'retry-initial', `${slug}.png`))?.isFile()
-    )
+    if (!final) {
+      const slugs = new Set(group)
+      if (!group.length || slugs.size !== group.length || group.length >= live.length) return 0
+      live = live.filter(([slug]) => slugs.has(slug))
+      if (live.length !== group.length) return 0
+    }
     if (!live.length) return 0
     // Check coverage first, then handle one image at a time even on a cold run.
     if (live.some(([slug]) => !stat(join(output, `${slug}.png`))?.isFile())) return 0
@@ -169,23 +203,32 @@ export function saveCaptures(overrides) {
 }
 
 export function main(argv, { stdout = process.stdout, stderr = process.stderr } = {}) {
-  const [command, platform, appearance, output] = argv
+  const [command, platform, appearance, output, group] = argv
   if (
-    argv.length !== 4 ||
-    !['restore', 'probe', 'save'].includes(command) ||
+    argv.length !== (command === 'checkpoint' ? 5 : 4) ||
+    !['restore', 'probe', 'groups', 'checkpoint', 'save'].includes(command) ||
     !['apple', 'android'].includes(platform) ||
     !['light', 'dark'].includes(appearance) ||
-    !isAbsolute(output)
+    !isAbsolute(output) ||
+    (command === 'checkpoint' && !/^[a-z0-9]+(?:-[a-z0-9]+)*(?:,[a-z0-9]+(?:-[a-z0-9]+)*)*$/u.test(group))
   ) {
     stderr.write(
-      'Usage: native-capture-cache.mjs <restore|probe|save> <apple|android> <light|dark> <absolute output>\n'
+      'Usage: native-capture-cache.mjs <restore|probe|groups|save> <apple|android> <light|dark> <absolute output>\n' +
+        '       native-capture-cache.mjs checkpoint <apple|android> <light|dark> <absolute output> <slugs>\n'
     )
     return 2
   }
   const options = { appearance, output, platform }
-  if (command === 'save') saveCaptures(options)
-  else
-    stdout.write(restoreCaptures({ ...options, captureInputs: command === 'probe' ? beforeBootInputs : captureInputs }))
+  if (command === 'restore') stdout.write(restoreCaptures(options))
+  else if (command === 'probe') stdout.write(restoreCaptures({ ...options, captureInputs: beforeBootInputs }))
+  else if (command === 'groups')
+    stdout.write(
+      captureGroups(options)
+        .map(slugs => `${slugs.join(',')}\n`)
+        .join('')
+    )
+  else if (command === 'checkpoint') saveCaptures(options, group.split(','))
+  else saveCaptures(options)
   return 0
 }
 

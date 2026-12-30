@@ -17,6 +17,7 @@ import { delimiter, dirname, join, resolve } from 'node:path'
 import test from 'node:test'
 import {
   main as cacheMain,
+  captureGroups,
   encodeEntry,
   restoreCaptures,
   saveCaptures,
@@ -54,7 +55,7 @@ if (step.result === 'fail') writeFileSync(failures, step.slugs.join('\\n') + '\\
 if (step.result === 'raw') writeFileSync(failures, step.text)
 if (step.result === 'require') {
   const folder = args.includes('--compare-dark') ? join(directory, 'dark') : directory
-  const slugs = option('components')?.split(',') ?? ['button', 'date-picker', 'card']
+  const slugs = option('components')?.split(',') ?? process.env.STUB_ALL?.split(',') ?? ['button', 'date-picker', 'card']
   process.exit(slugs.every(slug => existsSync(join(folder, slug + '.png'))) ? 0 : 1)
 }
 process.exit(1)
@@ -562,6 +563,44 @@ test('a successful retake of a restored PNG replaces that entry with the live ca
   assert.deepEqual(readFileSync(join(next.output, 'card.png')), pngBytes('retaken card'))
 })
 
+test('checkpoints store only a strict subset of missing live PNGs under the same plan', async t => {
+  const { capture, entry, run, seed, state } = await cacheFixture(t)
+  const cold = run()
+  assert.equal(restoreCaptures(cold), 'all')
+  assert.deepEqual(captureGroups(cold), [])
+  for (const size of [0, -1, 0.5, Number.NaN]) assert.deepEqual(captureGroups(cold, size), [])
+  assert.deepEqual(captureGroups(cold, 1), [['button'], ['date-picker'], ['card']])
+  assert.equal(saveCaptures(cold, ['button']), 0)
+  capture(cold, ['button'])
+  for (const group of [[], ['button', 'button'], ['unknown'], cacheCatalog])
+    assert.equal(saveCaptures(cold, group), 0, group.join(','))
+  assert.equal(existsSync(entry('button')), false)
+  assert.equal(saveCaptures(cold, ['button']), 1)
+  assert.deepEqual(pixels(entry('button')), pngBytes('live button'))
+  // The sidecar survives for later groups, and the final save still stores every live capture.
+  assert.ok(existsSync(join(cold.output, sidecarName)))
+  capture(cold, ['date-picker', 'card'])
+  assert.equal(saveCaptures(cold), 3)
+
+  await seed()
+  state.keys = { button: sha('changed button'), card: sha('changed card') }
+  const partial = run()
+  assert.equal(restoreCaptures(partial), 'button,card')
+  capture(partial, ['button', 'card'], 'second')
+  assert.equal(saveCaptures(partial, ['date-picker']), 0)
+  state.head = 'b'.repeat(40)
+  assert.equal(saveCaptures(partial, ['card']), 0)
+  assert.deepEqual(captureGroups(partial, 1), [])
+  state.head = 'a'.repeat(40)
+  mkdirSync(join(partial.output, 'retry-initial'))
+  assert.equal(saveCaptures(partial, ['card']), 0)
+  assert.deepEqual(pixels(entry('card')), pngBytes('live card'))
+  await rm(join(partial.output, 'retry-initial'), { recursive: true })
+  assert.equal(saveCaptures(partial, ['card']), 1)
+  assert.deepEqual(pixels(entry('card')), pngBytes('second card'))
+  assert.deepEqual(pixels(entry('button')), pngBytes('live button'))
+})
+
 test('the cache command rejects unsupported arguments before reading inputs', () => {
   const sink = { write: () => undefined }
   for (const argv of [
@@ -570,7 +609,11 @@ test('the cache command rejects unsupported arguments before reading inputs', ()
     ['restore', 'apple', 'sepia', '/tmp/out'],
     ['restore', 'apple', 'light', 'relative/out'],
     ['prune', 'apple', 'light', '/tmp/out'],
-    ['save', 'apple', 'light', '/tmp/out', 'extra']
+    ['save', 'apple', 'light', '/tmp/out', 'extra'],
+    ['groups', 'apple', 'light', '/tmp/out', 'card'],
+    ['checkpoint', 'apple', 'light', '/tmp/out'],
+    ['checkpoint', 'apple', 'light', '/tmp/out', 'Card'],
+    ['checkpoint', 'apple', 'light', '/tmp/out', 'card,']
   ])
     assert.equal(cacheMain(argv, { stderr: sink, stdout: sink }), 2, argv.join(' '))
 })
@@ -714,5 +757,140 @@ done
       assert.equal(fresh.status, 0, fresh.stderr)
       assert.equal(fresh.captures.length, 2)
     }
+  }
+})
+
+test('long scheduled captures save compared groups, resume after an interruption and keep the full check', async t => {
+  const { cwd, run } = await fixture(t)
+  const verify = 'scripts/verify-phone-captures.sh'
+  const cache = 'scripts/lib/native-capture-cache.mjs'
+  await mkdir(join(cwd, 'scripts/lib'))
+  execFileSync('git', ['init', '--quiet'], { cwd })
+  for (const file of [verify, cache, 'scripts/lib/shared-cache.mjs']) await copyFile(join(root, file), join(cwd, file))
+  await writeFile(join(cwd, 'scripts/local-capture-scope.mjs'), '')
+  // Every key changes once STUB_FLIP exists, as when a source edit lands during the run.
+  await writeFile(
+    join(cwd, 'scripts/lib/native-capture-inputs.mjs'),
+    `
+    import { existsSync, readFileSync } from 'node:fs'
+    export function captureInputs(platform) {
+      const catalog = new URL('../../apps/playground-' + platform + '/scripts/component-capture-catalog.generated.txt', import.meta.url)
+      const key = process.env.STUB_FLIP && existsSync(process.env.STUB_FLIP) ? 'b' : 'a'
+      const slugs = readFileSync(catalog, 'utf8').trim().split('\\n').map(name => name.toLowerCase().replace(' ', '-'))
+      return { head: 'a'.repeat(40), keys: new Map(slugs.map(slug => [slug, key.repeat(64)])) }
+    }
+    export const beforeBootInputs = captureInputs
+  `
+  )
+  const names = Array.from({ length: 90 }, (_, index) => `Part ${index + 1}`)
+  const slugs = names.map(name => name.toLowerCase().replace(' ', '-'))
+  const captured = (start, end) => `captured ${names.slice(start, end).join('|')}`
+  const scope = (start, end) => slugs.slice(start, end).join(',')
+  const scopeOf = call => call.args.find(arg => arg.startsWith('--components='))?.slice('--components='.length)
+  for (const platform of ['apple', 'android']) {
+    const folder = join(cwd, 'apps', `playground-${platform}`, 'scripts')
+    await mkdir(folder, { recursive: true })
+    await writeFile(join(folder, 'component-capture-catalog.generated.txt'), `${names.join('\n')}\n`)
+    await writeFile(
+      join(folder, 'capture-component-screenshots.sh'),
+      `#!/bin/sh
+out="$1"; shift
+if [ -n "$LUMEN_CAPTURE_DARK" ]; then out="$out/phone"; fi
+mkdir -p "$out"
+(IFS='|'; echo "captured $*") >> "$STUB_CAPTURES"
+if [ -n "\${STUB_FLIP:-}" ]; then : > "$STUB_FLIP"; fi
+for name in "$@"; do
+  if [ "$name" = "\${STUB_FAIL_NAME:-}" ]; then exit 1; fi
+  slug=$(printf '%s' "$name" | tr '[:upper:] ' '[:lower:]-')
+  printf '\\211PNG\\r\\n\\032\\nexample' > "$out/$slug.png"
+done
+`,
+      { mode: 0o755 }
+    )
+    const cacheRoot = join(sharedCacheDirectory(cwd), 'native-captures', platform)
+    const cached = appearance => slugs.filter(slug => existsSync(join(cacheRoot, appearance, `${slug}.bin`)))
+    const passes = count => Array.from({ length: count }, () => ({ result: 'require' }))
+    const scheduled = (plan, changes = {}) =>
+      run(
+        [platform],
+        plan,
+        {
+          QUALITY_HOOK: 'pre-push',
+          LUMEN_SCHEDULED_CAPTURES: '1',
+          LUMEN_CAPTURE_COMPONENTS: '',
+          GITHUB_ACTIONS: '',
+          CI_XCODE_CLOUD: '',
+          LUMEN_CAPTURE_DARK: '',
+          STUB_ALL: slugs.join(','),
+          ...changes
+        },
+        verify
+      )
+    const evidence = result => /Failure evidence stays in (.+)/u.exec(result.stdout)?.[1] ?? 'missing'
+
+    // A capture failure in group 2 fails the run and keeps only the compared group 1.
+    const interrupted = scheduled(passes(1), { STUB_FAIL_NAME: 'Part 60' })
+    assert.notEqual(interrupted.status, 0)
+    assert.match(interrupted.stderr, /capture of group 2 of 3 failed/u)
+    assert.deepEqual(interrupted.captures, [captured(0, 40), captured(40, 80)])
+    assert.deepEqual(interrupted.compares.map(scopeOf), [scope(0, 40)])
+    assert.ok(interrupted.compares[0].args.includes('--tolerance=0.12'))
+    assert.deepEqual(cached('light'), slugs.slice(0, 40))
+    assert.deepEqual(cached('dark'), [])
+    assert.ok(existsSync(join(evidence(interrupted), 'part-1.png')))
+
+    // The retry restores group 1, skips the comparison of its last group and still compares everything.
+    const resumed = scheduled(passes(5))
+    assert.equal(resumed.status, 0, resumed.stderr)
+    assert.deepEqual(resumed.captures, [
+      captured(40, 80),
+      captured(80, 90),
+      captured(0, 40),
+      captured(40, 80),
+      captured(80, 90)
+    ])
+    assert.deepEqual(resumed.compares.map(scopeOf), [scope(40, 80), undefined, scope(0, 40), scope(40, 80), undefined])
+    assert.deepEqual(
+      resumed.compares.map(call => call.args.includes('--compare-dark')),
+      [false, false, true, true, true]
+    )
+    assert.ok(resumed.compares.every(call => call.args.includes('--tolerance=0.12') && !call.existed))
+    assert.deepEqual(cached('light'), slugs)
+    assert.deepEqual(cached('dark'), slugs)
+
+    // Inputs that change after the restore keep every light group out of the cache.
+    await rm(cacheRoot, { force: true, recursive: true })
+    const flip = join(cwd, `flip-${platform}`)
+    const changed = scheduled(passes(6), { STUB_FLIP: flip })
+    unlinkSync(flip)
+    assert.equal(changed.status, 0, changed.stderr)
+    assert.equal(changed.compares.length, 6)
+    assert.deepEqual(cached('light'), [])
+
+    // A broken comparator or a mismatch outside the group stops the run before another capture.
+    await rm(cacheRoot, { force: true, recursive: true })
+    for (const issue of [{ result: 'hard' }, { result: 'fail', slugs: ['part-45'] }]) {
+      const broken = scheduled([issue])
+      assert.notEqual(broken.status, 0)
+      assert.match(broken.stderr, /Group 1 of \S+ light could not be compared/u)
+      assert.deepEqual(broken.captures, [captured(0, 40)])
+      assert.deepEqual(cached('light'), [])
+    }
+    // Scoped mismatches save nothing. The full check keeps its single retake.
+    const mismatch = scheduled([
+      { result: 'fail', slugs: ['part-3'] },
+      { result: 'fail', slugs: ['part-48'] },
+      { result: 'fail', slugs: ['part-3'] },
+      { result: 'fail', slugs: ['part-3'] }
+    ])
+    assert.notEqual(mismatch.status, 0)
+    assert.match(mismatch.stderr, /Group 1 of \S+ light differs and stays unsaved: part-3/u)
+    assert.match(mismatch.stderr, /Group 2 of \S+ light differs and stays unsaved: part-48/u)
+    assert.match(mismatch.stderr, /still differ after one retry: part-3/u)
+    assert.deepEqual(mismatch.captures, [captured(0, 40), captured(40, 80), captured(80, 90), 'captured Part 3'])
+    assert.deepEqual(mismatch.compares.map(scopeOf), [scope(0, 40), scope(40, 80), undefined, undefined])
+    assert.deepEqual(cached('light'), [])
+    assert.ok(existsSync(join(evidence(mismatch), 'retry-initial/part-3.png')))
+    assert.ok(existsSync(join(evidence(mismatch), 'part-3.png')))
   }
 })

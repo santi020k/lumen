@@ -451,6 +451,12 @@ and toolchain must match the previous live run for the same destination branch. 
 is missing, the device starts and captures only the missing views. A pixel mismatch starts
 the device for the usual live retake. Other comparison failures stop the check.
 
+When more than 40 Apple or Android images need a live capture, the run takes them in groups of
+40 in catalog order. Each group except the last is compared on its own at the same tolerance and
+saved only if it passes and the inputs still match, so an interrupted push resumes after the last
+saved group. A group with a pixel mismatch stays unsaved until the full comparison and its
+single retake pass. Capture failures and comparator errors stop the run immediately.
+
 Only a live capture that passes comparison updates the cache. An isolated example edit invalidates
 its own images. Changes to shared native code, the catalog, toolchain or device configuration
 require fresh captures. Missing or damaged entries also run live.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import test from 'node:test'
@@ -314,6 +314,139 @@ test('the tool runtime ignores only each worktree’s own package binaries on PA
   assert.equal(workspaceKey(directory, env(first)), workspaceKey(other, env(second)))
   await writeFile(join(other, 'node_modules', '.modules.yaml'), 'layoutVersion: 2\n')
   assert.notEqual(workspaceKey(directory, env(first)), workspaceKey(other, env(second)))
+})
+
+const runStamp = (cwd, command, env = process.env) =>
+  execFileSync(process.execPath, [stampScript, command], { cwd, encoding: 'utf8', env })
+
+const timesDirectory = directory => join(directory, '.git', 'lumen', 'validation-times')
+
+const startMarker = directory => join(directory, '.git', 'lumen', 'validation-start')
+
+test('a recorded validation saves its timing, prints the report hint and keeps the last 20', async t => {
+  const { directory } = await repository()
+  t.after(() => rm(directory, { force: true, recursive: true }))
+  const times = timesDirectory(directory)
+
+  await mkdir(times, { recursive: true })
+
+  // Older timings and unrelated files that pruning must leave alone.
+  await Promise.all(Array.from({ length: 21 }, (_, index) => writeFile(join(times, `${index + 1}.json`), '{}\n')))
+
+  await writeFile(join(times, 'notes.txt'), '')
+
+  await writeFile(join(times, '5.json.1.tmp'), '')
+
+  runStamp(directory, 'begin')
+
+  const start = Math.floor(validationStart(directory).time)
+  const output = runStamp(directory, 'record')
+
+  assert.equal(isValidated(directory), true)
+
+  assert.match(output, new RegExp(`--validation ${start}\\n`, 'u'))
+
+  const names = await readdir(times)
+  const kept = names.filter(name => /^\d+\.json$/u.test(name))
+
+  assert.equal(kept.length, 20)
+
+  assert.ok(kept.includes(`${start}.json`))
+
+  assert.ok(!kept.includes('1.json') && !kept.includes('2.json'))
+
+  assert.ok(names.includes('notes.txt') && names.includes('5.json.1.tmp'))
+})
+
+test('release timing captures only the commit, start and duration of the run', async t => {
+  const { directory } = await repository()
+  t.after(() => rm(directory, { force: true, recursive: true }))
+  const env = { ...process.env, LUMEN_TIMING_PROBE: 'probe-value-1234' }
+
+  runStamp(directory, 'begin', env)
+
+  const start = Math.floor(validationStart(directory).time)
+
+  runStamp(directory, 'record', env)
+
+  const content = await readFile(join(timesDirectory(directory), `${start}.json`), 'utf8')
+  const timing = JSON.parse(content)
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: directory, encoding: 'utf8' }).trim()
+
+  assert.deepEqual(Object.keys(timing).sort(), ['duration_ms', 'head', 'started_at_unix_ms'])
+
+  assert.equal(timing.head, head)
+
+  assert.equal(timing.started_at_unix_ms, start)
+
+  assert.ok(Number.isSafeInteger(timing.duration_ms) && timing.duration_ms >= 0)
+
+  assert.ok(!content.includes('probe-value-1234') && !content.includes('LUMEN'))
+})
+
+test('a run without an exact stamp or with an invalid start saves no timing', async t => {
+  const { directory } = await repository()
+  t.after(() => rm(directory, { force: true, recursive: true }))
+  const times = timesDirectory(directory)
+
+  // A dirty start leaves no marker.
+  await writeFile(join(directory, 'untracked.txt'), 'new\n')
+
+  runStamp(directory, 'begin')
+
+  await rm(join(directory, 'untracked.txt'))
+
+  assert.doesNotMatch(runStamp(directory, 'record'), /--validation/u)
+
+  // An edit during the run prevents the stamp and the timing.
+  runStamp(directory, 'begin')
+
+  await writeFile(join(directory, 'a.txt'), 'edited\n')
+
+  assert.doesNotMatch(runStamp(directory, 'record'), /--validation/u)
+
+  await writeFile(join(directory, 'a.txt'), 'one\n')
+
+  assert.equal(isValidated(directory), false)
+
+  assert.equal(existsSync(times), false)
+
+  // A start time in the future still stamps the tree, but its timing is skipped.
+  runStamp(directory, 'begin')
+
+  const future = (Date.now() + 3_600_000) / 1000
+
+  await utimes(startMarker(directory), future, future)
+
+  const output = runStamp(directory, 'record')
+
+  assert.match(output, /Validated tree/u)
+
+  assert.doesNotMatch(output, /--validation/u)
+
+  assert.equal(isValidated(directory), true)
+
+  assert.equal(existsSync(times), false)
+})
+
+test('a failed timing write leaves the stamp and the exit status unchanged', async t => {
+  const { directory } = await repository()
+  t.after(() => rm(directory, { force: true, recursive: true }))
+
+  runStamp(directory, 'begin')
+
+  // A file where the timing directory belongs makes the write fail.
+  await writeFile(timesDirectory(directory), '')
+
+  const output = runStamp(directory, 'record')
+
+  assert.match(output, /Validated tree/u)
+
+  assert.doesNotMatch(output, /--validation/u)
+
+  assert.equal(isValidated(directory), true)
+
+  assert.equal(await readFile(timesDirectory(directory), 'utf8'), '')
 })
 
 test('concurrent worktrees publish independent validation entries', async () => {
