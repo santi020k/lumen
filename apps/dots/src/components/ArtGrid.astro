@@ -13,7 +13,7 @@ const { items, featured } = Astro.props
   {items.map(item => (
     <Link class="artwork" variant="inherit" data-preset-name={item.name} href={item.href} aria-label={`Remix ${item.name} in Studio`}>
       <div class="art">
-        {item.name === 'Afterglow' ? <PortraitScene config={item.config} paused /> : <DotScene config={item.config} paused />}
+        {item.name === 'Afterglow' ? <PortraitScene config={item.config} paused /> : <DotScene config={item.config} paused data-dot-limit="1600" />}
         <span class="remix">Remix <Icon name="arrow-up-right" decorative size="sm"/></span>
       </div>
       <span class="label">{item.name}<Icon name="arrow-up-right" size="sm" decorative /></span>

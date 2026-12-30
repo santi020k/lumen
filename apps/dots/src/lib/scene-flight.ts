@@ -26,7 +26,7 @@ interface Anchor {
 }
 
 const mobileWidth = 760
-const mobileCount = 9600
+const mobileCount = 4800
 const desktopCount = 16800
 const colors = Array.from({ length: 4096 }, (_, i) => `#${i.toString(16).padStart(3, '0')}`)
 const channel = (n: number) => Math.min(15, Math.max(0, Math.round(n / 17)))
@@ -151,7 +151,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
   const frozen = () => held() && tide.hasAttribute('data-dot-suspended')
   const heldSample = (entry: { hold?: number | undefined } | undefined) =>
     entry?.hold !== undefined && entry.hold === holdEpoch && frozen()
-  const size = window.matchMedia(journeyQuery)
+  const size = window.matchMedia(`${journeyQuery} and (prefers-reduced-motion: no-preference)`)
   const budget = () => {
     if (size.matches) tide.dataset.dotLimit = String(mobileCount)
     else tide.removeAttribute('data-dot-limit')
