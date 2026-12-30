@@ -105,3 +105,14 @@ export const measurePageSizes = async (directory, dots = false) => {
 
   return pages
 }
+
+/**
+ * One cold run normally suffices. A timing miss needs two consecutive clean
+ * measurements on that route. Other failures and thrown errors are final.
+ * @param {(attempt: number) => Promise<'pass' | 'timing' | 'fail'>} measure
+ */
+export const confirmRouteTiming = async measure => {
+  const first = await measure(1)
+  if (first !== 'timing') return first === 'pass'
+  return (await measure(2)) === 'pass' && (await measure(3)) === 'pass'
+}

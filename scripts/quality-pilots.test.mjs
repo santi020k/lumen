@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
+import { confirmRouteTiming } from './lib/docs-performance.mjs'
 
 // Release readiness and continuous validation stay repeatable: no release version is hard-coded,
 // no pull request code runs with a token, and the report never becomes a gate of its own.
@@ -520,4 +521,33 @@ test('push validation leaves Lighthouse to the PR while full runs retain both do
   assert.ok(step.includes('--config "$config"'))
   assert.deepEqual(graph.nodes['docs-performance'].depends_on, ['docs-build'])
   assert.ok(stepScript(validation, 'Choose scope').includes('if [[ "$EVENT_NAME" != push ]]; then repeat=2; fi'))
+})
+
+test('only a timing miss gets fresh samples and both must pass', async () => {
+  for (const [expected, ...results] of [
+    [true, 'pass'],
+    [false, 'fail'],
+    [true, 'timing', 'pass', 'pass'],
+    [false, 'timing', 'timing'],
+    [false, 'timing', 'fail'],
+    [false, 'timing', 'pass', 'timing'],
+    [false, 'timing', 'pass', 'fail']
+  ]) {
+    const attempts = []
+    const passed = await confirmRouteTiming(async attempt => {
+      attempts.push(attempt)
+      return results[attempt - 1]
+    })
+    assert.equal(passed, expected)
+    assert.deepEqual(
+      attempts,
+      results.map((_, index) => index + 1)
+    )
+  }
+  await assert.rejects(
+    confirmRouteTiming(async () => {
+      throw new Error('Missing metric')
+    }),
+    /Missing metric/u
+  )
 })

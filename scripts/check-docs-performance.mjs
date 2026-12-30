@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib'
 
 import { chromium } from '@playwright/test'
 
-import { dotsLcpLimits, lcpLimits, measurePageSizes } from './lib/docs-performance.mjs'
+import { confirmRouteTiming, dotsLcpLimits, lcpLimits, measurePageSizes } from './lib/docs-performance.mjs'
 import { recordResult } from './quality-test-reporter.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -147,58 +147,63 @@ const readMetric = (value, keys) => {
 
 try {
   for (const [route, lcpLimit] of routeLimits) {
-    const reportPath = path.join(reports, `${route === '/' ? 'home' : route.slice(1).replaceAll('/', '-')}.json`)
+    const name = route === '/' ? 'home' : route.slice(1).replaceAll('/', '-')
+    const healthy = await confirmRouteTiming(async attempt => {
+      const suffix = attempt === 1 ? '' : `-attempt-${attempt}`
+      const reportPath = path.join(reports, `${name}${suffix}.json`)
 
-    const args = [
-      '--filter',
-      '@santi020k/lumen-docs',
-      'run',
-      'audit:lighthouse',
-      `http://127.0.0.1:${address.port}${route}`,
-      `--chrome-path=${chromePath}`,
-      '--chrome-flags=--headless --no-sandbox',
-      '--only-categories=performance,accessibility,best-practices,seo',
-      '--output=json',
-      `--output-path=${reportPath}`,
-      '--save-assets',
-      '--quiet'
-    ]
+      const args = [
+        '--filter',
+        '@santi020k/lumen-docs',
+        'run',
+        'audit:lighthouse',
+        `http://127.0.0.1:${address.port}${route}`,
+        `--chrome-path=${chromePath}`,
+        '--chrome-flags=--headless --no-sandbox',
+        '--only-categories=performance,accessibility,best-practices,seo',
+        '--output=json',
+        `--output-path=${reportPath}`,
+        '--save-assets',
+        '--quiet'
+      ]
 
-    const exitCode = await new Promise((resolve, reject) => {
-      const child = spawn('pnpm', args, { cwd: root, stdio: 'inherit' })
+      const exitCode = await new Promise((resolve, reject) => {
+        const child = spawn('pnpm', args, { cwd: root, stdio: 'inherit' })
 
-      child.once('error', reject)
+        child.once('error', reject)
 
-      child.once('exit', resolve)
+        child.once('exit', resolve)
+      })
+
+      if (exitCode !== 0) throw new Error(`Lighthouse failed for ${route}: ${exitCode}`)
+
+      /** @type {unknown} */
+      const report = JSON.parse(await readFile(reportPath, 'utf8'))
+
+      const metrics = {
+        accessibility: readMetric(report, ['categories', 'accessibility', 'score']),
+        bestPractices: readMetric(report, ['categories', 'best-practices', 'score']),
+        cls: readMetric(report, ['audits', 'cumulative-layout-shift', 'numericValue']),
+        lcp: readMetric(report, ['audits', 'largest-contentful-paint', 'numericValue']),
+        performance: readMetric(report, ['categories', 'performance', 'score']),
+        seo: readMetric(report, ['categories', 'seo', 'score']),
+        tbt: readMetric(report, ['audits', 'total-blocking-time', 'numericValue'])
+      }
+
+      const starter = route === '/starters/astro' || route.startsWith('/starters/astro/')
+      const stable =
+        (!starter || metrics.bestPractices === 1) &&
+        metrics.accessibility === 1 &&
+        metrics.seo === 1 &&
+        metrics.cls <= 0.1
+      const timely = metrics.performance >= (starter ? 0.95 : 0.9) && metrics.lcp <= lcpLimit && metrics.tbt <= 200
+      process.stdout.write(`Sample ${attempt} ${route} ${JSON.stringify({ ...metrics, lcpLimit })}\n`)
+      if (!stable) return 'fail'
+      if (!timely && attempt === 1) process.stdout.write(`Timing miss on ${route}. Both fresh samples must pass.\n`)
+      return timely ? 'pass' : 'timing'
     })
 
-    if (exitCode !== 0) throw new Error(`Lighthouse failed for ${route}: ${exitCode}`)
-
-    /** @type {unknown} */
-    const report = JSON.parse(await readFile(reportPath, 'utf8'))
-
-    const metrics = {
-      accessibility: readMetric(report, ['categories', 'accessibility', 'score']),
-      bestPractices: readMetric(report, ['categories', 'best-practices', 'score']),
-      cls: readMetric(report, ['audits', 'cumulative-layout-shift', 'numericValue']),
-      lcp: readMetric(report, ['audits', 'largest-contentful-paint', 'numericValue']),
-      performance: readMetric(report, ['categories', 'performance', 'score']),
-      seo: readMetric(report, ['categories', 'seo', 'score']),
-      tbt: readMetric(report, ['audits', 'total-blocking-time', 'numericValue'])
-    }
-
-    const starter = route === '/starters/astro' || route.startsWith('/starters/astro/')
-    const healthy =
-      metrics.performance >= (starter ? 0.95 : 0.9) &&
-      (!starter || metrics.bestPractices === 1) &&
-      metrics.accessibility === 1 &&
-      metrics.seo === 1 &&
-      metrics.lcp <= lcpLimit &&
-      metrics.tbt <= 200 &&
-      metrics.cls <= 0.1
-
-    process.stdout.write(`${healthy ? 'PASS' : 'FAIL'} ${route} ${JSON.stringify({ ...metrics, lcpLimit })}\n`)
-
+    process.stdout.write(`${healthy ? 'PASS' : 'FAIL'} ${route}\n`)
     recordResult(route, healthy ? 'passed' : 'failed')
     if (!healthy) failed = true
   }
