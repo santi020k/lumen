@@ -347,9 +347,16 @@ selects both. Only a real measurement can establish a reusable pass. Manual runs
 `ci:full` measure both sites. Phone playground source edits keep Swift package and capture
 coverage without running watchOS UI tests. Full Apple release qualification stays mandatory.
 
-CI, mobile performance, Apple native checks, Dioxus, GPUI and Figma plan with Quality’s
-[incremental CI action](https://github.com/santi020k/quality/blob/main/docs/incremental-ci.md), pinned
-to the same v5.3.0 commit as the other Quality actions. Each workflow reads its
+CI, mobile performance, Apple native checks, Dioxus, GPUI, Figma and release canaries use
+[Quality’s incremental planner](https://github.com/santi020k/quality/blob/main/docs/incremental-ci.md).
+Quality 5.3 cannot read the recorded base step. Until the 5.4 action ships, these workflows
+verify the checksum of `scripts/quality/incremental-ci.mjs` before running it. This is the
+standalone planner from Quality commit `da73d7b75c9fd63d9eb4bc50565318c47e66f2a8`, formatted
+by Pawl. When updating the shared Quality pin to 5.4 or later, switch the seven planning
+steps back to the pinned action and the policy fixtures back to the CLI, then remove
+`scripts/quality/` and its path filters. The Figma gate still uses the pinned action.
+
+Each workflow reads its
 `scripts/incremental-*.json` file from the checkout. CI and Apple run the planner as a step of their
 existing classification jobs. The path classifier still decides which checks apply, and the planner
 only decides whether a selected check can reuse an earlier success.
@@ -381,11 +388,14 @@ invalidate every result. Motion and Figma specs select their own browser lanes. 
 accessibility shard also owns the editorial, product workflow and rendered audit suites.
 Release qualification, including the full Apple suite, still requires fresh evidence.
 
-Preserve the PR number and full event base SHA at the end of each participating workflow’s
-`run-name`. The Actions API can update the nested PR head and base on earlier runs when the branch
-moves, so every configuration sets `baseFromRunName`. The planner then reads the base from the
-run name and the tested commit from `run.head_sha`. Runs without a matching base cannot
-authorize reuse.
+Each participating workflow’s `run-name` shows its purpose and the PR number or ref name.
+The Actions API can update the nested PR head and base on earlier runs when the branch
+moves, so every configuration sets `baseFromPlanStep`. The job named exactly `Plan` starts with
+`Record PR base ${{ github.event.pull_request.base.sha }}`, which also links the short base SHA
+in the run summary. The planner reads the base from that step and the tested commit from
+`run.head_sha`. A run needs exactly one successful record step, in a successful `Plan` job on its
+own head. Runs without a matching base cannot authorize reuse. Keep the step first and keep the
+`Plan` name unique in each workflow.
 
 Each display name may belong to only one configured job. Keep job, lane and step names in the
 configurations aligned with the workflows. Review the **Incremental CI** summary on the first PR and

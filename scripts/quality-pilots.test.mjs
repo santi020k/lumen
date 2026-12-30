@@ -156,7 +156,7 @@ test('full Apple qualification stays mandatory release evidence', () => {
     'Apple react-native',
     'Apple swift',
     'Apple visual',
-    'Classify Apple impact'
+    'Plan'
   ])
 
   assert.ok(apple.tools.some(tool => tool.name === 'xcode' && tool.compare === 'exact'))

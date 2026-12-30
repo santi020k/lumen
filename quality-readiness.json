@@ -9,23 +9,23 @@
     "max_evidence_age_hours": 4,
     "jobs": [
       {
-        "name": "Classify pull request",
+        "name": "Plan",
         "hosted_only": true
       },
       {
         "name": "Fast repository checks / pnpm CI",
         "rerun": ["pnpm", "run", "ci:preflight"],
-        "needs": ["Classify pull request"]
+        "needs": ["Plan"]
       },
       {
         "name": "Build workspace (22.x)",
         "rerun": ["pnpm", "run", "validate"],
-        "needs": ["Classify pull request", "Fast repository checks / pnpm CI"]
+        "needs": ["Plan", "Fast repository checks / pnpm CI"]
       },
       {
         "name": "Build and validate (22.x)",
         "rerun": ["quality", "ci", "local"],
-        "needs": ["Classify pull request", "Build workspace (22.x)"]
+        "needs": ["Plan", "Build workspace (22.x)"]
       }
     ],
     "tools": [
@@ -57,43 +57,43 @@
     "max_evidence_age_hours": 4,
     "jobs": [
       {
-        "name": "Classify Apple impact",
+        "name": "Plan",
         "hosted_only": true
       },
       {
         "name": "Apple react-native",
         "rerun": ["bash", "scripts/pre-push-apple.sh", "consumers"],
-        "needs": ["Classify Apple impact"]
+        "needs": ["Plan"]
       },
       {
         "name": "Apple visual",
         "rerun": ["bash", "scripts/pre-push-apple.sh", "visual"],
-        "needs": ["Classify Apple impact"]
+        "needs": ["Plan"]
       },
       {
         "name": "Apple framework-visual",
         "rerun": ["bash", "scripts/pre-push-apple.sh", "visual"],
-        "needs": ["Classify Apple impact"]
+        "needs": ["Plan"]
       },
       {
         "name": "Run Apple swift-package",
         "rerun": ["bash", "scripts/pre-push-apple.sh", "swift-package"],
-        "needs": ["Classify Apple impact"]
+        "needs": ["Plan"]
       },
       {
         "name": "Run Apple watch",
         "rerun": ["bash", "scripts/pre-push-apple.sh", "watch"],
-        "needs": ["Classify Apple impact"]
+        "needs": ["Plan"]
       },
       {
         "name": "Apple swift",
         "hosted_only": true,
-        "needs": ["Classify Apple impact", "Run Apple swift-package", "Run Apple watch"]
+        "needs": ["Plan", "Run Apple swift-package", "Run Apple watch"]
       },
       {
         "name": "Build native capture products",
         "hosted_only": true,
-        "needs": ["Classify Apple impact"]
+        "needs": ["Plan"]
       },
       {
         "name": "Apple capture group 0",
@@ -119,7 +119,7 @@
         "name": "Apple captures",
         "rerun": ["bash", "scripts/pre-push-apple.sh", "captures"],
         "needs": [
-          "Classify Apple impact",
+          "Plan",
           "Build native capture products",
           "Apple capture group 0",
           "Apple capture group 1",
@@ -131,7 +131,7 @@
         "name": "Apple full qualification",
         "hosted_only": true,
         "needs": [
-          "Classify Apple impact",
+          "Plan",
           "Apple react-native",
           "Apple visual",
           "Apple framework-visual",
@@ -210,13 +210,13 @@
     "max_evidence_age_hours": 4,
     "jobs": [
       {
-        "name": "Classify release surfaces",
+        "name": "Plan",
         "hosted_only": true
       },
       {
         "name": "Release contract preflight",
         "rerun": ["pnpm", "run", "validate:repo"],
-        "needs": ["Classify release surfaces"]
+        "needs": ["Plan"]
       }
     ],
     "tools": [

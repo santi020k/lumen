@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFile, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -23,17 +24,7 @@ const gpui = policy('gpui-theme')
 const dioxus = policy('dioxus')
 const figma = policy('figma-plugin')
 const canary = policy('release-canary')
-// The job whose first step records the event base, by workflow.
-const planJobs = {
-  'ci.yml': 'Classify pull request',
-  'apple-native.yml': 'Classify Apple impact',
-  'dioxus.yml': 'Select Dioxus checks',
-  'docs-performance.yml': 'plan',
-  'figma-plugin.yml': 'Select Figma checks',
-  'gpui-theme.yml': 'Select GPUI checks',
-  'release-canary.yml': 'Classify release surfaces'
-}
-const recordBaseStep = '- name: Record PR base ${{ github.event.pull_request.base.sha }}'
+const recordBaseStep = `- name: Record PR base \${{ github.event.pull_request.base.sha }}`
 const all = Object.keys(ci.jobs).sort()
 const appleSurfaces = ['captures', 'framework-visual', 'react-native', 'swift-checks', 'visual']
 const previous = 'a'.repeat(40)
@@ -114,7 +105,7 @@ const jobs = async (
       const recorded = path.includes('/runs/2/') ? planBase : baseSha
       if (recorded !== null)
         records.unshift({
-          name: planJobs[config.workflow],
+          name: 'Plan',
           head_sha: jobSha,
           conclusion: 'success',
           steps: [{ name: `Record PR base ${recorded}`, conclusion: 'success' }]
@@ -139,7 +130,7 @@ const jobs = async (
     writeFileSync(eventPath, JSON.stringify(event))
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
-    await execute('quality', ['ci', 'incremental', 'plan', '--config', config.path], {
+    await execute(process.execPath, ['scripts/quality/incremental-ci.mjs', 'plan', '--config', config.path], {
       env: {
         PATH: process.env.PATH,
         HOME: process.env.HOME,
@@ -459,6 +450,10 @@ test('live PR links cannot replace the event base or the job head', async () => 
   ])
     assert.deepEqual(await jobs([], 'feat/example', '', { ...options, olderSuccess: true }), all)
   assert.deepEqual(await jobs([], 'feat/example', '', { prior: { pull_requests: [] } }), all)
+  const planner = 'scripts/quality/incremental-ci.mjs'
+  const digest = createHash('sha256')
+    .update(readFileSync(new URL(`../${planner}`, import.meta.url)))
+    .digest('hex')
   for (const config of [ci, apple, dioxus, gpui, figma, performancePolicy, canary]) {
     assert.equal(config.baseFromPlanStep, true)
     assert.equal(config.baseFromRunName, undefined)
@@ -467,10 +462,10 @@ test('live PR links cannot replace the event base or the job head', async () => 
     assert.ok(source.includes("format('PR #{0}', github.event.pull_request.number) || github.ref_name"))
     assert.ok(!source.includes('base {1}'))
     // The plan job records the event base in its first step.
-    const name = planJobs[config.workflow]
-    const header = name === 'plan' ? '\n  plan:\n' : `\n    name: ${name}\n`
-    const job = source.split(header)[1]
+    const job = source.split('\n    name: Plan\n')[1]
     assert.ok(job, config.workflow)
+    assert.ok(job.includes(`${digest}  ${planner}" | sha256sum --check`), config.workflow)
+    assert.ok(job.includes(`node ${planner} plan --config ${config.path}`), config.workflow)
     const [first] = job
       .split('\n    steps:\n')[1]
       .split('\n')
@@ -795,7 +790,7 @@ test('mobile retries need an actual passing measurement for each unchanged site'
 })
 
 test('canary reuse preserves shared package checks and retries failed lanes', async () => {
-  const config = policy('release-canary')
+  const config = canary
   const plan = (path, failed = '', options = {}) => jobs([path], 'release/v7.2.0', failed, { config, ...options })
   const allCanaries = ['browser', 'react-native-android']
   assert.deepEqual(await plan('apps/docs/src/styles/global.css'), ['browser'])
@@ -809,7 +804,7 @@ test('canary reuse preserves shared package checks and retries failed lanes', as
 })
 
 test('canary retries keep the original partition and require matching execution evidence', async () => {
-  const config = policy('release-canary')
+  const config = canary
   const lanes = Object.values(config.jobs.browser.lanes)
   const plan = async (total, paths, options = {}, ciBrowser = true) => {
     const relevant = lanes.filter(

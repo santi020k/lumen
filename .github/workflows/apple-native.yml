@@ -1,9 +1,9 @@
 name: Apple native checks
 # cspell:words bootstatus simctl ARCHS xctestrun shasum
-# The PR object in the runs API follows the live branch. Preserve the event base.
+# The PR object in the runs API follows the live branch. The plan job's first step records the event base.
 run-name: >-
   Check Apple apps and packages ·
-  ${{ github.event_name == 'pull_request' && format('PR #{0} · base {1}', github.event.pull_request.number, github.event.pull_request.base.sha) || github.ref_name }}
+  ${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || github.ref_name }}
 
 on:
   pull_request:
@@ -21,7 +21,8 @@ concurrency:
 
 jobs:
   classify:
-    name: Classify Apple impact
+    # The planner trusts the recorded base only from the job named exactly Plan.
+    name: Plan
     permissions:
       actions: read
       contents: read
@@ -43,6 +44,14 @@ jobs:
       full: ${{ steps.scope.outputs.full }}
       reason: ${{ steps.scope.outputs.reason }}
     steps:
+      # The planner reads the event base from this step name on later runs. Keep it first.
+      - name: Record PR base ${{ github.event.pull_request.base.sha }}
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          echo "Comparing against [\`${BASE_SHA:0:8}\`]($REPOSITORY_URL/commit/$BASE_SHA)" >> "$GITHUB_STEP_SUMMARY"
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -78,9 +87,11 @@ jobs:
       - name: Check previous Apple results
         id: incremental
         if: steps.scope.outputs.full == 'false' && steps.scope.outputs.reason != 'draft-release'
-        uses: santi020k/quality/actions/incremental-ci@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
-        with:
-          config: scripts/incremental-apple.json
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "98b837c59a9b9ad0a4427af9e3e6816d71bf2ea5d3494d0d062e03c108d46883  scripts/quality/incremental-ci.mjs" | sha256sum --check
+          node scripts/quality/incremental-ci.mjs plan --config scripts/incremental-apple.json
 
       # The Swift matrix keeps its list of checks, so reduce the planner's include entries to it.
       - name: List the Swift checks to run
