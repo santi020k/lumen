@@ -355,6 +355,83 @@ describe('grid changes and history', () => {
     expect(redone.conflicts).toEqual(plan.changes)
   })
 
+  it('rejects values that would change a row id, so undo still finds the row', () => {
+    const rows = [
+      { id: 'a', title: 'Alpha' },
+      { id: 'b', title: 'Beta' }
+    ]
+    const paste = planLumenGridPaste({
+      rows,
+      columns: [{ key: 'id' }, { key: 'title' }],
+      anchor: { rowIndex: 0, columnKey: 'id' },
+      data: 'z\tZulu\nb\tBravo'
+    })
+    expect(paste.errors).toEqual([{ code: 'rowIdChange', columnKey: 'id', rowIndex: 0, text: 'z' }])
+    expect(paste.changes.map(change => [change.rowId, change.columnKey, change.next])).toEqual([
+      ['a', 'title', 'Zulu'],
+      ['b', 'title', 'Bravo']
+    ])
+
+    const applied = applyLumenGridChanges(rows, paste.changes)
+    const history = recordLumenGridTransaction(createLumenGridHistory(), { changes: paste.changes })
+    const undone = undoLumenGridHistory(history, applied)
+    expect(undone.conflicts).toEqual([])
+    expect(undone.rows).toEqual(rows)
+  })
+
+  it('checks custom row ids, including ids that depend on several cells', () => {
+    const rows = [{ code: 'x', title: 'One', flagA: 'off', flagB: 'off' }]
+    const byCode = (row: (typeof rows)[number]) => row.code
+    const edit = planLumenGridEdit({
+      rows,
+      columns: [{ key: 'code' }],
+      address: { rowIndex: 0, columnKey: 'code' },
+      text: 'y',
+      getRowId: byCode
+    })
+    expect(edit.changes).toEqual([])
+    expect(edit.errors).toMatchObject([{ code: 'rowIdChange', columnKey: 'code' }])
+
+    // Each flag alone keeps the id, but both together change it, so the second is rejected.
+    const locked = (row: (typeof rows)[number]) => (row.flagA === 'on' && row.flagB === 'on' ? 'locked' : row.code)
+    const paste = planLumenGridPaste({
+      rows,
+      columns: [{ key: 'title' }, { key: 'flagA' }, { key: 'flagB' }],
+      anchor: { rowIndex: 0, columnKey: 'title' },
+      data: 'Two\ton\ton',
+      getRowId: locked
+    })
+    expect(paste.changes.map(change => change.columnKey)).toEqual(['title', 'flagA'])
+    expect(paste.errors).toMatchObject([{ code: 'rowIdChange', columnKey: 'flagB' }])
+  })
+
+  it('refuses hand-built changes that rename a row in apply, undo and redo', () => {
+    const rows = [
+      { id: 'a', title: 'Alpha' },
+      { id: 'b', title: 'Beta' }
+    ]
+    const swap = [
+      { columnKey: 'id', next: 'b', previous: 'a', rowId: 'a', rowIndex: 0 },
+      { columnKey: 'id', next: 'a', previous: 'b', rowId: 'b', rowIndex: 1 },
+      { columnKey: 'title', next: 'Alpha 2', previous: 'Alpha', rowId: 'a', rowIndex: 0 }
+    ]
+    const applied = applyLumenGridChanges(rows, swap)
+    expect(applied).toEqual([{ id: 'a', title: 'Alpha 2' }, rows[1]])
+
+    const renamed = { columnKey: 'id', next: 'a', previous: 'old', rowId: 'a', rowIndex: 0 }
+    const undone = undoLumenGridHistory(
+      recordLumenGridTransaction(createLumenGridHistory(), { changes: [renamed] }),
+      rows
+    )
+    expect(undone.rows).toEqual(rows)
+    expect(undone.conflicts).toEqual([renamed])
+
+    const rename = { columnKey: 'id', next: 'c', previous: 'a', rowId: 'a', rowIndex: 0 }
+    const redone = redoLumenGridHistory({ future: [{ changes: [rename] }], limit: 10, past: [] }, rows)
+    expect(redone.rows).toEqual(rows)
+    expect(redone.conflicts).toEqual([rename])
+  })
+
   it('passes cleared cells to the row validator', () => {
     const column: LumenGridColumn<Product> = {
       key: 'qty',

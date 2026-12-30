@@ -68,8 +68,11 @@ export interface LumenGridChange {
 }
 
 export interface LumenGridCellIssue {
-  /** `ambiguousRowId` marks a row whose id is shared with another row, so no change can target it safely. */
-  code: LumenGridCellErrorCode | 'ambiguousRowId' | 'outOfRange' | 'readOnly'
+  /**
+   * `ambiguousRowId` marks a row whose id is shared with another row, so no change can target it safely.
+   * `rowIdChange` marks a value that would change its row's id, which would detach undo and redo.
+   */
+  code: LumenGridCellErrorCode | 'ambiguousRowId' | 'outOfRange' | 'readOnly' | 'rowIdChange'
   columnKey?: string
   message?: string
   rowIndex: number
@@ -79,7 +82,7 @@ export interface LumenGridCellIssue {
 export interface LumenGridEditPlan {
   /** Cells that parsed, validated and differ from the current value. */
   changes: LumenGridChange[]
-  /** Cells with invalid text or an ambiguous row ID. Apply nothing when atomic paste is wanted. */
+  /** Cells with invalid text, an ambiguous row ID or a row ID change. Apply nothing for an atomic paste. */
   errors: LumenGridCellIssue[]
   /** Cells outside the table or in read-only columns. */
   skipped: LumenGridCellIssue[]
@@ -505,9 +508,30 @@ const indexRows = <Row extends LumenGridRow>(rows: readonly Row[], getRowId: Lum
   return indexes
 }
 
+/** Writes one cell copy-on-write, unless the write would change the row's id. */
+const writeCell = <Row extends LumenGridRow>(
+  rows: Row[],
+  index: number,
+  write: { columnKey: string; rowId: string; value: unknown },
+  getRowId: LumenGridRowId<Row>
+): boolean => {
+  const row = rows[index]
+
+  if (!row) return false
+
+  const next: Row = { ...row, [write.columnKey]: write.value }
+
+  if (getRowId(next, index) !== write.rowId) return false
+
+  rows[index] = next
+
+  return true
+}
+
 /**
  * Plans a paste without changing rows. Read-only and out-of-range cells are skipped. Invalid
- * values and ambiguous row IDs are reported as errors so atomic pastes can reject the block.
+ * values, ambiguous row IDs and values that would change a row's id are reported as errors so
+ * atomic pastes can reject the block.
  */
 export const planLumenGridPaste = <Row extends LumenGridRow>(input: LumenGridPasteInput<Row>): LumenGridEditPlan => {
   const { anchor, columns, rows } = input
@@ -535,6 +559,7 @@ export const planLumenGridPaste = <Row extends LumenGridRow>(input: LumenGridPas
     const rowIndex = anchor.rowIndex + rowOffset
     const row = rows[rowIndex]
     const width = size.tile ? size.columns : sourceRow.length
+    let planned = row
 
     for (let columnOffset = 0; columnOffset < width; columnOffset += 1) {
       const text = sourceRow[size.tile ? columnOffset % sourceRow.length : columnOffset]
@@ -543,7 +568,7 @@ export const planLumenGridPaste = <Row extends LumenGridRow>(input: LumenGridPas
 
       const column = columns[startColumn + columnOffset]
 
-      if (!row || !column) {
+      if (!row || !planned || !column) {
         plan.skipped.push({ code: 'outOfRange', rowIndex, text, ...(column ? { columnKey: column.key } : {}) })
 
         continue
@@ -582,13 +607,17 @@ export const planLumenGridPaste = <Row extends LumenGridRow>(input: LumenGridPas
 
       if (Object.is(previous, result.value) || (previous === undefined && result.value === null)) continue
 
-      plan.changes.push({
-        columnKey: column.key,
-        next: result.value,
-        previous,
-        rowId,
-        rowIndex
-      })
+      // Check the cumulative row so composite IDs stay stable after every prefix of a paste.
+      const candidate: Row = { ...planned, [column.key]: result.value }
+
+      if (getRowId(candidate, rowIndex) !== rowId) {
+        plan.errors.push({ code: 'rowIdChange', columnKey: column.key, rowIndex, text })
+
+        continue
+      }
+
+      planned = candidate
+      plan.changes.push({ columnKey: column.key, next: result.value, previous, rowId, rowIndex })
     }
   }
 
@@ -614,42 +643,28 @@ export const planLumenGridEdit = <Row extends LumenGridRow>(input: LumenGridEdit
     ...(input.getRowId ? { getRowId: input.getRowId } : {})
   })
 
-interface CellWrite {
-  columnKey: string
-  rowId: string
-  value: unknown
-}
-
-const writeCells = <Row extends LumenGridRow>(
-  rows: readonly Row[],
-  writes: readonly CellWrite[],
-  indexes: ReadonlyMap<string, number | undefined>
-): Row[] => {
-  const next = [...rows]
-
-  for (const write of writes) {
-    const index = indexes.get(write.rowId)
-    const row = index === undefined ? undefined : next[index]
-
-    if (index === undefined || !row) continue
-
-    next[index] = { ...row, [write.columnKey]: write.value }
-  }
-
-  return next
-}
-
-/** Applies changes copy-on-write, skipping absent and ambiguous row IDs. */
+/**
+ * Applies changes copy-on-write, skipping absent and ambiguous row IDs and any change that would
+ * give its row a different id, so recorded history keeps pointing at the same rows.
+ */
 export const applyLumenGridChanges = <Row extends LumenGridRow>(
   rows: readonly Row[],
   changes: readonly LumenGridChange[],
   getRowId: LumenGridRowId<Row> = getLumenGridRowId
-): Row[] =>
-  writeCells(
-    rows,
-    changes.map(change => ({ columnKey: change.columnKey, rowId: change.rowId, value: change.next })),
-    indexRows(rows, getRowId)
-  )
+): Row[] => {
+  const indexes = indexRows(rows, getRowId)
+  const next = [...rows]
+
+  for (const change of changes) {
+    const index = indexes.get(change.rowId)
+
+    if (index !== undefined) {
+      writeCell(next, index, { columnKey: change.columnKey, rowId: change.rowId, value: change.next }, getRowId)
+    }
+  }
+
+  return next
+}
 
 export interface LumenGridTransaction {
   changes: readonly LumenGridChange[]
@@ -664,8 +679,8 @@ export interface LumenGridHistory {
 
 export interface LumenGridHistoryStep<Row extends LumenGridRow> {
   /**
-   * Cells skipped because their current value no longer matches the transaction, their row is gone or
-   * their row id is shared by more than one row.
+   * Cells skipped because their current value no longer matches the transaction, their row is gone,
+   * their row id is shared by more than one row or the write would change their row's id.
    */
   conflicts: LumenGridChange[]
   history: LumenGridHistory
@@ -697,34 +712,31 @@ const replay = <Row extends LumenGridRow>(
 ): { conflicts: LumenGridChange[]; rows: Row[] } => {
   const indexes = indexRows(rows, getRowId)
   const ordered = direction === 'undo' ? [...transaction.changes].reverse() : transaction.changes
-  const writes: CellWrite[] = []
+  const next = [...rows]
   const conflicts: LumenGridChange[] = []
-  const pending = new Map<string, unknown>()
 
   for (const change of ordered) {
     const index = indexes.get(change.rowId)
-    const row = index === undefined ? undefined : rows[index]
-    const cellKey = `${change.rowId}\u0000${change.columnKey}`
-    const current = pending.has(cellKey) ? pending.get(cellKey) : readCell(row, change.columnKey)
+    // Earlier changes in this transaction are already in `next`, so repeated cells chain correctly.
+    const row = index === undefined ? undefined : next[index]
+    const current = readCell(row, change.columnKey)
     const expected = direction === 'undo' ? change.next : change.previous
     const matches = Object.is(current, expected) || (current === undefined && expected === null)
-
-    // A missing or ambiguous row id never resolves to an index, so it is reported instead of written.
-    if (index === undefined || !row || !matches) {
-      conflicts.push(change)
-
-      continue
-    }
-
     // Undo restores the original value exactly, including numbers or other types the grid never writes.
     const value = direction === 'undo' ? change.previous : change.next
 
-    pending.set(cellKey, value)
-
-    writes.push({ columnKey: change.columnKey, rowId: change.rowId, value })
+    // A missing or ambiguous row id never resolves to an index, and a write that would change the
+    // row's id is refused, so both are reported instead of written.
+    if (
+      index === undefined ||
+      !matches ||
+      !writeCell(next, index, { columnKey: change.columnKey, rowId: change.rowId, value }, getRowId)
+    ) {
+      conflicts.push(change)
+    }
   }
 
-  return { conflicts, rows: writeCells(rows, writes, indexes) }
+  return { conflicts, rows: next }
 }
 
 /** Reverts the latest transaction. Cells edited since then are reported as conflicts and left alone. */

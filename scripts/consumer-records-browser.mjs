@@ -168,6 +168,17 @@ const checkRecords = async (page, url) => {
   assert.equal(await page.getByRole('separator', { name: 'Resize records' }).getAttribute('aria-valuenow'), '35')
   assert.equal(await tableDisplay(page), 'block')
   assert.equal(new URL(page.url()).searchParams.get('filters'), recovered)
+
+  // Reapplying a view must reset edited text even when the filter node and operator are unchanged.
+  await page.getByText('Filter customers', { exact: true }).click()
+  await page.getByLabel('Save this filter as').fill('Revenue baseline')
+  await page.getByRole('button', { name: 'Save filter', exact: true }).click()
+  const threshold = page.getByRole('textbox', { name: 'Value', exact: true }).nth(1)
+  assert.equal(await threshold.inputValue(), '1000')
+  await threshold.fill('5000')
+  assert.ok(await threshold.evaluate(input => input === document.activeElement))
+  await page.getByRole('button', { name: 'Revenue baseline', exact: true }).press('Enter')
+  assert.equal(await threshold.inputValue(), '1000')
 }
 
 const checkFinance = async (page, url) => {
