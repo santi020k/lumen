@@ -523,6 +523,60 @@ test('push validation leaves Lighthouse to the PR while full runs retain both do
   assert.ok(stepScript(validation, 'Choose scope').includes('if [[ "$EVENT_NAME" != push ]]; then repeat=2; fi'))
 })
 
+test('push validation keeps its reduced graph inside the checkout and removes it afterwards', async () => {
+  const step = stepScript(validation, 'Validate')
+  // History and artifacts stay under the runner temp folder for every event.
+  assert.ok(step.includes('--history "$OUT_DIR/history.json"'))
+  assert.ok(step.includes('> "$OUT_DIR/validate.json"'))
+  const fixture = `
+    OUT_DIR="$RUNNER_TEMP/continuous-validation"
+    mkdir -p "$RUNNER_TEMP/checkout" "$OUT_DIR"
+    cp "$REPO/quality-validation.json" "$RUNNER_TEMP/checkout/"
+    cd "$RUNNER_TEMP/checkout"
+    quality() {
+      local previous='' config=''
+      for argument in "$@"; do
+        if [[ "$previous" == --config ]]; then config="$argument"; fi
+        previous="$argument"
+      done
+      [[ "$config" != /* && "$config" != *..* && -f "$config" ]] || return 3
+      printf '%s\\n' "$config" > "$OUT_DIR/config"
+      jq -c '.nodes | keys' "$config" > "$OUT_DIR/nodes"
+      echo '{}'
+    }
+  `
+  const after = 'cat "$OUT_DIR/config" "$OUT_DIR/nodes"; ls -A .cache 2>/dev/null || true'
+  const run = event =>
+    runStep([fixture, `(\n${step}\n)`, after].join('\n'), {
+      REPO: repositoryRoot,
+      GITHUB_EVENT_NAME: event,
+      MODE: event === 'push' ? 'affected' : 'full',
+      BASE: event === 'push' ? sha : '',
+      REPEAT: event === 'push' ? '1' : '2',
+      ENVIRONMENT: 'linux-test'
+    })
+  const nodes = Object.keys(graph.nodes).sort()
+
+  const pushed = await run('push')
+  assert.equal(pushed.status, 0, pushed.stderr)
+  const [config, kept, ...leftovers] = pushed.stdout.split('\n').filter(Boolean)
+  assert.match(config, /^\.cache\/continuous-validation\.\w{6}\/quality-validation\.json$/u)
+  assert.deepEqual(
+    JSON.parse(kept),
+    nodes.filter(node => node !== 'docs-build' && node !== 'docs-performance')
+  )
+  assert.deepEqual(leftovers, [])
+
+  for (const event of ['schedule', 'workflow_dispatch']) {
+    const full = await run(event)
+    assert.equal(full.status, 0, full.stderr)
+    const [fullConfig, fullNodes, ...rest] = full.stdout.split('\n').filter(Boolean)
+    assert.equal(fullConfig, 'quality-validation.json')
+    assert.deepEqual(JSON.parse(fullNodes), nodes)
+    assert.deepEqual(rest, [])
+  }
+})
+
 test('only a timing miss gets fresh samples and both must pass', async () => {
   for (const [expected, ...results] of [
     [true, 'pass'],

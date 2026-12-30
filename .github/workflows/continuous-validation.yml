@@ -177,7 +177,12 @@ jobs:
           # repeatability check on scheduled and manual runs, including fresh builds.
           config=quality-validation.json
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            config="$OUT_DIR/contracts.json"
+            # Quality only reads impact configuration inside the project root, so the reduced graph
+            # lives in the ignored .cache/ folder of this checkout and is removed when the step ends.
+            mkdir -p .cache
+            config_dir="$(mktemp -d .cache/continuous-validation.XXXXXX)"
+            trap 'rm -rf "$config_dir"' EXIT
+            config="$config_dir/quality-validation.json"
             jq 'del(.nodes["docs-build"], .nodes["docs-performance"])' quality-validation.json > "$config"
           fi
           quality release validate "${selector[@]}" \
