@@ -248,6 +248,30 @@ test('docs builds cache the social image manifest and track imported Markdown', 
     await mkdir(join(directory, 'apps/docs'), { recursive: true })
 
     await mkdir(join(directory, 'docs'))
+    const docs = join(directory, 'apps/docs')
+    await writeFile(join(directory, '.gitignore'), 'node_modules/\n.turbo/\ndist/\n.astro/\n')
+    await mkdir(join(docs, 'scripts'))
+    await writeFile(
+      join(docs, 'scripts/prepare-docs-assets.mjs'),
+      await readRepositoryFile('apps/docs/scripts/prepare-docs-assets.mjs')
+    )
+    const assets = ['launch', 'native-components']
+    for (const asset of assets) {
+      await mkdir(join(docs, 'public', asset), { recursive: true })
+      await writeFile(join(docs, 'public', asset, 'sample'), asset)
+    }
+    await writeFile(
+      join(docs, 'fixture.mjs'),
+      `
+      import { mkdirSync, writeFileSync } from 'node:fs'
+      // A cache restore must not overwrite the tracked assets with these markers.
+      for (const asset of ['launch', 'native-components']) writeFileSync('dist/' + asset + '/sample', 'cached')
+      for (const path of ['dist', '.astro/visual-dist-4322', '.astro/lighthouse']) {
+        mkdirSync(path, { recursive: true })
+        writeFileSync(path + '/index.html', 'built')
+      }
+    `
+    )
 
     await writeFile(
       join(directory, 'package.json'),
@@ -271,7 +295,12 @@ test('docs builds cache the social image manifest and track imported Markdown', 
       JSON.stringify({
         name: '@santi020k/lumen-docs',
         version: '0.0.0',
-        scripts: { build: 'node -e ""' }
+        scripts: {
+          build: 'node fixture.mjs',
+          'prepare:docs-assets': JSON.parse(await readRepositoryFile('apps/docs/package.json')).scripts[
+            'prepare:docs-assets'
+          ]
+        }
       })
     )
 
@@ -304,6 +333,33 @@ test('docs builds cache the social image manifest and track imported Markdown', 
     }
 
     const before = buildHash()
+    const runFixture = () =>
+      execFileSync(
+        process.execPath,
+        [resolve(repositoryRoot, 'node_modules/turbo/bin/turbo'), 'run', 'build', '--cache=local:rw'],
+        {
+          cwd: directory,
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            TURBO_FORCE: 'false',
+            LUMEN_DOCS_OUT_DIR: 'dist',
+            TURBO_CACHE_DIR: join(directory, '.turbo/cache')
+          },
+          stdio: 'pipe'
+        }
+      )
+    runFixture()
+    await rm(join(docs, 'dist'), { recursive: true })
+    await rm(join(docs, '.astro'), { recursive: true })
+    assert.match(runFixture(), /cache hit/u)
+    assert.equal(await readFile(join(docs, 'dist/index.html'), 'utf8'), 'built')
+    for (const asset of assets) {
+      assert.equal(await readFile(join(docs, 'dist', asset, 'sample'), 'utf8'), asset)
+    }
+    for (const path of ['visual-dist-4322', 'lighthouse']) {
+      await assert.rejects(readFile(join(docs, '.astro', path, 'index.html')), { code: 'ENOENT' })
+    }
 
     await writeFile(markdown, '# Release\nAfter\n')
 

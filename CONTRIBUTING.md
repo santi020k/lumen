@@ -681,8 +681,17 @@ or search data. The same audit checks sitemap coverage and excludes internal/noi
 Keep docs routes without a file extension or trailing slash (except `/`). `pnpm run docs:build`
 packages validated Astro output from `dist` into `cloudflare/dist` with the docs
 `prepare:cloudflare` script, using flat HTML files so Cloudflare Pages serves canonical URLs
-directly. Turbo caches only `dist`: a second copy doubled the cached build, and the remote cache
-rejected the upload. Deploy that artifact; raw directory output redirects to trailing-slash URLs.
+directly. Deploy that artifact. Raw directory output redirects to trailing-slash URLs.
+
+Turbo shares a 3 GB local cache across Git worktrees and evicts entries after seven days.
+To share artifacts with CI, use `pnpm exec turbo login` and `pnpm exec turbo link` with the
+same Vercel team as CI, or export `TURBO_TEAM` and `TURBO_TOKEN` from your secret manager.
+Keep credentials out of Git. CI hashes its runtime and `CI` flag, so local and CI builds may
+use different keys. Use `TURBO_CACHE_MAX_SIZE` to adjust local retention for your machine.
+
+Keep browser test sites, Lighthouse reports and the Cloudflare copy out of the docs build
+archive. Turbo runs `prepare:docs-assets` even on cache hits to copy tracked screenshots
+and launch media from the checkout. Astro copies them itself on a fresh build.
 Keep navigation, sitemap, structured data, and RSS links consistent.
 
 Do not publish generic announcements as guides. A guide should leave a developer able to build or
@@ -702,7 +711,9 @@ routes that exceeded their original limits and the measurements behind the updat
 Mobile Lighthouse covers the homepage, icons, Button documentation, AI guide, five starter
 layouts, and a blog post. Each route must meet its v6.1 LCP in milliseconds, rounded up. See
 `scripts/lib/docs-performance.mjs` for the measurements. Performance must reach 90, accessibility
-and SEO must reach 100, TBT must stay at or below 200 ms, and CLS at or below 0.1. These lab
+and SEO must reach 100, TBT must stay at or below 200 ms, and CLS at or below 0.1. A route that misses only performance,
+LCP or TBT must pass two consecutive fresh Lighthouse runs. The first failed confirmation ends
+that route. Passing routes run once. Each sample keeps its own report and trace. These lab
 checks do not establish field Core Web Vitals. Reports, browser traces, and DevTools logs are generated under
 `apps/docs/.astro/lighthouse` and stay out of commits. The Docs Performance workflow uploads them
 for diagnosing slow hosted runs without changing the budgets.
