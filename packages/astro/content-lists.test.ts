@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises'
 
 import { describe, expect, test as it } from 'vitest'
 
+import { declarationsFor } from './css-test-helpers.mjs'
+
 const read = (path: string): Promise<string> => readFile(new URL(path, import.meta.url), 'utf8')
 
 const components = [
@@ -85,13 +87,18 @@ describe('Steps and FeatureGrid', () => {
 
     expect(css).toContain('counter-reset: ui-steps var(--ui-steps-offset, 0);')
     expect(css).toContain('counter-increment: ui-steps;')
-    expect(css).toMatch(/\.ui-steps__marker:empty::before {\s*content: counter\(ui-steps\);/)
-    expect(css).toMatch(/\.ui-steps--rail > \.ui-steps__item:not\(:last-child\)::before {[^}]*content: "";/)
+    for (const marker of ['.ui-steps__marker:empty::before', '.ui-steps [data-slot="steps-marker"]:empty::before']) {
+      expect(declarationsFor(css, marker)).toContain('content: counter(ui-steps);')
+    }
 
-    const forcedColors = css.slice(css.indexOf('@media (forced-colors: active)'))
+    for (const rail of [
+      '.ui-steps--rail > .ui-steps__item:not(:last-child)::before',
+      '.ui-steps--rail > [data-slot="steps-item"]:not(:last-child)::before'
+    ]) {
+      expect(declarationsFor(css, rail)).toContain('content: "";')
+      expect(declarationsFor(css, rail, '@media (forced-colors: active)')).toContain('background: CanvasText;')
+    }
 
-    expect(forcedColors).toContain('.ui-steps--rail > .ui-steps__item:not(:last-child)::before {')
-    expect(forcedColors).toMatch(/::before {\s*background: CanvasText;/)
     expect(css).not.toContain('animation')
   })
 

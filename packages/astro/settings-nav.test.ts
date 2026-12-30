@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises'
 
 import { describe, expect, test as it } from 'vitest'
 
+import { declarationsFor } from './css-test-helpers.mjs'
+
 const read = (path: string): Promise<string> => readFile(new URL(path, import.meta.url), 'utf8')
 
 const components = [
@@ -76,22 +78,33 @@ describe('responsive and state CSS contract', () => {
     const css = await read('../core/styles/parts/settings-row.css')
 
     expect(css).toContain('container: ui-settings-row / inline-size;')
-    expect(css).toMatch(/\.ui-settings-row__control \{[^}]*flex: 1 0 100%;/)
-    const wide = css.slice(css.indexOf('@container ui-settings-row (min-width: 28rem)'))
+    for (const control of ['.ui-settings-row__control', '.ui-settings-row > [data-slot="settings-row-control"]']) {
+      expect(declarationsFor(css, control)).toContain('flex: 1 0 100%;')
 
-    expect(wide).toMatch(/^@container ui-settings-row \(min-width: 28rem\)\s*{\s*\.ui-settings-row__control/)
-    expect(wide).toMatch(/flex: 0 1 auto;[^}]*margin-inline-start: auto;/)
+      const wide = declarationsFor(css, control, '@container ui-settings-row (min-width: 28rem)')
+
+      expect(wide).toContain('flex: 0 1 auto;')
+      expect(wide).toContain('margin-inline-start: auto;')
+    }
+
     expect(css).toMatch(/\.ui-settings-row \+ \.ui-settings-row \{[^}]*border-block-start:/)
   })
 
   it('SidebarItem keeps a 44px target and styles current, disabled, and forced colors', async () => {
     const css = await read('../core/styles/parts/sidebar-item.css')
 
-    expect(css).toMatch(/\.ui-sidebar-item:where\(a\) \{[^}]*min-height: 2\.75rem;/)
-    expect(css).toMatch(/\.ui-sidebar-item > \[data-slot="sidebar-item-link"\] \{[^}]*min-height: 2\.75rem;/)
-    expect(css).toContain('.ui-sidebar-item:where(a)[aria-current="page"] {')
-    expect(css).toContain('.ui-sidebar-item:where(a)[aria-disabled="true"] {')
-    expect(css).toContain('@media (forced-colors: active)')
+    for (const link of ['.ui-sidebar-item:where(a)', '.ui-sidebar-item > [data-slot="sidebar-item-link"]']) {
+      expect(declarationsFor(css, link)).toContain('min-height: 2.75rem;')
+      expect(declarationsFor(css, `${link}[aria-current="page"]`)).toContain('background: hsl(var(--brand-soft));')
+      expect(declarationsFor(css, `${link}[aria-disabled="true"]`)).toContain('cursor: not-allowed;')
+      expect(declarationsFor(css, `${link}[aria-current="page"]`, '@media (forced-colors: active)')).toContain(
+        'outline: 2px solid CanvasText;'
+      )
+      expect(declarationsFor(css, `${link}[aria-disabled="true"]`, '@media (forced-colors: active)')).toContain(
+        'color: GrayText;'
+      )
+    }
+
     expect(css).toMatch(/\.ui-sidebar-item:where\(:not\(a\)\) \{\s*display: contents;/)
   })
 

@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises'
 import { lumenComponentBehavior } from '@santi020k/lumen-core'
 import { describe, expect, test as it } from 'vitest'
 
+import { declarationsFor } from './css-test-helpers.mjs'
+
 const read = (): Promise<string> => readFile(new URL('./components/Marquee.astro', import.meta.url), 'utf8')
 
 describe('Marquee', () => {
@@ -73,15 +75,19 @@ const mediaBlocks = (css: string, query: string): string[] => {
   return blocks
 }
 
+const reducedMotion = '@media (prefers-reduced-motion: reduce)'
+
 describe('Marquee styles', () => {
   it('reduced motion stops every loop, hides the clone and lets authored lists wrap', async () => {
     const css = await readFile(new URL('../core/styles/parts/marquee.css', import.meta.url), 'utf8')
     const reduced = mediaBlocks(css, '@media (prefers-reduced-motion: reduce)').join('\n')
 
-    expect(reduced).toMatch(/\.ui-marquee__track \{\s+animation: none;/u)
-    expect(reduced).toMatch(/\.ui-marquee__set\[data-copy\] \{\s+display: none;/u)
-    expect(reduced).toMatch(/\.ui-marquee__list \{\s+flex-wrap: wrap;/u)
-    expect(reduced).toMatch(/\[data-direction="down"\]\) \{\s+block-size: auto;/u)
+    expect(declarationsFor(css, '.ui-marquee__track', reducedMotion)).toContain('animation: none;')
+    expect(declarationsFor(css, '.ui-marquee__set[data-copy]', reducedMotion)).toContain('display: none;')
+    expect(declarationsFor(css, '.ui-marquee__list', reducedMotion)).toContain('flex-wrap: wrap;')
+    expect(
+      declarationsFor(css, '.ui-marquee:is([data-direction="up"], [data-direction="down"])', reducedMotion)
+    ).toContain('block-size: auto;')
     expect(reduced).not.toContain('mask-image')
   })
 
@@ -91,10 +97,12 @@ describe('Marquee styles', () => {
     const motion = motionBlocks.join('\n')
     const staticRules = motionBlocks.reduce((rest, block) => rest.split(block).join(''), css)
 
-    expect(css).toMatch(/\.ui-marquee \.ui-marquee__track:focus-within \{\s+animation-play-state: paused;/u)
-    expect(css.replaceAll(/\s+/gu, ' ')).toContain(
-      '.ui-marquee .ui-marquee__track:focus-within > .ui-marquee__set { animation-play-state: paused;'
-    )
+    for (const focus of [
+      '.ui-marquee .ui-marquee__track:focus-within',
+      '.ui-marquee .ui-marquee__track:focus-within > .ui-marquee__set'
+    ]) {
+      expect(declarationsFor(css, focus)).toContain('animation-play-state: paused;')
+    }
     expect(motion).toContain('.ui-marquee[data-fade]:not([data-direction="up"], [data-direction="down"]) {')
     expect(staticRules).not.toContain('mask-image')
   })
