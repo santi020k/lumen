@@ -21,6 +21,12 @@ on:
       - "apps/playground-*/**"
       - "registry/release-manifest.json"
       - "registry/figma-design-map.json"
+      - "tokens/**"
+      - "fonts/**"
+      - "icons/**"
+      - "packages/lumen/styles.css"
+      - "packages/lumen/styles/**"
+      - "scripts/incremental-figma-plugin.json"
       - "tests/figma/**"
       - "playwright.figma.config.ts"
       - "package.json"
@@ -42,6 +48,12 @@ on:
       - "apps/playground-*/**"
       - "registry/release-manifest.json"
       - "registry/figma-design-map.json"
+      - "tokens/**"
+      - "fonts/**"
+      - "icons/**"
+      - "packages/lumen/styles.css"
+      - "packages/lumen/styles/**"
+      - "scripts/incremental-figma-plugin.json"
       - "tests/figma/**"
       - "playwright.figma.config.ts"
       - "package.json"
@@ -145,24 +157,13 @@ jobs:
           pnpm exec turbo run build --filter=@santi020k/lumen-react-native
           pnpm --filter @santi020k/lumen-figma-plugin run verify:native react-native
 
-  candidate:
-    needs: [plan, apple-exports, mobile-exports]
-    if: ${{ !cancelled() && !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
+  web:
+    needs: plan
+    name: Figma web adapters
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs).web) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Require both native exports or verified reuse
-        if: github.event_name == 'pull_request'
-        uses: santi020k/quality/actions/incremental-ci@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
-        with:
-          command: gate
-          needs: ${{ toJSON(needs) }}
-      - name: Require fresh native exports outside pull requests
-        if: github.event_name != 'pull_request'
-        run: |
-          test "${{ needs.apple-exports.result }}" = success
-          test "${{ needs.mobile-exports.result }}" = success
-
       - name: Check out candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -182,10 +183,45 @@ jobs:
           pnpm exec pawl check apps/figma-plugin
 
       - name: Install browser
-        run: pnpm exec playwright install --with-deps chromium
+        uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
 
       - name: Verify exports against all supported web adapters
         run: pnpm run test:figma-plugin
+
+  candidate:
+    needs: [plan, apple-exports, mobile-exports, web]
+    if: ${{ !cancelled() && !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Require all exports or verified reuse
+        if: github.event_name == 'pull_request'
+        uses: santi020k/quality/actions/incremental-ci@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
+        with:
+          command: gate
+          needs: ${{ toJSON(needs) }}
+      - name: Require fresh exports outside pull requests
+        if: github.event_name != 'pull_request'
+        run: |
+          test "${{ needs.apple-exports.result }}" = success
+          test "${{ needs.mobile-exports.result }}" = success
+          test "${{ needs.web.result }}" = success
+
+      - name: Check out candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
+        with:
+          cache-save: default-branch
+          node-version: 22.x
+
+      - name: Build plugin dependencies for this revision
+        run: pnpm exec turbo run build --filter='@santi020k/lumen-figma-plugin^...'
 
       - name: Package candidate with revision and checksums
         run: pnpm --filter @santi020k/lumen-figma-plugin run package

@@ -231,6 +231,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   ])
 
   const playwright = matchesAny(paths, [
+    /^scripts\/(android-capture-scope|capture-references)\.mjs$/u,
     packedConsumer,
     astroStarter,
     /^\.github\/actions\/setup-playwright\//u,
@@ -245,6 +246,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   ])
 
   const reactNativeCaptures = matchesAny(paths, [
+    /^scripts\/(android-capture-scope|capture-references)\.mjs$/u,
     /^apps\/playground-react-native\//u,
     /^packages\/(core|react-native|tokens)\//u,
     /^tokens\//u,
@@ -289,7 +291,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^tokens\//u,
     /^registry\/(compose-api-classification|native-api-baseline|wear-api-classification)\.json$/u,
     nativeCaptureInput,
-    /^scripts\/(check-compose-api-classification|check-wear-api-classification|check-native-api-baseline|generate-platform-tokens)\.mjs$/u,
+    /^scripts\/(android-capture-scope|capture-references|check-compose-api-classification|check-wear-api-classification|check-native-api-baseline|generate-platform-tokens)\.mjs$/u,
     /^\.github\/workflows\/(ci|publish-compose)\.yml$/u,
     sharedConfiguration
   ])

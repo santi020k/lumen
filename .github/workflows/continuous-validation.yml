@@ -108,7 +108,7 @@ jobs:
           node-version: 22.x
 
       - name: Set up cached Chromium
-        if: steps.branch.outputs.skip != 'true'
+        if: steps.branch.outputs.skip != 'true' && github.event_name != 'push'
         uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
@@ -151,7 +151,7 @@ jobs:
             fi
           fi
           repeat=1
-          if [[ "$mode" == 'full' ]]; then repeat=2; fi
+          if [[ "$EVENT_NAME" != push ]]; then repeat=2; fi
           environment="linux-${ImageOS:-unknown}-${ImageVersion:-unknown}-${RUNNER_ARCH}-node$(node --version)"
           {
             echo "mode=$mode"
@@ -173,11 +173,18 @@ jobs:
         run: |
           selector=(--full)
           if [[ "$MODE" == 'affected' ]]; then selector=(--base "$BASE"); fi
+          # PR mobile budgets already build and audit both sites. Keep the independent
+          # repeatability check on scheduled and manual runs, including fresh builds.
+          config=quality-validation.json
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            config="$OUT_DIR/contracts.json"
+            jq 'del(.nodes["docs-build"], .nodes["docs-performance"])' quality-validation.json > "$config"
+          fi
           quality release validate "${selector[@]}" \
             --repeat "$REPEAT" \
             --history "$OUT_DIR/history.json" \
             --environment "$ENVIRONMENT" \
-            --config quality-validation.json \
+            --config "$config" \
             --format json > "$OUT_DIR/validate.json"
 
       - name: Analyze flaky results

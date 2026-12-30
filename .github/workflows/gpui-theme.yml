@@ -88,23 +88,24 @@ jobs:
         with:
           config: scripts/incremental-gpui-theme.json
 
+  # Keep the required name and always verify generated files against the current source.
   crate:
     name: lumen-gpui-theme crate
+    needs: [plan, rust]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: packages/gpui-theme
+    timeout-minutes: 10
     steps:
+      - name: Require Rust checks or verified reuse
+        env:
+          RESULT: ${{ needs.rust.result }}
+          REUSED: ${{ needs.plan.result == 'success' && toJSON(fromJSON(needs.plan.outputs.jobs).rust) == 'false' }}
+        run: |
+          [[ "$RESULT" == success || ( "$RESULT" == skipped && "$REUSED" == true ) ]]
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Install the stable Rust toolchain
-        run: |
-          rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       # The generators format their output with the workspace's pinned Biome.
       - name: Set up pnpm workspace
@@ -121,6 +122,26 @@ jobs:
           node scripts/generate-gpui-icons.mjs --check
           node --test scripts/generate-gpui-theme.test.mjs scripts/sync-gpui-version.test.mjs
           node scripts/sync-gpui-version.mjs --check
+
+  rust:
+    needs: plan
+    name: Compile and test lumen-gpui-theme
+    if: ${{ !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs).rust) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: packages/gpui-theme
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       - name: Check formatting
         run: cargo fmt --check

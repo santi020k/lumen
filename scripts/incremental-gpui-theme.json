@@ -98,6 +98,10 @@
     "tests/figma/**"
   ],
   "jobs": {
+    "rust": {
+      "name": "Compile and test lumen-gpui-theme",
+      "paths": ["packages/gpui-theme/**", "packages/gpui-fonts/**"]
+    },
     "msrv": {
       "name": "MSRV compatibility",
       "paths": ["packages/gpui-theme/**", "packages/gpui-fonts/**"]

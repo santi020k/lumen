@@ -48,6 +48,7 @@
     "scripts/pre-push.test.mjs",
     "scripts/lib/docs-performance.mjs",
     "scripts/ci-reuse-policy.test.mjs",
+    "scripts/android-capture-scope.test.mjs",
     "scripts/incremental-*.json",
     "CONTRIBUTING.md",
     "docs/import-and-icon-performance.md",
@@ -69,16 +70,39 @@
             "suite": "instrumentation"
           }
         },
-        "captures": {
-          "name": "Compose device checks (captures)",
+        "captures-light": {
+          "name": "Compose device checks (captures-light)",
           "matrix": {
-            "suite": "captures"
+            "suite": "captures-light",
+            "appearance": "light"
           },
           "paths": [
             "apps/playground-android/**",
             "apps/docs/public/native-components/**",
             "apps/docs/scripts/sync-native-component-captures.mjs",
             "scripts/verify-phone-captures.sh",
+            "scripts/android-capture-scope.mjs",
+            "scripts/capture-references.mjs",
+            "apps/docs/scripts/capture-stable-frame.mjs",
+            "apps/docs/scripts/frame-stability.mjs",
+            "apps/docs/src/data/native-component-captures.json",
+            "apps/docs/src/data/native-components.ts",
+            "apps/docs/src/data/arkui-components.generated.ts"
+          ]
+        },
+        "captures-dark": {
+          "name": "Compose device checks (captures-dark)",
+          "matrix": {
+            "suite": "captures-dark",
+            "appearance": "dark"
+          },
+          "paths": [
+            "apps/playground-android/**",
+            "apps/docs/public/native-components/**",
+            "apps/docs/scripts/sync-native-component-captures.mjs",
+            "scripts/verify-phone-captures.sh",
+            "scripts/android-capture-scope.mjs",
+            "scripts/capture-references.mjs",
             "apps/docs/scripts/capture-stable-frame.mjs",
             "apps/docs/scripts/frame-stability.mjs",
             "apps/docs/src/data/native-component-captures.json",
@@ -118,6 +142,8 @@
         }
       },
       "paths": [
+        "scripts/android-capture-scope.mjs",
+        "scripts/capture-references.mjs",
         "apps/playground-android/Store/**",
         "apps/playground-apple/Store/**",
         "apps/playground-react-native/**",
@@ -149,6 +175,8 @@
     "react-native-captures": {
       "name": "React Native captures",
       "paths": [
+        "scripts/android-capture-scope.mjs",
+        "scripts/capture-references.mjs",
         "packages/react-native/**",
         "apps/playground-react-native/**",
         "apps/docs/public/native-components/**",
@@ -255,6 +283,8 @@
         }
       },
       "paths": [
+        "scripts/android-capture-scope.mjs",
+        "scripts/capture-references.mjs",
         "apps/playground-android/Store/**",
         "apps/playground-apple/Store/**",
         "apps/playground-react-native/**",

@@ -444,6 +444,135 @@ exec "$LUMEN_CAPTURE_TEST_NODE" "$@"
   }
 })
 
+test('an interaction capture that never starts restarts the GitHub Actions simulator once', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'lumen-apple-capture-startup-'))
+  const bin = join(directory, 'bin')
+  const log = join(directory, 'events.log')
+  const counter = join(directory, 'tests.count')
+  const output = join(directory, 'screenshots')
+  const shellSetup = join(directory, 'capture-fixture.bash')
+
+  try {
+    await mkdir(bin)
+
+    await writeFile(shellSetup, 'sleep() { :; }\n')
+
+    // Each call prints the scripted output and exits with the scripted status.
+    await writeFile(
+      join(bin, 'xcodebuild'),
+      `#!/usr/bin/env bash
+count=$(( $(cat "$LUMEN_CAPTURE_TEST_COUNTER" 2>/dev/null || printf 0) + 1 ))
+printf '%s' "$count" > "$LUMEN_CAPTURE_TEST_COUNTER"
+read -r -a outcomes <<< "$LUMEN_CAPTURE_TEST_OUTCOMES"
+outcome="\${outcomes[count - 1]:-pass}"
+printf 'test %s\\n' "$outcome" >> "$LUMEN_CAPTURE_TEST_LOG"
+case "$outcome" in
+  timeout) echo "Timed out while launching application via Xcode."; exit 65 ;;
+  connection) echo "crashed with signal term before establishing connection"; exit 65 ;;
+  started) echo "Test Case '-[Fixture testTour]' started."; echo "Timed out while launching application via Xcode."; exit 65 ;;
+esac
+`,
+      { mode: 0o755 }
+    )
+
+    await writeFile(
+      join(bin, 'xcrun'),
+      `#!/usr/bin/env bash
+case "$1 $2" in
+  "simctl boot"|"simctl shutdown"|"simctl bootstatus") printf '%s\\n' "$2" >> "$LUMEN_CAPTURE_TEST_LOG" ;;
+  "simctl get_app_container") printf '%s\\n' "$LUMEN_CAPTURE_TEST_CONTAINER" ;;
+  "simctl ui") if (( $# == 4 )); then printf 'light\\n'; fi ;;
+  "xcresulttool export")
+    directory="\${@: -1}"
+    mkdir -p "$directory"
+    printf '[{"attachments":[{"suggestedHumanReadableName":"tour-light-ready_0_fixture.png","exportedFileName":"tour.png"}]}]' > "$directory/manifest.json"
+    printf 'verified tour' > "$directory/tour.png" ;;
+esac
+`,
+      { mode: 0o755 }
+    )
+
+    const products = join(directory, 'products')
+
+    await mkdir(join(products, 'Debug-iphonesimulator', 'LumenApplePlayground.app'), { recursive: true })
+
+    await mkdir(join(products, 'Debug-iphonesimulator', 'LumenApplePlaygroundUITests-Runner.app'))
+
+    await writeFile(join(products, 'capture.xctestrun'), '')
+
+    const revision = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: repositoryRoot, encoding: 'utf8' }).stdout.trim()
+
+    await writeFile(join(products, 'lumen-capture-build.json'), JSON.stringify({ revision, toolchain: '' }))
+
+    const capture = async (outcomes, { githubActions = true } = {}) => {
+      await writeFile(log, '')
+
+      await rm(counter, { force: true })
+
+      await rm(output, { recursive: true, force: true })
+
+      const result = spawnSync('bash', [scriptPath, output, 'Tour'], {
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          CI: 'true',
+          GITHUB_ACTIONS: githubActions ? 'true' : '',
+          LUMEN_CAPTURE_APP: '',
+          LUMEN_CAPTURE_PRODUCTS: products,
+          LUMEN_SIMULATOR_UDID: 'fixture-device',
+          LUMEN_CAPTURE_APPEARANCE: 'light',
+          LUMEN_CAPTURE_THEME: 'lumen',
+          LUMEN_CAPTURE_TEXT: '',
+          BASH_ENV: shellSetup,
+          LUMEN_CAPTURE_TEST_LOG: log,
+          LUMEN_CAPTURE_TEST_COUNTER: counter,
+          LUMEN_CAPTURE_TEST_CONTAINER: join(directory, 'container'),
+          LUMEN_CAPTURE_TEST_OUTCOMES: outcomes,
+          PATH: `${bin}:${process.env.PATH}`
+        },
+        timeout: 30_000
+      })
+
+      return { status: result.status, stderr: result.stderr, events: (await readFile(log, 'utf8')).trim().split('\n') }
+    }
+
+    for (const failure of ['timeout', 'connection']) {
+      const recovered = await capture(`${failure} pass`)
+
+      assert.equal(recovered.status, 0, recovered.stderr)
+
+      assert.deepEqual(recovered.events, [
+        'boot',
+        'bootstatus',
+        `test ${failure}`,
+        'shutdown',
+        'boot',
+        'bootstatus',
+        'test pass'
+      ])
+
+      assert.equal(await readFile(join(output, 'tour.png'), 'utf8'), 'verified tour')
+    }
+
+    // A second startup failure, a started test or a local run keeps the failure.
+    for (const [outcomes, options] of [
+      ['timeout timeout', {}],
+      ['started pass', {}],
+      ['timeout pass', { githubActions: false }]
+    ]) {
+      const failed = await capture(outcomes, options)
+
+      assert.equal(failed.status, 65)
+
+      assert.ok(failed.events.filter(event => event === 'shutdown').length <= 1)
+
+      if (outcomes !== 'timeout timeout') assert.ok(!failed.events.includes('shutdown'))
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
 test('motion readiness accepts a small moving region but rejects blank frames and layout shifts', async () => {
   const { hasContinuousMotion, isSettled } = await import('../apps/docs/scripts/frame-stability.mjs')
   const first = Buffer.alloc(10000, 220)

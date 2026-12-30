@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { isDeepStrictEqual } from 'node:util'
+import { referenceSlugs } from './capture-references.mjs'
 
 const manifest = 'apps/docs/src/data/native-component-captures.json'
 const catalogPath = 'apps/playground-apple/scripts/component-capture-catalog.generated.txt'
@@ -23,30 +23,7 @@ export function testScope(paths) {
   }
 }
 
-export function referenceSlugs(paths, catalog, before, after) {
-  const known = new Set(catalog.trim().toLowerCase().replaceAll(' ', '-').split('\n'))
-  const selected = new Set()
-  for (const path of paths) {
-    if (path === manifest) continue
-    const name = reference.exec(path)?.[1]
-    const slug = name?.endsWith('-dark') && !known.has(name) ? name.slice(0, -5) : name
-    if (!slug || !known.has(slug)) return ''
-    selected.add(slug)
-  }
-  if (paths.includes(manifest)) {
-    // A metadata update may accompany the images. Any other catalog change needs full coverage.
-    const unrelated = data => ({
-      ...data,
-      captures: data.captures.filter(entry => entry.platform !== 'apple' || !selected.has(entry.slug))
-    })
-    if (!isDeepStrictEqual(unrelated(before), unrelated(after))) return ''
-    for (const slug of selected) {
-      const entries = data => data.captures.filter(entry => entry.platform === 'apple' && entry.slug === slug)
-      if (entries(before).length !== 1 || entries(after).length !== 1) return ''
-    }
-  }
-  return [...selected].join(',')
-}
+export { referenceSlugs }
 
 // Only files whose full set of phone consumers is known. A shared view, model,
 // resource or configuration edit invalidates the entire selection.
@@ -65,6 +42,11 @@ export function implementationSlugs(paths) {
 
 export function appleFeedback(paths, base, head) {
   const implementation = implementationSlugs(paths)
+  // Only the watch target compiles its own app sources. Shared LumenUI edits still run both.
+  if (paths.length && paths.every(path => path.startsWith('apps/playground-apple/Sources/LumenWatchPlayground/')))
+    return { 'swift-tests': '["watch"]', captures: false }
+  if (paths.length && paths.every(path => path.startsWith('apps/playground-apple/Sources/LumenApplePlayground/')))
+    return { 'swift-tests': '["swift-package"]', ...(implementation ? { components: implementation } : {}) }
   if (implementation) return { components: implementation }
   if (!paths.length || !paths.every(path => reference.test(path) || path === manifest)) return testScope(paths)
   try {
