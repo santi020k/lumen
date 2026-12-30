@@ -239,6 +239,11 @@ test('writes scene attributes only on change and reports each wake once', () => 
   expect(wake).toHaveBeenCalledTimes(1)
 })
 
+test('limits the animated phone preview without changing desktop artwork', () => {
+  expect(stage().tide.dataset.dotLimit).toBe('4800')
+  expect(stage(false).tide.dataset.dotLimit).toBeUndefined()
+})
+
 test('prepares the next scenes during a swipe and starts the flight from the held tide without sampling', () => {
   vi.useFakeTimers()
   const { tide, root, frame, flush, scroll, draws } = stage()
