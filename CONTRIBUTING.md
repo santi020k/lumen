@@ -131,9 +131,12 @@ failed step. Keep this list aligned with the workflows when adding a check.
 The hook validates the workspace before Rust and Swift. Formatting and spelling run once
 inside validation, before the build. The full Pawl lint still runs after the build.
 
-Before the build, `validate:repo` runs up to four independent generator checks and fixture tests at
-once. After lint, it does the same for the registry, Dioxus and GPUI checks. Each group reports
-steps as they finish and waits for all of them before continuing. Packaging stays sequential.
+In `validate:repo`, groups of independent checks run up to four at a time. Each group reports
+steps as they finish and waits for all of them before continuing. The first group checks generator
+output and fixtures. After the build, contract and baseline checks run together. The release
+tests keep their original order. Plugin checks follow MCP evaluation, and the registry, Dioxus
+and GPUI checks follow lint. Security and the publish dry run must pass before the web and React
+Native consumer checks run in separate temporary directories. The MCP package check runs last.
 Set `LUMEN_VALIDATION_CONCURRENCY=1` to run these steps in order.
 Only add steps that leave the checkout unchanged and use separate fixtures. Update the reviewed
 set in `scripts/run-validation-steps.test.mjs` with each addition.
@@ -165,10 +168,15 @@ To investigate mobile budget failures before another push, use
 [`pnpm run diagnose:mobile-performance --build`](docs/continuous-validation.md#fast-mobile-diagnosis).
 A diagnostic never counts as a required measurement.
 
-After browser installation, the hook checks motion and route delivery first. The MCP smoke
-test, web coverage, interactions, framework and Figma checks, and accessibility and recipe
-tests each run as a separate member of the platform schedule described below. A retry of the
-same push can reuse the steps and members that passed.
+After browser installation the hook runs six checks in sequence. It checks motion primitives,
+then runs the motion suite in desktop Chromium, mobile Chromium and WebKit, then checks route
+delivery and the packed subscribe form. WebKit needs a quiet machine for reliable animation
+timing. Each check reports its own result, so a failed WebKit run can reuse passes from the
+other browsers on a verified retry. Run `bash scripts/pre-push-web.sh motion-webkit` to
+reproduce that failure or `bash scripts/pre-push-web.sh motion` to run the whole group.
+
+The MCP smoke test, web coverage, interactions, framework and Figma checks, and accessibility
+and recipe tests each run as a separate member of the platform schedule described below.
 
 Rust runs in three phases. The preflight checks formatting, shared code and advisories. Right
 after it, `bash scripts/pre-push-rust.sh lint` runs Clippy and the minimum Rust version checks,

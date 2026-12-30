@@ -51,6 +51,43 @@ const reviewedParallelSteps = new Set([
   'test:visual-baselines'
 ])
 
+// Read-only checks of the built workspace. `--check` generators compare in memory, the native capture
+// check never writes in `--check` mode, and the `node --test` suites keep fixtures in their own
+// temporary directories. The MCP snapshot check must stay before `check:mcp-evaluation`, whose build
+// regenerates the snapshot it compares.
+const reviewedPostBuildSteps = new Set([
+  'check:bundle-size',
+  'check:compose-api-classification',
+  'check:framework-contracts',
+  'check:mcp-snapshot',
+  'check:native-api-baseline',
+  'check:native-captures',
+  'check:native-contracts',
+  'check:web-api-baseline',
+  'check:wear-api-classification',
+  'test:compose-api-classification',
+  'test:web-api-baseline'
+])
+
+// Plugin and AI-efficiency checks that read sources and stage archives in temporary directories. They
+// keep running after the MCP evaluation build, as before.
+const reviewedPluginSteps = new Set(['check:plugin-package', 'test:plugin-package', 'test:ai-efficiency'])
+
+// Package smokes that pack into their own temporary directories, install there and run no lifecycle
+// scripts in the checkout. `check:mcp-package` rebuilds the MCP package and regenerates its snapshot,
+// which the consumer smoke reads, so it stays alone after this group.
+const reviewedPackageSmokeSteps = new Set(['check:consumer-packages', 'check:react-native-package'])
+
+// The release gates that `scripts/check-release-workflows.test.mjs` requires in this order.
+const orderedReleaseTests = [
+  'pnpm run test:approved-release-revision',
+  'pnpm run test:coordinated-release-revision',
+  'pnpm run test:maven-release-artifacts',
+  'pnpm run test:npm-release-provenance',
+  'pnpm run test:published-package-family',
+  'pnpm run test:release-workflows'
+]
+
 const result = (step, code, output = '') => ({ code, output, seconds: 0, step })
 
 test('runs every step, even after a failure, and reports each result with its output', async () => {
@@ -146,7 +183,25 @@ test('only the reviewed independent checks run together before and after the bui
   const prefix = 'node scripts/run-validation-steps.mjs '
   const groups = chain.filter(command => command.startsWith(prefix))
 
-  assert.equal(groups.length, 2)
+  assert.equal(groups.length, 5)
+
+  const listed = groups.flatMap(group => group.slice(prefix.length).split(' '))
+
+  assert.equal(new Set(listed).size, listed.length, 'a step runs in only one group')
+
+  // Every barrier and publication check still runs exactly once, in the chain itself.
+  for (const command of [
+    'pnpm run build',
+    'pnpm run check:release-contract',
+    'pnpm run test:release-contract',
+    'pnpm run check:mcp-evaluation',
+    'node scripts/validation-source-checks.mjs',
+    'pnpm run check:security',
+    'pnpm run check:publish-dry-run',
+    'pnpm run check:mcp-package',
+    ...orderedReleaseTests
+  ])
+    assert.equal(chain.filter(entry => entry === command).length, 1, command)
 
   const steps = groups[0].slice(prefix.length).split(' ')
 
@@ -162,7 +217,30 @@ test('only the reviewed independent checks run together before and after the bui
 
   for (const step of steps) assert.ok(!chain.includes(`pnpm run ${step}`))
 
-  const generated = groups[1].slice(prefix.length).split(' ')
+  // The read-only build checks follow the build and precede the ordered release gates.
+  const postBuild = groups[1].slice(prefix.length).split(' ')
+  const postBuildIndex = chain.indexOf(groups[1])
+
+  validateSteps(postBuild, scripts)
+  assert.deepEqual(new Set(postBuild), reviewedPostBuildSteps)
+  assert.equal(chain[postBuildIndex - 1], 'pnpm run build')
+  const releaseTestsStart = postBuildIndex + 1
+
+  assert.deepEqual(chain.slice(releaseTestsStart, releaseTestsStart + orderedReleaseTests.length), orderedReleaseTests)
+  assert.ok(postBuildIndex < chain.indexOf('pnpm run check:mcp-evaluation'))
+  for (const step of postBuild) assert.ok(!chain.includes(`pnpm run ${step}`))
+
+  // The plugin checks follow the MCP evaluation build and precede the source checks.
+  const plugin = groups[2].slice(prefix.length).split(' ')
+  const pluginIndex = chain.indexOf(groups[2])
+
+  validateSteps(plugin, scripts)
+  assert.deepEqual(new Set(plugin), reviewedPluginSteps)
+  assert.equal(chain[pluginIndex - 1], 'pnpm run check:mcp-evaluation')
+  assert.equal(chain[pluginIndex + 1], 'node scripts/validation-source-checks.mjs')
+  for (const step of plugin) assert.ok(!chain.includes(`pnpm run ${step}`))
+
+  const generated = groups[3].slice(prefix.length).split(' ')
   validateSteps(generated, scripts)
   assert.deepEqual(generated, [
     'check:registry',
@@ -178,7 +256,19 @@ test('only the reviewed independent checks run together before and after the bui
   ])
   // The generated-source checks follow the source-check runner, which ends with Knip.
   assert.equal(sourceChecks.at(-1), 'lint:knip')
-  assert.equal(chain.indexOf(groups[1]), chain.indexOf('node scripts/validation-source-checks.mjs') + 1)
-  assert.ok(chain.indexOf(groups[1]) < chain.indexOf('pnpm run check:publish-dry-run'))
+  assert.equal(chain.indexOf(groups[3]), chain.indexOf('node scripts/validation-source-checks.mjs') + 1)
+  assert.equal(chain[chain.indexOf(groups[3]) + 1], 'pnpm run check:security')
+  assert.equal(chain[chain.indexOf('pnpm run check:security') + 1], 'pnpm run check:publish-dry-run')
   for (const step of generated) assert.ok(!chain.includes(`pnpm run ${step}`))
+
+  // The package smokes run only after a successful publish dry run, and the MCP package smoke ends the chain.
+  const smokes = groups[4].slice(prefix.length).split(' ')
+  const smokeIndex = chain.indexOf(groups[4])
+
+  validateSteps(smokes, scripts)
+  assert.deepEqual(new Set(smokes), reviewedPackageSmokeSteps)
+  assert.equal(chain[smokeIndex - 1], 'pnpm run check:publish-dry-run')
+  assert.equal(chain[smokeIndex + 1], 'pnpm run check:mcp-package')
+  assert.equal(chain.at(-1), 'pnpm run check:mcp-package')
+  for (const step of smokes) assert.ok(!chain.includes(`pnpm run ${step}`))
 })

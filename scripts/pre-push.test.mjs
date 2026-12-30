@@ -51,7 +51,17 @@ const installStep = ['pnpm', 'install', '--frozen-lockfile']
 // The standalone accessibility mode runs the five suites that the hook schedules separately.
 const auditSuites = ['a11y', 'editorial', 'product-workflows', 'portable-editorial', 'rendered-audit']
 const webModes = ['motion', 'mcp', 'coverage', 'interactions', 'frameworks', ...auditSuites]
-const nativeOnlyWebModes = ['motion', 'interactions', 'frameworks', ...auditSuites]
+// The hook runs the standalone motion mode as these retryable members, in this order.
+const motionModes = [
+  'motion-primitives',
+  'motion-chromium',
+  'motion-mobile-chromium',
+  'motion-webkit',
+  'route-delivery',
+  'subscribe-form'
+]
+const motionMembers = motionModes.map(mode => ['scripts/pre-push-web.sh', mode])
+const nativeOnlyWebModes = ['motion', ...motionModes, 'interactions', 'frameworks', ...auditSuites]
 
 test('pre-push requires full validation on a miss and restores outputs on a clean stamp hit', () => {
   assert.equal(workspaceCommand(false), 'validate')
@@ -259,6 +269,7 @@ test('the push range is verified and live checks remain outside the retry cache'
     .filter(step => Object.hasOwn(groupJobs, step[2]))
     .map(step => [step[2], ...groupMembers(step.slice(3))])
   assert.deepEqual(groups, [
+    ['--sequential', ...motionMembers],
     ['--sequential', ['scripts/pre-push-performance.sh', 'docs'], ['scripts/pre-push-performance.sh', 'dots']]
   ])
 
@@ -926,6 +937,7 @@ test('the native-only directories excluded by browser suites are never read by t
   const sources = [
     ...auditSuites.map(suite => `playwright.${suite}.config.ts`),
     'playwright.motion.config.ts',
+    'apps/motion/playwright.config.ts',
     'playwright.interactions.config.ts',
     'playwright.conformance.config.ts',
     'playwright.figma.config.ts',
@@ -1319,7 +1331,8 @@ test('native-only edits keep browser passes and every shared edit invalidates th
   git('config', 'user.name', 'Push Test')
 
   const base = await commit('scripts/shared.mjs', 'one')
-  const checks = webModes.map(mode => ['scripts/pre-push-web.sh', mode])
+  const modes = [...webModes, ...motionModes]
+  const checks = modes.map(mode => ['scripts/pre-push-web.sh', mode])
   const keys = head =>
     checks.map(
       args =>
@@ -1331,7 +1344,7 @@ test('native-only edits keep browser passes and every shared edit invalidates th
           independent: independentDirectories(args)
         })?.key
     )
-  const reused = index => nativeOnlyWebModes.includes(webModes[index])
+  const reused = index => nativeOnlyWebModes.includes(modes[index])
 
   let previous = keys(await commit('packages/swift/Tests/LumenUITests/A.swift', 'first'))
 
@@ -1341,8 +1354,8 @@ test('native-only edits keep browser passes and every shared edit invalidates th
     for (const [index, value] of next.entries()) {
       assert.ok(value)
 
-      if (reused(index)) assert.equal(value, previous[index], `${webModes[index]} ${path}`)
-      else assert.notEqual(value, previous[index], `${webModes[index]} ${path}`)
+      if (reused(index)) assert.equal(value, previous[index], `${modes[index]} ${path}`)
+      else assert.notEqual(value, previous[index], `${modes[index]} ${path}`)
     }
 
     previous = next
@@ -1359,7 +1372,7 @@ test('native-only edits keep browser passes and every shared edit invalidates th
   ]) {
     const next = keys(await commit(path, 'shared'))
 
-    for (const [index, value] of next.entries()) assert.notEqual(value, previous[index], `${webModes[index]} ${path}`)
+    for (const [index, value] of next.entries()) assert.notEqual(value, previous[index], `${modes[index]} ${path}`)
 
     previous = next
   }
@@ -1387,6 +1400,7 @@ test('only the coverage step of a validated clean tree reuses the coverage that 
     ['scripts/pre-push-web.sh'],
     ['scripts/pre-push-web.sh', 'coverage', 'extra'],
     ['scripts/pre-push-web.sh', 'motion'],
+    ...motionMembers,
     ['scripts/pre-push-web.sh', 'compatibility'],
     ['scripts/pre-push-apple.sh', 'coverage']
   ])
@@ -1509,6 +1523,16 @@ test('recipe suites restore the same package builds and still run preparation an
   }
 })
 
+test('the subscribe form measurement restores the rendered audit package builds and still measures live', () => {
+  const { scripts } = JSON.parse(read('package.json'))
+  const [build] = scripts['test:rendered-audit'].split(' && ')
+
+  assert.deepEqual(scripts['measure:subscribe-form'].split(' && '), [
+    build,
+    'node scripts/smoke-consumer-packages.mjs --subscribe-form'
+  ])
+})
+
 test('each web suite is a retryable step or schedule member and the legacy run still covers all of them', async t => {
   const webStep = mode => stepIndex(['node', 'scripts/pre-push.mjs', 'scripts/pre-push-web.sh', mode])
   const members = webModes.slice(1).map(mode => scheduledIndex(['scripts/pre-push-web.sh', mode]))
@@ -1521,10 +1545,29 @@ test('each web suite is a retryable step or schedule member and the legacy run s
     'scheduled web suites keep the documented order'
   )
 
-  // Motion reports right after the browsers are ready, before the other costly gates.
-  const motion = webStep('motion')
+  // Motion reports right after the browsers are ready, before the other costly gates. Its checks
+  // run one at a time as one sequential group, so WebKit never shares the machine.
+  const motion = stepIndex([
+    ...validateStep,
+    '--sequential',
+    ...motionMembers.flatMap((member, index) => (index ? ['--and', ...member] : member))
+  ])
 
   assert.equal(motion, stepIndex(['pnpm', 'exec', 'playwright', 'install', 'chromium', 'firefox', 'webkit']) + 1)
+
+  assert.equal(webStep('motion'), -1, 'the hook retries each motion check on its own')
+
+  for (const member of motionMembers) {
+    assert.equal(stepIndex([...validateStep, ...member]), -1, member.join(' '))
+
+    assert.equal(scheduledIndex(member), -1, member.join(' '))
+
+    assert.equal(
+      steps.filter(step => containsSequence(step, member)).length,
+      1,
+      `${member.join(' ')} runs once in the hook`
+    )
+  }
 
   for (const later of [
     stepIndex(['bash', 'scripts/pre-push-apple.sh', 'visual']),
@@ -1550,6 +1593,8 @@ if [ "$*" = --version ]; then echo 12.30.1; exit; fi
 case "$*" in
   "run test:editorial "*|"run test:portable-editorial "*|"run test:product-workflows "*|"run test:rendered-audit "*)
     [ "$QUALITY_TASK_RUNTIME" = 'v22.23.5-12.30.1-linux/x64' ] || exit 4 ;;
+  "run test:motion"|"run test:motion "*|*"lumen-motion run test:browser"|"run check:route-delivery"|"run measure:subscribe-form")
+    [ "$QUALITY_TASK_RUNTIME" = 'v22.23.5-12.30.1-linux/x64' ] || exit 4 ;;
 esac
 printf '%s|%s\\n' "\${MOZ_APP_DATA:+firefox}" "$*" >> "$LOG"\ncase "$*" in *dlx*) printf '%s\\n' "$STUB_NODE" ;; esac\n`,
     { mode: 0o755 }
@@ -1563,15 +1608,17 @@ printf '%s|%s\\n' "\${MOZ_APP_DATA:+firefox}" "$*" >> "$LOG"\ncase "$*" in *dlx*
 case "$*" in
   --version) echo v22.23.5 ;;
   "-p process.platform"*) echo linux/x64 ;;
-  *shared-docs-build.mjs*) exit 1 ;;
+  *shared-docs-build.mjs*) echo "$*" >> "$LOG.docs"; exit 1 ;;
   *) exit 2 ;;
 esac
 `,
     { mode: 0o755 }
   )
 
+  const sharedDocs = () => readFileSync(`${log}.docs`, 'utf8').split('\n').filter(Boolean)
   const web = (...args) => {
     writeFileSync(log, '')
+    writeFileSync(`${log}.docs`, '')
 
     const result = spawnSync('bash', ['scripts/pre-push-web.sh', ...args], {
       cwd: root,
@@ -1586,7 +1633,7 @@ esac
       }
     })
 
-    return { ...result, calls: readFileSync(log, 'utf8').split('\n').filter(Boolean) }
+    return { ...result, calls: readFileSync(log, 'utf8').split('\n').filter(Boolean), docs: sharedDocs() }
   }
 
   const full = web()
@@ -1642,6 +1689,71 @@ esac
     '|run test:web-coverage'
   ])
 
+  // The standalone and full runs start one Playwright motion run with every project.
+  const standalone = web('motion')
+
+  assert.equal(standalone.status, 0, standalone.stderr)
+  assert.deepEqual(standalone.calls, [
+    '|--filter @santi020k/lumen-motion run test:browser',
+    '|run test:motion',
+    '|run check:route-delivery',
+    '|run measure:subscribe-form'
+  ])
+  assert.deepEqual(standalone.docs, ['scripts/shared-docs-build.mjs dir'])
+  for (const mode of ['interactions', 'interactions-1', 'accessibility-1', ...auditSuites])
+    assert.ok(web(mode).docs.includes('scripts/shared-docs-build.mjs dir'), `${mode} probes the shared docs`)
+  assert.ok(!commands.some(command => command.includes('--project=')), 'the full run never narrows motion')
+
+  // Each retryable motion member runs exactly one check with the runtime setup. Only the
+  // browser projects serve the shared docs; the other members never read them.
+  const projects = ['chromium', 'mobile-chromium', 'webkit']
+  const split = motionModes.map(mode => {
+    const result = web(mode)
+
+    assert.equal(result.status, 0, `${mode} ${result.stderr}`)
+    assert.equal(result.calls.length, 1, mode)
+    assert.deepEqual(
+      result.docs,
+      projects.includes(mode.replace(/^motion-/u, '')) ? ['scripts/shared-docs-build.mjs dir'] : [],
+      mode
+    )
+
+    return result.calls[0]
+  })
+
+  assert.deepEqual(split, [
+    '|--filter @santi020k/lumen-motion run test:browser',
+    ...projects.map(project => `|run test:motion --project=${project} --output=test-results/motion-${project}`),
+    '|run check:route-delivery',
+    '|run measure:subscribe-form'
+  ])
+
+  // Together the members cover every motion project once; a new or renamed project fails here.
+  const configured = [...read('playwright.motion.config.ts').matchAll(/\{ name: '([^']+)'/gu)].map(match => match[1])
+
+  assert.ok(configured.length > 0, 'the motion config lists its projects')
+  assert.deepEqual([...configured].sort(), projects)
+  assert.deepEqual(
+    split.flatMap(call => /--project=(\S+)/u.exec(call)?.[1] ?? []).sort(),
+    projects,
+    'no motion project is omitted or run twice'
+  )
+
+  // Members run one after another even after a failure, so each project keeps its own traces.
+  const outputs = split.flatMap(call => /--output=(\S+)/u.exec(call)?.[1] ?? [])
+
+  assert.equal(outputs.length, projects.length)
+  assert.equal(new Set(outputs).size, projects.length, 'motion projects never share a trace directory')
+
+  // Apart from the project split, the members run exactly the standalone motion commands.
+  assert.deepEqual([...new Set(split.map(call => call.replace(/ --project=\S+ --output=\S+$/u, '')))], standalone.calls)
+
+  // The hook group lists exactly these modes, and the script accepts no other motion mode.
+  assert.deepEqual(groupMembers(steps[motion].slice(3)), motionMembers)
+  const script = read('scripts/pre-push-web.sh')
+
+  assert.deepEqual(/^motion_modes=\(([^)]*)\)$/mu.exec(script)?.[1].split(' '), motionModes)
+
   // Only the Firefox suites get the private macOS profile.
   const firefox = full.calls.filter(call => call.startsWith('firefox|')).map(call => call.slice('firefox|'.length))
 
@@ -1650,7 +1762,15 @@ esac
     process.platform === 'darwin' ? ['run test:interactions', 'run test:framework-conformance'] : []
   )
 
-  for (const args of [['unknown'], [''], ['motion', 'extra']]) {
+  for (const args of [
+    ['unknown'],
+    [''],
+    ['motion', 'extra'],
+    ['motion-webkit', 'extra'],
+    ['motion-firefox'],
+    ['motion-'],
+    ['route-delivery', 'extra']
+  ]) {
     const rejected = web(...args)
 
     assert.equal(rejected.status, 2, args.join(' '))

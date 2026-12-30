@@ -111,6 +111,12 @@ const rustModes = ['lint', 'tests', 'crates']
 // generator inputs and every other suite stay keyed. Recheck the reads before adding a mode.
 const nativeOnlyWebModes = [
   'motion',
+  'motion-primitives',
+  'motion-chromium',
+  'motion-mobile-chromium',
+  'motion-webkit',
+  'route-delivery',
+  'subscribe-form',
   'interactions',
   'frameworks',
   'a11y',
