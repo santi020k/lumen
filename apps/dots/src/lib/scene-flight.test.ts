@@ -246,11 +246,12 @@ test('prepares the next scenes during a swipe and starts the flight from the hel
   flush()
   // The live tide keeps moving at rest, so only the scenes ahead are prepared.
   expect(studio.reads).toEqual(['portrait', 'lettering'])
-  expect(studio.primes).toEqual(['portrait', 'lettering'])
+  expect(studio.primes).toEqual([])
   scroll()
   expect(tide.hasAttribute('data-dot-suspended')).toBe(true)
   frame(0.04)
   flush()
+  expect(studio.primes).toEqual(['portrait', 'lettering'])
   expect(count('tide')).toBe(1)
   scroll()
   frame(0.09)

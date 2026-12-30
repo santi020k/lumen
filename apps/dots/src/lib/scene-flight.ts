@@ -295,6 +295,9 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
         sample(node)
       }
     }
+    // Snapshots are enough to start the first flight. Avoid a second full
+    // render of each offscreen canvas until the reader starts scrolling.
+    if (state?.progress === 0 && !frozen()) return
     if (!phone || node === tide || node.dataset.dots === 'live' || primed.has(node)) return
     return () => {
       primed.add(node)
