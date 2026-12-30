@@ -49,7 +49,7 @@ const blend = (a: string, b: string, t: number) => {
 }
 
 /** Narrowest viewport, in CSS pixels, that keeps the full backing store while animating. */
-export const compactStoryWidth = 700
+const compactStoryWidth = 700
 /** Highest device pixel ratio for animation on a compact canvas. */
 export const compactMotionRatio = 1.5
 

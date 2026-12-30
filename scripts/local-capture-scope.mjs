@@ -16,7 +16,7 @@ export function selectLocalCaptures(platform, paths) {
 
 // The push base may already contain unverified changes. Compare the entire topic against main.
 // An empty selection always means full coverage.
-export function localCaptureScope(platform, env = process.env, cwd = process.cwd()) {
+function localCaptureScope(platform, env = process.env, cwd = process.cwd()) {
   if (env.QUALITY_HOOK !== 'pre-push' || !env.QUALITY_PUSH_HEAD || !env.QUALITY_PUSH_BASE) return ''
   const git = (...args) =>
     execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()

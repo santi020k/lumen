@@ -72,7 +72,7 @@ export function groupMembers(args) {
 // member keeps its own retry record, so a retry reruns only the members that did not pass.
 export const groupJobs = { '--parallel': undefined, '--sequential': 1 }
 
-export function runGroup(mode, members, runOne) {
+function runGroup(mode, members, runOne) {
   return parallelChecks(groupMembers(members), runOne, groupJobs[mode], { name: memberCommand })
 }
 

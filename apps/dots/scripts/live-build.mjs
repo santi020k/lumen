@@ -6,10 +6,10 @@ import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
 /** Pages whose bundled asset references tie the live site to this build. */
-export const livePages = ['/', '/showcase', '/studio', '/explore', '/docs', '/docs/components']
+const livePages = ['/', '/showcase', '/studio', '/explore', '/docs', '/docs/components']
 
 /** Files whose live bytes must equal this build. */
-export const liveFiles = [
+const liveFiles = [
   'release.json',
   'sitemap-index.xml',
   'robots.txt',
