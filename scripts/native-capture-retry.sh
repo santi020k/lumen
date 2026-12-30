@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# cspell:words mktemp
+# cspell:words gsub mktemp tolower
 # Compare native component captures and retake, once, only the components whose pixels moved.
 #
 # Source this file, then call:
@@ -36,24 +36,23 @@ native_capture_compare() {
 
 # Prints the catalog name for each comma-separated slug, one per line.
 native_capture_names() {
-  local platform=$1 slugs=$2 slug component match
+  local platform=$1 slugs=$2
   local catalog="$native_capture_repository/apps/playground-$platform/scripts/component-capture-catalog.generated.txt"
-  local -a requested=()
-  IFS=, read -r -a requested <<< "$slugs"
-  for slug in "${requested[@]}"; do
-    match=''
-    while IFS= read -r component; do
-      if [[ $(printf '%s' "$component" | tr '[:upper:] ' '[:lower:]-') == "$slug" ]]; then
-        match=$component
-        break
-      fi
-    done < "$catalog"
-    if [[ -z $match ]]; then
-      echo "Unknown $platform catalog slug: $slug" >&2
-      return 1
-    fi
-    printf '%s\n' "$match"
-  done
+  # Resolve even a near-full list in one pass, preserving the requested order.
+  LC_ALL=C awk -v platform="$platform" -v slugs="$slugs" '
+    { slug = tolower($0); gsub(/ /, "-", slug); names[slug] = $0 }
+    END {
+      count = split(slugs, requested, ",")
+      for (i = 1; i <= count; i++) {
+        slug = requested[i]
+        if (!(slug in names)) {
+          print "Unknown " platform " catalog slug: " slug > "/dev/stderr"
+          exit 1
+        }
+        print names[slug]
+      }
+    }
+  ' "$catalog"
 }
 
 # Validates the comparator's mismatch list against the scope and prints it comma-separated.

@@ -413,7 +413,10 @@ function writeEvidence(directory, file, content) {
   }
 }
 
-export function cachedCheck({ directory, args, identity, maxAge, dependencies = [], explain = false }, run) {
+export function cachedCheck(
+  { directory, args, identity, maxAge, dependencies = [], explain = false, passTime = Date.now },
+  run
+) {
   if (typeof explain !== 'boolean') throw new Error('Invalid cached check explain')
   const file = join(directory, digest(args))
   const label = args.join(' ')
@@ -449,14 +452,16 @@ export function cachedCheck({ directory, args, identity, maxAge, dependencies = 
   const save = status => {
     if (status === 0 && before) {
       const after = combinedIdentity(identity, dependencies)
-      if (after?.key === before.key && after.head === before.head && after.base === before.base)
+      if (after?.key === before.key && after.head === before.head && after.base === before.base) {
+        // A check that consumes older evidence cannot renew its lifetime.
+        const time = passTime()
+        if (!Number.isSafeInteger(time) || time < 0 || time > Date.now()) return status
         writeEvidence(
           directory,
           file,
-          before.lineage
-            ? `${before.key} ${Date.now()} ${before.head} ${before.base ?? '-'}`
-            : `${before.key} ${Date.now()}`
+          before.lineage ? `${before.key} ${time} ${before.head} ${before.base ?? '-'}` : `${before.key} ${time}`
         )
+      }
     }
     return status
   }

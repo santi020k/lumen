@@ -1,10 +1,21 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join, resolve } from 'node:path'
 import test from 'node:test'
+import {
+  main as cacheMain,
+  encodeEntry,
+  maxAge,
+  restoreCaptures,
+  saveCaptures,
+  sidecarName,
+  withCaptureTime
+} from './lib/native-capture-cache.mjs'
+import { cachedCheck } from './lib/parallel-hooks.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const helper = 'scripts/native-capture-retry.sh'
@@ -73,27 +84,25 @@ const fixture = async t => {
   }
   await writeFile(join(captures, 'differences/date-picker-diff.png'), 'diff')
 
-  const run = (args, plan = [], env = {}) => {
+  const run = (args, plan = [], env = {}, script = helper) => {
     const log = join(cwd, `log-${Math.random().toString(36).slice(2)}`)
     const plans = join(cwd, 'plan.json')
     const captureLog = `${log}-captures`
     writeFileSync(plans, JSON.stringify(plan))
-    const status = spawnSync(
-      'bash',
-      ['-c', `set -euo pipefail; source ${helper}; retry_native_capture "$@"`, 'retry', ...args],
-      {
-        cwd,
-        encoding: 'utf8',
-        env: {
-          ...process.env,
-          PATH: `${join(cwd, 'bin')}${delimiter}${process.env.PATH}`,
-          STUB_CAPTURES: captureLog,
-          STUB_LOG: log,
-          STUB_PLAN: plans,
-          ...env
-        }
+    const command =
+      script === helper ? ['-c', `set -euo pipefail; source ${helper}; retry_native_capture "$@"`, 'retry'] : [script]
+    const status = spawnSync('bash', [...command, ...args], {
+      cwd,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${join(cwd, 'bin')}${delimiter}${process.env.PATH}`,
+        STUB_CAPTURES: captureLog,
+        STUB_LOG: log,
+        STUB_PLAN: plans,
+        ...env
       }
-    )
+    })
     const lines = path => (existsSync(path) ? readFileSync(path, 'utf8').trim().split('\n') : [])
     const calls = lines(log).map(line => JSON.parse(line))
 
@@ -258,4 +267,390 @@ printf retaken > "$1/phone/card.png"
   assert.equal(result.compares.length, 2)
   assert.equal(readFileSync(join(captures, 'dark/card.png'), 'utf8'), 'retaken')
   assert.equal(readFileSync(join(captures, 'dark/button.png'), 'utf8'), 'initial')
+})
+
+const cacheCatalog = ['button', 'date-picker', 'card']
+const pngBytes = text =>
+  Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from(text)])
+const sha = text => createHash('sha256').update(text).digest('hex')
+const savedAt = path => JSON.parse(readFileSync(path).toString('utf8').split('\n')[1]).savedAt
+
+// Each run gets its own output directory; the cache folder, inputs and clock are shared and injectable.
+const cacheFixture = async t => {
+  const base = await mkdtemp(join(tmpdir(), 'lumen-capture-cache-'))
+  t.after(() => rm(base, { force: true, recursive: true }))
+  const cacheRoot = join(base, 'cache')
+  const state = { clock: 1_800_000_000_000, eligible: true, head: 'a'.repeat(40), keys: {} }
+  let runs = 0
+  const run = (extra = {}) => {
+    runs += 1
+    return {
+      appearance: 'light',
+      cacheRoot,
+      captureInputs: () =>
+        state.eligible
+          ? { head: state.head, keys: new Map(cacheCatalog.map(slug => [slug, state.keys[slug] ?? sha(slug)])) }
+          : undefined,
+      log: () => undefined,
+      now: () => state.clock,
+      output: join(base, `run-${runs}`),
+      platform: 'apple',
+      ...extra
+    }
+  }
+  const capture = (settings, slugs, label = 'live') => {
+    for (const slug of slugs) writeFileSync(join(settings.output, `${slug}.png`), pngBytes(`${label} ${slug}`))
+  }
+  const entry = (slug, platform = 'apple', appearance = 'light') => join(cacheRoot, platform, appearance, `${slug}.bin`)
+  const seed = async () => {
+    await rm(cacheRoot, { force: true, recursive: true })
+    const settings = run()
+    assert.equal(restoreCaptures(settings), 'all')
+    capture(settings, cacheCatalog)
+    assert.equal(saveCaptures(settings), cacheCatalog.length)
+  }
+
+  return { cacheRoot, capture, entry, run, seed, state }
+}
+
+test('an empty cache captures everything, then a later run restores every live PNG', async t => {
+  const { capture, entry, run, state } = await cacheFixture(t)
+  const first = run()
+  assert.equal(restoreCaptures(first), 'all')
+  assert.ok(existsSync(join(first.output, sidecarName)))
+  capture(first, cacheCatalog)
+  assert.equal(saveCaptures(first), 3)
+  assert.equal(existsSync(join(first.output, sidecarName)), false)
+  assert.equal(savedAt(entry('card')), state.clock)
+
+  state.clock += 1000
+  const second = run()
+  assert.equal(restoreCaptures(second), 'none')
+  for (const slug of cacheCatalog)
+    assert.deepEqual(readFileSync(join(second.output, `${slug}.png`)), pngBytes(`live ${slug}`))
+})
+
+test('changed keys leave only those slugs to capture, in catalog order, and save only them', async t => {
+  const { capture, entry, run, seed, state } = await cacheFixture(t)
+  await seed()
+  const seededAt = state.clock
+  state.clock += 1000
+  state.keys = { button: sha('changed button'), card: sha('changed card') }
+  const settings = run()
+  assert.equal(restoreCaptures(settings), 'button,card')
+  assert.equal(existsSync(join(settings.output, 'button.png')), false)
+  assert.deepEqual(readFileSync(join(settings.output, 'date-picker.png')), pngBytes('live date-picker'))
+  capture(settings, ['button', 'card'], 'second')
+  assert.equal(saveCaptures(settings), 2)
+  assert.equal(savedAt(entry('button')), state.clock)
+  assert.equal(savedAt(entry('date-picker')), seededAt)
+})
+
+test('a restored entry is never refreshed and expires four hours after its live capture', async t => {
+  const { entry, run, seed, state } = await cacheFixture(t)
+  await seed()
+  const before = readFileSync(entry('button'))
+  state.clock += maxAge - 1
+  const hit = run()
+  assert.equal(restoreCaptures(hit), 'none')
+  assert.equal(saveCaptures(hit), 0)
+  assert.deepEqual(readFileSync(entry('button')), before)
+  state.clock += 1
+  assert.equal(restoreCaptures(run()), 'all')
+})
+
+test('corrupt, foreign, future, missing or symlinked entries are captured again', async t => {
+  const { cacheRoot, entry, run, seed, state } = await cacheFixture(t)
+  const rewrite = fields => path =>
+    writeFileSync(
+      path,
+      encodeEntry({
+        appearance: 'light',
+        bytes: pngBytes('other'),
+        head: state.head,
+        key: sha('card'),
+        platform: 'apple',
+        savedAt: state.clock,
+        slug: 'card',
+        ...fields
+      })
+    )
+  const cases = {
+    digest: path => {
+      const bytes = readFileSync(path)
+      bytes[bytes.length - 1] ^= 1
+      writeFileSync(path, bytes)
+    },
+    future: rewrite({ savedAt: state.clock + 1 }),
+    malformed: path => writeFileSync(path, 'broken\n{not json\n'),
+    timestamp: path => {
+      const bytes = readFileSync(path)
+      const offset = bytes.indexOf(String(state.clock))
+      bytes[offset] = 48
+      writeFileSync(path, bytes)
+    },
+    missing: path => unlinkSync(path),
+    'not a PNG': rewrite({ bytes: Buffer.from('plain text') }),
+    symlink: path => {
+      writeFileSync(`${path}.copy`, readFileSync(path))
+      unlinkSync(path)
+      symlinkSync(`${path}.copy`, path)
+    },
+    truncated: path => writeFileSync(path, readFileSync(path).subarray(0, 60)),
+    'wrong key': rewrite({ key: sha('other') }),
+    'wrong platform': rewrite({ platform: 'android' }),
+    'wrong slug': rewrite({ slug: 'button' })
+  }
+  for (const [name, mutate] of Object.entries(cases)) {
+    await seed()
+    mutate(entry('card'))
+    assert.equal(restoreCaptures(run()), 'card', name)
+  }
+
+  await seed()
+  // A valid entry behind a symlinked cache folder would otherwise restore card.
+  const folder = join(cacheRoot, 'apple', 'light')
+  mkdirSync(join(cacheRoot, 'elsewhere'))
+  await copyFile(entry('card'), join(cacheRoot, 'elsewhere', 'card.bin'))
+  await rm(folder, { force: true, recursive: true })
+  symlinkSync(join(cacheRoot, 'elsewhere'), folder)
+  assert.equal(restoreCaptures(run()), 'all')
+})
+
+test('save stores nothing without a matching, fresh plan and every live PNG', async t => {
+  const { cacheRoot, capture, run, state } = await cacheFixture(t)
+  const attempt = (change, slugs = cacheCatalog) => {
+    const settings = run()
+    assert.equal(restoreCaptures(settings), 'all')
+    capture(settings, slugs)
+    const restore = change(settings) ?? (() => undefined)
+    assert.equal(saveCaptures(settings), 0)
+    assert.equal(existsSync(join(settings.output, sidecarName)), false)
+    restore()
+  }
+  attempt(() => {
+    state.head = 'b'.repeat(40)
+    return () => {
+      state.head = 'a'.repeat(40)
+    }
+  })
+  attempt(() => {
+    state.keys = { card: sha('changed') }
+    return () => {
+      state.keys = {}
+    }
+  })
+  attempt(() => {
+    state.eligible = false
+    return () => {
+      state.eligible = true
+    }
+  })
+  attempt(() => {
+    state.clock += maxAge
+  })
+  attempt(settings => unlinkSync(join(settings.output, sidecarName)))
+  attempt(settings => writeFileSync(join(settings.output, sidecarName), '{"version":1}'))
+  attempt(() => undefined, ['button', 'card'])
+  assert.equal(existsSync(cacheRoot), false)
+
+  const unplanned = run()
+  mkdirSync(unplanned.output)
+  capture(unplanned, cacheCatalog)
+  assert.equal(saveCaptures(unplanned), 0)
+  assert.equal(existsSync(cacheRoot), false)
+})
+
+test('a run that never saves, or inputs that are ineligible or fail, leave the cache unseeded', async t => {
+  const { cacheRoot, capture, run, state } = await cacheFixture(t)
+  const failed = run()
+  assert.equal(restoreCaptures(failed), 'all')
+  capture(failed, cacheCatalog)
+  assert.equal(restoreCaptures(run()), 'all')
+
+  state.eligible = false
+  const ineligible = run()
+  assert.equal(restoreCaptures(ineligible), 'all')
+  assert.equal(existsSync(join(ineligible.output, sidecarName)), false)
+
+  for (const captureInputs of [
+    () => {
+      throw new Error('no Git')
+    },
+    () => ({ head: 'not a hash', keys: new Map() }),
+    () => ({ head: 'a'.repeat(40), keys: new Map([['../escape', sha('x')]]) }),
+    () => ({ head: 'a'.repeat(40), keys: new Map([['card', 'short']]) })
+  ]) {
+    const settings = run({ captureInputs })
+    assert.equal(restoreCaptures(settings), 'all')
+    assert.equal(existsSync(join(settings.output, sidecarName)), false)
+  }
+  assert.equal(existsSync(cacheRoot), false)
+})
+
+test('restore refuses an output that already holds catalog PNGs and writes nothing there', async t => {
+  const { run, seed, state } = await cacheFixture(t)
+  await seed()
+  state.clock += 1
+  const settings = run()
+  mkdirSync(settings.output)
+  writeFileSync(join(settings.output, 'card.png'), 'stale')
+  assert.equal(restoreCaptures(settings), 'all')
+  assert.equal(readFileSync(join(settings.output, 'card.png'), 'utf8'), 'stale')
+  assert.equal(existsSync(join(settings.output, 'button.png')), false)
+  assert.equal(existsSync(join(settings.output, sidecarName)), false)
+})
+
+test('platforms and appearances never share entries', async t => {
+  const { entry, run, seed, state } = await cacheFixture(t)
+  await seed()
+  state.clock += 1
+  assert.equal(restoreCaptures(run({ platform: 'android' })), 'all')
+  assert.equal(restoreCaptures(run({ appearance: 'dark' })), 'all')
+  assert.equal(existsSync(entry('card', 'android')), false)
+  assert.equal(existsSync(entry('card', 'apple', 'dark')), false)
+})
+
+test('a successful retake of a restored PNG replaces that entry with the live capture', async t => {
+  const { entry, run, seed, state } = await cacheFixture(t)
+  await seed()
+  const seededAt = state.clock
+  state.clock += 1000
+  const settings = run()
+  assert.equal(restoreCaptures(settings), 'none')
+  mkdirSync(join(settings.output, 'retry-initial'))
+  writeFileSync(join(settings.output, 'retry-initial', 'card.png'), readFileSync(join(settings.output, 'card.png')))
+  writeFileSync(join(settings.output, 'card.png'), pngBytes('retaken card'))
+  assert.equal(saveCaptures(settings), 1)
+  assert.equal(savedAt(entry('card')), state.clock)
+  assert.equal(savedAt(entry('button')), seededAt)
+
+  state.clock += 1
+  const next = run()
+  assert.equal(restoreCaptures(next), 'none')
+  assert.deepEqual(readFileSync(join(next.output, 'card.png')), pngBytes('retaken card'))
+})
+
+test('the cache command rejects unsupported arguments before reading inputs', () => {
+  const sink = { write: () => undefined }
+  for (const argv of [
+    [],
+    ['restore', 'react-native', 'light', '/tmp/out'],
+    ['restore', 'apple', 'sepia', '/tmp/out'],
+    ['restore', 'apple', 'light', 'relative/out'],
+    ['prune', 'apple', 'light', '/tmp/out'],
+    ['save', 'apple', 'light', '/tmp/out', 'extra']
+  ])
+    assert.equal(cacheMain(argv, { stderr: sink, stdout: sink }), 2, argv.join(' '))
+})
+
+test('the parent job cannot turn an almost expired image into four more hours of reuse', async t => {
+  const { cacheRoot, run, seed, state } = await cacheFixture(t)
+  state.clock = Date.now() - maxAge + 60_000
+  await seed()
+  const oldest = state.clock
+  state.clock = Date.now()
+  const args = ['scripts/pre-push-apple.sh', 'captures']
+  const env = { QUALITY_HOOK: 'pre-push', LUMEN_SCHEDULED_CAPTURES: '1' }
+  const settings = { args, directory: cacheRoot, identity: () => ({ head: state.head, key: 'key' }), maxAge }
+  await withCaptureTime(
+    args,
+    env,
+    (child, passTime) =>
+      cachedCheck({ ...settings, passTime }, () => {
+        assert.equal(restoreCaptures(run({ runId: child.LUMEN_CAPTURE_RUN })), 'none')
+        assert.equal(passTime(), oldest)
+        return 0
+      }),
+    cacheRoot
+  )
+  assert.equal(
+    cachedCheck(settings, () => 1),
+    0
+  )
+  assert.equal(
+    cachedCheck({ ...settings, maxAge: maxAge - 120_000 }, () => 1),
+    1
+  )
+})
+
+test('scheduled captures reuse pixels, still compare both full appearances and save only successful runs', async t => {
+  const { cwd, run } = await fixture(t)
+  const verify = 'scripts/verify-phone-captures.sh'
+  const cache = 'scripts/lib/native-capture-cache.mjs'
+  await mkdir(join(cwd, 'scripts/lib'))
+  for (const file of [verify, cache]) await copyFile(join(root, file), join(cwd, file))
+  await writeFile(join(cwd, 'scripts/local-capture-scope.mjs'), '')
+  await writeFile(
+    join(cwd, 'scripts/lib/native-capture-inputs.mjs'),
+    `
+    export function captureInputs() {
+      const key = process.env.STUB_CHANGED ? 'b' : 'a'
+      const keys = new Map([['button', '1'.repeat(64)], ['date-picker', key.repeat(64)], ['card', '3'.repeat(64)]])
+      return { head: 'a'.repeat(40), keys }
+    }
+  `
+  )
+  for (const platform of ['apple', 'android']) {
+    const folder = join(cwd, 'apps', `playground-${platform}`, 'scripts')
+    await mkdir(folder, { recursive: true })
+    await writeFile(join(folder, 'component-capture-catalog.generated.txt'), 'Button\nDate picker\nCard\n')
+    await writeFile(
+      join(folder, 'capture-component-screenshots.sh'),
+      `#!/bin/sh
+out="$1"; shift
+if [ -n "$LUMEN_CAPTURE_DARK" ]; then out="$out/phone"; fi
+mkdir -p "$out"
+echo "captured $*" >> "$STUB_CAPTURES"
+if [ "$#" = 0 ]; then set -- Button "Date picker" Card; fi
+for name in "$@"; do
+  slug=$(printf '%s' "$name" | tr '[:upper:] ' '[:lower:]-')
+  printf '\\211PNG\\r\\n\\032\\nexample' > "$out/$slug.png"
+done
+`,
+      { mode: 0o755 }
+    )
+
+    const scheduled = (changes = {}, plan = [{ result: 'require' }, { result: 'require' }]) =>
+      withCaptureTime(
+        [`scripts/pre-push-${platform}.sh`, platform === 'apple' ? 'captures' : 'device'],
+        {
+          QUALITY_HOOK: 'pre-push',
+          LUMEN_SCHEDULED_CAPTURES: '1',
+          LUMEN_CAPTURE_COMPONENTS: '',
+          GITHUB_ACTIONS: '',
+          CI_XCODE_CLOUD: '',
+          LUMEN_CAPTURE_DARK: '',
+          LUMEN_CAPTURE_RUN: '',
+          ...changes
+        },
+        child => run([platform], plan, child, verify),
+        join(cwd, 'node_modules/.cache/lumen/native-captures')
+      )
+    const cold = await scheduled()
+    assert.equal(cold.status, 0, cold.stderr)
+    assert.equal(cold.captures.length, 2)
+    const warm = await scheduled()
+    assert.equal(warm.status, 0, warm.stderr)
+    assert.deepEqual(warm.captures, [])
+    const changed = { STUB_CHANGED: '1' }
+    const failure = await scheduled(changed, [{ result: 'hard' }])
+    assert.notEqual(failure.status, 0)
+    assert.deepEqual(failure.captures, ['captured Date picker'])
+    const partial = await scheduled(changed)
+    assert.equal(partial.status, 0, partial.stderr)
+    assert.deepEqual(partial.captures, ['captured Date picker', 'captured Date picker'])
+    for (const result of [warm, partial]) {
+      assert.deepEqual(
+        result.compares.map(call => call.args.includes('--compare-dark')),
+        [false, true]
+      )
+      assert.ok(result.compares.every(call => !call.args.some(arg => arg.startsWith('--components='))))
+    }
+    for (const manual of [{ QUALITY_HOOK: '' }, { GITHUB_ACTIONS: 'true' }]) {
+      const fresh = await scheduled({ ...changed, ...manual })
+      assert.equal(fresh.status, 0, fresh.stderr)
+      assert.equal(fresh.captures.length, 2)
+    }
+  }
 })

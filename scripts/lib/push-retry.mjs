@@ -191,7 +191,7 @@ export function sourceInputs(args) {
   }
 }
 
-export function runPushStep(cwd, args, env, run, record) {
+export function runPushStep(cwd, args, env, run, record, passTime) {
   const directory = join(cwd, 'node_modules', '.cache', 'lumen', 'pre-push')
   const inputs = sourceInputs(args)
   // Only reviewed source checks opt into reuse across consecutive pushes. The
@@ -209,5 +209,5 @@ export function runPushStep(cwd, args, env, run, record) {
       ...inputs
     })
 
-  return cachedCheck({ directory, args, identity, maxAge: retryWindow, explain: true }, run)
+  return cachedCheck({ directory, args, identity, maxAge: retryWindow, explain: true, passTime }, run)
 }

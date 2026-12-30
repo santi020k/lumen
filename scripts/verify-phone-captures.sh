@@ -69,30 +69,51 @@ elif [[ -n $selected_components ]]; then
   slugs="$selected_components"
 fi
 tolerance=0.12
+cache=false
+if [[ ${QUALITY_HOOK:-} == pre-push && ${LUMEN_SCHEDULED_CAPTURES:-} == 1 && -n ${LUMEN_CAPTURE_RUN:-} &&
+      -z ${GITHUB_ACTIONS:-} && -z ${CI_XCODE_CLOUD:-} && $# == 1 &&
+      $platform != react-native && -z $slugs && -z ${LUMEN_CAPTURE_COMPONENTS:-} ]]; then
+  cache=true
+fi
 for appearance in "${appearances[@]}"; do
   output="$root"
   if [[ "$appearance" == dark ]]; then output="$root/dark"; fi
-  case "$platform" in
-    apple)
-      if [[ -n $slugs ]]; then
+  # Reuse only the raw images. Keep the comparison scope and its pixel retry unchanged.
+  pending=all
+  if [[ $cache == true ]]; then
+    components=()
+    pending=$(node scripts/lib/native-capture-cache.mjs restore "$platform" "$appearance" "$output") || pending=all
+    if [[ $pending != all && $pending != none ]]; then
+      native_capture_names "$platform" "$pending" > "$root/components.txt" || exit 2
+      while IFS= read -r component; do components+=("$component"); done < "$root/components.txt"
+    fi
+  fi
+  case "$platform:$pending" in
+    apple:none|android:none) ;;
+    apple:*)
+      if [[ -n $slugs || $pending != all ]]; then
         CI_XCODE_CLOUD=1 LUMEN_CAPTURE_APPEARANCE="$appearance" apps/playground-apple/scripts/capture-component-screenshots.sh "$output" "${components[@]}"
       else
         CI_XCODE_CLOUD=1 LUMEN_CAPTURE_APPEARANCE="$appearance" apps/playground-apple/scripts/capture-component-screenshots.sh "$output"
       fi
       ;;
-    android)
+    android:*)
       dark=false
       if [[ "$appearance" == dark ]]; then dark=true; fi
       LUMEN_CAPTURE_DARK="$dark" apps/playground-android/scripts/capture-component-screenshots.sh "$output" ${components[@]+"${components[@]}"}
       mv "$output/phone"/*.png "$output/"
       ;;
-    react-native)
+    react-native:*)
       tolerance=0.06
       pnpm run playground:react-native:capture "$output" "--scheme=$appearance" ${slugs:+"--components=$slugs"}
       ;;
   esac
   # Pixel mismatches retake only those components once in this appearance; other failures stop here.
   retry_native_capture "$platform" "$root" "$appearance" "$tolerance" "$slugs"
+  if [[ $cache == true ]]; then
+    node scripts/lib/native-capture-cache.mjs save "$platform" "$appearance" "$output" ||
+      echo "Could not cache the verified $platform $appearance images." >&2
+  fi
   echo "$platform $appearance complete after $SECONDS seconds"
 done
 du -sk "$root"

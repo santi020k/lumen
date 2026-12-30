@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
 
 import {
@@ -12,6 +16,7 @@ import {
 } from './android-capture-scope.mjs'
 import { captureOwners, visualExamples } from './capture-references.mjs'
 import { classifyCiPaths } from './classify-workflow-paths.mjs'
+import { captureInputs, captureKeys } from './lib/native-capture-inputs.mjs'
 import { selectLocalCaptures } from './local-capture-scope.mjs'
 
 const catalog = 'Button\nData table\nStat\n'
@@ -128,4 +133,89 @@ test('local phone selection keeps other platforms out of isolated changes', () =
   assert.equal(selectLocalCaptures('apple', ['apps/docs/src/examples/Select.astro']), 'unaffected')
   assert.equal(selectLocalCaptures('apple', [example, 'tokens/lumen.tokens.json']), '')
   assert.equal(selectLocalCaptures('android', []), '')
+})
+
+test('only reviewed component owners can invalidate a single local screenshot', () => {
+  const names = 'Button\nCarousel\nTree grid\n'
+  const blob = path => `100644 blob ${'a'.repeat(40)}\t${path}\0`
+  const common = blob('pnpm-lock.yaml')
+  for (const [platform, isolated, slug, other] of [
+    [
+      'apple',
+      'apps/playground-apple/Sources/LumenApplePlayground/TreeGridParityExample.swift',
+      'tree-grid',
+      'packages/compose/src/Shared.kt'
+    ],
+    [
+      'android',
+      'packages/compose/src/main/kotlin/com/santi020k/lumen/CarouselComponents.kt',
+      'carousel',
+      'packages/swift/Sources/Shared.swift'
+    ]
+  ]) {
+    const keys = (extra = '', runtime = 'device', appearance = 'light', catalogText = names) =>
+      captureKeys(platform, appearance, catalogText, common + extra, runtime)
+    const initial = keys()
+    assert.equal(initial.size, 3)
+    for (const path of [other, 'apps/docs/src/pages/index.astro', image('button'), manifest])
+      assert.deepEqual(keys(blob(path)), initial, path)
+    const changed = next => [...initial].filter(([name, key]) => key !== next.get(name)).map(([name]) => name)
+    assert.deepEqual(changed(keys(blob(isolated))), [slug])
+    for (const next of [
+      keys(blob('tokens/lumen.tokens.json')),
+      keys(blob('new-source')),
+      keys(blob('scripts/verify-phone-captures.sh')),
+      keys('', 'another device'),
+      keys('', 'device', 'dark'),
+      keys('', 'device', 'light', `${names}Card\n`)
+    ])
+      assert.deepEqual(changed(next), [...initial.keys()])
+    assert.equal(keys(blob('link').replace('100644', '120000')), undefined)
+    for (const invalid of ['Button\nbutton\n', '../bad\n', 'None\n', 'All\n', ''])
+      assert.equal(keys('', 'device', 'light', invalid), undefined)
+  }
+})
+
+test('only a clean scheduled update at the pushed revision can use device images', async t => {
+  const cwd = await mkdtemp(join(tmpdir(), 'lumen-capture-inputs-'))
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+  const env = { PATH: process.env.PATH, HOME: cwd, QUALITY_HOOK: 'pre-push', LUMEN_SCHEDULED_CAPTURES: '1' }
+  const git = (...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim()
+  git('init', '--quiet', '--initial-branch=topic')
+  git('config', 'user.name', 'Capture fixture')
+  git('config', 'user.email', 'capture@example.com')
+  await mkdir(join(cwd, dirname(catalogPath)), { recursive: true })
+  await writeFile(join(cwd, catalogPath), catalog)
+  git('add', catalogPath)
+  git('commit', '-qm', 'catalog')
+  env.QUALITY_PUSH_BASE = git('rev-parse', 'HEAD')
+  await writeFile(join(cwd, 'shared'), 'one')
+  git('add', 'shared')
+  git('commit', '-qm', 'shared')
+  env.QUALITY_PUSH_HEAD = git('rev-parse', 'HEAD')
+  const inputs = (changes = {}, runtime = () => ['device']) =>
+    captureInputs('android', 'light', { cwd, env: { ...env, ...changes }, runtime })
+  assert.equal(inputs().head, env.QUALITY_PUSH_HEAD)
+  assert.equal(inputs().keys.size, 3)
+  for (const changes of [
+    { QUALITY_HOOK: '' },
+    { LUMEN_SCHEDULED_CAPTURES: '' },
+    { GITHUB_ACTIONS: 'true' },
+    { QUALITY_PUSH_HEAD: env.QUALITY_PUSH_BASE },
+    { QUALITY_PUSH_BASE: '0'.repeat(40) },
+    { LUMEN_CAPTURE_COMPONENTS: 'button' },
+    { LUMEN_CAPTURE_SETTLE_SECONDS: '0' }
+  ])
+    assert.equal(inputs(changes), undefined)
+  assert.equal(
+    inputs({}, () => undefined),
+    undefined
+  )
+  await writeFile(join(cwd, 'untracked'), 'extra')
+  assert.equal(inputs(), undefined)
+  await rm(join(cwd, 'untracked'))
+  await writeFile(join(cwd, 'shared'), 'two')
+  assert.equal(inputs(), undefined)
+  git('update-index', '--assume-unchanged', 'shared')
+  assert.equal(inputs(), undefined)
 })
