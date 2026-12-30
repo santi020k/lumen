@@ -485,7 +485,8 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
 // Narrow only paths owned by one site. New or shared paths require both measurements.
 export function classifyPerformancePaths(paths) {
   const docsOnly = /^(?:examples\/astro-starter\/|apps\/docs\/src\/pages\/(?:docs|guides|starters)\/)/u
-  const dotsOnly = /^apps\/dots\/(?:src\/(?:pages|data|lib)\/|public\/)/u
+  // The shared redirect imports lib/studio-links. Keep helpers in both site scopes.
+  const dotsOnly = /^apps\/dots\/(?:src\/(?:pages|data)\/|public\/)/u
   return {
     docs: !paths.length || !paths.every(path => dotsOnly.test(path)),
     dots: !paths.length || !paths.every(path => docsOnly.test(path))

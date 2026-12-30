@@ -107,8 +107,29 @@ jobs:
           cache-save: default-branch
           node-version: 22.x
 
+      - name: Locate PR performance run
+        id: performance
+        if: steps.branch.outputs.skip != 'true' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A release branch can receive pushes before its PR opens. Confirm coverage for
+          # this exact repository, ref and revision. Unknown coverage keeps both nodes.
+          covered=false
+          if gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/docs-performance.yml/runs" \
+              -f event=pull_request -f head_sha="$GITHUB_SHA" -f branch="$RELEASE_BRANCH" \
+            | jq -e --arg sha "$GITHUB_SHA" --arg ref "$RELEASE_BRANCH" --arg repo "$GITHUB_REPOSITORY" '
+                any(.workflow_runs[];
+                  .head_sha == $sha and .head_branch == $ref and .head_repository.full_name == $repo and
+                  .event == "pull_request" and (.status == "in_progress" or .status == "queued" or
+                  .conclusion == "success" or .conclusion == "failure"))
+              ' >/dev/null; then
+            covered=true
+          fi
+          echo "covered=$covered" >> "$GITHUB_OUTPUT"
+
       - name: Set up cached Chromium
-        if: steps.branch.outputs.skip != 'true' && github.event_name != 'push'
+        if: steps.branch.outputs.skip != 'true' && steps.performance.outputs.covered != 'true'
         uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
@@ -166,6 +187,7 @@ jobs:
         id: validate
         if: steps.branch.outputs.skip != 'true'
         env:
+          PR_MOBILE: ${{ steps.performance.outputs.covered }}
           MODE: ${{ steps.scope.outputs.mode }}
           BASE: ${{ steps.scope.outputs.base }}
           REPEAT: ${{ steps.scope.outputs.repeat }}
@@ -173,17 +195,17 @@ jobs:
         run: |
           selector=(--full)
           if [[ "$MODE" == 'affected' ]]; then selector=(--base "$BASE"); fi
-          # PR mobile budgets already build and audit both sites. Keep the independent
-          # repeatability check on scheduled and manual runs, including fresh builds.
+          # Avoid duplicating an existing PR measurement. Always repeat full runs.
           config=quality-validation.json
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PR_MOBILE" == true ]]; then
             # Quality only reads impact configuration inside the project root, so the reduced graph
             # lives in the ignored .cache/ folder of this checkout and is removed when the step ends.
             mkdir -p .cache
             config_dir="$(mktemp -d .cache/continuous-validation.XXXXXX)"
             trap 'rm -rf "$config_dir"' EXIT
             config="$config_dir/quality-validation.json"
-            jq 'del(.nodes["docs-build"], .nodes["docs-performance"])' quality-validation.json > "$config"
+            jq 'del(.nodes["docs-build"], .nodes["docs-performance"], .nodes["dots-build"], .nodes["dots-performance"])' \
+              quality-validation.json > "$config"
           fi
           quality release validate "${selector[@]}" \
             --repeat "$REPEAT" \
@@ -206,6 +228,7 @@ jobs:
         if: always() && steps.branch.outputs.skip != 'true'
         env:
           BRANCH: ${{ steps.branch.outputs.branch }}
+          PR_MOBILE: ${{ steps.performance.outputs.covered }}
           MODE: ${{ steps.scope.outputs.mode }}
           BASE: ${{ steps.scope.outputs.base }}
           HEAD_SHA: ${{ steps.scope.outputs.head }}
@@ -243,6 +266,11 @@ jobs:
             echo "| Commit | $(commit_link "$HEAD_SHA" unknown) |"
             echo "| Scope | ${MODE:-unknown} (${REASON:-scope not chosen}) |"
             echo "| Base | $(commit_link "$BASE" none) |"
+            if [[ "$PR_MOBILE" == true ]]; then
+              echo '| Mobile performance | PR workflow for this revision |'
+            else
+              echo '| Mobile performance | Included in validation scope |'
+            fi
             echo "| Attempts | ${REPEAT:-unknown} |"
             echo "| Environment | \`${ENVIRONMENT:-unknown}\` |"
             echo "| Validation | ${VALIDATE_OUTCOME:-not run} |"
@@ -255,10 +283,13 @@ jobs:
       - name: Collect Lighthouse reports
         if: always() && steps.branch.outputs.skip != 'true'
         run: |
-          if [[ -d apps/docs/.astro/lighthouse ]]; then
-            mkdir -p "$OUT_DIR/lighthouse"
-            find apps/docs/.astro/lighthouse -name '*.json' -exec cp {} "$OUT_DIR/lighthouse/" \;
-          fi
+          # Both sites name their home report home.json, so each keeps its own folder.
+          for site in docs dots; do
+            if [[ -d "apps/$site/.astro/lighthouse" ]]; then
+              mkdir -p "$OUT_DIR/lighthouse/$site"
+              find "apps/$site/.astro/lighthouse" -maxdepth 1 -name '*.json' -exec cp {} "$OUT_DIR/lighthouse/$site/" \;
+            fi
+          done
 
       - name: Upload validation records
         if: always() && steps.branch.outputs.skip != 'true'

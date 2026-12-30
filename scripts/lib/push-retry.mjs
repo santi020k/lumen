@@ -1,14 +1,34 @@
 // cspell:words rustc rustup RUSTFLAGS
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { release } from 'node:os'
 import { join } from 'node:path'
 import { selectXcode } from '../apple-toolchain.mjs'
+import { changedPaths } from '../classify-workflow-paths.mjs'
+import { selectLocalCaptures } from '../local-capture-scope.mjs'
 import { cachedCheck, pushKey } from './parallel-hooks.mjs'
 
 // A full local run can exceed 90 minutes. Never extend the lifetime on a hit.
 const retryWindow = 4 * 60 * 60 * 1000
 
-const runtime = ([script, mode], env) => {
+// A previous pass for one component must never satisfy a full capture. Verify the same
+// selection as verify-phone-captures.sh, including the main revision it compared against.
+// A new branch has no verified push range and always checks the full catalog.
+export function captureInputs(cwd, [script, mode], env) {
+  let platform
+  if (script === 'scripts/pre-push-apple.sh' && mode === 'captures') platform = 'apple'
+  if (script === 'scripts/pre-push-android.sh' && mode === 'device') platform = 'android'
+  if (script === 'scripts/pre-push-react-native.sh' && !mode) platform = 'react-native'
+  if (!platform || !env.QUALITY_PUSH_BASE) return []
+  const main = execFileSync('git', ['rev-parse', '--verify', 'refs/remotes/origin/main^{commit}'], {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore']
+  }).trim()
+  return [main, selectLocalCaptures(platform, changedPaths(main, env.QUALITY_PUSH_HEAD, cwd))]
+}
+
+const runtime = (cwd, [script, mode], env) => {
   const version = (command, args, environment = env) =>
     execFileSync(command, args, { encoding: 'utf8', env: environment, stdio: ['ignore', 'pipe', 'ignore'] }).trim()
   const tools = [process.version, process.platform, process.arch, release(), version('pnpm', ['--version'])]
@@ -33,7 +53,16 @@ const runtime = ([script, mode], env) => {
     const home = env.JAVA_HOME || (process.platform === 'darwin' ? version('/usr/libexec/java_home', ['-v', '21']) : '')
     const java = home ? join(home, 'bin', 'java') : 'java'
 
-    tools.push(env.ANDROID_HOME, env.ANDROID_SDK_ROOT, home, version(java, ['--version']))
+    const sdk =
+      env.ANDROID_HOME ||
+      env.ANDROID_SDK_ROOT ||
+      join(env.HOME, process.platform === 'darwin' ? 'Library/Android/sdk' : 'Android/Sdk')
+    tools.push(sdk, env.ANDROID_SDK_ROOT, home, version(java, ['--version']))
+    if (mode === 'device') {
+      const abi = process.arch === 'arm64' ? 'arm64-v8a' : 'x86_64'
+      for (const source of ['platform-tools', 'emulator', `system-images/android-35/google_apis/${abi}`])
+        tools.push(readFileSync(join(sdk, source, 'source.properties'), 'utf8'))
+    }
   }
 
   // A browser path override changes what the performance audits measure.
@@ -45,20 +74,50 @@ const runtime = ([script, mode], env) => {
     .sort()
     .map(name => [name, env[name]])
 
-  return [...tools, env.PATH, env.NODE_OPTIONS, env.CI, env.RUSTFLAGS, env.CARGO_BUILD_TARGET, settings]
+  return [
+    ...tools,
+    ...captureInputs(cwd, [script, mode], env),
+    env.PATH,
+    env.NODE_OPTIONS,
+    env.CI,
+    env.RUSTFLAGS,
+    env.CARGO_BUILD_TARGET,
+    settings
+  ]
 }
 
 // Omit only platform sources that these checks cannot read. All shared inputs,
 // fixture data, build scripts, dependency pins and generated files remain keyed.
 // The browser motion specs run only in Playwright, which none of these native checks start.
 const browserMotionSpecs = 'tests/motion'
+// The native comparators read docs data, shared assets and reference captures, never the
+// presentation code of either website. Keep the catalogs, build scripts and data keyed.
+const sitePresentation = [
+  'apps/docs/src/components',
+  'apps/docs/src/layouts',
+  'apps/docs/src/pages',
+  'apps/docs/src/styles',
+  'apps/dots/src',
+  'examples/astro-starter/src'
+]
+// Docs embeds StudioRedirect, which imports lib/studio-links. Both remain inputs.
+const dotsOnly = ['apps/dots/src/pages', 'apps/dots/src/data', 'apps/dots/public']
 const rustSources = ['packages/dioxus/src', 'packages/gpui/src', 'packages/gpui-ce/src']
 const rustModes = ['lint', 'tests', 'crates']
 // These browser suites build the docs, React, Elements, Next.js smoke app and Figma plugin. None
 // of those builds, servers or specs reads the Swift tests or the Compose library sources, and no
 // JavaScript workspace depends on them. The Swift sources, the Compose phone module, the MCP
 // generator inputs and every other suite stay keyed. Recheck the reads before adding a mode.
-const nativeOnlyWebModes = ['motion', 'interactions', 'frameworks']
+const nativeOnlyWebModes = [
+  'motion',
+  'interactions',
+  'frameworks',
+  'a11y',
+  'editorial',
+  'product-workflows',
+  'portable-editorial',
+  'rendered-audit'
+]
 // The docs and dots audits serve built sites with Lighthouse. Neither Astro build reads the Swift
 // tests, the Compose library sources or the Playwright motion specs. The deployment preparation
 // that writes the docs output never reuses a pass, so it always rebuilds what the docs audit reads.
@@ -75,14 +134,20 @@ const androidModes = ['packages', 'device']
 export function independentDirectories([script, mode, ...rest]) {
   if (rest.length) return []
   if (script === 'scripts/pre-push-rust.sh' && rustModes.includes(mode))
-    return ['packages/swift/Sources', 'packages/swift/Tests', 'packages/compose/src', browserMotionSpecs]
+    return [
+      'packages/swift/Sources',
+      'packages/swift/Tests',
+      'packages/compose/src',
+      browserMotionSpecs,
+      ...sitePresentation
+    ]
   if (script === 'scripts/pre-push-web.sh' && nativeOnlyWebModes.includes(mode))
-    return ['packages/swift/Tests', 'packages/compose/src']
+    return ['packages/swift/Tests', 'packages/compose/src', ...dotsOnly]
   if (script === 'scripts/pre-push-performance.sh' && performanceModes.includes(mode)) {
     // Keep the shared docs components and the Studio redirect in both keys.
     const otherSite =
       mode === 'docs'
-        ? ['apps/dots/src/pages', 'apps/dots/src/data', 'apps/dots/src/lib', 'apps/dots/public']
+        ? dotsOnly
         : [
             'examples/astro-starter',
             'apps/docs/src/pages/docs',
@@ -92,29 +157,21 @@ export function independentDirectories([script, mode, ...rest]) {
     return ['packages/swift/Tests', 'packages/compose/src', browserMotionSpecs, ...otherSite]
   }
   if (script === 'scripts/pre-push-apple.sh' && appleModes.includes(mode)) {
-    const independent = [...rustSources, 'packages/compose/src', browserMotionSpecs]
-    // Neither simulator builds a website. The phone comparator still reads docs data and references.
-    if (mode !== 'swift-package') independent.push('apps/dots/src', 'apps/docs/src/pages', 'apps/docs/src/styles')
+    const independent = [...rustSources, 'packages/compose/src', browserMotionSpecs, ...sitePresentation]
     if (mode === 'watch')
       independent.push('apps/playground-apple/Sources/LumenApplePlayground', 'apps/playground-apple/UITests')
     if (mode === 'captures') independent.push('apps/playground-apple/WatchUITests')
     return independent
   }
   if (script === 'scripts/pre-push-android.sh' && androidModes.includes(mode)) {
-    const independent = [...rustSources, 'packages/swift/Tests', browserMotionSpecs]
-    if (mode === 'device')
-      independent.push(
-        'apps/dots/src',
-        'apps/docs/src/pages',
-        'apps/docs/src/styles',
-        'apps/playground-apple/WatchUITests'
-      )
+    const independent = [...rustSources, 'packages/swift/Tests', browserMotionSpecs, ...sitePresentation]
+    if (mode === 'device') independent.push('apps/playground-apple/WatchUITests')
     return independent
   }
   // The packed React Native captures run the Expo web build of the packed packages. Nothing they
   // pack or serve contains the Rust crates, Swift tests or Compose library sources.
   if (script === 'scripts/pre-push-react-native.sh' && mode === undefined)
-    return [...rustSources, 'packages/swift/Tests', 'packages/compose/src', browserMotionSpecs]
+    return [...rustSources, 'packages/swift/Tests', 'packages/compose/src', browserMotionSpecs, ...sitePresentation]
   return []
 }
 
@@ -136,15 +193,21 @@ export function sourceInputs(args) {
 
 export function runPushStep(cwd, args, env, run, record) {
   const directory = join(cwd, 'node_modules', '.cache', 'lumen', 'pre-push')
-  const identity = () =>
+  const inputs = sourceInputs(args)
+  // Only reviewed source checks opt into reuse across consecutive pushes. The
+  // workspace build, deployment and live release checks do not use this path.
+  const lineage = Boolean(inputs.independent)
+  const identity = explain =>
     pushKey({
       cwd,
       args,
       env,
       record,
-      runtime: () => runtime(args, env),
-      ...sourceInputs(args)
+      explain,
+      lineage,
+      runtime: () => runtime(cwd, args, env),
+      ...inputs
     })
 
-  return cachedCheck({ directory, args, identity, maxAge: retryWindow }, run)
+  return cachedCheck({ directory, args, identity, maxAge: retryWindow, explain: true }, run)
 }

@@ -22,7 +22,7 @@
         "docs": {
           "name": "Mobile budgets (docs)",
           "matrix": { "site": "docs" },
-          "paths": ["apps/docs/**", "examples/astro-starter/**", "apps/dots/src/components/**"]
+          "paths": ["apps/docs/**", "examples/astro-starter/**", "apps/dots/src/components/**", "apps/dots/src/lib/**"]
         },
         "dots": {
           "name": "Mobile budgets (dots)",

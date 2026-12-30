@@ -514,13 +514,87 @@ test('readiness keeps the pinned gate and reports only trusted commands for fail
   }
 })
 
-test('push validation leaves Lighthouse to the PR while full runs retain both docs nodes', () => {
+const performanceNodes = ['docs-build', 'docs-performance', 'dots-build', 'dots-performance']
+
+test('only a matching PR performance run covers this release push', async () => {
+  const step = stepScript(validation, 'Locate PR performance run')
+  const env = { GITHUB_SHA: sha, GITHUB_REPOSITORY: 'owner/project', RELEASE_BRANCH: 'release/v1.2.3' }
+  const run = {
+    head_sha: sha,
+    head_repository: { full_name: env.GITHUB_REPOSITORY },
+    head_branch: env.RELEASE_BRANCH,
+    event: 'pull_request',
+    status: 'in_progress'
+  }
+  for (const [runs, expected] of [
+    [[run], 'true'],
+    [[{ ...run, status: 'completed', conclusion: 'failure' }], 'true'],
+    [[], 'false'],
+    [[{ ...run, event: 'workflow_dispatch' }], 'false'],
+    [[{ ...run, head_sha: otherSha }], 'false'],
+    [[{ ...run, status: 'completed', conclusion: 'cancelled' }], 'false'],
+    [[{ ...run, head_branch: 'other' }], 'false'],
+    [[{ ...run, head_repository: { full_name: 'fork/project' } }], 'false']
+  ]) {
+    const result = await runStep(step, env, { output: JSON.stringify({ workflow_runs: runs }) })
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.outputs.covered, expected)
+  }
+  const failed = await runStep(step, env, { error: 'unavailable' })
+  assert.equal(failed.outputs.covered, 'false')
+})
+
+test('push validation leaves matching audits to the PR and retains the other measurements', async () => {
   const step = stepScript(validation, 'Validate')
-  assert.match(step, /if \[\[ "\$GITHUB_EVENT_NAME" == push \]\]; then/u)
-  assert.ok(step.includes('del(.nodes["docs-build"], .nodes["docs-performance"])'))
+  assert.match(step, /if \[\[ "\$GITHUB_EVENT_NAME" == push && "\$PR_MOBILE" == true \]\]; then/u)
+  assert.ok(
+    step.includes(
+      'del(.nodes["docs-build"], .nodes["docs-performance"], .nodes["dots-build"], .nodes["dots-performance"])'
+    )
+  )
   assert.ok(step.includes('--config "$config"'))
   assert.deepEqual(graph.nodes['docs-performance'].depends_on, ['docs-build'])
+  assert.deepEqual(graph.nodes['dots-performance'].depends_on, ['dots-build'])
+
+  // The nightly graph runs the exact required audit commands, unchanged and with no diagnostic flags.
+  const { scripts } = JSON.parse(await read('package.json'))
+  assert.deepEqual(graph.nodes['docs-performance'].args, ['run', 'check:docs-performance'])
+  assert.deepEqual(graph.nodes['dots-performance'].args, ['run', 'check:dots-performance'])
+  assert.equal(scripts['check:dots-performance'], 'node scripts/check-docs-performance.mjs --dots')
+  assert.deepEqual(graph.nodes['dots-build'].args, [
+    'exec',
+    'turbo',
+    'run',
+    'build',
+    '--filter=@santi020k/lumen-dots-site'
+  ])
+  for (const input of [
+    'apps/dots/',
+    'packages/dots/',
+    'scripts/check-docs-performance.mjs',
+    'scripts/lib/docs-performance.mjs'
+  ]) {
+    assert.ok(graph.nodes['dots-build'].inputs.includes(input), input)
+  }
   assert.ok(stepScript(validation, 'Choose scope').includes('if [[ "$EVENT_NAME" != push ]]; then repeat=2; fi'))
+})
+
+test('full validation keeps Docs and Dots Lighthouse reports apart', async () => {
+  const step = stepScript(validation, 'Collect Lighthouse reports')
+  const fixture = `
+    OUT_DIR="$RUNNER_TEMP/out"
+    mkdir -p "$RUNNER_TEMP/checkout/apps/docs/.astro/lighthouse/diagnostic" "$RUNNER_TEMP/checkout/apps/dots/.astro/lighthouse"
+    cd "$RUNNER_TEMP/checkout"
+    echo docs > apps/docs/.astro/lighthouse/home.json
+    echo local > apps/docs/.astro/lighthouse/diagnostic/home.json
+    echo dots > apps/dots/.astro/lighthouse/home.json
+  `
+  const result = await runStep(
+    [fixture, step, 'cat "$OUT_DIR/lighthouse/docs/home.json" "$OUT_DIR/lighthouse/dots/home.json"'].join('\n'),
+    {}
+  )
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout, 'docs\ndots\n')
 })
 
 test('push validation keeps its reduced graph inside the checkout and removes it afterwards', async () => {
@@ -546,10 +620,11 @@ test('push validation keeps its reduced graph inside the checkout and removes it
     }
   `
   const after = 'cat "$OUT_DIR/config" "$OUT_DIR/nodes"; ls -A .cache 2>/dev/null || true'
-  const run = event =>
+  const run = (event, covered = 'true') =>
     runStep([fixture, `(\n${step}\n)`, after].join('\n'), {
       REPO: repositoryRoot,
       GITHUB_EVENT_NAME: event,
+      PR_MOBILE: covered,
       MODE: event === 'push' ? 'affected' : 'full',
       BASE: event === 'push' ? sha : '',
       REPEAT: event === 'push' ? '1' : '2',
@@ -563,12 +638,12 @@ test('push validation keeps its reduced graph inside the checkout and removes it
   assert.match(config, /^\.cache\/continuous-validation\.\w{6}\/quality-validation\.json$/u)
   assert.deepEqual(
     JSON.parse(kept),
-    nodes.filter(node => node !== 'docs-build' && node !== 'docs-performance')
+    nodes.filter(node => !performanceNodes.includes(node))
   )
   assert.deepEqual(leftovers, [])
 
-  for (const event of ['schedule', 'workflow_dispatch']) {
-    const full = await run(event)
+  for (const event of ['schedule', 'workflow_dispatch', 'push']) {
+    const full = await run(event, event === 'push' ? 'false' : 'true')
     assert.equal(full.status, 0, full.stderr)
     const [fullConfig, fullNodes, ...rest] = full.stdout.split('\n').filter(Boolean)
     assert.equal(fullConfig, 'quality-validation.json')

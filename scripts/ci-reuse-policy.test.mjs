@@ -785,6 +785,7 @@ test('mobile retries need an actual passing measurement for each unchanged site'
   }
   assert.deepEqual(await sites([]), [])
   assert.deepEqual(await sites(['apps/dots/src/pages/showcase.astro']), ['dots'])
+  assert.deepEqual(await sites(['apps/dots/src/lib/studio-links.ts']), ['docs', 'dots'])
   assert.deepEqual(await sites(['examples/astro-starter/src/index.ts']), ['docs'])
   assert.deepEqual(await sites(['apps/docs/src/components/DotStudio.astro']), ['docs', 'dots'])
   assert.deepEqual(await sites([], { missingStep: 'Mobile budgets (docs)' }), ['docs'])
