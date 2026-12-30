@@ -199,7 +199,7 @@ undefined}
   description={metadata.description}
   title={metadata.title}
 >
-  <div class="component-doc-page">
+  <div class="component-doc-page" data-button-page={component.name === 'Button' || undefined}>
     <Breadcrumb class="docs-breadcrumb">
       <ol>
         <li><a href="/docs">Docs</a></li>
@@ -675,6 +675,18 @@ undefined}
 </DocsLayout>
 
 <style>
+  /* The mixer and examples put these reference sections several screens below the preview. */
+  @media screen and (max-width: 720px) {
+    [data-button-page] > section[aria-labelledby="install-title"] {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 30rem;
+    }
+    [data-button-page] > section.mt-10 {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 65rem;
+    }
+  }
+
   .component-doc-hero--chart { min-height: 0; grid-template-columns: minmax(0, 1fr); padding: 1.5rem; gap: 0; }
   .component-doc-hero--chart h1,
   .component-doc-hero--chart h1[data-long-title] { max-width: none; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; }

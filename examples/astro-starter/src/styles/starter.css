@@ -49,6 +49,14 @@
   --ui-site-footer-max-width: 76rem;
 }
 
+/* Phones skip laying out the footer until the reader scrolls near it; the browser then keeps its real size. */
+@media screen and (max-width: 48rem) {
+  .starter-footer {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 36rem;
+  }
+}
+
 .starter-brand {
   font-size: var(--ui-text-body-md);
   font-weight: 650;

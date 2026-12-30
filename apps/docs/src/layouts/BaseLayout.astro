@@ -406,7 +406,12 @@ const structuredData = composeJsonLd(
     targetDocument.querySelector('[data-docs-sidebar] [data-docs-nav]')
   )
 
+  // The sidebar only shows at this width (global.css). Below it, measuring would force a page layout for nothing.
+  const docsSidebarMedia = window.matchMedia('(min-width: 64rem)')
+
   const revealCurrentDocsLink = (scroller: HTMLElement | null): void => {
+    if (!docsSidebarMedia.matches) return
+
     const currentLink = scroller?.querySelector<HTMLElement>('[aria-current="page"]')
 
     if (!scroller || !currentLink) return

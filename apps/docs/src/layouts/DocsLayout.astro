@@ -128,13 +128,24 @@ const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavi
 
     if (!(drawer instanceof HTMLDialogElement)) return
 
-    // The drawer requires JavaScript. Share the server-rendered sidebar links on every route.
-    const body = drawer.querySelector('.docs-mobile-drawer__body')
-    const navigation = document.querySelector('[data-docs-sidebar] [data-docs-nav]')
-
-    if (body && navigation && !body.querySelector('[data-docs-nav]')) body.append(navigation.cloneNode(true))
-
     drawerBreakpointController = new AbortController()
+
+    // The drawer requires JavaScript. Share the server-rendered sidebar links on every route, but
+    // copy them only when a reader opens the drawer, so page load skips hundreds of hidden nodes.
+    const fillDrawerNavigation = (): void => {
+      const body = drawer.querySelector('.docs-mobile-drawer__body')
+      const navigation = document.querySelector('[data-docs-sidebar] [data-docs-nav]')
+
+      if (body && navigation && !body.querySelector('[data-docs-nav]')) body.append(navigation.cloneNode(true))
+    }
+
+    // Populate before keyboard or pointer activation moves focus into the dialog.
+    const options = { once: true, capture: true, signal: drawerBreakpointController.signal }
+    const trigger = document.querySelector('[data-ui-drawer-trigger="docs-mobile-navigation"]')
+    trigger?.addEventListener('click', fillDrawerNavigation, options)
+    drawer.addEventListener('beforetoggle', fillDrawerNavigation, options)
+
+    if (drawer.open) fillDrawerNavigation()
 
     const desktop = window.matchMedia('(min-width: 64rem)')
     let focusedHref: string | null = null
