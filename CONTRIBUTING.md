@@ -699,7 +699,9 @@ routes that exceeded their original limits and the measurements behind the updat
 Mobile Lighthouse covers the homepage, icons, Button documentation, AI guide, five starter
 layouts, and a blog post. Each route must meet its v6.1 LCP in milliseconds, rounded up. See
 `scripts/lib/docs-performance.mjs` for the measurements. Performance must reach 90, accessibility
-and SEO must reach 100, TBT must stay at or below 200 ms, and CLS at or below 0.1. These lab
+and SEO must reach 100, TBT must stay at or below 200 ms, and CLS at or below 0.1. A route that misses only performance,
+LCP or TBT must pass two consecutive fresh Lighthouse runs. The first failed confirmation ends
+that route. Passing routes run once. Each sample keeps its own report and trace. These lab
 checks do not establish field Core Web Vitals. Reports, browser traces, and DevTools logs are generated under
 `apps/docs/.astro/lighthouse` and stay out of commits. The Docs Performance workflow uploads them
 for diagnosing slow hosted runs without changing the budgets.
