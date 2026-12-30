@@ -25,6 +25,7 @@
     "generate:og": "santi-og generate --config scripts/generate-og-images.mjs && node scripts/sync-og-images.mjs",
     "generate:og:force": "santi-og generate --config scripts/generate-og-images.mjs --force && node scripts/sync-og-images.mjs",
     "prepare:cloudflare": "node scripts/prepare-cloudflare-pages.mjs",
+    "prepare:docs-assets": "node scripts/prepare-docs-assets.mjs",
     "prepare:native-live-previews": "node scripts/prepare-native-live-previews.mjs",
     "preview": "astro preview",
     "sync:native-captures": "node --experimental-strip-types scripts/sync-native-component-captures.mjs",

@@ -667,6 +667,21 @@ test('release pull requests run source checks and social-image regressions', asy
   assert.ok(turbo.tasks.test.passThroughEnv.includes('PLAYWRIGHT_BROWSERS_PATH'))
 })
 
+test('the local Turborepo cache stays bounded and skips temporary docs builds', async () => {
+  const turbo = JSON.parse(await readFile(resolve(repositoryRoot, 'turbo.json'), 'utf8'))
+  const docsTurbo = JSON.parse(await readFile(resolve(repositoryRoot, 'apps/docs/turbo.json'), 'utf8'))
+  const docsOutputs = docsTurbo.tasks.build.outputs
+
+  assert.equal(turbo.cacheMaxAge, '7d')
+  assert.equal(turbo.cacheMaxSize, '3GB')
+  assert.ok(turbo.tasks.build.outputs.includes('dist/**'))
+  assert.ok(turbo.tasks.build.outputs.includes('.astro/**'))
+  assert.ok(docsOutputs.includes('$TURBO_EXTENDS$'))
+  assert.ok(docsOutputs.includes('.og-cache.json'))
+  assert.ok(docsOutputs.includes('!.astro/*-dist-*/**'), 'temporary preview builds stay out of the cache')
+  assert.ok(docsOutputs.includes('!.astro/lighthouse/**'), 'Lighthouse reports stay out of the cache')
+})
+
 test('pull-request compatibility checks reuse the affected build outputs', () => {
   assertOrderedCommands(ciWorkflow, 'pull-request compatibility checks', [
     `pnpm exec turbo run "\${tasks[@]}" "\${scope[@]}"`,
@@ -1775,6 +1790,7 @@ test('Compose instrumentation prepares an awake unlocked emulator before real Ba
 
 test('the starter refresh follows npm verification and proposes only a reviewed update', async () => {
   const workflow = await readWorkflow('astro-starter.yml')
+  assert.doesNotMatch(workflow, /task-cache-(?:path|key):/u)
   const verification = npmWorkflow.indexOf('Verify published npm package family')
   const dispatch = npmWorkflow.indexOf('gh workflow run astro-starter.yml')
 

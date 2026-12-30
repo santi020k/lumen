@@ -1,7 +1,13 @@
 {
   "extends": ["//"],
   "tasks": {
+    "prepare:docs-assets": {
+      "cache": false,
+      "inputs": ["scripts/prepare-docs-assets.mjs", "public/native-components/**", "public/launch/**"],
+      "env": ["LUMEN_DOCS_OUT_DIR"]
+    },
     "build": {
+      "dependsOn": ["$TURBO_EXTENDS$", "prepare:docs-assets"],
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/docs/**",
@@ -10,7 +16,14 @@
         "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,AGENTS.md,CLAUDE.md,.quality-version,.env.example,env.mjs,ci/verify.yml,site.config.json,site.config.schema.json,setup.mjs,production-check.mjs,pawl.config.ts,tilde.toml,quality.yml,audit.mjs,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}",
         "$TURBO_ROOT$/examples/ai-benchmark/{replicate-results.json,apps/replicates/screenshots/*-r1-*.webp}"
       ],
-      "outputs": ["$TURBO_EXTENDS$", ".og-cache.json"],
+      "outputs": [
+        "$TURBO_EXTENDS$",
+        ".og-cache.json",
+        "!.astro/*-dist-*/**",
+        "!.astro/lighthouse/**",
+        "!dist/native-components/**",
+        "!dist/launch/**"
+      ],
       "env": [
         "LUMEN_DOCS_OUT_DIR",
         "PUBLIC_EXPOSURE_ANALYTICS_ENDPOINT",
