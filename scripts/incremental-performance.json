@@ -2,7 +2,7 @@
   "workflow": "docs-performance.yml",
   "fullLabels": ["ci:full"],
   "maxAgeHours": 4,
-  "baseFromRunName": true,
+  "baseFromPlanStep": true,
   "shared": [
     ".quality-version",
     ".github/actions/**",

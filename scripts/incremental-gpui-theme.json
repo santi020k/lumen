@@ -2,7 +2,7 @@
   "workflow": "gpui-theme.yml",
   "fullLabels": ["ci:full"],
   "maxAgeHours": 12,
-  "baseFromRunName": true,
+  "baseFromPlanStep": true,
   "shared": [
     ".quality-version",
     "package.json",

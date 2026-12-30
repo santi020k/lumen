@@ -1809,10 +1809,12 @@ test('Figma evidence requires a passed adapter step for the exact PR merge commi
     id: 42,
     event: 'pull_request',
     head_sha: 'head',
-    display_title: 'Build and verify the Figma plugin · PR #7 · base base'
+    display_title: 'Build and verify the Figma plugin · PR #7'
   }
-  for (const [sha, status, job, available, expected] of [
+  for (const [sha, status, job, available, expected, title = run.display_title] of [
     ['merge', 'success', 'success', true, true],
+    // Another PR whose number shares a prefix must not supply evidence.
+    ['merge', 'success', 'success', true, false, 'Build and verify the Figma plugin · PR #70'],
     ['old', 'success', 'success', true, false],
     ['merge', 'skipped', 'success', true, false],
     ['merge', 'success', 'failure', true, false],
@@ -1829,7 +1831,7 @@ test('Figma evidence requires a passed adapter step for the exact PR merge commi
         GITHUB_REPOSITORY: 'test/repo',
         PR_HEAD: 'head',
         PR_NUMBER: '7',
-        RUNS: JSON.stringify({ workflow_runs: available ? [run] : [] }),
+        RUNS: JSON.stringify({ workflow_runs: available ? [{ ...run, display_title: title }] : [] }),
         JOBS: JSON.stringify({
           jobs: [
             { name: 'Figma web adapters', conclusion: job, steps: [{ name: `${step} (${sha})`, conclusion: status }] }

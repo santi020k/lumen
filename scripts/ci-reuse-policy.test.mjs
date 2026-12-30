@@ -22,6 +22,18 @@ const performancePolicy = policy('performance')
 const gpui = policy('gpui-theme')
 const dioxus = policy('dioxus')
 const figma = policy('figma-plugin')
+const canary = policy('release-canary')
+// The job whose first step records the event base, by workflow.
+const planJobs = {
+  'ci.yml': 'Classify pull request',
+  'apple-native.yml': 'Classify Apple impact',
+  'dioxus.yml': 'Select Dioxus checks',
+  'docs-performance.yml': 'plan',
+  'figma-plugin.yml': 'Select Figma checks',
+  'gpui-theme.yml': 'Select GPUI checks',
+  'release-canary.yml': 'Classify release surfaces'
+}
+const recordBaseStep = '- name: Record PR base ${{ github.event.pull_request.base.sha }}'
 const all = Object.keys(ci.jobs).sort()
 const appleSurfaces = ['captures', 'framework-visual', 'react-native', 'swift-checks', 'visual']
 const previous = 'a'.repeat(40)
@@ -44,7 +56,9 @@ const jobs = async (
     missingJobs = [],
     details = false,
     jobSha = previous,
-    eventName = 'pull_request'
+    eventName = 'pull_request',
+    // The base recorded by the plan step of run 2; null omits the plan job.
+    planBase = baseSha
   } = {}
 ) => {
   const event = {
@@ -57,7 +71,7 @@ const jobs = async (
   }
   const original = {
     id: 2,
-    display_title: `Check Lumen packages and docs · PR #1 · base ${baseSha}`,
+    display_title: 'Check Lumen packages and docs · PR #1',
     event: 'pull_request',
     path: `.github/workflows/${config.workflow}`,
     head_sha: previous,
@@ -97,6 +111,14 @@ const jobs = async (
               : 'success'
           }))
       })
+      const recorded = path.includes('/runs/2/') ? planBase : baseSha
+      if (recorded !== null)
+        records.unshift({
+          name: planJobs[config.workflow],
+          head_sha: jobSha,
+          conclusion: 'success',
+          steps: [{ name: `Record PR base ${recorded}`, conclusion: 'success' }]
+        })
       response.end(JSON.stringify({ jobs: records }))
     } else if (path.endsWith(headSha)) {
       response.end(
@@ -278,7 +300,7 @@ test('no reuse for an uncertain comparison, different base or PR, stale run or f
     { labels: ['ci:full'] },
     { prior: { created_at: new Date(0).toISOString() } },
     { prior: { pull_requests: [{ number: 2, base: { sha: baseSha }, head: { sha: previous } }] } },
-    { prior: { display_title: `PR #1 · base ${previous}` } }
+    { planBase: previous }
   ])
     assert.deepEqual(await jobs([], 'feat/button', '', options), all)
   assert.deepEqual(await jobs(Array(300).fill('packages/mcp/index.ts')), all)
@@ -430,21 +452,30 @@ test('live PR links cannot replace the event base or the job head', async () => 
   const pull_requests = [{ number: 1, base: { sha: baseSha }, head: { sha: headSha } }]
   assert.deepEqual(await jobs([], 'feat/example', '', { prior: { pull_requests } }), [])
   assert.deepEqual(await jobs([], 'feat/example', '', { jobSha: headSha }), all)
-  for (const prior of [
-    { display_title: undefined },
-    { display_title: `PR #1 · base ${previous}`, pull_requests },
-    { display_title: 'unrecorded base', pull_requests }
+  for (const options of [
+    { planBase: null },
+    { planBase: previous, prior: { pull_requests } },
+    { planBase: 'unrecorded', prior: { pull_requests } }
   ])
-    assert.deepEqual(await jobs([], 'feat/example', '', { prior, olderSuccess: true }), all)
+    assert.deepEqual(await jobs([], 'feat/example', '', { ...options, olderSuccess: true }), all)
   assert.deepEqual(await jobs([], 'feat/example', '', { prior: { pull_requests: [] } }), all)
-  for (const config of [ci, apple, dioxus, gpui, figma, performancePolicy]) {
-    assert.equal(config.baseFromRunName, true)
+  for (const config of [ci, apple, dioxus, gpui, figma, performancePolicy, canary]) {
+    assert.equal(config.baseFromPlanStep, true)
+    assert.equal(config.baseFromRunName, undefined)
     const source = readFileSync(new URL(`../.github/workflows/${config.workflow}`, import.meta.url), 'utf8')
-    assert.ok(
-      source.includes(
-        "format('PR #{0} · base {1}', github.event.pull_request.number, github.event.pull_request.base.sha)"
-      )
-    )
+    // Titles stay readable: the PR number only, with the ref name outside pull requests.
+    assert.ok(source.includes("format('PR #{0}', github.event.pull_request.number) || github.ref_name"))
+    assert.ok(!source.includes('base {1}'))
+    // The plan job records the event base in its first step.
+    const name = planJobs[config.workflow]
+    const header = name === 'plan' ? '\n  plan:\n' : `\n    name: ${name}\n`
+    const job = source.split(header)[1]
+    assert.ok(job, config.workflow)
+    const [first] = job
+      .split('\n    steps:\n')[1]
+      .split('\n')
+      .filter(line => !line.trim().startsWith('#'))
+    assert.equal(first.trim(), recordBaseStep, config.workflow)
   }
 })
 

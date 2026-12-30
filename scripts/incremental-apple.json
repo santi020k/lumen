@@ -3,7 +3,7 @@
   "impact": "quality-impact.json",
   "fullLabels": ["ci:full"],
   "maxAgeHours": 4,
-  "baseFromRunName": true,
+  "baseFromPlanStep": true,
   "shared": [
     "**/package.json",
     ".quality-version",

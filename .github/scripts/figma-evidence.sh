@@ -6,10 +6,10 @@ api="repos/$GITHUB_REPOSITORY/actions"
 if ! runs=$(gh api "$api/workflows/figma-plugin.yml/runs?event=pull_request&head_sha=$PR_HEAD&per_page=10"); then
   exit 0
 fi
-title="Build and verify the Figma plugin · PR #$PR_NUMBER · base "
+title="Build and verify the Figma plugin · PR #$PR_NUMBER"
 run=$(jq -r --arg title "$title" --arg head "$PR_HEAD" '
   [.workflow_runs[] | select(.head_sha == $head and .event == "pull_request" and
-    (.display_title | startswith($title)))] | first | .id // empty' <<< "$runs") || exit 0
+    .display_title == $title)] | first | .id // empty' <<< "$runs") || exit 0
 [[ "$run" =~ ^[0-9]+$ ]] || exit 0
 if gh api "$api/runs/$run/jobs?filter=latest" |
   jq -e --arg step "Verify exports against all supported web adapters ($GITHUB_SHA)" '
