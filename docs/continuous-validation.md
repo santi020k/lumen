@@ -7,11 +7,11 @@ other workflow, required check, release approval or tag depends on it. It doesn'
 
 ## When it runs
 
-| Trigger                      | Scope                                  | Attempts |
-| ---------------------------- | -------------------------------------- | -------- |
-| Push to `release/vX.Y.Z`     | Affected release and CI contract tests | 1        |
-| Nightly, 03:17 UTC           | Full graph                             | 2        |
-| Manual (`workflow_dispatch`) | Full graph                             | 2        |
+| Trigger                      | Scope                                 | Attempts |
+| ---------------------------- | ------------------------------------- | -------- |
+| Push to `release/vX.Y.Z`     | Affected contracts and mobile budgets | 1        |
+| Nightly, 03:17 UTC           | Full graph                            | 2        |
+| Manual (`workflow_dispatch`) | Full graph                            | 2        |
 
 A release branch is named `release/vX.Y.Z`. The push filter matches `release/v*`, and the first
 step skips other names, such as `release/v7-notes`. Push runs on different release branches queue
@@ -35,28 +35,70 @@ the skipped commits.
 `quality release validate` with the same `.quality-version` pin as hooks and CI. GitHub enables
 schedules and manual dispatch once this workflow exists on the default branch.
 
-| Node                     | Command                                                                                      | Inputs                                                                                          |
-| ------------------------ | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `release-contract-tests` | `node --test` on the release contract, workflow, revision, manifest, scope and version tests | `scripts/`, `.github/`, `.changeset/`, `registry/`, `packages/`, `apps/`, Quality configuration |
-| `ci-contract-tests`      | `node --test` on the pilot, workflow scope, path, CI reuse and affected-file tests           | `scripts/`, `.github/`, Quality configuration, `quality-readiness.json`, `turbo.json`           |
-| `docs-build`             | `pnpm run docs:build`                                                                        | Docs app, Astro starter, `packages/astro`, `packages/core`, Lumen styles, performance scripts   |
-| `docs-performance`       | `pnpm run check:docs-performance` (mobile Lighthouse budgets)                                | Follows `docs-build`                                                                            |
+| Node                     | Command                                                                                      | Inputs                                                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `release-contract-tests` | `node --test` on the release contract, workflow, revision, manifest, scope and version tests | `scripts/`, `.github/`, `.changeset/`, `registry/`, `packages/`, `apps/`, Quality configuration              |
+| `ci-contract-tests`      | `node --test` on the pilot, workflow scope, path, CI reuse and affected-file tests           | `scripts/`, `.github/`, Quality configuration, `quality-readiness.json`, `turbo.json`                        |
+| `docs-build`             | `pnpm run docs:build`                                                                        | Docs app, Dots redirect, Astro starter, `packages/astro`, `packages/core`, Lumen styles, performance scripts |
+| `docs-performance`       | `pnpm run check:docs-performance` (mobile Lighthouse budgets)                                | Follows `docs-build`                                                                                         |
+| `dots-build`             | `pnpm exec turbo run build --filter=@santi020k/lumen-dots-site`                              | Dots and Docs apps, `packages/dots`, `packages/astro`, `packages/core`, Lumen styles, performance scripts    |
+| `dots-performance`       | `pnpm run check:dots-performance` (mobile Lighthouse budgets)                                | Follows `dots-build`                                                                                         |
 
 Node tests use `scripts/quality-test-reporter.mjs`, and the Lighthouse check writes result records.
 Changing the graph, the workflow, the reporter, `.quality-version`, `package.json` or the lockfile
 selects every node.
 
-Push runs leave the docs build and Lighthouse budgets to the Docs Performance PR workflow.
-Nightly and manual runs include both docs nodes and repeat the whole graph twice.
+On a release push, the workflow checks for a Docs Performance pull request run in this repository
+on the same branch and commit. If the job is queued, running, passed or failed, the PR owns mobile
+feedback. Otherwise continuous validation includes the affected sites, even before the PR opens.
+A failed API lookup keeps the performance nodes. Nightly and manual runs repeat the complete graph
+twice, including fresh builds and all mobile budgets for both sites.
 
-Commands run fresh. `TURBO_FORCE` skips task cache hits and the remote cache isn't configured, so a
-repeated attempt rebuilds the docs.
+## Fast mobile diagnosis
+
+On the v7.2 release candidate, Lighthouse 13.9.1 reported a `benchmarkIndex` near 2500 on the
+GitHub runner and 4534 on the local Mac. The Button guide measured 8 ms of blocking time locally
+and 235–303 ms on GitHub. Use this command to check the most frequent problem routes before a push.
+
+```bash
+pnpm run diagnose:mobile-performance --build
+```
+
+It audits the Button guide, the Astro starter and the Dots home page in cold Chrome profiles. A
+first performance-only probe reads the local `benchmarkIndex` and scales Lighthouse's 4x CPU slowdown
+to a 2500 target, so 4534 becomes 7.25x. The slowdown never drops below 4x. Each sample prints measured values against targets, names the longest tasks and
+heaviest scripts after a blocking-time miss, and ends with the command that repeats one route.
+Omit `--build` to diagnose existing build outputs after checking that they are current.
+
+| Option                 | Effect                                                        |
+| ---------------------- | ------------------------------------------------------------- |
+| `--site=docs\|dots`    | Audit one site                                                |
+| `--build`              | Build the selected sites first                                |
+| `--target-benchmark=N` | Calibrate to another runner score, such as a recent CI report |
+| `--cpu-slowdown=N`     | Use a fixed slowdown from 4 to 20 instead of calibrating      |
+| `--standard`           | Keep the standard 4x slowdown on the selected routes          |
+
+The audit script accepts the same profile directly, for one or more known routes.
+
+```bash
+node scripts/check-docs-performance.mjs --route=/docs/components/button --calibrate
+node scripts/check-docs-performance.mjs --dots --route=/studio --cpu-slowdown=7.25
+```
+
+The diagnosis is local feedback only. It writes reports to `.astro/lighthouse/diagnostic/`, which CI
+never uploads. `check:docs-performance` and `check:dots-performance` without arguments still audit
+every route at the standard profile, and they run unchanged in CI, before a push and in the nightly
+graph. A failing required audit prints the same per-metric details and both rerun commands, the
+standard one and the calibrated one.
+
+On GitHub, `TURBO_FORCE` makes each attempt rebuild both selected sites.
 
 ## Results
 
 The workflow tries to write a job summary and upload the
 `continuous-validation-<run>-<attempt>` artifact for 30 days. It contains `validate.json`,
-`history.json`, `flaky.json` and the latest available Lighthouse reports when produced. `quality ci flaky` analyzes the history after
+`history.json`, `flaky.json` and the latest available Lighthouse reports when produced, under
+`lighthouse/docs/` and `lighthouse/dots/`. `quality ci flaky` analyzes the history after
 every run that wrote one, even when validation failed. The job fails when any attempt fails.
 
 ## Limitations
@@ -67,6 +109,8 @@ every run that wrote one, even when validation failed. The job fails when any at
   one attempt, so they find failures but not flakiness.
 - Lighthouse scores on shared runners vary. A budget miss on one attempt is a signal to compare with the
   nightly repeats, not proof of a regression.
+- Calibration approximates the runner’s CPU speed. Memory, disk and scheduling still differ,
+  so a local diagnostic pass doesn't guarantee a CI pass.
 - Push runs select nodes from changed files only. Unknown inputs trigger a full plan. Runner image
   changes alone do not trigger a push run.
 - Nightly runs validate one release branch. A second open branch gets push runs, but no nightly

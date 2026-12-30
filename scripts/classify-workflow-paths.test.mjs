@@ -1054,6 +1054,7 @@ test('mobile scopes narrow only changes owned by one site', () => {
     [docs, dots],
     ['apps/docs/src/pages/dots/embed.astro'],
     ['apps/dots/src/components/StudioRedirect.astro'],
+    ['apps/dots/src/lib/studio-links.ts'],
     ['packages/core/src/index.ts'],
     ['unknown']
   ])

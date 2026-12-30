@@ -151,6 +151,10 @@ Astro build under `apps/docs/.astro/shared-docs`. The key includes the Git tree,
 public environment variables, CI mode and docs environment files. Each suite starts its own
 server. Dirty checkouts, standalone suites and deployment preparation keep separate builds.
 
+To investigate mobile budget failures before another push, use
+[`pnpm run diagnose:mobile-performance --build`](docs/continuous-validation.md#fast-mobile-diagnosis).
+A diagnostic never counts as a required measurement.
+
 After browser installation, the hook checks motion and route delivery first. The MCP smoke
 test, web coverage, interactions, framework and Figma checks, and accessibility and recipe
 tests each run as a separate member of the platform schedule described below. A retry of the
@@ -182,21 +186,31 @@ Android device checks start first, beside Node compatibility when capacity allow
 
 A failed member prints its exit status, duration and the `bash …` command that reruns it. The
 summary lists each result and duration, including which checks were reused or skipped.
-Retry the push to rerun only the failed and skipped members. The helper in
+Accessibility, editorial, product workflow, portable editorial and rendered audit checks each
+have their own result. A failure in one leaves the other suites eligible for reuse. Run the
+printed `bash` command to reproduce a single failure without recording a pass for a push.
+Retry the push to reevaluate all checks. The helper in
 `scripts/lib/parallel-hooks.mjs` comes from Quality's `quality hooks parallel-helper`
 command. Lumen also keys the exact files excluded from source checks.
 
-A single verified fast-forward or new branch push can reuse successful checks for four
-hours in the same worktree. A new branch must match Git's update record and the clean
-checkout. Multiple refs, manual runs, failed checks and uncertain inputs get fresh checks.
-The command, runtime settings and push base (or new branch) must match. Rust lint and tests
-keep separate records. The mobile audits run one at a time and record separate results. A failure on one site
-does not discard the other result. Deployment preparation and artifact verification always run.
-Watch, Swift, Android, React Native and phone capture checks can reuse results across commits
-when the changes are confined to reviewed, unrelated sources. The same applies to Rust lint
-and tests, motion, interactions, frameworks and the two mobile performance audits.
-Other web suites still require the exact revision. Review the lists in `scripts/lib/push-retry.mjs` and the tests in
-`scripts/pre-push.test.mjs` when adding cross-platform dependencies.
+The local target is under two hours for a release and under 15 minutes for a retry.
+Measure elapsed time with `quality ci history` and the schedule summary. A new tree still
+requires workspace validation. A slow check or an expired pass can take a retry over budget.
+There is no time-based exemption.
+
+A verified single-branch push can reuse a successful source check for four hours in the
+same worktree. Each check explains its decision. A retry may have the same push base
+or start at the last verified commit on that destination branch. A hit keeps the original
+time. Multiple refs, manual runs, failures and uncertain input identities run fresh checks.
+
+The command, runtime settings, toolchain and all reviewed inputs must match. Capture checks
+also key the comparison revision and selected screens. A focused capture cannot stand in
+for the full catalog. Native and Rust checks can reuse results after changes confined to
+web presentation files. Shared code, registry data, references, scripts and dependency pins
+stay keyed. Browser suites, Rust checks, mobile budgets, Watch, Swift, Android and React
+Native results have separate records. The two mobile audits still run one at a time.
+Review `scripts/lib/push-retry.mjs` and `scripts/pre-push.test.mjs` when a dependency changes.
+The opt-in helper is checked in so the existing Quality CLI pin can run it.
 
 Dependency setup, release checks, Rust advisory checks, visual baseline comparison, deployment
 preparation and live audits run on every push. GitHub evaluates reuse independently.

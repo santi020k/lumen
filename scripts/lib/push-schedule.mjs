@@ -35,7 +35,13 @@ export const platformChecks = [
   { member: web('coverage'), minutes: 2, resources: ['workspace'], needs: built },
   { member: web('interactions'), minutes: 0.5, resources: ['workspace'], needs: built },
   { member: web('frameworks'), minutes: 3.4, resources: ['workspace', 'figma'], needs: built },
-  { member: web('accessibility'), minutes: 11.3, resources: ['workspace'], needs: built },
+  // The old combined run took 11.3 minutes. Budget it across five independently retryable
+  // suites. All keep the workspace lock because Playwright clears the results directory.
+  { member: web('a11y'), minutes: 6, resources: ['workspace'], needs: built },
+  { member: web('editorial'), minutes: 1, resources: ['workspace'], needs: built },
+  { member: web('product-workflows'), minutes: 2, resources: ['workspace'], needs: built },
+  { member: web('portable-editorial'), minutes: 1, resources: ['workspace'], needs: built },
+  { member: web('rendered-audit'), minutes: 1.3, resources: ['workspace'], needs: built },
   { member: apple('consumers'), minutes: 3.1, resources: ['workspace', 'figma'], needs: built },
   { member: android('packages'), minutes: 8, resources: ['gradle', 'workspace', 'figma'], needs: built },
   { member: apple('watch'), minutes: 6, resources: ['simulator'] },

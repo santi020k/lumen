@@ -10,7 +10,7 @@ import { isDeepStrictEqual } from 'node:util'
 
 import { captureShard } from '../.github/scripts/apple-capture-shard.mjs'
 import { parallelChecks, pushKey } from './lib/parallel-hooks.mjs'
-import { independentDirectories, runPushStep, sourceInputs } from './lib/push-retry.mjs'
+import { captureInputs, independentDirectories, runPushStep, sourceInputs } from './lib/push-retry.mjs'
 import { platformChecks, platformJobs, platformPlan, scheduleEnvironment } from './lib/push-schedule.mjs'
 import {
   coverageStep,
@@ -47,9 +47,10 @@ const scheduledIndex = member => scheduled.findIndex(other => isDeepStrictEqual(
 const validateStep = ['node', 'scripts/pre-push.mjs']
 const quickStep = ['sh', '-ec', 'pnpm run check:format && pnpm run lint:spell']
 const installStep = ['pnpm', 'install', '--frozen-lockfile']
-// The order of `bash scripts/pre-push-web.sh` with no mode, and of its hook steps.
-const webModes = ['motion', 'mcp', 'coverage', 'interactions', 'frameworks', 'accessibility']
-const nativeOnlyWebModes = ['motion', 'interactions', 'frameworks']
+// The standalone accessibility mode runs the five suites that the hook schedules separately.
+const auditSuites = ['a11y', 'editorial', 'product-workflows', 'portable-editorial', 'rendered-audit']
+const webModes = ['motion', 'mcp', 'coverage', 'interactions', 'frameworks', ...auditSuites]
+const nativeOnlyWebModes = ['motion', 'interactions', 'frameworks', ...auditSuites]
 
 test('pre-push requires full validation on a miss and restores outputs on a clean stamp hit', () => {
   assert.equal(workspaceCommand(false), 'validate')
@@ -154,6 +155,69 @@ test('only successful checks of the same verified clean push can be reused', asy
   assert.equal(run(10), 10)
 })
 
+test('a web edit reuses verified native results only for the same catalog and toolchain', async t => {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-push-evidence-'))
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  git('init', '--quiet', '--initial-branch=topic')
+  git('config', 'user.email', 'push@example.com')
+  git('config', 'user.name', 'Push Test')
+  const member = ['scripts/pre-push-react-native.sh']
+  const put = async (name, content) => {
+    await mkdir(dirname(resolve(cwd, name)), { recursive: true })
+    await writeFile(resolve(cwd, name), content)
+    git('add', name)
+  }
+  const commit = subject => {
+    git('commit', '-qm', subject)
+    return git('rev-parse', 'HEAD')
+  }
+  await put('.gitignore', 'node_modules/\n')
+  for (const path of sourceInputs(member).independentFiles) await put(path, 'advisory')
+  const main = commit('main')
+  git('update-ref', 'refs/remotes/origin/main', main)
+  await put('apps/playground-react-native/src/AgendaParityExample.tsx', 'one')
+  const focused = commit('one screen')
+  const environment = (base, head) => ({
+    ...process.env,
+    QUALITY_HOOK: 'pre-push',
+    QUALITY_PUSH_BASE: base,
+    QUALITY_PUSH_HEAD: head
+  })
+  let calls = 0
+  const attempt = (base, head, settings = {}) => {
+    const record = `refs/heads/topic ${head} refs/heads/topic ${base}\n`
+    return runPushStep(
+      cwd,
+      member,
+      { ...environment(base, head), ...settings },
+      () => {
+        calls++
+        return 0
+      },
+      record
+    )
+  }
+  assert.deepEqual(captureInputs(cwd, member, environment(main, focused)), [main, 'agenda'])
+  assert.equal(attempt(main, focused), 0)
+  const view = 'apps/docs/src/components/FrameworkExample.astro'
+  await put(view, 'one')
+  const full = commit('full catalog needed')
+  assert.deepEqual(captureInputs(cwd, member, environment(focused, full)), [main, ''])
+  assert.equal(attempt(focused, full), 0)
+  assert.equal(calls, 2, 'a focused pass cannot cover the full catalog')
+  await put(view, 'two')
+  const page = commit('web follow-up')
+  assert.equal(attempt(full, page), 0)
+  assert.equal(calls, 2, 'same catalog and native inputs on the next verified push')
+  assert.equal(attempt(full, page, { PLAYWRIGHT_BROWSERS_PATH: 'different' }), 0)
+  assert.equal(calls, 3)
+  await put('registry/native-components.json', '[]')
+  const shared = commit('shared native catalog')
+  assert.equal(attempt(page, shared, { PLAYWRIGHT_BROWSERS_PATH: 'different' }), 0)
+  assert.equal(calls, 4)
+})
+
 test('the push range is verified and live checks remain outside the retry cache', () => {
   assert.equal(hook.expose_push_range, true)
 
@@ -164,8 +228,7 @@ test('the push range is verified and live checks remain outside the retry cache'
     ['--sequential', ['scripts/pre-push-performance.sh', 'docs'], ['scripts/pre-push-performance.sh', 'dots']]
   ])
 
-  // Every platform check that the earlier pairs and single steps ran is a schedule member with
-  // the same arguments, so each keeps its retry record. The schedule is the last step.
+  // Every platform check is present once. Audit suites have separate retry records.
   assert.deepEqual(scheduled.map(memberCommand).sort(), [
     'bash scripts/pre-push-android.sh device',
     'bash scripts/pre-push-android.sh packages',
@@ -174,9 +237,9 @@ test('the push range is verified and live checks remain outside the retry cache'
     'bash scripts/pre-push-apple.sh watch',
     'bash scripts/pre-push-react-native.sh',
     'bash scripts/pre-push-rust.sh tests',
-    ...['accessibility', 'compatibility', 'coverage', 'frameworks', 'interactions', 'mcp'].map(
-      mode => `bash scripts/pre-push-web.sh ${mode}`
-    )
+    ...['compatibility', 'coverage', 'frameworks', 'interactions', 'mcp', ...auditSuites]
+      .sort()
+      .map(mode => `bash scripts/pre-push-web.sh ${mode}`)
   ])
 
   assert.equal(scheduleIndex, steps.length - 1)
@@ -763,7 +826,12 @@ test('only reviewed source checks can reuse passes across revisions', () => {
       'apps/playground-apple/project.yml'
     ],
     'scripts/pre-push-android.sh': ['packages/compose/src', 'packages/swift/Sources', 'apps/playground-android'],
-    'scripts/pre-push-react-native.sh': ['packages/react-native', 'packages/swift/Sources', 'apps/docs'],
+    'scripts/pre-push-react-native.sh': [
+      'packages/react-native',
+      'packages/swift/Sources',
+      'apps/docs/src/data',
+      'apps/docs/public'
+    ],
     'scripts/pre-push-performance.sh': [
       'packages/swift/Sources',
       'packages/dioxus/src',
@@ -804,21 +872,25 @@ test('only reviewed source checks can reuse passes across revisions', () => {
   ])
     assert.deepEqual(independentDirectories(gate), [], gate.join(' '))
 
-  // Three browser suites may skip only the native-only Swift tests and Compose library sources.
+  // Browser suites do not build the Dots site, but must keep its shared redirect and helpers.
   for (const mode of nativeOnlyWebModes) {
     assert.deepEqual(independentDirectories(['scripts/pre-push-web.sh', mode]), [
       'packages/swift/Tests',
-      'packages/compose/src'
+      'packages/compose/src',
+      'apps/dots/src/pages',
+      'apps/dots/src/data',
+      'apps/dots/public'
     ])
 
     assert.deepEqual(independentDirectories(['scripts/pre-push-web.sh', mode, 'extra']), [], mode)
   }
 })
 
-test('the native-only directories skipped by three web suites are never read by them', () => {
+test('the native-only directories excluded by browser suites are never read by them', () => {
   // The browser builds, servers and specs of these suites. A reference to a skipped directory
   // here means the suite reads it and must key it again.
   const sources = [
+    ...auditSuites.map(suite => `playwright.${suite}.config.ts`),
     'playwright.motion.config.ts',
     'playwright.interactions.config.ts',
     'playwright.conformance.config.ts',
@@ -956,6 +1028,9 @@ test('platform-only edits keep native captures, watchOS and performance passes, 
     'apps/playground-android/J.kt',
     'apps/docs/src/pages/docs/button.astro',
     'apps/dots/src/pages/showcase.astro',
+    'apps/dots/src/lib/studio-links.ts',
+    'apps/docs/src/components/FrameworkExample.astro',
+    'apps/docs/src/data/native-components.ts',
     'apps/playground-apple/WatchUITests/Watch.swift',
     'apps/playground-apple/Sources/LumenApplePlayground/Home.swift',
     'apps/docs/src/K.astro',
@@ -975,6 +1050,16 @@ test('platform-only edits keep native captures, watchOS and performance passes, 
     previous = next
   }
 
+  for (const args of checks.slice(0, 4)) {
+    assert.ok(omitted(args, 'apps/docs/src/components/FrameworkExample.astro'))
+    for (const input of [
+      'apps/docs/src/data/native-components.ts',
+      'apps/docs/public/native-components/apple/button.webp',
+      'registry/native-components.json'
+    ])
+      assert.ok(!omitted(args, input))
+  }
+  for (const args of checks.slice(4)) assert.ok(!omitted(args, 'apps/dots/src/lib/studio-links.ts'))
   // Each check keeps its own platform keyed.
   for (const [args, path] of [
     [checks[0], 'packages/swift/Tests/LumenUITests/D.swift'],
@@ -1180,7 +1265,7 @@ test('a change confined to the browser motion specs keeps only native source pas
   }
 })
 
-test('native-only edits keep three web passes and every shared edit invalidates them', async t => {
+test('native-only edits keep browser passes and every shared edit invalidates them', async t => {
   const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-web-independent-'))
 
   t.after(() => rm(cwd, { force: true, recursive: true }))
@@ -1443,6 +1528,10 @@ test('each web suite is a retryable step or schedule member and the legacy run s
     webModes.flatMap(mode => web(mode).calls)
   )
 
+  assert.deepEqual(
+    web('accessibility').calls,
+    auditSuites.flatMap(mode => web(mode).calls)
+  )
   for (const shard of [1, 2]) {
     const interactions = web(`interactions-${shard}`)
     assert.equal(interactions.status, 0, interactions.stderr)
@@ -1525,7 +1614,7 @@ test('a failed parallel member blocks the hook and its sibling finishes', async 
 const holds = Object.fromEntries(platformChecks.map(check => [memberCommand(check.member), check.resources ?? []]))
 const conflict = (left, right) => holds[left].some(resource => holds[right].includes(resource))
 const webMember = mode => `bash scripts/pre-push-web.sh ${mode}`
-const browserSuites = ['interactions', 'frameworks', 'accessibility'].map(webMember)
+const browserSuites = ['interactions', 'frameworks', ...auditSuites].map(webMember)
 const workspaceMembers = [
   ...['compatibility', 'mcp', 'coverage'].map(webMember),
   ...browserSuites,
@@ -1604,7 +1693,7 @@ test('scheduled checks that share builds, devices or output directories never ov
     [device, compatibility],
     [captures, 'bash scripts/pre-push-react-native.sh'],
     [device, 'bash scripts/pre-push-react-native.sh'],
-    ['bash scripts/pre-push-apple.sh watch', webMember('accessibility')]
+    ['bash scripts/pre-push-apple.sh watch', webMember('a11y')]
   ])
     assert.ok(!conflict(left, right), `${left} | ${right}`)
 
@@ -1713,7 +1802,7 @@ test('the platform schedule starts both device checks first and finishes well be
   // The earlier pairs and single steps took 68.5 minutes with these estimates. Leave room
   // for the device checks and their dependents while keeping the workspace busy.
   assert.ok(minutes <= 40, `${minutes} minutes`)
-  assert.ok(runs.get(webMember('accessibility')).start < runs.get(captures).end, 'browser suites overlap captures')
+  assert.ok(runs.get(webMember('a11y')).start < runs.get(captures).end, 'browser suites overlap captures')
 
   for (const jobs of [1, 2]) {
     const smaller = await simulate({ jobs })

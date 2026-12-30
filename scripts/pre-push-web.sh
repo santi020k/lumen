@@ -20,7 +20,7 @@ firefox_profile() {
 # Runs in a subshell so the Firefox profile and its clean-up stay inside one mode.
 run_mode() (
   case $1 in
-    motion|interactions|interactions-[12]|accessibility|accessibility-[12])
+    motion|interactions|interactions-[12]|accessibility|accessibility-[12]|a11y|editorial|product-workflows|portable-editorial|rendered-audit)
       unset LUMEN_SHARED_DOCS_OUT_DIR
       if directory=$(node scripts/shared-docs-build.mjs dir); then
         export LUMEN_SHARED_DOCS_OUT_DIR="$directory"
@@ -95,6 +95,9 @@ run_mode() (
         done
       fi
       ;;
+    a11y|editorial|product-workflows|portable-editorial|rendered-audit)
+      pnpm run "test:$1" --max-failures=1
+      ;;
     accessibility)
       for suite in a11y editorial product-workflows portable-editorial rendered-audit; do
         pnpm run "test:$suite" --max-failures=1
@@ -108,7 +111,7 @@ run_mode() (
 )
 
 if (($# > 1)); then
-  echo "Usage: bash scripts/pre-push-web.sh [compatibility|${modes[*]}|interactions-{1,2}|accessibility-{1,2}]" >&2
+  echo "Usage: bash scripts/pre-push-web.sh [compatibility|${modes[*]}|interactions-{1,2}|accessibility-{1,2}|a11y|editorial|product-workflows|portable-editorial|rendered-audit]" >&2
   exit 2
 fi
 

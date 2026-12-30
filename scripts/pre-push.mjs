@@ -40,7 +40,7 @@ export function liveCheck(args, validated, execute) {
 // Quality replays Git's finite update stream from a separate file for each step.
 // Never wait for interactive stdin on a manual invocation.
 function pushRecord() {
-  if (process.env.QUALITY_HOOK !== 'pre-push' || process.env.QUALITY_PUSH_HEAD) return
+  if (process.env.QUALITY_HOOK !== 'pre-push') return
   const input = fstatSync(0)
   if (input.isFile() && input.size <= 65536) return readFileSync(0, 'utf8')
 }
@@ -102,7 +102,7 @@ function memberState(entry) {
 
 // One line per member, in quality.yml order, each ending with the command that reruns it. A member
 // without an entry never started because a prerequisite did not pass. A pass without a run was
-// reused from an earlier attempt of the same push.
+// reused from an earlier verified push or attempt.
 export function groupSummary(members, report, milliseconds) {
   let complete = true
   const lines = members.map(member => {

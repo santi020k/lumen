@@ -47,6 +47,7 @@
         ".github/scripts/deployment-guard.test.mjs",
         ".github/scripts/retry-deployments.test.mjs",
         "scripts/quality-pilots.test.mjs",
+        "scripts/docs-performance.test.mjs",
         "scripts/workflow-scope.test.mjs",
         "scripts/classify-workflow-paths.test.mjs",
         "scripts/ci-reuse-policy.test.mjs",
@@ -58,6 +59,8 @@
     "docs-build": {
       "inputs": [
         "apps/docs/",
+        "apps/dots/src/components/",
+        "apps/dots/src/lib/",
         "examples/astro-starter/",
         "packages/astro/",
         "packages/core/",
@@ -75,6 +78,28 @@
       "depends_on": ["docs-build"],
       "command": "pnpm",
       "args": ["run", "check:docs-performance"]
+    },
+    "dots-build": {
+      "inputs": [
+        "apps/dots/",
+        "apps/docs/",
+        "packages/dots/",
+        "packages/astro/",
+        "packages/core/",
+        "packages/lumen/styles.css",
+        "packages/lumen/styles/",
+        "turbo.json",
+        "scripts/check-docs-performance.mjs",
+        "scripts/lib/docs-performance.mjs"
+      ],
+      "command": "pnpm",
+      "args": ["exec", "turbo", "run", "build", "--filter=@santi020k/lumen-dots-site"]
+    },
+    "dots-performance": {
+      "inputs": [],
+      "depends_on": ["dots-build"],
+      "command": "pnpm",
+      "args": ["run", "check:dots-performance"]
     }
   }
 }
