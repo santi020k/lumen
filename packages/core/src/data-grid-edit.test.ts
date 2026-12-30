@@ -448,6 +448,75 @@ describe('grid changes and history', () => {
     expect(paste.changes).toMatchObject([{ rowId: 'r2', next: null }])
   })
 
+  it('validates cross-field rules against the complete proposed row in any column order', () => {
+    interface Range {
+      [key: string]: unknown
+      end: string
+      id: string
+      start: string
+    }
+
+    const below = (start: unknown, end: unknown) => Number(end) < Number(start)
+    const start: LumenGridColumn<Range> = {
+      key: 'start',
+      type: 'integer',
+      validate: (value, row) => (below(value, row.end) ? 'Start must not follow end.' : undefined)
+    }
+    const end: LumenGridColumn<Range> = {
+      key: 'end',
+      type: 'integer',
+      validate: (value, row) => (below(row.start, value) ? 'End must not precede start.' : undefined)
+    }
+    const rows: Range[] = [{ id: 'a', start: '1', end: '5' }]
+
+    for (const order of [
+      [start, end],
+      [end, start]
+    ]) {
+      const anchor = { rowIndex: 0, columnKey: order[0]?.key ?? '' }
+      const data = order[0] === start ? '10\t7' : '7\t10'
+      const rejected = planLumenGridPaste({ rows, columns: order, anchor, data })
+
+      expect(rejected.changes).toEqual([])
+      expect(rejected.errors.map(issue => issue.columnKey)).toEqual(order.map(column => column.key))
+      expect(rejected.errors.every(issue => issue.code === 'custom')).toBe(true)
+
+      // Moving both bounds together passes even though each value alone would fail against the old row.
+      const accepted = planLumenGridPaste({
+        rows,
+        columns: order,
+        anchor,
+        data: order[0] === start ? '7\t10' : '10\t7'
+      })
+
+      expect(accepted.errors).toEqual([])
+      expect(accepted.changes).toHaveLength(2)
+    }
+
+    // A single edit still validates against the rest of the current row.
+    expect(
+      planLumenGridEdit({ rows, columns: [start, end], address: { rowIndex: 0, columnKey: 'end' }, text: '0' }).errors
+    ).toMatchObject([{ code: 'custom', columnKey: 'end', message: 'End must not precede start.' }])
+  })
+
+  it('keeps pasted keys such as __proto__ as plain data in the proposed row', () => {
+    const seen: unknown[] = []
+    const column: LumenGridColumn = {
+      key: '__proto__',
+      validate: (_value, row): undefined => {
+        seen.push(Object.getPrototypeOf(row) === Object.prototype, Object.hasOwn(row, '__proto__'))
+      }
+    }
+
+    planLumenGridPaste({
+      rows: [{ id: 'a' }],
+      columns: [column],
+      anchor: { rowIndex: 0, columnKey: '__proto__' },
+      data: 'x'
+    })
+    expect(seen).toEqual([true, true])
+  })
+
   it('applies changes copy-on-write by row id', () => {
     const next = applyLumenGridChanges(products, plan.changes)
 

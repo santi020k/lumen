@@ -44,7 +44,10 @@ export interface LumenGridColumn<Row extends LumenGridRow = LumenGridRow> {
   maxLength?: number
   /** Allowed values for `enum` columns. */
   options?: readonly string[]
-  /** Extra validation after parsing. Return a message to reject the value. */
+  /**
+   * Extra validation after parsing. Return a message to reject the value. In a paste or edit plan,
+   * `row` is the proposed row, including every value pasted into it.
+   */
   validate?: (value: LumenGridValue, row: Row) => string | undefined
 }
 
@@ -431,6 +434,28 @@ const parseTypedCell = (text: string, column: ColumnShape): LumenGridCellResult 
   }
 }
 
+/** Parses one cell's text without the custom validator. */
+const parseCellText = (text: string, column: ColumnShape): LumenGridCellResult => {
+  const type = column.type ?? 'text'
+  const source = type === 'text' ? text : text.trim()
+
+  if (source === '' && column.required) return failure('required')
+
+  return source === '' ? { ok: true, value: null } : parseTypedCell(source, column)
+}
+
+const runValidator = <Row extends LumenGridRow>(
+  result: LumenGridCellResult,
+  column: LumenGridColumn<Row>,
+  row: Row | undefined
+): LumenGridCellResult => {
+  if (!result.ok || !column.validate || row === undefined) return result
+
+  const message = column.validate(result.value, row)
+
+  return message === undefined ? result : failure('custom', message)
+}
+
 /**
  * Parses and validates one cell's text for a column. Non-text cells are trimmed; empty cells become
  * `null` unless the column is required. With a row, the custom validator also sees cleared cells.
@@ -439,20 +464,7 @@ export const parseLumenGridCell = <Row extends LumenGridRow>(
   text: string,
   column: LumenGridColumn<Row>,
   row?: Row
-): LumenGridCellResult => {
-  const type = column.type ?? 'text'
-  const source = type === 'text' ? text : text.trim()
-
-  if (source === '' && column.required) return failure('required')
-
-  const result: LumenGridCellResult = source === '' ? { ok: true, value: null } : parseTypedCell(source, column)
-
-  if (!result.ok || !column.validate || row === undefined) return result
-
-  const message = column.validate(result.value, row)
-
-  return message === undefined ? result : failure('custom', message)
-}
+): LumenGridCellResult => runValidator(parseCellText(text, column), column, row)
 
 export interface LumenGridPasteInput<Row extends LumenGridRow> {
   columns: readonly LumenGridColumn<Row>[]
@@ -528,8 +540,26 @@ const writeCell = <Row extends LumenGridRow>(
   return true
 }
 
+/** A planned cell awaiting its row validator, or an issue found while parsing. */
+type PendingCell<Row extends LumenGridRow> =
+  { column: LumenGridColumn<Row>; text: string; value: LumenGridValue } | { issue: LumenGridCellIssue }
+
+const cellIssue = (
+  result: { code: LumenGridCellErrorCode; message?: string },
+  columnKey: string,
+  rowIndex: number,
+  text: string
+): LumenGridCellIssue => ({
+  code: result.code,
+  columnKey,
+  rowIndex,
+  text,
+  ...(result.message === undefined ? {} : { message: result.message })
+})
+
 /**
- * Plans a paste without changing rows. Read-only and out-of-range cells are skipped. Invalid
+ * Plans a paste without changing rows. Custom validators receive the proposed row: the current row
+ * with every parsed value pasted into it, so cross-field rules hold in any column order. Read-only and out-of-range cells are skipped. Invalid
  * values, ambiguous row IDs and values that would change a row's id are reported as errors so
  * atomic pastes can reject the block.
  */
@@ -559,8 +589,14 @@ export const planLumenGridPaste = <Row extends LumenGridRow>(input: LumenGridPas
     const rowIndex = anchor.rowIndex + rowOffset
     const row = rows[rowIndex]
     const width = size.tile ? size.columns : sourceRow.length
-    let planned = row
+    // Cells in clipboard order, so errors keep their order after the validators run.
+    const pending: PendingCell<Row>[] = []
+    // Parsed values for the proposed row; a Map keeps keys such as `__proto__` as plain data.
+    const proposedValues = new Map<string, LumenGridValue>()
+    let rowId: string | undefined
+    let ambiguous = false
 
+    // Pass 1: parse every cell so validators can see the complete proposed row.
     for (let columnOffset = 0; columnOffset < width; columnOffset += 1) {
       const text = sourceRow[size.tile ? columnOffset % sourceRow.length : columnOffset]
 
@@ -568,7 +604,7 @@ export const planLumenGridPaste = <Row extends LumenGridRow>(input: LumenGridPas
 
       const column = columns[startColumn + columnOffset]
 
-      if (!row || !planned || !column) {
+      if (!row || !column) {
         plan.skipped.push({ code: 'outOfRange', rowIndex, text, ...(column ? { columnKey: column.key } : {}) })
 
         continue
@@ -580,25 +616,48 @@ export const planLumenGridPaste = <Row extends LumenGridRow>(input: LumenGridPas
         continue
       }
 
-      const rowId = getRowId(row, rowIndex)
+      if (rowId === undefined) {
+        rowId = getRowId(row, rowIndex)
+        indexes ??= indexRows(rows, getRowId)
+        ambiguous = indexes.get(rowId) !== rowIndex
+      }
 
-      indexes ??= indexRows(rows, getRowId)
-      if (indexes.get(rowId) !== rowIndex) {
-        plan.errors.push({ code: 'ambiguousRowId', columnKey: column.key, rowIndex, text })
+      if (ambiguous) {
+        pending.push({ issue: { code: 'ambiguousRowId', columnKey: column.key, rowIndex, text } })
 
         continue
       }
 
-      const result = parseLumenGridCell(text, column, row)
+      const result = parseCellText(text, column)
 
       if (!result.ok) {
-        plan.errors.push({
-          code: result.code,
-          columnKey: column.key,
-          rowIndex,
-          text,
-          ...(result.message === undefined ? {} : { message: result.message })
-        })
+        pending.push({ issue: cellIssue(result, column.key, rowIndex, text) })
+
+        continue
+      }
+
+      proposedValues.set(column.key, result.value)
+      pending.push({ column, text, value: result.value })
+    }
+
+    if (!row || rowId === undefined || pending.length === 0) continue
+
+    const proposed: Row = proposedValues.size === 0 ? row : { ...row, ...Object.fromEntries(proposedValues) }
+    let planned = row
+
+    // Pass 2: run validators against the proposed row, then keep composite IDs stable.
+    for (const entry of pending) {
+      if ('issue' in entry) {
+        plan.errors.push(entry.issue)
+
+        continue
+      }
+
+      const { column, text } = entry
+      const result = runValidator({ ok: true, value: entry.value }, column, proposed)
+
+      if (!result.ok) {
+        plan.errors.push(cellIssue(result, column.key, rowIndex, text))
 
         continue
       }
