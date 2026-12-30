@@ -243,6 +243,8 @@ hooks:
           ]
       - name: Verify the packed MCP servers on Node 20
         run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, mcp]
+      # `pnpm run validate` runs the same coverage script, so a clean tree validated with this
+      # runtime passes here without rerunning it. `bash scripts/pre-push-web.sh coverage` always runs.
       - name: Enforce web unit coverage
         run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, coverage]
       - name: Run cross-browser interaction contracts

@@ -94,6 +94,10 @@
     "tests/figma/**"
   ],
   "jobs": {
+    "rust": {
+      "name": "Compile and test lumen-dioxus",
+      "paths": ["packages/dioxus/**"]
+    },
     "compatibility": {
       "name": "MSRV, WebAssembly and binary sizes",
       "paths": ["packages/dioxus/**"]

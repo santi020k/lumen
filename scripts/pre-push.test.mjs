@@ -11,7 +11,15 @@ import { isDeepStrictEqual } from 'node:util'
 import { captureShard } from '../.github/scripts/apple-capture-shard.mjs'
 import { pushKey } from './lib/parallel-hooks.mjs'
 import { independentDirectories, runPushStep, sourceInputs } from './lib/push-retry.mjs'
-import { groupJobs, groupMembers, memberCommand, memberOutcome, workspaceCommand } from './pre-push.mjs'
+import {
+  coverageStep,
+  coveredByValidation,
+  groupJobs,
+  groupMembers,
+  memberCommand,
+  memberOutcome,
+  workspaceCommand
+} from './pre-push.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const read = path => readFileSync(resolve(root, path), 'utf8')
@@ -607,6 +615,73 @@ test('a local Apple group captures and compares the hosted assignment in both ap
   }
 })
 
+test('an Android lane captures one appearance and narrows only to known catalog slugs', async t => {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-android-lane-'))
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+  const script = 'scripts/verify-phone-captures.sh'
+  const playground = 'apps/playground-android/scripts'
+  const catalogFile = `${playground}/component-capture-catalog.generated.txt`
+  await mkdir(resolve(cwd, playground), { recursive: true })
+  await mkdir(resolve(cwd, 'scripts'))
+  for (const file of [script, catalogFile]) await copyFile(resolve(root, file), resolve(cwd, file))
+  // Record the requested components per appearance and leave one capture to move.
+  await writeFile(
+    resolve(cwd, playground, 'capture-component-screenshots.sh'),
+    '#!/bin/sh\nout="$1"; shift\nmkdir -p "$out/phone"\n: > "$out/phone/fixture.png"\nprintf "%s\\n" "$@" > "dark-$LUMEN_CAPTURE_DARK"\n',
+    { mode: 0o755 }
+  )
+  await writeFile(resolve(cwd, 'pnpm'), '#!/bin/sh\necho "$*" >> compare\n', { mode: 0o755 })
+  const run = (args, components = '') =>
+    spawnSync('bash', [script, ...args], {
+      cwd,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        LUMEN_CAPTURE_COMPONENTS: components,
+        PATH: `${cwd}${delimiter}${process.env.PATH}`
+      }
+    })
+  const reset = () => rm(resolve(cwd, 'compare'), { force: true })
+
+  for (const [args, components] of [
+    [['android', 'sepia'], ''],
+    [['android', 'light', 'dark'], ''],
+    [['android', 'light'], 'not-a-component'],
+    [['android', 'light'], 'Button'],
+    [['android', 'light'], 'button;rm'],
+    [['apple', '0'], 'button'],
+    [['react-native'], 'bad/slug']
+  ])
+    assert.equal(run(args, components).status, 2, `${args.join(' ')} ${components}`)
+
+  for (const appearance of ['light', 'dark']) {
+    await reset()
+    const result = run(['android', appearance])
+    assert.equal(result.status, 0, result.stderr)
+    const comparisons = readFileSync(resolve(cwd, 'compare'), 'utf8').trim().split('\n')
+    assert.equal(comparisons.length, 1)
+    assert.equal(comparisons[0].includes('--compare-dark'), appearance === 'dark')
+    assert.doesNotMatch(comparisons[0], /--components=/u)
+    // No arguments: the capture script falls back to the complete generated catalog.
+    assert.equal(readFileSync(resolve(cwd, `dark-${appearance === 'dark'}`), 'utf8').trim(), '')
+  }
+
+  const catalog = read(catalogFile).trim().split('\n')
+  const chosen = [catalog.find(name => name.includes(' ')), catalog[0]]
+  const slugs = chosen.map(name => name.toLowerCase().replaceAll(' ', '-')).join(',')
+  await reset()
+  const focused = run(['android', 'dark'], slugs)
+  assert.equal(focused.status, 0, focused.stderr)
+  assert.deepEqual(readFileSync(resolve(cwd, 'dark-true'), 'utf8').trim().split('\n'), chosen)
+  const comparison = readFileSync(resolve(cwd, 'compare'), 'utf8').trim()
+  assert.ok(comparison.includes(`--platform=android --source=default --compare-dark --components=${slugs} `))
+
+  // Without an appearance, a local run still checks both.
+  await reset()
+  assert.equal(run(['android']).status, 0)
+  assert.equal(readFileSync(resolve(cwd, 'compare'), 'utf8').trim().split('\n').length, 2)
+})
+
 test('only reviewed source checks can reuse passes across revisions', () => {
   assert.ok(independentDirectories(['scripts/pre-push-rust.sh', 'crates']).includes('packages/swift/Tests'))
   assert.deepEqual(independentDirectories(['scripts/pre-push-web.sh']), [])
@@ -1120,6 +1195,43 @@ test('native-only edits keep three web passes and every shared edit invalidates 
 
     previous = next
   }
+})
+
+test('only the coverage step of a validated clean tree reuses the coverage that validation enforced', () => {
+  const scripts = JSON.parse(read('package.json')).scripts
+  const asked = []
+  const validated = value => () => {
+    asked.push(value)
+
+    return value
+  }
+
+  assert.deepEqual(coverageStep, ['scripts/pre-push-web.sh', 'coverage'])
+
+  assert.ok(stepIndex([...validateStep, ...coverageStep]) >= 0)
+
+  assert.equal(coveredByValidation(coverageStep, validated(true)), true)
+
+  assert.equal(coveredByValidation(coverageStep, validated(false)), false)
+
+  // Other suites, extra arguments and the full web run never consult the stamp.
+  for (const args of [
+    ['scripts/pre-push-web.sh'],
+    ['scripts/pre-push-web.sh', 'coverage', 'extra'],
+    ['scripts/pre-push-web.sh', 'motion'],
+    ['scripts/pre-push-web.sh', 'compatibility'],
+    ['scripts/pre-push-apple.sh', 'coverage']
+  ])
+    assert.equal(coveredByValidation(args, validated(true)), false, args.join(' '))
+
+  assert.deepEqual(asked, [true, false])
+
+  // Validation runs the same coverage script the step runs, inside the stamped chain.
+  assert.ok(scripts['validate:repo'].split(' && ').includes('pnpm run test:validate'))
+
+  assert.ok(scripts['test:validate'].startsWith('pnpm run test:web-coverage && '))
+
+  assert.ok(read('scripts/pre-push-web.sh').includes('pnpm run test:web-coverage'))
 })
 
 test('a failed parallel member reports its exit status and a direct rerun command', () => {

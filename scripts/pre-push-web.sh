@@ -23,6 +23,8 @@ run_mode() (
     compatibility)
       # A clean tree may have been validated on a different runtime. Key each
       # build and test run by the resolved versions, as the workflow does.
+      # `pnpm run validate` builds without a runtime key, so its Turbo outputs may come from
+      # another runtime. Both slots therefore always build, even on a validated tree.
       active=$(node -p 'process.versions.node.split(".")[0]')
       for version in 22.23.5 24.24.0; do
         (

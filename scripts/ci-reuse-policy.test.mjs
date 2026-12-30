@@ -151,7 +151,7 @@ const jobs = async (
 
 test('ordinary and release PRs retry a failed matrix even for a workflow-only fix', async () => {
   for (const ref of ['feat/button', 'release/v7.2.0', 'release/next']) {
-    assert.deepEqual(await jobs(['.github/workflows/stale.yml'], ref, 'Compose device checks (captures)'), [
+    assert.deepEqual(await jobs(['.github/workflows/stale.yml'], ref, 'Compose device checks (captures-dark)'), [
       'native-android-device'
     ])
   }
@@ -359,7 +359,8 @@ test('Rust consumers respect the shared theme, mirrored sources and independent 
   ])
   assert.deepEqual(await jobs(['packages/dioxus/Cargo.lock'], 'feat/dioxus', '', { config: dioxus }), [
     'compatibility',
-    'renderers'
+    'renderers',
+    'rust'
   ])
 })
 
@@ -367,8 +368,8 @@ test('Figma native exports are independent and the candidate requires selected r
   const selected = path => jobs([path], 'feat/figma', '', { config: figma })
   assert.deepEqual(await selected('packages/swift/Sources/Button.swift'), ['apple-exports'])
   assert.deepEqual(await selected('apps/playground-android/app/build.gradle.kts'), ['mobile-exports'])
-  assert.deepEqual(await selected('apps/figma-plugin/src/convert.ts'), ['apple-exports', 'mobile-exports'])
-  assert.deepEqual(await selected('tests/figma/editor.spec.ts'), [])
+  assert.deepEqual(await selected('apps/figma-plugin/src/convert.ts'), ['apple-exports', 'mobile-exports', 'web'])
+  assert.deepEqual(await selected('tests/figma/editor.spec.ts'), ['web'])
   const results = result => {
     const needs = {
       plan: {
@@ -392,11 +393,14 @@ test('standalone workflows only reuse on PRs with a successful plan and matching
     const workflow = readFileSync(new URL(`../.github/workflows/${config.workflow}`, import.meta.url), 'utf8')
     assert.ok(workflow.includes(`config: ${config.path}`))
     if (config === figma) {
-      assert.ok(workflow.includes('needs: [plan, apple-exports, mobile-exports]'))
+      assert.ok(workflow.includes('needs: [plan, apple-exports, mobile-exports, web]'))
       assert.ok(workflow.includes('command: gate'))
       assert.match(workflow, /needs: \$\{\{ toJSON\(needs\) \}\}/u)
     } else {
-      assert.ok(!workflow.split('  crate:\n')[1].split('    steps:')[0].includes('needs: plan'))
+      const gate = workflow.split('  crate:\n')[1].split('  rust:\n')[0]
+      assert.ok(gate.includes('needs: [plan, rust]'))
+      assert.ok(gate.includes('Check generated sources'))
+      assert.ok(gate.includes('"$RESULT" == skipped && "$REUSED" == true'))
     }
     for (const id of ids) {
       const job = workflow.split(`\n  ${id}:\n`)[1].split('\n    runs-on:')[0]
@@ -546,7 +550,7 @@ test('PR 158 starter and gallery fixes reuse unaffected results after a long loc
   )
   assert.deepEqual(
     result.matrix['native-android-device'].include.map(row => row.lane),
-    ['captures']
+    ['captures-light', 'captures-dark']
   )
   for (const config of [gpui, dioxus]) assert.deepEqual(await jobs(paths, ref, '', { prior, config }), [])
   assert.deepEqual(await jobs(paths, ref, '', { prior, config: figma }), ['apple-exports'])
@@ -584,7 +588,8 @@ test('a records follow-up reruns web, MCP and React Native consumers but keeps G
   assert.deepEqual(await jobs(paths, ref, '', { config: dioxus }), [])
   assert.deepEqual(await jobs([...paths, 'packages/core/src/index.ts'], ref, '', { config: dioxus }), [
     'compatibility',
-    'renderers'
+    'renderers',
+    'rust'
   ])
   const consumers = ['accessibility', 'browser-contracts', 'mcp-evaluation', 'mcp-node-20', 'react-native-captures']
 
@@ -654,16 +659,19 @@ test('retry only failed accessibility shards unless shared inputs changed', asyn
 test('Compose device suites retry independently and keep the full fallback', async () => {
   const device = 'native-android-device'
   const instrumentation = 'Compose device checks (instrumentation)'
-  const captures = 'Compose device checks (captures)'
+  const light = 'Compose device checks (captures-light)'
+  const dark = 'Compose device checks (captures-dark)'
   const suites = async (paths, failed = '', options = {}) => {
     const result = await jobs(paths, 'feat/compose', failed, { details: true, ...options })
     if (!result.jobs[device]) return []
     return result.matrix[device].include.map(row => {
       assert.equal(row.suite, row.lane)
+      if (row.suite !== 'instrumentation') assert.equal(row.suite, `captures-${row.appearance}`)
       return row.suite
     })
   }
-  const both = ['instrumentation', 'captures']
+  const captures = ['captures-light', 'captures-dark']
+  const both = ['instrumentation', ...captures]
 
   assert.deepEqual(await suites([]), [])
   assert.deepEqual(await suites(['packages/compose/lumen/src/main/kotlin/Button.kt']), both)
@@ -671,25 +679,29 @@ test('Compose device suites retry independently and keep the full fallback', asy
   for (const path of [
     'apps/playground-android/app/src/main/Main.kt',
     'scripts/verify-phone-captures.sh',
+    'scripts/android-capture-scope.mjs',
     'apps/docs/public/native-components/a.png',
     'apps/docs/src/data/native-components.ts'
   ])
-    assert.deepEqual(await suites([path]), ['captures'], path)
+    assert.deepEqual(await suites([path]), captures, path)
 
-  // A failed suite reruns alone and never drags its successful sibling into an unrelated follow-up.
-  assert.deepEqual(await suites([], captures), ['captures'])
+  // A failed suite reruns alone and never drags its successful siblings into an unrelated follow-up.
+  assert.deepEqual(await suites([], light), ['captures-light'])
+  assert.deepEqual(await suites([], dark), ['captures-dark'])
   assert.deepEqual(await suites([], instrumentation), ['instrumentation'])
   assert.deepEqual(await suites(['packages/mcp/src/index.ts'], instrumentation), ['instrumentation'])
-  assert.deepEqual(await suites(['apps/docs/src/pages/index.astro'], captures), ['captures'])
+  assert.deepEqual(await suites(['apps/docs/src/pages/index.astro'], dark), ['captures-dark'])
   assert.deepEqual(await suites(['scripts/verify-phone-captures.sh'], instrumentation), both)
-  for (const result of ['cancelled', 'timed_out'])
+  for (const result of ['cancelled', 'timed_out']) {
     assert.deepEqual(await suites([], '', { jobResults: { [instrumentation]: result } }), ['instrumentation'])
+    assert.deepEqual(await suites([], '', { jobResults: { [light]: result } }), ['captures-light'])
+  }
 
   // A skipped suite is not proof: it needs an older real success on the same inputs.
-  assert.deepEqual(await suites([], '', { jobResults: { [captures]: 'skipped' } }), ['captures'])
-  assert.deepEqual(await suites([], '', { jobResults: { [captures]: 'skipped' }, olderSuccess: true }), [])
+  assert.deepEqual(await suites([], '', { jobResults: { [dark]: 'skipped' } }), ['captures-dark'])
+  assert.deepEqual(await suites([], '', { jobResults: { [dark]: 'skipped' }, olderSuccess: true }), [])
 
-  // Shared inputs, an uncertain comparison and the full label select both suites.
+  // Shared inputs, an uncertain comparison and the full label select every suite.
   for (const options of [{ unavailable: true }, { labels: ['ci:full'] }])
     assert.deepEqual(await suites([], '', options), both)
   for (const path of ['pnpm-lock.yaml', '.github/workflows/ci.yml', 'scripts/incremental-ci.json'])
@@ -736,4 +748,18 @@ test('mobile retries need an actual passing measurement for each unchanged site'
   assert.deepEqual(await sites([], { missingStep: 'Mobile budgets (docs)' }), ['docs'])
   assert.deepEqual(await sites([], { stepResults: { 'Mobile budgets (dots)': 'failure' } }), ['dots'])
   assert.deepEqual(await sites([], { labels: ['ci:full'] }), ['docs', 'dots'])
+})
+
+test('canary reuse requires every browser shard and preserves shared package checks', async () => {
+  const config = policy('release-canary')
+  const plan = (path, failed = '', options = {}) => jobs([path], 'release/v7.2.0', failed, { config, ...options })
+  const allCanaries = ['browser', 'react-native-android']
+  assert.deepEqual(await plan('apps/docs/src/styles/global.css'), ['browser'])
+  assert.deepEqual(await plan('packages/core/src/index.ts'), allCanaries)
+  assert.deepEqual(await plan('unknown.txt'), allCanaries)
+  assert.deepEqual(await plan('apps/playground-apple/Home.swift', '', { labels: ['ci:full'] }), allCanaries)
+  for (const name of config.jobs.browser.name) {
+    assert.deepEqual(await plan('apps/playground-apple/Home.swift', name), ['browser'])
+  }
+  assert.deepEqual(await plan('apps/docs/src/pages/index.astro', config.jobs['react-native-android'].name), allCanaries)
 })

@@ -29,6 +29,10 @@ jobs:
       # Each job runs only when its paths apply and the planner found no reusable success.
       run-native-android: ${{ steps.paths.outputs.android == 'true' && fromJSON(steps.incremental.outputs.jobs)['native-android'] }}
       run-native-android-device: ${{ steps.paths.outputs.android == 'true' && fromJSON(steps.incremental.outputs.jobs)['native-android-device'] }}
+      # Empty selects the complete Android catalog; see scripts/android-capture-scope.mjs.
+      chromium-only: ${{ steps.android-captures.outputs.chromium-only }}
+      react-native-components: ${{ steps.android-captures.outputs.react-native }}
+      android-capture-components: ${{ steps.android-captures.outputs.components }}
       matrix: ${{ steps.incremental.outputs.matrix }}
       run-mcp-evaluation: ${{ fromJSON(steps.incremental.outputs.jobs)['mcp-evaluation'] }}
       run-browser-contracts: ${{ steps.paths.outputs.playwright == 'true' && fromJSON(steps.incremental.outputs.jobs)['browser-contracts'] }}
@@ -97,6 +101,19 @@ jobs:
           IS_RELEASE_PR: ${{ steps.release.outputs.value }}
         run: >-
           node scripts/classify-workflow-paths.mjs ci
+          --base "$BASE_SHA"
+          --head "$HEAD_SHA"
+          --output "$GITHUB_OUTPUT"
+
+      - name: Scope Android captures
+        id: android-captures
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          IS_RELEASE_PR: ${{ steps.release.outputs.value }}
+          FULL_REQUESTED: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') }}
+        run: >-
+          node scripts/android-capture-scope.mjs
           --base "$BASE_SHA"
           --head "$HEAD_SHA"
           --output "$GITHUB_OUTPUT"
@@ -170,7 +187,8 @@ jobs:
   native-android-device:
     name: Compose device checks (${{ matrix.suite }})
     # Instrumentation and captures build from source, so they run beside the library gates. Each suite
-    # boots its own emulator: run one after the other, they took about 25 minutes.
+    # boots its own emulator: run one after the other, they took about 25 minutes. The light and dark
+    # captures are separate suites, so the catalog's two appearances also run side by side.
     needs: [classify, preflight]
     if: needs.classify.outputs.run-native-android-device == 'true'
     runs-on: ubuntu-latest
@@ -178,8 +196,8 @@ jobs:
     strategy:
       fail-fast: false
       # The suites live as lanes in scripts/incremental-ci.json, so a follow-up reruns only the
-      # suite whose inputs changed or that failed. The planner supplies matrix.suite and matrix.lane,
-      # and selects both suites for a full run.
+      # suite whose inputs changed or that failed. The planner supplies matrix.suite, matrix.lane and,
+      # for captures, matrix.appearance, and selects every suite for a full run.
       matrix: ${{ fromJSON(needs.classify.outputs.matrix)['native-android-device'] }}
     steps:
       - name: Check out repository
@@ -215,6 +233,8 @@ jobs:
         working-directory: packages/compose
         env:
           SUITE: ${{ matrix.suite }}
+          APPEARANCE: ${{ matrix.appearance }}
+          LUMEN_CAPTURE_COMPONENTS: ${{ needs.classify.outputs.android-capture-components }}
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           adb="$android_sdk_root/platform-tools/adb"
@@ -290,15 +310,22 @@ jobs:
           if [[ "$SUITE" == instrumentation ]]; then
             run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest
           else
+            if [[ "$SUITE" != "captures-$APPEARANCE" ]]; then
+              echo "Unknown Compose device suite: $SUITE ($APPEARANCE)" >&2
+              exit 1
+            fi
+            if [[ -n "$LUMEN_CAPTURE_COMPONENTS" ]]; then
+              echo "Only these components' references changed: $LUMEN_CAPTURE_COMPONENTS"
+            fi
             run_phase 'Android consumer install' ./gradlew -p ../../apps/playground-android :app:assembleDebug :app:installDebug
-            run_phase 'Android component captures' bash ../../scripts/verify-phone-captures.sh android
+            run_phase "Android $APPEARANCE component captures" bash ../../scripts/verify-phone-captures.sh android "$APPEARANCE"
           fi
 
       - name: Preserve failed Android captures
-        if: failure() && matrix.suite == 'captures'
+        if: failure() && startsWith(matrix.suite, 'captures-')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android-capture-failure
+          name: android-capture-failure-${{ matrix.appearance }}
           path: test-results/android-captures.*
           retention-days: 3
 
@@ -351,7 +378,13 @@ jobs:
         if: matrix.lane != 'coverage'
         uses: ./.github/actions/setup-playwright
         with:
-          browsers: ${{ matrix.lane == 'motion' && 'chromium webkit' || 'chromium firefox webkit' }}
+          browsers: ${{ matrix.lane == 'motion' && 'chromium webkit' || needs.classify.outputs.chromium-only == 'true' && 'chromium' || 'chromium firefox webkit' }}
+
+      - name: Limit static documentation changes to desktop and mobile Chromium
+        if: needs.classify.outputs.chromium-only == 'true'
+        run: |
+          echo 'LUMEN_INTERACTION_BROWSERS=chromium,mobile-chromium' >> "$GITHUB_ENV"
+          echo 'LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS=chromium,mobile-chromium' >> "$GITHUB_ENV"
 
       - name: Run cross-browser interaction contracts
         if: startsWith(matrix.lane, 'interactions-')
@@ -425,6 +458,8 @@ jobs:
         run: pnpm --filter @santi020k/lumen-react-native... run build
 
       - name: Regenerate and compare React Native component captures
+        env:
+          LUMEN_CAPTURE_COMPONENTS: ${{ needs.classify.outputs.react-native-components }}
         run: |
           node scripts/prepare-packed-react-native-canary.mjs
           CI=1 pnpm --filter @santi020k/lumen-playground-react-native exec \

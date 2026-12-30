@@ -162,6 +162,113 @@ describe('lumen doctor --fix', () => {
     expect(await readFile(join(root, 'src/app.css'), 'utf8')).toBe(source)
   })
 
+  const reactStyles = "import '@santi020k/lumen-react/styles.css'"
+  const cssStyles = "@import '@santi020k/lumen-react/styles.css';"
+
+  it.each([
+    ['src/main.tsx', `/*\n${reactStyles}\n*/\n${reactStyles}\n`],
+    ['src/main.tsx', `// ${reactStyles}\n${reactStyles}\n`],
+    ['src/main.tsx', `const example = \`\n${reactStyles}\n\`\n${reactStyles}\n`],
+    ['src/main.tsx', `const example = "${reactStyles.replaceAll("'", '\\"')}"\n${reactStyles}\n`],
+    ['src/main.ts', `${reactStyles}\nconst example = \`\n${reactStyles}\n\`\n`],
+    ['src/app.css', `/*\n${cssStyles}\n*/\n${cssStyles}\n`],
+    ['src/app.css', `.a::before { content: "\\\n${cssStyles}"; }\n${cssStyles}\n`],
+    ['src/layouts/Base.astro', `---\n${reactStyles}\n---\n<!--\n${reactStyles}\n-->\n<pre>\n${reactStyles}\n</pre>\n`],
+    ['src/layouts/Base.astro', `---\nconst example = \`\n${reactStyles}\n\`\n${reactStyles}\n---\n<slot />\n`]
+  ])('keeps the live import when the only other copy is an example in %s', async (file, source) => {
+    await write(file, source)
+
+    const result = await fixLumenDiagnostics(report([duplicateStyles(file)]), { dryRun: false })
+
+    expect(result.fixes[0]?.status).toBe('skipped')
+    expect(await readFile(join(root, file), 'utf8')).toBe(source)
+  })
+
+  it('removes a true duplicate after a commented example and keeps exact lines and CRLF', async () => {
+    const source = [
+      '/*',
+      reactStyles,
+      '*/',
+      reactStyles,
+      "import { App } from './app'",
+      `  ${reactStyles};`,
+      `${reactStyles} // keep: shares its line`,
+      `const example = \`${reactStyles}\``,
+      reactStyles
+    ].join('\r\n')
+
+    await write('src/main.tsx', source)
+
+    const result = await fixLumenDiagnostics(report([duplicateStyles('src/main.tsx')]), { dryRun: false })
+
+    expect(result.fixes[0]).toMatchObject({
+      changes: [
+        { before: `  ${reactStyles};`, line: 6 },
+        { before: reactStyles, line: 9 }
+      ],
+      status: 'applied'
+    })
+    expect(await readFile(join(root, 'src/main.tsx'), 'utf8')).toBe(
+      [
+        '/*',
+        reactStyles,
+        '*/',
+        reactStyles,
+        "import { App } from './app'",
+        `${reactStyles} // keep: shares its line`,
+        `const example = \`${reactStyles}\``
+      ].join('\r\n')
+    )
+  })
+
+  it('keeps bindings and conditional imports, and keeps the first unconditional one', async () => {
+    const script = [
+      "import styles from '@santi020k/lumen-react/styles.css'",
+      reactStyles,
+      "import '@santi020k/lumen-react/styles.css' with { type: 'css' }",
+      reactStyles,
+      ''
+    ].join('\n')
+    const css = ["@import '@santi020k/lumen-react/styles.css' screen;", cssStyles, ''].join('\n')
+
+    await write('src/main.tsx', script)
+    await write('src/app.css', css)
+
+    const result = await fixLumenDiagnostics(
+      report([duplicateStyles('src/main.tsx'), duplicateStyles('src/app.css')]),
+      {
+        dryRun: false
+      }
+    )
+
+    expect(result.fixes.map(fix => [fix.file, fix.status])).toEqual([
+      ['src/app.css', 'skipped'],
+      ['src/main.tsx', 'applied']
+    ])
+    expect(await readFile(join(root, 'src/main.tsx'), 'utf8')).toBe(
+      [
+        "import styles from '@santi020k/lumen-react/styles.css'",
+        reactStyles,
+        "import '@santi020k/lumen-react/styles.css' with { type: 'css' }",
+        ''
+      ].join('\n')
+    )
+    expect(await readFile(join(root, 'src/app.css'), 'utf8')).toBe(css)
+  })
+
+  it('removes a repeated Astro front matter import without touching markup', async () => {
+    const source = `---\n${reactStyles}\n${reactStyles}\n---\n<pre>\n${reactStyles}\n</pre>\n`
+
+    await write('src/layouts/Base.astro', source)
+
+    const result = await fixLumenDiagnostics(report([duplicateStyles('src/layouts/Base.astro')]), { dryRun: false })
+
+    expect(result.fixes[0]?.changes).toEqual([{ before: reactStyles, line: 3 }])
+    expect(await readFile(join(root, 'src/layouts/Base.astro'), 'utf8')).toBe(
+      `---\n${reactStyles}\n---\n<pre>\n${reactStyles}\n</pre>\n`
+    )
+  })
+
   it('refuses symbolic links and paths outside the project', async () => {
     const outside = await mkdtemp(join(tmpdir(), 'lumen-doctor-outside-'))
 

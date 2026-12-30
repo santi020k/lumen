@@ -17,8 +17,6 @@ const manifestUrl = new URL('apps/docs/src/data/native-component-captures.json',
 
 export const slugOf = component => component.toLowerCase().replaceAll(' ', '-')
 export const shardCount = selection => (selection ? 2 : 4)
-export const isNavigationOnly = (index, selection) =>
-  shardCount(selection) === 2 && index === 1 && !selection.includes(',')
 const sha256 = contents => createHash('sha256').update(contents).digest('hex')
 const isDigest = value => typeof value === 'string' && /^[0-9a-f]{64}$/u.test(value)
 const isCount = value => Number.isSafeInteger(value) && value >= 0
@@ -26,8 +24,9 @@ const isCount = value => Number.isSafeInteger(value) && value >= 0
 /** The exact components a shard must capture and compare. */
 export const shardPlan = (catalog, index, selection = '') => {
   const count = shardCount(selection)
-  const navigationOnly = isNavigationOnly(index, selection)
-  const components = navigationOnly ? [] : captureShard(catalog, index, count, selection)
+  const components = captureShard(catalog, index, count, selection)
+  // Only the iPad group of a focused run may have nothing to capture; it still opens Components.
+  const navigationOnly = Boolean(selection) && index === 1 && components.length === 0
 
   if (!navigationOnly && components.length === 0) throw new Error(`Native capture group ${index} has no assignments`)
 

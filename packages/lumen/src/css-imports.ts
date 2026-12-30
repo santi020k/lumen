@@ -19,11 +19,36 @@ const quoteEnd = (source: string, start: number): number => {
   return source.length
 }
 
+interface CssImportStatement {
+  specifier: string
+  /** Offset of `@import`. */
+  start: number
+  /** Offset after the closing `;`, or after the last character read when the statement is not plain. */
+  end: number
+  /** True when nothing but `;` follows the path: no media query, layer, or supports condition. */
+  plain: boolean
+}
+
+// Reads what follows the path. Only `;` or the end of the source keeps the statement unconditional.
+const closeStatement = (source: string, cursor: number, url: boolean): { end: number; plain: boolean } => {
+  let index = skipCssWhitespace(source, cursor)
+
+  if (url) {
+    if (source[index] !== ')') return { end: index, plain: false }
+
+    index = skipCssWhitespace(source, index + 1)
+  }
+
+  if (source[index] === ';') return { end: index + 1, plain: true }
+
+  return index === source.length ? { end: index, plain: true } : { end: index, plain: false }
+}
+
 // Scan once, skipping comments and strings such as content: '@import "example.css"'.
-export const readCssImports = (source: string): string[] => {
+export const readCssImportStatements = (source: string): CssImportStatement[] => {
   if (!source.includes('@import')) return []
 
-  const specifiers: string[] = []
+  const statements: CssImportStatement[] = []
   let cursor = 0
 
   while (cursor < source.length) {
@@ -45,6 +70,8 @@ export const readCssImports = (source: string): string[] => {
       continue
     }
 
+    const start = cursor
+
     cursor = skipCssWhitespace(source, cursor + 7)
     const url = source.startsWith('url(', cursor)
 
@@ -54,10 +81,10 @@ export const readCssImports = (source: string): string[] => {
       const end = quoteEnd(source, cursor)
 
       if (end === source.length) break
-      specifiers.push(source.slice(cursor + 1, end))
+      statements.push({ specifier: source.slice(cursor + 1, end), start, ...closeStatement(source, end + 1, url) })
       cursor = end + 1
     } else if (url) {
-      const start = cursor
+      const pathStart = cursor
 
       while (
         cursor < source.length &&
@@ -67,11 +94,14 @@ export const readCssImports = (source: string): string[] => {
         cursor += 1
       }
 
-      if (cursor > start && source[skipCssWhitespace(source, cursor)] === ')') {
-        specifiers.push(source.slice(start, cursor))
+      if (cursor > pathStart && source[skipCssWhitespace(source, cursor)] === ')') {
+        statements.push({ specifier: source.slice(pathStart, cursor), start, ...closeStatement(source, cursor, true) })
       }
     }
   }
 
-  return specifiers
+  return statements
 }
+
+export const readCssImports = (source: string): string[] =>
+  readCssImportStatements(source).map(statement => statement.specifier)

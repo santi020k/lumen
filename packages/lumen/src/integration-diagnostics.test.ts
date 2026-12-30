@@ -505,6 +505,55 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
+  it('counts only live adapter stylesheet imports when it looks for repeats in one file', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-style-examples-'))
+    const live = "import '@santi020k/lumen-react/styles.css'"
+
+    try {
+      await mkdir(join(root, 'src'), { recursive: true })
+      await writeFile(join(root, 'package.json'), '{"name":"app"}\n')
+      await writeFile(
+        join(root, 'src', 'main.tsx'),
+        [
+          '/*',
+          live,
+          '*/',
+          `// ${live}`,
+          `const snippet = \`\n${live}\n\``,
+          `const quoted = "${live.replaceAll("'", '\\"')}"`,
+          live,
+          "import { Button } from '@santi020k/lumen-react'",
+          'export const App = () => <Button>{snippet}{quoted}</Button>',
+          ''
+        ].join('\n')
+      )
+      await writeFile(
+        join(root, 'src', 'app.css'),
+        "/* @import '@santi020k/lumen-react/styles.css'; */\n.example::before { content: \"@import '@santi020k/lumen-react/styles.css'\"; }\n"
+      )
+
+      const inFile = (await inspectLumenIntegration(root)).findings.filter(
+        item => item.rule === 'framework-style-duplicate' && item.message.includes('more than once in this file')
+      )
+
+      expect(inFile).toEqual([])
+
+      await writeFile(
+        join(root, 'src', 'main.tsx'),
+        `${live}\n/* ${live} */\n${live};\nimport { Button } from '@santi020k/lumen-react'\nexport const App = () => <Button />\n`
+      )
+
+      expect((await inspectLumenIntegration(root)).findings).toContainEqual(
+        expect.objectContaining({
+          file: join('src', 'main.tsx'),
+          message: 'The react stylesheet is loaded more than once in this file.'
+        })
+      )
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  })
+
   it('propagates shared package requirements to Astro and React application boundaries', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-shared-ui-'))
 

@@ -26,7 +26,8 @@ if [[ ${1:-} == packages ]]; then
   exit 0
 fi
 case ${1:-} in
-  device|instrumentation|captures) ;;
+  # captures-light and captures-dark reproduce one CI capture lane; captures checks both appearances.
+  device|instrumentation|captures|captures-light|captures-dark) ;;
   *) exit 2 ;;
 esac
 
@@ -95,7 +96,7 @@ fi
 "$adb" shell input keyevent 224
 "$adb" shell wm dismiss-keyguard
 
-if [[ $1 != captures ]]; then
+if [[ $1 != captures* ]]; then
   # Gradle's test worker can contact the default adb server and report success with
   # zero tests. Run each test APK on the private emulator and require a JUnit result.
   "$gradle" --no-daemon -p packages/compose assembleDebugAndroidTest
@@ -111,5 +112,9 @@ fi
 
 if [[ $1 != instrumentation ]]; then
   "$gradle" --no-daemon -p apps/playground-android :app:assembleDebug :app:installDebug
-  bash scripts/verify-phone-captures.sh android
+  case $1 in
+    captures-light) bash scripts/verify-phone-captures.sh android light ;;
+    captures-dark) bash scripts/verify-phone-captures.sh android dark ;;
+    *) bash scripts/verify-phone-captures.sh android ;;
+  esac
 fi
