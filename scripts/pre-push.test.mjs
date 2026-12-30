@@ -507,11 +507,11 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
     assert.ok(textIndex(required) >= 0, required)
 
   const performance = read('scripts/pre-push-performance.sh')
+  assert.doesNotMatch(performance, /diagnose-mobile-performance/u, 'the extra mobile diagnosis is opt-in')
 
   for (const required of [
     'pnpm run check:docs-performance',
     'pnpm exec turbo run build --filter=@santi020k/lumen-dots-site',
-    'node scripts/diagnose-mobile-performance.mjs "--site=$site"',
     'pnpm run check:dots-performance'
   ])
     assert.ok(performance.includes(required), required)
