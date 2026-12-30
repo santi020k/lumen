@@ -480,7 +480,10 @@ must pass. Node 22 checks the portable plugin artifacts.
 Release canaries also check version, API, and coordinated release contracts in that preflight.
 Preflight failures stop downstream jobs. Each browser shard stops at its first failed test
 and lets the other shards finish. **Re-run failed jobs** retries the failed shards on the same
-revision. All accessibility tests remain covered across two CI shards or four release canary shards. Packed npm, browser,
+revision. On a PR update, Quality matches each canary shard by its number and the original
+shard count. Retrying shard 3 of 4 still runs partition 3 of 4. Shard 1 has a separate result
+when it also covers the framework, motion and delivery checks. Manual runs include every shard.
+All accessibility tests remain covered across two CI shards or four release canary shards. Packed npm, browser,
 Compose, and packed React Native Android checks run in separate lanes after preflight.
 CI and the release canaries share some gates. For a pull request into `main`, the canary classifier
 reports the gates CI already schedules for the same paths (`ci-preflight`, `ci-compose`, and

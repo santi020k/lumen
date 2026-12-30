@@ -937,12 +937,15 @@ test('browser sharding covers the entire suite and native consumers run independ
 
   assert.ok(browser.includes(`name: release-browser-\${{ matrix.shard }}-\${{ github.run_attempt }}`))
 
-  assert.ok(browser.includes("ci-accessibility == 'true' && '[1,2]' || '[1,2,3,4]'"))
+  assert.ok(browser.includes(`matrix: \${{ fromJSON(needs.classify.outputs.browser-matrix) }}`))
+  assert.ok(browser.includes("needs.classify.outputs.run-browser == 'true'"))
+  assert.ok(browser.includes(`name: \${{ matrix.name }}`))
+  assert.ok(canary.includes(`PLANNED_MATRIX: \${{ steps.plan.outputs.matrix }}`))
+  assert.ok(canary.includes('run: node scripts/canary-browser-matrix.mjs'))
+  assert.ok(!browser.includes('strategy.job-total'))
 
   for (const suite of ['a11y', 'editorial', 'product-workflows', 'portable-editorial', 'rendered-audit']) {
-    assert.ok(
-      browser.includes(`test:${suite} --shard=\${{ matrix.shard }}/\${{ strategy.job-total }} --max-failures=1`)
-    )
+    assert.ok(browser.includes(`test:${suite} --shard=\${{ matrix.shard }}/\${{ matrix.total }} --max-failures=1`))
   }
 
   assert.match(browser, /if: matrix\.shard == 1/u)

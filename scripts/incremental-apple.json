@@ -85,8 +85,7 @@
         "framework-visual": {
           "name": "Apple framework-visual",
           "matrix": { "check": "framework-visual" },
-          "node": "framework-visual",
-          "paths": ["apps/templates/**", "apps/figma-plugin/**", "figma/**"]
+          "node": "framework-visual"
         }
       },
       "steps": {

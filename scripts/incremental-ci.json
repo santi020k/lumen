@@ -48,13 +48,12 @@
     "scripts/pre-push.test.mjs",
     "scripts/lib/docs-performance.mjs",
     "scripts/ci-reuse-policy.test.mjs",
+    "scripts/canary-browser-matrix.mjs",
     "scripts/android-capture-scope.test.mjs",
     "scripts/incremental-*.json",
     "CONTRIBUTING.md",
     "docs/import-and-icon-performance.md",
     "docs/playgrounds.md",
-    "packages/core/src/data-grid-edit.test.ts",
-    "packages/core/src/filter-builder.test.ts",
     "scripts/consumer-records-browser.mjs"
   ],
   "jobs": {
@@ -138,7 +137,7 @@
         },
         "coverage": {
           "name": "Browser interaction contracts (coverage)",
-          "paths": ["vitest.config.ts"]
+          "paths": ["vitest.config.ts", "packages/core/src/**/*.test.ts", "packages/core/src/*.test.ts"]
         }
       },
       "paths": [

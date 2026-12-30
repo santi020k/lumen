@@ -85,6 +85,7 @@
     "scripts/pre-push.test.mjs",
     "scripts/lib/docs-performance.mjs",
     "scripts/ci-reuse-policy.test.mjs",
+    "scripts/canary-browser-matrix.mjs",
     "scripts/consumer-records-browser.mjs",
     "scripts/incremental-*.json",
     "CONTRIBUTING.md",

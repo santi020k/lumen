@@ -12,19 +12,29 @@
     "turbo.json",
     "quality.yml",
     ".quality-version",
-    "packages/core/**",
     "packages/tokens/**",
     "tokens/**",
-    "registry/**"
+    "registry/**",
+    "scripts/classify-workflow-paths.mjs",
+    ".github/actions/setup-playwright/**"
   ],
   "ignore": [
+    "packages/core/src/*.test.ts",
+    "packages/core/src/**/*.test.ts",
     ".changeset/*.md",
     "packages/gpui*/**",
     "packages/dioxus/**",
     "apps/playground-apple/**",
     "apps/playground-android/**",
     "scripts/pre-push-*.sh",
-    ".github/workflows/apple-native.yml"
+    ".github/workflows/apple-native.yml",
+    "scripts/ci-reuse-policy.test.mjs",
+    "scripts/workflow-scope.test.mjs",
+    "scripts/apple-capture-catalog.test.mjs",
+    "scripts/check-docs-performance.mjs",
+    "scripts/lib/docs-performance.mjs",
+    "scripts/quality-pilots.test.mjs",
+    "CONTRIBUTING.md"
   ],
   "jobs": {
     "react-native-android": {
@@ -36,13 +46,8 @@
       ]
     },
     "browser": {
-      "name": [
-        "Release browser contracts (1)",
-        "Release browser contracts (2)",
-        "Release browser contracts (3)",
-        "Release browser contracts (4)"
-      ],
       "paths": [
+        "scripts/canary-browser-matrix.mjs",
         "apps/docs/**",
         "apps/dots/**",
         "tests/**",
@@ -51,8 +56,67 @@
         "packages/lumen/**",
         "packages/elements/**",
         "packages/react/**",
-        "examples/astro-starter/**"
-      ]
+        "examples/astro-starter/**",
+        "apps/templates/**",
+        "packages/dots/**",
+        "packages/icons-brand/**",
+        "packages/react-hook-form/**",
+        "packages/templates/**",
+        "scripts/measure-route-delivery.mjs",
+        "scripts/check-route-runtime.mjs",
+        "scripts/check-component-css-rendering.mjs"
+      ],
+      "lanes": {
+        "shard-1-of-2": {
+          "name": "Release browser contracts (1/2)",
+          "matrix": {
+            "shard": 1,
+            "total": 2
+          }
+        },
+        "shard-2-of-2": {
+          "name": "Release browser contracts (2/2)",
+          "matrix": {
+            "shard": 2,
+            "total": 2
+          }
+        },
+        "shard-1-of-4": {
+          "name": "Release browser contracts (1/4)",
+          "matrix": {
+            "shard": 1,
+            "total": 4
+          }
+        },
+        "shard-2-of-4": {
+          "name": "Release browser contracts (2/4)",
+          "matrix": {
+            "shard": 2,
+            "total": 4
+          }
+        },
+        "shard-3-of-4": {
+          "name": "Release browser contracts (3/4)",
+          "matrix": {
+            "shard": 3,
+            "total": 4
+          }
+        },
+        "shard-4-of-4": {
+          "name": "Release browser contracts (4/4)",
+          "matrix": {
+            "shard": 4,
+            "total": 4
+          }
+        },
+        "standalone": {
+          "name": "Release browser contracts (1/4 standalone)",
+          "matrix": {
+            "shard": 1,
+            "total": 4
+          }
+        }
+      }
     }
   }
 }
