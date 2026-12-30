@@ -57,20 +57,46 @@ test('Afterglow clears a blank image and a plain backdrop without a source file'
   expect(sampleDotImage(frame, 'afterglow')).toEqual(sampleDotImage(frame))
 })
 
-test('Afterglow follows the lit subject on a plain backdrop', () => {
+/** Builds a full-frame fixture once and samples it with Afterglow once, shared by its tests. */
+const sharedAfterglow = (build: () => Uint8ClampedArray) => {
+  let frame: Uint8ClampedArray | undefined
+  let image: ReturnType<typeof sampleDotImage> | undefined
+  const source = () => {
+    frame ??= build()
+    return frame
+  }
+  return {
+    frame: source,
+    image: () => {
+      image ??= sampleDotImage(source(), 'afterglow')
+      return image
+    }
+  }
+}
+
+// A grayscale oval lit from the left, with a dark ridge on the right.
+const litOval = sharedAfterglow(() => {
   const frame = new Uint8ClampedArray(dotImageSide ** 2 * 4).fill(255)
-  // A grayscale oval lit from the left, with a dark ridge on the right.
   for (let y = 0; y < dotImageSide; y++) {
-    for (let x = 0; x < dotImageSide; x++) {
+    const row = 1 - ((y - 480) / 410) ** 2
+    if (row < 0) continue
+    // Only the pixels inside the oval change, so skip the plain backdrop on each row.
+    const reach = Math.ceil(300 * Math.sqrt(row))
+    for (let x = Math.max(0, 512 - reach); x <= Math.min(dotImageSide - 1, 512 + reach); x++) {
       if (((x - 512) / 300) ** 2 + ((y - 480) / 410) ** 2 > 1) continue
       const tone = Math.round(215 - (x - 212) * 0.32)
       const index = 4 * (y * dotImageSide + x)
-      frame.fill(tone, index, index + 3)
+      frame[index] = tone
+      frame[index + 1] = tone
+      frame[index + 2] = tone
     }
   }
-  const image = sampleDotImage(frame, 'afterglow')
-  expect(sampleDotImage(frame, 'afterglow')).toEqual(image)
-  expect(image.pixels).not.toBe(sampleDotImage(frame).pixels)
+  return frame
+})
+
+// Tests run in file order, so this test samples the shared oval and the next one reuses it.
+test('Afterglow follows the lit subject on a plain backdrop', () => {
+  const image = litOval.image()
   expect(image.density).toBeGreaterThan(1000)
   expect(image.density).toBeLessThanOrEqual(maxPictureDots)
   const points = Array.from({ length: image.density }, (_, i) => pictureSample(image.pixels, i))
@@ -79,33 +105,37 @@ test('Afterglow follows the lit subject on a plain backdrop', () => {
   expect(points.some(p => p.x > 512 && p.rgb >>> 16 < (p.rgb & 255))).toBe(true)
 })
 
-test('Afterglow keeps a lit cutout in its silhouette and trails warm and cool sparks past its dark edge', () => {
-  // A feathered grayscale disc lit from the left. It runs off the left and
-  // bottom edges so the frame stays put, and its right rim falls into a ridge.
-  const depth = (x: number, y: number) => 520 - Math.hypot(x - 300, y - 560)
-  const cutout = (hidden: number) => {
-    const frame = new Uint8ClampedArray(dotImageSide ** 2 * 4)
-    for (let y = 0; y < dotImageSide; y++) {
-      for (let x = 0; x < dotImageSide; x++) {
-        const d = depth(x, y)
-        const alpha = Math.round(Math.min(1, Math.max(0, d / 16)) * 255)
-        const lit = 225 - 0.24 * x
-        const tone = d < 70 && x > 300 ? lit * 0.25 : lit
-        // Colors behind transparent pixels must never reach the result.
-        const index = 4 * (y * dotImageSide + x)
-        const hiddenPixel = alpha < 40
-        frame[index] = hiddenPixel ? hidden : tone
-        frame[index + 1] = hiddenPixel ? 255 - hidden : tone
-        frame[index + 2] = hiddenPixel ? hidden : tone
-        frame[index + 3] = alpha
-      }
+test('Afterglow repeats its result and differs from the photo screen on a plain backdrop', () => {
+  const frame = litOval.frame()
+  expect(sampleDotImage(frame, 'afterglow')).toEqual(litOval.image())
+  expect(litOval.image().pixels).not.toBe(sampleDotImage(frame).pixels)
+})
+
+// A feathered grayscale disc lit from the left. It runs off the left and
+// bottom edges so the frame stays put, and its right rim falls into a ridge.
+const depth = (x: number, y: number) => 520 - Math.hypot(x - 300, y - 560)
+const hiddenAlpha = 40
+const litCutout = sharedAfterglow(() => {
+  const frame = new Uint8ClampedArray(dotImageSide ** 2 * 4)
+  for (let y = 0; y < dotImageSide; y++) {
+    for (let x = 0; x < dotImageSide; x++) {
+      const d = depth(x, y)
+      const alpha = Math.round(Math.min(1, Math.max(0, d / 16)) * 255)
+      const lit = 225 - 0.24 * x
+      const tone = d < 70 && x > 300 ? lit * 0.25 : lit
+      const index = 4 * (y * dotImageSide + x)
+      // Hidden pixels keep the zero fill, so they hold black with full green.
+      if (alpha < hiddenAlpha) frame[index + 1] = 255
+      else frame.fill(tone, index, index + 3)
+      frame[index + 3] = alpha
     }
-    return frame
   }
-  const frame = cutout(0)
-  const image = sampleDotImage(frame, 'afterglow')
-  expect(sampleDotImage(cutout(255), 'afterglow')).toEqual(image)
-  expect(image.pixels).not.toBe(sampleDotImage(frame).pixels)
+  return frame
+})
+
+// Tests run in file order, so this test samples the shared cutout and the next one reuses it.
+test('Afterglow keeps a lit cutout in its silhouette and trails warm and cool sparks past its dark edge', () => {
+  const image = litCutout.image()
   expect(image.density).toBeGreaterThan(1000)
   expect(image.density).toBeLessThanOrEqual(maxPictureDots)
   const points = Array.from({ length: image.density }, (_, i) => pictureSample(image.pixels, i))
@@ -121,6 +151,20 @@ test('Afterglow keeps a lit cutout in its silhouette and trails warm and cool sp
   expect(sparks.some(p => p.rgb >>> 16 > (p.rgb & 255))).toBe(true)
   expect(sparks.some(p => p.rgb >>> 16 < (p.rgb & 255))).toBe(true)
   expect(new Set(sparks.map(p => p.glint)).size).toBeGreaterThan(2)
+})
+
+test('Afterglow ignores colors behind transparent cutout pixels and differs from the photo screen', () => {
+  const frame = litCutout.frame()
+  // Colors behind transparent pixels must never reach the result.
+  const recolored = frame.slice()
+  for (let index = 0; index < recolored.length; index += 4) {
+    if ((recolored[index + 3] ?? 0) >= hiddenAlpha) continue
+    recolored[index] = 255
+    recolored[index + 1] = 0
+    recolored[index + 2] = 255
+  }
+  expect(sampleDotImage(recolored, 'afterglow')).toEqual(litCutout.image())
+  expect(litCutout.image().pixels).not.toBe(sampleDotImage(frame).pixels)
 })
 
 test('Afterglow keeps every edge of a full-frame photo whose border is not a plain backdrop', () => {
