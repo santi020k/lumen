@@ -1,4 +1,5 @@
-import { isLumenMotionPaused, lumenMotionChangeEventName } from './motion-pause.js'
+import { lumenMotionChangeEventName } from './motion-pause.js'
+import { getReducedMotionPreference, hasReducedMotionScope, observeMotionPath } from './motion-scope.js'
 
 export const lumenSceneTags = {
   ScrollScene: 'lumen-scroll-scene',
@@ -260,7 +261,7 @@ const bindIntro = (root: HTMLElement, signal: AbortSignal) => {
   })
 }
 
-const bindMedia = (root: HTMLElement, signal: AbortSignal, reduced: boolean) => {
+const bindMedia = (root: HTMLElement, signal: AbortSignal, isReduced: () => boolean) => {
   const trigger = root.querySelector(':scope > button, :scope > a')
   const dialog = root.querySelector('dialog')
   if (!trigger || !dialog) return
@@ -278,7 +279,8 @@ const bindMedia = (root: HTMLElement, signal: AbortSignal, reduced: boolean) => 
       event.preventDefault()
       const start = trigger.getBoundingClientRect()
       dialog.showModal()
-      if (reduced || !dialog.animate) return
+      // Read the scope at click time: a parent may have switched to reduced motion since activation.
+      if (isReduced() || !dialog.animate) return
       const end = dialog.getBoundingClientRect()
       const x = start.left + start.width / 2 - end.left - end.width / 2
       const y = start.top + start.height / 2 - end.top - end.height / 2
@@ -331,12 +333,12 @@ const bindMosaic = (root: HTMLElement, signal: AbortSignal) => {
   })
 }
 
-const activate = (root: HTMLElement, signal: AbortSignal, reduced: boolean) => {
+const activate = (root: HTMLElement, signal: AbortSignal, reduced: boolean, isReduced: () => boolean) => {
   if (root.matches('lumen-horizontal-scroll') && root.firstElementChild instanceof HTMLElement) {
     root.firstElementChild.tabIndex = 0
   }
   if (root.matches('lumen-media-transition')) {
-    bindMedia(root, signal, reduced)
+    bindMedia(root, signal, isReduced)
     return
   }
   if (root.matches('lumen-hover-preview')) {
@@ -384,12 +386,20 @@ export const defineLumenScenes = (names: readonly LumenSceneName[] = []) => {
           const lifecycle = new AbortController()
           this.lifecycle = lifecycle
           const { signal } = lifecycle
-          const preference = matchMedia('(prefers-reduced-motion: reduce)')
+          const preference = getReducedMotionPreference(window)
+          // The scene, any ancestor through slots and shadow hosts, or the page can pause motion.
+          const isReduced = () => Boolean(preference?.matches) || hasReducedMotionScope(this)
           let active: AbortController | undefined
+          let reduced: boolean | undefined
           const refresh = () => {
             active?.abort()
             active = new AbortController()
-            activate(this, active.signal, preference.matches || isLumenMotionPaused(document.documentElement))
+            reduced = isReduced()
+            activate(this, active.signal, reduced, isReduced)
+          }
+          // Restart only when the reduced state flips; aborting the old run stops in-flight motion.
+          const refreshMotion = () => {
+            if (reduced !== undefined && isReduced() !== reduced) refresh()
           }
           const observer = new MutationObserver(refresh)
           observer.observe(this, {
@@ -397,10 +407,18 @@ export const defineLumenScenes = (names: readonly LumenSceneName[] = []) => {
             attributes: true,
             attributeFilter: ['data-duration', 'data-from', 'data-to', 'data-sticky', 'data-velocity', 'data-snap']
           })
-          preference.addEventListener('change', refresh, { signal })
-          window.addEventListener(lumenMotionChangeEventName, refresh, { signal })
+          const scopeObserver = new MutationObserver(() => {
+            observeMotionPath(scopeObserver, this)
+            refreshMotion()
+          })
+          observeMotionPath(scopeObserver, this)
+          if (typeof preference?.addEventListener === 'function') {
+            preference.addEventListener('change', refreshMotion, { signal })
+          }
+          window.addEventListener(lumenMotionChangeEventName, refreshMotion, { signal })
           signal.addEventListener('abort', () => {
             observer.disconnect()
+            scopeObserver.disconnect()
             active?.abort()
           })
           queueMicrotask(() => {

@@ -28,7 +28,7 @@ export const getReducedMotionPreference = (view: Window | null | undefined): Med
   }
 }
 
-const observeMotionPath = (observer: MutationObserver, element: Element): void => {
+export const observeMotionPath = (observer: MutationObserver, element: Element): void => {
   observer.disconnect()
 
   for (let current: Element | null = element; current; current = motionParent(current)) {

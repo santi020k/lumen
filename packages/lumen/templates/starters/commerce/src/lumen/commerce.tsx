@@ -109,13 +109,33 @@ const emptyCustomer = { address: '', city: '', email: '', name: '', postal: '' }
 type Customer = typeof emptyCustomer
 type CustomerErrors = Partial<Record<keyof Customer, string>>
 
+const maxEmailLength = 254
+
+/**
+ * Accepts `local@domain.tld`: one `@`, no whitespace, a non-empty local part, and a domain
+ * with a dot that is neither its first nor its last character. Rejects over-long input
+ * first, then checks it with linear scans so adversarial input cannot cause backtracking.
+ */
+const isReceiptEmail = (input: string): boolean => {
+  if (input.length > maxEmailLength) return false
+
+  const value = input.trim()
+  const at = value.indexOf('@')
+
+  if (at < 1 || at !== value.lastIndexOf('@') || /\s/u.test(value)) return false
+
+  const domain = value.slice(at + 1)
+  const dot = domain.indexOf('.', 1)
+
+  return dot !== -1 && dot < domain.length - 1
+}
+
 const validateCustomer = (customer: Customer): CustomerErrors => {
   const errors: CustomerErrors = {}
 
   if (customer.name.trim().length < 2) errors.name = 'Enter the recipient’s full name.'
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(customer.email.trim()) || customer.email.length > 254)
-    errors.email = 'Enter an email address for the receipt.'
+  if (!isReceiptEmail(customer.email)) errors.email = 'Enter an email address for the receipt.'
 
   if (customer.address.trim().length < 5) errors.address = 'Enter a street address.'
 

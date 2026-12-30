@@ -179,6 +179,15 @@ const checkRecords = async (page, url) => {
   assert.ok(await threshold.evaluate(input => input === document.activeElement))
   await page.getByRole('button', { name: 'Revenue baseline', exact: true }).press('Enter')
   assert.equal(await threshold.inputValue(), '1000')
+
+  // A filter beyond the URL reader's limits stays editable without leaving a stale link.
+  const warning = page.getByText('This filter cannot be shared by link.')
+  await threshold.fill('1'.repeat(9000))
+  await warning.waitFor()
+  assert.equal(new URL(page.url()).searchParams.has('filters'), false)
+  await threshold.fill('1000')
+  await warning.waitFor({ state: 'hidden' })
+  assert.equal(new URL(page.url()).searchParams.get('filters'), recovered)
 }
 
 const checkFinance = async (page, url) => {

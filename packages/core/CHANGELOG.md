@@ -56,6 +56,8 @@
 
 ### Patch Changes
 
+- Honor reduced motion on a scene or its parents and omit filters that cannot be restored from a link.
+
 - Honor late button cancellations, group selection controls efficiently during form submission, and preserve decimal waffle totals and fixed slope chart limits.
 
 - Improve visual hierarchy across trees, lists, schedules and review panels. Clarify ratings, meters and filters, and give maps more space on small screens.

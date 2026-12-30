@@ -48,6 +48,8 @@
 
 ### Patch Changes
 
+- Clear stale values when a filter field changes, flag filters that cannot be shared by link, and reject oversized checkout emails before validation.
+
 - On Android, round slider halfway values up and restore scrolling tab labels. Distinguish disabled toggles and clarify SwiftUI radio indicators and tile layouts.
 
 - Share ButtonLink presets and common action groups across Astro and React. React ButtonLink now supports showArrow and newTab.

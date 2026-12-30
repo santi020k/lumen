@@ -5,6 +5,7 @@ import './records-workspace.css'
 import {
   addLumenFilterNode,
   applyLumenGridChanges,
+  countLumenFilterConditions,
   createLumenFilterCondition,
   createLumenFilterGroup,
   createLumenFilterPredicate,
@@ -353,8 +354,8 @@ const ConditionEditor = ({ condition, issue, onChange }: ConditionEditorProps) =
       {condition.operator === 'isEmpty' || condition.operator === 'isNotEmpty' ? null : (
         <Input
           // Uncontrolled, so typed text such as "a, " is never rewritten. It remounts on a new
-          // comparison, and the whole editor remounts when a saved view is applied.
-          key={`${condition.id}:${condition.operator}`}
+          // field or comparison, and the whole editor remounts when a saved view is applied.
+          key={JSON.stringify([condition.id, condition.field, condition.operator])}
           aria-label="Value"
           aria-invalid={issue ? true : undefined}
           aria-describedby={issue ? errorId : undefined}
@@ -523,10 +524,16 @@ const CustomerEditor = () => {
   const visible = useMemo(() => grid.rows.filter(createLumenFilterPredicate(filter, filterFields)), [grid.rows, filter])
   const activeSaved = findLumenSavedFilter(saved, filter)
 
+  const filterQuery = useMemo(() => createLumenFilterUrl('', filter, { param: filterParam }), [filter])
+  const linkOmitted = !filterQuery && countLumenFilterConditions(filter) > 0
+
   useEffect(() => {
-    const url = createLumenFilterUrl(window.location.href, filter, { param: filterParam })
-    if (url !== window.location.href) window.history.replaceState(window.history.state, '', url)
-  }, [filter])
+    const url = new URL(window.location.href)
+    const value = new URLSearchParams(filterQuery).get(filterParam)
+    if (value === null) url.searchParams.delete(filterParam)
+    else url.searchParams.set(filterParam, value)
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.href)
+  }, [filterQuery])
 
   const persistSaved = (next: LumenSavedFilter[]) => {
     setSaved(next)
@@ -700,7 +707,14 @@ const CustomerEditor = () => {
           </Button>
         </Stack>
 
-        {urlRecovered ? (
+        {linkOmitted ? (
+          <Alert variant="warning">
+            <strong>This filter cannot be shared by link.</strong>
+            <p>It still applies here. Shorten the values or remove conditions to include it in the address.</p>
+          </Alert>
+        ) : null}
+
+        {urlRecovered && !linkOmitted ? (
           <Alert variant="warning">
             <strong>The filter link could not be read.</strong>
             <p>Showing the default view instead. The address now holds a working filter.</p>

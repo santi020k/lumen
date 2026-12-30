@@ -257,6 +257,40 @@ describe('filter serialization and URLs', () => {
     expect(writeLumenFilterSearchParams(params, createLumenFilterGroup(), { param: 'where' }).has('where')).toBe(false)
     expect(readLumenFilterSearchParams('filters=%7Bbroken')).toBeUndefined()
   })
+
+  it('never writes a filter the reader rejects with the same limits', () => {
+    const long = createLumenFilterGroup({
+      children: Array.from({ length: 9 }, () => condition('customer', 'contains', 'a'.repeat(1000)))
+    })
+    const stale = writeLumenFilterSearchParams('page=2', root)
+
+    expect(serializeLumenFilter(long).length).toBeGreaterThan(8192)
+    expect(parseLumenFilter(serializeLumenFilter(long))).toBeUndefined()
+
+    const params = writeLumenFilterSearchParams(stale, long)
+
+    expect(params.has('filters')).toBe(false)
+    expect(params.get('page')).toBe('2')
+    expect(createLumenFilterUrl('/orders?filters=old#top', long)).toBe('/orders#top')
+
+    const value = createLumenFilterGroup({ children: [condition('customer', 'contains', 'b'.repeat(1025))] })
+    const wide = createLumenFilterGroup({
+      children: Array.from({ length: 4 }, () => condition('customer', 'contains', 'c'))
+    })
+
+    expect(writeLumenFilterSearchParams('', value).has('filters')).toBe(false)
+    expect(writeLumenFilterSearchParams('', wide, { maxNodes: 3 }).has('filters')).toBe(false)
+    expect(
+      readLumenFilterSearchParams(writeLumenFilterSearchParams('', wide, { maxNodes: 5 }), { maxNodes: 5 })
+    ).toBeDefined()
+
+    const fits = createLumenFilterGroup({
+      children: Array.from({ length: 7 }, () => condition('customer', 'contains', 'd'.repeat(1000)))
+    })
+    const restored = readLumenFilterSearchParams(writeLumenFilterSearchParams('', fits))
+
+    expect(restored && isLumenFilterEqual(restored, fits)).toBe(true)
+  })
 })
 
 describe('saved filters', () => {

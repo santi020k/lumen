@@ -78,6 +78,24 @@ describe('records workspace React example', () => {
     expect(source).toMatch(/createLumenFilterGroup\(\{\s*id: 'health'/u)
   })
 
+  it('resets an uncontrolled filter value when its field or comparison changes, not while typing', () => {
+    const editor =
+      /<Input\s+\/\/[\s\S]*?key=\{([^\n]+)\}\n[\s\S]*?defaultValue=\{valueText\(condition\.value\)\}/u.exec(source)
+    const key = editor?.[1] ?? ''
+
+    // Switching "Revenue equals 5" to "Renewal date equals" must clear the displayed text.
+    expect(key).toContain('condition.field')
+    expect(key).toContain('condition.operator')
+    expect(key).toContain('condition.id')
+    // The value is not part of the key, so partial text such as "a, " survives each keystroke.
+    expect(key).not.toContain('condition.value')
+    // Picking another field clears the stored value as well as the displayed text.
+    expect(source).toMatch(/field: value,\s*operator: [^\n]+,\s*value: undefined/u)
+    // Applying a saved view remounts the whole editor, so its values load fresh.
+    expect(source).toContain('key={filterRevision}')
+    expect(source).toMatch(/setFilter\(item\.filter\)\s*setFilterRevision\(revision => revision \+ 1\)/u)
+  })
+
   it('explains rejected row id changes', () => {
     expect(source).toMatch(/rowIdChange: '[^']+'/u)
   })

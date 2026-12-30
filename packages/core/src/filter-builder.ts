@@ -730,7 +730,23 @@ export const readLumenFilterSearchParams = (
   return value ? parseLumenFilter(value, options) : undefined
 }
 
-/** Returns new search parameters with the filter written, or removed when it has no conditions. */
+/**
+ * The serialized filter when `parseLumenFilter` reads it back unchanged with the same limits, so the
+ * writer never produces a link the reader rejects: text over the URL length bound, values over the
+ * value bound, or trees too deep or too large.
+ */
+const readableFilterText = (root: LumenFilterGroup, limits: LumenFilterLimits): string | undefined => {
+  const text = serializeLumenFilter(root)
+  const parsed = parseLumenFilter(text, limits)
+
+  return parsed && serializeLumenFilter(parsed) === text ? text : undefined
+}
+
+/**
+ * Returns new search parameters with the filter written, or removed when it has no conditions or
+ * exceeds the limits `readLumenFilterSearchParams` accepts with the same options. Removing an oversized
+ * filter keeps the URL from pointing at an earlier filter or at text that cannot be restored.
+ */
 export const writeLumenFilterSearchParams = (
   params: URLSearchParams | string,
   root: LumenFilterGroup | undefined,
@@ -738,16 +754,18 @@ export const writeLumenFilterSearchParams = (
 ): URLSearchParams => {
   const next = new URLSearchParams(params)
   const name = filterParam(options)
+  const text = root && countLumenFilterConditions(root) > 0 ? readableFilterText(root, options) : undefined
 
-  if (root && countLumenFilterConditions(root) > 0) next.set(name, serializeLumenFilter(root))
-  else next.delete(name)
+  if (text === undefined) next.delete(name)
+  else next.set(name, text)
 
   return next
 }
 
 /**
  * Writes the filter into an absolute or relative URL, preserving other parameters and the fragment.
- * Use the result with `history.replaceState` for shareable filter links.
+ * Use the result with `history.replaceState` for shareable filter links. A filter the reader would
+ * reject, such as one over the URL length bound, is left out, as `writeLumenFilterSearchParams` does.
  */
 export const createLumenFilterUrl = (
   href: string,
