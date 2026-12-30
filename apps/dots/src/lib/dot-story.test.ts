@@ -21,11 +21,14 @@ vi.mock('./constellation', async importOriginal => {
   const actual = await importOriginal<typeof import('./constellation')>()
   return {
     ...actual,
-    // An empty field finishes in one step.
+    // A tiny dot and a larger one make it possible to inspect both paint paths.
     particleSteps: function* () {
       story.builds += 1
       yield* []
-      return []
+      return [0.5, 2].map(size => {
+        const star = { x: 4, y: 8, size }
+        return { u: 0, v: 0, z: 0, part: 0, star, stops: [star] }
+      })
     }
   }
 })
@@ -34,7 +37,7 @@ const cleanups: Array<() => void> = []
 
 beforeEach(() => {
   story.builds = 0
-  // Paints are not under test; only the backing store and the field build are.
+  // Only the paint test advances the animation clock.
   vi.stubGlobal('requestAnimationFrame', () => 1)
   vi.stubGlobal('cancelAnimationFrame', () => undefined)
 })
@@ -86,7 +89,8 @@ const stage = ({ devicePixelRatio = 3, fontReady = true } = {}) => {
     setTransform: (...values: number[]) => {
       transforms.push(values)
     },
-    clearRect: () => undefined
+    clearRect: () => undefined,
+    fill: () => undefined
   }
   Object.defineProperty(canvas, 'getContext', { value: () => context })
   const sizes: string[] = []
@@ -115,6 +119,36 @@ const stage = ({ devicePixelRatio = 3, fontReady = true } = {}) => {
   }
   return { canvas, sizes, transforms, push, loadFonts }
 }
+
+test('only tiny dots in the moving phone title use equal-area rectangles', () => {
+  const rect = vi.fn<(x: number, y: number, width: number, height: number) => void>()
+  const arc = vi.fn()
+  vi.stubGlobal(
+    'Path2D',
+    class {
+      rect = rect
+      arc = arc
+      moveTo = vi.fn()
+    }
+  )
+  let draw: FrameRequestCallback | undefined
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    draw = callback
+    return 1
+  })
+  const { push } = stage()
+  push()
+  draw?.(0)
+  const side = 0.5 * 1.06 * 0.86 * Math.sqrt(Math.PI)
+  expect(rect).toHaveBeenCalledWith(4 - side / 2, 8 - side / 2, side, side)
+  expect(arc).toHaveBeenCalledTimes(1)
+  push({ reduced: true })
+  draw?.(16)
+  push({ width: 1280 })
+  draw?.(32)
+  expect(rect).toHaveBeenCalledTimes(1)
+  expect(arc).toHaveBeenCalledTimes(5)
+})
 
 test('fills the phone viewport at the capped ratio and keeps CSS pixel geometry', () => {
   const { canvas, transforms, push } = stage()

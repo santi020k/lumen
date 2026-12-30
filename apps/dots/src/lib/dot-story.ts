@@ -285,7 +285,8 @@ export const mountStory = (root: HTMLElement) => {
     const cos = Math.cos(roll)
     const trail = speed * mix
     const followsPointer = !reduced && birth === 1 && collapse === 1 && stage !== 7 && pointerX >= 0
-    const factor = width < 700 ? 1.06 : 1.16
+    const factor = width < compactStoryWidth ? 1.06 : 1.16
+    const compactOpening = !reduced && width < compactStoryWidth && index === 0 && amount === 0
     if (birth < 0.05 || collapse < 0.15) {
       ctx.fillStyle = '#ffaf84'
       ctx.shadowColor = '#ff6a42'
@@ -423,6 +424,11 @@ export const mountStory = (root: HTMLElement) => {
               0,
               Math.PI * 2
             )
+          } else if (compactOpening && r <= 1) {
+            // At most three backing pixels across. Keep the same area and palette order
+            // without asking the phone to rasterize thousands of tiny arcs per frame.
+            const side = r * Math.sqrt(Math.PI)
+            path.rect(x - side / 2, y - side / 2, side, side)
           } else {
             path.moveTo(x + r, y)
             path.arc(x, y, r, 0, Math.PI * 2)
