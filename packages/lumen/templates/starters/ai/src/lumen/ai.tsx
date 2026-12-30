@@ -179,6 +179,15 @@ export const StarterApp = () => {
     return `${prefix}-${counter.current}`
   }
 
+  /** Revokes a preview URL for a file that will never be sent; sent files keep theirs for the thread. */
+  const releasePreview = (item: UploadItem | undefined) => {
+    if (!item?.url || !urls.current.has(item.url)) return
+
+    URL.revokeObjectURL(item.url)
+
+    urls.current.delete(item.url)
+  }
+
   const active = threads.find(thread => thread.id === activeId) ?? threads[0]
   const uploading = uploads.some(item => item.status === 'uploading')
 
@@ -306,6 +315,9 @@ export const StarterApp = () => {
 
     setDraft('')
 
+    // Failed files are cleared without being sent, so their previews are released now.
+    for (const item of uploads) if (item.status === 'error') releasePreview(item)
+
     setUploads(current => current.filter(item => item.status === 'uploading'))
 
     respond(active.id, assistantId, text, files).catch(() => undefined)
@@ -398,6 +410,9 @@ export const StarterApp = () => {
     if (timer) clearInterval(timer)
 
     timers.current.delete(id)
+
+    // Removing or canceling discards the file before it is sent.
+    releasePreview(uploads.find(item => item.id === id))
 
     setUploads(current => current.filter(item => item.id !== id))
   }

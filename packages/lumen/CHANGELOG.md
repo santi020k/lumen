@@ -48,6 +48,8 @@
 
 ### Patch Changes
 
+- Apply the commerce starter’s free standard shipping threshold at checkout and release unused image previews in the AI starter.
+
 - Keep the unfiltered records view when sharing a link. Use resolvable Astro imports in component inspection results.
 
 - Clear stale values when a filter field changes, flag filters that cannot be shared by link, and reject oversized checkout emails before validation.

@@ -15,6 +15,10 @@ const releaseManifest = {
   schemaVersion: 1
 }
 
+// Compose projects trigger the Android preflight. An empty PATH and no SDK variables keep it from
+// launching the host's `java -version` (a JVM start on hosted runners) or reading a real Android SDK.
+const isolatedEnvironment: NodeJS.ProcessEnv = { PATH: '' }
+
 describe('native adoption audit', () => {
   it('reports resolved native versions and missing product-theme placement', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-native-audit-'))
@@ -73,7 +77,7 @@ fun App() { LumenTheme(materialColorScheme = productColors) {} }
 `
       )
 
-      const report = await inspectNativeAdoption(root, manifestPath)
+      const report = await inspectNativeAdoption(root, manifestPath, undefined, isolatedEnvironment)
 
       expect(report.platforms).toEqual(['compose'])
       expect(report.findings).toContainEqual(
@@ -113,7 +117,7 @@ fun App() { com.santi020k.lumen.LumenTheme {} }
 `
       )
 
-      const report = await inspectNativeAdoption(root, manifestPath)
+      const report = await inspectNativeAdoption(root, manifestPath, undefined, isolatedEnvironment)
 
       expect(report.resolved).toContainEqual({
         platform: 'compose',

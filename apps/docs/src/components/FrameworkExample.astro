@@ -204,6 +204,14 @@ const stressControls = [
 
   const preferenceListeners = new Map<HTMLElement, (preference: PreviewPreference) => void>()
 
+  let highlightWatchers: (() => void)[] = []
+
+  const stopHighlightWatchers = () => {
+    for (const stop of highlightWatchers) stop()
+
+    highlightWatchers = []
+  }
+
   const readPreference = (key: string) => {
     try {
       return localStorage.getItem(key)
@@ -238,7 +246,7 @@ const stressControls = [
       const label = example.querySelector<HTMLElement>('[data-framework-label]')
       const tabsRoot = example.querySelector<HTMLElement>('.framework-example__code-tabs')
 
-      if (tabsRoot) watchCodeHighlights(tabsRoot)
+      if (tabsRoot) highlightWatchers.push(watchCodeHighlights(tabsRoot))
 
       const canvas = example.querySelector<HTMLElement>('[data-playground-canvas]')
       const preview = example.querySelector<HTMLElement>('[data-playground-preview]')
@@ -368,7 +376,10 @@ const stressControls = [
   }
 
   initializeFrameworkExamples()
-  document.addEventListener('astro:before-swap', () => preferenceListeners.clear())
+  document.addEventListener('astro:before-swap', () => {
+    preferenceListeners.clear()
+    stopHighlightWatchers()
+  })
 
   document.addEventListener('astro:page-load', initializeFrameworkExamples)
 </script>

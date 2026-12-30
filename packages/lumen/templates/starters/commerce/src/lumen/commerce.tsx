@@ -93,12 +93,18 @@ const categoryOptions = [
 ]
 
 const shippingOptions = [
-  { cost: 0, id: 'standard', label: 'Standard, 4–6 days' },
+  { cost: 500, id: 'standard', label: 'Standard, 4–6 days' },
   { cost: 1200, id: 'express', label: 'Express, 1–2 days' }
 ] as const
 
+type ShippingId = (typeof shippingOptions)[number]['id']
+
 const taxRate = 8 // percent
 const freeShippingFrom = 7500
+
+/** Standard shipping is free from the threshold; every other case pays the listed rate. */
+const shippingCostFor = (id: ShippingId, subtotal: number): number =>
+  id === 'standard' && subtotal >= freeShippingFrom ? 0 : (shippingOptions.find(option => option.id === id)?.cost ?? 0)
 const money = new Intl.NumberFormat('en-US', { currency: 'USD', style: 'currency' })
 const formatCents = (cents: number) => money.format(cents / 100)
 
@@ -162,7 +168,7 @@ export const StarterApp = () => {
   const [cart, setCart] = useState<CartLine[]>([])
   const [customer, setCustomer] = useState<Customer>(emptyCustomer)
   const [errors, setErrors] = useState<CustomerErrors>({})
-  const [shipping, setShipping] = useState<(typeof shippingOptions)[number]['id']>('standard')
+  const [shipping, setShipping] = useState<ShippingId>('standard')
   const [submitError, setSubmitError] = useState('')
   const [order, setOrder] = useState<{ id: string; total: number } | undefined>()
   const [status, setStatus] = useState('')
@@ -187,10 +193,7 @@ export const StarterApp = () => {
 
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0)
   const subtotal = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0)
-  const shippingCost =
-    subtotal >= freeShippingFrom && shipping === 'standard'
-      ? 0
-      : (shippingOptions.find(option => option.id === shipping)?.cost ?? 0)
+  const shippingCost = shippingCostFor(shipping, subtotal)
   const tax = Math.round((subtotal * taxRate) / 100)
   const total = subtotal + shippingCost + tax
 
@@ -555,20 +558,24 @@ export const StarterApp = () => {
             ))}
             <RadioGroup>
               <legend>Shipping</legend>
-              {shippingOptions.map(option => (
-                <Label key={option.id}>
-                  <input
-                    checked={shipping === option.id}
-                    name="shipping"
-                    onChange={() => {
-                      setShipping(option.id)
-                    }}
-                    type="radio"
-                    value={option.id}
-                  />
-                  {option.label} · {option.cost === 0 ? 'Free' : formatCents(option.cost)}
-                </Label>
-              ))}
+              {shippingOptions.map(option => {
+                const cost = shippingCostFor(option.id, subtotal)
+
+                return (
+                  <Label key={option.id}>
+                    <input
+                      checked={shipping === option.id}
+                      name="shipping"
+                      onChange={() => {
+                        setShipping(option.id)
+                      }}
+                      type="radio"
+                      value={option.id}
+                    />
+                    {option.label} · {cost === 0 ? 'Free' : formatCents(cost)}
+                  </Label>
+                )
+              })}
             </RadioGroup>
             <dl className="starter-app__totals">
               <dt>Subtotal</dt>
