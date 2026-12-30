@@ -129,11 +129,14 @@ launch_phone_component() {
     # from being restored when the component activity restarts.
     $adb shell am start -W -f 0x10008000 -n "$phone_activity" --es component "\"$1\"" --ez darkTheme "$capture_dark" --es theme "$capture_theme" --es captureText "${LUMEN_CAPTURE_TEXT:-system}" >/dev/null
     sleep "$capture_settle"
-    for ((index = 0; index < $2; index += 1)); do
-        $adb shell input swipe 100 1500 100 650 250
-        sleep 0.3
-    done
-    sleep "$capture_settle"
+    # A second settling delay is needed only when the viewport moves.
+    if (( $2 > 0 )); then
+        for ((index = 0; index < $2; index += 1)); do
+            $adb shell input swipe 100 1500 100 650 250
+            sleep 0.3
+        done
+        sleep "$capture_settle"
+    fi
 }
 
 script_directory="$(cd "$(dirname "$0")" && pwd)"

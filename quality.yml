@@ -180,14 +180,14 @@ hooks:
       - name: "Check Rust formatting, shared code and dependency advisories"
         run: [bash, scripts/pre-push-rust.sh, preflight]
       # Clippy and minimum Rust versions fail fastest, so they report before Swift.
-      # The Rust tests run later beside Node compatibility.
+      # The Rust tests run later in the platform schedule.
       - name: Lint Rust crates and check their minimum Rust versions
         run: [node, scripts/pre-push.mjs, scripts/pre-push-rust.sh, lint]
       - name: Run Swift package and consumer tests on macOS
         run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, swift-package]
       - { name: Prepare the CI browsers, run: [pnpm, exec, playwright, install, chromium, firefox, webkit] }
-      # Motion failed late on earlier release pushes, so it reports first. Each web suite below is
-      # its own retryable step; `bash scripts/pre-push-web.sh` with no mode still runs all of them.
+      # Motion failed late on earlier release pushes, so it reports first. Each later web suite is
+      # its own retryable schedule member; `bash scripts/pre-push-web.sh` with no mode runs them all.
       - name: Verify primitive motion, reduced motion and route delivery
         run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, motion]
       - name: Compare the pinned docs and framework screenshots on macOS
@@ -225,56 +225,52 @@ hooks:
             scripts/pre-push-performance.sh,
             dots,
           ]
-      - name: Test and package Rust crates and check Node compatibility in parallel
-        run:
-          [
-            node,
-            scripts/pre-push.mjs,
-            --parallel,
-            scripts/pre-push-rust.sh,
-            tests,
-            --and,
-            scripts/pre-push-web.sh,
-            compatibility,
-          ]
-      - name: Verify the packed MCP servers on Node 20
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, mcp]
+      # The remaining platform checks share one bounded schedule, up to three at a time. Both device
+      # checks start first. scripts/lib/push-schedule.mjs keeps their exclusive resources and
+      # prerequisites and must list exactly these members. Each member keeps its own retry record.
       # `pnpm run validate` runs the same coverage script, so a clean tree validated with this
-      # runtime passes here without rerunning it. `bash scripts/pre-push-web.sh coverage` always runs.
-      - name: Enforce web unit coverage
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, coverage]
-      - name: Run cross-browser interaction contracts
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, interactions]
-      - name: Run cross-browser framework and Figma plugin contracts
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, frameworks]
-      - name: Run accessibility, editorial, product workflow and rendered audit checks
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, accessibility]
-      - name: Test the packed iOS consumer and SwiftUI exports on macOS
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, consumers]
-      - name: Test Android packages and Apple Watch in parallel
+      # runtime passes coverage without rerunning it. `bash scripts/pre-push-web.sh coverage` always runs.
+      - name: Run the Rust, web, Apple, Android and React Native platform checks
         run:
           [
             node,
             scripts/pre-push.mjs,
-            --parallel,
-            scripts/pre-push-android.sh,
-            packages,
-            --and,
-            scripts/pre-push-apple.sh,
-            watch,
-          ]
-      - name: Compare packed React Native captures and accessibility
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-react-native.sh]
-      # Separate simulators, build directories and per-platform comparison outputs.
-      - name: Check Apple and Android devices in parallel
-        run:
-          [
-            node,
-            scripts/pre-push.mjs,
-            --parallel,
+            --schedule,
             scripts/pre-push-apple.sh,
             captures,
             --and,
             scripts/pre-push-android.sh,
             device,
+            --and,
+            scripts/pre-push-rust.sh,
+            tests,
+            --and,
+            scripts/pre-push-web.sh,
+            compatibility,
+            --and,
+            scripts/pre-push-web.sh,
+            mcp,
+            --and,
+            scripts/pre-push-web.sh,
+            coverage,
+            --and,
+            scripts/pre-push-web.sh,
+            interactions,
+            --and,
+            scripts/pre-push-web.sh,
+            frameworks,
+            --and,
+            scripts/pre-push-web.sh,
+            accessibility,
+            --and,
+            scripts/pre-push-apple.sh,
+            consumers,
+            --and,
+            scripts/pre-push-android.sh,
+            packages,
+            --and,
+            scripts/pre-push-apple.sh,
+            watch,
+            --and,
+            scripts/pre-push-react-native.sh,
           ]

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 
-// cspell:words dumpsys keyevent nexuslauncher
+// cspell:words dumpsys keyevent keyguard nexuslauncher
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const scriptPath = join(repositoryRoot, 'apps/playground-android/scripts/capture-component-screenshots.sh')
@@ -325,6 +325,15 @@ fi
 for (const scenario of [
   { name: 'a transient launcher', mode: 'launcher-once', launches: 2, error: null },
   {
+    name: 'a transient launcher before a component without scrolling',
+    mode: 'launcher-once',
+    component: 'Stat',
+    file: 'stat.png',
+    scrolls: 0,
+    launches: 2,
+    error: null
+  },
+  {
     name: 'a persistent launcher',
     mode: 'launcher-always',
     launches: 2,
@@ -349,6 +358,8 @@ for (const scenario of [
     const sdk = join(directory, 'sdk')
     const shellSetup = join(directory, 'capture-fixture.bash')
     const output = join(directory, 'screenshots')
+    const component = scenario.component ?? 'Data table'
+    const scrolls = scenario.scrolls ?? 1
     const settings = [
       ['window_animation_scale', '0.5'],
       ['transition_animation_scale', '1'],
@@ -357,9 +368,13 @@ for (const scenario of [
 
     try {
       await mkdir(join(sdk, 'platform-tools'), { recursive: true })
-      await writeFile(shellSetup, 'sleep() { :; }\n')
+      // Record simulated delays in command order instead of waiting.
+      await writeFile(
+        shellSetup,
+        'sleep() { printf \'sleep %s\\n\' "$1" >> "$LUMEN_CAPTURE_WINDOW_STATE/sequence.log"; }\n'
+      )
 
-      for (const name of ['starts.log', 'swipes.log', 'dumps.log', 'screenshots.log']) {
+      for (const name of ['starts.log', 'swipes.log', 'dumps.log', 'screenshots.log', 'sequence.log']) {
         await writeFile(join(directory, name), '')
       }
 
@@ -379,12 +394,21 @@ elif [[ "$1 $2 $3" == 'shell settings get' ]]; then
   cat "$state/$5"
 elif [[ "$1 $2 $3" == 'shell settings put' ]]; then
   printf '%s' "$6" > "$state/$5"
+elif [[ "$1 $2 $3 $4" == 'shell input keyevent 224' ]]; then
+  printf 'wake\\n' >> "$state/sequence.log"
+elif [[ "$1 $2 $3" == 'shell wm dismiss-keyguard' ]]; then
+  printf 'unlock\\n' >> "$state/sequence.log"
+elif [[ "$1 $2 $3" == 'shell am force-stop' ]]; then
+  printf 'stop\\n' >> "$state/sequence.log"
 elif [[ "$1 $2 $3" == 'shell am start' ]]; then
   printf '%s\\n' "$*" >> "$state/starts.log"
+  printf 'start\\n' >> "$state/sequence.log"
 elif [[ "$1 $2 $3" == 'shell input swipe' ]]; then
   printf 'swipe\\n' >> "$state/swipes.log"
+  printf 'swipe\\n' >> "$state/sequence.log"
 elif [[ "$1 $2 $3 $4" == 'shell dumpsys window visible' ]]; then
   printf 'dump\\n' >> "$state/dumps.log"
+  printf 'dump\\n' >> "$state/sequence.log"
   dumps="$(wc -l < "$state/dumps.log" | tr -d ' ')"
   printf '  Window #0 Window{aaa u0 StatusBar}:\\n'
   printf '    mAttrs={title=${playgroundWindowTitle}}\\n'
@@ -400,19 +424,21 @@ elif [[ "$1 $2 $3 $4" == 'shell dumpsys window visible' ]]; then
   printf '  Window #4 Window{eee u0 NavigationBar0}:\\n'
 elif [[ "$1" == exec-out ]]; then
   printf 'capture\\n' >> "$state/screenshots.log"
+  printf 'capture\\n' >> "$state/sequence.log"
   printf 'fixture image'
 fi
 `,
         { mode: 0o755 }
       )
 
-      const result = spawnSync('bash', [scriptPath, output, 'Data table'], {
+      const result = spawnSync('bash', [scriptPath, output, component], {
         encoding: 'utf8',
         env: {
           ...process.env,
           ANDROID_SDK_ROOT: sdk,
           BASH_ENV: shellSetup,
           LUMEN_CAPTURE_DARK: 'false',
+          LUMEN_CAPTURE_SETTLE_SECONDS: '2',
           LUMEN_CAPTURE_WINDOW_STATE: directory,
           LUMEN_CAPTURE_WINDOW_MODE: scenario.mode
         },
@@ -426,17 +452,39 @@ fi
 
       assert.equal(starts.length, scenario.launches)
 
-      for (const start of starts) assert.match(start, /--es component "Data table"/u)
+      for (const start of starts) assert.ok(start.includes(`--es component "${component}"`), start)
 
-      assert.equal(await readFile(join(directory, 'swipes.log'), 'utf8'), 'swipe\n'.repeat(scenario.launches))
+      assert.equal(await readFile(join(directory, 'swipes.log'), 'utf8'), 'swipe\n'.repeat(scrolls * scenario.launches))
       assert.equal(await readFile(join(directory, 'dumps.log'), 'utf8'), 'dump\n'.repeat(scenario.launches))
 
+      // Each launch, including a retry, waits for the app and for any subsequent scroll.
+      const launch = [
+        'wake',
+        'unlock',
+        'sleep 0.5',
+        'stop',
+        'start',
+        'sleep 2',
+        ...Array.from({ length: scrolls }, () => ['swipe', 'sleep 0.3']).flat(),
+        ...(scrolls > 0 ? ['sleep 2'] : []),
+        'dump'
+      ]
+      const sequence = Array.from({ length: scenario.launches }, () => launch).flat()
+
+      if (scenario.error === null) sequence.push('capture')
+
+      assert.deepEqual((await readFile(join(directory, 'sequence.log'), 'utf8')).trim().split('\n'), sequence)
+
       if (scenario.error === null) {
-        assert.match(
-          result.stderr,
-          /not in front for Data table \(found: com\.google\.android\.apps\.nexuslauncher\/.*relaunching once/u
+        assert.ok(
+          result.stderr.includes(`not in front for ${component} (found: com.google.android.apps.nexuslauncher/`),
+          result.stderr
         )
-        assert.equal(await readFile(join(output, 'phone/data-table.png'), 'utf8'), 'fixture image')
+        assert.match(result.stderr, /relaunching once/u)
+        assert.equal(
+          await readFile(join(output, `phone/${scenario.file ?? 'data-table.png'}`), 'utf8'),
+          'fixture image'
+        )
         assert.equal(await readFile(join(directory, 'screenshots.log'), 'utf8'), 'capture\n')
       } else {
         assert.match(result.stderr, scenario.error)

@@ -3,8 +3,11 @@ import { fstatSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 import { parallelChecks } from './lib/parallel-hooks.mjs'
+import { memberCommand, platformJobs, platformPlan } from './lib/push-schedule.mjs'
 import { runPushStep } from './lib/push-retry.mjs'
 import { isValidated } from './lib/validation-stamp.mjs'
+
+export { memberCommand }
 
 // The workspace stamp only covers pnpm run validate. Always restore build
 // outputs for downstream consumers, including on a push retry.
@@ -25,6 +28,15 @@ export const coverageStep = ['scripts/pre-push-web.sh', 'coverage']
 export const coveredByValidation = (args, validated) =>
   args.length === coverageStep.length && args.every((value, index) => value === coverageStep[index]) && validated()
 
+// Runs a check live unless validation already enforced its coverage, alone or in a group.
+export function liveCheck(args, validated, execute) {
+  if (!coveredByValidation(args, validated)) return execute()
+
+  process.stdout.write('pnpm run validate enforced web unit coverage on this tree and runtime.\n')
+
+  return 0
+}
+
 // Quality replays Git's finite update stream from a separate file for each step.
 // Never wait for interactive stdin on a manual invocation.
 function pushRecord() {
@@ -33,27 +45,32 @@ function pushRecord() {
   if (input.isFile() && input.size <= 65536) return readFileSync(0, 'utf8')
 }
 
-// Members come from quality.yml as fixed script paths and modes, so a plain join is the
-// command to rerun. Output is inherited, so nothing here repeats it.
-export const memberCommand = member => ['bash', ...member].join(' ')
+export function formatDuration(milliseconds) {
+  const seconds = Math.round(milliseconds / 1000)
+  const minutes = Math.floor(seconds / 60)
+  return minutes ? `${minutes}m ${String(seconds % 60).padStart(2, '0')}s` : `${seconds}s`
+}
 
-export function memberOutcome(member, code, signal) {
+// Output is inherited, so nothing here repeats it.
+export function memberOutcome(member, code, signal, milliseconds) {
   const command = memberCommand(member)
-  if (code === 0) return { status: 0, message: `Passed ${command}\n` }
+  const took = milliseconds === undefined ? '' : formatDuration(milliseconds)
+  if (code === 0) return { status: 0, message: `Passed ${command}${took && ` in ${took}`}\n` }
   const reason = signal ? `signal ${signal}` : `exit status ${code ?? 1}`
   return {
     status: code || 1,
-    message: `Failed ${command} with ${reason}.\nReproduce: ${command}\n`
+    message: `Failed ${command} with ${reason}${took && ` after ${took}`}.\nReproduce: ${command}\n`
   }
 }
 
 function runMember(args) {
   process.stdout.write(`Starting ${memberCommand(args)}\n`)
+  const started = Date.now()
   return new Promise((resolve, reject) => {
     const child = spawn('bash', args, { stdio: ['ignore', 'inherit', 'inherit'] })
     child.once('error', reject)
     child.once('close', (code, signal) => {
-      const { status, message } = memberOutcome(args, code, signal)
+      const { status, message } = memberOutcome(args, code, signal, Date.now() - started)
       ;(status ? process.stderr : process.stdout).write(message)
       resolve(status)
     })
@@ -61,10 +78,14 @@ function runMember(args) {
 }
 
 export function groupMembers(args) {
-  const separator = args.indexOf('--and')
-  if (separator < 1 || separator >= args.length - 1 || args.lastIndexOf('--and') !== separator)
-    throw new Error('Expected two independent commands')
-  return [args.slice(0, separator), args.slice(separator + 1)]
+  const members = [[]]
+  for (const value of args) {
+    if (value === '--and') members.push([])
+    else members.at(-1).push(value)
+  }
+  if (members.length < 2 || members.some(member => !member.length))
+    throw new Error('Expected independent commands separated by --and')
+  return members
 }
 
 // `--parallel` runs two members side by side. `--sequential` runs them one at a time, for checks
@@ -72,32 +93,95 @@ export function groupMembers(args) {
 // member keeps its own retry record, so a retry reruns only the members that did not pass.
 export const groupJobs = { '--parallel': undefined, '--sequential': 1 }
 
-function runGroup(mode, members, runOne) {
-  return parallelChecks(groupMembers(members), runOne, groupJobs[mode], { name: memberCommand })
+// One line per member, in quality.yml order, each ending with the command that reruns it. A member
+// without an entry never started because a prerequisite did not pass. A pass without a run was
+// reused from an earlier attempt of the same push.
+export function groupSummary(members, report, milliseconds) {
+  let complete = true
+  const lines = members.map(member => {
+    const command = memberCommand(member)
+    const entry = report.get(command)
+    const took = entry?.ran ? formatDuration(entry.milliseconds) : ''
+    const state = !entry ? 'skipped' : entry.status !== 0 ? 'failed' : entry.ran ? 'passed' : 'reused'
+    if (state === 'skipped' || state === 'failed') complete = false
+    return `  ${state.padEnd(8)}${took.padEnd(9)}${command}`
+  })
+  return [
+    `Checks finished in ${formatDuration(milliseconds)}:`,
+    ...lines,
+    ...(complete
+      ? []
+      : [
+          'Retry the same push to rerun only the failed and skipped checks.',
+          'A verified clean push reuses these passes for four hours.'
+        ]),
+    ''
+  ].join('\n')
+}
+
+async function runGroup(members, jobs, options, runOne) {
+  const report = new Map()
+  const started = Date.now()
+  const status = await parallelChecks(
+    members,
+    async member => {
+      const entry = { ran: false, status: undefined, milliseconds: 0 }
+      const begun = Date.now()
+      report.set(memberCommand(member), entry)
+      try {
+        entry.status = await runOne(member, () => {
+          entry.ran = true
+        })
+        return entry.status
+      } finally {
+        entry.milliseconds = Date.now() - begun
+      }
+    },
+    jobs,
+    { name: memberCommand, ...options }
+  )
+  process.stdout.write(groupSummary(members, report, Date.now() - started))
+  return status
+}
+
+// `--schedule` runs the platform checks named in scripts/lib/push-schedule.mjs with their
+// resources and prerequisites, up to three at a time.
+function group(mode, args) {
+  const members = groupMembers(args)
+  if (mode !== '--schedule') return { members, jobs: groupJobs[mode], options: {} }
+  const options = platformPlan(members)
+  const jobs = platformJobs()
+  process.stdout.write(`Running ${members.length} platform checks, up to ${jobs} at a time.\n`)
+  return { members, jobs, options }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2)
+  const validated = () => isValidated(process.cwd())
 
-  if (args.length) {
+  if (args.length && (Object.hasOwn(groupJobs, args[0]) || args[0] === '--schedule')) {
+    const { members, jobs, options } = group(args[0], args.slice(1))
     const record = pushRecord()
-    process.exitCode = Object.hasOwn(groupJobs, args[0])
-      ? await runGroup(args[0], args.slice(1), member =>
-          runPushStep(process.cwd(), member, process.env, () => runMember(member), record)
-        )
-      : runPushStep(
-          process.cwd(),
-          args,
-          process.env,
-          () => {
-            if (!coveredByValidation(args, () => isValidated(process.cwd()))) return run('bash', args)
-
-            process.stdout.write('pnpm run validate enforced web unit coverage on this tree and runtime.\n')
-
-            return 0
-          },
-          record
-        )
+    process.exitCode = await runGroup(members, jobs, options, (member, started) =>
+      runPushStep(
+        process.cwd(),
+        member,
+        process.env,
+        () => {
+          started()
+          return liveCheck(member, validated, () => runMember(member))
+        },
+        record
+      )
+    )
+  } else if (args.length) {
+    process.exitCode = runPushStep(
+      process.cwd(),
+      args,
+      process.env,
+      () => liveCheck(args, validated, () => run('bash', args)),
+      pushRecord()
+    )
   } else {
     const command = workspaceCommand(isValidated(process.cwd()))
 
