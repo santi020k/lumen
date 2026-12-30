@@ -56,8 +56,31 @@ const independentFiles = new Set([
   'scripts/consumer-records-browser.mjs'
 ])
 
-export function captureKeys(platform, appearance, catalog, tree, runtime) {
-  if (tree.includes('\uFFFD') || !catalog.endsWith('\n')) return
+export const playgroundCatalogPath = 'registry/native-playground-catalog.json'
+
+// Playground previews appear in the Android capture catalog but have no Android references, so the
+// comparator cannot check them on their own. Returns undefined for any unexpected shape.
+export function previewSlugs(text) {
+  try {
+    const { categories, schemaVersion } = JSON.parse(text)
+    if (schemaVersion !== 1 || !Array.isArray(categories)) return
+    const slugs = []
+    for (const category of categories) {
+      if (!category || typeof category !== 'object' || Array.isArray(category)) return
+      const ids = category.previewIds ?? []
+      if (!Array.isArray(ids) || ids.some(id => typeof id !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/u.test(id))) return
+      slugs.push(...ids)
+    }
+    return new Set(slugs).size === slugs.length ? slugs : undefined
+  } catch {
+    // Unreadable catalogs require a live run.
+  }
+}
+
+// Android keys only documented captures: a cached group or missing list never names a preview,
+// while the unscoped final comparison still checks the complete manifest.
+export function captureKeys(platform, appearance, catalog, tree, runtime, previews = []) {
+  if (tree.includes('\uFFFD') || !catalog.endsWith('\n') || !Array.isArray(previews)) return
   const slugs = catalog
     .slice(0, -1)
     .split('\n')
@@ -67,6 +90,11 @@ export function captureKeys(platform, appearance, catalog, tree, runtime) {
     slugs.some(slug => slug === 'all' || slug === 'none' || !/^[a-z0-9]+(-[a-z0-9]+)*$/u.test(slug))
   )
     return
+  // A preview missing from the catalog means the generated files disagree.
+  if (previews.some(slug => !slugs.includes(slug))) return
+  const excluded = new Set(platform === 'android' ? previews : [])
+  const keyed = slugs.filter(slug => !excluded.has(slug))
+  if (!keyed.length) return
   const local = new Map(slugs.map(slug => [slug, []]))
   const common = []
   const unrelated =
@@ -91,7 +119,7 @@ export function captureKeys(platform, appearance, catalog, tree, runtime) {
   }
   if (!common.length) return
   const shared = digest([platform, appearance, runtime, catalog, common])
-  return new Map(slugs.map(slug => [slug, digest([shared, slug, local.get(slug)])]))
+  return new Map(keyed.map(slug => [slug, digest([shared, slug, local.get(slug)])]))
 }
 
 const command = (file, args, cwd, env) =>
@@ -308,22 +336,31 @@ function keyedInputs(platform, appearance, { cwd, env, runtime, beforeBoot }) {
       join(cwd, 'apps', `playground-${platform}`, 'scripts/component-capture-catalog.generated.txt'),
       'utf8'
     )
+    const previews = platform === 'android' ? previewSlugs(readFileSync(join(cwd, playgroundCatalogPath), 'utf8')) : []
+    if (!previews) return
     const tree = git('ls-tree', '--full-tree', '-rz', head)
-    const keys = captureKeys(platform, appearance, catalog, tree, [
-      env.LUMEN_CAPTURE_TARGET || branch,
-      process.version,
-      process.platform,
-      process.arch,
-      release(),
-      device,
-      settings,
-      portablePath(cwd, env.PATH),
-      env.NODE_OPTIONS,
-      env.LANG,
-      env.LC_ALL,
-      env.TZ,
-      env.CI
-    ])
+    const keys = captureKeys(
+      platform,
+      appearance,
+      catalog,
+      tree,
+      [
+        env.LUMEN_CAPTURE_TARGET || branch,
+        process.version,
+        process.platform,
+        process.arch,
+        release(),
+        device,
+        settings,
+        portablePath(cwd, env.PATH),
+        env.NODE_OPTIONS,
+        env.LANG,
+        env.LC_ALL,
+        env.TZ,
+        env.CI
+      ],
+      previews
+    )
     if (keys && git('rev-parse', 'HEAD').trim() === head) return { head, keys }
   } catch {
     // Missing tools, an unknown push range or an unreadable checkout require a live run.

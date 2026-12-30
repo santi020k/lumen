@@ -22,7 +22,9 @@ import {
   beforeBootRuntime,
   captureInputs,
   captureKeys,
-  deviceRuntime
+  deviceRuntime,
+  playgroundCatalogPath,
+  previewSlugs
 } from './lib/native-capture-inputs.mjs'
 import { selectLocalCaptures } from './local-capture-scope.mjs'
 
@@ -30,6 +32,8 @@ const catalog = 'Button\nData table\nStat\n'
 const image = slug => `apps/docs/public/native-components/android/${slug}.webp`
 const entry = (slug, width = 900, platform = 'android') => ({ platform, slug, width })
 const before = { version: 1, captures: [entry('button'), entry('data-table'), entry('button', 900, 'apple')] }
+// Stat stands in for a playground preview that has an Apple reference but no Android one.
+const playgroundCatalog = `${JSON.stringify({ schemaVersion: 1, categories: [{ previewIds: ['stat'] }, { label: 'Other' }] })}\n`
 
 test('only reference refreshes for known Android catalog components narrow the captures', () => {
   assert.equal(androidReferenceSlugs([image('button')], catalog), 'button')
@@ -192,6 +196,60 @@ test('only reviewed component owners can invalidate a single local screenshot', 
   }
 })
 
+test('Android cache plans key only documented captures while Apple keeps its previews', () => {
+  const tree = `100644 blob ${'a'.repeat(40)}\tpnpm-lock.yaml\0`
+  const keyed = (platform, previews) => [...(captureKeys(platform, 'light', catalog, tree, 'device', previews) ?? [])]
+  assert.deepEqual(
+    keyed('android', ['stat']).map(([slug]) => slug),
+    ['button', 'data-table']
+  )
+  assert.deepEqual(
+    keyed('apple', ['stat']).map(([slug]) => slug),
+    ['button', 'data-table', 'stat']
+  )
+  // Excluding a preview leaves every other key unchanged.
+  assert.deepEqual(keyed('android', ['stat']), keyed('android', []).slice(0, 2))
+  // Catalogs that disagree, or leave nothing to key, fall back to a live run.
+  assert.deepEqual(keyed('android', ['unknown']), [])
+  assert.deepEqual(keyed('android', ['button', 'data-table', 'stat']), [])
+  assert.equal(captureKeys('android', 'light', catalog, tree, 'device', undefined)?.size, 3)
+  assert.equal(captureKeys('android', 'light', catalog, tree, 'device', null), undefined)
+  assert.deepEqual(previewSlugs(playgroundCatalog), ['stat'])
+  for (const invalid of [
+    '',
+    '{}',
+    '{"schemaVersion":1,"categories":{}}',
+    '{"schemaVersion":1,"categories":[{"previewIds":"stat"}]}',
+    '{"schemaVersion":1,"categories":[{"previewIds":["Stat"]}]}',
+    '{"schemaVersion":1,"categories":[{"previewIds":["stat"]},{"previewIds":["stat"]}]}'
+  ])
+    assert.equal(previewSlugs(invalid), undefined, invalid)
+})
+
+test('committed Android cache plans cover exactly the committed Android phone references', () => {
+  const previews = previewSlugs(readFileSync(playgroundCatalogPath, 'utf8'))
+  assert.ok(previews?.length, 'the playground catalog lists previews')
+  const captures = JSON.parse(readFileSync(manifest, 'utf8')).captures
+  const devices = { android: 'Android phone emulator', apple: 'iPhone simulator' }
+  const phone = platform =>
+    captures
+      .filter(capture => capture.platform === platform && capture.device === devices[platform])
+      .map(capture => capture.slug)
+      .sort()
+  const tree = `100644 blob ${'a'.repeat(40)}\tpnpm-lock.yaml\0`
+  const planned = (platform, path) =>
+    [...captureKeys(platform, 'light', readFileSync(path, 'utf8'), tree, 'device', previews).keys()].sort()
+  const android = planned('android', catalogPath)
+  // Every cached group, checkpoint and missing list draws from these keys, so none can name a
+  // capture the Android comparator has no reference for.
+  assert.deepEqual(android, phone('android'))
+  for (const slug of previews) assert.ok(!android.includes(slug), `Android plan keys preview ${slug}`)
+  // Apple compares previews against its own references and keeps them in every plan.
+  const apple = planned('apple', 'apps/playground-apple/scripts/component-capture-catalog.generated.txt')
+  assert.deepEqual(apple, phone('apple'))
+  for (const slug of previews) assert.ok(apple.includes(slug), `Apple plan drops preview ${slug}`)
+})
+
 test('only a clean scheduled update at the pushed revision can use device images', async t => {
   const cwd = await mkdtemp(join(tmpdir(), 'lumen-capture-inputs-'))
   t.after(() => rm(cwd, { force: true, recursive: true }))
@@ -202,7 +260,9 @@ test('only a clean scheduled update at the pushed revision can use device images
   git('config', 'user.email', 'capture@example.com')
   await mkdir(join(cwd, dirname(catalogPath)), { recursive: true })
   await writeFile(join(cwd, catalogPath), catalog)
-  git('add', catalogPath)
+  await mkdir(join(cwd, dirname(playgroundCatalogPath)), { recursive: true })
+  await writeFile(join(cwd, playgroundCatalogPath), playgroundCatalog)
+  git('add', catalogPath, playgroundCatalogPath)
   git('commit', '-qm', 'catalog')
   env.QUALITY_PUSH_BASE = git('rev-parse', 'HEAD')
   await writeFile(join(cwd, 'shared'), 'one')
@@ -212,7 +272,7 @@ test('only a clean scheduled update at the pushed revision can use device images
   const inputs = (changes = {}, runtime = () => ['device']) =>
     captureInputs('android', 'light', { cwd, env: { ...env, ...changes }, runtime })
   assert.equal(inputs().head, env.QUALITY_PUSH_HEAD)
-  assert.equal(inputs().keys.size, 3)
+  assert.deepEqual([...inputs().keys.keys()], ['button', 'data-table'])
   for (const changes of [
     { QUALITY_HOOK: '' },
     { LUMEN_SCHEDULED_CAPTURES: '' },
@@ -234,6 +294,13 @@ test('only a clean scheduled update at the pushed revision can use device images
   assert.equal(inputs(), undefined)
   git('update-index', '--assume-unchanged', 'shared')
   assert.equal(inputs(), undefined)
+  git('update-index', '--no-assume-unchanged', 'shared')
+  await writeFile(join(cwd, 'shared'), 'one')
+  assert.ok(inputs())
+  // An unreadable playground catalog cannot prove which captures have references.
+  git('rm', '-q', playgroundCatalogPath)
+  git('commit', '-qm', 'drop playground catalog')
+  assert.equal(inputs({ QUALITY_PUSH_HEAD: git('rev-parse', 'HEAD') }), undefined)
 })
 
 // The fixtures stand in for Xcode, simctl, the SDK and adb. Nothing boots or captures.
@@ -312,9 +379,13 @@ async function captureFixture(t) {
   git('init', '--quiet', '--initial-branch=topic')
   git('config', 'user.name', 'Capture fixture')
   git('config', 'user.email', 'capture@example.com')
-  for (const path of [catalogPath, 'apps/playground-apple/scripts/component-capture-catalog.generated.txt']) {
+  for (const [path, text] of [
+    [catalogPath, catalog],
+    ['apps/playground-apple/scripts/component-capture-catalog.generated.txt', catalog],
+    [playgroundCatalogPath, playgroundCatalog]
+  ]) {
     await mkdir(join(cwd, dirname(path)), { recursive: true })
-    await writeFile(join(cwd, path), catalog)
+    await writeFile(join(cwd, path), text)
   }
   git('add', '-A')
   git('commit', '-qm', 'catalogs')
@@ -354,7 +425,7 @@ test('pre-boot keys equal the live keys of the device the launch scripts dictate
         })
       )
     const expected = beforeBoot()
-    assert.equal(expected.length, 3, platform)
+    assert.equal(expected.length, platform === 'apple' ? 3 : 2, platform)
     assert.deepEqual(live(), expected, platform)
     // Another task worktree of the same tree, with its own bin folder and product path.
     assert.deepEqual(beforeBoot(second), expected, platform)
