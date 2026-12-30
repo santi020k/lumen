@@ -384,10 +384,7 @@ test('primitive motion has browser coverage for ordinary and release pull reques
 
   assert.match(ciBrowser, /run: pnpm run test:motion/u)
 
-  assert.match(
-    ciBrowser,
-    /browsers: .*matrix\.lane == 'motion-webkit' && 'chromium webkit'.*matrix\.lane == 'motion'.*'chromium firefox webkit'/u
-  )
+  assert.ok(ciBrowser.includes("(matrix.lane == 'motion' || matrix.lane == 'motion-webkit') && 'chromium webkit'"))
 
   assert.match(releaseBrowser, /browsers: chromium webkit/u)
 
@@ -1869,9 +1866,15 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
 
   assert.match(job, /fail-fast: false/u)
 
-  assert.match(
-    job,
-    /browsers: .*matrix\.lane == 'motion-webkit' && 'chromium webkit'.*matrix\.lane == 'motion'.*'chromium firefox webkit'/u
+  // The packed consumer in the motion lane launches both browsers, even for Chromium-only changes.
+  const browsers = job.split('browsers: ')[1].split('\n')[0]
+  assert.ok(
+    browsers.startsWith("${{ (matrix.lane == 'motion' || matrix.lane == 'motion-webkit') && 'chromium webkit' ||")
+  )
+  assert.ok(
+    browsers.endsWith(
+      "(matrix.lane == 'frameworks' || needs.classify.outputs.chromium-only == 'true') && 'chromium' || 'chromium firefox webkit' }}"
+    )
   )
 
   const motionConfig = await readRepositoryFile('playwright.motion.config.ts')

@@ -384,7 +384,8 @@ jobs:
         if: matrix.lane != 'coverage' && env.RUN_BROWSER_LANE == 'true'
         uses: ./.github/actions/setup-playwright
         with:
-          browsers: ${{ matrix.lane == 'motion-webkit' && 'chromium webkit' || (matrix.lane == 'frameworks' || matrix.lane == 'motion' || needs.classify.outputs.chromium-only == 'true') && 'chromium' || 'chromium firefox webkit' }}
+          # The motion lane also runs packed consumer tests in Chromium and WebKit.
+          browsers: ${{ (matrix.lane == 'motion' || matrix.lane == 'motion-webkit') && 'chromium webkit' || (matrix.lane == 'frameworks' || needs.classify.outputs.chromium-only == 'true') && 'chromium' || 'chromium firefox webkit' }}
 
       - name: Limit static documentation changes to desktop and mobile Chromium
         if: startsWith(matrix.lane, 'interactions-') && needs.classify.outputs.chromium-only == 'true'
