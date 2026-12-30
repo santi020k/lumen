@@ -5,6 +5,7 @@ import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 
 import { resolveConcurrency, runSteps, validateSteps } from './run-validation-steps.mjs'
+import { sourceChecks } from './validation-source-checks.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const { scripts } = JSON.parse(await readFile(resolve(repositoryRoot, 'package.json'), 'utf8'))
@@ -175,7 +176,9 @@ test('only the reviewed independent checks run together before and after the bui
     'check:gpui-icons',
     'check:gpui-version'
   ])
-  assert.ok(chain.indexOf(groups[1]) > chain.indexOf('pnpm run lint:knip'))
+  // The generated-source checks follow the source-check runner, which ends with Knip.
+  assert.equal(sourceChecks.at(-1), 'lint:knip')
+  assert.equal(chain.indexOf(groups[1]), chain.indexOf('node scripts/validation-source-checks.mjs') + 1)
   assert.ok(chain.indexOf(groups[1]) < chain.indexOf('pnpm run check:publish-dry-run'))
   for (const step of generated) assert.ok(!chain.includes(`pnpm run ${step}`))
 })

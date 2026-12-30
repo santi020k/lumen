@@ -17,10 +17,21 @@ firefox_profile() {
   fi
 }
 
+# Use the same cache key for the compatibility builds and each suite that reads them.
+# Resolve it inside the subshell so the selected Node version is already on PATH.
+bind_task_runtime() {
+  local node_version pnpm_version platform
+  node_version=$(node --version)
+  pnpm_version=$(pnpm --version)
+  platform=$(node -p 'process.platform + "/" + process.arch')
+  export QUALITY_TASK_RUNTIME="$node_version-$pnpm_version-$platform"
+}
+
 # Runs in a subshell so the Firefox profile and its clean-up stay inside one mode.
 run_mode() (
   case $1 in
     motion|interactions|interactions-[12]|accessibility|accessibility-[12]|a11y|editorial|product-workflows|portable-editorial|rendered-audit)
+      bind_task_runtime
       unset LUMEN_SHARED_DOCS_OUT_DIR
       if directory=$(node scripts/shared-docs-build.mjs dir); then
         export LUMEN_SHARED_DOCS_OUT_DIR="$directory"
@@ -46,8 +57,7 @@ run_mode() (
             export PATH="${runtime%/*}:$PATH"
             test "$(pnpm --silent exec node --version)" = "v$version"
           fi
-          QUALITY_TASK_RUNTIME="$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')"
-          export QUALITY_TASK_RUNTIME
+          bind_task_runtime
           tasks=(build test)
           if [[ $version == 22.* ]]; then tasks=(build typecheck test); fi
           pnpm exec turbo run "${tasks[@]}" --filter='!@santi020k/lumen-arkui' --filter='!@santi020k/lumen-playground-harmony' --concurrency=50%

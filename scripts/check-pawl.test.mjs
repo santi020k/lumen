@@ -15,6 +15,7 @@ import {
   runPawl
 } from './check-pawl.mjs'
 import { lintScopes, rootCheckedVariable, skipRootPass, untrackedRootFiles } from './lint-workspace.mjs'
+import { sourceChecks } from './validation-source-checks.mjs'
 
 // cspell:words baselined
 
@@ -282,13 +283,26 @@ test('canonical validation and Quality run the Pawl gate', async () => {
     scripts['validate:repo'].indexOf('pnpm run lint:spell') < scripts['validate:repo'].indexOf('pnpm run build')
   )
 
+  const chain = scripts['validate:repo'].split(' && ')
+  const sourceRunner = 'node scripts/validation-source-checks.mjs'
+
+  // One fixed runner runs typecheck, tests with coverage, lint, Astro Doctor and Knip, in that order.
+  assert.deepEqual(sourceChecks, ['typecheck', 'test:validate', 'lint', 'lint:astro', 'lint:knip'])
+
+  assert.equal(chain.filter(command => command === sourceRunner).length, 1)
+
+  assert.ok(chain.includes('pnpm run build'), 'Missing canonical build')
+
   assert.ok(
-    scripts['validate:repo'].indexOf('pnpm run build') < scripts['validate:repo'].indexOf('pnpm run lint &&'),
+    chain.indexOf('pnpm run build') < chain.indexOf(sourceRunner),
     'Typed lint rules need the built workspace packages'
   )
 
-  for (const command of ['lint', 'typecheck', 'test:validate', 'build'])
-    assert.ok(scripts['validate:repo'].split(' && ').includes(`pnpm run ${command}`), `Missing canonical ${command}`)
+  for (const command of ['lint', 'typecheck', 'test:validate']) {
+    assert.ok(sourceChecks.includes(command), `Missing canonical ${command}`)
+
+    assert.ok(!chain.includes(`pnpm run ${command}`), `${command} runs once, through the source-check runner`)
+  }
 
   assert.match(scripts['ci:preflight'], /pnpm run test:pawl/u)
 

@@ -413,11 +413,23 @@ function writeEvidence(directory, file, content) {
   }
 }
 
-export function cachedCheck(
-  { directory, args, identity, maxAge, dependencies = [], explain = false, passTime = Date.now },
-  run
-) {
+// `passTime` dates the evidence when the live check began from older inputs, such as a reused
+// capture. Without a valid, past and unexpired time, nothing is saved.
+function evidenceTime(passTime, maxAge) {
+  if (passTime === undefined) return Date.now()
+  let time
+  try {
+    time = passTime()
+  } catch {
+    return
+  }
+  const now = Date.now()
+  return Number.isSafeInteger(time) && time >= 0 && time <= now && now - time < maxAge ? time : undefined
+}
+
+export function cachedCheck({ directory, args, identity, maxAge, dependencies = [], explain = false, passTime }, run) {
   if (typeof explain !== 'boolean') throw new Error('Invalid cached check explain')
+  if (passTime !== undefined && typeof passTime !== 'function') throw new Error('Invalid cached check passTime')
   const file = join(directory, digest(args))
   const label = args.join(' ')
   let noted
@@ -452,16 +464,16 @@ export function cachedCheck(
   const save = status => {
     if (status === 0 && before) {
       const after = combinedIdentity(identity, dependencies)
-      if (after?.key === before.key && after.head === before.head && after.base === before.base) {
-        // A check that consumes older evidence cannot renew its lifetime.
-        const time = passTime()
-        if (!Number.isSafeInteger(time) || time < 0 || time > Date.now()) return status
+      const time =
+        after?.key === before.key && after.head === before.head && after.base === before.base
+          ? evidenceTime(passTime, maxAge)
+          : undefined
+      if (time !== undefined)
         writeEvidence(
           directory,
           file,
           before.lineage ? `${before.key} ${time} ${before.head} ${before.base ?? '-'}` : `${before.key} ${time}`
         )
-      }
     }
     return status
   }
