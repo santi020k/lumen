@@ -186,10 +186,33 @@ hooks:
       - name: Run Swift package and consumer tests on macOS
         run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, swift-package]
       - { name: Prepare the CI browsers, run: [pnpm, exec, playwright, install, chromium, firefox, webkit] }
-      # Motion failed late on earlier release pushes, so it reports first. Each later web suite is
-      # its own retryable schedule member; `bash scripts/pre-push-web.sh` with no mode runs them all.
+      # WebKit needs a quiet machine. Run motion checks one at a time before screenshots and
+      # audits. Each records its own result, even after a failure in another browser.
+      # `bash scripts/pre-push-web.sh motion` still runs the whole group.
       - name: Verify primitive motion, reduced motion and route delivery
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, motion]
+        run:
+          [
+            node,
+            scripts/pre-push.mjs,
+            --sequential,
+            scripts/pre-push-web.sh,
+            motion-primitives,
+            --and,
+            scripts/pre-push-web.sh,
+            motion-chromium,
+            --and,
+            scripts/pre-push-web.sh,
+            motion-mobile-chromium,
+            --and,
+            scripts/pre-push-web.sh,
+            motion-webkit,
+            --and,
+            scripts/pre-push-web.sh,
+            route-delivery,
+            --and,
+            scripts/pre-push-web.sh,
+            subscribe-form,
+          ]
       - name: Compare the pinned docs and framework screenshots on macOS
         run: [bash, scripts/pre-push-apple.sh, visual]
       # Deployment preparation always runs live. The mobile audits that follow read its output.

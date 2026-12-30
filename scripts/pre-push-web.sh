@@ -5,6 +5,9 @@ export CI=true
 # Each mode is a separate pre-push step, so a failed suite can be retried alone.
 # With no mode, this script runs every suite except compatibility, motion first.
 modes=(motion mcp coverage interactions frameworks accessibility)
+# The hook runs the motion checks as these separately retryable modes, one at a time.
+# `motion` still runs all of them once, with every Playwright motion project in one run.
+motion_modes=(motion-primitives motion-chromium motion-mobile-chromium motion-webkit route-delivery subscribe-form)
 
 # On macOS Firefox can fail to find its profile before Playwright opens a page.
 # Give the Firefox suites private data directories without touching the user's profile.
@@ -30,7 +33,13 @@ bind_task_runtime() {
 # Runs in a subshell so the Firefox profile and its clean-up stay inside one mode.
 run_mode() (
   case $1 in
-    motion|interactions|interactions-[12]|accessibility|accessibility-[12]|a11y|editorial|product-workflows|portable-editorial|rendered-audit)
+    # These members never read the shared docs: the primitives serve their own app, route
+    # delivery builds a local fixture and the subscribe form measures packed packages.
+    motion-primitives|route-delivery|subscribe-form)
+      bind_task_runtime
+      unset LUMEN_SHARED_DOCS_OUT_DIR
+      ;;
+    motion|motion-chromium|motion-mobile-chromium|motion-webkit|interactions|interactions-[12]|accessibility|accessibility-[12]|a11y|editorial|product-workflows|portable-editorial|rendered-audit)
       bind_task_runtime
       unset LUMEN_SHARED_DOCS_OUT_DIR
       if directory=$(node scripts/shared-docs-build.mjs dir); then
@@ -68,6 +77,19 @@ run_mode() (
       pnpm --filter @santi020k/lumen-motion run test:browser
       pnpm run test:motion
       pnpm run check:route-delivery
+      pnpm run measure:subscribe-form
+      ;;
+    motion-primitives)
+      pnpm --filter @santi020k/lumen-motion run test:browser
+      ;;
+    motion-chromium|motion-mobile-chromium|motion-webkit)
+      # The hook runs every member even after a failure, so each keeps its own traces.
+      pnpm run test:motion --project="${1#motion-}" --output="test-results/motion-${1#motion-}"
+      ;;
+    route-delivery)
+      pnpm run check:route-delivery
+      ;;
+    subscribe-form)
       pnpm run measure:subscribe-form
       ;;
     mcp)
@@ -121,7 +143,7 @@ run_mode() (
 )
 
 if (($# > 1)); then
-  echo "Usage: bash scripts/pre-push-web.sh [compatibility|${modes[*]}|interactions-{1,2}|accessibility-{1,2}|a11y|editorial|product-workflows|portable-editorial|rendered-audit]" >&2
+  echo "Usage: bash scripts/pre-push-web.sh [compatibility|${modes[*]}|${motion_modes[*]}|interactions-{1,2}|accessibility-{1,2}|a11y|editorial|product-workflows|portable-editorial|rendered-audit]" >&2
   exit 2
 fi
 
