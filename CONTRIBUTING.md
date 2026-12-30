@@ -173,16 +173,11 @@ To investigate mobile budget failures before another push, use
 [`pnpm run diagnose:mobile-performance --build`](docs/continuous-validation.md#fast-mobile-diagnosis).
 A diagnostic never counts as a required measurement.
 
-Hosted Docs Performance fails more often than any other check, so the hook reports it early.
-Right after the workspace step it installs the browsers, prepares and verifies the docs
-deployment output, and runs `bash scripts/pre-push-performance.sh docs`, then `dots`, one at a
-time. Rust, Swift, motion, screenshot and device checks wait for these steps. Each mode first runs the calibrated
-diagnostic for the routes that hosted runs miss most often. It reads the deployment output and
-the Dots build that Turbo restores from the workspace step, so no extra site build runs. A miss
-fails the mode within minutes and prints
-`node scripts/diagnose-mobile-performance.mjs --site=<site>` to rerun the diagnostic. The standard
-audit for that site then does not run. A pass continues to the full standard audit, which stays
-the required measurement. A verified retry reruns only the site that did not pass.
+Right after workspace validation, the hook installs the browsers and prepares and verifies the
+docs deployment. It runs the standard mobile audits for docs and Dots one at a time, before
+Rust, Swift, motion, screenshot and device checks. Turbo restores the Dots build from the
+workspace step when its inputs still match. Each audit has a separate retry record, so a
+verified retry can reuse the result for the site that passed.
 
 After the Swift package tests the hook runs six checks in sequence. It checks motion primitives,
 then runs the motion suite in desktop Chromium, mobile Chromium and WebKit, then checks route

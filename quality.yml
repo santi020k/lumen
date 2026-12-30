@@ -200,9 +200,8 @@ hooks:
             artifact=.github/scripts/docs-deployment-artifact.mjs
             digest=$(node "$artifact" record "$work/docs.tar.gz" "$work/manifest.json")
             node "$artifact" verify "$work/docs.tar.gz" "$work/manifest.json" "$digest"
-      # One audit at a time keeps Lighthouse timings stable. Each mode first runs the calibrated
-      # diagnostic for the routes hosted runs miss most often, then the full standard audit. Both
-      # report even if the first misses its budget, and a retry reruns only the site that did not pass.
+      # Run the two required audits one at a time to keep Lighthouse measurements stable.
+      # Each site has its own retry record, so a failure only invalidates that site.
       - name: Check docs and dots mobile performance
         run:
           [

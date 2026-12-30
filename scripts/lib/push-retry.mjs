@@ -128,8 +128,6 @@ const nativeOnlyWebModes = [
 // The docs and dots audits serve built sites with Lighthouse. Neither Astro build reads the Swift
 // tests, the Compose library sources or the Playwright motion specs. The deployment preparation
 // that writes the docs output never reuses a pass, so it always rebuilds what the docs audit reads.
-// Each mode also runs the calibrated diagnostic first, so one pass records both. The diagnostic
-// script and its budget library stay keyed with every other script.
 const performanceModes = ['docs', 'dots']
 // Swift package tests, the watchOS UI tests and the iPhone and iPad captures build only the Swift
 // package and the Apple playground, then compare captures with the docs tooling. The Swift tests

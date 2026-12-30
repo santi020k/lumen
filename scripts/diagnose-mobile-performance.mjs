@@ -1,8 +1,7 @@
 // Fast local mobile feedback before a push. It audits the routes that miss CI budgets most often
 // (Docs Button guide, Astro starter and Dots home) with a CPU slowdown calibrated to a GitHub
 // runner. It never replaces `check:docs-performance` or `check:dots-performance`, which audit
-// every route at Lighthouse's standard profile. The push hook runs it first in each mode of
-// scripts/pre-push-performance.sh, so a likely hosted miss fails early. See docs/continuous-validation.md.
+// every route at Lighthouse's standard profile. See docs/continuous-validation.md.
 import { spawn } from 'node:child_process'
 import { stat } from 'node:fs/promises'
 import path from 'node:path'
@@ -55,7 +54,7 @@ for (const { args, build, site } of runs) {
   summary.push({ command, outcome: code === 0 ? 'passed' : 'failed', site })
 }
 
-process.stdout.write('\nMobile performance diagnosis (early feedback; the standard audits stay required):\n')
+process.stdout.write('\nMobile performance diagnosis (local feedback, not a required check):\n')
 for (const { command, outcome, site } of summary) {
   process.stdout.write(`  ${outcome === 'passed' ? 'PASS' : 'FAIL'} ${site}: ${outcome}\n`)
   if (outcome !== 'passed') process.stdout.write(`    Rerun: ${command}\n`)

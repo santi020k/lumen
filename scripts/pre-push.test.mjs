@@ -395,8 +395,8 @@ test('the push range is verified and live checks remain outside the retry cache'
     .filter(step => Object.hasOwn(groupJobs, step[2]))
     .map(step => [step[2], ...groupMembers(step.slice(3))])
   assert.deepEqual(groups, [
-    ['--sequential', ...motionMembers],
-    ['--sequential', ['scripts/pre-push-performance.sh', 'docs'], ['scripts/pre-push-performance.sh', 'dots']]
+    ['--sequential', ['scripts/pre-push-performance.sh', 'docs'], ['scripts/pre-push-performance.sh', 'dots']],
+    ['--sequential', ...motionMembers]
   ])
 
   // Every platform check is present once. Audit suites have separate retry records.
@@ -1365,62 +1365,36 @@ test('the sequential group never overlaps its members', async t => {
   assert.equal(readFileSync(resolve(cwd, 'order'), 'utf8'), 'one\ntwo\n')
 })
 
-test('the performance script runs the calibrated diagnostic before one standard audit per mode', async t => {
+test('the performance script runs exactly one audit per mode', async t => {
   const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-performance-'))
 
   t.after(() => rm(cwd, { force: true, recursive: true }))
 
   const log = resolve(cwd, 'log')
 
-  await writeFile(resolve(cwd, 'pnpm'), `#!/bin/sh\necho "pnpm $*" >> "$LOG"\n`, { mode: 0o755 })
-  // The diagnostic fails for the site named in FAIL_SITE.
-  await writeFile(
-    resolve(cwd, 'node'),
-    `#!/bin/sh\necho "node $*" >> "$LOG"\n[ "$2" != "--site=$FAIL_SITE" ]\n`,
-    { mode: 0o755 }
-  )
+  await writeFile(resolve(cwd, 'pnpm'), `#!/bin/sh\necho "$*" >> "$LOG"\n`, { mode: 0o755 })
 
-  const audit = (args, failSite = '') => {
+  const audit = (...args) => {
     writeFileSync(log, '')
 
     const result = spawnSync('bash', ['scripts/pre-push-performance.sh', ...args], {
       cwd: root,
       encoding: 'utf8',
-      env: { ...process.env, FAIL_SITE: failSite, LOG: log, PATH: `${cwd}${delimiter}${process.env.PATH}` }
+      env: { ...process.env, LOG: log, PATH: `${cwd}${delimiter}${process.env.PATH}` }
     })
 
     return { ...result, calls: readFileSync(log, 'utf8').split('\n').filter(Boolean) }
   }
 
-  const diagnose = site => `node scripts/diagnose-mobile-performance.mjs --site=${site}`
+  assert.deepEqual(audit('docs').calls, ['run check:docs-performance'])
 
-  assert.deepEqual(audit(['docs']).calls, [diagnose('docs'), 'pnpm run check:docs-performance'])
-
-  // Turbo restores the Dots output from the workspace build when it is fresh, so no extra build runs.
-  assert.deepEqual(audit(['dots']).calls, [
-    'pnpm exec turbo run build --filter=@santi020k/lumen-dots-site',
-    diagnose('dots'),
-    'pnpm run check:dots-performance'
+  assert.deepEqual(audit('dots').calls, [
+    'exec turbo run build --filter=@santi020k/lumen-dots-site',
+    'run check:dots-performance'
   ])
 
-  // A calibrated miss fails the mode early with both rerun commands, and never counts as a pass.
-  for (const site of ['docs', 'dots']) {
-    const failed = audit([site], site)
-
-    assert.equal(failed.status, 1, site)
-
-    assert.ok(!failed.calls.some(call => call.startsWith('pnpm run check:')), site)
-
-    assert.ok(failed.stderr.includes(`Rerun the diagnostic: ${diagnose(site)}`), failed.stderr)
-
-    assert.ok(failed.stderr.includes(`Rerun this check: bash scripts/pre-push-performance.sh ${site}`), failed.stderr)
-  }
-
-  // A miss for the other site leaves this mode's standard audit in place.
-  assert.equal(audit(['docs'], 'dots').status, 0)
-
   for (const args of [[], ['unknown'], ['docs', 'dots'], ['']]) {
-    const rejected = audit(args)
+    const rejected = audit(...args)
 
     assert.equal(rejected.status, 2, args.join(' '))
 
