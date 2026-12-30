@@ -153,8 +153,8 @@ server. Dirty checkouts, standalone suites and deployment preparation keep separ
 
 After browser installation, the hook checks motion and route delivery first. The MCP smoke
 test, web coverage, interactions, framework and Figma checks, and accessibility and recipe
-tests each have a separate step. Use `quality ci plan` to find the number for
-`quality ci local --step N`. A retry of the same push can reuse the steps that passed.
+tests each run as a separate member of the platform schedule described below. A retry of the
+same push can reuse the steps and members that passed.
 
 Rust runs in three phases. The preflight checks formatting, shared code and advisories. Right
 after it, `bash scripts/pre-push-rust.sh lint` runs Clippy and the minimum Rust version checks,
@@ -163,11 +163,26 @@ tests, documentation, target checks, feature sizes and packaging. `crates` still
 then tests. A failed Cargo command prints its crate, script line, exit status and a
 `(cd … && cargo …)` command to rerun it, without the environment.
 
-The pre-push hook pairs the Rust tests with Node compatibility, then Android packages with
-Apple Watch tests. The final pair runs the Apple and Android device checks together using
-separate simulators and output directories. Each pair finishes before the next step. A
-failed member prints its exit status and the `bash …` command that reruns it, and the group
-ends with a summary naming every failed member. The helper in
+After the mobile audits, one platform schedule runs the Rust tests, Node compatibility, the web
+suites, the Apple consumer, Watch and device checks, the Android package and device checks, and
+the React Native captures. It runs up to three at a time on a machine with at least 12 cores and
+22 GiB of memory. Smaller machines run up to two, limited by available cores. The Apple and
+Android device checks start first, beside Node compatibility when capacity allows.
+[`scripts/lib/push-schedule.mjs`](scripts/lib/push-schedule.mjs) lists the same checks as
+`quality.yml` and keeps the following work separate.
+
+- Package builds and their readers run one at a time, so no check reads `dist` while another
+  rebuilds it. They wait for Node compatibility and are skipped when it fails.
+- Playwright clears `test-results/` when it starts. The schedule sets
+  `LUMEN_SCHEDULED_CAPTURES=1` for its members only, so their native and React Native captures
+  keep failure evidence under `.cache/native-captures/` and the browser suites may run beside
+  them. Standalone and GitHub runs keep `test-results/`.
+- The Android checks share Gradle outputs, the iPhone, iPad and Watch UI tests share the
+  simulators, and the Figma plugin checks share their outputs.
+
+A failed member prints its exit status, duration and the `bash …` command that reruns it. The
+summary lists each result and duration, including which checks were reused or skipped.
+Retry the push to rerun only the failed and skipped members. The helper in
 `scripts/lib/parallel-hooks.mjs` comes from Quality's `quality hooks parallel-helper`
 command. Lumen also keys the exact files excluded from source checks.
 

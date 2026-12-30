@@ -36,8 +36,20 @@ if [[ -n $selected_components && ! $selected_components =~ ^[a-z0-9-]+(,[a-z0-9-
   echo "LUMEN_CAPTURE_COMPONENTS must list catalog slugs separated by commas." >&2
   exit 2
 fi
-mkdir -p test-results
-root=$(mktemp -d "$PWD/test-results/$platform-captures.XXXXXXXX")
+# Standalone and GitHub runs keep evidence in test-results/, where CI uploads it. The local push
+# schedule runs browser suites beside the captures, and Playwright clears test-results/ when it
+# starts, so its members set LUMEN_SCHEDULED_CAPTURES=1 to use a fixed ignored root instead.
+parent=test-results
+case ${LUMEN_SCHEDULED_CAPTURES:-} in
+  '') ;;
+  1) parent=.cache/native-captures ;;
+  *)
+    echo "LUMEN_SCHEDULED_CAPTURES must be 1 or unset." >&2
+    exit 2
+    ;;
+esac
+mkdir -p "$parent"
+root=$(mktemp -d "$PWD/$parent/$platform-captures.XXXXXXXX")
 echo "Failure evidence stays in $root"
 # shellcheck source=scripts/native-capture-retry.sh
 source scripts/native-capture-retry.sh

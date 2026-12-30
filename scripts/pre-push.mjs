@@ -3,8 +3,8 @@ import { fstatSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 import { parallelChecks } from './lib/parallel-hooks.mjs'
-import { memberCommand, platformJobs, platformPlan } from './lib/push-schedule.mjs'
 import { runPushStep } from './lib/push-retry.mjs'
+import { memberCommand, platformJobs, platformPlan, scheduleEnvironment } from './lib/push-schedule.mjs'
 import { isValidated } from './lib/validation-stamp.mjs'
 
 export { memberCommand }
@@ -63,11 +63,11 @@ export function memberOutcome(member, code, signal, milliseconds) {
   }
 }
 
-function runMember(args) {
+function runMember(args, env) {
   process.stdout.write(`Starting ${memberCommand(args)}\n`)
   const started = Date.now()
   return new Promise((resolve, reject) => {
-    const child = spawn('bash', args, { stdio: ['ignore', 'inherit', 'inherit'] })
+    const child = spawn('bash', args, { env, stdio: ['ignore', 'inherit', 'inherit'] })
     child.once('error', reject)
     child.once('close', (code, signal) => {
       const { status, message } = memberOutcome(args, code, signal, Date.now() - started)
@@ -88,10 +88,17 @@ export function groupMembers(args) {
   return members
 }
 
-// `--parallel` runs two members side by side. `--sequential` runs them one at a time, for checks
-// that measure the machine, and still runs the second after the first fails. Either way each
-// member keeps its own retry record, so a retry reruns only the members that did not pass.
+// `--parallel` runs members two at a time. `--sequential` runs them one at a time, for checks
+// that measure the machine, and still runs the next after one fails. Either way each member
+// keeps its own retry record, so a retry reruns only the members that did not pass.
 export const groupJobs = { '--parallel': undefined, '--sequential': 1 }
+
+function memberState(entry) {
+  if (!entry) return 'skipped'
+  if (entry.status !== 0) return 'failed'
+  if (entry.ran) return 'passed'
+  return 'reused'
+}
 
 // One line per member, in quality.yml order, each ending with the command that reruns it. A member
 // without an entry never started because a prerequisite did not pass. A pass without a run was
@@ -102,7 +109,7 @@ export function groupSummary(members, report, milliseconds) {
     const command = memberCommand(member)
     const entry = report.get(command)
     const took = entry?.ran ? formatDuration(entry.milliseconds) : ''
-    const state = !entry ? 'skipped' : entry.status !== 0 ? 'failed' : entry.ran ? 'passed' : 'reused'
+    const state = memberState(entry)
     if (state === 'skipped' || state === 'failed') complete = false
     return `  ${state.padEnd(8)}${took.padEnd(9)}${command}`
   })
@@ -145,14 +152,16 @@ async function runGroup(members, jobs, options, runOne) {
 }
 
 // `--schedule` runs the platform checks named in scripts/lib/push-schedule.mjs with their
-// resources and prerequisites, up to three at a time.
-function group(mode, args) {
+// resources and prerequisites, up to three at a time. Only its members get scheduleEnvironment,
+// which keeps native capture roots out of test-results/. The retry key still reads the hook's own
+// environment, so the same check run directly or in the schedule keeps one record.
+export function group(mode, args, env = process.env) {
   const members = groupMembers(args)
-  if (mode !== '--schedule') return { members, jobs: groupJobs[mode], options: {} }
+  if (mode !== '--schedule') return { members, jobs: groupJobs[mode], options: {}, env }
   const options = platformPlan(members)
   const jobs = platformJobs()
   process.stdout.write(`Running ${members.length} platform checks, up to ${jobs} at a time.\n`)
-  return { members, jobs, options }
+  return { members, jobs, options, env: { ...env, ...scheduleEnvironment } }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -160,7 +169,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const validated = () => isValidated(process.cwd())
 
   if (args.length && (Object.hasOwn(groupJobs, args[0]) || args[0] === '--schedule')) {
-    const { members, jobs, options } = group(args[0], args.slice(1))
+    const { members, jobs, options, env } = group(args[0], args.slice(1))
     const record = pushRecord()
     process.exitCode = await runGroup(members, jobs, options, (member, started) =>
       runPushStep(
@@ -169,7 +178,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         process.env,
         () => {
           started()
-          return liveCheck(member, validated, () => runMember(member))
+          return liveCheck(member, validated, () => runMember(member, env))
         },
         record
       )

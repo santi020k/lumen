@@ -9,13 +9,18 @@ import test from 'node:test'
 import { isDeepStrictEqual } from 'node:util'
 
 import { captureShard } from '../.github/scripts/apple-capture-shard.mjs'
-import { pushKey } from './lib/parallel-hooks.mjs'
+import { parallelChecks, pushKey } from './lib/parallel-hooks.mjs'
 import { independentDirectories, runPushStep, sourceInputs } from './lib/push-retry.mjs'
+import { platformChecks, platformJobs, platformPlan, scheduleEnvironment } from './lib/push-schedule.mjs'
 import {
   coverageStep,
   coveredByValidation,
+  formatDuration,
+  group,
   groupJobs,
   groupMembers,
+  groupSummary,
+  liveCheck,
   memberCommand,
   memberOutcome,
   workspaceCommand
@@ -35,6 +40,9 @@ const containsSequence = (argv, sequence) =>
   argv.some((_, start) => sequence.every((value, offset) => argv[start + offset] === value))
 const sequenceIndex = sequence => steps.findIndex(step => containsSequence(step, sequence))
 const textIndex = text => steps.findIndex(step => step.some(value => value.includes(text)))
+const scheduleIndex = sequenceIndex(['node', 'scripts/pre-push.mjs', '--schedule'])
+const scheduled = scheduleIndex >= 0 ? groupMembers(steps[scheduleIndex].slice(3)) : []
+const scheduledIndex = member => scheduled.findIndex(other => isDeepStrictEqual(other, member))
 
 const validateStep = ['node', 'scripts/pre-push.mjs']
 const quickStep = ['sh', '-ec', 'pnpm run check:format && pnpm run lint:spell']
@@ -153,11 +161,29 @@ test('the push range is verified and live checks remain outside the retry cache'
     .filter(step => Object.hasOwn(groupJobs, step[2]))
     .map(step => [step[2], ...groupMembers(step.slice(3))])
   assert.deepEqual(groups, [
-    ['--sequential', ['scripts/pre-push-performance.sh', 'docs'], ['scripts/pre-push-performance.sh', 'dots']],
-    ['--parallel', ['scripts/pre-push-rust.sh', 'tests'], ['scripts/pre-push-web.sh', 'compatibility']],
-    ['--parallel', ['scripts/pre-push-android.sh', 'packages'], ['scripts/pre-push-apple.sh', 'watch']],
-    ['--parallel', ['scripts/pre-push-apple.sh', 'captures'], ['scripts/pre-push-android.sh', 'device']]
+    ['--sequential', ['scripts/pre-push-performance.sh', 'docs'], ['scripts/pre-push-performance.sh', 'dots']]
   ])
+
+  // Every platform check that the earlier pairs and single steps ran is a schedule member with
+  // the same arguments, so each keeps its retry record. The schedule is the last step.
+  assert.deepEqual(scheduled.map(memberCommand).sort(), [
+    'bash scripts/pre-push-android.sh device',
+    'bash scripts/pre-push-android.sh packages',
+    'bash scripts/pre-push-apple.sh captures',
+    'bash scripts/pre-push-apple.sh consumers',
+    'bash scripts/pre-push-apple.sh watch',
+    'bash scripts/pre-push-react-native.sh',
+    'bash scripts/pre-push-rust.sh tests',
+    ...['accessibility', 'compatibility', 'coverage', 'frameworks', 'interactions', 'mcp'].map(
+      mode => `bash scripts/pre-push-web.sh ${mode}`
+    )
+  ])
+
+  assert.equal(scheduleIndex, steps.length - 1)
+
+  for (const member of scheduled) {
+    assert.equal(stepIndex([...validateStep, ...member]), -1, `${member.join(' ')} runs only in the schedule`)
+  }
 
   assert.ok(stepIndex(['bash', 'scripts/pre-push-apple.sh', 'visual']) >= 0)
 
@@ -172,6 +198,9 @@ test('the push range is verified and live checks remain outside the retry cache'
   assert.ok(!steps[deployment].some(value => /performance|dots-site/u.test(value)))
 
   assert.equal(performance, deployment + 1)
+
+  // Lighthouse stays alone: the schedule starts only after both audits.
+  assert.equal(scheduleIndex, performance + 1)
 
   for (const mode of ['--parallel', '--sequential']) assert.ok(Object.hasOwn(groupJobs, mode), mode)
 
@@ -256,10 +285,12 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
   assert.ok(validate < sequenceIndex(['scripts/pre-push-apple.sh', 'visual']))
 
   // Rust lint reports right after the preflight, before Swift. The Rust tests
-  // stay paired with Node compatibility, after the workspace build.
+  // run in the platform schedule, after the workspace build.
   const preflight = stepIndex(['bash', 'scripts/pre-push-rust.sh', 'preflight'])
   const rustLint = stepIndex([...validateStep, 'scripts/pre-push-rust.sh', 'lint'])
-  const rustTests = sequenceIndex(['--parallel', 'scripts/pre-push-rust.sh', 'tests'])
+  const rustTests = sequenceIndex(['--and', 'scripts/pre-push-rust.sh', 'tests'])
+
+  assert.equal(rustTests, scheduleIndex)
 
   assert.equal(rustLint, preflight + 1)
 
@@ -618,11 +649,11 @@ test('an Android lane captures one appearance and narrows only to known catalog 
   // Record the requested components per appearance and leave one capture to move.
   await writeFile(
     resolve(cwd, playground, 'capture-component-screenshots.sh'),
-    '#!/bin/sh\nout="$1"; shift\nmkdir -p "$out/phone"\n: > "$out/phone/fixture.png"\nprintf "%s\\n" "$@" > "dark-$LUMEN_CAPTURE_DARK"\n',
+    '#!/bin/sh\nout="$1"; shift\nmkdir -p "$out/phone"\n: > "$out/phone/fixture.png"\nprintf "%s\\n" "$@" > "dark-$LUMEN_CAPTURE_DARK"\necho "$out" >> outputs\n',
     { mode: 0o755 }
   )
   await writeFile(resolve(cwd, 'pnpm'), '#!/bin/sh\necho "$*" >> compare\n', { mode: 0o755 })
-  const run = (args, components = '') =>
+  const run = (args, components, scheduled) =>
     spawnSync('bash', [script, ...args], {
       cwd,
       encoding: 'utf8',
@@ -630,6 +661,7 @@ test('an Android lane captures one appearance and narrows only to known catalog 
         ...process.env,
         QUALITY_HOOK: '',
         LUMEN_CAPTURE_COMPONENTS: components,
+        LUMEN_SCHEDULED_CAPTURES: scheduled,
         PATH: `${cwd}${delimiter}${process.env.PATH}`
       }
     })
@@ -672,6 +704,31 @@ test('an Android lane captures one appearance and narrows only to known catalog 
   await reset()
   assert.equal(run(['android']).status, 0)
   assert.equal(readFileSync(resolve(cwd, 'compare'), 'utf8').trim().split('\n').length, 2)
+
+  // Standalone and GitHub runs keep the uploaded test-results/ root. Only the push schedule's
+  // fixed flag moves it beside other ignored caches, and any other value is rejected.
+  await rm(resolve(cwd, 'outputs'), { force: true })
+  assert.equal(run(['android', 'light'], '', '1').status, 0)
+  for (const value of ['0', 'yes', '../elsewhere', '/tmp'])
+    assert.equal(run(['android', 'light'], '', value).status, 2, value)
+  const outputs = () => readFileSync(resolve(cwd, 'outputs'), 'utf8').trim().split('\n')
+  assert.equal(outputs().length, 1)
+  assert.match(outputs()[0], /\/\.cache\/native-captures\/android-captures\.[A-Za-z0-9]{8}$/u)
+  await rm(resolve(cwd, 'outputs'))
+  assert.equal(run(['android', 'light']).status, 0)
+  assert.match(outputs()[0], /\/test-results\/android-captures\.[A-Za-z0-9]{8}$/u)
+
+  // The Apple, Android and React Native checks reach this script with the inherited flag intact.
+  for (const path of [
+    'scripts/pre-push-apple.sh',
+    'scripts/pre-push-android.sh',
+    'scripts/pre-push-react-native.sh',
+    'apps/playground-apple/ci_scripts/run-native-checks.sh'
+  ]) {
+    const source = read(path)
+    assert.ok(source.includes('scripts/verify-phone-captures.sh'), path)
+    assert.doesNotMatch(source, /LUMEN_SCHEDULED_CAPTURES|env -i/u, path)
+  }
 })
 
 test('only reviewed source checks can reuse passes across revisions', () => {
@@ -1200,7 +1257,7 @@ test('only the coverage step of a validated clean tree reuses the coverage that 
 
   assert.deepEqual(coverageStep, ['scripts/pre-push-web.sh', 'coverage'])
 
-  assert.ok(stepIndex([...validateStep, ...coverageStep]) >= 0)
+  assert.ok(scheduledIndex(coverageStep) >= 0)
 
   assert.equal(coveredByValidation(coverageStep, validated(true)), true)
 
@@ -1217,6 +1274,28 @@ test('only the coverage step of a validated clean tree reuses the coverage that 
     assert.equal(coveredByValidation(args, validated(true)), false, args.join(' '))
 
   assert.deepEqual(asked, [true, false])
+
+  // Steps and schedule members take the same path: only validated coverage skips the live run.
+  const executed = []
+  const execute = args => () => {
+    executed.push(args.join(' '))
+
+    return 7
+  }
+
+  assert.equal(
+    liveCheck(coverageStep, () => true, execute(coverageStep)),
+    0
+  )
+  assert.equal(
+    liveCheck(coverageStep, () => false, execute(coverageStep)),
+    7
+  )
+  assert.equal(
+    liveCheck(['scripts/pre-push-web.sh', 'mcp'], () => true, execute(['mcp'])),
+    7
+  )
+  assert.deepEqual(executed, [coverageStep.join(' '), 'mcp'])
 
   // Validation runs the same coverage script the step runs, inside the stamped chain.
   assert.ok(scripts['validate:repo'].split(' && ').includes('pnpm run test:validate'))
@@ -1247,18 +1326,58 @@ test('a failed parallel member reports its exit status and a direct rerun comman
   assert.equal(signalled.status, 1)
 
   assert.ok(signalled.message.includes('with signal SIGTERM.'))
+
+  // A timed member reports how long it took.
+  assert.deepEqual(memberOutcome(member, 0, null, 125_000), {
+    status: 0,
+    message: 'Passed bash scripts/pre-push-rust.sh tests in 2m 05s\n'
+  })
+
+  assert.equal(
+    memberOutcome(member, 9, null, 45_000).message,
+    'Failed bash scripts/pre-push-rust.sh tests with exit status 9 after 45s.\nReproduce: bash scripts/pre-push-rust.sh tests\n'
+  )
+
+  assert.deepEqual([0, 59_400, 59_600, 31 * 60_000 + 2000].map(formatDuration), ['0s', '59s', '1m 00s', '31m 02s'])
 })
 
-test('each web suite is a retryable step and the legacy run still covers all of them', async t => {
-  const webStep = mode => stepIndex(['node', 'scripts/pre-push.mjs', 'scripts/pre-push-web.sh', mode])
-  const indexes = webModes.map(webStep)
+test('the group summary lists every member with its state, duration and rerun command', () => {
+  const members = [['one.sh'], ['two.sh'], ['three.sh'], ['four.sh']]
+  const report = new Map([
+    ['bash one.sh', { ran: true, status: 0, milliseconds: 61_000 }],
+    ['bash two.sh', { ran: false, status: 0, milliseconds: 5 }],
+    ['bash three.sh', { ran: true, status: 4, milliseconds: 3000 }]
+  ])
 
-  for (const [index, mode] of webModes.entries()) assert.ok(indexes[index] >= 0, mode)
+  assert.equal(
+    groupSummary(members, report, 62_000),
+    [
+      'Checks finished in 1m 02s:',
+      '  passed  1m 01s   bash one.sh',
+      '  reused           bash two.sh',
+      '  failed  3s       bash three.sh',
+      '  skipped          bash four.sh',
+      'Retry the same push to rerun only the failed and skipped checks.',
+      'A verified clean push reuses these passes for four hours.',
+      ''
+    ].join('\n')
+  )
+
+  const passed = new Map(members.map(member => [memberCommand(member), { ran: true, status: 0, milliseconds: 0 }]))
+
+  assert.doesNotMatch(groupSummary(members, passed, 0), /Retry/u)
+})
+
+test('each web suite is a retryable step or schedule member and the legacy run still covers all of them', async t => {
+  const webStep = mode => stepIndex(['node', 'scripts/pre-push.mjs', 'scripts/pre-push-web.sh', mode])
+  const members = webModes.slice(1).map(mode => scheduledIndex(['scripts/pre-push-web.sh', mode]))
+
+  for (const [index, mode] of webModes.slice(1).entries()) assert.ok(members[index] >= 0, mode)
 
   assert.deepEqual(
-    [...indexes].sort((a, b) => a - b),
-    indexes,
-    'web suites run in the documented order'
+    [...members].sort((a, b) => a - b),
+    members,
+    'scheduled web suites keep the documented order'
   )
 
   // Motion reports right after the browsers are ready, before the other costly gates.
@@ -1393,7 +1512,237 @@ test('a failed parallel member blocks the hook and its sibling finishes', async 
   )
   assert.equal(result.status, 23, result.stderr)
   assert.equal(readFileSync(resolve(cwd, 'result'), 'utf8').trim(), 'done')
-  assert.ok(result.stderr.includes('Failed bash one.sh with exit status 23.\nReproduce: bash one.sh\n'), result.stderr)
-  assert.ok(result.stdout.includes('Passed bash two.sh'), result.stdout)
+  assert.match(result.stderr, /Failed bash one\.sh with exit status 23 after \d+s\.\nReproduce: bash one\.sh\n/u)
+  assert.match(result.stdout, /Passed bash two\.sh in \d+s\n/u)
   assert.ok(result.stderr.endsWith('Failed parallel checks: bash one.sh (exit 23)\n'), result.stderr)
+  assert.match(
+    result.stdout,
+    /Checks finished in \d+s:\n {2}failed {2}\d+s +bash one\.sh\n {2}passed {2}\d+s +bash two\.sh\n/u
+  )
+})
+
+// Schedule properties, checked with the policy that the hook uses.
+const holds = Object.fromEntries(platformChecks.map(check => [memberCommand(check.member), check.resources ?? []]))
+const conflict = (left, right) => holds[left].some(resource => holds[right].includes(resource))
+const webMember = mode => `bash scripts/pre-push-web.sh ${mode}`
+const browserSuites = ['interactions', 'frameworks', 'accessibility'].map(webMember)
+const workspaceMembers = [
+  ...['compatibility', 'mcp', 'coverage'].map(webMember),
+  ...browserSuites,
+  'bash scripts/pre-push-apple.sh consumers',
+  'bash scripts/pre-push-android.sh packages',
+  'bash scripts/pre-push-react-native.sh'
+]
+const captures = 'bash scripts/pre-push-apple.sh captures'
+const device = 'bash scripts/pre-push-android.sh device'
+const compatibility = webMember('compatibility')
+
+test('the platform schedule lists exactly the hook members and fails closed on any difference', async t => {
+  assert.doesNotThrow(() => platformPlan(scheduled))
+
+  assert.deepEqual(scheduled.map(memberCommand).sort(), Object.keys(holds).sort())
+
+  for (const members of [
+    scheduled.slice(1),
+    [...scheduled, ['scripts/pre-push-web.sh', 'extra']],
+    [...scheduled, scheduled[0]],
+    scheduled.map(member => (member[1] === 'tests' ? [...member, 'extra'] : member))
+  ])
+    assert.throws(() => platformPlan(members), /list different checks/u)
+
+  // The hook rejects a mismatched schedule before any member starts.
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-schedule-'))
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+  await writeFile(resolve(cwd, 'one.sh'), 'echo ran > ran\n')
+  const result = spawnSync(
+    process.execPath,
+    [resolve(root, 'scripts/pre-push.mjs'), '--schedule', 'one.sh', '--and', 'one.sh'],
+    { cwd, encoding: 'utf8' }
+  )
+
+  assert.notEqual(result.status, 0)
+  assert.match(result.stderr, /list different checks/u)
+  assert.throws(() => readFileSync(resolve(cwd, 'ran')))
+})
+
+test('scheduled checks that share builds, devices or output directories never overlap', () => {
+  const resources = new Set(Object.values(holds).flat())
+
+  assert.deepEqual([...resources].sort(), ['figma', 'gradle', 'simulator', 'workspace'])
+
+  // A resource held by a single check would exclude nothing, which hides a typo.
+  for (const resource of resources)
+    assert.ok(Object.values(holds).filter(list => list.includes(resource)).length > 1, resource)
+
+  // Package builds and their readers run one at a time. This also keeps the React Native check,
+  // which still writes under test-results/, away from the browser suites that clear it.
+  for (const [index, left] of workspaceMembers.entries())
+    for (const right of workspaceMembers.slice(index + 1)) assert.ok(conflict(left, right), `${left} | ${right}`)
+
+  // Scheduled captures keep their roots in .cache/native-captures/, so the browser suites may run
+  // beside the device checks.
+  for (const suite of browserSuites)
+    for (const other of [captures, device]) assert.ok(!conflict(suite, other), `${suite} | ${other}`)
+
+  for (const [left, right] of [
+    [device, 'bash scripts/pre-push-android.sh packages'],
+    [captures, 'bash scripts/pre-push-apple.sh watch']
+  ])
+    assert.ok(conflict(left, right), `${left} | ${right}`)
+
+  for (const member of [
+    webMember('frameworks'),
+    'bash scripts/pre-push-apple.sh consumers',
+    'bash scripts/pre-push-android.sh packages'
+  ])
+    assert.ok(holds[member].includes('figma'), member)
+
+  // Separate simulators, emulators, build directories and capture roots may overlap.
+  for (const [left, right] of [
+    [captures, device],
+    [captures, compatibility],
+    [device, compatibility],
+    [captures, 'bash scripts/pre-push-react-native.sh'],
+    [device, 'bash scripts/pre-push-react-native.sh'],
+    ['bash scripts/pre-push-apple.sh watch', webMember('accessibility')]
+  ])
+    assert.ok(!conflict(left, right), `${left} | ${right}`)
+
+  assert.deepEqual(holds['bash scripts/pre-push-rust.sh tests'], [])
+})
+
+test('only schedule members get the fixed capture root flag', t => {
+  t.mock.method(process.stdout, 'write', () => true)
+  const args = scheduled.flatMap((member, index) => (index ? ['--and', ...member] : member))
+  const env = { PATH: '/bin', LUMEN_PLAYWRIGHT_WORKERS: '2' }
+
+  assert.deepEqual(scheduleEnvironment, { LUMEN_SCHEDULED_CAPTURES: '1' })
+  assert.deepEqual(group('--schedule', args, env).env, { ...env, LUMEN_SCHEDULED_CAPTURES: '1' })
+  assert.deepEqual(env, { PATH: '/bin', LUMEN_PLAYWRIGHT_WORKERS: '2' }, 'the hook environment is unchanged')
+
+  for (const mode of ['--parallel', '--sequential'])
+    assert.equal(group(mode, ['one.sh', '--and', 'two.sh'], env).env, env, mode)
+})
+
+test('only the readers of the rebuilt packages wait for compatibility', () => {
+  const plan = platformPlan(scheduled)
+
+  for (const member of scheduled) {
+    const command = memberCommand(member)
+    const needs = plan.needs(member) ?? []
+
+    if (workspaceMembers.includes(command) && command !== compatibility)
+      assert.deepEqual(needs, [compatibility], command)
+    else assert.deepEqual(needs, [], command)
+  }
+})
+
+test('the platform schedule runs at most three checks and two on smaller machines', () => {
+  const GiB = 1024 ** 3
+
+  for (const [cores, memory, jobs] of [
+    [15, 24 * GiB, 3],
+    [64, 256 * GiB, 3],
+    [11, 64 * GiB, 2],
+    [15, 16 * GiB, 2],
+    [2, 4 * GiB, 2],
+    [1, 4 * GiB, 1]
+  ])
+    assert.equal(platformJobs(cores, memory), jobs, `${cores} cores, ${memory / GiB} GiB`)
+})
+
+// Runs the schedule on a virtual clock where each check takes its estimate in minutes.
+async function simulate({ jobs = 3, fail = [] } = {}) {
+  const plan = platformPlan(scheduled)
+  const timers = []
+  const runs = new Map()
+  const running = new Set()
+  const problems = []
+  let now = 0
+  let peak = 0
+  const run = member =>
+    new Promise(resolve => {
+      const name = memberCommand(member)
+      for (const other of running) if (conflict(name, other)) problems.push(`${name} overlapped ${other}`)
+      for (const need of plan.needs(member) ?? [])
+        if (runs.get(need)?.status !== 0) problems.push(`${name} started before ${need} passed`)
+      const entry = { start: now }
+      runs.set(name, entry)
+      running.add(name)
+      peak = Math.max(peak, running.size)
+      timers.push({
+        at: now + plan.estimate(member),
+        finish: () => {
+          running.delete(name)
+          entry.end = now
+          entry.status = fail.includes(name) ? 1 : 0
+          resolve(entry.status)
+        }
+      })
+    })
+  let finished = false
+  const result = parallelChecks(scheduled, run, jobs, plan).finally(() => {
+    finished = true
+  })
+
+  while (!finished) {
+    // Let the helper start every check that the last finish released.
+    await new Promise(setImmediate)
+    if (finished) break
+    timers.sort((left, right) => left.at - right.at)
+    const next = timers.shift()
+    assert.ok(next, 'the schedule stalled')
+    now = next.at
+    next.finish()
+  }
+
+  return { status: await result, runs, problems, peak, minutes: now }
+}
+
+test('the platform schedule starts both device checks first and finishes well before the old order', async () => {
+  const { status, runs, problems, peak, minutes } = await simulate()
+
+  assert.equal(status, 0)
+  assert.deepEqual(problems, [])
+  assert.equal(peak, 3)
+  assert.deepEqual([...runs.keys()].sort(), Object.keys(holds).sort(), 'every check runs once')
+  assert.equal(runs.get(captures).start, 0)
+  assert.equal(runs.get(device).start, 0)
+  assert.equal(runs.get(compatibility).start, 0)
+
+  // The earlier pairs and single steps took 68.5 minutes with these estimates. Leave room
+  // for the device checks and their dependents while keeping the workspace busy.
+  assert.ok(minutes <= 40, `${minutes} minutes`)
+  assert.ok(runs.get(webMember('accessibility')).start < runs.get(captures).end, 'browser suites overlap captures')
+
+  for (const jobs of [1, 2]) {
+    const smaller = await simulate({ jobs })
+
+    assert.equal(smaller.status, 0)
+    assert.deepEqual(smaller.problems, [], `${jobs} jobs`)
+    assert.ok(smaller.peak <= jobs)
+    assert.equal(smaller.runs.size, scheduled.length)
+  }
+})
+
+test('a failed compatibility build skips only its readers and a failed device check skips nothing', async () => {
+  const failed = await simulate({ fail: [compatibility] })
+
+  assert.equal(failed.status, 1)
+  assert.deepEqual(failed.problems, [])
+  assert.deepEqual(
+    [...failed.runs.keys()].sort(),
+    [
+      device,
+      captures,
+      'bash scripts/pre-push-apple.sh watch',
+      'bash scripts/pre-push-rust.sh tests',
+      compatibility
+    ].sort()
+  )
+
+  const capture = await simulate({ fail: [captures] })
+
+  assert.equal(capture.status, 1)
+  assert.equal(capture.runs.size, scheduled.length)
 })
