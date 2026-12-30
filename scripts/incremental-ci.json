@@ -51,7 +51,10 @@
     "scripts/incremental-*.json",
     "CONTRIBUTING.md",
     "docs/import-and-icon-performance.md",
-    "docs/playgrounds.md"
+    "docs/playgrounds.md",
+    "packages/core/src/data-grid-edit.test.ts",
+    "packages/core/src/filter-builder.test.ts",
+    "scripts/consumer-records-browser.mjs"
   ],
   "jobs": {
     "native-android": {
@@ -135,6 +138,8 @@
         "packages/templates/**",
         "packages/icons-brand/**",
         "examples/astro-starter/**",
+        "packages/core/src/data-grid-edit.ts",
+        "packages/core/src/filter-builder.ts",
         "tests/a11y/focus-navigation.ts",
         "tests/a11y/open-preview.ts",
         "tests/a11y/chart-activation.ts",
@@ -153,7 +158,9 @@
         "apps/docs/scripts/frame-stability.mjs",
         "apps/docs/src/data/native-component-captures.json",
         "apps/docs/src/data/native-components.ts",
-        "apps/docs/src/data/arkui-components.generated.ts"
+        "apps/docs/src/data/arkui-components.generated.ts",
+        "packages/core/src/data-grid-edit.ts",
+        "packages/core/src/filter-builder.ts"
       ]
     },
     "mcp-node-20": {
@@ -186,7 +193,9 @@
         "apps/docs/src/data/arkui-components.generated.ts",
         "apps/docs/src/data/native-components.ts",
         "apps/playground-harmony/README.md",
-        "docs/harmonyos.md"
+        "docs/harmonyos.md",
+        "packages/core/src/data-grid-edit.ts",
+        "packages/core/src/filter-builder.ts"
       ]
     },
     "mcp-evaluation": {
@@ -224,7 +233,9 @@
         "apps/docs/src/data/arkui-components.generated.ts",
         "apps/docs/src/data/native-components.ts",
         "apps/playground-harmony/README.md",
-        "docs/harmonyos.md"
+        "docs/harmonyos.md",
+        "packages/core/src/data-grid-edit.ts",
+        "packages/core/src/filter-builder.ts"
       ]
     },
     "accessibility": {
@@ -264,6 +275,8 @@
         "packages/templates/**",
         "packages/icons-brand/**",
         "examples/astro-starter/**",
+        "packages/core/src/data-grid-edit.ts",
+        "packages/core/src/filter-builder.ts",
         "tests/a11y/**",
         "tests/motion/playground-controls.ts",
         "playwright.a11y.config.ts"

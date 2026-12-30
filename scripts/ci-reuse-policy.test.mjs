@@ -561,6 +561,43 @@ test('PR 158 starter and gallery fixes reuse unaffected results after a long loc
   assert.deepEqual(await jobs(['scripts/apple-toolchain.mjs'], ref, '', { config: figma }), ['apple-exports'])
 })
 
+test('a records follow-up reruns web, MCP and React Native consumers but keeps GPUI results', async () => {
+  const ref = 'release/v7.2.0'
+  const sources = ['packages/core/src/data-grid-edit.ts', 'packages/core/src/filter-builder.ts']
+  const unitTests = ['packages/core/src/data-grid-edit.test.ts', 'packages/core/src/filter-builder.test.ts']
+  const docs = [
+    'apps/docs/src/components/DeferredDots.astro',
+    'apps/docs/src/layouts/BaseLayout.astro',
+    'apps/docs/src/pages/dots.astro',
+    'apps/docs/src/pages/docs/dots.astro',
+    'apps/docs/src/pages/registry/lumen-7-contract.json.ts'
+  ]
+  const paths = [
+    ...sources,
+    ...unitTests,
+    'scripts/consumer-records-browser.mjs',
+    'apps/dots/src/lib/scene-flight.ts',
+    'packages/lumen/templates/react/operational-records/src/lumen/records-workspace.tsx',
+    ...docs
+  ]
+  assert.deepEqual(await jobs(paths, ref, '', { config: dioxus }), [])
+  assert.deepEqual(await jobs([...paths, 'packages/core/src/index.ts'], ref, '', { config: dioxus }), [
+    'compatibility',
+    'renderers'
+  ])
+  const consumers = ['accessibility', 'browser-contracts', 'mcp-evaluation', 'mcp-node-20', 'react-native-captures']
+
+  assert.deepEqual(await jobs(paths, ref), consumers)
+  // React Native imports the core root entry, so Metro bundles both modules into the captured app.
+  for (const path of sources) assert.deepEqual(await jobs([path], ref), consumers, path)
+  // Unit tests and the packed consumer check run in the always-on build job.
+  assert.deepEqual(await jobs([...unitTests, 'scripts/consumer-records-browser.mjs'], ref), [])
+  for (const path of docs) assert.deepEqual(await jobs([path], ref), ['accessibility', 'browser-contracts'], path)
+  assert.deepEqual(await jobs(paths, ref, '', { config: gpui }), [])
+  assert.deepEqual(await jobs([...paths, 'packages/core/src/index.ts'], ref), all)
+  assert.deepEqual(await jobs(paths, ref, 'GPUI example (showcase)', { config: gpui }), ['examples'])
+})
+
 test('suite edits rerun the lanes that execute them', async () => {
   const lanes = async path => {
     const plan = await jobs([path], 'feat/test', '', { details: true })

@@ -23,13 +23,17 @@
     "icons/**",
     "tokens/**",
     "packages/dioxus/**",
-    "packages/core/**",
     "packages/icons-brand/**",
     "packages/elements/**",
     "graphics/**",
     "registry/**"
   ],
   "ignore": [
+    "packages/core/src/data-grid-edit.ts",
+    "packages/core/src/data-grid-edit.test.ts",
+    "packages/core/src/filter-builder.ts",
+    "packages/core/src/filter-builder.test.ts",
+    "scripts/consumer-records-browser.mjs",
     "docs/**",
     ".changeset/*.md",
     "apps/docs/src/pages/**",
