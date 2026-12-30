@@ -17,6 +17,7 @@ const policy = name => {
 }
 const ci = policy('ci')
 const apple = policy('apple')
+const performancePolicy = policy('performance')
 const gpui = policy('gpui-theme')
 const dioxus = policy('dioxus')
 const figma = policy('figma-plugin')
@@ -428,7 +429,7 @@ test('live PR links cannot replace the event base or the job head', async () => 
   ])
     assert.deepEqual(await jobs([], 'feat/example', '', { prior, olderSuccess: true }), all)
   assert.deepEqual(await jobs([], 'feat/example', '', { prior: { pull_requests: [] } }), all)
-  for (const config of [ci, apple, dioxus, gpui, figma]) {
+  for (const config of [ci, apple, dioxus, gpui, figma, performancePolicy]) {
     assert.equal(config.baseFromRunName, true)
     const source = readFileSync(new URL(`../.github/workflows/${config.workflow}`, import.meta.url), 'utf8')
     assert.ok(
@@ -718,4 +719,21 @@ test('MCP evaluation requires a successful workspace step on its own matching re
   assert.equal(await run([], { missingStep: workspace }), true)
   assert.equal(await run([], { stepResults: { [workspace]: 'skipped' } }), true)
   assert.equal(await run([], { stepResults: { [workspace]: 'failure' }, olderSuccess: true }), true)
+})
+
+test('mobile retries need an actual passing measurement for each unchanged site', async () => {
+  const sites = async (paths, options = {}) => {
+    const result = await jobs(paths, 'feat/mobile', '', { config: performancePolicy, details: true, ...options })
+    return Object.entries(result.steps.budgets)
+      .filter(([, steps]) => steps.measured)
+      .map(([site]) => site)
+      .sort()
+  }
+  assert.deepEqual(await sites([]), [])
+  assert.deepEqual(await sites(['apps/dots/src/pages/showcase.astro']), ['dots'])
+  assert.deepEqual(await sites(['examples/astro-starter/src/index.ts']), ['docs'])
+  assert.deepEqual(await sites(['apps/docs/src/components/DotStudio.astro']), ['docs', 'dots'])
+  assert.deepEqual(await sites([], { missingStep: 'Mobile budgets (docs)' }), ['docs'])
+  assert.deepEqual(await sites([], { stepResults: { 'Mobile budgets (dots)': 'failure' } }), ['dots'])
+  assert.deepEqual(await sites([], { labels: ['ci:full'] }), ['docs', 'dots'])
 })

@@ -1280,15 +1280,15 @@ for name in $MOCK_FETCHED; do printf deb > "$LUMEN_APT_ARCHIVES/$name"; done
   }
 })
 
-test('shared Quality actions use the published immutable v5.1.0 revision', async () => {
+test('shared Quality actions use the published immutable v5.3.0 revision', async () => {
   for (const name of await readdir(resolve(repositoryRoot, '.github/workflows'))) {
     if (!name.endsWith('.yml')) continue
 
     const workflow = await readRepositoryFile(`.github/workflows/${name}`)
 
     for (const reference of workflow.matchAll(/santi020k\/quality[^\s]*@([a-f0-9]+|v[0-9.]+)( # v[0-9.]+)?/gu)) {
-      assert.equal(reference[1], 'beb2498b9d447eb992ceb3f96f4f919037ec32e9', name)
-      assert.equal(reference[2], ' # v5.1.0', name)
+      assert.equal(reference[1], 'f453f04baa50a91d6ba47a37ff853fc64fe1c82a', name)
+      assert.equal(reference[2], ' # v5.3.0', name)
     }
   }
 })
@@ -1298,7 +1298,7 @@ test('workflows install the Quality release that .quality-version pins', async (
   const workflow = await readRepositoryFile('.github/workflows/ci.yml')
   const step = workflow.split('uses: santi020k/quality/actions/setup-quality@')[1]?.split('\n      - ')[0]
 
-  assert.equal(pinned, '5.1.0')
+  assert.equal(pinned, '5.3.0')
   assert.ok(step)
   assert.ok(step.includes(`# v${pinned}`))
   // Omitting version and version-file selects .quality-version from the checkout.
@@ -1629,11 +1629,17 @@ test('mobile budgets run independently and the lighthouse gate requires both sit
   const [matrix, gate] = performance.split('\n  lighthouse:\n')
 
   assert.match(matrix, /fail-fast: false\s+matrix:\s+site: \[docs, dots\]/u)
-  assert.match(matrix, /if: matrix\.site == 'docs'\s+run: pnpm run docs:build/u)
-  assert.match(matrix, /if: matrix\.site == 'docs'\s+run: pnpm run check:docs-performance/u)
   assert.match(
     matrix,
-    /if: matrix\.site == 'dots'\s+run: \|\s+pnpm exec turbo run build --filter=@santi020k\/lumen-dots-site\s+pnpm run check:dots-performance/u
+    /if: needs\.plan\.outputs\[matrix\.site\] == 'true' && matrix\.site == 'docs'\s+run: pnpm run docs:build/u
+  )
+  assert.match(
+    matrix,
+    /if: needs\.plan\.outputs\[matrix\.site\] == 'true' && matrix\.site == 'docs'\s+run: pnpm run check:docs-performance/u
+  )
+  assert.match(
+    matrix,
+    /if: needs\.plan\.outputs\[matrix\.site\] == 'true' && matrix\.site == 'dots'\s+run: \|\s+pnpm exec turbo run build --filter=@santi020k\/lumen-dots-site\s+pnpm run check:dots-performance/u
   )
   assert.ok(matrix.includes(`name: \${{ matrix.site }}-lighthouse-\${{ github.run_attempt }}`))
   assert.match(gate, /needs: budgets\s+if: always\(\)/u)

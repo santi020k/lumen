@@ -12,6 +12,7 @@ import {
   classifyCanaryPaths,
   classifyChangedNpmPackages,
   classifyCiPaths,
+  classifyPerformancePaths,
   defersAppleChecks,
   isCiPullRequest,
   requiresFullAppleChecks
@@ -1041,4 +1042,32 @@ test('isolated Swift implementations select their documented consumers and share
     assert.equal(implementationSlugs([carousel, shared]), '')
   }
   assert.equal(classifyApplePaths(['apps/docs/scripts/capture-stable-frame.mjs']).captures, true)
+})
+
+test('mobile scopes narrow only changes owned by one site', () => {
+  const docs = 'apps/docs/src/pages/guides/example.astro'
+  const dots = 'apps/dots/src/pages/showcase.astro'
+  assert.deepEqual(classifyPerformancePaths([docs, 'examples/astro-starter/src/app.ts']), { docs: true, dots: false })
+  assert.deepEqual(classifyPerformancePaths([dots]), { docs: false, dots: true })
+  for (const paths of [
+    [],
+    [docs, dots],
+    ['apps/docs/src/pages/dots/embed.astro'],
+    ['apps/dots/src/components/StudioRedirect.astro'],
+    ['packages/core/src/index.ts'],
+    ['unknown']
+  ])
+    assert.deepEqual(classifyPerformancePaths(paths), { docs: true, dots: true })
+})
+
+test('phone playground changes keep the package build without activating VoiceOver on watchOS', async () => {
+  const { appleFeedback } = await import('./apple-feedback.mjs')
+  const phone = 'apps/playground-apple/Sources/LumenApplePlayground/Home.swift'
+  assert.deepEqual(appleFeedback([phone]), { 'swift-tests': '["swift-package"]' })
+  for (const shared of [
+    'Package.swift',
+    'packages/swift/Sources/LumenUI/Button.swift',
+    'apps/playground-apple/Sources/LumenWatchPlayground/App.swift'
+  ])
+    assert.deepEqual(appleFeedback([phone, shared]), {})
 })

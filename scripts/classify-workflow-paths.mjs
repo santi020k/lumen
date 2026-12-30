@@ -467,6 +467,17 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
   }
 }
 
+// Dots imports docs components, routes and assets. Docs imports the Dots Studio redirect.
+// Narrow only paths owned by one site. New or shared paths require both measurements.
+export function classifyPerformancePaths(paths) {
+  const docsOnly = /^(?:examples\/astro-starter\/|apps\/docs\/src\/pages\/(?:docs|guides|starters)\/)/u
+  const dotsOnly = /^apps\/dots\/(?:src\/(?:pages|data|lib)\/|public\/)/u
+  return {
+    docs: !paths.length || !paths.every(path => dotsOnly.test(path)),
+    dots: !paths.length || !paths.every(path => docsOnly.test(path))
+  }
+}
+
 const parseArguments = arguments_ => {
   const [workflow, ...rest] = arguments_
   const values = new Map()
@@ -481,7 +492,7 @@ const parseArguments = arguments_ => {
 const runCli = async () => {
   const { values, workflow } = parseArguments(process.argv.slice(2))
 
-  assert.ok(['ci', 'canary', 'apple'].includes(workflow), 'Expected workflow to be ci, canary or apple')
+  assert.ok(['ci', 'canary', 'apple', 'performance'].includes(workflow), 'Unexpected workflow')
 
   const base = values.get('--base')
   const head = values.get('--head')
@@ -519,6 +530,8 @@ const runCli = async () => {
       const { appleFeedback } = await import('./apple-feedback.mjs')
       Object.assign(classification, appleFeedback(paths, base, head))
     }
+  } else if (workflow === 'performance') {
+    classification = classifyPerformancePaths(paths)
   } else if (workflow === 'ci') {
     classification = classifyCiPaths(paths, { releasePullRequest: process.env.IS_RELEASE_PR === 'true' })
   } else {

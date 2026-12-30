@@ -65,6 +65,12 @@ export function implementationSlugs(paths) {
 
 export function appleFeedback(paths, base, head) {
   const implementation = implementationSlugs(paths)
+  // LumenWatchPlayground links the Swift packages, but never the phone playground target.
+  // Keep the package build and phone captures for phone-only implementation edits.
+  const phoneOnly =
+    paths.length > 0 && paths.every(path => path.startsWith('apps/playground-apple/Sources/LumenApplePlayground/'))
+  if (phoneOnly)
+    return { 'swift-tests': '["swift-package"]', ...(implementation ? { components: implementation } : {}) }
   if (implementation) return { components: implementation }
   if (!paths.length || !paths.every(path => reference.test(path) || path === manifest)) return testScope(paths)
   try {

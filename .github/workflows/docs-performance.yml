@@ -1,5 +1,9 @@
 name: Docs Performance
 
+run-name: >-
+  Check mobile budgets ·
+  ${{ github.event_name == 'pull_request' && format('PR #{0} · base {1}', github.event.pull_request.number, github.event.pull_request.base.sha) || github.ref_name }}
+
 on:
   pull_request:
     branches: [main]
@@ -10,7 +14,12 @@ on:
       - "examples/astro-starter/**"
       - "packages/astro/**"
       - "packages/core/**"
-      - "packages/lumen/styles.css"
+      - "packages/lumen/**"
+      - "scripts/incremental-performance.json"
+      - "scripts/classify-workflow-paths.mjs"
+      - ".github/actions/setup-playwright/**"
+      - ".quality-version"
+      - "turbo.json"
       - "scripts/check-docs-performance.mjs"
       - "scripts/lib/docs-performance.mjs"
       - ".github/workflows/docs-performance.yml"
@@ -27,11 +36,44 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      docs: ${{ steps.plan.outcome != 'success' || (steps.scope.outputs.docs != 'false' && toJSON(fromJSON(steps.plan.outputs.steps).budgets.docs.measured) != 'false') }}
+      dots: ${{ steps.plan.outcome != 'success' || (steps.scope.outputs.dots != 'false' && toJSON(fromJSON(steps.plan.outputs.steps).budgets.dots.measured) != 'false') }}
+    steps:
+      - name: Check out repository
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Select affected sites
+        id: scope
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'ci:full')
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/classify-workflow-paths.mjs performance --base "$BASE_SHA" --head "$HEAD_SHA" --output "$GITHUB_OUTPUT"
+      - name: Check previous measurements
+        id: plan
+        if: steps.scope.outcome == 'success'
+        uses: santi020k/quality/actions/incremental-ci@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        with:
+          config: scripts/incremental-performance.json
+
   budgets:
+    needs: plan
     name: Mobile budgets (${{ matrix.site }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Report both sites on the first run. A retry only needs the site that failed.
+    # Keep both check names. Only a completed measurement can establish reusable evidence.
     strategy:
       fail-fast: false
       matrix:
@@ -41,34 +83,45 @@ jobs:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
     steps:
+      - name: Require a valid site decision
+        env:
+          SELECTED: ${{ needs.plan.outputs[matrix.site] }}
+        run: test "$SELECTED" = true || test "$SELECTED" = false
       - name: Check out repository
+        if: needs.plan.outputs[matrix.site] == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
+        if: needs.plan.outputs[matrix.site] == 'true'
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
       - name: Bind task cache to the resolved runtime
+        if: needs.plan.outputs[matrix.site] == 'true'
         shell: bash
         run: |
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
       - name: Set up cached Chromium
+        if: needs.plan.outputs[matrix.site] == 'true'
         uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
       - name: Build docs
-        if: matrix.site == 'docs'
+        if: needs.plan.outputs[matrix.site] == 'true' && matrix.site == 'docs'
         run: pnpm run docs:build
       - name: Check mobile Lighthouse budgets
-        if: matrix.site == 'docs'
+        if: needs.plan.outputs[matrix.site] == 'true' && matrix.site == 'docs'
         run: pnpm run check:docs-performance
       - name: Build Dots and check its mobile budgets
-        if: matrix.site == 'dots'
+        if: needs.plan.outputs[matrix.site] == 'true' && matrix.site == 'dots'
         run: |
           pnpm exec turbo run build --filter=@santi020k/lumen-dots-site
           pnpm run check:dots-performance
+      - name: Record mobile budget success
+        if: needs.plan.outputs[matrix.site] == 'true'
+        run: echo "Mobile budgets passed."
       - name: Upload Lighthouse reports
-        if: always()
+        if: always() && needs.plan.outputs[matrix.site] == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.site }}-lighthouse-${{ github.run_attempt }}
