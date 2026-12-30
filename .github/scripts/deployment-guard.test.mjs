@@ -246,7 +246,10 @@ test('Dots builds once, delivers the verified archive and retries without rebuil
 
 test('MCP checks staleness and live evidence before approval and keeps its release order', async () => {
   const mcp = await workflow('deploy-mcp.yml')
-  const [publication, deployment] = mcp.split('  deploy:\n')
+  const [jobs, deployment] = mcp.split('  deploy:\n')
+  const [publication, verification] = jobs.split('  verify:\n')
+
+  assert.ok(publication && verification && deployment)
 
   assert.match(mcp, /workflow_run:\n\s+workflows: \[Release\]\n\s+branches: \[main\]/u)
 
@@ -263,27 +266,21 @@ test('MCP checks staleness and live evidence before approval and keeps its relea
     'unpublished revisions skip before the stale guard'
   )
 
-  assert.match(
-    deployment,
+  const skipped =
     /if: needs\.publication\.outputs\.published == 'true' && needs\.publication\.outputs\.current != 'true'/u
-  )
 
-  // A delivery-job retry rechecks the hosted catalog first and skips the rebuild when it is current.
-  const hosted = deployment.indexOf('id: hosted')
+  // Validation and the workspace build run unprivileged before approval, only for revisions that deploy.
+  assert.match(verification, /needs: publication\n/u)
 
-  assert.ok(hosted >= 0 && hosted < deployment.indexOf('setup-pnpm'))
+  assert.match(verification, skipped)
 
-  for (const step of ['setup-pnpm', 'pnpm run check:mcp-snapshot', 'wrangler deploy']) {
-    const position = deployment.indexOf(step)
-    const condition = deployment.lastIndexOf("if: steps.hosted.outputs.current != 'true'", position)
+  assert.doesNotMatch(verification, /environment:|secrets\.|wrangler|id-token|permissions:/u)
 
-    assert.ok(condition > hosted && condition < position, `${step} must skip when the catalog is already live`)
-  }
+  assert.match(verification, /test "\$\(git rev-parse HEAD\)" = "\$REVISION"/u)
 
-  const checks = deployment.slice(
-    deployment.indexOf('pnpm run check:mcp-snapshot'),
-    deployment.indexOf('      - name: Deploy the approved catalog')
-  )
+  const checks = verification.slice(verification.indexOf('pnpm run check:mcp-snapshot'))
+
+  assert.ok(checks.includes("pnpm exec turbo run build --filter='./packages/*'"))
   for (const command of ['run typecheck', 'pawl check packages/mcp', 'lumen-mcp test', 'scripts/evaluate.mjs']) {
     assert.ok(checks.includes(`${command} &`))
   }
@@ -291,7 +288,54 @@ test('MCP checks staleness and live evidence before approval and keeps its relea
   assert.ok(checks.includes('wait "$pid" || failed=1'))
   assert.ok(checks.includes('exit "$failed"'))
 
-  assert.ok(deployment.indexOf('deployment-guard.mjs --target mcp') < deployment.indexOf('wrangler deploy'))
+  // Production waits for verification, and a failed-upload retry reuses it instead of repeating it.
+  assert.match(deployment, /needs: \[publication, verify\]\n/u)
+
+  assert.match(deployment, skipped)
+
+  assert.match(deployment, /environment: production/u)
+
+  for (const repeated of ['check:mcp-snapshot', 'turbo run build', 'pawl check', 'run typecheck', 'evaluate.mjs']) {
+    assert.ok(!deployment.includes(repeated), `production must not repeat ${repeated}`)
+  }
+
+  // A delivery-job retry rechecks the hosted catalog first and skips the upload when it is current.
+  const hosted = deployment.indexOf('id: hosted')
+
+  assert.ok(hosted >= 0 && hosted < deployment.indexOf('setup-pnpm'))
+
+  assert.ok(deployment.includes('install: "false"'))
+  assert.ok(deployment.includes("--filter='@santi020k/lumen-root>wrangler' --filter='@santi020k/lumen-mcp'"))
+  assert.ok(deployment.indexOf('--published-only') < deployment.indexOf('setup-pnpm'))
+
+  for (const step of [
+    '--published-only',
+    'setup-pnpm',
+    'pnpm install --frozen-lockfile --ignore-scripts',
+    'wrangler deploy'
+  ]) {
+    const position = deployment.indexOf(step)
+    const condition = deployment.lastIndexOf("if: steps.hosted.outputs.current != 'true'", position)
+
+    assert.ok(condition > hosted && condition < position, `${step} must skip when the catalog is already live`)
+  }
+
+  for (const gate of [
+    'check-release-contract.mjs --require-approved',
+    'check-approved-release-revision.mjs',
+    'refs/tags/@santi020k/lumen-mcp@',
+    'deployment-guard.mjs --target mcp --on-stale fail',
+    'inputs.force == true && github.run_attempt',
+    'test -n "$CLOUDFLARE_API_TOKEN"',
+    'test -n "$CLOUDFLARE_ACCOUNT_ID"',
+    'repos/$GITHUB_REPOSITORY/commits/main'
+  ]) {
+    assert.ok(deployment.includes(gate), `production keeps ${gate}`)
+
+    assert.ok(deployment.indexOf(gate) < deployment.indexOf('wrangler deploy'), `${gate} runs before the upload`)
+  }
+
+  assert.match(deployment, /wrangler deploy --config wrangler\.mcp\.jsonc/u)
 
   assert.ok(deployment.lastIndexOf('node scripts/check-hosted-mcp.mjs') > deployment.indexOf('wrangler deploy'))
 })

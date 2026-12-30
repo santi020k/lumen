@@ -2,8 +2,12 @@ name: Deploy MCP
 
 # Runs after Release. Before production approval, the publication job skips revisions that published
 # no MCP package, fails when main moved past the revision, and skips delivery when the hosted catalog
-# already serves this release. The delivery job repeats those checks, because "Re-run failed jobs"
-# can run it days later, and then builds, deploys and verifies the catalog.
+# already serves this release. The unprivileged verification job then validates and builds the exact
+# revision, also before approval, so "Re-run failed jobs" after a failed upload reuses that work.
+# The delivery job repeats the release checks, because a retry can run it days later, then deploys
+# and verifies the catalog. Wrangler bundles the Worker from checked-in sources at the same revision
+# (packages/mcp/src and the committed data/lumen-data.json snapshot). It reads no build output, so no
+# artifact passes between the jobs.
 on:
   workflow_run:
     workflows: [Release]
@@ -80,8 +84,53 @@ jobs:
             echo "current=false" >> "$GITHUB_OUTPUT"
           fi
 
-  deploy:
+  # No environment and no secrets: this job runs before production approval.
+  verify:
     needs: publication
+    if: needs.publication.outputs.published == 'true' && needs.publication.outputs.current != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the released revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Confirm the checked-out revision
+        env:
+          REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$REVISION"
+
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        with:
+          cache-save: default-branch
+          node-version: 22.x
+
+      - name: Validate and build the MCP catalog
+        run: |
+          pnpm run check:mcp-snapshot
+          # Build the catalog and the workspace declarations Pawl needs.
+          pnpm exec turbo run build --filter='./packages/*'
+          # All four checks read the same completed build. Wait for every result before deploying.
+          pnpm --filter @santi020k/lumen-mcp run typecheck &
+          types=$!
+          pnpm exec pawl check packages/mcp &
+          lint=$!
+          pnpm --filter @santi020k/lumen-mcp test &
+          tests=$!
+          node packages/mcp/scripts/evaluate.mjs &
+          evaluation=$!
+          failed=0
+          for pid in "$types" "$lint" "$tests" "$evaluation"; do
+            wait "$pid" || failed=1
+          done
+          exit "$failed"
+
+  deploy:
+    # The condition has no status function, so it also requires both needed jobs to succeed.
+    needs: [publication, verify]
     if: needs.publication.outputs.published == 'true' && needs.publication.outputs.current != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -120,42 +169,30 @@ jobs:
             echo "current=false" >> "$GITHUB_OUTPUT"
           elif node scripts/check-hosted-mcp.mjs; then
             echo "current=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::The hosted catalog already serves this release. Skipping the rebuild and upload."
+            echo "::notice::The hosted catalog already serves this release. Skipping the upload."
           else
             echo "current=false" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Set up pnpm workspace
-        if: steps.hosted.outputs.current != 'true'
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
-        with:
-          cache-save: default-branch
-          node-version: 22.x
 
       - name: Verify the catalog package is published
         if: steps.hosted.outputs.current != 'true'
         run: node scripts/check-hosted-mcp.mjs --published-only
 
-      - name: Validate and build the MCP catalog
+      # Wrangler reads this revision's sources and snapshot directly. The deployment job needs
+      # only the uploader and the MCP package, as the verify job built all workspace declarations.
+      - name: Set up the lockfile-pinned deployment tools
+        if: steps.hosted.outputs.current != 'true'
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        with:
+          install: "false"
+          cache-save: default-branch
+          node-version: 22.x
+
+      - name: Install Wrangler and the MCP package dependencies
         if: steps.hosted.outputs.current != 'true'
         run: |
-          pnpm run check:mcp-snapshot
-          # Build the catalog and the workspace declarations Pawl needs.
-          pnpm exec turbo run build --filter='./packages/*'
-          # All four checks read the same completed build. Wait for every result before deploying.
-          pnpm --filter @santi020k/lumen-mcp run typecheck &
-          types=$!
-          pnpm exec pawl check packages/mcp &
-          lint=$!
-          pnpm --filter @santi020k/lumen-mcp test &
-          tests=$!
-          node packages/mcp/scripts/evaluate.mjs &
-          evaluation=$!
-          failed=0
-          for pid in "$types" "$lint" "$tests" "$evaluation"; do
-            wait "$pid" || failed=1
-          done
-          exit "$failed"
+          pnpm install --frozen-lockfile --ignore-scripts --fail-if-no-match \
+            --filter='@santi020k/lumen-root>wrangler' --filter='@santi020k/lumen-mcp'
 
       - name: Deploy the approved catalog
         if: steps.hosted.outputs.current != 'true'
@@ -167,7 +204,7 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
-          # Main can move during the build; never upload over a newer revision.
+          # Check main again immediately before uploading in case it moved during approval.
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$REVISION" || {
             echo "::error::main moved past $REVISION; this run must not replace a newer deployment"
             exit 1

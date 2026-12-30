@@ -249,9 +249,15 @@ do not replace the separate authenticated-agent and native-device evidence.
 
 The `Deploy MCP` GitHub workflow follows a successful `Release` run on `main`. It checks out that
 release's exact revision. A read-only job checks for the Git tag of the published
-`@santi020k/lumen-mcp` version before requesting production approval. The deployment job requires the approved
-contract for the current Lumen major and an immutable version tag at that
-revision, and rejects a revision that is no longer the current `main`. It also requires the exact
+`@santi020k/lumen-mcp` version. If the catalog needs an update, a job without production secrets
+checks the committed snapshot, builds the workspace packages and runs the MCP typecheck, Pawl,
+tests and evaluation. Production approval follows a successful verification.
+When an upload fails, **Re-run failed jobs** repeats only the deployment job. It installs Wrangler
+and the MCP package dependencies from the frozen lockfile. Wrangler bundles the Worker directly
+from the same revision's sources and catalog snapshot.
+
+The deployment job requires the approved contract for the current Lumen major and an immutable
+version tag at that revision. It rejects a revision that is no longer the current `main` and requires the exact
 MCP npm version to exist before deployment. A manual rerun is restricted to `main` and enforces the
 same gates. A successful release-preparation run without a published tag cannot deploy.
 

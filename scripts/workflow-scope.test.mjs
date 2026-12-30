@@ -682,7 +682,9 @@ test('MCP deployment skips unpublished and stale-tag revisions before production
 
   assert.doesNotMatch(publication, /environment: production/u)
 
-  assert.match(deployment, /needs: publication/u)
+  assert.match(publication, /verify:\n +needs: publication/u)
+
+  assert.match(deployment, /needs: \[publication, verify\]/u)
 
   assert.match(deployment, /if: needs\.publication\.outputs\.published == 'true'/u)
 
