@@ -27,8 +27,20 @@ export interface Point {
 
 const point = (x: number, y: number, size = 1): Point => ({ x, y, size })
 
+/** Work that pauses at each `yield`, so a caller can spread it over several tasks. */
+export type Steps<T> = Generator<void, T, void>
+
+/** Run every remaining step at once. */
+export const drain = <T>(steps: Steps<T>): T => {
+  for (;;) {
+    const step = steps.next()
+    if (step.done) return step.value
+  }
+}
+
 // Sample on a regular grid, then shuffle once to give each letter a mix of flight paths.
-export const lettering = (lines: string[], width: number, height: number, count: number) => {
+// Pauses after reading the pixels back and after measuring the inked area.
+function* letteringSteps(lines: string[], width: number, height: number, count: number): Steps<Point[]> {
   const mask = document.createElement('canvas')
   mask.width = 1500
   mask.height = 900
@@ -45,10 +57,12 @@ export const lettering = (lines: string[], width: number, height: number, count:
     ctx.fillText(line, -((metrics[i]?.width ?? 0) + 18) / 2, (i - (lines.length - 1) / 2) * 318 + 125)
   }
   const pixels = ctx.getImageData(0, 0, 1500, 900).data
+  yield
   const unit = Math.min(width / (widest * scale), height / (lines.length * 320 * scale))
   const dots: Point[] = []
   let area = 0
   for (let i = 3; i < pixels.length; i += 4) if ((pixels[i] ?? 0) > 128) area++
+  yield
   const step = Math.max(1, Math.sqrt(area / count))
   const random = createDotRandom(17)
   for (let y = 0; y < 900; y += step) {
@@ -62,6 +76,9 @@ export const lettering = (lines: string[], width: number, height: number, count:
   }
   return dots
 }
+
+export const lettering = (lines: string[], width: number, height: number, count: number) =>
+  drain(letteringSteps(lines, width, height, count))
 
 export const portrait = (photo: HTMLImageElement, count: number) => {
   const mask = document.createElement('canvas')
@@ -87,14 +104,39 @@ export const portrait = (photo: HTMLImageElement, count: number) => {
 
 export const density = (width: number) => (width < 700 ? 8500 : 17800)
 
-export const particles = (width: number, height: number) => {
+export interface Particle {
+  u: number
+  v: number
+  z: number
+  part: number
+  star: Point
+  stops: Point[]
+}
+
+/** Particles built between pauses. A slice stays well under a throttled phone frame budget. */
+export const particleSlice = 1500
+
+/**
+ * Build the field in order, pausing inside the title lettering and after every
+ * `particleSlice` particles. Particles draw from one seeded sequence, so the
+ * result never depends on where the work paused.
+ */
+export function* particleSteps(width: number, height: number): Steps<Particle[]> {
   const mobile = width < 700
   const count = density(width)
   const random = createDotRandom(941)
   const span = Math.min(width, height * 1.65)
   const scale = Math.min(width * 0.91, height * 0.69)
-  const title = lettering(mobile ? ['Lumen', 'Dots'] : ['Lumen Dots'], span * 0.81, height * 0.46, count * 0.58)
-  return Array.from({ length: count }, (_, i) => {
+  const title = yield* letteringSteps(
+    mobile ? ['Lumen', 'Dots'] : ['Lumen Dots'],
+    span * 0.81,
+    height * 0.46,
+    count * 0.58
+  )
+  yield
+  const field: Particle[] = []
+  for (let i = 0; i < count; i++) {
+    if (i > 0 && i % particleSlice === 0) yield
     const u = random()
     const v = random()
     const z = random()
@@ -123,11 +165,24 @@ export const particles = (width: number, height: number) => {
     const ring = scale * (0.365 + 0.072 * Math.cos(a * 7 + loop) + 0.046 * Math.cos(a * 3 - loop))
     const end = point(Math.cos(a) * ring, Math.sin(a) * ring, 0.4 + 0.64 * (1 + Math.sin(a * 7 + loop)) * 0.5)
     const stops: Point[] = [start, galaxy, galaxy, star, star, wave, star, end]
-    return { u, v, z, part, star, stops }
-  })
+    field.push({ u, v, z, part, star, stops })
+  }
+  return field
 }
 
-type Field = ReturnType<typeof particles>
+export const particles = (width: number, height: number) => drain(particleSteps(width, height))
+
+/**
+ * Whether the field may be built across later tasks. Only the very start of a
+ * moving opening qualifies: its first frames draw just the center light.
+ * Reduced motion, deep links and resizes after the opening need it at once.
+ */
+export const buildsGradually = (
+  { reduced, intro, progress }: { reduced: boolean; intro: number; progress: number },
+  displayed: number
+) => !reduced && intro === 0 && Math.max(displayed, progress) === 0
+
+type Field = Particle[]
 
 // The first transition only uses the title and galaxy. Fill later poses in place
 // so loading the portrait never rebuilds the field or changes flight paths.
