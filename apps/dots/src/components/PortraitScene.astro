@@ -32,6 +32,21 @@ const preview = config.replaceAll(afterglow.pixels, '')
   }
 
   document.addEventListener('astro:page-load', () => {
-    for (const art of document.querySelectorAll<HTMLElement>('[data-afterglow][data-loading]')) void loadPortrait(art)
+    for (const art of document.querySelectorAll<HTMLElement>('[data-afterglow][data-loading]')) {
+      // The showcase needs its portrait immediately. The gallery can wait to fetch and
+      // parse the full pixel array until scrolling or filtering brings the card near.
+      if (!art.closest('[data-preset-name]') || typeof IntersectionObserver === 'undefined') {
+        void loadPortrait(art)
+        continue
+      }
+
+      const observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return
+        observer.disconnect()
+        void loadPortrait(art)
+      }, { rootMargin: '96px' })
+      observer.observe(art)
+      document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true })
+    }
   })
 </script>

@@ -24,7 +24,10 @@ test('capture groups cover the canonical catalog exactly once, including Tour', 
   const interactions = ['Tour', 'Kanban board', 'Kanban column']
   const navigation = [2, 20, 0, 0]
   const loads = groups.map((group, index) => {
-    assert.deepEqual(group, components.filter(name => group.includes(name)))
+    assert.deepEqual(
+      group,
+      components.filter(name => group.includes(name))
+    )
     const cases = group.filter(name => interactions.includes(name))
     assert.ok(cases.length <= 1)
     if (index === 1) assert.equal(cases.length, 0)

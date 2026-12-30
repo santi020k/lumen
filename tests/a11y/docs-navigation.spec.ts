@@ -32,7 +32,9 @@ test('a slow navigation announces loading only while waiting for the next page',
     await page
       .locator('a[href="/docs/components/card"]')
       .first()
-      .evaluate((link: HTMLAnchorElement) => { link.click(); })
+      .evaluate((link: HTMLAnchorElement) => {
+        link.click()
+      })
     await expect(indicator.getByRole('status')).toHaveText('Loading page')
   } finally {
     release()
