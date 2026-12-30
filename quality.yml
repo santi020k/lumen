@@ -196,7 +196,8 @@ hooks:
         run: [node, scripts/pre-push.mjs, scripts/pre-push-web.sh, motion]
       - name: Compare the pinned docs and framework screenshots on macOS
         run: [bash, scripts/pre-push-apple.sh, visual]
-      - name: Check the deployment output and mobile performance
+      # Deployment preparation always runs live. The mobile audits that follow read its output.
+      - name: Prepare and verify the docs deployment output
         command: sh
         args:
           - -ec
@@ -214,12 +215,20 @@ hooks:
             artifact=.github/scripts/docs-deployment-artifact.mjs
             digest=$(node "$artifact" record "$work/docs.tar.gz" "$work/manifest.json")
             node "$artifact" verify "$work/docs.tar.gz" "$work/manifest.json" "$digest"
-            # Report both mobile audits even if the first site misses its budget.
-            docs_status=0
-            pnpm run check:docs-performance || docs_status=$?
-            pnpm --filter @santi020k/lumen-dots-site run build
-            pnpm run check:dots-performance
-            exit "$docs_status"
+      # One audit at a time keeps Lighthouse timings stable. Both report even if the first misses
+      # its budget, and a retry reruns only the site that did not pass.
+      - name: Check docs and dots mobile performance
+        run:
+          [
+            node,
+            scripts/pre-push.mjs,
+            --sequential,
+            scripts/pre-push-performance.sh,
+            docs,
+            --and,
+            scripts/pre-push-performance.sh,
+            dots,
+          ]
       - name: Test and package Rust crates and check Node compatibility in parallel
         run:
           [
@@ -258,7 +267,16 @@ hooks:
           ]
       - name: Compare packed React Native captures and accessibility
         run: [node, scripts/pre-push.mjs, scripts/pre-push-react-native.sh]
-      - name: Run iPhone and iPad smoke tests and compare Apple captures on macOS
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-apple.sh, captures]
-      - name: Run Compose instrumentation and compare Android captures
-        run: [node, scripts/pre-push.mjs, scripts/pre-push-android.sh, device]
+      # Separate simulators, build directories and per-platform comparison outputs.
+      - name: Check Apple and Android devices in parallel
+        run:
+          [
+            node,
+            scripts/pre-push.mjs,
+            --parallel,
+            scripts/pre-push-apple.sh,
+            captures,
+            --and,
+            scripts/pre-push-android.sh,
+            device,
+          ]

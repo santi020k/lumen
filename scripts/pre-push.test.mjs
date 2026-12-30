@@ -11,7 +11,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { captureShard } from '../.github/scripts/apple-capture-shard.mjs'
 import { pushKey } from './lib/parallel-hooks.mjs'
 import { independentDirectories, runPushStep, sourceInputs } from './lib/push-retry.mjs'
-import { groupMembers, memberCommand, memberOutcome, workspaceCommand } from './pre-push.mjs'
+import { groupJobs, groupMembers, memberCommand, memberOutcome, workspaceCommand } from './pre-push.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const read = path => readFileSync(resolve(root, path), 'utf8')
@@ -141,21 +141,33 @@ test('only successful checks of the same verified clean push can be reused', asy
 test('the push range is verified and live checks remain outside the retry cache', () => {
   assert.equal(hook.expose_push_range, true)
 
-  const groups = steps.filter(step => step[2] === '--parallel').map(step => groupMembers(step.slice(3)))
+  const groups = steps
+    .filter(step => Object.hasOwn(groupJobs, step[2]))
+    .map(step => [step[2], ...groupMembers(step.slice(3))])
   assert.deepEqual(groups, [
-    [
-      ['scripts/pre-push-rust.sh', 'tests'],
-      ['scripts/pre-push-web.sh', 'compatibility']
-    ],
-    [
-      ['scripts/pre-push-android.sh', 'packages'],
-      ['scripts/pre-push-apple.sh', 'watch']
-    ]
+    ['--sequential', ['scripts/pre-push-performance.sh', 'docs'], ['scripts/pre-push-performance.sh', 'dots']],
+    ['--parallel', ['scripts/pre-push-rust.sh', 'tests'], ['scripts/pre-push-web.sh', 'compatibility']],
+    ['--parallel', ['scripts/pre-push-android.sh', 'packages'], ['scripts/pre-push-apple.sh', 'watch']],
+    ['--parallel', ['scripts/pre-push-apple.sh', 'captures'], ['scripts/pre-push-android.sh', 'device']]
   ])
 
   assert.ok(stepIndex(['bash', 'scripts/pre-push-apple.sh', 'visual']) >= 0)
 
   assert.ok(stepIndex(['bash', 'scripts/pre-push-rust.sh', 'preflight']) >= 0)
+
+  // Deployment preparation stays live and separate from the reusable mobile audits after it.
+  const deployment = textIndex('pnpm --filter @santi020k/lumen-docs run prepare:cloudflare')
+  const performance = sequenceIndex(['--sequential', 'scripts/pre-push-performance.sh', 'docs'])
+
+  assert.ok(deployment >= 0 && !steps[deployment].includes('scripts/pre-push.mjs'))
+
+  assert.ok(!steps[deployment].some(value => /performance|dots-site/u.test(value)))
+
+  assert.equal(performance, deployment + 1)
+
+  for (const mode of ['--parallel', '--sequential']) assert.ok(Object.hasOwn(groupJobs, mode), mode)
+
+  assert.equal(groupJobs['--sequential'], 1)
 })
 
 test('Android instrumentation requires a successful nonempty result for each test APK', () => {
@@ -198,13 +210,22 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
     'pnpm --filter @santi020k/lumen-docs exec astro build',
     'pnpm --filter @santi020k/lumen-docs run prepare:cloudflare',
     'node "$artifact" verify',
-    'pnpm run check:docs-performance',
-    'pnpm run check:dots-performance',
     'scripts/pre-push-react-native.sh'
   ])
     assert.ok(textIndex(required) >= 0, required)
 
+  const performance = read('scripts/pre-push-performance.sh')
+
   for (const required of [
+    'pnpm run check:docs-performance',
+    'pnpm --filter @santi020k/lumen-dots-site run build',
+    'pnpm run check:dots-performance'
+  ])
+    assert.ok(performance.includes(required), required)
+
+  for (const required of [
+    ['scripts/pre-push-performance.sh', 'docs'],
+    ['scripts/pre-push-performance.sh', 'dots'],
     ['scripts/pre-push-rust.sh', 'preflight'],
     ['scripts/pre-push-rust.sh', 'lint'],
     ['scripts/pre-push-rust.sh', 'tests'],
@@ -522,7 +543,7 @@ test('local platform checks use the canonical tests and never update baselines o
   for (const required of ['-D warnings', 'cargo-audit 0.23.0', 'examples/showcase'])
     assert.ok(rust.includes(required), required)
 
-  for (const name of ['android', 'apple', 'react-native', 'rust', 'web']) {
+  for (const name of ['android', 'apple', 'performance', 'react-native', 'rust', 'web']) {
     const path = `scripts/pre-push-${name}.sh`
 
     assert.ok(textIndex(path) >= 0, path)
@@ -588,30 +609,72 @@ test('a local Apple group captures and compares the hosted assignment in both ap
 
 test('only reviewed source checks can reuse passes across revisions', () => {
   assert.ok(independentDirectories(['scripts/pre-push-rust.sh', 'crates']).includes('packages/swift/Tests'))
-  assert.deepEqual(independentDirectories(['scripts/pre-push-apple.sh', 'captures']), [])
   assert.deepEqual(independentDirectories(['scripts/pre-push-web.sh']), [])
   assert.throws(() => groupMembers(['one', '--and']))
 
-  // Only the native source checks may ignore the browser motion specs.
+  // Only native and built-site checks that never start the motion suite may ignore its specs.
   for (const source of [
     ['scripts/pre-push-rust.sh', 'lint'],
     ['scripts/pre-push-rust.sh', 'tests'],
     ['scripts/pre-push-rust.sh', 'crates'],
     ['scripts/pre-push-apple.sh', 'swift-package'],
-    ['scripts/pre-push-android.sh', 'packages']
+    ['scripts/pre-push-apple.sh', 'watch'],
+    ['scripts/pre-push-apple.sh', 'captures'],
+    ['scripts/pre-push-android.sh', 'packages'],
+    ['scripts/pre-push-android.sh', 'device'],
+    ['scripts/pre-push-react-native.sh'],
+    ['scripts/pre-push-performance.sh', 'docs'],
+    ['scripts/pre-push-performance.sh', 'dots']
   ]) {
     assert.ok(independentDirectories(source).includes('tests/motion'), source.join(' '))
 
     assert.deepEqual(independentDirectories([...source, 'extra']), [], source.join(' '))
   }
 
+  // Each check keys the sources of its own platform and every shared input.
+  const own = {
+    'scripts/pre-push-apple.sh': [
+      'packages/swift/Sources',
+      'packages/swift/Tests',
+      'apps/playground-apple/project.yml'
+    ],
+    'scripts/pre-push-android.sh': ['packages/compose/src', 'packages/swift/Sources', 'apps/playground-android'],
+    'scripts/pre-push-react-native.sh': ['packages/react-native', 'packages/swift/Sources', 'apps/docs'],
+    'scripts/pre-push-performance.sh': [
+      'packages/swift/Sources',
+      'packages/dioxus/src',
+      'apps/docs/src/components',
+      'apps/dots/src/components'
+    ]
+  }
+  for (const [script, mode] of [
+    ['scripts/pre-push-apple.sh', 'watch'],
+    ['scripts/pre-push-apple.sh', 'captures'],
+    ['scripts/pre-push-android.sh', 'device'],
+    ['scripts/pre-push-react-native.sh'],
+    ['scripts/pre-push-performance.sh', 'docs'],
+    ['scripts/pre-push-performance.sh', 'dots']
+  ]) {
+    const omitted = independentDirectories(mode ? [script, mode] : [script])
+
+    for (const kept of [...own[script], 'packages/core', 'registry', 'scripts'])
+      assert.ok(
+        !omitted.some(
+          directory => directory === kept || directory.startsWith(`${kept}/`) || kept.startsWith(`${directory}/`)
+        ),
+        `${mode} ${kept}`
+      )
+  }
+
   for (const gate of [
     ['scripts/pre-push-rust.sh', 'preflight'],
     ['scripts/pre-push-apple.sh', 'visual'],
     ['scripts/pre-push-apple.sh', 'consumers'],
-    ['scripts/pre-push-apple.sh', 'watch'],
-    ['scripts/pre-push-android.sh', 'device'],
-    ['scripts/pre-push-react-native.sh'],
+    ['scripts/pre-push-apple.sh', 'capture-group'],
+    ['scripts/pre-push-android.sh', 'instrumentation'],
+    ['scripts/pre-push-react-native.sh', 'extra'],
+    ['scripts/pre-push-performance.sh'],
+    ['scripts/pre-push-performance.sh', 'unknown'],
     ['scripts/pre-push-web.sh', 'compatibility'],
     ...['mcp', 'coverage', 'accessibility'].map(mode => ['scripts/pre-push-web.sh', mode])
   ])
@@ -652,6 +715,287 @@ test('the native-only directories skipped by three web suites are never read by 
   assert.doesNotMatch(read('turbo.json'), /compose|swift/iu)
 })
 
+test('the directories skipped by native captures, watchOS and performance audits are never read by them', () => {
+  // A reference to a skipped directory here means the check reads it and must key it again.
+  const rust = /(?:dioxus|gpui|gpui-ce)\/src\b/u
+  const swiftTests = /swift\/Tests/u
+  const compose = /compose\/src\b/u
+  const motion = /tests\/motion/u
+  const reads = [
+    [
+      [
+        'apps/playground-apple/scripts/test-watch-playground.sh',
+        'apps/playground-apple/scripts/capture-component-screenshots.sh',
+        '.github/scripts/apple-capture-products.mjs',
+        '.github/scripts/apple-capture-shard.mjs'
+      ],
+      [rust, compose, motion]
+    ],
+    [['apps/playground-android/scripts/capture-component-screenshots.sh'], [rust, swiftTests, motion]],
+    [
+      [
+        'scripts/pre-push-react-native.sh',
+        'scripts/prepare-packed-react-native-canary.mjs',
+        'scripts/smoke-react-native-native-package.mjs'
+      ],
+      [rust, swiftTests, compose, motion]
+    ],
+    [
+      [
+        'scripts/verify-phone-captures.sh',
+        'apps/docs/scripts/sync-native-component-captures.mjs',
+        'scripts/pre-push-performance.sh',
+        'scripts/check-docs-performance.mjs',
+        'scripts/lib/docs-performance.mjs',
+        'apps/docs/astro.config.ts',
+        'apps/docs/scripts/prepare-native-live-previews.mjs',
+        'apps/dots/astro.config.ts',
+        ...['card', 'component-art', 'generate-og'].map(name => `apps/dots/scripts/${name}.mjs`)
+      ],
+      [rust, swiftTests, compose, motion]
+    ]
+  ]
+
+  for (const [paths, patterns] of reads)
+    for (const path of paths) for (const pattern of patterns) assert.doesNotMatch(read(path), pattern, path)
+
+  // The Apple and Android checks run their platform sections only.
+  const apple = read('scripts/pre-push-apple.sh')
+  const android = read('scripts/pre-push-android.sh')
+
+  for (const pattern of [rust, compose, motion]) assert.doesNotMatch(apple, pattern)
+
+  for (const pattern of [rust, swiftTests, motion]) assert.doesNotMatch(android, pattern)
+})
+
+test('platform-only edits keep native captures, watchOS and performance passes, and shared edits do not', async t => {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-native-independent-'))
+
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  const commit = async (path, content) => {
+    await mkdir(dirname(resolve(cwd, path)), { recursive: true })
+    await writeFile(resolve(cwd, path), content)
+    git('add', path)
+    git('commit', '-qm', path)
+
+    return git('rev-parse', 'HEAD')
+  }
+
+  git('init', '--quiet', '--initial-branch=main')
+  git('config', 'user.email', 'push@example.com')
+  git('config', 'user.name', 'Push Test')
+
+  const base = await commit('scripts/shared.mjs', 'one')
+  const checks = [
+    ['scripts/pre-push-apple.sh', 'watch'],
+    ['scripts/pre-push-apple.sh', 'captures'],
+    ['scripts/pre-push-android.sh', 'device'],
+    ['scripts/pre-push-react-native.sh'],
+    ['scripts/pre-push-performance.sh', 'docs'],
+    ['scripts/pre-push-performance.sh', 'dots']
+  ]
+  const keys = head =>
+    checks.map(
+      args =>
+        pushKey({
+          cwd,
+          args,
+          env: { QUALITY_HOOK: 'pre-push', QUALITY_PUSH_BASE: base, QUALITY_PUSH_HEAD: head },
+          runtime: () => [],
+          ...sourceInputs(args)
+        })?.key
+    )
+  const omitted = (args, path) => independentDirectories(args).some(directory => path.startsWith(`${directory}/`))
+
+  // Reuse across revisions needs every advisory file as a tracked regular file.
+  for (const path of sourceInputs(checks[0]).independentFiles) await commit(path, 'first')
+
+  let previous = keys(await commit('tests/motion/first.spec.ts', 'first'))
+
+  for (const value of previous) assert.ok(value)
+
+  for (const path of [
+    'packages/dioxus/src/a.rs',
+    'packages/gpui/src/b.rs',
+    'packages/gpui-ce/src/c.rs',
+    'packages/swift/Tests/LumenUITests/D.swift',
+    'packages/compose/src/main/E.kt',
+    'tests/motion/docs-navigation.spec.ts',
+    // Shared and look-alike paths stay keyed for every check.
+    'packages/swift/Sources/LumenUI/F.swift',
+    'packages/compose/phone/src/main/G.kt',
+    'packages/dioxus/Cargo.toml',
+    'packages/gpui/src-extra/H.rs',
+    'apps/playground-apple/I.swift',
+    'apps/playground-android/J.kt',
+    'apps/docs/src/pages/docs/button.astro',
+    'apps/dots/src/pages/showcase.astro',
+    'apps/playground-apple/WatchUITests/Watch.swift',
+    'apps/playground-apple/Sources/LumenApplePlayground/Home.swift',
+    'apps/docs/src/K.astro',
+    'apps/dots/src/L.astro',
+    'registry/lumen.registry.json',
+    'scripts/shared.mjs'
+  ]) {
+    const next = keys(await commit(path, 'edit'))
+
+    for (const [index, args] of checks.entries()) {
+      assert.ok(next[index])
+
+      if (omitted(args, path)) assert.equal(next[index], previous[index], `${args.join(' ')} ${path}`)
+      else assert.notEqual(next[index], previous[index], `${args.join(' ')} ${path}`)
+    }
+
+    previous = next
+  }
+
+  // Each check keeps its own platform keyed.
+  for (const [args, path] of [
+    [checks[0], 'packages/swift/Tests/LumenUITests/D.swift'],
+    [checks[2], 'packages/compose/src/main/E.kt']
+  ])
+    assert.ok(!omitted(args, path), args.join(' '))
+})
+
+// A clean committed repository whose hook steps write only to ignored files.
+async function groupRepository(t) {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-group-retry-'))
+
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+
+  git('init', '--quiet', '--initial-branch=main')
+  git('config', 'user.email', 'push@example.com')
+  git('config', 'user.name', 'Push Test')
+  await writeFile(resolve(cwd, '.gitignore'), 'node_modules/\n')
+  // Each member counts its runs and fails while its fail marker exists.
+  for (const name of ['one', 'two'])
+    await writeFile(
+      resolve(cwd, `${name}.sh`),
+      `mkdir -p node_modules\necho run >> node_modules/${name}.log\n[ ! -e node_modules/${name}.fail ]\n`
+    )
+  git('add', '.')
+  git('commit', '-qm', 'base')
+
+  const base = git('rev-parse', 'HEAD')
+
+  git('commit', '--allow-empty', '-qm', 'head')
+
+  const env = {
+    ...process.env,
+    QUALITY_HOOK: 'pre-push',
+    QUALITY_PUSH_BASE: base,
+    QUALITY_PUSH_HEAD: git('rev-parse', 'HEAD')
+  }
+  const runs = name => {
+    try {
+      return readFileSync(resolve(cwd, `node_modules/${name}.log`), 'utf8')
+        .split('\n')
+        .filter(Boolean).length
+    } catch {
+      return 0
+    }
+  }
+  const hook = mode =>
+    spawnSync(process.execPath, [resolve(root, 'scripts/pre-push.mjs'), mode, 'one.sh', '--and', 'two.sh'], {
+      cwd,
+      encoding: 'utf8',
+      env
+    })
+
+  return { cwd, runs, hook }
+}
+
+for (const mode of ['--parallel', '--sequential'])
+  test(`a ${mode} retry reruns only the members that did not pass`, async t => {
+    const { cwd, runs, hook } = await groupRepository(t)
+    const fail = resolve(cwd, 'node_modules/one.fail')
+
+    await mkdir(dirname(fail), { recursive: true })
+    await writeFile(fail, '')
+
+    const first = hook(mode)
+
+    assert.equal(first.status, 1, first.stderr)
+    assert.deepEqual([runs('one'), runs('two')], [1, 1], 'the second member runs after the first fails')
+
+    const retry = hook(mode)
+
+    assert.equal(retry.status, 1, retry.stderr)
+    assert.deepEqual([runs('one'), runs('two')], [2, 1])
+    assert.ok(retry.stdout.includes('Reusing passed two.sh'), retry.stdout)
+
+    await rm(fail)
+
+    const fixed = hook(mode)
+
+    assert.equal(fixed.status, 0, fixed.stderr)
+    assert.deepEqual([runs('one'), runs('two')], [3, 1])
+
+    const again = hook(mode)
+
+    assert.equal(again.status, 0, again.stderr)
+    assert.deepEqual([runs('one'), runs('two')], [3, 1], 'both passes are reused')
+  })
+
+test('the sequential group never overlaps its members', async t => {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-sequential-'))
+
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+
+  for (const name of ['one', 'two'])
+    await writeFile(
+      resolve(cwd, `${name}.sh`),
+      `if ! mkdir busy 2>/dev/null; then echo overlap > overlap; exit 1; fi\nsleep 0.3\nrmdir busy\necho ${name} >> order\n`
+    )
+
+  const result = spawnSync(
+    process.execPath,
+    [resolve(root, 'scripts/pre-push.mjs'), '--sequential', 'one.sh', '--and', 'two.sh'],
+    { cwd, encoding: 'utf8' }
+  )
+
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(readFileSync(resolve(cwd, 'order'), 'utf8'), 'one\ntwo\n')
+})
+
+test('the performance script runs exactly one audit per mode', async t => {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-performance-'))
+
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+
+  const log = resolve(cwd, 'log')
+
+  await writeFile(resolve(cwd, 'pnpm'), `#!/bin/sh\necho "$*" >> "$LOG"\n`, { mode: 0o755 })
+
+  const audit = (...args) => {
+    writeFileSync(log, '')
+
+    const result = spawnSync('bash', ['scripts/pre-push-performance.sh', ...args], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, LOG: log, PATH: `${cwd}${delimiter}${process.env.PATH}` }
+    })
+
+    return { ...result, calls: readFileSync(log, 'utf8').split('\n').filter(Boolean) }
+  }
+
+  assert.deepEqual(audit('docs').calls, ['run check:docs-performance'])
+
+  assert.deepEqual(audit('dots').calls, ['--filter @santi020k/lumen-dots-site run build', 'run check:dots-performance'])
+
+  for (const args of [[], ['unknown'], ['docs', 'dots'], ['']]) {
+    const rejected = audit(...args)
+
+    assert.equal(rejected.status, 2, args.join(' '))
+
+    assert.deepEqual(rejected.calls, [], args.join(' '))
+  }
+})
+
 test('a change confined to the browser motion specs keeps only native source passes', async t => {
   const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-independent-'))
 
@@ -690,7 +1034,7 @@ test('a change confined to the browser motion specs keeps only native source pas
     ['scripts/pre-push-web.sh', 'motion'],
     ['scripts/pre-push-web.sh', 'accessibility'],
     ['scripts/pre-push-apple.sh', 'visual'],
-    ['scripts/pre-push-android.sh', 'device']
+    ['scripts/pre-push-apple.sh', 'consumers']
   ]
   const keys = head => checks.map(args => key(args, head))
 
@@ -820,7 +1164,7 @@ test('each web suite is a retryable step and the legacy run still covers all of 
 
   for (const later of [
     stepIndex(['bash', 'scripts/pre-push-apple.sh', 'visual']),
-    textIndex('pnpm run check:docs-performance'),
+    sequenceIndex(['scripts/pre-push-performance.sh', 'docs']),
     sequenceIndex(['scripts/pre-push-web.sh', 'compatibility'])
   ])
     assert.ok(motion < later, String(later))

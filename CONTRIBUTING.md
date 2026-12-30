@@ -35,7 +35,7 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 5.1.0](https://github.com/santi020k/quality/releases/tag/v5.1.0) before running the hook installer.
+Install [Quality CLI 5.3.0](https://github.com/santi020k/quality/releases/tag/v5.3.0) before running the hook installer.
 `.quality-version` pins that release, and newer 5.x releases warn about an older pin.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
@@ -160,22 +160,23 @@ then tests. A failed Cargo command prints its crate, script line, exit status an
 `(cd … && cargo …)` command to rerun it, without the environment.
 
 The pre-push hook pairs the Rust tests with Node compatibility, then Android packages with
-Apple Watch tests. Each pair finishes before the next step. Capture jobs stay separate. A
+Apple Watch tests. The final pair runs the Apple and Android device checks together using
+separate simulators and output directories. Each pair finishes before the next step. A
 failed member prints its exit status and the `bash …` command that reruns it, and the group
 ends with a summary naming every failed member. The helper in
 `scripts/lib/parallel-hooks.mjs` comes from Quality's `quality hooks parallel-helper`
-command. It is checked in so the pinned 5.1 CLI can use it.
+command. Lumen also keys the exact files excluded from source checks.
 
 A single verified fast-forward or new branch push can reuse successful checks for four
 hours in the same worktree. A new branch must match Git's update record and the clean
 checkout. Multiple refs, manual runs, failed checks and uncertain inputs get fresh checks.
 The command, runtime settings and push base (or new branch) must match. Rust lint and tests
-keep separate records. Only the Rust lint and test phases, the Swift package and Android package
-checks, and the motion, interaction and framework web suites can reuse results across commits.
-These checks exclude four files used only for the advisory readiness report. The native checks
-also exclude the browser motion tests and unrelated platform directories. The three web suites
-also exclude `packages/swift/Tests` and `packages/compose/src`. Other web suites always use the
-exact revision. Review the lists in `scripts/lib/push-retry.mjs` and the tests in
+keep separate records. The mobile audits run one at a time and record separate results. A failure on one site
+does not discard the other result. Deployment preparation and artifact verification always run.
+Watch, Swift, Android, React Native and phone capture checks can reuse results across commits
+when the changes are confined to reviewed, unrelated sources. The same applies to Rust lint
+and tests, motion, interactions, frameworks and the two mobile performance audits.
+Other web suites still require the exact revision. Review the lists in `scripts/lib/push-retry.mjs` and the tests in
 `scripts/pre-push.test.mjs` when adding cross-platform dependencies.
 
 Dependency setup, release checks, Rust advisory checks, visual baseline comparison, deployment
@@ -335,9 +336,15 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 
 ### Reusing pull request checks
 
-CI, Apple native checks, Dioxus, GPUI and Figma plan with Quality’s
+Mobile performance checks keep both site names on pull requests. Changes confined to one
+site's routes can skip the other site. Shared code, including the docs components used by Dots,
+selects both. Only a real measurement can establish a reusable pass. Manual runs and
+`ci:full` measure both sites. Phone playground source edits keep Swift package and capture
+coverage without running watchOS UI tests. Full Apple release qualification stays mandatory.
+
+CI, mobile performance, Apple native checks, Dioxus, GPUI and Figma plan with Quality’s
 [incremental CI action](https://github.com/santi020k/quality/blob/main/docs/incremental-ci.md), pinned
-to the same v5.1.0 commit as the other Quality actions. Each workflow reads its
+to the same v5.3.0 commit as the other Quality actions. Each workflow reads its
 `scripts/incremental-*.json` file from the checkout. CI and Apple run the planner as a step of their
 existing classification jobs. The path classifier still decides which checks apply, and the planner
 only decides whether a selected check can reuse an earlier success.
@@ -400,8 +407,8 @@ Run `pnpm run test:release-workflows` for local replay fixtures. See
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v5.1.0 source revision
-`beb2498b9d447eb992ceb3f96f4f919037ec32e9`. Workflows that run the CLI itself use
+All shared Quality workflows and setup actions are pinned to the published v5.3.0 source revision
+`f453f04baa50a91d6ba47a37ff853fc64fe1c82a`. Workflows that run the CLI itself use
 `santi020k/quality/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
 outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate

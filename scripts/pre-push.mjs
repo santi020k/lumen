@@ -60,20 +60,25 @@ export function groupMembers(args) {
   return [args.slice(0, separator), args.slice(separator + 1)]
 }
 
+// `--parallel` runs two members side by side. `--sequential` runs them one at a time, for checks
+// that measure the machine, and still runs the second after the first fails. Either way each
+// member keeps its own retry record, so a retry reruns only the members that did not pass.
+export const groupJobs = { '--parallel': undefined, '--sequential': 1 }
+
+export function runGroup(mode, members, runOne) {
+  return parallelChecks(groupMembers(members), runOne, groupJobs[mode], { name: memberCommand })
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2)
 
   if (args.length) {
     const record = pushRecord()
-    process.exitCode =
-      args[0] === '--parallel'
-        ? await parallelChecks(
-            groupMembers(args.slice(1)),
-            member => runPushStep(process.cwd(), member, process.env, () => runMember(member), record),
-            undefined,
-            { name: memberCommand }
-          )
-        : runPushStep(process.cwd(), args, process.env, () => run('bash', args), record)
+    process.exitCode = Object.hasOwn(groupJobs, args[0])
+      ? await runGroup(args[0], args.slice(1), member =>
+          runPushStep(process.cwd(), member, process.env, () => runMember(member), record)
+        )
+      : runPushStep(process.cwd(), args, process.env, () => run('bash', args), record)
   } else {
     const command = workspaceCommand(isValidated(process.cwd()))
 
