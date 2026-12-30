@@ -61,6 +61,7 @@ on:
       - "registry/wear-api-classification.json"
       - "registry/release-manifest.json"
       - "scripts/check-swift-api-baseline.mjs"
+      - "scripts/swift-destination-builds.mjs"
       - "scripts/swift-api-products.mjs"
       - "scripts/swift-api-products.test.mjs"
       - "scripts/check-compose-api-classification.mjs"

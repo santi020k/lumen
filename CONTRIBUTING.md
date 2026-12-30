@@ -128,14 +128,13 @@ Install the managed hooks with `quality hooks install` after cloning. Every push
 or `pnpm run pre-push` to run them without pushing, and `quality ci local --step N` to reproduce a
 failed step. Keep this list aligned with the workflows when adding a check.
 
-Right after dependency setup, the hook runs `pnpm run check:format` and `pnpm run lint:spell`. They
-need no build, so a formatting or spelling mistake fails before the Rust and Swift tests.
-`pnpm run validate` and `ci:preflight` also start with the Biome format check, and `validate:repo`
-spell-checks before the build. The full Pawl lint still runs after the build.
+The hook validates the workspace before Rust and Swift. Formatting and spelling run once
+inside validation, before the build. The full Pawl lint still runs after the build.
 
 Before the build, `validate:repo` runs up to four independent generator checks and fixture tests at
-once. It prints each step's output on completion and waits for the whole group. Any failure stops
-validation before the build. Set `LUMEN_VALIDATION_CONCURRENCY=1` to run these steps in order.
+once. After lint, it does the same for the registry, Dioxus and GPUI checks. Each group reports
+steps as they finish and waits for all of them before continuing. Packaging stays sequential.
+Set `LUMEN_VALIDATION_CONCURRENCY=1` to run these steps in order.
 Only add steps that leave the checkout unchanged and use separate fixtures. Update the reviewed
 set in `scripts/run-validation-steps.test.mjs` with each addition.
 
@@ -147,6 +146,11 @@ includes a digest of the Node.js version, platform, architecture, `NODE_OPTIONS`
 and `LUMEN_*` settings. Validation runs again when any of them differ. A new commit with a different
 tree, a checkout with local changes, or an edit made during the run always gets a full validation.
 
+For a clean checkout, motion, interactions, visual and accessibility tests share a read-only
+Astro build under `apps/docs/.astro/shared-docs`. The key includes the Git tree, Node runtime,
+public environment variables, CI mode and docs environment files. Each suite starts its own
+server. Dirty checkouts, standalone suites and deployment preparation keep separate builds.
+
 After browser installation, the hook checks motion and route delivery first. The MCP smoke
 test, web coverage, interactions, framework and Figma checks, and accessibility and recipe
 tests each have a separate step. Use `quality ci plan` to find the number for
@@ -154,7 +158,7 @@ tests each have a separate step. Use `quality ci plan` to find the number for
 
 Rust runs in three phases. The preflight checks formatting, shared code and advisories. Right
 after it, `bash scripts/pre-push-rust.sh lint` runs Clippy and the minimum Rust version checks,
-before the Swift and workspace steps. Later, `bash scripts/pre-push-rust.sh tests` runs the
+before the Swift package tests. Later, `bash scripts/pre-push-rust.sh tests` runs the
 tests, documentation, target checks, feature sizes and packaging. `crates` still runs lint and
 then tests. A failed Cargo command prints its crate, script line, exit status and a
 `(cd … && cargo …)` command to rerun it, without the environment.
@@ -471,18 +475,20 @@ and reads the Turbo remote cache that CI populates. The deployment build is alwa
 The docs and Dots mobile audits run independently. Both must pass for `lighthouse` to pass.
 
 CI runs repository lint, workflow contracts, and dependency security before expensive builds.
+Release CI lints apps and packages in parallel after the root lint in preflight. Both scopes
+must pass. Node 22 checks the portable plugin artifacts.
 Release canaries also check version, API, and coordinated release contracts in that preflight.
 Preflight failures stop downstream jobs. Each browser shard stops at its first failed test
-and lets the other shard finish. **Re-run failed jobs** retries the failed shards on the same
-revision. All accessibility tests remain covered across two shards. Packed npm, browser,
+and lets the other shards finish. **Re-run failed jobs** retries the failed shards on the same
+revision. All accessibility tests remain covered across two CI shards or four release canary shards. Packed npm, browser,
 Compose, and packed React Native Android checks run in separate lanes after preflight.
 CI and the release canaries share some gates. For a pull request into `main`, the canary classifier
 reports the gates CI already schedules for the same paths (`ci-preflight`, `ci-compose`, and
 `ci-browser`), and the canary skips its copy of the preflight command, the Compose job, and the
 conformance, motion, route-delivery, and subscribe-form steps. Manual canary runs and pull requests
 into other branches keep every gate, and CI runs those jobs for release pull requests as well.
-CI browser contracts run as four parallel lanes: two shards of the interaction suite, the framework
-and Figma contracts, and motion with delivery measurements and web coverage. Compose library gates
+CI browser contracts run as five parallel lanes, including two shards of the interaction suite, the framework
+and Figma contracts, motion with delivery measurements, and web coverage. Compose library gates
 and emulator checks are separate jobs, because the device checks build the library from source.
 History-dependent checkouts use `fetch-depth: 0` with `filter: blob:none`, which keeps every commit
 and tag for merge-base and release checks without downloading old file contents.
@@ -505,7 +511,8 @@ GitHub shares a cache saved from `main` with every pull request, but keeps a cac
 request private to it. The `Seed CI caches` workflow therefore saves the pnpm store, Playwright
 browsers, Compose Gradle dependencies, and Swift build directories from `main` whenever their inputs
 change, using the keys the pull request jobs compute. It also runs daily, because the browser system
-packages follow the runner image. Pull requests whose Playwright version, lockfile and Gradle files
+packages follow the runner image. The daily run also restores missing Swift caches by building
+only the targets without a cache for the current Xcode build and manifests. Pull requests whose Playwright version, lockfile and Gradle files
 match `main` then only read those caches, and Apple pull request jobs never write Swift builds. The Figma
 exports save their Gradle cache from `main` for the same reason. Keep
 the keys in both places identical; `scripts/workflow-scope.test.mjs` enforces it. Run the workflow
@@ -514,7 +521,8 @@ Workspace package tests run without a browser. The motion app's browser suite is
 script, which the motion lane of the browser contracts runs after building the preview. The accessibility
 suite runs in two shards beside the build matrix, and the release canaries skip it when CI runs it for the
 same revision. Release pull requests leave it to the canaries. The required `Build and validate (22.x)`
-check passes only when the workspace builds and the selected accessibility shards pass.
+check requires the workspace builds, both release lint jobs on release PRs and the selected
+accessibility shards.
 The matrix limits concurrent Turbo tasks to half the runner's logical CPUs because each Vitest
 suite uses two workers. `LUMEN_VITEST_MAX_WORKERS` raises that bound for a run that owns its machine,
 as the CI coverage lane does. Parallel Playwright suites use two workers locally and up to four in
@@ -541,6 +549,10 @@ build repository sources. To regenerate one module, run
 `pnpm run generate:swift-api-baseline --module LumenIcons` with its module name. The icon baseline
 lists identical supported declarations once in `sharedSupported`. Each platform check includes
 those declarations and its own classifications.
+
+The Swift consumer check builds up to two destinations at once with separate package and
+build directories. Set `LUMEN_SWIFT_DESTINATION_JOBS=1` for sequential builds. Each widget
+reuses its platform's app build.
 
 Run `pnpm run test:visual` for documentation screenshots. It builds the dependencies and docs through
 `prepare:visual` before starting Playwright, so the server-start budget covers only the preview

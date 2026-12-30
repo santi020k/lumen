@@ -1,13 +1,19 @@
-// cspell:words ARCHS
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, join, resolve } from 'node:path'
+import { basename, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { copySwiftPackage, mirrorPackageUrl } from './stage-swift-package.mjs'
 import { assertSwiftResourceBundles, createSwiftApiProducts } from './swift-api-products.mjs'
+import {
+  createSwiftDestinationState,
+  createXcodebuildArguments,
+  planSwiftDestinationBuilds,
+  runBounded,
+  runCommand
+} from './swift-destination-builds.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 
@@ -294,41 +300,54 @@ struct SwiftTaggedConsumer: App {
   ]
 
   const widgetPlatforms = new Set(['iOS', 'watchOS'])
+  const { concurrency, jobsPerBuild } = planSwiftDestinationBuilds({ destinationCount: destinations.length })
+  const buildEnvironment = { ...process.env, CI: '1' }
+  const consumerState = join(consumerDirectory, '.build')
+  const consumerWorkspace = join(consumerDirectory, '.swiftpm')
 
-  const buildConsumer = (scheme, destination, derivedData) =>
-    run(
-      'xcodebuild',
-      [
-        '-scheme',
-        scheme,
-        '-destination',
-        destination,
-        '-derivedDataPath',
-        derivedData,
-        // A generic simulator destination otherwise builds every simulator architecture. The API
-        // baseline reads arm64 symbol graphs only, as its own builds do.
-        'ARCHS=arm64',
-        'ONLY_ACTIVE_ARCH=YES',
-        'CODE_SIGNING_ALLOWED=NO',
-        'build'
-      ],
-      consumerDirectory
-    )
+  // Each destination builds from its own copy of the consumer, with the resolved pins, so Xcode's
+  // package workspace and resolution files are never written by two builds at once.
+  const states = await Promise.all(
+    destinations.map(async ([platform]) => {
+      const state = createSwiftDestinationState(temporaryRoot, platform)
 
-  for (const [platform, destination] of destinations) {
-    // Both consumers of a platform share its derived data, so the second build reuses the resolved
-    // package graph instead of fetching and planning it again.
-    const derivedData = join(temporaryRoot, `DerivedData-${platform}`)
+      await cp(consumerDirectory, state.consumerDirectory, {
+        filter: source =>
+          !(source === consumerState || source.startsWith(`${consumerState}${sep}`)) &&
+          !(source === consumerWorkspace || source.startsWith(`${consumerWorkspace}${sep}`)),
+        recursive: true
+      })
 
-    buildConsumer('SwiftTaggedConsumer', destination, derivedData)
+      return state
+    })
+  )
 
-    appProducts[platform] = join(derivedData, 'Build/Products')
+  const builtDestinations = await runBounded(
+    destinations.map(([platform, destination], index) => async signal => {
+      const state = states[index]
 
-    if (widgetPlatforms.has(platform)) {
-      buildConsumer('SwiftWidgetTaggedConsumer', destination, derivedData)
+      // Both consumers of a platform share its derived data, so the second build reuses the
+      // resolved package graph instead of fetching and planning it again.
+      const buildConsumer = scheme =>
+        runCommand('xcodebuild', createXcodebuildArguments({ destination, jobs: jobsPerBuild, scheme, state }), {
+          cwd: state.consumerDirectory,
+          env: buildEnvironment,
+          signal
+        })
 
-      widgetProducts[platform] = join(derivedData, 'Build/Products')
-    }
+      await buildConsumer('SwiftTaggedConsumer')
+
+      if (widgetPlatforms.has(platform)) await buildConsumer('SwiftWidgetTaggedConsumer')
+
+      return { platform, products: join(state.derivedData, 'Build/Products') }
+    }),
+    { concurrency }
+  )
+
+  for (const { platform, products } of builtDestinations) {
+    appProducts[platform] = products
+
+    if (widgetPlatforms.has(platform)) widgetProducts[platform] = products
   }
 
   if (checkApiBaseline) {

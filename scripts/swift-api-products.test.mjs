@@ -1,3 +1,4 @@
+// cspell:words ARCHS
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -13,6 +14,248 @@ import {
   shareSupportedSymbols,
   swiftApiBaselines
 } from './swift-api-products.mjs'
+import {
+  createSwiftDestinationState,
+  createXcodebuildArguments,
+  planSwiftDestinationBuilds,
+  runBounded,
+  runCommand
+} from './swift-destination-builds.mjs'
+
+const deferred = () => {
+  let finish
+  const promise = new Promise(resolve => {
+    finish = resolve
+  })
+
+  return { promise, resolve: finish }
+}
+
+const tick = () => new Promise(resolve => setImmediate(resolve))
+
+test('destination builds share the CPU count without exceeding it', () => {
+  assert.deepEqual(planSwiftDestinationBuilds({ cpuCount: 1, destinationCount: 4, requested: '' }), {
+    concurrency: 1,
+    jobsPerBuild: 1
+  })
+
+  assert.deepEqual(planSwiftDestinationBuilds({ cpuCount: 3, destinationCount: 4, requested: '' }), {
+    concurrency: 2,
+    jobsPerBuild: 1
+  })
+
+  assert.deepEqual(planSwiftDestinationBuilds({ cpuCount: 10, destinationCount: 4, requested: '' }), {
+    concurrency: 2,
+    jobsPerBuild: 5
+  })
+
+  assert.deepEqual(planSwiftDestinationBuilds({ cpuCount: 8, destinationCount: 4, requested: '8' }), {
+    concurrency: 4,
+    jobsPerBuild: 2
+  })
+
+  assert.deepEqual(planSwiftDestinationBuilds({ cpuCount: 2, destinationCount: 4, requested: '3' }), {
+    concurrency: 2,
+    jobsPerBuild: 1
+  })
+
+  for (const requested of ['0', '-1', '1.5', 'two']) {
+    assert.throws(
+      () => planSwiftDestinationBuilds({ cpuCount: 4, destinationCount: 4, requested }),
+      /LUMEN_SWIFT_DESTINATION_JOBS/u
+    )
+  }
+})
+
+test('each destination writes its own SwiftPM state and keeps every build setting', () => {
+  const platforms = ['iOS', 'tvOS', 'visionOS', 'watchOS']
+  const states = platforms.map(platform => createSwiftDestinationState('/tmp/candidate', platform))
+
+  for (const key of ['clonedSourcePackages', 'consumerDirectory', 'derivedData', 'packageCache']) {
+    assert.equal(new Set(states.map(state => state[key])).size, platforms.length, key)
+  }
+
+  const [state] = states
+  const arguments_ = createXcodebuildArguments({
+    destination: 'generic/platform=iOS Simulator',
+    jobs: 3,
+    scheme: 'SwiftTaggedConsumer',
+    state
+  })
+  const flagValue = flag => arguments_[arguments_.indexOf(flag) + 1]
+
+  assert.equal(flagValue('-scheme'), 'SwiftTaggedConsumer')
+
+  assert.equal(flagValue('-destination'), 'generic/platform=iOS Simulator')
+
+  assert.equal(flagValue('-derivedDataPath'), state.derivedData)
+
+  assert.equal(flagValue('-clonedSourcePackagesDirPath'), state.clonedSourcePackages)
+
+  assert.equal(flagValue('-packageCachePath'), state.packageCache)
+
+  assert.equal(flagValue('-jobs'), '3')
+
+  for (const setting of ['ARCHS=arm64', 'ONLY_ACTIVE_ARCH=YES', 'CODE_SIGNING_ALLOWED=NO']) {
+    assert.ok(arguments_.includes(setting), setting)
+  }
+
+  assert.equal(arguments_.at(-1), 'build')
+
+  assert.throws(() => createXcodebuildArguments({ destination: 'x', jobs: 0, scheme: 'x', state }), /jobs/u)
+})
+
+test('bounded builds run every task within the limit and keep task order', async () => {
+  let active = 0
+  let peak = 0
+  const gates = Array.from({ length: 5 }, deferred)
+  const started = []
+  const running = runBounded(
+    gates.map((gate, index) => async () => {
+      started.push(index)
+
+      active += 1
+
+      peak = Math.max(peak, active)
+
+      try {
+        return await gate.promise
+      } finally {
+        active -= 1
+      }
+    }),
+    { concurrency: 2 }
+  )
+
+  await tick()
+
+  assert.deepEqual(started, [0, 1])
+
+  for (const [index, gate] of [...gates.entries()].reverse()) gate.resolve(`built ${index}`)
+
+  assert.deepEqual(await running, ['built 0', 'built 1', 'built 2', 'built 3', 'built 4'])
+
+  assert.deepEqual(
+    started.toSorted((left, right) => left - right),
+    [0, 1, 2, 3, 4]
+  )
+
+  assert.equal(peak, 2)
+
+  await assert.rejects(runBounded([], { concurrency: 0 }), /concurrency/u)
+})
+
+test('a failed build stops new builds and settles only after active builds finish', async () => {
+  const slow = deferred()
+  const started = []
+  let slowSignal
+  let slowFinished = false
+  let settled = false
+
+  const running = runBounded(
+    [
+      async () => {
+        started.push('fails')
+
+        await tick()
+
+        throw new Error('iOS build failed')
+      },
+      async signal => {
+        started.push('slow')
+
+        slowSignal = signal
+
+        signal.addEventListener('abort', () => slow.resolve(), { once: true })
+
+        await slow.promise
+
+        // Cleanup must wait for a build that is still stopping.
+        await tick()
+
+        slowFinished = true
+
+        const error = new Error('stopped')
+
+        error.name = 'AbortError'
+
+        throw error
+      },
+      async () => {
+        started.push('never')
+      }
+    ],
+    { concurrency: 2 }
+  ).finally(() => {
+    settled = true
+  })
+
+  await assert.rejects(running, /iOS build failed/u)
+
+  assert.ok(settled)
+
+  assert.ok(slowFinished)
+
+  assert.ok(slowSignal.aborted)
+
+  assert.deepEqual(started, ['fails', 'slow'])
+})
+
+test('independent failures are all reported', async () => {
+  const both = deferred()
+
+  await assert.rejects(
+    runBounded(
+      [
+        async () => {
+          await both.promise
+
+          throw new Error('tvOS failed')
+        },
+        async () => {
+          both.resolve()
+
+          await both.promise
+
+          throw new Error('watchOS failed')
+        }
+      ],
+      { concurrency: 2 }
+    ),
+    error => error instanceof AggregateError && error.errors.length === 2
+  )
+})
+
+test('commands report failures and stop when another build fails', async () => {
+  const output = []
+  const stderr = { write: chunk => output.push(chunk) }
+
+  assert.equal(await runCommand(process.execPath, ['-e', 'process.stdout.write("ok")'], { stderr }), 'ok')
+
+  await assert.rejects(
+    runCommand(process.execPath, ['-e', 'console.error("broken"); process.exit(3)'], { stderr }),
+    /failed with status 3/u
+  )
+
+  assert.match(output.join(''), /broken/u)
+
+  await assert.rejects(runCommand(join(tmpdir(), 'lumen-missing-command'), [], { stderr }), /ENOENT/u)
+
+  const controller = new AbortController()
+  const exited = runCommand(process.execPath, ['-e', 'setTimeout(() => {}, 60_000)'], {
+    signal: controller.signal,
+    stderr
+  })
+
+  controller.abort(new Error('sibling failed'))
+
+  await assert.rejects(exited, error => error.name === 'AbortError')
+
+  await assert.rejects(
+    runCommand(process.execPath, ['-e', ''], { signal: controller.signal, stderr }),
+    error => error.name === 'AbortError'
+  )
+})
 
 test('the tagged consumer requires exactly the three manifest-named resource bundles', () => {
   const products = mkdtempSync(join(tmpdir(), 'lumen-swift-bundles-'))

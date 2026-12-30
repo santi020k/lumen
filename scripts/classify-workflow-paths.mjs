@@ -9,7 +9,7 @@ const dependencyFiles =
   /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|apps\/[^/]+\/package\.json|packages\/[^/]+\/package\.json)$/u
 const swiftApiBaseline = /^registry\/swift-(?:(?:fonts|icons|phone|tokens|widget)-)?api-baseline\.json$/u
 const swiftApiTools =
-  /^scripts\/(?:check-swift-api-baseline|swift-api-products(?:\.test)?|smoke-swift-package-candidate)\.mjs$/u
+  /^scripts\/(?:check-swift-api-baseline|swift-api-products(?:\.test)?|swift-destination-builds|smoke-swift-package-candidate)\.mjs$/u
 const packedConsumer =
   /^scripts\/(?:smoke-consumer-packages|react-hook-form-consumer|starter-consumer|consumer-cli-workflows|consumer-mcp-recipes|consumer-records-browser)\.mjs$/u
 const nativeCaptureInput =

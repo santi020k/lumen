@@ -833,7 +833,14 @@ test('experimental HarmonyOS checks stay out of default CI, validation and pre-p
 
 test('early failures block every expensive CI and release canary lane', () => {
   const expensiveJobs = {
-    ci: ['native-android', 'native-android-device', 'browser-contracts', 'react-native-captures', 'mcp-node-20'],
+    ci: [
+      'release-lint',
+      'native-android',
+      'native-android-device',
+      'browser-contracts',
+      'react-native-captures',
+      'mcp-node-20'
+    ],
     canary: ['web', 'compose', 'react-native-android', 'browser']
   }
 
@@ -972,7 +979,7 @@ test('the required build context fails instead of skipping after failed prefligh
   assert.ok(build.indexOf('Require successful preflight') < build.indexOf('actions/checkout@'))
 })
 
-test('the required build check reports the workspace builds and the accessibility shards', () => {
+test('the required build check reports workspace builds, release lint and accessibility shards', async () => {
   const gate = ci.split('  build-result:\n')[1]
 
   assert.ok(gate)
@@ -987,6 +994,7 @@ test('the required build check reports the workspace builds and the accessibilit
     [
       'classify',
       'build',
+      'release-lint',
       'accessibility',
       'native-android',
       'native-android-device',
@@ -1001,6 +1009,27 @@ test('the required build check reports the workspace builds and the accessibilit
 
   const script = gate.split('        run: |\n')[2].replace(/^ {10}/gmu, '')
   const results = ['success', 'failure', 'cancelled', 'skipped', '']
+
+  assert.match(ci, /scope: \[apps, packages\]/u)
+  assert.match(ci, /Validate portable AI plugin artifacts\s+if: matrix\.node-version == '22\.x'/u)
+  assert.ok(ci.includes('command: pnpm run ci:preflight'))
+  const { scripts } = JSON.parse(await readRepositoryFile('package.json'))
+  assert.ok(scripts['ci:preflight'].includes('pnpm run check:security'))
+  assert.ok(!ci.includes('pnpm run check:security'))
+  for (const lint of results.slice(1)) {
+    const result = spawnSync('bash', ['-euo', 'pipefail', '-c', script], {
+      env: {
+        ...process.env,
+        ACCESSIBILITY_RESULT: 'skipped',
+        BUILD_RESULT: 'success',
+        CLASSIFICATION_RESULT: 'success',
+        LINT_RESULT: lint,
+        PLAYWRIGHT_SELECTED: 'true',
+        RELEASE_PR: 'true'
+      }
+    })
+    assert.equal(result.status, 1, lint)
+  }
 
   for (const classification of results) {
     for (const build of results) {
@@ -1021,6 +1050,7 @@ test('the required build check reports the workspace builds and the accessibilit
               ...process.env,
               ACCESSIBILITY_RESULT: accessibility,
               BUILD_RESULT: build,
+              LINT_RESULT: release === 'true' ? 'success' : 'skipped',
               CLASSIFICATION_RESULT: classification,
               PLAYWRIGHT_SELECTED: playwright,
               RELEASE_PR: release
@@ -1763,6 +1793,31 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
   assert.match(manifest.scripts['prepare:docs-browser'], /^turbo run build (?:--filter=\S+ )+--concurrency=2$/u)
 })
 
+test('local browser suites share a keyed preview and keep separate fresh defaults', async () => {
+  const { sharedDocsPreview } = await import('../playwright.shared.config.ts')
+  const directory = `.astro/shared-docs/${'f'.repeat(64)}`
+  assert.equal(sharedDocsPreview('4322', {}), undefined)
+  assert.throws(() => sharedDocsPreview('4322', { LUMEN_SHARED_DOCS_OUT_DIR: '../dist' }))
+  assert.ok(
+    sharedDocsPreview('4322', { LUMEN_SHARED_DOCS_OUT_DIR: directory }).includes(
+      `ensure ${directory} && LUMEN_DOCS_OUT_DIR=${directory}`
+    )
+  )
+  for (const suite of ['motion', 'interactions', 'a11y', 'visual']) {
+    const config = await readRepositoryFile(
+      suite === 'visual' ? 'playwright.config.ts' : `playwright.${suite}.config.ts`
+    )
+    assert.match(config, /sharedDocsPreview\(port\) \?\?/u)
+    assert.ok(config.includes(`.astro/${suite}-dist-`))
+    assert.match(config, /reuseExistingServer: false/u)
+  }
+  for (const name of ['apple', 'web']) {
+    assert.ok(
+      (await readRepositoryFile(`scripts/pre-push-${name}.sh`)).includes('node scripts/shared-docs-build.mjs dir')
+    )
+  }
+})
+
 test('motion uses a fresh production preview and browser failures retain their diagnostics', async () => {
   const config = await readRepositoryFile('playwright.motion.config.ts')
   const job = ci.slice(ci.indexOf('\n  browser-contracts:\n'), ci.indexOf('\n  react-native-captures:\n'))
@@ -2026,14 +2081,17 @@ test('main seeds the shared caches with the exact keys pull request jobs read', 
 
   assert.match(seed.split('  apple:\n')[1], /setup-playwright\n\s+with:\n\s+browsers: chromium\n/u)
 
-  // A daily run reseeds the browser system packages after runner image updates; nothing else reruns.
+  // Daily Swift lookups use the current Xcode build without reinstalling Playwright or Gradle.
   assert.match(seed, /\n {2}schedule:\n {4}- cron: "[^"]+"\n/u)
 
   assert.doesNotMatch(seed.split('  node:\n')[1].split('    steps:')[0], /schedule/u)
 
-  for (const job of ['gradle', 'apple']) {
-    assert.match(seed.split(`  ${job}:\n`)[1].split('    steps:')[0], /github\.event_name != 'schedule'/u)
-  }
+  assert.match(seed.split('  gradle:\n')[1].split('    steps:')[0], /github\.event_name != 'schedule'/u)
+  const appleSeed = seed.split('  apple:\n')[1]
+  assert.doesNotMatch(appleSeed.split('    steps:')[0], /schedule/u)
+  assert.match(appleSeed, /Set up Playwright\n\s+if: github\.event_name != 'schedule'/u)
+  assert.match(appleSeed, /Build the Swift package and its tests\n\s+if: steps\.swift\.outputs\.cache-hit != 'true'/u)
+  assert.match(appleSeed, /Build the playground Swift package\n\s+if: steps\.playground\.outputs\.cache-hit != 'true'/u)
 })
 
 test('draft release pull requests wait for review before any macOS job', async () => {

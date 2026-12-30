@@ -403,7 +403,7 @@ test('standalone workflows only reuse on PRs with a successful plan and matching
     }
     for (const id of ids) {
       const job = workflow.split(`\n  ${id}:\n`)[1].split('\n    runs-on:')[0]
-      assert.ok(job.includes('needs: plan'))
+      assert.ok(job.includes(id === 'apple-exports' ? 'needs: [plan, web]' : 'needs: plan'))
       const selector = id.includes('-') ? `['${id}']` : `.${id}`
       assert.ok(job.includes(`needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs)${selector}`), id)
     }

@@ -20,6 +20,16 @@ firefox_profile() {
 # Runs in a subshell so the Firefox profile and its clean-up stay inside one mode.
 run_mode() (
   case $1 in
+    motion|interactions|interactions-[12]|accessibility|accessibility-[12])
+      unset LUMEN_SHARED_DOCS_OUT_DIR
+      if directory=$(node scripts/shared-docs-build.mjs dir); then
+        export LUMEN_SHARED_DOCS_OUT_DIR="$directory"
+        # Keep a cold build outside the Playwright server startup budget.
+        node scripts/shared-docs-build.mjs ensure "$directory"
+      fi
+      ;;
+  esac
+  case $1 in
     compatibility)
       # A clean tree may have been validated on a different runtime. Key each
       # build and test run by the resolved versions, as the workflow does.

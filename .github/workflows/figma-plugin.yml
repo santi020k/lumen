@@ -94,9 +94,10 @@ jobs:
           config: scripts/incremental-figma-plugin.json
 
   apple-exports:
-    needs: plan
+    # Let the Linux web checks start first so native capture products can build immediately.
+    needs: [plan, web]
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
-    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs)['apple-exports']) }}
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && needs.web.result != 'failure' && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs)['apple-exports']) }}
     runs-on: xcode-27
     timeout-minutes: 30
     steps:

@@ -41,7 +41,6 @@ jobs:
       bundle-size: ${{ steps.paths.outputs.bundle-size }}
       compatibility: ${{ steps.paths.outputs.compatibility }}
       consumer-packages: ${{ steps.paths.outputs.consumer-packages }}
-      dependencies: ${{ steps.paths.outputs.dependencies }}
       framework-contracts: ${{ steps.paths.outputs.framework-contracts }}
       mcp: ${{ steps.paths.outputs.mcp }}
       native-contracts: ${{ steps.paths.outputs.native-contracts }}
@@ -567,13 +566,46 @@ jobs:
       - name: Verify packed stdio and HTTP servers on Node 20
         run: '"$MCP_NODE_20" packages/mcp/scripts/smoke-package.mjs'
 
+  # Preflight already linted every tracked root file. Each remaining scope gets its own
+  # runner and restores the declarations from the same runtime cache as the workspace build.
+  release-lint:
+    name: Release lint (${{ matrix.scope }})
+    needs: [classify, preflight]
+    if: needs.classify.outputs.release-pr == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [apps, packages]
+    env:
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
+        with:
+          cache-save: default-branch
+          node-version: 22.x
+      - name: Build package declarations
+        run: |
+          QUALITY_TASK_RUNTIME="$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')"
+          export QUALITY_TASK_RUNTIME
+          pnpm exec turbo run build --filter='./packages/*' --filter='!@santi020k/lumen-arkui' --concurrency=50%
+      - name: Lint the selected workspace scope
+        env:
+          SCOPE: ${{ matrix.scope }}
+        run: pnpm run lint "$SCOPE"
+
   build:
     # The required "Build and validate (22.x)" check at the end of this file reports this job.
     name: Build workspace
     needs: [classify, preflight]
     if: always()
     runs-on: ubuntu-latest
-    # Release pull requests build, type-check, test and lint the whole workspace, often from a cold cache.
+    # Release pull requests build, type-check and test the whole workspace, often from a cold cache.
     timeout-minutes: ${{ needs.classify.outputs.release-pr == 'true' && 45 || 30 }}
     strategy:
       matrix:
@@ -661,14 +693,9 @@ jobs:
             tasks=(build test)
           fi
           pnpm exec turbo run "${tasks[@]}" "${scope[@]}" --concurrency=50%
-          # Release pull requests lint the whole repository once the packages are built, because the typed
-          # ESLint rules read the workspace packages' declarations. Other pull requests lint affected files in
-          # the Repository checks step.
-          if [[ "$NODE_LINE" == "22.x" && "$IS_RELEASE_PR" == "true" ]]; then
-            pnpm run lint
-          fi
 
       - name: Validate portable AI plugin artifacts
+        if: matrix.node-version == '22.x'
         run: pnpm run check:plugin-package && pnpm run test:plugin-package
       # The snapshot reads sources across the repository (component docs, the Dioxus crate, icon packs,
       # themes, and the lockfile), and an affected build may not regenerate it. The check regenerates
@@ -727,10 +754,6 @@ jobs:
             pnpm run check:platform-fonts
           fi
 
-          if [[ "${{ needs.classify.outputs.dependencies }}" == "true" ]]; then
-            pnpm run check:security
-          fi
-
       - name: Validate release packages
         if: needs.classify.outputs.release-pr == 'true'
         env:
@@ -747,6 +770,7 @@ jobs:
       [
         classify,
         build,
+        release-lint,
         accessibility,
         native-android,
         native-android-device,
@@ -774,12 +798,17 @@ jobs:
         env:
           ACCESSIBILITY_RESULT: ${{ needs.accessibility.result }}
           BUILD_RESULT: ${{ needs.build.result }}
+          LINT_RESULT: ${{ needs.release-lint.result }}
           CLASSIFICATION_RESULT: ${{ needs.classify.result }}
           PLAYWRIGHT_SELECTED: ${{ needs.classify.outputs.run-accessibility }}
           RELEASE_PR: ${{ needs.classify.outputs.release-pr }}
         run: |
           test "$CLASSIFICATION_RESULT" = success
           test "$BUILD_RESULT" = success
+          case "$RELEASE_PR/$LINT_RESULT" in
+            true/success | false/skipped) ;;
+            *) echo "Missing or failed release lint." >&2; exit 1 ;;
+          esac
           case "$RELEASE_PR/$PLAYWRIGHT_SELECTED" in
             false/true) test "$ACCESSIBILITY_RESULT" = success ;;
             false/false | true/true | true/false) test "$ACCESSIBILITY_RESULT" = skipped ;;

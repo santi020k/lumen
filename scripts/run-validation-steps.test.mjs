@@ -140,12 +140,12 @@ test('accepts only a positive whole concurrency', () => {
     assert.throws(() => resolveConcurrency(value, 3), /whole number/u)
 })
 
-test('only the reviewed independent checks run together before the build', () => {
+test('only the reviewed independent checks run together before and after the build', () => {
   const chain = scripts['validate:repo'].split(' && ')
   const prefix = 'node scripts/run-validation-steps.mjs '
   const groups = chain.filter(command => command.startsWith(prefix))
 
-  assert.equal(groups.length, 1)
+  assert.equal(groups.length, 2)
 
   const steps = groups[0].slice(prefix.length).split(' ')
 
@@ -160,4 +160,22 @@ test('only the reviewed independent checks run together before the build', () =>
   assert.ok(index < chain.indexOf('pnpm run build'))
 
   for (const step of steps) assert.ok(!chain.includes(`pnpm run ${step}`))
+
+  const generated = groups[1].slice(prefix.length).split(' ')
+  validateSteps(generated, scripts)
+  assert.deepEqual(generated, [
+    'check:registry',
+    'check:dioxus-css',
+    'check:dioxus-icons',
+    'check:dioxus-fixtures',
+    'check:dioxus-coverage',
+    'check:dioxus-docs',
+    'check:dioxus-version',
+    'check:gpui-theme',
+    'check:gpui-icons',
+    'check:gpui-version'
+  ])
+  assert.ok(chain.indexOf(groups[1]) > chain.indexOf('pnpm run lint:knip'))
+  assert.ok(chain.indexOf(groups[1]) < chain.indexOf('pnpm run check:publish-dry-run'))
+  for (const step of generated) assert.ok(!chain.includes(`pnpm run ${step}`))
 })

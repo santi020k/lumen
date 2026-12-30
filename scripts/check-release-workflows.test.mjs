@@ -118,6 +118,7 @@ const swiftApiInputs = [
   ...Object.values(swiftApiBaselines),
   'scripts/check-swift-api-baseline.mjs',
   'scripts/smoke-swift-package-candidate.mjs',
+  'scripts/swift-destination-builds.mjs',
   'scripts/swift-api-products.mjs',
   'scripts/swift-api-products.test.mjs'
 ]
