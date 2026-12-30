@@ -1,10 +1,13 @@
 import { bindDotScroll, type DotScrollFrame } from '@santi020k/lumen-dots'
 import {
+  buildsGradually,
   density,
+  drain,
   ease,
   lettering,
+  type Particle,
   type Point,
-  particles,
+  particleSteps,
   portrait,
   setBird,
   setPortrait,
@@ -63,7 +66,33 @@ export const mountStory = (root: HTMLElement) => {
   const controller = new AbortController()
   const { signal } = controller
   let frame: DotScrollFrame | undefined
-  let field: ReturnType<typeof particles> = []
+  let field: Particle[] = []
+  // The opening frames draw only the center light, so the field can be built
+  // across a few tasks instead of inside the first frame. Anything that reads
+  // the field calls `settle` first, which finishes the remaining steps at once.
+  let building: ReturnType<typeof particleSteps> | undefined
+  let buildTask = 0
+  const settle = () => {
+    if (!building) return
+    clearTimeout(buildTask)
+    buildTask = 0
+    field = drain(building)
+    building = undefined
+  }
+  const advance = () => {
+    buildTask = 0
+    if (!building || signal.aborted) return
+    const start = performance.now()
+    do {
+      const step = building.next()
+      if (step.done) {
+        field = step.value
+        building = undefined
+        return
+      }
+    } while (performance.now() - start < 8)
+    buildTask = window.setTimeout(advance, 0)
+  }
   const image = new Image()
   let face: Point[] = []
   let sampled = 0
@@ -78,6 +107,7 @@ export const mountStory = (root: HTMLElement) => {
   let dark = document.documentElement.dataset.theme === 'dark'
   const write = () => {
     if (!frame) return
+    settle()
     const text = input.value.trim() || sampleWord
     const letters = Array.from(text)
     const middle = Math.ceil(letters.length / 2)
@@ -95,6 +125,8 @@ export const mountStory = (root: HTMLElement) => {
     if (!frame || signal.aborted) return
     const { width, height } = frame
     const progress = Math.max(displayed, frame.progress)
+    // Every later pose is written into the field, so leaving the opening needs all of it.
+    if (progress > 0) settle()
     if (progress > 0 && !portraitReady && image.naturalWidth) {
       if (density(width) !== sampled) {
         sampled = density(width)
@@ -124,7 +156,11 @@ export const mountStory = (root: HTMLElement) => {
     canvas.height = Math.round(height * ratio)
     ctx.setTransform(ratio, 0, 0, ratio, (width * ratio) / 2, (height * ratio) / 2)
     waitingForFont = !document.fonts.check('800 360px "Lumen Geist"', 'Lumen Dots')
-    field = particles(width, height)
+    clearTimeout(buildTask)
+    building = particleSteps(width, height)
+    field = []
+    if (buildsGradually(frame, displayed)) buildTask = window.setTimeout(advance, 0)
+    else settle()
     prepared = 0
     portraitReady = false
     prepare()
@@ -223,7 +259,10 @@ export const mountStory = (root: HTMLElement) => {
       ctx.fill()
       ctx.shadowBlur = 0
     }
-    if (birth > 0.005 && collapse > 0.005)
+    const showsField = birth > 0.005 && collapse > 0.005
+    // A slow device may reach the first visible particles before the build does.
+    if (showsField) settle()
+    if (showsField)
       for (let i = 0; i < field.length; i += 1) {
         const p = field[i]
         if (!p) continue
@@ -428,6 +467,8 @@ export const mountStory = (root: HTMLElement) => {
     controller.abort()
     observer.disconnect()
     image.onload = null
+    clearTimeout(buildTask)
+    building = undefined
     cancelAnimationFrame(raf)
     dispose()
   }

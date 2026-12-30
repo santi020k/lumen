@@ -78,6 +78,10 @@ describe('records workspace React example', () => {
     expect(source).toMatch(/createLumenFilterGroup\(\{\s*id: 'health'/u)
   })
 
+  it('explains rejected row id changes', () => {
+    expect(source).toMatch(/rowIdChange: '[^']+'/u)
+  })
+
   it('groups activity by month in an expandable timeline', () => {
     expect(source).toMatch(/<Accordion>[\s\S]*<details[\s\S]*<Timeline>[\s\S]*<TimelineItem/u)
     expect(source).toContain('activity.date.slice(0, 7)')

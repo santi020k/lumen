@@ -786,7 +786,24 @@ const savedIdLimit = 128
 const storedFilterLimit = serializedLimit * savedFilterLimit
 const nameLimit = 120
 
-/** Adds or replaces a saved filter, keeping the newest first. Blank names throw RangeError. */
+/**
+ * A generated id no saved filter uses yet. The id counter restarts with each page load, so ids
+ * persisted by an earlier visit could otherwise be handed out again. Ends after at most one more
+ * attempt than there are saved filters.
+ */
+const unusedSavedId = (saved: readonly LumenSavedFilter[]): string => {
+  const used = new Set(saved.map(item => item.id))
+  let id = nextFilterId()
+
+  while (used.has(id)) id = nextFilterId()
+
+  return id
+}
+
+/**
+ * Adds or replaces a saved filter, keeping the newest first. A new filter gets an id that no saved
+ * filter uses. Blank names throw RangeError.
+ */
 export const saveLumenFilter = (
   saved: readonly LumenSavedFilter[],
   input: LumenSaveFilterInput,
@@ -799,7 +816,7 @@ export const saveLumenFilter = (
   const existing = saved.find(item => (input.id === undefined ? fold(item.name) === fold(name) : item.id === input.id))
 
   const entry: LumenSavedFilter = {
-    id: existing?.id ?? input.id ?? nextFilterId(),
+    id: existing?.id ?? input.id ?? unusedSavedId(saved),
     name,
     filter: input.filter,
     updatedAt: now.toISOString()

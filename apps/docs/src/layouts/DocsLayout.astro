@@ -195,8 +195,7 @@ const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavi
       setHeight('--docs-sticky-navigation-height', navigationHeight)
     }
 
-    updateHeight()
-
+    // The initial observer callback measures after layout and before paint.
     headerObserver = new ResizeObserver(updateHeight)
 
     headerObserver.observe(header)

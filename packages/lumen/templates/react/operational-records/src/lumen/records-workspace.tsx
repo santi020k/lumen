@@ -211,6 +211,7 @@ const cellMessages: Record<LumenGridCellIssue['code'], string> = {
   rangeUnderflow: 'This value is too small or too early.',
   readOnly: 'This column is read-only.',
   required: 'This value is required.',
+  rowIdChange: 'This value would change the row ID.',
   tooLong: 'This value is too long.'
 }
 
@@ -351,7 +352,8 @@ const ConditionEditor = ({ condition, issue, onChange }: ConditionEditorProps) =
       />
       {condition.operator === 'isEmpty' || condition.operator === 'isNotEmpty' ? null : (
         <Input
-          // Remounts on a new comparison or applied filter, so typed text such as "a, " is never rewritten.
+          // Uncontrolled, so typed text such as "a, " is never rewritten. It remounts on a new
+          // comparison, and the whole editor remounts when a saved view is applied.
           key={`${condition.id}:${condition.operator}`}
           aria-label="Value"
           aria-invalid={issue ? true : undefined}
@@ -512,6 +514,8 @@ const CustomerEditor = () => {
   const [filter, setFilter] = useState(initialFilter)
   const [saved, setSaved] = useState<LumenSavedFilter[]>(savedViews)
   const [filterName, setFilterName] = useState('')
+  // Bumped when a saved view replaces the filter, so value inputs reset even for the same node ids.
+  const [filterRevision, setFilterRevision] = useState(0)
 
   const columns = useMemo(() => gridColumns(locale), [locale])
   const filterIssues = useMemo(() => validateLumenFilter(filter, filterFields), [filter])
@@ -707,6 +711,7 @@ const CustomerEditor = () => {
           <summary>Filter customers{filterIssues.length ? ' · Check conditions' : ''}</summary>
           <Stack gap="related">
             <GroupEditor
+              key={filterRevision}
               group={filter}
               isRoot
               issues={issueById}
@@ -771,6 +776,8 @@ const CustomerEditor = () => {
                   aria-pressed={activeSaved?.id === item.id}
                   onClick={() => {
                     setFilter(item.filter)
+
+                    setFilterRevision(revision => revision + 1)
                   }}
                 >
                   {item.name}

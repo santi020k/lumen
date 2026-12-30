@@ -318,6 +318,27 @@ describe('saved filters', () => {
     expect(() => saveLumenFilter(saved, { name: '   ', filter: open })).toThrow(RangeError)
   })
 
+  it('never reuses a persisted id for a new saved filter after a reload', () => {
+    // A reload restarts the id counter, so stored ids can match the ones it generates next.
+    const probe = Number(createLumenFilterGroup().id.replace('lumen-filter-', ''))
+    const upcoming = Array.from({ length: 3 }, (_, index) => `lumen-filter-${String(probe + index + 1)}`)
+    const restored = upcoming.map(id => ({ id, name: `View ${id}`, filter: open, updatedAt: '' }))
+
+    const saved = saveLumenFilter(restored, { name: 'Fresh', filter: closed }, now)
+    const savedIds = saved.map(item => item.id)
+    expect(new Set(savedIds).size).toBe(savedIds.length)
+    expect(savedIds.slice(1)).toEqual(upcoming)
+    expect(upcoming).not.toContain(saved[0]?.id)
+
+    // Updates by name or id keep the stored id.
+    const renamed = saveLumenFilter(saved, { id: upcoming[1] ?? '', name: 'Renamed', filter: open }, now)
+    expect(renamed[0]).toMatchObject({ id: upcoming[1], name: 'Renamed' })
+    expect(renamed).toHaveLength(saved.length)
+    const replaced = saveLumenFilter(renamed, { name: 'FRESH', filter: open }, now)
+    expect(replaced[0]?.id).toBe(saved[0]?.id)
+    expect(replaced).toHaveLength(saved.length)
+  })
+
   it('persists through key-value storage and drops malformed entries', () => {
     const store = new Map<string, string>()
     const storage = {

@@ -687,6 +687,19 @@ const pad = (value: number) => String(value).padStart(2, '0')
     }
   }
 
+  /* Reserve the lower sections while the phone lays out the hero and first examples. */
+  @media screen and (max-width: 720px) {
+    .home-foundations {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 65rem;
+    }
+
+    .home-ai {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 47rem;
+    }
+  }
+
   @media (max-width: 720px) {
     .home :global(.home-container),
     .home-hero__intro {

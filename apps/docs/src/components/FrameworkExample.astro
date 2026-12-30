@@ -633,6 +633,20 @@ const stressControls = [
     min-width: 0;
   }
 
+  /* The two long Button examples start below the phone viewport. Reserve their wrapped
+     code heights until they approach the viewport, then remember the measured sizes. */
+  @media screen and (max-width: 720px) {
+    [data-framework-example="code-button"] .framework-example__code-actions {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 270rem;
+    }
+
+    [data-framework-example="code-button-presets"] .framework-example__code-actions {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 95rem;
+    }
+  }
+
   .framework-example__browser-link {
     justify-self: start;
   }
