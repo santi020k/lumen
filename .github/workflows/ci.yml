@@ -358,32 +358,36 @@ jobs:
       # live in scripts/incremental-ci.json, and the planner supplies each lane id as matrix.lane.
       matrix: ${{ fromJSON(needs.classify.outputs.matrix)['browser-contracts'] }}
     env:
+      RUN_BROWSER_LANE: ${{ matrix.lane != 'frameworks-other' || needs.classify.outputs.chromium-only != 'true' }}
       # Reuse the package builds that the build job publishes for identical inputs.
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
     steps:
       - name: Check out repository
+        if: env.RUN_BROWSER_LANE == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
+        if: env.RUN_BROWSER_LANE == 'true'
         uses: santi020k/quality/actions/setup-pnpm@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
         with:
           cache-save: default-branch
           node-version: 22.x
 
       - name: Bind task cache to the resolved runtime
+        if: env.RUN_BROWSER_LANE == 'true'
         shell: bash
         run: |
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Install Playwright browsers
-        if: matrix.lane != 'coverage' && (matrix.lane != 'frameworks-other' || needs.classify.outputs.chromium-only != 'true')
+        if: matrix.lane != 'coverage' && env.RUN_BROWSER_LANE == 'true'
         uses: ./.github/actions/setup-playwright
         with:
           browsers: ${{ matrix.lane == 'motion-webkit' && 'chromium webkit' || (matrix.lane == 'frameworks' || matrix.lane == 'motion' || needs.classify.outputs.chromium-only == 'true') && 'chromium' || 'chromium firefox webkit' }}
 
       - name: Limit static documentation changes to desktop and mobile Chromium
-        if: needs.classify.outputs.chromium-only == 'true'
+        if: startsWith(matrix.lane, 'interactions-') && needs.classify.outputs.chromium-only == 'true'
         run: |
           echo 'LUMEN_INTERACTION_BROWSERS=chromium,mobile-chromium' >> "$GITHUB_ENV"
 

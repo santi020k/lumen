@@ -1851,6 +1851,11 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
     'motion-webkit',
     'coverage'
   ])
+  assert.match(
+    job,
+    /RUN_BROWSER_LANE: .*matrix\.lane != 'frameworks-other' \|\| needs\.classify\.outputs\.chromium-only != 'true'/u
+  )
+  assert.match(job, /Set up pnpm workspace\n\s+if: env\.RUN_BROWSER_LANE == 'true'/u)
   assert.match(job, /Install Playwright browsers\n\s+if: matrix\.lane != 'coverage'/u)
 
   assert.match(job, /fail-fast: false/u)

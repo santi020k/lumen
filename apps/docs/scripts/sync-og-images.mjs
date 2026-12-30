@@ -226,4 +226,6 @@ const main = async () => {
   )
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main()
+if (import.meta.main === undefined)
+  throw new Error('Social image synchronization requires a supported Node.js version.')
+if (import.meta.main) await main()
