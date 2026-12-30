@@ -203,6 +203,10 @@ test('Dots builds once, delivers the verified archive and retries without rebuil
 
   assert.match(deploy, /environment:\n\s+name: production/u)
 
+  assert.ok(deploy.includes('install: "false"'))
+  assert.ok(deploy.includes('pnpm install --frozen-lockfile --ignore-scripts --fail-if-no-match'))
+  assert.ok(deploy.includes("--filter='@santi020k/lumen-root>wrangler' --filter='@santi020k/lumen-dots-site>jsdom'"))
+
   assert.match(deploy, /artifact-ids: \$\{\{ needs\.build\.outputs\.artifact-id \}\}/u)
 
   assert.match(deploy, /EXPECTED_ARCHIVE_SHA256: \$\{\{ needs\.build\.outputs\.archive-sha256 \}\}/u)
@@ -275,6 +279,17 @@ test('MCP checks staleness and live evidence before approval and keeps its relea
 
     assert.ok(condition > hosted && condition < position, `${step} must skip when the catalog is already live`)
   }
+
+  const checks = deployment.slice(
+    deployment.indexOf('pnpm run check:mcp-snapshot'),
+    deployment.indexOf('      - name: Deploy the approved catalog')
+  )
+  for (const command of ['run typecheck', 'pawl check packages/mcp', 'lumen-mcp test', 'scripts/evaluate.mjs']) {
+    assert.ok(checks.includes(`${command} &`))
+  }
+  assert.ok(checks.includes('for pid in "$types" "$lint" "$tests" "$evaluation"'))
+  assert.ok(checks.includes('wait "$pid" || failed=1'))
+  assert.ok(checks.includes('exit "$failed"'))
 
   assert.ok(deployment.indexOf('deployment-guard.mjs --target mcp') < deployment.indexOf('wrangler deploy'))
 

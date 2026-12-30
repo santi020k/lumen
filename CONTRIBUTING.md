@@ -327,7 +327,8 @@ too. `apps/docs/.astro-doctor-baseline.json` records the 39 findings that predat
 `set:html` on build-time markup in internal fixture pages. Remove an entry when you fix its finding
 and never add one for new code; `astro-doctor baseline prune` drops the entries that no longer match.
 
-The docs `postbuild` runs `santi-og audit`, which fails the build on social image and metadata
+After generation, docs compare social cards by content, copy changes, remove obsolete cards
+and update only pages whose image URLs changed. The docs `postbuild` runs `santi-og audit`, which fails the build on social image and metadata
 errors. Quality's `og-audit` task reports the same audit by route after `validate:repo` builds the
 docs; after a docs build, `quality check --only og-audit` runs it alone.
 
@@ -487,15 +488,16 @@ reports the gates CI already schedules for the same paths (`ci-preflight`, `ci-c
 `ci-browser`), and the canary skips its copy of the preflight command, the Compose job, and the
 conformance, motion, route-delivery, and subscribe-form steps. Manual canary runs and pull requests
 into other branches keep every gate, and CI runs those jobs for release pull requests as well.
-CI browser contracts run as five parallel lanes, including two shards of the interaction suite, the framework
-and Figma contracts, motion with delivery measurements, and web coverage. Compose library gates
+CI runs seven browser jobs. Two split the interaction suite, two split framework conformance
+between Chromium and Firefox/WebKit, two split motion between Chromium and WebKit, and one
+checks web coverage. The Chromium framework job runs the Figma adapter suite unless the Figma
+workflow already passed that step for the same PR merge commit. Compose library gates
 and emulator checks are separate jobs, because the device checks build the library from source.
 History-dependent checkouts use `fetch-depth: 0` with `filter: blob:none`, which keeps every commit
 and tag for merge-base and release checks without downloading old file contents.
 The dedicated `pnpm run test:motion` suite also runs for ordinary and release pull requests,
 covering primitive motion and reduced-motion behavior in Chromium, WebKit, and mobile Chromium.
-That lane installs only Chromium and WebKit; other interaction lanes retain Firefox coverage.
-The motion suite uses one CI worker so Linux WebKit has enough rendering capacity for real
+Each motion job uses one CI worker so Linux WebKit has enough rendering capacity for real
 animations. Other browser lanes retain their shared worker policy and parallel execution.
 Motion checks build a dedicated production docs output and serve it through Astro preview, matching
 the interaction suite instead of compiling routes during browser actions. Failed browser lanes retain

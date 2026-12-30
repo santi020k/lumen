@@ -345,6 +345,9 @@ jobs:
 
   browser-contracts:
     name: Browser interaction contracts (${{ matrix.lane }})
+    permissions:
+      contents: read
+      actions: read
     needs: [classify, preflight]
     if: needs.classify.outputs.run-browser-contracts == 'true'
     runs-on: ubuntu-latest
@@ -374,16 +377,15 @@ jobs:
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Install Playwright browsers
-        if: matrix.lane != 'coverage'
+        if: matrix.lane != 'coverage' && (matrix.lane != 'frameworks-other' || needs.classify.outputs.chromium-only != 'true')
         uses: ./.github/actions/setup-playwright
         with:
-          browsers: ${{ matrix.lane == 'motion' && 'chromium webkit' || needs.classify.outputs.chromium-only == 'true' && 'chromium' || 'chromium firefox webkit' }}
+          browsers: ${{ matrix.lane == 'motion-webkit' && 'chromium webkit' || (matrix.lane == 'frameworks' || matrix.lane == 'motion' || needs.classify.outputs.chromium-only == 'true') && 'chromium' || 'chromium firefox webkit' }}
 
       - name: Limit static documentation changes to desktop and mobile Chromium
         if: needs.classify.outputs.chromium-only == 'true'
         run: |
           echo 'LUMEN_INTERACTION_BROWSERS=chromium,mobile-chromium' >> "$GITHUB_ENV"
-          echo 'LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS=chromium,mobile-chromium' >> "$GITHUB_ENV"
 
       - name: Run cross-browser interaction contracts
         if: startsWith(matrix.lane, 'interactions-')
@@ -392,8 +394,23 @@ jobs:
         run: pnpm run test:interactions --shard="$SHARD"
 
       - name: Run cross-browser framework contracts
+        if: matrix.lane == 'frameworks' || (matrix.lane == 'frameworks-other' && needs.classify.outputs.chromium-only != 'true')
+        env:
+          LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS: ${{ matrix.lane == 'frameworks' && 'chromium,mobile-chromium' || 'firefox,webkit,mobile-webkit' }}
+        run: pnpm run test:framework-conformance
+
+      - name: Look for a passing Figma adapter check on this merge commit
+        id: figma
         if: matrix.lane == 'frameworks'
-        run: pnpm run test:framework-conformance && pnpm run test:figma-plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.number }}
+        run: bash .github/scripts/figma-evidence.sh
+
+      - name: Verify Figma adapters without matching evidence
+        if: matrix.lane == 'frameworks' && steps.figma.outputs.verified != 'true'
+        run: pnpm run test:figma-plugin
 
       - name: Check local motion previews
         if: matrix.lane == 'motion'
@@ -402,7 +419,11 @@ jobs:
 
       - name: Verify primitive motion and reduced-motion behavior
         if: matrix.lane == 'motion'
-        run: pnpm run test:motion && pnpm run check:route-delivery
+        run: pnpm run test:motion --project=chromium --project=mobile-chromium && pnpm run check:route-delivery
+
+      - name: Verify motion in WebKit with its own worker
+        if: matrix.lane == 'motion-webkit'
+        run: pnpm run test:motion --project=webkit
 
       - name: Measure packed selective subscribe forms
         if: matrix.lane == 'motion'
