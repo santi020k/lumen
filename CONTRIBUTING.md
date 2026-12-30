@@ -669,8 +669,17 @@ or search data. The same audit checks sitemap coverage and excludes internal/noi
 Keep docs routes without a file extension or trailing slash (except `/`). `pnpm run docs:build`
 packages validated Astro output from `dist` into `cloudflare/dist` with the docs
 `prepare:cloudflare` script, using flat HTML files so Cloudflare Pages serves canonical URLs
-directly. Turbo caches only `dist`: a second copy doubled the cached build, and the remote cache
-rejected the upload. Deploy that artifact; raw directory output redirects to trailing-slash URLs.
+directly. Deploy that artifact. Raw directory output redirects to trailing-slash URLs.
+
+Turbo shares a 3 GB local cache across Git worktrees and evicts entries after seven days.
+To share artifacts with CI, use `pnpm exec turbo login` and `pnpm exec turbo link` with the
+same Vercel team as CI, or export `TURBO_TEAM` and `TURBO_TOKEN` from your secret manager.
+Keep credentials out of Git. CI hashes its runtime and `CI` flag, so local and CI builds may
+use different keys. Use `TURBO_CACHE_MAX_SIZE` to adjust local retention for your machine.
+
+Keep browser test sites, Lighthouse reports and the Cloudflare copy out of the docs build
+archive. Turbo runs `prepare:docs-assets` even on cache hits to copy tracked screenshots
+and launch media from the checkout. Astro copies them itself on a fresh build.
 Keep navigation, sitemap, structured data, and RSS links consistent.
 
 Do not publish generic announcements as guides. A guide should leave a developer able to build or
