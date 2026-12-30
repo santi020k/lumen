@@ -440,9 +440,16 @@ also appears in the log for review. The existing whole-image tolerance determine
 
 The push hook can reuse a device job while all its inputs match. When the job runs again,
 individual Apple and Android PNGs remain reusable without an age limit. A full comparison
-on a clean local push can restore verified images from the
-same branch in `.cache/lumen/native-captures/`, even after reinstalling dependencies. The log
+on a clean local push can restore verified images from `lumen/cache/native-captures/` in Git's
+common directory. This cache survives task worktree removal and dependency reinstalls. The log
 reports how many images it restored for each appearance.
+
+The local schedule records a separate pass for iPhone and iPad navigation or Android
+instrumentation. When that pass matches, a gallery change can compare the complete set of
+light and dark images before starting a device. The launch settings, installed system image
+and toolchain must match the previous live run for the same destination branch. If any image
+is missing, the device starts and captures only the missing views. A pixel mismatch starts
+the device for the usual live retake. Other comparison failures stop the check.
 
 Only a live capture that passes comparison updates the cache. An isolated example edit invalidates
 its own images. Changes to shared native code, the catalog, toolchain or device configuration

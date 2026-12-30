@@ -3,6 +3,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 platform="$1"
+cached_only=false
+if [[ $# == 2 && $2 == --cached && $platform != react-native && ${QUALITY_HOOK:-} == pre-push &&
+      ${LUMEN_SCHEDULED_CAPTURES:-} == 1 && -z ${GITHUB_ACTIONS:-} && -z ${CI_XCODE_CLOUD:-} ]]; then
+  cached_only=true
+  set -- "$platform"
+fi
 case "$platform" in
   apple|android|react-native) ;;
   *) exit 2 ;;
@@ -32,6 +38,7 @@ if [[ ${QUALITY_HOOK:-} == pre-push && $# == 1 ]]; then
     exit 0
   fi
 fi
+if [[ $cached_only == true && ( -n $selected_components || -n ${LUMEN_CAPTURE_COMPONENTS:-} ) ]]; then exit 79; fi
 if [[ -n $selected_components && ! $selected_components =~ ^[a-z0-9-]+(,[a-z0-9-]+)*$ ]]; then
   echo "LUMEN_CAPTURE_COMPONENTS must list catalog slugs separated by commas." >&2
   exit 2
@@ -74,6 +81,33 @@ if [[ ${QUALITY_HOOK:-} == pre-push && ${LUMEN_SCHEDULED_CAPTURES:-} == 1 &&
       -z ${GITHUB_ACTIONS:-} && -z ${CI_XCODE_CLOUD:-} && $# == 1 &&
       $platform != react-native && -z $slugs && -z ${LUMEN_CAPTURE_COMPONENTS:-} ]]; then
   cache=true
+fi
+# A prior device-test pass covers navigation or instrumentation only. Compare both
+# complete appearances against today's references before skipping the device.
+# Exit 79 requests the normal boot and live retake path, never a passing result.
+if [[ $cached_only == true ]]; then
+  if [[ $cache != true ]]; then exit 79; fi
+  for appearance in "${appearances[@]}"; do
+    output="$root"
+    if [[ $appearance == dark ]]; then output="$root/dark"; fi
+    if ! pending=$(node scripts/lib/native-capture-cache.mjs probe "$platform" "$appearance" "$output") ||
+       [[ $pending != none ]]; then
+      rm -rf "$root"
+      exit 79
+    fi
+  done
+  for appearance in "${appearances[@]}"; do
+    failures="$root/$appearance-mismatches"
+    if ! native_capture_compare "$platform" "$root" "$appearance" "$tolerance" '' "$failures"; then
+      # The live path validates the list and retakes only mismatched screenshots.
+      if [[ ! -s $failures ]]; then exit 1; fi
+      rm -rf "$root"
+      exit 79
+    fi
+  done
+  echo "Verified both cached $platform appearances without starting a device."
+  rm -rf "$root"
+  exit 0
 fi
 for appearance in "${appearances[@]}"; do
   output="$root"

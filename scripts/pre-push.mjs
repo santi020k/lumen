@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { fstatSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-import { parallelChecks } from './lib/parallel-hooks.mjs'
+import { parallelChecks, verifiedPushBranch } from './lib/parallel-hooks.mjs'
 import { runPushStep } from './lib/push-retry.mjs'
 import { memberCommand, platformJobs, platformPlan, scheduleEnvironment } from './lib/push-schedule.mjs'
 import { isValidated } from './lib/validation-stamp.mjs'
@@ -63,11 +63,14 @@ export function memberOutcome(member, code, signal, milliseconds) {
   }
 }
 
-function runMember(args, env) {
+function runMember(args, env, compareCached) {
   process.stdout.write(`Starting ${memberCommand(args)}\n`)
   const started = Date.now()
   return new Promise((resolve, reject) => {
-    const child = spawn('bash', args, { env, stdio: ['ignore', 'inherit', 'inherit'] })
+    const child = spawn('bash', compareCached ? [...args, '--cached'] : args, {
+      env,
+      stdio: ['ignore', 'inherit', 'inherit']
+    })
     child.once('error', reject)
     child.once('close', (code, signal) => {
       const { status, message } = memberOutcome(args, code, signal, Date.now() - started)
@@ -171,14 +174,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (args.length && (Object.hasOwn(groupJobs, args[0]) || args[0] === '--schedule')) {
     const { members, jobs, options, env } = group(args[0], args.slice(1))
     const record = pushRecord()
+    if (args[0] === '--schedule')
+      env.LUMEN_CAPTURE_TARGET = verifiedPushBranch(process.cwd(), process.env, record) ?? ''
     process.exitCode = await runGroup(members, jobs, options, (member, started) =>
       runPushStep(
         process.cwd(),
         member,
         process.env,
-        () => {
+        compareCached => {
           started()
-          return liveCheck(member, validated, () => runMember(member, env))
+          return liveCheck(member, validated, () => runMember(member, env, args[0] === '--schedule' && compareCached))
         },
         record
       )

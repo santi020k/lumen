@@ -84,6 +84,11 @@ case "${1:-}" in
     LUMEN_WATCH_SIMULATOR_UDID="$device" "$gate" watch
     ;;
   captures|capture-group)
+    if [[ $1 == captures && ${2:-} == --cached ]]; then
+      status=0
+      bash scripts/verify-phone-captures.sh apple --cached || status=$?
+      if [[ $status != 79 ]]; then exit "$status"; fi
+    fi
     derived="$PWD/apps/playground-apple/.build/pre-push"
     xcodebuild -project apps/playground-apple/LumenApplePlayground.xcodeproj \
       -scheme LumenApplePlaygroundPerformance -configuration Debug \

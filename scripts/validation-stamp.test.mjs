@@ -3,19 +3,22 @@ import { execFile, execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { delimiter, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
+import { portablePath } from './lib/shared-cache.mjs'
 import {
   beginValidation,
   cleanTree,
   clearSourceChecks,
   isValidated,
+  pushChecksDirectory,
   recordValidation,
   runtimeKey,
   sourceChecksDirectory,
+  toolRuntime,
   validationStart,
   workspaceKey
 } from './lib/validation-stamp.mjs'
@@ -226,7 +229,7 @@ test('another worktree reuses a validated tree but repeats validation for a diff
   }
 })
 
-test('a complete validation keeps the source-check passes of every worktree', async () => {
+test('a complete validation keeps the shared source-check passes', async () => {
   const { directory, git } = await repository()
   const other = `${directory}-partial`
   const stamp = (cwd, command) => execFileSync(process.execPath, [stampScript, command], { cwd, stdio: 'ignore' })
@@ -241,17 +244,19 @@ test('a complete validation keeps the source-check passes of every worktree', as
     // The marker that the source-check runner compares with the clean tree and runtime.
     assert.equal(validationStart(directory)?.entry, `${cleanTree(directory)} ${workspaceKey(directory, process.env)}`)
 
+    // The start marker stays per worktree; the passes and pre-push records are shared.
     assert.equal(validationStart(other), undefined)
 
-    assert.notEqual(sourceChecksDirectory(directory), sourceChecksDirectory(other))
+    assert.equal(sourceChecksDirectory(directory), sourceChecksDirectory(other))
 
-    await Promise.all(
-      [directory, other].map(async cwd => {
-        await mkdir(sourceChecksDirectory(cwd), { recursive: true })
+    assert.equal(pushChecksDirectory(directory), pushChecksDirectory(other))
 
-        await writeFile(join(sourceChecksDirectory(cwd), 'pass'), '')
-      })
-    )
+    await mkdir(sourceChecksDirectory(other), { recursive: true })
+
+    await writeFile(join(sourceChecksDirectory(other), 'pass'), '')
+
+    // Both live in the common Git directory, never in a worktree's own files.
+    assert.equal(existsSync(join(directory, '.git', 'lumen', 'cache', 'validation-source-checks', 'pass')), true)
 
     stamp(directory, 'record')
 
@@ -262,20 +267,53 @@ test('a complete validation keeps the source-check passes of every worktree', as
     // The passes name their own inputs, so they outlive the complete validation that used them.
     assert.equal(existsSync(join(sourceChecksDirectory(directory), 'pass')), true)
 
-    // Another worktree's passes are untouched.
-    assert.equal(existsSync(join(sourceChecksDirectory(other), 'pass')), true)
-
-    // An explicit clear removes only this worktree's passes.
+    // An explicit clear removes the shared passes.
     clearSourceChecks(directory)
 
-    assert.equal(existsSync(sourceChecksDirectory(directory)), false)
-
-    assert.equal(existsSync(join(sourceChecksDirectory(other), 'pass')), true)
+    assert.equal(existsSync(sourceChecksDirectory(other)), false)
   } finally {
     await rm(other, { force: true, recursive: true })
 
     await rm(directory, { force: true, recursive: true })
   }
+})
+
+test('the tool runtime ignores only each worktree’s own package binaries on PATH', async t => {
+  const { directory, git } = await repository()
+  const other = `${directory}-tools`
+  t.after(async () => {
+    await rm(other, { force: true, recursive: true })
+    await rm(directory, { force: true, recursive: true })
+  })
+  git('worktree', 'add', '--quiet', '-b', 'tools', other)
+  const top = cwd => execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8' }).trim()
+  const [first, second] = [top(directory), top(other)]
+  const bins = (root, ...extra) =>
+    [`${root}/node_modules/.bin`, `${root}/apps/docs/node_modules/.bin`, ...extra, process.env.PATH].join(delimiter)
+
+  assert.equal(portablePath(first, bins(first)), portablePath(second, bins(second)))
+  // Another checkout's binaries, other directories inside the worktree and relative segments stay exact.
+  for (const [extra, label] of [
+    [`${second}/node_modules/.bin`, 'another worktree'],
+    [`${first}/bin`, 'worktree script directory'],
+    [`${first}/../node_modules/.bin`, 'parent segment'],
+    [`${first}/node_modules/.bin/`, 'trailing slash'],
+    ['/elsewhere/node_modules/.bin', 'external']
+  ])
+    assert.notEqual(portablePath(first, bins(first, extra)), portablePath(second, bins(second)), label)
+  assert.equal(portablePath(first, undefined), undefined)
+
+  // The real runtime needs an installation in each worktree and the same tools.
+  for (const cwd of [directory, other]) {
+    await mkdir(join(cwd, 'node_modules'), { recursive: true })
+    await writeFile(join(cwd, 'node_modules', '.modules.yaml'), 'layoutVersion: 1\n')
+  }
+  const env = root => ({ ...process.env, PATH: bins(root) })
+  assert.deepEqual(toolRuntime(directory, env(first)), toolRuntime(other, env(second)))
+  assert.notDeepEqual(toolRuntime(directory, env(first)), toolRuntime(other, { ...env(second), TZ: 'Lumen/Fixture' }))
+  assert.equal(workspaceKey(directory, env(first)), workspaceKey(other, env(second)))
+  await writeFile(join(other, 'node_modules', '.modules.yaml'), 'layoutVersion: 2\n')
+  assert.notEqual(workspaceKey(directory, env(first)), workspaceKey(other, env(second)))
 })
 
 test('concurrent worktrees publish independent validation entries', async () => {

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, symlink, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
 
 import {
@@ -248,6 +248,75 @@ test('a commit with a new tree, local change, hidden edit, runtime or setting ch
 
     // The real runtime needs node_modules/.modules.yaml, which the fixture does not have.
     assert.deepEqual(resumes({ runtime: toolRuntime }), sourceChecks)
+  })
+})
+
+test('unread native and advisory edits keep only the steps that never read them, in any worktree', async () => {
+  await withRepository(async ({ directory, git }) => {
+    const other = `${directory}-other`
+    const put = async (path, content, cwd = directory) => {
+      await mkdir(dirname(join(cwd, path)), { recursive: true })
+      await writeFile(join(cwd, path), content)
+      execFileSync('git', ['add', path], { cwd, stdio: 'ignore' })
+      execFileSync('git', ['commit', '--quiet', '--message', path], { cwd, stdio: 'ignore' })
+    }
+    const swift = 'packages/swift/Sources/LumenUI/Button.swift'
+    const kotlin = 'packages/compose/phone/src/main/Button.kt'
+    const workflow = '.github/workflows/release-readiness.yml'
+    const readinessText = ['docs/release-readiness.md', 'quality-readiness.json', 'scripts/ci-retries.json']
+
+    try {
+      await put(swift, 'one\n')
+      assert.deepEqual(attempt(directory).ran, sourceChecks)
+
+      // A missing listed file keeps the exact tree for every step that lists it.
+      await put(swift, 'two\n')
+      assert.deepEqual(attempt(directory).ran, ['typecheck', 'test:validate', 'lint:astro', 'lint:knip'])
+
+      for (const path of [kotlin, workflow, ...readinessText, 'CONTRIBUTING.md']) await put(path, 'one\n')
+
+      // A failing step never records a pass, and later steps did not run.
+      assert.deepEqual(attempt(directory, { failing: ['lint'] }), { ran: sourceChecks.slice(0, 3), status: 3 })
+      assert.deepEqual(attempt(directory).ran, ['lint', 'lint:astro', 'lint:knip'])
+
+      for (const [path, ran] of [
+        ['CONTRIBUTING.md', []],
+        [swift, ['test:validate']],
+        [kotlin, ['test:validate']],
+        ['docs/release-readiness.md', ['lint']],
+        ['quality-readiness.json', ['lint']],
+        [workflow, ['lint', 'lint:knip']],
+        // New native files, resources beside them, build scripts and other files stay keyed everywhere.
+        ['packages/swift/Sources/LumenUI/Card.swift', sourceChecks],
+        ['packages/swift/Sources/LumenUI/Resources/strings.json', sourceChecks],
+        ['packages/compose/build.gradle.kts', sourceChecks],
+        ['packages/compose/phone/Notes.kt', sourceChecks],
+        ['a.txt', sourceChecks]
+      ]) {
+        await put(path, `${path} edit\n`)
+        assert.deepEqual(attempt(directory).ran, ran, path)
+      }
+
+      // Another worktree at the same commit reuses every pass with its own start marker.
+      git('worktree', 'add', '--quiet', '-b', 'other', other)
+      assert.deepEqual(checks(other).ran, sourceChecks, 'worktrees require independent start markers')
+      assert.deepEqual(attempt(other), { ran: [], status: 0 })
+
+      // A failure there removes only that step's shared pass.
+      await put(swift, 'three\n', other)
+      assert.deepEqual(attempt(other, { failing: ['test:validate'] }), { ran: ['test:validate'], status: 3 })
+      assert.deepEqual(attempt(directory).ran, ['test:validate'])
+
+      // A link may point into an omitted file, so the exact tree decides again.
+      await symlink('a.txt', join(directory, 'link'))
+      git('add', 'link')
+      git('commit', '--quiet', '--message', 'link')
+      assert.deepEqual(attempt(directory).ran, sourceChecks)
+      await put(swift, 'four\n')
+      assert.deepEqual(attempt(directory).ran, sourceChecks)
+    } finally {
+      await rm(other, { force: true, recursive: true })
+    }
   })
 })
 

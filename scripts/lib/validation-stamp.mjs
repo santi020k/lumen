@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { release } from 'node:os'
 import { join } from 'node:path'
+import { portablePath, sharedCacheDirectory } from './shared-cache.mjs'
 
 // `pnpm run validate` records the Git trees it passed on, so the pre-push hook can reuse
 // workspace validation for a tree that was just validated. Only a clean checkout is recorded: the hook
@@ -12,7 +13,8 @@ import { join } from 'node:path'
 // validated in its own worktree and fast-forwarded into the release branch has the same tree there. Each
 // entry also names the runtime it passed on, so a different Node.js, platform or LUMEN_* setting runs
 // validation again. The start marker stays per worktree, because each worktree runs its own validation.
-// So do the source-check passes, which outlive a complete validation and expire only when their inputs change.
+// The source-check and pre-push step passes are shared too. They outlive a complete validation and are
+// reused only while their inputs, runtime and installation match.
 
 const keptTrees = 20
 
@@ -26,8 +28,10 @@ const git = (cwd, arguments_) =>
 
 const gitPath = (cwd, option) => git(cwd, ['rev-parse', '--path-format=absolute', option])
 
+const sharedDirectory = cwd => join(gitPath(cwd, '--git-common-dir'), 'lumen')
+
 const paths = cwd => {
-  const shared = join(gitPath(cwd, '--git-common-dir'), 'lumen', 'validated-entries')
+  const shared = join(sharedDirectory(cwd), 'validated-entries')
   const local = join(gitPath(cwd, '--git-dir'), 'lumen')
 
   return { shared, local, start: join(local, 'validation-start') }
@@ -137,7 +141,7 @@ export function workspaceKey(cwd, env) {
 
 const toolSettings = ['LANG', 'LC_ALL', 'TZ']
 
-/** Extra inputs for checks that stay in one worktree. */
+/** Extra inputs for checks that may reuse passes across worktrees: tools, PATH and tool settings. */
 export function toolRuntime(cwd, env) {
   if (!statSync(join(cwd, 'node_modules', '.modules.yaml'), { throwIfNoEntry: false })?.isFile()) return
 
@@ -153,7 +157,7 @@ export function toolRuntime(cwd, env) {
     .sort()
     .map(name => [name, env[name]])
 
-  return [process.execPath, pnpm, env.PATH, settings]
+  return [process.execPath, pnpm, portablePath(git(cwd, ['rev-parse', '--show-toplevel']), env.PATH), settings]
 }
 
 /** The tree of HEAD when nothing is staged, modified or untracked; otherwise undefined. */
@@ -227,12 +231,15 @@ export const validationStart = cwd => {
 }
 
 /**
- * Where `scripts/validation-source-checks.mjs` keeps its source-check passes. It stays in this worktree's
- * own Git directory, so another worktree never reuses this one's passes.
+ * Where `scripts/validation-source-checks.mjs` keeps its source-check passes, shared by every worktree.
+ * Each pass names its inputs, runtime and installation, and each worktree still needs its own start marker.
  */
-export const sourceChecksDirectory = cwd => join(paths(cwd).local, 'validation-source-checks')
+export const sourceChecksDirectory = cwd => join(sharedCacheDirectory(cwd), 'validation-source-checks')
 
-/** Forget every source-check pass of this worktree, so the next validation runs every source check. */
+/** Where `scripts/lib/push-retry.mjs` keeps pre-push step passes, shared by every worktree. */
+export const pushChecksDirectory = cwd => join(sharedCacheDirectory(cwd), 'pre-push')
+
+/** Forget every source-check pass of every worktree, so the next validation runs every source check. */
 export const clearSourceChecks = cwd => rmSync(sourceChecksDirectory(cwd), { force: true, recursive: true })
 
 /** Whether the clean checkout holds a tree that `pnpm run validate` passed on with this runtime. */

@@ -151,11 +151,16 @@ tree, a checkout with local changes, or an edit made during the run always gets 
 
 After the build, `node scripts/validation-source-checks.mjs` runs `typecheck`, `test:validate`
 (including the web coverage thresholds), `lint`, `lint:astro` and `lint:knip` in that order, one at a
-time, and stops at the first failure. Each successful check keeps its last result in the worktree's
-Git directory, including after validation completes. A later `pnpm run validate` can reuse those
-results for the same clean tree and runtime without an age limit. The runtime includes Node.js,
-pnpm, `PATH`, installed dependencies and ignored `.env` files. The start marker must belong to an
-active validation and be less than four hours old. Each new validation writes its own marker.
+time, and stops at the first failure. The shared Git directory keeps each check's last successful
+result, including after a task worktree is removed. A later `pnpm run validate` can reuse it without
+an age limit when that check's inputs and runtime match. Each check includes every tracked file
+except the reviewed exclusions in `scripts/validation-source-checks.mjs`. Keep files read by
+Vitest fixtures, generators and shared configuration in the key. For example, a change to
+`CONTRIBUTING.md` still gets root lint, while all five checks can reuse their passes. A Swift
+implementation edit reruns Vitest because some tests read Swift sources. The runtime includes Node.js,
+pnpm, the executable search path, installed dependencies and ignored `.env` files. Each validation
+writes its own start marker in the current worktree. The marker must be less than four hours old
+and match the exact clean tree and runtime.
 The build and every other step still run. CI, standalone `validate:repo` or check runs, manual
 Quality steps, local changes, untracked files, index flags and unreadable inputs always run fresh.
 
@@ -211,14 +216,14 @@ Retry the push to reevaluate all checks. The helper in
 `scripts/lib/parallel-hooks.mjs` comes from Quality's `quality hooks parallel-helper`
 command. Lumen also keys the exact files excluded from source checks.
 
-The local target is under two hours for a release and under 15 minutes for a retry.
+The local target is under two hours for a full release check and under 10 minutes for an incremental push.
 Measure elapsed time with `quality ci history` and the schedule summary. A new tree still
 requires workspace validation. A slow check or a changed input can take a retry over budget.
 There is no time-based exemption.
 
-A verified single-branch push can reuse a successful source check in the same worktree
-while its inputs match. The last pass for each command lives in `.cache/lumen/pre-push/`
-without a time limit. Each check explains its decision. A retry may have the same push base
+A verified single-branch push can reuse a successful source check across linked worktrees
+while its inputs match. Git's common directory keeps the last pass for each command without
+a time limit under `lumen/cache/pre-push/`. Each check explains its decision. A retry may have the same push base
 or start at the last verified commit on that destination branch. A hit keeps the original
 time. Multiple refs, manual runs, failures and uncertain input identities run fresh checks.
 
@@ -227,7 +232,9 @@ from the compatibility step. Node.js, pnpm, platform and architecture all contri
 runtime key. Each suite still prepares its own fixtures and runs Playwright.
 
 The command, runtime settings, toolchain and all reviewed inputs must match. Capture checks
-also key the comparison revision and selected screens. A focused capture cannot stand in
+also key the comparison revision and selected screens. The [device checks](docs/playgrounds.md)
+can compare verified images before starting a simulator or emulator when their other device
+tests have a matching pass. A focused capture cannot stand in
 for the full catalog. Native and Rust checks can reuse results after changes confined to
 web presentation files. Shared code, registry data, references, scripts and dependency pins
 stay keyed. Browser suites, Rust checks, mobile budgets, Watch, Swift, Android and React

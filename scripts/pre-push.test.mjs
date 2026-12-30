@@ -9,8 +9,14 @@ import test from 'node:test'
 import { isDeepStrictEqual } from 'node:util'
 
 import { captureShard } from '../.github/scripts/apple-capture-shard.mjs'
-import { parallelChecks, pushKey } from './lib/parallel-hooks.mjs'
-import { captureInputs, independentDirectories, runPushStep, sourceInputs } from './lib/push-retry.mjs'
+import { parallelChecks, pushKey, verifiedPushBranch } from './lib/parallel-hooks.mjs'
+import {
+  captureInputs,
+  deviceTestInputs,
+  independentDirectories,
+  runPushStep,
+  sourceInputs
+} from './lib/push-retry.mjs'
 import { platformChecks, platformJobs, platformPlan, scheduleEnvironment } from './lib/push-schedule.mjs'
 import {
   coverageStep,
@@ -181,6 +187,59 @@ test('only successful checks of the same verified clean push can be reused', asy
   assert.equal(run(14), 14, 'a future result is never evidence')
 })
 
+test('linked worktrees share step passes only for the same installation, and a missing Git directory still runs', async t => {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-shared-retry-'))
+  const other = `${cwd}-other`
+  const outside = await mkdtemp(resolve(tmpdir(), 'lumen-no-git-'))
+  t.after(async () => {
+    for (const path of [other, cwd, outside]) await rm(path, { force: true, recursive: true })
+  })
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  git('init', '--quiet', '--initial-branch=main')
+  git('config', 'user.email', 'push@example.com')
+  git('config', 'user.name', 'Push Test')
+  await installFixture(cwd)
+  git('add', '.gitignore')
+  git('commit', '-qm', 'base')
+  const base = git('rev-parse', 'HEAD')
+  git('commit', '--allow-empty', '-qm', 'head')
+  const head = git('rev-parse', 'HEAD')
+  git('worktree', 'add', '--quiet', '-b', 'other', other)
+  await mkdir(resolve(other, 'node_modules'))
+  await writeFile(resolve(other, 'node_modules/.modules.yaml'), 'layoutVersion: 1\n')
+  const top = directory =>
+    execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: directory, encoding: 'utf8' }).trim()
+  // Each worktree puts its own package binaries first, as pnpm does.
+  const env = (directory, bin = top(directory)) => ({
+    ...process.env,
+    PATH: `${bin}/node_modules/.bin${delimiter}${process.env.PATH}`,
+    QUALITY_HOOK: 'pre-push',
+    QUALITY_PUSH_BASE: base,
+    QUALITY_PUSH_HEAD: head
+  })
+  const run = (directory, status, step = ['scripts/pre-push-web.sh'], settings = env(directory)) =>
+    runPushStep(directory, step, settings, () => status)
+
+  assert.equal(run(cwd, 0), 0)
+  assert.equal(run(other, 1), 0, 'the same inputs and installation in another worktree')
+  const record = `refs/heads/other ${head} refs/heads/release ${base}\n`
+  assert.equal(verifiedPushBranch(other, env(other), record), 'refs/heads/release')
+  assert.equal(verifiedPushBranch(cwd, env(cwd), record), undefined)
+  assert.equal(verifiedPushBranch(other, env(other), record + record), undefined)
+  // Another checkout's binaries on PATH are an external difference.
+  assert.equal(run(other, 2, undefined, env(other, top(cwd))), 2)
+  assert.equal(run(other, 0), 0)
+  // A failure in one worktree is never evidence in another.
+  assert.equal(run(cwd, 3, ['scripts/pre-push-web.sh', 'compatibility']), 3)
+  assert.equal(run(other, 4, ['scripts/pre-push-web.sh', 'compatibility']), 4)
+  await writeFile(resolve(other, 'node_modules/.modules.yaml'), 'layoutVersion: 2\n')
+  assert.equal(run(other, 5), 5, 'a different installation')
+
+  // Without a Git directory every step runs and decides the result.
+  assert.equal(run(outside, 0, undefined, env(cwd)), 0)
+  assert.equal(run(outside, 6, undefined, env(cwd)), 6)
+})
+
 test('a web edit reuses verified native results only for the same catalog and toolchain', async t => {
   const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-push-evidence-'))
   t.after(() => rm(cwd, { force: true, recursive: true }))
@@ -260,6 +319,73 @@ test('a web edit reuses verified native results only for the same catalog and to
   assert.equal(measure(1), 0)
   await writeFile(chrome, 'new browser')
   assert.equal(measure(2), 2)
+})
+
+test('device test evidence alone permits a gallery comparison before boot, never a skipped comparison', async t => {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-device-tests-'))
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  git('init', '--quiet', '--initial-branch=topic')
+  git('config', 'user.email', 'push@example.com')
+  git('config', 'user.name', 'Push Test')
+  await installFixture(cwd)
+  const put = async (file, value, mode = 0o644) => {
+    await mkdir(dirname(resolve(cwd, file)), { recursive: true })
+    await writeFile(resolve(cwd, file), value, { mode })
+  }
+  const args = ['scripts/pre-push-android.sh', 'device']
+  assert.ok(deviceTestInputs(['scripts/pre-push-apple.sh', 'captures']))
+  assert.equal(deviceTestInputs(['scripts/pre-push-android.sh', 'packages']), undefined)
+  assert.equal(deviceTestInputs([...args, 'extra']), undefined)
+  for (const file of deviceTestInputs(args).independentFiles) await put(file, 'fixture')
+  const abi = process.arch === 'arm64' ? 'arm64-v8a' : 'x86_64'
+  const sdk = resolve(cwd, 'node_modules/sdk')
+  for (const folder of ['platform-tools', 'emulator', `system-images/android-35/google_apis/${abi}`])
+    await put(`${sdk}/${folder}/source.properties`, 'revision one')
+  await put(`${sdk}/bin/java`, '#!/bin/sh\necho fixture\n', 0o755)
+  const commit = async (file, value) => {
+    await put(file, value)
+    git('add', '--all')
+    git('commit', '-qm', file)
+    return git('rev-parse', 'HEAD')
+  }
+  const calls = []
+  const check = (base, head, status = 0) =>
+    runPushStep(
+      cwd,
+      args,
+      {
+        ...process.env,
+        QUALITY_HOOK: 'pre-push',
+        QUALITY_PUSH_BASE: base,
+        QUALITY_PUSH_HEAD: head,
+        JAVA_HOME: sdk,
+        ANDROID_HOME: sdk,
+        ANDROID_SDK_ROOT: sdk
+      },
+      async (cached = false) => {
+        calls.push(cached)
+        return status
+      },
+      `refs/heads/topic ${head} refs/heads/topic ${base}\n`
+    )
+  const gallery = 'apps/docs/public/native-components/android/card.webp'
+  const source = 'packages/compose/src/androidTest/Navigation.kt'
+  const base = await commit(source, 'one')
+  git('update-ref', 'refs/remotes/origin/main', base)
+  const initial = await commit(gallery, 'one')
+  assert.equal(await check(base, initial), 0)
+  assert.equal(await check(base, initial), 0)
+  assert.deepEqual(calls, [false])
+  const update = await commit(gallery, 'two')
+  assert.equal(await check(initial, update), 0)
+  assert.deepEqual(calls, [false, true])
+  const failed = await commit(gallery, 'three')
+  assert.equal(await check(update, failed, 1), 1)
+  assert.equal(await check(update, failed), 0)
+  const changed = await commit(source, 'two')
+  assert.equal(await check(failed, changed), 0)
+  assert.deepEqual(calls, [false, true, true, false, false])
 })
 
 test('the push range is verified and live checks remain outside the retry cache', () => {

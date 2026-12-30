@@ -1,9 +1,10 @@
+// cspell:words simctl xcrun getprop buildversion udid openjdk
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { delimiter, dirname, join } from 'node:path'
 import test from 'node:test'
 
 import {
@@ -16,7 +17,13 @@ import {
 } from './android-capture-scope.mjs'
 import { captureOwners, visualExamples } from './capture-references.mjs'
 import { classifyCiPaths } from './classify-workflow-paths.mjs'
-import { captureInputs, captureKeys } from './lib/native-capture-inputs.mjs'
+import {
+  beforeBootInputs,
+  beforeBootRuntime,
+  captureInputs,
+  captureKeys,
+  deviceRuntime
+} from './lib/native-capture-inputs.mjs'
 import { selectLocalCaptures } from './local-capture-scope.mjs'
 
 const catalog = 'Button\nData table\nStat\n'
@@ -227,4 +234,229 @@ test('only a clean scheduled update at the pushed revision can use device images
   assert.equal(inputs(), undefined)
   git('update-index', '--assume-unchanged', 'shared')
   assert.equal(inputs(), undefined)
+})
+
+// The fixtures stand in for Xcode, simctl, the SDK and adb. Nothing boots or captures.
+const launchScript = platform => readFileSync(new URL(`./pre-push-${platform}.sh`, import.meta.url), 'utf8')
+const developer = '/Applications/Xcode.app/Contents/Developer'
+const iosRuntime = 'com.apple.CoreSimulator.SimRuntime.iOS-27-2'
+const phone = 'com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max'
+const appleProducts = 'apps/playground-apple/.build/pre-push/Build/Products'
+const sdk = '/fixture/android-sdk'
+const jdk = '/fixture/jdk'
+const fingerprint = 'google/sdk/emulator:15/build/1:user/release-keys'
+
+const fakeTools = ({
+  script = launchScript,
+  stable = developer,
+  selected = iosRuntime,
+  booted = iosRuntime,
+  model = phone,
+  image = fingerprint,
+  device = fingerprint,
+  size = 'Physical size: 448x997',
+  density = 'Physical density: 160'
+} = {}) => ({
+  xcode: () => stable,
+  read: path => {
+    for (const platform of ['apple', 'android'])
+      if (path.endsWith(`/scripts/pre-push-${platform}.sh`)) return script(platform)
+    if (path.startsWith(`${sdk}/`) && path.endsWith('/build.prop'))
+      return `ro.product.system.name=sdk\nro.system.build.fingerprint=${image}\n`
+    if (path.startsWith(`${sdk}/`) && path.endsWith('/source.properties')) return `Pkg.Revision=35.1\n# ${path}\n`
+    throw new Error(`unexpected read ${path}`)
+  },
+  run: (file, args) => {
+    const call = [file, ...args].join(' ')
+    if (call === 'xcodebuild -version') return 'Xcode 27.2\nBuild version 27B42\n'
+    if (call === 'xcrun simctl list runtimes available --json')
+      return JSON.stringify({
+        runtimes: [
+          { identifier: iosRuntime, buildversion: '24C5' },
+          { identifier: 'com.apple.CoreSimulator.SimRuntime.iOS-27-1', buildversion: '24B3' }
+        ]
+      })
+    if (call === 'xcrun simctl list devices available --json')
+      return JSON.stringify({ devices: { [booted]: [{ udid: 'FIXTURE-UDID', deviceTypeIdentifier: model }] } })
+    if (
+      file === process.execPath &&
+      args[0].endsWith('/scripts/apple-toolchain.mjs') &&
+      args.slice(1).join(' ') === 'runtime iOS'
+    )
+      return `${selected}\n`
+    if (file === join(jdk, 'bin', 'java') && call.endsWith(' --version')) return 'openjdk 21.0.5 2024-10-15\n'
+    const adb = `${join(sdk, 'platform-tools', 'adb')} shell `
+    if (call === `${adb}getprop ro.build.fingerprint`) return `${device}\n`
+    if (call === `${adb}wm size`) return `${size}\n`
+    if (call === `${adb}wm density`) return `${density}\n`
+    throw new Error(`unexpected command ${call}`)
+  }
+})
+
+async function captureFixture(t) {
+  const cwd = await mkdtemp(join(tmpdir(), 'lumen-capture-inputs-'))
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+  const env = {
+    PATH: [join(cwd, 'node_modules', '.bin'), process.env.PATH].join(delimiter),
+    HOME: cwd,
+    QUALITY_HOOK: 'pre-push',
+    LUMEN_SCHEDULED_CAPTURES: '1',
+    LUMEN_NATIVE_SETUP_READY: '1',
+    CI: 'true',
+    DEVELOPER_DIR: developer,
+    ANDROID_HOME: sdk,
+    ANDROID_SDK_ROOT: sdk,
+    JAVA_HOME: jdk
+  }
+  const git = (...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim()
+  git('init', '--quiet', '--initial-branch=topic')
+  git('config', 'user.name', 'Capture fixture')
+  git('config', 'user.email', 'capture@example.com')
+  for (const path of [catalogPath, 'apps/playground-apple/scripts/component-capture-catalog.generated.txt']) {
+    await mkdir(join(cwd, dirname(path)), { recursive: true })
+    await writeFile(join(cwd, path), catalog)
+  }
+  git('add', '-A')
+  git('commit', '-qm', 'catalogs')
+  env.QUALITY_PUSH_BASE = git('rev-parse', 'HEAD')
+  await writeFile(join(cwd, 'shared'), 'one')
+  git('add', 'shared')
+  git('commit', '-qm', 'shared')
+  env.QUALITY_PUSH_HEAD = git('rev-parse', 'HEAD')
+  return { cwd, env }
+}
+
+const liveDevice = (platform, cwd) =>
+  platform === 'apple'
+    ? { LUMEN_CAPTURE_PRODUCTS: join(cwd, appleProducts), LUMEN_SIMULATOR_UDID: 'FIXTURE-UDID' }
+    : { ANDROID_SERIAL: 'emulator-5678' }
+
+const keysOf = inputs => inputs && [...inputs.keys]
+
+test('pre-boot keys equal the live keys of the device the launch scripts dictate', async t => {
+  const first = await captureFixture(t)
+  const second = await captureFixture(t)
+  for (const platform of ['apple', 'android']) {
+    const live = ({ cwd, env } = first, options = {}, changes = {}) =>
+      keysOf(
+        captureInputs(platform, 'light', {
+          cwd,
+          env: { ...env, ...liveDevice(platform, cwd), ...changes },
+          runtime: (name, folder, values) => deviceRuntime(name, folder, values, fakeTools(options))
+        })
+      )
+    const beforeBoot = ({ cwd, env } = first, options = {}, changes = {}) =>
+      keysOf(
+        beforeBootInputs(platform, 'light', {
+          cwd,
+          env: { ...env, ...changes },
+          runtime: (name, folder, values) => beforeBootRuntime(name, folder, values, fakeTools(options))
+        })
+      )
+    const expected = beforeBoot()
+    assert.equal(expected.length, 3, platform)
+    assert.deepEqual(live(), expected, platform)
+    // Another task worktree of the same tree, with its own bin folder and product path.
+    assert.deepEqual(beforeBoot(second), expected, platform)
+    assert.deepEqual(live(second), expected, platform)
+    assert.notDeepEqual(
+      beforeBoot(first, {}, { PATH: `/elsewhere/node_modules/.bin${delimiter}${process.env.PATH}` }),
+      expected
+    )
+    assert.notDeepEqual(beforeBoot(first, {}, { LUMEN_CAPTURE_EXTRA: '1' }), expected)
+    assert.notDeepEqual(
+      keysOf(
+        beforeBootInputs(platform, 'dark', {
+          cwd: first.cwd,
+          env: first.env,
+          runtime: (...args) => beforeBootRuntime(...args, fakeTools())
+        })
+      ),
+      expected
+    )
+    for (const changes of [
+      { QUALITY_HOOK: '' },
+      { GITHUB_ACTIONS: 'true' },
+      { CI_XCODE_CLOUD: '1' },
+      { LUMEN_CAPTURE_COMPONENTS: 'button' },
+      { LUMEN_CAPTURE_SETTLE_SECONDS: '0' },
+      { XCODE_XCCONFIG_FILE: '/tmp/override.config' }
+    ])
+      assert.equal(beforeBoot(first, {}, changes), undefined, JSON.stringify(changes))
+    // A launch script that no longer creates the dictated device cannot predict it.
+    const edited = name => launchScript(name).replace('iPhone-18-Pro-Max', 'iPhone-18').replace('448', '480')
+    assert.equal(beforeBoot(first, { script: edited }), undefined, platform)
+  }
+})
+
+test('a booted iPhone runtime or model that differs from the prediction changes every key', async t => {
+  const fixture = await captureFixture(t)
+  const keys = (inputs, runtime, options, changes = {}) =>
+    keysOf(
+      inputs('apple', 'light', {
+        cwd: fixture.cwd,
+        env: { ...fixture.env, ...changes },
+        runtime: (name, folder, values) => runtime(name, folder, values, fakeTools(options))
+      })
+    )
+  const device = liveDevice('apple', fixture.cwd)
+  const expected = keys(beforeBootInputs, beforeBootRuntime, {})
+  const differs = actual =>
+    assert.ok(actual.every(([slug, key], index) => slug === expected[index][0] && key !== expected[index][1]))
+  differs(keys(captureInputs, deviceRuntime, { booted: 'com.apple.CoreSimulator.SimRuntime.iOS-27-1' }, device))
+  differs(
+    keys(captureInputs, deviceRuntime, { model: 'com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4' }, device)
+  )
+  differs(keys(beforeBootInputs, beforeBootRuntime, { selected: 'com.apple.CoreSimulator.SimRuntime.iOS-27-1' }))
+  // Products outside the standard folder stay keyed by their absolute path.
+  differs(keys(captureInputs, deviceRuntime, {}, { ...device, LUMEN_CAPTURE_PRODUCTS: '/tmp/Products' }))
+  assert.equal(keys(beforeBootInputs, beforeBootRuntime, {}, { LUMEN_CAPTURE_PRODUCTS: '/tmp/Products' }), undefined)
+  assert.deepEqual(
+    keys(beforeBootInputs, beforeBootRuntime, {}, { LUMEN_CAPTURE_PRODUCTS: device.LUMEN_CAPTURE_PRODUCTS }),
+    expected
+  )
+  // Unstable or unknown toolchains and runtimes never produce keys.
+  assert.equal(
+    keys(beforeBootInputs, beforeBootRuntime, { stable: '/Applications/Xcode-beta.app/Contents/Developer' }),
+    undefined
+  )
+  assert.equal(
+    keys(captureInputs, deviceRuntime, { stable: '/Applications/Xcode-beta.app/Contents/Developer' }, device),
+    undefined
+  )
+  assert.equal(
+    keys(beforeBootInputs, beforeBootRuntime, { selected: 'com.apple.CoreSimulator.SimRuntime.iOS-26-0' }),
+    undefined
+  )
+  assert.equal(keys(beforeBootInputs, beforeBootRuntime, { selected: '' }), undefined)
+  assert.equal(keys(captureInputs, deviceRuntime, {}, { ...device, LUMEN_SIMULATOR_UDID: 'OTHER' }), undefined)
+})
+
+test('an Android emulator that differs from its system image or display changes every key', async t => {
+  const fixture = await captureFixture(t)
+  const keys = (inputs, runtime, options, changes = {}) =>
+    keysOf(
+      inputs('android', 'light', {
+        cwd: fixture.cwd,
+        env: { ...fixture.env, ...changes },
+        runtime: (name, folder, values) => runtime(name, folder, values, fakeTools(options))
+      })
+    )
+  const device = liveDevice('android', fixture.cwd)
+  const expected = keys(beforeBootInputs, beforeBootRuntime, {})
+  const differs = actual =>
+    assert.ok(actual.every(([slug, key], index) => slug === expected[index][0] && key !== expected[index][1]))
+  for (const options of [
+    { device: `${fingerprint}-other` },
+    { size: 'Physical size: 1080x2400' },
+    { size: 'Physical size: 448x997\nOverride size: 480x997' },
+    { density: 'Physical density: 420' }
+  ])
+    differs(keys(captureInputs, deviceRuntime, options, device))
+  // A new system image changes both predictions alike, so old entries stop matching.
+  differs(keys(beforeBootInputs, beforeBootRuntime, { image: `${fingerprint}-next`, device: `${fingerprint}-next` }))
+  assert.equal(keys(captureInputs, deviceRuntime, {}, {}), undefined)
+  assert.equal(keys(beforeBootInputs, beforeBootRuntime, { image: '' }), undefined)
+  assert.equal(keys(beforeBootInputs, beforeBootRuntime, {}, { ANDROID_SDK_ROOT: '/other/sdk' }), undefined)
+  assert.equal(keys(beforeBootInputs, beforeBootRuntime, {}, { JAVA_HOME: '' }), undefined)
 })

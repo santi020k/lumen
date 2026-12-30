@@ -18,11 +18,13 @@ import { isAbsolute, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 
-import { captureInputs } from './native-capture-inputs.mjs'
+import { beforeBootInputs, captureInputs } from './native-capture-inputs.mjs'
+import { sharedCacheDirectory } from './shared-cache.mjs'
 
 export const sidecarName = '.lumen-capture-cache.json'
+const shared = sharedCacheDirectory(resolve(import.meta.dirname, '../..'))
 const defaults = {
-  cacheRoot: resolve(import.meta.dirname, '../../.cache/lumen/native-captures'),
+  cacheRoot: shared && join(shared, 'native-captures'),
   captureInputs,
   log: message => process.stderr.write(`Native capture cache: ${message}\n`)
 }
@@ -55,6 +57,7 @@ function writeAtomic(path, data) {
 }
 
 function directory({ cacheRoot, platform, appearance }, create = false) {
+  if (typeof cacheRoot !== 'string' || !isAbsolute(cacheRoot)) return
   const folder = join(cacheRoot, platform, appearance)
   for (const path of [cacheRoot, join(cacheRoot, platform), folder]) {
     if (create) mkdirSync(path, { recursive: true })
@@ -169,17 +172,20 @@ export function main(argv, { stdout = process.stdout, stderr = process.stderr } 
   const [command, platform, appearance, output] = argv
   if (
     argv.length !== 4 ||
-    !['restore', 'save'].includes(command) ||
+    !['restore', 'probe', 'save'].includes(command) ||
     !['apple', 'android'].includes(platform) ||
     !['light', 'dark'].includes(appearance) ||
     !isAbsolute(output)
   ) {
-    stderr.write('Usage: native-capture-cache.mjs <restore|save> <apple|android> <light|dark> <absolute output>\n')
+    stderr.write(
+      'Usage: native-capture-cache.mjs <restore|probe|save> <apple|android> <light|dark> <absolute output>\n'
+    )
     return 2
   }
   const options = { appearance, output, platform }
-  if (command === 'restore') stdout.write(restoreCaptures(options))
-  else saveCaptures(options)
+  if (command === 'save') saveCaptures(options)
+  else
+    stdout.write(restoreCaptures({ ...options, captureInputs: command === 'probe' ? beforeBootInputs : captureInputs }))
   return 0
 }
 

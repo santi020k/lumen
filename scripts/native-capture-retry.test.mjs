@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
   existsSync,
@@ -22,6 +22,7 @@ import {
   saveCaptures,
   sidecarName
 } from './lib/native-capture-cache.mjs'
+import { sharedCacheDirectory } from './lib/shared-cache.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const helper = 'scripts/native-capture-retry.sh'
@@ -574,12 +575,51 @@ test('the cache command rejects unsupported arguments before reading inputs', ()
     assert.equal(cacheMain(argv, { stderr: sink, stdout: sink }), 2, argv.join(' '))
 })
 
+test('native results survive worktree removal and never leak to a separate repository', async t => {
+  const parent = await mkdtemp(join(tmpdir(), 'lumen-shared-captures-'))
+  t.after(() => rm(parent, { force: true, recursive: true }))
+  const primary = join(parent, 'primary')
+  const linked = join(parent, 'linked')
+  const other = join(parent, 'other')
+  const git = (...args) => execFileSync('git', args, { cwd: parent, stdio: 'ignore' })
+  assert.equal(sharedCacheDirectory(parent), undefined)
+  git('init', '--quiet', primary)
+  git('init', '--quiet', other)
+  git(
+    '-C',
+    primary,
+    '-c',
+    'user.email=test@example.com',
+    '-c',
+    'user.name=Fixture',
+    'commit',
+    '--allow-empty',
+    '-qm',
+    'one'
+  )
+  git('-C', primary, 'worktree', 'add', '--detach', '--quiet', linked)
+  const shared = sharedCacheDirectory(linked)
+  assert.ok(shared)
+  assert.equal(shared, sharedCacheDirectory(primary))
+  assert.notEqual(shared, sharedCacheDirectory(other))
+  const { run, capture } = await cacheFixture(t)
+  const live = run({ cacheRoot: join(shared, 'native-captures') })
+  assert.equal(restoreCaptures(live), 'all')
+  capture(live, cacheCatalog)
+  assert.equal(saveCaptures(live), cacheCatalog.length)
+  git('-C', primary, 'worktree', 'remove', linked)
+  const restore = cwd => restoreCaptures(run({ cacheRoot: join(sharedCacheDirectory(cwd), 'native-captures') }))
+  assert.equal(restore(primary), 'none')
+  assert.equal(restore(other), 'all')
+})
+
 test('scheduled captures reuse pixels, still compare both full appearances and save only successful runs', async t => {
   const { cwd, run } = await fixture(t)
   const verify = 'scripts/verify-phone-captures.sh'
   const cache = 'scripts/lib/native-capture-cache.mjs'
   await mkdir(join(cwd, 'scripts/lib'))
-  for (const file of [verify, cache]) await copyFile(join(root, file), join(cwd, file))
+  execFileSync('git', ['init', '--quiet'], { cwd })
+  for (const file of [verify, cache, 'scripts/lib/shared-cache.mjs']) await copyFile(join(root, file), join(cwd, file))
   await writeFile(join(cwd, 'scripts/local-capture-scope.mjs'), '')
   await writeFile(
     join(cwd, 'scripts/lib/native-capture-inputs.mjs'),
@@ -589,6 +629,7 @@ test('scheduled captures reuse pixels, still compare both full appearances and s
       const keys = new Map([['button', '1'.repeat(64)], ['date-picker', key.repeat(64)], ['card', '3'.repeat(64)]])
       return { head: 'a'.repeat(40), keys }
     }
+    export const beforeBootInputs = captureInputs
   `
   )
   for (const platform of ['apple', 'android']) {
@@ -611,9 +652,9 @@ done
       { mode: 0o755 }
     )
 
-    const scheduled = (changes = {}, plan = [{ result: 'require' }, { result: 'require' }]) =>
+    const scheduled = (changes = {}, plan = [{ result: 'require' }, { result: 'require' }], beforeBoot = false) =>
       run(
-        [platform],
+        beforeBoot ? [platform, '--cached'] : [platform],
         plan,
         {
           QUALITY_HOOK: 'pre-push',
@@ -626,26 +667,42 @@ done
         },
         verify
       )
+    const probe = (changes, plan) => scheduled(changes, plan, true)
+    const empty = probe()
+    assert.equal(empty.status, 79, empty.stderr)
+    assert.deepEqual(empty.captures, [])
+    assert.deepEqual(empty.compares, [])
     const cold = scheduled()
     assert.equal(cold.status, 0, cold.stderr)
     assert.equal(cold.captures.length, 2)
     // Simulate another push weeks later in the same checkout.
     for (const appearance of ['light', 'dark'])
       for (const slug of cacheCatalog) {
-        const file = join(cwd, '.cache/lumen/native-captures', platform, appearance, `${slug}.bin`)
+        const file = join(sharedCacheDirectory(cwd), 'native-captures', platform, appearance, `${slug}.bin`)
         utimesSync(file, weeksAgo, weeksAgo)
       }
+    const complete = probe()
+    assert.equal(complete.status, 0, complete.stderr)
+    assert.deepEqual(complete.captures, [])
+    assert.equal(probe({}, [{ result: 'hard' }]).status, 1)
+    const mismatch = probe({}, [{ result: 'pass' }, { result: 'fail', slugs: ['card'] }])
+    assert.equal(mismatch.status, 79)
+    assert.deepEqual(mismatch.captures, [])
     const warm = scheduled()
     assert.equal(warm.status, 0, warm.stderr)
     assert.deepEqual(warm.captures, [])
     const changed = { STUB_CHANGED: '1' }
+    const incomplete = probe(changed)
+    assert.equal(incomplete.status, 79, incomplete.stderr)
+    assert.deepEqual(incomplete.compares, [])
+    assert.deepEqual(incomplete.captures, [])
     const failure = scheduled(changed, [{ result: 'hard' }])
     assert.notEqual(failure.status, 0)
     assert.deepEqual(failure.captures, ['captured Date picker'])
     const partial = scheduled(changed)
     assert.equal(partial.status, 0, partial.stderr)
     assert.deepEqual(partial.captures, ['captured Date picker', 'captured Date picker'])
-    for (const result of [warm, partial]) {
+    for (const result of [complete, warm, partial]) {
       assert.deepEqual(
         result.compares.map(call => call.args.includes('--compare-dark')),
         [false, true]

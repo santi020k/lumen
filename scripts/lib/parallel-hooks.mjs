@@ -198,7 +198,7 @@ function pushScope(cwd, env, head, record) {
 
 // Include every tracked path by default, including new files, modes, shared scripts and pins.
 // Only explicitly independent directories and exact files can be omitted by a source-only check.
-function inputs(cwd, head, independent, independentFiles) {
+export function inputs(cwd, head, independent, independentFiles) {
   if (!independent.length && !independentFiles.length) return head
   // A nested working directory must still hash the whole repository with root-relative paths.
   const files = git(cwd, 'ls-tree', '--full-tree', '-rz', head).split('\0')
@@ -269,6 +269,17 @@ function lineageScope(cwd, env, head, record) {
     return
   }
   return [['lineage', remote], base]
+}
+
+// A task and the main checkout can push the same destination under different local names.
+export function verifiedPushBranch(cwd, env, record) {
+  if (env.QUALITY_HOOK !== 'pre-push' || !env.QUALITY_PUSH_BASE) return
+  try {
+    const head = git(cwd, 'rev-parse', '--verify', 'HEAD').trim()
+    return lineageScope(cwd, env, head, record)?.[0][1]
+  } catch {
+    // Only share captures across local branch names after verifying Git's update.
+  }
 }
 
 export function pushKey({
@@ -428,7 +439,10 @@ function evidenceTime(passTime, maxAge) {
   if (Number.isSafeInteger(time) && time > 0 && time <= now && (maxAge === null || now - time < maxAge)) return time
 }
 
-export function cachedCheck({ directory, args, identity, maxAge, dependencies = [], explain = false, passTime }, run) {
+export function cachedCheck(
+  { directory, args, identity, maxAge, dependencies = [], explain = false, passTime, onReuse },
+  run
+) {
   if (typeof explain !== 'boolean') throw new Error('Invalid cached check explain')
   if (passTime !== undefined && typeof passTime !== 'function') throw new Error('Invalid cached check passTime')
   const file = join(directory, digest(args))
@@ -440,22 +454,26 @@ export function cachedCheck({ directory, args, identity, maxAge, dependencies = 
       }
     : undefined
   const before = combinedIdentity(identity, dependencies, note)
+  let reused
   let reason = `no verified identity${noted ? ` (${noted})` : ''}`
   if (before) {
     const previous = previousPass(file, before, maxAge)
     if (previous.time) {
       // Lineage reuse moves the evidence to this commit but keeps the original pass time, so
       // `maxAge` still counts from the last live run and a chain of reuses never extends it.
-      if (previous.passed)
+      if (!onReuse && previous.passed)
         writeEvidence(directory, file, `${before.key} ${previous.time} ${before.head} ${before.base ?? '-'}`)
       process.stdout.write(
         explain || previous.passed ? `Reusing passed ${label}: ${previous.reason}\n` : `Reusing passed ${label}\n`
       )
-      return 0
+      if (!onReuse) return 0
+      // A device-test pass can still require a comparison with new references. Invalidate
+      // the pass during that work, then retain its original time only on success.
+      reused = previous.time
     }
     reason = previous.reason
   }
-  if (explain) process.stdout.write(`Running ${label}: ${reason}\n`)
+  if (explain && !reused) process.stdout.write(`Running ${label}: ${reason}\n`)
   try {
     rmSync(file, { force: true })
   } catch {
@@ -467,7 +485,7 @@ export function cachedCheck({ directory, args, identity, maxAge, dependencies = 
       const after = combinedIdentity(identity, dependencies)
       const time =
         after?.key === before.key && after.head === before.head && after.base === before.base
-          ? evidenceTime(passTime, maxAge)
+          ? evidenceTime(reused ? () => Number(reused) : passTime, maxAge)
           : undefined
       if (time !== undefined)
         writeEvidence(
@@ -478,7 +496,7 @@ export function cachedCheck({ directory, args, identity, maxAge, dependencies = 
     }
     return status
   }
-  const result = run()
+  const result = reused ? onReuse() : run()
   return result instanceof Promise ? result.then(save) : save(result)
 }
 

@@ -7,7 +7,7 @@ import { selectXcode } from '../apple-toolchain.mjs'
 import { changedPaths } from '../classify-workflow-paths.mjs'
 import { selectLocalCaptures } from '../local-capture-scope.mjs'
 import { cachedCheck, pushKey } from './parallel-hooks.mjs'
-import { toolRuntime, workspaceKey } from './validation-stamp.mjs'
+import { pushChecksDirectory, toolRuntime, workspaceKey } from './validation-stamp.mjs'
 
 // A previous pass for one component must never satisfy a full capture. Verify the same
 // selection as verify-phone-captures.sh, including the main revision it compared against.
@@ -26,7 +26,7 @@ export function captureInputs(cwd, [script, mode], env) {
   return [main, selectLocalCaptures(platform, changedPaths(main, env.QUALITY_PUSH_HEAD, cwd))]
 }
 
-const runtime = (cwd, [script, mode], env) => {
+const runtime = (cwd, [script, mode], env, deviceTestsOnly = false) => {
   const version = (command, args, environment = env) =>
     execFileSync(command, args, { encoding: 'utf8', env: environment, stdio: ['ignore', 'pipe', 'ignore'] }).trim()
   // Include the installed dependency layout and ignored environment files as well as
@@ -77,7 +77,7 @@ const runtime = (cwd, [script, mode], env) => {
 
   return [
     ...tools,
-    ...captureInputs(cwd, [script, mode], env),
+    ...(deviceTestsOnly ? [] : captureInputs(cwd, [script, mode], env)),
     env.RUSTFLAGS,
     env.RUSTDOCFLAGS,
     env.RUSTUP_TOOLCHAIN,
@@ -198,13 +198,50 @@ export function sourceInputs(args) {
   }
 }
 
+// A change to the gallery must run the comparator, but does not change the iPhone
+// and iPad navigation tests or the Android instrumentation suite. Both records
+// still require a successful job on this destination with the same toolchain.
+export function deviceTestInputs(args) {
+  const [script, mode] = args
+  if (
+    args.length !== 2 ||
+    !(
+      (script === 'scripts/pre-push-apple.sh' && mode === 'captures') ||
+      (script === 'scripts/pre-push-android.sh' && mode === 'device')
+    )
+  )
+    return
+  const { independent, independentFiles } = sourceInputs(args)
+  return {
+    independent: [
+      ...independent,
+      'apps/docs/public/native-components',
+      'packages/astro/components',
+      'packages/react/src'
+    ],
+    independentFiles: [
+      ...independentFiles,
+      'apps/docs/src/data/native-component-captures.json',
+      'CONTRIBUTING.md',
+      'docs/playgrounds.md'
+    ]
+  }
+}
+
 export function runPushStep(cwd, args, env, run, record) {
-  const directory = join(cwd, '.cache', 'lumen', 'pre-push')
+  let directory
+  try {
+    // Shared by every worktree. Each key still names its runtime, installation and push scope.
+    directory = pushChecksDirectory(cwd)
+  } catch {
+    process.stdout.write(`Running ${args.join(' ')}: the Git directory could not be read\n`)
+    return run()
+  }
   const inputs = sourceInputs(args)
   // Only reviewed source checks opt into reuse across consecutive pushes. The
   // workspace build, deployment and live release checks do not use this path.
   const lineage = Boolean(inputs.independent)
-  const identity = explain =>
+  const identity = (files, deviceTestsOnly) => explain =>
     pushKey({
       cwd,
       args,
@@ -212,9 +249,23 @@ export function runPushStep(cwd, args, env, run, record) {
       record,
       explain,
       lineage,
-      runtime: () => runtime(cwd, args, env),
-      ...inputs
+      runtime: () => runtime(cwd, args, env, deviceTestsOnly),
+      ...files
     })
 
-  return cachedCheck({ directory, args, identity, maxAge: null, explain: true }, run)
+  const options = { directory, args, identity: identity(inputs, false), maxAge: null, explain: true }
+  const device = deviceTestInputs(args)
+  if (!device || !env.QUALITY_PUSH_BASE) return cachedCheck(options, run)
+
+  // On a full hit both records advance to this head. Only the combination of a
+  // device-test hit and a comparison miss asks the launcher to try cached images.
+  return cachedCheck(
+    {
+      ...options,
+      args: [...args, 'device-tests'],
+      identity: identity(device, true),
+      onReuse: () => cachedCheck(options, () => run(true))
+    },
+    () => cachedCheck(options, run)
+  )
 }

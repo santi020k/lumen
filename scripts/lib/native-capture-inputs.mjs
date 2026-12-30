@@ -3,9 +3,11 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { release } from 'node:os'
-import { join } from 'node:path'
+import { isAbsolute, join, resolve } from 'node:path'
 
+import { selectXcode } from '../apple-toolchain.mjs'
 import { captureOwners } from '../capture-references.mjs'
+import { portablePath } from './shared-cache.mjs'
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 
@@ -102,40 +104,143 @@ const command = (file, args, cwd, env) =>
     timeout: 15_000
   })
 
-function deviceRuntime(platform, cwd, env) {
-  const version = (file, ...args) => {
-    const output = command(file, args, cwd, env).trim()
+const host = {
+  run: command,
+  read: path => readFileSync(path, 'utf8'),
+  // Throws unless DEVELOPER_DIR names a stable, full Xcode.
+  xcode: env => selectXcode({ env }).developerDirectory
+}
+
+// scripts/pre-push-apple.sh builds into this folder inside the checkout. Key it by its
+// repository-relative path so task worktrees share entries. Any other folder stays keyed as is.
+const standardProducts = 'apps/playground-apple/.build/pre-push/Build/Products'
+
+// The device the tracked launch scripts create. A pre-boot key assumes exactly this
+// device, so the scripts must still contain these lines and the booted device must report it.
+const appleModel = 'com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max'
+const androidSize = 'Physical size: 448x997'
+const androidDensity = 'Physical density: 160'
+const launchContracts = {
+  apple: [
+    'derived="$PWD/apps/playground-apple/.build/pre-push"\n',
+    'export LUMEN_CAPTURE_PRODUCTS="$derived/Build/Products"\n',
+    'runtime=$(node scripts/apple-toolchain.mjs runtime "$2")\n',
+    'device=$(xcrun simctl create "Lumen pre-push $$" "com.apple.CoreSimulator.SimDeviceType.$1" "$runtime")\n',
+    'create_device iPhone-18-Pro-Max iOS\n'
+  ],
+  android: [
+    'image="system-images;android-35;google_apis;$abi"\n',
+    'printf \'\\nhw.lcd.width=448\\nhw.lcd.height=997\\nhw.lcd.density=160\\n\' >> "$work/display.ini"\n',
+    'export ANDROID_SERIAL=emulator-5678\n'
+  ]
+}
+
+const versions =
+  (cwd, env, tools) =>
+  (file, ...args) => {
+    const output = tools.run(file, args, cwd, env).trim()
     if (!output) throw new Error('Missing native capture tool version')
     return output
   }
+
+function appleToolchain(env, tools, version) {
+  if (!env.DEVELOPER_DIR || tools.xcode(env) !== env.DEVELOPER_DIR) return
+  return [env.DEVELOPER_DIR, version('xcodebuild', '-version')]
+}
+
+function runtimeBuild(version, runtime) {
+  const { runtimes } = JSON.parse(version('xcrun', 'simctl', 'list', 'runtimes', 'available', '--json'))
+  return runtimes.find(item => item.identifier === runtime)?.buildversion
+}
+
+// One line per property; a repeated or empty value is ambiguous.
+function buildProperty(text, name) {
+  const values = text
+    .split('\n')
+    .filter(line => line.startsWith(`${name}=`))
+    .map(line => line.slice(name.length + 1).trim())
+  return values.length === 1 && values[0] ? values[0] : undefined
+}
+
+function androidImage(env, tools, version) {
+  const sdk = env.ANDROID_HOME
+  if (!sdk || !env.JAVA_HOME || sdk !== env.ANDROID_SDK_ROOT) return
+  const abi = process.arch === 'arm64' ? 'arm64-v8a' : 'x86_64'
+  const image = `system-images/android-35/google_apis/${abi}`
+  const properties = ['emulator', 'platform-tools', image].map(name => tools.read(join(sdk, name, 'source.properties')))
+  const fingerprint = buildProperty(tools.read(join(sdk, image, 'build.prop')), 'ro.system.build.fingerprint')
+  if (!fingerprint) return
+  return {
+    sdk,
+    fingerprint,
+    base: [sdk, ...properties, env.JAVA_HOME, version(join(env.JAVA_HOME, 'bin', 'java'), '--version'), fingerprint]
+  }
+}
+
+// Reads the booted device. Each value must equal what beforeBootRuntime predicts, or the keys differ.
+export function deviceRuntime(platform, cwd, env, tools = host) {
+  const version = versions(cwd, env, tools)
   if (platform === 'apple') {
-    if (!env.LUMEN_SIMULATOR_UDID || !env.LUMEN_CAPTURE_PRODUCTS || !env.DEVELOPER_DIR) return
+    if (!env.LUMEN_SIMULATOR_UDID || !env.LUMEN_CAPTURE_PRODUCTS) return
+    const toolchain = appleToolchain(env, tools, version)
+    if (!toolchain) return
     const { devices } = JSON.parse(version('xcrun', 'simctl', 'list', 'devices', 'available', '--json'))
     const runtime = Object.keys(devices).find(id => devices[id].some(item => item.udid === env.LUMEN_SIMULATOR_UDID))
     const model = devices[runtime]?.find(item => item.udid === env.LUMEN_SIMULATOR_UDID)?.deviceTypeIdentifier
     if (!model) return
-    const { runtimes } = JSON.parse(version('xcrun', 'simctl', 'list', 'runtimes', 'available', '--json'))
-    const build = runtimes.find(item => item.identifier === runtime)?.buildversion
+    const build = runtimeBuild(version, runtime)
     if (!build) return
-    return [env.DEVELOPER_DIR, version('xcodebuild', '-version'), model, runtime, build]
+    return [...toolchain, model, runtime, build]
   }
 
-  const sdk = env.ANDROID_HOME
-  if (!sdk || !env.JAVA_HOME || sdk !== env.ANDROID_SDK_ROOT || !env.ANDROID_SERIAL) return
-  const adb = join(sdk, 'platform-tools', 'adb')
-  const abi = process.arch === 'arm64' ? 'arm64-v8a' : 'x86_64'
-  const properties = ['emulator', 'platform-tools', `system-images/android-35/google_apis/${abi}`].map(name =>
-    readFileSync(join(sdk, name, 'source.properties'), 'utf8')
-  )
+  if (!env.ANDROID_SERIAL) return
+  const image = androidImage(env, tools, version)
+  if (!image) return
+  const adb = join(image.sdk, 'platform-tools', 'adb')
   return [
-    sdk,
-    ...properties,
-    env.JAVA_HOME,
-    version(join(env.JAVA_HOME, 'bin', 'java'), '--version'),
+    ...image.base,
     version(adb, 'shell', 'getprop', 'ro.build.fingerprint'),
     version(adb, 'shell', 'wm', 'size'),
     version(adb, 'shell', 'wm', 'density')
   ]
+}
+
+// Predicts deviceRuntime from the installed toolchain and the tracked launch script, before
+// any device exists. A booted device that reports anything else produces different keys.
+export function beforeBootRuntime(platform, cwd, env, tools = host) {
+  const script = tools.read(join(cwd, 'scripts', `pre-push-${platform}.sh`))
+  if (!launchContracts[platform].every(line => script.includes(line))) return
+  const version = versions(cwd, env, tools)
+  if (platform === 'apple') {
+    const toolchain = appleToolchain(env, tools, version)
+    if (!toolchain) return
+    const runtime = version(process.execPath, join(cwd, 'scripts', 'apple-toolchain.mjs'), 'runtime', 'iOS')
+    if (!/^com\.apple\.CoreSimulator\.SimRuntime\.iOS-\d+(?:-\d+)*$/u.test(runtime)) return
+    const build = runtimeBuild(version, runtime)
+    if (!build) return
+    return [...toolchain, appleModel, runtime, build]
+  }
+
+  const image = androidImage(env, tools, version)
+  if (!image) return
+  return [...image.base, image.fingerprint, androidSize, androidDensity]
+}
+
+// The UDID is random on each run and the product folder is set only after the build.
+function captureSettings(platform, cwd, env, beforeBoot) {
+  const values = new Map(
+    Object.keys(env)
+      .filter(name => name.startsWith('LUMEN_') && name !== 'LUMEN_SIMULATOR_UDID')
+      .map(name => [name, env[name]])
+  )
+  if (platform === 'apple') {
+    const products = values.get('LUMEN_CAPTURE_PRODUCTS')
+    const standard =
+      typeof products === 'string' && isAbsolute(products) && resolve(products) === resolve(cwd, standardProducts)
+    if (standard || (beforeBoot && products === undefined)) values.set('LUMEN_CAPTURE_PRODUCTS', standardProducts)
+    else if (beforeBoot) return
+  }
+  return [...values].sort(([left], [right]) => left.localeCompare(right))
 }
 
 // Called before restoration and after a successful comparison. Only a verified, clean
@@ -145,6 +250,21 @@ export function captureInputs(
   appearance,
   { cwd = process.cwd(), env = process.env, runtime = deviceRuntime } = {}
 ) {
+  return keyedInputs(platform, appearance, { cwd, env, runtime, beforeBoot: false })
+}
+
+// Called by scripts/pre-push-{apple,android}.sh before it creates a device, with the same
+// environment except the product folder, UDID and serial. Equal keys mean the live run would
+// compute these keys if the booted device matches the launch script.
+export function beforeBootInputs(
+  platform,
+  appearance,
+  { cwd = process.cwd(), env = process.env, runtime = beforeBootRuntime } = {}
+) {
+  return keyedInputs(platform, appearance, { cwd, env, runtime, beforeBoot: true })
+}
+
+function keyedInputs(platform, appearance, { cwd, env, runtime, beforeBoot }) {
   if (
     !['apple', 'android'].includes(platform) ||
     !['light', 'dark'].includes(appearance) ||
@@ -178,28 +298,26 @@ export function captureInputs(
     )
       return
 
+    // The device configuration is in the tracked launch scripts. The selected OS build,
+    // device model and capture settings are keyed here.
+    const settings = captureSettings(platform, cwd, env, beforeBoot)
+    if (!settings) return
     const device = runtime(platform, cwd, env)
     if (!device) return
-    // The UDID is random on each run. The device model and configuration are in the
-    // tracked launch scripts. The selected OS build and capture settings are keyed here.
-    const settings = Object.keys(env)
-      .filter(name => name.startsWith('LUMEN_') && name !== 'LUMEN_SIMULATOR_UDID')
-      .sort()
-      .map(name => [name, env[name]])
     const catalog = readFileSync(
       join(cwd, 'apps', `playground-${platform}`, 'scripts/component-capture-catalog.generated.txt'),
       'utf8'
     )
     const tree = git('ls-tree', '--full-tree', '-rz', head)
     const keys = captureKeys(platform, appearance, catalog, tree, [
-      branch,
+      env.LUMEN_CAPTURE_TARGET || branch,
       process.version,
       process.platform,
       process.arch,
       release(),
       device,
       settings,
-      env.PATH,
+      portablePath(cwd, env.PATH),
       env.NODE_OPTIONS,
       env.LANG,
       env.LC_ALL,

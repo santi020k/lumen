@@ -31,6 +31,12 @@ case ${1:-} in
   *) exit 2 ;;
 esac
 
+if [[ $1 == device && ${2:-} == --cached ]]; then
+  status=0
+  bash scripts/verify-phone-captures.sh android --cached || status=$?
+  if [[ $status != 79 ]]; then exit "$status"; fi
+fi
+
 # Keep Gradle and adb off any personal devices or unrelated emulators. The
 # emulator and its clients use a dedicated adb server and a private AVD folder.
 sdk="$ANDROID_HOME"

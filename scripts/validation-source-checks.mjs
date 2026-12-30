@@ -1,20 +1,21 @@
 // Runs the expensive source-only checks of `validate:repo`, in order and one at a time.
 //
-// A later `pnpm run validate` on the same clean tree in the same worktree can reuse passes from an earlier
-// attempt, whether that attempt failed, was interrupted or completed. Reuse needs all of these:
+// A later `pnpm run validate` in any worktree of the repository can reuse passes from an earlier attempt,
+// whether that attempt failed, was interrupted or completed. Reuse needs all of these:
 // - the run is inside `pnpm run validate` (VALIDATION_ROOT_PAWL_CHECKED=1), outside CI and manual Quality steps;
 // - its start marker names this clean tree and runtime and was written less than four hours ago;
 // - nothing is modified, staged, untracked or hidden by index flags;
-// - the tree, the runtime and the step match a recorded pass with a valid past time.
-// A new commit with an identical tree can reuse a matching pass days later. A failing check
-// removes its own pass before it runs and never records one.
-// The records live in this worktree's Git directory. Everything else in validation always runs fresh.
+// - the step's inputs, the runtime and the step match a recorded pass with a valid past time.
+// A step's inputs are every tracked file except the few listed in `sourceExclusions`, which that step
+// never reads. Any other commit, days later or in another worktree, can reuse a matching pass. A failing
+// check removes its own pass before it runs and never records one.
+// The records live in the shared Git directory. Everything else in validation always runs fresh.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { constants } from 'node:os'
 import { pathToFileURL } from 'node:url'
 
-import { cachedCheck } from './lib/parallel-hooks.mjs'
+import { cachedCheck, inputs } from './lib/parallel-hooks.mjs'
 import {
   cleanTree,
   sourceChecksDirectory,
@@ -41,6 +42,50 @@ const git = (cwd, args) =>
     maxBuffer: 32 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'ignore']
   })
+
+// The advisory release readiness workflow, its policy files and its runbook. Only root node:test suites,
+// which run outside these steps, read them. Knip's GitHub Actions plugin reads the workflow, and the
+// root lint pass reads all four, so those steps keep them keyed.
+const readinessWorkflow = '.github/workflows/release-readiness.yml'
+const readinessText = ['docs/release-readiness.md', 'quality-readiness.json', 'scripts/ci-retries.json']
+
+// check:pawl runs on tracked root files before these five checks. These contributor guides
+// are outside the app and package lint scopes and are not consumed by the docs or MCP builds.
+const contributorGuides = new Set([
+  'CONTRIBUTING.md',
+  'SECURITY.md',
+  'docs/playgrounds.md',
+  'docs/continuous-validation.md'
+])
+
+// Swift and Kotlin implementation files, by ASCII path. TypeScript, Astro, Pawl and Knip never read these
+// languages. Resources, manifests, Gradle scripts and docs beside them stay keyed. Vitest suites read them.
+const swiftSource = /^packages\/swift\/(?:Sources|Tests)\/[\w.@+/-]+\.swift$/u
+const composeSource = /^packages\/compose\/(?:[\w.@+-]+\/)?src\/[\w.@+/-]+\.kt$/u
+const nativeSource = path =>
+  (swiftSource.test(path) || composeSource.test(path)) && path.split('/').every(part => part !== '.' && part !== '..')
+
+/** The exact files each source check never reads, and whether its native implementation files are omitted. */
+export const sourceExclusions = Object.freeze({
+  typecheck: { files: [readinessWorkflow, ...readinessText], native: true },
+  'test:validate': { files: [readinessWorkflow, ...readinessText], native: false },
+  lint: { files: [], native: true },
+  'lint:astro': { files: [readinessWorkflow, ...readinessText], native: true },
+  'lint:knip': { files: readinessText, native: true }
+})
+
+/**
+ * A digest of every tracked file a step can read at this commit. Any link, missing listed file or other doubt
+ * keeps the exact tree. Every omitted path is part of the key, so adding or removing one runs the step again.
+ */
+export function stepInputs(cwd, head, tree, step) {
+  const { files, native } = sourceExclusions[step] ?? { files: [], native: false }
+  const tracked = git(cwd, ['ls-tree', '--full-tree', '-rz', '--name-only', head]).split('\0')
+  const omitted = [...files, ...tracked.filter(path => contributorGuides.has(path) || (native && nativeSource(path)))]
+  if (!omitted.length) return tree
+  const source = inputs(cwd, head, [], omitted)
+  return source === head ? tree : [source, omitted]
+}
 
 /** Why this run must not reuse earlier passes, or undefined when it is an actively stamped validation. */
 export function resumeBlocker(env) {
@@ -85,8 +130,8 @@ function sourceCheckIdentity({ cwd, env, step, runtime = toolRuntime }) {
 
       if (version === undefined || version === null) return fresh('the runtime could not be verified')
 
-      // A new commit can have the same tree. Keep the commit ID for the mid-run consistency check.
-      const key = digest([tree, runtimeDigest, version, step])
+      // Another commit can have the same inputs. Keep the commit ID for the mid-run consistency check.
+      const key = digest([stepInputs(cwd, head, tree, step), runtimeDigest, version, step])
 
       if (git(cwd, ['rev-parse', '--verify', 'HEAD^{commit}']).trim() !== head)
         return fresh('HEAD changed while reading inputs')
@@ -130,7 +175,8 @@ export function runSourceChecks({
 
   if (!reason) {
     try {
-      directory = sourceChecksDirectory(cwd)
+      if (validationStart(cwd)) directory = sourceChecksDirectory(cwd)
+      else reason = 'no validation start marker in this worktree'
     } catch {
       reason = 'the Git directory could not be read'
     }
