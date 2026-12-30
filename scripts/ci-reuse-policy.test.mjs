@@ -408,7 +408,10 @@ test('standalone workflows only reuse on PRs with a successful plan and matching
   for (const config of [figma, gpui, dioxus]) {
     const ids = Object.keys(config.jobs).sort()
     const workflow = readFileSync(new URL(`../.github/workflows/${config.workflow}`, import.meta.url), 'utf8')
-    assert.ok(workflow.includes(`config: ${config.path}`))
+    assert.ok(
+      workflow.includes(`node scripts/quality/incremental-ci.mjs plan --config ${config.path}`),
+      config.workflow
+    )
     if (config === figma) {
       assert.ok(workflow.includes('needs: [plan, apple-exports, mobile-exports, web]'))
       assert.ok(workflow.includes('command: gate'))
