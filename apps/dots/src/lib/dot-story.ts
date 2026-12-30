@@ -48,6 +48,30 @@ const blend = (a: string, b: string, t: number) => {
   return `rgb(${channels.join(' ')})`
 }
 
+/** Narrowest viewport, in CSS pixels, that keeps the full backing store while animating. */
+export const compactStoryWidth = 700
+/** Highest device pixel ratio for animation on a compact canvas. */
+export const compactMotionRatio = 1.5
+
+/**
+ * Device pixels per CSS pixel for the story canvas. Phones redraw thousands of soft dots every
+ * frame, so while motion runs they rasterize at most 1.5x; a still frame under reduced motion and
+ * every large screen keep the earlier sharpness. Geometry stays in CSS pixels either way.
+ */
+export const storyPixelRatio = ({
+  devicePixelRatio,
+  width,
+  reduced
+}: {
+  devicePixelRatio: number
+  width: number
+  reduced: boolean
+}) => {
+  const device = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1
+  const ratio = Math.min(device, 2, 2200 / width)
+  return !reduced && width < compactStoryWidth ? Math.min(ratio, compactMotionRatio) : ratio
+}
+
 export const mountStory = (root: HTMLElement) => {
   const canvas = root.querySelector('canvas')
   const ctx = canvas?.getContext('2d')
@@ -148,13 +172,25 @@ export const mountStory = (root: HTMLElement) => {
       prepared = 4
     }
   }
+  // Size the backing store separately from the field. Assigning a canvas dimension reallocates
+  // and clears it even when the value is unchanged, so only a different size touches it.
+  let fitted = ''
+  const fitCanvas = () => {
+    if (!frame || signal.aborted) return
+    const { width, height, reduced } = frame
+    const ratio = storyPixelRatio({ devicePixelRatio: window.devicePixelRatio, width, reduced })
+    const pixelWidth = Math.round(width * ratio)
+    const pixelHeight = Math.round(height * ratio)
+    const key = `${pixelWidth}x${pixelHeight}@${ratio}`
+    if (key === fitted) return
+    fitted = key
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight
+    ctx.setTransform(ratio, 0, 0, ratio, (width * ratio) / 2, (height * ratio) / 2)
+  }
   const resize = () => {
     if (!frame || signal.aborted) return
     const { width, height } = frame
-    const ratio = Math.min(window.devicePixelRatio, 2, 2200 / width)
-    canvas.width = Math.round(width * ratio)
-    canvas.height = Math.round(height * ratio)
-    ctx.setTransform(ratio, 0, 0, ratio, (width * ratio) / 2, (height * ratio) / 2)
     waitingForFont = !document.fonts.check('800 360px "Lumen Geist"', 'Lumen Dots')
     clearTimeout(buildTask)
     building = particleSteps(width, height)
@@ -410,6 +446,7 @@ export const mountStory = (root: HTMLElement) => {
   const dispose = bindDotScroll(root, reading => {
     const changed = reading.width !== frame?.width || reading.height !== frame.height
     frame = reading
+    fitCanvas()
     if (changed) resize()
     else prepare()
     schedule()
