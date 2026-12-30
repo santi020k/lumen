@@ -614,8 +614,8 @@ test('suite edits rerun the lanes that execute them', async () => {
       selected ? plan.matrix[id].include.map(row => row.lane) : []
     )
   }
-  assert.deepEqual(await lanes('tests/motion/docs-navigation.spec.ts'), ['motion'])
-  assert.deepEqual(await lanes('tests/motion/playground-controls.ts'), ['motion', 'first', 'second'])
+  assert.deepEqual(await lanes('tests/motion/docs-navigation.spec.ts'), ['motion', 'motion-webkit'])
+  assert.deepEqual(await lanes('tests/motion/playground-controls.ts'), ['motion', 'motion-webkit', 'first', 'second'])
   assert.deepEqual(await lanes('tests/figma/bundle.spec.ts'), ['frameworks'])
   assert.deepEqual(await lanes('tests/product-workflows/consumer-improvements.spec.ts'), ['first'])
   assert.deepEqual(await lanes('tests/a11y/component-interactions.spec.ts'), [
@@ -632,11 +632,19 @@ test('matrix retries isolate failed lanes and respect shared and lane-specific i
   const browser = 'browser-contracts'
   const lanes = (result, id) => result.matrix[id].include.map(row => row.lane)
   const framework = await selected(ci, ['tests/frameworks/list-box.spec.ts'])
-  assert.deepEqual(lanes(framework, browser), ['frameworks'])
+  assert.deepEqual(lanes(framework, browser), ['frameworks', 'frameworks-other'])
   const failed = await selected(ci, ['tests/frameworks/list-box.spec.ts'], 'Browser interaction contracts (motion)')
-  assert.deepEqual(lanes(failed, browser), ['frameworks', 'motion'])
+  assert.deepEqual(lanes(failed, browser), ['frameworks', 'frameworks-other', 'motion'])
   const shared = await selected(ci, ['pnpm-lock.yaml'])
-  assert.deepEqual(lanes(shared, browser), ['interactions-1', 'interactions-2', 'frameworks', 'motion', 'coverage'])
+  assert.deepEqual(lanes(shared, browser), [
+    'interactions-1',
+    'interactions-2',
+    'frameworks',
+    'frameworks-other',
+    'motion',
+    'motion-webkit',
+    'coverage'
+  ])
   const coverage = await selected(ci, [], 'Browser interaction contracts (coverage)')
   assert.deepEqual(lanes(coverage, browser), ['coverage'])
   const watch = await selected(apple, [], 'Run Apple watch')

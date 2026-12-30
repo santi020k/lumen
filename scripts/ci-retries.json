@@ -12,7 +12,15 @@
     "rerun": ["bash", "scripts/pre-push-web.sh", "frameworks"]
   },
   {
+    "name": "Browser interaction contracts (frameworks-other)",
+    "rerun": ["bash", "scripts/pre-push-web.sh", "frameworks"]
+  },
+  {
     "name": "Browser interaction contracts (motion)",
+    "rerun": ["bash", "scripts/pre-push-web.sh", "motion"]
+  },
+  {
+    "name": "Browser interaction contracts (motion-webkit)",
     "rerun": ["bash", "scripts/pre-push-web.sh", "motion"]
   },
   {

@@ -904,6 +904,8 @@ test('initial npm publication verifies the complete family before tagging', () =
     '--lockfile "$release_audit_directory/package-lock.json"',
     'pnpm run check:npm-release-provenance',
     '--revision "$audit_revision"',
+    'if [[ "$package_name" == "@santi020k/lumen" ]]',
+    '"$package_name" "$package_version" "$audit_registry" "$audit_revision" >> "$GITHUB_OUTPUT"',
     'name: Create repository version tag and GitHub Release'
   ])
 
@@ -965,6 +967,8 @@ test('initial npm publication verifies the complete family before tagging', () =
 
   assertOrderedCommands(npmWorkflow, 'recoverable repository tag', [
     `npm view "@santi020k/lumen@\${VERSION}" version`,
+    `if [[ "$VERIFIED_UMBRELLA" == "@santi020k/lumen@\${VERSION} $registry $release_commit" ]]; then`,
+    'else',
     'repository_tag_audit_directory="$(mktemp -d)"',
     'cd "$repository_tag_audit_directory"',
     'npm init --yes',

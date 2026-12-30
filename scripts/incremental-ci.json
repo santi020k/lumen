@@ -131,8 +131,16 @@
             "playwright.conformance.config.ts"
           ]
         },
+        "frameworks-other": {
+          "name": "Browser interaction contracts (frameworks-other)",
+          "paths": ["tests/frameworks/**", "playwright.conformance.config.ts"]
+        },
         "motion": {
           "name": "Browser interaction contracts (motion)",
+          "paths": ["tests/motion/**", "playwright.motion.config.ts"]
+        },
+        "motion-webkit": {
+          "name": "Browser interaction contracts (motion-webkit)",
           "paths": ["tests/motion/**", "playwright.motion.config.ts"]
         },
         "coverage": {

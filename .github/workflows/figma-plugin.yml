@@ -188,7 +188,7 @@ jobs:
         with:
           browsers: chromium
 
-      - name: Verify exports against all supported web adapters
+      - name: Verify exports against all supported web adapters (${{ github.sha }})
         run: pnpm run test:figma-plugin
 
   candidate:

@@ -386,7 +386,7 @@ test('primitive motion has browser coverage for ordinary and release pull reques
 
   assert.match(
     ciBrowser,
-    /browsers: \$\{\{ matrix\.lane == 'motion' && 'chromium webkit' \|\| needs\.classify\.outputs\.chromium-only == 'true' && 'chromium' \|\| 'chromium firefox webkit' \}\}/u
+    /browsers: .*matrix\.lane == 'motion-webkit' && 'chromium webkit'.*matrix\.lane == 'motion'.*'chromium firefox webkit'/u
   )
 
   assert.match(releaseBrowser, /browsers: chromium webkit/u)
@@ -1792,6 +1792,53 @@ test('docs performance reuses cached builds while deployments always build fresh
   assert.ok(performance.indexOf('QUALITY_TASK_RUNTIME=$(node --version)') < performance.indexOf('pnpm run docs:build'))
 })
 
+test('Figma evidence requires a passed adapter step for the exact PR merge commit', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'lumen-figma-evidence-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const step = 'Verify exports against all supported web adapters'
+  const workflow = await readRepositoryFile('.github/workflows/figma-plugin.yml')
+  assert.ok(workflow.includes(`${step} (\${{ github.sha }})`))
+  await writeFile(join(dir, 'gh'), '#!/bin/sh\ncase "$2" in *workflows*) echo "$RUNS" ;; *) echo "$JOBS" ;; esac\n', {
+    mode: 0o755
+  })
+  const output = join(dir, 'output')
+  const run = {
+    id: 42,
+    event: 'pull_request',
+    head_sha: 'head',
+    display_title: 'Build and verify the Figma plugin · PR #7 · base base'
+  }
+  for (const [sha, status, job, available, expected] of [
+    ['merge', 'success', 'success', true, true],
+    ['old', 'success', 'success', true, false],
+    ['merge', 'skipped', 'success', true, false],
+    ['merge', 'success', 'failure', true, false],
+    ['merge', 'success', 'success', false, false]
+  ]) {
+    await writeFile(output, '')
+    const result = spawnSync('bash', ['.github/scripts/figma-evidence.sh'], {
+      cwd: repositoryRoot,
+      env: {
+        ...process.env,
+        PATH: `${dir}:${process.env.PATH}`,
+        GITHUB_OUTPUT: output,
+        GITHUB_SHA: 'merge',
+        GITHUB_REPOSITORY: 'test/repo',
+        PR_HEAD: 'head',
+        PR_NUMBER: '7',
+        RUNS: JSON.stringify({ workflow_runs: available ? [run] : [] }),
+        JOBS: JSON.stringify({
+          jobs: [
+            { name: 'Figma web adapters', conclusion: job, steps: [{ name: `${step} (${sha})`, conclusion: status }] }
+          ]
+        })
+      }
+    })
+    assert.equal(result.status, 0, result.stderr.toString())
+    assert.equal(await readFile(output, 'utf8'), expected ? 'verified=true\n' : '')
+  }
+})
+
 test('CI browser contracts run every suite exactly once across parallel lanes', async () => {
   const job = ci.slice(ci.indexOf('\n  browser-contracts:\n'), ci.indexOf('\n  react-native-captures:\n'))
   const manifest = JSON.parse(await readRepositoryFile('package.json'))
@@ -1802,16 +1849,23 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
     'interactions-1',
     'interactions-2',
     'frameworks',
+    'frameworks-other',
     'motion',
+    'motion-webkit',
     'coverage'
   ])
+  assert.match(
+    job,
+    /RUN_BROWSER_LANE: .*matrix\.lane != 'frameworks-other' \|\| needs\.classify\.outputs\.chromium-only != 'true'/u
+  )
+  assert.match(job, /Set up pnpm workspace\n\s+if: env\.RUN_BROWSER_LANE == 'true'/u)
   assert.match(job, /Install Playwright browsers\n\s+if: matrix\.lane != 'coverage'/u)
 
   assert.match(job, /fail-fast: false/u)
 
   assert.match(
     job,
-    /browsers: \$\{\{ matrix\.lane == 'motion' && 'chromium webkit' \|\| needs\.classify\.outputs\.chromium-only == 'true' && 'chromium' \|\| 'chromium firefox webkit' \}\}/u
+    /browsers: .*matrix\.lane == 'motion-webkit' && 'chromium webkit'.*matrix\.lane == 'motion'.*'chromium firefox webkit'/u
   )
 
   const motionConfig = await readRepositoryFile('playwright.motion.config.ts')
@@ -1830,15 +1884,23 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
 
   assert.deepEqual(lanes, {
     'pnpm run test:interactions --shard="$SHARD"': "startsWith(matrix.lane, 'interactions-')",
-    'pnpm run test:framework-conformance && pnpm run test:figma-plugin': "matrix.lane == 'frameworks'",
+    'pnpm run test:framework-conformance':
+      "matrix.lane == 'frameworks' || (matrix.lane == 'frameworks-other' && needs.classify.outputs.chromium-only != 'true')",
+    'pnpm run test:figma-plugin': "matrix.lane == 'frameworks' && steps.figma.outputs.verified != 'true'",
     'pnpm exec turbo run build --filter=@santi020k/lumen-motion --concurrency=2 && pnpm --filter @santi020k/lumen-motion test && pnpm --filter @santi020k/lumen-motion test:browser':
       "matrix.lane == 'motion'",
-    'pnpm run test:motion && pnpm run check:route-delivery': "matrix.lane == 'motion'",
+    'pnpm run test:motion --project=webkit': "matrix.lane == 'motion-webkit'",
+    'pnpm run test:motion --project=chromium --project=mobile-chromium && pnpm run check:route-delivery':
+      "matrix.lane == 'motion'",
     'pnpm run measure:subscribe-form': "matrix.lane == 'motion'",
     'pnpm exec turbo run build --filter=@santi020k/lumen-core && pnpm run test:web-coverage':
       "matrix.lane == 'coverage'"
   })
 
+  assert.match(
+    job,
+    /LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS: .*'chromium,mobile-chromium' \|\| 'firefox,webkit,mobile-webkit'/u
+  )
   // Both halves of the split suite must be scheduled, and nothing else may be sharded.
   assert.match(job, /SHARD: \$\{\{ matrix\.lane == 'interactions-1' && '1\/2' \|\| '2\/2' \}\}/u)
 

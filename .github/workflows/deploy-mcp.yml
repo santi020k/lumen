@@ -142,10 +142,20 @@ jobs:
           pnpm run check:mcp-snapshot
           # Build the catalog and the workspace declarations Pawl needs.
           pnpm exec turbo run build --filter='./packages/*'
-          pnpm --filter @santi020k/lumen-mcp run typecheck
-          pnpm exec pawl check packages/mcp
-          pnpm --filter @santi020k/lumen-mcp test
-          node packages/mcp/scripts/evaluate.mjs
+          # All four checks read the same completed build. Wait for every result before deploying.
+          pnpm --filter @santi020k/lumen-mcp run typecheck &
+          types=$!
+          pnpm exec pawl check packages/mcp &
+          lint=$!
+          pnpm --filter @santi020k/lumen-mcp test &
+          tests=$!
+          node packages/mcp/scripts/evaluate.mjs &
+          evaluation=$!
+          failed=0
+          for pid in "$types" "$lint" "$tests" "$evaluation"; do
+            wait "$pid" || failed=1
+          done
+          exit "$failed"
 
       - name: Deploy the approved catalog
         if: steps.hosted.outputs.current != 'true'

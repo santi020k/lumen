@@ -216,7 +216,7 @@
     "test:native-api-exports": "node --test scripts/native-api-exports.test.mjs",
     "test:native-playground-structure": "node --test scripts/check-native-playground-structure.test.mjs",
     "test:npm-release-provenance": "node --test scripts/check-npm-release-provenance.test.mjs scripts/install-published-packages.test.mjs",
-    "test:og-urls": "node --test apps/docs/scripts/social-image-urls.test.mjs",
+    "test:og-urls": "node --test apps/docs/scripts/social-image-urls.test.mjs apps/docs/scripts/sync-og-images.test.mjs",
     "test:package-majors": "node --test scripts/check-package-majors.test.mjs",
     "test:pawl": "node --test scripts/check-pawl.test.mjs",
     "test:platform-icons": "node --test scripts/core-svg-path.test.mjs",
