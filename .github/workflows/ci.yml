@@ -315,7 +315,7 @@ jobs:
               exit 1
             fi
             if [[ -n "$LUMEN_CAPTURE_COMPONENTS" ]]; then
-              echo "Only these components' references changed: $LUMEN_CAPTURE_COMPONENTS"
+              echo "Selected Android components: $LUMEN_CAPTURE_COMPONENTS"
             fi
             run_phase 'Android consumer install' ./gradlew -p ../../apps/playground-android :app:assembleDebug :app:installDebug
             run_phase "Android $APPEARANCE component captures" bash ../../scripts/verify-phone-captures.sh android "$APPEARANCE"

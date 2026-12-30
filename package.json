@@ -209,7 +209,7 @@
     "test:framework-conformance": "pnpm run prepare:frameworks && playwright test -c playwright.conformance.config.ts",
     "test:framework-visual": "node scripts/visual-baselines.mjs fetch framework-visual && pnpm run prepare:frameworks && playwright test -c playwright.frameworks.config.ts",
     "test:framework-visual:update": "node scripts/visual-baselines.mjs fetch framework-visual && pnpm run prepare:frameworks && playwright test -c playwright.frameworks.config.ts --update-snapshots",
-    "test:git-hooks": "node --test scripts/pre-push.test.mjs scripts/validation-stamp.test.mjs",
+    "test:git-hooks": "node --test scripts/native-capture-retry.test.mjs scripts/pre-push.test.mjs scripts/validation-stamp.test.mjs",
     "test:interactions": "playwright test -c playwright.interactions.config.ts",
     "test:maven-release-artifacts": "node --test scripts/check-maven-pom-metadata.test.mjs scripts/check-maven-release-artifacts.test.mjs",
     "test:motion": "playwright test -c playwright.motion.config.ts",

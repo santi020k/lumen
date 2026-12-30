@@ -40,6 +40,11 @@
       "cache": false,
       "persistent": true
     },
+    "//#test:visual": {
+      "cache": false,
+      "env": ["LUMEN_VISUAL_EXAMPLES"],
+      "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH", "LUMEN_VISUAL_PORT", "LUMEN_PLAYWRIGHT_WORKERS"]
+    },
     "//#lint:spell": {
       "outputLogs": "errors-only"
     },

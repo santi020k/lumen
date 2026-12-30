@@ -31,6 +31,7 @@ jobs:
     outputs:
       swift-lanes: ${{ steps.scope.outputs.swift-tests || steps.swift-lanes.outputs.value }}
       components: ${{ steps.scope.outputs.components }}
+      visual-examples: ${{ steps.scope.outputs.visual-examples }}
       # A surface runs when it is in scope and the planner was skipped or found no reusable
       # macOS evidence. A check lane counts only when its gate step ran and passed.
       swift: ${{ steps.scope.outputs.swift == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outcome != 'success' || fromJSON(steps.incremental.outputs.jobs)['swift-checks']) }}
@@ -143,6 +144,8 @@ jobs:
         with:
           browsers: chromium
       - name: Run equivalent Apple gate
+        env:
+          LUMEN_VISUAL_EXAMPLES: ${{ needs.classify.outputs.visual-examples }}
         if: needs.classify.outputs[matrix.check] == 'true'
         run: apps/playground-apple/ci_scripts/run-native-checks.sh "${{ matrix.check }}"
       - name: Keep failure evidence
@@ -388,14 +391,10 @@ jobs:
           start=$SECONDS
           slugs="$(tr '[:upper:] ' '[:lower:]-' < "$RUNNER_TEMP/components.txt" | paste -sd , -)"
           test -n "$slugs"
-          pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
-            scripts/sync-native-component-captures.mjs \
-            --compare --platform=apple --source=default --tolerance=0.12 --components="$slugs" \
-            2>&1 | tee "$RUNNER_TEMP/capture-logs/compare.log"
-          pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
-            scripts/sync-native-component-captures.mjs \
-            --compare --platform=apple --source=default --tolerance=0.12 --components="$slugs" --compare-dark \
-            2>&1 | tee "$RUNNER_TEMP/capture-logs/compare-dark.log"
+          source scripts/native-capture-retry.sh
+          root="$GITHUB_WORKSPACE/apps/playground-apple/Screenshots"
+          retry_native_capture apple "$root" light 0.12 "$slugs" 2>&1 | tee "$RUNNER_TEMP/capture-logs/compare.log"
+          retry_native_capture apple "$root" dark 0.12 "$slugs" 2>&1 | tee "$RUNNER_TEMP/capture-logs/compare-dark.log"
           echo "compare=$((SECONDS - start))" >> "$RUNNER_TEMP/capture-timings.txt"
       - name: Open Components from Home on iPhone and iPad
         if: matrix.shard == 0 || matrix.shard == 1

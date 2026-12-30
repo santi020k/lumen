@@ -578,6 +578,7 @@ test('a local Apple group captures and compares the hosted assignment in both ap
   await mkdir(resolve(cwd, '.github/scripts'), { recursive: true })
   for (const file of [
     script,
+    'scripts/native-capture-retry.sh',
     '.github/scripts/apple-capture-shard.mjs',
     `${playground}/component-capture-catalog.generated.txt`
   ])
@@ -592,7 +593,7 @@ test('a local Apple group captures and compares the hosted assignment in both ap
     spawnSync('bash', [script, ...args], {
       cwd,
       encoding: 'utf8',
-      env: { ...process.env, COMPONENTS: 'ignored', PATH: `${cwd}${delimiter}${process.env.PATH}` }
+      env: { ...process.env, QUALITY_HOOK: '', COMPONENTS: 'ignored', PATH: `${cwd}${delimiter}${process.env.PATH}` }
     })
   for (const args of [
     ['apple', '4'],
@@ -623,7 +624,8 @@ test('an Android lane captures one appearance and narrows only to known catalog 
   const catalogFile = `${playground}/component-capture-catalog.generated.txt`
   await mkdir(resolve(cwd, playground), { recursive: true })
   await mkdir(resolve(cwd, 'scripts'))
-  for (const file of [script, catalogFile]) await copyFile(resolve(root, file), resolve(cwd, file))
+  for (const file of [script, 'scripts/native-capture-retry.sh', catalogFile])
+    await copyFile(resolve(root, file), resolve(cwd, file))
   // Record the requested components per appearance and leave one capture to move.
   await writeFile(
     resolve(cwd, playground, 'capture-component-screenshots.sh'),
@@ -637,6 +639,7 @@ test('an Android lane captures one appearance and narrows only to known catalog 
       encoding: 'utf8',
       env: {
         ...process.env,
+        QUALITY_HOOK: '',
         LUMEN_CAPTURE_COMPONENTS: components,
         PATH: `${cwd}${delimiter}${process.env.PATH}`
       }

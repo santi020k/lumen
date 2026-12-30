@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { componentExampleVariants } from '../../apps/docs/src/data/component-example-variants.js'
 import { themeStorageKey } from '../../apps/docs/src/data/theme-storage.js'
 import { componentNameToSlug, componentPageNames } from '../a11y/component-coverage.js'
 
@@ -19,7 +20,25 @@ interface VisualScenario {
  * Cascade regressions (like glass variants being overridden) show up here
  * even when unit tests pass.
  */
-const componentSlugs = componentPageNames.map(componentNameToSlug)
+// Resolve both direct examples and variant examples. Unknown owners require the complete suite.
+function selectedPages(examples: string | undefined): Set<string> | undefined {
+  if (!examples) return undefined
+  const pages = new Set<string>()
+  for (const example of examples.split(',')) {
+    const owners = componentPageNames.filter(
+      name =>
+        name === example ||
+        (componentExampleVariants[name]?.some(variant => variant.example === example) ?? false) ||
+        (name === 'WorldMap' && example === 'WorldMapSolid')
+    )
+    if (!owners.length) return undefined
+    for (const owner of owners) pages.add(componentNameToSlug(owner))
+  }
+  return pages
+}
+
+const selected = selectedPages(process.env.LUMEN_VISUAL_EXAMPLES)
+const componentSlugs = componentPageNames.map(componentNameToSlug).filter(slug => !selected || selected.has(slug))
 
 const themes: Theme[] = ['light', 'dark']
 const templateSlugs = [
@@ -294,6 +313,7 @@ const interactiveScenarios: VisualScenario[] = [
 ]
 
 for (const theme of themes) {
+  if (selected) continue
   test(`template gallery renders consistently (${theme})`, async ({ page }) => {
     await preparePage(page, '/templates', theme)
 
@@ -355,6 +375,7 @@ for (const theme of themes) {
 
 for (const theme of themes) {
   for (const scenario of interactiveScenarios) {
+    if (selected && ![...selected].some(slug => scenario.path === `/docs/components/${slug}`)) continue
     test(`${scenario.name} state renders consistently (${theme})`, async ({ page }) => {
       await preparePage(page, scenario.path, theme)
 

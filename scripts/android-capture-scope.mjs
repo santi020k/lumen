@@ -1,10 +1,10 @@
 import { execFileSync } from 'node:child_process'
 import { appendFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
-import { referenceSlugs } from './capture-references.mjs'
+import { captureOwners, referenceSlugs } from './capture-references.mjs'
 
 // The Android capture lanes may compare a subset of the catalog only when the whole pull request,
-// compared with its base, refreshes nothing but those components' committed references. Any other
+// compared with its base, edits only reviewed component sources or their committed references. Any other
 // input (playground or library code, comparator, catalog, wear captures, deletions, renames) keeps
 // the complete catalog. The scope reads the whole pull request diff, never a follow-up delta, so
 // every component outside the subset is byte-identical to the base branch for each revision that
@@ -23,7 +23,10 @@ export const androidReferenceSlugs = (paths, catalog, before, after) =>
  * @param {{ full?: boolean, git?: (...args: string[]) => string }} [options]
  */
 export function androidCaptureComponents(paths, base, head, { full = false, git } = {}) {
-  if (full || !paths.length || !paths.every(path => reference.test(path) || path === manifest)) return ''
+  if (full) return ''
+  const implementation = captureOwners('android', paths)
+  if (implementation) return implementation
+  if (!paths.length || !paths.every(path => reference.test(path) || path === manifest)) return ''
   const run = git ?? ((...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))
   try {
     // Deletions, renames and type changes aren't reference refreshes.
@@ -81,7 +84,7 @@ const runCli = async () => {
   const { changedPaths } = await import('./classify-workflow-paths.mjs')
   const paths = full ? [] : changedPaths(base, head)
   const components = androidCaptureComponents(paths, base, head, { full })
-  const native = reactNativeComponents(paths, base, head)
+  const native = captureOwners('react-native', paths) || reactNativeComponents(paths, base, head)
   await appendFile(output, `react-native=${native}\nchromium-only=${chromiumOnly(paths)}\n`)
   await appendFile(output, `components=${components}\n`)
 }

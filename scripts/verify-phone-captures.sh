@@ -19,12 +19,18 @@ elif (( $# > 1 )) && [[ $platform != apple || $# != 2 || ! $2 =~ ^[0-3]$ ]]; the
   echo "Only Apple accepts an optional capture group from 0 to 3." >&2
   exit 2
 fi
-# LUMEN_CAPTURE_COMPONENTS narrows Android or React Native to comma-separated catalog slugs. CI sets it only when
-# the pull request changes nothing but those components' references (scripts/android-capture-scope.mjs).
+# CI plans the entire PR. A verified local push can also select reviewed component sources.
 selected_components="${LUMEN_CAPTURE_COMPONENTS:-}"
 if [[ -n $selected_components && $platform == apple ]]; then
-  echo "LUMEN_CAPTURE_COMPONENTS applies only to Android and React Native." >&2
+  echo "A hosted Apple group must use its own assignment." >&2
   exit 2
+fi
+if [[ ${QUALITY_HOOK:-} == pre-push && $# == 1 ]]; then
+  selected_components="$(node scripts/local-capture-scope.mjs "$platform")"
+  if [[ $selected_components == unaffected ]]; then
+    echo "No $platform screenshots affected by this branch."
+    exit 0
+  fi
 fi
 if [[ -n $selected_components && ! $selected_components =~ ^[a-z0-9-]+(,[a-z0-9-]+)*$ ]]; then
   echo "LUMEN_CAPTURE_COMPONENTS must list catalog slugs separated by commas." >&2
@@ -33,6 +39,8 @@ fi
 mkdir -p test-results
 root=$(mktemp -d "$PWD/test-results/$platform-captures.XXXXXXXX")
 echo "Failure evidence stays in $root"
+# shellcheck source=scripts/native-capture-retry.sh
+source scripts/native-capture-retry.sh
 components=()
 slugs=''
 if [[ $platform == apple ]] && (( $# == 2 )); then
@@ -44,37 +52,17 @@ if [[ $platform == apple ]] && (( $# == 2 )); then
 elif [[ $platform == react-native ]]; then
   slugs="$selected_components"
 elif [[ -n $selected_components ]]; then
-  # Map each slug back to its catalog name, the argument the Android capture script expects.
-  catalog=apps/playground-android/scripts/component-capture-catalog.generated.txt
-  IFS=, read -r -a requested <<< "$selected_components"
-  for slug in "${requested[@]}"; do
-    match=''
-    while IFS= read -r component; do
-      if [[ $(printf '%s' "$component" | tr '[:upper:] ' '[:lower:]-') == "$slug" ]]; then
-        match="$component"
-        break
-      fi
-    done < "$catalog"
-    if [[ -z $match ]]; then
-      echo "Unknown Android catalog slug: $slug" >&2
-      exit 2
-    fi
-    components+=("$match")
-  done
+  native_capture_names "$platform" "$selected_components" > "$root/components.txt" || exit 2
+  while IFS= read -r component; do components+=("$component"); done < "$root/components.txt"
   slugs="$selected_components"
 fi
 tolerance=0.12
 for appearance in "${appearances[@]}"; do
   output="$root"
-  compare=(--compare "--platform=$platform" --source=default)
-  if [[ "$appearance" == dark ]]; then
-    output="$root/dark"
-    compare+=(--compare-dark)
-  fi
-  if [[ -n $slugs ]]; then compare+=("--components=$slugs"); fi
+  if [[ "$appearance" == dark ]]; then output="$root/dark"; fi
   case "$platform" in
     apple)
-      if (( $# == 2 )); then
+      if [[ -n $slugs ]]; then
         CI_XCODE_CLOUD=1 LUMEN_CAPTURE_APPEARANCE="$appearance" apps/playground-apple/scripts/capture-component-screenshots.sh "$output" "${components[@]}"
       else
         CI_XCODE_CLOUD=1 LUMEN_CAPTURE_APPEARANCE="$appearance" apps/playground-apple/scripts/capture-component-screenshots.sh "$output"
@@ -91,8 +79,8 @@ for appearance in "${appearances[@]}"; do
       pnpm run playground:react-native:capture "$output" "--scheme=$appearance" ${slugs:+"--components=$slugs"}
       ;;
   esac
-  LUMEN_COMPARE_DIRECTORY="$root" pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
-    scripts/sync-native-component-captures.mjs "${compare[@]}" "--tolerance=$tolerance"
+  # Pixel mismatches retake only those components once in this appearance; other failures stop here.
+  retry_native_capture "$platform" "$root" "$appearance" "$tolerance" "$slugs"
   echo "$platform $appearance complete after $SECONDS seconds"
 done
 du -sk "$root"

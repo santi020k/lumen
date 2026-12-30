@@ -20,6 +20,17 @@ if (
 ) {
   throw new Error('Dark verification requires --compare. A custom capture directory also requires --source=default.')
 }
+// A retrying caller names a fresh file here. It receives the slugs whose pixels moved beyond the
+// tolerance, and only when every other check passed; scripts/native-capture-retry.sh reads it.
+const failuresPath = process.env.LUMEN_CAPTURE_FAILURES || undefined
+if (
+  failuresPath &&
+  (!compareOnly ||
+    !process.argv.some(argument => argument.startsWith('--platform=')) ||
+    !process.argv.some(argument => argument.startsWith('--tolerance=')))
+) {
+  throw new Error('LUMEN_CAPTURE_FAILURES requires --compare, --platform, and --tolerance.')
+}
 const chartsOnly = process.argv.includes('--charts')
 const darkOnly = process.argv.includes('--dark-only')
 const metadataOnly = process.argv.includes('--metadata-only')
@@ -290,6 +301,8 @@ const renderDarkCapture = async (platform, slug, sourcePath) => {
 
 const isDefaultSource = (platform, slug) => !platformSources[platform].mappings[slug]
 let comparedCaptures = new Map()
+// Pixel differences beyond the tolerance. Every other comparison failure stops at once.
+const mismatches = []
 
 const normalizedVisualDifference = async (leftPath, rightPath) => {
   const normalize = path =>
@@ -344,10 +357,12 @@ const compareCapture = async ({ digest, platform, renderedHeight, slug, sourcePa
     await sharp(delta, { raw: { width: 360, height: 800, channels: 4 } })
       .png()
       .toFile(join(directory, `${slug}-diff.png`))
-    throw new Error(
-      `Native capture changed beyond tolerance: ${platform}:${slug} ` +
+    mismatches.push({
+      slug,
+      message:
+        `Native capture changed beyond tolerance: ${platform}:${slug} ` +
         `(difference ${difference.toFixed(4)}, tolerance ${visualTolerance})`
-    )
+    })
   }
 }
 
@@ -613,6 +628,15 @@ if (checkOnly) {
   if (!comparedCount) throw new Error('No captures were compared.')
   if (selectedPlatform && selectedComponents && comparedCount !== selectedComponents.size)
     throw new Error('Not every selected component was compared.')
+  if (mismatches.length > 0) {
+    const slugs = mismatches.map(mismatch => mismatch.slug)
+    if (slugs.some(slug => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(slug)) || new Set(slugs).size !== slugs.length) {
+      throw new Error('Native capture mismatches have invalid or duplicate slugs.')
+    }
+    // `wx` refuses an existing file, so a caller never reads a list from an earlier run.
+    if (failuresPath) await writeFile(failuresPath, `${slugs.join('\n')}\n`, { flag: 'wx' })
+    throw new Error(mismatches.map(mismatch => mismatch.message).join('\n'))
+  }
   finalCount = comparedCount
 } else if (metadataOnly) {
   action = 'Refreshed metadata for'

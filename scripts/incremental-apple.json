@@ -30,6 +30,7 @@
       "paths": [
         "apps/docs/scripts/capture-stable-frame.mjs",
         "apps/docs/scripts/frame-stability.mjs",
+        "scripts/native-capture-retry.sh",
         "scripts/verify-phone-captures.sh"
       ],
       "name": "Build native capture products"
@@ -39,6 +40,7 @@
       "paths": [
         "apps/docs/scripts/capture-stable-frame.mjs",
         "apps/docs/scripts/frame-stability.mjs",
+        "scripts/native-capture-retry.sh",
         "scripts/verify-phone-captures.sh"
       ],
       "name": ["Apple capture group 0", "Apple capture group 1", "Apple capture group 2", "Apple capture group 3"],
@@ -49,6 +51,7 @@
       "paths": [
         "apps/docs/scripts/capture-stable-frame.mjs",
         "apps/docs/scripts/frame-stability.mjs",
+        "scripts/native-capture-retry.sh",
         "scripts/verify-phone-captures.sh"
       ],
       "name": "Apple captures",

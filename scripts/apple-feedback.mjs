@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { referenceSlugs } from './capture-references.mjs'
+import { captureOwners, referenceSlugs, visualExamples } from './capture-references.mjs'
 
 const manifest = 'apps/docs/src/data/native-component-captures.json'
 const catalogPath = 'apps/playground-apple/scripts/component-capture-catalog.generated.txt'
@@ -25,22 +25,11 @@ export function testScope(paths) {
 
 export { referenceSlugs }
 
-// Only files whose full set of phone consumers is known. A shared view, model,
-// resource or configuration edit invalidates the entire selection.
-const phoneOwners = new Map([
-  ['packages/swift/Sources/LumenUI/BulletChartComponents.swift', 'bullet-chart'],
-  ...['Breadcrumb', 'Carousel', 'Cascader'].flatMap(name => [
-    [`packages/swift/Sources/LumenUI/${name}Components.swift`, name.toLowerCase()],
-    [`apps/playground-apple/Sources/LumenApplePlayground/${name}ParityExample.swift`, name.toLowerCase()]
-  ])
-])
-
-export function implementationSlugs(paths) {
-  if (!paths.length || !paths.every(path => phoneOwners.has(path))) return ''
-  return [...new Set(paths.map(path => phoneOwners.get(path)))].sort().join(',')
-}
+export const implementationSlugs = paths => captureOwners('apple', paths)
 
 export function appleFeedback(paths, base, head) {
+  const examples = visualExamples(paths)
+  if (examples) return { 'visual-examples': examples }
   const implementation = implementationSlugs(paths)
   // Only the watch target compiles its own app sources. Shared LumenUI edits still run both.
   if (paths.length && paths.every(path => path.startsWith('apps/playground-apple/Sources/LumenWatchPlayground/')))

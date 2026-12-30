@@ -322,8 +322,9 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     'navigation-only=true',
     'apple-capture-shard.mjs "$CAPTURE_SHARD" "$count"',
     "if: steps.capture.outputs.navigation-only != 'true'",
-    '--compare --platform=apple --source=default --tolerance=0.12 --components="$slugs"',
-    '--components="$slugs" --compare-dark',
+    'source scripts/native-capture-retry.sh',
+    'retry_native_capture apple "$root" light 0.12 "$slugs"',
+    'retry_native_capture apple "$root" dark 0.12 "$slugs"',
     'if: matrix.shard == 0 || matrix.shard == 1',
     'apple-capture-evidence.mjs record',
     'if: success()',
@@ -385,7 +386,7 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
 
   assert.match(appleWorkflow, /test "\$CAPTURE_RESULT" = success/u)
 
-  assert.match(appleWorkflow, /--compare --platform=apple --source=default --tolerance=0\.12/u)
+  assert.match(appleWorkflow, /set -o pipefail[\s\S]+retry_native_capture apple/u)
 
   assert.match(appleWorkflow.slice(0, appleWorkflow.indexOf('\n  checks:')), /fetch-depth: 0/u)
 

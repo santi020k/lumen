@@ -141,9 +141,18 @@ test('Apple playground previews sync, check, and compare both modes without docu
     expect((await execute(process.execPath, compare)).stdout).toContain('Compared 2')
     expect((await execute(process.execPath, [...compare, '--compare-dark'])).stdout).toContain('Compared 2')
     await writeFile(join(sourceDirectory, 'dark/treemap.png'), await png('#ffffff'))
-    await expect(execute(process.execPath, [...compare, '--compare-dark'])).rejects.toThrow('beyond tolerance')
+    const failures = join(root, 'mismatches')
+    const options = { env: { ...process.env, LUMEN_CAPTURE_FAILURES: failures } }
+    await expect(execute(process.execPath, [...compare, '--compare-dark'], options)).rejects.toThrow('beyond tolerance')
+    expect(await readFile(failures, 'utf8')).toBe('treemap\n')
+    await rm(failures)
+    await writeFile(join(sourceDirectory, 'dark/waffle-chart.png'), await png('#eeeeee'))
+    await expect(execute(process.execPath, [...compare, '--compare-dark'], options)).rejects.toThrow('beyond tolerance')
+    expect((await readFile(failures, 'utf8')).trim().split('\n').sort()).toEqual(['treemap', 'waffle-chart'])
+    await rm(failures)
     await rm(join(sourceDirectory, 'treemap.png'))
-    await expect(execute(process.execPath, compare)).rejects.toThrow('coverage is incomplete')
+    await expect(execute(process.execPath, compare, options)).rejects.toThrow('coverage is incomplete')
+    await expect(stat(failures)).rejects.toMatchObject({ code: 'ENOENT' })
 
     // Previews join the distinctness check, so a duplicated gallery frame cannot pass as a reference.
     await writeFile(join(sourceDirectory, 'treemap.png'), await png('#ffffff'))

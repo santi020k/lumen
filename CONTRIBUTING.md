@@ -549,6 +549,19 @@ build repository sources. To regenerate one module, run
 lists identical supported declarations once in `sharedSupported`. Each platform check includes
 those declarations and its own classifications.
 
+The screenshot planner in `scripts/capture-references.mjs` maps isolated phone examples and
+reviewed component implementations to their consumers. Web example changes select the owning
+component pages, including variant examples and interactive states in both themes. For instance,
+the Astro Carousel also appears on the DeviceFrame page. Add every consumer when extending a
+mapping. Shared styles, unknown changes, manual runs and full release qualification retain
+complete coverage. Local push selection uses the whole branch diff against `origin/main`.
+
+Playwright retries a failed visual test once. On Apple, Android and React Native, a pixel mismatch
+retakes only the failing components in that appearance once and compares the original selection
+again. A second mismatch, missing screenshot or invalid baseline fails the check. Native failure
+artifacts include the first attempt in `retry-initial`. Retrying an entire Actions job manually
+starts a new capture run.
+
 Run `pnpm run test:visual` for documentation screenshots. It builds the dependencies and docs through
 `prepare:visual` before starting Playwright, so the server-start budget covers only the preview
 server. `test:visual:update` uses the same preparation. Direct `pnpm exec playwright test` requires

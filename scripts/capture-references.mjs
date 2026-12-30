@@ -31,3 +31,77 @@ export function referenceSlugs(paths, catalog, before, after, platform = 'apple'
   }
   return [...selected].sort().join(',')
 }
+
+// Reviewed single-screen examples. Shared helpers and grouped examples must keep the full catalog.
+const examples = [
+  'Agenda',
+  'Breadcrumb',
+  'Calendar',
+  'Carousel',
+  'Cascader',
+  'ColorPicker',
+  'Command',
+  'DataTable',
+  'KanbanBoard',
+  'KanbanColumn',
+  'Mentions',
+  'QRCode',
+  'Rating',
+  'Schedule',
+  'Stepper',
+  'Table',
+  'Timeline',
+  'Timer',
+  'Tooltip',
+  'Tour',
+  'Transfer',
+  'Tree',
+  'TreeGrid',
+  'TreeSelect'
+]
+const roots = {
+  apple: ['apps/playground-apple/Sources/LumenApplePlayground', 'swift'],
+  android: ['apps/playground-android/app/src/main/kotlin/com/santi020k/lumen/playground/compose', 'kt'],
+  'react-native': ['apps/playground-react-native/src', 'tsx']
+}
+const owners = new Map()
+for (const [platform, [root, extension]] of Object.entries(roots)) {
+  const entries = new Map()
+  for (const name of examples) {
+    const slug = name === 'QRCode' ? 'qr-code' : name.replaceAll(/([a-z])([A-Z])/gu, '$1-$2').toLowerCase()
+    entries.set(`${root}/${name}ParityExample.${extension}`, slug)
+    // These primitives have no other phone consumers. Shared controls such as Button are
+    // used across many examples and cannot be selected by basename alone.
+    if (!['Breadcrumb', 'Carousel', 'Cascader'].includes(name)) continue
+    if (platform === 'apple') entries.set(`packages/swift/Sources/LumenUI/${name}Components.swift`, slug)
+    if (platform === 'android')
+      entries.set(`packages/compose/src/main/kotlin/com/santi020k/lumen/${name}Components.kt`, slug)
+    if (platform === 'react-native') entries.set(`packages/react-native/src/${slug}-components.tsx`, slug)
+  }
+  if (platform === 'apple') entries.set('packages/swift/Sources/LumenUI/BulletChartComponents.swift', 'bullet-chart')
+  owners.set(platform, entries)
+}
+
+export function captureOwners(platform, paths) {
+  const entries = owners.get(platform)
+  if (!entries || !paths.length || !paths.every(path => entries.has(path))) return ''
+  return [...new Set(paths.map(path => entries.get(path)))].sort().join(',')
+}
+
+// Pass example names to the visual suite, which resolves variants against its actual catalog.
+export function visualExamples(paths) {
+  const names = new Set()
+  for (const path of paths) {
+    if (path === 'apps/docs/src/components/ButtonMixer.astro') names.add('Button')
+    else if (path === 'packages/astro/components/Cascader.astro') names.add('Cascader')
+    else if (path === 'packages/astro/components/Carousel.astro') {
+      names.add('Carousel')
+      names.add('DeviceFrame')
+    } else {
+      const name = /^apps\/docs\/src\/examples\/(?:glass\/)?([A-Z][A-Za-z0-9]*)\.astro$/u.exec(path)?.[1]
+      if (!name) return ''
+      names.add(name)
+    }
+  }
+  return [...names].sort().join(',')
+}

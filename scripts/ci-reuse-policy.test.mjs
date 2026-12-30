@@ -679,6 +679,7 @@ test('Compose device suites retry independently and keep the full fallback', asy
   for (const path of [
     'apps/playground-android/app/src/main/Main.kt',
     'scripts/verify-phone-captures.sh',
+    'scripts/native-capture-retry.sh',
     'scripts/android-capture-scope.mjs',
     'apps/docs/public/native-components/a.png',
     'apps/docs/src/data/native-components.ts'
