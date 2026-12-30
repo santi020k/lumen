@@ -686,6 +686,7 @@ test('the local Turborepo cache stays bounded and skips temporary docs builds', 
 
   assert.equal(turbo.cacheMaxAge, '7d')
   assert.equal(turbo.cacheMaxSize, '3GB')
+  assert.equal(turbo.remoteCache.uploadTimeout, 180)
   assert.ok(turbo.tasks.build.outputs.includes('dist/**'))
   assert.ok(turbo.tasks.build.outputs.includes('.astro/**'))
   assert.ok(docsOutputs.includes('$TURBO_EXTENDS$'))

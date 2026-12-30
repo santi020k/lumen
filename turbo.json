@@ -4,6 +4,9 @@
   "cacheMaxAge": "7d",
   "cacheMaxSize": "3GB",
   "globalEnv": ["CI", "VITEST", "QUALITY_TASK_RUNTIME"],
+  "remoteCache": {
+    "uploadTimeout": 180
+  },
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
