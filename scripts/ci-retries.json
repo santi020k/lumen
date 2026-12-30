@@ -28,8 +28,12 @@
     "rerun": ["bash", "scripts/pre-push-android.sh", "instrumentation"]
   },
   {
-    "name": "Compose device checks (captures)",
-    "rerun": ["bash", "scripts/pre-push-android.sh", "captures"]
+    "name": "Compose device checks (captures-light)",
+    "rerun": ["bash", "scripts/pre-push-android.sh", "captures-light"]
+  },
+  {
+    "name": "Compose device checks (captures-dark)",
+    "rerun": ["bash", "scripts/pre-push-android.sh", "captures-dark"]
   },
   {
     "name": "React Native captures",

@@ -330,7 +330,7 @@ test('primitive motion has browser coverage for ordinary and release pull reques
 
   assert.match(
     ciBrowser,
-    /browsers: \$\{\{ matrix\.lane == 'motion' && 'chromium webkit' \|\| 'chromium firefox webkit' \}\}/u
+    /browsers: \$\{\{ matrix\.lane == 'motion' && 'chromium webkit' \|\| needs\.classify\.outputs\.chromium-only == 'true' && 'chromium' \|\| 'chromium firefox webkit' \}\}/u
   )
 
   assert.match(releaseBrowser, /browsers: chromium webkit/u)
@@ -874,9 +874,13 @@ test('browser sharding covers the entire suite and native consumers run independ
 
   assert.ok(browser.includes(`name: release-browser-\${{ matrix.shard }}-\${{ github.run_attempt }}`))
 
-  assert.match(browser, /shard: \[1, 2\]/u)
+  assert.ok(browser.includes("ci-accessibility == 'true' && '[1,2]' || '[1,2,3,4]'"))
 
-  assert.match(browser, /test:a11y --shard=\$\{\{ matrix\.shard \}\}\/2 --max-failures=1/u)
+  for (const suite of ['a11y', 'editorial', 'product-workflows', 'portable-editorial', 'rendered-audit']) {
+    assert.ok(
+      browser.includes(`test:${suite} --shard=\${{ matrix.shard }}/\${{ strategy.job-total }} --max-failures=1`)
+    )
+  }
 
   assert.match(browser, /if: matrix\.shard == 1/u)
 
@@ -1718,7 +1722,7 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
 
   assert.match(
     job,
-    /browsers: \$\{\{ matrix\.lane == 'motion' && 'chromium webkit' \|\| 'chromium firefox webkit' \}\}/u
+    /browsers: \$\{\{ matrix\.lane == 'motion' && 'chromium webkit' \|\| needs\.classify\.outputs\.chromium-only == 'true' && 'chromium' \|\| 'chromium firefox webkit' \}\}/u
   )
 
   const motionConfig = await readRepositoryFile('playwright.motion.config.ts')
@@ -1855,27 +1859,45 @@ test('Compose library gates and device checks run as independent jobs', async ()
     '"system-images;android-35;google_apis;x86_64"',
     "run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest",
     "run_phase 'Android consumer install' ./gradlew -p ../../apps/playground-android :app:assembleDebug :app:installDebug",
-    'bash ../../scripts/verify-phone-captures.sh android',
-    "if: failure() && matrix.suite == 'captures'",
+    'bash ../../scripts/verify-phone-captures.sh android "$APPEARANCE"',
+    'if [[ "$SUITE" != "captures-$APPEARANCE" ]]; then',
+    `APPEARANCE: \${{ matrix.appearance }}`,
+    `LUMEN_CAPTURE_COMPONENTS: \${{ needs.classify.outputs.android-capture-components }}`,
+    "if: failure() && startsWith(matrix.suite, 'captures-')",
+    `name: android-capture-failure-\${{ matrix.appearance }}`,
     'path: test-results/android-captures.*',
     'name: compose-android-test-reports'
   ]) {
     assert.ok(device.includes(command), command)
   }
 
-  // Instrumentation and captures each boot an emulator, so they run as two suites side by side.
-  // The planner supplies the suites as lanes, so a follow-up reruns only the suite it needs.
+  // The component scope comes from the whole pull request diff, and release or full runs keep the catalog.
+  assert.ok(ci.includes(`android-capture-components: \${{ steps.android-captures.outputs.components }}`))
+  const scope = ci.slice(ci.indexOf('- name: Scope Android captures'), ci.indexOf('- name: Check earlier CI jobs'))
+  for (const line of [
+    `IS_RELEASE_PR: \${{ steps.release.outputs.value }}`,
+    `FULL_REQUESTED: \${{ contains(github.event.pull_request.labels.*.name, 'ci:full') }}`,
+    'node scripts/android-capture-scope.mjs',
+    '--base "$BASE_SHA"'
+  ])
+    assert.ok(scope.includes(line), line)
+
+  // Instrumentation and each capture appearance boot their own emulator, so the three suites run
+  // side by side. The planner supplies the suites as lanes, so a follow-up reruns only what it needs.
   assert.ok(device.includes(`matrix: \${{ fromJSON(needs.classify.outputs.matrix)['native-android-device'] }}`))
   assert.match(device, /fail-fast: false/u)
   assert.match(device, /name: Compose device checks \(\$\{\{ matrix\.suite \}\}\)/u)
   const devicePolicy = JSON.parse(await readRepositoryFile('scripts/incremental-ci.json')).jobs['native-android-device']
   assert.deepEqual(
-    Object.entries(devicePolicy.lanes).map(([id, lane]) => [id, lane.name, lane.matrix.suite]),
+    Object.entries(devicePolicy.lanes).map(([id, lane]) => [id, lane.name, lane.matrix.suite, lane.matrix.appearance]),
     [
-      ['instrumentation', 'Compose device checks (instrumentation)', 'instrumentation'],
-      ['captures', 'Compose device checks (captures)', 'captures']
+      ['instrumentation', 'Compose device checks (instrumentation)', 'instrumentation', undefined],
+      ['captures-light', 'Compose device checks (captures-light)', 'captures-light', 'light'],
+      ['captures-dark', 'Compose device checks (captures-dark)', 'captures-dark', 'dark']
     ]
   )
+  // Both appearances read the same inputs, so neither can reuse a result the other would rerun.
+  assert.deepEqual(devicePolicy.lanes['captures-light'].paths, devicePolicy.lanes['captures-dark'].paths)
 
   assert.match(device, /name: compose-android-test-reports-\$\{\{ matrix\.suite \}\}/u)
 
@@ -2055,4 +2077,61 @@ test('the required check rejects missing decisions, failed jobs and unexpected s
   assert.equal(evaluate('true', 'failure'), 1)
   assert.equal(evaluate('false', 'cancelled'), 1)
   assert.equal(evaluate(undefined, 'skipped'), 1)
+})
+
+test('card fingerprints can only come from successful main docs deployments with the same renderer', async t => {
+  const cwd = await mkdtemp(join(tmpdir(), 'lumen-card-index-'))
+  t.after(() => rm(cwd, { recursive: true, force: true }))
+  await mkdir(join(cwd, 'apps/docs'), { recursive: true })
+  const digest = 'b'.repeat(64)
+  const script = resolve(repositoryRoot, '.github/scripts/restore-card-index.sh')
+  await writeFile(
+    join(cwd, 'gh'),
+    `#!/bin/bash
+set -eu
+case "$2" in
+  *artifacts*) [[ "$2" == *"docs-card-index-$DIGEST&"* ]] && echo 123 ;;
+  *runs/123) echo "$RUN" ;;
+  download)
+    [[ "$3" == 123 && "$5" == "docs-card-index-$DIGEST" ]]
+    mkdir -p "$7"
+    echo '{}' > "$7/.og-cache.json"
+    ;;
+  *) exit 1 ;;
+esac
+`,
+    { mode: 0o755 }
+  )
+  const trusted = {
+    path: '.github/workflows/deploy-docs.yml',
+    head_repository: { full_name: 'owner/repo' },
+    head_branch: 'main',
+    event: 'push',
+    conclusion: 'success'
+  }
+  const restore = overrides => {
+    const result = spawnSync('bash', [script, digest], {
+      cwd,
+      encoding: 'utf8',
+      env: {
+        PATH: `${cwd}:${process.env.PATH}`,
+        GITHUB_REPOSITORY: 'owner/repo',
+        DIGEST: digest,
+        RUN: JSON.stringify({ ...trusted, ...overrides })
+      }
+    })
+    assert.equal(result.status, 0, result.stderr)
+  }
+  for (const override of [
+    { event: 'pull_request' },
+    { head_branch: 'other' },
+    { path: 'elsewhere' },
+    { conclusion: 'failure' },
+    { head_repository: { full_name: 'fork/repo' } }
+  ]) {
+    restore(override)
+    assert.deepEqual(await readdir(join(cwd, 'apps/docs')), [])
+  }
+  restore({})
+  assert.equal((await readFile(join(cwd, 'apps/docs/.og-cache.json'), 'utf8')).trim(), '{}')
 })

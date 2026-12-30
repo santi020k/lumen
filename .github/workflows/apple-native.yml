@@ -361,10 +361,15 @@ jobs:
           start=$SECONDS
           count=4
           if [[ -n "$COMPONENTS" ]]; then count=2; fi
-          if [[ "$count" == 2 && "$CAPTURE_SHARD" == 1 && "$COMPONENTS" != *,* ]]; then
-            : > "$RUNNER_TEMP/components.txt"
-            echo "navigation-only=true" >> "$GITHUB_OUTPUT"
-            exit 0
+          # A small focused selection stays on group 0. Group 1 then only opens Components on
+          # the iPad below. A failed plan stops the step instead of reading as an empty group.
+          if [[ "$count" == 2 && "$CAPTURE_SHARD" == 1 ]]; then
+            planned="$(node .github/scripts/apple-capture-shard.mjs 1 2)"
+            if [[ -z "$planned" ]]; then
+              : > "$RUNNER_TEMP/components.txt"
+              echo "navigation-only=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
           node .github/scripts/apple-capture-shard.mjs "$CAPTURE_SHARD" "$count" > "$RUNNER_TEMP/components.txt"
           components=()
@@ -423,7 +428,13 @@ jobs:
             grep -Fq "Timed out while launching application via Xcode." "$test_log" ||
             { ! grep -Fq "Test Case '" "$test_log" && grep -Fq "before establishing connection" "$test_log"; }
           }; then
-            echo "The simulator could not start the Components check. Trying once more."
+            # A runner that never connected usually stays stuck on the same boot, so restart
+            # the disposable simulator before the single retry.
+            echo "The simulator could not start the Components check. Restarting it and trying once more."
+            cp "$test_log" "$RUNNER_TEMP/capture-logs/open-components-first-attempt.log"
+            xcrun simctl shutdown "$device_id" 2>/dev/null || true
+            xcrun simctl boot "$device_id"
+            xcrun simctl bootstatus "$device_id" -b
             open_components
           elif [[ "$status" != 0 ]]; then
             exit "$status"

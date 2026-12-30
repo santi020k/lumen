@@ -1,0 +1,58 @@
+{
+  "workflow": "release-canary.yml",
+  "fullLabels": ["ci:full"],
+  "maxAgeHours": 4,
+  "baseFromRunName": true,
+  "shared": [
+    "package.json",
+    "packages/**/package.json",
+    "apps/**/package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "turbo.json",
+    "quality.yml",
+    ".quality-version",
+    "packages/core/**",
+    "packages/tokens/**",
+    "tokens/**",
+    "registry/**"
+  ],
+  "ignore": [
+    ".changeset/*.md",
+    "packages/gpui*/**",
+    "packages/dioxus/**",
+    "apps/playground-apple/**",
+    "apps/playground-android/**",
+    "scripts/pre-push-*.sh",
+    ".github/workflows/apple-native.yml"
+  ],
+  "jobs": {
+    "react-native-android": {
+      "name": "Packed React Native Android consumer",
+      "paths": [
+        "apps/playground-react-native/**",
+        "packages/react-native/**",
+        ".github/scripts/install-react-native-ndk.sh"
+      ]
+    },
+    "browser": {
+      "name": [
+        "Release browser contracts (1)",
+        "Release browser contracts (2)",
+        "Release browser contracts (3)",
+        "Release browser contracts (4)"
+      ],
+      "paths": [
+        "apps/docs/**",
+        "apps/dots/**",
+        "tests/**",
+        "playwright*.ts",
+        "packages/astro/**",
+        "packages/lumen/**",
+        "packages/elements/**",
+        "packages/react/**",
+        "examples/astro-starter/**"
+      ]
+    }
+  }
+}

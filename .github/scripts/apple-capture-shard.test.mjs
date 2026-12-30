@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import { captureShard } from './apple-capture-shard.mjs'
+import { captureShard, NAVIGATION_COST } from './apple-capture-shard.mjs'
 
 test('capture groups cover the canonical catalog exactly once, including Tour', async () => {
   const catalog = await readFile(
@@ -21,12 +21,38 @@ test('capture groups cover the canonical catalog exactly once, including Tour', 
 
   assert.equal(combined.filter(component => component === 'Tour').length, 1)
 
-  assert.ok(groups[1].length < groups[0].length)
+  // The iPad group carries its navigation head start; the others stay within one assignment.
   const regular = [groups[0], groups[2], groups[3]].map(group => group.length)
-  assert.ok(Math.max(...regular) - Math.min(...regular) <= 2)
-  assert.deepEqual(captureShard(catalog, 0, 2, 'icon-button,tour'), ['Icon button'])
-  assert.deepEqual(captureShard(catalog, 1, 2, 'icon-button,tour'), ['Tour'])
+  assert.ok(Math.max(...regular) - Math.min(...regular) <= 1)
+  assert.ok(Math.abs(groups[1].length + NAVIGATION_COST[1] - groups[0].length) <= 1)
   assert.throws(() => captureShard(catalog, 0, 2, 'unknown'))
+})
+
+test('focused capture groups balance the iPad navigation check', async () => {
+  const catalog = await readFile(
+    new URL('../../apps/playground-apple/scripts/component-capture-catalog.generated.txt', import.meta.url),
+    'utf8'
+  )
+  const components = catalog.trim().split('\n')
+  const slugs = names => names.map(name => name.toLowerCase().replaceAll(' ', '-')).join(',')
+
+  // A small selection stays on the iPhone group, so group 1 only opens Components on the iPad.
+  assert.deepEqual(captureShard(catalog, 0, 2, 'icon-button,tour'), ['Icon button', 'Tour'])
+  assert.deepEqual(captureShard(catalog, 1, 2, 'icon-button,tour'), [])
+
+  const small = components.slice(0, NAVIGATION_COST[1])
+  assert.deepEqual(captureShard(catalog, 0, 2, slugs(small)), small)
+  assert.deepEqual(captureShard(catalog, 1, 2, slugs(small)), [])
+
+  // Larger selections split once the iPhone group has caught up with the head start.
+  const wide = components.slice(0, 40)
+  const groups = [0, 1].map(index => captureShard(catalog, index, 2, slugs(wide)))
+  assert.deepEqual(groups.flat().toSorted(), wide.toSorted())
+  assert.ok(groups[1].length > 0)
+  assert.ok(Math.abs(groups[1].length + NAVIGATION_COST[1] - groups[0].length) <= 1)
+
+  // Selection order in the input never changes the plan.
+  assert.deepEqual(captureShard(catalog, 1, 2, slugs(wide.toReversed())), groups[1])
 })
 
 test('invalid groups and incomplete or duplicate catalogs fail closed', () => {

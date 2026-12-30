@@ -7,11 +7,11 @@ other workflow, required check, release approval or tag depends on it. It doesn'
 
 ## When it runs
 
-| Trigger                      | Scope                                             | Attempts |
-| ---------------------------- | ------------------------------------------------- | -------- |
-| Push to `release/vX.Y.Z`     | Nodes affected since the last successful push run | 1        |
-| Nightly, 03:17 UTC           | Full graph                                        | 2        |
-| Manual (`workflow_dispatch`) | Full graph                                        | 2        |
+| Trigger                      | Scope                                  | Attempts |
+| ---------------------------- | -------------------------------------- | -------- |
+| Push to `release/vX.Y.Z`     | Affected release and CI contract tests | 1        |
+| Nightly, 03:17 UTC           | Full graph                             | 2        |
+| Manual (`workflow_dispatch`) | Full graph                             | 2        |
 
 A release branch is named `release/vX.Y.Z`. The push filter matches `release/v*`, and the first
 step skips other names, such as `release/v7-notes`. Push runs on different release branches queue
@@ -24,9 +24,9 @@ branch instead. The name must match `release/vX.Y.Z`, and a branch that no longe
 run with a notice.
 
 A push run asks the GitHub API for the newest successful push run of this workflow on the branch. That
-commit becomes the base only when it is an ancestor of the pushed commit. The run validates the full
-graph when there's no earlier run, the API fails, history was rewritten, or the commit already passed.
-Full push runs repeat twice. Running jobs finish. When GitHub replaces a pending push run, the next run's base still covers
+commit becomes the base only when it is an ancestor of the pushed commit. The run validates both
+contract suites when there's no earlier run, the API fails, history was rewritten, or the commit already passed.
+Push runs make one attempt. Running jobs finish. When GitHub replaces a pending push run, the next run's base still covers
 the skipped commits.
 
 ## What it checks
@@ -45,6 +45,9 @@ schedules and manual dispatch once this workflow exists on the default branch.
 Node tests use `scripts/quality-test-reporter.mjs`, and the Lighthouse check writes result records.
 Changing the graph, the workflow, the reporter, `.quality-version`, `package.json` or the lockfile
 selects every node.
+
+Push runs leave the docs build and Lighthouse budgets to the Docs Performance PR workflow.
+Nightly and manual runs include both docs nodes and repeat the whole graph twice.
 
 Commands run fresh. `TURBO_FORCE` skips task cache hits and the remote cache isn't configured, so a
 repeated attempt rebuilds the docs.

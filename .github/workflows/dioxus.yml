@@ -95,8 +95,49 @@ jobs:
         with:
           config: scripts/incremental-dioxus.json
 
+  # Keep the required name and always verify generated files against the current source.
   crate:
     name: lumen-dioxus crate
+    needs: [plan, rust]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require Rust checks or verified reuse
+        env:
+          RESULT: ${{ needs.rust.result }}
+          REUSED: ${{ needs.plan.result == 'success' && toJSON(fromJSON(needs.plan.outputs.jobs).rust) == 'false' }}
+        run: |
+          [[ "$RESULT" == success || ( "$RESULT" == skipped && "$REUSED" == true ) ]]
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The generators format their output with the workspace's pinned Biome.
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
+        with:
+          cache-save: default-branch
+          node-version: 24
+
+      - name: Check generated sources, catalog coverage, and documented version
+        working-directory: .
+        run: |
+          node scripts/generate-dioxus-css.mjs --check
+          node scripts/generate-dioxus-icons.mjs --check
+          node scripts/generate-dioxus-docs.mjs --check
+          node scripts/generate-dioxus-dots.mjs --check
+          node scripts/generate-dioxus-motion-illustrations.mjs --check
+          node scripts/generate-dioxus-data-world-map.mjs --check
+          node --test scripts/generate-dioxus-css.test.mjs scripts/sync-dioxus-version.test.mjs scripts/dioxus-catalog.test.mjs packages/dioxus/tests/dot_scripts.test.mjs packages/dioxus/tests/table_scroll_cue.test.mjs
+          node scripts/check-dioxus-coverage.mjs
+          node scripts/sync-dioxus-version.mjs --check
+
+  rust:
+    needs: plan
+    name: Compile and test lumen-dioxus
+    if: ${{ !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs).rust) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -130,26 +171,6 @@ jobs:
           key: dioxus-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
           restore-keys: |
             dioxus-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-
-
-      # The generators format their output with the workspace's pinned Biome.
-      - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@beb2498b9d447eb992ceb3f96f4f919037ec32e9 # v5.1.0
-        with:
-          cache-save: default-branch
-          node-version: 24
-
-      - name: Check generated sources, catalog coverage, and documented version
-        working-directory: .
-        run: |
-          node scripts/generate-dioxus-css.mjs --check
-          node scripts/generate-dioxus-icons.mjs --check
-          node scripts/generate-dioxus-docs.mjs --check
-          node scripts/generate-dioxus-dots.mjs --check
-          node scripts/generate-dioxus-motion-illustrations.mjs --check
-          node scripts/generate-dioxus-data-world-map.mjs --check
-          node --test scripts/generate-dioxus-css.test.mjs scripts/sync-dioxus-version.test.mjs scripts/dioxus-catalog.test.mjs packages/dioxus/tests/dot_scripts.test.mjs packages/dioxus/tests/table_scroll_cue.test.mjs
-          node scripts/check-dioxus-coverage.mjs
-          node scripts/sync-dioxus-version.mjs --check
 
       - name: Check formatting
         run: cargo fmt --check

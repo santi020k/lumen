@@ -130,6 +130,19 @@ for component in "${components[@]}"; do
   if (( capture_status != 0 )); then exit "$capture_status"; fi
 done
 
+interaction_restarted=false
+
+# Runs one shared-products interaction test and keeps its output for the startup check.
+# pipefail, set above, keeps the xcodebuild status through tee.
+run_interaction_test() {
+  xcodebuild -xctestrun "$1" \
+    -destination "platform=iOS Simulator,id=${device_id}" \
+    -resultBundlePath "${interaction_dir}/tour.xcresult" \
+    -parallel-testing-enabled NO \
+    "-only-testing:LumenApplePlaygroundUITests/CatalogParityInteractionTests/$2" \
+    test-without-building 2>&1 | tee "$3"
+}
+
 for interaction in "Tour" "Kanban board" "Kanban column"; do
   # XCTest variants reproduce the same interactive viewport in each appearance.
   # Named themes retain their explicitly requested launch state.
@@ -157,12 +170,26 @@ for interaction in "Tour" "Kanban board" "Kanban column"; do
   xcrun simctl terminate "${device_id}" "${bundle_id}" 2>/dev/null || true
   if [[ -n "${LUMEN_CAPTURE_PRODUCTS:-}" ]]; then
     test_run=("$LUMEN_CAPTURE_PRODUCTS"/*.xctestrun)
-    xcodebuild -xctestrun "${test_run[0]}" \
-      -destination "platform=iOS Simulator,id=${device_id}" \
-      -resultBundlePath "${interaction_dir}/tour.xcresult" \
-      -parallel-testing-enabled NO \
-      "-only-testing:LumenApplePlaygroundUITests/CatalogParityInteractionTests/${test_method}" \
-      test-without-building
+    interaction_log="${interaction_dir}/test.log"
+    interaction_status=0
+    run_interaction_test "${test_run[0]}" "$test_method" "$interaction_log" || interaction_status=$?
+    # A runner that never started a test gets one simulator restart, like a stalled screenshot.
+    # Any started test, assertion or crash keeps its failure.
+    if (( interaction_status != 0 )) \
+      && [[ "$interaction_restarted" != true && "${GITHUB_ACTIONS:-}" == true && -n "${LUMEN_SIMULATOR_UDID:-}" ]] \
+      && ! grep -Fq "Test Case '" "$interaction_log" \
+      && grep -Eq "Timed out while launching application via Xcode\.|before establishing connection" "$interaction_log"; then
+      interaction_restarted=true
+      echo "The ${interaction} capture test never started; restarting simulator ${device_id} once" >&2
+      rm -rf "${interaction_dir}/tour.xcresult"
+      xcrun simctl shutdown "${device_id}" 2>/dev/null || true
+      xcrun simctl boot "${device_id}"
+      xcrun simctl bootstatus "${device_id}" -b
+      xcrun simctl ui "${device_id}" appearance "$appearance"
+      interaction_status=0
+      run_interaction_test "${test_run[0]}" "$test_method" "$interaction_log" || interaction_status=$?
+    fi
+    if (( interaction_status != 0 )); then exit "$interaction_status"; fi
   else
     xcodebuild \
       -project "${playground_dir}/LumenApplePlayground.xcodeproj" \

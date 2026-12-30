@@ -11,6 +11,8 @@ on:
       - "packages/astro/**"
       - "packages/core/**"
       - "packages/lumen/styles.css"
+      - "packages/lumen/styles/**"
+      - ".github/scripts/restore-card-index.sh"
       - "scripts/check-docs-performance.mjs"
       - "scripts/lib/docs-performance.mjs"
       - ".github/workflows/docs-performance.yml"
@@ -21,6 +23,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: docs-performance-${{ github.ref }}
@@ -56,6 +59,11 @@ jobs:
         uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
+      - name: Restore verified social card fingerprints
+        if: matrix.site == 'docs'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/restore-card-index.sh || echo "::warning::Card index unavailable. Rendering fresh cards."
       - name: Build docs
         if: matrix.site == 'docs'
         run: pnpm run docs:build

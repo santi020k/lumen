@@ -31,9 +31,6 @@
     "tests/editorial/**",
     "tests/product-workflows/**",
     "tests/visual/**",
-    "tests/figma/**",
-    "playwright.figma.config.ts",
-    "packages/astro/**",
     "packages/dioxus/**",
     "packages/gpui*/**",
     "scripts/check-docs-performance.mjs",
@@ -77,6 +74,10 @@
     "tests/motion/**"
   ],
   "jobs": {
+    "web": {
+      "name": "Figma web adapters",
+      "paths": ["tests/figma/**", "playwright.figma.config.ts", "packages/astro/**", "packages/lumen/**"]
+    },
     "apple-exports": {
       "paths": [
         "Package.swift",
