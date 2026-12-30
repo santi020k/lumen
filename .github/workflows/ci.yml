@@ -131,7 +131,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          echo "ba6d4a3558f15cc6768ebd6c768d5ab590dc7459ed30ef256f5d287be88d14fa  scripts/quality/incremental-ci.mjs" | sha256sum --check
+          echo "801cb89f28569095701781a660f793c55a5046283456f8602fdc65550e47c788  scripts/quality/incremental-ci.mjs" | sha256sum --check
           node scripts/quality/incremental-ci.mjs plan --config scripts/incremental-ci.json
 
   preflight:
