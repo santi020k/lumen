@@ -191,9 +191,10 @@ any broader instruction to validate during development, at handoff, or after loc
   Tilde on the staged files; fix what it reports instead of bypassing it.
 - Before pushing a branch for a pull request, run `pnpm run validate` once on the final revision,
   from a checkout with no local changes. Quality reuses that validation only for the same clean
-  tree. A verified clean single-branch push can reuse passing checks for four hours.
-  Only the source checks listed in `scripts/lib/push-retry.mjs` allow reuse across revisions
-  with identical inputs. See [the push workflow](CONTRIBUTING.md). Release checks, live audits, visual baseline checks and deployment
+  tree. On a clean checkout, the five checks in `scripts/validation-source-checks.mjs` can reuse
+  passes for the same tree and runtime without an age limit. Verified single-branch pushes can
+  also reuse the reviewed checks in `scripts/lib/push-retry.mjs` while their inputs match.
+  See [the push workflow](CONTRIBUTING.md). Release checks, live audits, visual baseline checks and deployment
   preparation always run. Use `quality ci plan` to inspect steps and `quality ci local --step N`
   to run a step fresh. Keep those steps aligned with CI.
 - Run a narrow check earlier only when the user asks for it, or to diagnose a failure you can't

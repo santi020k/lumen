@@ -12,7 +12,7 @@ import { join } from 'node:path'
 // validated in its own worktree and fast-forwarded into the release branch has the same tree there. Each
 // entry also names the runtime it passed on, so a different Node.js, platform or LUMEN_* setting runs
 // validation again. The start marker stays per worktree, because each worktree runs its own validation.
-// So do the source-check passes of an unfinished run, which a complete validation clears.
+// So do the source-check passes, which outlive a complete validation and expire only when their inputs change.
 
 const keptTrees = 20
 
@@ -51,7 +51,7 @@ const writeAtomically = (file, content) => {
 }
 
 // Each pass replaces only its own entry. Concurrent worktrees never rewrite a shared list.
-const entryPath = (shared, tree, env) => join(shared, `${tree}-${runtimeKey(env)}`)
+const entryPath = (shared, tree, key) => join(shared, `${tree}-${key}`)
 
 const pruneEntries = shared => {
   const entries = readdirSync(shared)
@@ -87,6 +87,54 @@ export const runtimeKey = (env = process.env) => {
     .digest('hex')
 }
 
+const fileDigest = path => createHash('sha256').update(readFileSync(path)).digest('hex')
+
+const environmentFile = /(?:^|\/)\.env(?:\.[^/]*)?$/u
+
+// Ignored settings files are invisible to `git status`, but Vite and Astro read them.
+const ignoredEnvironmentFiles = cwd =>
+  git(cwd, ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory'])
+    .split('\0')
+    .filter(file => environmentFile.test(file))
+    .sort()
+    .map(file => [file, fileDigest(join(cwd, file))])
+
+// The shared stamp excludes worktree-specific PATH entries. Installation metadata
+// and local settings must match even when two worktrees contain identical sources.
+export function workspaceKey(cwd, env) {
+  try {
+    const file = join(cwd, 'node_modules', '.modules.yaml')
+    const installed = statSync(file, { throwIfNoEntry: false }) ? fileDigest(file) : null
+    if (!installed && statSync(join(cwd, 'pnpm-lock.yaml'), { throwIfNoEntry: false })) return
+    return createHash('sha256')
+      .update(JSON.stringify([runtimeKey(env), installed, ignoredEnvironmentFiles(cwd)]))
+      .digest('hex')
+  } catch {
+    // Unreadable files require fresh checks.
+  }
+}
+
+const toolSettings = ['LANG', 'LC_ALL', 'TZ']
+
+/** Extra inputs for checks that stay in one worktree. */
+export function toolRuntime(cwd, env) {
+  if (!statSync(join(cwd, 'node_modules', '.modules.yaml'), { throwIfNoEntry: false })?.isFile()) return
+
+  const pnpm = execFileSync('pnpm', ['--version'], {
+    cwd,
+    encoding: 'utf8',
+    env,
+    stdio: ['ignore', 'pipe', 'ignore']
+  }).trim()
+
+  const settings = Object.keys(env)
+    .filter(name => name.startsWith('TURBO_') || toolSettings.includes(name))
+    .sort()
+    .map(name => [name, env[name]])
+
+  return [process.execPath, pnpm, env.PATH, settings]
+}
+
 /** The tree of HEAD when nothing is staged, modified or untracked; otherwise undefined. */
 export const cleanTree = cwd => {
   if (git(cwd, ['status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none'])) return
@@ -109,10 +157,12 @@ export const beginValidation = (cwd, env = process.env) => {
   rmSync(start, { force: true })
 
   if (!tree) return
+  const key = workspaceKey(cwd, env)
+  if (!key) return
 
   mkdirSync(local, { recursive: true })
 
-  writeFileSync(start, `${tree} ${runtimeKey(env)}\n`)
+  writeFileSync(start, `${tree} ${key}\n`)
 
   return tree
 }
@@ -124,20 +174,22 @@ export const recordValidation = (cwd, env = process.env) => {
   const { shared, start } = paths(cwd)
   const [started] = readLines(start)
 
-  clearSourceChecks(cwd)
+  // Keep the independently keyed source checks for the next validation.
   rmSync(start, { force: true })
 
   const tree = cleanTree(cwd)
 
   if (!started || !tree) return
 
-  const entry = `${tree} ${runtimeKey(env)}`
+  const key = workspaceKey(cwd, env)
+  if (!key) return
+  const entry = `${tree} ${key}`
 
   if (entry !== started) return
 
   mkdirSync(shared, { recursive: true })
 
-  writeAtomically(entryPath(shared, tree, env), `${entry}\n`)
+  writeAtomically(entryPath(shared, tree, key), `${entry}\n`)
 
   pruneEntries(shared)
 
@@ -154,12 +206,12 @@ export const validationStart = cwd => {
 }
 
 /**
- * Where `scripts/validation-source-checks.mjs` keeps the passes of an unfinished validation. It stays in
- * this worktree's own Git directory, so another worktree never resumes this one's run.
+ * Where `scripts/validation-source-checks.mjs` keeps its source-check passes. It stays in this worktree's
+ * own Git directory, so another worktree never reuses this one's passes.
  */
 export const sourceChecksDirectory = cwd => join(paths(cwd).local, 'validation-source-checks')
 
-/** Forget the passes of an unfinished validation, so the next validation runs every source check. */
+/** Forget every source-check pass of this worktree, so the next validation runs every source check. */
 export const clearSourceChecks = cwd => rmSync(sourceChecksDirectory(cwd), { force: true, recursive: true })
 
 /** Whether the clean checkout holds a tree that `pnpm run validate` passed on with this runtime. */
@@ -168,7 +220,9 @@ export const isValidated = (cwd, env = process.env) => {
 
   if (!tree) return false
   const { shared, start } = paths(cwd)
-  const entry = `${tree} ${runtimeKey(env)}`
+  const key = workspaceKey(cwd, env)
+  if (!key) return false
+  const entry = `${tree} ${key}`
   // An earlier full pass must not mask a newer interrupted run in this checkout.
-  return !readLines(start).includes(entry) && readLines(entryPath(shared, tree, env)).includes(entry)
+  return !readLines(start).includes(entry) && readLines(entryPath(shared, tree, key)).includes(entry)
 }

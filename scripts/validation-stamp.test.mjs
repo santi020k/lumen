@@ -11,11 +11,13 @@ import { promisify } from 'node:util'
 import {
   beginValidation,
   cleanTree,
+  clearSourceChecks,
   isValidated,
   recordValidation,
   runtimeKey,
   sourceChecksDirectory,
-  validationStart
+  validationStart,
+  workspaceKey
 } from './lib/validation-stamp.mjs'
 
 const stampScript = fileURLToPath(new URL('./validation-stamp.mjs', import.meta.url))
@@ -31,7 +33,7 @@ const repository = async () => {
   git('config', 'user.name', 'Stamp Test')
 
   // The stamp lives in the Git directory, outside the tree it describes.
-  await writeFile(join(directory, '.gitignore'), 'node_modules/\n')
+  await writeFile(join(directory, '.gitignore'), 'node_modules/\n.env*\n')
 
   await writeFile(join(directory, 'a.txt'), 'one\n')
 
@@ -69,6 +71,23 @@ test('a passed validation of a clean checkout lets that exact tree reuse workspa
   } finally {
     await rm(directory, { force: true, recursive: true })
   }
+})
+
+test('a workspace pass requires matching local settings and installed dependencies', async t => {
+  const { directory } = await repository()
+  t.after(() => rm(directory, { force: true, recursive: true }))
+  const modules = join(directory, 'node_modules', '.modules.yaml')
+  await mkdir(join(directory, 'node_modules'))
+  await writeFile(modules, 'layoutVersion: 1\n')
+  assert.ok(beginValidation(directory))
+  assert.ok(recordValidation(directory))
+  assert.ok(isValidated(directory))
+  await writeFile(modules, 'layoutVersion: 2\n')
+  assert.equal(isValidated(directory), false)
+  assert.ok(beginValidation(directory))
+  await writeFile(join(directory, '.env.local'), 'PUBLIC_EXAMPLE=changed\n')
+  assert.equal(recordValidation(directory), undefined)
+  assert.equal(isValidated(directory), false)
 })
 
 test('hidden edits and an interrupted recheck cannot reuse an older full pass', async () => {
@@ -187,7 +206,7 @@ test('another worktree reuses a validated tree but repeats validation for a diff
   }
 })
 
-test('a complete validation clears the partial source-check passes of its own worktree only', async () => {
+test('a complete validation keeps the source-check passes of every worktree', async () => {
   const { directory, git } = await repository()
   const other = `${directory}-partial`
   const stamp = (cwd, command) => execFileSync(process.execPath, [stampScript, command], { cwd, stdio: 'ignore' })
@@ -200,7 +219,7 @@ test('a complete validation clears the partial source-check passes of its own wo
     stamp(directory, 'begin')
 
     // The marker that the source-check runner compares with the clean tree and runtime.
-    assert.equal(validationStart(directory)?.entry, `${cleanTree(directory)} ${runtimeKey()}`)
+    assert.equal(validationStart(directory)?.entry, `${cleanTree(directory)} ${workspaceKey(directory, process.env)}`)
 
     assert.equal(validationStart(other), undefined)
 
@@ -220,9 +239,17 @@ test('a complete validation clears the partial source-check passes of its own wo
 
     assert.equal(validationStart(directory), undefined)
 
+    // The passes name their own inputs, so they outlive the complete validation that used them.
+    assert.equal(existsSync(join(sourceChecksDirectory(directory), 'pass')), true)
+
+    // Another worktree's passes are untouched.
+    assert.equal(existsSync(join(sourceChecksDirectory(other), 'pass')), true)
+
+    // An explicit clear removes only this worktree's passes.
+    clearSourceChecks(directory)
+
     assert.equal(existsSync(sourceChecksDirectory(directory)), false)
 
-    // Another worktree's unfinished validation keeps its passes.
     assert.equal(existsSync(join(sourceChecksDirectory(other), 'pass')), true)
   } finally {
     await rm(other, { force: true, recursive: true })

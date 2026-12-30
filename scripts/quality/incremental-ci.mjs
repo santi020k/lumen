@@ -459,8 +459,9 @@ export function loadConfig(raw, graph) {
   const maxRuns = raw.maxRuns ?? 30
   if (!Number.isSafeInteger(maxRuns) || maxRuns < 1 || maxRuns > 100) throw new Error('maxRuns must be 1 to 100.')
   const { maxAgeHours = 4 } = raw
-  if (!Number.isSafeInteger(maxAgeHours) || maxAgeHours < 1 || maxAgeHours > 168) {
-    throw new Error('maxAgeHours must be a whole number of hours from 1 to 168.')
+  // Lumen opts into input-based reuse explicitly. An omitted setting keeps Quality's default.
+  if (maxAgeHours !== null && (!Number.isSafeInteger(maxAgeHours) || maxAgeHours < 1 || maxAgeHours > 168)) {
+    throw new Error('maxAgeHours must be null or a whole number of hours from 1 to 168.')
   }
   return {
     workflow: raw.workflow,
@@ -838,7 +839,7 @@ async function selectJobs({ config, context, api, inputs, checkout }) {
       decisions.set(unit.key, { run: true, reason: `Fresh ${unitKind(unit)}s always run.`, cause: 'fresh' })
     } else pending.set(unit.key, unit)
   }
-  const maxAge = config.maxAgeHours * 60 * 60 * 1000
+  const maxAge = config.maxAgeHours === null ? Number.POSITIVE_INFINITY : config.maxAgeHours * 60 * 60 * 1000
   const runRecords = new Map()
   let missing = 'No earlier run of this pull request'
   let missingCause = 'no-history'
@@ -856,10 +857,10 @@ async function selectJobs({ config, context, api, inputs, checkout }) {
       missingCause = 'no-history'
       return
     }
-    // The age counts from when the run was created, so a slow run must start inside the window.
-    const age = Date.now() - Date.parse(run.created_at)
-    // An unreadable or future creation time cannot prove the run is recent, but it is not expired.
-    if (!(age >= 0)) {
+    // Reject invalid records even when this policy has no time limit.
+    const created = typeof run.created_at === 'string' ? Date.parse(run.created_at) : Number.NaN
+    const age = Date.now() - created
+    if (!(created > 0 && age >= 0)) {
       missing = 'No earlier run of this pull request with a valid creation time'
       missingCause = 'no-history'
       return

@@ -120,7 +120,7 @@ export function groupSummary(members, report, milliseconds) {
       ? []
       : [
           'Retry the same push to rerun only the failed and skipped checks.',
-          'A verified clean push reuses these passes for four hours.'
+          'A verified clean push can reuse passing checks while their inputs and runtime match.'
         ]),
     ''
   ].join('\n')

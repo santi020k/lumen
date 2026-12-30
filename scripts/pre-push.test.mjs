@@ -90,6 +90,12 @@ test('a workspace validation failure reaches the hook with its exit code', async
   }
 })
 
+async function installFixture(cwd) {
+  await mkdir(resolve(cwd, 'node_modules'), { recursive: true })
+  await writeFile(resolve(cwd, 'node_modules/.modules.yaml'), 'layoutVersion: 1\n')
+  await writeFile(resolve(cwd, '.gitignore'), 'node_modules/\n.cache/\n.env*\n')
+}
+
 test('only successful checks of the same verified clean push can be reused', async t => {
   const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-retry-'))
 
@@ -100,7 +106,7 @@ test('only successful checks of the same verified clean push can be reused', asy
   git('init', '--quiet', '--initial-branch=main')
   git('config', 'user.email', 'push@example.com')
   git('config', 'user.name', 'Push Test')
-  await writeFile(resolve(cwd, '.gitignore'), 'node_modules/\n')
+  await installFixture(cwd)
   git('add', '.gitignore')
   git('commit', '-qm', 'base')
 
@@ -149,11 +155,20 @@ test('only successful checks of the same verified clean push can be reused', asy
   await rm(dirty)
   assert.equal(run(9), 9)
 
-  const now = Date.now()
-
   assert.equal(run(0), 0)
-  t.mock.method(Date, 'now', () => now + 5 * 60 * 60 * 1000)
-  assert.equal(run(10), 10)
+  const now = Date.now()
+  t.mock.method(Date, 'now', () => now + 21 * 24 * 60 * 60 * 1000)
+  assert.equal(run(10), 0)
+  await writeFile(resolve(cwd, 'node_modules/.modules.yaml'), 'layoutVersion: 2\n')
+  assert.equal(run(11), 11)
+  assert.equal(run(0), 0)
+  await writeFile(resolve(cwd, '.env.local'), 'PUBLIC_EXAMPLE=changed\n')
+  assert.equal(run(12), 12)
+  assert.equal(run(0), 0)
+  assert.equal(run(13, { PUBLIC_EXAMPLE: 'other' }), 13)
+  assert.equal(run(0), 0)
+  t.mock.restoreAll()
+  assert.equal(run(14), 14, 'a future result is never evidence')
 })
 
 test('a web edit reuses verified native results only for the same catalog and toolchain', async t => {
@@ -173,7 +188,8 @@ test('a web edit reuses verified native results only for the same catalog and to
     git('commit', '-qm', subject)
     return git('rev-parse', 'HEAD')
   }
-  await put('.gitignore', 'node_modules/\n')
+  await installFixture(cwd)
+  git('add', '.gitignore')
   for (const path of sourceInputs(member).independentFiles) await put(path, 'advisory')
   const main = commit('main')
   git('update-ref', 'refs/remotes/origin/main', main)
@@ -209,6 +225,8 @@ test('a web edit reuses verified native results only for the same catalog and to
   assert.equal(calls, 2, 'a focused pass cannot cover the full catalog')
   await put(view, 'two')
   const page = commit('web follow-up')
+  const later = Date.now() + 14 * 24 * 60 * 60 * 1000
+  t.mock.method(Date, 'now', () => later)
   assert.equal(attempt(full, page), 0)
   assert.equal(calls, 2, 'same catalog and native inputs on the next verified push')
   assert.equal(attempt(full, page, { PLAYWRIGHT_BROWSERS_PATH: 'different' }), 0)
@@ -217,6 +235,21 @@ test('a web edit reuses verified native results only for the same catalog and to
   const shared = commit('shared native catalog')
   assert.equal(attempt(page, shared, { PLAYWRIGHT_BROWSERS_PATH: 'different' }), 0)
   assert.equal(calls, 4)
+
+  const chrome = resolve(cwd, 'node_modules/chrome')
+  const measure = status =>
+    runPushStep(
+      cwd,
+      ['scripts/pre-push-performance.sh', 'docs'],
+      { ...environment(page, shared), CHROME_PATH: chrome },
+      () => status,
+      `refs/heads/topic ${shared} refs/heads/topic ${page}\n`
+    )
+  await writeFile(chrome, 'first')
+  assert.equal(measure(0), 0)
+  assert.equal(measure(1), 0)
+  await writeFile(chrome, 'new browser')
+  assert.equal(measure(2), 2)
 })
 
 test('the push range is verified and live checks remain outside the retry cache', () => {
@@ -1080,7 +1113,7 @@ async function groupRepository(t) {
   git('init', '--quiet', '--initial-branch=main')
   git('config', 'user.email', 'push@example.com')
   git('config', 'user.name', 'Push Test')
-  await writeFile(resolve(cwd, '.gitignore'), 'node_modules/\n')
+  await installFixture(cwd)
   // Each member counts its runs and fails while its fail marker exists.
   for (const name of ['one', 'two'])
     await writeFile(
@@ -1446,7 +1479,7 @@ test('the group summary lists every member with its state, duration and rerun co
       '  failed  3s       bash three.sh',
       '  skipped          bash four.sh',
       'Retry the same push to rerun only the failed and skipped checks.',
-      'A verified clean push reuses these passes for four hours.',
+      'A verified clean push can reuse passing checks while their inputs and runtime match.',
       ''
     ].join('\n')
   )

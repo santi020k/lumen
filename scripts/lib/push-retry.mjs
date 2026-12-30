@@ -1,15 +1,13 @@
-// cspell:words rustc rustup RUSTFLAGS
+// cspell:words rustc rustup RUSTFLAGS RUSTDOCFLAGS
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { release } from 'node:os'
+import { readFileSync, statSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { selectXcode } from '../apple-toolchain.mjs'
 import { changedPaths } from '../classify-workflow-paths.mjs'
 import { selectLocalCaptures } from '../local-capture-scope.mjs'
 import { cachedCheck, pushKey } from './parallel-hooks.mjs'
-
-// A full local run can exceed 90 minutes. Never extend the lifetime on a hit.
-const retryWindow = 4 * 60 * 60 * 1000
+import { toolRuntime, workspaceKey } from './validation-stamp.mjs'
 
 // A previous pass for one component must never satisfy a full capture. Verify the same
 // selection as verify-phone-captures.sh, including the main revision it compared against.
@@ -31,7 +29,12 @@ export function captureInputs(cwd, [script, mode], env) {
 const runtime = (cwd, [script, mode], env) => {
   const version = (command, args, environment = env) =>
     execFileSync(command, args, { encoding: 'utf8', env: environment, stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-  const tools = [process.version, process.platform, process.arch, release(), version('pnpm', ['--version'])]
+  // Include the installed dependency layout and ignored environment files as well as
+  // the tracked pins. The same commit can see different tools on a later push.
+  const workspace = workspaceKey(cwd, env)
+  const local = toolRuntime(cwd, env)
+  if (!workspace || !local) return
+  const tools = [workspace, local]
 
   if (script === 'scripts/pre-push-rust.sh')
     tools.push(version('rustc', ['+stable', '--version']), version('rustup', ['toolchain', 'list', '-v']))
@@ -65,24 +68,22 @@ const runtime = (cwd, [script, mode], env) => {
     }
   }
 
-  // A browser path override changes what the performance audits measure.
-  if (script === 'scripts/pre-push-performance.sh') tools.push(env.CHROME_PATH)
-
-  // A run restricted to a subset of browsers or devices must never satisfy a full run.
-  const settings = Object.keys(env)
-    .filter(name => name.startsWith('LUMEN_') || name.startsWith('PLAYWRIGHT_'))
-    .sort()
-    .map(name => [name, env[name]])
+  // An installed browser can be updated in place while its configured path stays the same.
+  if (script === 'scripts/pre-push-performance.sh') {
+    const chrome = env.CHROME_PATH ?? createRequire(import.meta.url)('@playwright/test').chromium.executablePath()
+    const binary = statSync(chrome)
+    tools.push(chrome, binary.size, binary.mtimeMs, binary.ino)
+  }
 
   return [
     ...tools,
     ...captureInputs(cwd, [script, mode], env),
-    env.PATH,
-    env.NODE_OPTIONS,
-    env.CI,
     env.RUSTFLAGS,
+    env.RUSTDOCFLAGS,
+    env.RUSTUP_TOOLCHAIN,
     env.CARGO_BUILD_TARGET,
-    settings
+    env.JAVA_TOOL_OPTIONS,
+    env.GRADLE_OPTS
   ]
 }
 
@@ -192,7 +193,7 @@ export function sourceInputs(args) {
 }
 
 export function runPushStep(cwd, args, env, run, record) {
-  const directory = join(cwd, 'node_modules', '.cache', 'lumen', 'pre-push')
+  const directory = join(cwd, '.cache', 'lumen', 'pre-push')
   const inputs = sourceInputs(args)
   // Only reviewed source checks opt into reuse across consecutive pushes. The
   // workspace build, deployment and live release checks do not use this path.
@@ -209,5 +210,5 @@ export function runPushStep(cwd, args, env, run, record) {
       ...inputs
     })
 
-  return cachedCheck({ directory, args, identity, maxAge: retryWindow, explain: true }, run)
+  return cachedCheck({ directory, args, identity, maxAge: null, explain: true }, run)
 }

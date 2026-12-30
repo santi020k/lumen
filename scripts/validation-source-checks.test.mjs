@@ -1,20 +1,19 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { beginValidation, clearSourceChecks, recordValidation, sourceChecksDirectory } from './lib/validation-stamp.mjs'
 import {
-  exitStatus,
-  resumeBlocker,
-  retryWindow,
-  runSourceChecks,
-  sourceChecks,
+  beginValidation,
+  clearSourceChecks,
+  recordValidation,
+  sourceChecksDirectory,
   toolRuntime
-} from './validation-source-checks.mjs'
+} from './lib/validation-stamp.mjs'
+import { exitStatus, resumeBlocker, runSourceChecks, sourceChecks, startWindow } from './validation-source-checks.mjs'
 
 // Every fixture runs fake checks in a temporary repository; no real check ever starts.
 const stamped = { PATH: process.env.PATH, VALIDATION_ROOT_PAWL_CHECKED: '1' }
@@ -109,27 +108,75 @@ test('a retry after a late failure on the same commit runs only the checks that 
 
     assert.deepEqual(attempt(directory), { ran: ['lint:knip'], status: 0 })
 
-    // A complete validation clears the partial passes, so the next explicit validation runs everything.
+    // A complete validation keeps the passes, so the next validation of the same tree reuses all of them.
     assert.ok(recordValidation(directory, stamped))
 
-    assert.equal(existsSync(sourceChecksDirectory(directory)), false)
+    assert.equal(existsSync(sourceChecksDirectory(directory)), true)
+
+    assert.deepEqual(attempt(directory), { ran: [], status: 0 })
+
+    // An explicit clear runs every check again.
+    clearSourceChecks(directory)
 
     assert.deepEqual(attempt(directory).ran, sourceChecks)
   })
 })
 
-test('passes expire four hours after the live run, and a stale start marker never resumes', async () => {
-  await withRepository(async ({ directory, marker }) => {
-    attempt(directory, { failing: ['lint'], passTime: () => Date.now() - retryWindow - 1 })
+const week = 7 * 24 * 60 * 60 * 1000
+
+// Simulate damaged or incorrectly dated records on disk.
+const rewritePasses = (directory, edit) => {
+  const passes = sourceChecksDirectory(directory)
+
+  for (const name of readdirSync(passes)) {
+    const file = join(passes, name)
+
+    writeFileSync(file, edit(readFileSync(file, 'utf8')))
+  }
+}
+
+test('passes from weeks ago are reused, but future or invalid evidence never is', async () => {
+  await withRepository(async ({ directory }) => {
+    attempt(directory, { passTime: () => Date.now() - 3 * week })
+
+    assert.deepEqual(attempt(directory), { ran: [], status: 0 })
+
+    // A pass dated in the future is never recorded.
+    clearSourceChecks(directory)
+
+    attempt(directory, { passTime: () => Date.now() + 60_000 })
 
     assert.deepEqual(attempt(directory).ran, sourceChecks)
 
-    clearSourceChecks(directory)
+    // Nor is a pass with an invalid time.
+    for (const time of [Number.NaN, -1, 0, 1.5, Number.MAX_VALUE]) {
+      clearSourceChecks(directory)
 
+      attempt(directory, { passTime: () => time })
+
+      assert.deepEqual(attempt(directory).ran, sourceChecks, String(time))
+    }
+
+    // A recorded pass edited to a future or malformed time is rejected and runs again.
+    for (const edit of [
+      record => `${record.split(' ')[0]} ${Date.now() + week}`,
+      record => `${record.split(' ')[0]} soon`,
+      () => 'not evidence',
+      () => ''
+    ]) {
+      rewritePasses(directory, edit)
+
+      assert.deepEqual(attempt(directory).ran, sourceChecks)
+    }
+  })
+})
+
+test('a stale start marker never resumes, even with valid passes', async () => {
+  await withRepository(async ({ directory, marker }) => {
     // An abandoned run that never reached `record` leaves its start marker behind.
     attempt(directory, { failing: ['lint'] })
 
-    const old = (Date.now() - retryWindow - 1000) / 1000
+    const old = (Date.now() - startWindow - 1000) / 1000
 
     await utimes(marker, old, old)
 
@@ -137,7 +184,21 @@ test('passes expire four hours after the live run, and a stale start marker neve
   })
 })
 
-test('a new commit, local change, hidden edit, runtime or setting change runs every check again', async () => {
+test('a commit with an identical tree reuses passes, and a changed tree runs every check', async () => {
+  await withRepository(async ({ commit, directory, git }) => {
+    assert.deepEqual(attempt(directory).ran, sourceChecks)
+
+    git('commit', '--quiet', '--allow-empty', '--message', 'same tree')
+
+    assert.deepEqual(attempt(directory), { ran: [], status: 0 })
+
+    await commit('two')
+
+    assert.deepEqual(attempt(directory).ran, sourceChecks)
+  })
+})
+
+test('a commit with a new tree, local change, hidden edit, runtime or setting change runs every check again', async () => {
   await withRepository(async ({ commit, directory, git }) => {
     const resumes = options => {
       attempt(directory, { failing: ['lint:knip'] })

@@ -1,7 +1,7 @@
 {
   "workflow": "dioxus.yml",
   "fullLabels": ["ci:full"],
-  "maxAgeHours": 12,
+  "maxAgeHours": null,
   "baseFromPlanStep": true,
   "shared": [
     ".quality-version",

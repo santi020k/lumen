@@ -377,8 +377,11 @@ function previousPass(file, before, maxAge) {
     : /^(\S+) (\d{1,16})$/.exec(content)
   if (!match) return { reason: 'the previous record is not valid evidence' }
   if (match[1] !== before.key) return { reason: 'inputs, command or runtime changed since the last pass' }
-  const age = Date.now() - Number(match[2])
-  if (!(age >= 0 && age < maxAge)) return { reason: 'the previous pass expired' }
+  const time = Number(match[2])
+  const now = Date.now()
+  if (!Number.isSafeInteger(time) || time <= 0 || time > now)
+    return { reason: 'the previous pass has an invalid timestamp' }
+  if (maxAge !== null && !(now - time < maxAge)) return { reason: 'the previous pass expired' }
   if (!before.lineage) return { time: match[2], reason: 'same inputs at this revision' }
   const passed = match[3]
   const previousBase = match[4] === '-' ? undefined : match[4]
@@ -413,18 +416,16 @@ function writeEvidence(directory, file, content) {
   }
 }
 
-// `passTime` dates the evidence when the live check began from older inputs, such as a reused
-// capture. Without a valid, past and unexpired time, nothing is saved.
+// Only an explicit null disables expiry. Never accept a missing, invalid or future timestamp.
 function evidenceTime(passTime, maxAge) {
-  if (passTime === undefined) return Date.now()
   let time
   try {
-    time = passTime()
+    time = passTime === undefined ? Date.now() : passTime()
   } catch {
     return
   }
   const now = Date.now()
-  return Number.isSafeInteger(time) && time >= 0 && time <= now && now - time < maxAge ? time : undefined
+  if (Number.isSafeInteger(time) && time > 0 && time <= now && (maxAge === null || now - time < maxAge)) return time
 }
 
 export function cachedCheck({ directory, args, identity, maxAge, dependencies = [], explain = false, passTime }, run) {

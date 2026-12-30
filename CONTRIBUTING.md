@@ -142,19 +142,18 @@ The workspace step runs `pnpm run validate`. If it already passed on the same cl
 restores the build outputs from the workspace cache where available. The validated trees are recorded
 in the shared Git directory, so any worktree of the checkout can reuse them. A task validated in its
 own worktree and fast-forwarded into the release branch has the same tree there. Each record also
-includes a digest of the Node.js version, platform, architecture, `NODE_OPTIONS`, `CI`, `PLAYWRIGHT_*`
-and `LUMEN_*` settings. Validation runs again when any of them differ. A new commit with a different
+includes a digest of the installed pnpm layout, ignored environment files, the Node.js version,
+platform, architecture and runtime settings. Validation runs again when any differ. A new commit with a different
 tree, a checkout with local changes, or an edit made during the run always gets a full validation.
 
 After the build, `node scripts/validation-source-checks.mjs` runs `typecheck`, `test:validate`
 (including the web coverage thresholds), `lint`, `lint:astro` and `lint:knip` in that order, one at a
-time, and stops at the first failure. When `pnpm run validate` fails or is interrupted, a retry on
-the same clean commit in the same worktree reuses results from checks that passed. The build and every
-other step still run. Reuse needs the start marker of the current `pnpm run validate`, the same
-HEAD, tree and runtime, and a pass less than four hours old. A hit keeps the original time. The runtime
-includes the Node.js and pnpm versions, `PATH`, the installed `node_modules` state and ignored `.env`
-files. The passes stay in this worktree's Git directory, and a complete validation clears them, so
-the next validation checks everything again. CI, standalone `validate:repo` or check runs, manual
+time, and stops at the first failure. Each successful check keeps its last result in the worktree's
+Git directory, including after validation completes. A later `pnpm run validate` can reuse those
+results for the same clean tree and runtime without an age limit. The runtime includes Node.js,
+pnpm, `PATH`, installed dependencies and ignored `.env` files. The start marker must belong to an
+active validation and be less than four hours old. Each new validation writes its own marker.
+The build and every other step still run. CI, standalone `validate:repo` or check runs, manual
 Quality steps, local changes, untracked files, index flags and unreadable inputs always run fresh.
 
 For a clean checkout, motion, interactions, visual and accessibility tests share a read-only
@@ -206,11 +205,12 @@ command. Lumen also keys the exact files excluded from source checks.
 
 The local target is under two hours for a release and under 15 minutes for a retry.
 Measure elapsed time with `quality ci history` and the schedule summary. A new tree still
-requires workspace validation. A slow check or an expired pass can take a retry over budget.
+requires workspace validation. A slow check or a changed input can take a retry over budget.
 There is no time-based exemption.
 
-A verified single-branch push can reuse a successful source check for four hours in the
-same worktree. Each check explains its decision. A retry may have the same push base
+A verified single-branch push can reuse a successful source check in the same worktree
+while its inputs match. The last pass for each command lives in `.cache/lumen/pre-push/`
+without a time limit. Each check explains its decision. A retry may have the same push base
 or start at the last verified commit on that destination branch. A hit keeps the original
 time. Multiple refs, manual runs, failures and uncertain input identities run fresh checks.
 
@@ -395,8 +395,9 @@ CI, mobile performance, Apple native checks, Dioxus, GPUI, Figma and release can
 [Quality’s incremental planner](https://github.com/santi020k/quality/blob/main/docs/incremental-ci.md).
 Quality 5.3 cannot read the recorded base step. Until the 5.4 action ships, these workflows
 verify the checksum of `scripts/quality/incremental-ci.mjs` before running it. This is the
-standalone planner from Quality commit `da73d7b75c9fd63d9eb4bc50565318c47e66f2a8`, formatted
-by Pawl. When updating the shared Quality pin to 5.4 or later, switch the seven planning
+standalone planner from Quality commit `da73d7b75c9fd63d9eb4bc50565318c47e66f2a8`, with local
+support for `maxAgeHours: null`. When the shared Quality pin supports both the recorded base
+and input-based reuse without expiry, switch the seven planning
 steps back to the pinned action and the policy fixtures back to the CLI, then remove
 `scripts/quality/` and its path filters. The Figma gate still uses the pinned action.
 
@@ -418,10 +419,11 @@ groups and the `Compare the complete native catalog` step of **Apple captures** 
 because `needs` links them. A focused comparison never supplies full-catalog evidence. A skipped
 step looks back to the last real execution. Missing or ambiguous evidence requires a fresh run.
 
-On follow-ups the planner looks back up to 12 hours for CI, Dioxus, GPUI and Figma, and four hours
-for Apple (`maxAgeHours`). This covers long local pushes. Results must come from the same PR,
-workflow and base. It compares the last successful ancestor with the new head. Missing evidence,
-a failed lane or an uncertain comparison triggers a retry. Add `ci:full` before the next run to
+The seven PR policies set `maxAgeHours` to `null`. The planner looks through up to 30 recent
+workflow runs for the branch, subject to GitHub retention, without an age cutoff. Results must
+come from the same PR, workflow and base. The planner compares the last successful ancestor
+with the new head. Missing evidence, a failed lane or an uncertain comparison triggers a retry.
+GitHub can update its hosted images independently of the repository. Add `ci:full` before the next run to
 disable reuse within the selected scope. The configuration and workflow files are shared inputs,
 so editing either one reruns every job.
 

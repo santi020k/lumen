@@ -97,7 +97,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          echo "98b837c59a9b9ad0a4427af9e3e6816d71bf2ea5d3494d0d062e03c108d46883  scripts/quality/incremental-ci.mjs" | sha256sum --check
+          echo "ba6d4a3558f15cc6768ebd6c768d5ab590dc7459ed30ef256f5d287be88d14fa  scripts/quality/incremental-ci.mjs" | sha256sum --check
           node scripts/quality/incremental-ci.mjs plan --config scripts/incremental-gpui-theme.json
 
   # Keep the required name and always verify generated files against the current source.

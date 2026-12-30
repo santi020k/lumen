@@ -1,28 +1,36 @@
 // Runs the expensive source-only checks of `validate:repo`, in order and one at a time.
 //
-// A retry of an interrupted or failed `pnpm run validate` on the same clean commit in the same worktree
-// can reuse passes from the earlier attempt. Reuse needs all of these:
+// A later `pnpm run validate` on the same clean tree in the same worktree can reuse passes from an earlier
+// attempt, whether that attempt failed, was interrupted or completed. Reuse needs all of these:
 // - the run is inside `pnpm run validate` (VALIDATION_ROOT_PAWL_CHECKED=1), outside CI and manual Quality steps;
 // - its start marker names this clean tree and runtime and was written less than four hours ago;
 // - nothing is modified, staged, untracked or hidden by index flags;
-// - HEAD, the tree, the runtime and the step match a pass recorded less than four hours ago.
-// The records live in this worktree's Git directory, and a complete validation clears them, so the next
-// explicit validation runs every check again. Everything else in validation always runs fresh.
+// - the tree, the runtime and the step match a recorded pass with a valid past time.
+// A new commit with an identical tree can reuse a matching pass days later. A failing check
+// removes its own pass before it runs and never records one.
+// The records live in this worktree's Git directory. Everything else in validation always runs fresh.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
 import { constants } from 'node:os'
-import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { cachedCheck } from './lib/parallel-hooks.mjs'
-import { cleanTree, runtimeKey, sourceChecksDirectory, validationStart } from './lib/validation-stamp.mjs'
+import {
+  cleanTree,
+  sourceChecksDirectory,
+  toolRuntime,
+  validationStart,
+  workspaceKey
+} from './lib/validation-stamp.mjs'
 
 /** The package scripts this runner replaces in `validate:repo`, in their required order. */
 export const sourceChecks = Object.freeze(['typecheck', 'test:validate', 'lint', 'lint:astro', 'lint:knip'])
 
-/** A pass is reusable for four hours from the live run that produced it. A reuse never extends it. */
-export const retryWindow = 4 * 60 * 60 * 1000
+/**
+ * How long the start marker of the active validation stays valid. It guards only that this run is a fresh,
+ * stamped validation. Earlier passes themselves do not expire.
+ */
+export const startWindow = 4 * 60 * 60 * 1000
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 
@@ -45,38 +53,6 @@ export function resumeBlocker(env) {
     return 'running from a manual Quality step'
 }
 
-const environmentFile = /(?:^|\/)\.env(?:\.[^/]*)?$/u
-
-// Ignored settings files are invisible to `git status`, but Vite and Astro read them.
-const ignoredEnvironmentFiles = cwd =>
-  git(cwd, ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory'])
-    .split('\0')
-    .filter(file => environmentFile.test(file))
-    .sort()
-    .map(file => [file, digest(readFileSync(join(cwd, file), 'utf8'))])
-
-const toolSettings = ['LANG', 'LC_ALL', 'TZ']
-
-/** Everything besides the commit that the checks depend on. Any unreadable part throws. */
-export function toolRuntime(cwd, env) {
-  // A frozen install may leave the layout unchanged. Any change to the installed layout invalidates the pass.
-  const modules = digest(readFileSync(join(cwd, 'node_modules', '.modules.yaml'), 'utf8'))
-
-  const pnpm = execFileSync('pnpm', ['--version'], {
-    cwd,
-    encoding: 'utf8',
-    env,
-    stdio: ['ignore', 'pipe', 'ignore']
-  }).trim()
-
-  const settings = Object.keys(env)
-    .filter(name => name.startsWith('TURBO_') || toolSettings.includes(name))
-    .sort()
-    .map(name => [name, env[name]])
-
-  return [process.execPath, pnpm, modules, env.PATH, ignoredEnvironmentFiles(cwd), settings]
-}
-
 /** The exact identity of one check on this commit, or undefined when anything is uncertain. */
 function sourceCheckIdentity({ cwd, env, step, runtime = toolRuntime }) {
   return note => {
@@ -94,7 +70,8 @@ function sourceCheckIdentity({ cwd, env, step, runtime = toolRuntime }) {
       const tree = cleanTree(cwd)
       if (!tree) return fresh('the checkout contains local changes or hidden index entries')
 
-      const runtimeDigest = runtimeKey(env)
+      const runtimeDigest = workspaceKey(cwd, env)
+      if (!runtimeDigest) return fresh('the workspace settings could not be read')
       const start = validationStart(cwd)
 
       if (start?.entry !== `${tree} ${runtimeDigest}`)
@@ -102,13 +79,14 @@ function sourceCheckIdentity({ cwd, env, step, runtime = toolRuntime }) {
 
       const age = Date.now() - start.time
 
-      if (!(age >= 0 && age < retryWindow)) return fresh('the validation start marker is stale')
+      if (!(age >= 0 && age < startWindow)) return fresh('the validation start marker is stale')
 
       const version = runtime(cwd, env)
 
       if (version === undefined || version === null) return fresh('the runtime could not be verified')
 
-      const key = digest([head, tree, runtimeDigest, version, step])
+      // A new commit can have the same tree. Keep the commit ID for the mid-run consistency check.
+      const key = digest([tree, runtimeDigest, version, step])
 
       if (git(cwd, ['rev-parse', '--verify', 'HEAD^{commit}']).trim() !== head)
         return fresh('HEAD changed while reading inputs')
@@ -169,7 +147,8 @@ export function runSourceChecks({
           directory,
           explain: true,
           identity: sourceCheckIdentity({ cwd, env, runtime, step }),
-          maxAge: retryWindow,
+          // No expiry. Missing, malformed or future evidence is still rejected.
+          maxAge: null,
           passTime
         },
         execute
@@ -182,6 +161,7 @@ export function runSourceChecks({
 
     if (status !== 0) {
       process.stderr.write(`Failed pnpm run ${step}. Run it directly to diagnose, then retry pnpm run validate.\n`)
+
       return status
     }
   }

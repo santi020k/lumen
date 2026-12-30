@@ -285,16 +285,32 @@ test('a follow-up selects web consumers and preserves independent native results
   ])
 })
 
-test('no reuse for an uncertain comparison, different base or PR, stale run or full label', async () => {
+test('no reuse for an uncertain comparison, different base or PR, invalid time or full label', async () => {
   for (const options of [
     { unavailable: true },
     { labels: ['ci:full'] },
     { prior: { created_at: new Date(0).toISOString() } },
+    { prior: { created_at: 'invalid' } },
+    { prior: { created_at: new Date(Date.now() + 24 * 3600_000).toISOString() } },
     { prior: { pull_requests: [{ number: 2, base: { sha: baseSha }, head: { sha: previous } }] } },
     { planBase: previous }
   ])
     assert.deepEqual(await jobs([], 'feat/button', '', options), all)
   assert.deepEqual(await jobs(Array(300).fill('packages/mcp/index.ts')), all)
+})
+
+test('reviewed PR checks reuse weeks-old successes only with matching inputs and evidence', async () => {
+  const prior = { created_at: new Date(Date.now() - 21 * 24 * 3600_000).toISOString() }
+  const ref = 'feat/unchanged'
+  for (const config of [ci, apple, performancePolicy, gpui, dioxus, figma, canary]) {
+    assert.equal(config.maxAgeHours, null, config.path)
+    const result = await jobs([], ref, '', { config, prior, details: true })
+    assert.equal(Object.values(result.jobs).some(Boolean), false, config.path)
+  }
+  assert.deepEqual(await jobs(['pnpm-lock.yaml'], ref, '', { prior }), all)
+  assert.deepEqual(await jobs([], ref, 'Compose device checks (captures-dark)', { prior }), ['native-android-device'])
+  assert.deepEqual(await jobs([], ref, '', { prior, planBase: previous }), all)
+  assert.deepEqual(await jobs([], ref, '', { prior, labels: ['ci:full'] }), all)
 })
 
 test('Apple requires both Swift lanes and the complete capture pipeline, including comparison', async () => {

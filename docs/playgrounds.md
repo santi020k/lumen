@@ -438,8 +438,9 @@ images. Failed runs leave evidence under `test-results/` or, for scheduled local
 and highlighted difference. A large local difference in a 40-pixel tile or a change in aspect ratio
 also appears in the log for review. The existing whole-image tolerance determines the visual pass.
 
-The four-hour retry window applies to a whole job's result. Individual Apple and Android PNGs
-have no time limit. On a clean local push, a full comparison can reuse verified images from the
+The push hook can reuse a device job while all its inputs match. When the job runs again,
+individual Apple and Android PNGs remain reusable without an age limit. A full comparison
+on a clean local push can restore verified images from the
 same branch in `.cache/lumen/native-captures/`, even after reinstalling dependencies. The log
 reports how many images it restored for each appearance.
 
