@@ -202,7 +202,7 @@ overrides:
   css-select@7.0.0>domutils: 4.1.2
   fast-uri@3: 3.1.9
   fflate@>=0.7.0 <0.7.5: 0.7.5
-  glob@>=9.0.0 <14.0.9: 14.0.9
+  glob@>=9.0.0 <15.0.5: 15.0.20
   js-yaml@4: 4.3.3
   minimatch@>=7.0.0 <11.0.25: 11.0.25
   nanoid@3: 3.3.20

@@ -264,6 +264,82 @@ describe('grid paste plans', () => {
     expect(partial.changes).toHaveLength(2)
   })
 
+  describe('tiling ragged clipboard rows', () => {
+    const textColumns: LumenGridColumn[] = [{ key: 'a' }, { key: 'b' }, { key: 'c' }, { key: 'd' }]
+    const blankRow = (id: string) => ({ id, a: 'old', b: 'old', c: 'old', d: 'old' })
+    const grid = Array.from({ length: 4 }, (_, index) => blankRow(`r${index + 1}`))
+
+    const tile = (data: string | string[][], rowCount: number, columnCount: number) => {
+      const plan = planLumenGridPaste({
+        columns: textColumns,
+        rows: grid,
+        anchor: { rowIndex: 0, columnKey: 'a' },
+        data,
+        selection: { rowCount, columnCount }
+      })
+
+      const block = Array.from({ length: rowCount }, () => Array.from({ length: columnCount }, () => '-'))
+
+      for (const change of plan.changes) {
+        const row = block[change.rowIndex]
+
+        if (row) row[textColumns.findIndex(column => column.key === change.columnKey)] = String(change.next)
+      }
+
+      return { block, plan }
+    }
+
+    it('repeats on the widest row and keeps missing cells as holes', () => {
+      const { block, plan } = tile('A\tB\nC', 2, 4)
+
+      expect(block).toEqual([
+        ['A', 'B', 'A', 'B'],
+        ['C', '-', 'C', '-']
+      ])
+      expect(plan).toMatchObject({ errors: [], skipped: [], truncated: false })
+      expect(tile([['A', 'B'], ['C']], 2, 4).block).toEqual(block)
+    })
+
+    it('fits an exact block once and repeats rows and columns together', () => {
+      expect(tile('A\tB\nC', 2, 2).block).toEqual([
+        ['A', 'B'],
+        ['C', '-']
+      ])
+      expect(tile('A\tB\nC', 4, 4).block).toEqual([
+        ['A', 'B', 'A', 'B'],
+        ['C', '-', 'C', '-'],
+        ['A', 'B', 'A', 'B'],
+        ['C', '-', 'C', '-']
+      ])
+      expect(tile('A\nB\tC', 4, 2).block).toEqual([
+        ['A', '-'],
+        ['B', 'C'],
+        ['A', '-'],
+        ['B', 'C']
+      ])
+    })
+
+    it('clears explicit blanks but leaves holes untouched', () => {
+      const { block } = tile('A\t\nC', 2, 4)
+
+      expect(block).toEqual([
+        ['A', 'null', 'A', 'null'],
+        ['C', '-', 'C', '-']
+      ])
+    })
+
+    it('keeps sparse parsed cells as holes when tiling', () => {
+      const sparse = new Array<string>(2)
+
+      sparse[1] = 'B'
+
+      expect(tile([sparse, ['C']], 2, 4).block).toEqual([
+        ['-', 'B', '-', 'B'],
+        ['C', '-', 'C', '-']
+      ])
+    })
+  })
+
   it('bounds huge and malformed selections instead of tiling them', () => {
     const paste = (selection: { columnCount: number; rowCount: number }) =>
       planLumenGridPaste({

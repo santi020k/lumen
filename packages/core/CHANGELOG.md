@@ -106,6 +106,8 @@
 
 - Shape Afterglow portrait highlights around facial contours and draw flowing sparks from shadows in the photo.
 
+- Keep missing cells untouched when repeating a paste across rows of different lengths.
+
 - Validate pasted cells against the proposed row, skip ambiguous grid rows, validate cleared cells, and preserve empty cells when copying and pasting.
 
 - Skip particle calculations while all dots are invisible at the start of scroll animations.

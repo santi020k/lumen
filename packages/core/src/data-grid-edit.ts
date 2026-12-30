@@ -490,7 +490,8 @@ const targetSize = (
 ) => {
   const rows = cells.length
   const columns = cells.reduce((widest, row) => Math.max(widest, row.length), 0)
-  const plain = { columns, rows, tile: false, truncated: false }
+  // `sourceColumns` is the widest clipboard row, so tiled ragged rows repeat on the block's width.
+  const plain = { columns, rows, sourceColumns: columns, tile: false, truncated: false }
 
   if (!selection || rows === 0 || columns === 0) return plain
 
@@ -502,7 +503,7 @@ const targetSize = (
     return { ...plain, truncated: true }
   }
 
-  return { columns: columnCount, rows: rowCount, tile: true, truncated: false }
+  return { columns: columnCount, rows: rowCount, sourceColumns: columns, tile: true, truncated: false }
 }
 
 const readCell = (row: LumenGridRow | undefined, key: string): unknown =>
@@ -596,9 +597,10 @@ export const planLumenGridPaste = <Row extends LumenGridRow>(input: LumenGridPas
     let rowId: string | undefined
     let ambiguous = false
 
-    // Pass 1: parse every cell so validators can see the complete proposed row.
+    // Pass 1: parse every cell so validators can see the complete proposed row. Tiling repeats on
+    // the whole block's width, so cells missing from a short row stay holes in every repeat.
     for (let columnOffset = 0; columnOffset < width; columnOffset += 1) {
-      const text = sourceRow[size.tile ? columnOffset % sourceRow.length : columnOffset]
+      const text = sourceRow[size.tile ? columnOffset % size.sourceColumns : columnOffset]
 
       if (text === undefined) continue
 
