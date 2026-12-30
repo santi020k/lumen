@@ -10,7 +10,13 @@ import {
   validateEvidence
 } from './apple-capture-evidence.mjs'
 
-const catalog = 'Badge\nButton\nCard\nIcon button\nSheet\nTour\nKanban board\nQR code\n'
+// Enough entries that the iPad group still receives full-catalog assignments after its head start.
+const fixtures = Array.from({ length: 56 }, (_, index) => `Fixture ${index + 1}`)
+const catalog = `${['Badge', 'Button', 'Card', 'Icon button', 'Sheet', 'Tour', 'Kanban board', 'QR code', ...fixtures].join('\n')}\n`
+const large = fixtures
+  .slice(0, 20)
+  .map(name => name.toLowerCase().replaceAll(' ', '-'))
+  .join(',')
 const manifest = '{"schemaVersion":1,"captures":[]}\n'
 const context = { revision: 'approved-commit', runId: '42', runAttempt: '2', productsDigest: 'a'.repeat(64) }
 const timings = { products: 3, capture: 120, compare: 9, navigation: 40 }
@@ -67,22 +73,40 @@ test('full, selected and navigation-only plans validate with timings and bytes',
 
   assert.match(summarize(full), /\| 0 \| full \| \d+ \| 3 \| 120 \| 9 \| 40 \| \d+ \|/u)
 
-  const selected = verify(recordAll('icon-button,tour'), 'icon-button,tour')
+  assert.ok(full.every(record => record.components.length > 0))
+
+  assert.ok(full[1].components.length < full[0].components.length)
+
+  // A small selection stays on the iPhone group; the iPad group only opens Components.
+  for (const [selection, components] of [
+    ['icon-button,tour', ['Icon button', 'Tour']],
+    ['tour', ['Tour']]
+  ])
+    assert.deepEqual(
+      verify(recordAll(selection), selection).map(record => [record.mode, record.components, record.navigation]),
+      [
+        ['selected', components, true],
+        ['navigation-only', [], true]
+      ]
+    )
+
+  const selected = verify(recordAll(large), large)
 
   assert.deepEqual(
-    selected.map(record => record.components),
-    [['Icon button'], ['Tour']]
+    selected.map(record => record.mode),
+    ['selected', 'selected']
   )
 
-  const single = verify(recordAll('tour'), 'tour')
+  assert.deepEqual(selected.flatMap(record => record.components).toSorted(), fixtures.slice(0, 20).toSorted())
 
-  assert.deepEqual(
-    single.map(record => [record.mode, record.components, record.navigation]),
-    [
-      ['selected', ['Tour'], true],
-      ['navigation-only', [], true]
-    ]
-  )
+  assert.ok(selected[1].components.length > 0 && selected[1].components.length < selected[0].components.length)
+
+  // A navigation-only group cannot omit its Components check or claim captures.
+  const focused = recordAll('tour')
+
+  assert.throws(() => verify([focused[0], { ...focused[1], navigation: false }], 'tour'), /navigation/u)
+
+  assert.throws(() => verify([focused[0], { ...focused[1], mode: 'selected' }], 'tour'), /different capture plan/u)
 })
 
 test('missing, duplicate, foreign or stale evidence fails closed', () => {

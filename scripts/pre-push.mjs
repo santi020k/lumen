@@ -18,6 +18,13 @@ const run = (command, args) => {
   return result.status ?? 1
 }
 
+// `pnpm run validate` runs `test:web-coverage` with its thresholds, so the hook's coverage step
+// reuses a clean tree that passed validation with this runtime. A direct run of the mode still runs.
+export const coverageStep = ['scripts/pre-push-web.sh', 'coverage']
+
+export const coveredByValidation = (args, validated) =>
+  args.length === coverageStep.length && args.every((value, index) => value === coverageStep[index]) && validated()
+
 // Quality replays Git's finite update stream from a separate file for each step.
 // Never wait for interactive stdin on a manual invocation.
 function pushRecord() {
@@ -73,7 +80,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             undefined,
             { name: memberCommand }
           )
-        : runPushStep(process.cwd(), args, process.env, () => run('bash', args), record)
+        : runPushStep(
+            process.cwd(),
+            args,
+            process.env,
+            () => {
+              if (!coveredByValidation(args, () => isValidated(process.cwd()))) return run('bash', args)
+
+              process.stdout.write('pnpm run validate enforced web unit coverage on this tree and runtime.\n')
+
+              return 0
+            },
+            record
+          )
   } else {
     const command = workspaceCommand(isValidated(process.cwd()))
 

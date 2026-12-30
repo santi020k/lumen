@@ -1042,3 +1042,13 @@ test('isolated Swift implementations select their documented consumers and share
   }
   assert.equal(classifyApplePaths(['apps/docs/scripts/capture-stable-frame.mjs']).captures, true)
 })
+
+test('watch and phone app sources are independent while shared Swift changes keep both consumers', async () => {
+  const { appleFeedback } = await import('./apple-feedback.mjs')
+  const phone = 'apps/playground-apple/Sources/LumenApplePlayground/CarouselParityExample.swift'
+  const watch = 'apps/playground-apple/Sources/LumenWatchPlayground/Home.swift'
+  assert.deepEqual(appleFeedback([phone]), { 'swift-tests': '["swift-package"]', components: 'carousel' })
+  assert.deepEqual(appleFeedback([watch]), { 'swift-tests': '["watch"]', captures: false })
+  assert.deepEqual(appleFeedback([phone, watch]), {})
+  assert.deepEqual(appleFeedback([phone, 'packages/swift/Sources/LumenUI/Theme.swift']), {})
+})

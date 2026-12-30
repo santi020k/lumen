@@ -512,3 +512,12 @@ test('readiness keeps the pinned gate and reports only trusted commands for fail
     assert.doesNotMatch(advice, /untrusted|evil|accessibility-1/u)
   }
 })
+
+test('push validation leaves Lighthouse to the PR while full runs retain both docs nodes', () => {
+  const step = stepScript(validation, 'Validate')
+  assert.match(step, /if \[\[ "\$GITHUB_EVENT_NAME" == push \]\]; then/u)
+  assert.ok(step.includes('del(.nodes["docs-build"], .nodes["docs-performance"])'))
+  assert.ok(step.includes('--config "$config"'))
+  assert.deepEqual(graph.nodes['docs-performance'].depends_on, ['docs-build'])
+  assert.ok(stepScript(validation, 'Choose scope').includes('if [[ "$EVENT_NAME" != push ]]; then repeat=2; fi'))
+})
