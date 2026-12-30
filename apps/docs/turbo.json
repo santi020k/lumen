@@ -21,6 +21,7 @@
         ".og-cache.json",
         "!.astro/*-dist-*/**",
         "!.astro/lighthouse/**",
+        "!.astro/shared-docs/**",
         "!dist/native-components/**",
         "!dist/launch/**"
       ],

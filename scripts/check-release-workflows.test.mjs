@@ -692,6 +692,7 @@ test('the local Turborepo cache stays bounded and skips temporary docs builds', 
   assert.ok(docsOutputs.includes('.og-cache.json'))
   assert.ok(docsOutputs.includes('!.astro/*-dist-*/**'), 'temporary preview builds stay out of the cache')
   assert.ok(docsOutputs.includes('!.astro/lighthouse/**'), 'Lighthouse reports stay out of the cache')
+  assert.ok(docsOutputs.includes('!.astro/shared-docs/**'), 'shared docs builds stay out of the cache')
 })
 
 test('pull-request compatibility checks reuse the affected build outputs', () => {
