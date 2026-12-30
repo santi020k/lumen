@@ -347,12 +347,7 @@
 }
 
 @layer lumen.components {
-  .ui-range-calendar .ui-calendar__grid th {
-    color: hsl(var(--ink-soft));
-  }
-}
-
-@layer lumen.components {
+  .ui-range-calendar .ui-calendar__grid th,
   .ui-range-calendar .ui-calendar__grid td[data-outside="true"]:not([data-in-range="true"]) {
     color: hsl(var(--ink-soft));
   }

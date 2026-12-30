@@ -45,15 +45,7 @@
 }
 
 @layer lumen.components {
-  .ui-schedule :where(li, [data-ui-schedule-event]) {
-    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-    border-radius: var(--ui-radius-sm);
-    background: hsl(var(--surface-muted) / 0.52);
-    padding: 0.75rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-schedule :where(li, [data-ui-schedule-event]),
   .ui-schedule :where([data-ui-schedule-slot]) {
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-sm);

@@ -31,14 +31,7 @@
 }
 
 @layer lumen.components {
-  .ui-toggle:hover {
-    border-color: hsl(var(--brand) / 0.28);
-    background: hsl(var(--brand-soft));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
+  .ui-toggle:hover,
   .ui-toggle[aria-pressed="true"] {
     border-color: hsl(var(--brand) / 0.28);
     background: hsl(var(--brand-soft));

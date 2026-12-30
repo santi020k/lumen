@@ -163,16 +163,7 @@
 }
 
 @layer lumen.components {
-  .ui-menu__separator {
-    height: 1px;
-    margin-block: 0.25rem;
-    margin-inline: -0.25rem;
-    border: 0;
-    background: var(--_ui-surface-line);
-  }
-}
-
-@layer lumen.components {
+  .ui-menu__separator,
   .ui-menu [role="separator"] {
     height: 1px;
     margin-block: 0.25rem;

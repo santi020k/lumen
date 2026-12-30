@@ -32,13 +32,7 @@
 }
 
 @layer lumen.components {
-  .ui-file-upload:hover {
-    border-color: hsl(var(--brand));
-    background: hsl(var(--brand-soft));
-  }
-}
-
-@layer lumen.components {
+  .ui-file-upload:hover,
   .ui-file-upload[data-state="drag-over"] {
     border-color: hsl(var(--brand));
     background: hsl(var(--brand-soft));
@@ -112,13 +106,7 @@
 }
 
 @layer lumen.components {
-  .ui-file-upload:hover .ui-file-upload__icon {
-    transform: translateY(-0.125rem);
-    background: hsl(var(--surface));
-  }
-}
-
-@layer lumen.components {
+  .ui-file-upload:hover .ui-file-upload__icon,
   .ui-file-upload[data-state="drag-over"] .ui-file-upload__icon {
     transform: translateY(-0.125rem);
     background: hsl(var(--surface));
@@ -165,14 +153,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-file-upload {
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-file-upload,
     .ui-file-upload__icon {
       transition: none;
     }

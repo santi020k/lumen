@@ -34,13 +34,7 @@
 }
 
 @layer lumen.components {
-  .ui-qr-code__image {
-    grid-area: 1 / 1;
-    border-radius: 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-qr-code__image,
   .ui-qr-code__logo {
     grid-area: 1 / 1;
     border-radius: 0;

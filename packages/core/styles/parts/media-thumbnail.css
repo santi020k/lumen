@@ -119,19 +119,7 @@
 }
 
 @layer lumen.components {
-  .ui-media-thumbnail[aria-pressed="true"]::before {
-    content: "";
-    position: absolute;
-    top: 0.625rem;
-    inset-inline-start: 0.625rem;
-    z-index: 1;
-    width: 1.375rem;
-    height: 1.375rem;
-    pointer-events: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-media-thumbnail[aria-pressed="true"]::before,
   .ui-media-thumbnail[aria-pressed="true"]::after {
     content: "";
     position: absolute;

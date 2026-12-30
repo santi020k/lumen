@@ -1,4 +1,5 @@
 import { componentOutline } from './component-outline.js'
+import { showDeferredDots } from './deferred-dots.js'
 
 const paused = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.uiMotion === 'reduce'
@@ -66,10 +67,25 @@ const restyle = () => {
 
 export const watchSearchArt = (root: HTMLElement) => {
   const list = root.querySelector('[data-slot=search-dialog-results]')
-  const art = root.querySelector<HTMLElement>('[data-search-preview]')
-  const path = art?.querySelector('path')
-  if (!list || !art || !path) return
-  list.before(art)
+  const template = root.querySelector<HTMLTemplateElement>('template[data-search-art]')
+  if (!list || !template) return
+
+  // The preview lives beside the results, outside the empty-state slot. A closed search
+  // dialog should not download the animation engine on every documentation page.
+  const mount = () => {
+    list.before(template)
+    showDeferredDots(template)
+    const art = root.querySelector<HTMLElement>('[data-search-preview]')
+    const path = art?.querySelector('path')
+    if (!art || !path) return
+    observeSearchResults(list, art, path)
+  }
+
+  if (root.contains(root.ownerDocument.activeElement)) mount()
+  else root.addEventListener('focusin', mount, { once: true })
+}
+
+const observeSearchResults = (list: Element, art: HTMLElement, path: SVGPathElement) => {
   const update = () => {
     const choice = list.querySelector('[aria-selected=true]') ?? list.querySelector('a')
     const label = choice?.querySelector('.ui-search-dialog__result-title')?.textContent ?? ''

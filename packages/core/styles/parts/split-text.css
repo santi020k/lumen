@@ -213,50 +213,10 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-split-text[data-trigger="load"] .ui-split-text__item {
-      animation: none;
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-split-text[data-ui-scroll-reveal-bound="true"].is-revealed .ui-split-text__item {
-      animation: none;
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-split-text[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-split-text__item {
-      animation: none;
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    [data-ui-scroll-reveal-bound="true"].is-revealed .ui-split-text[data-trigger="none"] .ui-split-text__item {
-      animation: none;
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-split-text[data-trigger="load"] .ui-split-text__item,
+    .ui-split-text[data-ui-scroll-reveal-bound="true"].is-revealed .ui-split-text__item,
+    .ui-split-text[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-split-text__item,
+    [data-ui-scroll-reveal-bound="true"].is-revealed .ui-split-text[data-trigger="none"] .ui-split-text__item,
     [data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-split-text[data-trigger="none"] .ui-split-text__item {
       animation: none;
       opacity: 1;
@@ -269,29 +229,11 @@
 @layer lumen.components {
   @media screen and (prefers-reduced-motion: no-preference) {
     .ui-split-text[data-effect][data-trigger="load"]:not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *))
-      .ui-split-text__item {
-      animation: var(--_ui-split-effect, ui-split-text-rise) var(--ui-motion-duration, var(--ui-duration-slow))
-        var(--ui-ease-emphasized) var(--_ui-split-delay, 0ms) both;
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media screen and (prefers-reduced-motion: no-preference) {
+      .ui-split-text__item,
     .ui-split-text[data-effect][data-ui-scroll-reveal-bound="true"].is-revealed:not(
         :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
       )
-      .ui-split-text__item {
-      animation: var(--_ui-split-effect, ui-split-text-rise) var(--ui-motion-duration, var(--ui-duration-slow))
-        var(--ui-ease-emphasized) var(--_ui-split-delay, 0ms) both;
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media screen and (prefers-reduced-motion: no-preference) {
+      .ui-split-text__item,
     [data-ui-scroll-reveal-bound="true"].is-revealed
       .ui-split-text[data-effect][data-trigger="none"]:not([data-scrub="true"]):not(
         :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
@@ -478,15 +420,7 @@
 
 @layer lumen.components {
   .ui-split-text[data-effect][data-trigger]:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
-    .ui-split-text__item {
-    animation: none;
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-@layer lumen.components {
+    .ui-split-text__item,
   [data-ui-scroll-reveal-bound="true"]
     .ui-split-text[data-effect][data-trigger="none"]:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
     .ui-split-text__item {
@@ -499,17 +433,7 @@
 
 @layer lumen.components {
   @media print {
-    .ui-split-text[data-effect][data-trigger] .ui-split-text__item {
-      animation: none;
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media print {
+    .ui-split-text[data-effect][data-trigger] .ui-split-text__item,
     [data-ui-scroll-reveal-bound="true"] .ui-split-text[data-effect][data-trigger="none"] .ui-split-text__item {
       animation: none;
       opacity: 1;

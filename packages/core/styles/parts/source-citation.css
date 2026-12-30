@@ -48,14 +48,7 @@
 }
 
 @layer lumen.components {
-  a.ui-source-citation {
-    color: inherit;
-    font-weight: inherit;
-    text-decoration: none;
-  }
-}
-
-@layer lumen.components {
+  a.ui-source-citation,
   .ui-source-citation > a {
     color: inherit;
     font-weight: inherit;

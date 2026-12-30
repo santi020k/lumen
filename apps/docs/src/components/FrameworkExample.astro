@@ -178,6 +178,7 @@ const stressControls = [
         recoveryLabel="Select and copy the complete example"
         ariaLabel="Framework"
         class="framework-example__code-tabs"
+        highlightInactive={false}
         items={codeTabItems}
         storageKey="lumen-docs-framework"
       />
@@ -193,6 +194,7 @@ const stressControls = [
 
 <script>
   import { bindComparison } from '../lib/bind-comparison'
+  import { watchCodeHighlights } from '../lib/deferred-code-highlight'
 
   const widthStorageKey = 'lumen-docs-preview-width'
   const gridStorageKey = 'lumen-docs-preview-grid'
@@ -235,6 +237,9 @@ const stressControls = [
 
       const label = example.querySelector<HTMLElement>('[data-framework-label]')
       const tabsRoot = example.querySelector<HTMLElement>('.framework-example__code-tabs')
+
+      if (tabsRoot) watchCodeHighlights(tabsRoot)
+
       const canvas = example.querySelector<HTMLElement>('[data-playground-canvas]')
       const preview = example.querySelector<HTMLElement>('[data-playground-preview]')
       if (preview) bindComparison(example, preview)

@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/code-tabs.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { normalizeLumenCode, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 import Code from './Code.astro'
 import Tabs from './Tabs.astro'
@@ -27,6 +27,12 @@ interface Props extends HTMLAttributes<'div'> {
   copyLabel?: string
   copiedLabel?: string
   errorLabel?: string
+  /**
+   * Set to `false` to render initially hidden panels as plain, escaped source without syntax
+   * spans. Their `code` element carries `data-code-plain` and the block keeps `data-language`.
+   * Copying is unchanged.
+   */
+  highlightInactive?: boolean
   recoveryLabel?: string
   initialValue?: string
   items: readonly CodeTabItem[]
@@ -46,6 +52,7 @@ const {
   copiedLabel = 'Code copied to clipboard',
   recoveryLabel,
   errorLabel = 'Could not copy code. Select and copy it manually.',
+  highlightInactive = true,
   initialValue,
   items,
   scrollCue = false,
@@ -63,6 +70,26 @@ const tabsStateProps = {
 }
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-code-tabs'], classProp ?? '', className)
+
+const codeProps = {
+  copy,
+  codeLabel,
+  copyLabel,
+  copiedLabel,
+  errorLabel,
+  ...(recoveryLabel === undefined ? {} : { recoveryLabel }),
+  scrollCue,
+  theme,
+  variant: 'block',
+  wrap
+} as const
+
+// Plain panels render the source as core normalizes it, so the text matches a highlighted panel.
+// They copy what a highlighted panel copies: the original source with recovery, the text without.
+const panels = items.map(item => ({
+  item,
+  plainCode: !highlightInactive && item.value !== selectedValue ? normalizeLumenCode(item.code) : undefined
+}))
 ---
 
 <Tabs
@@ -85,27 +112,31 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-code-tabs']
     ))}
   </div>
 
-  {items.map(item => (
+  {panels.map(({ item, plainCode }) => (
     <div
       class="ui-code-tabs__panel"
       data-value={item.value}
       hidden={item.value !== selectedValue}
       role="tabpanel"
     >
-      <Code
-        code={item.code}
-        copy={copy}
-        codeLabel={codeLabel}
-        copyLabel={copyLabel}
-        copiedLabel={copiedLabel}
-        errorLabel={errorLabel}
-        {...(item.language === undefined ? {} : { language: item.language })}
-        {...(recoveryLabel === undefined ? {} : { recoveryLabel })}
-        scrollCue={scrollCue}
-        theme={theme}
-        variant="block"
-        wrap={wrap}
-      />
+      {plainCode === undefined ?
+        (
+          <Code
+            code={item.code}
+            {...codeProps}
+            {...(item.language === undefined ? {} : { language: item.language })}
+          />
+        ) :
+        (
+          <Code
+            code={recoveryLabel === undefined ? plainCode : item.code}
+            highlighted
+            {...codeProps}
+            {...(item.language === undefined ? {} : { language: item.language })}
+          >
+            <pre aria-label={!wrap ? codeLabel : undefined} role={!wrap ? 'region' : undefined} tabindex={!wrap ? 0 : undefined}><code data-code-plain>{plainCode}</code></pre>
+          </Code>
+        )}
     </div>
   ))}
 </Tabs>

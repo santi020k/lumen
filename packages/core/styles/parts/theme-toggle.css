@@ -132,21 +132,7 @@
 }
 
 @layer lumen.components {
-  .ui-theme-toggle__sun {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    height: var(--ui-theme-toggle-icon-size, 1.25rem);
-    width: var(--ui-theme-toggle-icon-size, 1.25rem);
-    margin-top: calc(var(--ui-theme-toggle-icon-size, 1.25rem) / -2);
-    margin-left: calc(var(--ui-theme-toggle-icon-size, 1.25rem) / -2);
-    transition:
-      transform 0.3s ease-out,
-      opacity 0.3s ease-out;
-  }
-}
-
-@layer lumen.components {
+  .ui-theme-toggle__sun,
   .ui-theme-toggle__moon {
     position: absolute;
     top: 50%;
@@ -163,14 +149,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-theme-toggle__sun {
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-theme-toggle__sun,
     .ui-theme-toggle__moon {
       transition: none;
     }

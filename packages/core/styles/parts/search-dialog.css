@@ -34,14 +34,7 @@
 }
 
 @layer lumen.components {
-  .ui-search-dialog__control {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-search-dialog__control,
   .ui-search-dialog__feedback {
     display: flex;
     align-items: center;
@@ -50,15 +43,7 @@
 }
 
 @layer lumen.components {
-  .ui-search-dialog__commands {
-    margin: 0;
-    color: hsl(var(--ink-muted));
-    font-size: var(--ui-text-body-sm);
-    font-weight: 600;
-  }
-}
-
-@layer lumen.components {
+  .ui-search-dialog__commands,
   .ui-search-dialog__result-meta {
     margin: 0;
     color: hsl(var(--ink-muted));

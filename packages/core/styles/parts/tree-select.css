@@ -128,12 +128,7 @@
 }
 
 @layer lumen.components {
-  .ui-tree-select__option:not(:disabled):not([aria-disabled="true"]):hover {
-    background: hsl(var(--surface-muted));
-  }
-}
-
-@layer lumen.components {
+  .ui-tree-select__option:not(:disabled):not([aria-disabled="true"]):hover,
   .ui-tree-select__option[data-active="true"] {
     background: hsl(var(--surface-muted));
   }

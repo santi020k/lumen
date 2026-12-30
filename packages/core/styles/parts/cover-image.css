@@ -17,13 +17,7 @@
 }
 
 @layer lumen.components {
-  .ui-cover-image > :is(img, picture, .ui-image) {
-    display: block;
-    border-radius: 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-cover-image > :is(img, picture, .ui-image),
   .ui-cover-image > :is(picture, .ui-image) > img {
     display: block;
     border-radius: 0;

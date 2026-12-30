@@ -8,14 +8,7 @@
 }
 
 @layer lumen.components {
-  .ui-prompt-composer {
-    display: grid;
-    gap: var(--ui-space-md);
-    min-width: 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-prompt-composer,
   .ui-prompt-composer:is(.ui-form) {
     display: grid;
     gap: var(--ui-space-md);

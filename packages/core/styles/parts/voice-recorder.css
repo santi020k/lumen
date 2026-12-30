@@ -23,14 +23,7 @@
 }
 
 @layer lumen.components {
-  .ui-voice-recorder__capture {
-    display: grid;
-    min-width: 0;
-    gap: 0.75rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-voice-recorder__capture,
   .ui-voice-recorder__review {
     display: grid;
     min-width: 0;
@@ -67,14 +60,7 @@
 }
 
 @layer lumen.components {
-  .ui-voice-recorder__time {
-    font-variant-numeric: tabular-nums;
-    color: hsl(var(--ink-soft));
-    direction: ltr;
-  }
-}
-
-@layer lumen.components {
+  .ui-voice-recorder__time,
   .ui-voice-recorder__trim-range {
     font-variant-numeric: tabular-nums;
     color: hsl(var(--ink-soft));
@@ -127,17 +113,7 @@
 }
 
 @layer lumen.components {
-  .ui-voice-recorder__trim-start {
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-    height: 2.25rem;
-    cursor: pointer;
-    accent-color: hsl(var(--brand-solid));
-  }
-}
-
-@layer lumen.components {
+  .ui-voice-recorder__trim-start,
   .ui-voice-recorder__trim-end {
     width: 100%;
     min-width: 0;
@@ -149,14 +125,7 @@
 }
 
 @layer lumen.components {
-  .ui-voice-recorder__trim-start:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 2px;
-    border-radius: var(--ui-radius-sm);
-  }
-}
-
-@layer lumen.components {
+  .ui-voice-recorder__trim-start:focus-visible,
   .ui-voice-recorder__trim-end:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 2px;
@@ -172,13 +141,7 @@
 }
 
 @layer lumen.components {
-  .ui-voice-recorder__status {
-    margin: 0;
-    color: hsl(var(--ink-soft));
-  }
-}
-
-@layer lumen.components {
+  .ui-voice-recorder__status,
   .ui-voice-recorder > [data-voice-fallback] {
     margin: 0;
     color: hsl(var(--ink-soft));
@@ -192,12 +155,7 @@
 }
 
 @layer lumen.components {
-  .ui-voice-recorder__status[data-tone="danger"] {
-    color: hsl(var(--danger));
-  }
-}
-
-@layer lumen.components {
+  .ui-voice-recorder__status[data-tone="danger"],
   .ui-voice-recorder__discard {
     color: hsl(var(--danger));
   }

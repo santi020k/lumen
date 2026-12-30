@@ -90,13 +90,7 @@
 }
 
 @layer lumen.components {
-  .ui-dot-status:where([data-status="success"]) path:where([data-success]) {
-    stroke-opacity: 1;
-    stroke-width: 0.92px;
-  }
-}
-
-@layer lumen.components {
+  .ui-dot-status:where([data-status="success"]) path:where([data-success]),
   .ui-dot-status:where([data-status="error"]) path:where([data-error]) {
     stroke-opacity: 1;
     stroke-width: 0.92px;

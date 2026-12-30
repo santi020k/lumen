@@ -144,12 +144,7 @@
 }
 
 @layer lumen.components {
-  .ui-cascader__option:not(:disabled):not([aria-disabled="true"]):hover {
-    background: hsl(var(--surface-muted));
-  }
-}
-
-@layer lumen.components {
+  .ui-cascader__option:not(:disabled):not([aria-disabled="true"]):hover,
   .ui-cascader__option[data-active="true"] {
     background: hsl(var(--surface-muted));
   }

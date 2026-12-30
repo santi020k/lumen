@@ -56,18 +56,8 @@
 }
 
 @layer lumen.components {
-  .ui-table-wrap--sticky-column {
-    container: ui-table / inline-size;
-  }
-}
-
-@layer lumen.components {
-  .ui-table-wrap--records {
-    container: ui-table / inline-size;
-  }
-}
-
-@layer lumen.components {
+  .ui-table-wrap--sticky-column,
+  .ui-table-wrap--records,
   .ui-table-wrap--condensed {
     container: ui-table / inline-size;
   }
@@ -206,15 +196,7 @@
 
 @layer lumen.components {
   @media print {
-    .ui-table-wrap--sticky-column {
-      max-height: none;
-      overflow: visible;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media print {
+    .ui-table-wrap--sticky-column,
     .ui-table-wrap--sticky-header {
       max-height: none;
       overflow: visible;
@@ -224,14 +206,7 @@
 
 @layer lumen.components {
   @media print {
-    .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) tr > :is(th, td):first-child {
-      position: static;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media print {
+    .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) tr > :is(th, td):first-child,
     .ui-table-wrap--sticky-header :where(thead) th {
       position: static;
     }
@@ -337,15 +312,7 @@
 
 @layer lumen.components {
   @container ui-table (width < 48rem) {
-    .ui-table-wrap--records table {
-      display: block;
-      min-width: 0;
-    }
-  }
-}
-
-@layer lumen.components {
-  @container ui-table (width < 48rem) {
+    .ui-table-wrap--records table,
     .ui-table-wrap--records :is(tbody, tfoot) {
       display: block;
       min-width: 0;
@@ -412,14 +379,7 @@
 
 @layer lumen.components {
   @container ui-table (width < 48rem) {
-    .ui-table-wrap--records :is(tbody, tfoot) tr + tr {
-      border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-    }
-  }
-}
-
-@layer lumen.components {
-  @container ui-table (width < 48rem) {
+    .ui-table-wrap--records :is(tbody, tfoot) tr + tr,
     .ui-table-wrap--records tbody + tfoot > tr:first-child {
       border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     }

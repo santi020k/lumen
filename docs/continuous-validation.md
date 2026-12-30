@@ -121,7 +121,37 @@ every run that wrote one, even when validation failed. The job fails when any at
 Exact-revision readiness for release pull requests is a separate report. See
 [release readiness](release-readiness.md).
 
+## Measure mobile interactions
+
+An opt-in local probe compares mobile interaction performance on the built Dots home and Button
+guide. It serves only the local builds, blocks every other origin and never runs in CI. Build both
+sites first, measure before a change, then measure after it against the saved report.
+
+```sh
+node scripts/measure-mobile-interactions.mjs --output=before.json
+node scripts/measure-mobile-interactions.mjs --baseline=before.json --output=after.json
+```
+
+Each run loads a fresh 390 × 844 touch page in Chromium at 4x CPU slowdown. It reports the opening
+frame intervals and touch scroll intervals (p50, p95, max, frames over 50 ms), the time from a
+tap to an estimated next paint, and the change in JS heap bytes, DOM nodes and listeners after
+garbage collection across repeated taps. Memory reads as unavailable with its reason when Chromium can't
+sample it. Results are medians of three runs. A comparison warns when the two profiles differ.
+
+The probe fails when a build is missing, a page or tap fails, or a run collects too few samples.
+It has no timing budget. Use `--fixture`, `--runs`, `--cycles`, `--cpu-slowdown` and `--json` to
+narrow or repeat a measurement, and `--help` for the limits. Run its tests with
+`node --test scripts/mobile-interactions.test.mjs`.
+
 ## Measure release time
+
+For an incremental local push, select a completed run from `quality ci history --hook pre-push`
+in the checkout that ran it. This mode reads only the retained hook report. It checks whether
+the push passed in under ten minutes, even when the report predates revision tracking.
+
+```bash
+pnpm run report:release-timing --local --push "$push_id"
+```
 
 From the checkout that ran the checks, use the validation start printed by `pnpm run validate`,
 the run ID from `quality ci history --hook pre-push` and the numeric IDs from GitHub Actions.

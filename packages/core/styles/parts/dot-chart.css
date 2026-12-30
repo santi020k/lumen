@@ -107,14 +107,7 @@
 }
 
 @layer lumen.components {
-  .ui-dot-chart__groups {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-dot-chart__groups,
   .ui-dot-chart__legend {
     margin: 0;
     padding: 0;

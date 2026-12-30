@@ -16,18 +16,8 @@
 }
 
 @layer lumen.components {
-  .ui-text-roll__line {
-    display: inline-block;
-  }
-}
-
-@layer lumen.components {
-  .ui-text-roll__word {
-    display: inline-block;
-  }
-}
-
-@layer lumen.components {
+  .ui-text-roll__line,
+  .ui-text-roll__word,
   .ui-text-roll__glyph {
     display: inline-block;
   }
@@ -67,15 +57,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    .ui-text-roll__line {
-      text-shadow: 0 var(--_ui-text-roll-distance) var(--ui-text-roll-color, currentcolor);
-      transition: translate var(--ui-text-roll-duration, 480ms) var(--ui-ease);
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-text-roll__line,
     .ui-text-roll__glyph {
       text-shadow: 0 var(--_ui-text-roll-distance) var(--ui-text-roll-color, currentcolor);
       transition: translate var(--ui-text-roll-duration, 480ms) var(--ui-ease);

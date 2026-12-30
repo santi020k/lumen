@@ -204,18 +204,8 @@
 }
 
 @layer lumen.components {
-  .ui-select-field {
-    min-width: 0;
-  }
-}
-
-@layer lumen.components {
-  .ui-select__control {
-    min-width: 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-select-field,
+  .ui-select__control,
   .ui-select__trigger {
     min-width: 0;
   }

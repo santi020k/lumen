@@ -72,7 +72,7 @@ const shouldShowHeader = variant === 'block' && Boolean(copy || label || languag
 const cueLabel = typeof scrollCue === 'string' ? scrollCue : 'Scroll horizontally to read more'
 const showCue = Boolean(scrollCue) && !wrap
 const hasCode = code !== undefined
-const renderedCode = hasCode ? renderLumenCodeHtml(code, language) : ''
+const renderedCode = variant === 'block' && !highlighted && hasCode ? renderLumenCodeHtml(code, language) : ''
 ---
 
 {variant === 'block' ?

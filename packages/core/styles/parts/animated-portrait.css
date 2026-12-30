@@ -19,27 +19,9 @@
 }
 
 @layer lumen.components {
-  .ui-animated-portrait__glow {
-    pointer-events: none;
-    position: absolute;
-  }
-}
-
-@layer lumen.components {
-  .ui-animated-portrait__orbit {
-    pointer-events: none;
-    position: absolute;
-  }
-}
-
-@layer lumen.components {
-  .ui-animated-portrait__grid {
-    pointer-events: none;
-    position: absolute;
-  }
-}
-
-@layer lumen.components {
+  .ui-animated-portrait__glow,
+  .ui-animated-portrait__orbit,
+  .ui-animated-portrait__grid,
   .ui-animated-portrait__wash {
     pointer-events: none;
     position: absolute;
@@ -221,12 +203,7 @@
 }
 
 @layer lumen.components {
-  .ui-animated-portrait__location {
-    margin: 0.5rem 0 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-animated-portrait__location,
   .ui-animated-portrait__experience {
     margin: 0.5rem 0 0;
   }
@@ -338,38 +315,10 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-animated-portrait {
-      animation: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-animated-portrait__glow {
-      animation: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-animated-portrait__orbit {
-      animation: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-animated-portrait__badge {
-      animation: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-animated-portrait,
+    .ui-animated-portrait__glow,
+    .ui-animated-portrait__orbit,
+    .ui-animated-portrait__badge,
     .ui-animated-portrait__status {
       animation: none;
     }
@@ -385,12 +334,7 @@
 }
 
 @layer lumen.components {
-  .ui-animated-portrait:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
-    animation: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-animated-portrait:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
   .ui-animated-portrait:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
     :is(
       .ui-animated-portrait__glow,

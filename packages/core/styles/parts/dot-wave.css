@@ -67,14 +67,7 @@
 }
 
 @layer lumen.components {
-  .ui-dot-wave__play-icon {
-    width: 1.5rem;
-    height: 1.5rem;
-    grid-area: 1 / 1;
-  }
-}
-
-@layer lumen.components {
+  .ui-dot-wave__play-icon,
   .ui-dot-wave__pause-icon {
     width: 1.5rem;
     height: 1.5rem;
@@ -83,24 +76,14 @@
 }
 
 @layer lumen.components {
-  .ui-dot-wave__play-icon > svg {
-    fill: currentColor;
-  }
-}
-
-@layer lumen.components {
+  .ui-dot-wave__play-icon > svg,
   .ui-dot-wave__pause-icon > svg {
     fill: currentColor;
   }
 }
 
 @layer lumen.components {
-  .ui-dot-wave:not([data-playing="true"]) .ui-dot-wave__pause-icon {
-    visibility: hidden;
-  }
-}
-
-@layer lumen.components {
+  .ui-dot-wave:not([data-playing="true"]) .ui-dot-wave__pause-icon,
   .ui-dot-wave[data-playing="true"] .ui-dot-wave__play-icon {
     visibility: hidden;
   }
@@ -164,22 +147,8 @@
 
 @layer lumen.components {
   @media (scripting: none) {
-    .ui-dot-wave__play {
-      display: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (scripting: none) {
-    .ui-dot-wave__track {
-      display: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (scripting: none) {
+    .ui-dot-wave__play,
+    .ui-dot-wave__track,
     .ui-dot-wave__time {
       display: none;
     }

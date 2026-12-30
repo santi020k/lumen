@@ -679,6 +679,22 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).toContain('@media (prefers-reduced-motion: reduce)')
   })
 
+  it('can render initially hidden code tabs as plain text through the highlighted slot', async () => {
+    const [code, tabs] = await Promise.all([
+      readFile(new URL('./components/Code.astro', packageRoot), 'utf8'),
+      readFile(new URL('./components/CodeTabs.astro', packageRoot), 'utf8')
+    ])
+
+    expect(code).toContain("variant === 'block' && !highlighted && hasCode ? renderLumenCodeHtml")
+    expect(tabs).toContain('highlightInactive = true')
+    expect(tabs).toContain(
+      '!highlightInactive && item.value !== selectedValue ? normalizeLumenCode(item.code) : undefined'
+    )
+    expect(tabs).toContain('code={recoveryLabel === undefined ? plainCode : item.code}')
+    expect(tabs).toContain('<code data-code-plain>{plainCode}</code>')
+    expect(tabs).not.toContain('set:html')
+  })
+
   it('styles native accordion disclosure affordances', async () => {
     const [component, styles] = await Promise.all([
       readFile(new URL('./components/Accordion.astro', packageRoot), 'utf8'),

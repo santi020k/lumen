@@ -178,30 +178,14 @@
 }
 
 @layer lumen.components {
-  .ui-prose.ui-prose--editorial > :where(p, ul, ol, dl, h1, h2, h3, h4, h5, h6) {
-    max-inline-size: var(--ui-prose-measure, 65ch);
-  }
-}
-
-@layer lumen.components {
+  .ui-prose.ui-prose--editorial > :where(p, ul, ol, dl, h1, h2, h3, h4, h5, h6),
   .ui-prose.ui-prose--editorial > :where(section) > :where(p, ul, ol, dl, h1, h2, h3, h4, h5, h6) {
     max-inline-size: var(--ui-prose-measure, 65ch);
   }
 }
 
 @layer lumen.components {
-  .ui-prose.ui-prose--editorial > :where(h2) {
-    margin-block: 2.5rem 1rem;
-    border-block-end: 1px solid hsl(var(--line));
-    padding-block-end: 0.75rem;
-    font-size: var(--ui-text-headline);
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: -0.02em;
-  }
-}
-
-@layer lumen.components {
+  .ui-prose.ui-prose--editorial > :where(h2),
   .ui-prose.ui-prose--editorial > :where(section) > :where(h2) {
     margin-block: 2.5rem 1rem;
     border-block-end: 1px solid hsl(var(--line));
@@ -214,15 +198,7 @@
 }
 
 @layer lumen.components {
-  .ui-prose.ui-prose--editorial > :where(h3) {
-    margin-block: 2rem 0.75rem;
-    font-size: var(--ui-text-title);
-    font-weight: 600;
-    line-height: 1.4;
-  }
-}
-
-@layer lumen.components {
+  .ui-prose.ui-prose--editorial > :where(h3),
   .ui-prose.ui-prose--editorial > :where(section) > :where(h3) {
     margin-block: 2rem 0.75rem;
     font-size: var(--ui-text-title);
@@ -317,12 +293,7 @@
         .ui-qr-code
       )
     )
-    > :where(img:not(.ui-image)) {
-    border-radius: 0;
-  }
-}
-
-@layer lumen.components {
+    > :where(img:not(.ui-image)),
   .ui-prose.ui-prose--editorial
     :where(
       figure:not(

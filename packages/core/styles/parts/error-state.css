@@ -53,14 +53,7 @@
 }
 
 @layer lumen.components {
-  .ui-error-state__graphic {
-    display: grid;
-    color: hsl(var(--ui-error-state-tone));
-    place-items: center;
-  }
-}
-
-@layer lumen.components {
+  .ui-error-state__graphic,
   .ui-error-state > [data-slot="error-state-graphic"] {
     display: grid;
     color: hsl(var(--ui-error-state-tone));
@@ -69,15 +62,7 @@
 }
 
 @layer lumen.components {
-  .ui-error-state__content {
-    display: grid;
-    max-width: 42rem;
-    gap: 0.5rem;
-    justify-items: center;
-  }
-}
-
-@layer lumen.components {
+  .ui-error-state__content,
   .ui-error-state > [data-slot="error-state-content"] {
     display: grid;
     max-width: 42rem;
@@ -87,17 +72,7 @@
 }
 
 @layer lumen.components {
-  .ui-error-state__title {
-    margin: 0;
-    color: hsl(var(--ink));
-    font-size: var(--ui-text-title);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: var(--ui-text-title-leading);
-  }
-}
-
-@layer lumen.components {
+  .ui-error-state__title,
   .ui-error-state [data-slot="error-state-title"] {
     margin: 0;
     color: hsl(var(--ink));
@@ -109,61 +84,25 @@
 }
 
 @layer lumen.components {
-  .ui-error-state__description {
-    margin: 0;
-  }
-}
-
-@layer lumen.components {
-  .ui-error-state__details {
-    margin: 0;
-  }
-}
-
-@layer lumen.components {
-  .ui-error-state__reference {
-    margin: 0;
-  }
-}
-
-@layer lumen.components {
-  .ui-error-state [data-slot="error-state-description"] {
-    margin: 0;
-  }
-}
-
-@layer lumen.components {
-  .ui-error-state [data-slot="error-state-details"] {
-    margin: 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-error-state__description,
+  .ui-error-state__details,
+  .ui-error-state__reference,
+  .ui-error-state [data-slot="error-state-description"],
+  .ui-error-state [data-slot="error-state-details"],
   .ui-error-state [data-slot="error-state-reference"] {
     margin: 0;
   }
 }
 
 @layer lumen.components {
-  .ui-error-state__description {
-    max-width: 60ch;
-  }
-}
-
-@layer lumen.components {
+  .ui-error-state__description,
   .ui-error-state [data-slot="error-state-description"] {
     max-width: 60ch;
   }
 }
 
 @layer lumen.components {
-  .ui-error-state__details {
-    color: hsl(var(--ink-muted));
-    font-size: var(--ui-text-body-sm);
-  }
-}
-
-@layer lumen.components {
+  .ui-error-state__details,
   .ui-error-state [data-slot="error-state-details"] {
     color: hsl(var(--ink-muted));
     font-size: var(--ui-text-body-sm);
@@ -171,13 +110,7 @@
 }
 
 @layer lumen.components {
-  .ui-error-state__reference {
-    color: hsl(var(--ink-muted));
-    font-size: var(--ui-text-caption);
-  }
-}
-
-@layer lumen.components {
+  .ui-error-state__reference,
   .ui-error-state [data-slot="error-state-reference"] {
     color: hsl(var(--ink-muted));
     font-size: var(--ui-text-caption);
@@ -185,14 +118,7 @@
 }
 
 @layer lumen.components {
-  .ui-error-state__reference code {
-    color: hsl(var(--ink-soft));
-    font: inherit;
-    font-family: var(--ui-font-mono);
-  }
-}
-
-@layer lumen.components {
+  .ui-error-state__reference code,
   .ui-error-state [data-slot="error-state-reference"] code {
     color: hsl(var(--ink-soft));
     font: inherit;
@@ -201,16 +127,7 @@
 }
 
 @layer lumen.components {
-  .ui-error-state__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-error-state__actions,
   .ui-error-state > [data-slot="error-state-actions"] {
     display: flex;
     flex-wrap: wrap;
@@ -221,18 +138,7 @@
 }
 
 @layer lumen.components {
-  .ui-error-state__icon {
-    display: grid;
-    width: var(--ui-error-state-icon-size, 6.4rem);
-    aspect-ratio: 1;
-    place-items: center;
-    border-radius: 50%;
-    background: hsl(var(--ui-error-state-tone) / 0.1);
-    font-size: calc(var(--ui-error-state-icon-size, 6.4rem) * 0.5);
-  }
-}
-
-@layer lumen.components {
+  .ui-error-state__icon,
   .ui-error-state [data-slot="error-state-icon"] {
     display: grid;
     width: var(--ui-error-state-icon-size, 6.4rem);
@@ -245,24 +151,14 @@
 }
 
 @layer lumen.components {
-  .ui-error-state__icon svg {
-    stroke-width: 1.5;
-  }
-}
-
-@layer lumen.components {
+  .ui-error-state__icon svg,
   .ui-error-state :where([data-slot="error-state-icon"]) svg {
     stroke-width: 1.5;
   }
 }
 
 @layer lumen.components {
-  .ui-error-state--compact .ui-error-state__icon {
-    --ui-error-state-icon-size: 4rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-error-state--compact .ui-error-state__icon,
   .ui-error-state--compact [data-slot="error-state-icon"] {
     --ui-error-state-icon-size: 4rem;
   }

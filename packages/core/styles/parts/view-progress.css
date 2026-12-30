@@ -286,12 +286,7 @@
 }
 
 @layer lumen.components {
-  [data-ui-motion="reduce"] .ui-view-progress {
-    animation: none;
-  }
-}
-
-@layer lumen.components {
+  [data-ui-motion="reduce"] .ui-view-progress,
   [data-ui-motion="reduce"].ui-view-progress {
     animation: none;
   }

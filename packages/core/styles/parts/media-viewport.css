@@ -239,16 +239,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-transparency: reduce) {
-    .ui-media-viewport [data-ui-media-viewport-status] {
-      background: hsl(var(--surface));
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-transparency: reduce) {
+    .ui-media-viewport [data-ui-media-viewport-status],
     .ui-media-viewport__actions {
       background: hsl(var(--surface));
       -webkit-backdrop-filter: none;

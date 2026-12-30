@@ -16,12 +16,7 @@
 }
 
 @layer lumen.components {
-  .ui-change-summary__heading {
-    margin: 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-change-summary__heading,
   .ui-change-summary__summary {
     margin: 0;
   }

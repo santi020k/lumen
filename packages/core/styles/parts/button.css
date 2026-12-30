@@ -179,20 +179,8 @@
 }
 
 @layer lumen.components {
-  .ui-button:disabled {
-    pointer-events: none;
-    transform: none;
-  }
-}
-
-@layer lumen.components {
-  .ui-button[aria-disabled="true"] {
-    pointer-events: none;
-    transform: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-button:disabled,
+  .ui-button[aria-disabled="true"],
   .ui-button--disabled {
     pointer-events: none;
     transform: none;
@@ -228,17 +216,7 @@
 }
 
 @layer lumen.components {
-  .ui-button--default {
-    background-color: hsl(var(--brand-solid));
-    background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
-    background-origin: border-box;
-    border-color: transparent;
-    color: hsl(var(--on-brand));
-    box-shadow: var(--ui-button-edge), var(--ui-shadow-sm);
-  }
-}
-
-@layer lumen.components {
+  .ui-button--default,
   .ui-button--primary {
     background-color: hsl(var(--brand-solid));
     background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
@@ -250,13 +228,7 @@
 }
 
 @layer lumen.components {
-  .ui-button--default:hover {
-    background-color: hsl(var(--brand-solid));
-    box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
-  }
-}
-
-@layer lumen.components {
+  .ui-button--default:hover,
   .ui-button--primary:hover {
     background-color: hsl(var(--brand-solid));
     box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
@@ -290,37 +262,16 @@
 }
 
 @layer lumen.components {
-  :where([data-ui-form-preset="rounded"]) .ui-button:is(.ui-button--default, .ui-button--secondary) {
-    border-radius: 999px;
-  }
-}
-
-@layer lumen.components {
+  :where([data-ui-form-preset="rounded"]) .ui-button:is(.ui-button--default, .ui-button--secondary),
   .ui-button.ui-button--pill {
     border-radius: 999px;
   }
 }
 
 @layer lumen.components {
-  [data-ui-form-preset="elevated"] .ui-button--default {
-    --_ui-button-accent: hsl(var(--_ui-button-tone, var(--brand)));
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
+  [data-ui-form-preset="elevated"] .ui-button--default,
   :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
-    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success) {
-    --_ui-button-accent: hsl(var(--_ui-button-tone, var(--brand)));
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
   .ui-button:is(.ui-button--soft, .ui-button--dashed, .ui-button--raised) {
     --_ui-button-accent: hsl(var(--_ui-button-tone, var(--brand)));
     max-width: 100%;
@@ -331,18 +282,8 @@
 
 @layer lumen.components {
   :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
-    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success) {
-    color: color-mix(in srgb, var(--_ui-button-accent) 38%, hsl(var(--ink)));
-  }
-}
-
-@layer lumen.components {
-  .ui-button--soft {
-    color: color-mix(in srgb, var(--_ui-button-accent) 38%, hsl(var(--ink)));
-  }
-}
-
-@layer lumen.components {
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
+  .ui-button--soft,
   .ui-button--dashed {
     color: color-mix(in srgb, var(--_ui-button-accent) 38%, hsl(var(--ink)));
   }
@@ -350,13 +291,7 @@
 
 @layer lumen.components {
   :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
-    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success) {
-    background: color-mix(in srgb, var(--_ui-button-accent) 12%, hsl(var(--surface)));
-    border-color: color-mix(in srgb, var(--_ui-button-accent) 24%, hsl(var(--surface)));
-  }
-}
-
-@layer lumen.components {
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
   .ui-button--soft {
     background: color-mix(in srgb, var(--_ui-button-accent) 12%, hsl(var(--surface)));
     border-color: color-mix(in srgb, var(--_ui-button-accent) 24%, hsl(var(--surface)));
@@ -372,19 +307,7 @@
 }
 
 @layer lumen.components {
-  [data-ui-form-preset="elevated"] .ui-button--default {
-    --_ui-button-fill: hsl(var(--_ui-button-tone, var(--brand-solid)));
-    --_ui-button-base: color-mix(in srgb, var(--_ui-button-fill) 70%, black);
-    background: var(--_ui-button-fill);
-    color: hsl(var(--_ui-button-on-tone, var(--on-brand)));
-    box-shadow:
-      var(--ui-button-edge),
-      0 3px 0 var(--_ui-button-base),
-      var(--ui-shadow-sm);
-  }
-}
-
-@layer lumen.components {
+  [data-ui-form-preset="elevated"] .ui-button--default,
   .ui-button.ui-button--raised {
     --_ui-button-fill: hsl(var(--_ui-button-tone, var(--brand-solid)));
     --_ui-button-base: color-mix(in srgb, var(--_ui-button-fill) 70%, black);
@@ -402,14 +325,7 @@
     :is([data-ui-form-preset="soft"], [data-ui-form-preset="rounded"])
       .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(
         :hover:not([aria-disabled="true"], :disabled)
-      ) {
-      background: color-mix(in srgb, var(--_ui-button-accent) 18%, hsl(var(--surface)));
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (hover: hover) {
+      ),
     .ui-button--soft:where(:hover:not([aria-disabled="true"], :disabled)) {
       background: color-mix(in srgb, var(--_ui-button-accent) 18%, hsl(var(--surface)));
     }
@@ -427,17 +343,7 @@
 
 @layer lumen.components {
   @media (hover: hover) {
-    [data-ui-form-preset="elevated"] .ui-button--default:where(:hover:not([aria-disabled="true"], :disabled)) {
-      box-shadow:
-        var(--ui-button-edge),
-        0 3px 0 var(--_ui-button-base),
-        var(--ui-shadow-md);
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (hover: hover) {
+    [data-ui-form-preset="elevated"] .ui-button--default:where(:hover:not([aria-disabled="true"], :disabled)),
     .ui-button.ui-button--raised:where(:hover:not([aria-disabled="true"], :disabled)) {
       box-shadow:
         var(--ui-button-edge),
@@ -456,25 +362,7 @@
 }
 
 @layer lumen.components {
-  .ui-button--wave {
-    --_ui-button-solid: hsl(var(--_ui-button-tone, var(--brand-solid)));
-    --_ui-button-on-solid: hsl(var(--_ui-button-on-tone, var(--on-brand)));
-    --_ui-button-paper: hsl(var(--surface));
-    --_ui-button-on-paper: color-mix(in srgb, hsl(var(--_ui-button-tone, var(--ink))) 55%, hsl(var(--ink)));
-    --_ui-button-clip: var(--_ui-button-rest);
-    isolation: isolate;
-    transition: none;
-    overflow: hidden;
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    border-color: color-mix(in srgb, var(--_ui-button-solid) 36%, hsl(var(--line)));
-    color: var(--_ui-button-label);
-    box-shadow: var(--ui-shadow-sm);
-  }
-}
-
-@layer lumen.components {
+  .ui-button--wave,
   .ui-button--iris {
     --_ui-button-solid: hsl(var(--_ui-button-tone, var(--brand-solid)));
     --_ui-button-on-solid: hsl(var(--_ui-button-on-tone, var(--on-brand)));
@@ -661,23 +549,7 @@
 }
 
 @layer lumen.components {
-  .ui-button--orbit {
-    --_ui-button-spark: var(--ui-button-orbit-color, hsl(var(--_ui-button-tone, var(--chart-series-2, var(--accent)))));
-    --_ui-button-orbit-accent: var(--ui-button-orbit-color, var(--_ui-button-accent));
-    --_ui-button-ring: conic-gradient(
-      from var(--_ui-button-angle, 0deg),
-      var(--_ui-button-orbit-accent),
-      var(--_ui-button-spark) 13%,
-      hsl(var(--line)) 30%,
-      var(--_ui-button-orbit-accent) 50%,
-      var(--_ui-button-spark) 63%,
-      hsl(var(--line)) 80%,
-      var(--_ui-button-orbit-accent)
-    );
-  }
-}
-
-@layer lumen.components {
+  .ui-button--orbit,
   .ui-button--effect-orbit::before {
     --_ui-button-spark: var(--ui-button-orbit-color, hsl(var(--_ui-button-tone, var(--chart-series-2, var(--accent)))));
     --_ui-button-orbit-accent: var(--ui-button-orbit-color, var(--_ui-button-accent));
@@ -738,12 +610,7 @@
 }
 
 @layer lumen.components {
-  .ui-button--shine {
-    isolation: isolate;
-  }
-}
-
-@layer lumen.components {
+  .ui-button--shine,
   .ui-button--effect-shine {
     isolation: isolate;
   }
@@ -779,19 +646,7 @@
 }
 
 @layer lumen.components {
-  .ui-button--launch:where(:not(.ui-button--icon)) > :where(.ui-icon):last-child {
-    --ui-icon-size: 1.85em;
-    overflow: hidden;
-    padding: 0.38em;
-    border-radius: 50%;
-    margin-block: -0.25em;
-    margin-inline-end: -0.4em;
-    background: hsl(var(--surface));
-    box-shadow: 0 1px 3px hsl(var(--ink) / 0.12);
-  }
-}
-
-@layer lumen.components {
+  .ui-button--launch:where(:not(.ui-button--icon)) > :where(.ui-icon):last-child,
   .ui-button--launch:where(:not(.ui-button--icon)) > .ui-button__content > :where(.ui-icon):last-child {
     --ui-icon-size: 1.85em;
     overflow: hidden;
@@ -819,12 +674,7 @@
 }
 
 @layer lumen.components {
-  .ui-button--effect-launch > :where(.ui-icon):last-child {
-    overflow: hidden;
-  }
-}
-
-@layer lumen.components {
+  .ui-button--effect-launch > :where(.ui-icon):last-child,
   .ui-button--effect-launch > .ui-button__content > :where(.ui-icon):last-child {
     overflow: hidden;
   }
@@ -837,12 +687,7 @@
       .ui-button--disabled
     )
     > :where(.ui-icon):last-child
-    > :where(svg) {
-    color: var(--ui-button-launch-color, currentcolor);
-  }
-}
-
-@layer lumen.components {
+    > :where(svg),
   .ui-button:is(.ui-button--launch, .ui-button--effect-launch):not(
       :disabled,
       [aria-disabled="true"],
@@ -857,14 +702,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    .ui-button--orbit:not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)) {
-      animation: var(--_ui-button-orbit, none);
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-button--orbit:not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)),
     .ui-button--effect-orbit:not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *))::before {
       animation: var(--_ui-button-orbit, none);
     }
@@ -904,14 +742,7 @@
         :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
       )
       > :where(.ui-icon):last-child
-      > svg {
-      animation: var(--_ui-button-launch, none);
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      > svg,
     .ui-button:is(.ui-button--launch, .ui-button--effect-launch):not(
         :where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
       )
@@ -925,14 +756,7 @@
 
 @layer lumen.components {
   :is([data-ui-form-preset="default"], [data-ui-form-preset="elevated"])
-    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success) {
-    background: hsl(var(--surface) / 0.76);
-    border-color: hsl(var(--line));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
   .ui-button--outline {
     background: hsl(var(--surface) / 0.76);
     border-color: hsl(var(--line));
@@ -942,13 +766,7 @@
 
 @layer lumen.components {
   :is([data-ui-form-preset="default"], [data-ui-form-preset="elevated"])
-    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(:hover) {
-    border-color: hsl(var(--brand) / 0.48);
-    color: hsl(var(--brand));
-  }
-}
-
-@layer lumen.components {
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(:hover),
   .ui-button--outline:hover {
     border-color: hsl(var(--brand) / 0.48);
     color: hsl(var(--brand));
@@ -956,13 +774,7 @@
 }
 
 @layer lumen.components {
-  [data-ui-form-preset="minimal"] .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success) {
-    background: transparent;
-    color: hsl(var(--ink-soft));
-  }
-}
-
-@layer lumen.components {
+  [data-ui-form-preset="minimal"] .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success),
   .ui-button--ghost {
     background: transparent;
     color: hsl(var(--ink-soft));
@@ -971,13 +783,7 @@
 
 @layer lumen.components {
   [data-ui-form-preset="minimal"]
-    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(:hover) {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
+    .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):where(:hover),
   .ui-button--ghost:hover {
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
@@ -1177,12 +983,7 @@
 }
 
 @layer lumen.components {
-  .ui-app-header__leading > .ui-button--icon {
-    --ui-button-min-height: 2rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-app-header__leading > .ui-button--icon,
   .ui-app-header__leading > lumen-sidebar-trigger > .ui-button--icon {
     --ui-button-min-height: 2rem;
   }
@@ -1220,13 +1021,7 @@
 }
 
 @layer lumen.components {
-  .ui-button[aria-busy="true"] {
-    pointer-events: none;
-    opacity: 0.8;
-  }
-}
-
-@layer lumen.components {
+  .ui-button[aria-busy="true"],
   .ui-button--loading {
     pointer-events: none;
     opacity: 0.8;

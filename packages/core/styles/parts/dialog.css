@@ -29,45 +29,9 @@
 }
 
 @layer lumen.components {
-  .ui-dialog {
-    width: min(100% - 2rem, 34rem);
-    max-width: 34rem;
-    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-    border-radius: var(--ui-radius-lg);
-    background: hsl(var(--surface));
-    color: hsl(var(--ink));
-    box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
-    padding: 1.5rem;
-  }
-}
-
-@layer lumen.components {
-  .ui-alert-dialog {
-    width: min(100% - 2rem, 34rem);
-    max-width: 34rem;
-    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-    border-radius: var(--ui-radius-lg);
-    background: hsl(var(--surface));
-    color: hsl(var(--ink));
-    box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
-    padding: 1.5rem;
-  }
-}
-
-@layer lumen.components {
-  .ui-drawer {
-    width: min(100% - 2rem, 34rem);
-    max-width: 34rem;
-    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-    border-radius: var(--ui-radius-lg);
-    background: hsl(var(--surface));
-    color: hsl(var(--ink));
-    box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
-    padding: 1.5rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog,
+  .ui-alert-dialog,
+  .ui-drawer,
   .ui-sheet {
     width: min(100% - 2rem, 34rem);
     max-width: 34rem;
@@ -81,33 +45,7 @@
 }
 
 @layer lumen.components {
-  .ui-dialog {
-    --_ui-dialog-pad: 1.5rem;
-    --_ui-dialog-radius: calc(var(--ui-radius-lg) * 1.25);
-    position: fixed;
-    z-index: 50;
-    top: 50%;
-    left: 50%;
-    right: auto;
-    max-height: calc(100dvh - 2rem);
-    margin: 0;
-    overflow: auto;
-    border-radius: var(--_ui-dialog-radius);
-    box-shadow:
-      inset 0 1px 0 hsl(0 0% 100% / 0.06),
-      0 0 0 1px hsl(240 16% 8% / 0.04),
-      var(--ui-shadow-sm),
-      var(--ui-shadow-lg);
-    padding: var(--_ui-dialog-pad);
-    overflow-wrap: break-word;
-    overscroll-behavior: contain;
-    scrollbar-color: hsl(var(--line)) transparent;
-    scrollbar-width: thin;
-    transform: translate(-50%, -50%);
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog,
   .ui-alert-dialog {
     --_ui-dialog-pad: 1.5rem;
     --_ui-dialog-radius: calc(var(--ui-radius-lg) * 1.25);
@@ -141,13 +79,7 @@
 }
 
 @layer lumen.components {
-  .ui-dialog:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 3px;
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog:focus-visible,
   .ui-alert-dialog:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 3px;
@@ -156,16 +88,7 @@
 
 @layer lumen.components {
   @media (max-width: 40rem) {
-    .ui-dialog {
-      --_ui-dialog-pad: 1.25rem;
-      width: min(100% - 1.5rem, 34rem);
-      max-height: calc(100dvh - 1.5rem);
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (max-width: 40rem) {
+    .ui-dialog,
     .ui-alert-dialog {
       --_ui-dialog-pad: 1.25rem;
       width: min(100% - 1.5rem, 34rem);
@@ -277,54 +200,17 @@
 }
 
 @layer lumen.components {
-  .ui-dialog > * + * {
-    margin-block-start: 1rem;
-  }
-}
-
-@layer lumen.components {
-  .ui-alert-dialog > * + * {
-    margin-block-start: 1rem;
-  }
-}
-
-@layer lumen.components {
-  .ui-drawer > * + * {
-    margin-block-start: 1rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog > * + *,
+  .ui-alert-dialog > * + *,
+  .ui-drawer > * + *,
   .ui-sheet > * + * {
     margin-block-start: 1rem;
   }
 }
 
 @layer lumen.components {
-  .ui-dialog > :where(h2:first-child, h3:first-child, h4:first-child) {
-    margin-block: 0;
-    color: hsl(var(--ink));
-    font-size: var(--ui-text-title-sm);
-    font-weight: 600;
-    letter-spacing: -0.011em;
-    line-height: var(--ui-text-title-sm-leading, 1.3);
-    text-wrap: balance;
-  }
-}
-
-@layer lumen.components {
-  .ui-drawer > :where(h2:first-child, h3:first-child, h4:first-child) {
-    margin-block: 0;
-    color: hsl(var(--ink));
-    font-size: var(--ui-text-title-sm);
-    font-weight: 600;
-    letter-spacing: -0.011em;
-    line-height: var(--ui-text-title-sm-leading, 1.3);
-    text-wrap: balance;
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog > :where(h2:first-child, h3:first-child, h4:first-child),
+  .ui-drawer > :where(h2:first-child, h3:first-child, h4:first-child),
   .ui-sheet > :where(h2:first-child, h3:first-child, h4:first-child) {
     margin-block: 0;
     color: hsl(var(--ink));
@@ -437,26 +323,8 @@
 }
 
 @layer lumen.components {
-  .ui-dialog > :where(h2:first-child, h3:first-child, h4:first-child) + p {
-    margin-block: 0.5rem 0;
-    color: hsl(var(--ink-soft));
-    font-size: var(--ui-text-body-sm);
-    line-height: 1.55;
-    text-wrap: pretty;
-  }
-}
-
-@layer lumen.components {
-  .ui-drawer > :where(h2:first-child, h3:first-child, h4:first-child) + p {
-    margin-block: 0.5rem 0;
-    color: hsl(var(--ink-soft));
-    font-size: var(--ui-text-body-sm);
-    line-height: 1.55;
-    text-wrap: pretty;
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog > :where(h2:first-child, h3:first-child, h4:first-child) + p,
+  .ui-drawer > :where(h2:first-child, h3:first-child, h4:first-child) + p,
   .ui-sheet > :where(h2:first-child, h3:first-child, h4:first-child) + p {
     margin-block: 0.5rem 0;
     color: hsl(var(--ink-soft));
@@ -467,36 +335,9 @@
 }
 
 @layer lumen.components {
-  .ui-dialog footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-}
-
-@layer lumen.components {
-  .ui-alert-dialog footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-}
-
-@layer lumen.components {
-  .ui-drawer footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.5rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog footer,
+  .ui-alert-dialog footer,
+  .ui-drawer footer,
   .ui-sheet footer {
     display: flex;
     flex-wrap: wrap;
@@ -507,18 +348,8 @@
 }
 
 @layer lumen.components {
-  .ui-dialog > footer {
-    margin-block-start: var(--_ui-dialog-pad, 1.5rem);
-  }
-}
-
-@layer lumen.components {
-  .ui-drawer > footer {
-    margin-block-start: var(--_ui-dialog-pad, 1.5rem);
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog > footer,
+  .ui-drawer > footer,
   .ui-sheet > footer {
     margin-block-start: var(--_ui-dialog-pad, 1.5rem);
   }
@@ -617,12 +448,7 @@
 }
 
 @layer lumen.components {
-  .ui-dialog > [data-slot="dialog-body"] {
-    margin-block-start: 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog > [data-slot="dialog-body"],
   .ui-dialog > [data-slot="dialog-body"] ~ * {
     margin-block-start: 0;
   }
@@ -637,18 +463,7 @@
 }
 
 @layer lumen.components {
-  .ui-dialog-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-    padding-block-start: calc(var(--_ui-dialog-pad, 1.5rem) / 2);
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog-footer,
   .ui-dialog .ui-dialog-footer {
     display: flex;
     flex-wrap: wrap;
@@ -670,17 +485,7 @@
 
 @layer lumen.components {
   @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
-    .ui-dialog-footer {
-      border-block-start-color: transparent;
-      animation: ui-dialog-edge-end linear both;
-      animation-timeline: --ui-dialog-body;
-      animation-range: calc(100% - 0.75rem) 100%;
-    }
-  }
-}
-
-@layer lumen.components {
-  @supports (timeline-scope: --ui-dialog-body) and (animation-timeline: scroll()) {
+    .ui-dialog-footer,
     .ui-dialog .ui-dialog-footer {
       border-block-start-color: transparent;
       animation: ui-dialog-edge-end linear both;
@@ -753,17 +558,7 @@
 }
 
 @layer lumen.components {
-  .ui-dialog {
-    transition:
-      opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
-      var(--ui-spring-move, var(--ui-spring-standard)),
-      overlay var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete,
-      display var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete;
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog,
   .ui-alert-dialog {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
@@ -775,13 +570,7 @@
 }
 
 @layer lumen.components {
-  lumen-dialog.ui-dialog[hidden] {
-    display: none;
-    transition: none;
-  }
-}
-
-@layer lumen.components {
+  lumen-dialog.ui-dialog[hidden],
   lumen-alert-dialog.ui-alert-dialog[hidden] {
     display: none;
     transition: none;
@@ -789,15 +578,7 @@
 }
 
 @layer lumen.components {
-  .ui-dialog:not([open]) {
-    opacity: 0;
-    transform: translate(-50%, calc(-50% + 0.375rem)) scale(0.985);
-    transition-duration: var(--ui-duration);
-    transition-timing-function: var(--ui-ease-accelerate);
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog:not([open]),
   .ui-alert-dialog:not([open]) {
     opacity: 0;
     transform: translate(-50%, calc(-50% + 0.375rem)) scale(0.985);
@@ -808,15 +589,7 @@
 
 @layer lumen.components {
   @starting-style {
-    .ui-dialog[open] {
-      opacity: 0;
-      transform: translate(-50%, calc(-50% + 0.75rem)) scale(0.96);
-    }
-  }
-}
-
-@layer lumen.components {
-  @starting-style {
+    .ui-dialog[open],
     .ui-alert-dialog[open] {
       opacity: 0;
       transform: translate(-50%, calc(-50% + 0.75rem)) scale(0.96);
@@ -1052,24 +825,9 @@
 }
 
 @layer lumen.components {
-  .ui-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
-    transition: none;
-  }
-}
-
-@layer lumen.components {
-  .ui-alert-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
-    transition: none;
-  }
-}
-
-@layer lumen.components {
-  .ui-drawer:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
-    transition: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-alert-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-drawer:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
   .ui-sheet:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
     transition: none;
   }
@@ -1100,12 +858,7 @@
 }
 
 @layer lumen.components {
-  .ui-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::before {
-    animation: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::before,
   .ui-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) [data-dialog-icon] {
     animation: none;
   }

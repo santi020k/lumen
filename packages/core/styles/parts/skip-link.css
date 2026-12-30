@@ -27,13 +27,7 @@
 }
 
 @layer lumen.components {
-  .ui-skip-link:where([class="ui-skip-link"]) {
-    /* biome-ignore lint/complexity/noImportantStyles: the text must stay readable under unlayered consumer link colors */
-    color: var(--ui-skip-link-color, hsl(var(--canvas))) !important;
-  }
-}
-
-@layer lumen.components {
+  .ui-skip-link:where([class="ui-skip-link"]),
   .ui-skip-link:where([class="ui-skip-link"]) > a {
     /* biome-ignore lint/complexity/noImportantStyles: the text must stay readable under unlayered consumer link colors */
     color: var(--ui-skip-link-color, hsl(var(--canvas))) !important;
@@ -41,12 +35,7 @@
 }
 
 @layer lumen.components {
-  .ui-skip-link:focus {
-    transform: translateY(0);
-  }
-}
-
-@layer lumen.components {
+  .ui-skip-link:focus,
   .ui-skip-link:focus-within {
     transform: translateY(0);
   }

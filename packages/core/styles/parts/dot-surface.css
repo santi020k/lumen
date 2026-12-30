@@ -78,14 +78,7 @@
 }
 
 @layer lumen.components {
-  .ui-dot-surface:not([data-status="ready"]) > .ui-dot-surface__content {
-    visibility: hidden;
-    opacity: 0;
-    transition: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-dot-surface:not([data-status="ready"]) > .ui-dot-surface__content,
   .ui-dot-surface[data-dots="live"] > .ui-dot-surface__content {
     visibility: hidden;
     opacity: 0;

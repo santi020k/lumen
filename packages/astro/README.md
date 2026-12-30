@@ -843,6 +843,11 @@ Use `CodeTabs` for related install commands, language variants, or configuration
 item supplies a stable value, visible label, code string, and optional language. A shared
 `storageKey` keeps matching instances synchronized and remembers the reader's selection.
 
+For long examples, set `highlightInactive={false}` to send initially hidden panels as plain
+text. The first panel selected on the server still has syntax highlighting. Other panels
+keep their copy buttons and expose `code[data-code-plain]` inside the block with
+`data-language`. The docs use these markers to highlight a panel when it opens.
+
 ```astro
 ---
 import { CodeTabs } from '@santi020k/lumen-astro'

@@ -4,6 +4,8 @@
 
 ### Minor Changes
 
+- Send initially hidden CodeTabs examples as plain text with `highlightInactive={false}`. The default keeps syntax highlighting in every panel.
+
 - Customize Button motion timing, direction and colors with CSS variables and preview combinations in the docs mixer.
 
 - Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.

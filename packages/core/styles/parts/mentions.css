@@ -91,12 +91,7 @@
 }
 
 @layer lumen.components {
-  .ui-mentions__option:hover {
-    background: hsl(var(--surface-muted));
-  }
-}
-
-@layer lumen.components {
+  .ui-mentions__option:hover,
   .ui-mentions__option[data-active="true"] {
     background: hsl(var(--surface-muted));
   }

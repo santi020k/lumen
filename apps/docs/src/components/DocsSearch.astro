@@ -1,6 +1,7 @@
 ---
 import { DotShape, Icon, SearchDialog } from '@santi020k/lumen-astro'
 
+import DeferredDots from './DeferredDots.astro'
 import DotSearchMark from './DotSearchMark.astro'
 
 interface Props {
@@ -46,10 +47,12 @@ const {
   <Icon class="docs-search__icon" decorative name="search" size="sm" slot="prefix" />
   <Icon decorative name="x" size="sm" slot="clear" />
   <Fragment slot="empty">
-    <DotSearchMark />
-    <DotShape data-search-preview count={540} interactive={false} hidden aria-hidden="true">
-      <svg viewBox="0 0 100 60" aria-hidden="true"><path d="M10 30H90" fill="none" stroke="currentColor" stroke-width="3" /></svg>
-    </DotShape>
+    <DeferredDots margin="0px"><DotSearchMark /></DeferredDots>
+    <template data-search-art>
+      <DotShape data-search-preview count={540} interactive={false} hidden aria-hidden="true">
+        <svg viewBox="0 0 100 60" aria-hidden="true"><path d="M10 30H90" fill="none" stroke="currentColor" stroke-width="3" /></svg>
+      </DotShape>
+    </template>
   </Fragment>
 </SearchDialog>
 

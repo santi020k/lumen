@@ -42,12 +42,7 @@
 }
 
 @layer lumen.components {
-  .ui-checkbox-group[aria-invalid="true"] {
-    color: hsl(var(--danger));
-  }
-}
-
-@layer lumen.components {
+  .ui-checkbox-group[aria-invalid="true"],
   .ui-checkbox-group[data-invalid="true"] {
     color: hsl(var(--danger));
   }

@@ -16,6 +16,48 @@ const expectNoOverflow = async (page: Page): Promise<void> => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
 }
 
+test('a slow navigation announces loading only while waiting for the next page', async ({ page }) => {
+  await page.goto('/docs/components/button')
+  const indicator = page.locator('.docs-loading')
+  await expect(indicator.locator('[data-slot="dot-status"]')).toHaveCount(0)
+  let release = (): void => undefined
+  const waiting = new Promise<void>(resolve => {
+    release = resolve
+  })
+  await page.route('**/docs/components/card', async route => {
+    await waiting
+    await route.continue()
+  })
+  try {
+    await page
+      .locator('a[href="/docs/components/card"]')
+      .first()
+      .evaluate((link: HTMLAnchorElement) => { link.click(); })
+    await expect(indicator.getByRole('status')).toHaveText('Loading page')
+  } finally {
+    release()
+  }
+  await expect(page).toHaveURL(/\/docs\/components\/card\/?$/u)
+  await expect(indicator).toBeHidden()
+})
+
+test('keyboard selection highlights the inactive example without changing its source', async ({ page }) => {
+  await page.goto('/docs/components/button')
+  const example = page.locator('[data-framework-example="code-button"]')
+  const tabs = example.getByRole('tablist', { name: 'Framework', exact: true })
+  const source = example.locator('.framework-example__code-tabs [role="tabpanel"]').nth(1).locator('pre code')
+  await expect(source).toHaveAttribute('data-code-plain', '')
+  const plain = await source.textContent()
+  await tabs.getByRole('tab', { name: 'Astro', exact: true }).press('ArrowRight')
+  await expect(tabs.getByRole('tab', { name: 'React', exact: true })).toBeFocused()
+  await expect(source.locator('span').first()).toBeAttached()
+  expect(await source.textContent()).toBe(plain)
+  await page.reload()
+  await expect(tabs.getByRole('tab', { name: 'React', exact: true })).toHaveAttribute('aria-selected', 'true')
+  await expect(source.locator('span').first()).toBeAttached()
+  expect(await source.textContent()).toBe(plain)
+})
+
 test('reading progress stays continuous in the Dots theme', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('lumen-theme', 'dots-dark')

@@ -163,12 +163,7 @@
 }
 
 @layer lumen.components {
-  .ui-phone-input[data-disabled] select {
-    cursor: default;
-  }
-}
-
-@layer lumen.components {
+  .ui-phone-input[data-disabled] select,
   .ui-phone-input[data-readonly] select {
     cursor: default;
   }

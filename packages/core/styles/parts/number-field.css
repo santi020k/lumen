@@ -23,12 +23,7 @@
 }
 
 @layer lumen.components {
-  .ui-number-field__stepper > .ui-number-field {
-    grid-area: 1 / 1;
-  }
-}
-
-@layer lumen.components {
+  .ui-number-field__stepper > .ui-number-field,
   .ui-number-field__stepper > button[type="button"] {
     grid-area: 1 / 1;
   }
@@ -102,16 +97,7 @@
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
     @container ui-label-placement (min-width: 13rem) {
-      .ui-field > .ui-number-field__stepper {
-        grid-area: 1 / 1;
-      }
-    }
-  }
-}
-
-@layer lumen.components {
-  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-number-field__stepper,
       .ui-field > lumen-number-field > .ui-number-field__stepper {
         grid-area: 1 / 1;
       }
@@ -122,17 +108,7 @@
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
     @container ui-label-placement (min-width: 13rem) {
-      .ui-field > .ui-number-field__stepper > .ui-number-field {
-        height: var(--_ui-field-inside-height);
-        padding-block: 1.45rem 0.35rem;
-      }
-    }
-  }
-}
-
-@layer lumen.components {
-  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-number-field__stepper > .ui-number-field,
       .ui-field > lumen-number-field > .ui-number-field__stepper > .ui-number-field {
         height: var(--_ui-field-inside-height);
         padding-block: 1.45rem 0.35rem;

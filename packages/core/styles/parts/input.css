@@ -646,28 +646,8 @@
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
     @container ui-label-placement (min-width: 13rem) {
-      .ui-field > .ui-combobox > .ui-input {
-        height: var(--_ui-field-inside-height);
-        padding-block: 1.45rem 0.35rem;
-      }
-    }
-  }
-}
-
-@layer lumen.components {
-  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    @container ui-label-placement (min-width: 13rem) {
-      .ui-field > .ui-password-field__control > .ui-input {
-        height: var(--_ui-field-inside-height);
-        padding-block: 1.45rem 0.35rem;
-      }
-    }
-  }
-}
-
-@layer lumen.components {
-  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-combobox > .ui-input,
+      .ui-field > .ui-password-field__control > .ui-input,
       .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable) .ui-input {
         height: var(--_ui-field-inside-height);
         padding-block: 1.45rem 0.35rem;

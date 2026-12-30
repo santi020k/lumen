@@ -90,6 +90,81 @@ export const selectorFamilies = selector => {
 
 const wrapRule = (text, ancestors) => ancestors.reduceRight((body, header) => `${header} {\n${body}\n}`, text)
 
+// Pseudo-classes and pseudo-elements every supported browser parses. One unknown pseudo drops a whole
+// selector list, so a selector using anything else, such as a vendor prefix or :has(), keeps its own rule.
+const compatiblePseudos = new Set(
+  `:active :after :before :checked :default :disabled :empty :enabled :first-child :first-letter :first-line
+   :first-of-type :focus :focus-visible :focus-within :hover :in-range :indeterminate :invalid :is :lang
+   :last-child :last-of-type :link :not :nth-child :nth-last-child :nth-last-of-type :nth-of-type :only-child
+   :only-of-type :optional :out-of-range :placeholder-shown :read-only :read-write :required :root :scope
+   :target :valid :visited :where ::after ::before ::first-letter ::first-line ::marker ::placeholder ::selection`.split(
+    /\s+/u
+  )
+)
+
+/** Whether a selector can share a selector list without risking the rest of the list. */
+const canGroupSelector = selector => {
+  for (let index = 0; index < selector.length; index += 1) {
+    const literalEnd = skipCssLiteral(selector, index)
+
+    if (literalEnd !== index) {
+      index = literalEnd
+
+      continue
+    }
+
+    // Attribute values may contain colons that are not pseudos.
+    if (selector[index] === '[') {
+      index = findCssGroupEnd(selector, index)
+
+      continue
+    }
+
+    // The selector argument in :nth-child(… of S) needs newer browser support.
+    if (
+      selector.slice(index, index + 2).toLowerCase() === 'of' &&
+      /[\s(]/u.test(selector[index - 1] ?? '') &&
+      /\s/u.test(selector[index + 2] ?? '')
+    )
+      return false
+
+    if (selector[index] !== ':') continue
+
+    let end = selector[index + 1] === ':' ? index + 2 : index + 1
+
+    while (end < selector.length && /[\w-]/u.test(selector[end])) end += 1
+
+    if (!compatiblePseudos.has(selector.slice(index, end).toLowerCase())) return false
+
+    // Keep scanning arguments so nested pseudos such as :not(:has(...)) are checked too.
+    index = end - 1
+  }
+
+  return true
+}
+
+/** Write one source rule's selectors for one owner: safe selectors share a list, the rest stand alone. */
+const ownerRules = (selectors, body, ancestors) => {
+  if (selectors.length === 1) return [wrapRule(`${selectors[0]} {${body}}`, ancestors)]
+  const shared = selectors.filter(canGroupSelector)
+  const grouped = new Set(shared)
+  const texts = []
+  let sharedWritten = false
+
+  for (const selector of selectors) {
+    if (!grouped.has(selector)) {
+      texts.push(wrapRule(`${selector} {${body}}`, ancestors))
+    } else if (!sharedWritten) {
+      // The rule's body is the same for every selector, so writing the list once keeps the cascade.
+      texts.push(wrapRule(`${shared.join(',\n')} {${body}}`, ancestors))
+
+      sharedWritten = true
+    }
+  }
+
+  return texts
+}
+
 // Only appearance selectors belong to opt-ins. DeviceFrame's __glass is physical hardware.
 const appearanceEntry = selector => {
   if (selector.includes('[data-lumen-preset="glass"]') || /\.ui-[\w-]+--glass\b/u.test(selector)) return 'effects/glass'
@@ -242,6 +317,8 @@ export const partitionComponentCss = sources => {
 
   const addSelectors = (header, body, ancestors) => {
     const optionalSelectors = new Map()
+    const foundationSelectors = []
+    const componentSelectors = []
 
     for (const selector of splitCssSelectors(header)) {
       const entry = appearanceEntry(selector)
@@ -259,7 +336,7 @@ export const partitionComponentCss = sources => {
       const families = selectorFamilies(selector)
 
       if (!families.length) {
-        foundation.push(wrapRule(`${selector} {${body}}`, ancestors))
+        foundationSelectors.push(selector)
 
         continue
       }
@@ -268,8 +345,13 @@ export const partitionComponentCss = sources => {
 
       for (const family of families.slice(1)) parents.set(representative(family), representative(families[0]))
 
-      rules.push({ families, text: wrapRule(`${selector} {${body}}`, ancestors) })
+      componentSelectors.push({ families, selector })
     }
+
+    if (foundationSelectors.length) foundation.push(...ownerRules(foundationSelectors, body, ancestors))
+
+    // Owners are known only after every rule has merged its families, so group them when writing parts.
+    if (componentSelectors.length) rules.push({ ancestors, body, selectors: componentSelectors })
 
     for (const [entry, selectors] of optionalSelectors) {
       appearances[entry].push(wrapRule(`${selectors.join(',\n')} {${body}}`, ancestors))
@@ -342,13 +424,34 @@ export const partitionComponentCss = sources => {
 
   const parts = new Map()
 
-  for (const rule of rules) {
-    const owner = representative(rule.families[0])
+  const addToPart = (owner, texts) => {
     const previous = parts.get(owner) ?? []
 
-    previous.push(rule.text)
+    previous.push(...texts)
 
     parts.set(owner, previous)
+  }
+
+  for (const rule of rules) {
+    if (rule.text) {
+      addToPart(representative(rule.families[0]), [rule.text])
+
+      continue
+    }
+
+    // Selectors of one source rule are adjacent in each part, so one list per owner keeps the cascade.
+    const owners = Map.groupBy(rule.selectors, ({ families }) => representative(families[0]))
+
+    for (const [owner, entries] of owners) {
+      addToPart(
+        owner,
+        ownerRules(
+          entries.map(entry => entry.selector),
+          rule.body,
+          rule.ancestors
+        )
+      )
+    }
   }
 
   // Resolve aliases after collecting all selectors, without changing the order of component parts.

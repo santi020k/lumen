@@ -69,15 +69,7 @@
 }
 
 @layer lumen.components {
-  .ui-speed-dial__icon::before {
-    content: "";
-    position: absolute;
-    background: currentColor;
-    border-radius: 2px;
-  }
-}
-
-@layer lumen.components {
+  .ui-speed-dial__icon::before,
   .ui-speed-dial__icon::after {
     content: "";
     position: absolute;
@@ -178,26 +170,8 @@
 }
 
 @layer lumen.components {
-  .ui-speed-dial[data-state="open"] .ui-speed-dial__actions {
-    opacity: 1;
-    pointer-events: auto;
-    transform: scale(1);
-    visibility: visible;
-    transition-delay: 0s;
-  }
-}
-
-@layer lumen.components {
-  .ui-speed-dial:not([data-ui-bound="true"]):hover .ui-speed-dial__actions {
-    opacity: 1;
-    pointer-events: auto;
-    transform: scale(1);
-    visibility: visible;
-    transition-delay: 0s;
-  }
-}
-
-@layer lumen.components {
+  .ui-speed-dial[data-state="open"] .ui-speed-dial__actions,
+  .ui-speed-dial:not([data-ui-bound="true"]):hover .ui-speed-dial__actions,
   .ui-speed-dial:not([data-ui-bound="true"]):focus-within .ui-speed-dial__actions {
     opacity: 1;
     pointer-events: auto;
@@ -209,30 +183,9 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-speed-dial__trigger {
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-speed-dial__icon {
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-speed-dial__actions {
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-speed-dial__trigger,
+    .ui-speed-dial__icon,
+    .ui-speed-dial__actions,
     .ui-speed-dial__actions li {
       transition: none;
     }
@@ -278,13 +231,7 @@
 }
 
 @layer lumen.components {
-  .ui-speed-dial__trigger:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 3px;
-  }
-}
-
-@layer lumen.components {
+  .ui-speed-dial__trigger:focus-visible,
   .ui-speed-dial__action:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 3px;
@@ -327,20 +274,8 @@
 }
 
 @layer lumen.components {
-  .ui-speed-dial[data-state="open"] .ui-speed-dial__actions li {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@layer lumen.components {
-  .ui-speed-dial:not([data-ui-bound="true"]):hover .ui-speed-dial__actions li {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@layer lumen.components {
+  .ui-speed-dial[data-state="open"] .ui-speed-dial__actions li,
+  .ui-speed-dial:not([data-ui-bound="true"]):hover .ui-speed-dial__actions li,
   .ui-speed-dial:not([data-ui-bound="true"]):focus-within .ui-speed-dial__actions li {
     opacity: 1;
     transform: translateY(0) scale(1);

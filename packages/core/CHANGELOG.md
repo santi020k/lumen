@@ -56,6 +56,8 @@
 
 ### Patch Changes
 
+- Reduce repeated declarations in shared stylesheets by grouping compatible selectors within each component.
+
 - Reuse number formatting settings when pasting currency and decimal values into a grid.
 
 - Honor reduced motion on a scene or its parents and omit filters that cannot be restored from a link.

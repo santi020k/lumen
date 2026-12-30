@@ -143,6 +143,12 @@ Route JavaScript limits and the 45-module ceiling are unchanged. The forms route
 loads the separate field description controller alongside validation, so standalone
 fields can associate hints and errors without loading form submission code.
 
+Grouping selectors that share a source rule and a component reduced the Code fixture from
+11,184 to 11,085 gzip bytes and Calendar from 7,928 to 7,886. Dialog fell to 17,819 bytes,
+still 4,500 above 7.1. Static and Static runtime stayed at 11,422 and 11,533 bytes. The
+comparison used the same six fixtures before and after grouping on top of `96f4fc9ad`.
+All six fit the existing 7.2 limits.
+
 ## December 26, 2026 Astro route delivery
 
 The same six cold Chromium fixtures ran against the installed 7.0.0 Astro and Core packages and

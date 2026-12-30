@@ -25,14 +25,7 @@
 }
 
 @layer lumen.components {
-  .ui-page-header__leading {
-    display: grid;
-    flex: none;
-    place-items: center;
-  }
-}
-
-@layer lumen.components {
+  .ui-page-header__leading,
   .ui-page-header > [data-slot="page-header-leading"] {
     display: grid;
     flex: none;
@@ -41,15 +34,7 @@
 }
 
 @layer lumen.components {
-  .ui-page-header__content {
-    display: grid;
-    min-width: 0;
-    flex: 1 1 0;
-    align-content: start;
-  }
-}
-
-@layer lumen.components {
+  .ui-page-header__content,
   .ui-page-header > [data-slot="page-header-content"] {
     display: grid;
     min-width: 0;
@@ -59,53 +44,18 @@
 }
 
 @layer lumen.components {
-  .ui-page-header__content {
-    gap: 0.5rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-page-header__content,
   .ui-page-header > [data-slot="page-header-content"] {
     gap: 0.5rem;
   }
 }
 
 @layer lumen.components {
-  .ui-page-header__eyebrow {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
-  .ui-page-header__title {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
-  .ui-page-header__description {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
-  .ui-page-header [data-slot="page-header-eyebrow"] {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
-  .ui-page-header [data-slot="page-header-title"] {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
+  .ui-page-header__eyebrow,
+  .ui-page-header__title,
+  .ui-page-header__description,
+  .ui-page-header [data-slot="page-header-eyebrow"],
+  .ui-page-header [data-slot="page-header-title"],
   .ui-page-header [data-slot="page-header-description"] {
     margin: 0;
     overflow-wrap: anywhere;
@@ -113,14 +63,7 @@
 }
 
 @layer lumen.components {
-  .ui-page-header__title {
-    color: hsl(var(--ink));
-    font-weight: var(--ui-heading-weight, 700);
-    text-wrap: balance;
-  }
-}
-
-@layer lumen.components {
+  .ui-page-header__title,
   .ui-page-header [data-slot="page-header-title"] {
     color: hsl(var(--ink));
     font-weight: var(--ui-heading-weight, 700);
@@ -129,14 +72,7 @@
 }
 
 @layer lumen.components {
-  .ui-page-header__title {
-    font-size: var(--ui-text-headline);
-    letter-spacing: var(--ui-heading-tracking, -0.02em);
-    line-height: var(--ui-text-headline-leading);
-  }
-}
-
-@layer lumen.components {
+  .ui-page-header__title,
   .ui-page-header [data-slot="page-header-title"] {
     font-size: var(--ui-text-headline);
     letter-spacing: var(--ui-heading-tracking, -0.02em);
@@ -145,13 +81,7 @@
 }
 
 @layer lumen.components {
-  .ui-page-header__description {
-    max-width: 65ch;
-    text-wrap: pretty;
-  }
-}
-
-@layer lumen.components {
+  .ui-page-header__description,
   .ui-page-header [data-slot="page-header-description"] {
     max-width: 65ch;
     text-wrap: pretty;
@@ -159,13 +89,7 @@
 }
 
 @layer lumen.components {
-  .ui-page-header__description {
-    font-size: var(--ui-text-body);
-    line-height: var(--ui-text-body-leading);
-  }
-}
-
-@layer lumen.components {
+  .ui-page-header__description,
   .ui-page-header [data-slot="page-header-description"] {
     font-size: var(--ui-text-body);
     line-height: var(--ui-text-body-leading);
@@ -173,17 +97,7 @@
 }
 
 @layer lumen.components {
-  .ui-page-header__actions {
-    display: flex;
-    min-width: 0;
-    flex: 1 0 100%;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-page-header__actions,
   .ui-page-header > [data-slot="page-header-actions"] {
     display: flex;
     min-width: 0;
@@ -195,14 +109,7 @@
 }
 
 @layer lumen.components {
-  .ui-page-header__actions > :is(.ui-button, .ui-button-link) {
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
+  .ui-page-header__actions > :is(.ui-button, .ui-button-link),
   .ui-page-header > [data-slot="page-header-actions"] > :is(.ui-button, .ui-button-link) {
     max-width: 100%;
     white-space: normal;
@@ -211,13 +118,7 @@
 }
 
 @layer lumen.components {
-  .ui-page-header__body {
-    min-width: 0;
-    flex: 1 0 100%;
-  }
-}
-
-@layer lumen.components {
+  .ui-page-header__body,
   .ui-page-header > [data-slot="page-header-body"] {
     min-width: 0;
     flex: 1 0 100%;
@@ -226,17 +127,7 @@
 
 @layer lumen.components {
   @container ui-page-header (min-width: 40rem) {
-    .ui-page-header__actions {
-      max-width: 50%;
-      flex: 0 1 auto;
-      justify-content: flex-end;
-      margin-inline-start: auto;
-    }
-  }
-}
-
-@layer lumen.components {
-  @container ui-page-header (min-width: 40rem) {
+    .ui-page-header__actions,
     .ui-page-header > [data-slot="page-header-actions"] {
       max-width: 50%;
       flex: 0 1 auto;

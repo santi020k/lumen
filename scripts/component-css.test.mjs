@@ -71,6 +71,93 @@ test('splitting grouped selectors keeps each component cascade in canonical orde
   assert(button.indexOf('color:red') < button.indexOf('color:blue'))
 })
 
+test('selectors from one rule share a list per owner without merging distinct rules', () => {
+  const { parts } = partitionComponentCss([
+    `@layer lumen.components {
+    .ui-button, .ui-calendar, .ui-button__icon { color: red; }
+    .ui-button { color: red; }
+    .ui-button__icon { color: blue; }
+  }`
+  ])
+  const button = styleRules(parts.get('button'))
+
+  // The duplicated body is written once per owner, so it doesn't repeat per selector.
+  assert.deepEqual(
+    button.map(rule => rule.selectors),
+    [['.ui-button', '.ui-button__icon'], ['.ui-button'], ['.ui-button__icon']]
+  )
+
+  assert.match(parts.get('button'), /^@layer lumen\.components \{/u)
+
+  assert.deepEqual(
+    styleRules(parts.get('calendar')).map(rule => rule.selectors),
+    [['.ui-calendar']]
+  )
+})
+
+test('selector lists follow owners merged by later rules', () => {
+  const { parts } = partitionComponentCss(['.ui-alpha, .ui-beta { color: red; } .ui-alpha.ui-beta { color: blue; }'])
+
+  assert.equal(parts.has('beta'), false)
+
+  assert.deepEqual(
+    styleRules(parts.get('alpha')).map(rule => rule.selectors),
+    [['.ui-alpha', '.ui-beta'], ['.ui-alpha.ui-beta']]
+  )
+})
+
+test('compatibility-sensitive selectors keep their own rule so a browser cannot drop the list', () => {
+  const isolated = [
+    '.ui-range::-webkit-slider-thumb',
+    '.ui-range::-moz-range-thumb',
+    '.ui-range:has(> input:disabled)',
+    '.ui-range__track:not(:has(> span))',
+    '.ui-range:user-invalid',
+    '.ui-range__mark:nth-child(1 of .ui-range__mark--major)',
+    'lumen-range::part(thumb)'
+  ]
+  const grouped = [
+    '.ui-range',
+    '.ui-range:hover:not(:disabled)',
+    '.ui-range__track:focus-visible::before',
+    '.ui-range__mark:nth-child(2n + 1)',
+    '.ui-range[data-label="a:has(b), c::-moz-x"]',
+    '.ui-range.md\\:wide'
+  ]
+  const selectors = [grouped[0], isolated[0], ...grouped.slice(1, 3), ...isolated.slice(1), ...grouped.slice(3)]
+  const { parts } = partitionComponentCss([`${selectors.join(',\n')} { color: red; }`])
+
+  // The shared list takes the first safe selector's place; isolated selectors keep their source order.
+  assert.deepEqual(
+    styleRules(parts.get('range')).map(rule => rule.selectors),
+    [grouped, ...isolated.map(selector => [selector])]
+  )
+})
+
+test('foundation selectors from one rule share a list and keep risky selectors apart', () => {
+  const { foundation } = partitionComponentCss([
+    '@media print { .demo, html::-webkit-scrollbar, .other > p { color: red; } } .demo { color: red; }'
+  ])
+
+  assert.deepEqual(
+    styleRules(foundation).map(rule => rule.selectors),
+    [['.demo', '.other > p'], ['html::-webkit-scrollbar'], ['.demo']]
+  )
+
+  assert.equal(readCssNodes(foundation).filter(node => node.header === '@media print').length, 2)
+})
+
+test('selector grouping scans adversarial selectors in linear time', () => {
+  const long = `.ui-button${':hover'.repeat(50_000)}`
+  const nested = `.ui-button${':not('.repeat(5_000)}.x${')'.repeat(5_000)}`
+  const { parts } = partitionComponentCss([`${long}, ${nested}, .ui-button:-moz-focusring { color: red; }`])
+
+  assert.deepEqual(
+    styleRules(parts.get('button')).map(rule => rule.selectors.length),
+    [2, 1]
+  )
+})
+
 test('appearance scopes keep their lower boundary without absorbing neutral scopes', () => {
   const start = '[data-theme="santi020k-light"]'
 
@@ -1185,7 +1272,7 @@ test('compound dialogs reset child spacing without a page-wide :has() subject', 
 
     assert.doesNotMatch(css, /:has\(> \[data-slot="dialog-body"\]\) > \* \+ \*/u)
 
-    // The part generator splits selector lists into one rule per selector.
+    // The part generator may keep a selector list together when one owner takes every selector.
     assert.match(css, /\.ui-dialog > \[data-slot="dialog-body"\][,\s{]/u)
 
     assert.match(css, /\.ui-dialog > \[data-slot="dialog-body"\] ~ \* \{/u)

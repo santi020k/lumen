@@ -92,14 +92,7 @@
 
 @layer lumen.components {
   @media (scripting: none) {
-    .ui-dot-veil[data-state="closed"]:not([data-dots]) > .ui-dot-veil__frame::before {
-      display: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (scripting: none) {
+    .ui-dot-veil[data-state="closed"]:not([data-dots]) > .ui-dot-veil__frame::before,
     .ui-dot-veil > .ui-dot-veil__toggle {
       display: none;
     }
@@ -133,14 +126,7 @@
 
 @layer lumen.components {
   @media print {
-    .ui-dot-veil__frame > canvas {
-      display: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media print {
+    .ui-dot-veil__frame > canvas,
     .ui-dot-veil__toggle {
       display: none;
     }

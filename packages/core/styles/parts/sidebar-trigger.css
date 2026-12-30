@@ -41,19 +41,7 @@
 }
 
 @layer lumen.components {
-  .ui-sidebar-trigger__icon::before {
-    position: absolute;
-    inset-inline-start: 0;
-    display: block;
-    width: 1.125rem;
-    height: 2px;
-    border-radius: 999px;
-    background: currentColor;
-    content: "";
-  }
-}
-
-@layer lumen.components {
+  .ui-sidebar-trigger__icon::before,
   .ui-sidebar-trigger__icon::after {
     position: absolute;
     inset-inline-start: 0;
@@ -98,24 +86,8 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-sidebar-trigger__icon {
-      forced-color-adjust: none;
-      background: ButtonText;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
-    .ui-sidebar-trigger__icon::before {
-      forced-color-adjust: none;
-      background: ButtonText;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+    .ui-sidebar-trigger__icon,
+    .ui-sidebar-trigger__icon::before,
     .ui-sidebar-trigger__icon::after {
       forced-color-adjust: none;
       background: ButtonText;

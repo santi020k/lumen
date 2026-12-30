@@ -30,15 +30,7 @@
 }
 
 @layer lumen.components {
-  .ui-form-section > [data-slot="form-section-header"] {
-    display: grid;
-    min-inline-size: 0;
-    align-content: start;
-    grid-column: 1 / -1;
-  }
-}
-
-@layer lumen.components {
+  .ui-form-section > [data-slot="form-section-header"],
   .ui-form-section > [data-slot="form-section-fields"] {
     display: grid;
     min-inline-size: 0;
@@ -60,13 +52,7 @@
 }
 
 @layer lumen.components {
-  .ui-form-section [data-slot="form-section-title"] {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
+  .ui-form-section [data-slot="form-section-title"],
   .ui-form-section [data-slot="form-section-description"] {
     margin: 0;
     overflow-wrap: anywhere;

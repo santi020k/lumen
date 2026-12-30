@@ -90,12 +90,7 @@
 }
 
 @layer lumen.components {
-  .ui-thread[data-paused] .ui-thread__signal {
-    display: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-thread[data-paused] .ui-thread__signal,
   [data-ui-motion="reduce"] .ui-thread .ui-thread__signal {
     display: none;
   }

@@ -439,17 +439,7 @@
 @layer lumen.components {
   @media (forced-colors: active) {
     :where(.ui-rich-text-editor)
-      :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is([aria-pressed="true"], [data-state="on"]) {
-      forced-color-adjust: none;
-      border-color: Highlight;
-      background: Highlight;
-      color: HighlightText;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+      :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is([aria-pressed="true"], [data-state="on"]),
     :where(.ui-rich-text-editor)
       :is(.ui-button, .ui-toggle, [data-ui-editor-command]:not(select)):is(
         [aria-pressed="true"],

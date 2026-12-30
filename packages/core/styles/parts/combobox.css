@@ -8,13 +8,7 @@
 }
 
 @layer lumen.components {
-  .ui-combobox__list {
-    box-sizing: border-box;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
+  .ui-combobox__list,
   .ui-combobox__empty {
     box-sizing: border-box;
     overflow-wrap: anywhere;
@@ -22,13 +16,7 @@
 }
 
 @layer lumen.components {
-  .ui-combobox__list[popover] {
-    width: var(--ui-floating-trigger-width, 100%);
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
+  .ui-combobox__list[popover],
   .ui-combobox__empty[popover] {
     width: var(--ui-floating-trigger-width, 100%);
     color: hsl(var(--ink));

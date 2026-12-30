@@ -5,6 +5,10 @@
 //
 //   node scripts/release-timing.mjs --push run-<digits>[-<digits>] --ci <id> [--ci <id> ...]
 //     [--publish <id> ...] [--validation <start unix ms>] [--retry] [--json]
+//   node scripts/release-timing.mjs --local --push run-<digits>[-<digits>] [--json]
+//
+// --local measures one incremental local push from its retained Quality report alone. It reads
+// no validation record and makes no GitHub request.
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -12,6 +16,7 @@ import { fileURLToPath } from 'node:url'
 export const repository = 'santi020k/lumen'
 export const releaseLimitSeconds = 7200
 export const retryLimitSeconds = 900
+export const localPushLimitSeconds = 600
 // The step in .github/workflows/release.yml that actually publishes npm versions.
 export const publishStep = 'Publish unreleased versions'
 const releasePath = '.github/workflows/release.yml'
@@ -42,10 +47,10 @@ const isObject = value => typeof value === 'object' && value !== null && !Array.
 const nonNegativeInteger = value => Number.isSafeInteger(value) && value >= 0
 
 export function parseArguments(argv) {
-  const options = { ci: [], json: false, publish: [], retry: false }
+  const options = { ci: [], json: false, local: false, publish: [], retry: false }
   for (let index = 0; index < argv.length; index++) {
     const flag = argv[index]
-    if (flag === '--retry' || flag === '--json') {
+    if (flag === '--retry' || flag === '--json' || flag === '--local') {
       if (options[flag.slice(2)]) fail(`${flag} was given twice.`)
       options[flag.slice(2)] = true
       continue
@@ -67,6 +72,16 @@ export function parseArguments(argv) {
     }
   }
   if (!options.push) fail('--push is required.')
+  if (options.local) {
+    const extra = [
+      options.ci.length > 0 && '--ci',
+      options.publish.length > 0 && '--publish',
+      options.validation && '--validation',
+      options.retry && '--retry'
+    ].filter(Boolean)
+    if (extra.length > 0) fail(`A local push is measured from --push alone; omit ${extra.join(', ')}.`)
+    return options
+  }
   if (options.ci.length === 0) fail('At least one --ci run is required.')
   if (options.retry && options.publish.length > 0) fail('A retry is measured through CI; omit --publish.')
   const ids = [...options.ci, ...options.publish]
@@ -203,7 +218,6 @@ export function buildReport({ ci, publish = [], push, retry = false, validation 
   if (failed) state = 'failed'
   else if (pending) state = 'pending'
   else if (missing.length > 0) state = 'partial'
-  const seconds = item => (item.end === undefined ? undefined : (item.end - item.start) / 1000)
   return {
     elapsedSeconds: elapsed,
     head,
@@ -212,25 +226,50 @@ export function buildReport({ ci, publish = [], push, retry = false, validation 
     met: state === 'complete' && elapsed < limit,
     missing,
     mode: retry ? 'retry through CI' : 'release',
-    phases: phases.map(item => ({
-      end: item.end,
-      name: item.name,
-      runs: item.runs.map(run => ({
-        end: run.end,
-        head: run.head,
-        label: run.label,
-        reason: run.reason,
-        seconds: seconds(run),
-        start: run.start,
-        state: run.state
-      })),
-      seconds: seconds(item),
-      start: item.start,
-      state: item.state
-    })),
+    phases: phases.map(summarize),
     publicationHead: publish[0]?.head,
     state,
     through: last.name
+  }
+}
+
+const seconds = item => (item.end === undefined ? undefined : (item.end - item.start) / 1000)
+
+const summarize = item => ({
+  end: item.end,
+  name: item.name,
+  runs: item.runs.map(run => ({
+    end: run.end,
+    head: run.head,
+    label: run.label,
+    reason: run.reason,
+    seconds: seconds(run),
+    start: run.start,
+    state: run.state
+  })),
+  seconds: seconds(item),
+  start: item.start,
+  state: item.state
+})
+
+// An incremental local push is the pre-push hook alone: CI, validation and publication are
+// measured by the release and retry modes instead.
+export function buildLocalReport({ push }) {
+  const item = phase('pre-push', [push])
+  const elapsed = seconds(item)
+  const state = item.state === 'failed' ? 'failed' : 'complete'
+  return {
+    elapsedSeconds: elapsed,
+    head: push.head,
+    limitSeconds: localPushLimitSeconds,
+    // Strictly under the limit, and only for a passing push.
+    met: state === 'complete' && elapsed < localPushLimitSeconds,
+    missing: [],
+    mode: 'incremental local push',
+    phases: [summarize(item)],
+    publicationHead: undefined,
+    state,
+    through: item.name
   }
 }
 
@@ -244,7 +283,7 @@ const clock = seconds => {
 }
 
 export function renderReport(report) {
-  const lines = [`Lumen ${report.mode} timing for ${report.head}`]
+  const lines = [`Lumen ${report.mode} timing for ${report.head ?? 'an unrecorded revision'}`]
   for (const item of report.phases) {
     lines.push(`  ${item.name}: ${clock(item.seconds)} (${item.state})`)
     for (const run of item.runs) {
@@ -257,7 +296,8 @@ export function renderReport(report) {
   if (report.missing.length > 0) lines.push(`  missing: ${report.missing.join(', ')}`)
   const verdict = report.met ? 'met' : 'not met'
   lines.push(`  target under ${report.limitSeconds}s: ${verdict} (${report.state})`)
-  lines.push('  Selected workflow timings only. This is not release authorization.')
+  const scope = report.mode === 'incremental local push' ? 'Local pre-push timing' : 'Selected workflow timings'
+  lines.push(`  ${scope} only. This is not release authorization.`)
   return lines.join('\n')
 }
 
@@ -278,6 +318,8 @@ export function collect(options, { readFile = path => readFileSync(path, 'utf8')
     parseJson(readFile(gitPath(`quality/local-ci/${options.push}.json`)), 'The Quality report'),
     options.push
   )
+  // A local push needs only its retained report, so this mode never calls gh.
+  if (options.local) return buildLocalReport({ push })
   const validation =
     options.validation &&
     readValidation(

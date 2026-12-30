@@ -88,15 +88,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-back-to-top[data-ui-back-to-top-reveal] {
-      transform: none;
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-back-to-top[data-ui-back-to-top-reveal],
     .ui-back-to-top[data-state="hidden"] {
       transform: none;
       transition: none;

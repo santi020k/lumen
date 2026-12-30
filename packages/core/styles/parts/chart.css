@@ -73,18 +73,8 @@
 }
 
 @layer lumen.components {
-  .ui-chart h2 {
-    margin: 0;
-  }
-}
-
-@layer lumen.components {
-  .ui-chart h3 {
-    margin: 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-chart h2,
+  .ui-chart h3,
   .ui-chart p {
     margin: 0;
   }
@@ -208,12 +198,7 @@
 }
 
 @layer lumen.components {
-  .ui-chart > header + .ui-chart__legend {
-    margin-block-start: -0.375rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-chart > header + .ui-chart__legend,
   .ui-chart > header + [data-ui-chart-summary] + .ui-chart__legend {
     margin-block-start: -0.375rem;
   }
@@ -235,20 +220,8 @@
 }
 
 @layer lumen.components {
-  .ui-chart__grid text {
-    fill: hsl(var(--chart-axis));
-    font-size: var(--ui-text-micro);
-  }
-}
-
-@layer lumen.components {
-  .ui-chart__axis-labels text {
-    fill: hsl(var(--chart-axis));
-    font-size: var(--ui-text-micro);
-  }
-}
-
-@layer lumen.components {
+  .ui-chart__grid text,
+  .ui-chart__axis-labels text,
   .ui-chart__annotation text {
     fill: hsl(var(--chart-axis));
     font-size: var(--ui-text-micro);
@@ -322,22 +295,8 @@
 }
 
 @layer lumen.components {
-  .ui-chart__reference {
-    stroke: hsl(var(--ink-muted));
-    stroke-dasharray: 5 5;
-    stroke-width: 1.5;
-  }
-}
-
-@layer lumen.components {
-  .ui-chart__crosshair {
-    stroke: hsl(var(--ink-muted));
-    stroke-dasharray: 5 5;
-    stroke-width: 1.5;
-  }
-}
-
-@layer lumen.components {
+  .ui-chart__reference,
+  .ui-chart__crosshair,
   .ui-chart__annotation line {
     stroke: hsl(var(--ink-muted));
     stroke-dasharray: 5 5;
@@ -452,13 +411,7 @@
 }
 
 @layer lumen.components {
-  .ui-chart__data summary:hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
+  .ui-chart__data summary:hover,
   .ui-chart__data[open] summary {
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
@@ -740,22 +693,8 @@
 
 @layer lumen.components {
   @container (width < 480px) {
-    .ui-chart__grid text {
-      font-size: var(--ui-text-body-sm);
-    }
-  }
-}
-
-@layer lumen.components {
-  @container (width < 480px) {
-    .ui-chart__axis-labels text {
-      font-size: var(--ui-text-body-sm);
-    }
-  }
-}
-
-@layer lumen.components {
-  @container (width < 480px) {
+    .ui-chart__grid text,
+    .ui-chart__axis-labels text,
     .ui-chart__annotation text {
       font-size: var(--ui-text-body-sm);
     }
@@ -791,17 +730,7 @@
 }
 
 @layer lumen.components {
-  .ui-line-chart .ui-chart__legend li > span {
-    width: 0.875rem;
-    height: 0.5rem;
-    border-radius: 0;
-    background:
-      radial-gradient(circle, var(--ui-chart-color) 0 0.15625rem, transparent calc(0.15625rem + 0.5px)),
-      linear-gradient(var(--ui-chart-color), var(--ui-chart-color)) center / 100% 0.125rem no-repeat;
-  }
-}
-
-@layer lumen.components {
+  .ui-line-chart .ui-chart__legend li > span,
   .ui-line-chart .ui-chart__legend button::before {
     width: 0.875rem;
     height: 0.5rem;

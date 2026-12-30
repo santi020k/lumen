@@ -46,14 +46,7 @@
 }
 
 @layer lumen.components {
-  .ui-motion-toggle__pause {
-    width: var(--ui-motion-toggle-icon-size, 1.125rem);
-    height: var(--ui-motion-toggle-icon-size, 1.125rem);
-    grid-area: 1 / 1;
-  }
-}
-
-@layer lumen.components {
+  .ui-motion-toggle__pause,
   .ui-motion-toggle__play {
     width: var(--ui-motion-toggle-icon-size, 1.125rem);
     height: var(--ui-motion-toggle-icon-size, 1.125rem);
@@ -62,12 +55,7 @@
 }
 
 @layer lumen.components {
-  .ui-motion-toggle__play {
-    visibility: hidden;
-  }
-}
-
-@layer lumen.components {
+  .ui-motion-toggle__play,
   :root[data-ui-motion="reduce"] .ui-motion-toggle__pause {
     visibility: hidden;
   }

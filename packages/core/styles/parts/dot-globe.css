@@ -154,14 +154,7 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-dot-globe > canvas {
-      display: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+    .ui-dot-globe > canvas,
     .ui-dot-globe__tag {
       display: none;
     }

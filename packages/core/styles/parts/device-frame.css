@@ -72,16 +72,7 @@
 }
 
 @layer lumen.components {
-  .ui-device-frame__screen > :is(img, picture, .ui-image) {
-    border-radius: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-}
-
-@layer lumen.components {
+  .ui-device-frame__screen > :is(img, picture, .ui-image),
   .ui-device-frame__screen > :is(picture, .ui-image) > img {
     border-radius: 0;
     display: block;
@@ -524,36 +515,9 @@
 }
 
 @layer lumen.components {
-  .ui-device-frame__action {
-    width: 1cqi;
-    border: 0.18cqi solid var(--ui-device-rim);
-    border-radius: 0.65cqi;
-    background: linear-gradient(90deg, var(--ui-device-recess), var(--ui-device-highlight), var(--ui-device-shell));
-    box-shadow: 0 0.15cqi 0.2cqi var(--ui-device-shadow);
-  }
-}
-
-@layer lumen.components {
-  .ui-device-frame__volume-up {
-    width: 1cqi;
-    border: 0.18cqi solid var(--ui-device-rim);
-    border-radius: 0.65cqi;
-    background: linear-gradient(90deg, var(--ui-device-recess), var(--ui-device-highlight), var(--ui-device-shell));
-    box-shadow: 0 0.15cqi 0.2cqi var(--ui-device-shadow);
-  }
-}
-
-@layer lumen.components {
-  .ui-device-frame__volume-down {
-    width: 1cqi;
-    border: 0.18cqi solid var(--ui-device-rim);
-    border-radius: 0.65cqi;
-    background: linear-gradient(90deg, var(--ui-device-recess), var(--ui-device-highlight), var(--ui-device-shell));
-    box-shadow: 0 0.15cqi 0.2cqi var(--ui-device-shadow);
-  }
-}
-
-@layer lumen.components {
+  .ui-device-frame__action,
+  .ui-device-frame__volume-up,
+  .ui-device-frame__volume-down,
   .ui-device-frame__power {
     width: 1cqi;
     border: 0.18cqi solid var(--ui-device-rim);
@@ -596,20 +560,7 @@
 }
 
 @layer lumen.components {
-  .ui-device-frame__rail-left {
-    inset-block: 0;
-    width: 1.2cqi;
-    background: linear-gradient(
-      transparent 12%,
-      var(--ui-device-recess) 12% 12.3%,
-      transparent 12.3% 86%,
-      var(--ui-device-recess) 86% 86.3%,
-      transparent 86.3%
-    );
-  }
-}
-
-@layer lumen.components {
+  .ui-device-frame__rail-left,
   .ui-device-frame__rail-right {
     inset-block: 0;
     width: 1.2cqi;
@@ -732,12 +683,7 @@
 }
 
 @layer lumen.components {
-  .ui-device-frame:is([data-device="android"], [data-device="pixel"]) .ui-device-frame__action {
-    display: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-device-frame:is([data-device="android"], [data-device="pixel"]) .ui-device-frame__action,
   .ui-device-frame:is([data-device="android"], [data-device="pixel"]) .ui-device-frame__volume-down {
     display: none;
   }

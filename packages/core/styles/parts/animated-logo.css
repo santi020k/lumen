@@ -52,30 +52,9 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-animated-logo > svg {
-      animation: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-animated-logo[data-animation="sequence"] [data-ui-logo-pop] {
-      animation: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-animated-logo[data-animation="sequence"] [data-ui-logo-draw] {
-      animation: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-animated-logo > svg,
+    .ui-animated-logo[data-animation="sequence"] [data-ui-logo-pop],
+    .ui-animated-logo[data-animation="sequence"] [data-ui-logo-draw],
     .ui-animated-logo[data-animation="sequence"] [data-ui-logo-reveal] {
       animation: none;
     }

@@ -48,6 +48,7 @@
         ".github/scripts/retry-deployments.test.mjs",
         "scripts/quality-pilots.test.mjs",
         "scripts/docs-performance.test.mjs",
+        "scripts/mobile-interactions.test.mjs",
         "scripts/workflow-scope.test.mjs",
         "scripts/classify-workflow-paths.test.mjs",
         "scripts/ci-reuse-policy.test.mjs",

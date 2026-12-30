@@ -140,15 +140,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-visual-effect::before {
-      /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
-      animation: none !important;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-visual-effect::before,
     .ui-visual-effect :where(path, line, polyline) {
       /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
       animation: none !important;
@@ -157,13 +149,7 @@
 }
 
 @layer lumen.components {
-  :is([data-ui-motion="reduce"].ui-visual-effect, [data-ui-motion="reduce"] .ui-visual-effect)::before {
-    /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
-    animation: none !important;
-  }
-}
-
-@layer lumen.components {
+  :is([data-ui-motion="reduce"].ui-visual-effect, [data-ui-motion="reduce"] .ui-visual-effect)::before,
   :is([data-ui-motion="reduce"].ui-visual-effect, [data-ui-motion="reduce"] .ui-visual-effect)
     :where(path, line, polyline) {
     /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */

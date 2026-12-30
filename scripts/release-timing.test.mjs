@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  localPushLimitSeconds,
   main,
   parseArguments,
   publicationWorkflow,
@@ -453,6 +454,80 @@ test('malformed run responses are rejected', () => {
   assert.throws(() => report(argv, { runs: { 11: ciRun(11, 320, 600, { status: 'odd' }) } }), /unknown status/)
   assert.throws(() => report(argv, { runs: { 11: '{not json' } }), /not valid JSON/)
   assert.throws(() => report(argv, { push: 'nope', runs: { 11: ciRun(11, 320, 600) } }), /not an object/)
+})
+
+test('a local push is measured from its Quality report alone, without any GitHub request', () => {
+  const { calls, dependencies } = fixtures({ push: pushReport({ head_sha: head }) })
+  const result = JSON.parse(main(['--local', '--push', 'run-17-2', '--json'], dependencies))
+  assert.deepEqual(calls, [['git', 'rev-parse', '--git-path', 'quality/local-ci/run-17-2.json']])
+  assert.equal(result.mode, 'incremental local push')
+  assert.equal(result.state, 'complete')
+  assert.equal(result.head, head)
+  assert.equal(result.elapsedSeconds, 300)
+  assert.equal(result.limitSeconds, localPushLimitSeconds)
+  assert.equal(result.met, true)
+  assert.equal(result.through, 'pre-push')
+  assert.deepEqual(result.missing, [])
+  assert.deepEqual(
+    result.phases.map(item => [item.name, item.seconds, item.state]),
+    [['pre-push', 300, 'success']]
+  )
+  const text = main(['--push', 'run-17-2', '--local'], fixtures({ push: pushReport() }).dependencies)
+  assert.match(text, /incremental local push timing for an unrecorded revision/)
+  assert.match(text, /pre-push run-17-2: 0h 05m 00s \(success\)/)
+  assert.match(text, /target under 600s: met \(complete\)/)
+  assert.match(text, /Local pre-push timing only\. This is not release authorization\./)
+})
+
+test('the local push limit is strict and a just-under duration never displays as the limit', () => {
+  const local = push => report(['--local', '--push', 'run-17-2'], { push })
+  const exact = local(pushReport({ duration_ms: localPushLimitSeconds * 1000 }))
+  assert.equal(exact.elapsedSeconds, localPushLimitSeconds)
+  assert.equal(exact.met, false)
+  const under = pushReport({ duration_ms: localPushLimitSeconds * 1000 - 500 })
+  assert.equal(local(under).met, true)
+  assert.match(
+    main(['--local', '--push', 'run-17-2'], fixtures({ push: under }).dependencies),
+    /pre-push: 0h 09m 59s[\s\S]*: met \(complete\)/
+  )
+  // The release and retry targets are unchanged by the local mode.
+  assert.equal(releaseLimitSeconds, 7200)
+  assert.equal(retryLimitSeconds, 900)
+})
+
+test('a failing or incomplete local push never meets the target', () => {
+  for (const push of [
+    pushReport({ duration_ms: 1000, steps: [] }),
+    pushReport({ duration_ms: 1000, status: 'failed' }),
+    pushReport({ duration_ms: 1000, steps: [{ status: 'passed' }, { status: 'skipped' }] })
+  ]) {
+    const result = report(['--local', '--push', 'run-17-2'], { push })
+    assert.equal(result.state, 'failed')
+    assert.equal(result.met, false)
+  }
+  assert.throws(() => report(['--local', '--push', 'run-17-2'], { push: pushReport({ hook: 'manual' }) }), /pre-push/)
+})
+
+test('local mode rejects every other source before any command runs', () => {
+  for (const [argv, message] of [
+    [['--local'], /--push is required/],
+    [['--local', '--local', '--push', 'run-17-2'], /--local was given twice/],
+    [['--local', '--push', 'run-17-2', '--ci', '11'], /omit --ci\./],
+    [['--local', '--push', 'run-17-2', '--publish', '21'], /omit --publish\./],
+    [['--local', '--push', 'run-17-2', '--validation', String(base)], /omit --validation\./],
+    [['--local', '--push', 'run-17-2', '--retry'], /omit --retry\./],
+    [
+      ['--retry', '--local', '--push', 'run-17-2', '--ci', '11', '--validation', String(base)],
+      /omit --ci, --validation, --retry\./
+    ],
+    [['--local', '--push', 'run-x'], /Invalid Quality run ID/]
+  ]) {
+    const { calls, dependencies } = fixtures()
+    assert.throws(() => main(argv, dependencies), message, argv.join(' '))
+    assert.deepEqual(calls, [], argv.join(' '))
+  }
+  // Without --local, a push alone still needs CI.
+  assert.throws(() => parseArguments(['--push', 'run-17-2']), /At least one --ci run is required/)
 })
 
 test('the report reads retained local files and the explicit run IDs only', () => {
