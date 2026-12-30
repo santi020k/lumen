@@ -516,6 +516,28 @@ test('readiness keeps the pinned gate and reports only trusted commands for fail
 
 const performanceNodes = ['docs-build', 'docs-performance', 'dots-build', 'dots-performance']
 
+test('mobile workflows cover the workspace dependencies of each site', async () => {
+  const workflow = await read('.github/workflows/docs-performance.yml')
+  const policy = JSON.parse(await read('scripts/incremental-performance.json'))
+  for (const site of ['docs', 'dots']) {
+    const inputs = graph.nodes[`${site}-build`].inputs
+    const paths = policy.jobs.budgets.lanes[site].paths
+    // The docs build also embeds the native playground, which builds the React Native package.
+    const projects = site === 'docs' ? ['apps/docs', 'apps/playground-react-native'] : ['apps/dots']
+    for (const project of projects) {
+      const manifest = JSON.parse(await read(`${project}/package.json`))
+      for (const [name, version] of Object.entries({ ...manifest.dependencies, ...manifest.devDependencies })) {
+        if (!version.startsWith('workspace:')) continue
+        const slug = name.replace(/^@santi020k\/lumen-?/u, '') || 'lumen'
+        const root = slug === 'playground-react-native' ? `apps/${slug}` : `packages/${slug}`
+        assert.ok(inputs.includes(`${root}/`), `${site} build misses ${name}`)
+        assert.ok(workflow.includes(`- "${root}/**"`), `PR trigger misses ${name}`)
+        assert.ok(paths.includes(`${root}/**`) || policy.shared.includes(`${root.split('/')[0]}/**`), name)
+      }
+    }
+  }
+})
+
 test('only a matching PR performance run covers this release push', async () => {
   const step = stepScript(validation, 'Locate PR performance run')
   const env = { GITHUB_SHA: sha, GITHUB_REPOSITORY: 'owner/project', RELEASE_BRANCH: 'release/v1.2.3' }

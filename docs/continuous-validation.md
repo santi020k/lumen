@@ -35,14 +35,14 @@ the skipped commits.
 `quality release validate` with the same `.quality-version` pin as hooks and CI. GitHub enables
 schedules and manual dispatch once this workflow exists on the default branch.
 
-| Node                     | Command                                                                                      | Inputs                                                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `release-contract-tests` | `node --test` on the release contract, workflow, revision, manifest, scope and version tests | `scripts/`, `.github/`, `.changeset/`, `registry/`, `packages/`, `apps/`, Quality configuration              |
-| `ci-contract-tests`      | `node --test` on the pilot, workflow scope, path, CI reuse and affected-file tests           | `scripts/`, `.github/`, Quality configuration, `quality-readiness.json`, `turbo.json`                        |
-| `docs-build`             | `pnpm run docs:build`                                                                        | Docs app, Dots redirect, Astro starter, `packages/astro`, `packages/core`, Lumen styles, performance scripts |
-| `docs-performance`       | `pnpm run check:docs-performance` (mobile Lighthouse budgets)                                | Follows `docs-build`                                                                                         |
-| `dots-build`             | `pnpm exec turbo run build --filter=@santi020k/lumen-dots-site`                              | Dots and Docs apps, `packages/dots`, `packages/astro`, `packages/core`, Lumen styles, performance scripts    |
-| `dots-performance`       | `pnpm run check:dots-performance` (mobile Lighthouse budgets)                                | Follows `dots-build`                                                                                         |
+| Node                     | Command                                                                                      | Inputs                                                                                                    |
+| ------------------------ | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `release-contract-tests` | `node --test` on the release contract, workflow, revision, manifest, scope and version tests | `scripts/`, `.github/`, `.changeset/`, `registry/`, `packages/`, `apps/`, Quality configuration           |
+| `ci-contract-tests`      | `node --test` on the pilot, workflow scope, path, CI reuse and affected-file tests           | `scripts/`, `.github/`, Quality configuration, `quality-readiness.json`, `turbo.json`                     |
+| `docs-build`             | `pnpm run docs:build`                                                                        | Docs app, Dots redirect, Astro starter, workspace dependencies, native previews, performance scripts      |
+| `docs-performance`       | `pnpm run check:docs-performance` (mobile Lighthouse budgets)                                | Follows `docs-build`                                                                                      |
+| `dots-build`             | `pnpm exec turbo run build --filter=@santi020k/lumen-dots-site`                              | Dots and Docs apps, `packages/dots`, `packages/astro`, `packages/core`, Lumen styles, performance scripts |
+| `dots-performance`       | `pnpm run check:dots-performance` (mobile Lighthouse budgets)                                | Follows `dots-build`                                                                                      |
 
 Node tests use `scripts/quality-test-reporter.mjs`, and the Lighthouse check writes result records.
 Changing the graph, the workflow, the reporter, `.quality-version`, `package.json` or the lockfile
