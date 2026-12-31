@@ -124,6 +124,43 @@ test('repeated saves from the same window succeed', () => {
   }
 })
 
+test('a failed write keeps the edit and a retry saves it', () => {
+  const app = mount(Notebook)
+  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw new DOMException('Storage is full', 'QuotaExceededError')
+  })
+  try {
+    typeBody('retry me')
+    app.click('Save all')
+    expect(localStorage.getItem(key)).toBeNull()
+    expect(document.querySelector('[role="status"]')?.textContent).toMatch(/Storage unavailable/u)
+    expect(document.querySelector<HTMLTextAreaElement>('#note-body')?.value).toBe('retry me')
+    app.click('Save all')
+    expect(localStorage.getItem(key)).toMatch(/"body":"retry me"/u)
+    expect(document.querySelector('[role="status"]')?.textContent).toBe('Saved on this device.')
+  } finally {
+    write.mockRestore()
+    app.unmount()
+  }
+})
+
+test('a stale window keeps its draft without recreating deleted notes', () => {
+  const app = mount(Notebook)
+  try {
+    typeBody('saved')
+    app.click('Save all')
+    expect(localStorage.getItem(key)).toMatch(/"body":"saved"/u)
+    localStorage.removeItem(key)
+    typeBody('draft')
+    app.click('Save all')
+    expect(localStorage.getItem(key)).toBeNull()
+    expect(document.querySelector('[role="status"]')?.textContent).toMatch(/Saved notes changed/u)
+    expect(document.querySelector<HTMLTextAreaElement>('#note-body')?.value).toBe('draft')
+  } finally {
+    app.unmount()
+  }
+})
+
 test('the command shortcut leaves Option+N available for typing accents', () => {
   const app = mount(Productivity)
   try {

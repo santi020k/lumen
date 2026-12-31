@@ -109,6 +109,30 @@ This section is the single list of open work. Add new items here instead of crea
 top-level backlog file. Each item links to the archived record that holds its original evidence
 and acceptance criteria. Remove an item once its acceptance work has landed.
 
+### Lumen 7.3 workflow acceptance
+
+Lumen 7.3 starts by closing the evidence gaps in the [7.2 workflow review](archive/lumen-72-workflows.md).
+Work through these items in order. Record each result with its revision, platform and fixture.
+
+1. **Installed packages.** `scripts/consumer-cli-workflows.mjs` already covers the CLI
+   commands. Load the React starters and the records, adaptive overlay and dashboard recipes from
+   the compiled package tarballs. Repeat the paste, undo, invalid
+   URL recovery, split resize and viewport changes from 1280 to 390 CSS pixels.
+2. **Recovery.** Repeat the [notebook tests](../packages/lumen/src/starter-recovery.test.ts) in
+   Tauri. A failed write must leave the draft available for retry. A stale window must preserve
+   the draft without recreating notes deleted elsewhere. Check simultaneous writes separately.
+   In native settings, retry with the same draft after **Simulate offline**.
+3. **Keyboard focus.** Repeat the dashboard sheet, Combobox, SearchDialog, SeatMap and
+   DotSurface paths with packaged styles in Chromium, Firefox and WebKit, including a long
+   translation, dark mode and reduced motion. Widen the dashboard with focus on
+   each of the menu button, Close button and a link. Confirm focus stays on a visible control.
+4. **Real device evidence.** Run the Expo, SwiftUI and Compose settings starters on physical
+   devices. Record native input events, scene restoration, activity recreation, screen reader
+   speech and timings. Add results to the quality dashboard only for what was reviewed.
+5. **Opt-in agent comparisons.** With the owner's approval, run matching 7.3 benchmark rounds
+   with the same model, effort and tasks as the [saved comparison](archive/lumen-72-workflows.md#saved-agent-comparison-reviewed-for-72).
+   Compare time, tokens, errors and blind visual scores. Deterministic CI stays separate.
+
 ### Lumen 7.2 application workflows
 
 The [workflow review](archive/lumen-72-workflows.md) records the implementation and local
