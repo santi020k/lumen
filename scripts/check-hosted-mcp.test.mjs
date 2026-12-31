@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { verifyHostedMcp, verifyPublishedMcp } from './check-hosted-mcp.mjs'
+import { retryVerification, verifyHostedMcp, verifyPublishedMcp } from './check-hosted-mcp.mjs'
 
 const snapshot = {
   meta: {
@@ -387,6 +387,59 @@ test('rejects HTTP and protocol failures rather than treating them as successful
     options?.body ? Response.json({ error: { code: -32603, message: 'Unavailable' } }) : Response.json({ status: 'ok' })
 
   await assert.rejects(verifyHostedMcp(snapshot, request), /protocol error/u)
+})
+
+test('retries a stale hosted catalog a bounded number of times and still fails when it stays stale', async () => {
+  const waits = []
+  const logs = []
+  const options = { attempts: 3, delayMs: 15_000, log: message => logs.push(message), wait: async ms => waits.push(ms) }
+
+  let calls = 0
+
+  await retryVerification(async () => {
+    calls += 1
+
+    if (calls < 3) await verifyHostedMcp(snapshot, mockHosted({ version: '6.9.0' }).request)
+    else await verifyHostedMcp(snapshot, mockHosted().request)
+  }, options)
+
+  assert.equal(calls, 3)
+  assert.deepEqual(waits, [15_000, 15_000])
+  assert.match(logs[0], /check 1 of 3 failed: Hosted server version is stale/u)
+
+  calls = 0
+  waits.length = 0
+
+  await assert.rejects(
+    retryVerification(async () => {
+      calls += 1
+
+      await verifyHostedMcp(snapshot, mockHosted({ version: '6.9.0' }).request)
+    }, options),
+    /server version is stale/u
+  )
+
+  assert.equal(calls, 3)
+  assert.equal(waits.length, 2)
+
+  // Without a retry budget, the first failure is final and nothing waits.
+  calls = 0
+  waits.length = 0
+
+  await assert.rejects(
+    retryVerification(
+      async () => {
+        calls += 1
+
+        throw new Error('stale')
+      },
+      { wait: async ms => waits.push(ms) }
+    ),
+    /stale/u
+  )
+
+  assert.equal(calls, 1)
+  assert.equal(waits.length, 0)
 })
 
 test('requires the exact npm package version before deployment', async () => {

@@ -2408,18 +2408,22 @@ esac
     event: 'push',
     conclusion: 'success'
   }
-  const restore = overrides => {
+  const summary = join(cwd, 'summary.md')
+  const restore = async overrides => {
+    await writeFile(summary, '')
     const result = spawnSync('bash', [script, digest], {
       cwd,
       encoding: 'utf8',
       env: {
         PATH: `${cwd}:${process.env.PATH}`,
         GITHUB_REPOSITORY: 'owner/repo',
+        GITHUB_STEP_SUMMARY: summary,
         DIGEST: digest,
         RUN: JSON.stringify({ ...trusted, ...overrides })
       }
     })
     assert.equal(result.status, 0, result.stderr)
+    return readFile(summary, 'utf8')
   }
   for (const override of [
     { event: 'pull_request' },
@@ -2428,9 +2432,15 @@ esac
     { conclusion: 'failure' },
     { head_repository: { full_name: 'fork/repo' } }
   ]) {
-    restore(override)
+    assert.match(await restore(override), /Social card index: No matching deployment index/u)
     assert.deepEqual(await readdir(join(cwd, 'apps/docs')), [])
   }
-  restore({})
+  assert.match(await restore({}), /Social card index: Restored the card index from docs deployment 123\./u)
+  assert.equal((await readFile(join(cwd, 'apps/docs/.og-cache.json'), 'utf8')).trim(), '{}')
+  // A cache-restored index is kept as is and reported as such.
+  assert.match(
+    await restore({ conclusion: 'failure' }),
+    /Social card index: Reused the index restored from the Actions cache\./u
+  )
   assert.equal((await readFile(join(cwd, 'apps/docs/.og-cache.json'), 'utf8')).trim(), '{}')
 })

@@ -271,7 +271,8 @@ After deployment, `node scripts/check-hosted-mcp.mjs` checks health, server vers
 hash and component counts, compatibility/migration tool discovery, catalog integrity, every setup
 target and workflow prompt, and representative web, Dioxus, native, widget and wearable usage
 contracts, including the visualization catalog. Use `--published-only` for the npm
-preflight. Failed deployment or smoke checks leave the rollout incomplete; diagnose and rerun the
+preflight. The workflow runs the post-upload check with `--retry`, which rechecks up to five times,
+15 seconds apart, while the edge still serves the previous Worker, and fails if it stays stale. Failed deployment or smoke checks leave the rollout incomplete; diagnose and rerun the
 workflow. Correct faulty released behavior with a new reviewed commit/version rather than moving a
 published tag. This job does not merge the release PR or approve a draft contract.
 
