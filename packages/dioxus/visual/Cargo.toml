@@ -7,7 +7,7 @@ version = "0.0.0"
 
 [dependencies]
 anyrender = "=0.6.2"
-anyrender_vello = "=0.6.2"
+anyrender_vello = "=0.17.0"
 blitz-dom = { version = "=0.2.4", default-features = false }
 blitz-paint = { version = "=0.2.1", features = ["svg"] }
 blitz-traits = "=0.2.0"
