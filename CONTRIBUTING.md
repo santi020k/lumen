@@ -421,11 +421,11 @@ coverage without running watchOS UI tests. Full Apple release qualification stay
 
 CI, mobile performance, Apple native checks, Dioxus, GPUI, Figma and release canaries use
 [Quality’s incremental planner](https://github.com/santi020k/quality/blob/main/docs/incremental-ci.md).
-Quality 5.3 cannot read the recorded base step. Until the 5.4 action ships, these workflows
-verify the checksum of `scripts/quality/incremental-ci.mjs` before running it. This is the
-standalone planner from Quality commit `da73d7b75c9fd63d9eb4bc50565318c47e66f2a8`, with local
-support for `maxAgeHours: null`. When the shared Quality pin supports both the recorded base
-and input-based reuse without expiry, switch the seven planning
+Quality 5.3 cannot read the recorded base step. These workflows
+verify the checksum of `scripts/quality/incremental-ci.mjs` before running it. This local copy is
+based on Quality commit `da73d7b75c9fd63d9eb4bc50565318c47e66f2a8`. The seven
+policies use a 168-hour window, the longest that Quality 6 accepts, so they can move to Quality 6
+without a policy change. When the shared Quality pin reaches Quality 6, switch the seven planning
 steps back to the pinned action and the policy fixtures back to the CLI, then remove
 `scripts/quality/` and its path filters. The Figma gate still uses the pinned action.
 
@@ -447,8 +447,9 @@ groups and the `Compare the complete native catalog` step of **Apple captures** 
 because `needs` links them. A focused comparison never supplies full-catalog evidence. A skipped
 step looks back to the last real execution. Missing or ambiguous evidence requires a fresh run.
 
-The seven PR policies set `maxAgeHours` to `null`. The planner looks through up to 30 recent
-workflow runs for the branch, subject to GitHub retention, without an age cutoff. Results must
+The seven PR policies set `maxAgeHours` to `168`. The planner looks through up to 30 recent
+workflow runs for the branch and accepts only runs created less than seven days earlier. If no eligible success remains,
+the selected checks run again. Results must
 come from the same PR, workflow and base. The planner compares the last successful ancestor
 with the new head. Missing evidence, a failed lane or an uncertain comparison triggers a retry.
 GitHub can update its hosted images independently of the repository. Add `ci:full` before the next run to

@@ -1,7 +1,7 @@
 {
   "workflow": "ci.yml",
   "fullLabels": ["ci:full"],
-  "maxAgeHours": null,
+  "maxAgeHours": 168,
   "baseFromPlanStep": true,
   "shared": [
     ".github/actions/**",

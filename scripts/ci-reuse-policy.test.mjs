@@ -299,18 +299,41 @@ test('no reuse for an uncertain comparison, different base or PR, invalid time o
   assert.deepEqual(await jobs(Array(300).fill('packages/mcp/index.ts')), all)
 })
 
-test('reviewed PR checks reuse weeks-old successes only with matching inputs and evidence', async () => {
-  const prior = { created_at: new Date(Date.now() - 21 * 24 * 3600_000).toISOString() }
+test('PR checks reuse successes for up to seven days with matching inputs and evidence', async () => {
+  const hoursAgo = hours => ({ created_at: new Date(Date.now() - hours * 3600_000).toISOString() })
+  const fresh = hoursAgo(167)
   const ref = 'feat/unchanged'
+  const selection = result => ({ jobs: result.jobs, steps: result.steps, matrix: result.matrix })
   for (const config of [ci, apple, performancePolicy, gpui, dioxus, figma, canary]) {
-    assert.equal(config.maxAgeHours, null, config.path)
-    const result = await jobs([], ref, '', { config, prior, details: true })
-    assert.equal(Object.values(result.jobs).some(Boolean), false, config.path)
+    // 168 hours is the longest window Quality 6 accepts.
+    assert.equal(config.maxAgeHours, 168, config.path)
+    const reused = await jobs([], ref, '', { config, prior: fresh, details: true })
+    assert.equal(Object.values(reused.jobs).some(Boolean), false, config.path)
+    const everything = selection(await jobs([], ref, '', { config, prior: fresh, labels: ['ci:full'], details: true }))
+    assert.ok(Object.values(everything.jobs).every(Boolean), config.path)
+    for (const options of [
+      // An expired success reruns every selected job, lane and step.
+      { prior: hoursAgo(168) },
+      // Fresh results still require the same base, readable history and unchanged policy inputs.
+      { prior: fresh, planBase: previous },
+      { prior: fresh, unavailable: true }
+    ])
+      assert.deepEqual(
+        selection(await jobs([], ref, '', { config, details: true, ...options })),
+        everything,
+        config.path
+      )
+    assert.deepEqual(
+      selection(await jobs([config.path], ref, '', { config, prior: fresh, details: true })),
+      everything,
+      config.path
+    )
   }
-  assert.deepEqual(await jobs(['pnpm-lock.yaml'], ref, '', { prior }), all)
-  assert.deepEqual(await jobs([], ref, 'Compose device checks (captures-dark)', { prior }), ['native-android-device'])
-  assert.deepEqual(await jobs([], ref, '', { prior, planBase: previous }), all)
-  assert.deepEqual(await jobs([], ref, '', { prior, labels: ['ci:full'] }), all)
+  assert.deepEqual(await jobs(['pnpm-lock.yaml'], ref, '', { prior: fresh }), all)
+  assert.deepEqual(await jobs([], ref, 'Compose device checks (captures-dark)', { prior: fresh }), [
+    'native-android-device'
+  ])
+  assert.deepEqual(await jobs([], ref, 'Compose device checks (captures-dark)', { prior: hoursAgo(168) }), all)
 })
 
 test('Apple requires both Swift lanes and the complete capture pipeline, including comparison', async () => {

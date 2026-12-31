@@ -2,7 +2,7 @@
   "workflow": "apple-native.yml",
   "impact": "quality-impact.json",
   "fullLabels": ["ci:full"],
-  "maxAgeHours": null,
+  "maxAgeHours": 168,
   "baseFromPlanStep": true,
   "shared": [
     "**/package.json",
