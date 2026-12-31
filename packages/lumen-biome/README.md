@@ -94,6 +94,15 @@ selectors, repeated imports and design tokens. Embedded scripts and preprocessor
 are outside its scope. The command exits with 1 for rule errors and 2 for setup or parsing failures.
 Warnings alone exit with 0. The default preset is `recommended`.
 
+Add `--json` to print one JSON object, `{"findings":[...]}`, in place of text lines. Each finding
+has `file`, `line`, `column`, `severity` (2 for errors, 1 for warnings), `ruleId` and `message`.
+The exit codes stay the same, and failures still go to standard error. Put `--` before file paths
+that start with a dash.
+
+```sh
+pnpm exec lumen-biome --preset strict --json -- src/pages/index.astro src/app.css
+```
+
 Grit checks adjacent duplicate stylesheet imports and can report one matching utility per
 attribute. ESLint tracks imports across a file. Use `lumen doctor` for project-wide setup checks.
 
