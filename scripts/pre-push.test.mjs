@@ -18,6 +18,7 @@ import {
   sourceInputs
 } from './lib/push-retry.mjs'
 import { platformChecks, platformJobs, platformPlan, scheduleEnvironment } from './lib/push-schedule.mjs'
+import { selectLocalCaptures } from './local-capture-scope.mjs'
 import {
   coverageStep,
   coveredByValidation,
@@ -1199,12 +1200,22 @@ test('platform-only edits keep native captures, watchOS and performance passes, 
     )
   const omitted = (args, path) => independentDirectories(args).some(directory => path.startsWith(`${directory}/`))
 
-  // Reuse across revisions needs every advisory file as a tracked regular file.
+  // Reuse across revisions needs every omitted file as a tracked regular file.
   for (const path of sourceInputs(checks[0]).independentFiles) await commit(path, 'first')
 
   let previous = keys(await commit('tests/motion/first.spec.ts', 'first'))
 
   for (const value of previous) assert.ok(value)
+
+  // Only watch, captures and Android device in this fixture run independently of Turbo and CI preflight.
+  for (const file of ['turbo.json', 'scripts/check-release-workflows.test.mjs']) {
+    const next = keys(await commit(file, 'edit'))
+    assert.deepEqual(next.slice(0, 3), previous.slice(0, 3))
+    for (const index of [3, 4, 5]) assert.notEqual(next[index], previous[index])
+    for (const args of checks.slice(1, 3)) assert.ok(deviceTestInputs(args).independentFiles.includes(file))
+    for (const platform of ['apple', 'android']) assert.equal(selectLocalCaptures(platform, [file]), '')
+    previous = next
+  }
 
   for (const path of [
     'packages/dioxus/src/a.rs',
@@ -1214,6 +1225,8 @@ test('platform-only edits keep native captures, watchOS and performance passes, 
     'packages/compose/src/main/E.kt',
     'tests/motion/docs-navigation.spec.ts',
     // Shared and look-alike paths stay keyed for every check.
+    'apps/docs/turbo.json',
+    'scripts/check-release-workflows.mjs',
     'packages/swift/Sources/LumenUI/F.swift',
     'packages/compose/phone/src/main/G.kt',
     'packages/dioxus/Cargo.toml',
@@ -1423,7 +1436,7 @@ test('a change confined to the browser motion specs keeps only native source pas
 
   const base = await commit('scripts/shared.mjs', 'one')
   const spec = 'tests/motion/docs-navigation.spec.ts'
-  const reporting = sourceInputs(['scripts/pre-push-web.sh', 'motion']).independentFiles
+  const reporting = sourceInputs(['scripts/pre-push-apple.sh', 'swift-package']).independentFiles
   for (const path of reporting) await commit(path, 'first')
   const key = (args, head) =>
     pushKey({
@@ -1447,6 +1460,7 @@ test('a change confined to the browser motion specs keeps only native source pas
   const first = keys(await commit(spec, 'first'))
   const motionOnly = keys(await commit(spec, 'second'))
   const advisory = keys(await commit('scripts/ci-retries.json', 'second'))
+  const turbo = keys(await commit('turbo.json', 'second'))
   const shared = keys(await commit('scripts/shared.mjs', 'two'))
 
   for (const value of [...first, ...motionOnly, ...shared]) assert.ok(value)
@@ -1458,7 +1472,9 @@ test('a change confined to the browser motion specs keeps only native source pas
 
     if (index < 4) assert.equal(advisory[index], motionOnly[index], args.join(' '))
     else assert.notEqual(advisory[index], motionOnly[index], args.join(' '))
-    assert.notEqual(shared[index], advisory[index], args.join(' '))
+    if (index === 1) assert.equal(turbo[index], advisory[index], args.join(' '))
+    else assert.notEqual(turbo[index], advisory[index], args.join(' '))
+    assert.notEqual(shared[index], turbo[index], args.join(' '))
   }
 })
 

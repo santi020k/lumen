@@ -182,8 +182,15 @@ export function independentDirectories([script, mode, ...rest]) {
   return []
 }
 
-// Only the advisory readiness workflow reads these files. Keep their exact paths here
-// so edits to other workflows and policy files still invalidate every pass.
+// These native checks invoke Xcode, Gradle and the capture tools directly. They neither
+// run Turbo nor execute the release workflow test. captureInputs still keys the selection.
+function nativeIndependentFiles([script, mode, ...rest]) {
+  if (rest.length) return []
+  const apple = script === 'scripts/pre-push-apple.sh' && appleModes.includes(mode)
+  const android = script === 'scripts/pre-push-android.sh' && mode === 'device'
+  return apple || android ? ['turbo.json', 'scripts/check-release-workflows.test.mjs'] : []
+}
+
 export function sourceInputs(args) {
   const independent = independentDirectories(args)
   if (!independent.length) return {}
@@ -193,7 +200,8 @@ export function sourceInputs(args) {
       '.github/workflows/release-readiness.yml',
       'quality-readiness.json',
       'scripts/ci-retries.json',
-      'docs/release-readiness.md'
+      'docs/release-readiness.md',
+      ...nativeIndependentFiles(args)
     ]
   }
 }
