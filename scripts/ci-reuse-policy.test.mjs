@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { execFile, spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -130,7 +129,7 @@ const jobs = async (
     writeFileSync(eventPath, JSON.stringify(event))
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
-    await execute(process.execPath, ['scripts/quality/incremental-ci.mjs', 'plan', '--config', config.path], {
+    await execute('quality', ['ci', 'incremental', 'plan', '--config', config.path], {
       env: {
         PATH: process.env.PATH,
         HOME: process.env.HOME,
@@ -447,10 +446,6 @@ test('standalone workflows only reuse on PRs with a successful plan and matching
   for (const config of [figma, gpui, dioxus]) {
     const ids = Object.keys(config.jobs).sort()
     const workflow = readFileSync(new URL(`../.github/workflows/${config.workflow}`, import.meta.url), 'utf8')
-    assert.ok(
-      workflow.includes(`node scripts/quality/incremental-ci.mjs plan --config ${config.path}`),
-      config.workflow
-    )
     if (config === figma) {
       assert.ok(workflow.includes('needs: [plan, apple-exports, mobile-exports, web]'))
       assert.ok(workflow.includes('command: gate'))
@@ -492,10 +487,6 @@ test('live PR links cannot replace the event base or the job head', async () => 
   ])
     assert.deepEqual(await jobs([], 'feat/example', '', { ...options, olderSuccess: true }), all)
   assert.deepEqual(await jobs([], 'feat/example', '', { prior: { pull_requests: [] } }), all)
-  const planner = 'scripts/quality/incremental-ci.mjs'
-  const digest = createHash('sha256')
-    .update(readFileSync(new URL(`../${planner}`, import.meta.url)))
-    .digest('hex')
   for (const config of [ci, apple, dioxus, gpui, figma, performancePolicy, canary]) {
     assert.equal(config.baseFromPlanStep, true)
     assert.equal(config.baseFromRunName, undefined)
@@ -506,8 +497,8 @@ test('live PR links cannot replace the event base or the job head', async () => 
     // The plan job records the event base in its first step.
     const job = source.split('\n    name: Plan\n')[1]
     assert.ok(job, config.workflow)
-    assert.ok(job.includes(`${digest}  ${planner}" | sha256sum --check`), config.workflow)
-    assert.ok(job.includes(`node ${planner} plan --config ${config.path}`), config.workflow)
+    assert.ok(job.includes('uses: santi020k/quality/actions/incremental-ci@'), config.workflow)
+    assert.ok(job.includes(`config: ${config.path}`), config.workflow)
     const [first] = job
       .split('\n    steps:\n')[1]
       .split('\n')

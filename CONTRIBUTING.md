@@ -35,8 +35,11 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 5.3.0](https://github.com/santi020k/quality/releases/tag/v5.3.0) before running the hook installer.
-`.quality-version` pins that release, and newer 5.x releases warn about an older pin.
+Install [Quality CLI 6.0.0](https://github.com/santi020k/quality/releases/tag/v6.0.0) before running the hook installer.
+`.quality-version` pins that release. Git hooks prefer the exact pin and can fall back to a newer stable
+release when it is unavailable. Quality 6 treats warnings as failures and needs a `reason` beside every
+`required: false`, `check: false` or `enabled: false` in `quality.yml`. The `reported` and `off` shorthands
+cannot carry one. Run `quality doctor` after changing `quality.yml`.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
 file before changing it.
@@ -434,13 +437,9 @@ coverage without running watchOS UI tests. Full Apple release qualification stay
 
 CI, mobile performance, Apple native checks, Dioxus, GPUI, Figma and release canaries use
 [Quality’s incremental planner](https://github.com/santi020k/quality/blob/main/docs/incremental-ci.md).
-Quality 5.3 cannot read the recorded base step. These workflows
-verify the checksum of `scripts/quality/incremental-ci.mjs` before running it. This local copy is
-based on Quality commit `da73d7b75c9fd63d9eb4bc50565318c47e66f2a8`. The seven
-policies use a 168-hour window, the longest that Quality 6 accepts, so they can move to Quality 6
-without a policy change. When the shared Quality pin reaches Quality 6, switch the seven planning
-steps back to the pinned action and the policy fixtures back to the CLI, then remove
-`scripts/quality/` and its path filters. The Figma gate still uses the pinned action.
+The seven workflows use the pinned Quality 6 action and a 168-hour reuse window.
+The first step of the Plan job records the pull request base for later runs.
+Local policy fixtures exercise the same planner with `quality ci incremental plan`.
 
 Each workflow reads its
 `scripts/incremental-*.json` file from the checkout. CI and Apple run the planner as a step of their
@@ -510,8 +509,8 @@ Run `pnpm run test:release-workflows` for local replay fixtures. See
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v5.3.0 source revision
-`f453f04baa50a91d6ba47a37ff853fc64fe1c82a`. Workflows that run the CLI itself use
+All shared Quality workflows and setup actions are pinned to the published v6.0.0 source revision
+`f7607c02b5cb73387f4c689429cb3a1be291c6a5`. Workflows that run the CLI itself use
 `santi020k/quality/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
 outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate

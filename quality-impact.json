@@ -116,6 +116,7 @@
       "args": ["captures"]
     },
     "docs": {
+      "outputs": ["apps/docs/dist/index.html", "apps/dots/dist/index.html"],
       "inputs": ["apps/docs/", "apps/dots/", "docs/", "packages/react-native/", "apps/playground-react-native/"],
       "depends_on": ["web"],
       "command": "pnpm",

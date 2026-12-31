@@ -222,8 +222,8 @@ importers:
         specifier: 1.2.0
         version: 1.2.0(@biomejs/biome@2.6.12)(eslint@10.12.0(jiti@2.7.0))(prettier@3.10.3)
       '@santi020k/quality':
-        specifier: 5.3.0
-        version: 5.3.0
+        specifier: 6.0.0
+        version: 6.0.0
       '@santi020k/site':
         specifier: ^1.1.0
         version: 1.1.0(@santi020k/lumen-astro@7.1.0(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(yaml@2.9.1)))(@santi020k/og@2.0.1(@types/node@26.6.12))(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.12))
@@ -1251,35 +1251,35 @@ packages:
       prettier:
         optional: true
 
-  '@santi020k/quality-darwin-arm64@5.3.0':
-    resolution: {integrity: sha512-keBsyWh5dcf1vN329YQJE8yzVQ8Ap0xKNxWwaSd/1uf2TYty74IJqOJ84xnGmbfvgvUVVs4Fzjnmt9O/5V6QRA==}
+  '@santi020k/quality-darwin-arm64@6.0.0':
+    resolution: {integrity: sha512-6aAnJx/nf4iiQdkiQUZ+K0kZgjLQ5JHmyTPlY7WgdvIayqLGxGMDXlAIEsXuyW+NINY2fetd+ppC5frtwH7LFw==}
     cpu: [arm64]
     os: [darwin]
 
-  '@santi020k/quality-darwin-x64@5.3.0':
-    resolution: {integrity: sha512-U5DAZ/jrUwtXUwNgd3zhcmu7xLzb6ayNhSpKFAu087m1lDd+vb3DPvp8YXj4QLzdJlNmIo0VTG8EVGXrKIFdWw==}
+  '@santi020k/quality-darwin-x64@6.0.0':
+    resolution: {integrity: sha512-U4qZnbDiV9Fcalo6T/8AlZ8b269BnagrXt8pkOGCFf4BASMDQJMQafxCHbD0hr9dB5ccdthl4o7t3CfiIAecgg==}
     cpu: [x64]
     os: [darwin]
 
-  '@santi020k/quality-linux-arm64-gnu@5.3.0':
-    resolution: {integrity: sha512-EIXiolKNtCaUSped4KgLPDWxsqhNvaqiuhHqPO/092fJN+pFn3XBlkyMU5IIeqn2jgYoC6gZX/wrGgMtRIr5rw==}
+  '@santi020k/quality-linux-arm64-gnu@6.0.0':
+    resolution: {integrity: sha512-PKUcSgOtZctTxr+A5BXZvTCEkdeXw+k7vH1hD27SN+wa18aW4irg8H+SUR+RqJkRRQQNWXTweWHSbXw8GudUEw==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@santi020k/quality-linux-x64-gnu@5.3.0':
-    resolution: {integrity: sha512-k19Ens4VEdlwbvKN9Z6crqIZbkjC3O8Y0ptgxAvLc2BCp8FHq8ccm/b7Ig39tugVu//2FvTIUR4oq0YQOIg5tA==}
+  '@santi020k/quality-linux-x64-gnu@6.0.0':
+    resolution: {integrity: sha512-wCPgePvnHOm7kMw+JO1znqklP17wUO3pjxuSmvvut0D9S3V9nbLls0P0VrMFVcxFNBM8aANqbYGBRN4MueQRdA==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@santi020k/quality-win32-x64@5.3.0':
-    resolution: {integrity: sha512-VLPpJhCEqJrSxRn5TjlzSkVV4V12azsp+egbzuymI1OwpOp35lxV4jaubbeYA0/m/Cxt+8sLZjpdr4cq1uWhIg==}
+  '@santi020k/quality-win32-x64@6.0.0':
+    resolution: {integrity: sha512-uUW62Sv1P2sDrVMqj7rNvWTJTxEb8yDcN6N3drvJ+H57W5VpWYq+wVKMrLreDqRUCbRMk6FVx5/fUlVKOw8kmA==}
     cpu: [x64]
     os: [win32]
 
-  '@santi020k/quality@5.3.0':
-    resolution: {integrity: sha512-5NUYFj1teAMGc/NGZifO6GVsfrGr+QxWLWBA0x9tkkiBpBeJ9fJmTvLV9NeEU/Lg3IEPEKahw1Xa6BDBQXdCLw==}
+  '@santi020k/quality@6.0.0':
+    resolution: {integrity: sha512-p/WJV9jPUh4Z9MDw2/lhFgtU9obwbZN5ezdTWJM7oaAlXvs6G5SFldvKt1A9QqXAq+xJKLXwwjt8KHWeZEIshw==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -3695,28 +3695,28 @@ snapshots:
       eslint: 10.12.0(jiti@2.7.0)
       prettier: 3.10.3
 
-  '@santi020k/quality-darwin-arm64@5.3.0':
+  '@santi020k/quality-darwin-arm64@6.0.0':
     optional: true
 
-  '@santi020k/quality-darwin-x64@5.3.0':
+  '@santi020k/quality-darwin-x64@6.0.0':
     optional: true
 
-  '@santi020k/quality-linux-arm64-gnu@5.3.0':
+  '@santi020k/quality-linux-arm64-gnu@6.0.0':
     optional: true
 
-  '@santi020k/quality-linux-x64-gnu@5.3.0':
+  '@santi020k/quality-linux-x64-gnu@6.0.0':
     optional: true
 
-  '@santi020k/quality-win32-x64@5.3.0':
+  '@santi020k/quality-win32-x64@6.0.0':
     optional: true
 
-  '@santi020k/quality@5.3.0':
+  '@santi020k/quality@6.0.0':
     optionalDependencies:
-      '@santi020k/quality-darwin-arm64': 5.3.0
-      '@santi020k/quality-darwin-x64': 5.3.0
-      '@santi020k/quality-linux-arm64-gnu': 5.3.0
-      '@santi020k/quality-linux-x64-gnu': 5.3.0
-      '@santi020k/quality-win32-x64': 5.3.0
+      '@santi020k/quality-darwin-arm64': 6.0.0
+      '@santi020k/quality-darwin-x64': 6.0.0
+      '@santi020k/quality-linux-arm64-gnu': 6.0.0
+      '@santi020k/quality-linux-x64-gnu': 6.0.0
+      '@santi020k/quality-win32-x64': 6.0.0
 
   '@santi020k/site@1.1.0(@santi020k/lumen-astro@7.1.0(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(yaml@2.9.1)))(@santi020k/og@2.0.1(@types/node@26.6.12))(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(yaml@2.9.1))(sharp@0.35.6(@types/node@26.6.12))':
     optionalDependencies:

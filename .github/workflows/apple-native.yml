@@ -87,11 +87,9 @@ jobs:
       - name: Check previous Apple results
         id: incremental
         if: steps.scope.outputs.full == 'false' && steps.scope.outputs.reason != 'draft-release'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          echo "801cb89f28569095701781a660f793c55a5046283456f8602fdc65550e47c788  scripts/quality/incremental-ci.mjs" | sha256sum --check
-          node scripts/quality/incremental-ci.mjs plan --config scripts/incremental-apple.json
+        uses: santi020k/quality/actions/incremental-ci@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
+        with:
+          config: scripts/incremental-apple.json
 
       # The Swift matrix keeps its list of checks, so reduce the planner's include entries to it.
       - name: List the Swift checks to run
@@ -138,7 +136,7 @@ jobs:
         with:
           fetch-depth: 1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         if: needs.classify.outputs[matrix.check] == 'true'
         with:
           cache-save: default-branch
@@ -190,7 +188,7 @@ jobs:
         with:
           fetch-depth: 1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -338,7 +336,7 @@ jobs:
           fetch-depth: 1
       # Each group compares its own PNGs, so only compact evidence leaves the runner.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x

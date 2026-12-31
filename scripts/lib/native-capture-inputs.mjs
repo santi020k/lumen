@@ -46,8 +46,7 @@ const independent = [
   'tests/motion/',
   ...[...watchOnly, ...androidUnitTests].map(directory => `${directory}/`),
   ...browserOnlySuites.map(directory => `${directory}/`),
-  '.github/workflows/',
-  'scripts/quality/'
+  '.github/workflows/'
 ]
 
 // Hosted workflow plans, web consumer fixtures and release prose cannot change the

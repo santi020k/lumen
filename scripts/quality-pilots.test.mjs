@@ -475,7 +475,6 @@ test('readiness keeps the pinned gate and reports only trusted commands for fail
     cp quality-readiness.json "$RUNNER_TEMP/"
     cp scripts/ci-retries.json "$RUNNER_TEMP/scripts/"
     cd "$RUNNER_TEMP"
-    printf '%s\\n' "$VERSION" > .quality-version
     quality() {
       if [[ "$1" == release ]]; then
         [[ "$*" == 'release doctor --pr 42 --format json' ]] || return 2
@@ -488,30 +487,25 @@ test('readiness keeps the pinned gate and reports only trusted commands for fail
       return 1
     }
   `
-  for (const version of ['5.1.0', '5.4.0']) {
-    const result = await runStep(
-      [fixture, doctor, summary, 'cat selected.json', 'cat "$GITHUB_STEP_SUMMARY" >&2'].join('\n'),
-      { VERSION: version, GITHUB_REPOSITORY: 'owner/repo', PR: '42', HEAD_SHA: sha },
-      { output: sha }
-    )
-    assert.equal(result.status, 0, result.stderr)
-    assert.equal(result.outputs.ready, 'false')
-    const selected = JSON.parse(result.stdout.slice(result.stdout.indexOf('[')))
-    const jobs = selected.find(entry => entry.workflow.name === 'CI').jobs
-    const gate = jobs.find(job => job.name === 'Build and validate (22.x)')
-    const motion = 'Browser interaction contracts (motion)'
-    assert.equal(gate.needs.includes(motion), version === '5.4.0')
-    if (version === '5.1.0') assert.deepEqual(selected, policies)
-    else {
-      const lane = jobs.find(job => job.name === motion)
-      assert.equal(lane.required, false)
-      assert.deepEqual(lane.rerun, ['bash', 'scripts/pre-push-web.sh', 'motion'])
-    }
-    const advice = result.stderr.split('<details>')[0]
-    assert.match(advice, /bash scripts\/pre-push-web\.sh motion/u)
-    assert.match(advice, /bash scripts\/pre-push-web\.sh accessibility-2/u)
-    assert.doesNotMatch(advice, /untrusted|evil|accessibility-1/u)
-  }
+  const result = await runStep(
+    [fixture, doctor, summary, 'cat selected.json', 'cat "$GITHUB_STEP_SUMMARY" >&2'].join('\n'),
+    { GITHUB_REPOSITORY: 'owner/repo', PR: '42', HEAD_SHA: sha },
+    { output: sha }
+  )
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.outputs.ready, 'false')
+  const selected = JSON.parse(result.stdout.slice(result.stdout.indexOf('[')))
+  const jobs = selected.find(entry => entry.workflow.name === 'CI').jobs
+  const gate = jobs.find(job => job.name === 'Build and validate (22.x)')
+  const motion = 'Browser interaction contracts (motion)'
+  assert.ok(gate.needs.includes(motion))
+  const lane = jobs.find(job => job.name === motion)
+  assert.equal(lane.required, false)
+  assert.deepEqual(lane.rerun, ['bash', 'scripts/pre-push-web.sh', 'motion'])
+  const advice = result.stderr.split('<details>')[0]
+  assert.match(advice, /bash scripts\/pre-push-web\.sh motion/u)
+  assert.match(advice, /bash scripts\/pre-push-web\.sh accessibility-2/u)
+  assert.doesNotMatch(advice, /untrusted|evil|accessibility-1/u)
 })
 
 const performanceNodes = ['docs-build', 'docs-performance', 'dots-build', 'dots-performance']

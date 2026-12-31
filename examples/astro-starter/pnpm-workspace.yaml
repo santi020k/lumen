@@ -7,12 +7,12 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - "@santi020k/lumen-astro@7.1.0"
   - "@santi020k/lumen-core@7.1.0"
-  - "@santi020k/quality-darwin-arm64@5.3.0"
-  - "@santi020k/quality-darwin-x64@5.3.0"
-  - "@santi020k/quality-linux-arm64-gnu@5.3.0"
-  - "@santi020k/quality-linux-x64-gnu@5.3.0"
-  - "@santi020k/quality-win32-x64@5.3.0"
-  - "@santi020k/quality@5.3.0"
+  - "@santi020k/quality-darwin-arm64@6.0.0"
+  - "@santi020k/quality-darwin-x64@6.0.0"
+  - "@santi020k/quality-linux-arm64-gnu@6.0.0"
+  - "@santi020k/quality-linux-x64-gnu@6.0.0"
+  - "@santi020k/quality-win32-x64@6.0.0"
+  - "@santi020k/quality@6.0.0"
 overrides:
   "@santi020k/astro-doctor@2.0.0>glob": 15.0.20
   "css-select@>=5.0.0 <7.0.0": 7.0.0

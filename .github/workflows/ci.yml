@@ -128,16 +128,14 @@ jobs:
 
       - name: Check earlier CI jobs for this pull request
         id: incremental
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          echo "801cb89f28569095701781a660f793c55a5046283456f8602fdc65550e47c788  scripts/quality/incremental-ci.mjs" | sha256sum --check
-          node scripts/quality/incremental-ci.mjs plan --config scripts/incremental-ci.json
+        uses: santi020k/quality/actions/incremental-ci@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
+        with:
+          config: scripts/incremental-ci.json
 
   preflight:
     name: Fast repository checks
     needs: classify
-    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
     with:
       cache-save: default-branch
       node-version: 22.x
@@ -166,7 +164,7 @@ jobs:
         uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -227,7 +225,7 @@ jobs:
       - name: Set up pnpm workspace
         # Only screenshot comparisons need the JavaScript workspace. Instrumentation runs in Gradle.
         if: matrix.suite != 'instrumentation'
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -427,7 +425,7 @@ jobs:
 
       - name: Set up pnpm workspace
         if: env.RUN_BROWSER_LANE == 'true'
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -527,7 +525,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -592,7 +590,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -639,7 +637,7 @@ jobs:
 
       # pnpm and Vitest need a newer Node than the published server.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -669,7 +667,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -723,7 +721,7 @@ jobs:
       # Turbo's remote cache serves the task outputs. A GitHub Actions copy of .turbo/cache saved here
       # would belong to this pull request alone and push main's shared caches out of the 10 GB limit.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: ${{ matrix.node-version }}
@@ -734,7 +732,7 @@ jobs:
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-quality@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
 
       - name: Resolve release pull request scope
         id: release-scope
