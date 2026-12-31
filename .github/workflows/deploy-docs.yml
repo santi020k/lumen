@@ -280,15 +280,23 @@ jobs:
 
       - name: Confirm the public revision before inspecting it
         run: |
-          live="$(curl --fail --silent --show-error --max-time 30 https://lumen.santi020k.com/release.json)"
-          test "$(jq -r .revision <<< "$live")" = "$GITHUB_SHA"
+          for attempt in 1 2 3; do
+            echo "Checking the public revision (attempt $attempt of 3)"
+            if live="$(curl --fail --silent --show-error --max-time 30 https://lumen.santi020k.com/release.json)" &&
+              test "$(jq -r .revision <<< "$live")" = "$GITHUB_SHA"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep 10; fi
+          done
+          echo "::error::https://lumen.santi020k.com/release.json does not serve $GITHUB_SHA"
+          exit 1
 
       - name: Confirm the live /dots page follows PUBLIC_DOTS_URL
         run: |
           for attempt in 1 2 3; do
             echo "Checking Dots navigation (attempt $attempt of 3)"
             node .github/scripts/docs-dots-switch.mjs check "$PUBLIC_SITE_URL" && exit 0
-            sleep 10
+            if [ "$attempt" -lt 3 ]; then sleep 10; fi
           done
           exit 1
 

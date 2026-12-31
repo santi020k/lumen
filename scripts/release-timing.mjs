@@ -9,6 +9,9 @@
 //
 // --local measures one incremental local push from its retained Quality report alone. It reads
 // no validation record and makes no GitHub request.
+//
+// Every mode also lists the three slowest named pre-push steps and every step that did not pass,
+// with only each step's name, duration and status; no logs or commands are read.
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -102,7 +105,34 @@ export function readPush(report, id) {
   const head = report.head_sha ?? report.head
   if (head !== undefined && !sha.test(head)) fail(`Quality report ${id} has an invalid head.`)
   const passed = passing.has(status) && steps.length > 0 && steps.every(step => passing.has(step.status))
-  return { end: start + duration, head, label: `pre-push ${id}`, start, state: passed ? 'success' : 'failed' }
+  return {
+    end: start + duration,
+    head,
+    label: `pre-push ${id}`,
+    start,
+    state: passed ? 'success' : 'failed',
+    steps: pushSteps(steps)
+  }
+}
+
+// Each step keeps only its own name, duration and status; steps may overlap, so durations are never
+// summed. A missing or malformed name or duration stays absent instead of being invented.
+export const slowestStepCount = 3
+const stepSummary = step => ({
+  durationMs: nonNegativeInteger(step.duration_ms) ? step.duration_ms : undefined,
+  name: typeof step.name === 'string' && step.name !== '' ? step.name.replaceAll(/\p{Cc}/gu, ' ') : undefined,
+  status: step.status.replaceAll(/\p{Cc}/gu, ' ')
+})
+
+export function pushSteps(steps) {
+  const all = steps.map(stepSummary)
+  const slowest = all
+    .filter(step => step.name !== undefined && step.durationMs !== undefined)
+    .sort((left, right) => right.durationMs - left.durationMs)
+    .slice(0, slowestStepCount)
+  // Anything short of passing fails the push verdict, so it is listed as a failure too.
+  const failed = all.filter(step => !passing.has(step.status))
+  return { failed, slowest }
 }
 
 export function readValidation(report, start) {
@@ -228,6 +258,7 @@ export function buildReport({ ci, publish = [], push, retry = false, validation 
     mode: retry ? 'retry through CI' : 'release',
     phases: phases.map(summarize),
     publicationHead: publish[0]?.head,
+    pushSteps: push.steps,
     state,
     through: last.name
   }
@@ -268,6 +299,7 @@ export function buildLocalReport({ push }) {
     mode: 'incremental local push',
     phases: [summarize(item)],
     publicationHead: undefined,
+    pushSteps: push.steps,
     state,
     through: item.name
   }
@@ -291,6 +323,13 @@ export function renderReport(report) {
       lines.push(`    ${run.label}: ${clock(run.seconds)} (${state})`)
     }
   }
+  const step = item => {
+    const time = item.durationMs === undefined ? 'no duration' : clock(item.durationMs / 1000)
+    return `    ${item.name ?? 'unnamed step'}: ${time} (${item.status})`
+  }
+  const { failed, slowest } = report.pushSteps
+  lines.push(`  slowest pre-push steps:${slowest.length === 0 ? ' none recorded' : ''}`, ...slowest.map(step))
+  if (failed.length > 0) lines.push('  failed pre-push steps:', ...failed.map(step))
   const label = report.state === 'partial' ? 'partial duration' : 'elapsed'
   lines.push(`  ${label} through ${report.through}: ${clock(report.elapsedSeconds)}`)
   if (report.missing.length > 0) lines.push(`  missing: ${report.missing.join(', ')}`)

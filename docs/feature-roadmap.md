@@ -109,6 +109,32 @@ This section is the single list of open work. Add new items here instead of crea
 top-level backlog file. Each item links to the archived record that holds its original evidence
 and acceptance criteria. Remove an item once its acceptance work has landed.
 
+### Lumen 7.3 priorities
+
+Focus 7.3 on using Lumen in real projects, catching mistakes early and shortening the time
+from a fix to a verified deployment. Prioritize failures in these workflows over new components.
+
+- **Release time.** Two retained local pre-push reports (`run-1798662514353` and
+  `run-1798675990958`) failed after 62 and 60 minutes. The platform group took 45 and
+  42 minutes respectively. Neither report records a revision. On the next slow push, use the
+  schedule summary to identify the longest chain of checks and record why each ran again.
+  Compare a clean run, a one-file fix and a retry with unchanged inputs. Confirm changed
+  inputs invalidate the affected results and failed checks always run again.
+- **Deployments.** [Measure release time](continuous-validation.md#measure-release-time) against
+  the existing targets of under 10 minutes for an incremental push, 15 minutes for a retry
+  through CI and two hours from validation through publication. Record the first attempt and
+  all retries so a fast final run cannot hide a day of failures. Track docs, Dots and MCP
+  delivery separately. Use fixtures to prove that a transient verification failure recovers
+  without rebuilding or uploading again and a persistently wrong revision fails.
+- **Code quality.** Run the [ESLint](../packages/eslint-plugin-lumen/README.md) and
+  [Biome](../packages/lumen-biome/README.md) examples against installed starter projects.
+  Check that a private import produces an actionable public replacement and the corrected
+  import passes. Cover legitimate native controls alongside hand-built equivalents to catch
+  false positives. Add regression fixtures for failures found during release preparation.
+- **Consumer usage.** Start with the packaged workflows below. Capture the install command,
+  first failing step and recovery path for each issue so the next release can reproduce it
+  before publication.
+
 ### Lumen 7.3 workflow acceptance
 
 Lumen 7.3 starts by closing the evidence gaps in the [7.2 workflow review](archive/lumen-72-workflows.md).
