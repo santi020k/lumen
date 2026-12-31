@@ -76,7 +76,10 @@ ready_file="${data_container}/tmp/lumen-component-capture-ready"
 
 # Must match screenshotStalledStatus in capture-stable-frame.mjs.
 screenshot_stalled_status=75
-simulator_rebooted=false
+# Hosted runners can stall the screenshot service again for a later component after a reboot.
+# Each component gets at most one reboot, and the whole run at most this many.
+max_stall_reboots=3
+stall_reboots=0
 
 # Called only as a plain command so that `set -e` still applies inside it.
 launch_component() {
@@ -112,12 +115,14 @@ for component in "${components[@]}"; do
   node "$playground_dir/../docs/scripts/capture-stable-frame.mjs" "$device_id" "$output_dir/$slug.png" \
     || capture_status=$?
   # A persistently stalled screenshot service recovers only after a reboot. Restrict that to
-  # the disposable simulator a GitHub Actions capture job created, and to a single reboot.
-  if (( capture_status == screenshot_stalled_status )) \
-    && [[ "$simulator_rebooted" != true && "${GITHUB_ACTIONS:-}" == true \
+  # the disposable simulator a GitHub Actions capture job created. A component that stalls
+  # again after its own reboot fails, as does a stall once the run's reboot budget is spent.
+  if (( capture_status == screenshot_stalled_status && stall_reboots < max_stall_reboots )) \
+    && [[ "${GITHUB_ACTIONS:-}" == true \
       && -n "${LUMEN_SIMULATOR_UDID:-}" && -n "${LUMEN_CAPTURE_PRODUCTS:-}" ]]; then
-    simulator_rebooted=true
-    echo "Rebooting simulator ${device_id} once after a stalled screenshot of ${component}" >&2
+    stall_reboots=$(( stall_reboots + 1 ))
+    echo "Rebooting simulator ${device_id} after a stalled screenshot of ${component}" \
+      "(${stall_reboots} of ${max_stall_reboots})" >&2
     xcrun simctl shutdown "${device_id}"
     xcrun simctl boot "${device_id}"
     xcrun simctl bootstatus "${device_id}" -b
