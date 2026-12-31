@@ -262,7 +262,7 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          quality deploy run --target docs --skip-build --force
+          quality deploy run --target docs --skip-build --force --require-revision-check
 
   # A metadata or navigation failure should retry just the public checks.
   verify:

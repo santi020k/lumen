@@ -229,6 +229,11 @@ The targets are under two hours for a full release from validation through publi
 slow local checks. A new tree still requires workspace validation. A slow check or a changed
 input can take a retry over budget. There is no time-based exemption.
 
+For a slow push, compare the hook’s elapsed time with the checks on its longest dependency
+path. Parallel jobs overlap, so adding their durations overstates the delay. For docs deployments,
+compare the plan, build, deploy and verify jobs separately. The deploy job includes the upload
+and live checks. Its duration alone cannot tell you how much time the Quality CLI adds.
+
 A verified single-branch push can reuse a successful source check across linked worktrees
 while its inputs match. Git's common directory keeps the last pass for each command without
 a time limit under `lumen/cache/pre-push/`. Each check explains its decision. A retry may have the same push base

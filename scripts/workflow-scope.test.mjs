@@ -1472,7 +1472,7 @@ test('docs deployment runs for a Quality change or a changed live Dots switch', 
 
   assert.match(deploy, /deployments: write/u)
 
-  assert.match(deploy, /quality deploy run --target docs --skip-build --force/u)
+  assert.match(deploy, /quality deploy run --target docs --skip-build --force --require-revision-check\n/u)
 
   assert.match(quality, /\n {4}docs:\n {6}package: "@santi020k\/lumen-docs"/u)
 
