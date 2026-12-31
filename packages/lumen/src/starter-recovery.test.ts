@@ -109,6 +109,36 @@ test('a stale window keeps its edits instead of overwriting a newer save', () =>
   }
 })
 
+test('a competing save while waiting for the notebook lock preserves both drafts', async () => {
+  const queue: (() => void)[] = []
+  const gate = new Promise<void>(resolve => {
+    queue.push(resolve)
+  })
+  const request = vi.fn(async (_name: string, write: () => void) => {
+    await gate
+    write()
+  })
+  vi.stubGlobal('navigator', { locks: { request } })
+  const app = mount(Notebook)
+  try {
+    typeBody('waiting draft')
+    app.click('Save all')
+    expect(request).toHaveBeenCalledWith(key, expect.any(Function))
+    expect(localStorage.getItem(key)).toBeNull()
+    const winner = JSON.stringify([{ id: 1, title: 'Other window', body: 'first draft' }])
+    localStorage.setItem(key, winner)
+    await act(async () => {
+      for (const release of queue) release()
+      await gate
+    })
+    expect(localStorage.getItem(key)).toBe(winner)
+    expect(document.querySelector('[role="status"]')?.textContent).toMatch(/Saved notes changed/u)
+    expect(document.querySelector<HTMLTextAreaElement>('#note-body')?.value).toBe('waiting draft')
+  } finally {
+    app.unmount()
+  }
+})
+
 test('repeated saves from the same window succeed', () => {
   const app = mount(Notebook)
   try {

@@ -3,10 +3,31 @@ import { execFileSync } from 'node:child_process'
 import { rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { chromium, webkit } from '@playwright/test'
 import { build, preview } from 'vite'
 
-// Use one clean consumer installation for both pages, including the CLI's generated styles.
+import {
+  assertNoOverflow,
+  checkFocusBrowser,
+  engines,
+  focusedControl,
+  isFocused,
+  lumen,
+  packedOptions,
+  reportImports,
+  resize,
+  runEngine,
+  useDarkLargeText
+} from './consumer-focus-browser.mjs'
+
+const overlay = {
+  close: 'Cerrar la ventana de notas de la reunión',
+  field: 'Borrador de la nota para la reunión de diseño',
+  title: 'Notas de la reunión de diseño con el equipo de Bogotá',
+  trigger: 'Escribir una nota para la reunión de diseño'
+}
+const dashboardTitle = 'Übersicht der Projektportfolioverwaltung'
+
+// Use one clean consumer installation for every page, including the CLI's generated styles.
 const writeFixture = async (directory, root) => {
   const cli = join(directory, 'node_modules/@santi020k/lumen/bin/lumen.mjs')
   execFileSync(
@@ -19,6 +40,8 @@ const writeFixture = async (directory, root) => {
     [cli, 'add', 'operational-records', 'workspace-panels', '--target', 'react', '--json'],
     { cwd: root }
   )
+  // The layout recipes load only the stylesheets their add report lists, not the full adapter CSS.
+  const layouts = lumen(directory, root, ['add', 'dashboard', 'adaptive-overlay', 'Input', 'Label', '--target', 'react'])
 
   const main = join(root, 'src/main.tsx')
   await rename(main, join(root, 'src/finance-entry.tsx'))
@@ -26,6 +49,8 @@ const writeFixture = async (directory, root) => {
     main,
     `if (location.search === '?finance') {
   import('./finance-entry')
+} else if (location.search === '?dashboard' || location.search === '?overlay') {
+  import('./layout-entry')
 } else {
   import('./records-entry')
 }
@@ -51,6 +76,36 @@ createRoot(container).render(
     secondary={<p>Account notes</p>}
     labels={{ hide: 'Hide notes', show: 'Show notes', resize: 'Resize records', reset: 'Reset layout' }}
   />
+)
+`
+  )
+
+  await writeFile(
+    join(root, 'src/layout-entry.tsx'),
+    `${reportImports(layouts, ['DashboardShell', 'AdaptiveOverlay', 'Input', 'Label'])}
+import './theme.css'
+import { createRoot } from 'react-dom/client'
+
+const container = document.getElementById('root')
+if (!container) throw new Error('Missing app container')
+createRoot(container).render(
+  location.search === '?dashboard' ? (
+    <DashboardShell title="${dashboardTitle}" description="Projekte, Berichte und Teamaktivitäten im gesamten Arbeitsbereich." />
+  ) : (
+    <main className="starter" lang="es">
+      <AdaptiveOverlay
+        id="meeting-notes"
+        anchored
+        title="${overlay.title}"
+        triggerLabel="${overlay.trigger}"
+        closeLabel="${overlay.close}"
+        fallbackHref="#notes"
+      >
+        <Label htmlFor="meeting-draft">${overlay.field}</Label>
+        <Input id="meeting-draft" />
+      </AdaptiveOverlay>
+    </main>
+  )
 )
 `
   )
@@ -156,7 +211,7 @@ const checkRecords = async (page, url) => {
   await page.keyboard.press('Shift+ArrowRight')
   assert.equal(await handle.getAttribute('aria-valuenow'), '35')
   assert.equal(await tableDisplay(page), 'block')
-  assert.ok(await handle.evaluate(element => element === document.activeElement), 'Resize handle lost focus')
+  assert.ok(await isFocused(handle), 'Resize handle lost focus')
   assert.equal(await email.inputValue(), 'ap@harbor.example')
   assert.deepEqual([await digits(northwind), await digits(harbor)], ['1500.25', '2600.75'])
 
@@ -176,7 +231,7 @@ const checkRecords = async (page, url) => {
   const threshold = page.getByRole('textbox', { name: 'Value', exact: true }).nth(1)
   assert.equal(await threshold.inputValue(), '1000')
   await threshold.fill('5000')
-  assert.ok(await threshold.evaluate(input => input === document.activeElement))
+  assert.ok(await isFocused(threshold))
   await page.getByRole('button', { name: 'Revenue baseline', exact: true }).press('Enter')
   assert.equal(await threshold.inputValue(), '1000')
 
@@ -211,40 +266,24 @@ const checkFinance = async (page, url) => {
   const description = page.getByRole('textbox', { name: 'Description' })
   await description.fill('Office supplies')
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.waitForFunction(() => window.innerWidth === 390)
+  await resize(page, 390)
   assert.equal(await description.inputValue(), 'Office supplies')
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
+  await assertNoOverflow(page, 390)
 }
 
 const spanishDraft = 'Café de Colombia para la reunión de diseño en Bogotá'
 
-// The generated starter pins a light theme independently of the browser preference.
 const checkNarrowDraft = async (page, field) => {
   await field.waitFor()
-  await page.evaluate(() => {
-    const root = document.documentElement
-    root.dataset.theme = 'lumen-dark'
-    root.dataset.lumenScheme = 'dark'
-    root.style.fontSize = '20px'
-  })
-  assert.deepEqual(
-    await page.evaluate(() => [
-      getComputedStyle(document.documentElement).colorScheme,
-      matchMedia('(prefers-reduced-motion: reduce)').matches,
-      getComputedStyle(document.documentElement).fontSize
-    ]),
-    ['dark', true, '20px']
-  )
+  await useDarkLargeText(page)
   await field.fill(spanishDraft)
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
 
   for (const width of [390, 1280]) {
-    await page.setViewportSize({ width, height: 844 })
-    await page.waitForFunction(value => window.innerWidth === value, width)
+    await resize(page, width)
     assert.equal(await field.inputValue(), spanishDraft)
-    assert.ok(await field.evaluate(input => input === document.activeElement), `Draft field lost focus at ${width} px`)
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+    assert.ok(await isFocused(field), `Draft field lost focus at ${width} px`)
+    await assertNoOverflow(page, width)
   }
 }
 
@@ -259,32 +298,72 @@ const checkPackedFinance = async (page, url) => {
   await checkNarrowDraft(page, page.getByRole('textbox', { name: 'Description' }))
 }
 
-const narrowOptions = {
-  viewport: { width: 1280, height: 844 },
-  colorScheme: 'dark',
-  reducedMotion: 'reduce'
+// One dialog moves from a panel beside its trigger to a centered modal to a bottom sheet and back.
+const checkAdaptiveOverlay = async (page, url) => {
+  await page.goto(`${url}?overlay`)
+  const trigger = page.getByRole('button', { name: overlay.trigger })
+  await trigger.waitFor()
+  await useDarkLargeText(page)
+
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog', { name: overlay.title })
+  await dialog.waitFor()
+  const field = dialog.getByLabel(overlay.field, { exact: true })
+  await field.fill(spanishDraft)
+  assert.ok(await isFocused(field), 'The overlay draft field lost focus while typing')
+
+  const anchored = await page.evaluate(
+    () => CSS.supports('anchor-scope: all') && CSS.supports('position-try-fallbacks: flip-block')
+  )
+
+  for (const width of [1280, 900, 390, 900, 1280]) {
+    await resize(page, width)
+    assert.ok(await dialog.evaluate(element => element.open), `The overlay closed at ${width} px`)
+    assert.equal(await field.inputValue(), spanishDraft, `The overlay draft changed at ${width} px`)
+    assert.ok(await isFocused(field), `The overlay draft lost focus at ${width} px`)
+    await assertNoOverflow(page, width)
+
+    const [box, button] = await Promise.all([
+      dialog.evaluate(element => element.getBoundingClientRect().toJSON()),
+      trigger.evaluate(element => element.getBoundingClientRect().toJSON())
+    ])
+    if (width === 390) {
+      assert.ok(Math.abs(box.bottom - 844) <= 2, `The phone overlay is not a bottom sheet: ${JSON.stringify(box)}`)
+    } else if (width === 900 || !anchored) {
+      const center = box.left + box.width / 2
+      assert.ok(Math.abs(center - width / 2) <= 2, `The overlay is not centered at ${width} px: ${JSON.stringify(box)}`)
+    } else {
+      assert.ok(Math.abs(box.left - button.left) <= 2, `The wide overlay is not beside its trigger: ${JSON.stringify(box)}`)
+    }
+  }
+
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden' })
+  assert.ok(await isFocused(trigger), 'Closing the overlay did not return focus to its trigger')
 }
 
-// One launch per engine; each check gets a fresh context so storage and emulation never leak.
-const runEngine = async (engine, url, runs) => {
-  const browser = await engine.launch()
-  try {
-    for (const [options, check] of runs) {
-      const context = await browser.newContext(options)
-      try {
-        const page = await context.newPage()
-        const errors = []
-        page.on('pageerror', error => errors.push(error.message))
-        await check(page, url)
-        assert.deepEqual(errors, [])
-      } finally {
-        await context.close()
-      }
-    }
-  } finally {
-    await browser.close()
+// The single header search keeps its query, selection and focus across the rail and sheet layouts.
+const checkDashboardSearch = async (page, url) => {
+  await page.goto(`${url}?dashboard`)
+  const search = page.getByRole('searchbox', { name: 'Search' })
+  await search.waitFor()
+  await useDarkLargeText(page)
+  const query = 'Projektportfolioverwaltung Bogotá'
+  await search.fill(query)
+  await search.evaluate(input => input.setSelectionRange(0, 7))
+
+  for (const width of [1280, 900, 390, 900, 1280]) {
+    await resize(page, width)
+    assert.equal(await search.inputValue(), query, `The search query changed at ${width} px`)
+    assert.ok(await isFocused(search), `The search field lost focus at ${width} px`)
+    assert.deepEqual(await search.evaluate(input => [input.selectionStart, input.selectionEnd]), [0, 7])
+    assert.ok(await focusedControl(page), `The focused search field is hidden at ${width} px`)
+    await assertNoOverflow(page, width)
   }
 }
+
+const narrowOptions = { ...packedOptions, viewport: { width: 1280, height: 844 } }
 
 export const checkRecordsBrowser = async directory => {
   const root = join(directory, 'records-browser')
@@ -294,13 +373,19 @@ export const checkRecordsBrowser = async directory => {
   const server = await preview({ ...config, preview: { host: '127.0.0.1', port: 0 } })
   try {
     const url = server.resolvedUrls.local[0]
-    const narrow = [
+    const runs = [
+      [{ viewport: { width: 1600, height: 1000 } }, checkRecords],
+      [{ viewport: { width: 1280, height: 800 } }, checkFinance],
       [narrowOptions, checkPackedRecords],
-      [narrowOptions, checkPackedFinance]
+      [narrowOptions, checkPackedFinance],
+      [narrowOptions, checkAdaptiveOverlay],
+      [narrowOptions, checkDashboardSearch]
     ]
-    await runEngine(chromium, url, [[{ viewport: { width: 1600, height: 1000 } }, checkRecords], ...narrow])
-    await runEngine(webkit, url, [[{ viewport: { width: 1280, height: 800 } }, checkFinance], ...narrow])
+    for (const engine of engines) await runEngine(engine, url, runs)
   } finally {
     await server.close()
   }
+
+  // The keyboard focus lane installs its own fixture from the same packed packages.
+  await checkFocusBrowser(directory)
 }

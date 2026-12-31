@@ -57,6 +57,7 @@ export const StarterApp = () => {
   const [notes, setNotes] = useState(stored)
   const [selected, setSelected] = useState(stored[0]?.id ?? 1)
   const [saved, setSaved] = useState(stored)
+  const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [narrow] = useState(() => window.matchMedia('(max-width: 48rem)'))
   const [vertical, setVertical] = useState(narrow.matches)
@@ -92,29 +93,42 @@ export const StarterApp = () => {
     requestAnimationFrame(() => titleRef.current?.focus())
   }
 
-  const save = () => {
-    try {
-      if (localStorage.getItem(storageKey) !== storedRaw) {
-        setMessage('Saved notes changed. Copy your edits before reloading.')
+  const write = () => {
+    if (localStorage.getItem(storageKey) !== storedRaw) {
+      setMessage('Saved notes changed. Copy your edits before reloading.')
+      return
+    }
+    if (recovery && recovery.raw !== null) {
+      const backup = `${storageKey}.unreadable`
+      const original = localStorage.getItem(backup)
+      if (original !== null && original !== recovery.raw) {
+        setMessage('A different backup already exists. Copy your edits before clearing it.')
         return
       }
-      if (recovery && recovery.raw !== null) {
-        const backup = `${storageKey}.unreadable`
-        const original = localStorage.getItem(backup)
-        if (original !== null && original !== recovery.raw) {
-          setMessage('A different backup already exists. Copy your edits before clearing it.')
-          return
-        }
-        localStorage.setItem(backup, recovery.raw)
+      localStorage.setItem(backup, recovery.raw)
+    }
+    const raw = JSON.stringify(notes)
+    localStorage.setItem(storageKey, raw)
+    setStoredRaw(raw)
+    setRecovery(null)
+    setSaved(notes)
+    setMessage('Saved on this device.')
+  }
+
+  // Serialize the version check and write together across windows sharing this origin.
+  const save = async () => {
+    if (saving) return
+    try {
+      if (navigator.locks) {
+        setSaving(true)
+        await navigator.locks.request(storageKey, write)
+      } else {
+        write()
       }
-      const raw = JSON.stringify(notes)
-      localStorage.setItem(storageKey, raw)
-      setStoredRaw(raw)
-      setRecovery(null)
-      setSaved(notes)
-      setMessage('Saved on this device.')
     } catch {
       setMessage('Storage unavailable. Your edits are still here. Try saving again.')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -131,7 +145,9 @@ export const StarterApp = () => {
           >
             New note
           </Button>
-          <Button onClick={save}>{recovery && recovery.raw !== null ? 'Back up original and save' : 'Save all'}</Button>
+          <Button disabled={saving} onClick={() => void save()}>
+            {recovery && recovery.raw !== null ? 'Back up original and save' : 'Save all'}
+          </Button>
           <DropdownMenuRowActions label="Notebook actions">
             <DropdownMenuItem
               onClick={() => {
