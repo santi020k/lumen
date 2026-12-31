@@ -30,7 +30,11 @@
       "types": "./index.d.ts",
       "import": "./src/index.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./css": {
+      "types": "./src/styles.d.ts",
+      "import": "./src/styles.js"
+    }
   },
   "types": "./index.d.ts",
   "files": [
@@ -43,7 +47,12 @@
   "scripts": {
     "test": "node --test"
   },
+  "dependencies": {
+    "postcss": "catalog:",
+    "postcss-selector-parser": "catalog:"
+  },
   "devDependencies": {
+    "astro-eslint-parser": "catalog:",
     "eslint": "catalog:"
   },
   "peerDependencies": {

@@ -49,6 +49,7 @@ catalog:
   "@vitest/eslint-plugin": ^1.6.28
   ajv: ^8.20.0
   astro: ^7.5.3
+  astro-eslint-parser: 3.2.0
   axe-core: ^4.14.1
   esbuild: ^0.28.2
   eslint: ^10.17.0

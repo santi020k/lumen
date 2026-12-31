@@ -3,7 +3,7 @@
 ESLint rules for apps that use Lumen UI. They keep imports on the entry points that Lumen packages
 publish, point deprecated components and stylesheets to their replacements, and point hand-rolled
 controls and hardcoded styles to Lumen primitives and tokens. The plugin works on its own, with flat
-config and ESLint 9 or newer. It has no runtime dependencies.
+config and ESLint 9 or newer.
 
 ## Quick start
 
@@ -27,7 +27,7 @@ config and ESLint 9 or newer. It has no runtime dependencies.
    pnpm exec eslint .
    ```
 
-The recommended config registers the plugin as `lumen` and turns on every rule:
+The recommended config registers the plugin as `lumen` and includes the following rules.
 
 | Rule                          | Severity | Reports                                                        |
 | ----------------------------- | -------- | -------------------------------------------------------------- |
@@ -37,7 +37,7 @@ The recommended config registers the plugin as `lumen` and turns on every rule:
 | `lumen/prefer-design-tokens`  | warn     | Hardcoded colors, spacing and radii in JSX `style` attributes. |
 
 To lint TypeScript, add a parser such as `typescript-eslint` as usual. The import rules only read
-import paths and import names, so they work with any parser that produces ESTree. The two `prefer-`
+import paths and import names, so they work with any parser that produces ESTree. The `prefer-`
 rules read JSX, so `.jsx` and `.tsx` files need a parser with JSX enabled, for example
 `languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } }`.
 
@@ -61,6 +61,52 @@ export default [
   }
 ]
 ```
+
+## Presets and template checks
+
+Choose one preset. `recommended` includes import, primitive and inline token checks. It also reports
+three errors.
+
+- `lumen/require-accessible-name` checks simple icon-only `Button` and `button` elements. Give the
+  control visible text, `aria-label` or `aria-labelledby`. Spreads, nested content and custom icon
+  markup can hide a name, so this check covers a conservative subset.
+- `lumen/no-duplicate-styles` reports repeated side-effect imports of a Lumen stylesheet.
+- `lumen/no-internal-selectors` flags direct DOM queries such as
+  `document.querySelector('.ui-button__icon')`. Use your own class or a documented data slot.
+
+`strict` adds four warnings. `migration` enables the same rules with every diagnostic at warning level.
+
+| Rule                           | Example                         | Guidance                                                            |
+| ------------------------------ | ------------------------------- | ------------------------------------------------------------------- |
+| `lumen/prefer-token-classes`   | `p-[16px]`, `hover:bg-[#fff]`   | Use a token such as `p-[var(--ui-space-lg)]` or a semantic utility. |
+| `lumen/prefer-semantic-colors` | `text-gray-900`                 | With the Lumen Tailwind theme, consider `text-ink`.                 |
+| `lumen/prefer-variants`        | `<Button class="rounded-full">` | Use `shape="pill"` on a Lumen Button.                               |
+| `lumen/prefer-motion-tokens`   | `transitionDuration: '120ms'`   | Consider `var(--ui-duration-fast)`.                                 |
+
+Class checks cover static `class`, `className` and `class:list` values, including literal string
+arrays. Computed classes stay untouched. The Button check uses the tag name and a single utility.
+The inline motion check targets a single declaration. Choose colors by meaning in your theme.
+
+### Astro and CSS
+
+Install `astro-eslint-parser` and add a parser entry for templates. For TypeScript frontmatter,
+install `typescript-eslint` too and set `parserOptions: { parser: tseslint.parser }` inside
+`languageOptions` after importing `tseslint` from `typescript-eslint`.
+
+```js
+import * as astro from 'astro-eslint-parser'
+import lumen from '@santi020k/eslint-plugin-lumen'
+import * as css from '@santi020k/eslint-plugin-lumen/css'
+
+export default [lumen.configs.strict, { files: ['**/*.astro'], languageOptions: { parser: astro } }, css.strict]
+```
+
+The optional CSS processor checks standalone CSS for private selectors, repeated Lumen imports,
+colors, spacing, radii and motion. Choose one processor for these files. If you already use
+another CSS processor, keep the checks separate.
+
+ESLint can remove repeated plain stylesheet imports with `--fix`. It preserves imports containing
+comments. Choosing a component, label or semantic color remains a manual decision.
 
 ## What the rules check
 

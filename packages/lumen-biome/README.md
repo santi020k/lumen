@@ -1,7 +1,7 @@
 # @santi020k/lumen-biome
 
 A [Biome](https://biomejs.dev) plugin that checks Lumen imports and suggests primitives and
-design tokens in JSX. The package holds one GritQL file and works with Biome 2 on its own.
+design tokens in JSX. Choose one of three GritQL files for Biome 2.
 
 ## Quick start
 
@@ -28,6 +28,51 @@ design tokens in JSX. The package holds one GritQL file and works with Biome 2 o
 
 The package exports the same file as `@santi020k/lumen-biome/recommended.grit`, for tools that
 resolve package paths.
+
+## Presets and template checks
+
+Choose one preset. `recommended` includes import, primitive and inline token checks. It also reports
+three errors.
+
+- `lumen/require-accessible-name` checks simple icon-only `Button` and `button` elements. Give the
+  control visible text, `aria-label` or `aria-labelledby`. Spreads, nested content and custom icon
+  markup can hide a name, so this check covers a conservative subset.
+- `lumen/no-duplicate-styles` reports repeated side-effect imports of a Lumen stylesheet.
+- `lumen/no-internal-selectors` flags direct DOM queries such as
+  `document.querySelector('.ui-button__icon')`. Use your own class or a documented data slot.
+
+`strict` adds four warnings. `migration` enables the same rules with every diagnostic at warning level.
+
+| Rule                           | Example                         | Guidance                                                            |
+| ------------------------------ | ------------------------------- | ------------------------------------------------------------------- |
+| `lumen/prefer-token-classes`   | `p-[16px]`, `hover:bg-[#fff]`   | Use a token such as `p-[var(--ui-space-lg)]` or a semantic utility. |
+| `lumen/prefer-semantic-colors` | `text-gray-900`                 | With the Lumen Tailwind theme, consider `text-ink`.                 |
+| `lumen/prefer-variants`        | `<Button class="rounded-full">` | Use `shape="pill"` on a Lumen Button.                               |
+| `lumen/prefer-motion-tokens`   | `transitionDuration: '120ms'`   | Consider `var(--ui-duration-fast)`.                                 |
+
+Class checks cover static `class`, `className` and `class:list` values, including literal string
+arrays. Computed classes stay untouched. The Button check uses the tag name and a single utility.
+The inline motion check targets a single declaration. Choose colors by meaning in your theme.
+
+### Astro and CSS
+
+Use `strict.grit` or `migration.grit` in place of `recommended.grit` to change the preset.
+The JavaScript matcher sees JSX and TSX. For Astro templates and standalone CSS, run the companion
+command included with this package. Pass file paths explicitly. It uses the installed Biome CLI
+and requires no Pawl or ESLint installation.
+
+```sh
+pnpm exec lumen-biome --preset strict src/pages/index.astro src/app.css
+```
+
+The command converts Astro frontmatter and markup to temporary TSX, runs the same Grit checks and
+maps findings to original lines. It checks plain CSS style blocks and CSS files for private
+selectors, repeated imports, colors, spacing, radii and motion. Embedded scripts and preprocessors
+are outside its scope. The command exits with 1 for rule errors and 2 for setup or parsing failures.
+Warnings alone exit with 0. The default preset is `recommended`.
+
+Grit checks adjacent duplicate stylesheet imports and can report one matching utility per
+attribute. ESLint tracks imports across a file. Use `lumen doctor` for project-wide setup checks.
 
 ## Import diagnostics
 
@@ -81,7 +126,7 @@ The recommended plugin also gives two advisory warnings in JSX and TSX.
 ```
 
 Keep a custom control if its behavior differs. The plugin leaves both design decisions to you.
-It skips dynamic values, zero spacing, unrelated objects and external stylesheets.
+The Grit patterns skip dynamic values, zero spacing, unrelated objects and external stylesheets.
 For a style string with several matches, Biome reports one suggestion at a time.
 
 ## Compared with the ESLint plugin

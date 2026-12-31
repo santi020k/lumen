@@ -9,6 +9,20 @@ or {
     $source <: r"^.@santi020k/lumen(?:-[a-z0-9-]+)?/(?:[^/?]+/)*(?:[.][.]|build|dist|internal|lib|node_modules|src)(?:[/?].*)?.$",
     register_diagnostic(span=$source, message="[lumen/no-internal-imports] This Lumen path is not a public entry point, so it can break or disappear in any release. Import from the package root or a subpath listed in the exports field of its package.json.", severity="error")
   },
+  JsxElement() as $node where {
+    $node <: r"^<(?:Button|button)(?:\s+(?:class(?:Name)?|type|variant|size|id|role|name|color|width|height|strokeWidth|focusable|aria-hidden|data-testid)\s*=\s*[\x22'\x60][^\x22'\x60]*[\x22'\x60])*\s*>\s*<(?:Icon|[A-Z]\w*Icon|svg)(?:\s+(?:class(?:Name)?|type|variant|size|id|role|name|color|width|height|strokeWidth|focusable|aria-hidden|data-testid)\s*=\s*[\x22'\x60][^\x22'\x60]*[\x22'\x60])*\s*/>\s*</(?:Button|button)>$",
+    register_diagnostic(span=$node, message="[lumen/require-accessible-name] Give this icon-only button a visible label, aria-label or aria-labelledby.", severity="error")
+  },
+  JsCallExpression() as $node where {
+    $node <: r"^(?:document|[a-zA-Z_]\w*)\.(?:querySelector(?:All)?|closest|matches)\(\s*[\x22'\x60]\.ui-[a-z0-9-]+__[a-z0-9_-]+[\x22'\x60]\s*\)$",
+    register_diagnostic(span=$node, message="[lumen/no-internal-selectors] Use a documented data-slot or a class you own instead of an internal Lumen selector.", severity="error")
+  },
+  JsImport() as $decl where {
+    $decl <: `import $path`,
+    $path <: r"^.@santi020k/lumen(?:-astro|-core|-react|-elements)?/[\w/-]+[.]css.$",
+    $decl <: after `import $path`,
+    register_diagnostic(span=$decl, message="[lumen/no-duplicate-styles] Import this Lumen stylesheet only once.", severity="error")
+  },
   JsxAttribute() as $role where {
     $role <: r"^role\s*=\s*(?:\{\s*)?[\x22'\x60]\s*alertdialog(?:\s+[a-z]+)*\s*[\x22'\x60](?:\s*\})?$",
     $role <: within or {

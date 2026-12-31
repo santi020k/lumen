@@ -13,9 +13,16 @@ describe('eslint-plugin-lumen', () => {
     assert.deepEqual(plugin.meta, { name: manifest.name, namespace: 'lumen', version: manifest.version })
     assert.deepEqual(Object.keys(plugin.rules).sort(), [
       'no-deprecated-imports',
+      'no-duplicate-styles',
       'no-internal-imports',
+      'no-internal-selectors',
       'prefer-design-tokens',
-      'prefer-primitives'
+      'prefer-motion-tokens',
+      'prefer-primitives',
+      'prefer-semantic-colors',
+      'prefer-token-classes',
+      'prefer-variants',
+      'require-accessible-name'
     ])
   })
 
@@ -26,6 +33,9 @@ describe('eslint-plugin-lumen', () => {
     assert.deepEqual(recommended.rules, {
       'lumen/no-deprecated-imports': 'warn',
       'lumen/no-internal-imports': 'error',
+      'lumen/no-internal-selectors': 'error',
+      'lumen/no-duplicate-styles': 'error',
+      'lumen/require-accessible-name': 'error',
       'lumen/prefer-design-tokens': 'warn',
       'lumen/prefer-primitives': 'warn'
     })

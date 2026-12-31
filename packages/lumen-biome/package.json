@@ -26,16 +26,31 @@
   "sideEffects": false,
   "type": "module",
   "exports": {
+    "./strict.grit": "./strict.grit",
+    "./migration.grit": "./migration.grit",
     "./recommended.grit": "./recommended.grit",
     "./package.json": "./package.json"
   },
+  "bin": {
+    "lumen-biome": "./bin.mjs"
+  },
   "files": [
     "recommended.grit",
+    "strict.grit",
+    "migration.grit",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "bin.mjs",
+    "coverage.mjs",
+    "css"
   ],
   "scripts": {
     "test": "node --test"
+  },
+  "dependencies": {
+    "@astrojs/compiler": "catalog:",
+    "postcss": "catalog:",
+    "postcss-selector-parser": "catalog:"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:"

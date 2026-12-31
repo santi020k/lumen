@@ -12,7 +12,9 @@ import {
   directAstroModules,
   namedExportModules
 } from '../packages/eslint-plugin-lumen/src/deprecations.js'
+import plugin from '../packages/eslint-plugin-lumen/src/index.js'
 import { internalSegments } from '../packages/eslint-plugin-lumen/src/package-exports.js'
+import { duplicateMessage, patterns, stylesheet } from '../packages/eslint-plugin-lumen/src/patterns.js'
 import {
   colorFunctions,
   colorProperties,
@@ -64,12 +66,12 @@ export const deprecationMessage = ({ name, replacement }) =>
 export const stylesheetMessage = ({ slug, stylesheetReplacement }) =>
   `[lumen/no-deprecated-imports] ${slug}.css ${deprecationNotice} Import styles/components/${stylesheetReplacement} from the same package instead.`
 
-const internalBranch = () =>
+const internalBranch = level =>
   [
     '  // Paths outside the exports of a Lumen package, such as dist, src or internal files.',
     '  JsModuleSource() as $source where {',
     `    $source <: r"^.@santi020k/lumen(?:-[a-z0-9-]+)?/(?:[^/?]+/)*${alternatives([...internalSegments].sort())}(?:[/?].*)?.$",`,
-    diagnostic('$source', internalImportMessage, 'error'),
+    diagnostic('$source', internalImportMessage, level),
     '  }'
   ].join('\n')
 
@@ -204,9 +206,49 @@ const tokenBranches = () => {
   ]
 }
 
-export const renderBiomePlugin = () => {
+const markupBranches = preset => {
+  const levels = plugin.configs[preset].rules
+  const branches = []
+  for (const [name, { pattern, message }] of Object.entries(patterns)) {
+    const level = levels[`lumen/${name}`]
+    if (!level) continue
+    const kind =
+      { 'require-accessible-name': 'JsxElement', 'no-internal-selectors': 'JsCallExpression' }[name] ?? 'JsxAttribute'
+    const guards =
+      name === 'prefer-variants'
+        ? [
+            '    $node <: within or { JsxOpeningElement(name=$tag), JsxSelfClosingElement(name=$tag) } as $button,',
+            '    $tag <: r"^Button$",',
+            String.raw`    $button <: not r"(?s).*(?:\sshape\b|\.\.\.).*",`
+          ]
+        : []
+    branches.push(
+      [
+        `  ${kind}() as $node where {`,
+        `    $node <: r"${pattern}",`,
+        ...guards,
+        diagnostic('$node', `[lumen/${name}] ${message}`, level),
+        '  }'
+      ].join('\n')
+    )
+  }
+  branches.push(
+    [
+      '  JsImport() as $decl where {',
+      '    $decl <: `import $path`,',
+      `    $path <: r"^.${stylesheet}.$",`,
+      '    $decl <: after `import $path`,',
+      diagnostic('$decl', `[lumen/no-duplicate-styles] ${duplicateMessage}`, levels['lumen/no-duplicate-styles']),
+      '  }'
+    ].join('\n')
+  )
+  return branches
+}
+
+export const renderBiomePlugin = (preset = 'recommended') => {
   const branches = [
-    internalBranch(),
+    internalBranch(plugin.configs[preset].rules['lumen/no-internal-imports']),
+    ...markupBranches(preset),
     ...primitiveBranches(),
     ...tokenBranches(),
     ...componentDeprecations.flatMap(deprecation => [
@@ -225,14 +267,16 @@ export const renderBiomePlugin = () => {
 const isMain = process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 
 if (isMain) {
-  const expected = renderBiomePlugin()
-
-  if (process.argv.includes('--check')) {
-    if (readFileSync(biomePluginPath, 'utf8') !== expected) {
-      process.stderr.write('packages/lumen-biome/recommended.grit is stale. Run pnpm run generate:lumen-linters.\n')
-      process.exitCode = 1
+  for (const preset of Object.keys(plugin.configs)) {
+    const expected = renderBiomePlugin(preset)
+    const path = biomePluginPath.replace('recommended.grit', `${preset}.grit`)
+    if (process.argv.includes('--check')) {
+      if (readFileSync(path, 'utf8') !== expected) {
+        process.stderr.write(`${path} is stale. Run pnpm run generate:lumen-linters.\n`)
+        process.exitCode = 1
+      }
+    } else {
+      writeFileSync(path, expected)
     }
-  } else {
-    writeFileSync(biomePluginPath, expected)
   }
 }
