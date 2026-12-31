@@ -217,14 +217,70 @@ const checkFinance = async (page, url) => {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
 }
 
-const runPage = async (engine, viewport, check, url) => {
+const spanishDraft = 'Café de Colombia para la reunión de diseño en Bogotá'
+
+// The generated starter pins a light theme independently of the browser preference.
+const checkNarrowDraft = async (page, field) => {
+  await field.waitFor()
+  await page.evaluate(() => {
+    const root = document.documentElement
+    root.dataset.theme = 'lumen-dark'
+    root.dataset.lumenScheme = 'dark'
+    root.style.fontSize = '20px'
+  })
+  assert.deepEqual(
+    await page.evaluate(() => [
+      getComputedStyle(document.documentElement).colorScheme,
+      matchMedia('(prefers-reduced-motion: reduce)').matches,
+      getComputedStyle(document.documentElement).fontSize
+    ]),
+    ['dark', true, '20px']
+  )
+  await field.fill(spanishDraft)
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.waitForFunction(value => window.innerWidth === value, width)
+    assert.equal(await field.inputValue(), spanishDraft)
+    assert.ok(await field.evaluate(input => input === document.activeElement), `Draft field lost focus at ${width} px`)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+  }
+}
+
+const checkPackedRecords = async (page, url) => {
+  await page.goto(url)
+  await page.getByRole('heading', { name: 'Customer records' }).waitFor()
+  await checkNarrowDraft(page, page.getByLabel('Customer, Northwind Clinics', { exact: true }))
+}
+
+const checkPackedFinance = async (page, url) => {
+  await page.goto(`${url}?finance`)
+  await checkNarrowDraft(page, page.getByRole('textbox', { name: 'Description' }))
+}
+
+const narrowOptions = {
+  viewport: { width: 1280, height: 844 },
+  colorScheme: 'dark',
+  reducedMotion: 'reduce'
+}
+
+// One launch per engine; each check gets a fresh context so storage and emulation never leak.
+const runEngine = async (engine, url, runs) => {
   const browser = await engine.launch()
   try {
-    const page = await browser.newPage({ viewport })
-    const errors = []
-    page.on('pageerror', error => errors.push(error.message))
-    await check(page, url)
-    assert.deepEqual(errors, [])
+    for (const [options, check] of runs) {
+      const context = await browser.newContext(options)
+      try {
+        const page = await context.newPage()
+        const errors = []
+        page.on('pageerror', error => errors.push(error.message))
+        await check(page, url)
+        assert.deepEqual(errors, [])
+      } finally {
+        await context.close()
+      }
+    }
   } finally {
     await browser.close()
   }
@@ -238,8 +294,12 @@ export const checkRecordsBrowser = async directory => {
   const server = await preview({ ...config, preview: { host: '127.0.0.1', port: 0 } })
   try {
     const url = server.resolvedUrls.local[0]
-    await runPage(chromium, { width: 1600, height: 1000 }, checkRecords, url)
-    await runPage(webkit, { width: 1280, height: 800 }, checkFinance, url)
+    const narrow = [
+      [narrowOptions, checkPackedRecords],
+      [narrowOptions, checkPackedFinance]
+    ]
+    await runEngine(chromium, url, [[{ viewport: { width: 1600, height: 1000 } }, checkRecords], ...narrow])
+    await runEngine(webkit, url, [[{ viewport: { width: 1280, height: 800 } }, checkFinance], ...narrow])
   } finally {
     await server.close()
   }
