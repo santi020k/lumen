@@ -132,7 +132,7 @@ catalogs:
   # versions its native ports are published for until the harmony playground validates an upgrade.
   harmony:
     # React Native 0.86 uses CLI 20 and the Babel 7 preset.
-    "@babel/core": 7.29.21
+    "@babel/core": 8.1.9
     "@babel/runtime": 7.29.20
     "@react-native-community/cli": 20.2.0
     "@react-native-community/datetimepicker": 9.1.0
