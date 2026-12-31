@@ -77,6 +77,7 @@ run_mode() (
       pnpm --filter @santi020k/lumen-motion run test:browser
       pnpm run test:motion
       pnpm run check:route-delivery
+      firefox_profile
       pnpm run measure:subscribe-form
       ;;
     motion-primitives)
@@ -90,6 +91,7 @@ run_mode() (
       pnpm run check:route-delivery
       ;;
     subscribe-form)
+      firefox_profile
       pnpm run measure:subscribe-form
       ;;
     mcp)

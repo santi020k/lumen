@@ -729,6 +729,8 @@ test('packed consumer helpers select the same release and CI gates as their runn
   for (const path of [
     'scripts/consumer-cli-workflows.mjs',
     'scripts/consumer-mcp-recipes.mjs',
+    'scripts/consumer-focus-browser.mjs',
+    'scripts/consumer-linters.mjs',
     'scripts/consumer-records-browser.mjs',
     'scripts/starter-consumer.mjs',
     'scripts/react-hook-form-consumer.mjs'

@@ -1998,7 +1998,7 @@ esac
     '|--filter @santi020k/lumen-motion run test:browser',
     '|run test:motion',
     '|run check:route-delivery',
-    '|run measure:subscribe-form'
+    `${process.platform === 'darwin' ? 'firefox' : ''}|run measure:subscribe-form`
   ])
   assert.deepEqual(standalone.docs, ['scripts/shared-docs-build.mjs dir'])
   for (const mode of ['interactions', 'interactions-1', 'accessibility-1', ...auditSuites])
@@ -2026,7 +2026,7 @@ esac
     '|--filter @santi020k/lumen-motion run test:browser',
     ...projects.map(project => `|run test:motion --project=${project} --output=test-results/motion-${project}`),
     '|run check:route-delivery',
-    '|run measure:subscribe-form'
+    `${process.platform === 'darwin' ? 'firefox' : ''}|run measure:subscribe-form`
   ])
 
   // Together the members cover every motion project once; a new or renamed project fails here.
@@ -2060,7 +2060,9 @@ esac
 
   assert.deepEqual(
     firefox,
-    process.platform === 'darwin' ? ['run test:interactions', 'run test:framework-conformance'] : []
+    process.platform === 'darwin'
+      ? ['run measure:subscribe-form', 'run test:interactions', 'run test:framework-conformance']
+      : []
   )
 
   for (const args of [

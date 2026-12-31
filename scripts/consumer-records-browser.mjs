@@ -41,7 +41,15 @@ const writeFixture = async (directory, root) => {
     { cwd: root }
   )
   // The layout recipes load only the stylesheets their add report lists, not the full adapter CSS.
-  const layouts = lumen(directory, root, ['add', 'dashboard', 'adaptive-overlay', 'Input', 'Label', '--target', 'react'])
+  const layouts = lumen(directory, root, [
+    'add',
+    'dashboard',
+    'adaptive-overlay',
+    'Input',
+    'Label',
+    '--target',
+    'react'
+  ])
 
   const main = join(root, 'src/main.tsx')
   await rename(main, join(root, 'src/finance-entry.tsx'))
@@ -116,7 +124,10 @@ const paste = (locator, text) =>
     input.focus()
     const clipboardData = new DataTransfer()
     clipboardData.setData('text/plain', data)
-    input.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }))
+    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData })
+    // Firefox creates an empty transfer for synthetic paste events.
+    if (event.clipboardData !== clipboardData) Object.defineProperty(event, 'clipboardData', { value: clipboardData })
+    input.dispatchEvent(event)
   }, text)
 
 const digits = async locator => (await locator.inputValue()).replace(/[^\d.]/gu, '')
@@ -334,7 +345,10 @@ const checkAdaptiveOverlay = async (page, url) => {
       const center = box.left + box.width / 2
       assert.ok(Math.abs(center - width / 2) <= 2, `The overlay is not centered at ${width} px: ${JSON.stringify(box)}`)
     } else {
-      assert.ok(Math.abs(box.left - button.left) <= 2, `The wide overlay is not beside its trigger: ${JSON.stringify(box)}`)
+      assert.ok(
+        Math.abs(box.left - button.left) <= 2,
+        `The wide overlay is not beside its trigger: ${JSON.stringify(box)}`
+      )
     }
   }
 

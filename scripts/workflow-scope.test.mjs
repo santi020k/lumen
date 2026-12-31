@@ -384,9 +384,13 @@ test('primitive motion has browser coverage for ordinary and release pull reques
 
   assert.match(ciBrowser, /run: pnpm run test:motion/u)
 
-  assert.ok(ciBrowser.includes("(matrix.lane == 'motion' || matrix.lane == 'motion-webkit') && 'chromium webkit'"))
+  assert.ok(
+    ciBrowser.includes(
+      "matrix.lane == 'motion' && 'chromium firefox webkit' || matrix.lane == 'motion-webkit' && 'chromium webkit'"
+    )
+  )
 
-  assert.match(releaseBrowser, /browsers: chromium webkit/u)
+  assert.match(releaseBrowser, /browsers: chromium firefox webkit/u)
 
   assert.match(
     releaseBrowser,
@@ -1870,10 +1874,12 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
 
   assert.match(job, /fail-fast: false/u)
 
-  // The packed consumer in the motion lane launches both browsers, even for Chromium-only changes.
+  // The packed consumer in the motion lane launches all three browsers, even for Chromium-only changes.
   const browsers = job.split('browsers: ')[1].split('\n')[0]
   assert.ok(
-    browsers.startsWith("${{ (matrix.lane == 'motion' || matrix.lane == 'motion-webkit') && 'chromium webkit' ||")
+    browsers.startsWith(
+      "${{ matrix.lane == 'motion' && 'chromium firefox webkit' || matrix.lane == 'motion-webkit' && 'chromium webkit' ||"
+    )
   )
   assert.ok(
     browsers.endsWith(

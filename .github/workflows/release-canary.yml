@@ -431,7 +431,7 @@ jobs:
         if: needs.classify.outputs.browser == 'true'
         uses: ./.github/actions/setup-playwright
         with:
-          browsers: chromium webkit
+          browsers: chromium firefox webkit
       - name: Verify release-candidate accessibility
         # CI shards the same suite for every pull request except a release.
         if: needs.classify.outputs.browser == 'true' && needs.classify.outputs.ci-accessibility != 'true'

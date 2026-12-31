@@ -1105,3 +1105,17 @@ words = ["webglcontextlost", "webglcontextrestored", "highp"]
 [[overrides]]
 files = ["apps/playground-react-native/src/WorkspaceExample.tsx"]
 words = ["aparecen", "cambian", "edición", "Opciones"]
+
+# German navigation and field labels and Spanish meeting notes in the packed browser fixtures.
+[[overrides]]
+files = ["scripts/consumer-focus-browser.mjs", "scripts/consumer-records-browser.mjs"]
+words = [
+    "abendvorstellung", "arbeitsbereich", "auswählen", "bereitstellen", "berichte",
+    "berichtsauswertungsübersichten", "bestellung", "borrador", "diese", "dokumentation",
+    "durchsuchen", "endet", "equipo", "ergebnisse", "escribir", "fehlschlag", "gefunden",
+    "gesamte", "gesamten", "hinzugefügt", "höchstens", "karte", "keine", "konnte", "können",
+    "lieferstadt", "nach", "nicht", "passende", "projekte", "projektportfolioverwaltung",
+    "schließen", "simulieren", "sitzplätze", "stadt", "suchanfrage", "suchbegriff", "suchfenster",
+    "teamaktivitäten", "unbekannt", "ventana", "verwalten", "werden", "wird", "zahlungskarte",
+    "zustellung", "übersicht"
+]

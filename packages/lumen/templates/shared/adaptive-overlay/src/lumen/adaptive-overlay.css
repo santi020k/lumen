@@ -5,6 +5,12 @@
   overflow-wrap: anywhere;
 }
 
+.adaptive-overlay-trigger {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* Wide screens only: this unlayered size would otherwise override the phone drawer. */
 @media (width > 40rem) {
   .adaptive-overlay {

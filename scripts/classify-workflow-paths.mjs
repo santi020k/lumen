@@ -11,7 +11,7 @@ const swiftApiBaseline = /^registry\/swift-(?:(?:fonts|icons|phone|tokens|widget
 const swiftApiTools =
   /^scripts\/(?:check-swift-api-baseline|swift-api-products(?:\.test)?|swift-destination-builds|smoke-swift-package-candidate)\.mjs$/u
 const packedConsumer =
-  /^scripts\/(?:smoke-consumer-packages|react-hook-form-consumer|starter-consumer|consumer-cli-workflows|consumer-mcp-recipes|consumer-records-browser)\.mjs$/u
+  /^scripts\/(?:smoke-consumer-packages|react-hook-form-consumer|starter-consumer|consumer-cli-workflows|consumer-mcp-recipes|consumer-records-browser|consumer-focus-browser|consumer-linters)\.mjs$/u
 const nativeCaptureInput =
   /^(?:scripts\/(?:verify-phone-captures|native-capture-retry)\.sh$|apps\/docs\/(?:public\/native-components\/|scripts\/(?:sync-native-component-captures|capture-stable-frame|frame-stability)\.mjs$|src\/data\/(?:native-component-captures\.json|native-components\.ts|arkui-components\.generated\.ts)$))/u
 const astroStarter = /^examples\/astro-starter\//u

@@ -1,5 +1,15 @@
 # @santi020k/lumen
 
+## 7.3.0
+
+### Minor Changes
+
+- The React desktop notebook starter coordinates saves across windows with Web Locks. A conflicting save keeps your draft available to copy, and a failed write can be retried without retyping.
+
+### Patch Changes
+
+- Long translated labels wrap inside adaptive overlay triggers on narrow screens, including when readers enlarge the text.
+
 ## 7.2.0
 
 ### Minor Changes

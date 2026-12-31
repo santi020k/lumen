@@ -59,6 +59,8 @@ const independentFiles = new Set([
   'quality-readiness.json',
   ...comparisonFiles,
   '.github/scripts/figma-evidence.sh',
+  'scripts/consumer-focus-browser.mjs',
+  'scripts/consumer-linters.mjs',
   'scripts/consumer-records-browser.mjs'
 ])
 

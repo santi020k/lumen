@@ -643,6 +643,8 @@ test('a records follow-up reruns web, MCP and React Native consumers but keeps G
   const paths = [
     ...sources,
     ...unitTests,
+    'scripts/consumer-focus-browser.mjs',
+    'scripts/consumer-linters.mjs',
     'scripts/consumer-records-browser.mjs',
     'apps/dots/src/lib/scene-flight.ts',
     'packages/lumen/templates/react/operational-records/src/lumen/records-workspace.tsx',
@@ -659,7 +661,8 @@ test('a records follow-up reruns web, MCP and React Native consumers but keeps G
   assert.deepEqual(await jobs(paths, ref), consumers)
   // React Native imports the core root entry, so Metro bundles both modules into the captured app.
   for (const path of sources) assert.deepEqual(await jobs([path], ref), consumers, path)
-  assert.deepEqual(await jobs(['scripts/consumer-records-browser.mjs'], ref), [])
+  for (const path of ['scripts/consumer-records-browser.mjs', 'scripts/consumer-focus-browser.mjs'])
+    assert.deepEqual(await jobs([path], ref), ['browser-contracts'], path)
   assert.deepEqual(await jobs(unitTests, ref), ['browser-contracts'])
   for (const path of docs) assert.deepEqual(await jobs([path], ref), ['accessibility', 'browser-contracts'], path)
   assert.deepEqual(await jobs(paths, ref, '', { config: gpui }), [])
