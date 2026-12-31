@@ -170,6 +170,9 @@ test('only reviewed component owners can invalidate a single local screenshot', 
     assert.equal(initial.size, 3)
     for (const path of [
       other,
+      'tests/visual/components.spec.ts',
+      'tests/frameworks/framework-visual-hosts.spec.ts',
+      'tests/product-workflows/forms.spec.ts',
       'apps/docs/src/pages/index.astro',
       'docs/playgrounds.md',
       'packages/compose/CHANGELOG.md',
@@ -184,6 +187,8 @@ test('only reviewed component owners can invalidate a single local screenshot', 
     for (const next of [
       keys(blob('tokens/lumen.tokens.json')),
       keys(blob('new-source')),
+      keys(blob('tests/fixtures/shared.json')),
+      keys(blob('tests/visual-extra/check.mjs')),
       keys(blob('scripts/verify-phone-captures.sh')),
       keys('', 'another device'),
       keys('', 'device', 'dark'),

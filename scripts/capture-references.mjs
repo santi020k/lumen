@@ -1,5 +1,16 @@
 import { isDeepStrictEqual } from 'node:util'
 
+// These Playwright suites never supply device inputs. Keep shared fixtures and all
+// native catalogs, tooling and references outside this list.
+export const browserOnlySuites = [
+  'tests/a11y',
+  'tests/editorial',
+  'tests/frameworks',
+  'tests/product-workflows',
+  'tests/rendered-audit',
+  'tests/visual'
+]
+
 const manifest = 'apps/docs/src/data/native-component-captures.json'
 
 export function referenceSlugs(paths, catalog, before, after, platform = 'apple') {

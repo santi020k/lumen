@@ -6,7 +6,7 @@ import { release } from 'node:os'
 import { isAbsolute, join, resolve } from 'node:path'
 
 import { selectXcode } from '../apple-toolchain.mjs'
-import { captureOwners } from '../capture-references.mjs'
+import { browserOnlySuites, captureOwners } from '../capture-references.mjs'
 import { portablePath } from './shared-cache.mjs'
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -38,7 +38,7 @@ const independent = [
   'packages/gpui/src/',
   'packages/gpui-ce/src/',
   'tests/motion/',
-  'tests/a11y/',
+  ...browserOnlySuites.map(directory => `${directory}/`),
   '.github/workflows/',
   'scripts/quality/'
 ]

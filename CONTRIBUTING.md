@@ -240,6 +240,12 @@ a time limit under `lumen/cache/pre-push/`. Each check explains its decision. A 
 or start at the last verified commit on that destination branch. A hit keeps the original
 time. Multiple refs, manual runs, failures and uncertain input identities run fresh checks.
 
+Edits confined to Playwright visual, framework, accessibility, editorial, product workflow or
+rendered audit suites preserve matching Apple and Android device results and raw screenshots.
+Shared fixtures still invalidate those results. The Apple consumer builds also reuse passes
+after unrelated Rust, Compose, motion spec or site presentation changes. Their identity includes
+the CocoaPods version.
+
 The four recipe and rendered audit suites use Turbo to restore matching package builds
 from the compatibility step. Node.js, pnpm, platform and architecture all contribute to the
 runtime key. Each suite still prepares its own fixtures and runs Playwright.

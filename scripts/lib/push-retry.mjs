@@ -4,6 +4,7 @@ import { readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { selectXcode } from '../apple-toolchain.mjs'
+import { browserOnlySuites } from '../capture-references.mjs'
 import { changedPaths } from '../classify-workflow-paths.mjs'
 import { selectLocalCaptures } from '../local-capture-scope.mjs'
 import { cachedCheck, pushKey } from './parallel-hooks.mjs'
@@ -50,6 +51,8 @@ const runtime = (cwd, [script, mode], env, deviceTestsOnly = false) => {
       const platform = mode === 'watch' ? 'watchOS' : 'iOS'
       tools.push(version(process.execPath, ['scripts/apple-toolchain.mjs', 'runtime', platform], selected))
     }
+    // The packed iOS consumer installs its pods with the CocoaPods on PATH, which can update in place.
+    if (script === 'scripts/pre-push-apple.sh' && mode === 'consumers') tools.push(version('pod', ['--version']))
   }
 
   if (script === 'scripts/pre-push-android.sh') {
@@ -164,15 +167,28 @@ export function independentDirectories([script, mode, ...rest]) {
     return ['packages/swift/Tests', 'packages/compose/src', browserMotionSpecs, ...otherSite]
   }
   if (script === 'scripts/pre-push-apple.sh' && appleModes.includes(mode)) {
-    const independent = [...rustSources, 'packages/compose/src', browserMotionSpecs, ...sitePresentation]
+    const independent = [
+      ...rustSources,
+      'packages/compose/src',
+      browserMotionSpecs,
+      ...browserOnlySuites,
+      ...sitePresentation
+    ]
     if (mode === 'watch')
       independent.push('apps/playground-apple/Sources/LumenApplePlayground', 'apps/playground-apple/UITests')
     if (mode === 'captures') independent.push('apps/playground-apple/WatchUITests')
     return independent
   }
+  // The Figma plugin's SwiftUI export builds a copy of the
+  // Apple playground against the root Package.swift, and the packed React Native package builds a
+  // clean iOS consumer. Neither reads the Rust crates, Compose library sources, motion specs or site
+  // presentation. The Swift sources and tests, the playground, the plugin, Turbo and the workflow
+  // test stay keyed, because these builds run pnpm workspace tasks.
+  if (script === 'scripts/pre-push-apple.sh' && mode === 'consumers')
+    return [...rustSources, 'packages/compose/src', browserMotionSpecs, ...sitePresentation]
   if (script === 'scripts/pre-push-android.sh' && androidModes.includes(mode)) {
     const independent = [...rustSources, 'packages/swift/Tests', browserMotionSpecs, ...sitePresentation]
-    if (mode === 'device') independent.push('apps/playground-apple/WatchUITests')
+    if (mode === 'device') independent.push('apps/playground-apple/WatchUITests', ...browserOnlySuites)
     return independent
   }
   // The packed React Native captures run the Expo web build of the packed packages. Nothing they
