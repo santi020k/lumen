@@ -51,6 +51,7 @@ words = [
     "gridlines",
     "sparklines",
     "oklab",
+    "oklch",
     "Dioxus",
     "gloo",
     "MSRV",

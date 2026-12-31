@@ -1,7 +1,7 @@
 {
   "name": "@santi020k/lumen-biome",
   "version": "7.2.0",
-  "description": "Biome GritQL plugin that keeps Lumen UI imports on public entry points and flags deprecated components.",
+  "description": "Biome rules for Lumen UI imports, primitives and design tokens.",
   "keywords": [
     "biome",
     "biome-plugin",

@@ -16,6 +16,12 @@ import {
   isExportedSubpath,
   parseLumenSpecifier
 } from '../packages/eslint-plugin-lumen/src/package-exports.js'
+import {
+  colorProperties,
+  primitives,
+  radiusTokens,
+  spaceTokens
+} from '../packages/eslint-plugin-lumen/src/preferences.js'
 import { biomePluginPath, renderBiomePlugin } from './generate-lumen-linters.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -126,5 +132,20 @@ test('the deprecation list agrees with lumen doctor', () => {
   for (const { name, replacement } of componentDeprecations) {
     assert.ok(doctor.includes(`'${name}'`) || doctor.includes(`['${name}']`), `doctor knows ${name}`)
     assert.ok(doctor.includes(replacement), `doctor gives the same replacement for ${name}`)
+  }
+})
+
+test('the suggested components and token values still ship with Lumen', () => {
+  const foundation = readFileSync(join(root, 'packages/core/styles/foundation.css'), 'utf8')
+
+  for (const component of Object.values(primitives)) {
+    assert.ok(existsSync(join(root, 'packages/astro/components', `${component}.astro`)), component)
+  }
+
+  for (const name of Object.keys(colorProperties)) assert.ok(foundation.includes(`${name}:`), name)
+
+  for (const [token, [rem, px]] of Object.entries({ ...spaceTokens, ...radiusTokens })) {
+    assert.ok(foundation.includes(`${token}: ${rem};`), token)
+    assert.equal(Number.parseFloat(rem) * 16, Number.parseFloat(px), token)
   }
 })

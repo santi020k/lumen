@@ -11,14 +11,48 @@ const manifest = createRequire(import.meta.url)('../package.json')
 describe('eslint-plugin-lumen', () => {
   it('names itself after the package and registers the lumen namespace', () => {
     assert.deepEqual(plugin.meta, { name: manifest.name, namespace: 'lumen', version: manifest.version })
-    assert.deepEqual(Object.keys(plugin.rules).sort(), ['no-deprecated-imports', 'no-internal-imports'])
+    assert.deepEqual(Object.keys(plugin.rules).sort(), [
+      'no-deprecated-imports',
+      'no-internal-imports',
+      'prefer-design-tokens',
+      'prefer-primitives'
+    ])
   })
 
   it('ships a self-contained flat recommended config', () => {
     const { recommended } = plugin.configs
 
     assert.equal(recommended.plugins?.lumen, plugin)
-    assert.deepEqual(recommended.rules, { 'lumen/no-deprecated-imports': 'warn', 'lumen/no-internal-imports': 'error' })
+    assert.deepEqual(recommended.rules, {
+      'lumen/no-deprecated-imports': 'warn',
+      'lumen/no-internal-imports': 'error',
+      'lumen/prefer-design-tokens': 'warn',
+      'lumen/prefer-primitives': 'warn'
+    })
+  })
+
+  it('warns about hand-rolled controls and hardcoded styles in JSX', () => {
+    const code = [
+      'export const Row = () => (',
+      "  <div role=\"switch\" style={{ padding: '1rem', color: '#333' }} />",
+      ')',
+      ''
+    ].join('\n')
+
+    const config = {
+      ...plugin.configs.recommended,
+      languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } }
+    }
+    const messages = new Linter().verify(code, [config], 'row.js')
+
+    assert.deepEqual(
+      messages.map(({ column, ruleId, severity }) => ({ column, ruleId, severity })),
+      [
+        { column: 13, ruleId: 'lumen/prefer-primitives', severity: 1 },
+        { column: 40, ruleId: 'lumen/prefer-design-tokens', severity: 1 },
+        { column: 55, ruleId: 'lumen/prefer-design-tokens', severity: 1 }
+      ]
+    )
   })
 
   it('reports through the recommended config with the configured severities', () => {

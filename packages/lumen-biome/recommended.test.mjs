@@ -18,6 +18,28 @@ const notice = 'is deprecated since Lumen 7.1'
 
 /** Fixture files and the diagnostics each must produce, as [severity, text] pairs. */
 const fixtures = {
+  'hand-built.tsx': ['<div role="button" onClick={save}>Save</div>', [['warn', 'Button']]],
+  'switch.tsx': ["<span role={'switch'} aria-checked={checked} />", [['warn', 'Switch']]],
+  'inline-color.tsx': ["<p style={{ color: '#334455' }}>Intro</p>", [['warn', '--ui-color-ink']]],
+  'inline-gap.tsx': ['<div style={{ gap: 8 }} />', [['warn', '--ui-space-sm']]],
+  'style-string.tsx': ['<div style="display: flex; padding: 16px" />', [['warn', '--ui-space-lg']]],
+  'inset.tsx': ["<div style={{ padding: '0 8px 16px' }} />", [['warn', '--ui-space-sm']]],
+  'radius.tsx': ["<div style={{ borderRadius: '0.75rem' }} />", [['warn', '--ui-radius-lg']]],
+  'outline.tsx': ["<div style={{ border: '1px solid #eee' }} />", [['warn', '--ui-color-line']]],
+  'intentional.tsx': [
+    [
+      'const offScale = <div style={{ padding: "8px 13px", borderRadius: 8 }} />',
+      'const data = { color: "#fff", gap: 8 }',
+      'const button = <button type="submit">Save</button>',
+      'const nested = <div><Custom role="button" /></div>',
+      'const themed = <Button style={{ color: "var(--ui-color-ink)", gap: 0 }} />',
+      'const dynamic = <div role={role} style={{ color: theme.ink, padding: inset }} />',
+      'const layout = <div style={{ width: 16, opacity: 0.8 }} />',
+      'const content = <span style="color: var(--ink, #333); gap: 0" />',
+      'const props = <div data-style={{ color: "#fff" }} />'
+    ].join('\n'),
+    []
+  ],
   'affix-export.ts': ["import { Affix } from '@santi020k/lumen-astro'\n", [['warn', `Affix ${notice}`]]],
   'direction-foundations.ts': [
     "import { LumenDirectionElement } from '@santi020k/lumen-elements/components/foundations'\n",
@@ -64,7 +86,7 @@ let diagnostics = []
 
 /** Biome's JSON reporter nests the file path differently across versions, so match on the serialized entry. */
 const diagnosticsFor = file =>
-  diagnostics.filter(item => JSON.stringify(item).includes(file) && JSON.stringify(item).includes('Lumen'))
+  diagnostics.filter(item => JSON.stringify(item).includes(file) && item.category === 'plugin')
 
 const severityOf = item => (item.severity === 'warning' ? 'warn' : item.severity)
 

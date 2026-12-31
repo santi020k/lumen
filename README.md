@@ -122,11 +122,12 @@ and [upgrading from v5](docs/migrating-v5-to-v6.md).
 | Build a real screen step by step     | [Practical guides](https://lumen.santi020k.com/guides)                                                                            |
 | Understand the shared foundations    | [Tokens and platform contracts](https://lumen.santi020k.com/docs/foundations)                                                     |
 
-### Lint Lumen imports
+### Lint Lumen usage
 
 Use the [ESLint plugin](./packages/eslint-plugin-lumen/README.md) or the
-[Biome plugin](./packages/lumen-biome/README.md) to catch private imports and find replacements
-for deprecated APIs in your editor. Both work independently of Pawl. Run `lumen doctor` for
+[Biome plugin](./packages/lumen-biome/README.md) to catch private imports, find replacements
+for deprecated APIs and get suggestions for Lumen primitives and design tokens in JSX. Both work
+independently of Pawl. Run `lumen doctor` for
 project-wide checks such as stylesheet order and duplicate runtime mounts.
 
 ## Typography included

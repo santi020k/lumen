@@ -9,6 +9,8 @@ declare const plugin: ESLint.Plugin & {
   rules: {
     'no-deprecated-imports': Rule.RuleModule
     'no-internal-imports': Rule.RuleModule
+    'prefer-design-tokens': Rule.RuleModule
+    'prefer-primitives': Rule.RuleModule
   }
 }
 

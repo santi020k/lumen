@@ -1,8 +1,9 @@
 # @santi020k/eslint-plugin-lumen
 
 ESLint rules for apps that use Lumen UI. They keep imports on the entry points that Lumen packages
-publish and point deprecated components and stylesheets to their replacements. The plugin works on
-its own, with flat config and ESLint 9 or newer. It has no runtime dependencies.
+publish, point deprecated components and stylesheets to their replacements, and point hand-rolled
+controls and hardcoded styles to Lumen primitives and tokens. The plugin works on its own, with flat
+config and ESLint 9 or newer. It has no runtime dependencies.
 
 ## Quick start
 
@@ -26,15 +27,19 @@ its own, with flat config and ESLint 9 or newer. It has no runtime dependencies.
    pnpm exec eslint .
    ```
 
-The recommended config registers the plugin as `lumen` and turns on both rules:
+The recommended config registers the plugin as `lumen` and turns on every rule:
 
-| Rule                          | Severity | Reports                                                      |
-| ----------------------------- | -------- | ------------------------------------------------------------ |
-| `lumen/no-internal-imports`   | error    | Lumen paths that the package's `exports` field doesn't list. |
-| `lumen/no-deprecated-imports` | warn     | Components and stylesheets that Lumen 7.1 deprecated.        |
+| Rule                          | Severity | Reports                                                        |
+| ----------------------------- | -------- | -------------------------------------------------------------- |
+| `lumen/no-internal-imports`   | error    | Lumen paths that the package's `exports` field doesn't list.   |
+| `lumen/no-deprecated-imports` | warn     | Components and stylesheets that Lumen 7.1 deprecated.          |
+| `lumen/prefer-primitives`     | warn     | Generic JSX elements that rebuild a Lumen control with a role. |
+| `lumen/prefer-design-tokens`  | warn     | Hardcoded colors, spacing and radii in JSX `style` attributes. |
 
-To lint TypeScript, add a parser such as `typescript-eslint` as usual. Both rules only read import
-paths and import names, so they work with any parser that produces ESTree.
+To lint TypeScript, add a parser such as `typescript-eslint` as usual. The import rules only read
+import paths and import names, so they work with any parser that produces ESTree. The two `prefer-`
+rules read JSX, so `.jsx` and `.tsx` files need a parser with JSX enabled, for example
+`languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } }`.
 
 ### Choose the rules yourself
 
@@ -49,7 +54,9 @@ export default [
     plugins: { lumen },
     rules: {
       'lumen/no-deprecated-imports': 'error',
-      'lumen/no-internal-imports': 'error'
+      'lumen/no-internal-imports': 'error',
+      'lumen/prefer-design-tokens': 'warn',
+      'lumen/prefer-primitives': 'warn'
     }
   }
 ]
@@ -57,7 +64,7 @@ export default [
 
 ## What the rules check
 
-Both rules read module paths written as plain strings: `import` and `export ... from`
+The two import rules read module paths written as plain strings: `import` and `export ... from`
 declarations, `import()` and `require()` with a string argument, and TypeScript's
 `import x = require()`. A path built at runtime, such as ``import(`./${name}.js`)``, is skipped.
 
@@ -112,6 +119,76 @@ the message.
 
 Imports with the same names from other libraries, such as `Marker` from `react-map-gl`, and local
 files are not reported.
+
+### `lumen/prefer-primitives`
+
+A `div` or `span` with `role="button"` needs its own keyboard handling, focus styles and ARIA
+state. Lumen's primitives already ship them. The rule reports `article`, `div`, `li`, `p`,
+`section` and `span` elements whose `role` is written as a static string and names one of these
+roles:
+
+| Role          | Use           | Role          | Use          |
+| ------------- | ------------- | ------------- | ------------ |
+| `alertdialog` | `AlertDialog` | `progressbar` | `Progress`   |
+| `button`      | `Button`      | `radiogroup`  | `RadioGroup` |
+| `checkbox`    | `Checkbox`    | `slider`      | `Slider`     |
+| `dialog`      | `Dialog`      | `switch`      | `Switch`     |
+| `link`        | `Link`        | `tablist`     | `Tabs`       |
+| `meter`       | `Meter`       | `tooltip`     | `Tooltip`    |
+
+```jsx
+// Reported
+<div role="button" onClick={save}>Save</div>
+<span role="switch" aria-checked={on} />
+
+// Allowed
+<button type="button">Save</button>
+<input type="checkbox" role="switch" />
+<Card role="dialog" />
+<div role={role} />
+```
+
+Native interactive elements, such as `button`, `a` and `input`, components and roles computed at
+runtime are not reported. When `role` lists fallbacks, the first one counts. The warning has no
+fix, because the primitive's props differ from the element's.
+
+### `lumen/prefer-design-tokens`
+
+The rule reads JSX `style` attributes written as an object literal (`style={{ ... }}`) or a static
+string (`style="..."`, as in Astro, Solid and Preact). It reports:
+
+- Colors written by hand, a hex color or an `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`
+  or `oklch()` call, on color properties such as `color`, `background`, `border` or `fill`. Use a
+  shared color token instead, written `hsl(var(--surface))` or `var(--ui-color-surface)`: `canvas`,
+  `surface`, `surface-muted`, `surface-strong`, `line`, `ink`, `ink-soft`, `ink-muted`, `brand`,
+  `brand-solid`, `brand-soft`, `on-brand`, `accent`, `success`, `warning`, `danger` and `on-danger`.
+- Lengths on `padding`, `margin` and `gap` properties that match a default spacing token, from
+  `0.25rem` or `4px` (`--ui-space-xs`) to `6rem` or `96px` (`--ui-space-5xl`).
+- Lengths on `border-radius` properties that match a default radius token: `0.375rem` or `6px`
+  (`--ui-radius-sm`), `0.625rem` or `10px` (`--ui-radius`) and `0.75rem` or `12px` (`--ui-radius-lg`).
+
+```jsx
+// Reported
+<div style={{ padding: '1rem', color: '#333' }} />
+<div style={{ gap: 8, borderRadius: '6px' }} />
+<div style="padding: 8px 12px; border: 1px solid #e5e7eb" />
+
+// Allowed
+<div style={{ padding: 'var(--ui-space-lg)', color: 'hsl(var(--ink))' }} />
+<div style={{ padding: 0, margin: '0 auto', gap: '10px' }} />
+<div style={{ padding: size, '--accent': '#f00' }} />
+```
+
+A spacing or radius warning offers a suggestion that swaps in the token, such as
+`padding: 'var(--ui-space-sm) var(--ui-space-md)'`. It isn't an automatic fix, because the token
+follows the active preset while the literal doesn't. A shorthand is reported only when every part
+is a token length, `0` or `auto`. React reads a bare positive number as pixels, so `gap: 8` counts
+as `8px`.
+
+The rule skips values with `var()` or `url()`, named colors such as `red` and `white`, negative
+lengths, `calc()`, `!important`, custom properties, computed keys, spreads and any value held in a
+variable or built at runtime. For colors, the warning names a possible token. Choose the role that fits
+your design. The rule offers no automatic color replacement.
 
 ## Biome
 
