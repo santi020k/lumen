@@ -98,6 +98,13 @@ test('accepts a family that shares the umbrella major with different minors and 
   )
 })
 
+test('includes the ESLint plugin despite its ESLint naming convention', () => {
+  const plugin = { name: '@santi020k/eslint-plugin-lumen', version: '5.0.0' }
+  const result = checkPackageMajors(sources({ packageManifests: [...npmFamily, plugin] }))
+
+  assert.ok(result.errors[0]?.includes('@santi020k/eslint-plugin-lumen 5.0.0 (expected major 6)'))
+})
+
 test('reports npm package drift from the umbrella major', () => {
   const result = checkPackageMajors(
     sources({ packageManifests: withPackageVersion('@santi020k/lumen-tokens', '5.4.0') })

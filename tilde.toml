@@ -11,6 +11,8 @@ ignore-patterns = [
     "(?:\\b|\\\\n)[oxhwOXHW]{4,}\\b",
 ]
 words = [
+    "quasis",
+    "gritql",
     "subtests",
     "fullwidth",
     "dialable",

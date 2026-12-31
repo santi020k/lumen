@@ -979,7 +979,7 @@ respectively while an unchanged `lumen-tokens` stays at 6.0.0.
 
 The shared major applies to the following members.
 
-- every `packages/*/package.json` named `@santi020k/lumen*` that isn't `"private": true`;
+- every `packages/*/package.json` named `@santi020k/lumen*` or `@santi020k/eslint-plugin-lumen` that isn't `"private": true`;
 - the Compose and Wear Maven artifacts, versioned by `lumenComposeVersion` in
   `packages/compose/gradle.properties`;
 - the `lumen-dioxus` crate, versioned in the `[package]` table of `packages/dioxus/Cargo.toml`;

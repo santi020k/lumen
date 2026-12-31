@@ -1,0 +1,52 @@
+{
+  "name": "@santi020k/lumen-biome",
+  "version": "7.2.0",
+  "description": "Biome GritQL plugin that keeps Lumen UI imports on public entry points and flags deprecated components.",
+  "keywords": [
+    "biome",
+    "biome-plugin",
+    "gritql",
+    "lumen",
+    "ui"
+  ],
+  "homepage": "https://github.com/santi020k/lumen/tree/main/packages/lumen-biome#readme",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/lumen-biome"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    "./recommended.grit": "./recommended.grit",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "recommended.grit",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:"
+  },
+  "peerDependencies": {
+    "@biomejs/biome": ">=2.0.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

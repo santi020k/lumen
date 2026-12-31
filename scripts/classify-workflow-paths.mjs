@@ -21,6 +21,8 @@ const publicPackageNames = new Map([
   ['core', '@santi020k/lumen-core'],
   ['dots', '@santi020k/lumen-dots'],
   ['elements', '@santi020k/lumen-elements'],
+  ['eslint-plugin-lumen', '@santi020k/eslint-plugin-lumen'],
+  ['lumen-biome', '@santi020k/lumen-biome'],
   ['icons-brand', '@santi020k/lumen-icons-brand'],
   ['lumen', '@santi020k/lumen'],
   ['mcp', '@santi020k/lumen-mcp'],
